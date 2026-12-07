@@ -7,9 +7,9 @@ description: >-
   makes one cut at a time, each kept only if the gate stays green and the code got smaller or
   closer to that standard. Bugs are never folded into a cut: they are clustered by cause, opened
   as issues, fixed in their own commits, and referenced. Use when asked to "unslop", "de-slop",
-  or "clean up" a diff, file, module, or branch, or to "do a cleanup pass"; with no target it
-  takes every uncommitted change. Skip unless asked, and for formatting alone, a bug hunt, or a
-  redesign.
+  "deslop", "run the slop cleaner", "clean up the slop", "remove the AI slop", "clean up", or
+  "do a cleanup pass", on a diff, file, module, or branch; with no target it takes every
+  uncommitted change. Skip unless asked, and for formatting alone, a bug hunt, or a redesign.
 status: draft
 ---
 
