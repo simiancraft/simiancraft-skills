@@ -17,8 +17,11 @@ const FIXTURE_RUNNER = join(import.meta.dir, 'fixture-runner.ts');
  * so every entry carries its CLI's bypass flag. The confinement is the throwaway worktree, not the
  * sandbox; read those flags as the loop's real risk surface rather than as boilerplate.
  *
- * `agy` is the Antigravity CLI; it prints its final message to stdout as `claude -p` does, and it
- * runs other makers' models too, which is why a seat's maker is read from its model first.
+ * `agy` is the Antigravity CLI; it prints its final message to stdout as `claude -p` does. It runs
+ * other makers' models too (`multiMaker`), which is why a seat's maker is read from its model
+ * first, and why a model id it runs that names no known family needs its maker declared. A bare
+ * `agy` seat runs the CLI's own default model, taken to be Google's, as a bare `claude` is taken to
+ * be Anthropic's.
  *
  * `fixture` and `fixture2` are not models: `fixture:<path>` copies the file at `<path>` into the
  * control file for the role and exits 0, so a gate can drive a flow to an exact verdict. Two names,
@@ -53,6 +56,7 @@ export const ENGINES = {
   },
   agy: {
     maker: 'google',
+    multiMaker: true,
     command: (_cwd: string, prompt: string, model?: string, effort?: string) => [
       'agy',
       '-p',
@@ -70,7 +74,7 @@ export const ENGINES = {
     maker: 'fixture2',
     command: (cwd: string, _prompt: string, model?: string) => ['bun', FIXTURE_RUNNER, cwd, model ?? ''],
   },
-} satisfies Record<string, { maker: string; command: (cwd: string, prompt: string, model?: string, effort?: string) => string[] }>;
+} satisfies Record<string, { maker: string; multiMaker?: boolean; command: (cwd: string, prompt: string, model?: string, effort?: string) => string[] }>;
 
 /**
  * `effort` is the engine's reasoning level for this seat's turns; unset leaves the engine's own
@@ -106,12 +110,42 @@ const MODEL_FAMILIES: ReadonlyArray<readonly [RegExp, string]> = [
   [/^gemini/i, 'google'],
 ];
 
+/** A declared maker in one spelling, so `Anthropic` and `anthropic` are one maker; refuses anything but one word. */
+export function normalizeMaker(maker: string, source: string): string {
+  const normal = maker.trim().toLowerCase();
+  if (!/^[a-z0-9][a-z0-9._-]*$/.test(normal)) throw new Error(`${source}: a maker is one word, such as anthropic or google; got ${JSON.stringify(maker)}`);
+  return normal;
+}
+
+function familyMaker(model: string): string | undefined {
+  return MODEL_FAMILIES.find(([family]) => family.test(model))?.[1];
+}
+
 /** Who made the model a seat runs: the maker a roster entry declares, else its model's family, else its engine's. */
 export function seatMaker(seat: Seat): string {
   if (seat.maker) return seat.maker;
   if (isFixture(seat) || !seat.model) return ENGINES[seat.engine].maker;
-  const model = seat.model;
-  return MODEL_FAMILIES.find(([family]) => family.test(model))?.[1] ?? ENGINES[seat.engine].maker;
+  return familyMaker(seat.model) ?? ENGINES[seat.engine].maker;
+}
+
+/**
+ * Refuses a seat whose maker would be a guess: a model id on a CLI that runs several makers'
+ * models, naming no family this registry knows, with no maker declared. Guessing the engine's maker
+ * there could seat a model to check its own maker's work.
+ */
+export function assertKnownMaker(seat: Seat, source: string): void {
+  if (seat.maker || !seat.model || !('multiMaker' in ENGINES[seat.engine]) || familyMaker(seat.model)) return;
+  throw new Error(`${source}: ${seatLabel(seat)} runs through ${seat.engine}, which runs several makers' models, and '${seat.model}' names no model family this registry knows; give it a roster entry that declares its maker`);
+}
+
+/**
+ * True when two seats may run one model, so they cannot count as two opinions: one maker, and
+ * either the same model id (whichever CLI runs it) or a seat on its CLI's default model, which
+ * could be any of that maker's models.
+ */
+export function sameModel(a: Seat, b: Seat): boolean {
+  if (seatMaker(a) !== seatMaker(b)) return false;
+  return !a.model || !b.model || a.model.toLowerCase() === b.model.toLowerCase();
 }
 
 /** True when the seat's CLI can be run on this machine; a fixture always can. */
@@ -127,6 +161,7 @@ export function isInstalled(seat: Seat): boolean {
  * whose work it checks; `what` names the two roles in the error.
  */
 export function assertDistinctMakers(author: Seat, checker: Seat, what: string): void {
+  if (seatLabel(author) === seatLabel(checker)) throw new Error(`${what} must come from different makers; both are ${seatLabel(author)}`);
   const maker = seatMaker(author);
   if (maker === seatMaker(checker)) {
     throw new Error(`${what} must come from different makers; ${seatLabel(author)} and ${seatLabel(checker)} are both ${maker}`);
