@@ -51,7 +51,8 @@ breaks an oversized issue into smaller ones, is reached without the appraiser kn
 
 The confirmer never runs the appraiser's maker's model; the driver refuses to start when it would.
 `--no-confirm` (or `confirmCloses: false`) closes on the appraiser alone, for a tracker whose
-authors you trust to that degree, and then the confirmer's maker matters only against the worker's.
+authors you trust to that degree; a worker's closes, which the fix pipeline makes, are confirmed
+regardless, by a model of another maker than the worker's.
 Each seat is a roster tier (`tier:<name>`) or an explicit `engine[:model]`; how a tier picks its
 agent is burn-down-github-issues' `references/architecture.md`, "The roster and its tiers".
 

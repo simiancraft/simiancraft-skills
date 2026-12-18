@@ -384,9 +384,10 @@ holds: the driver at the appraisal verdicts, the knife at its outcomes, and the 
 every seam from Coding to Merged, including the one between the coder and the prover; no agent
 moves its own card. A first attempt places itself in Work from the issue's newest `loop-step`
 marker (`placeWork` in the fix pipeline), so a run that died while proving resumes at Proving. What is not yet built is the split past the driver's seams: a Ready
-card still runs from Coding to Merged inside one process, so a dispatcher cannot hand Evidence
-under review to a different seat than the one that coded, and the per-phase WIP limit is the
-single `concurrency` knob. That split is the pipeline's functions cut at the lane events they
+card still runs from Coding to Merged inside one process. The reviewer is already its own seat, a
+separate agent from another maker than the coder; what a dispatcher cannot do is schedule Evidence
+under review apart from the process that coded it, and the per-phase WIP limit is the single
+`concurrency` knob. That split is the pipeline's functions cut at the lane events they
 already raise, and until it lands the per-issue pipeline at concurrency N is the pool, and it
 exercises the same locks.
 
@@ -402,9 +403,9 @@ than to this file:
   (`loop/redrives: N`) but not enforced, since only a person redrives today;
 - the running loop does not hold the knife's sweep on a paused line, though the machine guards
   the knife's dispatch and revisit with `lineActive` (`operating.md`, "When the line is paused");
-- the pipeline runs Coding through Merged in one process, so the Review and Landing phases
-  cannot be staffed by a different seat than Work, and there is one WIP limit rather than one
-  per phase;
+- the pipeline runs Coding through Merged in one process, so the Review and Landing phases,
+  though staffed by their own seats, cannot be scheduled apart from Work, and there is one WIP
+  limit rather than one per phase;
 - `BLOCKER_CLOSED`'s not-completed branch (a blocker closed not planned): the dependent stays in
   W1 and the run logs it once (`lib/admission.ts`); nothing revisits the parent or holds it for a
   person yet;
