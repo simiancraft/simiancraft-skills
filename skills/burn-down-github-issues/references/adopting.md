@@ -83,21 +83,30 @@ export default {
   // start), limit, concurrency, appraiserConcurrency, appraiseLimit, skipLabels, and
   // callbacksDir (where the loop writes its size callbacks for the appraiser; see the appraise skill's
   // references/callbacks.md), and
-  // roster: the agents this repository can seat, each in a tier you name; a seat is 'tier:<name>'
-  // or an explicit 'engine[:model]'. Authors seat first, and a checking seat never shares the maker
-  // of the work it checks. See references/architecture.md, "The roster and its tiers".
-  // roster: [{ seat: 'codex:<model>', tier: 'premium' }, { seat: 'claude:<model>', tier: 'premium' }, { seat: 'agy:<model>', tier: 'workhorse' }],
-  // seats: { appraiser: 'tier:workhorse', confirmer: 'tier:workhorse', callback: 'tier:workhorse', worker: 'tier:premium', reviewer: 'tier:premium', walker: 'tier:workhorse' },
-  // The knife's seats, resolved after the merge: carver defaults to worker, carveConfirmer to confirmer then reviewer.
-  // seats: { ..., carver: 'tier:premium', carveConfirmer: 'tier:premium' },
+  // roster: the agents this repository can seat, each in a tier you name, best first; a seat is
+  // 'tier:<name>' or an explicit 'engine[:model]'. Authors seat first, and a checking seat never
+  // shares the maker of the work it checks; the confirmer's spec confirms the appraiser's closes
+  // and the worker's, each with a maker other than that author's. A model id run through agy that
+  // names no known family needs { maker: '...' } on its entry. See references/architecture.md,
+  // "The roster and its tiers". In this example, with every CLI installed: appraiser, callback,
+  // walker, and the worker's-close confirmer agy; worker and carver codex; appraisal confirmer the
+  // workhorse codex; reviewer and carve confirmer the premium claude. Without agy, the workhorse
+  // codex appraises and the workhorse claude confirms.
+  // roster: [{ seat: 'codex:<model>', tier: 'premium' }, { seat: 'claude:<model>', tier: 'premium' }, { seat: 'agy', tier: 'workhorse' }, { seat: 'codex:<smaller model>', tier: 'workhorse' }, { seat: 'claude:<smaller model>', tier: 'workhorse' }],
+  // seats: { appraiser: 'tier:workhorse', confirmer: 'tier:workhorse', callback: 'tier:workhorse', worker: 'tier:premium', reviewer: 'tier:premium', walker: 'tier:workhorse', carver: 'tier:premium', carveConfirmer: 'tier:premium' },
+  // The knife's seats resolve after the merge: unnamed, carver takes the worker's spec and
+  // carveConfirmer the confirmer's, then the reviewer's; name them, as here, to keep the cut and its
+  // confirmation in the tier that authors code.
   // The knife's knobs; every one a positive integer. See carve-github-issue/references/adopting.md.
   // carve: { maxDepth: 3, maxChildren: 8, maxCarveRounds: 5, maxCarveAttempts: 3, maxGenerations: 5, maxRevisitsPerGeneration: 10 },
   // and confirmCloses (default true): a close proposed by the appraiser needs the confirmer's agreement.
   // The decision panel that weighs a seat's needs-decision before it parks. seats: the candidates
-  // for the two seats beside the raising seat's, best first: the most advanced models you have
-  // access to, as different as possible (ideally from different makers); empty means every
-  // distinct seat above, then the rest of the roster. It sits only when three distinct models from
-  // two makers are reachable.
+  // for the two seats beside the raising seat's, best first, each a tier (its agents in roster
+  // order) or an explicit seat: the most advanced models you have access to, as different as
+  // possible (ideally from different makers); empty means every seat above, then the rest of the
+  // roster. A candidate that may run a model already seated (one model id through two CLIs, or a
+  // CLI's default beside a pinned model of its maker) is skipped. It sits only when three distinct
+  // models from two makers are reachable.
   // panel: { seats: ['claude:<model>', 'codex:<model>'], maxPanels: 2, effort: 'high' },
   // A command-line flag beats the config for limit, maxPoints, appraiseLimit, and the seats.
   // floor: { every: 10, drainMinutes: 60, environment: { kind: 'web', baseUrl: '...' }, walks: [] }

@@ -32,8 +32,8 @@ import { agentCapMs, children, killAgent } from '../fix-github-issue/lib/agent.t
 import { invokeRootFrom, loadProjectConfig, parseOnly, repoRootFrom } from '../fix-github-issue/lib/config.ts';
 import { createContext } from '../fix-github-issue/lib/context.ts';
 import { reportPreflight } from './lib/preflight.ts';
-import { parseSeat, type Seat, seatLabel } from '../fix-github-issue/lib/engines.ts';
-import { DEFAULT_ROSTER, DEFAULT_SEAT, parseRoster, type RosterEntry, resolveSeats, seatToEnv } from '../fix-github-issue/lib/roster.ts';
+import { type Seat, seatLabel } from '../fix-github-issue/lib/engines.ts';
+import { DEFAULT_ROSTER, DEFAULT_SEAT, expandSpec, parseRoster, type RosterEntry, resolveSeats, seatToEnv } from '../fix-github-issue/lib/roster.ts';
 import { closeIssue, ensureLabels, HOLD_LABELS, isHeldBy, repairDurableState, reviewCount } from '../fix-github-issue/lib/labels.ts';
 import { claimLock } from '../fix-github-issue/lib/lane.ts';
 import { DELIBERATING_LABEL, deliberatingSince, holdInterruptedPanel, PANEL_DEFAULTS, type PanelKnobs, type PanelSetup } from '../fix-github-issue/lib/panel.ts';
@@ -453,7 +453,9 @@ configureStatus({ silent: SILENT });
 /**
  * Who actually sits in each seat this run: the flag when given, the configured spec otherwise,
  * resolved against the roster. Authors seat first; each checking role then never shares a maker
- * with the roles whose work it checks.
+ * with the role whose work it checks. The confirmer's spec seats two confirmations, each held to
+ * its own author: the worker's closes and answers (`confirmer`) and, when closes are confirmed, the
+ * appraiser's (`appraisalConfirmer`). A tier fills each separately; an explicit seat must suit both.
  */
 const SEATING = (() => {
   try {
@@ -465,14 +467,16 @@ const SEATING = (() => {
         // The knife's seats resolve after the merge, so an adopter's worker override carries.
         { role: 'carver', spec: opt('carver') ?? CONFIG.seats.carver ?? CONFIG.seats.worker, source: '--carver' },
         { role: 'callback', spec: opt('callback-seat') ?? CONFIG.seats.callback, source: '--callback-seat' },
-        { role: 'confirmer', spec: opt('confirmer') ?? CONFIG.seats.confirmer, source: '--confirmer', checks: CONFIG.confirmCloses ? ['appraiser', 'worker'] : ['worker'] },
+        { role: 'confirmer', spec: opt('confirmer') ?? CONFIG.seats.confirmer, source: '--confirmer', checks: ['worker'] },
+        { role: 'appraisalConfirmer', spec: opt('confirmer') ?? CONFIG.seats.confirmer, source: '--confirmer', checks: ['appraiser'], neverRuns: !CONFIG.confirmCloses },
         { role: 'reviewer', spec: opt('reviewer') ?? CONFIG.seats.reviewer, source: '--reviewer', checks: ['worker'] },
         { role: 'carveConfirmer', spec: opt('carve-confirmer') ?? CONFIG.seats.carveConfirmer ?? CONFIG.seats.confirmer ?? CONFIG.seats.reviewer, source: '--carve-confirmer', checks: ['carver'] },
-        { role: 'walker', spec: opt('walker') ?? CONFIG.seats.walker, source: '--walker', checks: ['worker'] },
+        // The walker walks only a configured floor; without one it is never seated or checked.
+        ...(FLOOR_CONFIG ? [{ role: 'walker', spec: opt('walker') ?? CONFIG.seats.walker, source: '--walker', checks: ['worker'] }] : []),
       ],
       roster,
     );
-    return { roster, picks, seats: seats as Record<'appraiser' | 'worker' | 'carver' | 'callback' | 'confirmer' | 'reviewer' | 'carveConfirmer' | 'walker', Seat> };
+    return { roster, picks, seats: seats as Record<'appraiser' | 'worker' | 'carver' | 'callback' | 'confirmer' | 'appraisalConfirmer' | 'reviewer' | 'carveConfirmer', Seat> & { walker?: Seat } };
   } catch (error) {
     // A mistyped engine or an unfillable seat deserves the composed message, not a raw stack trace.
     console.error((error as Error).message);
@@ -538,16 +542,19 @@ function pullsNaming(issue: number): Array<{ number: number; isDraft: boolean; m
 }
 
 /**
- * The decision panel's candidate seats: the configured list, else every distinct seat this run
- * already fills, which are the models the adopter chose, then the rest of the roster, so another
- * maker's agent joins where its CLI is installed. A spec that does not parse stops the run.
+ * The decision panel's candidate seats: the configured list, each spec a tier (its agents in roster
+ * order) or an explicit seat; else every seat this run fills, which are the models the adopter
+ * chose, then the rest of the roster, so another maker's agent joins where its CLI is installed.
+ * The panel itself skips a candidate that may run a model already seated. A spec that does not
+ * resolve stops the run.
  */
 const PANEL: PanelSetup = (() => {
   const configured = CONFIG.panel.seats ?? [];
   let seats: Seat[];
   try {
-    const pool = [SEATS.confirmer, SEATS.reviewer, SEATS.worker, SEATS.appraiser, SEATS.carver, SEATS.carveConfirmer, ...SEATING.roster.map((agent) => agent.seat)];
-    seats = configured.length > 0 ? configured.map((spec, i) => parseSeat(spec, `panel.seats[${i}]`)) : pool.filter((seat, i) => pool.findIndex((other) => seatLabel(other) === seatLabel(seat)) === i);
+    const fills = [SEATS.confirmer, SEATS.appraisalConfirmer, SEATS.reviewer, SEATS.worker, SEATS.appraiser, SEATS.carver, SEATS.carveConfirmer, SEATS.callback, ...(SEATS.walker ? [SEATS.walker] : [])];
+    const pool = configured.length > 0 ? configured.flatMap((spec, i) => expandSpec(spec, SEATING.roster, `panel.seats[${i}]`)) : [...fills, ...SEATING.roster.map((agent) => agent.seat)];
+    seats = pool.filter((seat, i) => pool.findIndex((other) => seatLabel(other) === seatLabel(seat)) === i);
   } catch (error) {
     console.error((error as Error).message);
     process.exit(1);
@@ -596,8 +603,9 @@ const ctx = createContext({
  * before it merges, so the fix that landed meanwhile is caught up like any other.
  */
 // A dry run walks only when asked to (`--floor`): it probes and classifies and writes nothing.
+// The walker is seated exactly when a floor is configured.
 const FLOOR: Floor | null =
-  FLOOR_CONFIG && (!DRY_RUN || FLOOR_MODE)
+  FLOOR_CONFIG && SEATS.walker && (!DRY_RUN || FLOOR_MODE)
     ? new Floor({
         ctx: { ...ctx, integrationQueue: Promise.resolve(), landingLine: [] },
         config: FLOOR_CONFIG,
@@ -633,7 +641,7 @@ const CARVING = new Carving({
   ctx,
   knobs: CARVE_KNOBS,
   appraisal: {
-    seats: { appraiser: SEATS.appraiser, confirmer: SEATS.confirmer },
+    seats: { appraiser: SEATS.appraiser, confirmer: SEATS.appraisalConfirmer },
     confirmCloses: CONFIG.confirmCloses,
     skipLabels: CONFIG.skipLabels,
     maxAppraiseAttempts: CONFIG.maxAppraiseAttempts,
@@ -1070,7 +1078,7 @@ async function sizeTheWindow(placement: Placement, { skip = () => false, limit =
         try {
           outcome = await appraiseIssue(ctx, issue, {
             ageDays: CONFIG.ageDays,
-            seats: { appraiser: SEATS.appraiser, confirmer: SEATS.confirmer },
+            seats: { appraiser: SEATS.appraiser, confirmer: SEATS.appraisalConfirmer },
             confirmCloses: CONFIG.confirmCloses,
             skipLabels: CONFIG.skipLabels,
             maxAppraiseAttempts: CONFIG.maxAppraiseAttempts,

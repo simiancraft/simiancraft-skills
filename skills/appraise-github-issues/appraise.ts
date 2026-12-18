@@ -71,7 +71,7 @@ Run it from inside the target repository. With no flags it starts a REAL pass ov
   --every <minutes>       a heartbeat: appraise whatever is new, on that cadence
   --no-confirm            close on the appraiser's word alone
   --appraiser, --confirmer, --callback-seat <seat>
-                          engine[:model] for that seat
+                          that seat: a roster tier (tier:<name>) or an explicit engine[:model]
   --callbacks <dir>       where a producer's on-size-<N> callbacks live
   --help, -h              print this and exit`;
 // Before anything else: an argument this command does not know must never fall through to a real run.
@@ -136,9 +136,10 @@ const LIMIT = positive('limit', CONFIG.appraiseLimit);
 const AGE_DAYS = positive('age-days', CONFIG.ageDays);
 
 /**
- * Each seat: the flag when given, the configured spec otherwise, resolved against the roster as the
- * loop resolves it, so one config seats the same agents in both. The confirmer checks the worker's
- * closes in the loop, and the appraiser's here when closes are confirmed.
+ * Each seat: the flag when given, the configured spec otherwise, resolved against the roster. Only
+ * the pairs this command runs are checked: the confirmer against the appraiser when closes are
+ * confirmed. The worker and reviewer are resolved only because the context carries them; neither
+ * runs here.
  */
 const SEATING = (() => {
   try {
@@ -146,10 +147,10 @@ const SEATING = (() => {
     const { seats, picks } = resolveSeats(
       [
         { role: 'appraiser', spec: opt('appraiser') ?? CONFIG.seats.appraiser, source: '--appraiser' },
-        { role: 'worker', spec: CONFIG.seats.worker, source: 'seats.worker' },
         { role: 'callback', spec: opt('callback-seat') ?? CONFIG.seats.callback, source: '--callback-seat' },
-        { role: 'confirmer', spec: opt('confirmer') ?? CONFIG.seats.confirmer, source: '--confirmer', checks: confirmed ? ['appraiser', 'worker'] : ['worker'] },
-        { role: 'reviewer', spec: CONFIG.seats.reviewer, source: 'seats.reviewer', checks: ['worker'] },
+        { role: 'confirmer', spec: opt('confirmer') ?? CONFIG.seats.confirmer, source: '--confirmer', checks: confirmed ? ['appraiser'] : [] },
+        { role: 'worker', spec: CONFIG.seats.worker, source: 'seats.worker', neverRuns: true },
+        { role: 'reviewer', spec: CONFIG.seats.reviewer, source: 'seats.reviewer', neverRuns: true },
       ],
       parseRoster(CONFIG.roster, 'roster'),
     );

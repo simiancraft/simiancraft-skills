@@ -8,7 +8,7 @@
  * always could. Either way a role that checks another role's work never shares its maker.
  */
 
-import { assertDistinctMakers, isInstalled, parseSeat, type Seat, seatLabel, seatMaker } from './engines.ts';
+import { assertDistinctMakers, assertKnownMaker, ENGINES, isInstalled, normalizeMaker, parseSeat, type Seat, seatLabel, seatMaker } from './engines.ts';
 
 /** One agent as config writes it: its seat spec, its tier, and, when its model's family does not say, its maker. */
 export type RosterEntry = { seat: string; tier: string; effort?: string; maker?: string };
@@ -19,20 +19,33 @@ export type Agent = { seat: Seat; tier: string };
  * One role to seat: its spec, where the spec came from (for errors), and the roles whose work it
  * checks. A spec is `tier:<name>`, an explicit `engine[:model]`, or a seat another process already
  * resolved (serialized by `seatToEnv`), taken whole so its effort and declared maker survive.
+ * `neverRuns` marks a role the command resolves only because its context carries the seat: it is
+ * not checked against anything, its CLI need not be installed, and it is left out of the picks.
  */
-export type RoleSpec = { role: string; spec: string; source: string; checks?: string[] };
+export type RoleSpec = { role: string; spec: string; source: string; checks?: string[]; neverRuns?: boolean };
 
 /** A resolved seat as one environment value, for a child process to take whole. */
 export function seatToEnv(seat: Seat): string {
   return JSON.stringify(seat);
 }
 
-/** A seat from `seatToEnv`, or a plain `engine[:model]` spec, as an explicit seat. */
-function explicitSeat(spec: string, source: string): Seat {
-  if (!spec.startsWith('{')) return parseSeat(spec, source);
-  const raw = JSON.parse(spec) as Partial<Seat>;
-  const seat = parseSeat(raw.engine ?? '', source);
-  return { ...seat, ...(raw.model ? { model: raw.model } : {}), ...(raw.effort ? { effort: raw.effort } : {}), ...(raw.maker ? { maker: raw.maker } : {}) };
+/**
+ * A seat from `seatToEnv`, or a plain `engine[:model]` spec, as an explicit seat. A seat the roster
+ * also lists takes the maker its entry declares, so naming it directly cannot shed that identity.
+ */
+function explicitSeat(spec: string, source: string, roster: readonly Agent[]): Seat {
+  let seat: Seat;
+  if (spec.startsWith('{')) {
+    const raw = JSON.parse(spec) as Partial<Seat>;
+    seat = parseSeat(raw.engine ?? '', source);
+    seat = { ...seat, ...(raw.model ? { model: raw.model } : {}), ...(raw.effort ? { effort: raw.effort } : {}), ...(raw.maker ? { maker: normalizeMaker(raw.maker, source) } : {}) };
+  } else {
+    seat = parseSeat(spec, source);
+  }
+  const declared = seat.maker ? undefined : roster.find((agent) => agent.seat.maker && seatLabel(agent.seat) === seatLabel(seat))?.seat.maker;
+  if (declared) seat = { ...seat, maker: declared };
+  assertKnownMaker(seat, source);
+  return seat;
 }
 
 const TIER_PREFIX = 'tier:';
@@ -57,14 +70,40 @@ export function tierOf(spec: string): string | undefined {
   return spec.startsWith(TIER_PREFIX) ? spec.slice(TIER_PREFIX.length) : undefined;
 }
 
-/** Parses the roster, refusing an entry without a tier or with an engine the registry does not know. */
+/**
+ * Parses the roster, refusing an entry without a tier, with an engine the registry does not know,
+ * or whose maker would be a guess, and two entries for one seat that declare different makers.
+ */
 export function parseRoster(entries: readonly RosterEntry[], source: string): Agent[] {
-  return entries.map((entry, i) => {
+  const agents = entries.map((entry, i) => {
     const where = `${source}[${i}]`;
     if (!entry.tier) throw new Error(`${where}: every roster agent names its tier`);
-    const seat = parseSeat(entry.seat, where);
-    return { seat: { ...seat, ...(entry.effort ? { effort: entry.effort } : {}), ...(entry.maker ? { maker: entry.maker } : {}) }, tier: entry.tier };
+    const parsed = parseSeat(entry.seat, where);
+    const seat = { ...parsed, ...(entry.effort ? { effort: entry.effort } : {}), ...(entry.maker ? { maker: normalizeMaker(entry.maker, where) } : {}) };
+    assertKnownMaker(seat, where);
+    return { seat, tier: entry.tier };
   });
+  for (const agent of agents) {
+    const conflict = agents.find((other) => seatLabel(other.seat) === seatLabel(agent.seat) && seatMaker(other.seat) !== seatMaker(agent.seat));
+    if (conflict) throw new Error(`${source}: ${seatLabel(agent.seat)} is listed as made by both ${seatMaker(agent.seat)} and ${seatMaker(conflict.seat)}`);
+  }
+  return agents;
+}
+
+/** The agents in a tier, in roster order; throws, naming the roster's tiers, when none is. */
+function agentsIn(tier: string, roster: readonly Agent[], source: string): Agent[] {
+  const inTier = roster.filter((agent) => agent.tier === tier);
+  if (inTier.length === 0) {
+    const tiers = [...new Set(roster.map((agent) => agent.tier))];
+    throw new Error(`${source}: no roster agent is in tier '${tier}'; the roster's tiers are ${tiers.length > 0 ? tiers.join(', ') : 'none (it is empty)'}`);
+  }
+  return inTier;
+}
+
+/** Every seat a spec can stand for, in preference order: a tier's agents, or the one explicit seat. */
+export function expandSpec(spec: string, roster: readonly Agent[], source: string): Seat[] {
+  const tier = tierOf(spec);
+  return tier === undefined ? [explicitSeat(spec, source, roster)] : agentsIn(tier, roster, source).map((agent) => agent.seat);
 }
 
 function describe(seat: Seat, tier?: string): string {
@@ -77,8 +116,8 @@ function describe(seat: Seat, tier?: string): string {
  * A tier spec takes the first agent in roster order that is in the tier, is installed, and comes
  * from none of the makers of the work it checks; roster order is the adopter's preference, so the
  * same config always seats the same agents. An explicit spec is taken as written and must obey the
- * same rule. Throws, naming the role, when a role cannot be filled. `picks` is one line per role
- * for the run log.
+ * same rule, and its CLI must be installed. Throws, naming the role, when a role cannot be filled.
+ * `picks` is one line per role that runs, for the run log.
  */
 export function resolveSeats(
   roles: readonly RoleSpec[],
@@ -87,24 +126,24 @@ export function resolveSeats(
 ): { seats: Record<string, Seat>; picks: string[] } {
   const seats: Record<string, Seat> = {};
   const picks: string[] = [];
-  for (const { role, spec, source, checks = [] } of roles) {
-    const authors = checks.flatMap((name) => {
-      const seat = seats[name];
-      return seat ? [{ name, seat }] : [];
-    });
+  for (const { role, spec, source, checks = [], neverRuns = false } of roles) {
+    const authors = neverRuns
+      ? []
+      : checks.flatMap((name) => {
+          const seat = seats[name];
+          return seat ? [{ name, seat }] : [];
+        });
+    const runnable = neverRuns ? () => true : installed;
     const tier = tierOf(spec);
     let seat: Seat;
     if (tier === undefined) {
-      seat = explicitSeat(spec, source);
+      seat = explicitSeat(spec, source, roster);
+      if (!runnable(seat)) throw new Error(`${source}: the ${role} seat ${seatLabel(seat)} cannot run here; '${ENGINES[seat.engine].command('.', '', seat.model)[0]}' is not installed`);
       for (const author of authors) assertDistinctMakers(author.seat, seat, `${author.name} and ${role}`);
     } else {
-      const inTier = roster.filter((agent) => agent.tier === tier);
-      if (inTier.length === 0) {
-        const tiers = [...new Set(roster.map((agent) => agent.tier))];
-        throw new Error(`${source}: no roster agent is in tier '${tier}'; the roster's tiers are ${tiers.length > 0 ? tiers.join(', ') : 'none (it is empty)'}`);
-      }
+      const inTier = agentsIn(tier, roster, source);
       const excluded = new Set(authors.map((author) => seatMaker(author.seat)));
-      const pick = inTier.find((agent) => installed(agent.seat) && !excluded.has(seatMaker(agent.seat)));
+      const pick = inTier.find((agent) => runnable(agent.seat) && !excluded.has(seatMaker(agent.seat)));
       if (!pick) {
         const notInstalled = inTier.filter((agent) => !installed(agent.seat)).map((agent) => seatLabel(agent.seat));
         const checked = authors.map((author) => `${author.name} ${describe(author.seat)}`).join(' and ');
@@ -119,7 +158,7 @@ export function resolveSeats(
       seat = pick.seat;
     }
     seats[role] = seat;
-    picks.push(`${role} ${describe(seat, tier)}`);
+    if (!neverRuns) picks.push(`${role} ${describe(seat, tier)}`);
   }
   return { seats, picks };
 }

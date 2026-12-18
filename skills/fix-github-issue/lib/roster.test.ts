@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { parseSeat, type Seat } from './engines.ts';
-import { DEFAULT_ROSTER, DEFAULT_SEAT, parseRoster, type RoleSpec, resolveSeats, seatToEnv, tierOf } from './roster.ts';
+import { DEFAULT_ROSTER, DEFAULT_SEAT, expandSpec, parseRoster, type RoleSpec, type RosterEntry, resolveSeats, seatToEnv, tierOf } from './roster.ts';
 
 const seat = (spec: string): Seat => parseSeat(spec, 'test');
 const everywhere = () => true;
@@ -13,7 +15,8 @@ function loopRoles(spec: (role: string) => string): RoleSpec[] {
     { role: 'worker', spec: spec('worker'), source: 'seats.worker' },
     { role: 'carver', spec: spec('carver'), source: 'seats.carver' },
     { role: 'callback', spec: spec('callback'), source: 'seats.callback' },
-    { role: 'confirmer', spec: spec('confirmer'), source: 'seats.confirmer', checks: ['appraiser', 'worker'] },
+    { role: 'confirmer', spec: spec('confirmer'), source: 'seats.confirmer', checks: ['worker'] },
+    { role: 'appraisalConfirmer', spec: spec('confirmer'), source: 'seats.confirmer', checks: ['appraiser'] },
     { role: 'reviewer', spec: spec('reviewer'), source: 'seats.reviewer', checks: ['worker'] },
     { role: 'carveConfirmer', spec: spec('carveConfirmer'), source: 'seats.carveConfirmer', checks: ['carver'] },
     { role: 'walker', spec: spec('walker'), source: 'seats.walker', checks: ['worker'] },
@@ -42,7 +45,7 @@ describe('resolveSeats', () => {
 
   it('seats codex authors and claude checkers from the default roster, as the pinned defaults did', () => {
     const { seats } = resolveSeats(loopRoles(() => DEFAULT_SEAT), defaults, everywhere);
-    expect(labels(seats)).toEqual({ appraiser: 'codex', worker: 'codex', carver: 'codex', callback: 'codex', confirmer: 'claude', reviewer: 'claude', carveConfirmer: 'claude', walker: 'claude' });
+    expect(labels(seats)).toEqual({ appraiser: 'codex', worker: 'codex', carver: 'codex', callback: 'codex', confirmer: 'claude', appraisalConfirmer: 'claude', reviewer: 'claude', carveConfirmer: 'claude', walker: 'claude' });
   });
 
   it('runs exactly as before where agy is not installed', () => {
@@ -76,8 +79,10 @@ describe('resolveSeats', () => {
       worker: 'codex:gpt-6.3-astra',
       carver: 'codex:gpt-6.3-astra',
       callback: 'claude:claude-opus-5-5',
-      // It checks an anthropic appraiser and an openai worker, so only google remains.
-      confirmer: 'agy:gemini-4-neon-high',
+      // Each confirmation is held to its own author: the worker's closes skip openai, the
+      // appraiser's skip anthropic.
+      confirmer: 'claude:claude-opus-5-5',
+      appraisalConfirmer: 'agy:gemini-4-neon-high',
       reviewer: 'claude:claude-fable-5-2',
       carveConfirmer: 'claude:claude-fable-5-2',
       walker: 'claude:claude-opus-5-5',
@@ -87,12 +92,25 @@ describe('resolveSeats', () => {
   it('seats the same agents every time from the same config', () => {
     const run = () => resolveSeats(loopRoles((role) => `tier:${byRole[role]}`), tiered, everywhere).picks;
     expect(run()).toEqual(run());
-    expect(run()[4]).toBe('confirmer agy:gemini-4-neon-high (google, tier workhorse)');
+    expect(run()[5]).toBe('appraisalConfirmer agy:gemini-4-neon-high (google, tier workhorse)');
+  });
+
+  it('needs only two installed makers for two tiers, since each confirmation skips only its own author', () => {
+    const { seats } = resolveSeats(loopRoles((role) => `tier:${byRole[role]}`), tiered, without('agy'));
+    expect(labels(seats)).toMatchObject({ appraiser: 'claude:claude-opus-5-5', worker: 'codex:gpt-6.3-astra', confirmer: 'claude:claude-opus-5-5', appraisalConfirmer: 'codex:gpt-6-astra' });
   });
 
   it('refuses a checking role no installed agent in its tier can fill, naming the role and why', () => {
-    expect(() => resolveSeats(loopRoles((role) => `tier:${byRole[role]}`), tiered, without('agy'))).toThrow(
-      "seats.confirmer: no agent in tier 'workhorse' can take the confirmer seat; it checks appraiser claude:claude-opus-5-5 (anthropic) and worker codex:gpt-6.3-astra (openai), so it needs a maker other than anthropic and openai; not installed here: agy:gemini-4-neon-high",
+    const narrow = parseRoster(
+      [
+        { seat: 'codex:gpt-6.3-astra', tier: 'premium' },
+        { seat: 'claude:claude-opus-5-5', tier: 'workhorse' },
+        { seat: 'agy:gemini-4-neon-high', tier: 'workhorse' },
+      ],
+      'roster',
+    );
+    expect(() => resolveSeats(loopRoles((role) => `tier:${byRole[role]}`), narrow, without('agy'))).toThrow(
+      "seats.confirmer: no agent in tier 'workhorse' can take the appraisalConfirmer seat; it checks appraiser claude:claude-opus-5-5 (anthropic), so it needs a maker other than anthropic; not installed here: agy:gemini-4-neon-high",
     );
   });
 
@@ -123,8 +141,8 @@ describe('resolveSeats', () => {
       everywhere,
     );
     expect(seats.carver).toEqual(carver);
-    // As a bare label the carver would read as google, the confirmer's maker, and be refused.
-    expect(() => resolveSeats([{ role: 'carver', spec: 'agy:some-future-model', source: 'x' }, { role: 'confirmer', spec: 'agy:gemini-4-carbon-high', source: 'y', checks: ['carver'] }], [], everywhere)).toThrow('carver and confirmer must come from different makers');
+    // As a bare label its maker would be a guess, so it is refused rather than read as agy's own.
+    expect(() => resolveSeats([{ role: 'carver', spec: 'agy:some-future-model', source: 'x' }], [], everywhere)).toThrow(/names no model family this registry knows/);
   });
 
   it('seats a tier checker around an explicit author', () => {
@@ -137,5 +155,79 @@ describe('resolveSeats', () => {
       everywhere,
     );
     expect(labels(seats).reviewer).toBe('codex:gpt-6.3-astra');
+  });
+});
+
+describe('a seat named outside its tier', () => {
+  const roster = parseRoster([{ seat: 'agy:alias', tier: 'premium', maker: 'Anthropic' }, { seat: 'codex', tier: 'premium' }], 'roster');
+  it('keeps the maker its roster entry declares, so naming it directly cannot shed that identity', () => {
+    const roles = (reviewer: string): RoleSpec[] => [
+      { role: 'worker', spec: 'tier:premium', source: 'seats.worker' },
+      { role: 'reviewer', spec: reviewer, source: '--reviewer', checks: ['worker'] },
+    ];
+    expect(() => resolveSeats(roles('claude:claude-opus-5-5'), roster, everywhere)).toThrow('agy:alias and claude:claude-opus-5-5 are both anthropic');
+    expect(() => resolveSeats(roles('agy:alias'), roster, everywhere)).toThrow('worker and reviewer must come from different makers; both are agy:alias');
+  });
+  it('refuses two entries for one seat that declare different makers, and a maker it would have to guess', () => {
+    expect(() => parseRoster([{ seat: 'agy:alias', tier: 'a', maker: 'acme' }, { seat: 'agy:alias', tier: 'b', maker: 'other' }], 'roster')).toThrow('roster: agy:alias is listed as made by both acme and other');
+    expect(() => parseRoster([{ seat: 'agy:alias', tier: 'a' }], 'roster')).toThrow('roster[0]: agy:alias runs through agy');
+  });
+  it('must be installed, unless the command never runs it', () => {
+    expect(() => resolveSeats([{ role: 'worker', spec: 'agy', source: '--worker' }], [], without('agy'))).toThrow("--worker: the worker seat agy cannot run here; 'agy' is not installed");
+    const { seats, picks } = resolveSeats(
+      [
+        { role: 'appraiser', spec: 'claude', source: '--appraiser' },
+        { role: 'worker', spec: 'agy', source: 'seats.worker', neverRuns: true },
+        { role: 'reviewer', spec: 'agy', source: 'seats.reviewer', checks: ['worker'], neverRuns: true },
+      ],
+      [],
+      without('agy'),
+    );
+    expect(labels(seats)).toEqual({ appraiser: 'claude', worker: 'agy', reviewer: 'agy' });
+    expect(picks).toEqual(['appraiser claude (anthropic)']);
+  });
+  it("expands a panel spec to its tier's agents in roster order, or to the one explicit seat", () => {
+    expect(expandSpec('tier:premium', roster, 'panel.seats[0]').map((s) => s.model ?? s.engine)).toEqual(['alias', 'codex']);
+    expect(expandSpec('agy:alias', roster, 'panel.seats[1]')).toEqual([{ engine: 'agy', model: 'alias', maker: 'anthropic' }]);
+    expect(() => expandSpec('tier:cheap', roster, 'panel.seats[2]')).toThrow("panel.seats[2]: no roster agent is in tier 'cheap'");
+  });
+});
+
+describe("the adopting guide's two-tier example", () => {
+  const doc = readFileSync(join(import.meta.dir, '..', '..', 'burn-down-github-issues', 'references', 'adopting.md'), 'utf8');
+  const example = (key: string): unknown => {
+    const match = doc.match(new RegExp(`^\\s*// ${key}: ([[{].*[\\]}]),$`, 'm'));
+    if (!match) throw new Error(`adopting.md has no ${key} example`);
+    return new Function(`return ${match[1]}`)();
+  };
+  const roster = parseRoster(example('roster') as RosterEntry[], 'roster');
+  const seats = example('seats') as Record<string, string>;
+  // The loop's own fallbacks: the carver takes the worker's spec, the carve confirmer the confirmer's.
+  const spec = (role: string) => seats[role] ?? (role === 'carver' ? seats.worker : seats.confirmer);
+  it('seats every role with every CLI installed', () => {
+    expect(labels(resolveSeats(loopRoles(spec), roster, everywhere).seats)).toEqual({
+      appraiser: 'agy',
+      worker: 'codex:<model>',
+      carver: 'codex:<model>',
+      callback: 'agy',
+      confirmer: 'agy',
+      appraisalConfirmer: 'codex:<smaller model>',
+      reviewer: 'claude:<model>',
+      carveConfirmer: 'claude:<model>',
+      walker: 'agy',
+    });
+  });
+  it('still seats every role without agy', () => {
+    expect(labels(resolveSeats(loopRoles(spec), roster, without('agy')).seats)).toEqual({
+      appraiser: 'codex:<smaller model>',
+      worker: 'codex:<model>',
+      carver: 'codex:<model>',
+      callback: 'codex:<smaller model>',
+      confirmer: 'claude:<smaller model>',
+      appraisalConfirmer: 'claude:<smaller model>',
+      reviewer: 'claude:<model>',
+      carveConfirmer: 'claude:<model>',
+      walker: 'claude:<smaller model>',
+    });
   });
 });

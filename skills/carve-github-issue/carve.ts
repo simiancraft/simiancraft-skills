@@ -28,7 +28,7 @@ import { enrichBlockers } from '../fix-github-issue/lib/blockers.ts';
 import { resolveCallbacksDir } from '../appraise-github-issues/lib/appraise.ts';
 import { invokeRootFrom, loadProjectConfig, PIPELINE_DEFAULTS, type PipelineKnobs, repoRootFrom } from '../fix-github-issue/lib/config.ts';
 import { createContext } from '../fix-github-issue/lib/context.ts';
-import { isFixture, type Seat, seatLabel } from '../fix-github-issue/lib/engines.ts';
+import { isFixture, type Seat } from '../fix-github-issue/lib/engines.ts';
 import { parseRoster, resolveSeats } from '../fix-github-issue/lib/roster.ts';
 import { ensureLabels } from '../fix-github-issue/lib/labels.ts';
 import type { Issue } from '../fix-github-issue/lib/pipeline.ts';
@@ -57,7 +57,7 @@ Run it from inside the target repository.
   --dry-run               with fixture seats: log every write, land nothing
   --ceiling <n>           a one-off ceiling, in points (default: the config's)
   --carver, --confirmer <seat>
-                          engine[:model] for that seat
+                          that seat: a roster tier (tier:<name>) or an explicit engine[:model]
   --fail-after <step>     testing only: exit hard after that journal step
   --help, -h              print this and exit`;
 // Before anything else: an argument this command does not know must never fall through to a real run.
@@ -131,10 +131,11 @@ const SEATS = (() => {
     const confirmerSpec = opt('confirmer') ?? process.env.LOOP_CARVE_CONFIRMER ?? CONFIG.seats.carveConfirmer ?? CONFIG.seats.confirmer ?? CONFIG.seats.reviewer;
     const { seats, picks } = resolveSeats(
       [
-        { role: 'worker', spec: CONFIG.seats.worker, source: 'seats.worker' },
         { role: 'carver', spec: carverSpec, source: '--carver' },
-        { role: 'reviewer', spec: CONFIG.seats.reviewer, source: 'seats.reviewer', checks: ['worker'] },
         { role: 'confirmer', spec: confirmerSpec, source: '--confirmer', checks: ['carver'] },
+        // Carried by the context only; the knife never runs either, so neither is checked.
+        { role: 'worker', spec: CONFIG.seats.worker, source: 'seats.worker', neverRuns: true },
+        { role: 'reviewer', spec: CONFIG.seats.reviewer, source: 'seats.reviewer', neverRuns: true },
       ],
       parseRoster(CONFIG.roster, 'roster'),
     );
@@ -175,7 +176,7 @@ teeConsole(join(ctx.runDir, 'carve.log'));
 step(`${ctx.project.name} carve-github-issue`);
 log(`run pid ${process.pid} started ${new Date().toISOString()}`);
 log(`issue #${ISSUE_NUMBER} | ceiling ${KNOBS.ceiling} | scale ${ctx.knobs.pointScale.join(', ')} | depth up to ${KNOBS.maxDepth} | up to ${KNOBS.maxChildren} children | ${KNOBS.maxCarveRounds} rounds | config ${CONFIG_FILE}`);
-log(`carver ${seatLabel(SEATS.carver)} | confirmer ${seatLabel(SEATS.confirmer)} | callbacks ${KNOBS.callbacksDir}`);
+log(`seats: ${SEATS.picks.join(' | ')} | callbacks ${KNOBS.callbacksDir}`);
 if (DRY_RUN) log('DRY RUN: no lock, no claim, no journal file; only fixture seats run; only this log is written');
 
 // Not refused here: finishing an announced generation runs no seat, so a dry run can rehearse a
