@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseSeat, type Seat } from './engines.ts';
+import { parseSeat, type Seat, seatLabel } from './engines.ts';
 import { DEFAULT_ROSTER, DEFAULT_SEAT, expandSpec, parseRoster, type RoleSpec, type RosterEntry, resolveSeats, seatToEnv, tierOf } from './roster.ts';
 
 const seat = (spec: string): Seat => parseSeat(spec, 'test');
@@ -172,11 +172,34 @@ describe('a seat named outside its tier', () => {
     expect(() => parseRoster([{ seat: 'agy:alias', tier: 'a', maker: 'acme' }, { seat: 'agy:alias', tier: 'b', maker: 'other' }], 'roster')).toThrow('roster: agy:alias is listed as made by both acme and other');
     expect(() => parseRoster([{ seat: 'agy:alias', tier: 'a' }], 'roster')).toThrow('roster[0]: agy:alias runs through agy');
   });
-  it('refuses a serialized seat whose maker contradicts its roster entry', () => {
+  it('refuses a serialized seat whose maker contradicts its roster entry, declared or implied', () => {
     const declared = parseRoster([{ seat: 'agy:alias', tier: 'premium', maker: 'anthropic' }], 'roster');
     expect(() => resolveSeats([{ role: 'worker', spec: JSON.stringify({ engine: 'agy', model: 'alias', maker: 'google' }), source: 'LOOP_CARVER' }], declared, everywhere)).toThrow(
       'LOOP_CARVER: agy:alias is listed in the roster as made by anthropic, but this seat says google',
     );
+    // The family implies the maker of agy:claude-opus-5-5; the engine implies codex's.
+    const implied = parseRoster([{ seat: 'agy:claude-opus-5-5', tier: 'workhorse' }, { seat: 'codex', tier: 'premium' }], 'roster');
+    expect(() => resolveSeats([{ role: 'carver', spec: JSON.stringify({ engine: 'agy', model: 'claude-opus-5-5', maker: 'google' }), source: 'LOOP_CARVER' }], implied, everywhere)).toThrow(
+      'LOOP_CARVER: agy:claude-opus-5-5 is listed in the roster as made by anthropic, but this seat says google',
+    );
+    expect(() => resolveSeats([{ role: 'carver', spec: JSON.stringify({ engine: 'codex', maker: 'acme' }), source: 'LOOP_CARVER' }], implied, everywhere)).toThrow(
+      'LOOP_CARVER: codex is listed in the roster as made by openai, but this seat says acme',
+    );
+  });
+  it('keeps the effort a seat was resolved with across the knife boundary, unset included', () => {
+    const twoTiers = parseRoster(
+      [
+        { seat: 'claude:claude-opus-5-5', tier: 'workhorse', effort: 'low' },
+        { seat: 'claude:claude-opus-5-5', tier: 'premium' },
+        { seat: 'codex', tier: 'premium' },
+      ],
+      'roster',
+    );
+    const parent = resolveSeats([{ role: 'carver', spec: 'tier:premium', source: 'seats.carver' }], twoTiers, everywhere).seats.carver as Seat;
+    expect(parent.effort).toBeUndefined();
+    const child = resolveSeats([{ role: 'carver', spec: seatToEnv(parent), source: 'LOOP_CARVER' }], twoTiers, everywhere).seats.carver;
+    expect(child?.effort).toBeUndefined();
+    expect(child && seatLabel(child)).toBe('claude:claude-opus-5-5');
   });
   it('carries the effort of the roster entry an explicit seat names, unless the seat sets its own', () => {
     const tuned = parseRoster([{ seat: 'claude:claude-fable-5-2', tier: 'premium', effort: 'high' }], 'roster');

@@ -41,12 +41,15 @@ function explicitSeat(spec: string, source: string, roster: readonly Agent[]): S
   } else {
     seat = parseSeat(spec, source);
   }
-  // A seat the roster lists is that agent: it keeps the maker its entries declare and, unless the
-  // spec sets one, the effort of its first entry.
+  // A seat the roster lists is that agent: it keeps the maker its entries declare (a seat another
+  // process resolved may not contradict the maker its entry declares or implies) and, when written
+  // as plain `engine[:model]`, the effort of its first entry. A resolved seat keeps its own effort,
+  // unset included, since its tier, not the first entry, chose it.
   const entries = roster.filter((agent) => seatLabel(agent.seat) === seatLabel(seat));
   const declared = entries.find((agent) => agent.seat.maker)?.seat.maker;
-  if (declared && seat.maker && declared !== seat.maker) throw new Error(`${source}: ${seatLabel(seat)} is listed in the roster as made by ${declared}, but this seat says ${seat.maker}`);
-  const effort = entries[0]?.seat.effort;
+  const listed = declared ?? (entries[0] ? seatMaker(entries[0].seat) : undefined);
+  if (listed && seat.maker && listed !== seat.maker) throw new Error(`${source}: ${seatLabel(seat)} is listed in the roster as made by ${listed}, but this seat says ${seat.maker}`);
+  const effort = spec.startsWith('{') ? undefined : entries[0]?.seat.effort;
   seat = { ...seat, ...(declared && !seat.maker ? { maker: declared } : {}), ...(effort && !seat.effort ? { effort } : {}) };
   assertKnownMaker(seat, source);
   return seat;
