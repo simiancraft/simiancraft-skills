@@ -156,6 +156,11 @@ prefix was written by a person, and only a person clears it:
   answer of a process that failed. The attempt is counted on the issue as `loop/attempts: N`, and
   a later run picks it up normally until `maxWorkerAttempts` sends it to `loop/dlq: work`. This
   is the fail-closed path working.
+- **`loop/coded-by: <maker>` labels on an issue.** Each records that a model from that maker took a
+  coding turn on the work in progress, written before the turn could push. The review gate reads
+  them, so a reviewer never shares a coder's maker even when a coder died before announcing its
+  work; they clear when work starts again from the base. A review dead letter that names a maker
+  means no reviewer of another maker was seated; redrive it with one.
 - **An issue is parked.** Parking is a handoff, not an error. The work is on the pull request.
 - **An issue is a dead letter.** `to the landing DLQ: the checks are red` is the machine giving up
   on a landing, not on the work; the card sits in that phase's queue with the reason on the

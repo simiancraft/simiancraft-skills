@@ -89,12 +89,15 @@ seats: { worker: 'tier:premium', reviewer: 'tier:premium', appraiser: 'tier:work
   explicit seat the roster lists keeps the maker its entry declares and the effort of its first
   entry; two entries for one seat cannot declare different makers, nor can a seat the loop hands
   the knife contradict its entry; and no seat checks itself.
-- **A roster that changes between runs** cannot hand a reviewer its own maker's work. Every
-  `coded` marker records the maker of the model that coded the branch (a merge of the base keeps
-  the maker of the work it merged onto), and a review whose reviewer shares the maker of any marker
-  on the pull request's head branch, as GitHub names it, stops as a review dead letter instead of
-  running; so does one whose issue cannot be read. Markers written before makers were recorded name
-  none, so that work is judged against the current worker, as it was.
+- **A roster that changes between runs** cannot hand a reviewer its own maker's work. Two records
+  name the coders. Before every coding turn the issue gets a `loop/coded-by: <maker>` label, so a
+  push whose coder died before announcing it still names its maker; the labels clear when work
+  starts again from the base. Every `coded` marker records the maker of the model that coded its
+  branch (a merge of the base keeps the maker of the work it merged onto). A review whose reviewer
+  shares the maker of any label, or of any marker on the pull request's head branch as GitHub names
+  it (comments the tracker's two reads have not yet reconciled included), stops as a review dead
+  letter instead of running; so does one whose issue cannot be read. Work coded before either
+  record existed names no maker, so it is judged against the current worker, as it was.
 - **The walker is seated only when a floor is configured;** without one it is neither resolved nor
   checked.
 - **The decision panel** draws its candidates from `panel.seats` (tiers, expanded in roster order,
