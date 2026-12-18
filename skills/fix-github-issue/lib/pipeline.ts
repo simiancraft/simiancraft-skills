@@ -19,7 +19,7 @@ import { children, killAgent, killAgentsOn, readResult, renderPrompt, runAgent, 
 import type { Blocker } from './blockers.ts';
 import type { Context } from './context.ts';
 import { CONFIRMATION_FILE } from './control-files.ts';
-import { assertDistinctMakers, type Seat } from './engines.ts';
+import { assertDistinctMakers, type Seat, seatLabel, seatMaker } from './engines.ts';
 import { followBase } from './follow-base.ts';
 import { attemptCount, ceilingFor, closeIssue, type DlqPhase, ensureLabel, parkIssue, recordAttempt, recordReview, reviewCount, sendToDlq } from './labels.ts';
 import { clearSizeLabels, weighHold } from './panel.ts';
@@ -27,7 +27,7 @@ import { dirtyPaths, inFlight, removeWorktree, resetLane, updateFromBase, worktr
 import { finishDespiteStop, isFinishing, isStopping, mutate, RunStopping, sh, stoppableSleep, yieldToStop } from './shell.ts';
 import { boundaryWaived } from './land.ts';
 import { behindBase, behindBeyondNoise, fetchBase, MAX_BASE_REFRESHES, matchesPath, staleAgainstBase } from './staleness.ts';
-import { codedComment, latestStep, type Touch, unprovedComment } from './work-markers.ts';
+import { codedComment, coderMakers, latestStep, type Touch, unprovedComment } from './work-markers.ts';
 import { loopNote } from './note.ts';
 
 /**
@@ -218,7 +218,7 @@ async function runWorker(
       coded = { branch: c.branch ?? '', gated: c.gated ?? '', touches: c.touches ?? [] };
       // The push is the fact; the announcement is what the next run, on any machine, reads.
       if (!ctx.dryRun) {
-        mutate(ctx, `announce #${issue.number} coded at ${String(c.sha).slice(0, 12)}`, ['gh', 'issue', 'comment', String(issue.number), '--body', codedComment(ctx.runId, { branch: coded.branch, sha: c.sha ?? '', gated: coded.gated, touches: coded.touches }, c.handoff ?? '')]);
+        mutate(ctx, `announce #${issue.number} coded at ${String(c.sha).slice(0, 12)}`, ['gh', 'issue', 'comment', String(issue.number), '--body', codedComment(ctx.runId, { branch: coded.branch, sha: c.sha ?? '', gated: coded.gated, touches: coded.touches, maker: seatMaker(ctx.seats.worker) }, c.handoff ?? '')]);
       }
       proof = { kind: 'handoff', text: c.handoff ?? '' };
       note = `coded at ${String(c.sha).slice(0, 12)}; proving on a fresh seat`;
@@ -235,7 +235,7 @@ async function runWorker(
     // an announced head, and a prover killed after this seam must be proved again, not coded again.
     if (seam === 'caught-up' && proof.kind === 'handoff') {
       const head = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
-      mutate(ctx, `announce #${issue.number} coded at ${head.slice(0, 12)} after catching up`, ['gh', 'issue', 'comment', String(issue.number), '--body', codedComment(ctx.runId, { branch: coded.branch, sha: head, gated: coded.gated, touches: coded.touches }, proof.text)]);
+      mutate(ctx, `announce #${issue.number} coded at ${head.slice(0, 12)} after catching up`, ['gh', 'issue', 'comment', String(issue.number), '--body', codedComment(ctx.runId, { branch: coded.branch, sha: head, gated: coded.gated, touches: coded.touches, maker: seatMaker(ctx.seats.worker) }, proof.text)]);
     }
     move(ctx, issue, 'D2', note);
     const p = await runProve(ctx, issue, cwd, coded, proof);
@@ -902,6 +902,15 @@ async function review(
   if (dirty.length > 0) {
     say('worktree has uncommitted changes; a review here would judge code that is not in the pull request');
     return { dlq: 'work', reason: `The worker left uncommitted changes in its worktree (${dirty.slice(0, 5).join(', ')}), so a review would judge code that is not in pull request #${pr}.` };
+  }
+
+  // The startup check holds the reviewer to this run's worker, but the branch may hold work an
+  // earlier run coded on a roster since changed; its markers name every maker that coded it.
+  const reviewerMaker = seatMaker(ctx.seats.reviewer);
+  const node = ctx.dryRun ? null : trackerIo(ctx).view(issue.number);
+  if (node && coderMakers(node.comments ?? [], ctx.botLogin, laneBranch(ctx, cwd)).includes(reviewerMaker)) {
+    say(`a ${reviewerMaker} model coded part of this branch, and the reviewer is ${reviewerMaker} too`);
+    return { dlq: 'review', reason: `Pull request #${pr} holds work a ${reviewerMaker} model coded (its loop-step markers record it), and this run's reviewer, ${seatLabel(ctx.seats.reviewer)}, is ${reviewerMaker} too. A review needs another maker's model; redrive it with a reviewer from another maker.` };
   }
 
   const reviewedSha = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);

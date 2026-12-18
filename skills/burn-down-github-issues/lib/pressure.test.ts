@@ -499,6 +499,7 @@ describe('runtime moves and settlement', () => {
       seamCatchUp: () => 'caught-up',
       sh: () => 'merged2',
       codedComment: (_run: unknown, coded: { sha: string; gated: string }) => `coded sha=${coded.sha} gated=${coded.gated}`,
+      seatMaker: () => 'openai',
       mutate: (_ctx: unknown, _d: unknown, argv: string[]) => bodies.push(argv[argv.length - 1]),
       runProve: async () => ({ verdict: 'proved', reason: 'ok', pr: 9 }),
     });
