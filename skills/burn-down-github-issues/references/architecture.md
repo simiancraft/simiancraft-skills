@@ -53,6 +53,7 @@ roster: [
   { seat: 'agy:<model>', tier: 'premium' },
   { seat: 'claude:<model>', tier: 'workhorse' },
   { seat: 'agy:<model>', tier: 'workhorse', effort: 'high' },
+  { seat: 'codex:<model>', tier: 'workhorse' },
 ],
 seats: { worker: 'tier:premium', reviewer: 'tier:premium', appraiser: 'tier:workhorse', confirmer: 'tier:workhorse', ... },
 ```
@@ -61,7 +62,8 @@ seats: { worker: 'tier:premium', reviewer: 'tier:premium', appraiser: 'tier:work
   tier but the default roster's `default`; the registry knows model families (`claude`, `gpt`,
   `gemini`), never releases, so a new release is a roster edit. Roles that author or judge code at depth (worker,
   reviewer, carver, carve confirmer) suit a stronger tier than triage and confirmation (appraiser,
-  callback, confirmer, walker); that judgement is yours.
+  callback, confirmer, walker); that judgement is yours. Unnamed, the carver takes the worker's spec
+  and the carve confirmer the confirmer's, so name both to keep the cut in the stronger tier.
 - **A `tier:` role takes the first agent in roster order** that is in the tier, whose CLI is on
   `PATH`, and that the checking rule allows. Authors resolve first, and each checking role then
   skips the makers of the work it checks. Roster order is your preference, so one config always
@@ -70,34 +72,39 @@ seats: { worker: 'tier:premium', reviewer: 'tier:premium', appraiser: 'tier:work
 - **The confirmer's spec seats two confirmations, each held to its own author:** the worker's
   closes and answers, never on the worker's maker, and, when closes are confirmed, the appraiser's,
   never on the appraiser's (`appraisalConfirmer` in the run log). A tier fills each separately, so
-  two installed makers suffice; an explicit seat must suit both. The standalone fix and appraise
-  commands seat the same confirmers from one config.
+  two installed makers suffice; an explicit seat must suit both. A configured confirmer seats the
+  same confirmers in the loop and in the standalone fix and appraise commands; with none configured,
+  the loop takes its default seat and standalone fix the reviewer's spec, as each always has.
 - **An agent whose CLI is not installed is skipped,** so a maker joins where its CLI exists and the
   loop runs as before where it does not. An explicit seat must be installed too. A role nobody can
-  fill stops the run before any work, naming the role and why. A role a command resolves only for
-  its context (the standalone appraise and carve commands carry a worker and a reviewer they never
-  run) is neither checked nor required to be installed; those commands check only the pairs they
-  run.
+  fill stops the run before any work, naming the role and why. A command seats only the roles it
+  runs: the standalone appraise and carve commands seat no worker or reviewer, and the appraisal
+  confirmer is seated only when closes are confirmed.
 - **The maker is the model's, not the CLI's:** `agy` also runs Claude models. It is the `maker` a
   roster entry declares (one word, in any case), else the model id's family (`claude`; `gpt`,
   `o<n>`, or `codex`; `gemini`), else the engine's own maker. A bare CLI runs its own default model,
-  taken to be its maker's (agy's, Google's). On a CLI that runs several makers' models, a model id
+  taken to be its maker's (agy's, Google's); if you set agy's own default to another maker's model,
+  pin the model in its roster entry instead. On a CLI that runs several makers' models, a model id
   of no known family is refused until its roster entry declares the maker, rather than guessed. An
-  explicit seat the roster lists keeps the maker its entry declares, two entries for one seat
-  cannot declare different makers, and no seat checks itself.
+  explicit seat the roster lists keeps the maker its entry declares and the effort of its first
+  entry; two entries for one seat cannot declare different makers, nor can a seat the loop hands
+  the knife contradict its entry; and no seat checks itself.
 - **A roster that changes between runs** cannot hand a reviewer its own maker's work. Every
-  `coded` marker records the maker of the model that coded the branch, and a review whose reviewer
-  shares the maker of any of them stops as a review dead letter instead of running. Markers written
-  before makers were recorded name none, so that work is judged against the current worker, as it
-  was.
+  `coded` marker records the maker of the model that coded the branch (a merge of the base keeps
+  the maker of the work it merged onto), and a review whose reviewer shares the maker of any marker
+  on the pull request's head branch, as GitHub names it, stops as a review dead letter instead of
+  running; so does one whose issue cannot be read. Markers written before makers were recorded name
+  none, so that work is judged against the current worker, as it was.
 - **The walker is seated only when a floor is configured;** without one it is neither resolved nor
   checked.
 - **The decision panel** draws its candidates from `panel.seats` (tiers, expanded in roster order,
-  or explicit seats), else from every seat the run fills, then the rest of the roster. A candidate
-  that may run a model already seated (one model id through two CLIs, or a CLI's default beside a
-  pinned model of its maker) is skipped, so three seats are three models. After spreading across
-  makers, it prefers candidates in the raiser's tier, so a question is weighed at the depth of the
-  step that raised it.
+  or explicit seats), else from every seat the run fills, then the rest of the roster. It weighs
+  each pair of candidates beside the raiser whole: no seat that may run a model already in the
+  panel (one seat twice, one model id through two CLIs, or a CLI's default beside a pinned model of
+  its maker), so three seats are three models; then most makers; then most seats in the raiser's
+  tier, so a question is weighed at the depth of the step that raised it; then roster order. Two
+  different ids for one model (a CLI's alias for another's id) still count as two models: the
+  registry knows families, not aliases, so list one id per model.
 - **Without a roster in config,** each CLI runs its own default model (`codex`, `claude`, then
   `agy`) in one tier, `default`, and every seat is `tier:default`: codex authors and claude checks,
   with no model id to go stale. A roster in config replaces this one, so give every role a tier it

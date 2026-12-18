@@ -9,7 +9,8 @@ description: >-
   is "work the backlog unattended", "triage and fix recent issues", "run the issue loop", "burn
   down issues", or "where is issue N on the board". Requires a per-repository
   burn-down-github-issues.config.ts at the target repo's root (the loop refuses to start without
-  it), the prove-work-on-github skill, the codex and claude CLIs for the default seats, and a gh
+  it), the prove-work-on-github skill, the CLIs its seats name (by default codex and claude, and
+  agy where installed), and a gh
   token with the project scope for the board. Skip for one-off fixes to a known issue you are
   already working interactively, and for backlogs whose issues are mostly product decisions
   rather than code.
