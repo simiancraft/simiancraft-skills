@@ -2,7 +2,8 @@ import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Context } from './context.ts';
-import { claimHolder, judgeLane, parkForInspection } from './resume.ts';
+import type { Issue } from './pipeline.ts';
+import { claimHolder, findStranded, judgeLane, parkForInspection } from './resume.ts';
 import { RunStopping } from './shell.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 
@@ -119,4 +120,37 @@ it('records dirty and off-head reasons in the work dead letter', () => {
       expect(io.view(issue)?.comments.at(-1)?.body).toContain(judgement.reason);
     }
   } finally { spy.mockRestore(); }
+});
+
+describe('findStranded', () => {
+  const run = (claimed: boolean) => {
+    const issue = 20 + Number(claimed);
+    const io = new FakeTracker('bot', [fakeIssue(issue)]);
+    if (claimed) io.comment(issue, 'bot', '<!-- carve-claim kind=working run=other-host-5-5 at=2026-09-03T12:00:00Z expires=2999-01-01T00:00:00Z -->');
+    const logs: string[] = [];
+    const context = { ...ctx(), io, runId: 'this-run', botLogin: 'bot', dryRun: false, knobs: { maxReviewRounds: 3 }, log: (m: string) => logs.push(m) } as unknown as Context;
+    lane(issue);
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (args[0] === 'gh') return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
+      return original(args, opts as any);
+    }) as typeof Bun.spawnSync);
+    try {
+      const found = findStranded(context, [{ number: issue, title: 't', createdAt: '', labels: [] } as Issue], []);
+      return { found, logs, labels: io.view(issue)?.labels.map((l) => l.name) ?? [] };
+    } finally { spy.mockRestore(); }
+  };
+
+  it('leaves a lane without a verdict to the live run that claims it', () => {
+    const { found, logs, labels } = run(true);
+    expect(found).toEqual([]);
+    expect(labels).not.toContain('loop/dlq: work');
+    expect(logs.join('\n')).toContain('claimed by other-host-5-5');
+  });
+
+  it('still parks an unclaimed lane without a verdict for a person', () => {
+    const { found, labels } = run(false);
+    expect(found).toEqual([]);
+    expect(labels).toContain('loop/dlq: work');
+  });
 });
