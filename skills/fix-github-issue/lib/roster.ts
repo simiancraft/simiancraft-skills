@@ -103,7 +103,7 @@ function agentsIn(tier: string, roster: readonly Agent[], source: string): Agent
 /** Every seat a spec can stand for, in preference order: a tier's agents, or the one explicit seat. */
 export function expandSpec(spec: string, roster: readonly Agent[], source: string): Seat[] {
   const tier = tierOf(spec);
-  return tier === undefined ? [explicitSeat(spec, source, roster)] : agentsIn(tier, roster, source).map((agent) => agent.seat);
+  return tier === undefined ? [explicitSeat(spec, source, roster)] : agentsIn(tier, roster, source).map((agent) => ({ ...agent.seat, tier }));
 }
 
 function describe(seat: Seat, tier?: string): string {
@@ -155,7 +155,7 @@ export function resolveSeats(
           ].join(''),
         );
       }
-      seat = pick.seat;
+      seat = { ...pick.seat, tier };
     }
     seats[role] = seat;
     if (!neverRuns) picks.push(`${role} ${describe(seat, tier)}`);

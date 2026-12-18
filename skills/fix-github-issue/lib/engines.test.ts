@@ -75,6 +75,21 @@ describe('the decision panel', () => {
     const twice = panelSeats({ seats: [seat('claude:claude-opus-5-5'), seat('agy:claude-opus-5-5'), seat('agy')], maxPanels: 2, effort: 'high' }, seat('codex'), everywhere);
     expect(twice.ok && twice.seats.map((s) => `${s.engine}:${s.model ?? ''}`)).toEqual(['codex:', 'claude:claude-opus-5-5', 'agy:']);
   });
+  it("prefers candidates in the raiser's tier once makers are spread", () => {
+    const pool: Seat[] = [
+      { ...seat('claude:claude-opus-5-5'), tier: 'workhorse' },
+      { ...seat('agy:gemini-4-neon-high'), tier: 'workhorse' },
+      { ...seat('claude:claude-fable-5-2'), tier: 'premium' },
+      { ...seat('agy:gemini-4-carbon-high'), tier: 'premium' },
+    ];
+    const premium = panelSeats({ seats: pool, maxPanels: 2, effort: 'high' }, { ...seat('codex:gpt-6.3-astra'), tier: 'premium' }, everywhere);
+    expect(premium.ok && premium.seats.map((s) => s.model)).toEqual(['gpt-6.3-astra', 'claude-fable-5-2', 'gemini-4-carbon-high']);
+    const workhorse = panelSeats({ seats: pool, maxPanels: 2, effort: 'high' }, { ...seat('codex:gpt-6-astra'), tier: 'workhorse' }, everywhere);
+    expect(workhorse.ok && workhorse.seats.map((s) => s.model)).toEqual(['gpt-6-astra', 'claude-opus-5-5', 'gemini-4-neon-high']);
+    // An explicit raiser has no tier, so the adopter's order stands.
+    const untiered = panelSeats({ seats: pool, maxPanels: 2, effort: 'high' }, seat('codex:gpt-6.3-astra'), everywhere);
+    expect(untiered.ok && untiered.seats.map((s) => s.model)).toEqual(['gpt-6.3-astra', 'claude-opus-5-5', 'gemini-4-neon-high']);
+  });
   it('refuses a panel whose seats all come from one maker, even across CLIs', () => {
     const seated = panelSeats({ seats: [seat('agy:claude-sonnet-5-5-high'), seat('claude:claude-opus-5-5')], maxPanels: 2, effort: 'high' }, seat('claude:claude-fable-5-2'), everywhere);
     expect(seated).toEqual({ ok: false, why: 'every reachable panel seat comes from one maker' });

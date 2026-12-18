@@ -79,8 +79,10 @@ export const ENGINES = {
 /**
  * `effort` is the engine's reasoning level for this seat's turns; unset leaves the engine's own
  * default. `maker` is set only when a roster entry declares it; otherwise `seatMaker` derives it.
+ * `tier` is the roster tier the seat was filled from, when it was; the decision panel prefers
+ * candidates in its raiser's tier.
  */
-export type Seat = { engine: keyof typeof ENGINES; model?: string; effort?: string; maker?: string };
+export type Seat = { engine: keyof typeof ENGINES; model?: string; effort?: string; maker?: string; tier?: string };
 
 /** Parses `engine` or `engine:model`, refusing an engine the registry does not know. */
 export function parseSeat(spec: string, source: string): Seat {

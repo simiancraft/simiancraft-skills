@@ -101,7 +101,8 @@ export type HoldRequest = { issue: number; title: string; question: string; rais
 /**
  * The three seats: the raising seat's model, then the two candidates most different from it and
  * from each other. Different makers first, since models from one company share blind spots; then
- * the adopter's order. A candidate that may run a model already seated (`sameModel`: one model id
+ * candidates in the raiser's tier, so a question is weighed at the depth of the step that raised
+ * it; then the adopter's order. A candidate that may run a model already seated (`sameModel`: one model id
  * through two CLIs, or a CLI's default beside one of its maker's pinned models) is not another
  * opinion and is skipped. Refuses a panel that cannot seat three distinct models from at least two
  * makers, which is when the hold goes to a person as it always did.
@@ -110,7 +111,8 @@ export function panelSeats(setup: PanelSetup, raiser: Seat, reachable: (seat: Se
   if (!reachable(raiser)) return { ok: false, why: `the raising seat ${seatLabel(raiser)} cannot be run here` };
   const seated = [raiser];
   const fresh = (seat: Seat) => !seated.some((other) => sameModel(other, seat));
-  const candidates = setup.seats.filter(reachable);
+  const pool = setup.seats.filter(reachable);
+  const candidates = raiser.tier ? [...pool.filter((s) => s.tier === raiser.tier), ...pool.filter((s) => s.tier !== raiser.tier)] : pool;
   while (seated.length < PANEL_SIZE) {
     const makers = new Set(seated.map(seatMaker));
     const next = candidates.find((s) => fresh(s) && !makers.has(seatMaker(s))) ?? candidates.find(fresh);

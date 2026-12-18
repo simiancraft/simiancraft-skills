@@ -95,7 +95,9 @@ seats: { worker: 'tier:premium', reviewer: 'tier:premium', appraiser: 'tier:work
 - **The decision panel** draws its candidates from `panel.seats` (tiers, expanded in roster order,
   or explicit seats), else from every seat the run fills, then the rest of the roster. A candidate
   that may run a model already seated (one model id through two CLIs, or a CLI's default beside a
-  pinned model of its maker) is skipped, so three seats are three models.
+  pinned model of its maker) is skipped, so three seats are three models. After spreading across
+  makers, it prefers candidates in the raiser's tier, so a question is weighed at the depth of the
+  step that raised it.
 - **Without a roster in config,** each CLI runs its own default model (`codex`, `claude`, then
   `agy`) in one tier, `default`, and every seat is `tier:default`: codex authors and claude checks,
   with no model id to go stale. A roster in config replaces this one, so give every role a tier it

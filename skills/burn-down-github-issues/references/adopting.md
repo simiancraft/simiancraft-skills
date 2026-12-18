@@ -105,8 +105,9 @@ export default {
   // order) or an explicit seat: the most advanced models you have access to, as different as
   // possible (ideally from different makers); empty means every seat above, then the rest of the
   // roster. A candidate that may run a model already seated (one model id through two CLIs, or a
-  // CLI's default beside a pinned model of its maker) is skipped. It sits only when three distinct
-  // models from two makers are reachable.
+  // CLI's default beside a pinned model of its maker) is skipped, and after spreading across makers
+  // it prefers candidates in the raiser's tier. It sits only when three distinct models from two
+  // makers are reachable.
   // panel: { seats: ['claude:<model>', 'codex:<model>'], maxPanels: 2, effort: 'high' },
   // A command-line flag beats the config for limit, maxPoints, appraiseLimit, and the seats.
   // floor: { every: 10, drainMinutes: 60, environment: { kind: 'web', baseUrl: '...' }, walks: [] }

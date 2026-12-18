@@ -545,16 +545,17 @@ function pullsNaming(issue: number): Array<{ number: number; isDraft: boolean; m
  * The decision panel's candidate seats: the configured list, each spec a tier (its agents in roster
  * order) or an explicit seat; else every seat this run fills, which are the models the adopter
  * chose, then the rest of the roster, so another maker's agent joins where its CLI is installed.
- * The panel itself skips a candidate that may run a model already seated. A spec that does not
- * resolve stops the run.
+ * The panel itself skips a candidate that may run a model already seated, and prefers candidates
+ * in the raiser's tier. A spec that does not resolve stops the run.
  */
 const PANEL: PanelSetup = (() => {
   const configured = CONFIG.panel.seats ?? [];
   let seats: Seat[];
   try {
     const fills = [SEATS.confirmer, SEATS.appraisalConfirmer, SEATS.reviewer, SEATS.worker, SEATS.appraiser, SEATS.carver, SEATS.carveConfirmer, SEATS.callback, ...(SEATS.walker ? [SEATS.walker] : [])];
-    const pool = configured.length > 0 ? configured.flatMap((spec, i) => expandSpec(spec, SEATING.roster, `panel.seats[${i}]`)) : [...fills, ...SEATING.roster.map((agent) => agent.seat)];
-    seats = pool.filter((seat, i) => pool.findIndex((other) => seatLabel(other) === seatLabel(seat)) === i);
+    const pool = configured.length > 0 ? configured.flatMap((spec, i) => expandSpec(spec, SEATING.roster, `panel.seats[${i}]`)) : [...fills, ...SEATING.roster.map((agent) => ({ ...agent.seat, tier: agent.tier }))];
+    const key = (seat: Seat) => `${seatLabel(seat)} ${seat.tier ?? ''}`;
+    seats = pool.filter((seat, i) => pool.findIndex((other) => key(other) === key(seat)) === i);
   } catch (error) {
     console.error((error as Error).message);
     process.exit(1);
