@@ -199,7 +199,41 @@ export function recordCount(ctx: Context, kind: Counter, issue: number, previous
  * caller's snapshot, since an earlier add-before-remove crash can have left lower counts behind.
  */
 export function clearCount(ctx: Context, kind: Counter, issue: number): void {
-  const prefix = `loop/${kind}:`;
+  clearPrefixed(ctx, issue, `loop/${kind}:`);
+}
+
+const CODED_BY = 'loop/coded-by: ';
+
+/**
+ * The makers whose models took a coding turn on an issue's work in progress, read from its
+ * `loop/coded-by: <maker>` labels. Each is added before the turn runs, so work a coder pushed and
+ * never announced still names its maker; a placement that starts from the base clears them.
+ */
+export function codedByMakers(labels: Array<{ name: string }>): string[] {
+  return labels.filter((label) => label.name.startsWith(CODED_BY)).map((label) => label.name.slice(CODED_BY.length).trim()).filter(Boolean);
+}
+
+/** Records, before a coding turn can push anything, that a model from `maker` is coding the issue. */
+export function recordCodedBy(ctx: Context, issue: number, maker: string): void {
+  const label = `${CODED_BY}${maker}`;
+  const description = 'A model from this maker took a coding turn on the work in progress';
+  ensureLabel(ctx, label, 'd4c5f9', description);
+  const mark = () => mutate(ctx, `mark #${issue} ${label}`, ['gh', 'issue', 'edit', String(issue), '--add-label', label]);
+  try {
+    mark();
+  } catch (error) {
+    // As in recordCount: a label deleted since this process ensured it is ensured afresh, once.
+    if (!/not found/i.test((error as Error).message)) throw error;
+    forgetLabel(ctx, label);
+    ensureLabel(ctx, label, 'd4c5f9', description);
+    mark();
+  }
+}
+
+/** Clears the coder record when work starts again from the base, where none of it survives. */
+export const clearCodedBy = (ctx: Context, issue: number) => clearPrefixed(ctx, issue, CODED_BY.trim());
+
+function clearPrefixed(ctx: Context, issue: number, prefix: string): void {
   // Read through the context's tracker when it has one, so a fake tracker under test is the one read.
   const viewed = ctx.io?.view?.(issue) as { labels?: Array<{ name: string }> } | null | undefined;
   const names = ctx.io?.view ? (viewed?.labels ?? []).map((l) => l.name) : sh(ctx, ['gh', 'issue', 'view', String(issue), '--json', 'labels', '--jq', '.labels[].name']).split('\n');

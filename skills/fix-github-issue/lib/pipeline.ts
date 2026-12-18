@@ -21,7 +21,7 @@ import { type Context, pipelineSeat } from './context.ts';
 import { CONFIRMATION_FILE } from './control-files.ts';
 import { assertDistinctMakers, type Seat, seatLabel, seatMaker } from './engines.ts';
 import { followBase } from './follow-base.ts';
-import { attemptCount, ceilingFor, closeIssue, type DlqPhase, ensureLabel, parkIssue, recordAttempt, recordReview, reviewCount, sendToDlq } from './labels.ts';
+import { attemptCount, ceilingFor, clearCodedBy, closeIssue, type DlqPhase, ensureLabel, parkIssue, recordAttempt, recordCodedBy, recordReview, reviewCount, sendToDlq } from './labels.ts';
 import { clearSizeLabels, weighHold } from './panel.ts';
 import { dirtyPaths, inFlight, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeFor } from './lane.ts';
 import { finishDespiteStop, isFinishing, isStopping, mutate, RunStopping, sh, stoppableSleep, yieldToStop } from './shell.ts';
@@ -200,7 +200,11 @@ async function runWorker(
       coded = placed.coded;
       proof = { kind: 'handoff', text: placed.handoff };
       note = `resuming at Proving: ${placed.coded.branch} was coded at ${placed.sha.slice(0, 12)} by an earlier attempt`;
-    } else code = placed.brief;
+    } else {
+      code = placed.brief;
+      // Starting from the base, no earlier coder's work survives, so neither does their record.
+      if (code.kind === 'first') clearCodedBy(ctx, issue.number);
+    }
   }
 
   // At most the attempts the issue has left: every refused proof spends one and codes again.
@@ -208,6 +212,8 @@ async function runWorker(
     if (code) {
       const revision = code.kind === 'revision';
       move(ctx, issue, revision ? 'D4' : 'D1', code.kind === 'unproved' ? 'the proof was refused; coding again with what it could not show' : note);
+      // Recorded before the turn can push, so work it pushes and never announces still names its maker.
+      recordCodedBy(ctx, issue.number, seatMaker(pipelineSeat(ctx, 'worker')));
       // Only a first attempt may be reset on a retry: every other kind holds a branch someone already read.
       const c = await runCode(ctx, issue, cwd, maxPoints, code, code.kind === 'first' ? () => resetLane(ctx, issue.number, cwd) : undefined);
       holdLease(ctx, issue.number, 'settle the coder');

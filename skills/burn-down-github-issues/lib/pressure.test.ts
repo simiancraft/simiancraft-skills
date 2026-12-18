@@ -216,7 +216,7 @@ describe('tracker and checks pressure', () => {
 // of loop.ts, subprocess, source edit, or live tracker is involved.
 function loadFunctions(path: string, names: string[], deps: Record<string, unknown>, prefix = ''): any {
   // Every settlement asks whether the run is stopping and whether its lease stands; here neither is in doubt.
-  deps = { preserveLaneWork: () => true, retireLane: () => {}, isStopping: () => false, RunStopping: class extends Error {}, leaseLost: () => false, LeaseLostError: class extends Error {}, holdLease: () => {}, isFinishing: () => false, yieldToStop: async () => {}, finishDespiteStop: (record: () => unknown) => record(), loopNote: (body: string) => body, pipelineSeat: (ctx: { seats: Record<string, unknown> }, role: string) => ctx.seats[role], seatMaker: () => 'openai', ...deps };
+  deps = { preserveLaneWork: () => true, retireLane: () => {}, isStopping: () => false, RunStopping: class extends Error {}, leaseLost: () => false, LeaseLostError: class extends Error {}, holdLease: () => {}, isFinishing: () => false, yieldToStop: async () => {}, finishDespiteStop: (record: () => unknown) => record(), loopNote: (body: string) => body, pipelineSeat: (ctx: { seats: Record<string, unknown> }, role: string) => ctx.seats[role], seatMaker: () => 'openai', recordCodedBy: () => {}, clearCodedBy: () => {}, ...deps };
   const source = readFileSync(new URL(path, import.meta.url), 'utf8');
   const parts = names.map(name => {
     const match = new RegExp(`^(?:export )?(?:async )?function ${name}\\(`, 'm').exec(source);
@@ -506,6 +506,32 @@ describe('runtime moves and settlement', () => {
     const ctx = { seats: { worker: {} }, knobs: { pointScale: [1], maxWorkerAttempts: 3 }, dryRun: false, log: noop, runId: 'r' } as never;
     await api.runWorker(ctx, { number: 1, title: 't', labels: [] }, '/tmp', 2);
     expect(bodies).toEqual(['coded sha=coded1 gated=coded1 maker=openai', 'coded sha=merged2 gated=coded1 maker=openai']);
+  });
+  it('records the coding maker before every coding turn, and clears the record only when work starts from the base', async () => {
+    const events: string[] = [];
+    let turns = 0;
+    const run = async (placed: unknown) => {
+      const api = loadFunctions(pipeline, ['runWorker'], {
+        move: noop, holdLease: noop, resetLane: noop, attemptCount: () => 0, recordAttempt: () => 1,
+        placeWork: () => placed,
+        recordCodedBy: (_c: unknown, _n: number, maker: string) => events.push(`coded-by ${maker}`),
+        clearCodedBy: () => events.push('clear'),
+        runCode: async () => {
+          events.push('code');
+          turns += 1;
+          return { verdict: 'coded', reason: 'pushed', branch: 'fix/x-1', sha: `s${turns}`, gated: `s${turns}`, handoff: 'h', touches: ['code'] };
+        },
+        runProve: async () => ({ verdict: 'proved', reason: 'ok', pr: 9 }),
+      });
+      const ctx = { seats: { worker: {} }, knobs: { pointScale: [1], maxWorkerAttempts: 3 }, dryRun: true, log: noop } as never;
+      await api.runWorker(ctx, { number: 1, title: 't', labels: [] }, '/tmp', 2);
+    };
+    await run({ kind: 'code', brief: { kind: 'first' } });
+    expect(events).toEqual(['clear', 'coded-by openai', 'code']);
+    events.length = 0;
+    // Continuing a branch an earlier coder pushed keeps that coder's record beside this one.
+    await run({ kind: 'code', brief: { kind: 'continue', branch: 'fix/x-1', text: 'never announced' } });
+    expect(events).toEqual(['coded-by openai', 'code']);
   });
   it("a catch-up on work an earlier run coded keeps that coder's maker, not this run's worker's", async () => {
     const bodies: string[] = [];

@@ -34,6 +34,11 @@ export type Node = Issue & {
   closedAt: string | null;
   subIssues: number[];
   comments: Comment[];
+  /**
+   * Comments the GraphQL read listed and the REST listing did not yet: without a REST id they hold
+   * no claim or record, but their text is still the issue's history, which provenance reads.
+   */
+  unreconciled?: Array<{ author: string; body: string }>;
   bodyHash: string;
   /** The newest valid record on this issue's thread, by the bot. */
   record: Record | null;
@@ -227,10 +232,12 @@ function isPullRequest(raw: RawView): boolean {
 export function toNode(raw: RawView, rest: RawRestComment[], botLogin: string, log: (m: string) => void = () => {}): Node {
   const byNodeId = new Map(rest.map((c) => [c.node_id, c]));
   const comments: Comment[] = [];
+  const unreconciled: Array<{ author: string; body: string }> = [];
   for (const c of raw.comments) {
     const match = byNodeId.get(c.id);
     if (!match) {
-      log(`  #${raw.number}  comment ${c.id} seen by GraphQL only; dropped until the next read`);
+      log(`  #${raw.number}  comment ${c.id} seen by GraphQL only; held as unreconciled until the next read`);
+      unreconciled.push({ author: c.author?.login ?? 'ghost', body: c.body });
       continue;
     }
     comments.push({ id: c.id, databaseId: match.id, author: c.author?.login ?? match.user?.login ?? 'ghost', body: c.body, createdAt: c.createdAt });
@@ -258,6 +265,7 @@ export function toNode(raw: RawView, rest: RawRestComment[], botLogin: string, l
     comments,
     bodyHash: hashText(raw.body ?? ''),
     record: null,
+    ...(unreconciled.length > 0 ? { unreconciled } : {}),
   };
   if (isPullRequest(raw)) node.pullRequest = raw.state === 'MERGED' ? 'merged' : raw.state === 'CLOSED' ? 'closed' : 'open';
   node.record = latestRecord(node, botLogin, log);

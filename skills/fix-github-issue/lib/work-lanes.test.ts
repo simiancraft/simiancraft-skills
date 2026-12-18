@@ -124,6 +124,15 @@ describe('the Work markers', () => {
     expect(provenanceRefusal(null, BOT, 'fix/x-1', 'openai')).toBe('its issue cannot be read, so who coded it is unknown');
   });
 
+  it('refuses a reviewer whose maker coded work never announced, or announced in a comment the REST listing lags on', () => {
+    // A coder that pushed and died before announcing left only the label written before its turn.
+    const unannounced = { labels: [{ name: 'loop/coded-by: anthropic' }, { name: 'loop/coded-by: openai' }], comments: [] };
+    expect(provenanceRefusal(unannounced, BOT, 'fix/x-1', 'anthropic')).toBe("a model from anthropic took a coding turn on it (its issue's loop/coded-by labels record it)");
+    expect(provenanceRefusal(unannounced, BOT, 'fix/x-1', 'google')).toBeNull();
+    const lagging = { comments: [], unreconciled: [{ author: BOT, body: codedComment('run-1', { branch: 'fix/x-1', sha: 'a'.repeat(40), gated: 'a'.repeat(40), touches: [], maker: 'anthropic' }, 'h') }] };
+    expect(provenanceRefusal(lagging, BOT, 'fix/x-1', 'anthropic')).toBe('it holds work coded by a model from anthropic (its loop-step markers record it)');
+  });
+
   it('refuses a field that would break the marker apart', () => {
     expect(() => codedComment('run-1', { branch: 'fix/x 1', sha: 'a', gated: 'a', touches: [], maker: 'openai' }, 'h')).toThrow(/one token/);
   });

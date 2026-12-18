@@ -11,6 +11,7 @@
  */
 
 import { parseMarker } from '../../carve-github-issue/lib/tree.ts';
+import { codedByMakers } from './labels.ts';
 
 export type Touch = 'code' | 'data' | 'migration' | 'stored-string' | 'ci';
 
@@ -71,14 +72,20 @@ export function coderMakers(comments: Array<{ author: string; body: string }>, b
   return [...makers];
 }
 
+type ProvenanceNode = { labels?: Array<{ name: string }>; comments?: Array<{ author: string; body: string }>; unreconciled?: Array<{ author: string; body: string }> };
+
 /**
  * Why a reviewer from `reviewerMaker` may not review the pull request whose head is `headBranch`,
- * or null when it may. The issue's thread is the one record of who coded that branch, so an issue
- * that cannot be read is refused, never taken as clean.
+ * or null when it may. Two records name the coders: the issue's `loop/coded-by` labels, written
+ * before each coding turn, so a push its coder never announced is covered; and the `coded` markers
+ * on the head branch, unreconciled comments included. An issue that cannot be read is refused,
+ * never taken as clean.
  */
-export function provenanceRefusal(node: { comments?: Array<{ author: string; body: string }> } | null, botLogin: string, headBranch: string, reviewerMaker: string): string | null {
+export function provenanceRefusal(node: ProvenanceNode | null, botLogin: string, headBranch: string, reviewerMaker: string): string | null {
   if (!node) return 'its issue cannot be read, so who coded it is unknown';
-  if (coderMakers(node.comments ?? [], botLogin, headBranch).includes(reviewerMaker)) return `it holds work coded by a model from ${reviewerMaker} (its loop-step markers record it)`;
+  if (codedByMakers(node.labels ?? []).includes(reviewerMaker)) return `a model from ${reviewerMaker} took a coding turn on it (its issue's loop/coded-by labels record it)`;
+  const thread = [...(node.comments ?? []), ...(node.unreconciled ?? [])];
+  if (coderMakers(thread, botLogin, headBranch).includes(reviewerMaker)) return `it holds work coded by a model from ${reviewerMaker} (its loop-step markers record it)`;
   return null;
 }
 
