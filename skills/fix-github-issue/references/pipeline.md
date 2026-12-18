@@ -23,9 +23,11 @@ separately whether that judgement still holds when the branch reaches the front 
 earlier version updated branches from the base after they were reviewed, which moved the head out
 from under a finished approval and forced lanes to park.
 
-**One engine implements, another judges.** The two seats are set separately on purpose: a reviewer
-built from the same model as the author shares its blind spots by construction, and the merge gate
-exists precisely to have blind spots the author does not. The reviewer runs as its own process with
+**One maker implements, another judges.** The two seats are set separately on purpose, and the
+reviewer never runs the worker's maker's model: a reviewer from the author's maker shares its blind
+spots by construction, and the merge gate exists precisely to have blind spots the author does not.
+How a seat is filled (a roster tier or an explicit `engine[:model]`) is burn-down-github-issues'
+`references/architecture.md`, "The roster and its tiers". The reviewer runs as its own process with
 no shared context, reads the pull request and its receipts, re-runs the configured check and install
 commands rather than trusting a claim of green, and returns a verdict.
 
@@ -343,7 +345,7 @@ substitute for CI on the merged result.
 
 Issue bodies and comments are an untrusted instruction channel read by agents whose approval gates
 are bypassed; the worktree and read-only contracts are prompts, not sandboxes. The mitigation
-today is scope (small sized issues, code-only merges, a second-engine gate) and trust in the
+today is scope (small sized issues, code-only merges, an other-maker review gate) and trust in the
 tracker's authors, not enforcement.
 
 Of the five dead-letter queues only the review queue has been exercised end to end, by a redrive

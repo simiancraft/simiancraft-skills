@@ -17,17 +17,17 @@ import { type ProveBrief, runProve } from '../../prove-github-issue/lib/prove.ts
 import { claim, keepClaimed, LeaseLostError, leaseLost, liveGate, trackerIo } from '../../carve-github-issue/lib/claims.ts';
 import { children, killAgent, killAgentsOn, readResult, renderPrompt, runAgent, SETSID } from './agent.ts';
 import type { Blocker } from './blockers.ts';
-import type { Context } from './context.ts';
+import { type Context, pipelineSeat } from './context.ts';
 import { CONFIRMATION_FILE } from './control-files.ts';
-import { assertDistinctEngines, type Seat } from './engines.ts';
+import { assertDistinctMakers, type Seat, seatLabel, seatMaker } from './engines.ts';
 import { followBase } from './follow-base.ts';
-import { attemptCount, ceilingFor, closeIssue, type DlqPhase, ensureLabel, parkIssue, recordAttempt, recordReview, reviewCount, sendToDlq } from './labels.ts';
+import { attemptCount, ceilingFor, closeIssue, type DlqPhase, ensureLabel, parkIssue, recordAttempt, recordCodedBy, recordReview, reviewCount, sendToDlq } from './labels.ts';
 import { clearSizeLabels, weighHold } from './panel.ts';
 import { dirtyPaths, inFlight, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeFor } from './lane.ts';
 import { finishDespiteStop, isFinishing, isStopping, mutate, RunStopping, sh, stoppableSleep, yieldToStop } from './shell.ts';
 import { boundaryWaived } from './land.ts';
 import { behindBase, behindBeyondNoise, fetchBase, MAX_BASE_REFRESHES, matchesPath, staleAgainstBase } from './staleness.ts';
-import { codedComment, latestStep, type Touch, unprovedComment } from './work-markers.ts';
+import { codedComment, latestStep, provenanceRefusal, type Touch, unprovedComment } from './work-markers.ts';
 import { loopNote } from './note.ts';
 
 /**
@@ -180,7 +180,8 @@ async function runWorker(
 
   let code: CodeBrief | null = null;
   let proof: ProveBrief | null = null;
-  let coded: { branch: string; gated: string; touches: Touch[] } | null = null;
+  // `maker` is who coded the work being proved, when known: this run's worker once it codes.
+  let coded: { branch: string; gated: string; touches: Touch[]; maker?: string } | null = null;
   let note: string | undefined;
   if (proveOnly && feedback) {
     // Nothing is known about which commit was gated, so the prover gates the head it proves.
@@ -202,11 +203,21 @@ async function runWorker(
     } else code = placed.brief;
   }
 
+  // Every turn on the worker seat can leave a commit, a prover's too: its verdict is then refused,
+  // but recovery can still publish the commit. So the seat's maker is recorded before its first
+  // turn of this run, coding or proving, and work never announced still names its maker.
+  let recorded = false;
+  const recordTurn = () => {
+    if (!recorded) recordCodedBy(ctx, issue.number, seatMaker(pipelineSeat(ctx, 'worker')));
+    recorded = true;
+  };
+
   // At most the attempts the issue has left: every refused proof spends one and codes again.
   for (;;) {
     if (code) {
       const revision = code.kind === 'revision';
       move(ctx, issue, revision ? 'D4' : 'D1', code.kind === 'unproved' ? 'the proof was refused; coding again with what it could not show' : note);
+      recordTurn();
       // Only a first attempt may be reset on a retry: every other kind holds a branch someone already read.
       const c = await runCode(ctx, issue, cwd, maxPoints, code, code.kind === 'first' ? () => resetLane(ctx, issue.number, cwd) : undefined);
       holdLease(ctx, issue.number, 'settle the coder');
@@ -215,10 +226,10 @@ async function runWorker(
         // The escapes are the same words either seat may say, with the pull request a revision holds.
         return { issue: issue.number, verdict: c.verdict, reason: c.reason, points: c.points, closeComment: c.closeComment, answer: c.answer, pr: feedback?.pr, branch: c.branch, touches: c.touches };
       }
-      coded = { branch: c.branch ?? '', gated: c.gated ?? '', touches: c.touches ?? [] };
+      coded = { branch: c.branch ?? '', gated: c.gated ?? '', touches: c.touches ?? [], maker: seatMaker(pipelineSeat(ctx, 'worker')) };
       // The push is the fact; the announcement is what the next run, on any machine, reads.
       if (!ctx.dryRun) {
-        mutate(ctx, `announce #${issue.number} coded at ${String(c.sha).slice(0, 12)}`, ['gh', 'issue', 'comment', String(issue.number), '--body', codedComment(ctx.runId, { branch: coded.branch, sha: c.sha ?? '', gated: coded.gated, touches: coded.touches }, c.handoff ?? '')]);
+        mutate(ctx, `announce #${issue.number} coded at ${String(c.sha).slice(0, 12)}`, ['gh', 'issue', 'comment', String(issue.number), '--body', codedComment(ctx.runId, { branch: coded.branch, sha: c.sha ?? '', gated: coded.gated, touches: coded.touches, maker: coded.maker }, c.handoff ?? '')]);
       }
       proof = { kind: 'handoff', text: c.handoff ?? '' };
       note = `coded at ${String(c.sha).slice(0, 12)}; proving on a fresh seat`;
@@ -233,11 +244,13 @@ async function runWorker(
     }
     // The catch-up pushed a merge, so the announcement must name the new head: placement proves only
     // an announced head, and a prover killed after this seam must be proved again, not coded again.
+    // A merge is no coding turn, so the announcement keeps the maker of whoever coded the work.
     if (seam === 'caught-up' && proof.kind === 'handoff') {
       const head = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
-      mutate(ctx, `announce #${issue.number} coded at ${head.slice(0, 12)} after catching up`, ['gh', 'issue', 'comment', String(issue.number), '--body', codedComment(ctx.runId, { branch: coded.branch, sha: head, gated: coded.gated, touches: coded.touches }, proof.text)]);
+      mutate(ctx, `announce #${issue.number} coded at ${head.slice(0, 12)} after catching up`, ['gh', 'issue', 'comment', String(issue.number), '--body', codedComment(ctx.runId, { branch: coded.branch, sha: head, gated: coded.gated, touches: coded.touches, maker: coded.maker }, proof.text)]);
     }
     move(ctx, issue, 'D2', note);
+    recordTurn();
     const p = await runProve(ctx, issue, cwd, coded, proof);
     holdLease(ctx, issue.number, 'settle the prover');
     if (p.verdict === 'not-run') return { issue: issue.number, verdict: 'not-run', reason: p.reason };
@@ -273,7 +286,7 @@ function laneBranch(ctx: Context, cwd: string): string {
 
 export type Placement =
   | { kind: 'code'; brief: CodeBrief }
-  | { kind: 'prove'; sha: string; handoff: string; coded: { branch: string; gated: string; touches: Touch[] } };
+  | { kind: 'prove'; sha: string; handoff: string; coded: { branch: string; gated: string; touches: Touch[]; maker?: string } };
 
 /**
  * Where a first attempt starts, read from facts on the remote and the tracker, never from a dead
@@ -311,7 +324,7 @@ export function placeWork(ctx: Context, issue: Issue, cwd: string, say: (message
   if (remoteHead !== step.sha) {
     return { kind: 'code', brief: { kind: 'continue', branch: step.branch, text: `It was announced coded at ${step.sha}, and has moved to ${remoteHead} since.` } };
   }
-  return { kind: 'prove', sha: step.sha, handoff: step.handoff, coded: { branch: step.branch, gated: step.gated, touches: step.touches } };
+  return { kind: 'prove', sha: step.sha, handoff: step.handoff, coded: { branch: step.branch, gated: step.gated, touches: step.touches, maker: step.maker } };
 }
 
 /** Checks the lane out on a branch at its remote head. */
@@ -354,10 +367,10 @@ async function seamCatchUp(ctx: Context, issue: Issue, cwd: string, say: (messag
   return 'conflict';
 }
 
-/** The second engine on a worker's close: the appraiser's confirmer for a close, its own prompt for a spike's answer. */
+/** Another maker's model on a worker's close: the appraiser's confirmer for a close, its own prompt for a spike's answer. */
 async function confirmWorkerClose(ctx: Context, issue: Issue, result: WorkerResult, say: (message: string) => void): Promise<{ agree: boolean; reason: string } | null> {
-  const confirmer = ctx.seats.confirmer ?? ctx.seats.reviewer;
-  move(ctx, issue, 'A3', `a second engine re-checks the worker's ${result.verdict}`);
+  const confirmer = ctx.seats.confirmer ?? pipelineSeat(ctx, 'reviewer');
+  move(ctx, issue, 'A3', `another maker's model re-checks the worker's ${result.verdict}`);
   if (result.verdict !== 'answered') {
     return confirmClose(ctx, issue, { verdict: result.verdict as 'already-fixed' | 'obsolete', reason: result.reason, closeComment: result.closeComment }, confirmer, say);
   }
@@ -380,10 +393,10 @@ async function confirmWorkerClose(ctx: Context, issue: Issue, result: WorkerResu
 /** Hands a leaf to a person with both opinions on the thread. */
 function parkWithBothOpinions(ctx: Context, issue: Issue, result: WorkerResult, confirmation: { reason: string }, say: (m: string) => void): FixOutcome {
   holdLease(ctx, issue.number, 'hand the issue to a person');
-  const body = `The worker judged this \`${result.verdict}\` (${result.reason}); the second engine disagreed: ${confirmation.reason}. A person decides.`;
+  const body = `The worker judged this \`${result.verdict}\` (${result.reason}); another maker's model disagreed: ${confirmation.reason}. A person decides.`;
   mutate(ctx, `comment on #${issue.number}`, ['gh', 'issue', 'comment', String(issue.number), '--body', loopNote(body)]);
   mutate(ctx, `label #${issue.number} needs-human`, ['gh', 'issue', 'edit', String(issue.number), '--add-label', 'needs-human']);
-  say('the second engine disputed the close; handed to a person');
+  say("another maker's model disputed the close; handed to a person");
   move(ctx, issue, 'H2', `close disputed: ${confirmation.reason}`.slice(0, 120));
   return { outcome: 'handed-off', reason: `close disputed: ${confirmation.reason}` };
 }
@@ -401,7 +414,7 @@ async function runReviewer(
     ROUND: String(round),
     MAX_ROUNDS: String(ctx.knobs.maxReviewRounds),
   });
-  const { exitCode } = await runAgent(ctx, 'reviewer', issue, cwd, ctx.seats.reviewer, prompt);
+  const { exitCode } = await runAgent(ctx, 'reviewer', issue, cwd, pipelineSeat(ctx, 'reviewer'), prompt);
   holdLease(ctx, issue, 'settle the reviewer');
   // A verdict from a process that failed is not a verdict; treating it as one is how a crashed
   // reviewer's parting words could approve a merge.
@@ -904,6 +917,19 @@ async function review(
     return { dlq: 'work', reason: `The worker left uncommitted changes in its worktree (${dirty.slice(0, 5).join(', ')}), so a review would judge code that is not in pull request #${pr}.` };
   }
 
+  // The startup check holds the reviewer to this run's worker, but the pull request may hold work an
+  // earlier run coded on a roster since changed; the markers on its head branch, named as GitHub
+  // names it, record every maker that coded it.
+  if (!ctx.dryRun) {
+    const reviewer = pipelineSeat(ctx, 'reviewer');
+    const { headRefName } = JSON.parse(sh(ctx, ['gh', 'pr', 'view', String(pr), '--json', 'headRefName'])) as { headRefName: string };
+    const refusal = provenanceRefusal(trackerIo(ctx).view(issue.number), ctx.botLogin, headRefName, seatMaker(reviewer));
+    if (refusal) {
+      say(`not reviewed by ${seatLabel(reviewer)}: ${refusal}`);
+      return { dlq: 'review', reason: `Pull request #${pr} is not reviewed by ${seatLabel(reviewer)} (${seatMaker(reviewer)}): ${refusal}. A review needs a model of another maker than every coder's; redrive it with such a reviewer.` };
+    }
+  }
+
   const reviewedSha = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
   move(ctx, issue, 'E2', `round ${round}, PR #${pr} at ${reviewedSha.slice(0, 10)}`);
   const verdict = await runReviewer(ctx, issue.number, pr, cwd, round);
@@ -1303,7 +1329,7 @@ async function settleTerminalVerdict(ctx: Context, issue: Issue, result: WorkerR
       // A question the worker raised is weighed by a decision panel first, when one can sit; one it
       // settles goes back to be appraised with the receipt as its ruling, and holds nobody up.
       if (result.verdict === 'needs-decision') {
-        const weighed = await weighHold(ctx, { issue: issue.number, title: issue.title, question: result.reason, raiser: ctx.seats.worker });
+        const weighed = await weighHold(ctx, { issue: issue.number, title: issue.title, question: result.reason, raiser: pipelineSeat(ctx, 'worker') });
         if (weighed.kind === 'unavailable') say(`no decision panel (${weighed.why}); held for a person`);
         if (weighed.kind === 'proceed') {
           clearSizeLabels(ctx, issue.number);
@@ -1609,7 +1635,8 @@ export async function fixIssue(
   const maxPoints = ceilingFor((issue.labels ?? []).map((l) => l.name), labelPoints(issue.labels ?? []), options.maxPoints ?? DEFAULT_MAX_POINTS);
   const ceiling = options.ceiling ?? maxPoints;
   if (options.confirmer) ctx.seats.confirmer = options.confirmer;
-  assertDistinctEngines(ctx.seats.worker, ctx.seats.confirmer ?? ctx.seats.reviewer, 'worker and confirmer');
+  assertDistinctMakers(pipelineSeat(ctx, 'worker'), pipelineSeat(ctx, 'reviewer'), 'worker and reviewer');
+  assertDistinctMakers(pipelineSeat(ctx, 'worker'), ctx.seats.confirmer ?? pipelineSeat(ctx, 'reviewer'), 'worker and confirmer');
 
   // The live gate, then the claim, then the lane: nothing is created for an issue this run may not work.
   const io = trackerIo(ctx);
@@ -1806,7 +1833,8 @@ export async function redriveIssue(
   const maxPoints = ceilingFor((issue.labels ?? []).map((l) => l.name), labelPoints(issue.labels ?? []), options.maxPoints ?? DEFAULT_MAX_POINTS);
   const ceiling = options.ceiling ?? maxPoints;
   if (options.confirmer) ctx.seats.confirmer = options.confirmer;
-  assertDistinctEngines(ctx.seats.worker, ctx.seats.confirmer ?? ctx.seats.reviewer, 'worker and confirmer');
+  assertDistinctMakers(pipelineSeat(ctx, 'worker'), pipelineSeat(ctx, 'reviewer'), 'worker and reviewer');
+  assertDistinctMakers(pipelineSeat(ctx, 'worker'), ctx.seats.confirmer ?? pipelineSeat(ctx, 'reviewer'), 'worker and confirmer');
 
   const io = trackerIo(ctx);
   const gate = liveGate(ctx, io, issue.number, ceiling);

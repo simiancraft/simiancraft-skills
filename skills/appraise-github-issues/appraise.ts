@@ -4,7 +4,7 @@
  * One read-only agent turn per issue answers two questions, is it still real and how big is it,
  * and the answer lands on the issue as a `size: N` label, a `needs-decision` or `needs-human`
  * label with the question stated, or a close with a re-checkable receipt. A close is confirmed by
- * a second engine before it is made. This file is the command; the library it drives is in `lib/`,
+ * another maker's model before it is made. This file is the command; the library it drives is in `lib/`,
  * and another driver (the issue burndown) calls `appraiseIssue` directly.
  *
  * This file is shared: it ships with the skill and is not copied into a repository. Everything
@@ -18,7 +18,7 @@
  *   bun run <skill-dir>/appraise.ts --include-sized       # re-judge issues that already carry a size
  *   bun run <skill-dir>/appraise.ts --every <minutes>     # a heartbeat: appraise whatever is new, on a cadence you choose
  *   bun run <skill-dir>/appraise.ts --no-confirm          # close on the appraiser's word alone
- *   bun run <skill-dir>/appraise.ts --appraiser codex:gpt-5.6-sol --confirmer claude:claude-opus-5
+ *   bun run <skill-dir>/appraise.ts --appraiser codex --confirmer tier:workhorse
  *   bun run <skill-dir>/appraise.ts --callbacks <dir>     # where a producer's on-size-<N> callbacks live
  */
 
@@ -28,7 +28,8 @@ import { fileURLToPath } from 'node:url';
 import { enrichBlockers } from '../fix-github-issue/lib/blockers.ts';
 import { invokeRootFrom, loadProjectConfig, PIPELINE_DEFAULTS, type PipelineKnobs, repoRootFrom } from '../fix-github-issue/lib/config.ts';
 import { createContext } from '../fix-github-issue/lib/context.ts';
-import { parseSeat, seatLabel } from '../fix-github-issue/lib/engines.ts';
+import { type Seat, seatLabel } from '../fix-github-issue/lib/engines.ts';
+import { parseRoster, resolveSeats } from '../fix-github-issue/lib/roster.ts';
 import { claimLock } from '../fix-github-issue/lib/lane.ts';
 import { ensureLabels } from '../fix-github-issue/lib/labels.ts';
 import type { Issue } from '../fix-github-issue/lib/pipeline.ts';
@@ -70,7 +71,7 @@ Run it from inside the target repository. With no flags it starts a REAL pass ov
   --every <minutes>       a heartbeat: appraise whatever is new, on that cadence
   --no-confirm            close on the appraiser's word alone
   --appraiser, --confirmer, --callback-seat <seat>
-                          engine[:model] for that seat
+                          that seat: a roster tier (tier:<name>) or an explicit engine[:model]
   --callbacks <dir>       where a producer's on-size-<N> callbacks live
   --help, -h              print this and exit`;
 // Before anything else: an argument this command does not know must never fall through to a real run.
@@ -134,26 +135,34 @@ assertConfirmCloses(CONFIG.confirmCloses, CONFIG_FILE ?? 'appraise-github-issues
 const LIMIT = positive('limit', CONFIG.appraiseLimit);
 const AGE_DAYS = positive('age-days', CONFIG.ageDays);
 
-const SEATS = (() => {
+/**
+ * Each seat: the flag when given, the configured spec otherwise, resolved against the roster. The
+ * confirmer is seated, and checked against the appraiser, only when closes are confirmed. No worker
+ * or reviewer is seated: this command never runs the pipeline.
+ */
+const SEATING = (() => {
   try {
-    return {
-      appraiser: parseSeat(opt('appraiser') ?? CONFIG.seats.appraiser, '--appraiser'),
-      confirmer: parseSeat(opt('confirmer') ?? CONFIG.seats.confirmer, '--confirmer'),
-      callback: parseSeat(opt('callback-seat') ?? CONFIG.seats.callback, '--callback-seat'),
-    };
+    const confirmed = !(NO_CONFIRM || CONFIG.confirmCloses === false);
+    const { seats, picks } = resolveSeats(
+      [
+        { role: 'appraiser', spec: opt('appraiser') ?? CONFIG.seats.appraiser, source: '--appraiser' },
+        { role: 'callback', spec: opt('callback-seat') ?? CONFIG.seats.callback, source: '--callback-seat' },
+        ...(confirmed ? [{ role: 'confirmer', spec: opt('confirmer') ?? CONFIG.seats.confirmer, source: '--confirmer', checks: ['appraiser'] }] : []),
+      ],
+      parseRoster(CONFIG.roster, 'roster'),
+    );
+    return { picks, seats: seats as Record<'appraiser' | 'callback', Seat> & { confirmer?: Seat } };
   } catch (error) {
     console.error((error as Error).message);
     process.exit(1);
   }
 })();
+const SEATS = SEATING.seats;
 
 const ctx = createContext({
   project: CONFIG.project,
   knobs: { autoMerge: 'never', maxReviewRounds: 1, checksTimeoutMinutes: CONFIG.checksTimeoutMinutes, agentTimeoutMinutes: CONFIG.agentTimeoutMinutes, smokeTimeoutMinutes: CONFIG.smokeTimeoutMinutes, pointScale: CONFIG.pointScale },
-  seats: {
-    worker: parseSeat(CONFIG.seats.worker, 'seats.worker'),
-    reviewer: parseSeat(CONFIG.seats.reviewer, 'seats.reviewer'),
-  },
+  seats: {},
   repoRoot: REPO_ROOT,
   invokeRoot: INVOKE_ROOT,
   promptsDirs: [PROMPTS],
@@ -166,13 +175,9 @@ teeConsole(join(ctx.runDir, 'appraise.log'));
 step(`${ctx.project.name} appraise-github-issues`);
 log(`run pid ${process.pid} started ${new Date().toISOString()}`);
 log(`base ${ctx.project.baseBranch} | ${ALL_AGES ? 'all ages' : `last ${AGE_DAYS} days`} | ${INCLUDE_SIZED ? 'sized and unsized' : 'unsized only'} | config ${CONFIG_FILE}`);
-log(`appraiser ${seatLabel(SEATS.appraiser)} | confirmer ${seatLabel(SEATS.confirmer)} | closes ${NO_CONFIRM || CONFIG.confirmCloses === false ? 'on the appraiser alone' : 'confirmed by the second engine'}`);
+log(`seats: ${SEATING.picks.join(' | ')}`);
+log(`closes ${NO_CONFIRM || CONFIG.confirmCloses === false ? 'on the appraiser alone' : "confirmed by another maker's model"}`);
 log(`size callbacks: ${CALLBACKS_DIR}${dirExists(CALLBACKS_DIR) ? '' : ' (absent; none will run)'} | callback seat ${seatLabel(SEATS.callback)}`);
-// Refused before any issue is read: every appraisal would otherwise throw on its own.
-if (!(NO_CONFIRM || CONFIG.confirmCloses === false) && SEATS.appraiser.engine === SEATS.confirmer.engine) {
-  console.error(`appraiser and confirmer must be different engines; both are ${SEATS.appraiser.engine}. Pick another --confirmer, or pass --no-confirm.`);
-  process.exit(2);
-}
 if (DRY_RUN) log('DRY RUN: selection only; no lock, no agent, no GitHub mutation; only this log is written');
 
 /** A dry run stops at selection: it prints what a real run would appraise and touches nothing else. */

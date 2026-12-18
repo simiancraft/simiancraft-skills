@@ -20,7 +20,7 @@ import { LeaseLostError, trackerIo } from '../../carve-github-issue/lib/claims.t
 import { readResult, renderPrompt, runAgent } from './agent.ts';
 import type { Context } from './context.ts';
 import { PANEL_JUDGMENT_FILE, PANEL_QUESTIONS_FILE, PANEL_REVIEW_FILE } from './control-files.ts';
-import { ENGINES, isFixture, type Seat, seatLabel } from './engines.ts';
+import { isFixture, isInstalled, sameModel, type Seat, seatLabel, seatMaker } from './engines.ts';
 import { countOf, ensureLabel, recordCount } from './labels.ts';
 import { mutate, RunStopping } from './shell.ts';
 
@@ -98,33 +98,42 @@ export type HoldRequest = { issue: number; title: string; question: string; rais
 // Seats
 // ---------------------------------------------------------------------------
 
-function defaultReachable(seat: Seat): boolean {
-  if (isFixture(seat)) return true;
-  const command = ENGINES[seat.engine].command('.', '', seat.model)[0];
-  return Bun.which(command) !== null;
-}
-
 /**
- * The three seats: the raising seat's model, then the two candidates most different from it and
- * from each other. Different engines first, since an engine is the nearest thing to a vendor the
- * registry knows; then the adopter's order. Refuses a panel that cannot seat three distinct models
- * on at least two engines, which is when the hold goes to a person as it always did.
+ * The three seats: the raising seat's model and the pair of candidates most different from it and
+ * from each other. Pairs are weighed whole: most makers first, since models from one company share
+ * blind spots; then most seats in the raiser's tier, so a question is weighed at the depth of the
+ * step that raised it; then the adopter's order. A pair with a seat that may run a model already in
+ * the panel (`sameModel`: one seat, one model id through two CLIs, or a CLI's default beside one of
+ * its maker's pinned models) is not three opinions and is never seated. Refuses a panel that cannot
+ * seat three distinct models from at least two makers, which is when the hold goes to a person as
+ * it always did.
  */
-export function panelSeats(setup: PanelSetup, raiser: Seat, reachable: (seat: Seat) => boolean = defaultReachable): { ok: true; seats: Seat[] } | { ok: false; why: string } {
+export function panelSeats(setup: PanelSetup, raiser: Seat, reachable: (seat: Seat) => boolean = isInstalled): { ok: true; seats: Seat[] } | { ok: false; why: string } {
   if (!reachable(raiser)) return { ok: false, why: `the raising seat ${seatLabel(raiser)} cannot be run here` };
-  const seated = [raiser];
-  const taken = new Set([seatLabel(raiser)]);
-  const candidates = setup.seats.filter((seat) => !taken.has(seatLabel(seat)) && reachable(seat));
-  while (seated.length < PANEL_SIZE) {
-    const engines = new Set(seated.map((s) => s.engine));
-    const next = candidates.find((s) => !taken.has(seatLabel(s)) && !engines.has(s.engine)) ?? candidates.find((s) => !taken.has(seatLabel(s)));
-    if (!next) break;
-    seated.push(next);
-    taken.add(seatLabel(next));
+  const pool = setup.seats.filter((seat) => reachable(seat) && !sameModel(raiser, seat));
+  const inTier = (seat: Seat) => Number(raiser.tier !== undefined && seat.tier === raiser.tier);
+  let best: { pair: Seat[]; rank: number[] } | undefined;
+  let distinctPair = false;
+  for (const [i, a] of pool.entries()) {
+    for (const [j, b] of pool.entries()) {
+      if (j <= i || sameModel(a, b)) continue;
+      distinctPair = true;
+      const makers = new Set([raiser, a, b].map(seatMaker)).size;
+      if (makers < 2) continue;
+      // Higher wins at the first position that differs; earlier in the adopter's order is higher.
+      const rank = [makers, inTier(a) + inTier(b), -i, -j];
+      const k = best ? rank.findIndex((value, n) => value !== best?.rank[n]) : 0;
+      if (!best || (k >= 0 && (rank[k] as number) > (best.rank[k] as number))) best = { pair: [a, b], rank };
+    }
   }
-  if (seated.length < PANEL_SIZE) return { ok: false, why: `only ${seated.length} distinct models are reachable for a panel of ${PANEL_SIZE}` };
-  if (new Set(seated.map((s) => s.engine)).size < 2) return { ok: false, why: 'every reachable panel seat is on one engine' };
-  return { ok: true, seats: seated.map((seat) => ({ ...seat, effort: setup.effort })) };
+  if (!best) {
+    const reachableModels = distinctPair ? PANEL_SIZE : Math.min(pool.length, 1) + 1;
+    return { ok: false, why: reachableModels < PANEL_SIZE ? `only ${reachableModels} distinct models are reachable for a panel of ${PANEL_SIZE}` : 'every reachable panel seat comes from one maker' };
+  }
+  // Another maker's seat sits beside the raiser first; otherwise the adopter's order.
+  const differs = (seat: Seat) => Number(seatMaker(seat) !== seatMaker(raiser));
+  const pair = [...best.pair].sort((x, y) => differs(y) - differs(x));
+  return { ok: true, seats: [raiser, ...pair].map((seat) => ({ ...seat, effort: setup.effort })) };
 }
 
 // ---------------------------------------------------------------------------

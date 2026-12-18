@@ -6,7 +6,7 @@ of an explicit state machine, and polymorphic seats move the cards.
 ## Shape
 
 The state is the tracker, projected onto a board; the machine is `lib/machine.ts`; the seats are
-whatever engine a lane's prompt runs on. Eleven phases, thirty-seven lanes:
+whatever agent a lane's prompt runs on. Eleven phases, thirty-seven lanes:
 
 ```
 📏 Appraisal   A1 Inbox → A2 Appraising → A3 Confirming close
@@ -33,17 +33,94 @@ the dead letters it writes are written down. Appraisal is the sibling `appraise-
 skill and carving is `carve-github-issue`, both run in process. What is loop-shaped stays here:
 the board, the placement, the pool, and the run's own durable state.
 
-**One engine implements, another judges.** By default the worker runs on `codex exec` and the
-reviewer on `claude -p`; both are seats you can reassign. Splitting the engines is not a preference: a reviewer built from the same
-model as the author shares its blind spots by construction, and the merge gate exists precisely to
-have blind spots the author does not.
+**One maker implements, another judges.** A role that checks another role's work runs a model
+from a different maker than that role: the reviewer, the confirmer, and the walker check the
+worker; when closes are confirmed, the appraiser's are confirmed by another maker than the
+appraiser's, seated from the same confirmer spec; the carve confirmer checks the carver. This is not a preference: models from one company share blind spots whichever
+CLI runs them, and the merge gate exists precisely to have blind spots the author does not. The
+driver refuses to start when a seat would break the rule.
 
-Each role is a seat filled by an `engine:model` spec, resolved against the engine registry in
-`fix-github-issue/lib/engines.ts`. The configured defaults are overridable at invocation (one flag
-per seat: `--worker`, `--reviewer`, `--confirmer`, `--appraiser`, `--carver`, `--carve-confirmer`,
-and `--callback-seat`), so trying a new model is a flag rather than an edit, and supporting a new CLI is one
-registry entry rather than a refactor. The driver warns when worker and reviewer resolve to the
-same engine, because that configuration gives the merge gate the author's blind spots back.
+### The roster and its tiers
+
+Each role is a seat: `tier:<name>`, filled from the repository's roster, or an explicit
+`engine[:model]` resolved against the engine registry in `fix-github-issue/lib/engines.ts`. The
+roster is the pool of agents the repository can seat, each with the tier it belongs to:
+
+```ts
+roster: [
+  { seat: 'codex:<model>', tier: 'premium' },
+  { seat: 'claude:<model>', tier: 'premium' },
+  { seat: 'agy:<model>', tier: 'premium' },
+  { seat: 'claude:<model>', tier: 'workhorse' },
+  { seat: 'agy:<model>', tier: 'workhorse', effort: 'high' },
+  { seat: 'codex:<model>', tier: 'workhorse' },
+],
+seats: { worker: 'tier:premium', reviewer: 'tier:premium', appraiser: 'tier:workhorse', confirmer: 'tier:workhorse', ... },
+```
+
+- **Tiers are your labels for classes of capability.** The skills name no model version and no
+  tier but the default roster's `default`; the registry knows model families (`claude`, `gpt`,
+  `gemini`), never releases, so a new release is a roster edit. Roles that author or judge code at depth (worker,
+  reviewer, carver, carve confirmer) suit a stronger tier than triage and confirmation (appraiser,
+  callback, confirmer, walker); that judgement is yours. Unnamed, the carver takes the worker's spec
+  and the carve confirmer the confirmer's, so name both to keep the cut in the stronger tier.
+- **A `tier:` role takes the first agent in roster order** that is in the tier, whose CLI is on
+  `PATH`, and that the checking rule allows. Authors resolve first, and each checking role then
+  skips the makers of the work it checks. Roster order is your preference, so one config always
+  seats the same agents; the run log names each pick (`seats: worker codex:<model> (openai, tier
+  premium) | ...`).
+- **The confirmer's spec seats two confirmations, each held to its own author:** the worker's
+  closes and answers, never on the worker's maker, and, when closes are confirmed, the appraiser's,
+  never on the appraiser's (`appraisalConfirmer` in the run log). A tier fills each separately, so
+  two installed makers suffice; an explicit seat must suit both. A configured confirmer seats the
+  same confirmers in the loop and in the standalone fix and appraise commands; with none configured,
+  the loop takes its default seat and standalone fix the reviewer's spec, as each always has.
+- **An agent whose CLI is not installed is skipped,** so a maker joins where its CLI exists and the
+  loop runs as before where it does not. An explicit seat must be installed too. A role nobody can
+  fill stops the run before any work, naming the role and why. A command seats only the roles it
+  runs: the standalone appraise and carve commands seat no worker or reviewer, and the appraisal
+  confirmer is seated only when closes are confirmed.
+- **The maker is the model's, not the CLI's:** `agy` also runs Claude models. It is the `maker` a
+  roster entry declares (one word, in any case), else the model id's family (`claude`; `gpt`,
+  `o<n>`, or `codex`; `gemini`), else the engine's own maker. A bare CLI runs its own default model,
+  taken to be its maker's (agy's, Google's); if you set agy's own default to another maker's model,
+  pin the model in its roster entry instead. On a CLI that runs several makers' models, a model id
+  of no known family is refused until its roster entry declares the maker, rather than guessed. An
+  explicit seat the roster lists keeps the maker its entry declares and the effort of its first
+  entry; two entries for one seat cannot declare different makers, nor can a seat the loop hands
+  the knife contradict its entry; and no seat checks itself.
+- **A roster that changes between runs** cannot hand a reviewer its own maker's work. Two records
+  name the coders. Before a run's first coding or proving turn the issue gets a
+  `loop/coded-by: <maker>` label for the worker seat's maker (a prover's commit is refused, but
+  recovery can still publish it), so a push or commit whose author died before announcing it still
+  names its maker. The labels are never
+  cleared: whether earlier work is gone cannot be read reliably (a reused lane can hold an unpushed
+  commit, and several matching branches hide which one continues), so a review may be refused that
+  could have run. Every `coded` marker records the maker of the model that coded its
+  branch (a merge of the base keeps the maker of the work it merged onto). A review whose reviewer
+  shares the maker of any label, or of any marker on the pull request's head branch as GitHub names
+  it (comments only one of the tracker's two reads has listed included), stops as a review dead
+  letter instead of running; so does one whose issue cannot be read. Work coded before either
+  record existed names no maker, so it is judged against the current worker, as it was.
+- **The walker is seated only when a floor is configured;** without one it is neither resolved nor
+  checked.
+- **The decision panel** draws its candidates from `panel.seats` (tiers, expanded in roster order,
+  or explicit seats), else from every seat the run fills, then the rest of the roster. It weighs
+  each pair of candidates beside the raiser whole: no seat that may run a model already in the
+  panel (one seat twice, one model id through two CLIs, or a CLI's default beside a pinned model of
+  its maker), so three seats are three models; then most makers; then most seats in the raiser's
+  tier, so a question is weighed at the depth of the step that raised it; then roster order. Two
+  different ids for one model (a CLI's alias for another's id) still count as two models: the
+  registry knows families, not aliases, so list one id per model.
+- **Without a roster in config,** each CLI runs its own default model (`codex`, `claude`, then
+  `agy`) in one tier, `default`, and every seat is `tier:default`: codex authors and claude checks,
+  with no model id to go stale. A roster in config replaces this one, so give every role a tier it
+  has.
+
+Every seat is overridable at invocation, with a tier or an explicit spec (one flag per seat:
+`--worker`, `--reviewer`, `--confirmer`, `--appraiser`, `--carver`, `--carve-confirmer`,
+`--callback-seat`, and `--walker`), so trying a new model is a flag rather than an edit, and
+supporting a new CLI is one registry entry rather than a refactor.
 
 ## The skills this depends on
 
@@ -72,9 +149,10 @@ repository-shaped, can be set in the repository's `burn-down-github-issues.confi
 
 | Knob | Default | Meaning |
 |---|---|---|
-| `seats.appraiser` | `codex:gpt-5.6-sol` | Who sizes; override with `--appraiser engine[:model]` |
-| `seats.worker` | `codex:gpt-5.6-sol` | Who implements; override with `--worker engine[:model]` |
-| `seats.reviewer` | `claude:claude-opus-5` | Who judges; override with `--reviewer engine[:model]` |
+| `roster` | each CLI on its default model, tier `default` | The agents the seats are filled from; see "The roster and its tiers" |
+| `seats.appraiser` | `tier:default` | Who sizes; override with `--appraiser` |
+| `seats.worker` | `tier:default` | Who implements; override with `--worker` |
+| `seats.reviewer` | `tier:default` | Who judges, never the worker's maker; override with `--reviewer` |
 | `ageDays` | 30 | Only issues opened this recently |
 | `maxPoints` | 2 | Fibonacci points the loop will attempt |
 | `autoMerge` | `code-only` | Merge code; park anything touching data, a migration, a stored string, or CI |
@@ -182,7 +260,7 @@ size is that skill's callback ladder: the loop writes the size callbacks it ship
 beside `loop.ts`) into the adopter's callbacks directory on every start, and the appraiser looks
 one up per sized issue without knowing what it does. That is the seam for a skill that breaks an
 oversized issue apart. Sizing itself is the sibling skill; its prompts, verdicts,
-and the second-engine confirmer that must agree before a close are documented there. The loop adds
+and the other-maker confirmer that must agree before a close are documented there. The loop adds
 only selection of the unsized window and the board lines.
 
 The scale is whatever the config's `sizingScale` names (a wiki page, a doc in the repository),
@@ -303,7 +381,7 @@ human relabels the issue. The loop re-sizes only what carries no size at all.
 
 Issue bodies and comments are an untrusted instruction channel read by agents whose approval gates
 are bypassed; the worktree and read-only contracts are prompts, not sandboxes. The mitigation
-today is scope (small sized issues, code-only merges, a second-engine gate) and trust in the
+today is scope (small sized issues, code-only merges, an other-maker review gate) and trust in the
 tracker's authors, not enforcement.
 
 Of the five dead-letter queues only the review queue has been exercised end to end (a redrive

@@ -2,12 +2,12 @@
 name: fix-github-issue
 description: >-
   Turn one known GitHub issue into a merged pull request, headless: a coder and then a prover in
-  the issue's own git worktree, a pull request carrying the proof, an isolated second-engine reviewer, and a
+  the issue's own git worktree, a pull request carrying the proof, an isolated reviewer from another maker, and a
   serial pull master that checks import-closure staleness against the base before it merges. Use
   when the task is "fix issue N unattended", "run the fix pipeline on that issue", or when another
   loop needs a fix seat it can call. Requires a per-repository config at the target repo's root
-  (the pipeline refuses to start without one), the prove-work-on-github skill, and the codex and
-  claude CLIs for the default seats. Skip for an issue you are already fixing interactively, and
+  (the pipeline refuses to start without one), the prove-work-on-github skill, and the CLIs its
+  seats name (by default codex and claude). Skip for an issue you are already fixing interactively, and
   for issues that are product decisions rather than code.
 ---
 
@@ -51,8 +51,8 @@ From inside the target repository (any directory of it, including a worktree):
 bun run <this-skill-dir>/fix.ts --issue <n>
 bun run <this-skill-dir>/fix.ts --issue <n> --dry-run
 bun run <this-skill-dir>/fix.ts --issue <n> --max-points 8   # raise the size ceiling for this issue only
-bun run <this-skill-dir>/fix.ts --issue <n> --worker codex:gpt-5.6-sol --reviewer claude:claude-opus-5
-bun run <this-skill-dir>/fix.ts --issue <n> --confirmer claude:claude-opus-5   # the seat that re-checks a close the worker proposes
+bun run <this-skill-dir>/fix.ts --issue <n> --worker codex --reviewer tier:premium   # an engine[:model], or a roster tier
+bun run <this-skill-dir>/fix.ts --issue <n> --confirmer claude   # the seat that re-checks a close the worker proposes
 bun run <this-skill-dir>/fix.ts --issue <n> --redrive        # lift a park or a dead letter and continue the issue's pull request
 bun run <this-skill-dir>/fix.ts --issue <n> --land           # a person's go-ahead past the merge boundary for an approved pull request
 bun run <this-skill-dir>/fix.ts --issue <n> --resume-pr <pr> # continue that open pull request rather than open another
@@ -60,9 +60,11 @@ bun run <this-skill-dir>/fix.ts --issue <n> --resume-pr <pr> # continue that ope
 
 `<this-skill-dir>` is the filesystem path of this directory wherever the collection is checked out
 or installed; it is a path, not a skill name. `--worker`, `--reviewer`, and `--confirmer` take
-`engine[:model]` specs resolved against the engine registry in `lib/engines.ts`, and a flag beats
-the config for the run it is given on. Without `--confirmer` the confirmer is the config's, else the config's reviewer
-(`--reviewer` does not change it), and it must be a different engine from the worker. `--redrive`
+`tier:<name>`, filled from the config's roster, or an explicit `engine[:model]` resolved against the
+engine registry in `lib/engines.ts` (the roster: burn-down-github-issues'
+`references/architecture.md`), and a flag beats the config for the run it is given on. Without
+`--confirmer` the confirmer is the config's, else the config's reviewer (`--reviewer` does not
+change it). The reviewer and the confirmer never run the worker's maker's model. `--redrive`
 removes `loop/parked` and every `loop/dlq: <phase>` label, clears the review and attempt counters,
 counts the redrive as `loop/redrives: N`, and continues the newest open pull request that
 references the issue; `--resume-pr` names that pull request instead. `--land` is a person's
@@ -98,9 +100,9 @@ skill's
   `references/freshness-and-reproof.md`.
 - Bun, which runs `fix.ts`.
 - `gh` authenticated with push and merge rights on the target repository.
-- The CLIs the seats name (by default `codex` and `claude`), on `PATH`. Keep worker and reviewer on
-  different engines; a reviewer built from the same model as the author shares its blind spots by
-  construction.
+- The CLIs the roster and seats name (by default `codex` and `claude`, and `agy` where installed),
+  on `PATH`. The reviewer never runs the worker's maker's model; a reviewer from the author's maker
+  shares its blind spots by construction, so the driver refuses it.
 
 ## The ceiling, named
 

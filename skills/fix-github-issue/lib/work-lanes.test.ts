@@ -10,7 +10,7 @@ import { ENGINES } from './engines.ts';
 import { ciCommandFault, type ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
 import { placeWork } from './pipeline.ts';
-import { codedComment, latestStep, unprovedComment } from './work-markers.ts';
+import { codedComment, coderMakers, latestStep, provenanceRefusal, unprovedComment } from './work-markers.ts';
 
 /** A real remote and real lanes: whether a push happened is only a fact on disk. */
 let scratch: string;
@@ -83,20 +83,58 @@ const issue = (n: number) => ({ number: n, title: 't', createdAt: '2026-10-27T00
 
 describe('the Work markers', () => {
   it('round-trip a coded push and its hand-off, and the newest of two is the standing fact', () => {
-    const coded = codedComment('run-1', { branch: 'fix/x-1', sha: 'a'.repeat(40), gated: 'b'.repeat(40), touches: ['code', 'ci'] }, 'changed x; run the x test');
+    const coded = codedComment('run-1', { branch: 'fix/x-1', sha: 'a'.repeat(40), gated: 'b'.repeat(40), touches: ['code', 'ci'], maker: 'openai' }, 'changed x; run the x test');
     const step = latestStep([{ author: BOT, body: coded }], BOT);
-    expect(step).toEqual({ kind: 'coded', sha: 'a'.repeat(40), branch: 'fix/x-1', gated: 'b'.repeat(40), touches: ['code', 'ci'], handoff: 'changed x; run the x test' });
+    expect(step).toEqual({ kind: 'coded', sha: 'a'.repeat(40), branch: 'fix/x-1', gated: 'b'.repeat(40), touches: ['code', 'ci'], handoff: 'changed x; run the x test', maker: 'openai' });
     const refused = unprovedComment('run-1', 'fix/x-1', 'a'.repeat(40), 'the x test still fails on an empty list');
     expect(latestStep([{ author: BOT, body: coded }, { author: BOT, body: refused }], BOT)).toEqual({ kind: 'unproved', sha: 'a'.repeat(40), branch: 'fix/x-1', brief: 'the x test still fails on an empty list' });
   });
 
   it("trusts only the bot's markers: a person pasting one moves nothing", () => {
-    const coded = codedComment('run-1', { branch: 'fix/x-1', sha: 'a'.repeat(40), gated: 'a'.repeat(40), touches: [] }, 'h');
+    const coded = codedComment('run-1', { branch: 'fix/x-1', sha: 'a'.repeat(40), gated: 'a'.repeat(40), touches: [], maker: 'openai' }, 'h');
     expect(latestStep([{ author: 'someone', body: coded }], BOT)).toBeNull();
   });
 
+  it("names every maker that coded a branch, across runs, from the bot's markers only", () => {
+    const by = (run: string, branch: string, maker: string) => codedComment(run, { branch, sha: 'a'.repeat(40), gated: 'a'.repeat(40), touches: [], maker }, 'h');
+    // Written before makers were recorded: its coder is unknown, so it names no maker.
+    const older = `<!-- loop-step coded run=run-0 branch=fix/x-1 sha=${'a'.repeat(40)} gated=${'a'.repeat(40)} touches=code -->\nCoded.\n\nh`;
+    const comments = [
+      { author: BOT, body: older },
+      { author: BOT, body: by('run-1', 'fix/x-1', 'anthropic') },
+      { author: BOT, body: by('run-2', 'fix/x-1', 'openai') },
+      { author: BOT, body: by('run-2', 'fix/y-2', 'google') },
+      { author: 'someone', body: by('run-3', 'fix/x-1', 'google') },
+    ];
+    expect(coderMakers(comments, BOT, 'fix/x-1').sort()).toEqual(['anthropic', 'openai']);
+    expect(coderMakers(comments, BOT, 'fix/z-3')).toEqual([]);
+  });
+
+  it('writes no maker for a catch-up whose coder is unknown, and refuses a review it cannot clear', () => {
+    const unknown = codedComment('run-4', { branch: 'fix/x-1', sha: 'b'.repeat(40), gated: 'b'.repeat(40), touches: [] }, 'h');
+    expect(unknown).not.toContain('maker=');
+    const step = latestStep([{ author: BOT, body: unknown }], BOT);
+    expect(step?.kind).toBe('coded');
+    expect(step?.kind === 'coded' && step.maker).toBeUndefined();
+    const thread = { comments: [{ author: BOT, body: codedComment('run-1', { branch: 'fix/x-1', sha: 'a'.repeat(40), gated: 'a'.repeat(40), touches: [], maker: 'anthropic' }, 'h') }] };
+    expect(provenanceRefusal(thread, BOT, 'fix/x-1', 'anthropic')).toBe('it holds work coded by a model from anthropic (its loop-step markers record it)');
+    expect(provenanceRefusal(thread, BOT, 'fix/x-1', 'openai')).toBeNull();
+    // Only markers on the head branch count; the caller passes the pull request's, as GitHub names it.
+    expect(provenanceRefusal(thread, BOT, 'fix/other-1', 'anthropic')).toBeNull();
+    expect(provenanceRefusal(null, BOT, 'fix/x-1', 'openai')).toBe('its issue cannot be read, so who coded it is unknown');
+  });
+
+  it('refuses a reviewer whose maker coded work never announced, or announced in a comment the REST listing lags on', () => {
+    // A coder that pushed and died before announcing left only the label written before its turn.
+    const unannounced = { labels: [{ name: 'loop/coded-by: anthropic' }, { name: 'loop/coded-by: openai' }], comments: [] };
+    expect(provenanceRefusal(unannounced, BOT, 'fix/x-1', 'anthropic')).toBe("a model from anthropic took a coding turn on it (its issue's loop/coded-by labels record it)");
+    expect(provenanceRefusal(unannounced, BOT, 'fix/x-1', 'google')).toBeNull();
+    const lagging = { comments: [], unreconciled: [{ author: BOT, body: codedComment('run-1', { branch: 'fix/x-1', sha: 'a'.repeat(40), gated: 'a'.repeat(40), touches: [], maker: 'anthropic' }, 'h') }] };
+    expect(provenanceRefusal(lagging, BOT, 'fix/x-1', 'anthropic')).toBe('it holds work coded by a model from anthropic (its loop-step markers record it)');
+  });
+
   it('refuses a field that would break the marker apart', () => {
-    expect(() => codedComment('run-1', { branch: 'fix/x 1', sha: 'a', gated: 'a', touches: [] }, 'h')).toThrow(/one token/);
+    expect(() => codedComment('run-1', { branch: 'fix/x 1', sha: 'a', gated: 'a', touches: [], maker: 'openai' }, 'h')).toThrow(/one token/);
   });
 });
 
@@ -111,7 +149,7 @@ describe('where a first attempt starts, read from the remote and the tracker', (
     const sha = code(dir, 'fix/eleven-11');
     const fresh = lane(110);
     const io = new FakeTracker(BOT, [fakeIssue(11)]);
-    io.comment(11, BOT, codedComment('run-1', { branch: 'fix/eleven-11', sha, gated: sha, touches: ['code'] }, 'changed eleven'));
+    io.comment(11, BOT, codedComment('run-1', { branch: 'fix/eleven-11', sha, gated: sha, touches: ['code'], maker: 'openai' }, 'changed eleven'));
     const placed = placeWork(context(io, 'unused'), issue(11), fresh, () => {});
     expect(placed).toEqual({ kind: 'prove', sha, handoff: 'changed eleven', coded: { branch: 'fix/eleven-11', gated: sha, touches: ['code'] } });
     // The lane is switched onto the announced branch, at the announced commit.
@@ -123,7 +161,7 @@ describe('where a first attempt starts, read from the remote and the tracker', (
     const dir = lane(12);
     const sha = code(dir, 'fix/twelve-12');
     const io = new FakeTracker(BOT, [fakeIssue(12)]);
-    io.comment(12, BOT, codedComment('run-1', { branch: 'fix/twelve-12', sha, gated: sha, touches: [] }, 'h'));
+    io.comment(12, BOT, codedComment('run-1', { branch: 'fix/twelve-12', sha, gated: sha, touches: [], maker: 'openai' }, 'h'));
     io.comment(12, BOT, unprovedComment('run-1', 'fix/twelve-12', sha, 'an empty list still throws'));
     const placed = placeWork(context(io, 'unused'), issue(12), lane(120), () => {});
     expect(placed).toEqual({ kind: 'code', brief: { kind: 'unproved', branch: 'fix/twelve-12', text: 'an empty list still throws' } });
@@ -137,7 +175,7 @@ describe('where a first attempt starts, read from the remote and the tracker', (
     git(dir, 'commit', '-q', '-m', 'wip');
     git(dir, 'push', '-q', 'origin', 'HEAD:refs/heads/fix/thirteen-13');
     const io = new FakeTracker(BOT, [fakeIssue(13)]);
-    io.comment(13, BOT, codedComment('run-1', { branch: 'fix/thirteen-13', sha: announced, gated: announced, touches: [] }, 'h'));
+    io.comment(13, BOT, codedComment('run-1', { branch: 'fix/thirteen-13', sha: announced, gated: announced, touches: [], maker: 'openai' }, 'h'));
     const placed = placeWork(context(io, 'unused'), issue(13), lane(130), () => {});
     expect(placed.kind).toBe('code');
     expect(placed.kind === 'code' && placed.brief.kind).toBe('continue');
@@ -145,7 +183,7 @@ describe('where a first attempt starts, read from the remote and the tracker', (
 
   it('starts from the base when the announced branch is gone from the remote', () => {
     const io = new FakeTracker(BOT, [fakeIssue(14)]);
-    io.comment(14, BOT, codedComment('run-1', { branch: 'fix/never-pushed-14', sha: base, gated: base, touches: [] }, 'h'));
+    io.comment(14, BOT, codedComment('run-1', { branch: 'fix/never-pushed-14', sha: base, gated: base, touches: [], maker: 'openai' }, 'h'));
     expect(placeWork(context(io, 'unused'), issue(14), lane(14), () => {})).toEqual({ kind: 'code', brief: { kind: 'first' } });
   });
 });
@@ -165,7 +203,7 @@ describe('placement finds the work a dead coder left, and ignores what already l
     const sha = code(dir, 'fix/sixteen-16');
     git(dir, 'push', '-q', 'origin', 'HEAD:refs/heads/main');
     const io = new FakeTracker(BOT, [fakeIssue(16)]);
-    io.comment(16, BOT, codedComment('run-1', { branch: 'fix/sixteen-16', sha, gated: sha, touches: [] }, 'h'));
+    io.comment(16, BOT, codedComment('run-1', { branch: 'fix/sixteen-16', sha, gated: sha, touches: [], maker: 'openai' }, 'h'));
     expect(placeWork(context(io, 'unused'), issue(16), lane(160), () => {})).toEqual({ kind: 'code', brief: { kind: 'first' } });
   });
 
@@ -177,8 +215,8 @@ describe('placement finds the work a dead coder left, and ignores what already l
     git(dir, 'push', '-q', 'origin', 'HEAD:refs/heads/fix/seventeen-17');
     const merged = git(dir, 'rev-parse', 'HEAD');
     const io = new FakeTracker(BOT, [fakeIssue(17)]);
-    io.comment(17, BOT, codedComment('run-1', { branch: 'fix/seventeen-17', sha: coded, gated: coded, touches: [] }, 'h'));
-    io.comment(17, BOT, codedComment('run-1', { branch: 'fix/seventeen-17', sha: merged, gated: coded, touches: [] }, 'h'));
+    io.comment(17, BOT, codedComment('run-1', { branch: 'fix/seventeen-17', sha: coded, gated: coded, touches: [], maker: 'openai' }, 'h'));
+    io.comment(17, BOT, codedComment('run-1', { branch: 'fix/seventeen-17', sha: merged, gated: coded, touches: [], maker: 'openai' }, 'h'));
     expect(placeWork(context(io, 'unused'), issue(17), lane(170), () => {})).toMatchObject({ kind: 'prove', sha: merged, coded: { gated: coded } });
   });
 });

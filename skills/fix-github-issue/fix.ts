@@ -11,7 +11,7 @@
  *
  *   bun run <skill-dir>/fix.ts --issue <n>
  *   bun run <skill-dir>/fix.ts --issue <n> --dry-run
- *   bun run <skill-dir>/fix.ts --issue <n> --worker codex:gpt-5.6-sol --reviewer claude:claude-opus-5
+ *   bun run <skill-dir>/fix.ts --issue <n> --worker codex --reviewer tier:premium
  *   bun run <skill-dir>/fix.ts --issue <n> --redrive          # lift a park or dead letter and continue its pull request
  *   bun run <skill-dir>/fix.ts --issue <n> --land             # land an approved pull request the merge boundary parked
  *   bun run <skill-dir>/fix.ts --issue <n> --resume-pr <pr>   # continue that pull request rather than open another
@@ -35,7 +35,8 @@ import {
   repoRootFrom,
 } from './lib/config.ts';
 import { createContext } from './lib/context.ts';
-import { parseSeat, seatLabel } from './lib/engines.ts';
+import type { Seat } from './lib/engines.ts';
+import { parseRoster, resolveSeats } from './lib/roster.ts';
 import { waitForBoard, createBoardWriter, placeByFacts, readBoardPointer } from '../burn-down-github-issues/lib/board-writer.ts';
 import { clearCount, ensureLabels, isDlqLabel, liftDlq, recordRedrive, redriveCount } from './lib/labels.ts';
 import { landBlocker } from './lib/land.ts';
@@ -63,11 +64,11 @@ export const USAGE = `fix-github-issue: fix one known issue end to end, headless
   --issue <n>        the issue to fix (required)
   --dry-run          rehearse: no agent is run and nothing is written; say what would happen
   --max-points <n>   the largest size the worker may take on (default: the config's)
-  --worker <seat>    engine[:model] for the worker seat, for example codex:gpt-5.6-sol
-  --reviewer <seat>  engine[:model] for the reviewer seat; a different engine from the worker
-  --confirmer <seat> engine[:model] for the seat that re-checks a close the worker proposes; without it the
-                     config's confirmer, else the config's reviewer (--reviewer does not change this),
-                     and it must be a different engine from the worker
+  --worker <seat>    the worker seat: a roster tier (tier:<name>) or an explicit engine[:model]
+  --reviewer <seat>  the reviewer seat; never the worker's maker
+  --confirmer <seat> the seat that re-checks a close the worker proposes; without it the config's
+                     confirmer, else the config's reviewer (--reviewer does not change this); never
+                     the worker's maker
   --redrive          lift a park or a dead letter and continue the issue's pull request
   --land             a person's go-ahead past the merge boundary for a pull request it parked: lift only
                      that park, re-prove and re-review the pull request, and land it with every other
@@ -128,19 +129,25 @@ const CONFIG = await loadProjectConfig<FixKnobs>({
   ],
 });
 
-const SEATS = (() => {
+/** Each seat: the flag when given, the configured spec otherwise, resolved against the roster; the reviewer and confirmer check the worker. */
+const SEATING = (() => {
   try {
-    return {
-      worker: parseSeat(opt('worker') ?? CONFIG.seats.worker, '--worker'),
-      reviewer: parseSeat(opt('reviewer') ?? CONFIG.seats.reviewer, '--reviewer'),
-      confirmer: parseSeat(opt('confirmer') ?? CONFIG.seats.confirmer ?? CONFIG.seats.reviewer, '--confirmer'),
-    };
+    const { seats, picks } = resolveSeats(
+      [
+        { role: 'worker', spec: opt('worker') ?? CONFIG.seats.worker, source: '--worker' },
+        { role: 'reviewer', spec: opt('reviewer') ?? CONFIG.seats.reviewer, source: '--reviewer', checks: ['worker'] },
+        { role: 'confirmer', spec: opt('confirmer') ?? CONFIG.seats.confirmer ?? CONFIG.seats.reviewer, source: '--confirmer', checks: ['worker'] },
+      ],
+      parseRoster(CONFIG.roster, 'roster'),
+    );
+    return { picks, seats: seats as Record<'worker' | 'reviewer' | 'confirmer', Seat> };
   } catch (error) {
-    // A mistyped engine deserves the composed message, not a raw stack trace.
+    // A mistyped engine or an unfillable seat deserves the composed message, not a raw stack trace.
     console.error((error as Error).message);
     process.exit(1);
   }
 })();
+const SEATS = SEATING.seats;
 
 const BOARD = (() => {
   const pointer = readBoardPointer(REPO_ROOT, CONFIG.project.worktreeRoot);
@@ -177,10 +184,7 @@ installStopHandler(log, () => waitForBoard(BOARD));
 
 step(`${ctx.project.name} fix-github-issue`);
 log(`base ${ctx.project.baseBranch} | merge: ${ctx.knobs.autoMerge} | config ${CONFIG_FILE}`);
-log(`worker ${seatLabel(SEATS.worker)} | reviewer ${seatLabel(SEATS.reviewer)} | confirmer ${seatLabel(SEATS.confirmer)}`);
-if (SEATS.worker.engine === SEATS.reviewer.engine) {
-  log("WARNING: worker and reviewer share an engine, so the merge gate shares the author's blind spots");
-}
+log(`seats: ${SEATING.picks.join(' | ')}`);
 if (DRY_RUN) log('DRY RUN: no GitHub mutation and no agent will run');
 log(BOARD ? `board #${BOARD.board.number} ${BOARD.board.url}` : 'no board pointer; cards will not move');
 

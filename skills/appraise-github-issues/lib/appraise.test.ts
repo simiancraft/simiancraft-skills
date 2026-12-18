@@ -20,7 +20,7 @@ describe('the trunk gate an appraisal asks at every step', () => {
   });
 });
 
-describe('the engines an appraisal requires', () => {
+describe('the makers an appraisal requires', () => {
   const ctx = () => ({ botLogin: 'loop-bot', runId: 'host-1-1', io: new FakeTracker('loop-bot', [fakeIssue(1)]), log: () => {}, dryRun: true }) as unknown as Context;
   const seats = { appraiser: { engine: 'claude' }, confirmer: { engine: 'claude' } } as const;
   const run = (confirmCloses: boolean) =>
@@ -28,11 +28,11 @@ describe('the engines an appraisal requires', () => {
       () => '',
       (error: Error) => error.message,
     );
-  it('refuses one engine in both seats when closes are confirmed', async () => {
-    expect(await run(true)).toMatch(/must be different engines/);
+  it('refuses one maker in both seats when closes are confirmed', async () => {
+    expect(await run(true)).toMatch(/must come from different makers/);
   });
-  it('does not care which engine the confirmer is when closes are not confirmed', async () => {
-    expect(await run(false)).not.toMatch(/must be different engines/);
+  it('does not care which maker the confirmer is when closes are not confirmed', async () => {
+    expect(await run(false)).not.toMatch(/must come from different makers/);
   });
 });
 

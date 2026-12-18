@@ -209,6 +209,36 @@ export function clearCount(ctx: Context, kind: Counter, issue: number): void {
   }
 }
 
+const CODED_BY = 'loop/coded-by: ';
+
+/**
+ * The makers whose models took a coding turn on an issue, read from its
+ * `loop/coded-by: <maker>` labels. Each is added before the turn runs, so work a coder pushed, or
+ * committed and never pushed, still names its maker. None is ever cleared: whether an earlier
+ * coder's work is really gone cannot be read reliably (a reused lane, an ambiguous branch), so a
+ * record outlives it, and the cost is a review refused that could have run.
+ */
+export function codedByMakers(labels: Array<{ name: string }>): string[] {
+  return labels.filter((label) => label.name.startsWith(CODED_BY)).map((label) => label.name.slice(CODED_BY.length).trim()).filter(Boolean);
+}
+
+/** Records, before a coding turn can push anything, that a model from `maker` is coding the issue. */
+export function recordCodedBy(ctx: Context, issue: number, maker: string): void {
+  const label = `${CODED_BY}${maker}`;
+  const description = 'A model from this maker took a coding turn on this issue';
+  ensureLabel(ctx, label, 'd4c5f9', description);
+  const mark = () => mutate(ctx, `mark #${issue} ${label}`, ['gh', 'issue', 'edit', String(issue), '--add-label', label]);
+  try {
+    mark();
+  } catch (error) {
+    // As in recordCount: a label deleted since this process ensured it is ensured afresh, once.
+    if (!/not found/i.test((error as Error).message)) throw error;
+    forgetLabel(ctx, label);
+    ensureLabel(ctx, label, 'd4c5f9', description);
+    mark();
+  }
+}
+
 export const reviewCount = (labels: Array<{ name: string }>) => countOf('reviews', labels);
 export const recordReview = (ctx: Context, issue: number, previous: number) => recordCount(ctx, 'reviews', issue, previous);
 export const carveCount = (labels: Array<{ name: string }>) => countOf('carves', labels);

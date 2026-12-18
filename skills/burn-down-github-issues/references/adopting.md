@@ -83,16 +83,31 @@ export default {
   // start), limit, concurrency, appraiserConcurrency, appraiseLimit, skipLabels, and
   // callbacksDir (where the loop writes its size callbacks for the appraiser; see the appraise skill's
   // references/callbacks.md), and
-  // seats: { appraiser: 'codex', confirmer: 'claude:claude-opus-5', callback: 'codex', worker: 'codex', reviewer: 'claude:claude-opus-5' },
-  // The knife's seats, resolved after the merge: carver defaults to worker, carveConfirmer to confirmer then reviewer.
-  // seats: { ..., carver: 'codex', carveConfirmer: 'claude:claude-opus-5' },
+  // roster: the agents this repository can seat, each in a tier you name, best first; a seat is
+  // 'tier:<name>' or an explicit 'engine[:model]'. Authors seat first, and a checking seat never
+  // shares the maker of the work it checks; the confirmer's spec confirms the appraiser's closes
+  // and the worker's, each with a maker other than that author's. A model id run through agy that
+  // names no known family needs { maker: '...' } on its entry. See references/architecture.md,
+  // "The roster and its tiers". In this example, with every CLI installed: appraiser, callback,
+  // walker, and the worker's-close confirmer agy; worker and carver codex; appraisal confirmer the
+  // workhorse codex; reviewer and carve confirmer the premium claude. Without agy, the workhorse
+  // codex appraises and the workhorse claude confirms.
+  // roster: [{ seat: 'codex:<model>', tier: 'premium' }, { seat: 'claude:<model>', tier: 'premium' }, { seat: 'agy', tier: 'workhorse' }, { seat: 'codex:<smaller model>', tier: 'workhorse' }, { seat: 'claude:<smaller model>', tier: 'workhorse' }],
+  // seats: { appraiser: 'tier:workhorse', confirmer: 'tier:workhorse', callback: 'tier:workhorse', worker: 'tier:premium', reviewer: 'tier:premium', walker: 'tier:workhorse', carver: 'tier:premium', carveConfirmer: 'tier:premium' },
+  // The knife's seats resolve after the merge: unnamed, carver takes the worker's spec and
+  // carveConfirmer the confirmer's, then the reviewer's; name them, as here, to keep the cut and its
+  // confirmation in the tier that authors code.
   // The knife's knobs; every one a positive integer. See carve-github-issue/references/adopting.md.
   // carve: { maxDepth: 3, maxChildren: 8, maxCarveRounds: 5, maxCarveAttempts: 3, maxGenerations: 5, maxRevisitsPerGeneration: 10 },
   // and confirmCloses (default true): a close proposed by the appraiser needs the confirmer's agreement.
   // The decision panel that weighs a seat's needs-decision before it parks. seats: the candidates
-  // for the two seats beside the raising seat's, best first: the most advanced models you have
-  // access to, as different as possible (ideally from different vendors); empty means every
-  // distinct seat above. It sits only when three distinct models on two engines are reachable.
+  // for the two seats beside the raising seat's, best first, each a tier (its agents in roster
+  // order) or an explicit seat: the most advanced models you have access to, as different as
+  // possible (ideally from different makers); empty means every seat above, then the rest of the
+  // roster. It seats the pair that adds two distinct models (never one model id through two CLIs,
+  // or a CLI's default beside a pinned model of its maker) from the most makers, then from the
+  // raiser's tier, then in this order. It sits only when three distinct models from two makers are
+  // reachable.
   // panel: { seats: ['claude:<model>', 'codex:<model>'], maxPanels: 2, effort: 'high' },
   // A command-line flag beats the config for limit, maxPoints, appraiseLimit, and the seats.
   // floor: { every: 10, drainMinutes: 60, environment: { kind: 'web', baseUrl: '...' }, walks: [] }
@@ -224,13 +239,15 @@ said so in the log.
 - `gh` authenticated with push and merge rights on the repository, and with the `project` scope
   (`gh auth refresh -h github.com -s project`), which `board.ts` needs to create the run board.
   `gh auth status` lists the scopes; `read:project` is not enough.
-- The agent CLIs you intend to seat, on `PATH`. Each role is an `engine:model` spec: defaults live
-  in `CONFIG.seats`, and any run can override them with `--worker`, `--reviewer`, `--confirmer`,
-  `--appraiser`, `--carver`, `--carve-confirmer`, and `--callback-seat`.
+- The agent CLIs you intend to seat, on `PATH`; a roster agent whose CLI is missing is skipped.
+  Each role is a seat, `tier:<name>` from `CONFIG.roster` or an explicit `engine[:model]`: defaults
+  live in `CONFIG.seats`, and any run can override them with `--worker`, `--reviewer`,
+  `--confirmer`, `--appraiser`, `--carver`, `--carve-confirmer`, `--callback-seat`, and `--walker`.
   The known engines are the `ENGINES` registry in `fix-github-issue/lib/engines.ts`; a CLI the
   loop does not yet know is one registry entry (how to run one prompt to completion,
-  non-interactively, with its approval gate bypassed), not a refactor. **Keep the worker and reviewer on different engines** (why: `architecture.md`). The driver
-  warns, but does not refuse, when they match.
+  non-interactively, with its approval gate bypassed, and the maker of its own models), not a
+  refactor. **A checking seat never shares the maker of the seat it checks** (why:
+  `architecture.md`); the driver refuses to start when one would.
 - The sibling `prove-work-on-github` skill available to both worker and reviewer. This is a hard
   dependency: both prompts load it by name, and the merge gate's freshness rule implements its
   `references/freshness-and-reproof.md`. It ships in the same collection as this loop, so

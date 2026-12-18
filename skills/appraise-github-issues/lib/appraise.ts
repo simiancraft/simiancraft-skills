@@ -5,7 +5,7 @@
  * person) needs: they read the tracker, never this process.
  *
  * A close is the one verdict that is a write with consequences, so it gets a second opinion: a
- * confirmer on another engine re-checks the appraiser's receipt against the fetched base ref and
+ * confirmer running another maker's model re-checks the appraiser's receipt against the fetched base ref and
  * either agrees, in which case the issue closes, or disagrees, in which case the issue goes to a
  * human with both opinions on the thread. Sizing and hand-offs stay single-opinion; they are labels
  * a person can change.
@@ -25,7 +25,8 @@ import { liveClaim, readTree, type Tree } from '../../carve-github-issue/lib/tre
 import { logTail, readResult, renderPrompt, runAgent } from '../../fix-github-issue/lib/agent.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import { APPRAISAL_FILE, CONFIRMATION_FILE } from '../../fix-github-issue/lib/control-files.ts';
-import { assertDistinctEngines, type Seat } from '../../fix-github-issue/lib/engines.ts';
+import { assertDistinctMakers, type Seat } from '../../fix-github-issue/lib/engines.ts';
+import { DEFAULT_SEAT } from '../../fix-github-issue/lib/roster.ts';
 import { appraisalCount, clearAppraisals, closeIssue, ensureLabel, recordAppraisal, sendToDlq, WORK_WHOLE } from '../../fix-github-issue/lib/labels.ts';
 import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
 import { clearSizeLabels, weighHold } from '../../fix-github-issue/lib/panel.ts';
@@ -107,10 +108,10 @@ export const APPRAISE_DEFAULTS: AppraiseKnobs = {
   skipLabels: ['needs-decision', 'needs-human', 'loop/skip', 'loop/parked'],
   callbacksDir: '<worktreeRoot>/appraisal-callbacks',
   seats: {
-    appraiser: 'codex:gpt-5.6-sol',
-    confirmer: 'claude:claude-opus-5',
-    /** A callback prompt runs here; by default the appraiser's own seat. */
-    callback: 'codex:gpt-5.6-sol',
+    appraiser: DEFAULT_SEAT,
+    confirmer: DEFAULT_SEAT,
+    /** A callback prompt runs here; by default the same agent as the appraiser. */
+    callback: DEFAULT_SEAT,
   },
 };
 
@@ -276,7 +277,7 @@ export function validateConfirmation(raw: unknown, issue: number): { ok: true; r
 // ---------------------------------------------------------------------------
 
 /**
- * Asks a second engine whether the appraiser's close holds. Returns the confirmation, or null when
+ * Asks another maker's model whether the appraiser's close holds. Returns the confirmation, or null when
  * the confirmer crashed, wrote nothing, or wrote something malformed; none of those is evidence.
  * The scratch directory is unique to this process so two drivers cannot read each other's answer.
  */
@@ -382,7 +383,8 @@ export async function appraiseIssue(
   options: {
     /** The window the driver applied; null when it applied none. Rendered into the prompt. */
     ageDays: number | null;
-    seats: { appraiser: Seat; confirmer: Seat };
+    /** The confirmer is seated exactly when closes are confirmed. */
+    seats: { appraiser: Seat; confirmer?: Seat };
     confirmCloses: boolean;
     skipLabels: string[];
     maxAppraiseAttempts?: number;
@@ -398,8 +400,13 @@ export async function appraiseIssue(
 ): Promise<AppraisalOutcome> {
   const say = (message: string) => ctx.log(`#${issue.number}  ${message}`);
   const cap = options.maxAppraiseAttempts ?? APPRAISE_DEFAULTS.maxAppraiseAttempts;
-  // The confirmer is the second opinion on a close; with closes on the appraiser alone it never runs.
-  if (options.confirmCloses) assertDistinctEngines(options.seats.appraiser, options.seats.confirmer, 'appraiser and confirmer');
+  // The confirmer is the second opinion on a close; with closes on the appraiser alone it never runs,
+  // so it is set here exactly when closes are confirmed.
+  const confirmer = options.confirmCloses ? options.seats.confirmer : undefined;
+  if (options.confirmCloses) {
+    if (!confirmer) throw new Error('closes are confirmed, but no confirmer is seated');
+    assertDistinctMakers(options.seats.appraiser, confirmer, 'appraiser and confirmer');
+  }
 
   // A trunk is worked by closing its children, never re-sized while they are open; the one
   // exception is a released trunk the burndown asks this to finish.
@@ -490,18 +497,18 @@ export async function appraiseIssue(
     case 'already-fixed':
     case 'obsolete': {
       const closeComment = result.closeComment ?? result.reason;
-      if (!options.confirmCloses) {
+      if (!confirmer) {
         await closeIssue(ctx, issue.number, closeComment, { kind: 'closed', reason: result.verdict, by: 'appraiser' });
         outcome.close = 'skipped';
         break;
       }
       // The appraiser is the seat here, so it moves the card; a board write never fails an appraisal.
       try {
-        ctx.onLane?.({ issue: issue.number, title: issue.title, lane: 'A3', note: `a second engine re-checks the ${result.verdict}` });
+        ctx.onLane?.({ issue: issue.number, title: issue.title, lane: 'A3', note: `another maker's model re-checks the ${result.verdict}` });
       } catch (error) {
         say(`board: ${(error as Error).message}`);
       }
-      const confirmation = await confirmClose(ctx, issue, result, options.seats.confirmer, say);
+      const confirmation = await confirmClose(ctx, issue, result, confirmer, say);
       if (!confirmation) {
         say('no usable confirmation; the close is not made and the issue stays unsized');
         // Counted like any failed appraisal, or a confirmer that always fails would retry forever.

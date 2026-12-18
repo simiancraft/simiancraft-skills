@@ -63,9 +63,13 @@ export type Context = {
   /** Everything true of the repository being worked. */
   project: ProjectConfig;
   /** The pipeline's own boundaries. A driver's extra knobs stay with the driver. */
-  knobs: Omit<PipelineKnobs, 'seats'>;
-  /** The seats the pipeline fills. A driver's other seats are never visible here. */
-  seats: { worker: Seat; reviewer: Seat; confirmer?: Seat };
+  knobs: Omit<PipelineKnobs, 'seats' | 'roster'>;
+  /**
+   * The seats the pipeline fills, read through `pipelineSeat`. A driver that never runs the
+   * pipeline (the standalone appraise and carve commands) seats no worker or reviewer. A driver's
+   * other seats are never visible here.
+   */
+  seats: { worker?: Seat; reviewer?: Seat; confirmer?: Seat };
   /** The main checkout. Never an agent's working directory. */
   repoRoot: string;
   /** The checkout the driver was invoked from, which is where the config was read. */
@@ -122,11 +126,18 @@ function readBotLogin(): string {
   return login;
 }
 
+/** The worker or reviewer a pipeline step runs; a driver that seats neither cannot reach one. */
+export function pipelineSeat(ctx: Pick<Context, 'seats'>, role: 'worker' | 'reviewer'): Seat {
+  const seat = ctx.seats[role];
+  if (!seat) throw new Error(`this command seats no ${role}, so it cannot run a step that needs one`);
+  return seat;
+}
+
 export function createContext(options: {
   project: ProjectConfig;
   /** The newest knobs default, so a driver that predates them still compiles and runs. */
-  knobs: Partial<Pick<PipelineKnobs, 'pointScale' | 'maxWorkerAttempts' | 'checks' | 'requiredChecks' | 'idleCheckSuiteApps' | 'agentTimeoutMinutes'>> & Omit<PipelineKnobs, 'seats' | 'pointScale' | 'maxWorkerAttempts' | 'checks' | 'requiredChecks' | 'idleCheckSuiteApps' | 'agentTimeoutMinutes'>;
-  seats: { worker: Seat; reviewer: Seat; confirmer?: Seat };
+  knobs: Partial<Pick<PipelineKnobs, 'pointScale' | 'maxWorkerAttempts' | 'checks' | 'requiredChecks' | 'idleCheckSuiteApps' | 'agentTimeoutMinutes'>> & Omit<PipelineKnobs, 'seats' | 'roster' | 'pointScale' | 'maxWorkerAttempts' | 'checks' | 'requiredChecks' | 'idleCheckSuiteApps' | 'agentTimeoutMinutes'>;
+  seats: { worker?: Seat; reviewer?: Seat; confirmer?: Seat };
   repoRoot: string;
   invokeRoot: string;
   promptsDirs: string[];

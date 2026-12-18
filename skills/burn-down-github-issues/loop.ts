@@ -18,7 +18,7 @@ import { RunScope } from './lib/run-scope.ts';
  *
  *   bun run <skill-dir>/loop.ts --dry-run
  *   bun run <skill-dir>/loop.ts --limit 3
- *   bun run <skill-dir>/loop.ts --worker codex:gpt-5.6-sol --reviewer claude:claude-opus-5
+ *   bun run <skill-dir>/loop.ts --worker tier:premium --reviewer claude:<model>
  *
  * Hard dependency: the sibling `prove-work-on-github` skill, shipped alongside this one in
  * simiancraft-skills. Both prompts load it by name, and the staleness rule below implements its
@@ -32,7 +32,8 @@ import { agentCapMs, children, killAgent } from '../fix-github-issue/lib/agent.t
 import { invokeRootFrom, loadProjectConfig, parseOnly, repoRootFrom } from '../fix-github-issue/lib/config.ts';
 import { createContext } from '../fix-github-issue/lib/context.ts';
 import { reportPreflight } from './lib/preflight.ts';
-import { parseSeat, type Seat, seatLabel } from '../fix-github-issue/lib/engines.ts';
+import { type Seat, seatLabel } from '../fix-github-issue/lib/engines.ts';
+import { DEFAULT_ROSTER, DEFAULT_SEAT, expandSpec, parseRoster, type RosterEntry, resolveSeats, seatToEnv } from '../fix-github-issue/lib/roster.ts';
 import { closeIssue, ensureLabels, HOLD_LABELS, isHeldBy, repairDurableState, reviewCount } from '../fix-github-issue/lib/labels.ts';
 import { claimLock } from '../fix-github-issue/lib/lane.ts';
 import { DELIBERATING_LABEL, deliberatingSince, holdInterruptedPanel, PANEL_DEFAULTS, type PanelKnobs, type PanelSetup } from '../fix-github-issue/lib/panel.ts';
@@ -91,6 +92,9 @@ type LoopKnobs = {
    * references/callbacks.md for the ladder.
    */
   callbacksDir: string;
+  /** The agents this repository can seat, each in a tier; see fix-github-issue/lib/roster.ts. */
+  roster: readonly RosterEntry[];
+  /** Each seat is `tier:<name>` (a roster tier) or an explicit `engine[:model]`. */
   seats: { appraiser: string; confirmer: string; callback: string; worker: string; reviewer: string; walker: string; carver?: string; carveConfirmer?: string };
   /** The knife's knobs; see carve-github-issue/references/adopting.md. */
   carve: typeof CARVE_DEFAULTS;
@@ -98,7 +102,7 @@ type LoopKnobs = {
    * The decision panel that weighs an agent-raised `needs-decision` before it holds an issue:
    * `seats`, the candidates for the two seats beside the raising seat's, best first (empty means
    * every distinct seat this run fills); `maxPanels` per issue; and the reasoning `effort` every
-   * panel turn runs at. Without three distinct models on two engines the hold is applied as before.
+   * panel turn runs at. Without three distinct models from two makers the hold is applied as before.
    */
   panel: PanelKnobs;
   /**
@@ -176,17 +180,6 @@ const DEFAULTS: LoopKnobs = {
    */
   skipLabels: ['needs-decision', 'needs-human', 'loop/skip', 'loop/parked'],
 
-  /**
-   * Who sits in each seat, as an `engine` or `engine:model` spec resolved against the ENGINES
-   * registry below. These are the defaults; each is overridable at invocation with `--appraiser`,
-   * `--worker`, and `--reviewer`, so trying a new model is a flag rather than an edit.
-   *
-   * Worker and reviewer are set separately on purpose: running them on different engines means the
-   * merge gate does not share the worker's blind spots by construction. The reviewer is the
-   * expensive judgement, so it does not get the cheaper seat. An omitted model inherits the
-   * engine's own default (for codex, whatever `~/.codex/config.toml` sets), which is the safer
-   * choice when unsure: a model the local auth does not support fails the run in seconds.
-   */
   confirmCloses: true,
 
   callbacksDir: '<worktreeRoot>/appraisal-callbacks',
@@ -199,13 +192,24 @@ const DEFAULTS: LoopKnobs = {
   pointScale: [1, 2, 3, 5, 8, 13, 21, 34],
   maxWorkerAttempts: 3,
 
+  /**
+   * Who sits in each seat: `tier:<name>`, filled from the roster, or an explicit `engine[:model]`
+   * resolved against the ENGINES registry. Each is overridable at invocation (`--worker`,
+   * `--reviewer`, and the rest), so trying a new model is a flag rather than an edit.
+   *
+   * A checking seat never runs the maker's model whose work it checks, so the merge gate does not
+   * share the worker's blind spots by construction. The default roster is each CLI on its own
+   * default model (for codex, whatever `~/.codex/config.toml` sets), so no model id here goes
+   * stale; in its order, codex authors and claude checks.
+   */
+  roster: DEFAULT_ROSTER,
   seats: {
-    appraiser: 'codex:gpt-5.6-sol',
-    confirmer: 'claude:claude-opus-5',
-    callback: 'codex:gpt-5.6-sol',
-    worker: 'codex:gpt-5.6-sol',
-    reviewer: 'claude:claude-opus-5',
-    walker: 'claude:claude-opus-5',
+    appraiser: DEFAULT_SEAT,
+    confirmer: DEFAULT_SEAT,
+    callback: DEFAULT_SEAT,
+    worker: DEFAULT_SEAT,
+    reviewer: DEFAULT_SEAT,
+    walker: DEFAULT_SEAT,
   },
 };
 
@@ -250,7 +254,7 @@ Run it from inside the target repository. With no flags it starts a REAL run on 
                           (on the cadence until Ctrl+C), or drain (until every merge is verified)
   --base-url <url>        walk this URL in place of the floor's configured one
   --worker, --reviewer, --confirmer, --appraiser, --carver, --carve-confirmer, --callback-seat, --walker <seat>
-                          engine[:model] for that seat, for example codex:gpt-5.6-sol
+                          a roster tier (tier:<name>) or an explicit engine[:model] for that seat
   --issue <n>             not accepted here: one issue alone is fix.ts --issue <n>
   --help, -h              print this and exit
 
@@ -431,6 +435,18 @@ const SCOPE = new RunScope((() => {
 const ONLY = SCOPE.effective;
 const APPRAISE_LIMIT = countOption('appraise-limit', CONFIG.appraiseLimit);
 const CLOSURE_PROBE = opt('closure');
+// A read-only probe of the import-closure walk, for verifying a port's `pathAliases` before any
+// agent runs. A closure of one module (only the entry) means aliases resolve nothing, which is
+// the silent failure that degrades staleness to filename comparison. It reads only the project
+// config and runs no agent, so it answers before any seat is resolved, whatever CLIs are installed.
+if (CLOSURE_PROBE) {
+  // Scan the invoking checkout, not the main one: from a linked worktree the two can hold
+  // different branches, and the probe must inspect the tree the config under test describes.
+  const closure = importClosure({ project: PROJECT }, INVOKE_ROOT, [CLOSURE_PROBE]);
+  for (const file of [...closure].sort()) console.log(file);
+  log(`${closure.size} module(s) reachable from ${CLOSURE_PROBE}`);
+  process.exit(0);
+}
 // Operator feedback is on by default: a board line per issue on every change, the whole board on
 // a cadence, and the pause duration on every poll of the switch. `--silent` keeps only the log.
 const SILENT = flag('silent');
@@ -446,26 +462,40 @@ const PULSE_MINUTES = (() => {
 })();
 configureStatus({ silent: SILENT });
 
-/** Who actually sits in each seat this run: the flag when given, the configured default otherwise. */
-const SEATS = (() => {
+/**
+ * Who actually sits in each seat this run: the flag when given, the configured spec otherwise,
+ * resolved against the roster. Authors seat first; each checking role then never shares a maker
+ * with the role whose work it checks. The confirmer's spec seats two confirmations, each held to
+ * its own author: the worker's closes and answers (`confirmer`) and, when closes are confirmed, the
+ * appraiser's (`appraisalConfirmer`). A tier fills each separately; an explicit seat must suit both.
+ */
+const SEATING = (() => {
   try {
-    return {
-      appraiser: parseSeat(opt('appraiser') ?? CONFIG.seats.appraiser, '--appraiser'),
-      confirmer: parseSeat(opt('confirmer') ?? CONFIG.seats.confirmer, '--confirmer'),
-      callback: parseSeat(opt('callback-seat') ?? CONFIG.seats.callback, '--callback-seat'),
-      worker: parseSeat(opt('worker') ?? CONFIG.seats.worker, '--worker'),
-      reviewer: parseSeat(opt('reviewer') ?? CONFIG.seats.reviewer, '--reviewer'),
-      walker: parseSeat(opt('walker') ?? CONFIG.seats.walker, '--walker'),
-      // The knife's seats resolve after the merge, so an adopter's worker override carries.
-      carver: parseSeat(opt('carver') ?? CONFIG.seats.carver ?? CONFIG.seats.worker, '--carver'),
-      carveConfirmer: parseSeat(opt('carve-confirmer') ?? CONFIG.seats.carveConfirmer ?? CONFIG.seats.confirmer ?? CONFIG.seats.reviewer, '--carve-confirmer'),
-    };
+    const roster = parseRoster(CONFIG.roster, 'roster');
+    const { seats, picks } = resolveSeats(
+      [
+        { role: 'appraiser', spec: opt('appraiser') ?? CONFIG.seats.appraiser, source: '--appraiser' },
+        { role: 'worker', spec: opt('worker') ?? CONFIG.seats.worker, source: '--worker' },
+        // The knife's seats resolve after the merge, so an adopter's worker override carries.
+        { role: 'carver', spec: opt('carver') ?? CONFIG.seats.carver ?? CONFIG.seats.worker, source: '--carver' },
+        { role: 'callback', spec: opt('callback-seat') ?? CONFIG.seats.callback, source: '--callback-seat' },
+        { role: 'confirmer', spec: opt('confirmer') ?? CONFIG.seats.confirmer, source: '--confirmer', checks: ['worker'] },
+        ...(CONFIG.confirmCloses ? [{ role: 'appraisalConfirmer', spec: opt('confirmer') ?? CONFIG.seats.confirmer, source: '--confirmer', checks: ['appraiser'] }] : []),
+        { role: 'reviewer', spec: opt('reviewer') ?? CONFIG.seats.reviewer, source: '--reviewer', checks: ['worker'] },
+        { role: 'carveConfirmer', spec: opt('carve-confirmer') ?? CONFIG.seats.carveConfirmer ?? CONFIG.seats.confirmer ?? CONFIG.seats.reviewer, source: '--carve-confirmer', checks: ['carver'] },
+        // The walker walks only a configured floor; without one it is never seated or checked.
+        ...(FLOOR_CONFIG ? [{ role: 'walker', spec: opt('walker') ?? CONFIG.seats.walker, source: '--walker', checks: ['worker'] }] : []),
+      ],
+      roster,
+    );
+    return { roster, picks, seats: seats as Record<'appraiser' | 'worker' | 'carver' | 'callback' | 'confirmer' | 'reviewer' | 'carveConfirmer', Seat> & { appraisalConfirmer?: Seat; walker?: Seat } };
   } catch (error) {
-    // A mistyped engine deserves the composed message, not a raw stack trace.
+    // A mistyped engine or an unfillable seat deserves the composed message, not a raw stack trace.
     console.error((error as Error).message);
     process.exit(1);
   }
 })();
+const SEATS = SEATING.seats;
 
 /**
  * Everything the fix pipeline reads, gathered once. The loop's own concerns (age, appraisal, the
@@ -524,14 +554,20 @@ function pullsNaming(issue: number): Array<{ number: number; isDraft: boolean; m
 }
 
 /**
- * The decision panel's candidate seats: the configured list, else every distinct seat this run
- * already fills, which are the models the adopter has. A spec that does not parse stops the run.
+ * The decision panel's candidate seats: the configured list, each spec a tier (its agents in roster
+ * order) or an explicit seat; else every seat this run fills, which are the models the adopter
+ * chose, then the rest of the roster, so another maker's agent joins where its CLI is installed.
+ * The panel itself weighs pairs of candidates (`panelSeats`). A spec that does not resolve stops
+ * the run.
  */
 const PANEL: PanelSetup = (() => {
   const configured = CONFIG.panel.seats ?? [];
   let seats: Seat[];
   try {
-    seats = configured.length > 0 ? configured.map((spec, i) => parseSeat(spec, `panel.seats[${i}]`)) : [SEATS.confirmer, SEATS.reviewer, SEATS.worker, SEATS.appraiser, SEATS.carver, SEATS.carveConfirmer];
+    const fills = [SEATS.confirmer, SEATS.appraisalConfirmer, SEATS.reviewer, SEATS.worker, SEATS.appraiser, SEATS.carver, SEATS.carveConfirmer, SEATS.callback, SEATS.walker].filter((seat) => seat !== undefined);
+    const pool = configured.length > 0 ? configured.flatMap((spec, i) => expandSpec(spec, SEATING.roster, `panel.seats[${i}]`)) : [...fills, ...SEATING.roster.map((agent) => ({ ...agent.seat, tier: agent.tier }))];
+    const key = (seat: Seat) => `${seatLabel(seat)} ${seat.tier ?? ''}`;
+    seats = pool.filter((seat, i) => pool.findIndex((other) => key(other) === key(seat)) === i);
   } catch (error) {
     console.error((error as Error).message);
     process.exit(1);
@@ -580,8 +616,9 @@ const ctx = createContext({
  * before it merges, so the fix that landed meanwhile is caught up like any other.
  */
 // A dry run walks only when asked to (`--floor`): it probes and classifies and writes nothing.
+// The walker is seated exactly when a floor is configured.
 const FLOOR: Floor | null =
-  FLOOR_CONFIG && (!DRY_RUN || FLOOR_MODE)
+  FLOOR_CONFIG && SEATS.walker && (!DRY_RUN || FLOOR_MODE)
     ? new Floor({
         ctx: { ...ctx, integrationQueue: Promise.resolve(), landingLine: [] },
         config: FLOOR_CONFIG,
@@ -610,14 +647,14 @@ const CARVE_KNOBS: CarveKnobs = {
   seats: { carver: SEATS.carver, confirmer: SEATS.carveConfirmer },
 };
 // The size callback runs the knife in its own process; it inherits the seats this run chose.
-process.env.LOOP_CARVER = seatLabel(SEATS.carver);
-process.env.LOOP_CARVE_CONFIRMER = seatLabel(SEATS.carveConfirmer);
+process.env.LOOP_CARVER = seatToEnv(SEATS.carver);
+process.env.LOOP_CARVE_CONFIRMER = seatToEnv(SEATS.carveConfirmer);
 
 const CARVING = new Carving({
   ctx,
   knobs: CARVE_KNOBS,
   appraisal: {
-    seats: { appraiser: SEATS.appraiser, confirmer: SEATS.confirmer },
+    seats: { appraiser: SEATS.appraiser, confirmer: SEATS.appraisalConfirmer },
     confirmCloses: CONFIG.confirmCloses,
     skipLabels: CONFIG.skipLabels,
     maxAppraiseAttempts: CONFIG.maxAppraiseAttempts,
@@ -1054,7 +1091,7 @@ async function sizeTheWindow(placement: Placement, { skip = () => false, limit =
         try {
           outcome = await appraiseIssue(ctx, issue, {
             ageDays: CONFIG.ageDays,
-            seats: { appraiser: SEATS.appraiser, confirmer: SEATS.confirmer },
+            seats: { appraiser: SEATS.appraiser, confirmer: SEATS.appraisalConfirmer },
             confirmCloses: CONFIG.confirmCloses,
             skipLabels: CONFIG.skipLabels,
             maxAppraiseAttempts: CONFIG.maxAppraiseAttempts,
@@ -1150,38 +1187,14 @@ const ADMISSION = createAdmission<Issue>({
 });
 
 async function main(): Promise<void> {
-  // A read-only probe of the import-closure walk, for verifying a port's `pathAliases` before any
-  // agent runs. A closure of one module (only the entry) means aliases resolve nothing, which is
-  // the silent failure that degrades staleness to filename comparison.
-  if (CLOSURE_PROBE) {
-    // Scan the invoking checkout, not the main one: from a linked worktree the two can hold
-    // different branches, and the probe must inspect the tree the config under test describes.
-    const closure = importClosure(ctx, INVOKE_ROOT, [CLOSURE_PROBE]);
-    for (const file of [...closure].sort()) console.log(file);
-    log(`${closure.size} module(s) reachable from ${CLOSURE_PROBE}`);
-    return;
-  }
-
   // Every run appends to runs/driver.log, which is what `watch.ts` follows; stdout is still
   // whatever the operator pointed it at. The header names the pid so a reader can tell runs apart.
   teeConsole(join(RUN_DIR, 'driver.log'));
   step(`${PROJECT.name} burn-down-github-issues`);
   log(`run pid ${process.pid} started ${new Date().toISOString()}`);
   log(`base ${BASE} | last ${CONFIG.ageDays} days | up to ${MAX_POINTS} points | merge: ${CONFIG.autoMerge}`);
-  log(`appraiser ${seatLabel(SEATS.appraiser)} | confirmer ${seatLabel(SEATS.confirmer)} | worker ${seatLabel(SEATS.worker)} | reviewer ${seatLabel(SEATS.reviewer)} | carver ${seatLabel(SEATS.carver)} | carve confirmer ${seatLabel(SEATS.carveConfirmer)}`);
-  if (SEATS.worker.engine === SEATS.reviewer.engine) {
-    log('WARNING: worker and reviewer share an engine, so the merge gate shares the author\'s blind spots');
-  }
-  // Pairs the stages refuse issue by issue, refused once here instead of failing every issue.
-  const sharedEngines = [
-    CONFIG.confirmCloses && SEATS.appraiser.engine === SEATS.confirmer.engine ? 'appraiser and confirmer' : null,
-    SEATS.carver.engine === SEATS.carveConfirmer.engine ? 'carver and carve confirmer' : null,
-    SEATS.worker.engine === SEATS.confirmer.engine ? 'worker and confirmer' : null,
-  ].filter(Boolean);
-  if (sharedEngines.length > 0) {
-    console.error(`these seats must be different engines: ${sharedEngines.join('; ')}`);
-    process.exit(2);
-  }
+  // Every checking pair the stages refuse issue by issue was refused when the seats resolved.
+  log(`seats: ${SEATING.picks.join(' | ')}`);
   if (DRY_RUN) {
     log('DRY RUN: no GitHub mutation and no agent will run');
     reportPreflight(ctx);

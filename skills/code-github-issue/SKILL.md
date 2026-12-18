@@ -23,10 +23,10 @@ that the remote holds, the last of them gated by the repository's check command.
 | Verdict | What it means | What happens next |
 |---|---|---|
 | `coded` | the change is pushed; `sha` is the remote head of `branch`, `gated` is where the check passed | the driver announces it on the issue (`<!-- loop-step coded ... -->`, with the hand-off) and starts the prover |
-| `already-fixed`, `obsolete` | the code disagrees with the appraisal; a close carrying a re-checkable receipt | a second engine confirms the close before it is made |
+| `already-fixed`, `obsolete` | the code disagrees with the appraisal; a close carrying a re-checkable receipt | another maker's model confirms the close before it is made |
 | `needs-decision`, `needs-human` | a ruling nobody has made, or access an agent lacks | the issue is held with the question stated |
 | `out-of-band` | the real work is larger than the appraisal said, with the coder's own points | the issue goes to carving |
-| `answered` | a `spike` issue's questions, answered with evidence | confirmed by a second engine, then closed |
+| `answered` | a `spike` issue's questions, answered with evidence | confirmed by another maker's model, then closed |
 | `failed` | anything else | the attempt is counted |
 
 ## What a coder is told, and what it is not

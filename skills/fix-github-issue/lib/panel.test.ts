@@ -114,7 +114,7 @@ describe('the decision panel', () => {
     expect(labels(io)).not.toContain('loop/deliberating');
   });
 
-  it('sits only with three distinct models on two engines and under the cap, and writes nothing otherwise', async () => {
+  it('sits only with three distinct models from two makers and under the cap, and writes nothing otherwise', async () => {
     const raiser = seat('fixture', { review: review() });
     const one = seat('fixture2', { review: review() });
     for (const [others, held] of [[[one], []], [[raiser, one], []], [[seat('fixture', {}), seat('fixture', {})], []], [[one, seat('fixture', {})], ['loop/panels: 2']]] as Array<[Seat[], string[]]>) {

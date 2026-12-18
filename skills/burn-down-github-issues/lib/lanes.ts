@@ -30,7 +30,7 @@ export const PHASES: Record<Phase, { label: string; emoji: string; color: LaneCo
   ready: { label: 'Ready', emoji: '🟢', color: 'GREEN', description: 'Sized leaf waiting for a worker' },
   carving: { label: 'Carving', emoji: '🔪', color: 'PURPLE', description: 'Too big; being cut into children, or held while they move' },
   work: { label: 'Work', emoji: '🔨', color: 'YELLOW', description: 'A worker in a worktree: code, prove, draft' },
-  review: { label: 'Review', emoji: '🔍', color: 'ORANGE', description: 'A second engine judges the evidence' },
+  review: { label: 'Review', emoji: '🔍', color: 'ORANGE', description: "Another maker's model judges the evidence" },
   landing: { label: 'Landing', emoji: '🚀', color: 'GREEN', description: 'The serial pull master: freshness, checks, smoke, merge' },
   waits: { label: 'Waits', emoji: '⏳', color: 'GRAY', description: 'Nothing is wrong; something else must move first' },
   'dead-letters': { label: 'Dead letters', emoji: '☠️', color: 'RED', description: 'A machine gave up; its triage may retry' },

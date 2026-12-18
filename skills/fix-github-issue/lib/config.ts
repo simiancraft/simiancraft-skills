@@ -8,6 +8,7 @@
 
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { DEFAULT_ROSTER, DEFAULT_SEAT, type RosterEntry } from './roster.ts';
 
 /** Everything true of a repository rather than of the pipeline. Lives in the repository, never here. */
 export type ProjectConfig = {
@@ -135,9 +136,12 @@ export type PipelineKnobs = {
   pointScale: number[];
   /** Worker or confirmer failures an issue may absorb before it goes to `loop/dlq: work`; kept on the issue as `loop/attempts: N`. */
   maxWorkerAttempts: number;
+  /** The agents this repository can seat, each in a tier; see roster.ts. */
+  roster: readonly RosterEntry[];
   /**
-   * `confirmer` re-checks a worker's close; `carver` and `carveConfirmer` are the knife's, resolved
-   * after the merge as `carver ?? worker` and `carveConfirmer ?? confirmer ?? reviewer`.
+   * Each seat is `tier:<name>` or an explicit `engine[:model]`. `confirmer` re-checks a worker's
+   * close; `carver` and `carveConfirmer` are the knife's, resolved after the merge as
+   * `carver ?? worker` and `carveConfirmer ?? confirmer ?? reviewer`.
    */
   seats: { worker: string; reviewer: string; confirmer?: string; carver?: string; carveConfirmer?: string };
 };
@@ -177,14 +181,16 @@ export const PIPELINE_DEFAULTS: PipelineKnobs = {
   /** Like maxReviewRounds: a per-issue high-water mark on the issue, so a crash never refunds an attempt. */
   maxWorkerAttempts: 3,
 
+  roster: DEFAULT_ROSTER,
+
   /**
-   * Who sits in each seat, as an `engine` or `engine:model` spec resolved against the ENGINES
-   * registry. Worker and reviewer are set separately on purpose: running them on different engines
-   * means the merge gate does not share the worker's blind spots by construction.
+   * Who sits in each seat: a tier of the roster, or an explicit `engine[:model]`. The reviewer
+   * checks the worker, so it never shares the worker's maker: the merge gate does not share the
+   * worker's blind spots by construction.
    */
   seats: {
-    worker: 'codex:gpt-5.6-sol',
-    reviewer: 'claude:claude-opus-5',
+    worker: DEFAULT_SEAT,
+    reviewer: DEFAULT_SEAT,
   },
 };
 

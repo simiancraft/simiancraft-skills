@@ -75,6 +75,7 @@ async function dryRunMain(f: ReturnType<typeof fixture>, backlog: unknown[]) {
     CLOSURE_PROBE: null, teeConsole: noop, join, RUN_DIR: '.', step: noop,
     PROJECT: { name: 'fixture' }, BASE: 'release', CONFIG: { concurrency: 1 },
     MAX_POINTS: 2, SEATS: { appraiser: seat('a'), confirmer: seat('b'), worker: seat('a'), reviewer: seat('b'), carver: seat('a'), carveConfirmer: seat('b') },
+    SEATING: { picks: ['worker a', 'reviewer b'] },
     seatLabel: (s: { engine: string }) => s.engine, DRY_RUN: true, ctx: f.ctx,
     log: f.io.say, reportPreflight: (ctx: Context) => reportPreflight(ctx, f.io),
     claimLock: () => noop, startPulse: () => noop, SILENT: true, PULSE_MINUTES: 5,

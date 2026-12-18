@@ -281,7 +281,7 @@ describe('toNode', () => {
     { id: 20, node_id: 'IC_b', user: null },
     { id: 10, node_id: 'IC_a', user: { login: BOT } },
   ];
-  test('maps gh shapes, joins comments on node_id in databaseId order, drops the unmatched, names a null author ghost', () => {
+  test('maps gh shapes, joins comments on node_id in databaseId order, holds the unmatched apart, names a null author ghost', () => {
     const logs: string[] = [];
     const node = toNode(raw, rest, BOT, (m) => logs.push(m));
     expect(node.author).toBe('octo');
@@ -292,6 +292,12 @@ describe('toNode', () => {
       ['IC_b', 20, 'ghost'],
     ]);
     expect(logs.some((l) => l.includes('IC_c'))).toBe(true);
+    // Unmatched comments hold no claim or record, but their text stays readable as history.
+    expect(node.unreconciled).toEqual([{ author: 'p', body: 'z' }]);
+    // A comment only the later REST listing returned is held the same way.
+    const restOnly = toNode(raw, [...rest, { id: 30, node_id: 'IC_d', user: { login: BOT }, body: 'w' }], BOT);
+    expect(restOnly.unreconciled).toEqual([{ author: 'p', body: 'z' }, { author: BOT, body: 'w' }]);
+    expect(restOnly.comments.map((c) => c.id)).toEqual(['IC_a', 'IC_b']);
     expect(node.pullRequest).toBeUndefined();
   });
 

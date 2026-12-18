@@ -4,12 +4,13 @@ description: >-
   Run an unattended burndown of a GitHub issue backlog as cards on a per-operator GitHub Projects
   board whose lanes are an explicit state machine: appraise and size the inbox, carve what is over
   the ceiling, fix the ready ones in parallel git worktrees, prove each fix on a draft pull
-  request, have an isolated second-engine reviewer judge it, land one branch at a time with
+  request, have an isolated reviewer from another maker judge it, land one branch at a time with
   freshness checks, and dead-letter per phase whatever a machine cannot finish. Use when the task
   is "work the backlog unattended", "triage and fix recent issues", "run the issue loop", "burn
   down issues", or "where is issue N on the board". Requires a per-repository
   burn-down-github-issues.config.ts at the target repo's root (the loop refuses to start without
-  it), the prove-work-on-github skill, the codex and claude CLIs for the default seats, and a gh
+  it), the prove-work-on-github skill, the CLIs its seats name (by default codex and claude, and
+  agy where installed), and a gh
   token with the project scope for the board. Skip for one-off fixes to a known issue you are
   already working interactively, and for backlogs whose issues are mostly product decisions
   rather than code.
@@ -26,10 +27,10 @@ cards in the same words. The tracker holds the facts (labels, pull requests, cla
 board is a projection of those facts that a person can read at a glance, and every run starts by
 placing every card where its facts say before any seat moves one.
 
-Seats are polymorphic. A seat is an engine running whatever prompt the card's lane calls for
+Seats are polymorphic. A seat is an agent running whatever prompt the card's lane calls for
 (appraiser, close confirmer, carver, cut confirmer, worker, worker in revision, reviewer), then
 letting go; the card's position is the only input that changes what a seat does. Three rules hold
-across every seat: the reviewer and the confirmers run on a different engine than the author
+across every seat: the reviewer and the confirmers run a different maker's model than the author
 seats, claims on the issue thread are the lock that keeps two seats off one card, and merging is
 the one serial lane. `references/state-machine.md` is the machine in prose.
 
@@ -80,8 +81,8 @@ bun run <this-skill-dir>/loop.ts --max-points 5        # raise the size ceiling 
 bun run <this-skill-dir>/loop.ts --only 12,34          # restrict to these roots and their descendants, whatever their age
 bun run <this-skill-dir>/loop.ts --no-appraise         # skip the inbox; --appraise-limit N caps it instead
 bun run <this-skill-dir>/loop.ts --closure <file>      # print the import closure; verifies pathAliases
-bun run <this-skill-dir>/loop.ts --worker codex:gpt-5.6-sol --reviewer claude:claude-opus-5
-bun run <this-skill-dir>/loop.ts --appraiser codex:gpt-5.6-sol --confirmer claude:claude-opus-5   # the sizing seats
+bun run <this-skill-dir>/loop.ts --worker tier:premium --reviewer claude:<model>   # a roster tier, or an explicit engine[:model]
+bun run <this-skill-dir>/loop.ts --appraiser codex --confirmer claude   # the sizing seats, each CLI on its default model
 bun run <this-skill-dir>/loop.ts --pulse 2             # console board every 2 minutes (default 5); --silent turns it off
 bun run <this-skill-dir>/loop.ts --floor once          # walk the deployed base once and work no issue; also liveness, watch, drain
 bun run <this-skill-dir>/watch.ts                      # follow the current run; --wait for its terminal lines only
@@ -101,9 +102,10 @@ Everything an operator or agent does to a run is one of these commands. Watching
 `<this-skill-dir>` is the filesystem path of this directory wherever the collection is checked out
 or installed; it is a path, not a skill name. The seat flags (`--worker`, `--reviewer`,
 `--confirmer`, `--appraiser`, `--carver`, `--carve-confirmer`, `--callback-seat`, and `--walker`) take
-`engine[:model]` specs resolved against the engine registry in
-`../fix-github-issue/lib/engines.ts`. The config file sets the
-same seats and every loop knob (`ageDays`, `maxPoints`, `autoMerge`, `limit`, `concurrency`, and
+`tier:<name>`, filled from the config's roster, or an explicit `engine[:model]` resolved against the
+engine registry in `../fix-github-issue/lib/engines.ts`; `references/architecture.md` ("The roster
+and its tiers") is how a tier picks its agent. The config file sets the roster, the
+same seats, and every loop knob (`ageDays`, `maxPoints`, `autoMerge`, `limit`, `concurrency`, and
 the rest); a flag beats the config for the run it is given on.
 
 ## What a run does
@@ -160,7 +162,7 @@ queue; it is simply not written anywhere a person can look at between runs.
 ## A decision panel before a person
 
 When a seat raises a question nobody has ruled on (`needs-decision`), the card does not park
-straight away. The raising seat's model and two other frontier models on different engines each
+straight away. The raising seat's model and two other frontier models, from different makers first, each
 try to answer it from the code, the conventions, and the thread, without seeing one another, and
 each posts its review on the issue. If all three decide every question alike, on cited facts that
 are found in the base, the decisions are recorded on the issue and the card goes back to be
@@ -208,9 +210,9 @@ work left rather than opening another.
 - Bun, which runs `loop.ts`.
 - `gh` authenticated with push and merge rights on the target repository, and the `project` scope
   for the board.
-- The CLIs the seats name (by default `codex` and `claude`), on `PATH`. Keep worker and reviewer
-  on different engines; a reviewer built from the same model as the author shares its blind spots
-  by construction.
+- The CLIs the roster and seats name (by default `codex` and `claude`, and `agy` where installed),
+  on `PATH`. A checking seat never runs the same maker's model as the seat it checks; a reviewer
+  from the author's maker shares its blind spots by construction, so the driver refuses it.
 
 ## The ceiling, named
 

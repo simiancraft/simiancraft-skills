@@ -34,6 +34,11 @@ export type Node = Issue & {
   closedAt: string | null;
   subIssues: number[];
   comments: Comment[];
+  /**
+   * Comments only one of the two reads listed (GraphQL or REST): they hold no claim or record
+   * until both agree, but their text is still the issue's history, which provenance reads.
+   */
+  unreconciled?: Array<{ author: string; body: string }>;
   bodyHash: string;
   /** The newest valid record on this issue's thread, by the bot. */
   record: Record | null;
@@ -171,7 +176,7 @@ type RawView = {
   url?: string;
 };
 
-type RawRestComment = { id: number; node_id: string; user: { login: string } | null };
+type RawRestComment = { id: number; node_id: string; user: { login: string } | null; body?: string };
 
 /** The production tracker. A 404 is a deleted issue, not an error. */
 export function ghIo(ctx: Context): TrackerIo {
@@ -227,15 +232,23 @@ function isPullRequest(raw: RawView): boolean {
 export function toNode(raw: RawView, rest: RawRestComment[], botLogin: string, log: (m: string) => void = () => {}): Node {
   const byNodeId = new Map(rest.map((c) => [c.node_id, c]));
   const comments: Comment[] = [];
+  const unreconciled: Array<{ author: string; body: string }> = [];
   for (const c of raw.comments) {
     const match = byNodeId.get(c.id);
     if (!match) {
-      log(`  #${raw.number}  comment ${c.id} seen by GraphQL only; dropped until the next read`);
+      log(`  #${raw.number}  comment ${c.id} seen by GraphQL only; held as unreconciled until the next read`);
+      unreconciled.push({ author: c.author?.login ?? 'ghost', body: c.body });
       continue;
     }
     comments.push({ id: c.id, databaseId: match.id, author: c.author?.login ?? match.user?.login ?? 'ghost', body: c.body, createdAt: c.createdAt });
   }
   comments.sort((a, b) => a.databaseId - b.databaseId);
+  const graphIds = new Set(raw.comments.map((c) => c.id));
+  for (const c of rest) {
+    if (graphIds.has(c.node_id) || typeof c.body !== 'string') continue;
+    log(`  #${raw.number}  comment ${c.node_id} seen by REST only; held as unreconciled until the next read`);
+    unreconciled.push({ author: c.user?.login ?? 'ghost', body: c.body });
+  }
   const subIssues = Array.isArray(raw.subIssues) ? raw.subIssues : raw.subIssues.nodes;
   const blockedBy = Array.isArray(raw.blockedBy) ? { nodes: raw.blockedBy } : raw.blockedBy;
   const node: Node = {
@@ -258,6 +271,7 @@ export function toNode(raw: RawView, rest: RawRestComment[], botLogin: string, l
     comments,
     bodyHash: hashText(raw.body ?? ''),
     record: null,
+    ...(unreconciled.length > 0 ? { unreconciled } : {}),
   };
   if (isPullRequest(raw)) node.pullRequest = raw.state === 'MERGED' ? 'merged' : raw.state === 'CLOSED' ? 'closed' : 'open';
   node.record = latestRecord(node, botLogin, log);
