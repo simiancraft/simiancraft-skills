@@ -90,8 +90,10 @@ seats: { worker: 'tier:premium', reviewer: 'tier:premium', appraiser: 'tier:work
   entry; two entries for one seat cannot declare different makers, nor can a seat the loop hands
   the knife contradict its entry; and no seat checks itself.
 - **A roster that changes between runs** cannot hand a reviewer its own maker's work. Two records
-  name the coders. Before every coding turn the issue gets a `loop/coded-by: <maker>` label, so a
-  push or commit whose coder died before announcing it still names its maker. The labels are never
+  name the coders. Before a run's first coding or proving turn the issue gets a
+  `loop/coded-by: <maker>` label for the worker seat's maker (a prover's commit is refused, but
+  recovery can still publish it), so a push or commit whose author died before announcing it still
+  names its maker. The labels are never
   cleared: whether earlier work is gone cannot be read reliably (a reused lane can hold an unpushed
   commit, and several matching branches hide which one continues), so a review may be refused that
   could have run. Every `coded` marker records the maker of the model that coded its

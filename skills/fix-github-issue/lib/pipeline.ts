@@ -203,13 +203,21 @@ async function runWorker(
     } else code = placed.brief;
   }
 
+  // Every turn on the worker seat can leave a commit, a prover's too: its verdict is then refused,
+  // but recovery can still publish the commit. So the seat's maker is recorded before its first
+  // turn of this run, coding or proving, and work never announced still names its maker.
+  let recorded = false;
+  const recordTurn = () => {
+    if (!recorded) recordCodedBy(ctx, issue.number, seatMaker(pipelineSeat(ctx, 'worker')));
+    recorded = true;
+  };
+
   // At most the attempts the issue has left: every refused proof spends one and codes again.
   for (;;) {
     if (code) {
       const revision = code.kind === 'revision';
       move(ctx, issue, revision ? 'D4' : 'D1', code.kind === 'unproved' ? 'the proof was refused; coding again with what it could not show' : note);
-      // Recorded before the turn can push, so work it pushes and never announces still names its maker.
-      recordCodedBy(ctx, issue.number, seatMaker(pipelineSeat(ctx, 'worker')));
+      recordTurn();
       // Only a first attempt may be reset on a retry: every other kind holds a branch someone already read.
       const c = await runCode(ctx, issue, cwd, maxPoints, code, code.kind === 'first' ? () => resetLane(ctx, issue.number, cwd) : undefined);
       holdLease(ctx, issue.number, 'settle the coder');
@@ -242,6 +250,7 @@ async function runWorker(
       mutate(ctx, `announce #${issue.number} coded at ${head.slice(0, 12)} after catching up`, ['gh', 'issue', 'comment', String(issue.number), '--body', codedComment(ctx.runId, { branch: coded.branch, sha: head, gated: coded.gated, touches: coded.touches, maker: coded.maker }, proof.text)]);
     }
     move(ctx, issue, 'D2', note);
+    recordTurn();
     const p = await runProve(ctx, issue, cwd, coded, proof);
     holdLease(ctx, issue.number, 'settle the prover');
     if (p.verdict === 'not-run') return { issue: issue.number, verdict: 'not-run', reason: p.reason };

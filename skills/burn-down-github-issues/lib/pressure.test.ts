@@ -507,7 +507,7 @@ describe('runtime moves and settlement', () => {
     await api.runWorker(ctx, { number: 1, title: 't', labels: [] }, '/tmp', 2);
     expect(bodies).toEqual(['coded sha=coded1 gated=coded1 maker=openai', 'coded sha=merged2 gated=coded1 maker=openai']);
   });
-  it('records the coding maker before every coding turn and never clears an earlier record', async () => {
+  it("records the worker seat's maker before its first coding or proving turn, and never clears an earlier record", async () => {
     const events: string[] = [];
     let turns = 0;
     const run = async (placed: unknown) => {
@@ -520,17 +520,24 @@ describe('runtime moves and settlement', () => {
           turns += 1;
           return { verdict: 'coded', reason: 'pushed', branch: 'fix/x-1', sha: `s${turns}`, gated: `s${turns}`, handoff: 'h', touches: ['code'] };
         },
-        runProve: async () => ({ verdict: 'proved', reason: 'ok', pr: 9 }),
+        runProve: async () => {
+          events.push('prove');
+          return { verdict: 'proved', reason: 'ok', pr: 9 };
+        },
       });
       const ctx = { seats: { worker: {} }, knobs: { pointScale: [1], maxWorkerAttempts: 3 }, dryRun: true, log: noop } as never;
       await api.runWorker(ctx, { number: 1, title: 't', labels: [] }, '/tmp', 2);
     };
     await run({ kind: 'code', brief: { kind: 'first' } });
-    expect(events).toEqual(['coded-by openai', 'code']);
+    expect(events).toEqual(['coded-by openai', 'code', 'prove']);
     events.length = 0;
     // Continuing a branch an earlier coder pushed keeps that coder's record beside this one.
     await run({ kind: 'code', brief: { kind: 'continue', branch: 'fix/x-1', text: 'never announced' } });
-    expect(events).toEqual(['coded-by openai', 'code']);
+    expect(events).toEqual(['coded-by openai', 'code', 'prove']);
+    events.length = 0;
+    // A prover may leave a commit that recovery publishes, so a proof-only turn records its maker too.
+    await run({ kind: 'prove', sha: 's', handoff: 'h', coded: { branch: 'fix/x-1', gated: 's', touches: [], maker: 'anthropic' } });
+    expect(events).toEqual(['coded-by openai', 'prove']);
   });
   it("a catch-up on work an earlier run coded keeps that coder's maker, not this run's worker's", async () => {
     const bodies: string[] = [];

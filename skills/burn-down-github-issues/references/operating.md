@@ -157,12 +157,13 @@ prefix was written by a person, and only a person clears it:
   a later run picks it up normally until `maxWorkerAttempts` sends it to `loop/dlq: work`. This
   is the fail-closed path working.
 - **`loop/coded-by: <maker>` labels on an issue.** Each records that a model from that maker took a
-  coding turn on the issue, written before the turn could push. The review gate reads them, so a
-  reviewer never shares a coder's maker even when a coder died before announcing its work. The
-  loop never clears them, since it cannot tell reliably that an earlier coder's work is gone. A
-  review dead letter that names a maker means no reviewer of another maker was seated: redrive it
-  with one, or, once you have confirmed none of that maker's work is on the branch, remove its
-  label by hand and redrive.
+  coding or proving turn on the issue, written before the turn could leave a commit. The review
+  gate reads them, so a reviewer never shares a coder's maker even when a coder died before
+  announcing its work. The loop never clears them, since it cannot tell reliably that an earlier
+  coder's work is gone. A review dead letter that names a maker means no reviewer of another maker
+  was seated: redrive it with one. Do not remove the label to get past it; it may be the only
+  record of that maker's work on another branch or in an unpushed lane of the same issue, and
+  removing it waives the check for all of that work.
 - **An issue is parked.** Parking is a handoff, not an error. The work is on the pull request.
 - **An issue is a dead letter.** `to the landing DLQ: the checks are red` is the machine giving up
   on a landing, not on the work; the card sits in that phase's queue with the reason on the
