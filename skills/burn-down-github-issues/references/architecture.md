@@ -91,8 +91,10 @@ seats: { worker: 'tier:premium', reviewer: 'tier:premium', appraiser: 'tier:work
   the knife contradict its entry; and no seat checks itself.
 - **A roster that changes between runs** cannot hand a reviewer its own maker's work. Two records
   name the coders. Before every coding turn the issue gets a `loop/coded-by: <maker>` label, so a
-  push whose coder died before announcing it still names its maker; the labels clear when work
-  starts again from the base. Every `coded` marker records the maker of the model that coded its
+  push or commit whose coder died before announcing it still names its maker. The labels are never
+  cleared: whether earlier work is gone cannot be read reliably (a reused lane can hold an unpushed
+  commit, and several matching branches hide which one continues), so a review may be refused that
+  could have run. Every `coded` marker records the maker of the model that coded its
   branch (a merge of the base keeps the maker of the work it merged onto). A review whose reviewer
   shares the maker of any label, or of any marker on the pull request's head branch as GitHub names
   it (comments only one of the tracker's two reads has listed included), stops as a review dead
