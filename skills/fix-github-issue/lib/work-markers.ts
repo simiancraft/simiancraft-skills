@@ -26,11 +26,15 @@ function token(value: string, what: string): string {
   return value;
 }
 
-export function codedComment(runId: string, coded: { branch: string; sha: string; gated: string; touches: Touch[]; maker: string }, handoff: string): string {
+/**
+ * `maker` is the maker of the model whose coding turn produced the work; a merge of the base onto
+ * work an earlier run coded keeps that work's maker, and names none when that is unknown.
+ */
+export function codedComment(runId: string, coded: { branch: string; sha: string; gated: string; touches: Touch[]; maker?: string }, handoff: string): string {
   const { branch, sha, gated, touches, maker } = coded;
   const kinds = touches.length > 0 ? touches.join(',') : 'code';
   return [
-    `<!-- loop-step coded run=${token(runId, 'run')} branch=${token(branch, 'branch')} sha=${token(sha, 'sha')} gated=${token(gated, 'gated sha')} touches=${kinds} maker=${token(maker, 'maker')} -->`,
+    `<!-- loop-step coded run=${token(runId, 'run')} branch=${token(branch, 'branch')} sha=${token(sha, 'sha')} gated=${token(gated, 'gated sha')} touches=${kinds}${maker ? ` maker=${token(maker, 'maker')}` : ''} -->`,
     `**Coded** at \`${sha.slice(0, 12)}\` on \`${branch}\`; proving next.`,
     '',
     handoff.trim(),
@@ -65,6 +69,17 @@ export function coderMakers(comments: Array<{ author: string; body: string }>, b
     makers.add(marker.fields.maker);
   }
   return [...makers];
+}
+
+/**
+ * Why a reviewer from `reviewerMaker` may not review the pull request whose head is `headBranch`,
+ * or null when it may. The issue's thread is the one record of who coded that branch, so an issue
+ * that cannot be read is refused, never taken as clean.
+ */
+export function provenanceRefusal(node: { comments?: Array<{ author: string; body: string }> } | null, botLogin: string, headBranch: string, reviewerMaker: string): string | null {
+  if (!node) return 'its issue cannot be read, so who coded it is unknown';
+  if (coderMakers(node.comments ?? [], botLogin, headBranch).includes(reviewerMaker)) return `it holds work coded by a model from ${reviewerMaker} (its loop-step markers record it)`;
+  return null;
 }
 
 /** The standing Work fact on an issue: the newest `loop-step` marker the bot wrote, or null. */

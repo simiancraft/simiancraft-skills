@@ -10,7 +10,7 @@ import { ENGINES } from './engines.ts';
 import { ciCommandFault, type ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
 import { placeWork } from './pipeline.ts';
-import { codedComment, coderMakers, latestStep, unprovedComment } from './work-markers.ts';
+import { codedComment, coderMakers, latestStep, provenanceRefusal, unprovedComment } from './work-markers.ts';
 
 /** A real remote and real lanes: whether a push happened is only a fact on disk. */
 let scratch: string;
@@ -108,6 +108,20 @@ describe('the Work markers', () => {
     ];
     expect(coderMakers(comments, BOT, 'fix/x-1').sort()).toEqual(['anthropic', 'openai']);
     expect(coderMakers(comments, BOT, 'fix/z-3')).toEqual([]);
+  });
+
+  it('writes no maker for a catch-up whose coder is unknown, and refuses a review it cannot clear', () => {
+    const unknown = codedComment('run-4', { branch: 'fix/x-1', sha: 'b'.repeat(40), gated: 'b'.repeat(40), touches: [] }, 'h');
+    expect(unknown).not.toContain('maker=');
+    const step = latestStep([{ author: BOT, body: unknown }], BOT);
+    expect(step?.kind).toBe('coded');
+    expect(step?.kind === 'coded' && step.maker).toBeUndefined();
+    const thread = { comments: [{ author: BOT, body: codedComment('run-1', { branch: 'fix/x-1', sha: 'a'.repeat(40), gated: 'a'.repeat(40), touches: [], maker: 'anthropic' }, 'h') }] };
+    expect(provenanceRefusal(thread, BOT, 'fix/x-1', 'anthropic')).toBe('it holds work coded by a model from anthropic (its loop-step markers record it)');
+    expect(provenanceRefusal(thread, BOT, 'fix/x-1', 'openai')).toBeNull();
+    // Only markers on the head branch count; the caller passes the pull request's, as GitHub names it.
+    expect(provenanceRefusal(thread, BOT, 'fix/other-1', 'anthropic')).toBeNull();
+    expect(provenanceRefusal(null, BOT, 'fix/x-1', 'openai')).toBe('its issue cannot be read, so who coded it is unknown');
   });
 
   it('refuses a field that would break the marker apart', () => {

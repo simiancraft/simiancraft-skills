@@ -27,7 +27,7 @@ import { dirtyPaths, inFlight, removeWorktree, resetLane, updateFromBase, worktr
 import { finishDespiteStop, isFinishing, isStopping, mutate, RunStopping, sh, stoppableSleep, yieldToStop } from './shell.ts';
 import { boundaryWaived } from './land.ts';
 import { behindBase, behindBeyondNoise, fetchBase, MAX_BASE_REFRESHES, matchesPath, staleAgainstBase } from './staleness.ts';
-import { codedComment, coderMakers, latestStep, type Touch, unprovedComment } from './work-markers.ts';
+import { codedComment, latestStep, provenanceRefusal, type Touch, unprovedComment } from './work-markers.ts';
 import { loopNote } from './note.ts';
 
 /**
@@ -180,7 +180,8 @@ async function runWorker(
 
   let code: CodeBrief | null = null;
   let proof: ProveBrief | null = null;
-  let coded: { branch: string; gated: string; touches: Touch[] } | null = null;
+  // `maker` is who coded the work being proved, when known: this run's worker once it codes.
+  let coded: { branch: string; gated: string; touches: Touch[]; maker?: string } | null = null;
   let note: string | undefined;
   if (proveOnly && feedback) {
     // Nothing is known about which commit was gated, so the prover gates the head it proves.
@@ -215,10 +216,10 @@ async function runWorker(
         // The escapes are the same words either seat may say, with the pull request a revision holds.
         return { issue: issue.number, verdict: c.verdict, reason: c.reason, points: c.points, closeComment: c.closeComment, answer: c.answer, pr: feedback?.pr, branch: c.branch, touches: c.touches };
       }
-      coded = { branch: c.branch ?? '', gated: c.gated ?? '', touches: c.touches ?? [] };
+      coded = { branch: c.branch ?? '', gated: c.gated ?? '', touches: c.touches ?? [], maker: seatMaker(pipelineSeat(ctx, 'worker')) };
       // The push is the fact; the announcement is what the next run, on any machine, reads.
       if (!ctx.dryRun) {
-        mutate(ctx, `announce #${issue.number} coded at ${String(c.sha).slice(0, 12)}`, ['gh', 'issue', 'comment', String(issue.number), '--body', codedComment(ctx.runId, { branch: coded.branch, sha: c.sha ?? '', gated: coded.gated, touches: coded.touches, maker: seatMaker(pipelineSeat(ctx, 'worker')) }, c.handoff ?? '')]);
+        mutate(ctx, `announce #${issue.number} coded at ${String(c.sha).slice(0, 12)}`, ['gh', 'issue', 'comment', String(issue.number), '--body', codedComment(ctx.runId, { branch: coded.branch, sha: c.sha ?? '', gated: coded.gated, touches: coded.touches, maker: coded.maker }, c.handoff ?? '')]);
       }
       proof = { kind: 'handoff', text: c.handoff ?? '' };
       note = `coded at ${String(c.sha).slice(0, 12)}; proving on a fresh seat`;
@@ -233,9 +234,10 @@ async function runWorker(
     }
     // The catch-up pushed a merge, so the announcement must name the new head: placement proves only
     // an announced head, and a prover killed after this seam must be proved again, not coded again.
+    // A merge is no coding turn, so the announcement keeps the maker of whoever coded the work.
     if (seam === 'caught-up' && proof.kind === 'handoff') {
       const head = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
-      mutate(ctx, `announce #${issue.number} coded at ${head.slice(0, 12)} after catching up`, ['gh', 'issue', 'comment', String(issue.number), '--body', codedComment(ctx.runId, { branch: coded.branch, sha: head, gated: coded.gated, touches: coded.touches, maker: seatMaker(pipelineSeat(ctx, 'worker')) }, proof.text)]);
+      mutate(ctx, `announce #${issue.number} coded at ${head.slice(0, 12)} after catching up`, ['gh', 'issue', 'comment', String(issue.number), '--body', codedComment(ctx.runId, { branch: coded.branch, sha: head, gated: coded.gated, touches: coded.touches, maker: coded.maker }, proof.text)]);
     }
     move(ctx, issue, 'D2', note);
     const p = await runProve(ctx, issue, cwd, coded, proof);
@@ -273,7 +275,7 @@ function laneBranch(ctx: Context, cwd: string): string {
 
 export type Placement =
   | { kind: 'code'; brief: CodeBrief }
-  | { kind: 'prove'; sha: string; handoff: string; coded: { branch: string; gated: string; touches: Touch[] } };
+  | { kind: 'prove'; sha: string; handoff: string; coded: { branch: string; gated: string; touches: Touch[]; maker?: string } };
 
 /**
  * Where a first attempt starts, read from facts on the remote and the tracker, never from a dead
@@ -311,7 +313,7 @@ export function placeWork(ctx: Context, issue: Issue, cwd: string, say: (message
   if (remoteHead !== step.sha) {
     return { kind: 'code', brief: { kind: 'continue', branch: step.branch, text: `It was announced coded at ${step.sha}, and has moved to ${remoteHead} since.` } };
   }
-  return { kind: 'prove', sha: step.sha, handoff: step.handoff, coded: { branch: step.branch, gated: step.gated, touches: step.touches } };
+  return { kind: 'prove', sha: step.sha, handoff: step.handoff, coded: { branch: step.branch, gated: step.gated, touches: step.touches, maker: step.maker } };
 }
 
 /** Checks the lane out on a branch at its remote head. */
@@ -904,13 +906,17 @@ async function review(
     return { dlq: 'work', reason: `The worker left uncommitted changes in its worktree (${dirty.slice(0, 5).join(', ')}), so a review would judge code that is not in pull request #${pr}.` };
   }
 
-  // The startup check holds the reviewer to this run's worker, but the branch may hold work an
-  // earlier run coded on a roster since changed; its markers name every maker that coded it.
-  const reviewerMaker = seatMaker(pipelineSeat(ctx, 'reviewer'));
-  const node = ctx.dryRun ? null : trackerIo(ctx).view(issue.number);
-  if (node && coderMakers(node.comments ?? [], ctx.botLogin, laneBranch(ctx, cwd)).includes(reviewerMaker)) {
-    say(`a ${reviewerMaker} model coded part of this branch, and the reviewer is ${reviewerMaker} too`);
-    return { dlq: 'review', reason: `Pull request #${pr} holds work a ${reviewerMaker} model coded (its loop-step markers record it), and this run's reviewer, ${seatLabel(pipelineSeat(ctx, 'reviewer'))}, is ${reviewerMaker} too. A review needs another maker's model; redrive it with a reviewer from another maker.` };
+  // The startup check holds the reviewer to this run's worker, but the pull request may hold work an
+  // earlier run coded on a roster since changed; the markers on its head branch, named as GitHub
+  // names it, record every maker that coded it.
+  if (!ctx.dryRun) {
+    const reviewer = pipelineSeat(ctx, 'reviewer');
+    const { headRefName } = JSON.parse(sh(ctx, ['gh', 'pr', 'view', String(pr), '--json', 'headRefName'])) as { headRefName: string };
+    const refusal = provenanceRefusal(trackerIo(ctx).view(issue.number), ctx.botLogin, headRefName, seatMaker(reviewer));
+    if (refusal) {
+      say(`not reviewed by ${seatLabel(reviewer)}: ${refusal}`);
+      return { dlq: 'review', reason: `Pull request #${pr} is not reviewed by ${seatLabel(reviewer)} (${seatMaker(reviewer)}): ${refusal}. A review needs a model of another maker than every coder's; redrive it with such a reviewer.` };
+    }
   }
 
   const reviewedSha = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);

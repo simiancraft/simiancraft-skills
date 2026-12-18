@@ -498,14 +498,30 @@ describe('runtime moves and settlement', () => {
       runCode: async () => ({ verdict: 'coded', reason: 'pushed', branch: 'fix/x-1', sha: 'coded1', gated: 'coded1', handoff: 'h' }),
       seamCatchUp: () => 'caught-up',
       sh: () => 'merged2',
-      codedComment: (_run: unknown, coded: { sha: string; gated: string }) => `coded sha=${coded.sha} gated=${coded.gated}`,
+      codedComment: (_run: unknown, coded: { sha: string; gated: string; maker?: string }) => `coded sha=${coded.sha} gated=${coded.gated} maker=${coded.maker}`,
       seatMaker: () => 'openai',
       mutate: (_ctx: unknown, _d: unknown, argv: string[]) => bodies.push(argv[argv.length - 1]),
       runProve: async () => ({ verdict: 'proved', reason: 'ok', pr: 9 }),
     });
     const ctx = { seats: { worker: {} }, knobs: { pointScale: [1], maxWorkerAttempts: 3 }, dryRun: false, log: noop, runId: 'r' } as never;
     await api.runWorker(ctx, { number: 1, title: 't', labels: [] }, '/tmp', 2);
-    expect(bodies).toEqual(['coded sha=coded1 gated=coded1', 'coded sha=merged2 gated=coded1']);
+    expect(bodies).toEqual(['coded sha=coded1 gated=coded1 maker=openai', 'coded sha=merged2 gated=coded1 maker=openai']);
+  });
+  it("a catch-up on work an earlier run coded keeps that coder's maker, not this run's worker's", async () => {
+    const bodies: string[] = [];
+    const api = loadFunctions(pipeline, ['runWorker'], {
+      move: noop, holdLease: noop, resetLane: noop,
+      placeWork: () => ({ kind: 'prove', sha: 'coded1', handoff: 'h', coded: { branch: 'fix/x-1', gated: 'coded1', touches: [], maker: 'anthropic' } }),
+      seamCatchUp: () => 'caught-up',
+      sh: () => 'merged2',
+      codedComment: (_run: unknown, coded: { sha: string; maker?: string }) => `coded sha=${coded.sha} maker=${coded.maker}`,
+      seatMaker: () => 'openai',
+      mutate: (_ctx: unknown, _d: unknown, argv: string[]) => bodies.push(argv[argv.length - 1]),
+      runProve: async () => ({ verdict: 'proved', reason: 'ok', pr: 9 }),
+    });
+    const ctx = { seats: { worker: {} }, knobs: { pointScale: [1], maxWorkerAttempts: 3 }, dryRun: false, log: noop, runId: 'r' } as never;
+    await api.runWorker(ctx, { number: 1, title: 't', labels: [] }, '/tmp', 2);
+    expect(bodies).toEqual(['coded sha=merged2 maker=anthropic']);
   });
   it('a refused proof on the last attempt is left for the caller to count, never counted twice', async () => {
     const recorded: number[] = [];
