@@ -141,11 +141,12 @@ export function assertKnownMaker(seat: Seat, source: string): void {
 }
 
 /**
- * True when two seats may run one model, so they cannot count as two opinions: one maker, and
- * either the same model id (whichever CLI runs it) or a seat on its CLI's default model, which
- * could be any of that maker's models.
+ * True when two seats may run one model, so they cannot count as two opinions: the same seat,
+ * whatever maker each claims; or one maker, and either the same model id (whichever CLI runs it)
+ * or a seat on its CLI's default model, which could be any of that maker's models.
  */
 export function sameModel(a: Seat, b: Seat): boolean {
+  if (seatLabel(a) === seatLabel(b)) return true;
   if (seatMaker(a) !== seatMaker(b)) return false;
   return !a.model || !b.model || a.model.toLowerCase() === b.model.toLowerCase();
 }

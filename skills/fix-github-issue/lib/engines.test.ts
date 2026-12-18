@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { assertDistinctMakers, assertKnownMaker, ENGINES, normalizeMaker, parseSeat, sameModel, type Seat, seatMaker } from './engines.ts';
+import { assertDistinctMakers, assertKnownMaker, ENGINES, normalizeMaker, parseSeat, sameModel, type Seat, seatLabel, seatMaker } from './engines.ts';
 import { panelSeats } from './panel.ts';
 
 const seat = (spec: string): Seat => parseSeat(spec, 'test');
@@ -74,6 +74,16 @@ describe('the decision panel', () => {
     expect(pinned).toEqual({ ok: false, why: 'only 2 distinct models are reachable for a panel of 3' });
     const twice = panelSeats({ seats: [seat('claude:claude-opus-5-5'), seat('agy:claude-opus-5-5'), seat('agy')], maxPanels: 2, effort: 'high' }, seat('codex'), everywhere);
     expect(twice.ok && twice.seats.map((s) => `${s.engine}:${s.model ?? ''}`)).toEqual(['codex:', 'claude:claude-opus-5-5', 'agy:']);
+  });
+  it('weighs candidate pairs whole, so a CLI default listed first cannot block two pinned models', () => {
+    const pool: Seat[] = [seat('claude'), seat('claude:claude-opus-5-5'), seat('claude:claude-fable-5-2')];
+    const seated = panelSeats({ seats: pool, maxPanels: 2, effort: 'high' }, seat('codex:gpt-6.3-astra'), everywhere);
+    expect(seated.ok && seated.seats.map(seatLabel)).toEqual(['codex:gpt-6.3-astra', 'claude:claude-opus-5-5', 'claude:claude-fable-5-2']);
+  });
+  it('never seats one seat twice, whatever makers its copies claim', () => {
+    const pool: Seat[] = [{ engine: 'agy', model: 'alias', maker: 'google' }, { engine: 'agy', model: 'alias', maker: 'anthropic' }];
+    const seated = panelSeats({ seats: pool, maxPanels: 2, effort: 'high' }, seat('codex:gpt-6.3-astra'), everywhere);
+    expect(seated).toEqual({ ok: false, why: 'only 2 distinct models are reachable for a panel of 3' });
   });
   it("prefers candidates in the raiser's tier once makers are spread", () => {
     const pool: Seat[] = [

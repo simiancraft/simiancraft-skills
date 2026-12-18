@@ -545,8 +545,8 @@ function pullsNaming(issue: number): Array<{ number: number; isDraft: boolean; m
  * The decision panel's candidate seats: the configured list, each spec a tier (its agents in roster
  * order) or an explicit seat; else every seat this run fills, which are the models the adopter
  * chose, then the rest of the roster, so another maker's agent joins where its CLI is installed.
- * The panel itself skips a candidate that may run a model already seated, and prefers candidates
- * in the raiser's tier. A spec that does not resolve stops the run.
+ * The panel itself weighs pairs of candidates (`panelSeats`). A spec that does not resolve stops
+ * the run.
  */
 const PANEL: PanelSetup = (() => {
   const configured = CONFIG.panel.seats ?? [];
