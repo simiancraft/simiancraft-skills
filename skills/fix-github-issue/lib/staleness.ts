@@ -39,7 +39,7 @@ const TYPESCRIPT_TWINS: ReadonlyArray<readonly [string, readonly string[]]> = [
 ];
 
 /** Resolves an import specifier to a repository-relative file, or null when it leaves the tree. */
-export function resolveSpecifier(ctx: Context, cwd: string, fromFile: string, specifier: string): string | null {
+export function resolveSpecifier(ctx: Pick<Context, 'project'>, cwd: string, fromFile: string, specifier: string): string | null {
   let base: string | undefined;
   // Longest prefix wins, so a project declaring both `~/` and `~/components/` resolves the more
   // specific one rather than whichever happens to be listed first.
@@ -74,7 +74,7 @@ export function resolveSpecifier(ctx: Context, cwd: string, fromFile: string, sp
  * This is what an artifact actually covers. A check-command receipt or a rendered frame depends on the
  * whole graph beneath the component, not on the handful of files the diff happens to edit.
  */
-export function importClosure(ctx: Context, cwd: string, entries: string[]): Set<string> {
+export function importClosure(ctx: Pick<Context, 'project'>, cwd: string, entries: string[]): Set<string> {
   const seen = new Set<string>();
   const queue = [...entries];
 

@@ -435,6 +435,18 @@ const SCOPE = new RunScope((() => {
 const ONLY = SCOPE.effective;
 const APPRAISE_LIMIT = countOption('appraise-limit', CONFIG.appraiseLimit);
 const CLOSURE_PROBE = opt('closure');
+// A read-only probe of the import-closure walk, for verifying a port's `pathAliases` before any
+// agent runs. A closure of one module (only the entry) means aliases resolve nothing, which is
+// the silent failure that degrades staleness to filename comparison. It reads only the project
+// config and runs no agent, so it answers before any seat is resolved, whatever CLIs are installed.
+if (CLOSURE_PROBE) {
+  // Scan the invoking checkout, not the main one: from a linked worktree the two can hold
+  // different branches, and the probe must inspect the tree the config under test describes.
+  const closure = importClosure({ project: PROJECT }, INVOKE_ROOT, [CLOSURE_PROBE]);
+  for (const file of [...closure].sort()) console.log(file);
+  log(`${closure.size} module(s) reachable from ${CLOSURE_PROBE}`);
+  process.exit(0);
+}
 // Operator feedback is on by default: a board line per issue on every change, the whole board on
 // a cadence, and the pause duration on every poll of the switch. `--silent` keeps only the log.
 const SILENT = flag('silent');
@@ -1175,18 +1187,6 @@ const ADMISSION = createAdmission<Issue>({
 });
 
 async function main(): Promise<void> {
-  // A read-only probe of the import-closure walk, for verifying a port's `pathAliases` before any
-  // agent runs. A closure of one module (only the entry) means aliases resolve nothing, which is
-  // the silent failure that degrades staleness to filename comparison.
-  if (CLOSURE_PROBE) {
-    // Scan the invoking checkout, not the main one: from a linked worktree the two can hold
-    // different branches, and the probe must inspect the tree the config under test describes.
-    const closure = importClosure(ctx, INVOKE_ROOT, [CLOSURE_PROBE]);
-    for (const file of [...closure].sort()) console.log(file);
-    log(`${closure.size} module(s) reachable from ${CLOSURE_PROBE}`);
-    return;
-  }
-
   // Every run appends to runs/driver.log, which is what `watch.ts` follows; stdout is still
   // whatever the operator pointed it at. The header names the pid so a reader can tell runs apart.
   teeConsole(join(RUN_DIR, 'driver.log'));
