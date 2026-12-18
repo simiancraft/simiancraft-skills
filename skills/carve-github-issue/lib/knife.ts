@@ -507,7 +507,7 @@ async function callback(k: Knife, tree: Tree, name: 'on-carve-pass' | 'on-carve-
 /**
  * Stops the carving and says why on the trunk. A carver's own opinion about the issue (it is
  * indivisible, too uncertain, small enough) is a person's to weigh and takes the verdict's hold.
- * The machine giving up (failed turns, a cap, a cut that would not apply, two engines that never
+ * The machine giving up (failed turns, a cap, a cut that would not apply, two makers' models that never
  * agreed) is a dead letter: `deadLetter` puts the trunk in the carve queue instead, where a person
  * redrives it by lifting the label, and the record and the pauses are written the same way.
  */

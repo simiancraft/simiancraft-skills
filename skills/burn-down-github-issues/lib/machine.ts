@@ -188,7 +188,7 @@ export const MACHINE: StateNode = {
               },
             },
             confirmingClose: {
-              lane: { key: 'A3', name: 'Confirming close', description: 'A second engine re-checks the close receipt against the base' },
+              lane: { key: 'A3', name: 'Confirming close', description: "Another maker's model re-checks the close receipt against the base" },
               entry: ['moveCard', 'runConfirmer'],
               on: {
                 CONFIRMED: { target: 'ticket.terminal.closedWithoutCode', actions: ['commentBothReceipts', 'closeIssue'] },
@@ -263,7 +263,7 @@ export const MACHINE: StateNode = {
               },
             },
             confirmingCut: {
-              lane: { key: 'C3', name: 'Confirming cut', description: 'A second engine checks cover, severability, ownership, sizes, seam' },
+              lane: { key: 'C3', name: 'Confirming cut', description: "Another maker's model checks cover, severability, ownership, sizes, seam" },
               entry: ['moveCard', 'runCarveConfirmer'],
               on: {
                 CUT_CONFIRMED: { target: 'ticket.carving.spawningChildren' },
@@ -690,7 +690,7 @@ export const MACHINE: StateNode = {
 
         /**
          * The adversarial check before a person is brought in. Before an agent-raised question parks
-         * a card, three frontier models on different engines (the raising seat's and two others)
+         * a card, three frontier models, from different makers first (the raising seat's and two others),
          * each try to answer it from the code, the conventions, and the thread, and each one's review
          * lands on the issue. Only a question all three decide alike, on facts that verify, is settled
          * here; anything still open goes to a person with that research already on the thread.

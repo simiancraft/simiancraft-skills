@@ -4,12 +4,12 @@ description: >-
   Appraise a GitHub issue backlog unattended: for each issue, decide whether it is still real and
   how big it is, then apply the answer to the tracker as a size label, a needs-decision or
   needs-human label with the question stated, or a close carrying a re-checkable receipt. A close
-  is confirmed by a second engine before it is made. Runs once, on one issue, over the whole
+  is confirmed by another maker's model before it is made. Runs once, on one issue, over the whole
   backlog, or as a periodic heartbeat, and is the sizing stage of burn-down-github-issues. Use when
   the task is "size the backlog", "appraise every issue in this repo", "close what is already
   done", "triage recent issues without fixing them", or "keep the backlog sized". Requires a
-  per-repository config (its own, or the burndown's) and the codex and claude CLIs for the default
-  seats. Skip for fixing anything; this skill never writes to the repository.
+  per-repository config (its own, or the burndown's) and the CLIs its seats name (by default codex
+  and claude). Skip for fixing anything; this skill never writes to the repository.
 ---
 
 # Appraise GitHub Issues
@@ -24,15 +24,15 @@ judged against the fetched base ref at one moment.
 | Verdict | What lands on the issue |
 |---|---|
 | `valid` | a `size: N` label on the configured scale; a comment when it disagrees with a size already there |
-| `already-fixed`, `obsolete` | a close with a receipt a stranger can re-check, after a second engine agrees |
+| `already-fixed`, `obsolete` | a close with a receipt a stranger can re-check, after another maker's model agrees |
 | `needs-decision` | the exact question a person must answer, then the label; under a driver that configures a decision panel, three frontier models weigh the question first, and one they settle goes back to be appraised instead |
 | `needs-human` | the label, and what access or authority an agent lacks |
 
 ## The second opinion on a close
 
 A close is the one appraisal verdict that is a write with consequences: a wrongly kept issue costs
-a re-read, a wrongly closed one disappears. So before an issue closes, a **confirmer** on another
-engine, with none of the appraiser's context, re-checks the receipt against the base ref: the
+a re-read, a wrongly closed one disappears. So before an issue closes, a **confirmer** running another
+maker's model, with none of the appraiser's context, re-checks the receipt against the base ref: the
 commit is an ancestor and does what was asked, or the file as the base holds it no longer has the
 premise. Agreement closes the issue with both receipts on the thread. Disagreement labels it
 `needs-human` with both opinions, and a person breaks the tie. A confirmer that crashes or writes
@@ -49,9 +49,11 @@ seat (a seat is a role an agent fills; this one runs callback prompts), or both.
 writes the callbacks it ships there on every start, and that is how `carve-github-issue`, which
 breaks an oversized issue into smaller ones, is reached without the appraiser knowing it exists. The ladder, the two forms, and the payload are in `references/callbacks.md`.
 
-Keep the appraiser and the confirmer on different engines; the driver refuses to start when they
-match. `--no-confirm` (or `confirmCloses: false`) closes on the appraiser alone, for a tracker whose
-authors you trust to that degree, and then the confirmer's engine does not matter.
+The confirmer never runs the appraiser's maker's model; the driver refuses to start when it would.
+`--no-confirm` (or `confirmCloses: false`) closes on the appraiser alone, for a tracker whose
+authors you trust to that degree, and then the confirmer's maker matters only against the worker's.
+Each seat is a roster tier (`tier:<name>`) or an explicit `engine[:model]`; how a tier picks its
+agent is burn-down-github-issues' `references/architecture.md`, "The roster and its tiers".
 
 ## Run it
 
@@ -65,8 +67,8 @@ bun run <this-skill-dir>/appraise.ts --issue <n>           # one issue, whatever
 bun run <this-skill-dir>/appraise.ts --all                 # the whole open backlog, not only the window
 bun run <this-skill-dir>/appraise.ts --all --include-sized # re-judge everything, sized or not
 bun run <this-skill-dir>/appraise.ts --every <minutes>     # heartbeat: appraise whatever is new, on a cadence you choose
-bun run <this-skill-dir>/appraise.ts --appraiser codex:gpt-5.6-sol --confirmer claude:claude-opus-5
-bun run <this-skill-dir>/appraise.ts --callbacks <dir>     # where a producer's size callbacks live; --callback-seat engine[:model]
+bun run <this-skill-dir>/appraise.ts --appraiser codex --confirmer tier:workhorse   # an engine[:model], or a roster tier
+bun run <this-skill-dir>/appraise.ts --callbacks <dir>     # where a producer's size callbacks live; --callback-seat <seat>
 ```
 
 `<this-skill-dir>` is the filesystem path of this directory wherever the collection is checked out;
@@ -109,7 +111,7 @@ repository has (`references/adopting.md`). Every run is teed to `<worktreeRoot>/
 - The sibling `fix-github-issue` skill, imported for the agent runner, config loader, prompt
   renderer, and label helpers. It ships in the same collection.
 - `gh` authenticated with issue-edit rights on the target repository.
-- The CLIs the seats name (by default `codex` and `claude`) on `PATH`.
+- The CLIs the roster and seats name (by default `codex` and `claude`, and `agy` where installed) on `PATH`.
 
 ## The ceiling, named
 

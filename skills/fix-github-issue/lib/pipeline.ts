@@ -354,10 +354,10 @@ async function seamCatchUp(ctx: Context, issue: Issue, cwd: string, say: (messag
   return 'conflict';
 }
 
-/** The second engine on a worker's close: the appraiser's confirmer for a close, its own prompt for a spike's answer. */
+/** Another maker's model on a worker's close: the appraiser's confirmer for a close, its own prompt for a spike's answer. */
 async function confirmWorkerClose(ctx: Context, issue: Issue, result: WorkerResult, say: (message: string) => void): Promise<{ agree: boolean; reason: string } | null> {
   const confirmer = ctx.seats.confirmer ?? ctx.seats.reviewer;
-  move(ctx, issue, 'A3', `a second engine re-checks the worker's ${result.verdict}`);
+  move(ctx, issue, 'A3', `another maker's model re-checks the worker's ${result.verdict}`);
   if (result.verdict !== 'answered') {
     return confirmClose(ctx, issue, { verdict: result.verdict as 'already-fixed' | 'obsolete', reason: result.reason, closeComment: result.closeComment }, confirmer, say);
   }
@@ -380,10 +380,10 @@ async function confirmWorkerClose(ctx: Context, issue: Issue, result: WorkerResu
 /** Hands a leaf to a person with both opinions on the thread. */
 function parkWithBothOpinions(ctx: Context, issue: Issue, result: WorkerResult, confirmation: { reason: string }, say: (m: string) => void): FixOutcome {
   holdLease(ctx, issue.number, 'hand the issue to a person');
-  const body = `The worker judged this \`${result.verdict}\` (${result.reason}); the second engine disagreed: ${confirmation.reason}. A person decides.`;
+  const body = `The worker judged this \`${result.verdict}\` (${result.reason}); another maker's model disagreed: ${confirmation.reason}. A person decides.`;
   mutate(ctx, `comment on #${issue.number}`, ['gh', 'issue', 'comment', String(issue.number), '--body', loopNote(body)]);
   mutate(ctx, `label #${issue.number} needs-human`, ['gh', 'issue', 'edit', String(issue.number), '--add-label', 'needs-human']);
-  say('the second engine disputed the close; handed to a person');
+  say("another maker's model disputed the close; handed to a person");
   move(ctx, issue, 'H2', `close disputed: ${confirmation.reason}`.slice(0, 120));
   return { outcome: 'handed-off', reason: `close disputed: ${confirmation.reason}` };
 }

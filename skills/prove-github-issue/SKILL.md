@@ -58,6 +58,6 @@ verdict, a `proved` that names no pull request or is pinned to a head other than
 
 ## The ceiling, named
 
-A proof is evidence an independent reviewer can re-check, not a verdict; the reviewer, on another
-engine, still decides whether it is enough. The prover runs on the same engine as the coder by
-default: a fresh context stops proof-by-memory, and engine independence is the reviewer's job.
+A proof is evidence an independent reviewer can re-check, not a verdict; the reviewer, running
+another maker's model, still decides whether it is enough. The prover runs on the coder's seat by
+default: a fresh context stops proof-by-memory, and maker independence is the reviewer's job.

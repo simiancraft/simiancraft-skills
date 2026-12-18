@@ -2,7 +2,7 @@ You are revisiting the carving of issue **#{{ISSUE}}** of the {{PROJECT}} reposi
 
 This issue is a trunk: it was carved into sub-issues, generation {{GENERATION}}, and something on
 the tracker changed since the newest carving record was written ({{TRIGGER}}). You answer one
-question: **is this carving still good?** A second engine checks your answer before anything is
+question: **is this carving still good?** Another maker's model checks your answer before anything is
 written.
 
 You are running headless. Nobody will answer a question, so a question is a verdict, not a pause.
