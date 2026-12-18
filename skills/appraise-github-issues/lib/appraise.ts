@@ -5,7 +5,7 @@
  * person) needs: they read the tracker, never this process.
  *
  * A close is the one verdict that is a write with consequences, so it gets a second opinion: a
- * confirmer on another engine re-checks the appraiser's receipt against the fetched base ref and
+ * confirmer running another maker's model re-checks the appraiser's receipt against the fetched base ref and
  * either agrees, in which case the issue closes, or disagrees, in which case the issue goes to a
  * human with both opinions on the thread. Sizing and hand-offs stay single-opinion; they are labels
  * a person can change.
@@ -26,6 +26,7 @@ import { logTail, readResult, renderPrompt, runAgent } from '../../fix-github-is
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import { APPRAISAL_FILE, CONFIRMATION_FILE } from '../../fix-github-issue/lib/control-files.ts';
 import { assertDistinctMakers, type Seat } from '../../fix-github-issue/lib/engines.ts';
+import { DEFAULT_SEAT } from '../../fix-github-issue/lib/roster.ts';
 import { appraisalCount, clearAppraisals, closeIssue, ensureLabel, recordAppraisal, sendToDlq, WORK_WHOLE } from '../../fix-github-issue/lib/labels.ts';
 import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
 import { clearSizeLabels, weighHold } from '../../fix-github-issue/lib/panel.ts';
@@ -107,10 +108,10 @@ export const APPRAISE_DEFAULTS: AppraiseKnobs = {
   skipLabels: ['needs-decision', 'needs-human', 'loop/skip', 'loop/parked'],
   callbacksDir: '<worktreeRoot>/appraisal-callbacks',
   seats: {
-    appraiser: 'codex:gpt-5.6-sol',
-    confirmer: 'claude:claude-opus-5',
-    /** A callback prompt runs here; by default the appraiser's own seat. */
-    callback: 'codex:gpt-5.6-sol',
+    appraiser: DEFAULT_SEAT,
+    confirmer: DEFAULT_SEAT,
+    /** A callback prompt runs here; by default the same agent as the appraiser. */
+    callback: DEFAULT_SEAT,
   },
 };
 
@@ -276,7 +277,7 @@ export function validateConfirmation(raw: unknown, issue: number): { ok: true; r
 // ---------------------------------------------------------------------------
 
 /**
- * Asks a second engine whether the appraiser's close holds. Returns the confirmation, or null when
+ * Asks another maker's model whether the appraiser's close holds. Returns the confirmation, or null when
  * the confirmer crashed, wrote nothing, or wrote something malformed; none of those is evidence.
  * The scratch directory is unique to this process so two drivers cannot read each other's answer.
  */
@@ -497,7 +498,7 @@ export async function appraiseIssue(
       }
       // The appraiser is the seat here, so it moves the card; a board write never fails an appraisal.
       try {
-        ctx.onLane?.({ issue: issue.number, title: issue.title, lane: 'A3', note: `a second engine re-checks the ${result.verdict}` });
+        ctx.onLane?.({ issue: issue.number, title: issue.title, lane: 'A3', note: `another maker's model re-checks the ${result.verdict}` });
       } catch (error) {
         say(`board: ${(error as Error).message}`);
       }

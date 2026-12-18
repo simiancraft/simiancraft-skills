@@ -63,7 +63,7 @@ export type Context = {
   /** Everything true of the repository being worked. */
   project: ProjectConfig;
   /** The pipeline's own boundaries. A driver's extra knobs stay with the driver. */
-  knobs: Omit<PipelineKnobs, 'seats'>;
+  knobs: Omit<PipelineKnobs, 'seats' | 'roster'>;
   /** The seats the pipeline fills. A driver's other seats are never visible here. */
   seats: { worker: Seat; reviewer: Seat; confirmer?: Seat };
   /** The main checkout. Never an agent's working directory. */
@@ -125,7 +125,7 @@ function readBotLogin(): string {
 export function createContext(options: {
   project: ProjectConfig;
   /** The newest knobs default, so a driver that predates them still compiles and runs. */
-  knobs: Partial<Pick<PipelineKnobs, 'pointScale' | 'maxWorkerAttempts' | 'checks' | 'requiredChecks' | 'idleCheckSuiteApps' | 'agentTimeoutMinutes'>> & Omit<PipelineKnobs, 'seats' | 'pointScale' | 'maxWorkerAttempts' | 'checks' | 'requiredChecks' | 'idleCheckSuiteApps' | 'agentTimeoutMinutes'>;
+  knobs: Partial<Pick<PipelineKnobs, 'pointScale' | 'maxWorkerAttempts' | 'checks' | 'requiredChecks' | 'idleCheckSuiteApps' | 'agentTimeoutMinutes'>> & Omit<PipelineKnobs, 'seats' | 'roster' | 'pointScale' | 'maxWorkerAttempts' | 'checks' | 'requiredChecks' | 'idleCheckSuiteApps' | 'agentTimeoutMinutes'>;
   seats: { worker: Seat; reviewer: Seat; confirmer?: Seat };
   repoRoot: string;
   invokeRoot: string;

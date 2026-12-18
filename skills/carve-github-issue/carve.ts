@@ -2,7 +2,7 @@
  * carve-github-issue: express one oversized issue as sub-issues, or re-check a carving.
  *
  * The knife. Given an issue sized over the ceiling, a carver names the parts along the highest
- * natural seam, matches each against the backlog so nothing is authored twice, and a second engine
+ * natural seam, matches each against the backlog so nothing is authored twice, and another maker's model
  * confirms the cut covers the parent before anything is created. Given a trunk that was carved
  * already, it asks whether the carving is still good. Everything it decides lands on the tracker:
  * sub-issues, edges, labels, and a carving record on the trunk's thread. This file is the command;
@@ -15,7 +15,7 @@
  *   bun run <skill-dir>/carve.ts --issue <n>                 # carve, or revisit, one issue
  *   bun run <skill-dir>/carve.ts --issue <n> --dry-run       # with fixture seats: log every write, land nothing
  *   bun run <skill-dir>/carve.ts --issue <n> --ceiling 3     # a one-off ceiling
- *   bun run <skill-dir>/carve.ts --issue <n> --carver codex:gpt-5.6-sol --confirmer claude:claude-opus-5
+ *   bun run <skill-dir>/carve.ts --issue <n> --carver codex --confirmer claude
  *
  * Exit codes: 0 for every confirmed verdict, a resumed generation, or an issue left alone; 1 when
  * the knife failed; 3 when another run holds the issue.
@@ -28,7 +28,8 @@ import { enrichBlockers } from '../fix-github-issue/lib/blockers.ts';
 import { resolveCallbacksDir } from '../appraise-github-issues/lib/appraise.ts';
 import { invokeRootFrom, loadProjectConfig, PIPELINE_DEFAULTS, type PipelineKnobs, repoRootFrom } from '../fix-github-issue/lib/config.ts';
 import { createContext } from '../fix-github-issue/lib/context.ts';
-import { assertDistinctMakers, isFixture, parseSeat, seatLabel } from '../fix-github-issue/lib/engines.ts';
+import { isFixture, type Seat, seatLabel } from '../fix-github-issue/lib/engines.ts';
+import { parseRoster, resolveSeats } from '../fix-github-issue/lib/roster.ts';
 import { ensureLabels } from '../fix-github-issue/lib/labels.ts';
 import type { Issue } from '../fix-github-issue/lib/pipeline.ts';
 import { log, sh, step, teeConsole } from '../fix-github-issue/lib/shell.ts';
@@ -128,14 +129,16 @@ const SEATS = (() => {
   try {
     const carverSpec = opt('carver') ?? process.env.LOOP_CARVER ?? CONFIG.seats.carver ?? CONFIG.seats.worker;
     const confirmerSpec = opt('confirmer') ?? process.env.LOOP_CARVE_CONFIRMER ?? CONFIG.seats.carveConfirmer ?? CONFIG.seats.confirmer ?? CONFIG.seats.reviewer;
-    const seats = {
-      carver: parseSeat(carverSpec, '--carver'),
-      confirmer: parseSeat(confirmerSpec, '--confirmer'),
-      worker: parseSeat(CONFIG.seats.worker, 'seats.worker'),
-      reviewer: parseSeat(CONFIG.seats.reviewer, 'seats.reviewer'),
-    };
-    assertDistinctMakers(seats.carver, seats.confirmer, 'carver and confirmer');
-    return seats;
+    const { seats, picks } = resolveSeats(
+      [
+        { role: 'worker', spec: CONFIG.seats.worker, source: 'seats.worker' },
+        { role: 'carver', spec: carverSpec, source: '--carver' },
+        { role: 'reviewer', spec: CONFIG.seats.reviewer, source: 'seats.reviewer', checks: ['worker'] },
+        { role: 'confirmer', spec: confirmerSpec, source: '--confirmer', checks: ['carver'] },
+      ],
+      parseRoster(CONFIG.roster, 'roster'),
+    );
+    return { ...(seats as Record<'worker' | 'carver' | 'reviewer' | 'confirmer', Seat>), picks };
   } catch (error) {
     console.error((error as Error).message);
     process.exit(1);

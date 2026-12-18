@@ -1,0 +1,108 @@
+/**
+ * The roster: the pool of agents a repository can seat, each in a tier, and the resolution of
+ * every role's seat against it.
+ *
+ * A tier is the adopter's label for a class of capability (a workhorse tier for triage, a premium
+ * tier for authoring and review); nothing here names a tier or a model, so a new release is a
+ * config edit. A role names a tier as `tier:<name>`, or pins an explicit `engine[:model]` as it
+ * always could. Either way a role that checks another role's work never shares its maker.
+ */
+
+import { assertDistinctMakers, isInstalled, parseSeat, type Seat, seatLabel, seatMaker } from './engines.ts';
+
+/** One agent as config writes it: its seat spec, its tier, and, when its model's family does not say, its maker. */
+export type RosterEntry = { seat: string; tier: string; effort?: string; maker?: string };
+
+export type Agent = { seat: Seat; tier: string };
+
+/** One role to seat: its spec, where the spec came from (for errors), and the roles whose work it checks. */
+export type RoleSpec = { role: string; spec: string; source: string; checks?: string[] };
+
+const TIER_PREFIX = 'tier:';
+
+/**
+ * The roster a repository gets when its config names none: each CLI on its own default model, in
+ * one tier, so no model id goes stale here. In this order a run seats codex as the author and claude
+ * as the checker, as the pinned defaults did; Gemini takes a seat where `agy` is installed and one
+ * of the others is not, and joins the decision panel's pool.
+ */
+export const DEFAULT_ROSTER: readonly RosterEntry[] = [
+  { seat: 'codex', tier: 'default' },
+  { seat: 'claude', tier: 'default' },
+  { seat: 'agy', tier: 'default' },
+];
+
+/** A role's default seat: the default roster's one tier. */
+export const DEFAULT_SEAT = 'tier:default';
+
+/** The tier a role spec names, or undefined for an explicit `engine[:model]`. */
+export function tierOf(spec: string): string | undefined {
+  return spec.startsWith(TIER_PREFIX) ? spec.slice(TIER_PREFIX.length) : undefined;
+}
+
+/** Parses the roster, refusing an entry without a tier or with an engine the registry does not know. */
+export function parseRoster(entries: readonly RosterEntry[], source: string): Agent[] {
+  return entries.map((entry, i) => {
+    const where = `${source}[${i}]`;
+    if (!entry.tier) throw new Error(`${where}: every roster agent names its tier`);
+    const seat = parseSeat(entry.seat, where);
+    return { seat: { ...seat, ...(entry.effort ? { effort: entry.effort } : {}), ...(entry.maker ? { maker: entry.maker } : {}) }, tier: entry.tier };
+  });
+}
+
+function describe(seat: Seat, tier?: string): string {
+  return `${seatLabel(seat)} (${seatMaker(seat)}${tier ? `, tier ${tier}` : ''})`;
+}
+
+/**
+ * Seats every role, in the order given, so a checking role comes after the roles it checks.
+ *
+ * A tier spec takes the first agent in roster order that is in the tier, is installed, and comes
+ * from none of the makers of the work it checks; roster order is the adopter's preference, so the
+ * same config always seats the same agents. An explicit spec is taken as written and must obey the
+ * same rule. Throws, naming the role, when a role cannot be filled. `picks` is one line per role
+ * for the run log.
+ */
+export function resolveSeats(
+  roles: readonly RoleSpec[],
+  roster: readonly Agent[],
+  installed: (seat: Seat) => boolean = isInstalled,
+): { seats: Record<string, Seat>; picks: string[] } {
+  const seats: Record<string, Seat> = {};
+  const picks: string[] = [];
+  for (const { role, spec, source, checks = [] } of roles) {
+    const authors = checks.flatMap((name) => {
+      const seat = seats[name];
+      return seat ? [{ name, seat }] : [];
+    });
+    const tier = tierOf(spec);
+    let seat: Seat;
+    if (tier === undefined) {
+      seat = parseSeat(spec, source);
+      for (const author of authors) assertDistinctMakers(author.seat, seat, `${author.name} and ${role}`);
+    } else {
+      const inTier = roster.filter((agent) => agent.tier === tier);
+      if (inTier.length === 0) {
+        const tiers = [...new Set(roster.map((agent) => agent.tier))];
+        throw new Error(`${source}: no roster agent is in tier '${tier}'; the roster's tiers are ${tiers.length > 0 ? tiers.join(', ') : 'none (it is empty)'}`);
+      }
+      const excluded = new Set(authors.map((author) => seatMaker(author.seat)));
+      const pick = inTier.find((agent) => installed(agent.seat) && !excluded.has(seatMaker(agent.seat)));
+      if (!pick) {
+        const notInstalled = inTier.filter((agent) => !installed(agent.seat)).map((agent) => seatLabel(agent.seat));
+        const checked = authors.map((author) => `${author.name} ${describe(author.seat)}`).join(' and ');
+        throw new Error(
+          [
+            `${source}: no agent in tier '${tier}' can take the ${role} seat`,
+            excluded.size > 0 ? `; it checks ${checked}, so it needs a maker other than ${[...excluded].join(' and ')}` : '',
+            notInstalled.length > 0 ? `; not installed here: ${notInstalled.join(', ')}` : '',
+          ].join(''),
+        );
+      }
+      seat = pick.seat;
+    }
+    seats[role] = seat;
+    picks.push(`${role} ${describe(seat, tier)}`);
+  }
+  return { seats, picks };
+}
