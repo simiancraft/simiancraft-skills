@@ -468,7 +468,7 @@ const SEATING = (() => {
         { role: 'carver', spec: opt('carver') ?? CONFIG.seats.carver ?? CONFIG.seats.worker, source: '--carver' },
         { role: 'callback', spec: opt('callback-seat') ?? CONFIG.seats.callback, source: '--callback-seat' },
         { role: 'confirmer', spec: opt('confirmer') ?? CONFIG.seats.confirmer, source: '--confirmer', checks: ['worker'] },
-        { role: 'appraisalConfirmer', spec: opt('confirmer') ?? CONFIG.seats.confirmer, source: '--confirmer', checks: ['appraiser'], neverRuns: !CONFIG.confirmCloses },
+        ...(CONFIG.confirmCloses ? [{ role: 'appraisalConfirmer', spec: opt('confirmer') ?? CONFIG.seats.confirmer, source: '--confirmer', checks: ['appraiser'] }] : []),
         { role: 'reviewer', spec: opt('reviewer') ?? CONFIG.seats.reviewer, source: '--reviewer', checks: ['worker'] },
         { role: 'carveConfirmer', spec: opt('carve-confirmer') ?? CONFIG.seats.carveConfirmer ?? CONFIG.seats.confirmer ?? CONFIG.seats.reviewer, source: '--carve-confirmer', checks: ['carver'] },
         // The walker walks only a configured floor; without one it is never seated or checked.
@@ -476,7 +476,7 @@ const SEATING = (() => {
       ],
       roster,
     );
-    return { roster, picks, seats: seats as Record<'appraiser' | 'worker' | 'carver' | 'callback' | 'confirmer' | 'appraisalConfirmer' | 'reviewer' | 'carveConfirmer', Seat> & { walker?: Seat } };
+    return { roster, picks, seats: seats as Record<'appraiser' | 'worker' | 'carver' | 'callback' | 'confirmer' | 'reviewer' | 'carveConfirmer', Seat> & { appraisalConfirmer?: Seat; walker?: Seat } };
   } catch (error) {
     // A mistyped engine or an unfillable seat deserves the composed message, not a raw stack trace.
     console.error((error as Error).message);
@@ -552,7 +552,7 @@ const PANEL: PanelSetup = (() => {
   const configured = CONFIG.panel.seats ?? [];
   let seats: Seat[];
   try {
-    const fills = [SEATS.confirmer, SEATS.appraisalConfirmer, SEATS.reviewer, SEATS.worker, SEATS.appraiser, SEATS.carver, SEATS.carveConfirmer, SEATS.callback, ...(SEATS.walker ? [SEATS.walker] : [])];
+    const fills = [SEATS.confirmer, SEATS.appraisalConfirmer, SEATS.reviewer, SEATS.worker, SEATS.appraiser, SEATS.carver, SEATS.carveConfirmer, SEATS.callback, SEATS.walker].filter((seat) => seat !== undefined);
     const pool = configured.length > 0 ? configured.flatMap((spec, i) => expandSpec(spec, SEATING.roster, `panel.seats[${i}]`)) : [...fills, ...SEATING.roster.map((agent) => ({ ...agent.seat, tier: agent.tier }))];
     const key = (seat: Seat) => `${seatLabel(seat)} ${seat.tier ?? ''}`;
     seats = pool.filter((seat, i) => pool.findIndex((other) => key(other) === key(seat)) === i);

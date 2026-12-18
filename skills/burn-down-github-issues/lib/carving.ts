@@ -23,7 +23,8 @@ export type CarvingDeps = {
   ctx: Context;
   knobs: CarveKnobs;
   appraisal: {
-    seats: { appraiser: Seat; confirmer: Seat };
+    /** The confirmer is seated exactly when closes are confirmed. */
+    seats: { appraiser: Seat; confirmer?: Seat };
     confirmCloses: boolean;
     skipLabels: string[];
     maxAppraiseAttempts: number;

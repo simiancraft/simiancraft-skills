@@ -383,7 +383,8 @@ export async function appraiseIssue(
   options: {
     /** The window the driver applied; null when it applied none. Rendered into the prompt. */
     ageDays: number | null;
-    seats: { appraiser: Seat; confirmer: Seat };
+    /** The confirmer is seated exactly when closes are confirmed. */
+    seats: { appraiser: Seat; confirmer?: Seat };
     confirmCloses: boolean;
     skipLabels: string[];
     maxAppraiseAttempts?: number;
@@ -399,8 +400,13 @@ export async function appraiseIssue(
 ): Promise<AppraisalOutcome> {
   const say = (message: string) => ctx.log(`#${issue.number}  ${message}`);
   const cap = options.maxAppraiseAttempts ?? APPRAISE_DEFAULTS.maxAppraiseAttempts;
-  // The confirmer is the second opinion on a close; with closes on the appraiser alone it never runs.
-  if (options.confirmCloses) assertDistinctMakers(options.seats.appraiser, options.seats.confirmer, 'appraiser and confirmer');
+  // The confirmer is the second opinion on a close; with closes on the appraiser alone it never runs,
+  // so it is set here exactly when closes are confirmed.
+  const confirmer = options.confirmCloses ? options.seats.confirmer : undefined;
+  if (options.confirmCloses) {
+    if (!confirmer) throw new Error('closes are confirmed, but no confirmer is seated');
+    assertDistinctMakers(options.seats.appraiser, confirmer, 'appraiser and confirmer');
+  }
 
   // A trunk is worked by closing its children, never re-sized while they are open; the one
   // exception is a released trunk the burndown asks this to finish.
@@ -491,7 +497,7 @@ export async function appraiseIssue(
     case 'already-fixed':
     case 'obsolete': {
       const closeComment = result.closeComment ?? result.reason;
-      if (!options.confirmCloses) {
+      if (!confirmer) {
         await closeIssue(ctx, issue.number, closeComment, { kind: 'closed', reason: result.verdict, by: 'appraiser' });
         outcome.close = 'skipped';
         break;
@@ -502,7 +508,7 @@ export async function appraiseIssue(
       } catch (error) {
         say(`board: ${(error as Error).message}`);
       }
-      const confirmation = await confirmClose(ctx, issue, result, options.seats.confirmer, say);
+      const confirmation = await confirmClose(ctx, issue, result, confirmer, say);
       if (!confirmation) {
         say('no usable confirmation; the close is not made and the issue stays unsized');
         // Counted like any failed appraisal, or a confirmer that always fails would retry forever.

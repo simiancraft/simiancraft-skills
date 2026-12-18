@@ -7,7 +7,7 @@
 
 import { join } from 'node:path';
 import { agentCapMs, logTail, readResult, renderPrompt, runAgent, runAgentOnce } from '../../fix-github-issue/lib/agent.ts';
-import type { Context } from '../../fix-github-issue/lib/context.ts';
+import { type Context, pipelineSeat } from '../../fix-github-issue/lib/context.ts';
 import { CODE_FILE } from '../../fix-github-issue/lib/control-files.ts';
 import { sh } from '../../fix-github-issue/lib/shell.ts';
 import type { Touch } from '../../fix-github-issue/lib/work-markers.ts';
@@ -86,8 +86,8 @@ export async function runCode(
   });
   const role = brief.kind === 'conflict' ? 'coder-conflict' : brief.kind === 'first' ? 'coder' : 'coder-revise';
   const { logPath, exitCode, notRun, timedOut } = brief.kind === 'conflict'
-    ? await runAgentOnce(ctx, role, issue.number, cwd, ctx.seats.worker, prompt)
-    : await runAgent(ctx, role, issue.number, cwd, ctx.seats.worker, prompt, onRetry);
+    ? await runAgentOnce(ctx, role, issue.number, cwd, pipelineSeat(ctx, 'worker'), prompt)
+    : await runAgent(ctx, role, issue.number, cwd, pipelineSeat(ctx, 'worker'), prompt, onRetry);
   if (notRun) return { issue: issue.number, verdict: 'not-run', reason: 'dry run: the coder was not run' };
   if (exitCode !== 0) {
     return fail(

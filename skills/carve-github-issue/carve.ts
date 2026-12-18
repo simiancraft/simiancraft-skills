@@ -133,13 +133,10 @@ const SEATS = (() => {
       [
         { role: 'carver', spec: carverSpec, source: '--carver' },
         { role: 'confirmer', spec: confirmerSpec, source: '--confirmer', checks: ['carver'] },
-        // Carried by the context only; the knife never runs either, so neither is checked.
-        { role: 'worker', spec: CONFIG.seats.worker, source: 'seats.worker', neverRuns: true },
-        { role: 'reviewer', spec: CONFIG.seats.reviewer, source: 'seats.reviewer', neverRuns: true },
       ],
       parseRoster(CONFIG.roster, 'roster'),
     );
-    return { ...(seats as Record<'worker' | 'carver' | 'reviewer' | 'confirmer', Seat>), picks };
+    return { ...(seats as Record<'carver' | 'confirmer', Seat>), picks };
   } catch (error) {
     console.error((error as Error).message);
     process.exit(1);
@@ -157,7 +154,7 @@ const ctx = createContext({
     pointScale: CONFIG.pointScale,
     maxWorkerAttempts: CONFIG.maxWorkerAttempts,
   },
-  seats: { worker: SEATS.worker, reviewer: SEATS.reviewer },
+  seats: {},
   repoRoot: REPO_ROOT,
   invokeRoot: INVOKE_ROOT,
   promptsDirs: [PROMPTS, join(HERE, '..', 'appraise-github-issues', 'prompts')],

@@ -19,10 +19,9 @@ export type Agent = { seat: Seat; tier: string };
  * One role to seat: its spec, where the spec came from (for errors), and the roles whose work it
  * checks. A spec is `tier:<name>`, an explicit `engine[:model]`, or a seat another process already
  * resolved (serialized by `seatToEnv`), taken whole so its effort and declared maker survive.
- * `neverRuns` marks a role the command resolves only because its context carries the seat: it is
- * not checked against anything, its CLI need not be installed, and it is left out of the picks.
+ * A command lists only the roles it runs.
  */
-export type RoleSpec = { role: string; spec: string; source: string; checks?: string[]; neverRuns?: boolean };
+export type RoleSpec = { role: string; spec: string; source: string; checks?: string[] };
 
 /** A resolved seat as one environment value, for a child process to take whole. */
 export function seatToEnv(seat: Seat): string {
@@ -42,8 +41,13 @@ function explicitSeat(spec: string, source: string, roster: readonly Agent[]): S
   } else {
     seat = parseSeat(spec, source);
   }
-  const declared = seat.maker ? undefined : roster.find((agent) => agent.seat.maker && seatLabel(agent.seat) === seatLabel(seat))?.seat.maker;
-  if (declared) seat = { ...seat, maker: declared };
+  // A seat the roster lists is that agent: it keeps the maker its entries declare and, unless the
+  // spec sets one, the effort of its first entry.
+  const entries = roster.filter((agent) => seatLabel(agent.seat) === seatLabel(seat));
+  const declared = entries.find((agent) => agent.seat.maker)?.seat.maker;
+  if (declared && seat.maker && declared !== seat.maker) throw new Error(`${source}: ${seatLabel(seat)} is listed in the roster as made by ${declared}, but this seat says ${seat.maker}`);
+  const effort = entries[0]?.seat.effort;
+  seat = { ...seat, ...(declared && !seat.maker ? { maker: declared } : {}), ...(effort && !seat.effort ? { effort } : {}) };
   assertKnownMaker(seat, source);
   return seat;
 }
@@ -126,24 +130,21 @@ export function resolveSeats(
 ): { seats: Record<string, Seat>; picks: string[] } {
   const seats: Record<string, Seat> = {};
   const picks: string[] = [];
-  for (const { role, spec, source, checks = [], neverRuns = false } of roles) {
-    const authors = neverRuns
-      ? []
-      : checks.flatMap((name) => {
-          const seat = seats[name];
-          return seat ? [{ name, seat }] : [];
-        });
-    const runnable = neverRuns ? () => true : installed;
+  for (const { role, spec, source, checks = [] } of roles) {
+    const authors = checks.flatMap((name) => {
+      const seat = seats[name];
+      return seat ? [{ name, seat }] : [];
+    });
     const tier = tierOf(spec);
     let seat: Seat;
     if (tier === undefined) {
       seat = explicitSeat(spec, source, roster);
-      if (!runnable(seat)) throw new Error(`${source}: the ${role} seat ${seatLabel(seat)} cannot run here; '${ENGINES[seat.engine].command('.', '', seat.model)[0]}' is not installed`);
+      if (!installed(seat)) throw new Error(`${source}: the ${role} seat ${seatLabel(seat)} cannot run here; '${ENGINES[seat.engine].command('.', '', seat.model)[0]}' is not installed`);
       for (const author of authors) assertDistinctMakers(author.seat, seat, `${author.name} and ${role}`);
     } else {
       const inTier = agentsIn(tier, roster, source);
       const excluded = new Set(authors.map((author) => seatMaker(author.seat)));
-      const pick = inTier.find((agent) => runnable(agent.seat) && !excluded.has(seatMaker(agent.seat)));
+      const pick = inTier.find((agent) => installed(agent.seat) && !excluded.has(seatMaker(agent.seat)));
       if (!pick) {
         const notInstalled = inTier.filter((agent) => !installed(agent.seat)).map((agent) => seatLabel(agent.seat));
         const checked = authors.map((author) => `${author.name} ${describe(author.seat)}`).join(' and ');
@@ -158,7 +159,7 @@ export function resolveSeats(
       seat = { ...pick.seat, tier };
     }
     seats[role] = seat;
-    if (!neverRuns) picks.push(`${role} ${describe(seat, tier)}`);
+    picks.push(`${role} ${describe(seat, tier)}`);
   }
   return { seats, picks };
 }

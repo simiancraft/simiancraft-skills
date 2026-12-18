@@ -172,19 +172,19 @@ describe('a seat named outside its tier', () => {
     expect(() => parseRoster([{ seat: 'agy:alias', tier: 'a', maker: 'acme' }, { seat: 'agy:alias', tier: 'b', maker: 'other' }], 'roster')).toThrow('roster: agy:alias is listed as made by both acme and other');
     expect(() => parseRoster([{ seat: 'agy:alias', tier: 'a' }], 'roster')).toThrow('roster[0]: agy:alias runs through agy');
   });
-  it('must be installed, unless the command never runs it', () => {
-    expect(() => resolveSeats([{ role: 'worker', spec: 'agy', source: '--worker' }], [], without('agy'))).toThrow("--worker: the worker seat agy cannot run here; 'agy' is not installed");
-    const { seats, picks } = resolveSeats(
-      [
-        { role: 'appraiser', spec: 'claude', source: '--appraiser' },
-        { role: 'worker', spec: 'agy', source: 'seats.worker', neverRuns: true },
-        { role: 'reviewer', spec: 'agy', source: 'seats.reviewer', checks: ['worker'], neverRuns: true },
-      ],
-      [],
-      without('agy'),
+  it('refuses a serialized seat whose maker contradicts its roster entry', () => {
+    const declared = parseRoster([{ seat: 'agy:alias', tier: 'premium', maker: 'anthropic' }], 'roster');
+    expect(() => resolveSeats([{ role: 'worker', spec: JSON.stringify({ engine: 'agy', model: 'alias', maker: 'google' }), source: 'LOOP_CARVER' }], declared, everywhere)).toThrow(
+      'LOOP_CARVER: agy:alias is listed in the roster as made by anthropic, but this seat says google',
     );
-    expect(labels(seats)).toEqual({ appraiser: 'claude', worker: 'agy', reviewer: 'agy' });
-    expect(picks).toEqual(['appraiser claude (anthropic)']);
+  });
+  it('carries the effort of the roster entry an explicit seat names, unless the seat sets its own', () => {
+    const tuned = parseRoster([{ seat: 'claude:claude-fable-5-2', tier: 'premium', effort: 'high' }], 'roster');
+    expect(resolveSeats([{ role: 'reviewer', spec: 'claude:claude-fable-5-2', source: '--reviewer' }], tuned, everywhere).seats.reviewer?.effort).toBe('high');
+    expect(resolveSeats([{ role: 'reviewer', spec: JSON.stringify({ engine: 'claude', model: 'claude-fable-5-2', effort: 'low' }), source: '--reviewer' }], tuned, everywhere).seats.reviewer?.effort).toBe('low');
+  });
+  it('must be installed', () => {
+    expect(() => resolveSeats([{ role: 'worker', spec: 'agy', source: '--worker' }], [], without('agy'))).toThrow("--worker: the worker seat agy cannot run here; 'agy' is not installed");
   });
   it("expands a panel spec to its tier's agents in roster order, or to the one explicit seat", () => {
     expect(expandSpec('tier:premium', roster, 'panel.seats[0]').map((s) => s.model ?? s.engine)).toEqual(['alias', 'codex']);

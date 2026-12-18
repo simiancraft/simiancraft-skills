@@ -136,10 +136,9 @@ const LIMIT = positive('limit', CONFIG.appraiseLimit);
 const AGE_DAYS = positive('age-days', CONFIG.ageDays);
 
 /**
- * Each seat: the flag when given, the configured spec otherwise, resolved against the roster. Only
- * the pairs this command runs are checked: the confirmer against the appraiser when closes are
- * confirmed. The worker and reviewer are resolved only because the context carries them; neither
- * runs here.
+ * Each seat: the flag when given, the configured spec otherwise, resolved against the roster. The
+ * confirmer is seated, and checked against the appraiser, only when closes are confirmed. No worker
+ * or reviewer is seated: this command never runs the pipeline.
  */
 const SEATING = (() => {
   try {
@@ -148,13 +147,11 @@ const SEATING = (() => {
       [
         { role: 'appraiser', spec: opt('appraiser') ?? CONFIG.seats.appraiser, source: '--appraiser' },
         { role: 'callback', spec: opt('callback-seat') ?? CONFIG.seats.callback, source: '--callback-seat' },
-        { role: 'confirmer', spec: opt('confirmer') ?? CONFIG.seats.confirmer, source: '--confirmer', checks: confirmed ? ['appraiser'] : [] },
-        { role: 'worker', spec: CONFIG.seats.worker, source: 'seats.worker', neverRuns: true },
-        { role: 'reviewer', spec: CONFIG.seats.reviewer, source: 'seats.reviewer', neverRuns: true },
+        ...(confirmed ? [{ role: 'confirmer', spec: opt('confirmer') ?? CONFIG.seats.confirmer, source: '--confirmer', checks: ['appraiser'] }] : []),
       ],
       parseRoster(CONFIG.roster, 'roster'),
     );
-    return { picks, seats: seats as Record<'appraiser' | 'worker' | 'callback' | 'confirmer' | 'reviewer', Seat> };
+    return { picks, seats: seats as Record<'appraiser' | 'callback', Seat> & { confirmer?: Seat } };
   } catch (error) {
     console.error((error as Error).message);
     process.exit(1);
@@ -165,7 +162,7 @@ const SEATS = SEATING.seats;
 const ctx = createContext({
   project: CONFIG.project,
   knobs: { autoMerge: 'never', maxReviewRounds: 1, checksTimeoutMinutes: CONFIG.checksTimeoutMinutes, agentTimeoutMinutes: CONFIG.agentTimeoutMinutes, smokeTimeoutMinutes: CONFIG.smokeTimeoutMinutes, pointScale: CONFIG.pointScale },
-  seats: { worker: SEATS.worker, reviewer: SEATS.reviewer },
+  seats: {},
   repoRoot: REPO_ROOT,
   invokeRoot: INVOKE_ROOT,
   promptsDirs: [PROMPTS],
