@@ -95,7 +95,7 @@ seats: { worker: 'tier:premium', reviewer: 'tier:premium', appraiser: 'tier:work
   starts again from the base. Every `coded` marker records the maker of the model that coded its
   branch (a merge of the base keeps the maker of the work it merged onto). A review whose reviewer
   shares the maker of any label, or of any marker on the pull request's head branch as GitHub names
-  it (comments the tracker's two reads have not yet reconciled included), stops as a review dead
+  it (comments only one of the tracker's two reads has listed included), stops as a review dead
   letter instead of running; so does one whose issue cannot be read. Work coded before either
   record existed names no maker, so it is judged against the current worker, as it was.
 - **The walker is seated only when a floor is configured;** without one it is neither resolved nor

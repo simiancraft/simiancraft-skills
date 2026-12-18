@@ -294,6 +294,10 @@ describe('toNode', () => {
     expect(logs.some((l) => l.includes('IC_c'))).toBe(true);
     // Unmatched comments hold no claim or record, but their text stays readable as history.
     expect(node.unreconciled).toEqual([{ author: 'p', body: 'z' }]);
+    // A comment only the later REST listing returned is held the same way.
+    const restOnly = toNode(raw, [...rest, { id: 30, node_id: 'IC_d', user: { login: BOT }, body: 'w' }], BOT);
+    expect(restOnly.unreconciled).toEqual([{ author: 'p', body: 'z' }, { author: BOT, body: 'w' }]);
+    expect(restOnly.comments.map((c) => c.id)).toEqual(['IC_a', 'IC_b']);
     expect(node.pullRequest).toBeUndefined();
   });
 

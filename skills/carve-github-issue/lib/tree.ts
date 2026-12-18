@@ -35,8 +35,8 @@ export type Node = Issue & {
   subIssues: number[];
   comments: Comment[];
   /**
-   * Comments the GraphQL read listed and the REST listing did not yet: without a REST id they hold
-   * no claim or record, but their text is still the issue's history, which provenance reads.
+   * Comments only one of the two reads listed (GraphQL or REST): they hold no claim or record
+   * until both agree, but their text is still the issue's history, which provenance reads.
    */
   unreconciled?: Array<{ author: string; body: string }>;
   bodyHash: string;
@@ -176,7 +176,7 @@ type RawView = {
   url?: string;
 };
 
-type RawRestComment = { id: number; node_id: string; user: { login: string } | null };
+type RawRestComment = { id: number; node_id: string; user: { login: string } | null; body?: string };
 
 /** The production tracker. A 404 is a deleted issue, not an error. */
 export function ghIo(ctx: Context): TrackerIo {
@@ -243,6 +243,12 @@ export function toNode(raw: RawView, rest: RawRestComment[], botLogin: string, l
     comments.push({ id: c.id, databaseId: match.id, author: c.author?.login ?? match.user?.login ?? 'ghost', body: c.body, createdAt: c.createdAt });
   }
   comments.sort((a, b) => a.databaseId - b.databaseId);
+  const graphIds = new Set(raw.comments.map((c) => c.id));
+  for (const c of rest) {
+    if (graphIds.has(c.node_id) || typeof c.body !== 'string') continue;
+    log(`  #${raw.number}  comment ${c.node_id} seen by REST only; held as unreconciled until the next read`);
+    unreconciled.push({ author: c.user?.login ?? 'ghost', body: c.body });
+  }
   const subIssues = Array.isArray(raw.subIssues) ? raw.subIssues : raw.subIssues.nodes;
   const blockedBy = Array.isArray(raw.blockedBy) ? { nodes: raw.blockedBy } : raw.blockedBy;
   const node: Node = {
