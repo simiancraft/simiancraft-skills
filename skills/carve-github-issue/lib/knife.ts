@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { logTail, readResult, renderPrompt, runAgent } from '../../fix-github-issue/lib/agent.ts';
 import { CARVING_FILE, CONFIRMATION_FILE, LAST_MESSAGE_FILE } from '../../fix-github-issue/lib/control-files.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
-import { assertDistinctEngines } from '../../fix-github-issue/lib/engines.ts';
+import { assertDistinctMakers } from '../../fix-github-issue/lib/engines.ts';
 import { carveCount, clearCarves, closeIssue, dlqLabel, ensureLabel, isDlqLabel, HOLD_LABELS, loopLabels, recordCarve, WORK_WHOLE } from '../../fix-github-issue/lib/labels.ts';
 import { isStopping, RunStopping, sh } from '../../fix-github-issue/lib/shell.ts';
 import { claimLock } from '../../fix-github-issue/lib/lane.ts';
@@ -882,7 +882,7 @@ async function countFailure(k: Knife, tree: Tree, why: string, logPath: string |
 
 export async function carveIssue(ctx: Context, issue: Issue, knobs: CarveKnobs, io: TrackerIo = trackerIo(ctx)): Promise<CarveOutcome> {
   const say = (m: string) => ctx.log(`#${issue.number}  ${m}`);
-  assertDistinctEngines(knobs.seats.carver, knobs.seats.confirmer, 'carver and confirmer');
+  assertDistinctMakers(knobs.seats.carver, knobs.seats.confirmer, 'carver and confirmer');
 
   let unlock = () => {};
   if (!ctx.dryRun && !ctx.io) {

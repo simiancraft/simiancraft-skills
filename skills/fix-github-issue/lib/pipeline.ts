@@ -19,7 +19,7 @@ import { children, killAgent, killAgentsOn, readResult, renderPrompt, runAgent, 
 import type { Blocker } from './blockers.ts';
 import type { Context } from './context.ts';
 import { CONFIRMATION_FILE } from './control-files.ts';
-import { assertDistinctEngines, type Seat } from './engines.ts';
+import { assertDistinctMakers, type Seat } from './engines.ts';
 import { followBase } from './follow-base.ts';
 import { attemptCount, ceilingFor, closeIssue, type DlqPhase, ensureLabel, parkIssue, recordAttempt, recordReview, reviewCount, sendToDlq } from './labels.ts';
 import { clearSizeLabels, weighHold } from './panel.ts';
@@ -1609,7 +1609,8 @@ export async function fixIssue(
   const maxPoints = ceilingFor((issue.labels ?? []).map((l) => l.name), labelPoints(issue.labels ?? []), options.maxPoints ?? DEFAULT_MAX_POINTS);
   const ceiling = options.ceiling ?? maxPoints;
   if (options.confirmer) ctx.seats.confirmer = options.confirmer;
-  assertDistinctEngines(ctx.seats.worker, ctx.seats.confirmer ?? ctx.seats.reviewer, 'worker and confirmer');
+  assertDistinctMakers(ctx.seats.worker, ctx.seats.reviewer, 'worker and reviewer');
+  assertDistinctMakers(ctx.seats.worker, ctx.seats.confirmer ?? ctx.seats.reviewer, 'worker and confirmer');
 
   // The live gate, then the claim, then the lane: nothing is created for an issue this run may not work.
   const io = trackerIo(ctx);
@@ -1806,7 +1807,8 @@ export async function redriveIssue(
   const maxPoints = ceilingFor((issue.labels ?? []).map((l) => l.name), labelPoints(issue.labels ?? []), options.maxPoints ?? DEFAULT_MAX_POINTS);
   const ceiling = options.ceiling ?? maxPoints;
   if (options.confirmer) ctx.seats.confirmer = options.confirmer;
-  assertDistinctEngines(ctx.seats.worker, ctx.seats.confirmer ?? ctx.seats.reviewer, 'worker and confirmer');
+  assertDistinctMakers(ctx.seats.worker, ctx.seats.reviewer, 'worker and reviewer');
+  assertDistinctMakers(ctx.seats.worker, ctx.seats.confirmer ?? ctx.seats.reviewer, 'worker and confirmer');
 
   const io = trackerIo(ctx);
   const gate = liveGate(ctx, io, issue.number, ceiling);

@@ -20,7 +20,7 @@ import { LeaseLostError, trackerIo } from '../../carve-github-issue/lib/claims.t
 import { readResult, renderPrompt, runAgent } from './agent.ts';
 import type { Context } from './context.ts';
 import { PANEL_JUDGMENT_FILE, PANEL_QUESTIONS_FILE, PANEL_REVIEW_FILE } from './control-files.ts';
-import { ENGINES, isFixture, type Seat, seatLabel } from './engines.ts';
+import { isFixture, isInstalled, type Seat, seatLabel, seatMaker } from './engines.ts';
 import { countOf, ensureLabel, recordCount } from './labels.ts';
 import { mutate, RunStopping } from './shell.ts';
 
@@ -98,32 +98,26 @@ export type HoldRequest = { issue: number; title: string; question: string; rais
 // Seats
 // ---------------------------------------------------------------------------
 
-function defaultReachable(seat: Seat): boolean {
-  if (isFixture(seat)) return true;
-  const command = ENGINES[seat.engine].command('.', '', seat.model)[0];
-  return Bun.which(command) !== null;
-}
-
 /**
  * The three seats: the raising seat's model, then the two candidates most different from it and
- * from each other. Different engines first, since an engine is the nearest thing to a vendor the
- * registry knows; then the adopter's order. Refuses a panel that cannot seat three distinct models
- * on at least two engines, which is when the hold goes to a person as it always did.
+ * from each other. Different makers first, since models from one company share blind spots; then
+ * the adopter's order. Refuses a panel that cannot seat three distinct models from at least two
+ * makers, which is when the hold goes to a person as it always did.
  */
-export function panelSeats(setup: PanelSetup, raiser: Seat, reachable: (seat: Seat) => boolean = defaultReachable): { ok: true; seats: Seat[] } | { ok: false; why: string } {
+export function panelSeats(setup: PanelSetup, raiser: Seat, reachable: (seat: Seat) => boolean = isInstalled): { ok: true; seats: Seat[] } | { ok: false; why: string } {
   if (!reachable(raiser)) return { ok: false, why: `the raising seat ${seatLabel(raiser)} cannot be run here` };
   const seated = [raiser];
   const taken = new Set([seatLabel(raiser)]);
   const candidates = setup.seats.filter((seat) => !taken.has(seatLabel(seat)) && reachable(seat));
   while (seated.length < PANEL_SIZE) {
-    const engines = new Set(seated.map((s) => s.engine));
-    const next = candidates.find((s) => !taken.has(seatLabel(s)) && !engines.has(s.engine)) ?? candidates.find((s) => !taken.has(seatLabel(s)));
+    const makers = new Set(seated.map(seatMaker));
+    const next = candidates.find((s) => !taken.has(seatLabel(s)) && !makers.has(seatMaker(s))) ?? candidates.find((s) => !taken.has(seatLabel(s)));
     if (!next) break;
     seated.push(next);
     taken.add(seatLabel(next));
   }
   if (seated.length < PANEL_SIZE) return { ok: false, why: `only ${seated.length} distinct models are reachable for a panel of ${PANEL_SIZE}` };
-  if (new Set(seated.map((s) => s.engine)).size < 2) return { ok: false, why: 'every reachable panel seat is on one engine' };
+  if (new Set(seated.map(seatMaker)).size < 2) return { ok: false, why: 'every reachable panel seat comes from one maker' };
   return { ok: true, seats: seated.map((seat) => ({ ...seat, effort: setup.effort })) };
 }
 

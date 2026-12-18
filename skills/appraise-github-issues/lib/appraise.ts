@@ -25,7 +25,7 @@ import { liveClaim, readTree, type Tree } from '../../carve-github-issue/lib/tre
 import { logTail, readResult, renderPrompt, runAgent } from '../../fix-github-issue/lib/agent.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import { APPRAISAL_FILE, CONFIRMATION_FILE } from '../../fix-github-issue/lib/control-files.ts';
-import { assertDistinctEngines, type Seat } from '../../fix-github-issue/lib/engines.ts';
+import { assertDistinctMakers, type Seat } from '../../fix-github-issue/lib/engines.ts';
 import { appraisalCount, clearAppraisals, closeIssue, ensureLabel, recordAppraisal, sendToDlq, WORK_WHOLE } from '../../fix-github-issue/lib/labels.ts';
 import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
 import { clearSizeLabels, weighHold } from '../../fix-github-issue/lib/panel.ts';
@@ -399,7 +399,7 @@ export async function appraiseIssue(
   const say = (message: string) => ctx.log(`#${issue.number}  ${message}`);
   const cap = options.maxAppraiseAttempts ?? APPRAISE_DEFAULTS.maxAppraiseAttempts;
   // The confirmer is the second opinion on a close; with closes on the appraiser alone it never runs.
-  if (options.confirmCloses) assertDistinctEngines(options.seats.appraiser, options.seats.confirmer, 'appraiser and confirmer');
+  if (options.confirmCloses) assertDistinctMakers(options.seats.appraiser, options.seats.confirmer, 'appraiser and confirmer');
 
   // A trunk is worked by closing its children, never re-sized while they are open; the one
   // exception is a released trunk the burndown asks this to finish.
