@@ -66,6 +66,9 @@ seats: { worker: 'tier:premium', reviewer: 'tier:premium', appraiser: 'tier:work
   skips the makers of the work it checks. Roster order is your preference, so one config always
   seats the same agents; the run log names each pick (`seats: worker codex:<model> (openai, tier
   premium) | ...`).
+- **The confirmer checks two authors:** the worker always, and the appraiser when closes are
+  confirmed. With two makers installed, keep the appraiser and the worker on one maker, or no
+  confirmer can be seated; with three, the confirmer takes the third.
 - **An agent whose CLI is not installed is skipped,** so a maker joins where its CLI exists and the
   loop runs as before where it does not. A role nobody can fill stops the run before any work,
   naming the role and why.

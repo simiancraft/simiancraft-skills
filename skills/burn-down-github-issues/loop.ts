@@ -33,7 +33,7 @@ import { invokeRootFrom, loadProjectConfig, parseOnly, repoRootFrom } from '../f
 import { createContext } from '../fix-github-issue/lib/context.ts';
 import { reportPreflight } from './lib/preflight.ts';
 import { parseSeat, type Seat, seatLabel } from '../fix-github-issue/lib/engines.ts';
-import { DEFAULT_ROSTER, DEFAULT_SEAT, parseRoster, type RosterEntry, resolveSeats } from '../fix-github-issue/lib/roster.ts';
+import { DEFAULT_ROSTER, DEFAULT_SEAT, parseRoster, type RosterEntry, resolveSeats, seatToEnv } from '../fix-github-issue/lib/roster.ts';
 import { closeIssue, ensureLabels, HOLD_LABELS, isHeldBy, repairDurableState, reviewCount } from '../fix-github-issue/lib/labels.ts';
 import { claimLock } from '../fix-github-issue/lib/lane.ts';
 import { DELIBERATING_LABEL, deliberatingSince, holdInterruptedPanel, PANEL_DEFAULTS, type PanelKnobs, type PanelSetup } from '../fix-github-issue/lib/panel.ts';
@@ -626,8 +626,8 @@ const CARVE_KNOBS: CarveKnobs = {
   seats: { carver: SEATS.carver, confirmer: SEATS.carveConfirmer },
 };
 // The size callback runs the knife in its own process; it inherits the seats this run chose.
-process.env.LOOP_CARVER = seatLabel(SEATS.carver);
-process.env.LOOP_CARVE_CONFIRMER = seatLabel(SEATS.carveConfirmer);
+process.env.LOOP_CARVER = seatToEnv(SEATS.carver);
+process.env.LOOP_CARVE_CONFIRMER = seatToEnv(SEATS.carveConfirmer);
 
 const CARVING = new Carving({
   ctx,

@@ -15,8 +15,25 @@ export type RosterEntry = { seat: string; tier: string; effort?: string; maker?:
 
 export type Agent = { seat: Seat; tier: string };
 
-/** One role to seat: its spec, where the spec came from (for errors), and the roles whose work it checks. */
+/**
+ * One role to seat: its spec, where the spec came from (for errors), and the roles whose work it
+ * checks. A spec is `tier:<name>`, an explicit `engine[:model]`, or a seat another process already
+ * resolved (serialized by `seatToEnv`), taken whole so its effort and declared maker survive.
+ */
 export type RoleSpec = { role: string; spec: string; source: string; checks?: string[] };
+
+/** A resolved seat as one environment value, for a child process to take whole. */
+export function seatToEnv(seat: Seat): string {
+  return JSON.stringify(seat);
+}
+
+/** A seat from `seatToEnv`, or a plain `engine[:model]` spec, as an explicit seat. */
+function explicitSeat(spec: string, source: string): Seat {
+  if (!spec.startsWith('{')) return parseSeat(spec, source);
+  const raw = JSON.parse(spec) as Partial<Seat>;
+  const seat = parseSeat(raw.engine ?? '', source);
+  return { ...seat, ...(raw.model ? { model: raw.model } : {}), ...(raw.effort ? { effort: raw.effort } : {}), ...(raw.maker ? { maker: raw.maker } : {}) };
+}
 
 const TIER_PREFIX = 'tier:';
 
@@ -78,7 +95,7 @@ export function resolveSeats(
     const tier = tierOf(spec);
     let seat: Seat;
     if (tier === undefined) {
-      seat = parseSeat(spec, source);
+      seat = explicitSeat(spec, source);
       for (const author of authors) assertDistinctMakers(author.seat, seat, `${author.name} and ${role}`);
     } else {
       const inTier = roster.filter((agent) => agent.tier === tier);

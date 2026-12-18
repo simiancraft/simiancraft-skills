@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { parseSeat, type Seat } from './engines.ts';
-import { DEFAULT_ROSTER, DEFAULT_SEAT, parseRoster, type RoleSpec, resolveSeats, tierOf } from './roster.ts';
+import { DEFAULT_ROSTER, DEFAULT_SEAT, parseRoster, type RoleSpec, resolveSeats, seatToEnv, tierOf } from './roster.ts';
 
 const seat = (spec: string): Seat => parseSeat(spec, 'test');
 const everywhere = () => true;
@@ -110,6 +110,21 @@ describe('resolveSeats', () => {
     expect(labels(resolveSeats(roles, [], everywhere).seats)).toEqual({ worker: 'codex:gpt-6-astra', reviewer: 'claude:claude-opus-5-5' });
     const clash: RoleSpec[] = [roles[0], { role: 'reviewer', spec: 'agy:gpt-6-astra', source: '--reviewer', checks: ['worker'] }];
     expect(() => resolveSeats(clash, [], everywhere)).toThrow('worker and reviewer must come from different makers');
+  });
+
+  it('takes a seat another process resolved whole, so its effort and declared maker survive', () => {
+    const carver: Seat = { engine: 'agy', model: 'some-future-model', effort: 'high', maker: 'acme' };
+    const { seats } = resolveSeats(
+      [
+        { role: 'carver', spec: seatToEnv(carver), source: 'LOOP_CARVER' },
+        { role: 'confirmer', spec: seatToEnv({ engine: 'agy', model: 'gemini-4-carbon-high' }), source: 'LOOP_CARVE_CONFIRMER', checks: ['carver'] },
+      ],
+      [],
+      everywhere,
+    );
+    expect(seats.carver).toEqual(carver);
+    // As a bare label the carver would read as google, the confirmer's maker, and be refused.
+    expect(() => resolveSeats([{ role: 'carver', spec: 'agy:some-future-model', source: 'x' }, { role: 'confirmer', spec: 'agy:gemini-4-carbon-high', source: 'y', checks: ['carver'] }], [], everywhere)).toThrow('carver and confirmer must come from different makers');
   });
 
   it('seats a tier checker around an explicit author', () => {
