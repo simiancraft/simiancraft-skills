@@ -84,11 +84,13 @@ function forgetMissingLane(ctx: Context, issue: number, dir: string): void {
   const stale = worktreeEntries(ctx).find((w) => w.dir === dir);
   if (!stale) return;
   if (stale.locked) throw new Error(`worktree for #${issue} is registered and locked at ${dir}, whose directory is gone; unlock or prune it`);
+  // A detached HEAD is referenced by the registration alone; dropping it would leave the commit unreachable.
+  if (stale.head && !probeGit(ctx.repoRoot, ['for-each-ref', '--count=1', '--contains', stale.head])) rescue(ctx, issue, stale.head, `the HEAD of ${dir}, whose directory is gone`);
   sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
   ctx.log(`  #${issue}  dropped the registration of ${dir}, a lane whose directory is gone`);
 }
 
-export type WorktreeEntry = { dir: string; branch: string | null; locked: boolean };
+export type WorktreeEntry = { dir: string; head: string | null; branch: string | null; locked: boolean };
 
 /** Every worktree git has registered, from `git worktree list --porcelain`. */
 export function worktreeEntries(ctx: Context, cwd = ctx.repoRoot): WorktreeEntry[] {
@@ -98,19 +100,54 @@ export function worktreeEntries(ctx: Context, cwd = ctx.repoRoot): WorktreeEntry
     const dir = lines.find((line) => line.startsWith('worktree '))?.slice('worktree '.length).trim();
     if (!dir) continue;
     const branch = lines.find((line) => line.startsWith('branch refs/heads/'))?.slice('branch refs/heads/'.length) ?? null;
-    entries.push({ dir: resolve(dir), branch, locked: lines.some((line) => line === 'locked' || line.startsWith('locked ')) });
+    const head = lines.find((line) => line.startsWith('HEAD '))?.slice('HEAD '.length).trim() ?? null;
+    entries.push({ dir: resolve(dir), head, branch, locked: lines.some((line) => line === 'locked' || line.startsWith('locked ')) });
   }
   return entries;
 }
 
 /**
- * Whether a directory is one of the issue's lanes: under the loop's worktree root, with the issue's
- * number standing alone in its path, so issue 234 never claims a directory another lane made for
- * issue 1234. Agents name their scratch siblings freely, so this is looser than `issue-<n>`.
+ * The issue a directory under the loop's worktree root belongs to. A name starting `issue-<n>` is
+ * issue n's, whatever follows (`issue-99-before-18` is 99's). Agents name scratch siblings freely,
+ * so any other name belongs to the one number standing alone in it, never a digit run inside a
+ * larger one (issue 234 never claims a directory made for 1234). A name with two numbers, or none,
+ * is nobody's: an ambiguous owner is no owner.
  */
-export function isLaneOf(ctx: Context, dir: string, issue: number): boolean {
+export function laneOwner(ctx: Context, dir: string): number | null {
   const managed = resolve(ctx.repoRoot, ctx.project.worktreeRoot);
-  return dir.startsWith(`${managed}/`) && new RegExp(`(?:^|[^0-9])${issue}(?:[^0-9]|$)`).test(dir.slice(managed.length + 1));
+  if (!dir.startsWith(`${managed}/`)) return null;
+  const name = dir.slice(managed.length + 1);
+  const named = /^issue-(\d+)(?:-|$)/.exec(name);
+  if (named) return Number(named[1]);
+  const numbers = new Set(name.match(/\d+/g) ?? []);
+  return numbers.size === 1 ? Number([...numbers][0]) : null;
+}
+
+export function isLaneOf(ctx: Context, dir: string, issue: number): boolean {
+  return laneOwner(ctx, dir) === issue;
+}
+
+/** A git command's output, or null when it exits non-zero: for questions git answers by exit code. */
+export function probeGit(cwd: string, args: string[]): string | null {
+  const proc = Bun.spawnSync(['git', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
+  return proc.exitCode === 0 ? proc.stdout.toString().trim() : null;
+}
+
+/** Keeps a commit under refs/loop/rescued, where no lane cleanup reaches it. */
+function rescue(ctx: Context, issue: number, sha: string, what: string): void {
+  const ref = `refs/loop/rescued/issue-${issue}/${sha.slice(0, 12)}`;
+  sh(ctx, ['git', 'update-ref', ref, sha]);
+  ctx.log(`  #${issue}  kept ${sha.slice(0, 12)}, ${what}, as ${ref}`);
+}
+
+/**
+ * Before a lane resets a local branch to its remote head (`checkout -B`, `worktree add -B`), keeps
+ * a local tip the freshly fetched remote head does not contain. Another remote-tracking ref naming
+ * it proves nothing: it can be stale.
+ */
+export function keepUnfetchedTip(ctx: Context, issue: number, branch: string, target: string): void {
+  const tip = probeGit(ctx.repoRoot, ['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`]);
+  if (tip && probeGit(ctx.repoRoot, ['merge-base', '--is-ancestor', tip, target]) === null) rescue(ctx, issue, tip, `which ${target} does not contain`);
 }
 
 /** The checkout a directory holds, as git sees it from there, or null where git finds none. */
@@ -179,6 +216,7 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
   forgetMissingLane(ctx, issue, dir);
   mkdirSync(dirname(dir), { recursive: true });
   sh(ctx, ['git', 'fetch', ctx.project.remote, `${branch}:refs/remotes/${ctx.project.remote}/${branch}`]);
+  keepUnfetchedTip(ctx, issue, branch, `${ctx.project.remote}/${branch}`);
   sh(ctx, ['git', 'worktree', 'add', '-B', branch, dir, `${ctx.project.remote}/${branch}`]);
   sh(ctx, ['git', 'branch', `--set-upstream-to=${ctx.project.remote}/${branch}`, branch], dir);
   return dir;

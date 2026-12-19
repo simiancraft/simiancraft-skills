@@ -23,7 +23,7 @@ import { assertDistinctMakers, type Seat, seatLabel, seatMaker } from './engines
 import { followBase } from './follow-base.ts';
 import { attemptCount, ceilingFor, closeIssue, type DlqPhase, ensureLabel, parkIssue, recordAttempt, recordCodedBy, recordReview, reviewCount, sendToDlq } from './labels.ts';
 import { clearSizeLabels, weighHold } from './panel.ts';
-import { checkoutAt, dirtyPaths, inFlight, isLaneOf, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeEntries, worktreeFor } from './lane.ts';
+import { checkoutAt, dirtyPaths, inFlight, isLaneOf, keepUnfetchedTip, probeGit, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeEntries, worktreeFor } from './lane.ts';
 import { finishDespiteStop, isFinishing, isStopping, mutate, RunStopping, sh, stoppableSleep, yieldToStop } from './shell.ts';
 import { boundaryWaived } from './land.ts';
 import { behindBase, behindBeyondNoise, fetchBase, MAX_BASE_REFRESHES, matchesPath, staleAgainstBase } from './staleness.ts';
@@ -331,29 +331,16 @@ export function placeWork(ctx: Context, issue: Issue, cwd: string, say: (message
 function switchLane(ctx: Context, cwd: string, issue: number, branch: string): void {
   const target = `${ctx.project.remote}/${branch}`;
   sh(ctx, ['git', 'fetch', ctx.project.remote, `+refs/heads/${branch}:refs/remotes/${target}`], cwd);
-  // The reset below moves the local branch to the remote. A local tip the fetched remote head does
-  // not contain is kept first: a remote-tracking ref elsewhere can be stale, so it proves nothing.
-  const tip = probeGit(cwd, ['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`]);
-  if (tip && probeGit(cwd, ['merge-base', '--is-ancestor', tip, target]) === null) {
-    const ref = `refs/loop/rescued/issue-${issue}/${tip.slice(0, 12)}`;
-    sh(ctx, ['git', 'update-ref', ref, tip], cwd);
-    ctx.log(`  #${issue}  kept ${tip.slice(0, 12)}, which ${target} does not contain, as ${ref}`);
-  }
+  keepUnfetchedTip(ctx, issue, branch, target);
   releaseBranch(ctx, cwd, issue, branch);
   sh(ctx, ['git', 'checkout', '-B', branch, target], cwd);
-}
-
-/** A git command's output, or null when it exits non-zero: for questions git answers by exit code. */
-function probeGit(cwd: string, args: string[]): string | null {
-  const proc = Bun.spawnSync(['git', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
-  return proc.exitCode === 0 ? proc.stdout.toString().trim() : null;
 }
 
 /**
  * Settles every other worktree that holds the branch, whatever git is installed: 2.44 and later
  * refuse `checkout -B` onto a branch checked out elsewhere, and earlier git allows it, leaving two
  * worktrees on one branch. A holder is released only on evidence that it is an abandoned lane of
- * this issue: one of its lanes by the rule cleanup uses (`isLaneOf`), not locked by git, not in
+ * this issue: its lane by the rule cleanup uses (`laneOwner`), not locked by git, not in
  * flight in this run, and either gone or still this repository's worktree on the branch. A live one
  * is detached where it stands, its files untouched; a registration whose directory is gone is
  * removed. Any other holder is refused, naming where it is, and cleanup leaves it alone too. The

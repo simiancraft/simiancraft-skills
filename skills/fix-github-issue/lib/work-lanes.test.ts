@@ -9,7 +9,7 @@ import { agentCapMs } from './agent.ts';
 import { ENGINES } from './engines.ts';
 import { ciCommandFault, type ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
-import { inFlight, removeStrayWorktrees, removeWorktree, worktreeFor } from './lane.ts';
+import { inFlight, laneOwner, removeStrayWorktrees, removeWorktree, worktreeAtPullRequest, worktreeFor } from './lane.ts';
 import { placeWork } from './pipeline.ts';
 import { codedComment, coderMakers, latestStep, provenanceRefusal, unprovedComment } from './work-markers.ts';
 
@@ -253,6 +253,50 @@ describe('placement finds the work a dead coder left, and ignores what already l
     const ctx = context(new FakeTracker(BOT, [fakeIssue(68)]), 'unused');
     placeWork(ctx, issue(68), lane(680), () => {});
     expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-68/${later.slice(0, 12)}`)).toBe(later);
+  });
+
+  it('keeps an unpushed revision when a redrive recovers a lane whose directory is gone', () => {
+    const dir = lane(69);
+    code(dir, 'fix/sixtynine-69');
+    writeFileSync(join(dir, 'revision.txt'), 'never pushed\n');
+    git(dir, 'add', '.');
+    git(dir, 'commit', '-q', '-m', 'revision');
+    const revision = git(dir, 'rev-parse', 'HEAD');
+    rmSync(dir, { recursive: true, force: true });
+    worktreeAtPullRequest(context(new FakeTracker(BOT, [fakeIssue(69)]), 'unused'), 69, 'fix/sixtynine-69');
+    expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-69/${revision.slice(0, 12)}`)).toBe(revision);
+  });
+
+  it('keeps a detached commit whose only reference was the registration of a lane whose directory is gone', () => {
+    const dir = lane(70);
+    writeFileSync(join(dir, 'detached.txt'), 'on no branch\n');
+    git(dir, 'add', '.');
+    git(dir, 'commit', '-q', '-m', 'detached');
+    const detached = git(dir, 'rev-parse', 'HEAD');
+    rmSync(dir, { recursive: true, force: true });
+    worktreeFor(context(new FakeTracker(BOT, [fakeIssue(70)]), 'unused'), 70);
+    expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-70/${detached.slice(0, 12)}`)).toBe(detached);
+  });
+
+  it("gives a lane one owner: an issue- prefix first, else its one number, else nobody", () => {
+    const ctx = context(new FakeTracker(BOT), 'unused');
+    const at = (name: string) => laneOwner(ctx, join(repo, 'wt', name));
+    expect(at('issue-71-before-72')).toBe(71);
+    expect(at('before-72')).toBe(72);
+    expect(at('before-72-node-20')).toBeNull();
+    expect(at('evidence')).toBeNull();
+    expect(laneOwner(ctx, join(repo, 'elsewhere-72'))).toBeNull();
+  });
+
+  it("refuses another issue's scratch lane holding this issue's branch, and cleanup leaves it to its owner", () => {
+    const dir = join(repo, 'wt', 'issue-71-before-72');
+    git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
+    code(dir, 'fix/seventytwo-72');
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(72)]), 'unused');
+    expect(() => placeWork(ctx, issue(72), worktreeFor(ctx, 72), () => {})).toThrow(dir);
+    expect(git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/seventytwo-72');
+    removeStrayWorktrees(ctx, 72);
+    expect(existsSync(dir)).toBe(true);
   });
 
   it('refuses a registered path that now holds another repository, and cleanup leaves that repository alone', () => {
