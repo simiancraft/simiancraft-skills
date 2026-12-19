@@ -151,7 +151,7 @@ describe('where a first attempt starts, read from the remote and the tracker', (
     const io = new FakeTracker(BOT, [fakeIssue(11)]);
     io.comment(11, BOT, codedComment('run-1', { branch: 'fix/eleven-11', sha, gated: sha, touches: ['code'], maker: 'openai' }, 'changed eleven'));
     const placed = placeWork(context(io, 'unused'), issue(11), fresh, () => {});
-    expect(placed).toEqual({ kind: 'prove', sha, handoff: 'changed eleven', coded: { branch: 'fix/eleven-11', gated: sha, touches: ['code'] } });
+    expect(placed).toEqual({ kind: 'prove', sha, handoff: 'changed eleven', coded: { branch: 'fix/eleven-11', gated: sha, touches: ['code'], maker: 'openai' } });
     // The lane is switched onto the announced branch, at the announced commit.
     expect(git(fresh, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/eleven-11');
     expect(git(fresh, 'rev-parse', 'HEAD')).toBe(sha);
@@ -196,6 +196,24 @@ describe('placement finds the work a dead coder left, and ignores what already l
     const placed = placeWork(context(new FakeTracker(BOT, [fakeIssue(15)]), 'unused'), issue(15), fresh, () => {});
     expect(placed.kind === 'code' && placed.brief).toMatchObject({ kind: 'continue', branch: 'fix/fifteen-15' });
     expect(git(fresh, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/fifteen-15');
+  });
+
+  it('detaches the dead lane that still holds the branch, keeping its commit where it stands', () => {
+    const dir = lane(18);
+    const sha = code(dir, 'fix/eighteen-18');
+    const fresh = lane(180);
+    placeWork(context(new FakeTracker(BOT, [fakeIssue(18)]), 'unused'), issue(18), fresh, () => {});
+    expect(git(fresh, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/eighteen-18');
+    expect(git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('HEAD');
+    expect(git(dir, 'rev-parse', 'HEAD')).toBe(sha);
+  });
+
+  it("leaves a person's worktree outside the loop's root alone, and refuses to take its branch", () => {
+    const mine = join(scratch, 'my-checkout-19');
+    git(repo, 'worktree', 'add', '-q', '--detach', mine, 'origin/main');
+    code(mine, 'fix/nineteen-19');
+    expect(() => placeWork(context(new FakeTracker(BOT, [fakeIssue(19)]), 'unused'), issue(19), lane(190), () => {})).toThrow(mine);
+    expect(git(mine, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/nineteen-19');
   });
 
   it('starts from the base when the announced commit is already in the base', () => {

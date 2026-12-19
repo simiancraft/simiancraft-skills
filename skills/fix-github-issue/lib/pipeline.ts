@@ -330,7 +330,28 @@ export function placeWork(ctx: Context, issue: Issue, cwd: string, say: (message
 /** Checks the lane out on a branch at its remote head. */
 function switchLane(ctx: Context, cwd: string, branch: string): void {
   sh(ctx, ['git', 'fetch', ctx.project.remote, `+refs/heads/${branch}:refs/remotes/${ctx.project.remote}/${branch}`], cwd);
+  releaseBranch(ctx, cwd, branch);
   sh(ctx, ['git', 'checkout', '-B', branch, `${ctx.project.remote}/${branch}`], cwd);
+}
+
+/**
+ * Frees a branch held by another lane under this loop's worktree root: a dead lane of the same issue,
+ * since the run placing work holds the issue's claim. Git refuses `checkout -B` onto a branch checked
+ * out in another worktree (since 2.44). The other lane is detached where it stands, so its files and
+ * commits stay as they were. A worktree outside the root is a person's and is left alone; the
+ * checkout then refuses, and says where.
+ */
+function releaseBranch(ctx: Context, cwd: string, branch: string): void {
+  const managed = resolve(ctx.repoRoot, ctx.project.worktreeRoot);
+  const here = resolve(cwd);
+  let dir = '';
+  for (const line of sh(ctx, ['git', 'worktree', 'list', '--porcelain'], cwd).split('\n')) {
+    if (line.startsWith('worktree ')) dir = resolve(line.slice('worktree '.length).trim());
+    else if (line === `branch refs/heads/${branch}` && dir !== here && dir.startsWith(`${managed}/`) && existsSync(dir)) {
+      sh(ctx, ['git', 'checkout', '--detach'], dir);
+      ctx.log(`  detached ${dir}, a dead lane holding ${branch}`);
+    }
+  }
 }
 
 /**
