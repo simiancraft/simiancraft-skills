@@ -424,6 +424,19 @@ describe('runtime moves and settlement', () => {
       expect(await api.runWorker(ctx, { number: 1, title: 't', labels: [] }, '/tmp', 2)).toMatchObject({ verdict: 'fixed', provedSha: 'P' });
     });
 
+    it('is none when only the merged tree reaches what the base changed', async () => {
+      const overlaps = [[], ['src/config.ts']];
+      const heads = ['p', 'm'];
+      const api = loadFunctions(pipeline, ['catchUp', 'provedBeneath'], {
+        fetchBase: () => 'b', behindBase: () => ['src/config.ts'], behindBeyondNoise: () => ['src/config.ts'],
+        staleAgainstBase: () => overlaps.shift(), sh: () => heads.shift(), netChangeId: () => 'id',
+        move: noop, updateFromBase: () => true,
+      });
+      const caught = await api.catchUp({ dryRun: false }, { number: 1, labels: [] }, '/fake', 'p', noop, 'before the review');
+      expect(caught).toEqual({ before: 'p', after: 'm', overlap: ['src/config.ts'], netChangeIntact: true });
+      expect(api.provedBeneath(caught, 'p')).toBeUndefined();
+    });
+
     /** review() over a lane at `head`, recording what its reviewer was handed. */
     const reviewAt = async (head: string, beneath: unknown) => {
       let handed: unknown = 'not called';

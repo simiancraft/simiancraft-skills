@@ -165,6 +165,11 @@ export function behindBeyondNoise(ctx: Context, cwd: string, baseSha: string): s
  * the import closure, not the edited files: a base change to a shared chassis module, a generated
  * type, or a lockfile invalidates a receipt while touching nothing the diff touched, and comparing
  * filenames alone would call that fresh and merge it.
+ *
+ * The closure is read from the working tree as it stands, so a caller that merges the base in asks
+ * again afterwards: the merged tree can resolve an import the change did not edit to a file the base
+ * added (`./config` reaching a new `src/config.ts` ahead of `src/config/index.ts`), which no closure
+ * of the tree before the merge contains.
  */
 export function staleAgainstBase(ctx: Context, cwd: string, sinceSha: string, baseSha?: string): string[] {
   // The pinned commit when the caller fetched already; otherwise fetch here and pin for this call.
@@ -183,7 +188,9 @@ export function staleAgainstBase(ctx: Context, cwd: string, sinceSha: string, ba
     releaseArtifacts.some((pattern) => matchesPath(file, pattern)) ||
     (file === 'package.json' && isVersionOnlyPackageJsonBump(ctx, cwd, sinceSha, target));
 
-  const changed = lines(sh(ctx, ['git', 'diff', '--name-only', `${sinceSha}...${target}`], cwd));
+  // Without rename detection a move reports both paths: a file this change imports, renamed away by
+  // the base, is gone from the closure's tree, and only its old path says the base reached it.
+  const changed = lines(sh(ctx, ['git', 'diff', '--name-only', '--no-renames', `${sinceSha}...${target}`], cwd));
   if (changed.length === 0) return [];
   const incoming = changed.filter((file) => !machineNoise(file));
 

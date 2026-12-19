@@ -432,11 +432,11 @@ export function reviewFreshness(beneath?: ProvedBeneath): string {
   return [
     `freshness, for you, means the proof was captured at \`${beneath.provedAt}\`, the head the author proved.`,
     `The driver then merged the base forward to the current head \`${beneath.head}\`. That merge brought in`,
-    "nothing inside the change's import closure and no global invalidator (release artifacts and a",
-    "version-only package.json bump count only where the change imports them), and the change's own diff",
-    'has the same `git patch-id --stable` across it, so receipts captured at the proved head are fresh at',
-    'the current one. Do not ask for them to be recaptured at the merged head; judge them against the',
-    'proved head, and run the checks yourself on the current head as below.',
+    "nothing inside the change's import closure, on either side of the merge, and no global invalidator",
+    '(release artifacts and a version-only package.json bump count only where the change imports them),',
+    "and the change's own diff has the same `git patch-id --stable` across it, so receipts captured at the",
+    'proved head are fresh at the current one. Do not ask for them to be recaptured at the merged head;',
+    'judge them against the proved head, and run the checks yourself on the current head as below.',
   ].join('\n');
 }
 
@@ -864,7 +864,7 @@ export function serializePullMaster<T>(ctx: Context, issue: Issue, say: (message
  * `since` is the commit the standing proof or verdict was pinned to. Returns null when the lane
  * already holds the base; `conflict` when the merge could not apply, which the pipeline never
  * resolves itself; otherwise the head before and after, and the overlap: the incoming files
- * inside the import closure of this work, or a global invalidator. An empty overlap means the
+ * inside the import closure of this work on either side of the merge, or a global invalidator. An empty overlap means the
  * world did not move beneath the proof; a non-empty one means it did.
  */
 export type CaughtUp = { before: string; after: string; overlap: string[]; netChangeIntact: boolean };
@@ -897,9 +897,9 @@ export async function catchUp(ctx: Context, issue: Issue, cwd: string, since: st
     say(`the base moved only by release noise (${behind.slice(0, 3).join(', ')}); the merge brings it in, so no catch-up`);
     return null;
   }
-  // Both judged before the merge: afterwards the merge base is the base's own tip and every
-  // comparison against it is vacuously empty.
-  const overlap = staleAgainstBase(ctx, cwd, since, baseSha);
+  // The net change is judged before the merge: afterwards the merge base is the base's own tip.
+  // The overlap is judged on both trees, since the merged one can resolve an import differently.
+  const overlapBefore = staleAgainstBase(ctx, cwd, since, baseSha);
   const before = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
   const idBefore = netChangeId(cwd, baseSha, before);
   say(`the base moved (${behind.slice(0, 3).join(', ')}${behind.length > 3 ? `, and ${behind.length - 3} more` : ''}); catching up ${why}`);
@@ -911,6 +911,7 @@ export async function catchUp(ctx: Context, issue: Issue, cwd: string, since: st
   }
   const after = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
   const idAfter = netChangeId(cwd, baseSha, after);
+  const overlap = [...new Set([...overlapBefore, ...staleAgainstBase(ctx, cwd, since, baseSha)])];
   return { before, after, overlap, netChangeIntact: idBefore !== '' && idBefore === idAfter };
 }
 

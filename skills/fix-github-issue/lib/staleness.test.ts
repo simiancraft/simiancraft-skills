@@ -125,6 +125,31 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
     (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = ['src/version.ts'];
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/version.ts']);
   });
+
+  it('says yes when the base renames away a module the change imports: the old path is what it reached', () => {
+    const { ctx, lane, other } = repository();
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    git(other, 'mv', 'src/shared.ts', 'src/common.ts');
+    git(other, 'commit', '-q', '-m', 'rename shared');
+    git(other, 'push', '-q', 'origin', 'development');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/shared.ts']);
+  });
+
+  it('says yes, once the base is merged in, when the merged tree resolves an unedited import to a file the base added', () => {
+    const { ctx, lane, other } = repository();
+    mkdirSync(join(other, 'src/config'), { recursive: true });
+    landUpstream(other, 'src/config/index.ts', 'export const config = 1;\n');
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    writeFileSync(join(lane, 'src/feature.ts'), "import { config } from './config';\nexport const feature = config;\n");
+    git(lane, 'commit', '-q', '-am', 'read the config');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    landUpstream(other, 'src/config.ts', 'export const config = 2;\n');
+    // Before the merge the import still reaches src/config/index.ts, and no closure of that tree holds the new file.
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/config.ts']);
+  });
 });
 
 describe('behindBeyondNoise: what a landing must catch up on', () => {
