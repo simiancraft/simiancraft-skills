@@ -193,16 +193,21 @@ export function checkoutAt(dir: string): { top: string; common: string; gitDir: 
  * A path with its symlinks resolved, through its nearest existing ancestor when it is gone, so a
  * worktree root reached through a link names the same lanes git registered at the real path.
  */
-export function canonicalPath(path: string): string {
+export function canonicalPath(path: string, real: (path: string) => string = realpathSync): string {
   let head = resolve(path);
   const rest: string[] = [];
-  while (!existsSync(head)) {
-    const parent = dirname(head);
-    if (parent === head) return resolve(path);
-    rest.unshift(basename(head));
-    head = parent;
+  // Resolved, not checked then resolved: another lane may remove a directory between the two, and a
+  // part that vanishes, or cannot be resolved, is carried by name like one that was never there.
+  for (;;) {
+    try {
+      return join(real(head), ...rest);
+    } catch {
+      const parent = dirname(head);
+      if (parent === head) return resolve(path);
+      rest.unshift(basename(head));
+      head = parent;
+    }
   }
-  return join(realpathSync(head), ...rest);
 }
 
 /**

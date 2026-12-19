@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
@@ -508,6 +508,16 @@ describe('placement finds the work a dead coder left, and ignores what already l
       writeFileSync(join(inner, '.git'), link);
       git(repo, 'worktree', 'unlock', inner);
     }
+  });
+
+  it('canonicalizes a directory removed by another lane mid-read, as one that was never there', () => {
+    const dir = lane(111);
+    const vanishing = (path: string) => {
+      // Another lane removes the directory after it was seen, before it is resolved.
+      if (path === dir) throw Object.assign(new Error(`ENOENT: ${path}`), { code: 'ENOENT' });
+      return realpathSync(path);
+    };
+    expect(canonicalPath(dir, vanishing)).toBe(join(realpathSync(dirname(dir)), 'issue-111'));
   });
 
   it('reads a lane it cannot list as holding a checkout, rather than failing the pass', () => {
