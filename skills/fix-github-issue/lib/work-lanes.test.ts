@@ -486,6 +486,23 @@ describe("cleanup deletes a directory only once it is proven the issue's own wor
       Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
     }
   });
+
+  it('keeps a lane that another worktree lies inside, which git would remove along with it', () => {
+    const outer = lane(101);
+    const nested = join(outer, 'issue-102');
+    git(repo, 'worktree', 'add', '-q', '--detach', nested, 'origin/main');
+    git(repo, 'worktree', 'lock', nested);
+    try {
+      removeWorktree(context(new FakeTracker(BOT, [fakeIssue(101)]), 'unused'), 101);
+      expect(existsSync(join(nested, 'a.txt'))).toBe(true);
+    } finally {
+      Bun.spawnSync(['git', 'worktree', 'unlock', nested], { cwd: repo });
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', nested], { cwd: repo });
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', outer], { cwd: repo });
+      rmSync(outer, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
 });
 
 describe("the coder's answer is believed only as far as the remote bears it out", () => {
