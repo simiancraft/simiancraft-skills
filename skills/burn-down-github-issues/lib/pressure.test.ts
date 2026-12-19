@@ -657,6 +657,28 @@ describe('runtime moves and settlement', () => {
     // Strict protection keeps the old rule: never fresh while behind, so the refresh cap is reached.
     expect(await landWith(true)).toEqual({ dlq: expect.stringMatching(/the base moved \d+ times/) });
   });
+  it("deletes only the pull request's own head after a merge, leased to the merged commit, never the lane's branch", async () => {
+    const pushed: string[][] = [];
+    const sh = (_ctx: unknown, argv: string[]) => {
+      if (argv[1] === 'rev-parse') return argv.includes('--abbrev-ref') ? 'release' : argv.at(-1) === 'origin/main' ? 'A' : 'h';
+      if (argv.includes('mergedAt')) return '2026-09-20T00:00:00Z';
+      if (argv.includes('mergeCommit')) return 'merge-sha';
+      if (argv.includes('headRefName')) return 'fix/x-1';
+      if (argv.at(-1) === '.parents[0].sha') return 'A';
+      if (argv[1] === 'push') pushed.push(argv);
+      return '';
+    };
+    const api = loadFunctions(pipeline, ['land', 'landedOnUnseenBase'], {
+      DEFAULT_MAX_POINTS: 2, MAX_BASE_REFRESHES: 2, effectiveTouches: () => ['code'], mergeAllowed: () => true, boundaryWaived: () => false,
+      sh, catchUp: () => null, pullRequestMatchesReview: async () => null,
+      behindBase: () => [], behindBeyondNoise: () => [], requiresUpToDate: () => false,
+      fetchBase: () => 'A', checksOn: () => ({ names: ['ci'], passed: ['ci'] }), requiredStatusChecks: () => ['ci'],
+      awaitGreenChecks: async () => null, move: noop, liveGate: () => ({ ok: true }), trackerIo: noop,
+      mutate: noop, followBase: noop, removeWorktree: () => false, closeIssue: async () => {},
+    });
+    expect(await api.land(context(new FakeTracker(bot)), { number: 1 }, 7, ['code'], { review: { decision: 'merge' }, reviewedSha: 'h' }, '/fake', noop)).toBe('merged');
+    expect(pushed).toEqual([['git', 'push', '--force-with-lease=refs/heads/fix/x-1:h', 'origin', '--delete', 'fix/x-1']]);
+  });
 });
 
 describe('safety pressure', () => {

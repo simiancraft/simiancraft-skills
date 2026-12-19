@@ -6,7 +6,7 @@
  * it. The main checkout is never one.
  */
 
-import { existsSync, mkdirSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import type { Context } from './context.ts';
 import { CONTROL_FILES } from './control-files.ts';
@@ -83,7 +83,7 @@ export function worktreeFor(ctx: Context, issue: number): string {
  * or replaced: a foreign repository at the path would otherwise push to its own remote.
  */
 function refuseKeptOut(ctx: Context, issue: number, dir: string): void {
-  if (keepsOut(ctx, dir)) throw new Error(`worktree for #${issue} at ${dir} is locked, the main checkout, or not verifiably this repository's worktree; unlock, inspect, or remove it to let the loop use it`);
+  if (keepsOut(ctx, dir)) throw new Error(`worktree for #${issue} at ${dir} is locked, the main checkout, a link, or not verifiably this repository's worktree; unlock, inspect, or remove it to let the loop use it`);
 }
 
 /**
@@ -266,10 +266,12 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
   return dir;
 }
 
-export function removeWorktree(ctx: Context, issue: number): void {
+/** Whether this call removed the issue's primary lane; its scratch siblings go either way. */
+export function removeWorktree(ctx: Context, issue: number): boolean {
   const dir = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
-  if (existsSync(dir) && !keepsOut(ctx, dir)) removeRegistered(ctx, dir);
+  const removed = existsSync(dir) && !keepsOut(ctx, dir) && removeRegistered(ctx, dir);
   removeStrayWorktrees(ctx, issue);
+  return removed;
 }
 
 /**
@@ -382,11 +384,21 @@ export function stillOurs(ctx: Context, cwd: string, what: string): void {
  * worktree, anything else), the directory stays and the refusal is logged: git's own check at the
  * moment of removal is the last word, and a refusal is never license to delete the tree by hand.
  */
-export function removeRegistered(ctx: Context, dir: string): void {
+export function removeRegistered(ctx: Context, dir: string): boolean {
+  // Git checks the lock on the worktree it is asked to remove, then deletes its directory
+  // recursively, nested worktrees and their locks included; so a lane holding another is kept.
+  const at = canonicalPath(dir);
+  const nested = worktreeEntries(ctx).find((w) => w.dir.startsWith(`${at}/`));
+  if (nested) {
+    ctx.log(`  leaving ${dir}: it holds the worktree ${nested.dir}`);
+    return false;
+  }
   try {
     sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
+    return true;
   } catch (error) {
     ctx.log(`  leaving ${dir}: git would not remove it (${(error as Error).message.split('\n').slice(-1)[0]})`);
+    return false;
   }
 }
 
@@ -405,7 +417,13 @@ export function lockedAt(entries: WorktreeEntry[], dir: string): boolean {
  * or one reached through a link, can list it among the lanes); git has it locked under any
  * registration (`--force` once does not pass a lock, and the recursive delete that follows a
  * refusal would); or it is there and git cannot vouch that it is this repository's worktree. A
- * registration whose directory is gone stays eligible. Says why when it keeps one out.
+ * registration whose directory is gone stays eligible. A lane path that is itself a link is kept out:
+ * it would name another issue's checkout, or a person's, under this issue's number. Says why when it
+ * keeps one out.
+ *
+ * The contract is per operation: a lock, or a change of what is at the path, is honored from the next
+ * operation that reads it. Git's lock is advisory and only `worktree remove`, `move`, and `prune`
+ * consult it, so no check here can be atomic with a person locking a lane mid-operation.
  */
 export function keepsOut(ctx: Context, dir: string, entries: WorktreeEntry[] = worktreeEntries(ctx)): boolean {
   if (canonicalPath(dir) === canonicalPath(ctx.repoRoot)) {
@@ -414,6 +432,10 @@ export function keepsOut(ctx: Context, dir: string, entries: WorktreeEntry[] = w
   }
   if (lockedAt(entries, dir)) {
     ctx.log(`  leaving ${dir}: git has it locked`);
+    return true;
+  }
+  if (existsSync(dir) && lstatSync(dir).isSymbolicLink()) {
+    ctx.log(`  leaving ${dir}: it is a link, not a lane of its own`);
     return true;
   }
   if (existsSync(dir) && !isOwnWorktree(ctx, dir)) {

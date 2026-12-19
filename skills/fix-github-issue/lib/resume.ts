@@ -91,15 +91,15 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
       continue;
     }
 
+    // Counted only when a lane actually went: git may refuse, and retirement may keep one.
     if (isSibling) {
       ctx.log(`reconcile: removing abandoned scratch worktree ${dir}`);
-      removeRegistered(ctx, dir);
+      if (removeRegistered(ctx, dir)) repaired++;
     } else {
       // Committed work is kept or pushed first; reconcile is a clean-up, not a place work is lost.
       ctx.log(`reconcile: retiring the abandoned worktree for #${issue}`);
-      retireLane(ctx, Number(issue), (m) => ctx.log(`reconcile: ${m}`));
+      if (retireLane(ctx, Number(issue), (m) => ctx.log(`reconcile: ${m}`))) repaired++;
     }
-    repaired++;
   }
 
   if (repaired > 0) ctx.log(`reconcile: cleared ${repaired} abandoned worktree(s) from an earlier run`);

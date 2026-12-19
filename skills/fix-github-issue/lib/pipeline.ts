@@ -1271,17 +1271,16 @@ async function land(
 
     // Read the branch name while the worktree still exists, then drop it. This is the one removal
     // that keeps nothing back: the change is merged, so the base holds every commit the lane had.
-    // A lane a person has locked, or one that no longer holds this repository's worktree, keeps both
-    // itself and its branch: a name read from a foreign checkout could match an unrelated branch here.
-    if (keepsOut(ctx, cwd)) {
-      say(`leaving ${cwd} and its branch: it is locked, or not verifiably this repository's worktree`);
-    } else {
-      const branch = sh(ctx, ['git', 'rev-parse', '--abbrev-ref', 'HEAD'], cwd);
-      removeWorktree(ctx, issue.number);
+    removeWorktree(ctx, issue.number);
+    // The remote branch deleted is the pull request's own head, and only while it still holds the
+    // commit that merged: never a name read from a checkout, and never work pushed after the merge.
+    // A lane kept above keeps its local branch, so nothing is lost when the merged remote copy goes.
+    const head = sh(ctx, ['gh', 'pr', 'view', String(pr), '--json', 'headRefName', '--jq', '.headRefName']);
+    if (head) {
       try {
-        sh(ctx, ['git', 'push', ctx.project.remote, '--delete', branch]);
+        sh(ctx, ['git', 'push', `--force-with-lease=refs/heads/${head}:${landingSha}`, ctx.project.remote, '--delete', head]);
       } catch {
-        say(`merged branch ${branch} was already deleted`);
+        say(`merged branch ${head} was already deleted, or has moved since the merge`);
       }
     }
     // Read once more before the close. The merge has landed either way; a refusal here parks the
@@ -1758,8 +1757,9 @@ function openPullFor(ctx: Context, issue: number): number | undefined {
  * and for a person to look at. A lane that cannot be pushed is kept instead, since removing it
  * would be the only irreversible act here.
  */
-export function retireLane(ctx: Context, issue: number, say: (message: string) => void): void {
-  if (preserveLaneWork(ctx, issue, say)) removeWorktree(ctx, issue);
+/** Whether the primary lane was removed; a lane kept, or one already gone, reports false. */
+export function retireLane(ctx: Context, issue: number, say: (message: string) => void): boolean {
+  return preserveLaneWork(ctx, issue, say) && removeWorktree(ctx, issue);
 }
 
 export function preserveLaneWork(ctx: Context, issue: number, say: (message: string) => void): boolean {

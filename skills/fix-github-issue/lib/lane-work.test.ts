@@ -265,6 +265,27 @@ describe('reconcile at a loop start', () => {
     }
   });
 
+  it('does not count a scratch sibling git refused to remove as cleared', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(98)]);
+    const sibling = join(repo, 'wt', 'issue-98-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', sibling, 'origin/main');
+    const logs: string[] = [];
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (args[0] === 'git' && args[1] === 'worktree' && args[2] === 'remove') return { exitCode: 128, stdout: Buffer.from(''), stderr: Buffer.from('fatal: refused') };
+      if (args[0] === 'gh') return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
+      return original(args, opts as any);
+    }) as typeof Bun.spawnSync);
+    try {
+      reconcile({ ...ctxWith(io, `${hostname()}-${process.pid}-9`), log: (m: string) => logs.push(m) } as Context, new Set());
+    } finally {
+      spy.mockRestore();
+    }
+    expect(logs.join('\n')).toContain('removing abandoned scratch worktree');
+    expect(existsSync(sibling)).toBe(true);
+    expect(logs.join('\n')).not.toContain('cleared');
+  });
+
   it('never takes the main checkout for a lane, even named like one under a worktree root of ..', () => {
     const io = new FakeTracker('loop-bot', [fakeIssue(86)]);
     const main = join(repo, '..', 'issue-86-review-clone');

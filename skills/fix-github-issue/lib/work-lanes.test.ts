@@ -361,6 +361,31 @@ describe('placement finds the work a dead coder left, and ignores what already l
     expect(git(repo, 'ls-remote', '--heads', 'origin', 'refs/heads/fix/x-93')).toBe('');
   });
 
+  it('leaves a scratch lane that holds a worktree git has locked, which removing it would delete', () => {
+    const dir = join(repo, 'wt', 'issue-79-before');
+    const inner = join(dir, 'held');
+    git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
+    git(repo, 'worktree', 'add', '-q', '--detach', inner, 'origin/main');
+    git(repo, 'worktree', 'lock', inner);
+    try {
+      removeStrayWorktrees(context(new FakeTracker(BOT, [fakeIssue(79)]), 'unused'), 79);
+      expect(existsSync(join(inner, 'a.txt'))).toBe(true);
+    } finally {
+      git(repo, 'worktree', 'unlock', inner);
+    }
+  });
+
+  it("refuses an issue's lane path that is a link, and removes nothing through it", () => {
+    const target = lane(97);
+    const link = join(repo, 'wt', 'issue-96');
+    rmSync(link, { recursive: true, force: true });
+    symlinkSync(target, link);
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(96)]), 'unused');
+    expect(() => worktreeFor(ctx, 96)).toThrow('a link');
+    expect(removeWorktree(ctx, 96)).toBe(false);
+    expect(existsSync(join(target, 'a.txt'))).toBe(true);
+  });
+
   it('leaves a scratch lane git refuses to remove, rather than deleting it by hand', () => {
     const dir = join(repo, 'wt', 'issue-78-before');
     git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
