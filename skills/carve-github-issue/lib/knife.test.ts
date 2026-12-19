@@ -10,6 +10,7 @@ import { beginStop, resetStop, RunStopping } from '../../fix-github-issue/lib/sh
 import { awaitReleases, type ClaimHandle, claim, isTrunk, keepClaimed, leaseLost } from './claims.ts';
 import { loopLabels } from '../../fix-github-issue/lib/labels.ts';
 import { carveIssue, workStarted } from './knife.ts';
+import { flat, topLevelFunction } from '../../../test/source-shape.ts';
 import { type Cut, renderRecord, type Record } from './record.ts';
 import { readTree } from './tree.ts';
 import { Carving as CarvingDriver } from '../../burn-down-github-issues/lib/carving.ts';
@@ -417,9 +418,9 @@ const labels = (io: FakeTracker, n: number) => io.view(n)!.labels.map((l) => l.n
 describe('the knife writes nothing without the lease', () => {
   test('asks for it before it creates a label, which is a write like any other', () => {
     const source = readFileSync(new URL('./knife.ts', import.meta.url), 'utf8');
-    const funnel = source.slice(source.indexOf('function addLabel('), source.indexOf('function removeLabel('));
-    const lease = funnel.indexOf('holdLease(k,');
-    const ensure = funnel.indexOf('ensureLabel(k.ctx,');
+    const funnel = flat(topLevelFunction(source, 'function addLabel('));
+    const lease = funnel.indexOf(flat('holdLease(k,'));
+    const ensure = funnel.indexOf(flat('ensureLabel(k.ctx,'));
     expect(lease).toBeGreaterThan(-1);
     expect(ensure).toBeGreaterThan(-1);
     expect(lease).toBeLessThan(ensure);

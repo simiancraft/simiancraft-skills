@@ -16,6 +16,7 @@ import { CARVE_DEFAULTS } from '../../carve-github-issue/lib/carve.ts';
 import { allOpenIssues } from '../../appraise-github-issues/lib/appraise.ts';
 import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
 import { placeByFacts } from './board-writer.ts';
+import { topLevelFunction } from '../../../test/source-shape.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'pressure-'));
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
@@ -221,7 +222,7 @@ function loadFunctions(path: string, names: string[], deps: Record<string, unkno
   const parts = names.map(name => {
     const match = new RegExp(`^(?:export )?(?:async )?function ${name}\\(`, 'm').exec(source);
     if (!match) throw new Error(`missing ${name}`);
-    return source.slice(match.index, source.indexOf('\n}', match.index) + 2).replace(/^export /, '');
+    return topLevelFunction(source, match[0]).replace(/^export /, '');
   });
   const js = new Bun.Transpiler({ loader: 'ts' }).transformSync(prefix + parts.join('\n'));
   return new Function(...Object.keys(deps), `${js}\nreturn {${names.join(',')}};`)(...Object.values(deps));
@@ -262,7 +263,7 @@ describe('private failure routing, loaded in memory', () => {
     const api = loadFunctions('../../fix-github-issue/lib/pipeline.ts', ['phaseOfLane', 'move', 'recordThrow'], {
       deadLetter: (_ctx: unknown, _issue: unknown, phase: string) => { routes.push(phase); return { outcome: 'dlq' }; },
       openPullFor: () => 7, countFailure: () => { throw new Error('unexpected counter'); },
-    }, 'const lastLane = new Map();\n' + readFileSync(new URL('../../fix-github-issue/lib/pipeline.ts', import.meta.url), 'utf8').match(/^const laneKeyOf = .*;$/m)![0] + '\n');
+    }, 'const lastLane = new Map();\n' + readFileSync(new URL('../../fix-github-issue/lib/pipeline.ts', import.meta.url), 'utf8').match(/^const laneKeyOf = [\s\S]*?;$/m)![0] + '\n');
     const a = { project: { repo: 'a/r' } }; const b = { project: { repo: 'b/r' } }; const issue = { number: 1 };
     api.move(a, issue, 'F3'); api.move(b, issue, 'E2'); api.recordThrow(a, issue, new Error('checks read'), noop, 7);
     expect(routes).toEqual(['landing']);
@@ -667,7 +668,7 @@ describe('runtime moves and settlement', () => {
     const api = loadFunctions(pipeline, ['phaseOfLane', 'recordThrow'], {
       deadLetter: (_ctx: unknown, _issue: unknown, phase: string) => { routes.push(phase); return { outcome: 'dlq' }; },
       openPullFor: () => 7, isDraft: () => false,
-    }, 'const lastLane = new Map();\n' + readFileSync(new URL(pipeline, import.meta.url), 'utf8').match(/^const laneKeyOf = .*;$/m)![0] + '\n');
+    }, 'const lastLane = new Map();\n' + readFileSync(new URL(pipeline, import.meta.url), 'utf8').match(/^const laneKeyOf = [\s\S]*?;$/m)![0] + '\n');
     const ctx = context(new FakeTracker(bot));
     let actualLane = 'E1'; ctx.onLane = event => { actualLane = event.lane; };
     // loop.ts places a stranded card without calling pipeline.move().
@@ -679,7 +680,7 @@ describe('runtime moves and settlement', () => {
     const lanes: string[] = [];
     const api = loadFunctions(pipeline, ['phaseOfLane', 'move', 'countFailure', 'recordThrow'], {
       openPullFor: () => undefined, recordAttempt: () => 1, attemptCount: () => 0,
-    }, 'const lastLane = new Map();\n' + readFileSync(new URL(pipeline, import.meta.url), 'utf8').match(/^const laneKeyOf = .*;$/m)![0] + '\n');
+    }, 'const lastLane = new Map();\n' + readFileSync(new URL(pipeline, import.meta.url), 'utf8').match(/^const laneKeyOf = [\s\S]*?;$/m)![0] + '\n');
     const ctx = context(new FakeTracker(bot)); ctx.onLane = event => lanes.push(event.lane);
     const issue = { number: 1, title: 'merged but not closed yet', labels: [] };
     api.move(ctx, issue, 'T1');

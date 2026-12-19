@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import { reportPreflight } from './preflight.ts';
+import { topLevelFunction } from '../../../test/source-shape.ts';
 
 function fixture(protection: string[] | Error, requiredChecks: string[] = [], checks = 'required') {
   const messages: string[] = [];
@@ -67,8 +68,7 @@ describe('landing preflight', () => {
 // Unknown dependencies fail rather than reaching a live tracker or starting a process.
 async function dryRunMain(f: ReturnType<typeof fixture>, backlog: unknown[]) {
   const source = readFileSync(new URL('../loop.ts', import.meta.url), 'utf8');
-  const start = source.indexOf('async function main():');
-  const body = source.slice(start, source.indexOf('\n}', start) + 2);
+  const body = topLevelFunction(source, 'async function main():');
   const noop = () => {};
   const seat = (engine: string) => ({ engine });
   const deps = {

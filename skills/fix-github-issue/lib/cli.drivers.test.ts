@@ -15,7 +15,7 @@ describe('every driver guards its arguments before it does anything', () => {
 
     it(`${driver}: every flag it reads is one it knows, and one its usage names`, () => {
       // The three ways a driver reads an argument: a switch, an option, and a positive number.
-      const read = [...new Set([...source.matchAll(/\b(?:flag|opt|positive)\('([a-z][a-z-]*)'/g)].map((m) => m[1]))].filter((name) => name !== 'help');
+      const read = [...new Set([...source.matchAll(/\b(?:flag|opt|positive)\(\s*'([a-z][a-z-]*)'/g)].map((m) => m[1]))].filter((name) => name !== 'help');
       expect(read.length).toBeGreaterThan(2);
       expect(known.length).toBeGreaterThan(2);
       expect(read.filter((name) => !known.includes(name))).toEqual([]);

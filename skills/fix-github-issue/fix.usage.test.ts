@@ -7,7 +7,7 @@ const usage = /export const USAGE = `([\s\S]*?)`;/.exec(source)?.[1] ?? '';
 
 describe('fix.ts --help', () => {
   it('names every flag the command reads, so the usage cannot go stale', () => {
-    const read = [...source.matchAll(/\b(?:flag|opt)\('([a-z-]+)'\)/g)].map((m) => m[1]);
+    const read = [...source.matchAll(/\b(?:flag|opt)\(\s*'([a-z-]+)',?\s*\)/g)].map((m) => m[1]);
     expect(read.length).toBeGreaterThan(5);
     expect(usage.length).toBeGreaterThan(0);
     expect(read.filter((name) => !usage.includes(`--${name}`))).toEqual([]);
