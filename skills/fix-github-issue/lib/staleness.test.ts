@@ -174,6 +174,18 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/café.ts']);
   });
 
+  it('says yes when a module the change imports has a name that begins with a space and is listed first', () => {
+    const { ctx, lane, other } = repository();
+    landUpstream(other, ' shared.ts', 'export const spaced = 1;\n');
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    writeFileSync(join(lane, 'src/feature.ts'), "import { spaced } from '../ shared';\nexport const feature = spaced;\n");
+    git(lane, 'commit', '-q', '-am', 'read the spaced module');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    landUpstream(other, ' shared.ts', 'export const spaced = 2;\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([' shared.ts']);
+  });
+
   it('judges a manifest by its parsed fields: a version bump alone is noise, a field changed on its line is not', () => {
     const { ctx, lane, other } = repository();
     (ctx.project as { alwaysInvalidates: string[] }).alwaysInvalidates = ['bun.lock', 'package.json'];

@@ -66,6 +66,14 @@ export const CONTENTION = [
 ];
 
 export function sh(ctx: Context, cmd: string[], cwd = ctx.repoRoot, attempts = 4): string {
+  return shUntrimmed(ctx, cmd, cwd, attempts).trim();
+}
+
+/**
+ * `sh` with stdout exactly as the command wrote it, for output whose whitespace is data: in a
+ * NUL-delimited path list a name may begin with a space, and trimming would rename the first one.
+ */
+export function shUntrimmed(ctx: Context, cmd: string[], cwd = ctx.repoRoot, attempts = 4): string {
   // Every gh call is pinned to the configured repository. gh otherwise acts on whatever repo it
   // resolves from the cwd's remotes or its own default, and an unattended mutator that guesses is
   // one that can comment on a downstream tracker: an adopting checkout can carry two remotes
@@ -76,7 +84,7 @@ export function sh(ctx: Context, cmd: string[], cwd = ctx.repoRoot, attempts = 4
   let lastError = '';
   for (let attempt = 1; attempt <= attempts; attempt++) {
     const proc = Bun.spawnSync(argv, { cwd, stderr: 'pipe' });
-    if (proc.exitCode === 0) return proc.stdout.toString().trim();
+    if (proc.exitCode === 0) return proc.stdout.toString();
 
     lastError = proc.stderr.toString().trim();
     const contended = CONTENTION.some((needle) => lastError.toLowerCase().includes(needle.toLowerCase()));

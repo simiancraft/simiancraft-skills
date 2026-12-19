@@ -9,7 +9,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Context } from './context.ts';
-import { sh } from './shell.ts';
+import { sh, shUntrimmed } from './shell.ts';
 
 /**
  * Path patterns for `alwaysInvalidates` and `touchPaths`: a pattern that starts with '.' and
@@ -176,10 +176,10 @@ export function isVersionOnlyPackageJsonBump(ctx: Context, cwd: string, sinceSha
 /**
  * The paths a `git diff --name-only` names, read NUL-delimited. The default listing quotes a path
  * with bytes outside ASCII (`"src/caf\303\251.ts"`), which then matches no file on disk and no
- * entry in a closure.
+ * entry in a closure. The output is split untrimmed, since a name may begin with a space.
  */
 function diffPaths(ctx: Context, cwd: string, args: string[]): string[] {
-  return sh(ctx, ['git', 'diff', '--name-only', '-z', ...args], cwd).split('\0').filter(Boolean);
+  return shUntrimmed(ctx, ['git', 'diff', '--name-only', '-z', ...args], cwd).split('\0').filter(Boolean);
 }
 
 /**
