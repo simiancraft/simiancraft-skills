@@ -467,6 +467,25 @@ describe("cleanup deletes a directory only once it is proven the issue's own wor
     removeWorktree(context(new FakeTracker(BOT, [fakeIssue(77)]), 'unused'), 77);
     expect(existsSync(join(dir, 'HEAD'))).toBe(true);
   });
+
+  it('keeps a locked lane that a stale, unlocked registration also resolves to through a symlink', () => {
+    const locked = join(repo, 'wt', 'issue-97-b');
+    const stale = join(repo, 'wt', 'issue-97-a');
+    git(repo, 'worktree', 'add', '-q', '--detach', locked, 'origin/main');
+    git(repo, 'worktree', 'lock', locked);
+    git(repo, 'worktree', 'add', '-q', '--detach', stale, 'origin/main');
+    rmSync(stale, { recursive: true, force: true });
+    symlinkSync(locked, stale);
+    try {
+      removeWorktree(context(new FakeTracker(BOT, [fakeIssue(97)]), 'unused'), 97);
+      expect(existsSync(join(locked, 'a.txt'))).toBe(true);
+    } finally {
+      rmSync(stale, { force: true });
+      Bun.spawnSync(['git', 'worktree', 'unlock', locked], { cwd: repo });
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', locked], { cwd: repo });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
 });
 
 describe("the coder's answer is believed only as far as the remote bears it out", () => {

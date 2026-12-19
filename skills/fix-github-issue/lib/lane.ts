@@ -409,7 +409,9 @@ export function assertNotMainCheckout(ctx: Context, cwd: string, role: string): 
 /**
  * Why cleanup must leave a physical path alone, or null when it is one of this issue's lanes that
  * may go. It is never the main checkout, never another issue's, and never one git has locked
- * (`--force` once does not pass a lock, and a recursive delete would). A directory that is gone
+ * (`--force` once does not pass a lock, and a recursive delete would). Two registrations can resolve
+ * to one directory (a stale one whose path is now a symlink to another worktree); an ambiguous owner
+ * is no owner, so that directory is kept whatever either says. A directory that is gone
  * leaves only a registration for git to drop. One that exists must be proven this repository's own
  * linked worktree: registered, and seen by git from inside as a checkout whose top is the directory
  * itself and whose common directory is the main checkout's. Where git sees no checkout at all (a
@@ -418,7 +420,9 @@ export function assertNotMainCheckout(ctx: Context, cwd: string, role: string): 
 function keepReason(ctx: Context, issue: number, path: string): string | null {
   if (mainCheckouts(ctx).has(path)) return 'it is the main checkout';
   if (laneOwner(ctx, path) !== issue) return `it is not a lane of #${issue}`;
-  const entry = worktreeEntries(ctx).find((w) => w.dir === path);
+  const registered = worktreeEntries(ctx).filter((w) => w.dir === path);
+  if (registered.length > 1) return `${registered.length} registrations resolve to it, so whose it is is ambiguous`;
+  const entry = registered[0];
   if (entry?.locked) return 'git has it locked';
   if (!existsSync(path)) return null;
   if (!entry) return 'git has no worktree registered there';
