@@ -306,7 +306,7 @@ export function placeWork(ctx: Context, issue: Issue, cwd: string, say: (message
     const pushed = unannouncedBranch(ctx, cwd, issue.number);
     if (!pushed) return first;
     say(`${pushed} holds pushed work for this issue that was never announced; a coder continues it`);
-    switchLane(ctx, cwd, pushed);
+    switchLane(ctx, cwd, issue.number, pushed);
     return { kind: 'code', brief: { kind: 'continue', branch: pushed, text: 'Nothing was announced for it: the coder that pushed it stopped before it said the change was finished.' } };
   }
   const remoteHead = remoteBranchHead(ctx, cwd, step.branch);
@@ -319,7 +319,7 @@ export function placeWork(ctx: Context, issue: Issue, cwd: string, say: (message
     say(`the announced commit ${step.sha.slice(0, 12)} is already in ${ctx.project.baseBranch}; starting from the base`);
     return first;
   }
-  switchLane(ctx, cwd, step.branch);
+  switchLane(ctx, cwd, issue.number, step.branch);
   if (step.kind === 'unproved') return { kind: 'code', brief: { kind: 'unproved', branch: step.branch, text: step.brief } };
   if (remoteHead !== step.sha) {
     return { kind: 'code', brief: { kind: 'continue', branch: step.branch, text: `It was announced coded at ${step.sha}, and has moved to ${remoteHead} since.` } };
@@ -328,28 +328,62 @@ export function placeWork(ctx: Context, issue: Issue, cwd: string, say: (message
 }
 
 /** Checks the lane out on a branch at its remote head. */
-function switchLane(ctx: Context, cwd: string, branch: string): void {
+function switchLane(ctx: Context, cwd: string, issue: number, branch: string): void {
   sh(ctx, ['git', 'fetch', ctx.project.remote, `+refs/heads/${branch}:refs/remotes/${ctx.project.remote}/${branch}`], cwd);
-  releaseBranch(ctx, cwd, branch);
+  // The reset below moves the local branch to the remote: a tip that only this clone has is kept first.
+  const tip = Bun.spawnSync(['git', 'rev-parse', '--verify', '--quiet', `refs/heads/${branch}`], { cwd, stdout: 'pipe', stderr: 'pipe' });
+  if (tip.exitCode === 0) rescueUnpushed(ctx, cwd, issue, tip.stdout.toString().trim());
+  releaseBranch(ctx, cwd, issue, branch);
   sh(ctx, ['git', 'checkout', '-B', branch, `${ctx.project.remote}/${branch}`], cwd);
 }
 
+/** Keeps a commit no remote has under refs/loop/rescued, where no lane cleanup reaches it. */
+function rescueUnpushed(ctx: Context, cwd: string, issue: number, sha: string): void {
+  if (Number(sh(ctx, ['git', 'rev-list', '--count', sha, '--not', '--remotes'], cwd)) === 0) return;
+  const ref = `refs/loop/rescued/issue-${issue}/${sha.slice(0, 12)}`;
+  sh(ctx, ['git', 'update-ref', ref, sha], cwd);
+  ctx.log(`  #${issue}  kept ${sha.slice(0, 12)}, which no remote has, as ${ref}`);
+}
+
+type Holder = { dir: string; locked: boolean };
+
+/** The worktrees git records as having `branch` checked out, from `git worktree list --porcelain`. */
+function branchHolders(ctx: Context, cwd: string, branch: string): Holder[] {
+  const holders: Holder[] = [];
+  for (const entry of sh(ctx, ['git', 'worktree', 'list', '--porcelain'], cwd).split('\n\n')) {
+    const lines = entry.split('\n');
+    if (!lines.includes(`branch refs/heads/${branch}`)) continue;
+    const dir = lines.find((line) => line.startsWith('worktree '))?.slice('worktree '.length).trim();
+    if (dir) holders.push({ dir: resolve(dir), locked: lines.some((line) => line === 'locked' || line.startsWith('locked ')) });
+  }
+  return holders;
+}
+
 /**
- * Frees a branch held by another lane under this loop's worktree root: a dead lane of the same issue,
- * since the run placing work holds the issue's claim. Git refuses `checkout -B` onto a branch checked
- * out in another worktree (since 2.44). The other lane is detached where it stands, so its files and
- * commits stay as they were. A worktree outside the root is a person's and is left alone; the
- * checkout then refuses, and says where.
+ * Settles every other worktree that holds the branch, whatever git is installed: 2.44 and later
+ * refuse `checkout -B` onto a branch checked out elsewhere, and earlier git allows it, leaving two
+ * worktrees on one branch. A holder is released only on evidence that it is an abandoned lane of
+ * this issue: it lies directly under the loop's worktree root, named as reconcile names this
+ * issue's lanes (`issue-<n>`, or a scratch sibling `issue-<n>-<suffix>`), no lane of this run is
+ * in flight there, and git has not locked it. A live one is detached where it stands, its files
+ * untouched; a registration whose directory is gone is removed. Any other holder is refused,
+ * naming where it is. The issue's claim, taken before placement, keeps other runs out of its lanes.
  */
-function releaseBranch(ctx: Context, cwd: string, branch: string): void {
+function releaseBranch(ctx: Context, cwd: string, issue: number, branch: string): void {
   const managed = resolve(ctx.repoRoot, ctx.project.worktreeRoot);
   const here = resolve(cwd);
-  let dir = '';
-  for (const line of sh(ctx, ['git', 'worktree', 'list', '--porcelain'], cwd).split('\n')) {
-    if (line.startsWith('worktree ')) dir = resolve(line.slice('worktree '.length).trim());
-    else if (line === `branch refs/heads/${branch}` && dir !== here && dir.startsWith(`${managed}/`) && existsSync(dir)) {
-      sh(ctx, ['git', 'checkout', '--detach'], dir);
-      ctx.log(`  detached ${dir}, a dead lane holding ${branch}`);
+  const ownName = new RegExp(`^issue-${issue}(?:-[^/]+)?$`);
+  const busy = new Set([...inFlight.values()].map((lane) => resolve(lane.dir)));
+  for (const holder of branchHolders(ctx, cwd, branch)) {
+    if (holder.dir === here) continue;
+    const abandoned = holder.dir.startsWith(`${managed}/`) && ownName.test(holder.dir.slice(managed.length + 1)) && !holder.locked && !busy.has(holder.dir);
+    if (!abandoned) throw new Error(`${branch} is checked out at ${holder.dir}, which is not an abandoned lane of #${issue}; inspect or remove it`);
+    if (existsSync(holder.dir)) {
+      sh(ctx, ['git', 'checkout', '--detach'], holder.dir);
+      ctx.log(`  #${issue}  detached ${holder.dir}, a dead lane holding ${branch}`);
+    } else {
+      sh(ctx, ['git', 'worktree', 'remove', '--force', holder.dir], cwd);
+      ctx.log(`  #${issue}  removed the registration of ${holder.dir}, a lane whose directory is gone`);
     }
   }
 }

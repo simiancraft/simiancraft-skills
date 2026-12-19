@@ -9,6 +9,7 @@ import { agentCapMs } from './agent.ts';
 import { ENGINES } from './engines.ts';
 import { ciCommandFault, type ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
+import { inFlight } from './lane.ts';
 import { placeWork } from './pipeline.ts';
 import { codedComment, coderMakers, latestStep, provenanceRefusal, unprovedComment } from './work-markers.ts';
 
@@ -206,6 +207,52 @@ describe('placement finds the work a dead coder left, and ignores what already l
     expect(git(fresh, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/eighteen-18');
     expect(git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('HEAD');
     expect(git(dir, 'rev-parse', 'HEAD')).toBe(sha);
+  });
+
+  it('keeps a commit the dead lane never pushed under a rescue ref before the branch is reset', () => {
+    const dir = lane(61);
+    code(dir, 'fix/sixtyone-61');
+    writeFileSync(join(dir, 'unpushed.txt'), 'only here\n');
+    git(dir, 'add', '.');
+    git(dir, 'commit', '-q', '-m', 'unpushed');
+    const unpushed = git(dir, 'rev-parse', 'HEAD');
+    placeWork(context(new FakeTracker(BOT, [fakeIssue(61)]), 'unused'), issue(61), lane(610), () => {});
+    expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-61/${unpushed.slice(0, 12)}`)).toBe(unpushed);
+  });
+
+  it('removes the registration of a dead lane whose directory is gone', () => {
+    const dir = lane(62);
+    code(dir, 'fix/sixtytwo-62');
+    rmSync(dir, { recursive: true, force: true });
+    const fresh = lane(620);
+    placeWork(context(new FakeTracker(BOT, [fakeIssue(62)]), 'unused'), issue(62), fresh, () => {});
+    expect(git(fresh, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/sixtytwo-62');
+    expect(git(repo, 'worktree', 'list', '--porcelain').split('\n')).not.toContain(`worktree ${dir}`);
+  });
+
+  it('refuses a holder git has locked, one in flight in this run, and one under the root that is not this issue\'s', () => {
+    const locked = lane(63);
+    code(locked, 'fix/sixtythree-63');
+    git(repo, 'worktree', 'lock', locked);
+    expect(() => placeWork(context(new FakeTracker(BOT, [fakeIssue(63)]), 'unused'), issue(63), lane(630), () => {})).toThrow(locked);
+    expect(git(locked, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/sixtythree-63');
+    git(repo, 'worktree', 'unlock', locked);
+
+    const busy = lane(64);
+    code(busy, 'fix/sixtyfour-64');
+    inFlight.set(99, { dir: busy, busy: true });
+    try {
+      expect(() => placeWork(context(new FakeTracker(BOT, [fakeIssue(64)]), 'unused'), issue(64), lane(640), () => {})).toThrow(busy);
+      expect(git(busy, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/sixtyfour-64');
+    } finally {
+      inFlight.delete(99);
+    }
+
+    const personal = join(repo, 'wt', 'personal');
+    git(repo, 'worktree', 'add', '-q', '--detach', personal, 'origin/main');
+    code(personal, 'fix/sixtyfive-65');
+    expect(() => placeWork(context(new FakeTracker(BOT, [fakeIssue(65)]), 'unused'), issue(65), lane(650), () => {})).toThrow(personal);
+    expect(git(personal, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/sixtyfive-65');
   });
 
   it("leaves a person's worktree outside the loop's root alone, and refuses to take its branch", () => {
