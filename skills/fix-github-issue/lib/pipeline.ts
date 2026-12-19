@@ -82,6 +82,8 @@ export type WorkerResult = {
   branch?: string;
   /** What the change touches, which decides whether autoMerge: 'code-only' will merge it. */
   touches?: Array<'code' | 'data' | 'migration' | 'stored-string' | 'ci'>;
+  /** The driver's, never an agent's: the head the prover was given and was verified to have proved. */
+  provedSha?: string;
 };
 
 export type ReviewResult = {
@@ -256,7 +258,7 @@ async function runWorker(
     if (p.verdict === 'not-run') return { issue: issue.number, verdict: 'not-run', reason: p.reason };
     if (p.verdict === 'proved') {
       const touches = [...new Set([...coded.touches, ...(p.touches ?? [])])];
-      return { issue: issue.number, verdict: 'fixed', reason: p.reason, pr: p.pr, branch: coded.branch, touches: touches.length > 0 ? touches : undefined };
+      return { issue: issue.number, verdict: 'fixed', reason: p.reason, pr: p.pr, branch: coded.branch, touches: touches.length > 0 ? touches : undefined, provedSha: p.sha };
     }
     if (p.verdict !== 'unprovable') return { issue: issue.number, verdict: p.verdict, reason: p.reason, pr: p.pr ?? feedback?.pr, branch: coded.branch };
 
@@ -401,18 +403,57 @@ function parkWithBothOpinions(ctx: Context, issue: Issue, result: WorkerResult, 
   return { outcome: 'handed-off', reason: `close disputed: ${confirmation.reason}` };
 }
 
+/** A clean catch-up made just before a review: the head the author proved, and the merge the driver made on top of it. */
+export type ProvedBeneath = { provedAt: string; head: string };
+
+/**
+ * The proved head a review may judge receipts against, or undefined when the current head is the
+ * only one it may. Only a catch-up that reached nothing the proof covers, and left the change's own
+ * patch id as it was, keeps the proof; and only when the head it started from is the one this run
+ * watched a prover finish on. A lane resumed after a crash, or moved past what was proved, has no
+ * such head, so its reviewer judges the current head as before.
+ */
+export function provedBeneath(current: CaughtUp | null, provedAt: string | undefined): ProvedBeneath | undefined {
+  if (!current || !provedAt) return undefined;
+  if (current.overlap.length > 0 || !current.netChangeIntact) return undefined;
+  if (current.before !== provedAt) return undefined;
+  return { provedAt: current.before, head: current.after };
+}
+
+/**
+ * What freshness means for the reviewer. Proof is true as of the commit it was captured at, and the
+ * driver merges the base in before every review; when that merge reached nothing the proof covers
+ * and left the change's own diff identical, the receipts at the proved head stand at the merged one.
+ * A reviewer told only "the current head" asks for them again at every merge, and on a busy base a
+ * recapture never catches the head it chases.
+ */
+export function reviewFreshness(beneath?: ProvedBeneath): string {
+  if (!beneath) return "freshness, for you, means the proof was captured at the pull request's current head.";
+  return [
+    `freshness, for you, means the proof was captured at \`${beneath.provedAt}\`, the head the author proved.`,
+    `The driver then merged the base forward to the current head \`${beneath.head}\`. That merge brought in`,
+    "nothing inside the change's import closure, on either side of the merge, and no global invalidator",
+    '(release artifacts and a version-only package.json bump count only where the change imports them),',
+    "and the change's own diff has the same `git patch-id --stable` across it, so receipts captured at the",
+    'proved head are fresh at the current one. Do not ask for them to be recaptured at the merged head;',
+    'judge them against the proved head, and run the checks yourself on the current head as below.',
+  ].join('\n');
+}
+
 async function runReviewer(
   ctx: Context,
   issue: number,
   pr: number,
   cwd: string,
   round: number,
+  beneath?: ProvedBeneath,
 ): Promise<ReviewResult | null> {
   const prompt = renderPrompt(ctx, 'review.md', {
     PR: String(pr),
     ISSUE: String(issue),
     ROUND: String(round),
     MAX_ROUNDS: String(ctx.knobs.maxReviewRounds),
+    FRESHNESS: reviewFreshness(beneath),
   });
   const { exitCode } = await runAgent(ctx, 'reviewer', issue, cwd, pipelineSeat(ctx, 'reviewer'), prompt);
   holdLease(ctx, issue, 'settle the reviewer');
@@ -823,10 +864,10 @@ export function serializePullMaster<T>(ctx: Context, issue: Issue, say: (message
  * `since` is the commit the standing proof or verdict was pinned to. Returns null when the lane
  * already holds the base; `conflict` when the merge could not apply, which the pipeline never
  * resolves itself; otherwise the head before and after, and the overlap: the incoming files
- * inside the import closure of this work, or a global invalidator. An empty overlap means the
+ * inside the import closure of this work on either side of the merge, or a global invalidator. An empty overlap means the
  * world did not move beneath the proof; a non-empty one means it did.
  */
-type CaughtUp = { before: string; after: string; overlap: string[]; netChangeIntact: boolean };
+export type CaughtUp = { before: string; after: string; overlap: string[]; netChangeIntact: boolean };
 
 function netChangeId(cwd: string, baseSha: string, head: string): string {
   // The branch's own change against the base it contains, as a patch id: stable across a merge
@@ -856,9 +897,9 @@ export async function catchUp(ctx: Context, issue: Issue, cwd: string, since: st
     say(`the base moved only by release noise (${behind.slice(0, 3).join(', ')}); the merge brings it in, so no catch-up`);
     return null;
   }
-  // Both judged before the merge: afterwards the merge base is the base's own tip and every
-  // comparison against it is vacuously empty.
-  const overlap = staleAgainstBase(ctx, cwd, since, baseSha);
+  // The net change is judged before the merge: afterwards the merge base is the base's own tip.
+  // The overlap is judged on both trees, since the merged one can resolve an import differently.
+  const overlapBefore = staleAgainstBase(ctx, cwd, since, baseSha);
   const before = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
   const idBefore = netChangeId(cwd, baseSha, before);
   say(`the base moved (${behind.slice(0, 3).join(', ')}${behind.length > 3 ? `, and ${behind.length - 3} more` : ''}); catching up ${why}`);
@@ -870,6 +911,7 @@ export async function catchUp(ctx: Context, issue: Issue, cwd: string, since: st
   }
   const after = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
   const idAfter = netChangeId(cwd, baseSha, after);
+  const overlap = [...new Set([...overlapBefore, ...staleAgainstBase(ctx, cwd, since, baseSha)])];
   return { before, after, overlap, netChangeIntact: idBefore !== '' && idBefore === idAfter };
 }
 
@@ -900,6 +942,8 @@ async function review(
   cwd: string,
   say: (message: string) => void,
   round: number,
+  /** The clean catch-up made just before this review, if one was. */
+  beneath?: ProvedBeneath,
 ): Promise<Reviewed | DeadLetter> {
   // A draft is the worker's own statement that the work is not finished. Reviewing one wastes the
   // review and, worse, can approve a branch the worker still intends to push to.
@@ -932,7 +976,8 @@ async function review(
 
   const reviewedSha = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
   move(ctx, issue, 'E2', `round ${round}, PR #${pr} at ${reviewedSha.slice(0, 10)}`);
-  const verdict = await runReviewer(ctx, issue.number, pr, cwd, round);
+  // The note vouches for one merge; a lane that moved since the catch-up is judged at its own head.
+  const verdict = await runReviewer(ctx, issue.number, pr, cwd, round, beneath?.head === reviewedSha ? beneath : undefined);
   if (!verdict) {
     say('reviewer wrote no verdict');
     return { dlq: 'review', reason: `The reviewer produced no trusted verdict on pull request #${pr} at ${reviewedSha.slice(0, 10)}.` };
@@ -1452,7 +1497,7 @@ async function workIssue(
   if (settled) return settled.outcome === 'failed' ? countFailure(ctx, issue, settled.reason, say, pr) : settled;
 
   if (result.pr) move(ctx, issue, 'E1', `PR #${result.pr} ready for review`);
-  return reviewAndLand(ctx, issue, cwd, result, maxPoints, say, ceiling);
+  return reviewAndLand(ctx, issue, cwd, result, maxPoints, say, ceiling, result.provedSha);
 }
 
 /**
@@ -1479,8 +1524,11 @@ export async function reviewAndLand(
   maxPoints: number,
   say: (message: string) => void,
   ceiling: number = maxPoints,
+  /** The head the caller's prover turn was verified to have proved; a resumed lane has none. */
+  provedHead?: string,
 ): Promise<FixOutcome> {
   let result = first;
+  let provedAt = provedHead;
   let consumed = reviewCount(issue.labels);
   let refreshes = 0;
   // Why the work stopped, carried to the park comment so the reason lives on the issue rather
@@ -1526,6 +1574,7 @@ export async function reviewAndLand(
       }, true);
       say(`verdict: ${result.verdict}; ${result.reason}`);
       if (result.verdict === 'failed') return countFailure(ctx, issue, `while reacquiring stale proof: ${result.reason}`, say, pr);
+      provedAt = result.provedSha;
       const resettled = await settleTerminalVerdict(ctx, issue, result, ceiling, say, pr);
       if (resettled) return resettled.outcome === 'failed' ? countFailure(ctx, issue, resettled.reason, say, pr) : resettled;
       continue;
@@ -1533,7 +1582,7 @@ export async function reviewAndLand(
 
     // Reviewing happens here, outside the queue, so lanes review at the same time.
     if (consumed > 0 || refreshes > 0 || current) move(ctx, issue, 'E1', `PR #${pr} back for review`);
-    const reviewed = await review(ctx, issue, pr, cwd, say, consumed + 1);
+    const reviewed = await review(ctx, issue, pr, cwd, say, consumed + 1, provedBeneath(current, provedAt));
     if ('dlq' in reviewed) return deadLetter(ctx, issue, reviewed.dlq, reviewed.reason, say, pr);
 
     // Merging happens there, one branch at a time, because the base branch is shared.
@@ -1599,6 +1648,7 @@ export async function reviewAndLand(
     say(`verdict: ${result.verdict}; ${result.reason}`);
     // The attempt counts, and a failed revision on an open pull request is the work queue's.
     if (result.verdict === 'failed') return countFailure(ctx, issue, `on a revision: ${result.reason}`, say, pr);
+    provedAt = result.provedSha;
     const settled = await settleTerminalVerdict(ctx, issue, result, ceiling, say, pr);
     if (settled) return settled.outcome === 'failed' ? countFailure(ctx, issue, settled.reason, say, pr) : settled;
   }
@@ -1897,7 +1947,7 @@ export async function redriveIssue(
     if (result.pr) move(ctx, issue, 'E1', `PR #${result.pr} ready for review again`);
     // Awaited, not returned: returning the promise ran this cleanup the moment the reviewer
     // started, so two live redrives reviewed and merged with no claim and no lease.
-    return await reviewAndLand(ctx, issue, cwd, result, maxPoints, say, ceiling);
+    return await reviewAndLand(ctx, issue, cwd, result, maxPoints, say, ceiling, result.provedSha);
   } catch (error) {
     const recorded = recordThrow(ctx, issue, error as Error, say, pull.number);
     keepLane = recorded.keepLane;

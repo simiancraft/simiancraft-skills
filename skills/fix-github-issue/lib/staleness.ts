@@ -97,19 +97,46 @@ export function importClosure(ctx: Pick<Context, 'project'>, cwd: string, entrie
   return seen;
 }
 
+/** A repository's package.json at `rev`, parsed; null where it is absent or is not a JSON object. */
+function manifestAt(ctx: Context, cwd: string, rev: string): Record<string, unknown> | null {
+  try {
+    const parsed: unknown = JSON.parse(sh(ctx, ['git', 'show', `${rev}:package.json`], cwd, 1));
+    return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Whether the base's package.json movement since `sinceSha` is nothing but a version bump.
  * Release automation that bumps the version on every landing produces noise that must not read as
- * a dependency change, which genuinely invalidates any proof in flight.
+ * a dependency change, which genuinely invalidates any proof in flight. The two manifests are
+ * compared parsed, with only the top-level version set aside: a line diff cannot tell a version bump
+ * from a change to another field written on the version's line.
  */
 export function isVersionOnlyPackageJsonBump(ctx: Context, cwd: string, sinceSha: string, baseSha?: string): boolean {
-  const diff = sh(
-    ctx,
-    ['git', 'diff', '--unified=0', `${sinceSha}...${baseSha ?? `${ctx.project.remote}/${ctx.project.baseBranch}`}`, '--', 'package.json'],
-    cwd,
-  );
-  const changed = diff.split('\n').filter((line) => /^[+-](?![+-])/.test(line));
-  return changed.length > 0 && changed.every((line) => /^[+-]\s*"version":/.test(line));
+  const target = baseSha ?? `${ctx.project.remote}/${ctx.project.baseBranch}`;
+  let since: string;
+  try {
+    since = sh(ctx, ['git', 'merge-base', sinceSha, target], cwd, 1);
+  } catch {
+    return false;
+  }
+  const before = manifestAt(ctx, cwd, since);
+  const after = manifestAt(ctx, cwd, target);
+  if (!before || !after || before.version === after.version) return false;
+  const { version: _before, ...restBefore } = before;
+  const { version: _after, ...restAfter } = after;
+  return JSON.stringify(restBefore) === JSON.stringify(restAfter);
+}
+
+/**
+ * The paths a `git diff --name-only` names, read NUL-delimited. The default listing quotes a path
+ * with bytes outside ASCII (`"src/caf\303\251.ts"`), which then matches no file on disk and no
+ * entry in a closure.
+ */
+function diffPaths(ctx: Context, cwd: string, args: string[]): string[] {
+  return sh(ctx, ['git', 'diff', '--name-only', '-z', ...args], cwd).split('\0').filter(Boolean);
 }
 
 /**
@@ -131,7 +158,7 @@ export function fetchBase(ctx: Context, cwd: string): string {
 export function behindBase(ctx: Context, cwd: string, baseSha?: string): string[] {
   const target = baseSha ?? fetchBase(ctx, cwd);
   if (sh(ctx, ['git', 'rev-list', '--count', `HEAD..${target}`], cwd) === '0') return [];
-  const files = sh(ctx, ['git', 'diff', '--name-only', `HEAD...${target}`], cwd).split('\n').filter(Boolean);
+  const files = diffPaths(ctx, cwd, [`HEAD...${target}`]);
   // A base that moved by commits which change no file against this lane (a revert pair, say) is
   // still movement the lane lacks; name the commit so the caller's list is never empty when behind.
   return files.length > 0 ? files : [target.slice(0, 10)];
@@ -151,7 +178,7 @@ export function behindBeyondNoise(ctx: Context, cwd: string, baseSha: string): s
   if (behind.length === 0 || releaseArtifacts.length === 0) return behind;
   const artifact = (file: string) => releaseArtifacts.some((pattern) => matchesPath(file, pattern));
   if (!behind.some(artifact)) return behind;
-  const mine = sh(ctx, ['git', 'diff', '--name-only', `${baseSha}...HEAD`], cwd).split('\n').filter(Boolean);
+  const mine = diffPaths(ctx, cwd, [`${baseSha}...HEAD`]);
   const closure = importClosure(ctx, cwd, mine);
   if (closure.size > CLOSURE_CAP) return behind;
   return behind.filter((file) => !artifact(file) || closure.has(file));
@@ -165,14 +192,17 @@ export function behindBeyondNoise(ctx: Context, cwd: string, baseSha: string): s
  * the import closure, not the edited files: a base change to a shared chassis module, a generated
  * type, or a lockfile invalidates a receipt while touching nothing the diff touched, and comparing
  * filenames alone would call that fresh and merge it.
+ *
+ * The closure is read from the working tree as it stands, so a caller that merges the base in asks
+ * again afterwards: the merged tree can resolve an import the change did not edit to a file the base
+ * added (`./config` reaching a new `src/config.ts` ahead of `src/config/index.ts`), which no closure
+ * of the tree before the merge contains.
  */
 export function staleAgainstBase(ctx: Context, cwd: string, sinceSha: string, baseSha?: string): string[] {
   // The pinned commit when the caller fetched already; otherwise fetch here and pin for this call.
   const target = baseSha ?? fetchBase(ctx, cwd);
   const alwaysInvalidates: readonly string[] = ctx.project.alwaysInvalidates;
   const releaseArtifacts: readonly string[] = ctx.project.releaseArtifacts ?? [];
-
-  const lines = (out: string) => out.split('\n').filter(Boolean);
 
   // Release machinery rewrites its artifacts on every landing; a queue where each merge
   // invalidates every approval behind it re-reviews the same code for noise. Filter that
@@ -183,17 +213,21 @@ export function staleAgainstBase(ctx: Context, cwd: string, sinceSha: string, ba
     releaseArtifacts.some((pattern) => matchesPath(file, pattern)) ||
     (file === 'package.json' && isVersionOnlyPackageJsonBump(ctx, cwd, sinceSha, target));
 
-  const incoming = lines(sh(ctx, ['git', 'diff', '--name-only', `${sinceSha}...${target}`], cwd)).filter(
-    (file) => !machineNoise(file),
-  );
-  if (incoming.length === 0) return [];
+  // Without rename detection a move reports both paths: a file this change imports, renamed away by
+  // the base, is gone from the closure's tree, and only its old path says the base reached it.
+  const changed = diffPaths(ctx, cwd, ['--no-renames', `${sinceSha}...${target}`]);
+  if (changed.length === 0) return [];
+  const incoming = changed.filter((file) => !machineNoise(file));
 
   const global = incoming.filter((file) => alwaysInvalidates.some((pattern) => matchesPath(file, pattern)));
   if (global.length > 0) return global;
 
-  const mine = lines(sh(ctx, ['git', 'diff', '--name-only', `${target}...HEAD`], cwd));
+  // Noise is noise only to work that does not read it. A release file the change imports carries new
+  // contents into what the proof exercised, so the closure judges it like any other file, as
+  // behindBeyondNoise keeps it for a landing.
+  const mine = diffPaths(ctx, cwd, [`${target}...HEAD`]);
   const closure = importClosure(ctx, cwd, mine);
-  if (closure.size > CLOSURE_CAP) return incoming;
+  if (closure.size > CLOSURE_CAP) return changed;
 
-  return incoming.filter((file) => closure.has(file));
+  return changed.filter((file) => closure.has(file));
 }

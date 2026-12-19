@@ -103,6 +103,78 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
     landUpstream(other, 'bun.lock', 'lock 2\n');
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['bun.lock']);
   });
+
+  it('says no when only release artifacts moved and the change does not import them', () => {
+    const { ctx, lane, other } = repository();
+    (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = ['changelog/'];
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    mkdirSync(join(other, 'changelog'), { recursive: true });
+    landUpstream(other, 'changelog/1.0.1.md', '# 1.0.1\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+  });
+
+  it('says yes when a release artifact the change imports moved: the proof exercised its old contents', () => {
+    const { ctx, lane, other } = repository();
+    landUpstream(other, 'src/version.ts', "export const version = '1.0.0';\n");
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    writeFileSync(join(lane, 'src/feature.ts'), "import { version } from './version';\nexport const feature = version;\n");
+    git(lane, 'commit', '-q', '-am', 'read the version');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    landUpstream(other, 'src/version.ts', "export const version = '1.0.1';\n");
+    (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = ['src/version.ts'];
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/version.ts']);
+  });
+
+  it('says yes when the base renames away a module the change imports: the old path is what it reached', () => {
+    const { ctx, lane, other } = repository();
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    git(other, 'mv', 'src/shared.ts', 'src/common.ts');
+    git(other, 'commit', '-q', '-m', 'rename shared');
+    git(other, 'push', '-q', 'origin', 'development');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/shared.ts']);
+  });
+
+  it('says yes, once the base is merged in, when the merged tree resolves an unedited import to a file the base added', () => {
+    const { ctx, lane, other } = repository();
+    mkdirSync(join(other, 'src/config'), { recursive: true });
+    landUpstream(other, 'src/config/index.ts', 'export const config = 1;\n');
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    writeFileSync(join(lane, 'src/feature.ts'), "import { config } from './config';\nexport const feature = config;\n");
+    git(lane, 'commit', '-q', '-am', 'read the config');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    landUpstream(other, 'src/config.ts', 'export const config = 2;\n');
+    // Before the merge the import still reaches src/config/index.ts, and no closure of that tree holds the new file.
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/config.ts']);
+  });
+
+  it('says yes when a module the change imports has a name outside ASCII, which git quotes by default', () => {
+    const { ctx, lane, other } = repository();
+    landUpstream(other, 'src/café.ts', 'export const cafe = 1;\n');
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    writeFileSync(join(lane, 'src/feature.ts'), "import { cafe } from './café';\nexport const feature = cafe;\n");
+    git(lane, 'commit', '-q', '-am', 'read the cafe');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    landUpstream(other, 'src/café.ts', 'export const cafe = 2;\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/café.ts']);
+  });
+
+  it('judges a manifest by its parsed fields: a version bump alone is noise, a field changed on its line is not', () => {
+    const { ctx, lane, other } = repository();
+    (ctx.project as { alwaysInvalidates: string[] }).alwaysInvalidates = ['bun.lock', 'package.json'];
+    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.0", "type": "commonjs" }\n');
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.1", "type": "commonjs" }\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.2", "type": "module" }\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['package.json']);
+  });
 });
 
 describe('behindBeyondNoise: what a landing must catch up on', () => {
