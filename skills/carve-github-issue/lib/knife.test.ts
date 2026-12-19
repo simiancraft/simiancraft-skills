@@ -50,8 +50,11 @@ describe('the carving driver makes only moves the chart allows', () => {
       expect(illegal(lanes)).toEqual([]);
     });
   }
+  // Created now, so the sweep's age window (ageDays below) always holds them: a fixed date ages out.
+  const oversized = (n: number) => fakeIssue(n, { labels: [{ name: 'size: 8' }], createdAt: new Date().toISOString() });
+
   test('a trunk whose knife throws in the sweep is rested, and the sweep goes on to the next trunk', async () => {
-    const io = new FakeTracker(BOT, [fakeIssue(10, { labels: [{ name: 'size: 8' }] }), fakeIssue(20, { labels: [{ name: 'size: 8' }] })]);
+    const io = new FakeTracker(BOT, [oversized(10), oversized(20)]);
     const ctx = ctxFor(io);
     // No prompts: the knife throws for every trunk it is handed.
     ctx.promptsDirs = [];
@@ -62,7 +65,7 @@ describe('the carving driver makes only moves the chart allows', () => {
   });
 
   test('a stop during the sweep still ends it', async () => {
-    const io = new FakeTracker(BOT, [fakeIssue(10, { labels: [{ name: 'size: 8' }] }), fakeIssue(20, { labels: [{ name: 'size: 8' }] })]);
+    const io = new FakeTracker(BOT, [oversized(10), oversized(20)]);
     const ctx = ctxFor(io);
     ctx.promptsDirs = [];
     const visited: number[] = [];

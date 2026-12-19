@@ -23,7 +23,7 @@ import { assertDistinctMakers, type Seat, seatLabel, seatMaker } from './engines
 import { followBase } from './follow-base.ts';
 import { attemptCount, ceilingFor, closeIssue, type DlqPhase, ensureLabel, parkIssue, recordAttempt, recordCodedBy, recordReview, reviewCount, sendToDlq } from './labels.ts';
 import { clearSizeLabels, weighHold } from './panel.ts';
-import { dirtyPaths, inFlight, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeFor } from './lane.ts';
+import { checkoutAt, dirtyPaths, inFlight, isLaneOf, keepUnfetchedTip, probeGit, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeEntries, worktreeFor } from './lane.ts';
 import { finishDespiteStop, isFinishing, isStopping, mutate, RunStopping, sh, stoppableSleep, yieldToStop } from './shell.ts';
 import { boundaryWaived } from './land.ts';
 import { behindBase, behindBeyondNoise, fetchBase, MAX_BASE_REFRESHES, matchesPath, staleAgainstBase } from './staleness.ts';
@@ -306,7 +306,7 @@ export function placeWork(ctx: Context, issue: Issue, cwd: string, say: (message
     const pushed = unannouncedBranch(ctx, cwd, issue.number);
     if (!pushed) return first;
     say(`${pushed} holds pushed work for this issue that was never announced; a coder continues it`);
-    switchLane(ctx, cwd, pushed);
+    switchLane(ctx, cwd, issue.number, pushed);
     return { kind: 'code', brief: { kind: 'continue', branch: pushed, text: 'Nothing was announced for it: the coder that pushed it stopped before it said the change was finished.' } };
   }
   const remoteHead = remoteBranchHead(ctx, cwd, step.branch);
@@ -319,7 +319,7 @@ export function placeWork(ctx: Context, issue: Issue, cwd: string, say: (message
     say(`the announced commit ${step.sha.slice(0, 12)} is already in ${ctx.project.baseBranch}; starting from the base`);
     return first;
   }
-  switchLane(ctx, cwd, step.branch);
+  switchLane(ctx, cwd, issue.number, step.branch);
   if (step.kind === 'unproved') return { kind: 'code', brief: { kind: 'unproved', branch: step.branch, text: step.brief } };
   if (remoteHead !== step.sha) {
     return { kind: 'code', brief: { kind: 'continue', branch: step.branch, text: `It was announced coded at ${step.sha}, and has moved to ${remoteHead} since.` } };
@@ -328,9 +328,43 @@ export function placeWork(ctx: Context, issue: Issue, cwd: string, say: (message
 }
 
 /** Checks the lane out on a branch at its remote head. */
-function switchLane(ctx: Context, cwd: string, branch: string): void {
-  sh(ctx, ['git', 'fetch', ctx.project.remote, `+refs/heads/${branch}:refs/remotes/${ctx.project.remote}/${branch}`], cwd);
-  sh(ctx, ['git', 'checkout', '-B', branch, `${ctx.project.remote}/${branch}`], cwd);
+function switchLane(ctx: Context, cwd: string, issue: number, branch: string): void {
+  const target = `${ctx.project.remote}/${branch}`;
+  sh(ctx, ['git', 'fetch', ctx.project.remote, `+refs/heads/${branch}:refs/remotes/${target}`], cwd);
+  keepUnfetchedTip(ctx, issue, branch, target);
+  releaseBranch(ctx, cwd, issue, branch);
+  sh(ctx, ['git', 'checkout', '-B', branch, target], cwd);
+}
+
+/**
+ * Settles every other worktree that holds the branch, whatever git is installed: 2.44 and later
+ * refuse `checkout -B` onto a branch checked out elsewhere, and earlier git allows it, leaving two
+ * worktrees on one branch. A holder is released only on evidence that it is an abandoned lane of
+ * this issue: its lane by the rule cleanup uses (`laneOwner`), not locked by git, not in
+ * flight in this run, and either gone or still this repository's worktree on the branch. A live one
+ * is detached where it stands, its files untouched; a registration whose directory is gone is
+ * removed. Any other holder is refused, naming where it is, and cleanup leaves it alone too. The
+ * issue's claim, taken before placement, keeps other runs out of its lanes.
+ */
+function releaseBranch(ctx: Context, cwd: string, issue: number, branch: string): void {
+  const here = resolve(cwd);
+  const busy = new Set([...inFlight.values()].map((lane) => resolve(lane.dir)));
+  const ours = checkoutAt(cwd)?.common;
+  for (const holder of worktreeEntries(ctx, cwd)) {
+    if (holder.branch !== branch || holder.dir === here) continue;
+    const gone = !existsSync(holder.dir);
+    const there = checkoutAt(holder.dir);
+    const intact = there?.top === holder.dir && there.common === ours && probeGit(holder.dir, ['symbolic-ref', '-q', 'HEAD']) === `refs/heads/${branch}`;
+    const abandoned = isLaneOf(ctx, holder.dir, issue) && !holder.locked && !busy.has(holder.dir) && (gone || intact);
+    if (!abandoned) throw new Error(`${branch} is checked out at ${holder.dir}, which is not an abandoned lane of #${issue}; inspect or remove it`);
+    if (gone) {
+      sh(ctx, ['git', 'worktree', 'remove', '--force', holder.dir], cwd);
+      ctx.log(`  #${issue}  removed the registration of ${holder.dir}, a lane whose directory is gone`);
+    } else {
+      sh(ctx, ['git', 'checkout', '--detach'], holder.dir);
+      ctx.log(`  #${issue}  detached ${holder.dir}, a dead lane holding ${branch}`);
+    }
+  }
 }
 
 /**

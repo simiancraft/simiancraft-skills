@@ -68,10 +68,120 @@ export function worktreeFor(ctx: Context, issue: number): string {
     return dir;
   }
 
+  forgetMissingLane(ctx, issue, dir);
   mkdirSync(dirname(dir), { recursive: true });
   sh(ctx, ['git', 'fetch', ctx.project.remote, ctx.project.baseBranch]);
   sh(ctx, ['git', 'worktree', 'add', '--detach', dir, `${ctx.project.remote}/${ctx.project.baseBranch}`]);
   return dir;
+}
+
+/**
+ * A lane whose directory is gone but which git still has registered (a deleted directory, a cleaned
+ * disk) makes `git worktree add` refuse its path. The registration is dropped, unless git has it
+ * locked: a lock is a person saying the directory is away on purpose.
+ */
+function forgetMissingLane(ctx: Context, issue: number, dir: string): void {
+  const stale = worktreeEntries(ctx).find((w) => w.dir === dir);
+  if (!stale) return;
+  if (stale.locked) throw new Error(`worktree for #${issue} is registered and locked at ${dir}, whose directory is gone; unlock or prune it`);
+  // A detached HEAD is referenced by the registration alone; dropping it would leave the commit
+  // unreachable. It is safe only inside a local ref or the base branch: a remote-tracking ref for a
+  // branch since deleted upstream goes with the next prune.
+  if (stale.head && !probeGit(ctx.repoRoot, ['for-each-ref', '--count=1', '--contains', stale.head, 'refs/heads/', 'refs/tags/', 'refs/loop/']) && !inFreshBase(ctx, stale.head)) {
+    rescue(ctx, issue, stale.head, `the HEAD of ${dir}, whose directory is gone`);
+  }
+  sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
+  ctx.log(`  #${issue}  dropped the registration of ${dir}, a lane whose directory is gone`);
+}
+
+/** Whether the base branch, fetched now, contains a commit. A cached base can predate a rewrite; a failed fetch proves nothing. */
+function inFreshBase(ctx: Context, sha: string): boolean {
+  const { remote, baseBranch } = ctx.project;
+  const fetched = probeGit(ctx.repoRoot, ['fetch', '--quiet', remote, `+refs/heads/${baseBranch}:refs/remotes/${remote}/${baseBranch}`]) !== null;
+  return fetched && probeGit(ctx.repoRoot, ['merge-base', '--is-ancestor', sha, `${remote}/${baseBranch}`]) !== null;
+}
+
+export type WorktreeEntry = { dir: string; head: string | null; branch: string | null; locked: boolean };
+
+/** Every worktree git has registered, from `git worktree list --porcelain`. */
+export function worktreeEntries(ctx: Context, cwd = ctx.repoRoot): WorktreeEntry[] {
+  const entries: WorktreeEntry[] = [];
+  for (const entry of sh(ctx, ['git', 'worktree', 'list', '--porcelain'], cwd).split('\n\n')) {
+    const lines = entry.split('\n');
+    const dir = lines.find((line) => line.startsWith('worktree '))?.slice('worktree '.length).trim();
+    if (!dir) continue;
+    const branch = lines.find((line) => line.startsWith('branch refs/heads/'))?.slice('branch refs/heads/'.length) ?? null;
+    const head = lines.find((line) => line.startsWith('HEAD '))?.slice('HEAD '.length).trim() ?? null;
+    entries.push({ dir: resolve(dir), head, branch, locked: lines.some((line) => line === 'locked' || line.startsWith('locked ')) });
+  }
+  return entries;
+}
+
+/**
+ * The issue a directory under the loop's worktree root belongs to. A name starting `issue-<n>` is
+ * issue n's, whatever follows (`issue-99-before-18` is 99's). Agents name scratch siblings freely,
+ * so any other name belongs to the one number standing alone in it, never a digit run inside a
+ * larger one (issue 234 never claims a directory made for 1234). A name with two numbers, or none,
+ * is nobody's: an ambiguous owner is no owner. The main checkout is nobody's.
+ */
+export function laneOwner(ctx: Context, dir: string): number | null {
+  const managed = resolve(ctx.repoRoot, ctx.project.worktreeRoot);
+  // A worktree root of '..' puts the main checkout among the lanes; it is never one.
+  if (resolve(dir) === resolve(ctx.repoRoot) || !dir.startsWith(`${managed}/`)) return null;
+  const name = dir.slice(managed.length + 1);
+  // Only a number written as the issue is written counts: `release-0018` is not #18's.
+  const canonical = (digits: string) => (String(Number(digits)) === digits ? Number(digits) : null);
+  const named = /^issue-(\d+)(?:-|$)/.exec(name);
+  if (named) return canonical(named[1]);
+  const numbers = new Set(name.match(/\d+/g) ?? []);
+  return numbers.size === 1 ? canonical([...numbers][0]) : null;
+}
+
+export function isLaneOf(ctx: Context, dir: string, issue: number): boolean {
+  return laneOwner(ctx, dir) === issue;
+}
+
+/** A git command's output, or null when it exits non-zero: for questions git answers by exit code. */
+export function probeGit(cwd: string, args: string[]): string | null {
+  const proc = Bun.spawnSync(['git', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
+  return proc.exitCode === 0 ? proc.stdout.toString().trim() : null;
+}
+
+/** Keeps a commit under refs/loop/rescued, where no lane cleanup reaches it. */
+function rescue(ctx: Context, issue: number, sha: string, what: string): void {
+  const ref = `refs/loop/rescued/issue-${issue}/${sha.slice(0, 12)}`;
+  sh(ctx, ['git', 'update-ref', ref, sha]);
+  ctx.log(`  #${issue}  kept ${sha.slice(0, 12)}, ${what}, as ${ref}`);
+}
+
+/**
+ * Before a lane resets a local branch to its remote head (`checkout -B`, `worktree add -B`), keeps
+ * a local tip the freshly fetched remote head does not contain. Another remote-tracking ref naming
+ * it proves nothing: it can be stale.
+ */
+export function keepUnfetchedTip(ctx: Context, issue: number, branch: string, target: string): void {
+  const tip = probeGit(ctx.repoRoot, ['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`]);
+  if (tip && probeGit(ctx.repoRoot, ['merge-base', '--is-ancestor', tip, target]) === null) rescue(ctx, issue, tip, `which ${target} does not contain`);
+}
+
+/** The checkout a directory holds, as git sees it from there, or null where git finds none. */
+export function checkoutAt(dir: string): { top: string; common: string } | null {
+  if (!existsSync(dir)) return null;
+  const proc = Bun.spawnSync(['git', 'rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir'], { cwd: dir, stdout: 'pipe', stderr: 'pipe' });
+  if (proc.exitCode !== 0) return null;
+  const [top, common] = proc.stdout.toString().trim().split('\n');
+  return top && common ? { top: resolve(top), common: resolve(common) } : null;
+}
+
+/**
+ * Whether a registered path now holds some other repository: its directory was deleted and
+ * something else put there. Git still lists the registration, but nothing at that path is this
+ * repository's to remove or switch.
+ */
+export function holdsForeignCheckout(ctx: Context, dir: string): boolean {
+  const there = checkoutAt(dir);
+  const ours = checkoutAt(ctx.repoRoot);
+  return there !== null && ours !== null && there.common !== ours.common;
 }
 
 /*
@@ -117,8 +227,10 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
     }
     removeWorktree(ctx, issue);
   }
+  forgetMissingLane(ctx, issue, dir);
   mkdirSync(dirname(dir), { recursive: true });
   sh(ctx, ['git', 'fetch', ctx.project.remote, `${branch}:refs/remotes/${ctx.project.remote}/${branch}`]);
+  keepUnfetchedTip(ctx, issue, branch, `${ctx.project.remote}/${branch}`);
   sh(ctx, ['git', 'worktree', 'add', '-B', branch, dir, `${ctx.project.remote}/${branch}`]);
   sh(ctx, ['git', 'branch', `--set-upstream-to=${ctx.project.remote}/${branch}`, branch], dir);
   return dir;
@@ -126,7 +238,7 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
 
 export function removeWorktree(ctx: Context, issue: number): void {
   const dir = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
-  if (existsSync(dir)) {
+  if (existsSync(dir) && !keepsOut(ctx, worktreeEntries(ctx).find((w) => w.dir === dir), dir)) {
     try {
       sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
     } catch {
@@ -148,17 +260,13 @@ export function removeWorktree(ctx: Context, issue: number): void {
  * Path substring is not ownership. Nothing outside `worktreeRoot` is ever touched.
  */
 export function removeStrayWorktrees(ctx: Context, issue: number): void {
-  const managed = resolve(ctx.repoRoot, ctx.project.worktreeRoot);
-  const own = resolve(managed, `issue-${issue}`);
+  const own = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
 
-  for (const line of sh(ctx, ['git', 'worktree', 'list', '--porcelain']).split('\n')) {
-    if (!line.startsWith('worktree ')) continue;
-    const dir = resolve(line.slice('worktree '.length).trim());
+  for (const entry of worktreeEntries(ctx)) {
+    const dir = entry.dir;
     if (dir === ctx.repoRoot || dir === own) continue;
-    if (!dir.startsWith(`${managed}/`)) continue;
-    // The issue number must stand alone between non-digits: cleaning issue 234 must not match a scratch
-    // directory another lane made for issue 1234. Substring is not ownership even inside the root.
-    if (!new RegExp(`(?:^|[^0-9])${issue}(?:[^0-9]|$)`).test(dir.slice(managed.length + 1))) continue;
+    if (!isLaneOf(ctx, dir, issue)) continue;
+    if (keepsOut(ctx, entry, dir)) continue;
     ctx.log(`  removing scratch worktree left by an agent: ${dir}`);
     try {
       sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
@@ -227,4 +335,21 @@ export function assertNotMainCheckout(ctx: Context, cwd: string, role: string): 
   if (resolve(cwd) === resolve(ctx.repoRoot)) {
     throw new Error(`refusing to run ${role} in the main checkout (${ctx.repoRoot}); it must run in a worktree`);
   }
+}
+
+/**
+ * Whether cleanup must leave a lane's directory alone: git has it locked (`--force` once does not
+ * pass a lock, and the recursive delete that follows a refusal would), or the path now holds some
+ * other repository. Says why when it does.
+ */
+function keepsOut(ctx: Context, entry: WorktreeEntry | undefined, dir: string): boolean {
+  if (entry?.locked) {
+    ctx.log(`  leaving ${dir}: git has it locked`);
+    return true;
+  }
+  if (holdsForeignCheckout(ctx, dir)) {
+    ctx.log(`  leaving ${dir}: it holds another repository now, not this one's worktree`);
+    return true;
+  }
+  return false;
 }
