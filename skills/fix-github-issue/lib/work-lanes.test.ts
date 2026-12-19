@@ -292,6 +292,26 @@ describe('placement finds the work a dead coder left, and ignores what already l
     expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-73/${detached.slice(0, 12)}`)).toBe(detached);
   });
 
+  it('keeps a detached commit the cached base still names after the base was rewritten upstream', () => {
+    const dir = lane(74);
+    writeFileSync(join(dir, 'detached.txt'), 'on the base, then rewritten away\n');
+    git(dir, 'add', '.');
+    git(dir, 'commit', '-q', '-m', 'detached');
+    const detached = git(dir, 'rev-parse', 'HEAD');
+    const origin = git(repo, 'remote', 'get-url', 'origin');
+    const before = git(origin, 'rev-parse', 'refs/heads/main');
+    git(dir, 'push', '-q', 'origin', 'HEAD:refs/heads/main');
+    git(repo, 'fetch', '-q', 'origin');
+    git(origin, 'update-ref', 'refs/heads/main', before);
+    try {
+      rmSync(dir, { recursive: true, force: true });
+      worktreeFor(context(new FakeTracker(BOT, [fakeIssue(74)]), 'unused'), 74);
+      expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-74/${detached.slice(0, 12)}`)).toBe(detached);
+    } finally {
+      git(repo, 'fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main');
+    }
+  });
+
   it("gives a lane one owner: an issue- prefix first, else its one number, else nobody", () => {
     const ctx = context(new FakeTracker(BOT), 'unused');
     const at = (name: string) => laneOwner(ctx, join(repo, 'wt', name));
@@ -299,6 +319,8 @@ describe('placement finds the work a dead coder left, and ignores what already l
     expect(at('before-72')).toBe(72);
     expect(at('before-72-node-20')).toBeNull();
     expect(at('evidence')).toBeNull();
+    expect(at('release-0072')).toBeNull();
+    expect(at('issue-072')).toBeNull();
     expect(laneOwner(ctx, join(repo, 'elsewhere-72'))).toBeNull();
     // A worktree root of '..' with a numbered repository name: the main checkout is still nobody's lane.
     const sibling = { repoRoot: '/src/app-18', project: { ...PROJECT, worktreeRoot: '..' } } as Context;

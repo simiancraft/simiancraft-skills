@@ -87,13 +87,18 @@ function forgetMissingLane(ctx: Context, issue: number, dir: string): void {
   // A detached HEAD is referenced by the registration alone; dropping it would leave the commit
   // unreachable. It is safe only inside a local ref or the base branch: a remote-tracking ref for a
   // branch since deleted upstream goes with the next prune.
-  if (stale.head) {
-    const local = probeGit(ctx.repoRoot, ['for-each-ref', '--count=1', '--contains', stale.head, 'refs/heads/', 'refs/tags/', 'refs/loop/']);
-    const merged = probeGit(ctx.repoRoot, ['merge-base', '--is-ancestor', stale.head, `${ctx.project.remote}/${ctx.project.baseBranch}`]) !== null;
-    if (!local && !merged) rescue(ctx, issue, stale.head, `the HEAD of ${dir}, whose directory is gone`);
+  if (stale.head && !probeGit(ctx.repoRoot, ['for-each-ref', '--count=1', '--contains', stale.head, 'refs/heads/', 'refs/tags/', 'refs/loop/']) && !inFreshBase(ctx, stale.head)) {
+    rescue(ctx, issue, stale.head, `the HEAD of ${dir}, whose directory is gone`);
   }
   sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
   ctx.log(`  #${issue}  dropped the registration of ${dir}, a lane whose directory is gone`);
+}
+
+/** Whether the base branch, fetched now, contains a commit. A cached base can predate a rewrite; a failed fetch proves nothing. */
+function inFreshBase(ctx: Context, sha: string): boolean {
+  const { remote, baseBranch } = ctx.project;
+  const fetched = probeGit(ctx.repoRoot, ['fetch', '--quiet', remote, `+refs/heads/${baseBranch}:refs/remotes/${remote}/${baseBranch}`]) !== null;
+  return fetched && probeGit(ctx.repoRoot, ['merge-base', '--is-ancestor', sha, `${remote}/${baseBranch}`]) !== null;
 }
 
 export type WorktreeEntry = { dir: string; head: string | null; branch: string | null; locked: boolean };
@@ -124,10 +129,12 @@ export function laneOwner(ctx: Context, dir: string): number | null {
   // A worktree root of '..' puts the main checkout among the lanes; it is never one.
   if (resolve(dir) === resolve(ctx.repoRoot) || !dir.startsWith(`${managed}/`)) return null;
   const name = dir.slice(managed.length + 1);
+  // Only a number written as the issue is written counts: `release-0018` is not #18's.
+  const canonical = (digits: string) => (String(Number(digits)) === digits ? Number(digits) : null);
   const named = /^issue-(\d+)(?:-|$)/.exec(name);
-  if (named) return Number(named[1]);
+  if (named) return canonical(named[1]);
   const numbers = new Set(name.match(/\d+/g) ?? []);
-  return numbers.size === 1 ? Number([...numbers][0]) : null;
+  return numbers.size === 1 ? canonical([...numbers][0]) : null;
 }
 
 export function isLaneOf(ctx: Context, dir: string, issue: number): boolean {
