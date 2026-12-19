@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { reviewFreshness } from './pipeline';
+import { type CaughtUp, provedBeneath, reviewFreshness } from './pipeline';
 
 const prompt = readFileSync(join(import.meta.dir, '..', 'prompts', 'review.md'), 'utf8');
-const source = readFileSync(join(import.meta.dir, 'pipeline.ts'), 'utf8');
+
+const P = 'b1f671e2c26aeead49736cd985a57ed86a0e073c';
+const M = 'ebe12a6c7e18ddcda3ca93a56099545750395802';
+const clean: CaughtUp = { before: P, after: M, overlap: [], netChangeIntact: true };
 
 describe('what freshness means to the reviewer', () => {
   it('is the current head when no catch-up came before the review', () => {
@@ -12,9 +15,10 @@ describe('what freshness means to the reviewer', () => {
   });
 
   it('is the proved head when a clean catch-up merged the base on top of it', () => {
-    const text = reviewFreshness({ provedAt: 'b1f671e2c26aeead49736cd985a57ed86a0e073c', head: 'ebe12a6c7e18ddcda3ca93a56099545750395802' });
-    expect(text).toContain('captured at `b1f671e2c26aeead49736cd985a57ed86a0e073c`, the head the author proved');
-    expect(text).toContain('current head `ebe12a6c7e18ddcda3ca93a56099545750395802`');
+    const text = reviewFreshness({ provedAt: P, head: M });
+    expect(text).toContain(`captured at \`${P}\`, the head the author proved`);
+    expect(text).toContain(`current head \`${M}\``);
+    expect(text).toContain('version-only package.json bump count only where the change imports them');
     expect(text).toContain('Do not ask for them to be recaptured at the merged head');
     expect(text).not.toContain("captured at the pull request's current head");
   });
@@ -23,10 +27,30 @@ describe('what freshness means to the reviewer', () => {
     expect(prompt.split('{{FRESHNESS}}').length).toBe(2);
     expect(prompt).not.toMatch(/captured at the pull\s+request's current head/);
   });
+});
 
-  it('is handed the catch-up the review loop made, before and after', () => {
-    expect(source).toContain('review(ctx, issue, pr, cwd, say, consumed + 1, current ? { provedAt: current.before, head: current.after } : undefined)');
-    expect(source).toContain('runReviewer(ctx, issue.number, pr, cwd, round, beneath)');
-    expect(source).toContain('FRESHNESS: reviewFreshness(beneath)');
+describe('which head a review may judge receipts against', () => {
+  it('is the proved head when a clean catch-up started from the head this run watched a prover finish on', () => {
+    expect(provedBeneath(clean, P)).toEqual({ provedAt: P, head: M });
+  });
+
+  it('is only the current head when no catch-up came first', () => {
+    expect(provedBeneath(null, P)).toBeUndefined();
+  });
+
+  it('is only the current head for a lane resumed after a crash, whose proved head nobody watched', () => {
+    expect(provedBeneath(clean, undefined)).toBeUndefined();
+  });
+
+  it('is only the current head when the lane moved past what was proved before the catch-up', () => {
+    expect(provedBeneath({ ...clean, before: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' }, P)).toBeUndefined();
+  });
+
+  it('keeps nothing when the catch-up reached what the proof covers', () => {
+    expect(provedBeneath({ ...clean, overlap: ['src/shared.ts'] }, P)).toBeUndefined();
+  });
+
+  it("keeps nothing when the catch-up changed the branch's own patch id", () => {
+    expect(provedBeneath({ ...clean, netChangeIntact: false }, P)).toBeUndefined();
   });
 });

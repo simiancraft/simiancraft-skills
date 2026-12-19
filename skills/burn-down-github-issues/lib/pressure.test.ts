@@ -352,7 +352,7 @@ describe('runtime moves and settlement', () => {
     let lane = 'E1'; const edges: string[] = [];
     const move = (_ctx: unknown, _issue: unknown, next: string) => { if (!legal(lane, next)) edges.push(`${lane}->${next}`); lane = next; };
     const ctx = context(new FakeTracker(bot)); ctx.knobs.maxReviewRounds = 3;
-    const api = loadFunctions(pipeline, ['reviewAndLand'], {
+    const api = loadFunctions(pipeline, ['reviewAndLand', 'provedBeneath'], {
       reviewCount: () => 2, sh: () => 'h', catchUp: () => null, move,
       review: async () => { move(null, null, 'E2'); return { review: { decision: 'block', blocking: ['fix defect'] }, reviewedSha: 'h' }; },
       serializePullMaster: (_ctx: unknown, _issue: unknown, _say: unknown, action: () => unknown) => action(),
@@ -367,7 +367,7 @@ describe('runtime moves and settlement', () => {
     const ctx = context(new FakeTracker(bot)); ctx.knobs.maxReviewRounds = 3;
     const reproofs: boolean[] = [];
     let landings = 0;
-    const api = loadFunctions(pipeline, ['reviewAndLand'], {
+    const api = loadFunctions(pipeline, ['reviewAndLand', 'provedBeneath'], {
       reviewCount: () => 0, sh: () => 'h', catchUp: () => null, move: noop, mutate: noop, MAX_BASE_REFRESHES: 3,
       review: async () => ({ review: { decision: 'merge', blocking: [] }, reviewedSha: 'h' }),
       serializePullMaster: (_ctx: unknown, _issue: unknown, _say: unknown, action: () => unknown) => action(),
@@ -381,6 +381,38 @@ describe('runtime moves and settlement', () => {
     const result = await api.reviewAndLand(ctx, { number: 1, labels: [] }, '/fake', { pr: 7 }, 2, noop);
     expect(reproofs).toEqual([true]);
     expect(result.outcome).toBe('merged');
+  });
+  describe('the proved head a reviewer is given after a clean catch-up', () => {
+    const clean = (before: string, after: string) => ({ before, after, overlap: [], netChangeIntact: true });
+    /** reviewAndLand over scripted catch-ups and landings, recording what each review was handed. */
+    const run = async (catchUps: unknown[], landings: unknown[], provedHead?: string) => {
+      const ctx = context(new FakeTracker(bot)); ctx.knobs.maxReviewRounds = 3;
+      const handed: unknown[] = [];
+      const api = loadFunctions(pipeline, ['reviewAndLand', 'provedBeneath'], {
+        reviewCount: () => 0, sh: () => 'h', move: noop, mutate: noop, MAX_BASE_REFRESHES: 3,
+        catchUp: () => catchUps.shift() ?? null,
+        review: async (...args: unknown[]) => { handed.push(args[6]); return { review: { decision: 'merge', blocking: [] }, reviewedSha: 'h' }; },
+        serializePullMaster: (_ctx: unknown, _issue: unknown, _say: unknown, action: () => unknown) => action(),
+        land: async () => landings.shift() ?? 'merged',
+        runWorker: async () => ({ verdict: 'fixed', pr: 7, reason: 'proof reacquired' }),
+        settleTerminalVerdict: async () => null,
+      });
+      const result = await api.reviewAndLand(ctx, { number: 1, labels: [] }, '/fake', { pr: 7 }, 2, noop, 2, provedHead);
+      return { handed, outcome: result.outcome };
+    };
+
+    it('is the head the prover finished on, with the merge made on top of it', async () => {
+      expect(await run([clean('p', 'm')], [], 'p')).toEqual({ handed: [{ provedAt: 'p', head: 'm' }], outcome: 'merged' });
+    });
+
+    it('is none for a lane resumed after a crash, whose proved head nobody watched', async () => {
+      expect(await run([clean('p', 'm')], [])).toEqual({ handed: [undefined], outcome: 'merged' });
+    });
+
+    it('is none when the lane moved past what was proved, and is the reproved head once a prover finishes again', async () => {
+      const reproof = { reproof: { before: 'm', after: 'n', overlap: ['src/x.ts'], netChangeIntact: true } };
+      expect(await run([clean('x', 'm'), clean('h', 'n2')], [reproof], 'p')).toEqual({ handed: [undefined, { provedAt: 'h', head: 'n2' }], outcome: 'merged' });
+    });
   });
   it('an exhausted review budget is a machine DLQ even on re-entry', async () => {
     let parked = false; const ctx = context(new FakeTracker(bot)); ctx.knobs.maxReviewRounds = 3;
