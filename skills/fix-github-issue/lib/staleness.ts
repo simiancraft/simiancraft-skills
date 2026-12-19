@@ -145,8 +145,15 @@ function manifestAt(ctx: Context, cwd: string, rev: string): Record<string, unkn
   }
 }
 
-/** A semantic version as a manifest writes it: major.minor.patch, with an optional pre-release and build. */
-const SEMVER = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
+/**
+ * A semantic version as a manifest writes it: major.minor.patch, with an optional pre-release and
+ * build. A numeric pre-release identifier carries no leading zero (SemVer 2.0.0, rule 9); build
+ * metadata may.
+ */
+const PRERELEASE_ID = '(?:0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*)';
+const SEMVER = new RegExp(
+  `^(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)(?:-${PRERELEASE_ID}(?:\\.${PRERELEASE_ID})*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$`,
+);
 const isVersion = (value: unknown): boolean => typeof value === 'string' && SEMVER.test(value);
 
 /**

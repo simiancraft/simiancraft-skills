@@ -211,6 +211,19 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
     landUpstream(other, 'package.json', '{ "name": "x", "version": 2, "type": "commonjs" }\n');
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['package.json']);
   });
+
+  it('reads a numeric pre-release identifier with a leading zero as not a version, and build metadata as part of one', () => {
+    const { ctx, lane, other } = repository();
+    (ctx.project as { alwaysInvalidates: string[] }).alwaysInvalidates = ['bun.lock', 'package.json'];
+    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.0", "type": "commonjs" }\n');
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.1-rc.1+rc.01", "type": "commonjs" }\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.1-rc.01", "type": "commonjs" }\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['package.json']);
+  });
 });
 
 describe('behindBeyondNoise: what a landing must catch up on', () => {
