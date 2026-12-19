@@ -657,13 +657,19 @@ describe('runtime moves and settlement', () => {
     // Strict protection keeps the old rule: never fresh while behind, so the refresh cap is reached.
     expect(await landWith(true)).toEqual({ dlq: expect.stringMatching(/the base moved \d+ times/) });
   });
-  it("deletes only the pull request's own head after a merge, leased to the merged commit, never the lane's branch", async () => {
+  // The pull request as gh reads it, with the real --jq expression applied by jq.
+  const viewed = (view: object) => (argv: string[]) => {
+    const jq = argv[argv.indexOf('--jq') + 1];
+    const run = Bun.spawnSync(['jq', '-r', jq], { stdin: Buffer.from(JSON.stringify(view)), stdout: 'pipe' });
+    return run.stdout.toString().trim();
+  };
+  const landAfterMerge = async (view: object) => {
     const pushed: string[][] = [];
     const sh = (_ctx: unknown, argv: string[]) => {
       if (argv[1] === 'rev-parse') return argv.includes('--abbrev-ref') ? 'release' : argv.at(-1) === 'origin/main' ? 'A' : 'h';
       if (argv.includes('mergedAt')) return '2026-09-20T00:00:00Z';
       if (argv.includes('mergeCommit')) return 'merge-sha';
-      if (argv.includes('headRefName')) return 'fix/x-1';
+      if (argv[0] === 'gh' && argv.some((a) => a.includes('headRefName'))) return viewed(view)(argv);
       if (argv.at(-1) === '.parents[0].sha') return 'A';
       if (argv[1] === 'push') pushed.push(argv);
       return '';
@@ -674,10 +680,17 @@ describe('runtime moves and settlement', () => {
       behindBase: () => [], behindBeyondNoise: () => [], requiresUpToDate: () => false,
       fetchBase: () => 'A', checksOn: () => ({ names: ['ci'], passed: ['ci'] }), requiredStatusChecks: () => ['ci'],
       awaitGreenChecks: async () => null, move: noop, liveGate: () => ({ ok: true }), trackerIo: noop,
-      mutate: noop, followBase: noop, removeWorktree: () => false, closeIssue: async () => {},
+      mutate: noop, followBase: noop, removeWorktree: () => 0, closeIssue: async () => {},
     });
     expect(await api.land(context(new FakeTracker(bot)), { number: 1 }, 7, ['code'], { review: { decision: 'merge' }, reviewedSha: 'h' }, '/fake', noop)).toBe('merged');
-    expect(pushed).toEqual([['git', 'push', '--force-with-lease=refs/heads/fix/x-1:h', 'origin', '--delete', 'fix/x-1']]);
+    return pushed;
+  };
+  it("deletes only the pull request's own head branch after a merge, leased to the merged commit, never the lane's", async () => {
+    expect(await landAfterMerge({ headRefName: 'fix/x-1', isCrossRepository: false }))
+      .toEqual([['git', 'push', '--force-with-lease=refs/heads/fix/x-1:h', 'origin', '--delete', 'refs/heads/fix/x-1']]);
+  });
+  it("deletes nothing after merging a fork's pull request: a same-named branch here is not its head", async () => {
+    expect(await landAfterMerge({ headRefName: 'fix/x-1', isCrossRepository: true })).toEqual([]);
   });
 });
 

@@ -1275,10 +1275,12 @@ async function land(
     // The remote branch deleted is the pull request's own head, and only while it still holds the
     // commit that merged: never a name read from a checkout, and never work pushed after the merge.
     // A lane kept above keeps its local branch, so nothing is lost when the merged remote copy goes.
-    const head = sh(ctx, ['gh', 'pr', 'view', String(pr), '--json', 'headRefName', '--jq', '.headRefName']);
+    // A fork's head lives in the fork: a same-named branch here is not it, so nothing is deleted.
+    const head = sh(ctx, ['gh', 'pr', 'view', String(pr), '--json', 'headRefName,isCrossRepository', '--jq', 'select(.isCrossRepository | not) | .headRefName']);
     if (head) {
       try {
-        sh(ctx, ['git', 'push', `--force-with-lease=refs/heads/${head}:${landingSha}`, ctx.project.remote, '--delete', head]);
+        // Fully qualified, so a tag of the same name is never what goes.
+        sh(ctx, ['git', 'push', `--force-with-lease=refs/heads/${head}:${landingSha}`, ctx.project.remote, '--delete', `refs/heads/${head}`]);
       } catch {
         say(`merged branch ${head} was already deleted, or has moved since the merge`);
       }
@@ -1757,9 +1759,9 @@ function openPullFor(ctx: Context, issue: number): number | undefined {
  * and for a person to look at. A lane that cannot be pushed is kept instead, since removing it
  * would be the only irreversible act here.
  */
-/** Whether the primary lane was removed; a lane kept, or one already gone, reports false. */
-export function retireLane(ctx: Context, issue: number, say: (message: string) => void): boolean {
-  return preserveLaneWork(ctx, issue, say) && removeWorktree(ctx, issue);
+/** How many lanes were removed, the primary and its scratch siblings; none when the lane is kept. */
+export function retireLane(ctx: Context, issue: number, say: (message: string) => void): number {
+  return preserveLaneWork(ctx, issue, say) ? removeWorktree(ctx, issue) : 0;
 }
 
 export function preserveLaneWork(ctx: Context, issue: number, say: (message: string) => void): boolean {

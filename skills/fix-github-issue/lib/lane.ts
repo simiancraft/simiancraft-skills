@@ -6,7 +6,7 @@
  * it. The main checkout is never one.
  */
 
-import { existsSync, lstatSync, mkdirSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import type { Context } from './context.ts';
 import { CONTROL_FILES } from './control-files.ts';
@@ -92,6 +92,8 @@ function refuseKeptOut(ctx: Context, issue: number, dir: string): void {
  * locked: a lock is a person saying the directory is away on purpose.
  */
 function forgetMissingLane(ctx: Context, issue: number, dir: string): void {
+  // Only a registration whose directory is gone; a lane still there was kept for a reason.
+  if (existsSync(dir)) throw new Error(`worktree for #${issue} is still at ${dir}; inspect or remove it to let the loop replace it`);
   const entries = worktreeEntries(ctx);
   const stale = entries.find((w) => w.dir === canonicalPath(dir));
   if (!stale) return;
@@ -178,12 +180,12 @@ export function keepUnfetchedTip(ctx: Context, issue: number, branch: string, ta
 }
 
 /** The checkout a directory holds, as git sees it from there, or null where git finds none. */
-export function checkoutAt(dir: string): { top: string; common: string } | null {
+export function checkoutAt(dir: string): { top: string; common: string; gitDir: string } | null {
   if (!existsSync(dir)) return null;
-  const proc = Bun.spawnSync(['git', 'rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir'], { cwd: dir, stdout: 'pipe', stderr: 'pipe' });
+  const proc = Bun.spawnSync(['git', 'rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir', '--git-dir'], { cwd: dir, stdout: 'pipe', stderr: 'pipe' });
   if (proc.exitCode !== 0) return null;
-  const [top, common] = proc.stdout.toString().trim().split('\n');
-  return top && common ? { top: canonicalPath(top), common: canonicalPath(common) } : null;
+  const [top, common, gitDir] = proc.stdout.toString().trim().split('\n');
+  return top && common && gitDir ? { top: canonicalPath(top), common: canonicalPath(common), gitDir: canonicalPath(gitDir) } : null;
 }
 
 /**
@@ -210,7 +212,16 @@ export function canonicalPath(path: string): string {
 export function isOwnWorktree(ctx: Context, dir: string): boolean {
   const there = checkoutAt(dir);
   const ours = checkoutAt(ctx.repoRoot);
-  return there !== null && ours !== null && there.top === canonicalPath(dir) && there.common === ours.common;
+  if (there === null || ours === null || there.top !== canonicalPath(dir) || there.common !== ours.common) return false;
+  if (there.gitDir === there.common) return true;
+  // A linked worktree's own registration must name this directory. One moved by hand keeps the
+  // registration, and any lock, of where it was until `git worktree repair`; it is not vouched for.
+  try {
+    const registered = readFileSync(join(there.gitDir, 'gitdir'), 'utf8').trim();
+    return canonicalPath(dirname(resolve(there.gitDir, registered))) === there.top;
+  } catch {
+    return false;
+  }
 }
 
 /*
@@ -256,6 +267,7 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
       }
     }
     removeWorktree(ctx, issue);
+    if (existsSync(dir)) throw new Error(`worktree for #${issue} at ${dir} could not be removed to make way for the pull request; inspect or remove it`);
   }
   forgetMissingLane(ctx, issue, dir);
   mkdirSync(dirname(dir), { recursive: true });
@@ -266,12 +278,11 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
   return dir;
 }
 
-/** Whether this call removed the issue's primary lane; its scratch siblings go either way. */
-export function removeWorktree(ctx: Context, issue: number): boolean {
+/** How many lanes this call removed: the issue's primary lane and its scratch siblings. */
+export function removeWorktree(ctx: Context, issue: number): number {
   const dir = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
-  const removed = existsSync(dir) && !keepsOut(ctx, dir) && removeRegistered(ctx, dir);
-  removeStrayWorktrees(ctx, issue);
-  return removed;
+  const removed = existsSync(dir) && !keepsOut(ctx, dir) && removeRegistered(ctx, dir) ? 1 : 0;
+  return removed + removeStrayWorktrees(ctx, issue);
 }
 
 /**
@@ -290,7 +301,8 @@ export function removeWorktree(ctx: Context, issue: number): boolean {
  * stopped agent's throwaway, not work. A sibling git has locked, or a path now holding another
  * repository, is left alone (keepsOut).
  */
-export function removeStrayWorktrees(ctx: Context, issue: number): void {
+export function removeStrayWorktrees(ctx: Context, issue: number): number {
+  let removed = 0;
   const own = canonicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`));
   const main = canonicalPath(ctx.repoRoot);
 
@@ -304,8 +316,9 @@ export function removeStrayWorktrees(ctx: Context, issue: number): void {
       continue;
     }
     ctx.log(`  removing scratch worktree left by an agent: ${dir}`);
-    removeRegistered(ctx, dir);
+    if (removeRegistered(ctx, dir)) removed++;
   }
+  return removed;
 }
 
 /**

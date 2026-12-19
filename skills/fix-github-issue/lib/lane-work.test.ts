@@ -265,6 +265,15 @@ describe('reconcile at a loop start', () => {
     }
   });
 
+  it('counts every lane it clears, a primary and the scratch sibling retiring it takes along', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(99)]);
+    lane(99, false);
+    git(repo, 'worktree', 'add', '-q', '--detach', join(repo, 'wt', 'issue-99-before'), 'origin/main');
+    const logs: string[] = [];
+    reconcile({ ...ctxWith(io, `${hostname()}-${process.pid}-10`), log: (m: string) => logs.push(m) } as Context, new Set());
+    expect(logs.join('\n')).toContain('cleared 2 abandoned worktree(s)');
+  });
+
   it('does not count a scratch sibling git refused to remove as cleared', () => {
     const io = new FakeTracker('loop-bot', [fakeIssue(98)]);
     const sibling = join(repo, 'wt', 'issue-98-before');

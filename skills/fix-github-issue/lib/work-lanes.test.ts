@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
@@ -382,8 +382,40 @@ describe('placement finds the work a dead coder left, and ignores what already l
     symlinkSync(target, link);
     const ctx = context(new FakeTracker(BOT, [fakeIssue(96)]), 'unused');
     expect(() => worktreeFor(ctx, 96)).toThrow('a link');
-    expect(removeWorktree(ctx, 96)).toBe(false);
+    expect(removeWorktree(ctx, 96)).toBe(0);
     expect(existsSync(join(target, 'a.txt'))).toBe(true);
+  });
+
+  it('does not replace a lane for its pull request when the lane holds a locked worktree, ignored or not', () => {
+    const dir = lane(101);
+    const inner = join(dir, 'held-101');
+    // Ignored, so the lane reads clean and reaches the replacement.
+    writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'held-101/\n', { flag: 'a' });
+    git(repo, 'worktree', 'add', '-q', '--detach', inner, 'origin/main');
+    git(repo, 'worktree', 'lock', inner);
+    try {
+      const ctx = context(new FakeTracker(BOT, [fakeIssue(101)]), 'unused');
+      expect(() => worktreeAtPullRequest(ctx, 101, 'main')).toThrow();
+      expect(existsSync(join(inner, 'a.txt'))).toBe(true);
+    } finally {
+      git(repo, 'worktree', 'unlock', inner);
+    }
+  });
+
+  it('refuses a worktree moved into a lane by hand, which keeps the registration and lock of where it was', () => {
+    const from = join(repo, 'wt', 'moved-102');
+    const dir = join(repo, 'wt', 'issue-102');
+    git(repo, 'worktree', 'add', '-q', '--detach', from, 'origin/main');
+    git(repo, 'worktree', 'lock', from);
+    renameSync(from, dir);
+    try {
+      const ctx = context(new FakeTracker(BOT, [fakeIssue(102)]), 'unused');
+      expect(() => worktreeFor(ctx, 102)).toThrow('not verifiably');
+      expect(existsSync(join(dir, 'a.txt'))).toBe(true);
+    } finally {
+      renameSync(dir, from);
+      git(repo, 'worktree', 'unlock', from);
+    }
   });
 
   it('leaves a scratch lane git refuses to remove, rather than deleting it by hand', () => {
