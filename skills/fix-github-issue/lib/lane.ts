@@ -6,7 +6,7 @@
  * it. The main checkout is never one.
  */
 
-import { existsSync, mkdirSync, realpathSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import type { Context } from './context.ts';
 import { CONTROL_FILES } from './control-files.ts';
@@ -29,6 +29,7 @@ export function dirtyPaths(ctx: Context, cwd: string): string[] {
  * The discarded work is the work whose answer the driver already refuses to trust.
  */
 export function resetLane(ctx: Context, issue: number, cwd: string): void {
+  stillOurs(ctx, cwd, 'reset');
   const remote = ctx.project.remote;
   const base = ctx.project.baseBranch;
   try {
@@ -267,13 +268,7 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
 
 export function removeWorktree(ctx: Context, issue: number): void {
   const dir = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
-  if (existsSync(dir) && !keepsOut(ctx, dir)) {
-    try {
-      sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
-    } catch {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  }
+  if (existsSync(dir) && !keepsOut(ctx, dir)) removeRegistered(ctx, dir);
   removeStrayWorktrees(ctx, issue);
 }
 
@@ -307,11 +302,7 @@ export function removeStrayWorktrees(ctx: Context, issue: number): void {
       continue;
     }
     ctx.log(`  removing scratch worktree left by an agent: ${dir}`);
-    try {
-      sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
-    } catch {
-      rmSync(dir, { recursive: true, force: true });
-    }
+    removeRegistered(ctx, dir);
   }
 }
 
@@ -349,6 +340,7 @@ export function claimLock(ctx: Context, name: string): () => void {
  * leaving the tree clean, since a conflicted catch-up is a human's problem and not the loop's.
  */
 export function updateFromBase(ctx: Context, cwd: string, baseSha?: string): boolean {
+  stillOurs(ctx, cwd, 'merge the base into or push from');
   // A caller that judged freshness against a pinned commit merges exactly that commit; fetching
   // again here could bring in a newer tip than the one the overlap was computed for.
   if (!baseSha) sh(ctx, ['git', 'fetch', ctx.project.remote, ctx.project.baseBranch], cwd);
@@ -373,6 +365,28 @@ export function updateFromBase(ctx: Context, cwd: string, baseSha?: string): boo
 export function assertNotMainCheckout(ctx: Context, cwd: string, role: string): void {
   if (resolve(cwd) === resolve(ctx.repoRoot)) {
     throw new Error(`refusing to run ${role} in the main checkout (${ctx.repoRoot}); it must run in a worktree`);
+  }
+}
+
+/**
+ * Throws when a lane the loop already holds has since become one it may not touch: a person locked
+ * it, or the path no longer holds this repository's worktree. Read at the moment of the write, since
+ * a lane can wait behind other work between acquiring it and resetting, merging into, or pushing from it.
+ */
+export function stillOurs(ctx: Context, cwd: string, what: string): void {
+  if (keepsOut(ctx, cwd)) throw new Error(`will not ${what} ${cwd}: it is locked, or not verifiably this repository's worktree`);
+}
+
+/**
+ * Removes a worktree through git alone. When git refuses (a lock taken since the check, a nested
+ * worktree, anything else), the directory stays and the refusal is logged: git's own check at the
+ * moment of removal is the last word, and a refusal is never license to delete the tree by hand.
+ */
+export function removeRegistered(ctx: Context, dir: string): void {
+  try {
+    sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
+  } catch (error) {
+    ctx.log(`  leaving ${dir}: git would not remove it (${(error as Error).message.split('\n').slice(-1)[0]})`);
   }
 }
 

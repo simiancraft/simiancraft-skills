@@ -1271,12 +1271,18 @@ async function land(
 
     // Read the branch name while the worktree still exists, then drop it. This is the one removal
     // that keeps nothing back: the change is merged, so the base holds every commit the lane had.
-    const branch = sh(ctx, ['git', 'rev-parse', '--abbrev-ref', 'HEAD'], cwd);
-    removeWorktree(ctx, issue.number);
-    try {
-      sh(ctx, ['git', 'push', ctx.project.remote, '--delete', branch]);
-    } catch {
-      say(`merged branch ${branch} was already deleted`);
+    // A lane a person has locked, or one that no longer holds this repository's worktree, keeps both
+    // itself and its branch: a name read from a foreign checkout could match an unrelated branch here.
+    if (keepsOut(ctx, cwd)) {
+      say(`leaving ${cwd} and its branch: it is locked, or not verifiably this repository's worktree`);
+    } else {
+      const branch = sh(ctx, ['git', 'rev-parse', '--abbrev-ref', 'HEAD'], cwd);
+      removeWorktree(ctx, issue.number);
+      try {
+        sh(ctx, ['git', 'push', ctx.project.remote, '--delete', branch]);
+      } catch {
+        say(`merged branch ${branch} was already deleted`);
+      }
     }
     // Read once more before the close. The merge has landed either way; a refusal here parks the
     // issue with the merge named, so a person sees a closed pull request against an open issue.

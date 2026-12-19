@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -359,6 +359,22 @@ describe('placement finds the work a dead coder left, and ignores what already l
     expect(() => worktreeFor(ctx, 93)).toThrow('not verifiably');
     expect(() => worktreeAtPullRequest(ctx, 93, 'fix/x-93')).toThrow('not verifiably');
     expect(git(repo, 'ls-remote', '--heads', 'origin', 'refs/heads/fix/x-93')).toBe('');
+  });
+
+  it('leaves a scratch lane git refuses to remove, rather than deleting it by hand', () => {
+    const dir = join(repo, 'wt', 'issue-78-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (args[0] === 'git' && args[1] === 'worktree' && args[2] === 'remove') return { exitCode: 128, stdout: Buffer.from(''), stderr: Buffer.from('fatal: cannot remove a locked working tree') };
+      return original(args, opts as any);
+    }) as typeof Bun.spawnSync);
+    try {
+      removeStrayWorktrees(context(new FakeTracker(BOT, [fakeIssue(78)]), 'unused'), 78);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(existsSync(dir)).toBe(true);
   });
 
   it("leaves an issue's scratch lane that another issue has in flight when cleaning up", () => {

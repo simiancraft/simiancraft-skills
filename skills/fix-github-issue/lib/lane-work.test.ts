@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { hostname, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,7 +8,7 @@ import { claim } from '../../carve-github-issue/lib/claims.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { preserveLaneWork, retireLane } from './pipeline.ts';
 import { reconcile } from './resume.ts';
-import { resetLane, worktreeAtPullRequest } from './lane.ts';
+import { resetLane, updateFromBase, worktreeAtPullRequest } from './lane.ts';
 
 /** A real remote, a real lane: what a failed attempt leaves behind is only interesting on disk. */
 let scratch: string;
@@ -177,6 +177,20 @@ describe('what a finished lane leaves behind', () => {
     }
   });
 
+  it('neither resets nor catches up a lane git has locked since it was acquired', () => {
+    const dir = lane(95, true);
+    git(repo, 'worktree', 'lock', dir);
+    try {
+      const head = git(dir, 'rev-parse', 'HEAD');
+      expect(() => resetLane(ctxFor([]), 95, dir)).toThrow('will not reset');
+      expect(() => updateFromBase(ctxFor([]), dir)).toThrow('will not merge the base into or push from');
+      expect(git(dir, 'rev-parse', 'HEAD')).toBe(head);
+      expect(onRemote('fix/work-95')).toBe(false);
+    } finally {
+      git(repo, 'worktree', 'unlock', dir);
+    }
+  });
+
   it('retires a lane that holds nothing by simply removing it', () => {
     const lines: string[] = [];
     const dir = lane(80, false);
@@ -227,6 +241,28 @@ describe('reconcile at a loop start', () => {
     for (const dir of odd) git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
     reconcile(ctxWith(io, `${hostname()}-${process.pid}-7`), new Set());
     for (const dir of odd) expect(existsSync(dir)).toBe(true);
+  });
+
+  it('does not judge a scratch sibling through a parent lane git has locked', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(94)]);
+    const parent = lane(94, false);
+    writeFileSync(join(parent, 'uncommitted.txt'), 'a person is mid-edit\n');
+    git(repo, 'worktree', 'lock', parent);
+    const sibling = join(repo, 'wt', 'issue-94-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', sibling, 'origin/main');
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (args[0] === 'gh') return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
+      return original(args, opts as any);
+    }) as typeof Bun.spawnSync);
+    try {
+      reconcile(ctxWith(io, `${hostname()}-${process.pid}-8`), new Set());
+      expect(io.view(94)?.labels.map((l) => l.name) ?? []).not.toContain('loop/dlq: work');
+      expect(existsSync(join(parent, 'uncommitted.txt'))).toBe(true);
+    } finally {
+      spy.mockRestore();
+      git(repo, 'worktree', 'unlock', parent);
+    }
   });
 
   it('never takes the main checkout for a lane, even named like one under a worktree root of ..', () => {

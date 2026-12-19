@@ -6,7 +6,7 @@
  * with no owner and, sometimes, a finished pull request with a verdict file nobody read.
  */
 
-import { existsSync, rmSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { claim, keepClaimed, liveGate, trackerIo } from '../../carve-github-issue/lib/claims.ts';
 import { liveClaim, readTree } from '../../carve-github-issue/lib/tree.ts';
@@ -14,7 +14,7 @@ import { killAgentsOn, parseJsonFile, VERDICT_FILE } from './agent.ts';
 import { PROOF_FILE } from './control-files.ts';
 import type { Context } from './context.ts';
 import { isHeldBy, reviewCount, sendToDlq } from './labels.ts';
-import { canonicalPath, dirtyPaths, inFlight, keepsOut, worktreeEntries } from './lane.ts';
+import { canonicalPath, dirtyPaths, inFlight, keepsOut, removeRegistered, worktreeEntries } from './lane.ts';
 import { type Issue, recordThrow, retireLane, reviewAndLand, type WorkerResult } from './pipeline.ts';
 import { pool } from './pool.ts';
 import { isStopping, RunStopping, sh } from './shell.ts';
@@ -59,6 +59,8 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
     const parent = resolve(managed, `issue-${issue}`);
     const isSibling = Boolean(parts?.[2]);
     const judged = isSibling && existsSync(parent) ? parent : dir;
+    // A sibling is judged through its parent; a parent the loop may not touch is not read for it either.
+    if (judged !== dir && keepsOut(ctx, judged, entries)) continue;
 
     // A pull request means the work reached GitHub and is not ours to throw away; selection already
     // treats the issue as claimed, so leave both alone and let a human or a later round finish it.
@@ -91,11 +93,7 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
 
     if (isSibling) {
       ctx.log(`reconcile: removing abandoned scratch worktree ${dir}`);
-      try {
-        sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
-      } catch {
-        rmSync(dir, { recursive: true, force: true });
-      }
+      removeRegistered(ctx, dir);
     } else {
       // Committed work is kept or pushed first; reconcile is a clean-up, not a place work is lost.
       ctx.log(`reconcile: retiring the abandoned worktree for #${issue}`);
@@ -169,8 +167,13 @@ export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]): 
   const holders = new Map<number, string | null>();
 
   const entries = worktreeEntries(ctx);
+  const seen = new Set<string>();
   for (const { dir } of entries) {
     if (dir === main || !dir.startsWith(`${managed}/`)) continue;
+    // Two registrations can resolve to one directory; it is one lane, resumed once. A directory that
+    // is gone holds no work to resume or park.
+    if (seen.has(dir) || !existsSync(dir)) continue;
+    seen.add(dir);
     // Only a primary lane, named as reconcile names one, is resumed; never one git has locked or cannot vouch for.
     const num = /^issue-(\d+)$/.exec(dir.slice(managed.length + 1))?.[1];
     if (!num || String(Number(num)) !== num) continue;
@@ -270,6 +273,11 @@ export async function resumeStranded(
       const entry = stranded.find((s) => s.issue.number === issue.number);
       if (!entry) return;
       const say = (message: string) => ctx.log(`#${issue.number}  ${message}`);
+      // Protection is read again here, not trusted from discovery: the lane may have waited behind others.
+      if (keepsOut(ctx, entry.cwd)) {
+        say('not resuming: its lane is locked, or not verifiably this repository\'s worktree');
+        return;
+      }
       // A fresh claim, never the dead run's, and the live gate first: the issue may have been
       // held, paused, carved, or claimed elsewhere since the run died.
       const io = trackerIo(ctx);
