@@ -6,7 +6,7 @@
  * it. The main checkout is never one.
  */
 
-import { existsSync, mkdirSync, realpathSync, rmSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, realpathSync, rmSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import type { Context } from './context.ts';
 import { CONTROL_FILES } from './control-files.ts';
@@ -83,10 +83,15 @@ export function worktreeFor(ctx: Context, issue: number): string {
 /**
  * A lane whose directory is gone but which git still has registered (a deleted directory, a cleaned
  * disk) makes `git worktree add` refuse its path. The registration is dropped, unless git has it
- * locked: a lock is a person saying the directory is away on purpose.
+ * locked: a lock is a person saying the directory is away on purpose. Gone means nothing at all is
+ * at the path: a symlink, dangling or not, is something, and the registration it resolves to may be
+ * another lane's, so nothing is dropped for it and `git worktree add` refuses the path instead.
  */
 function forgetMissingLane(ctx: Context, issue: number, dir: string): void {
-  const stale = worktreeEntries(ctx).find((w) => w.dir === physicalPath(dir));
+  if (present(dir)) return;
+  const matching = worktreeEntries(ctx).filter((w) => w.dir === physicalPath(dir));
+  if (matching.length > 1) throw new Error(`worktree for #${issue}: ${matching.length} registrations resolve to ${dir}; prune them by hand`);
+  const stale = matching[0];
   if (!stale) return;
   if (stale.locked) throw new Error(`worktree for #${issue} is registered and locked at ${dir}, whose directory is gone; unlock or prune it`);
   // A detached HEAD is referenced by the registration alone; dropping it would leave the commit
@@ -95,8 +100,19 @@ function forgetMissingLane(ctx: Context, issue: number, dir: string): void {
   if (stale.head && !probeGit(ctx.repoRoot, ['for-each-ref', '--count=1', '--contains', stale.head, 'refs/heads/', 'refs/tags/', 'refs/loop/']) && !inFreshBase(ctx, stale.head)) {
     rescue(ctx, issue, stale.head, `the HEAD of ${dir}, whose directory is gone`);
   }
-  sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
+  sh(ctx, ['git', 'worktree', 'remove', '--force', stale.dir]);
   ctx.log(`  #${issue}  dropped the registration of ${dir}, a lane whose directory is gone`);
+}
+
+/** Whether anything at all is at a path, a dangling symlink included; only ENOENT is absence. */
+function present(path: string): boolean {
+  try {
+    lstatSync(path);
+    return true;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false;
+    throw error;
+  }
 }
 
 /** Whether the base branch, fetched now, contains a commit. A cached base can predate a rewrite; a failed fetch proves nothing. */
@@ -268,7 +284,9 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
         throw new Error(`worktree for #${issue} holds commits no remote has and ${branch} would not take them (${(error as Error).message.split('\n')[0]}); inspect or remove ${dir}`);
       }
     }
-    removeWorktree(ctx, issue);
+    // A lane cleanup refused to remove is not gone: nothing below may treat its path as free.
+    if (!removeLane(ctx, issue, dir)) throw new Error(`worktree for #${issue} at ${dir} is not one cleanup may remove, so no lane is cut there; inspect or remove it`);
+    removeStrayWorktrees(ctx, issue);
   }
   forgetMissingLane(ctx, issue, dir);
   mkdirSync(dirname(dir), { recursive: true });

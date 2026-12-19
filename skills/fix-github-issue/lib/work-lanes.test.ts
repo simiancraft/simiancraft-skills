@@ -283,6 +283,21 @@ describe('placement finds the work a dead coder left, and ignores what already l
     expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-78/${unpushed.slice(0, 12)}`)).toBe(unpushed);
   });
 
+  it("refuses a redrive whose lane path is a symlink to another issue's worktree, and drops no registration for it", () => {
+    const other = lane(95);
+    const link = join(repo, 'wt', 'issue-94');
+    symlinkSync(other, link);
+    try {
+      expect(() => worktreeAtPullRequest(context(new FakeTracker(BOT, [fakeIssue(94)]), 'unused'), 94, 'fix/ninetyfour-94')).toThrow();
+      expect(existsSync(join(other, 'a.txt'))).toBe(true);
+      expect(git(repo, 'worktree', 'list', '--porcelain').split('\n')).toContain(`worktree ${other}`);
+    } finally {
+      rmSync(link, { force: true });
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', other], { cwd: repo });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
   it('keeps a detached commit whose only reference was the registration of a lane whose directory is gone', () => {
     const dir = lane(70);
     writeFileSync(join(dir, 'detached.txt'), 'on no branch\n');
