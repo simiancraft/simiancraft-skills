@@ -165,7 +165,7 @@ async function main(): Promise<void> {
   const lockPath = join(runDir, 'loop.lock');
   const files: Followed[] = [{ path: join(runDir, 'driver.log'), offset: 0, label: 'loop' }];
   // The driver's header is timestamped like every other log line.
-  seekToLastRun(files[0], /^\d{2}:\d{2}:\d{2}  run pid \d+ started/gm);
+  seekToLastRun(files[0], /^\d{2}:\d{2}:\d{2} {2}run pid \d+ started/gm);
 
   const pid = readLockPid(lockPath);
   const held: string[] = [];
