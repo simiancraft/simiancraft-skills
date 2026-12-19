@@ -23,7 +23,7 @@ import { assertDistinctMakers, type Seat, seatLabel, seatMaker } from './engines
 import { followBase } from './follow-base.ts';
 import { attemptCount, ceilingFor, closeIssue, type DlqPhase, ensureLabel, parkIssue, recordAttempt, recordCodedBy, recordReview, reviewCount, sendToDlq } from './labels.ts';
 import { clearSizeLabels, weighHold } from './panel.ts';
-import { canonicalPath, checkoutAt, dirtyPaths, inFlight, isLaneOf, keepsOut, keepUnfetchedTip, lockedAt, probeGit, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeEntries, worktreeFor } from './lane.ts';
+import { canonicalPath, checkoutAt, dirtyPaths, inFlight, isLaneOf, keepsOut, keepUnfetchedTip, probeGit, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeEntries, worktreeFor } from './lane.ts';
 import { finishDespiteStop, isFinishing, isStopping, mutate, RunStopping, sh, stoppableSleep, yieldToStop } from './shell.ts';
 import { boundaryWaived } from './land.ts';
 import { behindBase, behindBeyondNoise, fetchBase, MAX_BASE_REFRESHES, matchesPath, staleAgainstBase } from './staleness.ts';
@@ -356,7 +356,7 @@ function releaseBranch(ctx: Context, cwd: string, issue: number, branch: string)
     const gone = !existsSync(holder.dir);
     const there = checkoutAt(holder.dir);
     const intact = there?.top === holder.dir && there.common === ours && probeGit(holder.dir, ['symbolic-ref', '-q', 'HEAD']) === `refs/heads/${branch}`;
-    const abandoned = isLaneOf(ctx, holder.dir, issue) && !lockedAt(entries, holder.dir) && !busy.has(holder.dir) && (gone || intact);
+    const abandoned = isLaneOf(ctx, holder.dir, issue) && !keepsOut(ctx, holder.dir, entries) && !busy.has(holder.dir) && (gone || intact);
     if (!abandoned) throw new Error(`${branch} is checked out at ${holder.dir}, which is not an abandoned lane of #${issue}; inspect or remove it`);
     if (gone) {
       sh(ctx, ['git', 'worktree', 'remove', '--force', holder.dir], cwd);

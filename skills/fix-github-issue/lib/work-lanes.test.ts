@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { decidingCommand, gateText, runProve } from '../../prove-github-issue/lib/prove.ts';
@@ -207,6 +207,25 @@ describe('placement finds the work a dead coder left, and ignores what already l
     expect(git(fresh, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/eighteen-18');
     expect(git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('HEAD');
     expect(git(dir, 'rev-parse', 'HEAD')).toBe(sha);
+  });
+
+  it('does not detach a locked worktree moved by hand onto a stale lane registration holding the branch', () => {
+    const before = join(repo, 'wt', 'issue-106-before');
+    const away = join(repo, 'wt', 'away-106');
+    const locked = join(repo, 'wt', 'locked-106');
+    git(repo, 'worktree', 'add', '-q', '--detach', before, 'origin/main');
+    code(before, 'fix/x-106');
+    renameSync(before, away);
+    git(repo, 'worktree', 'add', '-q', '-f', locked, 'fix/x-106');
+    git(repo, 'worktree', 'lock', locked);
+    renameSync(locked, before);
+    try {
+      expect(() => placeWork(context(new FakeTracker(BOT, [fakeIssue(106)]), 'unused'), issue(106), lane(1060), () => {})).toThrow('not an abandoned lane');
+      expect(git(before, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/x-106');
+    } finally {
+      renameSync(before, locked);
+      git(repo, 'worktree', 'unlock', locked);
+    }
   });
 
   it('keeps a commit the dead lane never pushed under a rescue ref before the branch is reset', () => {
@@ -415,6 +434,33 @@ describe('placement finds the work a dead coder left, and ignores what already l
     } finally {
       renameSync(dir, from);
       git(repo, 'worktree', 'unlock', from);
+    }
+  });
+
+  it("removes no worktree nested inside a lane, where a person's uncommitted work may be", () => {
+    const dir = lane(103);
+    const inner = join(dir, 'personal-103');
+    writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'personal-103/\n', { flag: 'a' });
+    git(repo, 'worktree', 'add', '-q', '--detach', inner, 'origin/main');
+    writeFileSync(join(inner, 'draft.txt'), 'not committed\n');
+    removeWorktree(context(new FakeTracker(BOT, [fakeIssue(103)]), 'unused'), 103);
+    expect(existsSync(join(inner, 'draft.txt'))).toBe(true);
+  });
+
+  it("refuses a lane whose .git points at the main checkout's git dir, sharing its HEAD and index", () => {
+    const dir = join(repo, 'wt', 'issue-104');
+    rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir, { recursive: true });
+    for (const file of git(repo, 'ls-files').split('\n')) {
+      mkdirSync(dirname(join(dir, file)), { recursive: true });
+      writeFileSync(join(dir, file), readFileSync(join(repo, file)));
+    }
+    writeFileSync(join(dir, '.git'), `gitdir: ${git(repo, 'rev-parse', '--path-format=absolute', '--git-dir')}\n`);
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(104)]), 'unused');
+    try {
+      expect(() => worktreeFor(ctx, 104)).toThrow('not verifiably');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 

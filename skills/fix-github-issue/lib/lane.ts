@@ -213,7 +213,9 @@ export function isOwnWorktree(ctx: Context, dir: string): boolean {
   const there = checkoutAt(dir);
   const ours = checkoutAt(ctx.repoRoot);
   if (there === null || ours === null || there.top !== canonicalPath(dir) || there.common !== ours.common) return false;
-  if (there.gitDir === there.common) return true;
+  // Only the main checkout works in the common git dir; anything else pointing there shares its HEAD
+  // and index, so a reset in the lane would move the person's checkout.
+  if (there.gitDir === there.common) return there.top === ours.top;
   // A linked worktree's own registration must name this directory. One moved by hand keeps the
   // registration, and any lock, of where it was until `git worktree repair`; it is not vouched for.
   try {
@@ -303,12 +305,16 @@ export function removeWorktree(ctx: Context, issue: number): number {
  */
 export function removeStrayWorktrees(ctx: Context, issue: number): number {
   let removed = 0;
+  const root = canonicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot));
   const own = canonicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`));
   const main = canonicalPath(ctx.repoRoot);
 
   const entries = worktreeEntries(ctx);
   for (const { dir } of entries) {
     if (dir === main || dir === own) continue;
+    // A scratch sibling sits beside the lane, directly under the root; a worktree nested inside a
+    // lane is someone's, not an agent's leftover.
+    if (dirname(dir) !== root) continue;
     if (!isLaneOf(ctx, dir, issue)) continue;
     if (keepsOut(ctx, dir, entries)) continue;
     if ([...inFlight.entries()].some(([other, lane]) => other !== issue && canonicalPath(lane.dir) === dir)) {
