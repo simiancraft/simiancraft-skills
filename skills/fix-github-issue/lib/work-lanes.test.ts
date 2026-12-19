@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
@@ -9,7 +9,7 @@ import { agentCapMs } from './agent.ts';
 import { ENGINES } from './engines.ts';
 import { ciCommandFault, type ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
-import { canonicalPath, inFlight, keepsOut, laneOwner, removeStrayWorktrees, removeWorktree, worktreeAtPullRequest, worktreeFor } from './lane.ts';
+import { canonicalPath, inFlight, keepsOut, laneOwner, nestedCheckout, removeStrayWorktrees, removeWorktree, worktreeAtPullRequest, worktreeFor } from './lane.ts';
 import { placeWork } from './pipeline.ts';
 import { codedComment, coderMakers, latestStep, provenanceRefusal, unprovedComment } from './work-markers.ts';
 
@@ -489,6 +489,34 @@ describe('placement finds the work a dead coder left, and ignores what already l
     } finally {
       renameSync(into, from);
       git(repo, 'worktree', 'unlock', from);
+    }
+  });
+
+  it('does not remove a lane holding a locked worktree registered inside it, even with its .git file lost', () => {
+    const dir = lane(109);
+    const inner = join(dir, 'held-109');
+    writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'held-109/\n', { flag: 'a' });
+    git(repo, 'worktree', 'add', '-q', '--detach', inner, 'origin/main');
+    git(repo, 'worktree', 'lock', inner);
+    const link = readFileSync(join(inner, '.git'));
+    rmSync(join(inner, '.git'));
+    writeFileSync(join(inner, 'draft.txt'), 'not committed\n');
+    try {
+      removeWorktree(context(new FakeTracker(BOT, [fakeIssue(109)]), 'unused'), 109);
+      expect(existsSync(join(inner, 'draft.txt'))).toBe(true);
+    } finally {
+      writeFileSync(join(inner, '.git'), link);
+      git(repo, 'worktree', 'unlock', inner);
+    }
+  });
+
+  it('reads a lane it cannot list as holding a checkout, rather than failing the pass', () => {
+    const dir = mkdtempSync(join(scratch, 'unreadable-'));
+    chmodSync(dir, 0o000);
+    try {
+      expect(nestedCheckout(dir)).toBe(dir);
+    } finally {
+      chmodSync(dir, 0o755);
     }
   });
 

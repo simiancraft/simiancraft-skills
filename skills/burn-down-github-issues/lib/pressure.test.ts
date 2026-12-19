@@ -663,9 +663,14 @@ describe('runtime moves and settlement', () => {
     const run = Bun.spawnSync(['jq', '-r', jq], { stdin: Buffer.from(JSON.stringify(view)), stdout: 'pipe' });
     return run.stdout.toString().trim();
   };
-  const landAfterMerge = async (view: object) => {
+  const landAfterMerge = async (view: object, fetchFails = false) => {
     const pushed: string[][] = [];
     const sh = (_ctx: unknown, argv: string[]) => {
+      if (argv[1] === 'fetch') {
+        if (fetchFails) throw new Error('fetch failed');
+        pushed.push(argv);
+        return '';
+      }
       if (argv[1] === 'rev-parse') return argv.includes('--abbrev-ref') ? 'release' : argv.at(-1) === 'origin/main' ? 'A' : 'h';
       if (argv.includes('mergedAt')) return '2026-09-20T00:00:00Z';
       if (argv.includes('mergeCommit')) return 'merge-sha';
@@ -686,11 +691,16 @@ describe('runtime moves and settlement', () => {
     return pushed;
   };
   it("deletes only the pull request's own head branch after a merge, leased to the merged commit, never the lane's", async () => {
-    expect(await landAfterMerge({ headRefName: 'fix/x-1', isCrossRepository: false }))
-      .toEqual([['git', 'push', '--force-with-lease=refs/heads/fix/x-1:h', 'origin', '--delete', 'refs/heads/fix/x-1']]);
+    const calls = await landAfterMerge({ headRefName: 'fix/x-1', isCrossRepository: false });
+    expect(calls.at(-1)).toEqual(['git', 'push', '--force-with-lease=refs/heads/fix/x-1:h', 'origin', '--delete', 'refs/heads/fix/x-1']);
+    // The base is read after the merge first, so a lane kept by the cleanup reads its commits as published.
+    expect(calls.at(-2)).toEqual(['git', 'fetch', 'origin', 'main']);
   });
   it("deletes nothing after merging a fork's pull request: a same-named branch here is not its head", async () => {
-    expect(await landAfterMerge({ headRefName: 'fix/x-1', isCrossRepository: true })).toEqual([]);
+    expect((await landAfterMerge({ headRefName: 'fix/x-1', isCrossRepository: true })).filter((a) => a[1] === 'push')).toEqual([]);
+  });
+  it('keeps the merged branch on the remote when the base cannot be read after the merge', async () => {
+    expect((await landAfterMerge({ headRefName: 'fix/x-1', isCrossRepository: false }, true)).filter((a) => a[1] === 'push')).toEqual([]);
   });
 });
 

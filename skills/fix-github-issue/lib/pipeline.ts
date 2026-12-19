@@ -1269,15 +1269,25 @@ async function land(
     // The person watching the main checkout sees the fix land, when the config asks for that.
     followBase(ctx, paths);
 
-    // Read the branch name while the worktree still exists, then drop it. This is the one removal
-    // that keeps nothing back: the change is merged, so the base holds every commit the lane had.
+    // The change is merged, so the base holds every commit the lane had; the lane goes unless
+    // something in it is kept (a lock, a nested checkout).
     removeWorktree(ctx, issue.number);
+    // The base as it stands after the merge, so the merged commits read as published: a lane kept
+    // above is then never taken for unpublished work and pushed back to the branch deleted below.
+    // Without that read the merged branch stays on the remote, which loses nothing.
+    let baseRead = true;
+    try {
+      sh(ctx, ['git', 'fetch', ctx.project.remote, ctx.project.baseBranch]);
+    } catch {
+      baseRead = false;
+      say(`could not fetch ${ctx.project.baseBranch} after the merge; leaving the merged branch on the remote`);
+    }
     // The remote branch deleted is the pull request's own head, and only while it still holds the
     // commit that merged: never a name read from a checkout, and never work pushed after the merge.
     // A lane kept above keeps its local branch, so nothing is lost when the merged remote copy goes.
     // A fork's head lives in the fork: a same-named branch here is not it, so nothing is deleted.
     const head = sh(ctx, ['gh', 'pr', 'view', String(pr), '--json', 'headRefName,isCrossRepository', '--jq', 'select(.isCrossRepository | not) | .headRefName']);
-    if (head) {
+    if (head && baseRead) {
       try {
         // Fully qualified, so a tag of the same name is never what goes.
         sh(ctx, ['git', 'push', `--force-with-lease=refs/heads/${head}:${landingSha}`, ctx.project.remote, '--delete', `refs/heads/${head}`]);

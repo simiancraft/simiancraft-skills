@@ -404,7 +404,12 @@ export function stillOurs(ctx: Context, cwd: string, what: string): void {
 export function nestedCheckout(dir: string): string | null {
   if (!existsSync(dir)) return null;
   const pending: string[] = [];
-  const top = readdirSync(dir, { withFileTypes: true });
+  let top: Dirent[];
+  try {
+    top = readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return dir;
+  }
   for (const entry of top) if (entry.isDirectory() && entry.name !== '.git') pending.push(join(dir, entry.name));
   while (pending.length > 0) {
     const here = pending.pop() as string;
@@ -431,7 +436,10 @@ export function removeRegistered(ctx: Context, dir: string): boolean {
   // Git checks the lock on the worktree it is asked to remove, then deletes its directory
   // recursively, nested checkouts and their locks included; so a lane holding another is kept. The
   // directory is read, not the registrations: a worktree moved in by hand is registered elsewhere.
-  const nested = nestedCheckout(dir);
+  // Both readings: a worktree moved in by hand is registered elsewhere, and one whose .git file was
+  // lost is still registered here.
+  const at = canonicalPath(dir);
+  const nested = nestedCheckout(dir) ?? worktreeEntries(ctx).find((w) => w.dir.startsWith(`${at}/`))?.dir;
   if (nested) {
     ctx.log(`  leaving ${dir}: it holds the checkout ${nested}`);
     return false;
