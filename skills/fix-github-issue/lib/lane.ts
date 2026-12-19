@@ -57,6 +57,11 @@ export function resetLane(ctx: Context, issue: number, cwd: string): void {
   }
 }
 
+/**
+ * An existing directory at the lane path is returned once git reports it clean, with no proof
+ * that it is a worktree of this repository, so a directory cleanup kept as unproven can be handed
+ * out again.
+ */
 export function worktreeFor(ctx: Context, issue: number): string {
   const dir = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
   if (existsSync(dir)) {
@@ -304,31 +309,33 @@ export function removeStrayWorktrees(ctx: Context, issue: number): void {
 }
 
 /**
- * Removes one of an issue's lanes, through git. The recursive delete is the last resort and fails
- * closed: it runs only after git refuses, and only on a directory positively proven, as it stands
- * after the refusal, to be this repository's own linked worktree for this issue (`keepReason` finds
- * nothing). Anything unproven (a directory git sees no checkout in, another repository, a lock, the
- * main checkout) is kept and logged, never deleted.
+ * Removes one of an issue's lanes, through git, and says whether it went. The recursive delete is
+ * the last resort and fails closed: it runs only after git refuses, and only on a directory
+ * positively proven, as it stands after the refusal, to be this repository's own linked worktree for
+ * this issue (`keepReason` finds nothing). Anything unproven (a directory git sees no checkout in,
+ * another repository, a lock, the main checkout) is kept and logged, never deleted.
  */
-function removeLane(ctx: Context, issue: number, dir: string, what?: string): void {
+export function removeLane(ctx: Context, issue: number, dir: string, what?: string): boolean {
   const path = physicalPath(dir);
   const kept = keepReason(ctx, issue, path);
   if (kept) {
     ctx.log(`  leaving ${path}: ${kept}`);
-    return;
+    return false;
   }
   if (what) ctx.log(`  removing ${what}: ${path}`);
   try {
     sh(ctx, ['git', 'worktree', 'remove', '--force', path]);
+    return true;
   } catch {
     // Git's refusal is news about the directory, so it is judged again before anything is deleted.
     const unproven = existsSync(path) ? keepReason(ctx, issue, path) : 'its directory is gone';
     if (unproven) {
       ctx.log(`  leaving ${path}: git would not remove it, and ${unproven}`);
-      return;
+      return false;
     }
     rmSync(path, { recursive: true, force: true });
     ctx.log(`  deleted ${path}: git would not remove it, and it is #${issue}'s own unlocked worktree`);
+    return true;
   }
 }
 
