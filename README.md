@@ -2,7 +2,7 @@
 
 > Claude Code skills for the full arc of a change: farm to table, with receipts.
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Skills](https://img.shields.io/badge/skills-21-4c1) ![Agents](https://img.shields.io/badge/agents-4-4c1)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Skills](https://img.shields.io/badge/skills-24-4c1) ![Agents](https://img.shields.io/badge/agents-4-4c1)
 
 Curated Claude Code skills and agents from [simiancraft](https://github.com/simiancraft). Most skill collections are grab bags. This one has a spine: it carries a change through its whole life. Plan it, structure it, run it and watch it behave, and prove it on the pull request. No stage advances on narrative. Every gate is something you observed: a screenshot that came back from the emulator, a logcat line, a byte count that got smaller, a plan file that deleted itself when the work shipped.
 
@@ -30,6 +30,7 @@ Each stage of a change has a home here, and each stage ends in an observable gat
 | **Drive and observe** | screenshots, logcat, and page errors that came back for inspection | [the web, Android, and iOS harness families](#drive-and-observe) |
 | **Extract evidence** | artifacts a reviewer can consume: a contract-shaped bundle with a manifest, or a GIF embedded where the claim is made | [`ios-simulator-flow-evidence`](skills/ios-simulator-flow-evidence/SKILL.md), [`playwright-gif-capture`](skills/playwright-gif-capture/SKILL.md) |
 | **Shrink** | kept only if smaller AND still valid; never regress | [`asset-optimization`](skills/asset-optimization/SKILL.md) |
+| **Cut** | one cut at a time, kept only if the repository's own gate stays green and behavior is unchanged; bugs leave by another door | [`unslop`](skills/unslop/SKILL.md) |
 | **Prove it** | evidence a reader can independently re-check, rendered inline on the PR | [`prove-work-on-github`](skills/prove-work-on-github/SKILL.md) |
 | **Run the whole arc unattended** | issues appraised, fixed, proven, judged by a second engine, and merged one branch at a time | [`burn-down-github-issues`](skills/burn-down-github-issues/SKILL.md) |
 | **Size the backlog and close what is done** | every issue judged still-real-or-not and sized on your scale, hand-offs labelled with the question, closes confirmed by a second engine before they land | [`appraise-github-issues`](skills/appraise-github-issues/SKILL.md) |
@@ -83,6 +84,10 @@ The camera skills ship a person: a pre-framed human subject fixture fed to the e
 ### Shrink
 
 - **[`asset-optimization`](skills/asset-optimization/SKILL.md)**: shrinks a media asset to the smallest bytes that still serve its purpose, keyed on asset kind (raster, vector, animation, video, audio, model, document, font) and on where it will be presented. Measures before and after, validates the output, and keeps the result only if it is smaller AND still valid; redirects to a better format when the source is wrong for the job.
+
+### Cut
+
+- **[`unslop`](skills/unslop/SKILL.md)**: cuts slop out of code, tests, comments, docs, and config without changing behavior. Reads the repository's own standard first (its gate, lint config, convention docs, adopted patterns such as `zone-composer`, and neighboring code), maps the blast zone of its target as a graph of six edge kinds, and makes one cut at a time, each kept only if the gate stays green. Uncommitted work is cut in place behind a snapshot; committed work gets one commit per cut on a work branch. Bugs are never folded into a cut: they are clustered by cause, filed, fixed in their own commits, and referenced.
 
 ### Prove
 
