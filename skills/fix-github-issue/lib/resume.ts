@@ -14,7 +14,7 @@ import { killAgentsOn, parseJsonFile, VERDICT_FILE } from './agent.ts';
 import { PROOF_FILE } from './control-files.ts';
 import type { Context } from './context.ts';
 import { isHeldBy, reviewCount, sendToDlq } from './labels.ts';
-import { dirtyPaths, inFlight, keepsOut, worktreeEntries } from './lane.ts';
+import { canonicalPath, dirtyPaths, inFlight, keepsOut, worktreeEntries } from './lane.ts';
 import { type Issue, recordThrow, retireLane, reviewAndLand, type WorkerResult } from './pipeline.ts';
 import { pool } from './pool.ts';
 import { isStopping, RunStopping, sh } from './shell.ts';
@@ -32,7 +32,7 @@ export type Stranded = { issue: Issue; cwd: string; result: WorkerResult };
  * starts, under the instance lock.
  */
 export function reconcile(ctx: Context, claimed: Set<number>): void {
-  const managed = resolve(ctx.repoRoot, ctx.project.worktreeRoot);
+  const managed = canonicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot));
   const holders = new Map<number, string | null>();
   let repaired = 0;
 
@@ -83,7 +83,7 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
     }
 
     if (isSibling) {
-      // A sibling git has locked, or a path that now holds another repository, is not the loop's to delete.
+      // A sibling git has locked, or one git cannot vouch is this repository's worktree, is not the loop's to delete.
       if (keepsOut(ctx, entries.find((w) => w.dir === dir), dir)) continue;
       ctx.log(`reconcile: removing abandoned scratch worktree ${dir}`);
       try {

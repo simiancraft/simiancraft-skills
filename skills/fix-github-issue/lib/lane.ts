@@ -6,8 +6,8 @@
  * it. The main checkout is never one.
  */
 
-import { existsSync, mkdirSync, rmSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync, mkdirSync, realpathSync, rmSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
 import type { Context } from './context.ts';
 import { CONTROL_FILES } from './control-files.ts';
 import { acquirePidLock } from './pid-lock.ts';
@@ -78,7 +78,7 @@ export function worktreeFor(ctx: Context, issue: number): string {
 
 /** A lane git has locked is a person's to release; the loop neither resets, switches, nor replaces it. */
 function refuseLocked(ctx: Context, issue: number, dir: string): void {
-  if (worktreeEntries(ctx).find((w) => w.dir === dir)?.locked) throw new Error(`worktree for #${issue} is locked at ${dir}; unlock it, or remove it, to let the loop use it`);
+  if (worktreeEntries(ctx).find((w) => w.dir === canonicalPath(dir))?.locked) throw new Error(`worktree for #${issue} is locked at ${dir}; unlock it, or remove it, to let the loop use it`);
 }
 
 /**
@@ -87,7 +87,7 @@ function refuseLocked(ctx: Context, issue: number, dir: string): void {
  * locked: a lock is a person saying the directory is away on purpose.
  */
 function forgetMissingLane(ctx: Context, issue: number, dir: string): void {
-  const stale = worktreeEntries(ctx).find((w) => w.dir === dir);
+  const stale = worktreeEntries(ctx).find((w) => w.dir === canonicalPath(dir));
   if (!stale) return;
   if (stale.locked) throw new Error(`worktree for #${issue} is registered and locked at ${dir}, whose directory is gone; unlock or prune it`);
   // A detached HEAD is referenced by the registration alone; dropping it would leave the commit
@@ -118,7 +118,7 @@ export function worktreeEntries(ctx: Context, cwd = ctx.repoRoot): WorktreeEntry
     if (!dir) continue;
     const branch = lines.find((line) => line.startsWith('branch refs/heads/'))?.slice('branch refs/heads/'.length) ?? null;
     const head = lines.find((line) => line.startsWith('HEAD '))?.slice('HEAD '.length).trim() ?? null;
-    entries.push({ dir: resolve(dir), head, branch, locked: lines.some((line) => line === 'locked' || line.startsWith('locked ')) });
+    entries.push({ dir: canonicalPath(dir), head, branch, locked: lines.some((line) => line === 'locked' || line.startsWith('locked ')) });
   }
   return entries;
 }
@@ -130,10 +130,11 @@ export function worktreeEntries(ctx: Context, cwd = ctx.repoRoot): WorktreeEntry
  * larger one (issue 234 never claims a directory made for 1234). A name with two numbers, or none,
  * is nobody's: an ambiguous owner is no owner. The main checkout is nobody's.
  */
-export function laneOwner(ctx: Context, dir: string): number | null {
-  const managed = resolve(ctx.repoRoot, ctx.project.worktreeRoot);
+export function laneOwner(ctx: Context, path: string): number | null {
+  const managed = canonicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot));
+  const dir = canonicalPath(path);
   // A worktree root of '..' puts the main checkout among the lanes; it is never one.
-  if (resolve(dir) === resolve(ctx.repoRoot) || !dir.startsWith(`${managed}/`)) return null;
+  if (dir === canonicalPath(ctx.repoRoot) || !dir.startsWith(`${managed}/`)) return null;
   const name = dir.slice(managed.length + 1);
   // Only a number written as the issue is written counts: `release-0018` is not #18's.
   const canonical = (digits: string) => (String(Number(digits)) === digits ? Number(digits) : null);
@@ -176,18 +177,34 @@ export function checkoutAt(dir: string): { top: string; common: string } | null 
   const proc = Bun.spawnSync(['git', 'rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir'], { cwd: dir, stdout: 'pipe', stderr: 'pipe' });
   if (proc.exitCode !== 0) return null;
   const [top, common] = proc.stdout.toString().trim().split('\n');
-  return top && common ? { top: resolve(top), common: resolve(common) } : null;
+  return top && common ? { top: canonicalPath(top), common: canonicalPath(common) } : null;
 }
 
 /**
- * Whether a registered path now holds some other repository: its directory was deleted and
- * something else put there. Git still lists the registration, but nothing at that path is this
- * repository's to remove or switch.
+ * A path with its symlinks resolved, through its nearest existing ancestor when it is gone, so a
+ * worktree root reached through a link names the same lanes git registered at the real path.
  */
-export function holdsForeignCheckout(ctx: Context, dir: string): boolean {
+export function canonicalPath(path: string): string {
+  let head = resolve(path);
+  const rest: string[] = [];
+  while (!existsSync(head)) {
+    const parent = dirname(head);
+    if (parent === head) return resolve(path);
+    rest.unshift(basename(head));
+    head = parent;
+  }
+  return join(realpathSync(head), ...rest);
+}
+
+/**
+ * Whether a directory is, as git reads it from there, a worktree of this repository rooted at that
+ * directory. Anything git cannot vouch for is not: another repository put at a registered path, a
+ * bare one, or one git refuses to inspect for its ownership.
+ */
+export function isOwnWorktree(ctx: Context, dir: string): boolean {
   const there = checkoutAt(dir);
   const ours = checkoutAt(ctx.repoRoot);
-  return there !== null && ours !== null && there.common !== ours.common;
+  return there !== null && ours !== null && there.top === canonicalPath(dir) && there.common === ours.common;
 }
 
 /*
@@ -245,7 +262,7 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
 
 export function removeWorktree(ctx: Context, issue: number): void {
   const dir = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
-  if (existsSync(dir) && !keepsOut(ctx, worktreeEntries(ctx).find((w) => w.dir === dir), dir)) {
+  if (existsSync(dir) && !keepsOut(ctx, worktreeEntries(ctx).find((w) => w.dir === canonicalPath(dir)), dir)) {
     try {
       sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
     } catch {
@@ -272,14 +289,15 @@ export function removeWorktree(ctx: Context, issue: number): void {
  * repository, is left alone (keepsOut).
  */
 export function removeStrayWorktrees(ctx: Context, issue: number): void {
-  const own = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
+  const own = canonicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`));
+  const main = canonicalPath(ctx.repoRoot);
 
   for (const entry of worktreeEntries(ctx)) {
     const dir = entry.dir;
-    if (dir === ctx.repoRoot || dir === own) continue;
+    if (dir === main || dir === own) continue;
     if (!isLaneOf(ctx, dir, issue)) continue;
     if (keepsOut(ctx, entry, dir)) continue;
-    if ([...inFlight.entries()].some(([other, lane]) => other !== issue && resolve(lane.dir) === dir)) {
+    if ([...inFlight.entries()].some(([other, lane]) => other !== issue && canonicalPath(lane.dir) === dir)) {
       ctx.log(`  leaving ${dir}: another issue's lane is working in it`);
       continue;
     }
@@ -355,16 +373,17 @@ export function assertNotMainCheckout(ctx: Context, cwd: string, role: string): 
 
 /**
  * Whether cleanup must leave a lane's directory alone: git has it locked (`--force` once does not
- * pass a lock, and the recursive delete that follows a refusal would), or the path now holds some
- * other repository. Says why when it does.
+ * pass a lock, and the recursive delete that follows a refusal would), or the directory is there
+ * and git cannot vouch that it is this repository's worktree. A registration whose directory is
+ * gone stays eligible. Says why when it keeps one out.
  */
 export function keepsOut(ctx: Context, entry: WorktreeEntry | undefined, dir: string): boolean {
   if (entry?.locked) {
     ctx.log(`  leaving ${dir}: git has it locked`);
     return true;
   }
-  if (holdsForeignCheckout(ctx, dir)) {
-    ctx.log(`  leaving ${dir}: it holds another repository now, not this one's worktree`);
+  if (existsSync(dir) && !isOwnWorktree(ctx, dir)) {
+    ctx.log(`  leaving ${dir}: git cannot vouch that it is this repository's worktree`);
     return true;
   }
   return false;

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
@@ -318,6 +318,22 @@ describe('placement finds the work a dead coder left, and ignores what already l
     try {
       expect(() => worktreeFor(context(new FakeTracker(BOT, [fakeIssue(75)]), 'unused'), 75)).toThrow('locked');
       expect(() => worktreeAtPullRequest(context(new FakeTracker(BOT, [fakeIssue(75)]), 'unused'), 75, 'fix/x-75')).toThrow('locked');
+      expect(existsSync(dir)).toBe(true);
+    } finally {
+      git(repo, 'worktree', 'unlock', dir);
+    }
+  });
+
+  it('sees the lock through a worktree root reached by a symlink', () => {
+    const dir = lane(77);
+    git(repo, 'worktree', 'lock', dir);
+    const link = join(repo, 'wt-link');
+    if (!existsSync(link)) symlinkSync(join(repo, 'wt'), link);
+    const linked = Object.assign(context(new FakeTracker(BOT, [fakeIssue(77)]), 'unused'), { project: { ...PROJECT, worktreeRoot: 'wt-link' } });
+    try {
+      expect(() => worktreeFor(linked, 77)).toThrow('locked');
+      expect(() => worktreeAtPullRequest(linked, 77, 'fix/x-77')).toThrow('locked');
+      removeWorktree(linked, 77);
       expect(existsSync(dir)).toBe(true);
     } finally {
       git(repo, 'worktree', 'unlock', dir);

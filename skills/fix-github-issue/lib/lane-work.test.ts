@@ -195,8 +195,8 @@ describe('reconcile at a loop start', () => {
     expect(existsSync(dir)).toBe(false);
   });
 
-  it('leaves a scratch sibling git has locked, and a sibling path that now holds another repository', () => {
-    const io = new FakeTracker('loop-bot', [fakeIssue(83), fakeIssue(84)]);
+  it('leaves a scratch sibling git has locked, or one git cannot vouch is this repository\'s worktree', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(83), fakeIssue(84), fakeIssue(85)]);
     const locked = join(repo, 'wt', 'issue-83-before');
     git(repo, 'worktree', 'add', '-q', '--detach', locked, 'origin/main');
     git(repo, 'worktree', 'lock', locked);
@@ -206,9 +206,16 @@ describe('reconcile at a loop start', () => {
     mkdirSync(foreign);
     git(foreign, 'init', '-q', '-b', 'main');
     git(foreign, 'commit', '-q', '--allow-empty', '-m', 'someone else');
+    // A bare repository has no top level, so git cannot vouch for it either way: it stays.
+    const bare = join(repo, 'wt', 'issue-85-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', bare, 'origin/main');
+    rmSync(bare, { recursive: true, force: true });
+    mkdirSync(bare);
+    git(bare, 'init', '-q', '--bare');
     reconcile(ctxWith(io, `${hostname()}-${process.pid}-4`), new Set());
     expect(existsSync(locked)).toBe(true);
     expect(existsSync(join(foreign, '.git'))).toBe(true);
+    expect(existsSync(join(bare, 'HEAD'))).toBe(true);
     git(repo, 'worktree', 'unlock', locked);
   });
 });
