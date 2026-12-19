@@ -9,13 +9,13 @@
  * against two configurations without sharing a queue, a seat, or a run directory.
  */
 
-import { existsSync, mkdirSync, rmSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { confirmClose, validateConfirmation } from '../../appraise-github-issues/lib/appraise.ts';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
 import { type ProveBrief, runProve } from '../../prove-github-issue/lib/prove.ts';
 import { claim, keepClaimed, LeaseLostError, leaseLost, liveGate, trackerIo } from '../../carve-github-issue/lib/claims.ts';
-import { children, killAgent, killAgentsOn, readResult, renderPrompt, runAgent, SETSID } from './agent.ts';
+import { children, freshScratch, killAgent, killAgentsOn, readResult, renderPrompt, runAgent, SETSID } from './agent.ts';
 import type { Blocker } from './blockers.ts';
 import { type Context, pipelineSeat } from './context.ts';
 import { CONFIRMATION_FILE } from './control-files.ts';
@@ -371,15 +371,13 @@ async function seamCatchUp(ctx: Context, issue: Issue, cwd: string, say: (messag
 }
 
 /** Another maker's model on a worker's close: the appraiser's confirmer for a close, its own prompt for a spike's answer. */
-async function confirmWorkerClose(ctx: Context, issue: Issue, result: WorkerResult, say: (message: string) => void): Promise<{ agree: boolean; reason: string } | null> {
+export async function confirmWorkerClose(ctx: Context, issue: Issue, result: WorkerResult, say: (message: string) => void): Promise<{ agree: boolean; reason: string } | null> {
   const confirmer = ctx.seats.confirmer ?? pipelineSeat(ctx, 'reviewer');
   move(ctx, issue, 'A3', `another maker's model re-checks the worker's ${result.verdict}`);
   if (result.verdict !== 'answered') {
     return confirmClose(ctx, issue, { verdict: result.verdict as 'already-fixed' | 'obsolete', reason: result.reason, closeComment: result.closeComment }, confirmer, say);
   }
-  const cwd = join(ctx.runDir, `confirm-${issue.number}-${process.pid}`);
-  rmSync(cwd, { recursive: true, force: true });
-  mkdirSync(cwd, { recursive: true });
+  const cwd = freshScratch(ctx, `confirm-${issue.number}`);
   const prompt = renderPrompt(ctx, 'confirm-answer.md', { ISSUE: String(issue.number), TITLE: issue.title, WORKER_REASON: result.reason, ANSWER: result.answer ?? '' });
   const run = await runAgent(ctx, 'confirmer', issue.number, cwd, confirmer, prompt);
   holdLease(ctx, issue.number, 'settle the confirmer');

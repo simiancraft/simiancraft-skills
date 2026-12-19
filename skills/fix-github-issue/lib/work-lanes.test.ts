@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
@@ -10,7 +10,7 @@ import { ENGINES } from './engines.ts';
 import { ciCommandFault, type ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
 import { inFlight, laneOwner, removeStrayWorktrees, removeWorktree, resetLane, worktreeAtPullRequest, worktreeFor } from './lane.ts';
-import { placeWork } from './pipeline.ts';
+import { confirmWorkerClose, placeWork } from './pipeline.ts';
 import { codedComment, coderMakers, latestStep, provenanceRefusal, unprovedComment } from './work-markers.ts';
 
 /** A real remote and real lanes: whether a push happened is only a fact on disk. */
@@ -549,6 +549,33 @@ describe("cleanup deletes a directory only once it is proven the issue's own wor
       Bun.spawnSync(['git', 'worktree', 'remove', '--force', outer], { cwd: repo });
       rmSync(outer, { recursive: true, force: true });
       Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+});
+
+describe("a confirmer's scratch directory", () => {
+  it('is made fresh for each confirmation, leaving a directory at the old predictable path alone', async () => {
+    const runs = join(scratch, 'runs');
+    const theirs = join(runs, `confirm-103-${process.pid}`);
+    mkdirSync(theirs, { recursive: true });
+    writeFileSync(join(theirs, 'theirs.txt'), 'not the confirmer\'s\n');
+    const before = new Set(readdirSync(runs));
+    const answer = answerFile('confirm-103', { issue: 103, agree: true, reason: 'checked' });
+    try {
+      const ctx = context(new FakeTracker(BOT, [fakeIssue(103)]), 'unused');
+      ctx.seats.confirmer = { engine: 'fixture2', model: answer };
+      ctx.promptsDirs = [...ctx.promptsDirs, join(import.meta.dir, '..', '..', 'appraise-github-issues', 'prompts')];
+      for (const verdict of ['answered', 'obsolete'] as const) {
+        const confirmed = await confirmWorkerClose(ctx, issue(103), { issue: 103, verdict, reason: 'r', answer: 'a', closeComment: 'c' }, () => {});
+        expect(confirmed).toMatchObject({ agree: true, reason: 'checked' });
+        expect(existsSync(join(theirs, 'theirs.txt'))).toBe(true);
+      }
+      // Each confirmation removed the directory it made, and only that.
+      expect(readdirSync(runs).filter((name) => name.startsWith('confirm-103-') && !before.has(name))).toEqual([]);
+    } finally {
+      for (const name of readdirSync(runs)) if (!before.has(name)) rmSync(join(runs, name), { recursive: true, force: true });
+      rmSync(theirs, { recursive: true, force: true });
+      rmSync(answer, { force: true });
     }
   });
 });
