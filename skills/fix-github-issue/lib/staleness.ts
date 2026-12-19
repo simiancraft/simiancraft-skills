@@ -158,7 +158,9 @@ export function fetchBase(ctx: Context, cwd: string): string {
 export function behindBase(ctx: Context, cwd: string, baseSha?: string): string[] {
   const target = baseSha ?? fetchBase(ctx, cwd);
   if (sh(ctx, ['git', 'rev-list', '--count', `HEAD..${target}`], cwd) === '0') return [];
-  const files = diffPaths(ctx, cwd, [`HEAD...${target}`]);
+  // Both sides of a move, as staleAgainstBase lists them: a module renamed into a release artifact
+  // path would otherwise be named only by its destination, which behindBeyondNoise drops as noise.
+  const files = diffPaths(ctx, cwd, ['--no-renames', `HEAD...${target}`]);
   // A base that moved by commits which change no file against this lane (a revert pair, say) is
   // still movement the lane lacks; name the commit so the caller's list is never empty when behind.
   return files.length > 0 ? files : [target.slice(0, 10)];

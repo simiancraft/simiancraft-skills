@@ -244,6 +244,15 @@ describe('behindBeyondNoise: what a landing must catch up on', () => {
     (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = ['src/version.ts'];
     expect(behindBeyondNoise(ctx, lane, fetchBase(ctx, lane))).toEqual(['src/version.ts']);
   });
+
+  it('keeps a module the work imports that the base renamed into a release artifact path: its old path is what the work reached', () => {
+    const { ctx, lane, other } = repository();
+    mkdirSync(join(other, 'changelog'), { recursive: true });
+    git(other, 'mv', 'src/shared.ts', 'changelog/shared.ts');
+    git(other, 'commit', '-q', '-m', 'move shared');
+    git(other, 'push', '-q', 'origin', 'development');
+    expect(behindBeyondNoise(withArtifacts(ctx), lane, fetchBase(ctx, lane))).toEqual(['src/shared.ts']);
+  });
 });
 
 describe('importClosure: TypeScript import specifiers', () => {
