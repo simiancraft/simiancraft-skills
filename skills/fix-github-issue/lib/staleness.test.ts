@@ -150,6 +150,31 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
     git(lane, 'merge', '-q', '--no-edit', 'origin/development');
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/config.ts']);
   });
+
+  it('says yes when a module the change imports has a name outside ASCII, which git quotes by default', () => {
+    const { ctx, lane, other } = repository();
+    landUpstream(other, 'src/café.ts', 'export const cafe = 1;\n');
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    writeFileSync(join(lane, 'src/feature.ts'), "import { cafe } from './café';\nexport const feature = cafe;\n");
+    git(lane, 'commit', '-q', '-am', 'read the cafe');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    landUpstream(other, 'src/café.ts', 'export const cafe = 2;\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/café.ts']);
+  });
+
+  it('judges a manifest by its parsed fields: a version bump alone is noise, a field changed on its line is not', () => {
+    const { ctx, lane, other } = repository();
+    (ctx.project as { alwaysInvalidates: string[] }).alwaysInvalidates = ['bun.lock', 'package.json'];
+    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.0", "type": "commonjs" }\n');
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.1", "type": "commonjs" }\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.2", "type": "module" }\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['package.json']);
+  });
 });
 
 describe('behindBeyondNoise: what a landing must catch up on', () => {
