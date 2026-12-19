@@ -164,6 +164,19 @@ describe('what a finished lane leaves behind', () => {
     expect(git(repo, 'for-each-ref', '--format=%(objectname)', 'refs/loop/rescued/issue-79/')).toBe(head);
   });
 
+  it('retires a lane git has locked by keeping it, and publishes nothing from it', () => {
+    const dir = lane(89, true);
+    git(repo, 'worktree', 'lock', dir);
+    try {
+      const lines: string[] = [];
+      retireLane(ctxFor(lines), 89, say(lines));
+      expect(onRemote('fix/work-89')).toBe(false);
+      expect(existsSync(dir)).toBe(true);
+    } finally {
+      git(repo, 'worktree', 'unlock', dir);
+    }
+  });
+
   it('retires a lane that holds nothing by simply removing it', () => {
     const lines: string[] = [];
     const dir = lane(80, false);
@@ -206,6 +219,14 @@ describe('reconcile at a loop start', () => {
     } finally {
       git(repo, 'worktree', 'unlock', dir);
     }
+  });
+
+  it('touches no lane whose name is not issue-<n> written canonically, directly under the root', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(91), fakeIssue(92)]);
+    const odd = ['old-issue-91', 'issue-092'].map((name) => join(repo, 'wt', name));
+    for (const dir of odd) git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
+    reconcile(ctxWith(io, `${hostname()}-${process.pid}-7`), new Set());
+    for (const dir of odd) expect(existsSync(dir)).toBe(true);
   });
 
   it('never takes the main checkout for a lane, even named like one under a worktree root of ..', () => {

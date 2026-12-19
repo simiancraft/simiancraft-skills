@@ -23,7 +23,7 @@ import { assertDistinctMakers, type Seat, seatLabel, seatMaker } from './engines
 import { followBase } from './follow-base.ts';
 import { attemptCount, ceilingFor, closeIssue, type DlqPhase, ensureLabel, parkIssue, recordAttempt, recordCodedBy, recordReview, reviewCount, sendToDlq } from './labels.ts';
 import { clearSizeLabels, weighHold } from './panel.ts';
-import { canonicalPath, checkoutAt, dirtyPaths, inFlight, isLaneOf, keepUnfetchedTip, lockedAt, probeGit, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeEntries, worktreeFor } from './lane.ts';
+import { canonicalPath, checkoutAt, dirtyPaths, inFlight, isLaneOf, keepsOut, keepUnfetchedTip, lockedAt, probeGit, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeEntries, worktreeFor } from './lane.ts';
 import { finishDespiteStop, isFinishing, isStopping, mutate, RunStopping, sh, stoppableSleep, yieldToStop } from './shell.ts';
 import { boundaryWaived } from './land.ts';
 import { behindBase, behindBeyondNoise, fetchBase, MAX_BASE_REFRESHES, matchesPath, staleAgainstBase } from './staleness.ts';
@@ -1760,6 +1760,9 @@ export function preserveLaneWork(ctx: Context, issue: number, say: (message: str
   // The lane's own directory, by the same rule that made it; a lane already gone holds nothing.
   const cwd = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
   if (!existsSync(cwd)) return true;
+  // A lane git has locked, or one git cannot vouch is this repository's worktree, is neither
+  // published from nor removed, whichever path reached here: a refused acquisition, or reconcile.
+  if (keepsOut(ctx, cwd)) return false;
   try {
     // Edits nobody committed live only in this directory, and a forced removal deletes them; a lane
     // a review refused for its dirty tree is exactly where they are. It is kept for a person.

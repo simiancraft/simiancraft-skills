@@ -48,9 +48,11 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
     // They belong to the parent issue, so the claimed and dirty rules below judge them by the
     // parent where it still exists, and a sibling's removal takes only the sibling: removing by
     // issue number would also take the parent worktree this same pass may have chosen to keep.
-    const parts = /issue-(\d+)(-[^/]+)?$/.exec(dir);
+    // Named directly under the root and numbered as the issue is written: `old-issue-52` and
+    // `issue-052` are not #52's, so retiring them can never reach the real `issue-52` lane.
+    const parts = /^issue-(\d+)(-[^/]+)?$/.exec(dir.slice(managed.length + 1));
     const issue = parts?.[1];
-    if (!issue) continue;
+    if (!issue || String(Number(issue)) !== issue) continue;
     // Before anything is judged, pushed, or removed: a lane git has locked, or one git cannot vouch
     // is this repository's worktree, is not the loop's to touch, primary or sibling.
     if (keepsOut(ctx, dir, entries)) continue;
