@@ -278,6 +278,20 @@ describe('placement finds the work a dead coder left, and ignores what already l
     expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-70/${detached.slice(0, 12)}`)).toBe(detached);
   });
 
+  it('keeps a detached commit whose only other reference is a remote-tracking ref for a branch deleted upstream', () => {
+    const dir = lane(73);
+    writeFileSync(join(dir, 'detached.txt'), 'pushed, then deleted upstream\n');
+    git(dir, 'add', '.');
+    git(dir, 'commit', '-q', '-m', 'detached');
+    const detached = git(dir, 'rev-parse', 'HEAD');
+    git(dir, 'push', '-q', 'origin', 'HEAD:refs/heads/gone-73');
+    git(git(repo, 'remote', 'get-url', 'origin'), 'update-ref', '-d', 'refs/heads/gone-73');
+    rmSync(dir, { recursive: true, force: true });
+    worktreeFor(context(new FakeTracker(BOT, [fakeIssue(73)]), 'unused'), 73);
+    git(repo, 'fetch', '-q', '--prune', 'origin');
+    expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-73/${detached.slice(0, 12)}`)).toBe(detached);
+  });
+
   it("gives a lane one owner: an issue- prefix first, else its one number, else nobody", () => {
     const ctx = context(new FakeTracker(BOT), 'unused');
     const at = (name: string) => laneOwner(ctx, join(repo, 'wt', name));
@@ -286,6 +300,10 @@ describe('placement finds the work a dead coder left, and ignores what already l
     expect(at('before-72-node-20')).toBeNull();
     expect(at('evidence')).toBeNull();
     expect(laneOwner(ctx, join(repo, 'elsewhere-72'))).toBeNull();
+    // A worktree root of '..' with a numbered repository name: the main checkout is still nobody's lane.
+    const sibling = { repoRoot: '/src/app-18', project: { ...PROJECT, worktreeRoot: '..' } } as Context;
+    expect(laneOwner(sibling, '/src/app-18')).toBeNull();
+    expect(laneOwner(sibling, '/src/issue-18')).toBe(18);
   });
 
   it("refuses another issue's scratch lane holding this issue's branch, and cleanup leaves it to its owner", () => {

@@ -84,8 +84,14 @@ function forgetMissingLane(ctx: Context, issue: number, dir: string): void {
   const stale = worktreeEntries(ctx).find((w) => w.dir === dir);
   if (!stale) return;
   if (stale.locked) throw new Error(`worktree for #${issue} is registered and locked at ${dir}, whose directory is gone; unlock or prune it`);
-  // A detached HEAD is referenced by the registration alone; dropping it would leave the commit unreachable.
-  if (stale.head && !probeGit(ctx.repoRoot, ['for-each-ref', '--count=1', '--contains', stale.head])) rescue(ctx, issue, stale.head, `the HEAD of ${dir}, whose directory is gone`);
+  // A detached HEAD is referenced by the registration alone; dropping it would leave the commit
+  // unreachable. It is safe only inside a local ref or the base branch: a remote-tracking ref for a
+  // branch since deleted upstream goes with the next prune.
+  if (stale.head) {
+    const local = probeGit(ctx.repoRoot, ['for-each-ref', '--count=1', '--contains', stale.head, 'refs/heads/', 'refs/tags/', 'refs/loop/']);
+    const merged = probeGit(ctx.repoRoot, ['merge-base', '--is-ancestor', stale.head, `${ctx.project.remote}/${ctx.project.baseBranch}`]) !== null;
+    if (!local && !merged) rescue(ctx, issue, stale.head, `the HEAD of ${dir}, whose directory is gone`);
+  }
   sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
   ctx.log(`  #${issue}  dropped the registration of ${dir}, a lane whose directory is gone`);
 }
@@ -111,11 +117,12 @@ export function worktreeEntries(ctx: Context, cwd = ctx.repoRoot): WorktreeEntry
  * issue n's, whatever follows (`issue-99-before-18` is 99's). Agents name scratch siblings freely,
  * so any other name belongs to the one number standing alone in it, never a digit run inside a
  * larger one (issue 234 never claims a directory made for 1234). A name with two numbers, or none,
- * is nobody's: an ambiguous owner is no owner.
+ * is nobody's: an ambiguous owner is no owner. The main checkout is nobody's.
  */
 export function laneOwner(ctx: Context, dir: string): number | null {
   const managed = resolve(ctx.repoRoot, ctx.project.worktreeRoot);
-  if (!dir.startsWith(`${managed}/`)) return null;
+  // A worktree root of '..' puts the main checkout among the lanes; it is never one.
+  if (resolve(dir) === resolve(ctx.repoRoot) || !dir.startsWith(`${managed}/`)) return null;
   const name = dir.slice(managed.length + 1);
   const named = /^issue-(\d+)(?:-|$)/.exec(name);
   if (named) return Number(named[1]);
