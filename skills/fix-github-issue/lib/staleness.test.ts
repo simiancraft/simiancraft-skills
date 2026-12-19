@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'bun:test';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { afterEach, describe, expect, it } from 'bun:test';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Context } from './context.ts';
@@ -11,9 +11,20 @@ function git(cwd: string, ...args: string[]): string {
   return run.stdout.toString().trim();
 }
 
+/** Every temporary directory a test made, removed once it finishes. */
+const made: string[] = [];
+const scratch = (prefix: string) => {
+  const dir = mkdtempSync(join(tmpdir(), prefix));
+  made.push(dir);
+  return dir;
+};
+afterEach(() => {
+  for (const dir of made.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
 /** A bare remote, a lane with a branch that edits `src/feature.ts` (which imports `src/shared.ts`), and a clone that lands upstream. */
 function repository() {
-  const root = mkdtempSync(join(tmpdir(), 'staleness-'));
+  const root = scratch('staleness-');
   const remote = join(root, 'remote.git');
   const lane = join(root, 'lane');
   const other = join(root, 'other');
@@ -238,7 +249,7 @@ describe('behindBeyondNoise: what a landing must catch up on', () => {
 describe('importClosure: TypeScript import specifiers', () => {
   /** A tree whose source imports its siblings the NodeNext way, by the extension tsc emits. */
   function nodeNextTree() {
-    const root = mkdtempSync(join(tmpdir(), 'closure-'));
+    const root = scratch('closure-');
     mkdirSync(join(root, 'src/palettes'), { recursive: true });
     writeFileSync(join(root, 'src/index.ts'), "export { web } from './palettes/web.js';\nexport { Swatch } from './swatch.jsx';\n");
     writeFileSync(join(root, 'src/palettes/web.ts'), "import { normalize } from './normalize.js';\nexport const web = normalize;\n");
