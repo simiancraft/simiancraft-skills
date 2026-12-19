@@ -60,7 +60,7 @@ export function resetLane(ctx: Context, issue: number, cwd: string): void {
 export function worktreeFor(ctx: Context, issue: number): string {
   const dir = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
   if (existsSync(dir)) {
-    refuseLocked(ctx, issue, dir);
+    refuseKeptOut(ctx, issue, dir);
     // Reconcile leaves a dirty no-PR worktree in place for inspection; handing it to a fresh
     // worker would make the new fix inherit another run's uncommitted state.
     if (dirtyPaths(ctx, dir).length > 0) {
@@ -76,9 +76,13 @@ export function worktreeFor(ctx: Context, issue: number): string {
   return dir;
 }
 
-/** A lane git has locked is a person's to release; the loop neither resets, switches, nor replaces it. */
-function refuseLocked(ctx: Context, issue: number, dir: string): void {
-  if (lockedAt(worktreeEntries(ctx), dir)) throw new Error(`worktree for #${issue} is locked at ${dir}; unlock it, or remove it, to let the loop use it`);
+/**
+ * An existing lane the loop may not touch (git has it locked, it is the main checkout, or git
+ * cannot vouch it is this repository's worktree) is never handed to an agent, reset, pushed from,
+ * or replaced: a foreign repository at the path would otherwise push to its own remote.
+ */
+function refuseKeptOut(ctx: Context, issue: number, dir: string): void {
+  if (keepsOut(ctx, dir)) throw new Error(`worktree for #${issue} at ${dir} is locked, the main checkout, or not verifiably this repository's worktree; unlock, inspect, or remove it to let the loop use it`);
 }
 
 /**
@@ -228,7 +232,7 @@ export function isOwnWorktree(ctx: Context, dir: string): boolean {
 export function worktreeAtPullRequest(ctx: Context, issue: number, branch: string): string {
   const dir = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
   if (existsSync(dir)) {
-    refuseLocked(ctx, issue, dir);
+    refuseKeptOut(ctx, issue, dir);
     if (dirtyPaths(ctx, dir).length > 0) {
       throw new Error(`worktree for #${issue} is dirty from an earlier run; inspect or remove ${dir}`);
     }

@@ -163,17 +163,19 @@ export function judgeLane(ctx: Context, issue: number, readHead: () => string): 
  * window (after the PR, before the verdict) leaves nothing safe to resume from.
  */
 export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]): Stranded[] {
-  const managed = resolve(ctx.repoRoot, ctx.project.worktreeRoot);
+  const managed = canonicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot));
+  const main = canonicalPath(ctx.repoRoot);
   const found: Stranded[] = [];
   const holders = new Map<number, string | null>();
 
-  for (const line of sh(ctx, ['git', 'worktree', 'list', '--porcelain']).split('\n')) {
-    if (!line.startsWith('worktree ')) continue;
-    const dir = resolve(line.slice('worktree '.length).trim());
-    if (!dir.startsWith(`${managed}/`)) continue;
-    const num = /issue-(\d+)$/.exec(dir)?.[1];
-    if (!num) continue;
+  const entries = worktreeEntries(ctx);
+  for (const { dir } of entries) {
+    if (dir === main || !dir.startsWith(`${managed}/`)) continue;
+    // Only a primary lane, named as reconcile names one, is resumed; never one git has locked or cannot vouch for.
+    const num = /^issue-(\d+)$/.exec(dir.slice(managed.length + 1))?.[1];
+    if (!num || String(Number(num)) !== num) continue;
     if (inFlight.has(Number(num))) continue;
+    if (keepsOut(ctx, dir, entries)) continue;
 
     const issue = all.find((candidate) => candidate.number === Number(num));
     if (!issue) continue; // closed or outside the window; reconcile owns the cleanup question

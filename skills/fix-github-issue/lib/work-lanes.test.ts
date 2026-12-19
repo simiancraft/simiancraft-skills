@@ -348,6 +348,19 @@ describe('placement finds the work a dead coder left, and ignores what already l
     }
   });
 
+  it("refuses an issue's own lane path when it now holds another repository, and pushes nothing from it", () => {
+    const dir = lane(93);
+    rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir);
+    git(dir, 'init', '-q', '-b', 'fix/x-93');
+    git(dir, 'commit', '-q', '--allow-empty', '-m', 'someone else');
+    git(dir, 'remote', 'add', 'origin', git(repo, 'remote', 'get-url', 'origin'));
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(93)]), 'unused');
+    expect(() => worktreeFor(ctx, 93)).toThrow('not verifiably');
+    expect(() => worktreeAtPullRequest(ctx, 93, 'fix/x-93')).toThrow('not verifiably');
+    expect(git(repo, 'ls-remote', '--heads', 'origin', 'refs/heads/fix/x-93')).toBe('');
+  });
+
   it("leaves an issue's scratch lane that another issue has in flight when cleaning up", () => {
     const dir = join(repo, 'wt', 'issue-76-before');
     git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');

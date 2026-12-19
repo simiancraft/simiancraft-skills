@@ -153,4 +153,24 @@ describe('findStranded', () => {
     expect(found).toEqual([]);
     expect(labels).toContain('loop/dlq: work');
   });
+
+  it('neither resumes nor parks a lane git has locked: a person holds it', () => {
+    const io = new FakeTracker('bot', [fakeIssue(23)]);
+    const context = { ...ctx(), io, runId: 'this-run', botLogin: 'bot', dryRun: false, knobs: { maxReviewRounds: 3 }, log: () => {} } as unknown as Context;
+    lane(23);
+    const dir = join(repo, 'wt', 'issue-23');
+    git(repo, 'worktree', 'lock', dir);
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (args[0] === 'gh') return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
+      return original(args, opts as any);
+    }) as typeof Bun.spawnSync);
+    try {
+      expect(findStranded(context, [{ number: 23, title: 't', createdAt: '', labels: [] } as Issue], [])).toEqual([]);
+      expect(io.view(23)?.labels.map((l) => l.name) ?? []).not.toContain('loop/dlq: work');
+    } finally {
+      spy.mockRestore();
+      git(repo, 'worktree', 'unlock', dir);
+    }
+  });
 });
