@@ -78,7 +78,7 @@ export function worktreeFor(ctx: Context, issue: number): string {
 
 /** A lane git has locked is a person's to release; the loop neither resets, switches, nor replaces it. */
 function refuseLocked(ctx: Context, issue: number, dir: string): void {
-  if (worktreeEntries(ctx).find((w) => w.dir === canonicalPath(dir))?.locked) throw new Error(`worktree for #${issue} is locked at ${dir}; unlock it, or remove it, to let the loop use it`);
+  if (lockedAt(worktreeEntries(ctx), dir)) throw new Error(`worktree for #${issue} is locked at ${dir}; unlock it, or remove it, to let the loop use it`);
 }
 
 /**
@@ -87,9 +87,10 @@ function refuseLocked(ctx: Context, issue: number, dir: string): void {
  * locked: a lock is a person saying the directory is away on purpose.
  */
 function forgetMissingLane(ctx: Context, issue: number, dir: string): void {
-  const stale = worktreeEntries(ctx).find((w) => w.dir === canonicalPath(dir));
+  const entries = worktreeEntries(ctx);
+  const stale = entries.find((w) => w.dir === canonicalPath(dir));
   if (!stale) return;
-  if (stale.locked) throw new Error(`worktree for #${issue} is registered and locked at ${dir}, whose directory is gone; unlock or prune it`);
+  if (lockedAt(entries, dir)) throw new Error(`worktree for #${issue} is registered and locked at ${dir}, whose directory is gone; unlock or prune it`);
   // A detached HEAD is referenced by the registration alone; dropping it would leave the commit
   // unreachable. It is safe only inside a local ref or the base branch: a remote-tracking ref for a
   // branch since deleted upstream goes with the next prune.
@@ -262,7 +263,7 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
 
 export function removeWorktree(ctx: Context, issue: number): void {
   const dir = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
-  if (existsSync(dir) && !keepsOut(ctx, worktreeEntries(ctx).find((w) => w.dir === canonicalPath(dir)), dir)) {
+  if (existsSync(dir) && !keepsOut(ctx, dir)) {
     try {
       sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
     } catch {
@@ -292,11 +293,11 @@ export function removeStrayWorktrees(ctx: Context, issue: number): void {
   const own = canonicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`));
   const main = canonicalPath(ctx.repoRoot);
 
-  for (const entry of worktreeEntries(ctx)) {
-    const dir = entry.dir;
+  const entries = worktreeEntries(ctx);
+  for (const { dir } of entries) {
     if (dir === main || dir === own) continue;
     if (!isLaneOf(ctx, dir, issue)) continue;
-    if (keepsOut(ctx, entry, dir)) continue;
+    if (keepsOut(ctx, dir, entries)) continue;
     if ([...inFlight.entries()].some(([other, lane]) => other !== issue && canonicalPath(lane.dir) === dir)) {
       ctx.log(`  leaving ${dir}: another issue's lane is working in it`);
       continue;
@@ -372,13 +373,28 @@ export function assertNotMainCheckout(ctx: Context, cwd: string, role: string): 
 }
 
 /**
- * Whether cleanup must leave a lane's directory alone: git has it locked (`--force` once does not
- * pass a lock, and the recursive delete that follows a refusal would), or the directory is there
- * and git cannot vouch that it is this repository's worktree. A registration whose directory is
- * gone stays eligible. Says why when it keeps one out.
+ * Whether any registration at a path, compared canonically, is locked. Two registrations can share
+ * one directory (an old path made a link to another lane), and an unlocked one listed first must
+ * not hide the lock.
  */
-export function keepsOut(ctx: Context, entry: WorktreeEntry | undefined, dir: string): boolean {
-  if (entry?.locked) {
+function lockedAt(entries: WorktreeEntry[], dir: string): boolean {
+  const at = canonicalPath(dir);
+  return entries.some((w) => w.dir === at && w.locked);
+}
+
+/**
+ * Whether cleanup must leave a directory alone: it is the main checkout (a worktree root of '..',
+ * or one reached through a link, can list it among the lanes); git has it locked under any
+ * registration (`--force` once does not pass a lock, and the recursive delete that follows a
+ * refusal would); or it is there and git cannot vouch that it is this repository's worktree. A
+ * registration whose directory is gone stays eligible. Says why when it keeps one out.
+ */
+export function keepsOut(ctx: Context, dir: string, entries: WorktreeEntry[] = worktreeEntries(ctx)): boolean {
+  if (canonicalPath(dir) === canonicalPath(ctx.repoRoot)) {
+    ctx.log(`  leaving ${dir}: it is the main checkout`);
+    return true;
+  }
+  if (lockedAt(entries, dir)) {
     ctx.log(`  leaving ${dir}: git has it locked`);
     return true;
   }

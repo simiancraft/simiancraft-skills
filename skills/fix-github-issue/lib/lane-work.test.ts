@@ -195,6 +195,15 @@ describe('reconcile at a loop start', () => {
     expect(existsSync(dir)).toBe(false);
   });
 
+  it('never takes the main checkout for a lane, even named like one under a worktree root of ..', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(86)]);
+    const main = join(repo, '..', 'issue-86-review-clone');
+    git(repo, 'clone', '-q', git(repo, 'remote', 'get-url', 'origin'), main);
+    const ctx = { ...ctxWith(io, `${hostname()}-${process.pid}-5`), repoRoot: main, project: { ...PROJECT, repo: 'o/r', worktreeRoot: '..' } } as unknown as Context;
+    reconcile(ctx, new Set());
+    expect(existsSync(join(main, '.git'))).toBe(true);
+  });
+
   it('leaves a scratch sibling git has locked, or one git cannot vouch is this repository\'s worktree', () => {
     const io = new FakeTracker('loop-bot', [fakeIssue(83), fakeIssue(84), fakeIssue(85)]);
     const locked = join(repo, 'wt', 'issue-83-before');

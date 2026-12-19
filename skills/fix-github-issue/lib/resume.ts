@@ -36,9 +36,11 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
   const holders = new Map<number, string | null>();
   let repaired = 0;
 
+  const main = canonicalPath(ctx.repoRoot);
   const entries = worktreeEntries(ctx);
   for (const { dir } of entries) {
-    if (!dir.startsWith(`${managed}/`)) continue;
+    // Under a worktree root of '..', or one reached through a link, the main checkout can sit among the lanes.
+    if (dir === main || !dir.startsWith(`${managed}/`)) continue;
 
     // Agents make scratch siblings next to their own worktree (`issue-1234-evidence`) to capture a
     // before state or write to the evidence branch. A pattern anchored on the number alone could
@@ -84,7 +86,7 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
 
     if (isSibling) {
       // A sibling git has locked, or one git cannot vouch is this repository's worktree, is not the loop's to delete.
-      if (keepsOut(ctx, entries.find((w) => w.dir === dir), dir)) continue;
+      if (keepsOut(ctx, dir, entries)) continue;
       ctx.log(`reconcile: removing abandoned scratch worktree ${dir}`);
       try {
         sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);

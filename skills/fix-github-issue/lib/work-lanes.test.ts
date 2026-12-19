@@ -9,7 +9,7 @@ import { agentCapMs } from './agent.ts';
 import { ENGINES } from './engines.ts';
 import { ciCommandFault, type ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
-import { inFlight, laneOwner, removeStrayWorktrees, removeWorktree, worktreeAtPullRequest, worktreeFor } from './lane.ts';
+import { canonicalPath, inFlight, keepsOut, laneOwner, removeStrayWorktrees, removeWorktree, worktreeAtPullRequest, worktreeFor } from './lane.ts';
 import { placeWork } from './pipeline.ts';
 import { codedComment, coderMakers, latestStep, provenanceRefusal, unprovedComment } from './work-markers.ts';
 
@@ -322,6 +322,14 @@ describe('placement finds the work a dead coder left, and ignores what already l
     } finally {
       git(repo, 'worktree', 'unlock', dir);
     }
+  });
+
+  it('keeps a path any of its registrations locks, even when an unlocked one is listed first', () => {
+    const dir = lane(87);
+    const at = canonicalPath(dir);
+    const entry = (locked: boolean) => ({ dir: at, head: null, branch: null, locked });
+    expect(keepsOut(context(new FakeTracker(BOT), 'unused'), dir, [entry(false), entry(true)])).toBe(true);
+    expect(keepsOut(context(new FakeTracker(BOT), 'unused'), dir, [entry(false)])).toBe(false);
   });
 
   it('sees the lock through a worktree root reached by a symlink', () => {
