@@ -6,7 +6,7 @@
  * it. The main checkout is never one.
  */
 
-import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
+import { type Dirent, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import type { Context } from './context.ts';
 import { CONTROL_FILES } from './control-files.ts';
@@ -142,7 +142,8 @@ export function laneOwner(ctx: Context, path: string): number | null {
   const managed = canonicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot));
   const dir = canonicalPath(path);
   // A worktree root of '..' puts the main checkout among the lanes; it is never one.
-  if (dir === canonicalPath(ctx.repoRoot) || !dir.startsWith(`${managed}/`)) return null;
+  // A lane sits directly under the root; a checkout nested deeper is someone's, not a lane.
+  if (dir === canonicalPath(ctx.repoRoot) || dirname(dir) !== managed) return null;
   const name = dir.slice(managed.length + 1);
   // Only a number written as the issue is written counts: `release-0018` is not #18's.
   const canonical = (digits: string) => (String(Number(digits)) === digits ? Number(digits) : null);
@@ -305,16 +306,13 @@ export function removeWorktree(ctx: Context, issue: number): number {
  */
 export function removeStrayWorktrees(ctx: Context, issue: number): number {
   let removed = 0;
-  const root = canonicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot));
   const own = canonicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`));
   const main = canonicalPath(ctx.repoRoot);
 
   const entries = worktreeEntries(ctx);
   for (const { dir } of entries) {
     if (dir === main || dir === own) continue;
-    // A scratch sibling sits beside the lane, directly under the root; a worktree nested inside a
-    // lane is someone's, not an agent's leftover.
-    if (dirname(dir) !== root) continue;
+    // A scratch sibling sits beside the lane, directly under the root (`laneOwner`'s rule).
     if (!isLaneOf(ctx, dir, issue)) continue;
     if (keepsOut(ctx, dir, entries)) continue;
     if ([...inFlight.entries()].some(([other, lane]) => other !== issue && canonicalPath(lane.dir) === dir)) {
@@ -399,17 +397,43 @@ export function stillOurs(ctx: Context, cwd: string, what: string): void {
 }
 
 /**
+ * The first directory below `dir` that holds a `.git` (a worktree, clone, or submodule checkout), or
+ * one that cannot be read, so cannot be vouched empty of one; null when there is none. Links are
+ * not followed. A lane of tens of thousands of files reads in well under a second.
+ */
+export function nestedCheckout(dir: string): string | null {
+  if (!existsSync(dir)) return null;
+  const pending: string[] = [];
+  const top = readdirSync(dir, { withFileTypes: true });
+  for (const entry of top) if (entry.isDirectory() && entry.name !== '.git') pending.push(join(dir, entry.name));
+  while (pending.length > 0) {
+    const here = pending.pop() as string;
+    let entries: Dirent[];
+    try {
+      entries = readdirSync(here, { withFileTypes: true });
+    } catch {
+      return here;
+    }
+    for (const entry of entries) {
+      if (entry.name === '.git') return here;
+      if (entry.isDirectory()) pending.push(join(here, entry.name));
+    }
+  }
+  return null;
+}
+
+/**
  * Removes a worktree through git alone. When git refuses (a lock taken since the check, a nested
  * worktree, anything else), the directory stays and the refusal is logged: git's own check at the
  * moment of removal is the last word, and a refusal is never license to delete the tree by hand.
  */
 export function removeRegistered(ctx: Context, dir: string): boolean {
   // Git checks the lock on the worktree it is asked to remove, then deletes its directory
-  // recursively, nested worktrees and their locks included; so a lane holding another is kept.
-  const at = canonicalPath(dir);
-  const nested = worktreeEntries(ctx).find((w) => w.dir.startsWith(`${at}/`));
+  // recursively, nested checkouts and their locks included; so a lane holding another is kept. The
+  // directory is read, not the registrations: a worktree moved in by hand is registered elsewhere.
+  const nested = nestedCheckout(dir);
   if (nested) {
-    ctx.log(`  leaving ${dir}: it holds the worktree ${nested.dir}`);
+    ctx.log(`  leaving ${dir}: it holds the checkout ${nested}`);
     return false;
   }
   try {

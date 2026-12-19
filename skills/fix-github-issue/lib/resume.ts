@@ -274,8 +274,8 @@ export async function resumeStranded(
       if (!entry) return;
       const say = (message: string) => ctx.log(`#${issue.number}  ${message}`);
       // Protection is read again here, not trusted from discovery: the lane may have waited behind others.
-      if (keepsOut(ctx, entry.cwd)) {
-        say('not resuming: its lane is locked, or not verifiably this repository\'s worktree');
+      if (!existsSync(entry.cwd) || keepsOut(ctx, entry.cwd)) {
+        say('not resuming: its lane is gone, locked, or not verifiably this repository\'s worktree');
         return;
       }
       // A fresh claim, never the dead run's, and the live gate first: the issue may have been

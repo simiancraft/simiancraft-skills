@@ -228,6 +228,15 @@ describe('placement finds the work a dead coder left, and ignores what already l
     }
   });
 
+  it("does not detach a person's worktree nested below the root, even one whose path names the issue", () => {
+    const nested = join(repo, 'wt', 'people', 'work-108');
+    mkdirSync(dirname(nested), { recursive: true });
+    git(repo, 'worktree', 'add', '-q', '--detach', nested, 'origin/main');
+    code(nested, 'fix/x-108');
+    expect(() => placeWork(context(new FakeTracker(BOT, [fakeIssue(108)]), 'unused'), issue(108), lane(1080), () => {})).toThrow('not an abandoned lane');
+    expect(git(nested, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/x-108');
+  });
+
   it('keeps a commit the dead lane never pushed under a rescue ref before the branch is reset', () => {
     const dir = lane(61);
     code(dir, 'fix/sixtyone-61');
@@ -461,6 +470,25 @@ describe('placement finds the work a dead coder left, and ignores what already l
       expect(() => worktreeFor(ctx, 104)).toThrow('not verifiably');
     } finally {
       rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('does not remove a lane holding a locked worktree moved into it by hand, registered elsewhere', () => {
+    const dir = lane(107);
+    const from = join(repo, 'wt', 'personal-107');
+    const into = join(dir, 'hidden-107', 'personal');
+    writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'hidden-107/\n', { flag: 'a' });
+    git(repo, 'worktree', 'add', '-q', '--detach', from, 'origin/main');
+    git(repo, 'worktree', 'lock', from);
+    writeFileSync(join(from, 'draft.txt'), 'not committed\n');
+    mkdirSync(dirname(into), { recursive: true });
+    renameSync(from, into);
+    try {
+      removeWorktree(context(new FakeTracker(BOT, [fakeIssue(107)]), 'unused'), 107);
+      expect(existsSync(join(into, 'draft.txt'))).toBe(true);
+    } finally {
+      renameSync(into, from);
+      git(repo, 'worktree', 'unlock', from);
     }
   });
 

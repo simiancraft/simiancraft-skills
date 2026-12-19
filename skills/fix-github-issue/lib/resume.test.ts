@@ -209,8 +209,19 @@ describe('findStranded', () => {
     } finally {
       git(repo, 'worktree', 'unlock', dir);
     }
-    expect(logs.join('\n')).toContain('not resuming: its lane is locked');
+    expect(logs.join('\n')).toContain('not resuming: its lane is gone, locked');
     expect(io.view(28)?.comments.length ?? 0).toBe(0);
+  });
+
+  it('claims nothing to resume a lane whose directory has gone since discovery', async () => {
+    const io = new FakeTracker('bot', [fakeIssue(29)]);
+    const dir = lane(29);
+    rmSync(dir, { recursive: true, force: true });
+    const logs: string[] = [];
+    const result = { issue: 29, verdict: 'fixed', reason: 'done', pr: 1, branch: 'fix/resume-29' } as WorkerResult;
+    await resumeStranded(strandedContext(io, logs), [{ issue: issueOf(29), cwd: dir, result }], 1, 3);
+    expect(logs.join('\n')).toContain('not resuming: its lane is gone');
+    expect(io.view(29)?.comments.length ?? 0).toBe(0);
   });
 
   it('neither resumes nor parks a lane git has locked: a person holds it', () => {
