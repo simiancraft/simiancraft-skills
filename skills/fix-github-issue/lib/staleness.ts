@@ -183,17 +183,19 @@ export function staleAgainstBase(ctx: Context, cwd: string, sinceSha: string, ba
     releaseArtifacts.some((pattern) => matchesPath(file, pattern)) ||
     (file === 'package.json' && isVersionOnlyPackageJsonBump(ctx, cwd, sinceSha, target));
 
-  const incoming = lines(sh(ctx, ['git', 'diff', '--name-only', `${sinceSha}...${target}`], cwd)).filter(
-    (file) => !machineNoise(file),
-  );
-  if (incoming.length === 0) return [];
+  const changed = lines(sh(ctx, ['git', 'diff', '--name-only', `${sinceSha}...${target}`], cwd));
+  if (changed.length === 0) return [];
+  const incoming = changed.filter((file) => !machineNoise(file));
 
   const global = incoming.filter((file) => alwaysInvalidates.some((pattern) => matchesPath(file, pattern)));
   if (global.length > 0) return global;
 
+  // Noise is noise only to work that does not read it. A release file the change imports carries new
+  // contents into what the proof exercised, so the closure judges it like any other file, as
+  // behindBeyondNoise keeps it for a landing.
   const mine = lines(sh(ctx, ['git', 'diff', '--name-only', `${target}...HEAD`], cwd));
   const closure = importClosure(ctx, cwd, mine);
-  if (closure.size > CLOSURE_CAP) return incoming;
+  if (closure.size > CLOSURE_CAP) return changed;
 
-  return incoming.filter((file) => closure.has(file));
+  return changed.filter((file) => closure.has(file));
 }

@@ -103,6 +103,28 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
     landUpstream(other, 'bun.lock', 'lock 2\n');
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['bun.lock']);
   });
+
+  it('says no when only release artifacts moved and the change does not import them', () => {
+    const { ctx, lane, other } = repository();
+    (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = ['changelog/'];
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    mkdirSync(join(other, 'changelog'), { recursive: true });
+    landUpstream(other, 'changelog/1.0.1.md', '# 1.0.1\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+  });
+
+  it('says yes when a release artifact the change imports moved: the proof exercised its old contents', () => {
+    const { ctx, lane, other } = repository();
+    landUpstream(other, 'src/version.ts', "export const version = '1.0.0';\n");
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    writeFileSync(join(lane, 'src/feature.ts'), "import { version } from './version';\nexport const feature = version;\n");
+    git(lane, 'commit', '-q', '-am', 'read the version');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    landUpstream(other, 'src/version.ts', "export const version = '1.0.1';\n");
+    (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = ['src/version.ts'];
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/version.ts']);
+  });
 });
 
 describe('behindBeyondNoise: what a landing must catch up on', () => {
