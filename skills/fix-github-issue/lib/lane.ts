@@ -29,6 +29,10 @@ export function dirtyPaths(ctx: Context, cwd: string): string[] {
  * The discarded work is the work whose answer the driver already refuses to trust.
  */
 export function resetLane(ctx: Context, issue: number, cwd: string): void {
+  // The reset below detaches, cleans ignored files, and deletes the branch: done anywhere but this
+  // issue's own worktree (the main checkout through a symlink, a locked lane), it destroys.
+  const refusal = present(cwd) ? reuseRefusal(ctx, issue, cwd) : 'nothing is there';
+  if (refusal) throw new Error(`refusing to reset the lane for #${issue} at ${cwd}: ${refusal}`);
   const remote = ctx.project.remote;
   const base = ctx.project.baseBranch;
   try {
@@ -58,13 +62,15 @@ export function resetLane(ctx: Context, issue: number, cwd: string): void {
 }
 
 /**
- * An existing directory at the lane path is returned once git reports it clean, with no proof
- * that it is a worktree of this repository, so a directory cleanup kept as unproven can be handed
- * out again.
+ * The issue's lane, cut detached at the base when nothing is at its path. Something already there
+ * is reused only once it is proven the issue's own worktree (`reuseRefusal`) and clean; anything
+ * else, including a directory cleanup kept as unproven, is refused rather than handed to a worker.
  */
 export function worktreeFor(ctx: Context, issue: number): string {
   const dir = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
-  if (existsSync(dir)) {
+  if (present(dir)) {
+    const refusal = reuseRefusal(ctx, issue, dir);
+    if (refusal) throw new Error(`worktree for #${issue} cannot be reused: ${refusal}; inspect or remove ${dir}`);
     // Reconcile leaves a dirty no-PR worktree in place for inspection; handing it to a fresh
     // worker would make the new fix inherit another run's uncommitted state.
     if (dirtyPaths(ctx, dir).length > 0) {
@@ -102,6 +108,17 @@ function forgetMissingLane(ctx: Context, issue: number, dir: string): void {
   }
   sh(ctx, ['git', 'worktree', 'remove', '--force', stale.dir]);
   ctx.log(`  #${issue}  dropped the registration of ${dir}, a lane whose directory is gone`);
+}
+
+/**
+ * Why whatever is at an issue's lane path must not be reused or reset, or null when it is proven the
+ * issue's own worktree by the rule removal uses (`keepReason`): registered once and unlocked, owned
+ * by the issue, its checkout's top this very directory and not the main checkout, its common
+ * directory the main checkout's. The path itself must be the directory git cut, not a symlink to one.
+ */
+function reuseRefusal(ctx: Context, issue: number, dir: string): string | null {
+  if (lstatSync(dir).isSymbolicLink()) return 'the lane path is a symlink, not a worktree git made there';
+  return keepReason(ctx, issue, physicalPath(dir));
 }
 
 /** Whether anything at all is at a path, a dangling symlink included; only ENOENT is absence. */
@@ -262,7 +279,10 @@ export function checkoutAt(dir: string): { top: string; common: string } | null 
  */
 export function worktreeAtPullRequest(ctx: Context, issue: number, branch: string): string {
   const dir = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
-  if (existsSync(dir)) {
+  if (present(dir)) {
+    // Everything below runs git in this directory, a push included: it must be the issue's own worktree.
+    const refusal = reuseRefusal(ctx, issue, dir);
+    if (refusal) throw new Error(`worktree for #${issue} cannot be redriven: ${refusal}; inspect or remove ${dir}`);
     if (dirtyPaths(ctx, dir).length > 0) {
       throw new Error(`worktree for #${issue} is dirty from an earlier run; inspect or remove ${dir}`);
     }

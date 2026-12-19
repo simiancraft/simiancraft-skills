@@ -9,7 +9,7 @@ import { agentCapMs } from './agent.ts';
 import { ENGINES } from './engines.ts';
 import { ciCommandFault, type ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
-import { inFlight, laneOwner, removeStrayWorktrees, removeWorktree, worktreeAtPullRequest, worktreeFor } from './lane.ts';
+import { inFlight, laneOwner, removeStrayWorktrees, removeWorktree, resetLane, worktreeAtPullRequest, worktreeFor } from './lane.ts';
 import { placeWork } from './pipeline.ts';
 import { codedComment, coderMakers, latestStep, provenanceRefusal, unprovedComment } from './work-markers.ts';
 
@@ -295,6 +295,39 @@ describe('placement finds the work a dead coder left, and ignores what already l
       rmSync(link, { force: true });
       Bun.spawnSync(['git', 'worktree', 'remove', '--force', other], { cwd: repo });
       Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
+  it('refuses to reuse or reset a lane path that is a symlink to the main checkout, or a lane git has locked', () => {
+    // A checkout of its own: before this guard, the reset detached it and deleted its branch.
+    const main = join(scratch, 'main-98');
+    const root = join(scratch, 'lanes-98');
+    git(scratch, 'clone', '-q', join(scratch, 'origin.git'), main);
+    try {
+      writeFileSync(join(main, '.git', 'info', 'exclude'), 'build/\n');
+      mkdirSync(join(main, 'build'));
+      writeFileSync(join(main, 'build', 'out.txt'), 'ignored\n');
+      mkdirSync(root);
+      const link = join(root, 'issue-98');
+      symlinkSync(main, link);
+      const locked = join(root, 'issue-99');
+      git(main, 'worktree', 'add', '-q', '--detach', locked, 'origin/main');
+      git(main, 'worktree', 'lock', locked);
+      mkdirSync(join(locked, 'build'));
+      writeFileSync(join(locked, 'build', 'out.txt'), 'ignored\n');
+      const ctx = context(new FakeTracker(BOT, [fakeIssue(98), fakeIssue(99)]), 'unused');
+      ctx.repoRoot = main;
+      ctx.project = { ...PROJECT, worktreeRoot: '../lanes-98' };
+      expect(() => worktreeFor(ctx, 98)).toThrow(/cannot be reused/);
+      expect(() => resetLane(ctx, 98, link)).toThrow(/refusing to reset/);
+      expect(git(main, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('main');
+      expect(existsSync(join(main, 'build', 'out.txt'))).toBe(true);
+      expect(() => worktreeFor(ctx, 99)).toThrow(/locked/);
+      expect(() => resetLane(ctx, 99, locked)).toThrow(/locked/);
+      expect(existsSync(join(locked, 'build', 'out.txt'))).toBe(true);
+    } finally {
+      rmSync(main, { recursive: true, force: true });
+      rmSync(root, { recursive: true, force: true });
     }
   });
 
