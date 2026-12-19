@@ -394,7 +394,7 @@ describe('runtime moves and settlement', () => {
         review: async (...args: unknown[]) => { handed.push(args[6]); return { review: { decision: 'merge', blocking: [] }, reviewedSha: 'h' }; },
         serializePullMaster: (_ctx: unknown, _issue: unknown, _say: unknown, action: () => unknown) => action(),
         land: async () => landings.shift() ?? 'merged',
-        runWorker: async () => ({ verdict: 'fixed', pr: 7, reason: 'proof reacquired' }),
+        runWorker: async () => ({ verdict: 'fixed', pr: 7, reason: 'proof reacquired', provedSha: 'r' }),
         settleTerminalVerdict: async () => null,
       });
       const result = await api.reviewAndLand(ctx, { number: 1, labels: [] }, '/fake', { pr: 7 }, 2, noop, 2, provedHead);
@@ -409,9 +409,40 @@ describe('runtime moves and settlement', () => {
       expect(await run([clean('p', 'm')], [])).toEqual({ handed: [undefined], outcome: 'merged' });
     });
 
-    it('is none when the lane moved past what was proved, and is the reproved head once a prover finishes again', async () => {
+    it('is none when the lane moved past what was proved, and is the verified head once a prover proves again', async () => {
       const reproof = { reproof: { before: 'm', after: 'n', overlap: ['src/x.ts'], netChangeIntact: true } };
-      expect(await run([clean('x', 'm'), clean('h', 'n2')], [reproof], 'p')).toEqual({ handed: [undefined, { provedAt: 'h', head: 'n2' }], outcome: 'merged' });
+      expect(await run([clean('x', 'm'), clean('r', 'n2')], [reproof], 'p')).toEqual({ handed: [undefined, { provedAt: 'r', head: 'n2' }], outcome: 'merged' });
+    });
+
+    it('comes from the head the prover was verified to have proved, not from a later read of the lane', async () => {
+      const api = loadFunctions(pipeline, ['runWorker'], {
+        move: noop, holdLease: noop, resetLane: noop, sh: () => 'moved-since',
+        placeWork: () => ({ kind: 'prove', sha: 'P', handoff: 'changed x', coded: { branch: 'fix/x-1', gated: 'P', touches: ['code'] } }),
+        runProve: async () => ({ verdict: 'proved', reason: 'ok', pr: 9, sha: 'P' }),
+      });
+      const ctx = { seats: { worker: {} }, knobs: { pointScale: [1], maxWorkerAttempts: 3 }, dryRun: true, log: noop } as never;
+      expect(await api.runWorker(ctx, { number: 1, title: 't', labels: [] }, '/tmp', 2)).toMatchObject({ verdict: 'fixed', provedSha: 'P' });
+    });
+
+    /** review() over a lane at `head`, recording what its reviewer was handed. */
+    const reviewAt = async (head: string, beneath: unknown) => {
+      let handed: unknown = 'not called';
+      const api = loadFunctions(pipeline, ['review'], {
+        isDraft: () => false, dirtyPaths: () => [], move: noop, provenanceRefusal: () => null, trackerIo: () => ({ view: () => ({}) }),
+        sh: (_ctx: unknown, argv: string[]) => (argv[0] === 'gh' ? '{"headRefName":"fix/x-1"}' : head),
+        runReviewer: async (...args: unknown[]) => { handed = args[5]; return { pr: 7, decision: 'merge', adequacy: 'ok', confidence: 'high', blocking: [] }; },
+      });
+      const ctx = { ...context(new FakeTracker(bot)), dryRun: false };
+      await api.review(ctx, { number: 1, labels: [] }, 7, '/fake', noop, 1, beneath);
+      return handed;
+    };
+
+    it('reaches the reviewer when the head under review is the merge it vouches for', async () => {
+      expect(await reviewAt('m', { provedAt: 'p', head: 'm' })).toEqual({ provedAt: 'p', head: 'm' });
+    });
+
+    it('is withheld when the lane moved after the catch-up, so the reviewer judges its own head', async () => {
+      expect(await reviewAt('x', { provedAt: 'p', head: 'm' })).toBeUndefined();
     });
   });
   it('an exhausted review budget is a machine DLQ even on re-entry', async () => {

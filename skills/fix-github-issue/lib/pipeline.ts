@@ -82,6 +82,8 @@ export type WorkerResult = {
   branch?: string;
   /** What the change touches, which decides whether autoMerge: 'code-only' will merge it. */
   touches?: Array<'code' | 'data' | 'migration' | 'stored-string' | 'ci'>;
+  /** The driver's, never an agent's: the head the prover was given and was verified to have proved. */
+  provedSha?: string;
 };
 
 export type ReviewResult = {
@@ -256,7 +258,7 @@ async function runWorker(
     if (p.verdict === 'not-run') return { issue: issue.number, verdict: 'not-run', reason: p.reason };
     if (p.verdict === 'proved') {
       const touches = [...new Set([...coded.touches, ...(p.touches ?? [])])];
-      return { issue: issue.number, verdict: 'fixed', reason: p.reason, pr: p.pr, branch: coded.branch, touches: touches.length > 0 ? touches : undefined };
+      return { issue: issue.number, verdict: 'fixed', reason: p.reason, pr: p.pr, branch: coded.branch, touches: touches.length > 0 ? touches : undefined, provedSha: p.sha };
     }
     if (p.verdict !== 'unprovable') return { issue: issue.number, verdict: p.verdict, reason: p.reason, pr: p.pr ?? feedback?.pr, branch: coded.branch };
 
@@ -973,7 +975,8 @@ async function review(
 
   const reviewedSha = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
   move(ctx, issue, 'E2', `round ${round}, PR #${pr} at ${reviewedSha.slice(0, 10)}`);
-  const verdict = await runReviewer(ctx, issue.number, pr, cwd, round, beneath);
+  // The note vouches for one merge; a lane that moved since the catch-up is judged at its own head.
+  const verdict = await runReviewer(ctx, issue.number, pr, cwd, round, beneath?.head === reviewedSha ? beneath : undefined);
   if (!verdict) {
     say('reviewer wrote no verdict');
     return { dlq: 'review', reason: `The reviewer produced no trusted verdict on pull request #${pr} at ${reviewedSha.slice(0, 10)}.` };
@@ -1493,7 +1496,7 @@ async function workIssue(
   if (settled) return settled.outcome === 'failed' ? countFailure(ctx, issue, settled.reason, say, pr) : settled;
 
   if (result.pr) move(ctx, issue, 'E1', `PR #${result.pr} ready for review`);
-  return reviewAndLand(ctx, issue, cwd, result, maxPoints, say, ceiling, sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd));
+  return reviewAndLand(ctx, issue, cwd, result, maxPoints, say, ceiling, result.provedSha);
 }
 
 /**
@@ -1520,7 +1523,7 @@ export async function reviewAndLand(
   maxPoints: number,
   say: (message: string) => void,
   ceiling: number = maxPoints,
-  /** The head the prover finished on, when the caller watched it finish; a resumed lane has none. */
+  /** The head the caller's prover turn was verified to have proved; a resumed lane has none. */
   provedHead?: string,
 ): Promise<FixOutcome> {
   let result = first;
@@ -1570,7 +1573,7 @@ export async function reviewAndLand(
       }, true);
       say(`verdict: ${result.verdict}; ${result.reason}`);
       if (result.verdict === 'failed') return countFailure(ctx, issue, `while reacquiring stale proof: ${result.reason}`, say, pr);
-      provedAt = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
+      provedAt = result.provedSha;
       const resettled = await settleTerminalVerdict(ctx, issue, result, ceiling, say, pr);
       if (resettled) return resettled.outcome === 'failed' ? countFailure(ctx, issue, resettled.reason, say, pr) : resettled;
       continue;
@@ -1644,7 +1647,7 @@ export async function reviewAndLand(
     say(`verdict: ${result.verdict}; ${result.reason}`);
     // The attempt counts, and a failed revision on an open pull request is the work queue's.
     if (result.verdict === 'failed') return countFailure(ctx, issue, `on a revision: ${result.reason}`, say, pr);
-    provedAt = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
+    provedAt = result.provedSha;
     const settled = await settleTerminalVerdict(ctx, issue, result, ceiling, say, pr);
     if (settled) return settled.outcome === 'failed' ? countFailure(ctx, issue, settled.reason, say, pr) : settled;
   }
@@ -1943,7 +1946,7 @@ export async function redriveIssue(
     if (result.pr) move(ctx, issue, 'E1', `PR #${result.pr} ready for review again`);
     // Awaited, not returned: returning the promise ran this cleanup the moment the reviewer
     // started, so two live redrives reviewed and merged with no claim and no lease.
-    return await reviewAndLand(ctx, issue, cwd, result, maxPoints, say, ceiling, sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd));
+    return await reviewAndLand(ctx, issue, cwd, result, maxPoints, say, ceiling, result.provedSha);
   } catch (error) {
     const recorded = recordThrow(ctx, issue, error as Error, say, pull.number);
     keepLane = recorded.keepLane;
