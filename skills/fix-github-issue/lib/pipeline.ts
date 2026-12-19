@@ -23,7 +23,7 @@ import { assertDistinctMakers, type Seat, seatLabel, seatMaker } from './engines
 import { followBase } from './follow-base.ts';
 import { attemptCount, ceilingFor, closeIssue, type DlqPhase, ensureLabel, parkIssue, recordAttempt, recordCodedBy, recordReview, reviewCount, sendToDlq } from './labels.ts';
 import { clearSizeLabels, weighHold } from './panel.ts';
-import { checkoutAt, dirtyPaths, inFlight, isLaneOf, keepUnfetchedTip, physicalPath, probeGit, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeEntries, worktreeFor } from './lane.ts';
+import { dirtyPaths, inFlight, keepUnfetchedTip, releaseBranch, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeFor } from './lane.ts';
 import { finishDespiteStop, isFinishing, isStopping, mutate, RunStopping, sh, stoppableSleep, yieldToStop } from './shell.ts';
 import { boundaryWaived } from './land.ts';
 import { behindBase, behindBeyondNoise, fetchBase, MAX_BASE_REFRESHES, matchesPath, staleAgainstBase } from './staleness.ts';
@@ -332,39 +332,8 @@ function switchLane(ctx: Context, cwd: string, issue: number, branch: string): v
   const target = `${ctx.project.remote}/${branch}`;
   sh(ctx, ['git', 'fetch', ctx.project.remote, `+refs/heads/${branch}:refs/remotes/${target}`], cwd);
   keepUnfetchedTip(ctx, issue, branch, target);
-  releaseBranch(ctx, cwd, issue, branch);
+  releaseBranch(ctx, issue, branch, cwd);
   sh(ctx, ['git', 'checkout', '-B', branch, target], cwd);
-}
-
-/**
- * Settles every other worktree that holds the branch, whatever git is installed: 2.44 and later
- * refuse `checkout -B` onto a branch checked out elsewhere, and earlier git allows it, leaving two
- * worktrees on one branch. A holder is released only on evidence that it is an abandoned lane of
- * this issue: its lane by the rule cleanup uses (`laneOwner`), not locked by git, not in
- * flight in this run, and either gone or still this repository's worktree on the branch. A live one
- * is detached where it stands, its files untouched; a registration whose directory is gone is
- * removed. Any other holder is refused, naming where it is, and cleanup leaves it alone too. The
- * issue's claim, taken before placement, keeps other runs out of its lanes.
- */
-function releaseBranch(ctx: Context, cwd: string, issue: number, branch: string): void {
-  const here = physicalPath(cwd);
-  const busy = new Set([...inFlight.values()].map((lane) => physicalPath(lane.dir)));
-  const ours = checkoutAt(cwd)?.common;
-  for (const holder of worktreeEntries(ctx, cwd)) {
-    if (holder.branch !== branch || holder.dir === here) continue;
-    const gone = !existsSync(holder.dir);
-    const there = checkoutAt(holder.dir);
-    const intact = there?.top === holder.dir && there.common === ours && probeGit(holder.dir, ['symbolic-ref', '-q', 'HEAD']) === `refs/heads/${branch}`;
-    const abandoned = isLaneOf(ctx, holder.dir, issue) && !holder.locked && !busy.has(holder.dir) && (gone || intact);
-    if (!abandoned) throw new Error(`${branch} is checked out at ${holder.dir}, which is not an abandoned lane of #${issue}; inspect or remove it`);
-    if (gone) {
-      sh(ctx, ['git', 'worktree', 'remove', '--force', holder.dir], cwd);
-      ctx.log(`  #${issue}  removed the registration of ${holder.dir}, a lane whose directory is gone`);
-    } else {
-      sh(ctx, ['git', 'checkout', '--detach'], holder.dir);
-      ctx.log(`  #${issue}  detached ${holder.dir}, a dead lane holding ${branch}`);
-    }
-  }
 }
 
 /**

@@ -267,6 +267,22 @@ describe('placement finds the work a dead coder left, and ignores what already l
     expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-69/${revision.slice(0, 12)}`)).toBe(revision);
   });
 
+  it('releases an abandoned scratch lane holding the branch when a redrive cuts the absent primary lane, keeping its unpushed commit', () => {
+    const sibling = join(repo, 'wt', 'issue-78-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', sibling, 'origin/main');
+    const pushed = code(sibling, 'fix/seventyeight-78');
+    writeFileSync(join(sibling, 'unpushed.txt'), 'only here\n');
+    git(sibling, 'add', '.');
+    git(sibling, 'commit', '-q', '-m', 'unpushed');
+    const unpushed = git(sibling, 'rev-parse', 'HEAD');
+    const dir = worktreeAtPullRequest(context(new FakeTracker(BOT, [fakeIssue(78)]), 'unused'), 78, 'fix/seventyeight-78');
+    expect(git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/seventyeight-78');
+    expect(git(dir, 'rev-parse', 'HEAD')).toBe(pushed);
+    expect(git(sibling, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('HEAD');
+    expect(git(sibling, 'rev-parse', 'HEAD')).toBe(unpushed);
+    expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-78/${unpushed.slice(0, 12)}`)).toBe(unpushed);
+  });
+
   it('keeps a detached commit whose only reference was the registration of a lane whose directory is gone', () => {
     const dir = lane(70);
     writeFileSync(join(dir, 'detached.txt'), 'on no branch\n');

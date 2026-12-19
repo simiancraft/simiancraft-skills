@@ -181,6 +181,38 @@ export function keepUnfetchedTip(ctx: Context, issue: number, branch: string, ta
   if (tip && probeGit(ctx.repoRoot, ['merge-base', '--is-ancestor', tip, target]) === null) rescue(ctx, issue, tip, `which ${target} does not contain`);
 }
 
+/**
+ * Settles every other worktree that holds the branch before a lane at `here` takes it, whatever git
+ * is installed. Git refuses `worktree add -B` onto a branch checked out elsewhere, and 2.44 and later
+ * refuse `checkout -B` too; earlier git allows that one, leaving two worktrees on one branch.
+ * A holder is released only on evidence that it is an abandoned lane of this issue: its lane by the
+ * rule cleanup uses (`laneOwner`), not locked by git, not in flight in this run, and either gone or
+ * still this repository's worktree on the branch. A live one is detached where it stands, its files
+ * and commits untouched; a registration whose directory is gone is removed. Any other holder is
+ * refused, naming where it is, and cleanup leaves it alone too. The issue's claim, taken before
+ * placement, keeps other runs out of its lanes.
+ */
+export function releaseBranch(ctx: Context, issue: number, branch: string, here: string): void {
+  const lane = physicalPath(here);
+  const busy = new Set([...inFlight.values()].map((held) => physicalPath(held.dir)));
+  const ours = checkoutAt(ctx.repoRoot)?.common;
+  for (const holder of worktreeEntries(ctx)) {
+    if (holder.branch !== branch || holder.dir === lane) continue;
+    const gone = !existsSync(holder.dir);
+    const there = checkoutAt(holder.dir);
+    const intact = there?.top === holder.dir && there.common === ours && probeGit(holder.dir, ['symbolic-ref', '-q', 'HEAD']) === `refs/heads/${branch}`;
+    const abandoned = isLaneOf(ctx, holder.dir, issue) && !holder.locked && !busy.has(holder.dir) && (gone || intact);
+    if (!abandoned) throw new Error(`${branch} is checked out at ${holder.dir}, which is not an abandoned lane of #${issue}; inspect or remove it`);
+    if (gone) {
+      sh(ctx, ['git', 'worktree', 'remove', '--force', holder.dir]);
+      ctx.log(`  #${issue}  removed the registration of ${holder.dir}, a lane whose directory is gone`);
+    } else {
+      sh(ctx, ['git', 'checkout', '--detach'], holder.dir);
+      ctx.log(`  #${issue}  detached ${holder.dir}, a dead lane holding ${branch}`);
+    }
+  }
+}
+
 /** The checkout a directory holds, as git sees it from there, or null where git finds none. */
 export function checkoutAt(dir: string): { top: string; common: string } | null {
   if (!existsSync(dir)) return null;
@@ -237,6 +269,9 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
   mkdirSync(dirname(dir), { recursive: true });
   sh(ctx, ['git', 'fetch', ctx.project.remote, `${branch}:refs/remotes/${ctx.project.remote}/${branch}`]);
   keepUnfetchedTip(ctx, issue, branch, `${ctx.project.remote}/${branch}`);
+  // An abandoned scratch lane of this issue can still hold the branch, and git refuses to add a
+  // worktree on a branch another one has checked out.
+  releaseBranch(ctx, issue, branch, dir);
   sh(ctx, ['git', 'worktree', 'add', '-B', branch, dir, `${ctx.project.remote}/${branch}`]);
   sh(ctx, ['git', 'branch', `--set-upstream-to=${ctx.project.remote}/${branch}`, branch], dir);
   return dir;
