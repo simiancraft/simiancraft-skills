@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { decidingCommand, gateText, runProve } from '../../prove-github-issue/lib/prove.ts';
@@ -414,6 +414,21 @@ describe('placement finds the work a dead coder left, and ignores what already l
 });
 
 describe("cleanup deletes a directory only once it is proven the issue's own worktree", () => {
+  it('never deletes the main checkout when a worktree root of .. makes it the lane path', () => {
+    const main = join(scratch, 'parent-18', 'issue-18');
+    mkdirSync(dirname(main), { recursive: true });
+    git(scratch, 'clone', '-q', join(scratch, 'origin.git'), main);
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(18)]), 'unused');
+    ctx.repoRoot = main;
+    ctx.project = { ...PROJECT, worktreeRoot: '..' };
+    try {
+      removeWorktree(ctx, 18);
+    } finally {
+      expect(existsSync(join(main, '.git'))).toBe(true);
+      expect(existsSync(join(main, 'a.txt'))).toBe(true);
+    }
+  });
+
   it('leaves a locked lane under a symlinked worktree root, which git lists by its real path', () => {
     const real = join(scratch, 'real-lanes');
     mkdirSync(real, { recursive: true });
@@ -426,6 +441,15 @@ describe("cleanup deletes a directory only once it is proven the issue's own wor
     removeWorktree(ctx, 76);
     expect(existsSync(join(real, 'issue-76', 'a.txt'))).toBe(true);
     git(repo, 'worktree', 'unlock', dir);
+  });
+
+  it('leaves a bare repository put where a registered scratch lane was, though git finds no checkout there', () => {
+    const dir = join(repo, 'wt', 'issue-77-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
+    rmSync(dir, { recursive: true, force: true });
+    git(scratch, 'init', '-q', '--bare', dir);
+    removeWorktree(context(new FakeTracker(BOT, [fakeIssue(77)]), 'unused'), 77);
+    expect(existsSync(join(dir, 'HEAD'))).toBe(true);
   });
 });
 

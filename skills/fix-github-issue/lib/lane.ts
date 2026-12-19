@@ -190,17 +190,6 @@ export function checkoutAt(dir: string): { top: string; common: string } | null 
   return top && common ? { top: physicalPath(top), common: physicalPath(common) } : null;
 }
 
-/**
- * Whether a registered path now holds some other repository: its directory was deleted and
- * something else put there. Git still lists the registration, but nothing at that path is this
- * repository's to remove or switch.
- */
-export function holdsForeignCheckout(ctx: Context, dir: string): boolean {
-  const there = checkoutAt(dir);
-  const ours = checkoutAt(ctx.repoRoot);
-  return there !== null && ours !== null && there.common !== ours.common;
-}
-
 /*
  * Deliberately NOT sharing `node_modules` with the main checkout.
  *
@@ -255,13 +244,7 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
 
 export function removeWorktree(ctx: Context, issue: number): void {
   const dir = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
-  if (existsSync(dir) && !keepsOut(ctx, worktreeEntries(ctx).find((w) => w.dir === physicalPath(dir)), dir)) {
-    try {
-      sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
-    } catch {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  }
+  if (existsSync(dir)) removeLane(ctx, issue, dir);
   removeStrayWorktrees(ctx, issue);
 }
 
@@ -280,17 +263,44 @@ export function removeStrayWorktrees(ctx: Context, issue: number): void {
   const own = physicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`));
 
   for (const entry of worktreeEntries(ctx)) {
-    const dir = entry.dir;
-    if (dir === physicalPath(ctx.repoRoot) || dir === own) continue;
-    if (!isLaneOf(ctx, dir, issue)) continue;
-    if (keepsOut(ctx, entry, dir)) continue;
-    ctx.log(`  removing scratch worktree left by an agent: ${dir}`);
-    try {
-      sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
-    } catch {
-      rmSync(dir, { recursive: true, force: true });
-    }
+    if (entry.dir === own || !isLaneOf(ctx, entry.dir, issue)) continue;
+    removeLane(ctx, issue, entry.dir, 'scratch worktree left by an agent');
   }
+}
+
+/**
+ * Removes one of an issue's lanes, through git. The recursive delete is the last resort and fails
+ * closed: it runs only after git refuses, and only on a directory positively proven, as it stands
+ * after the refusal, to be this repository's own linked worktree for this issue (`keepReason` finds
+ * nothing). Anything unproven (a directory git sees no checkout in, another repository, a lock, the
+ * main checkout) is kept and logged, never deleted.
+ */
+function removeLane(ctx: Context, issue: number, dir: string, what?: string): void {
+  const path = physicalPath(dir);
+  const kept = keepReason(ctx, issue, path);
+  if (kept) {
+    ctx.log(`  leaving ${path}: ${kept}`);
+    return;
+  }
+  if (what) ctx.log(`  removing ${what}: ${path}`);
+  try {
+    sh(ctx, ['git', 'worktree', 'remove', '--force', path]);
+  } catch {
+    // Git's refusal is news about the directory, so it is judged again before anything is deleted.
+    const unproven = existsSync(path) ? keepReason(ctx, issue, path) : 'its directory is gone';
+    if (unproven) {
+      ctx.log(`  leaving ${path}: git would not remove it, and ${unproven}`);
+      return;
+    }
+    rmSync(path, { recursive: true, force: true });
+    ctx.log(`  deleted ${path}: git would not remove it, and it is #${issue}'s own unlocked worktree`);
+  }
+}
+
+/** The main checkout, by every path git or the driver knows it by. */
+function mainCheckouts(ctx: Context): Set<string> {
+  const paths = [physicalPath(ctx.repoRoot), checkoutAt(ctx.repoRoot)?.top, worktreeEntries(ctx)[0]?.dir];
+  return new Set(paths.filter((path): path is string => Boolean(path)));
 }
 
 /**
@@ -355,18 +365,25 @@ export function assertNotMainCheckout(ctx: Context, cwd: string, role: string): 
 }
 
 /**
- * Whether cleanup must leave a lane's directory alone: git has it locked (`--force` once does not
- * pass a lock, and the recursive delete that follows a refusal would), or the path now holds some
- * other repository. Says why when it does.
+ * Why cleanup must leave a physical path alone, or null when it is one of this issue's lanes that
+ * may go. It is never the main checkout, never another issue's, and never one git has locked
+ * (`--force` once does not pass a lock, and a recursive delete would). A directory that is gone
+ * leaves only a registration for git to drop. One that exists must be proven this repository's own
+ * linked worktree: registered, and seen by git from inside as a checkout whose top is the directory
+ * itself and whose common directory is the main checkout's. Where git sees no checkout at all (a
+ * bare repository, a plain directory) nothing is proven, so it is kept.
  */
-function keepsOut(ctx: Context, entry: WorktreeEntry | undefined, dir: string): boolean {
-  if (entry?.locked) {
-    ctx.log(`  leaving ${dir}: git has it locked`);
-    return true;
-  }
-  if (holdsForeignCheckout(ctx, dir)) {
-    ctx.log(`  leaving ${dir}: it holds another repository now, not this one's worktree`);
-    return true;
-  }
-  return false;
+function keepReason(ctx: Context, issue: number, path: string): string | null {
+  if (mainCheckouts(ctx).has(path)) return 'it is the main checkout';
+  if (laneOwner(ctx, path) !== issue) return `it is not a lane of #${issue}`;
+  const entry = worktreeEntries(ctx).find((w) => w.dir === path);
+  if (entry?.locked) return 'git has it locked';
+  if (!existsSync(path)) return null;
+  if (!entry) return 'git has no worktree registered there';
+  const there = checkoutAt(path);
+  if (!there) return 'git sees no checkout there, so nothing proves it is a worktree of this repository';
+  if (there.common !== checkoutAt(ctx.repoRoot)?.common) return 'it holds another repository now, not a worktree of this one';
+  if (mainCheckouts(ctx).has(there.top)) return 'it lies inside the main checkout';
+  if (there.top !== path) return `it lies inside ${there.top}, not a worktree of its own`;
+  return null;
 }
