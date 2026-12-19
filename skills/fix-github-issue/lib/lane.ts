@@ -6,8 +6,8 @@
  * it. The main checkout is never one.
  */
 
-import { existsSync, mkdirSync, rmSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync, mkdirSync, realpathSync, rmSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
 import type { Context } from './context.ts';
 import { CONTROL_FILES } from './control-files.ts';
 import { acquirePidLock } from './pid-lock.ts';
@@ -81,7 +81,7 @@ export function worktreeFor(ctx: Context, issue: number): string {
  * locked: a lock is a person saying the directory is away on purpose.
  */
 function forgetMissingLane(ctx: Context, issue: number, dir: string): void {
-  const stale = worktreeEntries(ctx).find((w) => w.dir === dir);
+  const stale = worktreeEntries(ctx).find((w) => w.dir === physicalPath(dir));
   if (!stale) return;
   if (stale.locked) throw new Error(`worktree for #${issue} is registered and locked at ${dir}, whose directory is gone; unlock or prune it`);
   // A detached HEAD is referenced by the registration alone; dropping it would leave the commit
@@ -101,9 +101,25 @@ function inFreshBase(ctx: Context, sha: string): boolean {
   return fetched && probeGit(ctx.repoRoot, ['merge-base', '--is-ancestor', sha, `${remote}/${baseBranch}`]) !== null;
 }
 
+/**
+ * A path as git records a worktree's: absolute, with every symlink resolved. Git lists a lane cut
+ * under a symlinked root by its real path, so a configured path compared as written misses it, and
+ * with it the lock its registration carries. A tail that does not exist is kept as written under its
+ * nearest existing parent, so a registration whose directory is gone still matches.
+ */
+export function physicalPath(path: string): string {
+  const absolute = resolve(path);
+  try {
+    return realpathSync(absolute);
+  } catch {
+    const parent = dirname(absolute);
+    return parent === absolute ? absolute : join(physicalPath(parent), basename(absolute));
+  }
+}
+
 export type WorktreeEntry = { dir: string; head: string | null; branch: string | null; locked: boolean };
 
-/** Every worktree git has registered, from `git worktree list --porcelain`. */
+/** Every worktree git has registered, from `git worktree list --porcelain`, each by its physical path. */
 export function worktreeEntries(ctx: Context, cwd = ctx.repoRoot): WorktreeEntry[] {
   const entries: WorktreeEntry[] = [];
   for (const entry of sh(ctx, ['git', 'worktree', 'list', '--porcelain'], cwd).split('\n\n')) {
@@ -112,7 +128,7 @@ export function worktreeEntries(ctx: Context, cwd = ctx.repoRoot): WorktreeEntry
     if (!dir) continue;
     const branch = lines.find((line) => line.startsWith('branch refs/heads/'))?.slice('branch refs/heads/'.length) ?? null;
     const head = lines.find((line) => line.startsWith('HEAD '))?.slice('HEAD '.length).trim() ?? null;
-    entries.push({ dir: resolve(dir), head, branch, locked: lines.some((line) => line === 'locked' || line.startsWith('locked ')) });
+    entries.push({ dir: physicalPath(dir), head, branch, locked: lines.some((line) => line === 'locked' || line.startsWith('locked ')) });
   }
   return entries;
 }
@@ -125,10 +141,11 @@ export function worktreeEntries(ctx: Context, cwd = ctx.repoRoot): WorktreeEntry
  * is nobody's: an ambiguous owner is no owner. The main checkout is nobody's.
  */
 export function laneOwner(ctx: Context, dir: string): number | null {
-  const managed = resolve(ctx.repoRoot, ctx.project.worktreeRoot);
+  const managed = physicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot));
+  const path = physicalPath(dir);
   // A worktree root of '..' puts the main checkout among the lanes; it is never one.
-  if (resolve(dir) === resolve(ctx.repoRoot) || !dir.startsWith(`${managed}/`)) return null;
-  const name = dir.slice(managed.length + 1);
+  if (path === physicalPath(ctx.repoRoot) || !path.startsWith(`${managed}/`)) return null;
+  const name = path.slice(managed.length + 1);
   // Only a number written as the issue is written counts: `release-0018` is not #18's.
   const canonical = (digits: string) => (String(Number(digits)) === digits ? Number(digits) : null);
   const named = /^issue-(\d+)(?:-|$)/.exec(name);
@@ -170,7 +187,7 @@ export function checkoutAt(dir: string): { top: string; common: string } | null 
   const proc = Bun.spawnSync(['git', 'rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir'], { cwd: dir, stdout: 'pipe', stderr: 'pipe' });
   if (proc.exitCode !== 0) return null;
   const [top, common] = proc.stdout.toString().trim().split('\n');
-  return top && common ? { top: resolve(top), common: resolve(common) } : null;
+  return top && common ? { top: physicalPath(top), common: physicalPath(common) } : null;
 }
 
 /**
@@ -238,7 +255,7 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
 
 export function removeWorktree(ctx: Context, issue: number): void {
   const dir = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
-  if (existsSync(dir) && !keepsOut(ctx, worktreeEntries(ctx).find((w) => w.dir === dir), dir)) {
+  if (existsSync(dir) && !keepsOut(ctx, worktreeEntries(ctx).find((w) => w.dir === physicalPath(dir)), dir)) {
     try {
       sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
     } catch {
@@ -260,11 +277,11 @@ export function removeWorktree(ctx: Context, issue: number): void {
  * Path substring is not ownership. Nothing outside `worktreeRoot` is ever touched.
  */
 export function removeStrayWorktrees(ctx: Context, issue: number): void {
-  const own = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
+  const own = physicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`));
 
   for (const entry of worktreeEntries(ctx)) {
     const dir = entry.dir;
-    if (dir === ctx.repoRoot || dir === own) continue;
+    if (dir === physicalPath(ctx.repoRoot) || dir === own) continue;
     if (!isLaneOf(ctx, dir, issue)) continue;
     if (keepsOut(ctx, entry, dir)) continue;
     ctx.log(`  removing scratch worktree left by an agent: ${dir}`);

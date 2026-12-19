@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
@@ -410,6 +410,22 @@ describe('placement finds the work a dead coder left, and ignores what already l
     io.comment(17, BOT, codedComment('run-1', { branch: 'fix/seventeen-17', sha: coded, gated: coded, touches: [], maker: 'openai' }, 'h'));
     io.comment(17, BOT, codedComment('run-1', { branch: 'fix/seventeen-17', sha: merged, gated: coded, touches: [], maker: 'openai' }, 'h'));
     expect(placeWork(context(io, 'unused'), issue(17), lane(170), () => {})).toMatchObject({ kind: 'prove', sha: merged, coded: { gated: coded } });
+  });
+});
+
+describe("cleanup deletes a directory only once it is proven the issue's own worktree", () => {
+  it('leaves a locked lane under a symlinked worktree root, which git lists by its real path', () => {
+    const real = join(scratch, 'real-lanes');
+    mkdirSync(real, { recursive: true });
+    symlinkSync(real, join(scratch, 'linked-lanes'));
+    const dir = join(scratch, 'linked-lanes', 'issue-76');
+    git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
+    git(repo, 'worktree', 'lock', dir);
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(76)]), 'unused');
+    ctx.project = { ...PROJECT, worktreeRoot: '../linked-lanes' };
+    removeWorktree(ctx, 76);
+    expect(existsSync(join(real, 'issue-76', 'a.txt'))).toBe(true);
+    git(repo, 'worktree', 'unlock', dir);
   });
 });
 

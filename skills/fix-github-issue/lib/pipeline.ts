@@ -23,7 +23,7 @@ import { assertDistinctMakers, type Seat, seatLabel, seatMaker } from './engines
 import { followBase } from './follow-base.ts';
 import { attemptCount, ceilingFor, closeIssue, type DlqPhase, ensureLabel, parkIssue, recordAttempt, recordCodedBy, recordReview, reviewCount, sendToDlq } from './labels.ts';
 import { clearSizeLabels, weighHold } from './panel.ts';
-import { checkoutAt, dirtyPaths, inFlight, isLaneOf, keepUnfetchedTip, probeGit, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeEntries, worktreeFor } from './lane.ts';
+import { checkoutAt, dirtyPaths, inFlight, isLaneOf, keepUnfetchedTip, physicalPath, probeGit, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeEntries, worktreeFor } from './lane.ts';
 import { finishDespiteStop, isFinishing, isStopping, mutate, RunStopping, sh, stoppableSleep, yieldToStop } from './shell.ts';
 import { boundaryWaived } from './land.ts';
 import { behindBase, behindBeyondNoise, fetchBase, MAX_BASE_REFRESHES, matchesPath, staleAgainstBase } from './staleness.ts';
@@ -347,8 +347,8 @@ function switchLane(ctx: Context, cwd: string, issue: number, branch: string): v
  * issue's claim, taken before placement, keeps other runs out of its lanes.
  */
 function releaseBranch(ctx: Context, cwd: string, issue: number, branch: string): void {
-  const here = resolve(cwd);
-  const busy = new Set([...inFlight.values()].map((lane) => resolve(lane.dir)));
+  const here = physicalPath(cwd);
+  const busy = new Set([...inFlight.values()].map((lane) => physicalPath(lane.dir)));
   const ours = checkoutAt(cwd)?.common;
   for (const holder of worktreeEntries(ctx, cwd)) {
     if (holder.branch !== branch || holder.dir === here) continue;
