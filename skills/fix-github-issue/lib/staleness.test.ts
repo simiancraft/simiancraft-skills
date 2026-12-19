@@ -253,6 +253,29 @@ describe('behindBeyondNoise: what a landing must catch up on', () => {
     git(other, 'push', '-q', 'origin', 'development');
     expect(behindBeyondNoise(withArtifacts(ctx), lane, fetchBase(ctx, lane))).toEqual(['src/shared.ts']);
   });
+
+  it('keeps a release artifact the base added that an import of the work would resolve to after the merge', () => {
+    const { ctx, lane, other } = repository();
+    mkdirSync(join(other, 'src/config'), { recursive: true });
+    landUpstream(other, 'src/config/index.ts', 'export const config = 1;\n');
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    writeFileSync(join(lane, 'src/feature.ts'), "import { config } from './config';\nexport const feature = config;\n");
+    git(lane, 'commit', '-q', '-am', 'read the config');
+    landUpstream(other, 'src/config.ts', 'export const config = 2;\n');
+    (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = ['src/config.ts'];
+    // Before the merge './config' reaches src/config/index.ts; after it, the new src/config.ts comes first.
+    expect(behindBeyondNoise(ctx, lane, fetchBase(ctx, lane))).toEqual(['src/config.ts']);
+  });
+
+  it('drops a release artifact the base added that no import of the work would resolve to', () => {
+    const { ctx, lane, other } = repository();
+    mkdirSync(join(other, 'src/shared'), { recursive: true });
+    landUpstream(other, 'src/shared/index.ts', 'export const shared = 2;\n');
+    (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = ['src/shared/'];
+    // './shared' reaches src/shared.ts, which the resolver tries before src/shared/index.ts.
+    expect(behindBeyondNoise(ctx, lane, fetchBase(ctx, lane))).toEqual([]);
+  });
 });
 
 describe('importClosure: TypeScript import specifiers', () => {

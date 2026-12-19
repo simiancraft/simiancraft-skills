@@ -38,8 +38,11 @@ const TYPESCRIPT_TWINS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ['.cjs', ['.cts']],
 ];
 
-/** Resolves an import specifier to a repository-relative file, or null when it leaves the tree. */
-export function resolveSpecifier(ctx: Pick<Context, 'project'>, cwd: string, fromFile: string, specifier: string): string | null {
+/**
+ * The repository-relative paths an import specifier can name, in the order resolution tries them;
+ * empty for a bare package, which leaves the tree.
+ */
+function resolutionCandidates(ctx: Pick<Context, 'project'>, fromFile: string, specifier: string): string[] {
   let base: string | undefined;
   // Longest prefix wins, so a project declaring both `~/` and `~/components/` resolves the more
   // specific one rather than whichever happens to be listed first.
@@ -50,22 +53,39 @@ export function resolveSpecifier(ctx: Pick<Context, 'project'>, cwd: string, fro
     }
   }
   if (base === undefined && specifier.startsWith('.')) base = join(dirname(fromFile), specifier);
-  if (base === undefined) return null; // a bare package; dependency changes are caught by the lockfile above
+  if (base === undefined) return []; // a bare package; dependency changes are caught by the lockfile above
 
   const stem = base;
   const twins = TYPESCRIPT_TWINS.flatMap(([emitted, sources]) =>
     stem.endsWith(emitted) ? sources.map((source) => `${stem.slice(0, -emitted.length)}${source}`) : [],
   );
-  for (const candidate of [
+  return [
     stem,
     ...ctx.project.sourceExtensions.map((ext) => `${stem}${ext}`),
     ...ctx.project.sourceExtensions.map((ext) => join(stem, `index${ext}`)),
     ...twins,
-  ]) {
-    const abs = join(cwd, candidate);
-    if (existsSync(abs) && statSync(abs).isFile()) return candidate;
-  }
-  return null;
+  ];
+}
+
+const isFileIn = (cwd: string, file: string): boolean => {
+  const abs = join(cwd, file);
+  return existsSync(abs) && statSync(abs).isFile();
+};
+
+/** Resolves an import specifier to a repository-relative file, or null when it leaves the tree. */
+export function resolveSpecifier(ctx: Pick<Context, 'project'>, cwd: string, fromFile: string, specifier: string): string | null {
+  return resolutionCandidates(ctx, fromFile, specifier).find((candidate) => isFileIn(cwd, candidate)) ?? null;
+}
+
+/**
+ * The specifiers a source file imports. `import\s*\(` comes before `import` in the alternation, so
+ * dynamic imports with a literal specifier are followed too; string-built paths remain invisible,
+ * as documented.
+ */
+function importSpecifiers(cwd: string, file: string): string[] {
+  const abs = join(cwd, file);
+  if (!existsSync(abs)) return [];
+  return [...readFileSync(abs, 'utf8').matchAll(/(?:from|import\s*\(|import|require\()\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
 }
 
 /**
@@ -84,17 +104,35 @@ export function importClosure(ctx: Pick<Context, 'project'>, cwd: string, entrie
     seen.add(file);
     if (!ctx.project.sourceExtensions.some((ext) => file.endsWith(ext))) continue;
 
-    const abs = join(cwd, file);
-    if (!existsSync(abs)) continue;
-
-    // `import\s*\(` before `import` in the alternation, so dynamic imports with a literal
-    // specifier are followed too; string-built paths remain invisible, as documented.
-    for (const match of readFileSync(abs, 'utf8').matchAll(/(?:from|import\s*\(|import|require\()\s*['"]([^'"]+)['"]/g)) {
-      const resolved = resolveSpecifier(ctx, cwd, file, match[1]);
+    for (const specifier of importSpecifiers(cwd, file)) {
+      const resolved = resolveSpecifier(ctx, cwd, file, specifier);
       if (resolved && !seen.has(resolved)) queue.push(resolved);
     }
   }
   return seen;
+}
+
+/**
+ * The files among `arrivals`, absent from this tree, that an import in `closure` would resolve to
+ * once they arrive: a candidate the resolver tries before the file the import reaches today, or any
+ * candidate of an import that reaches nothing today. A file the base adds can take over an import
+ * the change never edited (`./config` reaching a new `config.ts` ahead of `config/index.ts`), and
+ * no closure of the tree before the merge contains it.
+ */
+function shadowingArrivals(ctx: Pick<Context, 'project'>, cwd: string, closure: Set<string>, arrivals: string[]): string[] {
+  const pending = new Set(arrivals.filter((file) => !closure.has(file)));
+  if (pending.size === 0) return [];
+  const found = new Set<string>();
+  for (const file of closure) {
+    if (!ctx.project.sourceExtensions.some((ext) => file.endsWith(ext))) continue;
+    for (const specifier of importSpecifiers(cwd, file)) {
+      for (const candidate of resolutionCandidates(ctx, file, specifier)) {
+        if (isFileIn(cwd, candidate)) break; // what the import reaches today; later candidates never win
+        if (pending.has(candidate)) found.add(candidate);
+      }
+    }
+  }
+  return [...found];
 }
 
 /** A repository's package.json at `rev`, parsed; null where it is absent or is not a JSON object. */
@@ -170,9 +208,10 @@ export function behindBase(ctx: Context, cwd: string, baseSha?: string): string[
  * What a landing has to catch up on: `behindBase` less the files `releaseArtifacts` names, which the
  * adopter declares the release machinery alone writes. A base that moved only there needs no
  * catch-up before the merge: the merge brings them in, and catching up would only push a head whose
- * CI starts over. Two cases keep the catch-up: a release file this work's import closure reaches
- * (the change reads it, so it must be checked with the new contents), and a version-only
- * package.json bump, which code can read and which no adopter declared as noise.
+ * CI starts over. Three cases keep the catch-up: a release file this work's import closure reaches
+ * (the change reads it, so it must be checked with the new contents), a release file the base adds
+ * that an import in that closure would resolve to after the merge, and a version-only package.json
+ * bump, which code can read and which no adopter declared as noise.
  */
 export function behindBeyondNoise(ctx: Context, cwd: string, baseSha: string): string[] {
   const behind = behindBase(ctx, cwd, baseSha);
@@ -183,7 +222,10 @@ export function behindBeyondNoise(ctx: Context, cwd: string, baseSha: string): s
   const mine = diffPaths(ctx, cwd, [`${baseSha}...HEAD`]);
   const closure = importClosure(ctx, cwd, mine);
   if (closure.size > CLOSURE_CAP) return behind;
-  return behind.filter((file) => !artifact(file) || closure.has(file));
+  // The closure is this tree's; an artifact the base adds can take over one of its imports once
+  // merged, and skipping the catch-up would skip the merged-tree check that would see it.
+  const shadowing = new Set(shadowingArrivals(ctx, cwd, closure, behind.filter(artifact)));
+  return behind.filter((file) => !artifact(file) || closure.has(file) || shadowing.has(file));
 }
 
 /**
