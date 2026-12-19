@@ -2,8 +2,8 @@ import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Context } from './context.ts';
-import type { Issue } from './pipeline.ts';
-import { claimHolder, findStranded, judgeLane, parkForInspection } from './resume.ts';
+import type { Issue, WorkerResult } from './pipeline.ts';
+import { claimHolder, findStranded, judgeLane, parkForInspection, resumeStranded } from './resume.ts';
 import { RunStopping } from './shell.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 
@@ -152,5 +152,95 @@ describe('findStranded', () => {
     const { found, labels } = run(false);
     expect(found).toEqual([]);
     expect(labels).toContain('loop/dlq: work');
+  });
+
+  const ghOpen = (also?: (args: string[]) => { exitCode: number; stdout: Buffer; stderr: Buffer } | null) => {
+    const original = Bun.spawnSync;
+    return spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      const answer = also?.(args);
+      if (answer) return answer;
+      if (args[0] === 'gh') return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
+      return original(args, opts as any);
+    }) as typeof Bun.spawnSync);
+  };
+  const strandedContext = (io: FakeTracker, logs: string[] = []) =>
+    ({ ...ctx(), io, runId: 'this-run', botLogin: 'bot', dryRun: false, knobs: { maxReviewRounds: 3 }, log: (m: string) => logs.push(m), step: () => {} }) as unknown as Context;
+  const issueOf = (n: number) => ({ number: n, title: 't', createdAt: '', labels: [] }) as Issue;
+
+  it('parks a lane listed twice once: two registrations resolving to one directory are one lane', () => {
+    const io = new FakeTracker('bot', [fakeIssue(26)]);
+    const dir = lane(26);
+    const original = Bun.spawnSync;
+    const spy = ghOpen((args) => {
+      if (args[0] !== 'git' || args[1] !== 'worktree' || args[2] !== 'list') return null;
+      const real = original(args, { cwd: repo, stdout: 'pipe', stderr: 'pipe' });
+      const listed = real.stdout.toString().trim();
+      const block = listed.split('\n\n').find((b) => b.startsWith(`worktree ${dir}`)) ?? '';
+      return { exitCode: 0, stdout: Buffer.from(`${listed}\n\n${block}\n`), stderr: Buffer.from('') };
+    });
+    try {
+      findStranded(strandedContext(io), [issueOf(26)], []);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(io.view(26)?.comments.length).toBe(1);
+  });
+
+  it('neither resumes nor parks a lane whose directory is gone', () => {
+    const io = new FakeTracker('bot', [fakeIssue(27)]);
+    rmSync(lane(27), { recursive: true, force: true });
+    const spy = ghOpen();
+    try {
+      expect(findStranded(strandedContext(io), [issueOf(27)], [])).toEqual([]);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(io.view(27)?.labels.map((l) => l.name) ?? []).not.toContain('loop/dlq: work');
+  });
+
+  it('reads protection again when it comes to resume a lane, and claims nothing for one locked since', async () => {
+    const io = new FakeTracker('bot', [fakeIssue(28)]);
+    const dir = lane(28);
+    git(repo, 'worktree', 'lock', dir);
+    const logs: string[] = [];
+    const result = { issue: 28, verdict: 'fixed', reason: 'done', pr: 1, branch: 'fix/resume-28' } as WorkerResult;
+    try {
+      await resumeStranded(strandedContext(io, logs), [{ issue: issueOf(28), cwd: dir, result }], 1, 3);
+    } finally {
+      git(repo, 'worktree', 'unlock', dir);
+    }
+    expect(logs.join('\n')).toContain('not resuming: its lane is gone, locked');
+    expect(io.view(28)?.comments.length ?? 0).toBe(0);
+  });
+
+  it('claims nothing to resume a lane whose directory has gone since discovery', async () => {
+    const io = new FakeTracker('bot', [fakeIssue(29)]);
+    const dir = lane(29);
+    rmSync(dir, { recursive: true, force: true });
+    const logs: string[] = [];
+    const result = { issue: 29, verdict: 'fixed', reason: 'done', pr: 1, branch: 'fix/resume-29' } as WorkerResult;
+    await resumeStranded(strandedContext(io, logs), [{ issue: issueOf(29), cwd: dir, result }], 1, 3);
+    expect(logs.join('\n')).toContain('not resuming: its lane is gone');
+    expect(io.view(29)?.comments.length ?? 0).toBe(0);
+  });
+
+  it('neither resumes nor parks a lane git has locked: a person holds it', () => {
+    const io = new FakeTracker('bot', [fakeIssue(23)]);
+    const context = { ...ctx(), io, runId: 'this-run', botLogin: 'bot', dryRun: false, knobs: { maxReviewRounds: 3 }, log: () => {} } as unknown as Context;
+    lane(23);
+    const dir = join(repo, 'wt', 'issue-23');
+    git(repo, 'worktree', 'lock', dir);
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (args[0] === 'gh') return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
+      return original(args, opts as any);
+    }) as typeof Bun.spawnSync);
+    try {
+      expect(findStranded(context, [{ number: 23, title: 't', createdAt: '', labels: [] } as Issue], [])).toEqual([]);
+      expect(io.view(23)?.labels.map((l) => l.name) ?? []).not.toContain('loop/dlq: work');
+    } finally {
+      spy.mockRestore();
+      git(repo, 'worktree', 'unlock', dir);
+    }
   });
 });

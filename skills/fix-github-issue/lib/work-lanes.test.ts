@@ -1,7 +1,7 @@
-import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { decidingCommand, gateText, runProve } from '../../prove-github-issue/lib/prove.ts';
@@ -9,7 +9,7 @@ import { agentCapMs } from './agent.ts';
 import { ENGINES } from './engines.ts';
 import { ciCommandFault, type ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
-import { inFlight, laneOwner, removeStrayWorktrees, removeWorktree, worktreeAtPullRequest, worktreeFor } from './lane.ts';
+import { canonicalPath, checkoutAt, inFlight, keepsOut, laneOwner, nestedCheckout, removeStrayWorktrees, removeWorktree, worktreeAtPullRequest, worktreeFor } from './lane.ts';
 import { placeWork } from './pipeline.ts';
 import { codedComment, coderMakers, latestStep, provenanceRefusal, unprovedComment } from './work-markers.ts';
 
@@ -209,6 +209,34 @@ describe('placement finds the work a dead coder left, and ignores what already l
     expect(git(dir, 'rev-parse', 'HEAD')).toBe(sha);
   });
 
+  it('does not detach a locked worktree moved by hand onto a stale lane registration holding the branch', () => {
+    const before = join(repo, 'wt', 'issue-106-before');
+    const away = join(repo, 'wt', 'away-106');
+    const locked = join(repo, 'wt', 'locked-106');
+    git(repo, 'worktree', 'add', '-q', '--detach', before, 'origin/main');
+    code(before, 'fix/x-106');
+    renameSync(before, away);
+    git(repo, 'worktree', 'add', '-q', '-f', locked, 'fix/x-106');
+    git(repo, 'worktree', 'lock', locked);
+    renameSync(locked, before);
+    try {
+      expect(() => placeWork(context(new FakeTracker(BOT, [fakeIssue(106)]), 'unused'), issue(106), lane(1060), () => {})).toThrow('not an abandoned lane');
+      expect(git(before, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/x-106');
+    } finally {
+      renameSync(before, locked);
+      git(repo, 'worktree', 'unlock', locked);
+    }
+  });
+
+  it("does not detach a person's worktree nested below the root, even one whose path names the issue", () => {
+    const nested = join(repo, 'wt', 'people', 'work-108');
+    mkdirSync(dirname(nested), { recursive: true });
+    git(repo, 'worktree', 'add', '-q', '--detach', nested, 'origin/main');
+    code(nested, 'fix/x-108');
+    expect(() => placeWork(context(new FakeTracker(BOT, [fakeIssue(108)]), 'unused'), issue(108), lane(1080), () => {})).toThrow('not an abandoned lane');
+    expect(git(nested, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/x-108');
+  });
+
   it('keeps a commit the dead lane never pushed under a rescue ref before the branch is reset', () => {
     const dir = lane(61);
     code(dir, 'fix/sixtyone-61');
@@ -309,6 +337,244 @@ describe('placement finds the work a dead coder left, and ignores what already l
       expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-74/${detached.slice(0, 12)}`)).toBe(detached);
     } finally {
       git(repo, 'fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main');
+    }
+  });
+
+  it("refuses to hand out an issue's own lane while git has it locked", () => {
+    const dir = lane(75);
+    git(repo, 'worktree', 'lock', dir);
+    try {
+      expect(() => worktreeFor(context(new FakeTracker(BOT, [fakeIssue(75)]), 'unused'), 75)).toThrow('locked');
+      expect(() => worktreeAtPullRequest(context(new FakeTracker(BOT, [fakeIssue(75)]), 'unused'), 75, 'fix/x-75')).toThrow('locked');
+      expect(existsSync(dir)).toBe(true);
+    } finally {
+      git(repo, 'worktree', 'unlock', dir);
+    }
+  });
+
+  it('keeps a path any of its registrations locks, even when an unlocked one is listed first', () => {
+    const dir = lane(87);
+    const at = canonicalPath(dir);
+    const entry = (locked: boolean) => ({ dir: at, head: null, branch: null, locked });
+    expect(keepsOut(context(new FakeTracker(BOT), 'unused'), dir, [entry(false), entry(true)])).toBe(true);
+    expect(keepsOut(context(new FakeTracker(BOT), 'unused'), dir, [entry(false)])).toBe(false);
+  });
+
+  it('sees the lock through a worktree root reached by a symlink', () => {
+    const dir = lane(77);
+    git(repo, 'worktree', 'lock', dir);
+    const link = join(repo, 'wt-link');
+    if (!existsSync(link)) symlinkSync(join(repo, 'wt'), link);
+    const linked = Object.assign(context(new FakeTracker(BOT, [fakeIssue(77)]), 'unused'), { project: { ...PROJECT, worktreeRoot: 'wt-link' } });
+    try {
+      expect(() => worktreeFor(linked, 77)).toThrow('locked');
+      expect(() => worktreeAtPullRequest(linked, 77, 'fix/x-77')).toThrow('locked');
+      removeWorktree(linked, 77);
+      expect(existsSync(dir)).toBe(true);
+    } finally {
+      git(repo, 'worktree', 'unlock', dir);
+    }
+  });
+
+  it("refuses an issue's own lane path when it now holds another repository, and pushes nothing from it", () => {
+    const dir = lane(93);
+    rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir);
+    git(dir, 'init', '-q', '-b', 'fix/x-93');
+    git(dir, 'commit', '-q', '--allow-empty', '-m', 'someone else');
+    git(dir, 'remote', 'add', 'origin', git(repo, 'remote', 'get-url', 'origin'));
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(93)]), 'unused');
+    expect(() => worktreeFor(ctx, 93)).toThrow('not verifiably');
+    expect(() => worktreeAtPullRequest(ctx, 93, 'fix/x-93')).toThrow('not verifiably');
+    expect(git(repo, 'ls-remote', '--heads', 'origin', 'refs/heads/fix/x-93')).toBe('');
+  });
+
+  it('leaves a scratch lane that holds a worktree git has locked, which removing it would delete', () => {
+    const dir = join(repo, 'wt', 'issue-79-before');
+    const inner = join(dir, 'held');
+    git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
+    git(repo, 'worktree', 'add', '-q', '--detach', inner, 'origin/main');
+    git(repo, 'worktree', 'lock', inner);
+    try {
+      removeStrayWorktrees(context(new FakeTracker(BOT, [fakeIssue(79)]), 'unused'), 79);
+      expect(existsSync(join(inner, 'a.txt'))).toBe(true);
+    } finally {
+      git(repo, 'worktree', 'unlock', inner);
+    }
+  });
+
+  it("refuses an issue's lane path that is a link, and removes nothing through it", () => {
+    const target = lane(97);
+    const link = join(repo, 'wt', 'issue-96');
+    rmSync(link, { recursive: true, force: true });
+    symlinkSync(target, link);
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(96)]), 'unused');
+    expect(() => worktreeFor(ctx, 96)).toThrow('a link');
+    expect(removeWorktree(ctx, 96)).toBe(0);
+    expect(existsSync(join(target, 'a.txt'))).toBe(true);
+  });
+
+  it('does not replace a lane for its pull request when the lane holds a locked worktree, ignored or not', () => {
+    const dir = lane(101);
+    const inner = join(dir, 'held-101');
+    // Ignored, so the lane reads clean and reaches the replacement.
+    writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'held-101/\n', { flag: 'a' });
+    git(repo, 'worktree', 'add', '-q', '--detach', inner, 'origin/main');
+    git(repo, 'worktree', 'lock', inner);
+    try {
+      const ctx = context(new FakeTracker(BOT, [fakeIssue(101)]), 'unused');
+      expect(() => worktreeAtPullRequest(ctx, 101, 'main')).toThrow();
+      expect(existsSync(join(inner, 'a.txt'))).toBe(true);
+    } finally {
+      git(repo, 'worktree', 'unlock', inner);
+    }
+  });
+
+  it('refuses a worktree moved into a lane by hand, which keeps the registration and lock of where it was', () => {
+    const from = join(repo, 'wt', 'moved-102');
+    const dir = join(repo, 'wt', 'issue-102');
+    git(repo, 'worktree', 'add', '-q', '--detach', from, 'origin/main');
+    git(repo, 'worktree', 'lock', from);
+    renameSync(from, dir);
+    try {
+      const ctx = context(new FakeTracker(BOT, [fakeIssue(102)]), 'unused');
+      expect(() => worktreeFor(ctx, 102)).toThrow('not verifiably');
+      expect(existsSync(join(dir, 'a.txt'))).toBe(true);
+    } finally {
+      renameSync(dir, from);
+      git(repo, 'worktree', 'unlock', from);
+    }
+  });
+
+  it("removes no worktree nested inside a lane, where a person's uncommitted work may be", () => {
+    const dir = lane(103);
+    const inner = join(dir, 'personal-103');
+    writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'personal-103/\n', { flag: 'a' });
+    git(repo, 'worktree', 'add', '-q', '--detach', inner, 'origin/main');
+    writeFileSync(join(inner, 'draft.txt'), 'not committed\n');
+    removeWorktree(context(new FakeTracker(BOT, [fakeIssue(103)]), 'unused'), 103);
+    expect(existsSync(join(inner, 'draft.txt'))).toBe(true);
+  });
+
+  it("refuses a lane whose .git points at the main checkout's git dir, sharing its HEAD and index", () => {
+    const dir = join(repo, 'wt', 'issue-104');
+    rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir, { recursive: true });
+    for (const file of git(repo, 'ls-files').split('\n')) {
+      mkdirSync(dirname(join(dir, file)), { recursive: true });
+      writeFileSync(join(dir, file), readFileSync(join(repo, file)));
+    }
+    writeFileSync(join(dir, '.git'), `gitdir: ${git(repo, 'rev-parse', '--path-format=absolute', '--git-dir')}\n`);
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(104)]), 'unused');
+    try {
+      expect(() => worktreeFor(ctx, 104)).toThrow('not verifiably');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('does not remove a lane holding a locked worktree moved into it by hand, registered elsewhere', () => {
+    const dir = lane(107);
+    const from = join(repo, 'wt', 'personal-107');
+    const into = join(dir, 'hidden-107', 'personal');
+    writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'hidden-107/\n', { flag: 'a' });
+    git(repo, 'worktree', 'add', '-q', '--detach', from, 'origin/main');
+    git(repo, 'worktree', 'lock', from);
+    writeFileSync(join(from, 'draft.txt'), 'not committed\n');
+    mkdirSync(dirname(into), { recursive: true });
+    renameSync(from, into);
+    try {
+      removeWorktree(context(new FakeTracker(BOT, [fakeIssue(107)]), 'unused'), 107);
+      expect(existsSync(join(into, 'draft.txt'))).toBe(true);
+    } finally {
+      renameSync(into, from);
+      git(repo, 'worktree', 'unlock', from);
+    }
+  });
+
+  it('does not remove a lane holding a locked worktree registered inside it, even with its .git file lost', () => {
+    const dir = lane(109);
+    const inner = join(dir, 'held-109');
+    writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'held-109/\n', { flag: 'a' });
+    git(repo, 'worktree', 'add', '-q', '--detach', inner, 'origin/main');
+    git(repo, 'worktree', 'lock', inner);
+    const link = readFileSync(join(inner, '.git'));
+    rmSync(join(inner, '.git'));
+    writeFileSync(join(inner, 'draft.txt'), 'not committed\n');
+    try {
+      removeWorktree(context(new FakeTracker(BOT, [fakeIssue(109)]), 'unused'), 109);
+      expect(existsSync(join(inner, 'draft.txt'))).toBe(true);
+    } finally {
+      writeFileSync(join(inner, '.git'), link);
+      git(repo, 'worktree', 'unlock', inner);
+    }
+  });
+
+  it('canonicalizes a directory removed by another lane mid-read, as one that was never there', () => {
+    const dir = lane(111);
+    const vanishing = (path: string) => {
+      // Another lane removes the directory after it was seen, before it is resolved.
+      if (path === dir) throw Object.assign(new Error(`ENOENT: ${path}`), { code: 'ENOENT' });
+      return realpathSync(path);
+    };
+    expect(canonicalPath(dir, vanishing)).toBe(join(realpathSync(dirname(dir)), 'issue-111'));
+  });
+
+  it('finds no checkout, rather than failing, where a file stands at the path git is run from', () => {
+    const file = join(repo, 'wt', 'issue-112');
+    writeFileSync(file, 'not a directory\n');
+    try {
+      expect(checkoutAt(file)).toBeNull();
+    } finally {
+      rmSync(file);
+    }
+  });
+
+  it('keeps out a lane path that is a dangling link', () => {
+    const dir = join(repo, 'wt', 'issue-113');
+    symlinkSync(join(scratch, 'gone-113'), dir);
+    try {
+      expect(keepsOut(context(new FakeTracker(BOT, [fakeIssue(113)]), 'unused'), dir)).toBe(true);
+    } finally {
+      rmSync(dir);
+    }
+  });
+
+  it('reads a lane it cannot list as holding a checkout, rather than failing the pass', () => {
+    const dir = mkdtempSync(join(scratch, 'unreadable-'));
+    chmodSync(dir, 0o000);
+    try {
+      expect(nestedCheckout(dir)).toBe(dir);
+    } finally {
+      chmodSync(dir, 0o755);
+    }
+  });
+
+  it('leaves a scratch lane git refuses to remove, rather than deleting it by hand', () => {
+    const dir = join(repo, 'wt', 'issue-78-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (args[0] === 'git' && args[1] === 'worktree' && args[2] === 'remove') return { exitCode: 128, stdout: Buffer.from(''), stderr: Buffer.from('fatal: cannot remove a locked working tree') };
+      return original(args, opts as any);
+    }) as typeof Bun.spawnSync);
+    try {
+      removeStrayWorktrees(context(new FakeTracker(BOT, [fakeIssue(78)]), 'unused'), 78);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(existsSync(dir)).toBe(true);
+  });
+
+  it("leaves an issue's scratch lane that another issue has in flight when cleaning up", () => {
+    const dir = join(repo, 'wt', 'issue-76-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
+    inFlight.set(98, { dir, busy: true });
+    try {
+      removeStrayWorktrees(context(new FakeTracker(BOT, [fakeIssue(76)]), 'unused'), 76);
+      expect(existsSync(dir)).toBe(true);
+    } finally {
+      inFlight.delete(98);
     }
   });
 

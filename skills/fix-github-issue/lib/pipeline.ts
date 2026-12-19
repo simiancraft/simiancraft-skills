@@ -23,7 +23,7 @@ import { assertDistinctMakers, type Seat, seatLabel, seatMaker } from './engines
 import { followBase } from './follow-base.ts';
 import { attemptCount, ceilingFor, closeIssue, type DlqPhase, ensureLabel, parkIssue, recordAttempt, recordCodedBy, recordReview, reviewCount, sendToDlq } from './labels.ts';
 import { clearSizeLabels, weighHold } from './panel.ts';
-import { checkoutAt, dirtyPaths, inFlight, isLaneOf, keepUnfetchedTip, probeGit, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeEntries, worktreeFor } from './lane.ts';
+import { canonicalPath, checkoutAt, dirtyPaths, inFlight, isLaneOf, keepsOut, keepUnfetchedTip, probeGit, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeEntries, worktreeFor } from './lane.ts';
 import { finishDespiteStop, isFinishing, isStopping, mutate, RunStopping, sh, stoppableSleep, yieldToStop } from './shell.ts';
 import { boundaryWaived } from './land.ts';
 import { behindBase, behindBeyondNoise, fetchBase, MAX_BASE_REFRESHES, matchesPath, staleAgainstBase } from './staleness.ts';
@@ -340,22 +340,23 @@ function switchLane(ctx: Context, cwd: string, issue: number, branch: string): v
  * Settles every other worktree that holds the branch, whatever git is installed: 2.44 and later
  * refuse `checkout -B` onto a branch checked out elsewhere, and earlier git allows it, leaving two
  * worktrees on one branch. A holder is released only on evidence that it is an abandoned lane of
- * this issue: its lane by the rule cleanup uses (`laneOwner`), not locked by git, not in
+ * this issue: its lane by the rule cleanup uses (`laneOwner`), not locked under any registration, not in
  * flight in this run, and either gone or still this repository's worktree on the branch. A live one
  * is detached where it stands, its files untouched; a registration whose directory is gone is
  * removed. Any other holder is refused, naming where it is, and cleanup leaves it alone too. The
  * issue's claim, taken before placement, keeps other runs out of its lanes.
  */
 function releaseBranch(ctx: Context, cwd: string, issue: number, branch: string): void {
-  const here = resolve(cwd);
-  const busy = new Set([...inFlight.values()].map((lane) => resolve(lane.dir)));
+  const here = canonicalPath(cwd);
+  const busy = new Set([...inFlight.values()].map((lane) => canonicalPath(lane.dir)));
   const ours = checkoutAt(cwd)?.common;
-  for (const holder of worktreeEntries(ctx, cwd)) {
+  const entries = worktreeEntries(ctx, cwd);
+  for (const holder of entries) {
     if (holder.branch !== branch || holder.dir === here) continue;
     const gone = !existsSync(holder.dir);
     const there = checkoutAt(holder.dir);
     const intact = there?.top === holder.dir && there.common === ours && probeGit(holder.dir, ['symbolic-ref', '-q', 'HEAD']) === `refs/heads/${branch}`;
-    const abandoned = isLaneOf(ctx, holder.dir, issue) && !holder.locked && !busy.has(holder.dir) && (gone || intact);
+    const abandoned = isLaneOf(ctx, holder.dir, issue) && !keepsOut(ctx, holder.dir, entries) && !busy.has(holder.dir) && (gone || intact);
     if (!abandoned) throw new Error(`${branch} is checked out at ${holder.dir}, which is not an abandoned lane of #${issue}; inspect or remove it`);
     if (gone) {
       sh(ctx, ['git', 'worktree', 'remove', '--force', holder.dir], cwd);
@@ -1268,14 +1269,39 @@ async function land(
     // The person watching the main checkout sees the fix land, when the config asks for that.
     followBase(ctx, paths);
 
-    // Read the branch name while the worktree still exists, then drop it. This is the one removal
-    // that keeps nothing back: the change is merged, so the base holds every commit the lane had.
-    const branch = sh(ctx, ['git', 'rev-parse', '--abbrev-ref', 'HEAD'], cwd);
+    // The change is merged, so the base holds every commit the lane had; the lane goes unless
+    // something in it is kept (a lock, a nested checkout).
     removeWorktree(ctx, issue.number);
+    // The base as it stands after the merge, so the merged commits read as published: a lane kept
+    // above is then never taken for unpublished work and pushed back to the branch deleted below.
+    // Without that read the merged branch stays on the remote, which loses nothing.
+    let baseRead = true;
     try {
-      sh(ctx, ['git', 'push', ctx.project.remote, '--delete', branch]);
+      sh(ctx, ['git', 'fetch', ctx.project.remote, ctx.project.baseBranch]);
     } catch {
-      say(`merged branch ${branch} was already deleted`);
+      baseRead = false;
+      say(`could not fetch ${ctx.project.baseBranch} after the merge; leaving the merged branch on the remote`);
+    }
+    // The remote branch deleted is the pull request's own head, and only while it still holds the
+    // commit that merged: never a name read from a checkout, and never work pushed after the merge.
+    // A lane kept above keeps its local branch, so nothing is lost when the merged remote copy goes.
+    // A fork's head lives in the fork: a same-named branch here is not it, so nothing is deleted.
+    // Optional cleanup: a failed read leaves the merged branch where it is, and the issue still closes.
+    let head = '';
+    if (baseRead) {
+      try {
+        head = sh(ctx, ['gh', 'pr', 'view', String(pr), '--json', 'headRefName,isCrossRepository', '--jq', 'select(.isCrossRepository | not) | .headRefName']);
+      } catch {
+        say(`could not read PR #${pr}'s head after the merge; leaving the merged branch on the remote`);
+      }
+    }
+    if (head) {
+      try {
+        // Fully qualified, so a tag of the same name is never what goes.
+        sh(ctx, ['git', 'push', `--force-with-lease=refs/heads/${head}:${landingSha}`, ctx.project.remote, '--delete', `refs/heads/${head}`]);
+      } catch {
+        say(`merged branch ${head} was already deleted, or has moved since the merge`);
+      }
     }
     // Read once more before the close. The merge has landed either way; a refusal here parks the
     // issue with the merge named, so a person sees a closed pull request against an open issue.
@@ -1751,14 +1777,18 @@ function openPullFor(ctx: Context, issue: number): number | undefined {
  * and for a person to look at. A lane that cannot be pushed is kept instead, since removing it
  * would be the only irreversible act here.
  */
-export function retireLane(ctx: Context, issue: number, say: (message: string) => void): void {
-  if (preserveLaneWork(ctx, issue, say)) removeWorktree(ctx, issue);
+/** How many lanes were removed, the primary and its scratch siblings; none when the lane is kept. */
+export function retireLane(ctx: Context, issue: number, say: (message: string) => void): number {
+  return preserveLaneWork(ctx, issue, say) ? removeWorktree(ctx, issue) : 0;
 }
 
 export function preserveLaneWork(ctx: Context, issue: number, say: (message: string) => void): boolean {
   // The lane's own directory, by the same rule that made it; a lane already gone holds nothing.
   const cwd = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
   if (!existsSync(cwd)) return true;
+  // A lane git has locked, or one git cannot vouch is this repository's worktree, is neither
+  // published from nor removed, whichever path reached here: a refused acquisition, or reconcile.
+  if (keepsOut(ctx, cwd)) return false;
   try {
     // Edits nobody committed live only in this directory, and a forced removal deletes them; a lane
     // a review refused for its dirty tree is exactly where they are. It is kept for a person.
