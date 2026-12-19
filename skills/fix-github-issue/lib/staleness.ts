@@ -145,12 +145,17 @@ function manifestAt(ctx: Context, cwd: string, rev: string): Record<string, unkn
   }
 }
 
+/** A semantic version as a manifest writes it: major.minor.patch, with an optional pre-release and build. */
+const SEMVER = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
+const isVersion = (value: unknown): boolean => typeof value === 'string' && SEMVER.test(value);
+
 /**
  * Whether the base's package.json movement since `sinceSha` is nothing but a version bump.
  * Release automation that bumps the version on every landing produces noise that must not read as
  * a dependency change, which genuinely invalidates any proof in flight. The two manifests are
  * compared parsed, with only the top-level version set aside: a line diff cannot tell a version bump
- * from a change to another field written on the version's line.
+ * from a change to another field written on the version's line. Both sides must carry a version: a
+ * manifest that loses its version, or takes one that is not a version, is not bumped.
  */
 export function isVersionOnlyPackageJsonBump(ctx: Context, cwd: string, sinceSha: string, baseSha?: string): boolean {
   const target = baseSha ?? `${ctx.project.remote}/${ctx.project.baseBranch}`;
@@ -162,7 +167,7 @@ export function isVersionOnlyPackageJsonBump(ctx: Context, cwd: string, sinceSha
   }
   const before = manifestAt(ctx, cwd, since);
   const after = manifestAt(ctx, cwd, target);
-  if (!before || !after || before.version === after.version) return false;
+  if (!before || !after || !isVersion(before.version) || !isVersion(after.version) || before.version === after.version) return false;
   const { version: _before, ...restBefore } = before;
   const { version: _after, ...restAfter } = after;
   return JSON.stringify(restBefore) === JSON.stringify(restAfter);
