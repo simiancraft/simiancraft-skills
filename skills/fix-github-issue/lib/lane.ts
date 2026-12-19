@@ -183,9 +183,16 @@ export function keepUnfetchedTip(ctx: Context, issue: number, branch: string, ta
 /** The checkout a directory holds, as git sees it from there, or null where git finds none. */
 export function checkoutAt(dir: string): { top: string; common: string; gitDir: string } | null {
   if (!existsSync(dir)) return null;
-  const proc = Bun.spawnSync(['git', 'rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir', '--git-dir'], { cwd: dir, stdout: 'pipe', stderr: 'pipe' });
-  if (proc.exitCode !== 0) return null;
-  const [top, common, gitDir] = proc.stdout.toString().trim().split('\n');
+  let out: string;
+  try {
+    // A directory removed after it was seen, or a file in its place, is one git finds no checkout in.
+    const proc = Bun.spawnSync(['git', 'rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir', '--git-dir'], { cwd: dir, stdout: 'pipe', stderr: 'pipe' });
+    if (proc.exitCode !== 0) return null;
+    out = proc.stdout.toString();
+  } catch {
+    return null;
+  }
+  const [top, common, gitDir] = out.trim().split('\n');
   return top && common && gitDir ? { top: canonicalPath(top), common: canonicalPath(common), gitDir: canonicalPath(gitDir) } : null;
 }
 
@@ -490,7 +497,8 @@ export function keepsOut(ctx: Context, dir: string, entries: WorktreeEntry[] = w
     ctx.log(`  leaving ${dir}: git has it locked`);
     return true;
   }
-  if (existsSync(dir) && lstatSync(dir).isSymbolicLink()) {
+  // Read once, without following it: a dangling link is still a link, and a path gone since is not one.
+  if (lstatSync(dir, { throwIfNoEntry: false })?.isSymbolicLink()) {
     ctx.log(`  leaving ${dir}: it is a link, not a lane of its own`);
     return true;
   }

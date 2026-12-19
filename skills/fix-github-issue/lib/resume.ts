@@ -53,15 +53,9 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
     const parts = /^issue-(\d+)(-[^/]+)?$/.exec(dir.slice(managed.length + 1));
     const issue = parts?.[1];
     if (!issue || String(Number(issue)) !== issue) continue;
-    // Before anything is judged, pushed, or removed: a lane git has locked, or one git cannot vouch
-    // is this repository's worktree, is not the loop's to touch, primary or sibling.
-    if (keepsOut(ctx, dir, entries)) continue;
-    const parent = resolve(managed, `issue-${issue}`);
-    const isSibling = Boolean(parts?.[2]);
-    const judged = isSibling && existsSync(parent) ? parent : dir;
-    // A sibling is judged through its parent; a parent the loop may not touch is not read for it either.
-    if (judged !== dir && keepsOut(ctx, judged, entries)) continue;
 
+    // The issue's own state first, which reads nothing in the lane: a lane another run is working in
+    // may lose a scratch directory while it is being inspected.
     // A pull request means the work reached GitHub and is not ours to throw away; selection already
     // treats the issue as claimed, so leave both alone and let a human or a later round finish it.
     if (claimed.has(Number(issue))) {
@@ -77,6 +71,15 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
       ctx.log(`reconcile: #${issue} is claimed by ${holder}; leaving its worktree in place`);
       continue;
     }
+
+    // Before anything is judged, pushed, or removed: a lane git has locked, or one git cannot vouch
+    // is this repository's worktree, is not the loop's to touch, primary or sibling.
+    if (keepsOut(ctx, dir, entries)) continue;
+    const parent = resolve(managed, `issue-${issue}`);
+    const isSibling = Boolean(parts?.[2]);
+    const judged = isSibling && existsSync(parent) ? parent : dir;
+    // A sibling is judged through its parent; a parent the loop may not touch is not read for it either.
+    if (judged !== dir && keepsOut(ctx, judged, entries)) continue;
 
     const dirty = (() => {
       try {

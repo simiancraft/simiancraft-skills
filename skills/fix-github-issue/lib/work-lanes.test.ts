@@ -9,7 +9,7 @@ import { agentCapMs } from './agent.ts';
 import { ENGINES } from './engines.ts';
 import { ciCommandFault, type ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
-import { canonicalPath, inFlight, keepsOut, laneOwner, nestedCheckout, removeStrayWorktrees, removeWorktree, worktreeAtPullRequest, worktreeFor } from './lane.ts';
+import { canonicalPath, checkoutAt, inFlight, keepsOut, laneOwner, nestedCheckout, removeStrayWorktrees, removeWorktree, worktreeAtPullRequest, worktreeFor } from './lane.ts';
 import { placeWork } from './pipeline.ts';
 import { codedComment, coderMakers, latestStep, provenanceRefusal, unprovedComment } from './work-markers.ts';
 
@@ -518,6 +518,26 @@ describe('placement finds the work a dead coder left, and ignores what already l
       return realpathSync(path);
     };
     expect(canonicalPath(dir, vanishing)).toBe(join(realpathSync(dirname(dir)), 'issue-111'));
+  });
+
+  it('finds no checkout, rather than failing, where a file stands at the path git is run from', () => {
+    const file = join(repo, 'wt', 'issue-112');
+    writeFileSync(file, 'not a directory\n');
+    try {
+      expect(checkoutAt(file)).toBeNull();
+    } finally {
+      rmSync(file);
+    }
+  });
+
+  it('keeps out a lane path that is a dangling link', () => {
+    const dir = join(repo, 'wt', 'issue-113');
+    symlinkSync(join(scratch, 'gone-113'), dir);
+    try {
+      expect(keepsOut(context(new FakeTracker(BOT, [fakeIssue(113)]), 'unused'), dir)).toBe(true);
+    } finally {
+      rmSync(dir);
+    }
   });
 
   it('reads a lane it cannot list as holding a checkout, rather than failing the pass', () => {

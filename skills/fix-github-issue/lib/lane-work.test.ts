@@ -215,6 +215,20 @@ describe('reconcile at a loop start', () => {
     if (held !== 'busy') held.release();
   });
 
+  it("reads the issue's open pull request before inspecting its lane at all", () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(96)]);
+    const dir = lane(96, false);
+    git(repo, 'worktree', 'lock', dir);
+    const logs: string[] = [];
+    try {
+      reconcile({ ...ctxWith(io, `${hostname()}-${process.pid}-19`), log: (m: string) => logs.push(m) } as Context, new Set([96]));
+      expect(logs.join('\n')).toContain('#96 has an open pull request');
+      expect(logs.join('\n')).not.toContain('git has it locked');
+    } finally {
+      git(repo, 'worktree', 'unlock', dir);
+    }
+  });
+
   it('retires a clean lane nobody claims', () => {
     const io = new FakeTracker('loop-bot', [fakeIssue(82)]);
     const dir = lane(82, false);
