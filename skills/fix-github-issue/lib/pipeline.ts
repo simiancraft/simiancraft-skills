@@ -23,7 +23,7 @@ import { assertDistinctMakers, type Seat, seatLabel, seatMaker } from './engines
 import { followBase } from './follow-base.ts';
 import { attemptCount, ceilingFor, closeIssue, type DlqPhase, ensureLabel, parkIssue, recordAttempt, recordCodedBy, recordReview, reviewCount, sendToDlq } from './labels.ts';
 import { clearSizeLabels, weighHold } from './panel.ts';
-import { dirtyPaths, inFlight, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeFor } from './lane.ts';
+import { checkoutAt, dirtyPaths, inFlight, isLaneOf, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeEntries, worktreeFor } from './lane.ts';
 import { finishDespiteStop, isFinishing, isStopping, mutate, RunStopping, sh, stoppableSleep, yieldToStop } from './shell.ts';
 import { boundaryWaived } from './land.ts';
 import { behindBase, behindBeyondNoise, fetchBase, MAX_BASE_REFRESHES, matchesPath, staleAgainstBase } from './staleness.ts';
@@ -329,61 +329,53 @@ export function placeWork(ctx: Context, issue: Issue, cwd: string, say: (message
 
 /** Checks the lane out on a branch at its remote head. */
 function switchLane(ctx: Context, cwd: string, issue: number, branch: string): void {
-  sh(ctx, ['git', 'fetch', ctx.project.remote, `+refs/heads/${branch}:refs/remotes/${ctx.project.remote}/${branch}`], cwd);
-  // The reset below moves the local branch to the remote: a tip that only this clone has is kept first.
-  const tip = Bun.spawnSync(['git', 'rev-parse', '--verify', '--quiet', `refs/heads/${branch}`], { cwd, stdout: 'pipe', stderr: 'pipe' });
-  if (tip.exitCode === 0) rescueUnpushed(ctx, cwd, issue, tip.stdout.toString().trim());
-  releaseBranch(ctx, cwd, issue, branch);
-  sh(ctx, ['git', 'checkout', '-B', branch, `${ctx.project.remote}/${branch}`], cwd);
-}
-
-/** Keeps a commit no remote has under refs/loop/rescued, where no lane cleanup reaches it. */
-function rescueUnpushed(ctx: Context, cwd: string, issue: number, sha: string): void {
-  if (Number(sh(ctx, ['git', 'rev-list', '--count', sha, '--not', '--remotes'], cwd)) === 0) return;
-  const ref = `refs/loop/rescued/issue-${issue}/${sha.slice(0, 12)}`;
-  sh(ctx, ['git', 'update-ref', ref, sha], cwd);
-  ctx.log(`  #${issue}  kept ${sha.slice(0, 12)}, which no remote has, as ${ref}`);
-}
-
-type Holder = { dir: string; locked: boolean };
-
-/** The worktrees git records as having `branch` checked out, from `git worktree list --porcelain`. */
-function branchHolders(ctx: Context, cwd: string, branch: string): Holder[] {
-  const holders: Holder[] = [];
-  for (const entry of sh(ctx, ['git', 'worktree', 'list', '--porcelain'], cwd).split('\n\n')) {
-    const lines = entry.split('\n');
-    if (!lines.includes(`branch refs/heads/${branch}`)) continue;
-    const dir = lines.find((line) => line.startsWith('worktree '))?.slice('worktree '.length).trim();
-    if (dir) holders.push({ dir: resolve(dir), locked: lines.some((line) => line === 'locked' || line.startsWith('locked ')) });
+  const target = `${ctx.project.remote}/${branch}`;
+  sh(ctx, ['git', 'fetch', ctx.project.remote, `+refs/heads/${branch}:refs/remotes/${target}`], cwd);
+  // The reset below moves the local branch to the remote. A local tip the fetched remote head does
+  // not contain is kept first: a remote-tracking ref elsewhere can be stale, so it proves nothing.
+  const tip = probeGit(cwd, ['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`]);
+  if (tip && probeGit(cwd, ['merge-base', '--is-ancestor', tip, target]) === null) {
+    const ref = `refs/loop/rescued/issue-${issue}/${tip.slice(0, 12)}`;
+    sh(ctx, ['git', 'update-ref', ref, tip], cwd);
+    ctx.log(`  #${issue}  kept ${tip.slice(0, 12)}, which ${target} does not contain, as ${ref}`);
   }
-  return holders;
+  releaseBranch(ctx, cwd, issue, branch);
+  sh(ctx, ['git', 'checkout', '-B', branch, target], cwd);
+}
+
+/** A git command's output, or null when it exits non-zero: for questions git answers by exit code. */
+function probeGit(cwd: string, args: string[]): string | null {
+  const proc = Bun.spawnSync(['git', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
+  return proc.exitCode === 0 ? proc.stdout.toString().trim() : null;
 }
 
 /**
  * Settles every other worktree that holds the branch, whatever git is installed: 2.44 and later
  * refuse `checkout -B` onto a branch checked out elsewhere, and earlier git allows it, leaving two
  * worktrees on one branch. A holder is released only on evidence that it is an abandoned lane of
- * this issue: it lies directly under the loop's worktree root, named as reconcile names this
- * issue's lanes (`issue-<n>`, or a scratch sibling `issue-<n>-<suffix>`), no lane of this run is
- * in flight there, and git has not locked it. A live one is detached where it stands, its files
- * untouched; a registration whose directory is gone is removed. Any other holder is refused,
- * naming where it is. The issue's claim, taken before placement, keeps other runs out of its lanes.
+ * this issue: one of its lanes by the rule cleanup uses (`isLaneOf`), not locked by git, not in
+ * flight in this run, and either gone or still this repository's worktree on the branch. A live one
+ * is detached where it stands, its files untouched; a registration whose directory is gone is
+ * removed. Any other holder is refused, naming where it is, and cleanup leaves it alone too. The
+ * issue's claim, taken before placement, keeps other runs out of its lanes.
  */
 function releaseBranch(ctx: Context, cwd: string, issue: number, branch: string): void {
-  const managed = resolve(ctx.repoRoot, ctx.project.worktreeRoot);
   const here = resolve(cwd);
-  const ownName = new RegExp(`^issue-${issue}(?:-[^/]+)?$`);
   const busy = new Set([...inFlight.values()].map((lane) => resolve(lane.dir)));
-  for (const holder of branchHolders(ctx, cwd, branch)) {
-    if (holder.dir === here) continue;
-    const abandoned = holder.dir.startsWith(`${managed}/`) && ownName.test(holder.dir.slice(managed.length + 1)) && !holder.locked && !busy.has(holder.dir);
+  const ours = checkoutAt(cwd)?.common;
+  for (const holder of worktreeEntries(ctx, cwd)) {
+    if (holder.branch !== branch || holder.dir === here) continue;
+    const gone = !existsSync(holder.dir);
+    const there = checkoutAt(holder.dir);
+    const intact = there?.top === holder.dir && there.common === ours && probeGit(holder.dir, ['symbolic-ref', '-q', 'HEAD']) === `refs/heads/${branch}`;
+    const abandoned = isLaneOf(ctx, holder.dir, issue) && !holder.locked && !busy.has(holder.dir) && (gone || intact);
     if (!abandoned) throw new Error(`${branch} is checked out at ${holder.dir}, which is not an abandoned lane of #${issue}; inspect or remove it`);
-    if (existsSync(holder.dir)) {
-      sh(ctx, ['git', 'checkout', '--detach'], holder.dir);
-      ctx.log(`  #${issue}  detached ${holder.dir}, a dead lane holding ${branch}`);
-    } else {
+    if (gone) {
       sh(ctx, ['git', 'worktree', 'remove', '--force', holder.dir], cwd);
       ctx.log(`  #${issue}  removed the registration of ${holder.dir}, a lane whose directory is gone`);
+    } else {
+      sh(ctx, ['git', 'checkout', '--detach'], holder.dir);
+      ctx.log(`  #${issue}  detached ${holder.dir}, a dead lane holding ${branch}`);
     }
   }
 }

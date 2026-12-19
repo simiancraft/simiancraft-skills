@@ -9,7 +9,7 @@ import { agentCapMs } from './agent.ts';
 import { ENGINES } from './engines.ts';
 import { ciCommandFault, type ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
-import { inFlight } from './lane.ts';
+import { inFlight, removeStrayWorktrees, removeWorktree, worktreeFor } from './lane.ts';
 import { placeWork } from './pipeline.ts';
 import { codedComment, coderMakers, latestStep, provenanceRefusal, unprovedComment } from './work-markers.ts';
 
@@ -220,14 +220,54 @@ describe('placement finds the work a dead coder left, and ignores what already l
     expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-61/${unpushed.slice(0, 12)}`)).toBe(unpushed);
   });
 
-  it('removes the registration of a dead lane whose directory is gone', () => {
-    const dir = lane(62);
+  it('removes the registration of a dead scratch lane whose directory is gone', () => {
+    const dir = join(repo, 'wt', 'issue-62-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
     code(dir, 'fix/sixtytwo-62');
     rmSync(dir, { recursive: true, force: true });
-    const fresh = lane(620);
-    placeWork(context(new FakeTracker(BOT, [fakeIssue(62)]), 'unused'), issue(62), fresh, () => {});
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(62)]), 'unused');
+    const fresh = worktreeFor(ctx, 62);
+    placeWork(ctx, issue(62), fresh, () => {});
     expect(git(fresh, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/sixtytwo-62');
     expect(git(repo, 'worktree', 'list', '--porcelain').split('\n')).not.toContain(`worktree ${dir}`);
+  });
+
+  it('cuts the primary lane again when its directory is gone but git still has it registered', () => {
+    const dir = lane(66);
+    code(dir, 'fix/sixtysix-66');
+    rmSync(dir, { recursive: true, force: true });
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(66)]), 'unused');
+    expect(worktreeFor(ctx, 66)).toBe(dir);
+    placeWork(ctx, issue(66), dir, () => {});
+    expect(git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/sixtysix-66');
+  });
+
+  it('keeps a tip the fetched branch lacks even when another remote ref still names it', () => {
+    const dir = lane(68);
+    code(dir, 'fix/sixtyeight-68');
+    writeFileSync(join(dir, 'later.txt'), 'pushed elsewhere only\n');
+    git(dir, 'add', '.');
+    git(dir, 'commit', '-q', '-m', 'later');
+    git(dir, 'push', '-q', 'origin', 'HEAD:refs/heads/elsewhere-68');
+    const later = git(dir, 'rev-parse', 'HEAD');
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(68)]), 'unused');
+    placeWork(ctx, issue(68), lane(680), () => {});
+    expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-68/${later.slice(0, 12)}`)).toBe(later);
+  });
+
+  it('refuses a registered path that now holds another repository, and cleanup leaves that repository alone', () => {
+    const dir = join(repo, 'wt', 'issue-67-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
+    code(dir, 'fix/sixtyseven-67');
+    rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir);
+    git(dir, 'init', '-q', '-b', 'main');
+    git(dir, 'commit', '-q', '--allow-empty', '-m', 'someone else');
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(67)]), 'unused');
+    expect(() => placeWork(ctx, issue(67), worktreeFor(ctx, 67), () => {})).toThrow(dir);
+    expect(git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('main');
+    removeStrayWorktrees(ctx, 67);
+    expect(existsSync(join(dir, '.git'))).toBe(true);
   });
 
   it('refuses a holder git has locked, one in flight in this run, and one under the root that is not this issue\'s', () => {
@@ -235,6 +275,9 @@ describe('placement finds the work a dead coder left, and ignores what already l
     code(locked, 'fix/sixtythree-63');
     git(repo, 'worktree', 'lock', locked);
     expect(() => placeWork(context(new FakeTracker(BOT, [fakeIssue(63)]), 'unused'), issue(63), lane(630), () => {})).toThrow(locked);
+    expect(git(locked, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/sixtythree-63');
+    // Retiring the issue's lanes passes over the locked one, rather than deleting what git would not remove.
+    removeWorktree(context(new FakeTracker(BOT, [fakeIssue(63)]), 'unused'), 63);
     expect(git(locked, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/sixtythree-63');
     git(repo, 'worktree', 'unlock', locked);
 

@@ -68,10 +68,69 @@ export function worktreeFor(ctx: Context, issue: number): string {
     return dir;
   }
 
+  forgetMissingLane(ctx, issue, dir);
   mkdirSync(dirname(dir), { recursive: true });
   sh(ctx, ['git', 'fetch', ctx.project.remote, ctx.project.baseBranch]);
   sh(ctx, ['git', 'worktree', 'add', '--detach', dir, `${ctx.project.remote}/${ctx.project.baseBranch}`]);
   return dir;
+}
+
+/**
+ * A lane whose directory is gone but which git still has registered (a deleted directory, a cleaned
+ * disk) makes `git worktree add` refuse its path. The registration is dropped, unless git has it
+ * locked: a lock is a person saying the directory is away on purpose.
+ */
+function forgetMissingLane(ctx: Context, issue: number, dir: string): void {
+  const stale = worktreeEntries(ctx).find((w) => w.dir === dir);
+  if (!stale) return;
+  if (stale.locked) throw new Error(`worktree for #${issue} is registered and locked at ${dir}, whose directory is gone; unlock or prune it`);
+  sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
+  ctx.log(`  #${issue}  dropped the registration of ${dir}, a lane whose directory is gone`);
+}
+
+export type WorktreeEntry = { dir: string; branch: string | null; locked: boolean };
+
+/** Every worktree git has registered, from `git worktree list --porcelain`. */
+export function worktreeEntries(ctx: Context, cwd = ctx.repoRoot): WorktreeEntry[] {
+  const entries: WorktreeEntry[] = [];
+  for (const entry of sh(ctx, ['git', 'worktree', 'list', '--porcelain'], cwd).split('\n\n')) {
+    const lines = entry.split('\n');
+    const dir = lines.find((line) => line.startsWith('worktree '))?.slice('worktree '.length).trim();
+    if (!dir) continue;
+    const branch = lines.find((line) => line.startsWith('branch refs/heads/'))?.slice('branch refs/heads/'.length) ?? null;
+    entries.push({ dir: resolve(dir), branch, locked: lines.some((line) => line === 'locked' || line.startsWith('locked ')) });
+  }
+  return entries;
+}
+
+/**
+ * Whether a directory is one of the issue's lanes: under the loop's worktree root, with the issue's
+ * number standing alone in its path, so issue 234 never claims a directory another lane made for
+ * issue 1234. Agents name their scratch siblings freely, so this is looser than `issue-<n>`.
+ */
+export function isLaneOf(ctx: Context, dir: string, issue: number): boolean {
+  const managed = resolve(ctx.repoRoot, ctx.project.worktreeRoot);
+  return dir.startsWith(`${managed}/`) && new RegExp(`(?:^|[^0-9])${issue}(?:[^0-9]|$)`).test(dir.slice(managed.length + 1));
+}
+
+/** The checkout a directory holds, as git sees it from there, or null where git finds none. */
+export function checkoutAt(dir: string): { top: string; common: string } | null {
+  if (!existsSync(dir)) return null;
+  const proc = Bun.spawnSync(['git', 'rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir'], { cwd: dir, stdout: 'pipe', stderr: 'pipe' });
+  if (proc.exitCode !== 0) return null;
+  const [top, common] = proc.stdout.toString().trim().split('\n');
+  return top && common ? { top: resolve(top), common: resolve(common) } : null;
+}
+
+/**
+ * Whether a registered path now holds some other repository: its directory was deleted and
+ * something else put there. Git still lists the registration, but nothing at that path is this
+ * repository's to remove or switch.
+ */
+export function holdsForeignCheckout(ctx: Context, dir: string): boolean {
+  const there = checkoutAt(dir);
+  const ours = checkoutAt(ctx.repoRoot);
+  return there !== null && ours !== null && there.common !== ours.common;
 }
 
 /*
@@ -117,6 +176,7 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
     }
     removeWorktree(ctx, issue);
   }
+  forgetMissingLane(ctx, issue, dir);
   mkdirSync(dirname(dir), { recursive: true });
   sh(ctx, ['git', 'fetch', ctx.project.remote, `${branch}:refs/remotes/${ctx.project.remote}/${branch}`]);
   sh(ctx, ['git', 'worktree', 'add', '-B', branch, dir, `${ctx.project.remote}/${branch}`]);
@@ -126,7 +186,7 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
 
 export function removeWorktree(ctx: Context, issue: number): void {
   const dir = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
-  if (existsSync(dir)) {
+  if (existsSync(dir) && !keepsOut(ctx, worktreeEntries(ctx).find((w) => w.dir === dir), dir)) {
     try {
       sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
     } catch {
@@ -148,17 +208,13 @@ export function removeWorktree(ctx: Context, issue: number): void {
  * Path substring is not ownership. Nothing outside `worktreeRoot` is ever touched.
  */
 export function removeStrayWorktrees(ctx: Context, issue: number): void {
-  const managed = resolve(ctx.repoRoot, ctx.project.worktreeRoot);
-  const own = resolve(managed, `issue-${issue}`);
+  const own = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
 
-  for (const line of sh(ctx, ['git', 'worktree', 'list', '--porcelain']).split('\n')) {
-    if (!line.startsWith('worktree ')) continue;
-    const dir = resolve(line.slice('worktree '.length).trim());
+  for (const entry of worktreeEntries(ctx)) {
+    const dir = entry.dir;
     if (dir === ctx.repoRoot || dir === own) continue;
-    if (!dir.startsWith(`${managed}/`)) continue;
-    // The issue number must stand alone between non-digits: cleaning issue 234 must not match a scratch
-    // directory another lane made for issue 1234. Substring is not ownership even inside the root.
-    if (!new RegExp(`(?:^|[^0-9])${issue}(?:[^0-9]|$)`).test(dir.slice(managed.length + 1))) continue;
+    if (!isLaneOf(ctx, dir, issue)) continue;
+    if (keepsOut(ctx, entry, dir)) continue;
     ctx.log(`  removing scratch worktree left by an agent: ${dir}`);
     try {
       sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
@@ -227,4 +283,21 @@ export function assertNotMainCheckout(ctx: Context, cwd: string, role: string): 
   if (resolve(cwd) === resolve(ctx.repoRoot)) {
     throw new Error(`refusing to run ${role} in the main checkout (${ctx.repoRoot}); it must run in a worktree`);
   }
+}
+
+/**
+ * Whether cleanup must leave a lane's directory alone: git has it locked (`--force` once does not
+ * pass a lock, and the recursive delete that follows a refusal would), or the path now holds some
+ * other repository. Says why when it does.
+ */
+function keepsOut(ctx: Context, entry: WorktreeEntry | undefined, dir: string): boolean {
+  if (entry?.locked) {
+    ctx.log(`  leaving ${dir}: git has it locked`);
+    return true;
+  }
+  if (holdsForeignCheckout(ctx, dir)) {
+    ctx.log(`  leaving ${dir}: it holds another repository now, not this one's worktree`);
+    return true;
+  }
+  return false;
 }
