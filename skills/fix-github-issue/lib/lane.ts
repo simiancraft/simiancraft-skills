@@ -60,6 +60,7 @@ export function resetLane(ctx: Context, issue: number, cwd: string): void {
 export function worktreeFor(ctx: Context, issue: number): string {
   const dir = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
   if (existsSync(dir)) {
+    refuseLocked(ctx, issue, dir);
     // Reconcile leaves a dirty no-PR worktree in place for inspection; handing it to a fresh
     // worker would make the new fix inherit another run's uncommitted state.
     if (dirtyPaths(ctx, dir).length > 0) {
@@ -73,6 +74,11 @@ export function worktreeFor(ctx: Context, issue: number): string {
   sh(ctx, ['git', 'fetch', ctx.project.remote, ctx.project.baseBranch]);
   sh(ctx, ['git', 'worktree', 'add', '--detach', dir, `${ctx.project.remote}/${ctx.project.baseBranch}`]);
   return dir;
+}
+
+/** A lane git has locked is a person's to release; the loop neither resets, switches, nor replaces it. */
+function refuseLocked(ctx: Context, issue: number, dir: string): void {
+  if (worktreeEntries(ctx).find((w) => w.dir === dir)?.locked) throw new Error(`worktree for #${issue} is locked at ${dir}; unlock it, or remove it, to let the loop use it`);
 }
 
 /**
@@ -204,6 +210,7 @@ export function holdsForeignCheckout(ctx: Context, dir: string): boolean {
 export function worktreeAtPullRequest(ctx: Context, issue: number, branch: string): string {
   const dir = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
   if (existsSync(dir)) {
+    refuseLocked(ctx, issue, dir);
     if (dirtyPaths(ctx, dir).length > 0) {
       throw new Error(`worktree for #${issue} is dirty from an earlier run; inspect or remove ${dir}`);
     }
@@ -258,6 +265,11 @@ export function removeWorktree(ctx: Context, issue: number): void {
  * the directory if git refused. A human's checkout kept at a path like `worktrees/fix-1234-typo`
  * would be destroyed, with any uncommitted work in it, the moment the loop worked issue 1234.
  * Path substring is not ownership. Nothing outside `worktreeRoot` is ever touched.
+ *
+ * A scratch sibling is removed with whatever it holds, uncommitted files included: the review and
+ * prove prompts tell agents to create it and remove it before they finish, so one left behind is a
+ * stopped agent's throwaway, not work. A sibling git has locked, or a path now holding another
+ * repository, is left alone (keepsOut).
  */
 export function removeStrayWorktrees(ctx: Context, issue: number): void {
   const own = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
@@ -267,6 +279,10 @@ export function removeStrayWorktrees(ctx: Context, issue: number): void {
     if (dir === ctx.repoRoot || dir === own) continue;
     if (!isLaneOf(ctx, dir, issue)) continue;
     if (keepsOut(ctx, entry, dir)) continue;
+    if ([...inFlight.entries()].some(([other, lane]) => other !== issue && resolve(lane.dir) === dir)) {
+      ctx.log(`  leaving ${dir}: another issue's lane is working in it`);
+      continue;
+    }
     ctx.log(`  removing scratch worktree left by an agent: ${dir}`);
     try {
       sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
@@ -342,7 +358,7 @@ export function assertNotMainCheckout(ctx: Context, cwd: string, role: string): 
  * pass a lock, and the recursive delete that follows a refusal would), or the path now holds some
  * other repository. Says why when it does.
  */
-function keepsOut(ctx: Context, entry: WorktreeEntry | undefined, dir: string): boolean {
+export function keepsOut(ctx: Context, entry: WorktreeEntry | undefined, dir: string): boolean {
   if (entry?.locked) {
     ctx.log(`  leaving ${dir}: git has it locked`);
     return true;

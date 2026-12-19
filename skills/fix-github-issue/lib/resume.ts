@@ -14,7 +14,7 @@ import { killAgentsOn, parseJsonFile, VERDICT_FILE } from './agent.ts';
 import { PROOF_FILE } from './control-files.ts';
 import type { Context } from './context.ts';
 import { isHeldBy, reviewCount, sendToDlq } from './labels.ts';
-import { dirtyPaths, inFlight } from './lane.ts';
+import { dirtyPaths, inFlight, keepsOut, worktreeEntries } from './lane.ts';
 import { type Issue, recordThrow, retireLane, reviewAndLand, type WorkerResult } from './pipeline.ts';
 import { pool } from './pool.ts';
 import { isStopping, RunStopping, sh } from './shell.ts';
@@ -36,9 +36,8 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
   const holders = new Map<number, string | null>();
   let repaired = 0;
 
-  for (const line of sh(ctx, ['git', 'worktree', 'list', '--porcelain']).split('\n')) {
-    if (!line.startsWith('worktree ')) continue;
-    const dir = resolve(line.slice('worktree '.length).trim());
+  const entries = worktreeEntries(ctx);
+  for (const { dir } of entries) {
     if (!dir.startsWith(`${managed}/`)) continue;
 
     // Agents make scratch siblings next to their own worktree (`issue-1234-evidence`) to capture a
@@ -84,6 +83,8 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
     }
 
     if (isSibling) {
+      // A sibling git has locked, or a path that now holds another repository, is not the loop's to delete.
+      if (keepsOut(ctx, entries.find((w) => w.dir === dir), dir)) continue;
       ctx.log(`reconcile: removing abandoned scratch worktree ${dir}`);
       try {
         sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);

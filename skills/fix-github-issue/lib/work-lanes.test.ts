@@ -312,6 +312,30 @@ describe('placement finds the work a dead coder left, and ignores what already l
     }
   });
 
+  it("refuses to hand out an issue's own lane while git has it locked", () => {
+    const dir = lane(75);
+    git(repo, 'worktree', 'lock', dir);
+    try {
+      expect(() => worktreeFor(context(new FakeTracker(BOT, [fakeIssue(75)]), 'unused'), 75)).toThrow('locked');
+      expect(() => worktreeAtPullRequest(context(new FakeTracker(BOT, [fakeIssue(75)]), 'unused'), 75, 'fix/x-75')).toThrow('locked');
+      expect(existsSync(dir)).toBe(true);
+    } finally {
+      git(repo, 'worktree', 'unlock', dir);
+    }
+  });
+
+  it("leaves an issue's scratch lane that another issue has in flight when cleaning up", () => {
+    const dir = join(repo, 'wt', 'issue-76-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
+    inFlight.set(98, { dir, busy: true });
+    try {
+      removeStrayWorktrees(context(new FakeTracker(BOT, [fakeIssue(76)]), 'unused'), 76);
+      expect(existsSync(dir)).toBe(true);
+    } finally {
+      inFlight.delete(98);
+    }
+  });
+
   it("gives a lane one owner: an issue- prefix first, else its one number, else nobody", () => {
     const ctx = context(new FakeTracker(BOT), 'unused');
     const at = (name: string) => laneOwner(ctx, join(repo, 'wt', name));

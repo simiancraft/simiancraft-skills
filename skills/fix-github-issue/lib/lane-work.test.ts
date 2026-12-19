@@ -194,6 +194,23 @@ describe('reconcile at a loop start', () => {
     reconcile(ctxWith(io, `${hostname()}-${process.pid}-3`), new Set());
     expect(existsSync(dir)).toBe(false);
   });
+
+  it('leaves a scratch sibling git has locked, and a sibling path that now holds another repository', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(83), fakeIssue(84)]);
+    const locked = join(repo, 'wt', 'issue-83-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', locked, 'origin/main');
+    git(repo, 'worktree', 'lock', locked);
+    const foreign = join(repo, 'wt', 'issue-84-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', foreign, 'origin/main');
+    rmSync(foreign, { recursive: true, force: true });
+    mkdirSync(foreign);
+    git(foreign, 'init', '-q', '-b', 'main');
+    git(foreign, 'commit', '-q', '--allow-empty', '-m', 'someone else');
+    reconcile(ctxWith(io, `${hostname()}-${process.pid}-4`), new Set());
+    expect(existsSync(locked)).toBe(true);
+    expect(existsSync(join(foreign, '.git'))).toBe(true);
+    git(repo, 'worktree', 'unlock', locked);
+  });
 });
 
 describe('resuming a pull request in its lane', () => {
