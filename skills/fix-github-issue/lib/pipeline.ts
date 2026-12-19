@@ -1286,8 +1286,16 @@ async function land(
     // commit that merged: never a name read from a checkout, and never work pushed after the merge.
     // A lane kept above keeps its local branch, so nothing is lost when the merged remote copy goes.
     // A fork's head lives in the fork: a same-named branch here is not it, so nothing is deleted.
-    const head = sh(ctx, ['gh', 'pr', 'view', String(pr), '--json', 'headRefName,isCrossRepository', '--jq', 'select(.isCrossRepository | not) | .headRefName']);
-    if (head && baseRead) {
+    // Optional cleanup: a failed read leaves the merged branch where it is, and the issue still closes.
+    let head = '';
+    if (baseRead) {
+      try {
+        head = sh(ctx, ['gh', 'pr', 'view', String(pr), '--json', 'headRefName,isCrossRepository', '--jq', 'select(.isCrossRepository | not) | .headRefName']);
+      } catch {
+        say(`could not read PR #${pr}'s head after the merge; leaving the merged branch on the remote`);
+      }
+    }
+    if (head) {
       try {
         // Fully qualified, so a tag of the same name is never what goes.
         sh(ctx, ['git', 'push', `--force-with-lease=refs/heads/${head}:${landingSha}`, ctx.project.remote, '--delete', `refs/heads/${head}`]);

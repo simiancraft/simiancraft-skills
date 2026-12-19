@@ -663,8 +663,9 @@ describe('runtime moves and settlement', () => {
     const run = Bun.spawnSync(['jq', '-r', jq], { stdin: Buffer.from(JSON.stringify(view)), stdout: 'pipe' });
     return run.stdout.toString().trim();
   };
-  const landAfterMerge = async (view: object, fetchFails = false) => {
+  const landAfterMerge = async (view: object | null, fetchFails = false) => {
     const pushed: string[][] = [];
+    let closed = 0;
     const sh = (_ctx: unknown, argv: string[]) => {
       if (argv[1] === 'fetch') {
         if (fetchFails) throw new Error('fetch failed');
@@ -674,7 +675,10 @@ describe('runtime moves and settlement', () => {
       if (argv[1] === 'rev-parse') return argv.includes('--abbrev-ref') ? 'release' : argv.at(-1) === 'origin/main' ? 'A' : 'h';
       if (argv.includes('mergedAt')) return '2026-09-20T00:00:00Z';
       if (argv.includes('mergeCommit')) return 'merge-sha';
-      if (argv[0] === 'gh' && argv.some((a) => a.includes('headRefName'))) return viewed(view)(argv);
+      if (argv[0] === 'gh' && argv.some((a) => a.includes('headRefName'))) {
+        if (!view) throw new Error('HTTP 502: Bad Gateway');
+        return viewed(view)(argv);
+      }
       if (argv.at(-1) === '.parents[0].sha') return 'A';
       if (argv[1] === 'push') pushed.push(argv);
       return '';
@@ -685,9 +689,10 @@ describe('runtime moves and settlement', () => {
       behindBase: () => [], behindBeyondNoise: () => [], requiresUpToDate: () => false,
       fetchBase: () => 'A', checksOn: () => ({ names: ['ci'], passed: ['ci'] }), requiredStatusChecks: () => ['ci'],
       awaitGreenChecks: async () => null, move: noop, liveGate: () => ({ ok: true }), trackerIo: noop,
-      mutate: noop, followBase: noop, removeWorktree: () => 0, closeIssue: async () => {},
+      mutate: noop, followBase: noop, removeWorktree: () => 0, closeIssue: async () => { closed++; },
     });
     expect(await api.land(context(new FakeTracker(bot)), { number: 1 }, 7, ['code'], { review: { decision: 'merge' }, reviewedSha: 'h' }, '/fake', noop)).toBe('merged');
+    expect(closed).toBe(1);
     return pushed;
   };
   it("deletes only the pull request's own head branch after a merge, leased to the merged commit, never the lane's", async () => {
@@ -698,6 +703,9 @@ describe('runtime moves and settlement', () => {
   });
   it("deletes nothing after merging a fork's pull request: a same-named branch here is not its head", async () => {
     expect((await landAfterMerge({ headRefName: 'fix/x-1', isCrossRepository: true })).filter((a) => a[1] === 'push')).toEqual([]);
+  });
+  it("still closes the issue, and keeps the merged branch, when the pull request's head cannot be read after the merge", async () => {
+    expect((await landAfterMerge(null)).filter((a) => a[1] === 'push')).toEqual([]);
   });
   it('keeps the merged branch on the remote when the base cannot be read after the merge', async () => {
     expect((await landAfterMerge({ headRefName: 'fix/x-1', isCrossRepository: false }, true)).filter((a) => a[1] === 'push')).toEqual([]);
