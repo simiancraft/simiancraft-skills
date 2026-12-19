@@ -79,8 +79,8 @@ head under judgement, re-checkable by a stranger, leaking nothing), its two chan
 for confidence, and its action map with the tie-breakers in order. The criteria are not restated
 here; the skill is the rubric.
 
-One boundary against that rubric: freshness, for you, means the proof was captured at the pull
-request's current head. Whether the base branch has since moved into the work's covered paths is
+One boundary against that rubric: {{FRESHNESS}}
+Whether the base branch has since moved into the work's covered paths is
 the integration step's question, answered after your verdict by its own zero-cost path; do not
 return `gather-more` for base movement alone, which would spend the issue's review budget on
 upstream churn that is not a defect in the change.

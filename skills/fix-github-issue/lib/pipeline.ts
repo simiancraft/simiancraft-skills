@@ -401,18 +401,42 @@ function parkWithBothOpinions(ctx: Context, issue: Issue, result: WorkerResult, 
   return { outcome: 'handed-off', reason: `close disputed: ${confirmation.reason}` };
 }
 
+/** A clean catch-up made just before a review: the head the author proved, and the merge the driver made on top of it. */
+export type ProvedBeneath = { provedAt: string; head: string };
+
+/**
+ * What freshness means for the reviewer. Proof is true as of the commit it was captured at, and the
+ * driver merges the base in before every review; when that merge reached nothing the proof covers
+ * and left the change's own diff identical, the receipts at the proved head stand at the merged one.
+ * A reviewer told only "the current head" asks for them again at every merge, and on a busy base a
+ * recapture never catches the head it chases.
+ */
+export function reviewFreshness(beneath?: ProvedBeneath): string {
+  if (!beneath) return "freshness, for you, means the proof was captured at the pull request's current head.";
+  return [
+    `freshness, for you, means the proof was captured at \`${beneath.provedAt}\`, the head the author proved.`,
+    `The driver then merged the base forward to the current head \`${beneath.head}\`. Apart from release`,
+    "artifacts, that merge brought in nothing inside the change's import closure or on the global-invalidator",
+    "list, and the change's own diff is identical across it (the same patch id), so receipts captured at the proved head are fresh",
+    'at the current one. Do not ask for them to be recaptured at the merged head; judge them against the',
+    'proved head, and run the checks yourself on the current head as below.',
+  ].join('\n');
+}
+
 async function runReviewer(
   ctx: Context,
   issue: number,
   pr: number,
   cwd: string,
   round: number,
+  beneath?: ProvedBeneath,
 ): Promise<ReviewResult | null> {
   const prompt = renderPrompt(ctx, 'review.md', {
     PR: String(pr),
     ISSUE: String(issue),
     ROUND: String(round),
     MAX_ROUNDS: String(ctx.knobs.maxReviewRounds),
+    FRESHNESS: reviewFreshness(beneath),
   });
   const { exitCode } = await runAgent(ctx, 'reviewer', issue, cwd, pipelineSeat(ctx, 'reviewer'), prompt);
   holdLease(ctx, issue, 'settle the reviewer');
@@ -900,6 +924,8 @@ async function review(
   cwd: string,
   say: (message: string) => void,
   round: number,
+  /** The clean catch-up made just before this review, if one was. */
+  beneath?: ProvedBeneath,
 ): Promise<Reviewed | DeadLetter> {
   // A draft is the worker's own statement that the work is not finished. Reviewing one wastes the
   // review and, worse, can approve a branch the worker still intends to push to.
@@ -932,7 +958,7 @@ async function review(
 
   const reviewedSha = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
   move(ctx, issue, 'E2', `round ${round}, PR #${pr} at ${reviewedSha.slice(0, 10)}`);
-  const verdict = await runReviewer(ctx, issue.number, pr, cwd, round);
+  const verdict = await runReviewer(ctx, issue.number, pr, cwd, round, beneath);
   if (!verdict) {
     say('reviewer wrote no verdict');
     return { dlq: 'review', reason: `The reviewer produced no trusted verdict on pull request #${pr} at ${reviewedSha.slice(0, 10)}.` };
@@ -1533,7 +1559,8 @@ export async function reviewAndLand(
 
     // Reviewing happens here, outside the queue, so lanes review at the same time.
     if (consumed > 0 || refreshes > 0 || current) move(ctx, issue, 'E1', `PR #${pr} back for review`);
-    const reviewed = await review(ctx, issue, pr, cwd, say, consumed + 1);
+    // A catch-up that reaches this point was clean, and the reviewer is told what the proof was captured at.
+    const reviewed = await review(ctx, issue, pr, cwd, say, consumed + 1, current ? { provedAt: current.before, head: current.after } : undefined);
     if ('dlq' in reviewed) return deadLetter(ctx, issue, reviewed.dlq, reviewed.reason, say, pr);
 
     // Merging happens there, one branch at a time, because the base branch is shared.
