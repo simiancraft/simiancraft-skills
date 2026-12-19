@@ -377,7 +377,7 @@ export function assertNotMainCheckout(ctx: Context, cwd: string, role: string): 
  * one directory (an old path made a link to another lane), and an unlocked one listed first must
  * not hide the lock.
  */
-function lockedAt(entries: WorktreeEntry[], dir: string): boolean {
+export function lockedAt(entries: WorktreeEntry[], dir: string): boolean {
   const at = canonicalPath(dir);
   return entries.some((w) => w.dir === at && w.locked);
 }

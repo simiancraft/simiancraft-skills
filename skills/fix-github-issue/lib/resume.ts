@@ -51,6 +51,9 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
     const parts = /issue-(\d+)(-[^/]+)?$/.exec(dir);
     const issue = parts?.[1];
     if (!issue) continue;
+    // Before anything is judged, pushed, or removed: a lane git has locked, or one git cannot vouch
+    // is this repository's worktree, is not the loop's to touch, primary or sibling.
+    if (keepsOut(ctx, dir, entries)) continue;
     const parent = resolve(managed, `issue-${issue}`);
     const isSibling = Boolean(parts?.[2]);
     const judged = isSibling && existsSync(parent) ? parent : dir;
@@ -85,8 +88,6 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
     }
 
     if (isSibling) {
-      // A sibling git has locked, or one git cannot vouch is this repository's worktree, is not the loop's to delete.
-      if (keepsOut(ctx, dir, entries)) continue;
       ctx.log(`reconcile: removing abandoned scratch worktree ${dir}`);
       try {
         sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);

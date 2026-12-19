@@ -195,6 +195,19 @@ describe('reconcile at a loop start', () => {
     expect(existsSync(dir)).toBe(false);
   });
 
+  it('neither pushes from nor removes a primary lane git has locked', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(88)]);
+    const dir = lane(88, true);
+    git(repo, 'worktree', 'lock', dir);
+    try {
+      reconcile(ctxWith(io, `${hostname()}-${process.pid}-6`), new Set());
+      expect(onRemote('fix/work-88')).toBe(false);
+      expect(existsSync(dir)).toBe(true);
+    } finally {
+      git(repo, 'worktree', 'unlock', dir);
+    }
+  });
+
   it('never takes the main checkout for a lane, even named like one under a worktree root of ..', () => {
     const io = new FakeTracker('loop-bot', [fakeIssue(86)]);
     const main = join(repo, '..', 'issue-86-review-clone');

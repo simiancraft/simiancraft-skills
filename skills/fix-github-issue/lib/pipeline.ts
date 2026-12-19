@@ -23,7 +23,7 @@ import { assertDistinctMakers, type Seat, seatLabel, seatMaker } from './engines
 import { followBase } from './follow-base.ts';
 import { attemptCount, ceilingFor, closeIssue, type DlqPhase, ensureLabel, parkIssue, recordAttempt, recordCodedBy, recordReview, reviewCount, sendToDlq } from './labels.ts';
 import { clearSizeLabels, weighHold } from './panel.ts';
-import { canonicalPath, checkoutAt, dirtyPaths, inFlight, isLaneOf, keepUnfetchedTip, probeGit, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeEntries, worktreeFor } from './lane.ts';
+import { canonicalPath, checkoutAt, dirtyPaths, inFlight, isLaneOf, keepUnfetchedTip, lockedAt, probeGit, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeEntries, worktreeFor } from './lane.ts';
 import { finishDespiteStop, isFinishing, isStopping, mutate, RunStopping, sh, stoppableSleep, yieldToStop } from './shell.ts';
 import { boundaryWaived } from './land.ts';
 import { behindBase, behindBeyondNoise, fetchBase, MAX_BASE_REFRESHES, matchesPath, staleAgainstBase } from './staleness.ts';
@@ -340,7 +340,7 @@ function switchLane(ctx: Context, cwd: string, issue: number, branch: string): v
  * Settles every other worktree that holds the branch, whatever git is installed: 2.44 and later
  * refuse `checkout -B` onto a branch checked out elsewhere, and earlier git allows it, leaving two
  * worktrees on one branch. A holder is released only on evidence that it is an abandoned lane of
- * this issue: its lane by the rule cleanup uses (`laneOwner`), not locked by git, not in
+ * this issue: its lane by the rule cleanup uses (`laneOwner`), not locked under any registration, not in
  * flight in this run, and either gone or still this repository's worktree on the branch. A live one
  * is detached where it stands, its files untouched; a registration whose directory is gone is
  * removed. Any other holder is refused, naming where it is, and cleanup leaves it alone too. The
@@ -350,12 +350,13 @@ function releaseBranch(ctx: Context, cwd: string, issue: number, branch: string)
   const here = canonicalPath(cwd);
   const busy = new Set([...inFlight.values()].map((lane) => canonicalPath(lane.dir)));
   const ours = checkoutAt(cwd)?.common;
-  for (const holder of worktreeEntries(ctx, cwd)) {
+  const entries = worktreeEntries(ctx, cwd);
+  for (const holder of entries) {
     if (holder.branch !== branch || holder.dir === here) continue;
     const gone = !existsSync(holder.dir);
     const there = checkoutAt(holder.dir);
     const intact = there?.top === holder.dir && there.common === ours && probeGit(holder.dir, ['symbolic-ref', '-q', 'HEAD']) === `refs/heads/${branch}`;
-    const abandoned = isLaneOf(ctx, holder.dir, issue) && !holder.locked && !busy.has(holder.dir) && (gone || intact);
+    const abandoned = isLaneOf(ctx, holder.dir, issue) && !lockedAt(entries, holder.dir) && !busy.has(holder.dir) && (gone || intact);
     if (!abandoned) throw new Error(`${branch} is checked out at ${holder.dir}, which is not an abandoned lane of #${issue}; inspect or remove it`);
     if (gone) {
       sh(ctx, ['git', 'worktree', 'remove', '--force', holder.dir], cwd);
