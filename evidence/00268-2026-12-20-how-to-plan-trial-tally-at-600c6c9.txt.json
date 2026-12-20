@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "behaviour",
+    "transcript"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan/SKILL.md",
+    "skills/how-to-plan/references/example-plan.md"
+  ],
+  "capture_commit": "600c6c9da6ce9aa5b7acedd31bcdd5a220ede11e",
+  "capture_method": "bash 00268-2026-12-20-how-to-plan-trial-tally.sh 00268-2026-12-20-how-to-plan-cold-reader-trial-v2-sonnet-at-600c6c9.txt 00268-2026-12-20-how-to-plan-cold-reader-trial-v2-haiku-at-600c6c9.txt 00268-2026-12-20-how-to-plan-skill-loaded-trial-v2-sonnet-at-600c6c9.txt 00268-2026-12-20-how-to-plan-skill-loaded-trial-v2-haiku-at-600c6c9.txt",
+  "content_hash": "sha256:57db5e4b945659e49d16830218df3b16daa72c66b4184dedc28c7998d217aa4b"
+}

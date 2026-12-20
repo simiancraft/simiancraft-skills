@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "behaviour",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan/SKILL.md",
+    "skills/how-to-plan/references/example-plan.md"
+  ],
+  "capture_commit": "600c6c9da6ce9aa5b7acedd31bcdd5a220ede11e",
+  "capture_method": "tally script; run as: bash 00268-2026-12-20-how-to-plan-trial-tally.sh <transcript> ...",
+  "content_hash": "sha256:31fe6367e1a5fcc1e9696b5e9b71546ecd0404b9b7213ca1af6be99818535ad8"
+}

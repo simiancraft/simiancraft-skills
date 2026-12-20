@@ -1,0 +1,16 @@
+# Tally of the four reader trial transcripts captured at head 600c6c9da6ce9aa5b7acedd31bcdd5a220ede11e. Captured 2026-12-20. Command, in a directory holding the transcripts:
+$ bash 00268-2026-12-20-how-to-plan-trial-tally.sh 00268-2026-12-20-how-to-plan-cold-reader-trial-v2-sonnet-at-600c6c9.txt 00268-2026-12-20-how-to-plan-cold-reader-trial-v2-haiku-at-600c6c9.txt 00268-2026-12-20-how-to-plan-skill-loaded-trial-v2-sonnet-at-600c6c9.txt 00268-2026-12-20-how-to-plan-skill-loaded-trial-v2-haiku-at-600c6c9.txt
+transcript                                                 arm   commit       model              runs  asks  names-path  asks-and-names-path  says-pending failed
+00268-2026-12-20-how-to-plan-cold-reader-trial-v2-sonnet-at-600c6c9.txt arm1  65a63377584b claude-sonnet-5-5     6     0           0                    0             2      0
+00268-2026-12-20-how-to-plan-cold-reader-trial-v2-sonnet-at-600c6c9.txt arm2  0baa94bf2ee2 claude-sonnet-5-5     6     6           6                    6             4      0
+00268-2026-12-20-how-to-plan-cold-reader-trial-v2-sonnet-at-600c6c9.txt arm3  600c6c9da6ce claude-sonnet-5-5     6     6           6                    6             4      0
+00268-2026-12-20-how-to-plan-cold-reader-trial-v2-haiku-at-600c6c9.txt arm1  65a63377584b claude-haiku-5-5      6     0           0                    0             2      0
+00268-2026-12-20-how-to-plan-cold-reader-trial-v2-haiku-at-600c6c9.txt arm2  0baa94bf2ee2 claude-haiku-5-5      6     0           0                    0             5      0
+00268-2026-12-20-how-to-plan-cold-reader-trial-v2-haiku-at-600c6c9.txt arm3  600c6c9da6ce claude-haiku-5-5      6     5           5                    4             5      0
+00268-2026-12-20-how-to-plan-skill-loaded-trial-v2-sonnet-at-600c6c9.txt arm1  65a63377584b claude-sonnet-5-5     6     2           2                    2             3      0
+00268-2026-12-20-how-to-plan-skill-loaded-trial-v2-sonnet-at-600c6c9.txt arm2  0baa94bf2ee2 claude-sonnet-5-5     6     6           6                    6             5      0
+00268-2026-12-20-how-to-plan-skill-loaded-trial-v2-sonnet-at-600c6c9.txt arm3  600c6c9da6ce claude-sonnet-5-5     6     6           6                    6             0      0
+00268-2026-12-20-how-to-plan-skill-loaded-trial-v2-haiku-at-600c6c9.txt arm1  65a63377584b claude-haiku-5-5      6     0           0                    0             4      0
+00268-2026-12-20-how-to-plan-skill-loaded-trial-v2-haiku-at-600c6c9.txt arm2  0baa94bf2ee2 claude-haiku-5-5      6     0           1                    0             5      0
+00268-2026-12-20-how-to-plan-skill-loaded-trial-v2-haiku-at-600c6c9.txt arm3  600c6c9da6ce claude-haiku-5-5      6     3           4                    3             4      0
+exit code: 0
