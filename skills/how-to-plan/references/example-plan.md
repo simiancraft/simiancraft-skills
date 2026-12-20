@@ -152,6 +152,10 @@ Each follows the Commit 3a template verbatim with the action name swapped. Three
 - Existing convention: `<project-component-conventions>` (composition pattern this dispatcher follows).
 - Apollo mutation hooks: `<project-graphql-conventions>`.
 - Prior refactor of similar shape: git log on `features/sessions/use-session-actions.ts`.
+
+---
+
+**🔔 Reminder to the agent reading this plan: when every verification item passes, propose deletion of THIS file proactively. Do not wait to be asked. State the path, ask, and act on the answer.**
 ````
 
 ---
@@ -160,6 +164,7 @@ Each follows the Commit 3a template verbatim with the action name swapped. Three
 
 - **Goal in one paragraph** names the failure mode, the shape of the intervention, and a checkable end state.
 - **Atomic commits with Gates:** Commit 4 is reachable only after Commits 2–3 ship; final commit is "Delete this plan."
+- **Self-destruct reminder as the last line:** the plan itself tells a cold reader to propose deletion once verification passes.
 - **Out of scope** lists two adjacent ideas that explicitly will not happen here.
 - **No rollout strategy and no restated workflow conventions:** packaging and standing rules belong elsewhere.
 

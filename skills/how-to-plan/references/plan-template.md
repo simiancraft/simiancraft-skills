@@ -126,7 +126,13 @@ Symbols, lineage notes (`←`, `→`, `// from …`), and the inline-legend rule
 - Related plans: `<path>`
 - Convention docs: `<path>`
 - External: <URL>
+
+---
+
+**🔔 Reminder to the agent reading this plan: when every verification item passes, propose deletion of THIS file proactively. Do not wait to be asked. State the path, ask, and act on the answer.**
 ````
+
+The reminder is required and stays the literal last line of the plan; optional sections go above it.
 
 ## Optional sections (include when relevant)
 

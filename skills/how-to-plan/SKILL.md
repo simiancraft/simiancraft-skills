@@ -276,11 +276,13 @@ Protocol:
 3. The developer confirms with an **explicit confirmation phrase:** any unambiguous affirmative that names the action or unmistakably refers to the agent's proposal. Examples that count: `"confirm delete"`, `"yes, delete it"`, `"go ahead and delete"`, `"yep delete"`, `"do it"`, `"ship it"`, `"yes"` (only as a direct response to the agent's proposal turn). **Ambiguous standalone responses (`"sure"`, `"looks good"`, `"nice work"`, `"great"`) do NOT count as confirmation:** the agent must re-prompt with the explicit question.
 4. **Only on explicit developer confirmation** does the agent delete the file and commit the deletion. No implicit approval. **Before issuing the delete**, the agent verifies the candidate path: (a) ends in `.md`, (b) is repo-relative (not absolute, not parent-of-repo), (c) currently exists in the working tree, and (d) matches the path declared in the plan's own front matter. If any check fails, the agent does not delete and surfaces the mismatch.
 
+**The agent MUST proactively propose deletion the moment all three conditions in step 1 become true, even if the developer has moved on to a different topic.** Do not wait for the developer to bring it up. The proposal is the one sentence in step 2, with the exact path filled in. Saying "the plan can self-destruct" without actually proposing deletion is not enough. State the path, ask the question, then either delete (on explicit confirmation, per steps 3 and 4) or stand down and leave the file in place (on a refusal or a request to hold off); an ambiguous reply still gets the step 3 re-prompt. The handshake guards against deleting too early; this rule guards against never deleting.
+
 If the developer says "this is totally done" without the agent having proposed deletion, the agent still confirms the checklist passes before acting; "done" is a signal to verify-then-propose-then-delete, not to delete blind. Same path check applies.
 
 If the developer says "delete it" *before* the agent has proposed deletion (developer-ahead-of-protocol), the agent still runs the verification (every commit shipped, checklist passes, validation green, path checks pass). If verification passes, the developer's instruction counts as the confirmation; if any check fails, the agent surfaces what's not green and does not delete.
 
-**Dangling-handshake fallback.** If the developer is not present to confirm (the agent is running in a long unattended session, or the user has stepped away without responding), the agent **leaves the plan file in place and does not delete unilaterally**. A plan rotting in the tree briefly is preferable to deleting in error. The agent may note in its session output that the plan is ready for deletion pending confirmation.
+**Dangling-handshake fallback.** If the developer is not present to confirm (the agent is running in a long unattended session, or the user has stepped away without responding), the agent **leaves the plan file in place and does not delete unilaterally**. A plan rotting in the tree briefly is preferable to deleting in error. The agent still states the proposal in its session output, so the developer finds it on return.
 
 ### Why deletion, not archival
 
@@ -313,6 +315,14 @@ Add a Self-destruct step as the literal last item of the Commits section and the
 - [ ] Plan file deleted (Inspector Gadget Rule: no orphan plans).
 ```
 
+Then close the file with the self-destruct reminder, in bold, as the literal last line of the plan (below References and any optional sections). The plan carries the reminder itself, so an agent dropped into a fresh session that has never loaded this skill still learns what to do from the plan alone:
+
+```markdown
+---
+
+**🔔 Reminder to the agent reading this plan: when every verification item passes, propose deletion of THIS file proactively. Do not wait to be asked. State the path, ask, and act on the answer.**
+```
+
 ### Exception: never-completing processes
 
 A plan describing a **never-completing** process (a rolling migration that runs whenever a new model is added) belongs in the convention docs, not as a plan file. Convert it; do not leave it as `PLAN.md`.
@@ -340,7 +350,7 @@ A plan is complete when all of the following hold:
 - Before/after trees included if any files are created, moved, renamed, or deleted, with annotations.
 - Every commit step names exact file paths, what changes, and a Gate.
 - Section gates require the project's full validation command to pass.
-- Final commit is "Delete this plan" and the verification checklist includes plan-file deletion.
+- Final commit is "Delete this plan," the verification checklist includes plan-file deletion, and the file's last line is the self-destruct reminder.
 - No `TBD` markers, no rollout sections, no restatement of standing conventions, no meta-commentary.
 - Filename matches kebab-case verb-phrase rule.
 
