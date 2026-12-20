@@ -56,8 +56,9 @@ floor: {
 ```
 
 The walker seat is `seats.walker` (`--walker` for one run); an `on-walk.md` or `on-walk-fail.md`
-prompt runs on `seats.callback`. Login fields are environment variable **names**; the loader refuses
-anything that looks like a value, and the values live only in the shell that starts the loop.
+prompt runs on `seats.callback`. `--floor liveness` seats the callback alone, so it needs no other
+role's CLI. Login fields are environment variable **names**; the loader refuses anything that looks
+like a value, and the values live only in the shell that starts the loop.
 
 | `kind` | Default driver | "Go and look" means |
 |---|---|---|
