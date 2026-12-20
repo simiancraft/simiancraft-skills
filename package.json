@@ -4,9 +4,12 @@
   "type": "module",
   "scripts": {
     "check": "tsc --noEmit -p .",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
     "gate": "tsc --noEmit -p . && bun test"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@types/bun": "^1.5.0",
     "typescript": "^7.1.2"
   }
