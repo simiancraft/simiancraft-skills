@@ -129,7 +129,7 @@ Symbols, lineage notes (`←`, `→`, `// from …`), and the inline-legend rule
 
 ---
 
-**🔔 Reminder to the agent reading this plan: when every verification item passes, propose deletion of THIS file proactively. Do not wait to be asked. State the path, ask, and act on the answer.**
+**🔔 Reminder to the agent reading this plan: the moment every commit except the final "Delete this plan" commit has shipped and every verification item except "Plan file deleted" passes, propose deletion of THIS file proactively, even if the conversation has moved on. Those two items are done only after an explicit yes; they are never a reason to wait. Do not wait to be asked. State the exact path, ask, and act on the answer.**
 ````
 
 The reminder is required and stays the literal last line of the plan; optional sections go above it.

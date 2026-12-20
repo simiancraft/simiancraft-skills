@@ -155,7 +155,7 @@ Each follows the Commit 3a template verbatim with the action name swapped. Three
 
 ---
 
-**🔔 Reminder to the agent reading this plan: when every verification item passes, propose deletion of THIS file proactively. Do not wait to be asked. State the path, ask, and act on the answer.**
+**🔔 Reminder to the agent reading this plan: the moment every commit except the final "Delete this plan" commit has shipped and every verification item except "Plan file deleted" passes, propose deletion of THIS file proactively, even if the conversation has moved on. Those two items are done only after an explicit yes; they are never a reason to wait. Do not wait to be asked. State the exact path, ask, and act on the answer.**
 ````
 
 ---
@@ -164,7 +164,7 @@ Each follows the Commit 3a template verbatim with the action name swapped. Three
 
 - **Goal in one paragraph** names the failure mode, the shape of the intervention, and a checkable end state.
 - **Atomic commits with Gates:** Commit 4 is reachable only after Commits 2–3 ship; final commit is "Delete this plan."
-- **Self-destruct reminder as the last line:** the plan itself tells a cold reader to propose deletion once verification passes.
+- **Self-destruct reminder as the last line:** the plan itself tells a cold reader to propose deletion once everything except the deletion commit and its checkbox is done.
 - **Out of scope** lists two adjacent ideas that explicitly will not happen here.
 - **No rollout strategy and no restated workflow conventions:** packaging and standing rules belong elsewhere.
 

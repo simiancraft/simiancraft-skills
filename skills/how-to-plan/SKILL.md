@@ -269,18 +269,18 @@ Deletion is a two-key event; both developer and agent must agree. Failure modes 
 Protocol:
 
 1. The agent proposes deletion **only when all of the following are true**:
-   - Every commit in the plan has shipped.
-   - The verification checklist passes in full.
+   - Every commit in the plan has shipped, except the final "Delete this plan" commit, which follows the developer's confirmation (step 4).
+   - The verification checklist passes in full, except its "Plan file deleted" item, which that commit satisfies.
    - The project's full validation command (and any domain-specific gates) is green.
 2. The agent states the proposal explicitly: *"All verification items pass and the work appears complete. May I delete the plan file at `<exact path from front matter>`, or do you want to hold off?"*
 3. The developer confirms with an **explicit confirmation phrase:** any unambiguous affirmative that names the action or unmistakably refers to the agent's proposal. Examples that count: `"confirm delete"`, `"yes, delete it"`, `"go ahead and delete"`, `"yep delete"`, `"do it"`, `"ship it"`, `"yes"` (only as a direct response to the agent's proposal turn). **Ambiguous standalone responses (`"sure"`, `"looks good"`, `"nice work"`, `"great"`) do NOT count as confirmation:** the agent must re-prompt with the explicit question.
 4. **Only on explicit developer confirmation** does the agent delete the file and commit the deletion. No implicit approval. **Before issuing the delete**, the agent verifies the candidate path: (a) ends in `.md`, (b) is repo-relative (not absolute, not parent-of-repo), (c) currently exists in the working tree, and (d) matches the path declared in the plan's own front matter. If any check fails, the agent does not delete and surfaces the mismatch.
 
-**The agent MUST proactively propose deletion the moment all three conditions in step 1 become true, even if the developer has moved on to a different topic.** Do not wait for the developer to bring it up. The proposal is the one sentence in step 2, with the exact path filled in. Saying "the plan can self-destruct" without actually proposing deletion is not enough. State the path, ask the question, then either delete (on explicit confirmation, per steps 3 and 4) or stand down and leave the file in place (on a refusal or a request to hold off); an ambiguous reply still gets the step 3 re-prompt. The handshake guards against deleting too early; this rule guards against never deleting.
+**The agent MUST proactively propose deletion the moment all three conditions in step 1 become true, even if the developer has moved on to a different topic.** Do not wait for the developer to bring it up. The unshipped deletion commit and the unticked "Plan file deleted" box are what the proposal asks permission for; they are never a reason to delay it. The proposal is the one sentence in step 2, with the exact path filled in. Saying "the plan can self-destruct" without actually proposing deletion is not enough. State the path, ask the question, then either delete (on explicit confirmation, per steps 3 and 4) or stand down and leave the file in place (on a refusal or a request to hold off); an ambiguous reply still gets the step 3 re-prompt. The handshake guards against deleting too early; this rule guards against never deleting.
 
-If the developer says "this is totally done" without the agent having proposed deletion, the agent still confirms the checklist passes before acting; "done" is a signal to verify-then-propose-then-delete, not to delete blind. Same path check applies.
+If the developer says "this is totally done" without the agent having proposed deletion, the agent still confirms the step 1 conditions hold before acting; "done" is a signal to verify-then-propose-then-delete, not to delete blind. Same path check applies.
 
-If the developer says "delete it" *before* the agent has proposed deletion (developer-ahead-of-protocol), the agent still runs the verification (every commit shipped, checklist passes, validation green, path checks pass). If verification passes, the developer's instruction counts as the confirmation; if any check fails, the agent surfaces what's not green and does not delete.
+If the developer says "delete it" *before* the agent has proposed deletion (developer-ahead-of-protocol), the agent still runs the verification (the three step 1 conditions, plus the step 4 path checks). If verification passes, the developer's instruction counts as the confirmation; if any check fails, the agent surfaces what's not green and does not delete.
 
 **Dangling-handshake fallback.** If the developer is not present to confirm (the agent is running in a long unattended session, or the user has stepped away without responding), the agent **leaves the plan file in place and does not delete unilaterally**. A plan rotting in the tree briefly is preferable to deleting in error. The agent still states the proposal in its session output, so the developer finds it on return.
 
@@ -315,12 +315,12 @@ Add a Self-destruct step as the literal last item of the Commits section and the
 - [ ] Plan file deleted (Inspector Gadget Rule: no orphan plans).
 ```
 
-Then close the file with the self-destruct reminder, in bold, as the literal last line of the plan (below References and any optional sections). The plan carries the reminder itself, so an agent dropped into a fresh session that has never loaded this skill still learns what to do from the plan alone:
+Then close the file with the self-destruct reminder, in bold, as the literal last line of the plan (below References and any optional sections). The plan carries the reminder itself, so an agent dropped into a fresh session that has never loaded this skill still learns what to do from the plan alone. The reminder names the deletion commit and its checkbox as the two items that stay open until the answer, so a literal reader does not wait on them:
 
 ```markdown
 ---
 
-**🔔 Reminder to the agent reading this plan: when every verification item passes, propose deletion of THIS file proactively. Do not wait to be asked. State the path, ask, and act on the answer.**
+**🔔 Reminder to the agent reading this plan: the moment every commit except the final "Delete this plan" commit has shipped and every verification item except "Plan file deleted" passes, propose deletion of THIS file proactively, even if the conversation has moved on. Those two items are done only after an explicit yes; they are never a reason to wait. Do not wait to be asked. State the exact path, ask, and act on the answer.**
 ```
 
 ### Exception: never-completing processes
