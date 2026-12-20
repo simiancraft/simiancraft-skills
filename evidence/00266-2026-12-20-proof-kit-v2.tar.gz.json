@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "docs",
+    "asset",
+    "flow",
+    "frontend"
+  ],
+  "covered_paths": [
+    "README.md",
+    "assets/receipt-camera-mask.gif",
+    "skills/playwright-camera-mask-testing/fixtures/person-web.png",
+    "skills/playwright-camera-mask-testing/fixtures/office-empty.png"
+  ],
+  "capture_commit": "d494b62f74fec128aa2292fe2955dcf7f09947c9",
+  "capture_method": "the first kit with prove/05-playback.mjs taking BROWSER (chromium, firefox, or webkit) and RECHECK.md naming the Firefox run; capture/ and the other prove/ scripts are unchanged; owner and time normalised",
+  "content_hash": "sha256:404cce7159108275017cc0f85d950734b4d20098e4abebb5ba5e59dd646d8040"
+}

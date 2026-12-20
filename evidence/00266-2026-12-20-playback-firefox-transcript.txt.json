@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "asset"
+  ],
+  "covered_paths": [
+    "assets/receipt-camera-mask.gif"
+  ],
+  "capture_commit": "d494b62f74fec128aa2292fe2955dcf7f09947c9",
+  "capture_method": "prove/05-playback.mjs with BROWSER=firefox and prove/05-playback.py (scripts in 00266-2026-12-20-proof-kit-v2.tar.gz): ImageDecoder read and 3079 timed screenshots of the committed GIF playing in headless Firefox 162.0.1; paths replaced with <scratch>",
+  "content_hash": "sha256:35fff9ef7fe47754b197abbf929a2184079cb084dcf49c3f76ae9020c305374a"
+}
