@@ -1,0 +1,98 @@
+# Captured 2026-12-20T20:07:01Z against device-state.md at bc76dcaf2744b77dd3ad1c4ff26285b74e404372
+$ python3 00280-2026-12-20-doc-claims-check.py
+ok   demo-1     HTTP 200 expected present     found=True  | sysui_demo_allowed must be 1
+       https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md
+       sentence: adb shell settings put global sysui_demo_allowed 1
+ok   demo-2     HTTP 200 expected present     found=True  | the broadcast action
+       https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md
+       sentence: adb shell am broadcast -a com.android.systemui.demo -e command enter
+ok   demo-3     HTTP 200 expected present     found=True  | hhmm is four digits
+       https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md
+       sentence: Sets the time in hh:mm
+ok   demo-4     HTTP 200 expected present     found=True  | fully true marks the network as fully connected
+       https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md
+       sentence: Sets MCS state to fully connected
+ok   demo-5     HTTP 200 expected present     found=True  | battery level and plugged
+       https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md
+       sentence: Sets charging state
+ok   demo-6     HTTP 200 expected present     found=True  | notifications visible false
+       https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md
+       sentence: to hide the notification icons, any other value to show
+ok   demo-7     HTTP 200 expected present     found=True  | datatype values
+       https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md
+       sentence: ```1x```, ```3g```, ```4g```, ```e```, ```g```, ```h```, ```lte```, ```roam```, any other value to hide
+ok   demo-8     HTTP 200 expected present     found=True  | the current table has a satellite row
+       https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md
+       sentence: ```satellite```
+ok   demo-9     HTTP 200 expected present     found=True  | the current table has a hotspot row
+       https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md
+       sentence: ```hotspot```
+ok   demo-10    HTTP 200 expected absent      found=False | the Android 11 branch's copy lacks the satellite row
+       https://android.googlesource.com/platform/frameworks/base/+/android11-release/packages/SystemUI/docs/demo_mode.md
+       sentence: satellite
+ok   demo-11    HTTP 200 expected absent      found=False | the Android 11 branch's copy lacks the hotspot row
+       https://android.googlesource.com/platform/frameworks/base/+/android11-release/packages/SystemUI/docs/demo_mode.md
+       sentence: hotspot
+ok   demo-12    HTTP 200 expected present     found=True  | adb demo mode commands verified only on Nexus and Pixel
+       https://developer.android.com/studio/debug/dev-options
+       sentence: They're only verified to work on Nexus and Pixel devices.
+ok   geo-1      HTTP 200 expected present     found=True  | geo fix argument order: longitude, then latitude
+       https://developer.android.com/studio/run/emulator-console
+       sentence: geo fix longitude latitude [altitude] [satellites] [velocity]
+ok   geo-2      HTTP 200 expected present     found=True  | satellites 1 to 12, altitude in meters, velocity in knots
+       https://developer.android.com/studio/run/emulator-console
+       sentence: Use a number from 1 to 12 to specify the number of satellites to use to determine the position, and specify altitude in meters and velocity in knots.
+ok   geo-3      HTTP 200 expected present     found=True  | the fix is supplied to apps through their location listeners
+       https://developer.android.com/studio/run/emulator-console
+       sentence: This provider responds to location listeners set by apps and supplies the location to the LocationManager.
+ok   geo-4      HTTP 200 expected present     found=True  | the app holds a location permission
+       https://developer.android.com/develop/sensors-and-location/location/permissions
+       sentence: Your app can receive locations at this level of accuracy when you declare the ACCESS_FINE_LOCATION permission.
+ok   dark-1     HTTP 200 expected present     found=True  | dark theme from Android 10 (API level 29)
+       https://developer.android.com/develop/ui/views/theming/darktheme
+       sentence: Dark theme is available in Android 10 (API level 29) and higher.
+ok   dark-2     HTTP 200 expected present     found=True  | an app follows the mode only when its theme supports dark theme (DayNight)
+       https://developer.android.com/develop/ui/views/theming/darktheme
+       sentence: This ties the app's main theme to the system-controlled night mode flags and gives the app a default dark theme when it is enabled.
+ok   media-1    HTTP 200 expected present     found=True  | dragging a file onto the emulator screen lands it in /sdcard/Download/
+       https://developer.android.com/studio/run/emulator-install-add-files
+       sentence: To add a file to the emulated device, drag the file onto the emulator screen. The file is placed in the /sdcard/Download/ directory.
+ok   media-2    HTTP 200 expected present     found=True  | the scan broadcast is deprecated since API level 29
+       https://developer.android.com/reference/android/content/Intent
+       sentence: ACTION_MEDIA_SCANNER_SCAN_FILE This constant was deprecated in API level 29.
+ok   media-3    HTTP 200 expected raw-present found=True  | the cited anchor exists in the Intent page
+       https://developer.android.com/reference/android/content/Intent
+       sentence: id="ACTION_MEDIA_SCANNER_SCAN_FILE"
+ok   media-4    HTTP 200 expected absent      found=False | the public MediaStore reference does not list scan_file
+       https://developer.android.com/reference/android/provider/MediaStore
+       sentence: scan_file
+ok   media-5    HTTP 200 expected absent      found=False | the public MediaStore reference does not list scan_volume
+       https://developer.android.com/reference/android/provider/MediaStore
+       sentence: scan_volume
+ok   clip-1     HTTP 200 expected present     found=True  | Android 10 and higher restrict clipboard reads to the focused app and the default input method
+       https://developer.android.com/about/versions/10/privacy/changes
+       sentence: Unless your app is the default input method editor (IME) or is the app that currently has focus, your app cannot access clipboard data on Android 10 or higher.
+ok   clip-2     HTTP 200 expected present     found=True  | pasteText neither reads nor writes the system clipboard
+       https://docs.maestro.dev/reference/commands-available/pastetext
+       sentence: It does not read from or write to the system clipboard.
+ok   clip-3     HTTP 200 expected present     found=True  | copyTextFrom uses Maestro's own clipboard
+       https://docs.maestro.dev/reference/commands-available/pastetext
+       sentence: Internal clipboard : Stores text captured by Maestro commands, such as copyTextFrom
+ok   clip-4     HTTP 200 expected present     found=True  | setClipboard uses Maestro's own in-memory clipboard
+       https://docs.maestro.dev/reference/commands-available/setclipboard
+       sentence: The setClipboard command sets a specified text string to Maestro's in-memory clipboard.
+ok   clip-5     HTTP 200 expected present     found=True  | the copyTextFrom page resolves and describes pasting the copied text
+       https://docs.maestro.dev/reference/commands-available/copytextfrom
+       sentence: Use the pasteText command to immediately insert the content into a focused field.
+ok   control-1  HTTP 200 expected present     found=True  | control: a true sentence is found
+       https://developer.android.com/develop/ui/views/theming/darktheme
+       sentence: Dark theme is available in Android 10 (API level 29) and higher.
+ok   control-2  HTTP 200 expected absent      found=False | control: one number changed must not be found
+       https://developer.android.com/develop/ui/views/theming/darktheme
+       sentence: Dark theme is available in Android 10 (API level 28) and higher.
+ok   control-3  HTTP 200 expected absent      found=False | control: a true sentence on the wrong page must not be found
+       https://developer.android.com/studio/run/emulator-console
+       sentence: Dark theme is available in Android 10 (API level 29) and higher.
+
+31 rows, 0 not as expected, 13 pages fetched
+exit code: 0

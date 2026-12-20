@@ -1,0 +1,286 @@
+# Captured 2026-12-20 against skills/android-emulator-harness/references/device-state.md at commit bc76dcaf2744b77dd3ad1c4ff26285b74e404372.
+# Host: Linux x86_64 with KVM; Android emulator 37.3.10.0 (build 16970787); platform-tools 37.0.3; Maestro 2.14.0.
+# Devices: newly created AVDs, one per image, made with
+#   avdmanager create avd -n <name> -k "system-images;android-<30|34|36>;google_apis;<x86|x86_64|x86_64>" -d pixel_6 --force
+# and booted with
+#   emulator -avd <name> -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port <port>
+# API 30 is emulator-5574, API 34 is emulator-5576, API 36 is emulator-5578. All were stopped and their AVDs deleted afterwards.
+# Each "$ line" is the command as run; the lines under it are its output; "[exit status N]" is printed when N is not 0;
+# lines starting with "#" are notes. Local scratch paths are shortened.
+#
+## Seed media: API 30, emulator-5574, google/sdk_gphone_x86/generic_x86_arm:11/RSR1.240422.006/12134477:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5574' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window
+# photo.jpg is a generated 640x480 JPEG of 53865 bytes; clip.mp4 is a generated 2 s 320x240 video of 11494 bytes
+
+# 1. Before: the image table
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height
+No result found.
+
+# 2. The block from the reference: push, then (after a wait that shows the push alone is not enough) scan_file with the /storage/emulated/0 path
+$ $ADB push photo.jpg /sdcard/Pictures/photo.jpg
+photo.jpg: 1 file pushed, 0 skipped. 798.5 MB/s (53865 bytes in 0.000s)
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height
+Row: 0 _display_name=photo.jpg, relative_path=Pictures/, _size=NULL, width=NULL, height=NULL
+# waiting 15 s with no scan
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height
+Row: 0 _display_name=photo.jpg, relative_path=Pictures/, _size=NULL, width=NULL, height=NULL
+$ $ADB shell content call --uri content://media --method scan_file --arg /storage/emulated/0/Pictures/photo.jpg
+Result: Bundle[{android.intent.extra.STREAM=content://media/external_primary/images/media/17}]
+# row for photo.jpg after polling up to 15 s (stopped at 1 s):
+Row: 0 _display_name=photo.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+
+# 3. scan_file given the /sdcard alias, on a fresh file
+$ $ADB push photo.jpg /sdcard/Pictures/alias.jpg
+photo.jpg: 1 file pushed, 0 skipped. 800.6 MB/s (53865 bytes in 0.000s)
+$ $ADB shell content call --uri content://media --method scan_file --arg /sdcard/Pictures/alias.jpg
+Result: Bundle[{android.intent.extra.STREAM=null}]
+# row for alias.jpg after polling up to 15 s (stopped at 15 s):
+Row: 1 _display_name=alias.jpg, relative_path=Pictures/, _size=NULL, width=NULL, height=NULL
+
+# 4. The deprecated broadcast with a file:///storage/emulated/0 URI, on a fresh file
+$ $ADB push photo.jpg /sdcard/Pictures/bcast-storage.jpg
+photo.jpg: 1 file pushed, 0 skipped. 695.2 MB/s (53865 bytes in 0.000s)
+$ $ADB shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///storage/emulated/0/Pictures/bcast-storage.jpg
+Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///storage/emulated/0/Pictures/bcast-storage.jpg flg=0x400000 }
+Broadcast completed: result=0
+# row for bcast-storage.jpg after polling up to 15 s (stopped at 1 s):
+Row: 2 _display_name=bcast-storage.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+
+# 5. The same broadcast with a file:///sdcard URI, on a fresh file
+$ $ADB push photo.jpg /sdcard/Pictures/bcast-sdcard.jpg
+photo.jpg: 1 file pushed, 0 skipped. 776.1 MB/s (53865 bytes in 0.000s)
+$ $ADB shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/bcast-sdcard.jpg
+Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///sdcard/Pictures/bcast-sdcard.jpg flg=0x400000 }
+Broadcast completed: result=0
+# row for bcast-sdcard.jpg after polling up to 15 s (stopped at 15 s):
+Row: 3 _display_name=bcast-sdcard.jpg, relative_path=Pictures/, _size=NULL, width=NULL, height=NULL
+
+# 6. Video in /sdcard/Movies: stub row, then scan_file
+$ $ADB push clip.mp4 /sdcard/Movies/clip.mp4
+clip.mp4: 1 file pushed, 0 skipped. 286.6 MB/s (11494 bytes in 0.000s)
+$ $ADB shell content query --uri content://media/external/video/media --projection _display_name:relative_path:_size:duration
+Row: 0 _display_name=clip.mp4, relative_path=Movies/, _size=NULL, duration=NULL
+$ $ADB shell content call --uri content://media --method scan_file --arg /storage/emulated/0/Movies/clip.mp4
+Result: Bundle[{android.intent.extra.STREAM=content://media/external_primary/video/media/21}]
+$ $ADB shell content query --uri content://media/external/video/media --projection _display_name:relative_path:_size:duration
+Row: 0 _display_name=clip.mp4, relative_path=Movies/, _size=11494, duration=2000
+
+# 7. A file pushed outside shared storage
+$ $ADB push photo.jpg /data/local/tmp/outside.jpg
+photo.jpg: 1 file pushed, 0 skipped. 725.7 MB/s (53865 bytes in 0.000s)
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:_data | grep -c outside.jpg
+0
+[exit status 1]
+
+# 8. scan_volume external_primary, with one more fresh file (it also reaches any row still unfilled above)
+$ $ADB push photo.jpg /sdcard/Pictures/volume.jpg
+photo.jpg: 1 file pushed, 0 skipped. 776.8 MB/s (53865 bytes in 0.000s)
+$ $ADB shell content call --uri content://media --method scan_volume --arg external_primary
+Result: Bundle[{}]
+# row for volume.jpg after polling up to 15 s (stopped at 1 s):
+Row: 4 _display_name=volume.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height
+Row: 0 _display_name=photo.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 1 _display_name=alias.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 2 _display_name=bcast-storage.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 3 _display_name=bcast-sdcard.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 4 _display_name=volume.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+
+# 9. Removing a file removes its row
+$ $ADB shell rm /sdcard/Pictures/photo.jpg
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height
+Row: 0 _display_name=alias.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 1 _display_name=bcast-storage.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 2 _display_name=bcast-sdcard.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 3 _display_name=volume.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+
+# 10. Clean up the remaining seeded files
+$ $ADB shell rm /sdcard/Pictures/alias.jpg /sdcard/Pictures/bcast-storage.jpg /sdcard/Pictures/bcast-sdcard.jpg /sdcard/Pictures/volume.jpg /sdcard/Movies/clip.mp4 /data/local/tmp/outside.jpg
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height
+No result found.
+
+
+## Seed media: API 34, emulator-5576, google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5576' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window
+# photo.jpg is a generated 640x480 JPEG of 53865 bytes; clip.mp4 is a generated 2 s 320x240 video of 11494 bytes
+
+# 1. Before: the image table
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height
+No result found.
+
+# 2. The block from the reference: push, then (after a wait that shows the push alone is not enough) scan_file with the /storage/emulated/0 path
+$ $ADB push photo.jpg /sdcard/Pictures/photo.jpg
+photo.jpg: 1 file pushed, 0 skipped. 677.8 MB/s (53865 bytes in 0.000s)
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height
+Row: 0 _display_name=photo.jpg, relative_path=Pictures/, _size=NULL, width=NULL, height=NULL
+# waiting 15 s with no scan
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height
+Row: 0 _display_name=photo.jpg, relative_path=Pictures/, _size=NULL, width=NULL, height=NULL
+$ $ADB shell content call --uri content://media --method scan_file --arg /storage/emulated/0/Pictures/photo.jpg
+Result: Bundle[{android.intent.extra.STREAM=Supplier{VAL_PARCELABLE@64+144}}]
+# row for photo.jpg after polling up to 15 s (stopped at 1 s):
+Row: 0 _display_name=photo.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+
+# 3. scan_file given the /sdcard alias, on a fresh file
+$ $ADB push photo.jpg /sdcard/Pictures/alias.jpg
+photo.jpg: 1 file pushed, 0 skipped. 771.3 MB/s (53865 bytes in 0.000s)
+$ $ADB shell content call --uri content://media --method scan_file --arg /sdcard/Pictures/alias.jpg
+Result: Bundle[{android.intent.extra.STREAM=null}]
+# row for alias.jpg after polling up to 15 s (stopped at 15 s):
+Row: 1 _display_name=alias.jpg, relative_path=Pictures/, _size=NULL, width=NULL, height=NULL
+
+# 4. The deprecated broadcast with a file:///storage/emulated/0 URI, on a fresh file
+$ $ADB push photo.jpg /sdcard/Pictures/bcast-storage.jpg
+photo.jpg: 1 file pushed, 0 skipped. 578.7 MB/s (53865 bytes in 0.000s)
+$ $ADB shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///storage/emulated/0/Pictures/bcast-storage.jpg
+Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }
+Broadcast completed: result=0
+# row for bcast-storage.jpg after polling up to 15 s (stopped at 1 s):
+Row: 2 _display_name=bcast-storage.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+
+# 5. The same broadcast with a file:///sdcard URI, on a fresh file
+$ $ADB push photo.jpg /sdcard/Pictures/bcast-sdcard.jpg
+photo.jpg: 1 file pushed, 0 skipped. 679.6 MB/s (53865 bytes in 0.000s)
+$ $ADB shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/bcast-sdcard.jpg
+Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }
+Broadcast completed: result=0
+# row for bcast-sdcard.jpg after polling up to 15 s (stopped at 1 s):
+Row: 3 _display_name=bcast-sdcard.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+
+# 6. Video in /sdcard/Movies: stub row, then scan_file
+$ $ADB push clip.mp4 /sdcard/Movies/clip.mp4
+clip.mp4: 1 file pushed, 0 skipped. 317.6 MB/s (11494 bytes in 0.000s)
+$ $ADB shell content query --uri content://media/external/video/media --projection _display_name:relative_path:_size:duration
+Row: 0 _display_name=clip.mp4, relative_path=Movies/, _size=NULL, duration=NULL
+$ $ADB shell content call --uri content://media --method scan_file --arg /storage/emulated/0/Movies/clip.mp4
+Result: Bundle[{android.intent.extra.STREAM=Supplier{VAL_PARCELABLE@64+140}}]
+$ $ADB shell content query --uri content://media/external/video/media --projection _display_name:relative_path:_size:duration
+Row: 0 _display_name=clip.mp4, relative_path=Movies/, _size=11494, duration=2000
+
+# 7. A file pushed outside shared storage
+$ $ADB push photo.jpg /data/local/tmp/outside.jpg
+photo.jpg: 1 file pushed, 0 skipped. 645.0 MB/s (53865 bytes in 0.000s)
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:_data | grep -c outside.jpg
+0
+[exit status 1]
+
+# 8. scan_volume external_primary, with one more fresh file (it also reaches any row still unfilled above)
+$ $ADB push photo.jpg /sdcard/Pictures/volume.jpg
+photo.jpg: 1 file pushed, 0 skipped. 757.1 MB/s (53865 bytes in 0.000s)
+$ $ADB shell content call --uri content://media --method scan_volume --arg external_primary
+Result: Bundle[{}]
+# row for volume.jpg after polling up to 15 s (stopped at 1 s):
+Row: 4 _display_name=volume.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height
+Row: 0 _display_name=photo.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 1 _display_name=alias.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 2 _display_name=bcast-storage.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 3 _display_name=bcast-sdcard.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 4 _display_name=volume.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+
+# 9. Removing a file removes its row
+$ $ADB shell rm /sdcard/Pictures/photo.jpg
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height
+Row: 0 _display_name=alias.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 1 _display_name=bcast-storage.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 2 _display_name=bcast-sdcard.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 3 _display_name=volume.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+
+# 10. Clean up the remaining seeded files
+$ $ADB shell rm /sdcard/Pictures/alias.jpg /sdcard/Pictures/bcast-storage.jpg /sdcard/Pictures/bcast-sdcard.jpg /sdcard/Pictures/volume.jpg /sdcard/Movies/clip.mp4 /data/local/tmp/outside.jpg
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height
+No result found.
+
+
+## Seed media: API 36, emulator-5578, google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5578' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window
+# photo.jpg is a generated 640x480 JPEG of 53865 bytes; clip.mp4 is a generated 2 s 320x240 video of 11494 bytes
+
+# 1. Before: the image table
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height
+No result found.
+
+# 2. The block from the reference: push, then (after a wait that shows the push alone is not enough) scan_file with the /storage/emulated/0 path
+$ $ADB push photo.jpg /sdcard/Pictures/photo.jpg
+photo.jpg: 1 file pushed, 0 skipped. 812.9 MB/s (53865 bytes in 0.000s)
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height
+Row: 0 _display_name=photo.jpg, relative_path=Pictures/, _size=NULL, width=NULL, height=NULL
+# waiting 15 s with no scan
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height
+Row: 0 _display_name=photo.jpg, relative_path=Pictures/, _size=NULL, width=NULL, height=NULL
+$ $ADB shell content call --uri content://media --method scan_file --arg /storage/emulated/0/Pictures/photo.jpg
+Result: Bundle[{android.intent.extra.STREAM=Supplier{VAL_PARCELABLE@64+136}}]
+# row for photo.jpg after polling up to 15 s (stopped at 1 s):
+Row: 0 _display_name=photo.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+
+# 3. scan_file given the /sdcard alias, on a fresh file
+$ $ADB push photo.jpg /sdcard/Pictures/alias.jpg
+photo.jpg: 1 file pushed, 0 skipped. 599.2 MB/s (53865 bytes in 0.000s)
+$ $ADB shell content call --uri content://media --method scan_file --arg /sdcard/Pictures/alias.jpg
+Result: Bundle[{android.intent.extra.STREAM=Supplier{VAL_PARCELABLE@64+136}}]
+# row for alias.jpg after polling up to 15 s (stopped at 1 s):
+Row: 1 _display_name=alias.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+
+# 4. The deprecated broadcast with a file:///storage/emulated/0 URI, on a fresh file
+$ $ADB push photo.jpg /sdcard/Pictures/bcast-storage.jpg
+photo.jpg: 1 file pushed, 0 skipped. 771.7 MB/s (53865 bytes in 0.000s)
+$ $ADB shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///storage/emulated/0/Pictures/bcast-storage.jpg
+Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }
+Broadcast completed: result=0
+# row for bcast-storage.jpg after polling up to 15 s (stopped at 1 s):
+Row: 2 _display_name=bcast-storage.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+
+# 5. The same broadcast with a file:///sdcard URI, on a fresh file
+$ $ADB push photo.jpg /sdcard/Pictures/bcast-sdcard.jpg
+photo.jpg: 1 file pushed, 0 skipped. 797.6 MB/s (53865 bytes in 0.000s)
+$ $ADB shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/bcast-sdcard.jpg
+Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }
+Broadcast completed: result=0
+# row for bcast-sdcard.jpg after polling up to 15 s (stopped at 1 s):
+Row: 3 _display_name=bcast-sdcard.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+
+# 6. Video in /sdcard/Movies: stub row, then scan_file
+$ $ADB push clip.mp4 /sdcard/Movies/clip.mp4
+clip.mp4: 1 file pushed, 0 skipped. 321.7 MB/s (11494 bytes in 0.000s)
+$ $ADB shell content query --uri content://media/external/video/media --projection _display_name:relative_path:_size:duration
+Row: 0 _display_name=clip.mp4, relative_path=Movies/, _size=NULL, duration=NULL
+$ $ADB shell content call --uri content://media --method scan_file --arg /storage/emulated/0/Movies/clip.mp4
+Result: Bundle[{android.intent.extra.STREAM=Supplier{VAL_PARCELABLE@64+132}}]
+$ $ADB shell content query --uri content://media/external/video/media --projection _display_name:relative_path:_size:duration
+Row: 0 _display_name=clip.mp4, relative_path=Movies/, _size=11494, duration=2000
+
+# 7. A file pushed outside shared storage
+$ $ADB push photo.jpg /data/local/tmp/outside.jpg
+photo.jpg: 1 file pushed, 0 skipped. 759.1 MB/s (53865 bytes in 0.000s)
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:_data | grep -c outside.jpg
+0
+[exit status 1]
+
+# 8. scan_volume external_primary, with one more fresh file (it also reaches any row still unfilled above)
+$ $ADB push photo.jpg /sdcard/Pictures/volume.jpg
+photo.jpg: 1 file pushed, 0 skipped. 530.2 MB/s (53865 bytes in 0.000s)
+$ $ADB shell content call --uri content://media --method scan_volume --arg external_primary
+Result: Bundle[{}]
+# row for volume.jpg after polling up to 15 s (stopped at 1 s):
+Row: 4 _display_name=volume.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height
+Row: 0 _display_name=photo.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 1 _display_name=alias.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 2 _display_name=bcast-storage.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 3 _display_name=bcast-sdcard.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 4 _display_name=volume.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+
+# 9. Removing a file removes its row
+$ $ADB shell rm /sdcard/Pictures/photo.jpg
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height
+Row: 0 _display_name=alias.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 1 _display_name=bcast-storage.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 2 _display_name=bcast-sdcard.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+Row: 3 _display_name=volume.jpg, relative_path=Pictures/, _size=53865, width=640, height=480
+
+# 10. Clean up the remaining seeded files
+$ $ADB shell rm /sdcard/Pictures/alias.jpg /sdcard/Pictures/bcast-storage.jpg /sdcard/Pictures/bcast-sdcard.jpg /sdcard/Pictures/volume.jpg /sdcard/Movies/clip.mp4 /data/local/tmp/outside.jpg
+$ $ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height
+No result found.
+
+

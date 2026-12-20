@@ -1,0 +1,235 @@
+# Captured 2026-12-20 against skills/android-emulator-harness/references/device-state.md at commit bc76dcaf2744b77dd3ad1c4ff26285b74e404372.
+# Host: Linux x86_64 with KVM; Android emulator 37.3.10.0 (build 16970787); platform-tools 37.0.3; Maestro 2.14.0.
+# Devices: newly created AVDs, one per image, made with
+#   avdmanager create avd -n <name> -k "system-images;android-<30|34|36>;google_apis;<x86|x86_64|x86_64>" -d pixel_6 --force
+# and booted with
+#   emulator -avd <name> -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port <port>
+# API 30 is emulator-5574, API 34 is emulator-5576, API 36 is emulator-5578. All were stopped and their AVDs deleted afterwards.
+# Each "$ line" is the command as run; the lines under it are its output; "[exit status N]" is printed when N is not 0;
+# lines starting with "#" are notes. Local scratch paths are shortened.
+#
+## Location (geo fix): API 30, emulator-5574, google/sdk_gphone_x86/generic_x86_arm:11/RSR1.240422.006/12134477:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5574' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window
+
+# 1. The console's own usage
+$ $ADB emu help geo
+allows you to change Geo-related settings, or to send GPS NMEA sentences
+
+available sub-commands:
+   geo nmea             send a GPS NMEA sentence
+   geo fix              send a simple GPS fix
+   geo gnss             send a GNSS sentence
+
+OK
+$ $ADB emu help geo fix
+'geo fix <longitude> <latitude> [<altitude> [<satellites> [<velocity>]]]'
+ allows you to send a simple GPS fix to the emulated system.
+ The parameters are:
+
+  <longitude>   longitude, in decimal degrees
+  <latitude>    latitude, in decimal degrees
+  <altitude>    optional altitude in meters
+  <satellites>  number of satellites being tracked (1-12)
+  <velocity>    optional velocity in knots
+
+OK
+
+# 2. Location state on the image
+$ $ADB shell settings get secure location_mode
+3
+$ $ADB shell cmd location help | grep -i "location-enabled"
+  set-location-enabled [--user <USER_ID>] true|false
+$ $ADB shell cmd location is-location-enabled
+Unknown command: is-location-enabled
+[exit status 255]
+
+# 3. A fix sent before any app was started to request location
+$ $ADB shell dumpsys location | sed -n '/gps provider:/,/enabled=/p' | grep "last location="
+      last location=null
+$ $ADB emu geo fix 2.2945 48.8584 35
+OK
+$ $ADB shell dumpsys location | sed -n '/gps provider:/,/enabled=/p' | grep "last location="
+      last location=null
+
+# 4. Bad input
+$ $ADB emu geo fix
+KO: not enough arguments: see 'help geo fix' for details
+$ $ADB emu geo fix 200 48.8584
+KO: invalid longitude value. Should be in [-180,+180] range
+
+# 5. Location switched off, with a client holding the permission on screen
+$ $ADB shell cmd location set-location-enabled false
+$ $ADB shell settings get secure location_mode
+0
+$ $ADB shell pm grant com.google.android.apps.maps android.permission.ACCESS_FINE_LOCATION
+$ $ADB shell am start -a android.intent.action.VIEW -d geo:0,0
+Starting: Intent { act=android.intent.action.VIEW dat=geo:0,0 }
+$ $ADB emu geo fix 2.2945 48.8584 35
+OK
+$ $ADB shell dumpsys location | sed -n '/gps provider:/,/enabled=/p' | grep "last location="
+      last location=null
+
+# 6. Location switched on, same client
+$ $ADB shell cmd location set-location-enabled true
+$ $ADB shell settings get secure location_mode
+3
+$ $ADB emu geo fix 2.2945 48.8584 35
+OK
+# polled the check every 2 s; it first printed a location after 6 s or less (limit 30 s)
+$ $ADB shell dumpsys location | sed -n '/gps provider:/,/enabled=/p' | grep "last location="
+      last location=Location[gps 48.858400,2.294500 hAcc=5 et=+20807d19h54m38s84ms etAcc=+1ms alt=35.0 vel=0.0 bear=0.0 vAcc=1 sAcc=1 bAcc=30 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+$ $ADB shell dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity"
+    mResumedActivity: ActivityRecord{3a31073 u0 com.google.android.apps.maps/com.google.android.maps.MapsActivity t6}
+$ $ADB shell input keyevent KEYCODE_HOME
+
+
+## Location (geo fix): API 34, emulator-5576, google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5576' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window
+
+# 1. The console's own usage
+$ $ADB emu help geo
+allows you to change Geo-related settings, or to send GPS NMEA sentences
+
+available sub-commands:
+   geo nmea             send a GPS NMEA sentence
+   geo fix              send a simple GPS fix
+   geo gnss             send a GNSS sentence
+
+OK
+$ $ADB emu help geo fix
+'geo fix <longitude> <latitude> [<altitude> [<satellites> [<velocity>]]]'
+ allows you to send a simple GPS fix to the emulated system.
+ The parameters are:
+
+  <longitude>   longitude, in decimal degrees
+  <latitude>    latitude, in decimal degrees
+  <altitude>    optional altitude in meters
+  <satellites>  number of satellites being tracked (1-12)
+  <velocity>    optional velocity in knots
+
+OK
+
+# 2. Location state on the image
+$ $ADB shell settings get secure location_mode
+3
+$ $ADB shell cmd location help | grep -i "location-enabled"
+  is-location-enabled [--user <USER_ID>]
+  set-location-enabled true|false [--user <USER_ID>]
+$ $ADB shell cmd location is-location-enabled
+true
+
+# 3. A fix sent before any app was started to request location
+$ $ADB shell dumpsys location | sed -n '/gps provider:/,/enabled=/p' | grep "last location="
+      last location=null
+$ $ADB emu geo fix 2.2945 48.8584 35
+OK
+$ $ADB shell dumpsys location | sed -n '/gps provider:/,/enabled=/p' | grep "last location="
+      last location=null
+
+# 4. Bad input
+$ $ADB emu geo fix
+KO: not enough arguments: see 'help geo fix' for details
+$ $ADB emu geo fix 200 48.8584
+KO: invalid longitude value. Should be in [-180,+180] range
+
+# 5. Location switched off, with a client holding the permission on screen
+$ $ADB shell cmd location set-location-enabled false
+$ $ADB shell settings get secure location_mode
+0
+$ $ADB shell pm grant com.google.android.apps.maps android.permission.ACCESS_FINE_LOCATION
+$ $ADB shell am start -a android.intent.action.VIEW -d geo:0,0
+Starting: Intent { act=android.intent.action.VIEW dat=geo: }
+$ $ADB emu geo fix 2.2945 48.8584 35
+OK
+$ $ADB shell dumpsys location | sed -n '/gps provider:/,/enabled=/p' | grep "last location="
+      last location=null
+
+# 6. Location switched on, same client
+$ $ADB shell cmd location set-location-enabled true
+$ $ADB shell settings get secure location_mode
+3
+$ $ADB emu geo fix 2.2945 48.8584 35
+OK
+# polled the check every 2 s; it first printed a location after 6 s or less (limit 30 s)
+$ $ADB shell dumpsys location | sed -n '/gps provider:/,/enabled=/p' | grep "last location="
+      last location=Location[gps 48.858400,2.294500 hAcc=5.0 et=+2m5s96ms alt=35.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+$ $ADB shell dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity"
+    topResumedActivity=ActivityRecord{877fcfb u0 com.google.android.apps.maps/com.google.android.maps.MapsActivity t10}
+$ $ADB shell input keyevent KEYCODE_HOME
+
+
+## Location (geo fix): API 36, emulator-5578, google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5578' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window
+
+# 1. The console's own usage
+$ $ADB emu help geo
+allows you to change Geo-related settings, or to send GPS NMEA sentences
+
+available sub-commands:
+   geo nmea             send a GPS NMEA sentence
+   geo fix              send a simple GPS fix
+   geo gnss             send a GNSS sentence
+
+OK
+$ $ADB emu help geo fix
+'geo fix <longitude> <latitude> [<altitude> [<satellites> [<velocity>]]]'
+ allows you to send a simple GPS fix to the emulated system.
+ The parameters are:
+
+  <longitude>   longitude, in decimal degrees
+  <latitude>    latitude, in decimal degrees
+  <altitude>    optional altitude in meters
+  <satellites>  number of satellites being tracked (1-12)
+  <velocity>    optional velocity in knots
+
+OK
+
+# 2. Location state on the image
+$ $ADB shell settings get secure location_mode
+3
+$ $ADB shell cmd location help | grep -i "location-enabled"
+  is-location-enabled [--user <USER_ID>]
+  set-location-enabled true|false [--user <USER_ID>]
+$ $ADB shell cmd location is-location-enabled
+true
+
+# 3. A fix sent before any app was started to request location
+$ $ADB shell dumpsys location | sed -n '/gps provider:/,/enabled=/p' | grep "last location="
+      last location=null
+$ $ADB emu geo fix 2.2945 48.8584 35
+OK
+$ $ADB shell dumpsys location | sed -n '/gps provider:/,/enabled=/p' | grep "last location="
+      last location=null
+
+# 4. Bad input
+$ $ADB emu geo fix
+KO: not enough arguments: see 'help geo fix' for details
+$ $ADB emu geo fix 200 48.8584
+KO: invalid longitude value. Should be in [-180,+180] range
+
+# 5. Location switched off, with a client holding the permission on screen
+$ $ADB shell cmd location set-location-enabled false
+$ $ADB shell settings get secure location_mode
+0
+$ $ADB shell pm grant com.google.android.apps.maps android.permission.ACCESS_FINE_LOCATION
+$ $ADB shell am start -a android.intent.action.VIEW -d geo:0,0
+Starting: Intent { act=android.intent.action.VIEW dat=geo: }
+$ $ADB emu geo fix 2.2945 48.8584 35
+OK
+$ $ADB shell dumpsys location | sed -n '/gps provider:/,/enabled=/p' | grep "last location="
+      last location=null
+
+# 6. Location switched on, same client
+$ $ADB shell cmd location set-location-enabled true
+$ $ADB shell settings get secure location_mode
+3
+$ $ADB emu geo fix 2.2945 48.8584 35
+OK
+# polled the check every 2 s; it first printed a location after 6 s or less (limit 30 s)
+$ $ADB shell dumpsys location | sed -n '/gps provider:/,/enabled=/p' | grep "last location="
+      last location=Location[gps 48.858400,2.294500 hAcc=5.0 et=+2m13s1ms alt=35.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+$ $ADB shell dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity"
+    topResumedActivity=ActivityRecord{154255742 u0 com.google.android.gms/.location.settings.LocationOffWarningActivity t10}
+$ $ADB shell input keyevent KEYCODE_HOME
+
+

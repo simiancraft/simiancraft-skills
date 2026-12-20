@@ -1,0 +1,94 @@
+# Scope and pointer check at bc76dcaf2744b77dd3ad1c4ff26285b74e404372 (merge base with main: 0063b7ffed8908f914539d837c64c797d04a711f)
+$ git rev-parse HEAD
+bc76dcaf2744b77dd3ad1c4ff26285b74e404372
+
+$ git diff --numstat origin/main...HEAD
+5	0	skills/android-emulator-harness/SKILL.md
+238	0	skills/android-emulator-harness/references/device-state.md
+
+$ git diff --name-only origin/main...HEAD | grep -c -i -E "ios|lifecycle|prerequisites|mask"
+0
+[exit status 1]
+
+$ git diff origin/main...HEAD -- skills/android-emulator-harness/SKILL.md
+diff --git a/skills/android-emulator-harness/SKILL.md b/skills/android-emulator-harness/SKILL.md
+index 4280812..a94df28 100644
+--- a/skills/android-emulator-harness/SKILL.md
++++ b/skills/android-emulator-harness/SKILL.md
+@@ -47,6 +47,11 @@ block has run in the current shell.
+ 6. **Tear down** (`references/lifecycle.md`): `adb -s <serial> emu kill`, targeted at one
+    emulator.
+ 
++**When a flow needs the device in a known state**, set it any time after step 2
++(`references/device-state.md`): a fixed status bar through SystemUI demo mode, a GPS fix,
++dark mode, seeded media, and the clipboard, each with the check that shows it took and the
++cases that have no supported command.
++
+ ## 3. Acquire + launch the app
+ 
+ Get an APK, install it, and bring it to the foreground: `references/apk.md`. In short,
+
+$ grep -n "references/device-state.md" skills/android-emulator-harness/SKILL.md
+51:(`references/device-state.md`): a fixed status bar through SystemUI demo mode, a GPS fix,
+
+$ ls -l skills/android-emulator-harness/references/ | awk "{print \$NF}"
+52
+apk.md
+device-state.md
+lifecycle.md
+prerequisites.md
+
+$ grep -n -o -E "\`[a-z-]+\.md\`|\*\*android-emulator-[a-z-]+\*\*" skills/android-emulator-harness/references/device-state.md | sort -t: -k2 -u
+33:`lifecycle.md`
+32:`prerequisites.md`
+27:**android-emulator-harness**
+237:**android-emulator-mask-testing**
+
+$ for f in skills/android-emulator-harness/references/prerequisites.md skills/android-emulator-harness/references/lifecycle.md skills/android-emulator-harness/references/device-state.md skills/android-emulator-harness/SKILL.md skills/android-emulator-mask-testing/SKILL.md; do [ -f "$f" ] && echo "exists  $f" || echo "MISSING $f"; done
+exists  skills/android-emulator-harness/references/prerequisites.md
+exists  skills/android-emulator-harness/references/lifecycle.md
+exists  skills/android-emulator-harness/references/device-state.md
+exists  skills/android-emulator-harness/SKILL.md
+exists  skills/android-emulator-mask-testing/SKILL.md
+
+$ grep -n -E "^(ADB|MAESTRO|SDK)=|ADB=|MAESTRO=" skills/android-emulator-harness/references/prerequisites.md
+38:SDK="$ANDROID_HOME"; EMU="$SDK/emulator/emulator"; ADB="$SDK/platform-tools/adb"
+42:MAESTRO="$HOME/.maestro/bin/maestro"
+
+$ grep -c "emulator-<port>\|emulator-5554" skills/android-emulator-harness/references/lifecycle.md
+4
+
+$ sed -n "1,5p" skills/android-emulator-harness/references/lifecycle.md | cut -c1-120; echo ...; sed -n "1,5p" skills/android-emulator-harness/references/device-state.md | cut -c1-120
+---
+title: AVD lifecycle
+summary: choose a system image, create an AVD, boot it headless under KVM, wait for readiness, and tear it down, through
+status: complete
+sources:
+...
+---
+title: Device state and content
+summary: put a booted emulator into a known state by command (a fixed status bar, a GPS fix, dark mode, seeded media, an
+status: complete
+sources:
+
+$ awk '/^---$/{n++; next} n==1 && /^  - /' skills/android-emulator-harness/references/device-state.md | wc -l; awk '/^---$/{n++; next} n==1 && /^  - http/' skills/android-emulator-harness/references/device-state.md | wc -l
+17
+12
+
+$ grep -n "^## " skills/android-emulator-harness/references/device-state.md
+41:## Status bar (SystemUI demo mode)
+80:## Location (`geo fix`)
+120:## Dark mode
+152:## Seed media
+197:## Clipboard
+233:## See also
+
+$ grep -n -i -E "expo|react|simiancraft|com\.[a-z]+\.[a-z]+" skills/android-emulator-harness/references/device-state.md
+8:  - "Output of the commands in this file on those three images, booted with -no-window under emulator 37.3.10 and platform-tools 37.0.3: settings get, am get-config, dumpsys location, dumpsys activity service com.android.systemui, dumpsys battery, content query, uiautomator dump, and screenshots from adb exec-out screencap -p"
+45:demo() { $ADB shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
+66:  `$ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"`
+
+$ grep -c "—" skills/android-emulator-harness/references/device-state.md
+0
+[exit status 1]
+

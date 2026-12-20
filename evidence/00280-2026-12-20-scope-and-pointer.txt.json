@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "scope"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "bc76dcaf2744b77dd3ad1c4ff26285b74e404372",
+  "capture_method": "git diff --numstat origin/main...HEAD, grep, and file existence checks, as printed in the transcript",
+  "content_hash": "sha256:d4d30ff623b062601f78b0771ff926715e753c586d918353686d1f9bbad9dabd"
+}
