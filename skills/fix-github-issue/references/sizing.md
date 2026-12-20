@@ -15,4 +15,3 @@ together, not hours alone:
 Size the work the issue actually requires, not the work you would like it to be. An issue whose fix
 is one line but which needs a rendered before-and-after across four surfaces is not a 1. Count the
 proof the change will owe as part of its size.
-
