@@ -214,6 +214,10 @@ heard after a conflicting merge leaves the lane stopped and kept, without settli
 as a failed attempt or a landing dead letter.
 A signal arriving during another lane's synchronous work, however short, is heard the same way
 before a waiting stop gate lets its lane act.
+The worker pool that refills as lanes settle (`refillingPool`) hears it before it admits each
+worker, whether the issue was queued at the start or returned by a refill, and before each time it
+asks the refill for more, the last idle check included. It then admits and asks for nothing further,
+waits for the workers in flight to settle, and ends quietly.
 No merge begins after the signal, including one that arrives during the reads just before a merge. A
 merge GitHub has already confirmed is the one exception to the stop: its record is finished (the
 issue closed, the driver told, the card moved), so nobody finds a merged pull request against an open
