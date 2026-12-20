@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
@@ -564,6 +564,27 @@ describe("cleanup deletes a directory only once it is proven the issue's own wor
       Bun.spawnSync(['git', 'worktree', 'remove', '--force', nested], { cwd: repo });
       Bun.spawnSync(['git', 'worktree', 'remove', '--force', outer], { cwd: repo });
       rmSync(outer, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
+  it('keeps a locked worktree moved into the directory of a stale registration, which a redrive of that issue would delete', () => {
+    const stale = join(repo, 'wt', 'issue-106');
+    const moved = join(repo, 'wt', 'issue-107');
+    git(repo, 'worktree', 'add', '-q', '--detach', stale, 'origin/main');
+    rmSync(stale, { recursive: true, force: true });
+    git(repo, 'worktree', 'add', '-q', '--detach', moved, 'origin/main');
+    git(repo, 'worktree', 'lock', moved);
+    renameSync(moved, stale);
+    try {
+      expect(() => worktreeAtPullRequest(context(new FakeTracker(BOT, [fakeIssue(106)]), 'unused'), 106, 'fix/onehundredsix-106')).toThrow();
+      expect(existsSync(join(stale, 'a.txt'))).toBe(true);
+    } finally {
+      if (existsSync(stale) && !existsSync(moved)) renameSync(stale, moved);
+      Bun.spawnSync(['git', 'worktree', 'unlock', moved], { cwd: repo });
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', moved], { cwd: repo });
+      rmSync(moved, { recursive: true, force: true });
+      rmSync(stale, { recursive: true, force: true });
       Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
     }
   });

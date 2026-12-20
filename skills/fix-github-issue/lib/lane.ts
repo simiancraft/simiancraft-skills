@@ -6,7 +6,7 @@
  * it. The main checkout is never one.
  */
 
-import { existsSync, lstatSync, mkdirSync, realpathSync, rmSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import type { Context } from './context.ts';
 import { CONTROL_FILES } from './control-files.ts';
@@ -255,12 +255,37 @@ export function releaseBranch(ctx: Context, issue: number, branch: string, here:
 }
 
 /** The checkout a directory holds, as git sees it from there, or null where git finds none. */
-export function checkoutAt(dir: string): { top: string; common: string } | null {
+export function checkoutAt(dir: string): { top: string; common: string; gitDir: string } | null {
   if (!existsSync(dir)) return null;
-  const proc = Bun.spawnSync(['git', 'rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir'], { cwd: dir, stdout: 'pipe', stderr: 'pipe' });
+  const proc = Bun.spawnSync(['git', 'rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir', '--git-dir'], { cwd: dir, stdout: 'pipe', stderr: 'pipe' });
   if (proc.exitCode !== 0) return null;
-  const [top, common] = proc.stdout.toString().trim().split('\n');
-  return top && common ? { top: physicalPath(top), common: physicalPath(common) } : null;
+  const [top, common, gitDir] = proc.stdout.toString().trim().split('\n');
+  return top && common && gitDir ? { top: physicalPath(top), common: physicalPath(common), gitDir: physicalPath(gitDir) } : null;
+}
+
+/**
+ * The admin directories (`<common>/worktrees/<name>`) whose registration names a path, read from
+ * each one's `gitdir` file, which git's porcelain list does not print. Read from the registration's
+ * side, not from the checkout's own `.git` file: that file is the claim being checked.
+ */
+function adminDirsNaming(common: string, path: string): string[] {
+  const root = join(common, 'worktrees');
+  let names: string[];
+  try {
+    names = readdirSync(root);
+  } catch {
+    return [];
+  }
+  return names
+    .map((name) => join(root, name))
+    .filter((admin) => {
+      try {
+        const gitdir = readFileSync(join(admin, 'gitdir'), 'utf8').trim();
+        return physicalPath(dirname(resolve(admin, gitdir))) === path;
+      } catch {
+        return false;
+      }
+    });
 }
 
 /*
@@ -456,8 +481,10 @@ export function assertNotMainCheckout(ctx: Context, cwd: string, role: string): 
  * leaves only a registration for git to drop. One that exists is kept while another worktree or the
  * main checkout lies beneath it, and otherwise must be proven this repository's own
  * linked worktree: registered, and seen by git from inside as a checkout whose top is the directory
- * itself and whose common directory is the main checkout's. Where git sees no checkout at all (a
- * bare repository, a plain directory) nothing is proven, so it is kept.
+ * itself, whose common directory is the main checkout's, and whose own git directory is the admin
+ * directory that registration names (a worktree moved into another's path is not that worktree).
+ * Where git sees no checkout at all (a bare repository, a plain directory) nothing is proven, so it
+ * is kept.
  */
 function keepReason(ctx: Context, issue: number, path: string): string | null {
   if (mainCheckouts(ctx).has(path)) return 'it is the main checkout';
@@ -477,5 +504,9 @@ function keepReason(ctx: Context, issue: number, path: string): string | null {
   if (there.common !== checkoutAt(ctx.repoRoot)?.common) return 'it holds another repository now, not a worktree of this one';
   if (mainCheckouts(ctx).has(there.top)) return 'it lies inside the main checkout';
   if (there.top !== path) return `it lies inside ${there.top}, not a worktree of its own`;
+  // A worktree moved into another registration's directory passes everything above. Git's own
+  // removal refuses it as not pointing back, and the delete after that refusal must refuse it too.
+  const admins = adminDirsNaming(there.common, path);
+  if (admins.length !== 1 || physicalPath(admins[0]) !== there.gitDir) return `its git directory ${there.gitDir} is not the one its registration names, so it is another worktree moved here`;
   return null;
 }
