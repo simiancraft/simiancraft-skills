@@ -251,7 +251,10 @@ describe('a lane that lost its lease', () => {
       handle,
       undefined,
       () => 0,
-      (fn) => (fn(), () => {}),
+      (fn) => {
+        fn();
+        return () => {};
+      },
     );
     await expect(
       runAgent(
@@ -305,7 +308,10 @@ describe('a lane that lost its lease', () => {
         handle,
         undefined,
         () => 0,
-        (fn) => (fn(), () => {}),
+        (fn) => {
+          fn();
+          return () => {};
+        },
       );
     });
     ctx.onLane = (e) => lanes.push(e.lane);

@@ -1016,7 +1016,7 @@ describe('placement finds the work a dead coder left, and ignores what already l
           stdout: Buffer.from(''),
           stderr: Buffer.from('fatal: cannot remove a locked working tree'),
         };
-      return original(args, opts as any);
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
     }) as typeof Bun.spawnSync);
     try {
       removeStrayWorktrees(context(new FakeTracker(BOT, [fakeIssue(78)]), 'unused'), 78);

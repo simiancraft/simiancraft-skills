@@ -65,8 +65,8 @@ function trunk() {
   ]);
 }
 
-// biome-ignore lint/suspicious/noExplicitAny: the knife's entry is private; the tests count its calls.
 const knife = (during: () => Promise<void> = async () => {}) =>
+  // biome-ignore lint/suspicious/noExplicitAny: the knife's entry is private; the tests count its calls.
   spyOn(Carving.prototype as any, 'visitTree').mockImplementation(during);
 afterEach(() =>
   (

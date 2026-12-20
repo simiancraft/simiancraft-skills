@@ -141,7 +141,10 @@ describe('refillingPool', () => {
       [],
       2,
       async () => {},
-      async () => (asks++, []),
+      async () => {
+        asks++;
+        return [];
+      },
     );
     expect(asks).toBe(1);
   });

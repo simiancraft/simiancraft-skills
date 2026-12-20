@@ -411,6 +411,7 @@ function loadFunctions(
   names: string[],
   deps: Record<string, unknown>,
   prefix = '',
+  // biome-ignore lint/suspicious/noExplicitAny: functions built from source text have no static type; each test names the ones it calls.
 ): any {
   // Every settlement asks whether the run is stopping and whether its lease stands; here neither is in doubt.
   deps = {

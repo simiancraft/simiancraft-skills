@@ -70,13 +70,14 @@ class Model {
     return this.head < this.world.base.length;
   }
 }
+// biome-ignore lint/suspicious/noExplicitAny: each axis puts its own value type; the sweep only pairs an axis with its own values.
 type Axis = { values: unknown[]; put: (m: Model, value: any) => void };
 const axes: Record<string, Axis> = {};
 function axis(key: keyof Model, values: unknown[]) {
   axes[key] = {
     values,
     put: (m, v) => {
-      (m as any)[key] = v;
+      (m as Record<keyof Model, unknown>)[key] = v;
     },
   };
 }

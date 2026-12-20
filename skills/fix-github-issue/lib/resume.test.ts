@@ -106,7 +106,7 @@ describe('judgeLane', () => {
     const original = Bun.spawnSync;
     const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
       if (args.join(' ') === 'git rev-parse HEAD') throw new Error('head unavailable');
-      return original(args, opts as any);
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
     }) as typeof Bun.spawnSync);
     try {
       expect(judgeLane(ctx(), 6, () => head)).toMatchObject({
@@ -146,7 +146,7 @@ it('records dirty and off-head reasons in the work dead letter', () => {
       expect(args.slice(0, 3)).toEqual(['gh', 'issue', 'view']);
       return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
     }
-    return original(args, opts as any);
+    return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
   }) as typeof Bun.spawnSync);
   try {
     for (const issue of [2, 3]) {
@@ -187,7 +187,7 @@ describe('findStranded', () => {
     const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
       if (args[0] === 'gh')
         return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
-      return original(args, opts as any);
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
     }) as typeof Bun.spawnSync);
     try {
       const found = findStranded(
@@ -223,7 +223,7 @@ describe('findStranded', () => {
       if (answer) return answer;
       if (args[0] === 'gh')
         return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
-      return original(args, opts as any);
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
     }) as typeof Bun.spawnSync);
   };
   const strandedContext = (io: FakeTracker, logs: string[] = []) =>
@@ -340,7 +340,7 @@ describe('findStranded', () => {
     const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
       if (args[0] === 'gh')
         return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
-      return original(args, opts as any);
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
     }) as typeof Bun.spawnSync);
     try {
       expect(

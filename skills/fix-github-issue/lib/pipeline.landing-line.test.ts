@@ -155,7 +155,10 @@ describe('the landing line', () => {
       handle,
       undefined,
       () => 0,
-      (fn) => (fn(), () => {}),
+      (fn) => {
+        fn();
+        return () => {};
+      },
     );
     await Bun.sleep(0);
     release();

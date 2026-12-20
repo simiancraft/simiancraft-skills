@@ -241,7 +241,10 @@ describe('the carving driver makes only moves the chart allows', () => {
         handle,
         undefined,
         () => 0,
-        (fn) => (fn(), () => {}),
+        (fn) => {
+          fn();
+          return () => {};
+        },
       );
     };
     await makeDriver(ctx, k, ['C7'], fixture('bad-appraisal', {})).releaseAppraisal(10);
@@ -299,7 +302,10 @@ describe('the carving driver makes only moves the chart allows', () => {
           handle,
           undefined,
           () => 0,
-          (fn) => (fn(), () => {}),
+          (fn) => {
+            fn();
+            return () => {};
+          },
         );
       };
       await makeDriver(ctx, k, lanes, appraiser(), confirmer()).releaseAppraisal(10);
@@ -342,7 +348,10 @@ describe('the carving driver makes only moves the chart allows', () => {
         handle,
         undefined,
         () => 0,
-        (fn) => (fn(), () => {}),
+        (fn) => {
+          fn();
+          return () => {};
+        },
       );
       placedBeforeLoss = lanes.length;
       throw new Error('transient tracker failure');
@@ -382,7 +391,10 @@ describe('the carving driver makes only moves the chart allows', () => {
         handle,
         undefined,
         () => 0,
-        (fn) => (fn(), () => {}),
+        (fn) => {
+          fn();
+          return () => {};
+        },
       );
       marksAtLoss = lanes.length;
     };
@@ -419,7 +431,10 @@ describe('the carving driver makes only moves the chart allows', () => {
         handle,
         undefined,
         () => 0,
-        (fn) => (fn(), () => {}),
+        (fn) => {
+          fn();
+          return () => {};
+        },
       );
       placedBeforeLoss = lanes.length;
     };
@@ -1200,7 +1215,10 @@ describe('carveIssue', () => {
         handle,
         undefined,
         () => 0,
-        (fn) => (fn(), () => {}),
+        (fn) => {
+          fn();
+          return () => {};
+        },
       );
     };
     io.beforeWrite = (op) => {
@@ -1250,7 +1268,10 @@ describe('carveIssue', () => {
         handle,
         undefined,
         () => 0,
-        (fn) => (fn(), () => {}),
+        (fn) => {
+          fn();
+          return () => {};
+        },
       );
     };
     const out = await carveIssue(ctx, issue10, k, io);

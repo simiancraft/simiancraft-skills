@@ -316,7 +316,7 @@ describe('reconcile at a loop start', () => {
     const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
       if (args[0] === 'gh')
         return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
-      return original(args, opts as any);
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
     }) as typeof Bun.spawnSync);
     try {
       reconcile(ctxWith(io, `${hostname()}-${process.pid}-8`), new Set());
@@ -362,7 +362,7 @@ describe('reconcile at a loop start', () => {
         return { exitCode: 128, stdout: Buffer.from(''), stderr: Buffer.from('fatal: refused') };
       if (args[0] === 'gh')
         return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
-      return original(args, opts as any);
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
     }) as typeof Bun.spawnSync);
     try {
       reconcile(

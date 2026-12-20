@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseSeat, type Seat, seatLabel } from './engines.ts';
+import { type Seat, seatLabel } from './engines.ts';
 import {
   DEFAULT_ROSTER,
   DEFAULT_SEAT,
@@ -14,7 +14,6 @@ import {
   tierOf,
 } from './roster.ts';
 
-const seat = (spec: string): Seat => parseSeat(spec, 'test');
 const everywhere = () => true;
 const without =
   (...engines: string[]) =>

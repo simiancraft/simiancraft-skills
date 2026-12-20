@@ -180,7 +180,10 @@ describe('the build gate', () => {
     const w = world('required', () => [GREEN]);
     const asked: string[][] = [];
     const read = w.io.read;
-    w.io.read = (argv) => (asked.push(argv), read(argv));
+    w.io.read = (argv) => {
+      asked.push(argv);
+      return read(argv);
+    };
     await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io);
     const suites = asked.find((argv) => argv.some((a) => a.includes('/check-suites')));
     expect(suites).toContain('--paginate');
@@ -350,6 +353,7 @@ describe('the checks a landing expects from the reviewed head', () => {
   const reviewed = [
     { name: 'Install, Codegen', verdict: 'skipped' },
     { name: 'Install, Codegen', verdict: 'success' },
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: a GitHub Actions expression, as GitHub names an unexpanded matrix job.
     { name: 'Tests (${{ matrix.shard }}/3)', verdict: 'skipped' },
     { name: 'Tests (1/3)', verdict: 'success' },
     { name: 'Tests (2/3)', verdict: 'success' },
@@ -360,6 +364,7 @@ describe('the checks a landing expects from the reviewed head', () => {
 
   it('does not expect a name that was only ever skipped, such as the unexpanded matrix job of a draft run', () => {
     const { names } = reviewedChecks(reviewed);
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: the same unexpanded GitHub Actions job name.
     expect(names).not.toContain('Tests (${{ matrix.shard }}/3)');
     expect(names).not.toContain('Story Tests');
   });
