@@ -590,9 +590,10 @@ export function assertNotMainCheckout(ctx: Context, cwd: string, role: string): 
  * may go. It is never the main checkout, never another issue's (nor any issue's, when the path is
  * no lane at all), never one git has locked (`--force` once does not pass a lock), and never one
  * another issue's lane is working in. Two registrations can resolve to one directory (a stale one
- * whose path is now a link to another worktree): a lock on either keeps it, and an ambiguous owner is
- * no owner, so an existing directory two registrations name is kept whatever either says. A
- * directory that is gone leaves only a registration for git to drop. A registration listed at a
+ * whose path is now a link to another worktree, or two worktrees moved and repaired onto one path):
+ * a lock on either keeps it, and an ambiguous owner is no owner, so a directory two registrations
+ * name is kept whatever either says, whether or not it is still there. A directory that is gone
+ * leaves only its one registration for git to drop. A registration listed at a
  * path that now resolves to this one (a lane moved by hand, a link left where it was) is not this
  * directory's, so it is kept.
  * One that exists is kept while another registered worktree or the main checkout lies beneath it,
@@ -618,6 +619,11 @@ function keepReason(ctx: Context, issue: number | null, path: string, entries: W
   const stored = ours ? registrationsNaming(ours, path) : [];
   const relinked = registered.find((w) => w.listed !== path)?.listed ?? stored.find((r) => r.stored !== path)?.stored;
   if (relinked) return `git registered it at ${relinked}, which leads here through a link`;
+  // Before a missing directory is accepted: dropping the registrations of a path two of them name
+  // drops every commit only their detached HEADs hold. Each registration has its own admin directory,
+  // so those are counted, and the porcelain paths too; one block printed twice is one registration.
+  const registrations = Math.max(new Set(registered.map((w) => w.listed)).size, ours ? stored.length : registered.length);
+  if (registrations > 1) return `${registrations} registrations resolve to it, so whose it is is ambiguous`;
   const entry = registered[0];
   if ([...inFlight.entries()].some(([other, lane]) => other !== issue && canonicalPath(lane.dir) === path)) return "another issue's lane is working in it";
   const at = lookAt(path);
@@ -636,7 +642,6 @@ function keepReason(ctx: Context, issue: number | null, path: string, entries: W
   // A worktree moved into another registration's directory passes everything above. Git's own
   // removal refuses it as not pointing back, and nothing may treat it as that registration's lane.
   const admins = stored.map((r) => r.admin);
-  if (admins.length > 1) return `${admins.length} registrations name it, so whose it is is ambiguous`;
   if (admins.length !== 1 || canonicalPath(admins[0]) !== there.gitDir) return unproven(`its git directory ${there.gitDir} is not the one its registration names, so it is another worktree moved here`);
   return null;
 }

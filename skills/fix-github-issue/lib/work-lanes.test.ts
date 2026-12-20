@@ -555,6 +555,34 @@ describe('placement finds the work a dead coder left, and ignores what already l
     }
   });
 
+  it('drops neither of two registrations naming one missing scratch path, whose detached commits only they hold', () => {
+    const first = join(repo, 'wt', 'issue-232-a');
+    const second = join(repo, 'wt', 'issue-232-b');
+    const away = [join(scratch, 'away-232-a'), join(scratch, 'away-232-b')];
+    const heads: string[] = [];
+    for (const dir of [first, second]) {
+      git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
+      git(dir, 'commit', '-q', '--allow-empty', '-m', `only in ${dir}`);
+      heads.push(git(dir, 'rev-parse', 'HEAD'));
+    }
+    try {
+      // The second moved onto the first's vacated path and repaired, then that directory moved away too.
+      renameSync(first, away[0]);
+      renameSync(second, first);
+      // Its exit code also reports other tests' lanes; what matters is that both registrations now name the path.
+      Bun.spawnSync(['git', 'worktree', 'repair', first], { cwd: repo });
+      expect(git(repo, 'worktree', 'list', '--porcelain').split('\n').filter((line) => line === `worktree ${first}`)).toHaveLength(2);
+      renameSync(first, away[1]);
+      removeStrayWorktrees(context(new FakeTracker(BOT, [fakeIssue(232)]), 'unused'), 232);
+      const unreachable = git(repo, 'fsck', '--unreachable', '--no-reflogs');
+      for (const head of heads) expect(unreachable).not.toContain(head);
+    } finally {
+      rmSync(away[0], { recursive: true, force: true });
+      rmSync(away[1], { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
   it("refuses a lane whose .git points at the main checkout's git dir, sharing its HEAD and index", () => {
     const dir = join(repo, 'wt', 'issue-104');
     rmSync(dir, { recursive: true, force: true });
