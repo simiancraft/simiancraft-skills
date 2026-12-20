@@ -1,0 +1,18 @@
+# bun test skills/fix-github-issue/lib/stop.test.ts -t refillingPool
+# at 5e99b1bda2f5ceb01d270f3d1da8340b0b2e8834
+
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stop.test.ts:
+(pass) refillingPool under a signal, in a process of its own > hears a signal before the first item is taken [329.06ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal inside the first worker's read, before the second start [328.88ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal just before the only worker settles, before the refill that follows [377.97ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal before an empty pool makes its idle ask [326.14ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal inside a refill, before the item it returned starts [375.13ms]
+
+ 5 pass
+ 16 filtered out
+ 0 fail
+ 85 expect() calls
+Ran 5 tests across 1 file. [1.74s]
+[exit 0]

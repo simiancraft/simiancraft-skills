@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test", "stability"],
+  "covered_paths": ["skills/fix-github-issue/lib/pool.ts", "skills/fix-github-issue/lib/stop.test.ts", "skills/fix-github-issue/lib/pool.test.ts", "skills/fix-github-issue/lib/shell.ts", "skills/fix-github-issue/lib/stop.ts"],
+  "capture_commit": "5e99b1bda2f5ceb01d270f3d1da8340b0b2e8834",
+  "capture_method": "shell loops over bun test (30, 200, 400, and 3 x 24 concurrent runs) counting exit codes; the 400-run line uses pool.test.ts from f14bb282a3bbe710e98947d9b598b89f90fb6788 with pool.ts from 5e99b1bda2f5ceb01d270f3d1da8340b0b2e8834; one failing run's output appended, paths trimmed",
+  "content_hash": "sha256:8c90679e88c73db93c24eaa1612e8cb27321c6d322eeeee377e7c26aae5bbcea"
+}

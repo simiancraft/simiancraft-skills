@@ -1,0 +1,202 @@
+# refillingPool under a signal: marks left by the real pool at f14bb282a3bbe710e98947d9b598b89f90fb6788 (the base, before the change)
+# Produced by: bun 00197-2026-12-20-refilling-pool-signal-probe.ts <checkout of f14bb282a3bbe710e98947d9b598b89f90fb6788> <scratch dir>
+# READ = the synchronous child returned; WORK n / DONE n = entry to and completion of work;
+# REFILL k = entry to the k-th refill; LOG = the stop handler; RELEASED = the held claim was released.
+
+## A. signal before the first dequeue; queue [1,2], size 2
+-- with SIGINT during the read
+   READ returned; isStopping() = false
+   WORK 1
+   WORK 2
+   LOG received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+   DONE 1
+   DONE 2
+   POOL RETURNED
+   RELEASED true
+   BEFORE-EXIT
+   [exit 130; stderr empty]
+-- control, no signal
+   READ returned; isStopping() = false
+   WORK 1
+   WORK 2
+   DONE 1
+   REFILL 1
+   WORK 9
+   DONE 2
+   REFILL 2
+   DONE 9
+   REFILL 3
+   REFILL 4
+   POOL RETURNED
+   RELEASED true
+   [exit 0; stderr empty]
+
+## B. signal inside worker 1's synchronous read; queue [1,2], size 2
+-- with SIGINT during the read
+   WORK 1
+   READ returned; isStopping() = false
+   WORK 2
+   LOG received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+   DONE 1
+   DONE 2
+   POOL RETURNED
+   RELEASED true
+   BEFORE-EXIT
+   [exit 130; stderr empty]
+-- control, no signal
+   WORK 1
+   READ returned; isStopping() = false
+   WORK 2
+   DONE 1
+   REFILL 1
+   WORK 9
+   DONE 2
+   REFILL 2
+   DONE 9
+   REFILL 3
+   REFILL 4
+   POOL RETURNED
+   RELEASED true
+   [exit 0; stderr empty]
+
+## C. signal just before the only worker settles; queue [1], size 1
+-- with SIGINT during the read
+   WORK 1
+   READ returned; isStopping() = false
+   DONE 1
+   REFILL 1
+   WORK 9
+   LOG received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+   DONE 9
+   POOL RETURNED
+   RELEASED true
+   BEFORE-EXIT
+   [exit 130; stderr empty]
+-- control, no signal
+   WORK 1
+   READ returned; isStopping() = false
+   DONE 1
+   REFILL 1
+   WORK 9
+   DONE 9
+   REFILL 2
+   REFILL 3
+   POOL RETURNED
+   RELEASED true
+   [exit 0; stderr empty]
+
+## D. signal before an empty pool (the idle ask); queue [], size 1
+-- with SIGINT during the read
+   READ returned; isStopping() = false
+   REFILL 1
+   WORK 9
+   LOG received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+   DONE 9
+   POOL RETURNED
+   RELEASED true
+   BEFORE-EXIT
+   [exit 130; stderr empty]
+-- control, no signal
+   READ returned; isStopping() = false
+   REFILL 1
+   WORK 9
+   DONE 9
+   REFILL 2
+   REFILL 3
+   POOL RETURNED
+   RELEASED true
+   [exit 0; stderr empty]
+
+## E. signal inside the first refill, which returns item 9; queue [1], size 1
+-- with SIGINT during the read
+   WORK 1
+   DONE 1
+   REFILL 1
+   READ returned; isStopping() = false
+   WORK 9
+   LOG received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+   DONE 9
+   POOL RETURNED
+   RELEASED true
+   BEFORE-EXIT
+   [exit 130; stderr empty]
+-- control, no signal
+   WORK 1
+   DONE 1
+   REFILL 1
+   READ returned; isStopping() = false
+   WORK 9
+   DONE 9
+   REFILL 2
+   REFILL 3
+   POOL RETURNED
+   RELEASED true
+   [exit 0; stderr empty]
+
+## F. (extra) signal inside worker 1's read with spare capacity for two more; queue [1,2,3,4], size 3
+-- with SIGINT during the read
+   WORK 1
+   READ returned; isStopping() = false
+   WORK 2
+   WORK 3
+   LOG received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+   DONE 1
+   DONE 2
+   DONE 3
+   POOL RETURNED
+   RELEASED true
+   BEFORE-EXIT
+   [exit 130; stderr empty]
+-- control, no signal
+   WORK 1
+   READ returned; isStopping() = false
+   WORK 2
+   WORK 3
+   DONE 1
+   REFILL 1
+   WORK 4
+   DONE 2
+   REFILL 2
+   WORK 9
+   DONE 3
+   REFILL 3
+   DONE 4
+   REFILL 4
+   DONE 9
+   REFILL 5
+   REFILL 6
+   POOL RETURNED
+   RELEASED true
+   [exit 0; stderr empty]
+
+## G. (extra) signal inside the first refill while worker 2 is still in flight; queue [1,2], size 2, worker 2 runs 400 ms
+-- with SIGINT during the read
+   WORK 1
+   WORK 2
+   DONE 1
+   REFILL 1
+   READ returned; isStopping() = false
+   WORK 9
+   LOG received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+   DONE 9
+   DONE 2
+   POOL RETURNED
+   RELEASED true
+   BEFORE-EXIT
+   [exit 130; stderr empty]
+-- control, no signal
+   WORK 1
+   WORK 2
+   DONE 1
+   REFILL 1
+   READ returned; isStopping() = false
+   WORK 9
+   DONE 9
+   REFILL 2
+   DONE 2
+   REFILL 3
+   REFILL 4
+   POOL RETURNED
+   RELEASED true
+   [exit 0; stderr empty]
+

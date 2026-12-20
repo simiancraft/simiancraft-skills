@@ -1,0 +1,46 @@
+# Repeat runs at 5e99b1bda2f5ceb01d270f3d1da8340b0b2e8834, bun 1.4.4
+new refillingPool cases in stop.test.ts, machine otherwise as found: 30 passed, 0 failed, of 30 runs
+pool.test.ts (whole file, with the changed test): 200 passed, 0 failed, of 200 runs
+pool.test.ts as it stood at f14bb28 (before the change to its one test), run against pool.ts from 5e99b1b: 399 passed, 1 failed, of 400 runs; first failure on run 201
+new refillingPool cases, 24 copies of the run started at once, three rounds: 72 passed, 0 failed, of 72 runs
+
+## Output of the one failing run of the old pool.test.ts against the new pool.ts (paths trimmed to repository-relative)
+
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/pool.test.ts:
+(pass) refillingPool > works an item a settle made eligible, in the same pool [2.67ms]
+(pass) refillingPool > works a chain that frees one item at a time, then ends [5.40ms]
+(pass) refillingPool > never runs more items at once than its size, refills included [15.60ms]
+(pass) refillingPool > asks once more when idle, so the last settle is never missed [1.26ms]
+ 97 |         asks++;
+ 98 |         return [99];
+ 99 |       },
+100 |     );
+101 |     // 1 and 2 were already in flight when 1 stopped the run; 3 never started; nothing was asked.
+102 |     expect(worked.sort()).toEqual([1, 2]);
+                                ^
+error: expect(received).toEqual(expected)
+
+  [
+    1,
+-   2,
+  ]
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> (skills/fix-github-issue/lib/pool.test.ts:102:27)
+(fail) refillingPool > starts nothing and asks for nothing once the run is stopping, and waits for items in flight [4.39ms]
+(pass) refillingPool > starts nothing a refill returned if the run began stopping while the refill was running [1.18ms]
+
+refill threw: tracker unreachable
+
+refill threw: tracker unreachable
+(pass) refillingPool > treats a refill that throws as an empty answer and still ends [0.06ms]
+(pass) refillingPool > works nothing and asks once when it starts empty [0.03ms]
+
+ 7 pass
+ 1 fail
+ 8 expect() calls
+Ran 8 tests across 1 file. [35.00ms]

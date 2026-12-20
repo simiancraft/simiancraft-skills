@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test"],
+  "covered_paths": ["skills/fix-github-issue/lib/pool.ts", "skills/fix-github-issue/lib/stop.test.ts", "skills/fix-github-issue/lib/pool.test.ts", "skills/fix-github-issue/lib/shell.ts", "skills/fix-github-issue/lib/stop.ts"],
+  "capture_commit": "5e99b1bda2f5ceb01d270f3d1da8340b0b2e8834",
+  "capture_method": "bun test of pool.test.ts, stop.test.ts, stopping.test.ts, claims.test.ts, and pressure.test.ts at 5e99b1bda2f5ceb01d270f3d1da8340b0b2e8834; stdout and stderr, exit code appended",
+  "content_hash": "sha256:63e328013f3008a5d2262a7947be720ba1ed6ee8f3b587a8a6401d8c84202133"
+}

@@ -1,0 +1,16 @@
+# refillingPool without a signal: bun 00197-2026-12-20-refilling-pool-no-signal-invariants.ts <checkout>
+# Per pool size: 20 rounds of 12 queued items plus 6 replenished ones (18 settles, so 18 asks, plus the idle ask = 19).
+
+## at 5e99b1bda2f5ceb01d270f3d1da8340b0b2e8834 (the change)
+{"size":1,"rounds":20,"mostInFlight":1,"mostRefillsAtOnce":1,"everyItemRanOnce":true,"endedOnIdleEmptyAsk":true,"asks":[19]}
+{"size":2,"rounds":20,"mostInFlight":2,"mostRefillsAtOnce":1,"everyItemRanOnce":true,"endedOnIdleEmptyAsk":true,"asks":[19]}
+{"size":3,"rounds":20,"mostInFlight":3,"mostRefillsAtOnce":1,"everyItemRanOnce":true,"endedOnIdleEmptyAsk":true,"asks":[19]}
+{"size":5,"rounds":20,"mostInFlight":5,"mostRefillsAtOnce":1,"everyItemRanOnce":true,"endedOnIdleEmptyAsk":true,"asks":[19]}
+{"size":20,"rounds":20,"mostInFlight":12,"mostRefillsAtOnce":1,"everyItemRanOnce":true,"endedOnIdleEmptyAsk":true,"asks":[19]}
+
+## at f14bb282a3bbe710e98947d9b598b89f90fb6788 (the base)
+{"size":1,"rounds":20,"mostInFlight":1,"mostRefillsAtOnce":1,"everyItemRanOnce":true,"endedOnIdleEmptyAsk":true,"asks":[19]}
+{"size":2,"rounds":20,"mostInFlight":2,"mostRefillsAtOnce":1,"everyItemRanOnce":true,"endedOnIdleEmptyAsk":true,"asks":[19]}
+{"size":3,"rounds":20,"mostInFlight":3,"mostRefillsAtOnce":1,"everyItemRanOnce":true,"endedOnIdleEmptyAsk":true,"asks":[19]}
+{"size":5,"rounds":20,"mostInFlight":5,"mostRefillsAtOnce":1,"everyItemRanOnce":true,"endedOnIdleEmptyAsk":true,"asks":[19]}
+{"size":20,"rounds":20,"mostInFlight":12,"mostRefillsAtOnce":1,"everyItemRanOnce":true,"endedOnIdleEmptyAsk":true,"asks":[19]}

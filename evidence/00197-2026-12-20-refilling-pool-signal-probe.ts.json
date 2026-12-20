@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test", "process-signal"],
+  "covered_paths": ["skills/fix-github-issue/lib/pool.ts", "skills/fix-github-issue/lib/stop.test.ts", "skills/fix-github-issue/lib/pool.test.ts", "skills/fix-github-issue/lib/shell.ts", "skills/fix-github-issue/lib/stop.ts"],
+  "capture_commit": "5e99b1bda2f5ceb01d270f3d1da8340b0b2e8834",
+  "capture_method": "hand-written probe source; run as: bun 00197-2026-12-20-refilling-pool-signal-probe.ts <repo checkout> <scratch dir>",
+  "content_hash": "sha256:7bda93f4b4cbe2612f953504c5dcdcff48316f1193233f68d6b28509e098a3b3"
+}
