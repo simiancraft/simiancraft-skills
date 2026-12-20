@@ -1,0 +1,11 @@
+body {
+  margin: 0;
+}
+
+#root {
+  width: 240px;
+  height: 120px;
+  background: rgb(0, 128, 0);
+  color: white;
+  font: 16px sans-serif;
+}

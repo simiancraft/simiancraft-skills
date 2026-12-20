@@ -1,0 +1,498 @@
+import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
+import type { Context } from './context.ts';
+import { PROOF_FILE, VERDICT_FILE } from './control-files.ts';
+import type { Issue, WorkerResult } from './pipeline.ts';
+import {
+  claimHolder,
+  findStranded,
+  judgeLane,
+  parkForInspection,
+  resumeStranded,
+  strandedVerdict,
+} from './resume.ts';
+import { RunStopping } from './shell.ts';
+import { codedComment } from './work-markers.ts';
+
+let scratch: string;
+let repo: string;
+let head: string;
+const git = (cwd: string, ...args: string[]) => {
+  const run = Bun.spawnSync(
+    ['git', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args],
+    { cwd, stdout: 'pipe', stderr: 'pipe' },
+  );
+  if (run.exitCode !== 0) throw new Error(run.stderr.toString());
+  return run.stdout.toString().trim();
+};
+const ctx = () => ({ repoRoot: repo, project: { worktreeRoot: 'wt', repo: 'o/r' } }) as Context;
+function lane(issue: number) {
+  const dir = join(repo, 'wt', `issue-${issue}`);
+  git(repo, 'worktree', 'add', '-q', '-b', `fix/resume-${issue}`, dir, head);
+  return dir;
+}
+beforeAll(() => {
+  scratch = mkdtempSync(join(process.cwd(), '.resume-test-'));
+  repo = join(scratch, 'repo');
+  git(scratch, 'init', '-q', '--bare', '-b', 'main', 'origin.git');
+  git(scratch, 'clone', '-q', join(scratch, 'origin.git'), repo);
+  writeFileSync(join(repo, 'a.txt'), 'one\n');
+  git(repo, 'add', '.');
+  git(repo, 'commit', '-q', '-m', 'one');
+  git(repo, 'push', '-q', 'origin', 'HEAD');
+  head = git(repo, 'rev-parse', 'HEAD');
+});
+afterAll(() => rmSync(scratch, { recursive: true, force: true }));
+
+describe('judgeLane', () => {
+  it('does not read a head for a missing or dirty lane', () => {
+    const read = () => {
+      throw new Error('must not read');
+    };
+    expect(judgeLane(ctx(), 1, read)).toEqual({ kind: 'no-lane' });
+    const dir = lane(2);
+    writeFileSync(join(dir, 'unfinished.txt'), 'work');
+    expect(judgeLane(ctx(), 2, read)).toMatchObject({
+      kind: 'dirty',
+      reason: expect.stringContaining('unfinished.txt'),
+    });
+  });
+
+  it('recognizes the head and leaves an unpushed revision unpublished', () => {
+    const dir = lane(3);
+    git(dir, 'push', '-q', 'origin', 'HEAD');
+    const before = git(repo, 'ls-remote', 'origin');
+    expect(judgeLane(ctx(), 3, () => head)).toEqual({ kind: 'clean-at-head' });
+    writeFileSync(join(dir, 'revision.txt'), 'revision');
+    git(dir, 'add', '.');
+    git(dir, 'commit', '-q', '-m', 'revision');
+    const revision = git(dir, 'rev-parse', 'HEAD');
+    const result = judgeLane(ctx(), 3, () => head);
+    expect(result.kind).toBe('off-head');
+    if (result.kind !== 'off-head') throw new Error('expected off-head');
+    expect(result.reason).toContain(head);
+    expect(result.reason).toContain(revision);
+    expect(git(repo, 'ls-remote', 'origin')).toBe(before);
+  });
+
+  it('leaves a failed tracker read pending and tries again next time', () => {
+    lane(4);
+    expect(
+      judgeLane(ctx(), 4, () => {
+        throw new Error('offline');
+      }),
+    ).toMatchObject({ kind: 'unreadable' });
+    expect(judgeLane(ctx(), 4, () => head)).toEqual({ kind: 'clean-at-head' });
+    const stop = new RunStopping('stop');
+    expect(() =>
+      judgeLane(ctx(), 4, () => {
+        throw stop;
+      }),
+    ).toThrow(stop);
+  });
+
+  it('names a failed local git read and never reads the tracker', () => {
+    const dir = lane(5);
+    rmSync(join(dir, '.git'));
+    writeFileSync(join(dir, '.git'), 'gitdir: missing-git-directory\n');
+    expect(
+      judgeLane(ctx(), 5, () => {
+        throw new Error('must not read');
+      }),
+    ).toMatchObject({ kind: 'dirty', reason: expect.stringContaining('git status --porcelain') });
+  });
+
+  it('names a failed HEAD read', () => {
+    lane(6);
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (args.join(' ') === 'git rev-parse HEAD') throw new Error('head unavailable');
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+    }) as typeof Bun.spawnSync);
+    try {
+      expect(judgeLane(ctx(), 6, () => head)).toMatchObject({
+        kind: 'dirty',
+        reason: expect.stringContaining('git rev-parse HEAD'),
+      });
+    } finally {
+      spy.mockRestore();
+    }
+  });
+});
+
+it('claimHolder fails closed on a failed read and propagates a stop', () => {
+  const io = new FakeTracker('bot', [fakeIssue(7)]);
+  const context = { ...ctx(), io, runId: 'this-run', botLogin: 'bot' } as Context;
+  const spy = spyOn(io, 'view').mockImplementation(() => {
+    throw new Error('offline');
+  });
+  try {
+    expect(claimHolder(context, 7, new Map())).toContain('unreadable claim');
+    const stop = new RunStopping('stop');
+    spy.mockImplementation(() => {
+      throw stop;
+    });
+    expect(() => claimHolder(context, 7, new Map())).toThrow(stop);
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+it('records dirty and off-head reasons in the work dead letter', () => {
+  const io = new FakeTracker('bot', [fakeIssue(2), fakeIssue(3)]);
+  const context = { ...ctx(), io, dryRun: false, log: () => {} } as Context;
+  const original = Bun.spawnSync;
+  const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+    if (args[0] === 'gh') {
+      expect(args.slice(0, 3)).toEqual(['gh', 'issue', 'view']);
+      return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
+    }
+    return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+  }) as typeof Bun.spawnSync);
+  try {
+    for (const issue of [2, 3]) {
+      const judgement = judgeLane(context, issue, () => head);
+      if (judgement.kind !== 'dirty' && judgement.kind !== 'off-head')
+        throw new Error('expected held work');
+      parkForInspection(context, issue, judgement.reason);
+      expect(io.view(issue)?.labels.map((l) => l.name)).toContain('loop/dlq: work');
+      expect(io.view(issue)?.comments.at(-1)?.body).toContain(judgement.reason);
+    }
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+describe("a dead lane's proved answer is believed on the terms runProve believes one", () => {
+  const CHECK = 'bun run check';
+  const CI = 'bun run ci';
+  const laneContext = (io: FakeTracker, ciCommand?: string, logs: string[] = []) =>
+    ({
+      ...ctx(),
+      project: { worktreeRoot: 'wt', repo: 'o/r', checkCommand: CHECK, ciCommand },
+      io,
+      runId: 'this-run',
+      botLogin: 'bot',
+      dryRun: false,
+      knobs: { maxReviewRounds: 3 },
+      log: (m: string) => logs.push(m),
+    }) as unknown as Context;
+  /** A tracker whose issue carries the coder's announcement, gated at `gated`, unless there is none. */
+  const tracker = (issue: number, gated?: string) => {
+    const io = new FakeTracker('bot', [fakeIssue(issue)]);
+    if (gated !== undefined)
+      io.comment(
+        issue,
+        'bot',
+        codedComment(
+          'dead-run',
+          { branch: `fix/resume-${issue}`, sha: head, gated, touches: ['code'] },
+          'the hand-off',
+        ),
+      );
+    return io;
+  };
+  const leave = (dir: string, issue: number, gateRun?: unknown) =>
+    writeFileSync(
+      join(dir, PROOF_FILE),
+      JSON.stringify({
+        issue,
+        verdict: 'proved',
+        reason: 'proved',
+        pr: 9,
+        branch: `fix/resume-${issue}`,
+        gateRun,
+      }),
+    );
+
+  it('refuses one with no passing record of the command it owes, and resumes one that has it or owes none', () => {
+    const dir = lane(40);
+    const fixed = { issue: 40, verdict: 'fixed', reason: 'proved', pr: 9, branch: 'fix/resume-40' };
+
+    // A record owed and absent.
+    leave(dir, 40);
+    const logs: string[] = [];
+    expect(strandedVerdict(laneContext(tracker(40, head), CI, logs), 40, dir)).toBeNull();
+    expect(logs.join('\n')).toContain(`the deciding command \`${CI}\``);
+    // A record owed and matching, and one that names the command at another commit.
+    leave(dir, 40, { command: CI, sha: head, exitCode: 0 });
+    expect(strandedVerdict(laneContext(tracker(40, head), CI), 40, dir)).toMatchObject(fixed);
+    leave(dir, 40, { command: CI, sha: 'b'.repeat(40), exitCode: 0 });
+    expect(strandedVerdict(laneContext(tracker(40, head), CI), 40, dir)).toBeNull();
+
+    // No ciCommand, at the head the announcement says the coder gated: the coder's gate stands.
+    leave(dir, 40);
+    expect(strandedVerdict(laneContext(tracker(40, head)), 40, dir)).toMatchObject(fixed);
+    // The same answer once the head is not the gated one, or nothing says which commit was gated.
+    expect(strandedVerdict(laneContext(tracker(40, 'b'.repeat(40))), 40, dir)).toBeNull();
+    expect(strandedVerdict(laneContext(tracker(40)), 40, dir)).toBeNull();
+    leave(dir, 40, { command: CHECK, sha: head, exitCode: 0 });
+    expect(strandedVerdict(laneContext(tracker(40)), 40, dir)).toMatchObject(fixed);
+  });
+
+  it('fails closed when the announcement cannot be read, without throwing out of the walk, and still hears a stop', () => {
+    const dir = lane(41);
+    const io = tracker(41, head);
+    const spy = spyOn(io, 'view').mockImplementation(() => {
+      throw new Error('offline');
+    });
+    try {
+      leave(dir, 41);
+      expect(strandedVerdict(laneContext(io), 41, dir)).toBeNull();
+      leave(dir, 41, { command: CHECK, sha: head, exitCode: 0 });
+      expect(strandedVerdict(laneContext(io), 41, dir)).toMatchObject({ verdict: 'fixed' });
+      const stop = new RunStopping('stop');
+      spy.mockImplementation(() => {
+        throw stop;
+      });
+      expect(() => strandedVerdict(laneContext(io), 41, dir)).toThrow(stop);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("keeps the route of an answer that is not proved, and of an older lane's single-worker verdict", () => {
+    const dir = lane(42);
+    const io = tracker(42);
+    const worker = { issue: 42, verdict: 'fixed', reason: 'done', pr: 7, branch: 'fix/resume-42' };
+    writeFileSync(join(dir, VERDICT_FILE), JSON.stringify(worker));
+    expect(strandedVerdict(laneContext(io, CI), 42, dir)).toEqual(worker as WorkerResult);
+    writeFileSync(
+      join(dir, PROOF_FILE),
+      JSON.stringify({ issue: 42, verdict: 'unprovable', reason: 'no', brief: 'b' }),
+    );
+    expect(strandedVerdict(laneContext(io, CI), 42, dir)).toBeNull();
+  });
+
+  it('parks the refused one as a lane with no usable verdict, and hands the believed one to the resume', () => {
+    const original = Bun.spawnSync;
+    const gh = () =>
+      spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+        if (args[0] !== 'gh') return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+        const pr = args[1] === 'pr' && args[2] === 'view';
+        const out = pr ? JSON.stringify({ state: 'OPEN', headRefOid: head }) : 'OPEN';
+        return { exitCode: 0, stdout: Buffer.from(out), stderr: Buffer.from('') };
+      }) as typeof Bun.spawnSync);
+    const walk = (issue: number, gateRun?: unknown) => {
+      const io = tracker(issue, head);
+      const logs: string[] = [];
+      leave(lane(issue), issue, gateRun);
+      const spy = gh();
+      try {
+        const found = findStranded(
+          laneContext(io, CI, logs),
+          [{ number: issue, title: 't', createdAt: '', labels: [] } as Issue],
+          [],
+        );
+        return { found, logs: logs.join('\n'), labels: io.view(issue)?.labels.map((l) => l.name) };
+      } finally {
+        spy.mockRestore();
+      }
+    };
+
+    const refused = walk(43);
+    expect(refused.found).toEqual([]);
+    expect(refused.logs).toContain(`the deciding command \`${CI}\``);
+    expect(refused.logs).toContain('no usable verdict');
+    expect(refused.labels).toContain('loop/dlq: work');
+
+    const believed = walk(44, { command: CI, sha: head, exitCode: 0 });
+    expect(believed.found).toHaveLength(1);
+    expect(believed.found[0]?.result).toMatchObject({ issue: 44, verdict: 'fixed', pr: 9 });
+    expect(believed.labels).not.toContain('loop/dlq: work');
+  });
+});
+
+describe('findStranded', () => {
+  const run = (claimed: boolean) => {
+    const issue = 20 + Number(claimed);
+    const io = new FakeTracker('bot', [fakeIssue(issue)]);
+    if (claimed)
+      io.comment(
+        issue,
+        'bot',
+        '<!-- carve-claim kind=working run=other-host-5-5 at=2026-09-03T12:00:00Z expires=2999-01-01T00:00:00Z -->',
+      );
+    const logs: string[] = [];
+    const context = {
+      ...ctx(),
+      io,
+      runId: 'this-run',
+      botLogin: 'bot',
+      dryRun: false,
+      knobs: { maxReviewRounds: 3 },
+      log: (m: string) => logs.push(m),
+    } as unknown as Context;
+    lane(issue);
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (args[0] === 'gh')
+        return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+    }) as typeof Bun.spawnSync);
+    try {
+      const found = findStranded(
+        context,
+        [{ number: issue, title: 't', createdAt: '', labels: [] } as Issue],
+        [],
+      );
+      return { found, logs, labels: io.view(issue)?.labels.map((l) => l.name) ?? [] };
+    } finally {
+      spy.mockRestore();
+    }
+  };
+
+  it('leaves a lane without a verdict to the live run that claims it', () => {
+    const { found, logs, labels } = run(true);
+    expect(found).toEqual([]);
+    expect(labels).not.toContain('loop/dlq: work');
+    expect(logs.join('\n')).toContain('claimed by other-host-5-5');
+  });
+
+  it('still parks an unclaimed lane without a verdict for a person', () => {
+    const { found, labels } = run(false);
+    expect(found).toEqual([]);
+    expect(labels).toContain('loop/dlq: work');
+  });
+
+  const ghOpen = (
+    also?: (args: string[]) => { exitCode: number; stdout: Buffer; stderr: Buffer } | null,
+  ) => {
+    const original = Bun.spawnSync;
+    return spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      const answer = also?.(args);
+      if (answer) return answer;
+      if (args[0] === 'gh')
+        return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+    }) as typeof Bun.spawnSync);
+  };
+  const strandedContext = (io: FakeTracker, logs: string[] = []) =>
+    ({
+      ...ctx(),
+      io,
+      runId: 'this-run',
+      botLogin: 'bot',
+      dryRun: false,
+      knobs: { maxReviewRounds: 3 },
+      log: (m: string) => logs.push(m),
+      step: () => {},
+    }) as unknown as Context;
+  const issueOf = (n: number) => ({ number: n, title: 't', createdAt: '', labels: [] }) as Issue;
+
+  it('parks a lane listed twice once: two registrations resolving to one directory are one lane', () => {
+    const io = new FakeTracker('bot', [fakeIssue(26)]);
+    const dir = lane(26);
+    const original = Bun.spawnSync;
+    const spy = ghOpen((args) => {
+      if (args[0] !== 'git' || args[1] !== 'worktree' || args[2] !== 'list') return null;
+      const real = original(args, { cwd: repo, stdout: 'pipe', stderr: 'pipe' });
+      const listed = real.stdout.toString().trim();
+      const block = listed.split('\n\n').find((b) => b.startsWith(`worktree ${dir}`)) ?? '';
+      return {
+        exitCode: 0,
+        stdout: Buffer.from(`${listed}\n\n${block}\n`),
+        stderr: Buffer.from(''),
+      };
+    });
+    try {
+      findStranded(strandedContext(io), [issueOf(26)], []);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(io.view(26)?.comments.length).toBe(1);
+  });
+
+  it('neither resumes nor parks a lane whose directory is gone', () => {
+    const io = new FakeTracker('bot', [fakeIssue(27)]);
+    rmSync(lane(27), { recursive: true, force: true });
+    const spy = ghOpen();
+    try {
+      expect(findStranded(strandedContext(io), [issueOf(27)], [])).toEqual([]);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(io.view(27)?.labels.map((l) => l.name) ?? []).not.toContain('loop/dlq: work');
+  });
+
+  it('reads protection again when it comes to resume a lane, and claims nothing for one locked since', async () => {
+    const io = new FakeTracker('bot', [fakeIssue(28)]);
+    const dir = lane(28);
+    git(repo, 'worktree', 'lock', dir);
+    const logs: string[] = [];
+    const result = {
+      issue: 28,
+      verdict: 'fixed',
+      reason: 'done',
+      pr: 1,
+      branch: 'fix/resume-28',
+    } as WorkerResult;
+    try {
+      await resumeStranded(
+        strandedContext(io, logs),
+        [{ issue: issueOf(28), cwd: dir, result }],
+        1,
+        3,
+      );
+    } finally {
+      git(repo, 'worktree', 'unlock', dir);
+    }
+    expect(logs.join('\n')).toContain('not resuming: its lane is gone, locked');
+    expect(io.view(28)?.comments.length ?? 0).toBe(0);
+  });
+
+  it('claims nothing to resume a lane whose directory has gone since discovery', async () => {
+    const io = new FakeTracker('bot', [fakeIssue(29)]);
+    const dir = lane(29);
+    rmSync(dir, { recursive: true, force: true });
+    const logs: string[] = [];
+    const result = {
+      issue: 29,
+      verdict: 'fixed',
+      reason: 'done',
+      pr: 1,
+      branch: 'fix/resume-29',
+    } as WorkerResult;
+    await resumeStranded(
+      strandedContext(io, logs),
+      [{ issue: issueOf(29), cwd: dir, result }],
+      1,
+      3,
+    );
+    expect(logs.join('\n')).toContain('not resuming: its lane is gone');
+    expect(io.view(29)?.comments.length ?? 0).toBe(0);
+  });
+
+  it('neither resumes nor parks a lane git has locked: a person holds it', () => {
+    const io = new FakeTracker('bot', [fakeIssue(23)]);
+    const context = {
+      ...ctx(),
+      io,
+      runId: 'this-run',
+      botLogin: 'bot',
+      dryRun: false,
+      knobs: { maxReviewRounds: 3 },
+      log: () => {},
+    } as unknown as Context;
+    lane(23);
+    const dir = join(repo, 'wt', 'issue-23');
+    git(repo, 'worktree', 'lock', dir);
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (args[0] === 'gh')
+        return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+    }) as typeof Bun.spawnSync);
+    try {
+      expect(
+        findStranded(context, [{ number: 23, title: 't', createdAt: '', labels: [] } as Issue], []),
+      ).toEqual([]);
+      expect(io.view(23)?.labels.map((l) => l.name) ?? []).not.toContain('loop/dlq: work');
+    } finally {
+      spy.mockRestore();
+      git(repo, 'worktree', 'unlock', dir);
+    }
+  });
+});

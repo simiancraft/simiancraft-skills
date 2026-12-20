@@ -11,6 +11,9 @@ description: >-
   Android flow", or "set up Android UI testing". Project-agnostic base; layer a
   domain skill on top for specialized inputs (see android-emulator-mask-testing for
   camera/segmentation). Validated on Linux/WSL with KVM, Maestro 2.x, and JDK 17.
+sources:
+  - "Installed tool output: emulator -help and -help-<option>, avdmanager, sdkmanager, adb help, and maestro --help; each reference file carries the per-command provenance"
+  - https://developer.android.com/studio/run/emulator-commandline
 ---
 
 # Android Emulator Harness (headless, WSL/Linux, Maestro-driven)
@@ -22,69 +25,27 @@ parts they must.
 > runner (`npm`/`npx`, `pnpm`/`pnpm dlx`, or `yarn`) wherever they appear. The
 > Android tooling itself (`adb`, `emulator`, Maestro, the JDK) is unaffected.
 
-## Environment gotchas (verify once per machine)
+## Before anything
 
-- **KVM group.** x86/x86_64 emulation needs `/dev/kvm`; the user must be in the
-  `kvm` group: `sudo gpasswd -a $USER kvm` (needs a real terminal for the password).
-  No relogin if you launch under `sg kvm -c "..."`. Symptom if missing:
-  `x86_64 emulation currently requires hardware acceleration!`.
-- **JDK 17 must be the *active* `java`** for `sdkmanager`/`avdmanager`/Maestro. Maestro
-  2.x aborts on Java 8 with `ERROR: Java 17 or higher is required`; it reads the
-  `java` on PATH, so exporting `JAVA_HOME` alone is not enough; prepend it to PATH.
-  Symptom: bare `~/.maestro/bin/maestro --version` fails until you do.
-- **EAS builds/artifacts.** If `eas` isn't on PATH, install `eas-cli` and use it
-  directly, or use the Expo MCP `mcp__expo-mcp__*` tools if your host provides them.
-- **GPU.** Under WSL there is usually no GPU passthrough (`/dev/dri` absent); on
-  native Linux you may have one. Either way the default software GLES is fine for
-  UI/logic; only GPU-compute workloads (e.g. MediaPipe) need the `swangle` override,
-  which the specialized camera skill covers.
-- **Resolve binaries explicitly** and put JDK 17 on PATH; don't trust a stale PATH
-  `emulator` or the system `java`. This one block gets you to an operating state:
-  ```bash
-  # ANDROID_HOME varies by OS: Linux (Android Studio default) $HOME/Android/Sdk, macOS $HOME/Library/Android/sdk
-  export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
-  # JDK 17 home is OS/distro-specific; point this at wherever your JDK 17 lives.
-  #   Debian/Ubuntu: /usr/lib/jvm/java-17-openjdk-amd64   macOS: $(/usr/libexec/java_home -v 17)
-  export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
-  export PATH="$JAVA_HOME/bin:$PATH"          # so Maestro's wrapper sees Java 17
-  SDK="$ANDROID_HOME"; EMU="$SDK/emulator/emulator"; ADB="$SDK/platform-tools/adb"
-  # modern SDKs install to cmdline-tools/latest/bin; older/hand-installed to cmdline-tools/tools/bin
-  CLT="$(ls -d "$SDK"/cmdline-tools/latest/bin 2>/dev/null || ls -d "$SDK"/cmdline-tools/*/bin 2>/dev/null | head -1)"
-  SDKMGR="$CLT/sdkmanager"; AVDMGR="$CLT/avdmanager"
-  MAESTRO="$HOME/.maestro/bin/maestro"
-  # preflight: java -version → 17; $ADB version; $MAESTRO --version → 2.x
-  ```
+Resolve the binaries and run the checks: `references/prerequisites.md`. In short, a
+Linux/WSL host where `emulator -accel-check` reports KVM usable, the Android SDK
+(`emulator`, `adb`, `sdkmanager`, `avdmanager`), a JDK 17 or newer that the launchers
+resolve, and Maestro. Its shell block defines `$SDK`, `$EMU`, `$ADB`, `$SDKMGR`,
+`$AVDMGR`, and `$MAESTRO`; every command in this skill and its references assumes that
+block has run in the current shell.
 
-## 1. Create an AVD (one-time)
+## The loop
 
-Default to **x86_64** (faster under KVM, widest native-lib coverage). Use 32-bit
-`x86` ONLY when a required native lib lacks an x86_64 variant (see
-android-emulator-mask-testing).
-
-```bash
-yes | "$SDKMGR" "system-images;android-34;google_apis;x86_64" "platforms;android-34"
-# device profile must exist in this SDK's catalog; pixel_3 is safe on older SDKs, pixel_6 on newer
-echo no | "$AVDMGR" create avd -n harness -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
-```
-
-## 2. Boot headless under KVM
-
-```bash
-sg kvm -c "nohup $EMU -avd harness \
-  -no-window -no-audio -no-boot-anim -no-snapshot \
-  -gpu swiftshader_indirect \
-  -accel on -port 5554 > /tmp/emulator.log 2>&1 &"
-$ADB wait-for-device
-for i in $(seq 1 48); do
-  [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 5
-done
-$ADB shell settings put global window_animation_scale 0   # determinism: kill animations
-$ADB shell settings put global transition_animation_scale 0
-$ADB shell settings put global animator_duration_scale 0
-```
-
-Snapshot the warmed device once for fast restarts: launch without `-no-snapshot`,
-let it boot, then future runs reuse the snapshot instead of cold-booting.
+1. **Create an AVD**, one-time (`references/lifecycle.md`): choose the system image,
+   `sdkmanager` it, `avdmanager create avd`.
+2. **Boot it headless under KVM and wait for readiness** (`references/lifecycle.md`):
+   `emulator -no-window`, then gate on `sys.boot_completed`, never on a fixed sleep.
+3. **Acquire, install, and launch the app** (section 3 below): a Gradle or EAS APK,
+   `adb install`, then the launch-type fork.
+4. **Drive the UI with Maestro** (section 4 below): select by `testID` or text, wait, assert.
+5. **Assert** (section 5 below): the logcat hard gate, then a screenshot you read.
+6. **Tear down** (`references/lifecycle.md`): `adb -s <serial> emu kill`, targeted at one
+   emulator.
 
 ## 3. Acquire + launch the app
 
@@ -201,18 +162,12 @@ Brittle; use only when `hierarchy` shows nothing tappable.
   representative), real camera/mic/sensor fidelity, GPU-compute features without the
   specialized GPU override, true network/real-time quality. Those stay device passes.
 
-## Teardown
-
-```bash
-$ADB -s emulator-5554 emu kill
-```
-
 ## Specializations that layer on this base
 
 - **android-emulator-mask-testing**: get a real person in the camera so
   MediaPipe/ML Kit segmentation runs (32-bit x86 + `-gpu swangle_indirect` +
-  `imagefile:` camera feed). Overrides the AVD image, the boot/camera command, and
-  adds mask assertions.
+  `imagefile:` camera feed). Overrides the AVD image and the boot/camera command in
+  `references/lifecycle.md`, and adds mask assertions.
 - (future) audio/voice (LiveKit): mic injection + real-time connectivity; its own
   empirical gotcha-hunt, same shape.
 
@@ -221,3 +176,8 @@ $ADB -s emulator-5554 emu kill
 Verified local command output on the INSTALLED tooling (`-help-*`,
 `dumpsys SurfaceFlinger`, logcat, screenshots) OUTRANKS docs, which describe
 whatever version Google currently ships. Re-check on each new machine.
+
+Every technical claim in this skill and its references rests on one of those two: output
+of the installed tool, or the official documentation of the tool's maker. Each reference
+file lists its own in a `sources:` block. Another skill or a write-up of somebody's setup
+is never a source.

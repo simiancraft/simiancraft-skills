@@ -2,9 +2,13 @@
 
 > Claude Code skills for the full arc of a change: farm to table, with receipts.
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Skills](https://img.shields.io/badge/skills-15-4c1) ![Agents](https://img.shields.io/badge/agents-3-4c1)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Skills](https://img.shields.io/badge/skills-21-4c1) ![Agents](https://img.shields.io/badge/agents-4-4c1)
 
 Curated Claude Code skills and agents from [simiancraft](https://github.com/simiancraft). Most skill collections are grab bags. This one has a spine: it carries a change through its whole life. Plan it, structure it, run it and watch it behave, and prove it on the pull request. No stage advances on narrative. Every gate is something you observed: a screenshot that came back from the emulator, a logcat line, a byte count that got smaller, a plan file that deleted itself when the work shipped.
+
+![Three looping panels from one headless browser run: the fake camera feed showing the person fixture on a gray ground, the white-on-black segmentation mask the model returned for that frame, and the person composited over a rotating pink and yellow sunburst that replaced the background.](assets/receipt-camera-mask.gif)
+
+*This README's own receipt: one headless Chromium run in [`playwright-camera-mask-testing`](skills/playwright-camera-mask-testing/SKILL.md)'s person mode, with the shipped fixture as the camera and MediaPipe selfie segmentation masking every frame on a scratch page; captured frame by frame with [`playwright-gif-capture`](skills/playwright-gif-capture/SKILL.md), and shrunk per [`asset-optimization`](skills/asset-optimization/SKILL.md).*
 
 ## Install
 
@@ -31,6 +35,13 @@ Each stage of a change has a home here, and each stage ends in an observable gat
 | **Extract evidence** | artifacts a reviewer can consume: a contract-shaped bundle with a manifest, or a GIF embedded where the claim is made | [`ios-simulator-flow-evidence`](skills/ios-simulator-flow-evidence/SKILL.md), [`playwright-gif-capture`](skills/playwright-gif-capture/SKILL.md) |
 | **Shrink** | kept only if smaller AND still valid; never regress | [`asset-optimization`](skills/asset-optimization/SKILL.md) |
 | **Prove it** | evidence a reader can independently re-check, rendered inline on the PR | [`prove-work-on-github`](skills/prove-work-on-github/SKILL.md) |
+| **Run the whole arc unattended** | issues appraised, fixed, proven, judged by a second engine, and merged one branch at a time | [`burn-down-github-issues`](skills/burn-down-github-issues/SKILL.md) |
+| **Size the backlog and close what is done** | every issue judged still-real-or-not and sized on your scale, hand-offs labelled with the question, closes confirmed by a second engine before they land | [`appraise-github-issues`](skills/appraise-github-issues/SKILL.md) |
+| **Break an issue that is too big into ones that are not** | one oversized issue expressed as sub-issues along its highest natural seam, matched against the backlog so nothing is authored twice, confirmed by a second engine, and re-checked as its children close | [`carve-github-issue`](skills/carve-github-issue/SKILL.md) |
+| **Fix one known issue unattended** | a coder and then a prover in the issue's own worktree, a second-engine reviewer, and a merge gated on freshness and green checks | [`fix-github-issue`](skills/fix-github-issue/SKILL.md) |
+| **Make the change, then prove it, as separate turns** | a pushed, gated commit announced on the issue; then, on a fresh context, a ready pull request whose head is the proven commit | [`code-github-issue`](skills/code-github-issue/SKILL.md), [`prove-github-issue`](skills/prove-github-issue/SKILL.md) |
+| **Keep an eye on the deployed result** | every merge walked on the running environment to the standard "would a user notice"; the merge line paused and an incident fixed when it is not | [`burn-down-github-issues`](skills/burn-down-github-issues/references/floor.md), its floor |
+| **Say where it stands** | a readout a person scans in five seconds after walking away: how long it has been, what moved, what is stuck, and whether they are needed | [`emoji-readout`](skills/emoji-readout/SKILL.md) |
 
 The seams are contracts with names, not habits. The evidence skill emits artifacts to a documented contract that the proof skill consumes; the GIF capture skill ends at embedding in a PR; the proof skill defers artifact shrinking back to `asset-optimization`. Farm to table.
 
@@ -52,7 +63,7 @@ The camera skills ship a person: a pre-framed human subject fixture fed to the e
 
 #### Web
 
-- **[`playwright-harness`](skills/playwright-harness/SKILL.md)**: the operational trunk for browser work. Writes a script, launches Chromium (real GPU under WSLg via ANGLE when WebGL matters), drives the page, and gates on screenshots plus collected page errors. Two references carry the depth: interactions (locators, actions, waits, assertions) and flows (login and session reuse, forms, responsive sweeps, link checking, network stubbing).
+- **[`playwright-harness`](skills/playwright-harness/SKILL.md)**: the operational trunk for browser work. Writes a script, launches Chromium (real GPU under WSLg via ANGLE when WebGL matters), drives the page, and gates on screenshots plus collected page errors. Two references carry the depth: interactions (locators, actions, waits, assertions) and flows (login and session reuse, forms, responsive sweeps, link checking, network stubbing). A smoke suite runs the installed cases against real headless Chromium with one command.
 - **[`playwright-camera-mask-testing`](skills/playwright-camera-mask-testing/SKILL.md)**: puts a real person in front of getUserMedia so MediaPipe selfie segmentation produces an actual mask, then verifies background replacement, blur, and shader effects by vision. Ships a webcam-shaped subject fixture and an empty-scene negative case.
 - **[`playwright-gif-capture`](skills/playwright-gif-capture/SKILL.md)**: drives a page, canvas, or WebGL animation deterministically, grabs frames, and encodes a looping GIF, with a reference on the color, frame-rate, and size dials so the output is not deep-fried, janky, or oversized.
 
@@ -81,10 +92,23 @@ The camera skills ship a person: a pre-framed human subject fixture fed to the e
 
 - **[`prove-work-on-github`](skills/prove-work-on-github/SKILL.md)**: proves that work claimed on a pull request or issue actually landed and is sound, with verifiable evidence a reader can independently re-check. Sizes the proof a change owes, names what must be proven, supplies the receipts, stores them durably in an evidence branch rendered inline on the PR, and judges whether they are enough to merge.
 
+### Burn down
+
+- **[`burn-down-github-issues`](skills/burn-down-github-issues/SKILL.md)**: runs the whole arc unattended over an issue backlog. Appraises and sizes recent issues, closes stale ones with re-checkable receipts, fixes small ones in parallel git worktrees, proves each fix per `prove-work-on-github` on a draft PR, has an isolated second-engine reviewer judge it against the proof skill's rubric, and merges one branch at a time with import-closure staleness checks. The loop ships with the skill; a repository carries only a config file, and the loop refuses to start without it.
+
+- **[`appraise-github-issues`](skills/appraise-github-issues/SKILL.md)**: sizes a backlog and closes what is done, without fixing anything. One read-only agent turn per issue decides whether it is still real and how big it is; the answer lands on the issue as a `size: N` label, a `needs-decision` or `needs-human` label with the question stated, or a close with a re-checkable receipt that a confirmer on a second engine has independently re-checked. Runs on one issue, a window, the whole backlog, or as a periodic heartbeat, and is the sizing stage of the burndown.
+- **[`fix-github-issue`](skills/fix-github-issue/SKILL.md)**: turns one known issue into a merged pull request. A coder changes and pushes it in its own git worktree, and a prover on a fresh context opens the pull request carrying proof per `prove-work-on-github`; an isolated second-engine reviewer judges that proof; a serial pull master checks the approval against import-closure staleness and the pull request's own checks before it merges, and parks rather than guesses. Runs standalone from its `fix.ts`, or as the fix stage of another loop, which is what the burndown does with it.
+- **[`code-github-issue`](skills/code-github-issue/SKILL.md)**: the Coding lane. One headless turn makes the smallest change for a sized issue, runs the repository's gate, commits, and pushes, then stops; its answer is believed only when the remote holds the commit it names, and the driver announces that push on the issue so any later run can pick the work up from it.
+- **[`prove-github-issue`](skills/prove-github-issue/SKILL.md)**: the Proving lane. One headless turn, on a fresh context, proves the commit a coder pushed and hands it to review as a ready pull request; a change it cannot prove goes back to a coder with what is missing, and a prover that is killed costs only the proof, never the code.
+- **[`carve-github-issue`](skills/carve-github-issue/SKILL.md)**: the knife. Takes one issue sized over the burndown's ceiling and expresses it as sub-issues: a carver inventories every acceptance criterion, matches each piece against the backlog, cuts along the highest admissible seam (domain, tier, route, area, file, unit, material), and a confirmer on a second engine checks the cut covers the parent before anything is created. The parent becomes a trunk finished by closing its children; every child close re-checks it, a question pauses exactly the leaves it touches, and a trunk with nothing left goes back to the appraiser. Invoked by the burndown through the appraiser's size callback, or standalone on one issue.
+- **The floor** ([`references/floor.md`](skills/burn-down-github-issues/references/floor.md)): the burndown's check after the deploy. Every merge goes up onto a list; on a programmable cadence the loop probes the running environment and walks each merge with a browser or device driver to the standard "would a user notice", recording a rung and a verdict in an append-only ledger and printing an emoji readout. A walk that finds something down or absent pauses the merge line, runs the `on-walk-fail` callback, and files a `floor/incident` issue the fix pipeline works; the run is done when its merges are verified there.
+- **[`emoji-readout`](skills/emoji-readout/SKILL.md)**: the status readout for long-running work, scannable in five seconds after walking away: the time and how long it has been, what moved, what is stuck, and last, ⛔ for whatever needs the reader or `🟢 Nothing needs you.` Everything else, sections and emoji alike, is the agent's call. Ships a small renderer for drivers that print the same shape; the floor uses it for every walk.
+
 ### Agents
 
 - **[`android-emulator-tester`](agents/android-emulator-tester.md)**: automated Android UI/integration testing specialist; drives a real app on a headless emulator and gates on what it observes. Owns the boot, install, drive, and assert loop.
 - **[`android-kotlin-expert`](agents/android-kotlin-expert.md)**: Android native specialist for Kotlin, Java, Gradle, the Jetpack libraries, OpenGL ES and camera pipelines, and React Native / Expo Modules native bridging. Two modes: implement or review.
+- **[`review-security-expert`](agents/review-security-expert.md)**: security review lens covering input handling, ReDoS, prototype pollution, supply chain, publish hygiene, and GitHub Actions workflow exploitation.
 - **[`review-software-architect`](agents/review-software-architect.md)**: senior architect review lens for any codebase. Judges a project against its own organizing principle first and the canon (SOLID, DDD, layering, paradigm coherence) second, and grades on request with calibrated letter grades.
 
 ## Every skill names its ceiling
