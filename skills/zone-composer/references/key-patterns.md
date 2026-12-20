@@ -414,11 +414,11 @@ function ChoiceLayout({ contentZone }: { contentZone: ReactNode }) {
 }
 ```
 
-The consumer passes `listItemComponent={CustomListItem}`. Defaulting and binding once means one component-type binding at the owner, not an invocation of that function and not a new component definition inside render. For repeated items, the collection tier mounts the bound type for each resolved item. A `Component` prop never reaches a layout; a `Zone` prop is always a node.
+The consumer passes `listItemComponent={CustomListItem}`. Defaulting and binding once means one component-type binding at the owner, not an invocation of that function and not a new component definition inside render. For repeated items, the collection level mounts the bound type for each resolved item. A `Component` prop never reaches a layout; a `Zone` prop is always a node.
 
-## The collection tier: one list part, one row callback
+## The collection level: one list part, one row callback
 
-A list is a part in its own right. Choose its component type at the chassis or collection tier and plug the mounted list into `listZone`; changing list implementation at runtime then leaves the surrounding layout contract intact. Nonvirtual lists can use local `.map()` composition. The only render-prop exception is a virtualized list's row callback, owned by that list part and returning one item component. Event handlers, key extraction, and geometry functions are not render callbacks.
+A list is a part in its own right. Choose its component type at the chassis or collection level and plug the mounted list into `listZone`; changing list implementation at runtime then leaves the surrounding layout contract intact. Nonvirtual lists can use local `.map()` composition. The only render-prop exception is a virtualized list's row callback, owned by that list part and returning one item component. Event handlers, key extraction, and geometry functions are not render callbacks.
 
 React-native-roster separates this boundary:
 
