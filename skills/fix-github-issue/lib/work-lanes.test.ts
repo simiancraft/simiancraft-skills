@@ -35,7 +35,7 @@ import {
   worktreeAtPullRequest,
   worktreeFor,
 } from './lane.ts';
-import { confirmWorkerClose, placeWork } from './pipeline.ts';
+import { confirmWorkerClose, fixIssue, placeWork, redriveIssue, retireLane } from './pipeline.ts';
 import {
   codedComment,
   coderMakers,
@@ -1317,6 +1317,293 @@ describe('placement finds the work a dead coder left, and ignores what already l
       sha: merged,
       coded: { gated: coded },
     });
+  });
+});
+
+describe('a detached commit only a stale remote-tracking ref still names', () => {
+  /**
+   * A commit on no branch, pushed from the lane and then deleted upstream by a second clone: the
+   * lane's HEAD and a remote-tracking ref nothing upstream backs are all that name it.
+   */
+  function staleTip(dir: string, name: string): string {
+    writeFileSync(join(dir, 'detached.txt'), `${name}\n`);
+    git(dir, 'add', '.');
+    git(dir, 'commit', '-q', '-m', 'detached');
+    const sha = git(dir, 'rev-parse', 'HEAD');
+    git(dir, 'push', '-q', 'origin', `HEAD:refs/heads/${name}`);
+    const second = join(scratch, `second-${name}`);
+    git(scratch, 'clone', '-q', join(scratch, 'origin.git'), second);
+    git(second, 'push', '-q', 'origin', '--delete', name);
+    rmSync(second, { recursive: true, force: true });
+    expect(git(repo, 'rev-parse', `refs/remotes/origin/${name}`)).toBe(sha);
+    expect(git(dir, 'rev-list', '--count', 'HEAD', '--not', '--remotes')).toBe('0');
+    return sha;
+  }
+  /** Drops the tracking refs nothing upstream backs, then names every ref still containing a commit. */
+  function holdersAfterPrune(sha: string): string[] {
+    git(repo, 'remote', 'prune', 'origin');
+    return git(repo, 'for-each-ref', '--contains', sha, '--format=%(refname)')
+      .split('\n')
+      .filter(Boolean);
+  }
+  const rescued = (n: number, sha: string) => `refs/loop/rescued/issue-${n}/${sha.slice(0, 12)}`;
+  const rescues = (n: number) => git(repo, 'for-each-ref', `refs/loop/rescued/issue-${n}/`);
+  const pullRequestBranch = (branch: string) =>
+    git(repo, 'push', '-q', 'origin', `origin/main:refs/heads/${branch}`);
+  /** Makes every write of a rescue ref fail the way a refused ref update does, while `run` runs. */
+  function withRescueRefused(run: () => void): void {
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (
+        args[0] === 'git' &&
+        args[1] === 'update-ref' &&
+        args[2]?.startsWith('refs/loop/rescued/')
+      )
+        return {
+          exitCode: 128,
+          stdout: Buffer.from(''),
+          stderr: Buffer.from('fatal: update_ref failed'),
+        };
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+    }) as typeof Bun.spawnSync);
+    try {
+      run();
+    } finally {
+      spy.mockRestore();
+    }
+  }
+
+  it('is kept under a rescue ref before a redrive replaces the lane, and outlives the prune', () => {
+    const dir = lane(301);
+    const sha = staleTip(dir, 'gone-301');
+    pullRequestBranch('fix/x-301');
+    const out = worktreeAtPullRequest(
+      context(new FakeTracker(BOT, [fakeIssue(301)]), 'unused'),
+      301,
+      'fix/x-301',
+    );
+    expect(git(out, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/x-301');
+    expect(git(out, 'rev-parse', 'HEAD')).toBe(git(repo, 'rev-parse', 'origin/fix/x-301'));
+    expect(holdersAfterPrune(sha)).toEqual([rescued(301, sha)]);
+    expect(git(repo, 'rev-parse', rescued(301, sha))).toBe(sha);
+  });
+
+  it('is kept under a rescue ref before a retry resets the lane, and outlives the prune', () => {
+    const dir = lane(302);
+    const sha = staleTip(dir, 'gone-302');
+    resetLane(context(new FakeTracker(BOT, [fakeIssue(302)]), 'unused'), 302, dir);
+    expect(git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('HEAD');
+    expect(git(dir, 'rev-parse', 'HEAD')).toBe(git(repo, 'rev-parse', 'origin/main'));
+    expect(holdersAfterPrune(sha)).toEqual([rescued(302, sha)]);
+    expect(git(repo, 'rev-parse', rescued(302, sha))).toBe(sha);
+  });
+
+  it('stops the redrive, leaving the lane on the commit, when the rescue ref cannot be written', () => {
+    const dir = lane(303);
+    const sha = staleTip(dir, 'gone-303');
+    pullRequestBranch('fix/x-303');
+    withRescueRefused(() =>
+      expect(() =>
+        worktreeAtPullRequest(
+          context(new FakeTracker(BOT, [fakeIssue(303)]), 'unused'),
+          303,
+          'fix/x-303',
+        ),
+      ).toThrow('update_ref failed'),
+    );
+    expect(holdersAfterPrune(sha)).toEqual([]);
+    expect(git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('HEAD');
+    expect(git(dir, 'rev-parse', 'HEAD')).toBe(sha);
+    expect(git(repo, 'worktree', 'list', '--porcelain')).toContain(`HEAD ${sha}`);
+  });
+
+  it('stops the retry, leaving the lane unreset on the commit, when the rescue ref cannot be written', () => {
+    const dir = lane(304);
+    const sha = staleTip(dir, 'gone-304');
+    const lines: string[] = [];
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(304)]), 'unused');
+    ctx.log = (line: string) => lines.push(line);
+    withRescueRefused(() =>
+      expect(() => resetLane(ctx, 304, dir)).toThrow(
+        /is detached on .*so no retry starts in it: .*update_ref failed/s,
+      ),
+    );
+    expect(lines.join('\n')).toContain('could not reset the lane');
+    expect(holdersAfterPrune(sha)).toEqual([]);
+    expect(git(dir, 'rev-parse', 'HEAD')).toBe(sha);
+    expect(existsSync(join(dir, 'detached.txt'))).toBe(true);
+  });
+
+  it('rescues nothing for a lane detached at the base: an ordinary redrive and an ordinary retry go on as before', () => {
+    lane(305);
+    pullRequestBranch('fix/x-305');
+    const out = worktreeAtPullRequest(
+      context(new FakeTracker(BOT, [fakeIssue(305)]), 'unused'),
+      305,
+      'fix/x-305',
+    );
+    expect(git(out, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/x-305');
+    expect(git(out, 'rev-parse', 'HEAD')).toBe(git(repo, 'rev-parse', 'origin/fix/x-305'));
+    expect(rescues(305)).toBe('');
+
+    const dir = lane(306);
+    writeFileSync(join(dir, 'scratch.txt'), 'a dead attempt left this\n');
+    resetLane(context(new FakeTracker(BOT, [fakeIssue(306)]), 'unused'), 306, dir);
+    expect(existsSync(join(dir, 'scratch.txt'))).toBe(false);
+    expect(git(dir, 'rev-parse', 'HEAD')).toBe(git(repo, 'rev-parse', 'origin/main'));
+    expect(rescues(306)).toBe('');
+  });
+
+  /**
+   * Makes git itself refuse this issue's rescue refs while `run` runs: a ref sits where their
+   * directory would be, so `git update-ref` fails with `cannot lock ref`. Only the backoff between
+   * the retries that message earns is skipped, and a `gh` read is answered here, never by GitHub.
+   */
+  async function withRescueBlocked(n: number, run: () => unknown, gh = ''): Promise<void> {
+    const blocker = `refs/loop/rescued/issue-${n}`;
+    git(repo, 'update-ref', blocker, base);
+    const original = Bun.spawnSync;
+    const spawn = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) =>
+      args[0] === 'gh'
+        ? { exitCode: 0, stdout: Buffer.from(gh), stderr: Buffer.from('') }
+        : original(args, opts as Parameters<typeof Bun.spawnSync>[1])) as typeof Bun.spawnSync);
+    const sleep = spyOn(Bun, 'sleepSync').mockImplementation(() => {});
+    try {
+      await run();
+    } finally {
+      spawn.mockRestore();
+      sleep.mockRestore();
+      git(repo, 'update-ref', '-d', blocker);
+    }
+  }
+
+  it('keeps the lane through the cleanup of a redrive whose rescue ref git refused to write', async () => {
+    const dir = lane(307);
+    const sha = staleTip(dir, 'gone-307');
+    pullRequestBranch('fix/x-307');
+    const lines: string[] = [];
+    // The fake tracker holds issues alone, so the one write to the pull request is taken here.
+    const io = new FakeTracker(BOT, [fakeIssue(307)]);
+    const write = io.write.bind(io);
+    const pullWrites: string[] = [];
+    io.write = (op) => (op.argv[1] === 'pr' ? void pullWrites.push(op.description) : write(op));
+    const ctx = context(io, 'unused');
+    ctx.log = (line: string) => lines.push(line);
+    let outcome: Awaited<ReturnType<typeof redriveIssue>> | undefined;
+    await withRescueBlocked(307, async () => {
+      outcome = await redriveIssue(
+        ctx,
+        { number: 307, title: 't', createdAt: '2026-09-01T00:00:00Z', labels: [] },
+        { number: 9307, branch: 'fix/x-307' },
+        'the objection',
+      );
+    });
+    // The failure was recorded, so the redrive went on to retire the lane: a failure that cannot be
+    // recorded keeps the lane by another rule, and would prove nothing here.
+    expect(outcome?.outcome).toBe('dlq');
+    expect(outcome?.reason).toContain('cannot lock ref');
+    expect(pullWrites).toEqual(['label PR #9307 loop/dlq: review']);
+    expect(lines.join('\n')).not.toContain('could not record the failure');
+    expect(lines.join('\n')).toContain('keeping the lane: its detached HEAD');
+    expect(holdersAfterPrune(sha)).toEqual([]);
+    expect(git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('HEAD');
+    expect(git(dir, 'rev-parse', 'HEAD')).toBe(sha);
+    expect(git(repo, 'worktree', 'list', '--porcelain')).toContain(`HEAD ${sha}`);
+  });
+
+  it('is kept under a rescue ref before a finished lane is retired, and outlives the prune', () => {
+    const dir = lane(308);
+    const sha = staleTip(dir, 'gone-308');
+    const lines: string[] = [];
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(308)]), 'unused');
+    expect(retireLane(ctx, 308, (line) => lines.push(line))).toBe(1);
+    expect(existsSync(dir)).toBe(false);
+    expect(holdersAfterPrune(sha)).toEqual([rescued(308, sha)]);
+    expect(git(repo, 'rev-parse', rescued(308, sha))).toBe(sha);
+  });
+
+  it('keeps a lane a refused reset left on the commit when retiring it cannot write the rescue ref either', async () => {
+    const dir = lane(309);
+    const sha = staleTip(dir, 'gone-309');
+    const lines: string[] = [];
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(309)]), 'unused');
+    ctx.log = (line: string) => lines.push(line);
+    await withRescueBlocked(309, () => {
+      expect(() => resetLane(ctx, 309, dir)).toThrow(
+        /so no retry starts in it: .*cannot lock ref/s,
+      );
+      expect(retireLane(ctx, 309, (line) => lines.push(line))).toBe(0);
+    });
+    expect(lines.join('\n')).toContain('could not reset the lane');
+    expect(lines.join('\n')).toContain('keeping the lane: its detached HEAD');
+    expect(holdersAfterPrune(sha)).toEqual([]);
+    expect(git(dir, 'rev-parse', 'HEAD')).toBe(sha);
+    expect(git(repo, 'worktree', 'list', '--porcelain')).toContain(`HEAD ${sha}`);
+  });
+
+  it('starts no second attempt after an upstream refusal when git refuses the rescue ref, and keeps the lane through the cleanup', async () => {
+    const dir = lane(312);
+    const sha = staleTip(dir, 'gone-312');
+    // The coder's one turn: it counts itself, then fails the way an upstream refusal does.
+    const answer = answerFile('retry-312', { issue: 312, verdict: 'failed', reason: 'unused' });
+    const turns = join(scratch, 'turns-312');
+    writeFileSync(
+      answer.replace(/\.json$/, '.coder.sh'),
+      `echo turn >> '${turns}'\necho "service unavailable"\nexit 1\n`,
+    );
+    const lines: string[] = [];
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(312)]), answer);
+    ctx.log = (line: string) => lines.push(line);
+    let outcome: Awaited<ReturnType<typeof fixIssue>> | undefined;
+    // The one `gh` read on this route is the open pull request list, answered here as empty.
+    await withRescueBlocked(
+      312,
+      async () => {
+        outcome = await fixIssue(ctx, {
+          number: 312,
+          title: 't',
+          createdAt: '2026-09-01T00:00:00Z',
+          labels: [],
+        });
+      },
+      '[]',
+    );
+    const said = lines.join('\n');
+    // The refusal was read as retryable and the reset ran: without both, one turn proves nothing.
+    expect(said).toContain('coder hit an upstream refusal ("service unavailable"); retrying once');
+    expect(said).toContain('could not reset the lane before retrying');
+    expect(readFileSync(turns, 'utf8')).toBe('turn\n');
+    expect(lines.filter((line) => line.includes('running coder on #312'))).toHaveLength(1);
+    // The throw was recorded as a failed attempt, so the cleanup ran and chose to keep the lane.
+    expect(outcome?.outcome).toBe('failed');
+    expect(outcome?.reason).toContain('so no retry starts in it');
+    expect(outcome?.reason).toContain('cannot lock ref');
+    expect(said).not.toContain('could not record the failure');
+    expect(said).toContain('keeping the lane: its detached HEAD');
+    // No ref holds the commit once the stale one is pruned; the lane's HEAD still does, and that is
+    // enough for git to keep the object through a collection with no reflog to lean on.
+    expect(holdersAfterPrune(sha)).toEqual([]);
+    expect(git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('HEAD');
+    expect(git(dir, 'rev-parse', 'HEAD')).toBe(sha);
+    expect(git(repo, 'worktree', 'list', '--porcelain')).toContain(`HEAD ${sha}`);
+    git(repo, 'reflog', 'expire', '--expire=now', '--all');
+    git(repo, 'gc', '-q', '--prune=now');
+    expect(git(repo, 'cat-file', '-t', sha)).toBe('commit');
+  }, 30_000);
+
+  it('retires a lane detached at the base, or on a branch a stale ref names, with no rescue ref', () => {
+    const atBase = lane(310);
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(310)]), 'unused');
+    expect(retireLane(ctx, 310, () => {})).toBe(1);
+    expect(existsSync(atBase)).toBe(false);
+    expect(rescues(310)).toBe('');
+
+    const onBranch = lane(311);
+    git(onBranch, 'switch', '-q', '-c', 'fix/x-311');
+    staleTip(onBranch, 'gone-311');
+    expect(retireLane(ctx, 311, () => {})).toBe(1);
+    expect(existsSync(onBranch)).toBe(false);
+    expect(rescues(311)).toBe('');
   });
 });
 
