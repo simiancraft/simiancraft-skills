@@ -2760,3 +2760,252 @@ describe('the lane prompts', () => {
     expect(prompts.prove).toContain('You push nothing to `{{BRANCH}}`');
   });
 });
+
+describe('a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request', () => {
+  const PROOF =
+    'Row A28 passed live.\n\nReceipt: https://github.com/o/lanes/raw/abc/evidence/a28.txt';
+
+  /** The worker seat's two turns, each with its own answer beside the seat's: the coder's mark, then the prover's verdict. */
+  function seatAnswers(n: number, prover: object): string {
+    const answer = answerFile(`proof-only-${n}`, { issue: n, verdict: 'failed', reason: 'unused' });
+    writeFileSync(
+      answer.replace(/\.json$/, '.coder.json'),
+      JSON.stringify({
+        issue: n,
+        verdict: 'proof-only',
+        reason: 'the issue asks for a live pass and no change',
+        handoff: 'run the live pass for row A28 on a disposable document',
+      }),
+    );
+    writeFileSync(answer.replace(/\.json$/, '.prover.json'), JSON.stringify(prover));
+    return answer;
+  }
+
+  /** Runs the whole pipeline on issue `n`, with `gh pr list` answered as empty and every pull request write recorded. */
+  async function fix(n: number, prover: object, agree: boolean) {
+    const io = new FakeTracker(BOT, [fakeIssue(n)]);
+    const write = io.write.bind(io);
+    const pullWrites: string[] = [];
+    io.write = (op) => (op.argv[1] === 'pr' ? void pullWrites.push(op.description) : write(op));
+    const ctx = context(io, seatAnswers(n, prover));
+    ctx.seats.confirmer = {
+      engine: 'fixture2',
+      model: answerFile(`proof-only-confirm-${n}`, { issue: n, agree, reason: 'read the receipt' }),
+    };
+    const lanes: string[] = [];
+    const lines: string[] = [];
+    ctx.onLane = (event) => void lanes.push(event.lane);
+    ctx.log = (line: string) => lines.push(line);
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) =>
+      args[0] === 'gh'
+        ? { exitCode: 0, stdout: Buffer.from('[]'), stderr: Buffer.from('') }
+        : original(args, opts as Parameters<typeof Bun.spawnSync>[1])) as typeof Bun.spawnSync);
+    try {
+      const outcome = await fixIssue(ctx, issue(n));
+      return { outcome, io, lanes, pullWrites, said: lines.join('\n') };
+    } finally {
+      spy.mockRestore();
+    }
+  }
+
+  it('skips coding, proves, and closes the issue with the proof once another maker confirms it', async () => {
+    const { outcome, io, lanes, pullWrites, said } = await fix(
+      501,
+      { issue: 501, verdict: 'proved', reason: 'the live pass held', closeComment: PROOF },
+      true,
+    );
+    expect(outcome).toEqual({ outcome: 'closed', reason: 'the live pass held' });
+    expect(lanes).toEqual(['D1', 'D2', 'A3', 'T2']);
+    const node = io.view(501);
+    expect(node?.state).toBe('CLOSED');
+    expect(node?.stateReason).toBe('COMPLETED');
+    const close = node?.comments.find((c) => c.body.startsWith('<!-- loop-close verdict=proved'));
+    expect(close?.body).toBe(
+      `<!-- loop-close verdict=proved by=worker -->\n${PROOF}\n\nIndependently re-checked: read the receipt`,
+    );
+    // No change was coded: nothing was announced, no pull request was touched, and the lane is gone.
+    expect(node?.comments.some((c) => c.body.includes('loop-step'))).toBe(false);
+    expect(pullWrites).toEqual([]);
+    expect(said).toContain('running prover on #501');
+    expect(existsSync(join(repo, 'wt', 'issue-501'))).toBe(false);
+    expect(git(repo, 'ls-remote', '--heads', 'origin', 'refs/heads/fix/*-501')).toBe('');
+  }, 30_000);
+
+  it('holds for a person, with both opinions, a proof another maker does not accept', async () => {
+    const { outcome, io } = await fix(
+      502,
+      { issue: 502, verdict: 'proved', reason: 'the live pass held', closeComment: PROOF },
+      false,
+    );
+    expect(outcome.outcome).toBe('handed-off');
+    const node = io.view(502);
+    expect(node?.state).toBe('OPEN');
+    expect(node?.labels.map((l) => l.name)).toContain('needs-human');
+    expect(
+      node?.comments.some((c) =>
+        c.body.includes(
+          "The worker judged this `proved` (the live pass held); another maker's model disagreed: read the receipt.",
+        ),
+      ),
+    ).toBe(true);
+  }, 30_000);
+
+  it('holds for a person, with the reason, a verification the prover cannot run', async () => {
+    const reason =
+      'no account the conventions name for live passes has credentials on this machine';
+    const { outcome, io, lanes } = await fix(
+      503,
+      { issue: 503, verdict: 'needs-human', reason },
+      true,
+    );
+    expect(outcome).toEqual({ outcome: 'handed-off', reason });
+    expect(lanes).toEqual(['D1', 'D2', 'H2']);
+    const node = io.view(503);
+    expect(node?.state).toBe('OPEN');
+    expect(node?.labels.map((l) => l.name)).toContain('needs-human');
+    expect(node?.comments.some((c) => c.body.includes(reason))).toBe(true);
+  }, 30_000);
+
+  it('holds for a person a verification that ran and failed: there is no coder to send it back to', async () => {
+    const { outcome, io, said } = await fix(
+      504,
+      {
+        issue: 504,
+        verdict: 'unprovable',
+        reason: 'the pass failed',
+        brief: 'replace_image returned 400 on the object insert_inline_image created',
+      },
+      true,
+    );
+    expect(outcome.outcome).toBe('handed-off');
+    expect(outcome.reason).toBe(
+      'The verification this proof-only issue asks for ran and did not show what the issue says: replace_image returned 400 on the object insert_inline_image created',
+    );
+    const node = io.view(504);
+    expect(node?.state).toBe('OPEN');
+    expect(node?.labels.map((l) => l.name)).toEqual(
+      expect.arrayContaining(['needs-human', 'loop/coded-by: fixture']),
+    );
+    // One coder turn and one prover turn: a refused proof-only pass never codes again.
+    expect(said.match(/running coder on #504/g)).toHaveLength(1);
+    expect(said.match(/running prover on #504/g)).toHaveLength(1);
+  }, 30_000);
+
+  it('believes the mark only from a first attempt that says what must be shown', async () => {
+    const marked = (n: number, handoff?: string) =>
+      answerFile(`mark-${n}`, {
+        issue: n,
+        verdict: 'proof-only',
+        reason: 'live pass only',
+        handoff,
+      });
+    const first = await runCode(
+      context(new FakeTracker(BOT), marked(510, 'run the live pass')),
+      issue(510),
+      lane(510),
+      2,
+      { kind: 'first' },
+    );
+    expect(first).toMatchObject({ verdict: 'proof-only', handoff: 'run the live pass' });
+
+    const silent = await runCode(
+      context(new FakeTracker(BOT), marked(511, ' ')),
+      issue(511),
+      lane(511),
+      2,
+      { kind: 'first' },
+    );
+    expect(silent.verdict).toBe('failed');
+    expect(silent.reason).toContain('proof-only without a hand-off');
+
+    const dir = lane(512);
+    code(dir, 'fix/x-512');
+    const revised = await runCode(
+      context(new FakeTracker(BOT), marked(512, 'run the live pass')),
+      issue(512),
+      dir,
+      2,
+      { kind: 'revision', branch: 'fix/x-512', text: 'the objection' },
+    );
+    expect(revised.verdict).toBe('failed');
+    expect(revised.reason).toContain(
+      'proof-only on branch fix/x-512, which already holds a change',
+    );
+  });
+
+  it('gives the prover its own prompt, and believes proved only when it carries the proof to post', async () => {
+    const dir = lane(513);
+    const prove = (answer: string) =>
+      runProve(
+        context(new FakeTracker(BOT), answer),
+        issue(513),
+        dir,
+        { branch: '', gated: '' },
+        { kind: 'proof-only', text: 'run the live pass' },
+      );
+    const original = ENGINES.fixture.command;
+    let prompt = '';
+    ENGINES.fixture.command = (cwd, text, model) => {
+      prompt = text;
+      return original(cwd, text, model);
+    };
+    try {
+      const proved = await prove(
+        answerFile('proved-513', {
+          issue: 513,
+          verdict: 'proved',
+          reason: 'held',
+          pr: 9,
+          branch: 'fix/invented-513',
+          closeComment: PROOF,
+        }),
+      );
+      // A pull request or a branch the prover names on this route is not a fact, so neither is kept.
+      expect(proved).toMatchObject({ verdict: 'proved', closeComment: PROOF });
+      expect(proved.pr).toBeUndefined();
+      expect(proved.branch).toBeUndefined();
+    } finally {
+      ENGINES.fixture.command = original;
+    }
+    expect(prompt).toContain('This issue is **proof-only**');
+    expect(prompt).toContain(`detached at \`${git(dir, 'rev-parse', 'HEAD')}\``);
+    expect(prompt).toContain('run the live pass');
+    expect(prompt).not.toMatch(/\{\{[A-Z_]+\}\}/);
+    expect(prompt).not.toContain('gh pr create');
+    expect(prompt).not.toMatch(/git merge(?!-base)/);
+
+    const bare = await prove(
+      answerFile('bare-513', { issue: 513, verdict: 'proved', reason: 'held', pr: 9 }),
+    );
+    expect(bare.verdict).toBe('failed');
+    expect(bare.reason).toContain('proved a proof-only issue without the proof to post');
+  });
+
+  it("renders the proof confirmer's prompt with the proof and no placeholder left", async () => {
+    const answer = answerFile('confirm-514', { issue: 514, agree: true, reason: 'checked' });
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(514)]), 'unused');
+    ctx.seats.confirmer = { engine: 'fixture2', model: answer };
+    const original = ENGINES.fixture2.command;
+    let prompt = '';
+    ENGINES.fixture2.command = (cwd, text, model) => {
+      prompt = text;
+      return original(cwd, text, model);
+    };
+    try {
+      const confirmed = await confirmWorkerClose(
+        ctx,
+        issue(514),
+        { issue: 514, verdict: 'proved', reason: 'held', closeComment: PROOF },
+        () => {},
+      );
+      expect(confirmed).toMatchObject({ agree: true, reason: 'checked' });
+    } finally {
+      ENGINES.fixture2.command = original;
+    }
+    expect(prompt).toContain('This issue is proof-only');
+    expect(prompt).toContain(PROOF);
+    expect(prompt).toContain('Do not run the verification\nagain');
+    expect(prompt).not.toMatch(/\{\{[A-Z_]+\}\}/);
+  });
+});

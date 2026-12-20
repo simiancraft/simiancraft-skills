@@ -37,15 +37,19 @@ export type ProveResult = {
   gateRun?: { command: string; sha: string; exitCode: number };
   /** For `unprovable`: what the coder must fix. */
   brief?: string;
+  /** For `proved` on a proof-only issue: the proof to post on the issue before it is closed. */
+  closeComment?: string;
   touches?: Touch[];
 };
 
 /**
- * Why this turn exists. `handoff` is the coder's, from its announcement on the issue; the other
- * kinds carry the words that asked for proof again.
+ * Why this turn exists. `handoff` is the coder's, from its announcement on the issue; `proof-only`
+ * is the coder's too, for an issue it found asks for no change, so there is no branch and no pull
+ * request; the other kinds carry the words that asked for proof again.
  */
 export type ProveBrief =
   | { kind: 'handoff'; text: string }
+  | { kind: 'proof-only'; text: string }
   | { kind: 'more-evidence'; text: string }
   | { kind: 'reproof'; text: string };
 
@@ -84,6 +88,8 @@ function briefText(brief: ProveBrief): string {
   switch (brief.kind) {
     case 'handoff':
       return `This is the first proof of this change. The coder's hand-off:\n\n${brief.text}`;
+    case 'proof-only':
+      return `A coder read this issue and found it asks for no change, only proof. Its hand-off, which is a claim to check and not a ruling:\n\n${brief.text}`;
     case 'more-evidence':
       return `A reviewer read the existing proof on this pull request and asked for more. Acquire what the points below ask for, update the proof on the same pull request, and mark it ready again.\n\n${brief.text}`;
     case 'reproof':
@@ -96,7 +102,8 @@ const fail = (issue: number, reason: string): ProveResult => ({ issue, verdict: 
 /**
  * Runs the prover on the lane's current head and returns its answer, or `failed` when the answer
  * cannot be believed: a crash, a kill at the cap, a verdict the driver does not know, a `proved`
- * pinned to a head that is not the lane's, or an `unprovable` that tells the coder nothing.
+ * pinned to a head that is not the lane's, or an `unprovable` that tells the coder nothing. On a
+ * `proof-only` brief there is no branch to pin to: `proved` is believed when it carries the proof.
  */
 export async function runProve(
   ctx: Context,
@@ -106,16 +113,26 @@ export async function runProve(
   brief: ProveBrief,
 ): Promise<ProveResult> {
   const head = ctx.dryRun ? coded.gated : sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
-  const prompt = renderPrompt({ ...ctx, promptsDirs: [...ctx.promptsDirs, PROMPTS] }, 'prove.md', {
-    ISSUE: String(issue.number),
-    TITLE: issue.title,
-    BRANCH: coded.branch,
-    HEAD: head,
-    GATED: coded.gated,
-    BRIEF: briefText(brief),
-    GATE: gateText(ctx.project, head, coded.gated),
-    CI_COVERAGE: ciCoverageText(ctx.project),
-  });
+  // A proof-only issue has no change to gate and no pull request to open: its own prompt, same seat.
+  const proofOnly = brief.kind === 'proof-only';
+  const prompts = { ...ctx, promptsDirs: [...ctx.promptsDirs, PROMPTS] };
+  const prompt = proofOnly
+    ? renderPrompt(prompts, 'prove-only.md', {
+        ISSUE: String(issue.number),
+        TITLE: issue.title,
+        HEAD: head,
+        BRIEF: briefText(brief),
+      })
+    : renderPrompt(prompts, 'prove.md', {
+        ISSUE: String(issue.number),
+        TITLE: issue.title,
+        BRANCH: coded.branch,
+        HEAD: head,
+        GATED: coded.gated,
+        BRIEF: briefText(brief),
+        GATE: gateText(ctx.project, head, coded.gated),
+        CI_COVERAGE: ciCoverageText(ctx.project),
+      });
   const { logPath, exitCode, notRun, timedOut } = await runAgent(
     ctx,
     'prover',
@@ -127,11 +144,17 @@ export async function runProve(
   if (notRun)
     return { issue: issue.number, verdict: 'not-run', reason: 'dry run: the prover was not run' };
   if (exitCode !== 0) {
+    const coded = 'the coded commit stands, and the next attempt proves it again';
+    const stands = proofOnly
+      ? 'nothing was coded, so the next attempt starts the issue again'
+      : timedOut
+        ? `${coded} rather than coding again`
+        : coded;
     return fail(
       issue.number,
       timedOut
-        ? `prover timed out at ${agentCapMs(ctx, 'prover') / 60000} minutes and was killed, so nothing it left is trusted; the coded commit stands, and the next attempt proves it again rather than coding again; log ends: ${logTail(logPath)}`
-        : `prover exited ${exitCode}, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: ${logTail(logPath)}`,
+        ? `prover timed out at ${agentCapMs(ctx, 'prover') / 60000} minutes and was killed, so nothing it left is trusted; ${stands}; log ends: ${logTail(logPath)}`
+        : `prover exited ${exitCode}, so its verdict is not trusted; ${stands}; log ends: ${logTail(logPath)}`,
     );
   }
 
@@ -153,7 +176,16 @@ export async function runProve(
   result.touches = Array.isArray(result.touches)
     ? result.touches.filter((t) => TOUCHES.includes(t))
     : undefined;
-  if (result.verdict === 'proved') {
+  if (result.verdict === 'proved' && proofOnly) {
+    // There is no pull request to carry the proof, so the proof itself is the answer.
+    if (typeof result.closeComment !== 'string' || result.closeComment.trim() === '')
+      return fail(
+        issue.number,
+        `proved a proof-only issue without the proof to post; log ends: ${logTail(logPath)}`,
+      );
+    result.pr = undefined;
+    result.branch = undefined;
+  } else if (result.verdict === 'proved') {
     if (!Number.isInteger(Number(result.pr)) || Number(result.pr) <= 0)
       return fail(
         issue.number,

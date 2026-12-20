@@ -27,6 +27,7 @@ that the remote holds, the last of them gated by the repository's check command.
 | `needs-decision`, `needs-human` | a ruling nobody has made, or access an agent lacks | the issue is held with the question stated |
 | `out-of-band` | the real work is larger than the appraisal said, with the coder's own points | the issue goes to carving |
 | `answered` | a `spike` issue's questions, answered with evidence | confirmed by another maker's model, then closed |
+| `proof-only` | the issue asks for no change, only for what the base holds to be verified; `handoff` says what must be shown. A first attempt's word only | the driver starts the prover with no branch and no pull request |
 | `failed` | anything else | the attempt is counted |
 
 ## What a coder is told, and what it is not

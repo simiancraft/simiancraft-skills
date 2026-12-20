@@ -322,6 +322,21 @@ describe('each Work lane is its own seat', () => {
     b.send('CODED', b.facts()).send('PROOF_REFUSED', b.facts());
     expect(b.lane).toBe('Q3');
   });
+
+  it('a proof-only issue skips the push: Coding hands it to Proving, and its proof is a close to confirm', () => {
+    const b = new Work('B', new World(), []);
+    b.send('DISPATCHED', b.facts()).send('PROOF_ONLY', b.facts());
+    expect(b.lane).toBe('D2');
+    expect(b.actions).toContain('runProver');
+    expect(b.actions).not.toContain('announceCoded');
+    b.send('WORKER_VERDICT', b.facts(['verdictIsClose']));
+    expect(b.lanes.join(' ')).toBe('B1 D1 D2 A3');
+    // One the prover cannot run is a person's, like any hold a Work seat raises.
+    const held = new Work('H', new World(), []);
+    held.send('DISPATCHED', held.facts()).send('PROOF_ONLY', held.facts());
+    held.send('WORKER_VERDICT', held.facts(['verdictNeedsHuman']));
+    expect(held.lane).toBe('H2');
+  });
 });
 
 describe('single file at the end', () => {

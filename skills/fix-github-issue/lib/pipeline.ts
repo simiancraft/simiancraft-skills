@@ -145,6 +145,8 @@ export type Verdict =
   | 'out-of-band'
   | 'fixed'
   | 'answered'
+  /** A proof-only issue's verification, shown with receipts: no change, no pull request, a confirmed close. */
+  | 'proved'
   | 'failed';
 
 export type WorkerResult = {
@@ -153,7 +155,7 @@ export type WorkerResult = {
   verdict: Verdict | 'not-run';
   points?: number;
   reason: string;
-  /** For already-fixed and obsolete: the comment to post before closing, receipt included. */
+  /** For already-fixed, obsolete, and proved: the comment to post before closing, receipt included. */
   closeComment?: string;
   /** For answered: the spike's answers with their evidence, Markdown. */
   answer?: string;
@@ -339,6 +341,7 @@ async function runWorker(
       holdLease(ctx, issue.number, 'settle the coder');
       if (c.verdict === 'not-run')
         return { issue: issue.number, verdict: 'not-run', reason: c.reason };
+      if (c.verdict === 'proof-only') return proveWithoutChange(ctx, issue, cwd, c.handoff ?? '');
       if (c.verdict !== 'coded') {
         // The escapes are the same words either seat may say, with the pull request a revision holds.
         return {
@@ -480,6 +483,45 @@ async function runWorker(
     code = { kind: 'unproved', branch: coded.branch, text: p.brief ?? '' };
     proof = null;
   }
+}
+
+/**
+ * The Work phase of a proof-only issue: one whose whole scope is verifying what the base already
+ * holds, so the coder had nothing to change and said so. The prover runs the verification in the
+ * same lane, detached at the base, with no branch, no seam, and no pull request, and its proof is
+ * the answer. `proved` is then a close another maker's model confirms, like every worker's close. A
+ * verification that ran and failed has no coder to go back to, so a person holds it.
+ */
+async function proveWithoutChange(
+  ctx: Context,
+  issue: Issue,
+  cwd: string,
+  handoff: string,
+): Promise<WorkerResult> {
+  move(ctx, issue, 'D2', 'proof-only: nothing to code; proving on a fresh seat');
+  const p = await runProve(
+    ctx,
+    issue,
+    cwd,
+    { branch: '', gated: '' },
+    { kind: 'proof-only', text: handoff },
+  );
+  holdLease(ctx, issue.number, 'settle the prover');
+  if (p.verdict === 'not-run') return { issue: issue.number, verdict: 'not-run', reason: p.reason };
+  if (p.verdict === 'proved')
+    return {
+      issue: issue.number,
+      verdict: 'proved',
+      reason: p.reason,
+      closeComment: p.closeComment,
+    };
+  if (p.verdict === 'unprovable')
+    return {
+      issue: issue.number,
+      verdict: 'needs-human',
+      reason: `The verification this proof-only issue asks for ran and did not show what the issue says: ${p.brief}`,
+    };
+  return { issue: issue.number, verdict: p.verdict, reason: p.reason };
 }
 
 /** The branch a lane holds; a detached lane has none to name, which no seat may then continue. */
@@ -639,7 +681,7 @@ async function seamCatchUp(
   return 'conflict';
 }
 
-/** Another maker's model on a worker's close: the appraiser's confirmer for a close, its own prompt for a spike's answer. */
+/** Another maker's model on a worker's close: the appraiser's confirmer for a close, its own prompt for a spike's answer or a proof-only issue's proof. */
 export async function confirmWorkerClose(
   ctx: Context,
   issue: Issue,
@@ -648,7 +690,7 @@ export async function confirmWorkerClose(
 ): Promise<{ agree: boolean; reason: string } | null> {
   const confirmer = ctx.seats.confirmer ?? pipelineSeat(ctx, 'reviewer');
   move(ctx, issue, 'A3', `another maker's model re-checks the worker's ${result.verdict}`);
-  if (result.verdict !== 'answered') {
+  if (result.verdict !== 'answered' && result.verdict !== 'proved') {
     return confirmClose(
       ctx,
       issue,
@@ -662,12 +704,11 @@ export async function confirmWorkerClose(
     );
   }
   const cwd = freshScratch(ctx, `confirm-${issue.number}`);
-  const prompt = renderPrompt(ctx, 'confirm-answer.md', {
-    ISSUE: String(issue.number),
-    TITLE: issue.title,
-    WORKER_REASON: result.reason,
-    ANSWER: result.answer ?? '',
-  });
+  const about = { ISSUE: String(issue.number), TITLE: issue.title, WORKER_REASON: result.reason };
+  const prompt =
+    result.verdict === 'proved'
+      ? renderPrompt(ctx, 'confirm-proof.md', { ...about, PROOF: result.closeComment ?? '' })
+      : renderPrompt(ctx, 'confirm-answer.md', { ...about, ANSWER: result.answer ?? '' });
   const run = await runAgent(ctx, 'confirmer', issue.number, cwd, confirmer, prompt);
   holdLease(ctx, issue.number, 'settle the confirmer');
   if (run.exitCode !== 0) return null;
@@ -2032,7 +2073,9 @@ async function settleTerminalVerdict(
 
   switch (result.verdict) {
     case 'already-fixed':
-    case 'obsolete': {
+    case 'obsolete':
+    // A proof-only issue's proof closes it the way a receipt does: confirmed, gated, then closed.
+    case 'proved': {
       const confirmation = await confirmWorkerClose(ctx, issue, result, say);
       if (!confirmation)
         return { outcome: 'failed', reason: 'no usable confirmation of the close' };

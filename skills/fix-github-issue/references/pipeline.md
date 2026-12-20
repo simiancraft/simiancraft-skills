@@ -36,7 +36,7 @@ commands rather than trusting a claim of green, and returns a verdict.
 | Outcome | What it means |
 |---|---|
 | `merged` | the reviewer approved, the proof was still fresh, the checks were green, and the branch landed |
-| `closed` | a verdict ended the issue without code: already fixed, or obsolete; the receipt is a comment |
+| `closed` | a verdict ended the issue without code: already fixed, obsolete, or a proof-only issue proved; the receipt is a comment |
 | `handed-off` | a person is needed: a product decision, or access an agent lacks. Work the worker finds larger than its appraisal is `out-of-band`, which a driver hands to carving, not to a person |
 | `parked` | a pull request exists and a person owns the next call: the merge boundary refused it, or the issue changed under the review; the issue carries the reason |
 | `dlq` | a machine gave up: the issue carries `loop/dlq: <phase>` (work, review, or landing from this pipeline) and the reason that put it there |
@@ -64,6 +64,17 @@ the issue as a `<!-- loop-step coded ... -->` comment carrying the hand-off. The
 it proved, `unprovable` with what the coder must fix, a hand-off verdict, or `failed`. Together they
 are one `WorkerResult` (`fixed` with the pull request, or the escape either seat took), which is all
 the review and landing read. A verdict outside either set reads as no verdict at all.
+
+An issue whose whole scope is verification (a matrix row's live pass, say) has nothing to code, and
+a coder may not capture proof. So a first attempt's coder may answer `proof-only` with a hand-off
+saying what must be shown, and the driver starts the prover on the issue with no branch, no seam,
+and no pull request (`prove-github-issue`, "A proof-only issue"). `proved` then carries the proof as
+`closeComment` and is settled like every worker's close: another maker's model reads the receipts
+(`prompts/confirm-proof.md`), the live gate is read again, and the proof is posted as the closing
+comment. A proof the second reader does not accept, a verification the prover cannot run, and one
+that ran and failed each hold the issue for a person (`needs-human`) with the reason; none goes back
+to a coder. The mark is the coder's verdict, made on each attempt: nothing durable on the issue
+says proof-only, so an attempt that fails after the mark starts at the coder again.
 
 Where a first attempt starts is read from facts, never from a dead process's memory (`placeWork`):
 a `coded` announcement whose commit is still its branch's head on the remote is proved, not coded

@@ -28,6 +28,22 @@ remote holds, each covering one thing the change claims.
 | `needs-decision`, `needs-human` | proof needs a ruling, or access an agent lacks | the issue is held with the question stated |
 | `failed` | anything else | the attempt is counted; the coded commit stands |
 
+## A proof-only issue
+
+An issue whose whole scope is verification (a matrix row's live pass, say) has nothing to code. The
+coder says so (`proof-only`), and the prover takes the issue in the same lane, detached at the base,
+with no branch and no pull request. Its prompt is `prompts/prove-only.md`: read the issue, its
+thread, and the repository's convention documents for the procedure, the accounts or environments a
+live pass may use, and the proof format; store receipts on the evidence branch; hand back the proof
+as `closeComment`.
+
+| Verdict | What it means | What happens next |
+|---|---|---|
+| `proved` | everything the issue asks to be shown was run and shown; `closeComment` carries the proof | another maker's model reads the receipts (`fix-github-issue`'s `prompts/confirm-proof.md`), then the driver posts the proof and closes the issue |
+| `unprovable` | the verification ran and the base does not do what the issue says; `brief` says what was observed | held for a person (`needs-human`) with those words; nothing is coded |
+| `needs-decision`, `needs-human` | a ruling nobody has made, or a verification the prover cannot run: no eligible account, no credentials | the issue is held with the reason stated |
+| `failed` | anything else | the attempt is counted |
+
 ## What a prover is told, and what it is not
 
 The prompt is `prompts/prove.md`. Its brief is the coder's hand-off on a first proof, the
@@ -47,7 +63,9 @@ instead of it. Like the coder, it never chases the base itself.
 `lib/prove.ts` exports `runProve(ctx, issue, cwd, coded, brief)`. It runs the seat and returns its
 answer, or `failed` when the answer cannot be believed: a crash, a kill at the cap, an unknown
 verdict, a `proved` that names no pull request or is pinned to a head other than the lane's, or an
-`unprovable` that tells the coder nothing to fix. The control file is `loop-proof.json`.
+`unprovable` that tells the coder nothing to fix. On a `proof-only` brief there is no pull request
+and no branch to check, so `proved` is believed when it carries the proof to post. The control file
+is `loop-proof.json`.
 
 ## Hard dependencies
 

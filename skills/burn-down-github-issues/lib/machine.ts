@@ -832,6 +832,9 @@ export const MACHINE: StateNode = {
               on: {
                 // The coder's push is the fact; the driver announces it on the issue, then a fresh seat proves it.
                 CODED: { target: 'ticket.work.proving', actions: ['announceCoded', 'runProver'] },
+                // A proof-only issue has nothing to code: the prover takes it with no branch and no
+                // pull request, and its proof is then a worker's close like any other, below.
+                PROOF_ONLY: { target: 'ticket.work.proving', actions: ['runProver'] },
                 WORKER_VERDICT: [
                   { target: 'ticket.appraisal.confirmingClose', guard: 'verdictIsClose' },
                   {
