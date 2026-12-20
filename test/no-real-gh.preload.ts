@@ -5,7 +5,8 @@ const originalAsync = Bun.spawn.bind(Bun);
 function refuseGh(args: unknown[]) {
   const first = args[0] as { cmd?: string[] } | string[];
   const argv = Array.isArray(first) ? first : first?.cmd;
-  if (argv?.[0] && /(^|\/)gh$/.test(argv[0])) throw new Error('a test tried to run a real gh subprocess');
+  if (argv?.[0] && /(^|\/)gh$/.test(argv[0]))
+    throw new Error('a test tried to run a real gh subprocess');
 }
 Bun.spawnSync = ((...args: unknown[]) => {
   refuseGh(args);

@@ -2,14 +2,27 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'bun:test';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { type ClaimHandle, keepClaimed, LeaseLostError, leaseLost } from '../../carve-github-issue/lib/claims.ts';
+import {
+  type ClaimHandle,
+  keepClaimed,
+  LeaseLostError,
+  leaseLost,
+} from '../../carve-github-issue/lib/claims.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { children, DRIVER_GRACE_MS, killAgent, runAgent, shutdownAgents } from './agent.ts';
 import type { ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
 import { fixIssue, move } from './pipeline.ts';
 import { pool } from './pool.ts';
-import { beginStop, finishDespiteStop, isStopping, mutate, resetStop, RunStopping, stoppableSleep } from './shell.ts';
+import {
+  beginStop,
+  finishDespiteStop,
+  isStopping,
+  mutate,
+  resetStop,
+  RunStopping,
+  stoppableSleep,
+} from './shell.ts';
 
 const HERE = import.meta.dir;
 let scratch: string;
@@ -22,13 +35,39 @@ afterAll(() => {
 // The stop is process-wide, like the signal, so every case ends by lifting it.
 afterEach(resetStop);
 
-const PROJECT = { name: 'Test', repo: 'o/stop', remote: 'origin', baseBranch: 'main', evidenceBranch: 'evidence', checkCommand: 'true', installCommand: 'true', conventionDocs: [], sizingScale: 'fib', sharedServices: [], portBase: 9000, portSpan: 10, pathAliases: [], sourceExtensions: ['.ts'], alwaysInvalidates: [], touchPaths: { migration: [], ci: [] }, worktreeRoot: 'wt' } as ProjectConfig;
+const PROJECT = {
+  name: 'Test',
+  repo: 'o/stop',
+  remote: 'origin',
+  baseBranch: 'main',
+  evidenceBranch: 'evidence',
+  checkCommand: 'true',
+  installCommand: 'true',
+  conventionDocs: [],
+  sizingScale: 'fib',
+  sharedServices: [],
+  portBase: 9000,
+  portSpan: 10,
+  pathAliases: [],
+  sourceExtensions: ['.ts'],
+  alwaysInvalidates: [],
+  touchPaths: { migration: [], ci: [] },
+  worktreeRoot: 'wt',
+} as ProjectConfig;
 
 function context(io: FakeTracker, dryRun: boolean, log: (m: string) => void = () => {}): Context {
   return createContext({
     project: PROJECT,
-    knobs: { autoMerge: 'never', maxReviewRounds: 3, checksTimeoutMinutes: 1, smokeTimeoutMinutes: 1 },
-    seats: { worker: { engine: 'fixture', model: join(scratch, 'verdict.json') }, reviewer: { engine: 'fixture2' } },
+    knobs: {
+      autoMerge: 'never',
+      maxReviewRounds: 3,
+      checksTimeoutMinutes: 1,
+      smokeTimeoutMinutes: 1,
+    },
+    seats: {
+      worker: { engine: 'fixture', model: join(scratch, 'verdict.json') },
+      reviewer: { engine: 'fixture2' },
+    },
     repoRoot: scratch,
     invokeRoot: scratch,
     promptsDirs: [join(HERE, '..', 'prompts')],
@@ -52,9 +91,20 @@ describe('a stopping run', () => {
     const io = new FakeTracker('loop-bot', [fakeIssue(1)]);
     const ctx = context(io, false);
     beginStop();
-    expect(() => mutate(ctx, 'label #1 loop/attempts: 1', ['gh', 'issue', 'edit', '1', '--add-label', 'loop/attempts: 1'])).toThrow(RunStopping);
+    expect(() =>
+      mutate(ctx, 'label #1 loop/attempts: 1', [
+        'gh',
+        'issue',
+        'edit',
+        '1',
+        '--add-label',
+        'loop/attempts: 1',
+      ]),
+    ).toThrow(RunStopping);
     expect(io.writes).toEqual([]);
-    mutate(ctx, 'unclaim #1', ['gh', 'issue', 'comment', '1', '--body', 'released'], { whileStopping: true });
+    mutate(ctx, 'unclaim #1', ['gh', 'issue', 'comment', '1', '--body', 'released'], {
+      whileStopping: true,
+    });
     expect(io.writes.map((w) => w.description)).toEqual(['unclaim #1']);
   });
 
@@ -64,19 +114,31 @@ describe('a stopping run', () => {
     beginStop();
     let refusedBeside = false;
     const finishing = finishDespiteStop(async () => {
-      mutate(ctx, 'close #1 after its merge', ['gh', 'issue', 'comment', '1', '--body', 'Closed by #9.']);
+      mutate(ctx, 'close #1 after its merge', [
+        'gh',
+        'issue',
+        'comment',
+        '1',
+        '--body',
+        'Closed by #9.',
+      ]);
       await new Promise((resolve) => setTimeout(resolve, 5));
       mutate(ctx, 'note the merge on #1', ['gh', 'issue', 'comment', '1', '--body', 'merged']);
     });
     // Another lane, begun outside and unwinding while that record is still being written.
     const beside = Promise.resolve()
-      .then(() => mutate(ctx, 'count a failure on #2', ['gh', 'issue', 'comment', '2', '--body', 'x']))
+      .then(() =>
+        mutate(ctx, 'count a failure on #2', ['gh', 'issue', 'comment', '2', '--body', 'x']),
+      )
       .catch((error) => {
         refusedBeside = error instanceof RunStopping;
       });
     await Promise.all([finishing, beside]);
     expect(refusedBeside).toBe(true);
-    expect(io.writes.map((w) => w.description)).toEqual(['close #1 after its merge', 'note the merge on #1']);
+    expect(io.writes.map((w) => w.description)).toEqual([
+      'close #1 after its merge',
+      'note the merge on #1',
+    ]);
   });
 
   it('refuses a dry-run rehearsal of a write too, so a stop reads the same in both modes', () => {
@@ -127,13 +189,25 @@ describe('a stopping run', () => {
     const lines: string[] = [];
     const ctx = context(new FakeTracker('loop-bot', []), false, (m) => lines.push(m));
     beginStop();
-    await expect(runAgent(ctx, 'worker', 1, join(scratch, 'wt', 'issue-1'), { engine: 'fixture', model: 'unused' }, 'prompt')).rejects.toThrow(/not started/);
+    await expect(
+      runAgent(
+        ctx,
+        'worker',
+        1,
+        join(scratch, 'wt', 'issue-1'),
+        { engine: 'fixture', model: 'unused' },
+        'prompt',
+      ),
+    ).rejects.toThrow(/not started/);
     expect(lines).toEqual([]);
   });
 
   it('settles a lane whose worker ended under the stop as stopped: no failure, no attempt, no Ready card', async () => {
     // The coder would have answered `failed`, which a run that is not stopping counts.
-    writeFileSync(join(scratch, 'verdict.json'), JSON.stringify({ issue: 7, verdict: 'failed', reason: 'could not reproduce' }));
+    writeFileSync(
+      join(scratch, 'verdict.json'),
+      JSON.stringify({ issue: 7, verdict: 'failed', reason: 'could not reproduce' }),
+    );
     const io = new FakeTracker('loop-bot', [fakeIssue(7, { labels: [{ name: 'size: 1' }] })]);
     const lines: string[] = [];
     const lanes: string[] = [];
@@ -142,7 +216,11 @@ describe('a stopping run', () => {
       if (/running coder/.test(m)) beginStop();
     });
     ctx.onLane = (e) => lanes.push(e.lane);
-    const outcome = await fixIssue(ctx, { number: 7, title: 't', createdAt: '2026-09-01T00:00:00Z', labels: [{ name: 'size: 1' }] }, { maxPoints: 2 });
+    const outcome = await fixIssue(
+      ctx,
+      { number: 7, title: 't', createdAt: '2026-09-01T00:00:00Z', labels: [{ name: 'size: 1' }] },
+      { maxPoints: 2 },
+    );
     expect(outcome.outcome).toBe('stopped');
     expect(lines.some((l) => /was stopped with the run/.test(l))).toBe(true);
     expect(lines.filter((l) => /attempt \d+ of \d+ failed|worker failed/.test(l))).toEqual([]);
@@ -157,10 +235,40 @@ describe('a lane that lost its lease', () => {
     const cards: string[] = [];
     const ctx = context(new FakeTracker('loop-bot', [fakeIssue(9)]), false, (m) => lines.push(m));
     ctx.onLane = (e) => cards.push(e.lane);
-    const handle: ClaimHandle = { kind: 'working', commentId: 1, label: 'loop/working', issue: 9, key: 'o/stop#9', expires: () => 0, renew: () => { throw new Error('tracker down'); }, release: () => {} };
-    const stop = keepClaimed(handle, undefined, () => 0, (fn) => (fn(), () => {}));
-    await expect(runAgent(ctx, 'worker', 9, join(scratch, 'wt', 'issue-9'), { engine: 'fixture', model: 'unused' }, 'prompt')).rejects.toThrow(LeaseLostError);
-    move(ctx, { number: 9, title: 't', createdAt: '2026-09-01T00:00:00Z', labels: [] }, 'F3', 'PR #1');
+    const handle: ClaimHandle = {
+      kind: 'working',
+      commentId: 1,
+      label: 'loop/working',
+      issue: 9,
+      key: 'o/stop#9',
+      expires: () => 0,
+      renew: () => {
+        throw new Error('tracker down');
+      },
+      release: () => {},
+    };
+    const stop = keepClaimed(
+      handle,
+      undefined,
+      () => 0,
+      (fn) => (fn(), () => {}),
+    );
+    await expect(
+      runAgent(
+        ctx,
+        'worker',
+        9,
+        join(scratch, 'wt', 'issue-9'),
+        { engine: 'fixture', model: 'unused' },
+        'prompt',
+      ),
+    ).rejects.toThrow(LeaseLostError);
+    move(
+      ctx,
+      { number: 9, title: 't', createdAt: '2026-09-01T00:00:00Z', labels: [] },
+      'F3',
+      'PR #1',
+    );
     expect(lines).toEqual([]);
     expect(cards).toEqual([]);
     // Once that lease's holder has stopped, the issue is this run's to work again.
@@ -170,7 +278,10 @@ describe('a lane that lost its lease', () => {
   });
 
   it('settles nothing from the worker its lost lease killed: no attempt counted, no Ready card, and an outcome no driver places a card for', async () => {
-    writeFileSync(join(scratch, 'verdict.json'), JSON.stringify({ issue: 8, verdict: 'failed', reason: 'killed mid-change' }));
+    writeFileSync(
+      join(scratch, 'verdict.json'),
+      JSON.stringify({ issue: 8, verdict: 'failed', reason: 'killed mid-change' }),
+    );
     const io = new FakeTracker('loop-bot', [fakeIssue(8, { labels: [{ name: 'size: 1' }] })]);
     const lines: string[] = [];
     const lanes: string[] = [];
@@ -178,12 +289,35 @@ describe('a lane that lost its lease', () => {
       lines.push(m);
       // Lost the way it is in a run: a renewal fails with the expiry already past, while the coder runs.
       if (!/running coder/.test(m) || leaseLost(ctx, 8)) return;
-      const handle: ClaimHandle = { kind: 'working', commentId: 1, label: 'loop/working', issue: 8, key: 'o/stop#8', expires: () => 0, renew: () => { throw new Error('tracker down'); }, release: () => {} };
-      keepClaimed(handle, undefined, () => 0, (fn) => (fn(), () => {}));
+      const handle: ClaimHandle = {
+        kind: 'working',
+        commentId: 1,
+        label: 'loop/working',
+        issue: 8,
+        key: 'o/stop#8',
+        expires: () => 0,
+        renew: () => {
+          throw new Error('tracker down');
+        },
+        release: () => {},
+      };
+      keepClaimed(
+        handle,
+        undefined,
+        () => 0,
+        (fn) => (fn(), () => {}),
+      );
     });
     ctx.onLane = (e) => lanes.push(e.lane);
-    const outcome = await fixIssue(ctx, { number: 8, title: 't', createdAt: '2026-09-01T00:00:00Z', labels: [{ name: 'size: 1' }] }, { maxPoints: 2 });
-    expect(outcome).toEqual({ outcome: 'lease-lost', reason: 'this run lost its lease on the issue' });
+    const outcome = await fixIssue(
+      ctx,
+      { number: 8, title: 't', createdAt: '2026-09-01T00:00:00Z', labels: [{ name: 'size: 1' }] },
+      { maxPoints: 2 },
+    );
+    expect(outcome).toEqual({
+      outcome: 'lease-lost',
+      reason: 'this run lost its lease on the issue',
+    });
     expect(lines.filter((l) => /attempt \d+ of \d+ failed|worker failed/.test(l))).toEqual([]);
     expect(ctx.dryRunLog.filter((d) => /loop\/attempts/.test(d))).toEqual([]);
     expect(lanes).toEqual(['D1']);
@@ -200,7 +334,14 @@ describe('a stop and a child that is itself a driver', () => {
     const tag = Math.random().toString(36).slice(2);
     const ready = join(scratch, `ready-${tag}`);
     const done = join(scratch, `finished-${tag}`);
-    const proc = Bun.spawn(['sh', '-c', `trap 'sleep ${ms / 1000}; : > ${done}; exit 0' TERM; : > ${ready}; while :; do sleep 0.05; done`], { stdout: 'ignore', stderr: 'ignore' });
+    const proc = Bun.spawn(
+      [
+        'sh',
+        '-c',
+        `trap 'sleep ${ms / 1000}; : > ${done}; exit 0' TERM; : > ${ready}; while :; do sleep 0.05; done`,
+      ],
+      { stdout: 'ignore', stderr: 'ignore' },
+    );
     children.add(ownDriver ? Object.assign(proc, { ownDriver: true as const }) : proc);
     // A signal that arrives before the shell has installed its trap kills it outright, which is a
     // race in the test and not in a driver that has been running for minutes.
@@ -222,7 +363,10 @@ describe('a stop and a child that is itself a driver', () => {
     // seconds, is cut off in the middle of releasing its claims.
     const short = await lingering(30_000, false);
     killAgent(short.proc, 200);
-    const died = await Promise.race([short.proc.exited.then(() => 'exited'), Bun.sleep(3000).then(() => 'alive')]);
+    const died = await Promise.race([
+      short.proc.exited.then(() => 'exited'),
+      Bun.sleep(3000).then(() => 'alive'),
+    ]);
     expect(died).toBe('exited');
     expect(short.proc.signalCode).toBe('SIGKILL');
     children.delete(short.proc);

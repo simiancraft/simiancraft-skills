@@ -4,7 +4,10 @@
  * sentence (`closing`), which is what makes a merge a resolution rather than a mention. Lexical:
  * a sentence that starts with the keyword counts, one that starts with "not" or "does not" does not.
  */
-export function issueRefs(prs: Array<{ body: string; title: string; headRefName: string }>, mode: 'any' | 'closing' | 'owning' = 'any'): number[] {
+export function issueRefs(
+  prs: Array<{ body: string; title: string; headRefName: string }>,
+  mode: 'any' | 'closing' | 'owning' = 'any',
+): number[] {
   const refs: number[] = [];
   const CLOSING = /^(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d{1,6})\b/i;
   const OWNING = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?)\s+#(\d{1,6})\b/gi;
@@ -14,7 +17,8 @@ export function issueRefs(prs: Array<{ body: string; title: string; headRefName:
       // keyword. A passing `#1234` in another change's body is a mention, not a claim: one such
       // mention kept a sized issue out of selection for a whole run.
       for (const match of `${pr.title}\n${pr.body}`.matchAll(OWNING)) refs.push(Number(match[1]));
-      for (const match of pr.headRefName.matchAll(/(?:^|[/_-])(\d{1,6})(?=$|[/_-])/g)) refs.push(Number(match[1]));
+      for (const match of pr.headRefName.matchAll(/(?:^|[/_-])(\d{1,6})(?=$|[/_-])/g))
+        refs.push(Number(match[1]));
       continue;
     }
     if (mode === 'closing') {

@@ -8,12 +8,7 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
-    "types": [
-      "bun"
-    ]
+    "types": ["bun"]
   },
-  "include": [
-    "skills/**/*.ts",
-    "test/**/*.ts"
-  ]
+  "include": ["skills/**/*.ts", "test/**/*.ts"]
 }

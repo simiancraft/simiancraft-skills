@@ -12,7 +12,9 @@ export function staleStop(n?: number) {
       reads++;
       if (reads === n) arrived = true;
     },
-    get reads() { return reads; },
+    get reads() {
+      return reads;
+    },
     isStopping: () => stopping,
     async yieldToStop(before: string): Promise<void> {
       if (!arrived) return;

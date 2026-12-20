@@ -5,7 +5,9 @@ import type { Context } from '../../fix-github-issue/lib/context.ts';
 import { appraiseIssue, refusedAsTrunk, validateAppraisal } from './appraise.ts';
 
 const treeOf = (labels: string[]) => {
-  const io = new FakeTracker('loop-bot', [fakeIssue(1, { labels: labels.map((name) => ({ name })) })]);
+  const io = new FakeTracker('loop-bot', [
+    fakeIssue(1, { labels: labels.map((name) => ({ name })) }),
+  ]);
   return readTree({ botLogin: 'loop-bot', runId: 'host-1-1', io } as unknown as Context, 1, io);
 };
 
@@ -21,10 +23,21 @@ describe('the trunk gate an appraisal asks at every step', () => {
 });
 
 describe('the makers an appraisal requires', () => {
-  const ctx = () => ({ botLogin: 'loop-bot', runId: 'host-1-1', io: new FakeTracker('loop-bot', [fakeIssue(1)]), log: () => {}, dryRun: true }) as unknown as Context;
+  const ctx = () =>
+    ({
+      botLogin: 'loop-bot',
+      runId: 'host-1-1',
+      io: new FakeTracker('loop-bot', [fakeIssue(1)]),
+      log: () => {},
+      dryRun: true,
+    }) as unknown as Context;
   const seats = { appraiser: { engine: 'claude' }, confirmer: { engine: 'claude' } } as const;
   const run = (confirmCloses: boolean) =>
-    appraiseIssue(ctx(), { number: 1, title: 't', createdAt: '2026-09-01T00:00:00Z', labels: [] } as never, { ageDays: null, seats, confirmCloses, skipLabels: [] }).then(
+    appraiseIssue(
+      ctx(),
+      { number: 1, title: 't', createdAt: '2026-09-01T00:00:00Z', labels: [] } as never,
+      { ageDays: null, seats, confirmCloses, skipLabels: [] },
+    ).then(
       () => '',
       (error: Error) => error.message,
     );
@@ -37,7 +50,11 @@ describe('the makers an appraisal requires', () => {
 });
 
 describe('an appraisal that closes the issue', () => {
-  const base = { issue: 7, reason: 'the spike measured 0.1 ms; nothing remains', closeComment: 'Nothing to do.' };
+  const base = {
+    issue: 7,
+    reason: 'the spike measured 0.1 ms; nothing remains',
+    closeComment: 'Nothing to do.',
+  };
 
   it("reads the scale's zero on a closing verdict as no size, not a malformed answer", () => {
     const answer = validateAppraisal({ ...base, verdict: 'obsolete', points: 0 }, 7);

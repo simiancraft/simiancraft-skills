@@ -10,7 +10,9 @@ const tokens = flat(source);
 describe('--only bounds every pass that can land work', () => {
   it('refreshes descendant membership before every backlog consumer reads the shared set', () => {
     expect(tokens).toContain(flat('const ONLY = SCOPE.effective;'));
-    expect(tokens).toMatch(/function allIssues\(\): Issue\[\] \{\s*const all = allOpenIssues\(ctx\);\s*SCOPE.refresh\(all\);\s*return all;/);
+    expect(tokens).toMatch(
+      /function allIssues\(\): Issue\[\] \{\s*const all = allOpenIssues\(ctx\);\s*SCOPE.refresh\(all\);\s*return all;/,
+    );
     expect(tokens.match(/allOpenIssues\(ctx\)/g)).toHaveLength(1);
     expect(tokens).toContain(flat('only: ONLY,'));
     expect(tokens).toContain(flat('ONLY ? ONLY.has(issue.number)'));
@@ -50,16 +52,25 @@ describe('drivers drain the board before moving on or exiting', () => {
 
   it('uses the bounded wait in every stop handler', () => {
     expect(writer).toContain(flat('timeoutMs = 10_000'));
-    expect(tokens).toMatch(/installStopHandler\(log, async \(\) => \{\s*FLOOR\?\.stop\(\);\s*await waitForBoard\(BOARD\);\s*releaseLock\(\);/);
+    expect(tokens).toMatch(
+      /installStopHandler\(log, async \(\) => \{\s*FLOOR\?\.stop\(\);\s*await waitForBoard\(BOARD\);\s*releaseLock\(\);/,
+    );
     expect(fix).toContain(flat('installStopHandler(log, () => waitForBoard(BOARD))'));
     expect(carve).toContain(flat('installStopHandler(log, () => waitForBoard(writer))'));
-    expect(carve.indexOf(flat('let writer: BoardWriter | undefined'))).toBeLessThan(carve.indexOf(flat('installStopHandler(log')));
+    expect(carve.indexOf(flat('let writer: BoardWriter | undefined'))).toBeLessThan(
+      carve.indexOf(flat('installStopHandler(log')),
+    );
   });
 
   it('waits without a bound before normal lock release and exit', () => {
-    const finish = tokens.slice(tokens.indexOf(flat('const finish = async () =>')), tokens.indexOf(flat('const stopPulse =')));
+    const finish = tokens.slice(
+      tokens.indexOf(flat('const finish = async () =>')),
+      tokens.indexOf(flat('const stopPulse =')),
+    );
     expect(finish).toMatch(/await BOARD\?\.settled\(\);\s*releaseLock\(\);/);
-    expect(tokens).toMatch(/process.exitCode = await walkTheFloorOnly\(FLOOR_MODE\);\s*await BOARD\?\.settled\(\);\s*releaseLock\(\);/);
+    expect(tokens).toMatch(
+      /process.exitCode = await walkTheFloorOnly\(FLOOR_MODE\);\s*await BOARD\?\.settled\(\);\s*releaseLock\(\);/,
+    );
     expect(carve).toMatch(/await writer\?\.settled\(\);\s*process.exit\(result.outcome/);
     expect(fix.trimEnd().endsWith(flat('await BOARD?.settled();'))).toBe(true);
   });
@@ -67,7 +78,9 @@ describe('drivers drain the board before moving on or exiting', () => {
 
 describe('the work phase takes on what the run made eligible', () => {
   it('works through a refilling pool whose refill is the mid-run admission', () => {
-    expect(tokens).toMatch(/await refillingPool\(\s*first,\s*CONFIG\.concurrency,[\s\S]*?ADMISSION\.admit,/);
+    expect(tokens).toMatch(
+      /await refillingPool\(\s*first,\s*CONFIG\.concurrency,[\s\S]*?ADMISSION\.admit,/,
+    );
     expect(tokens).not.toMatch(/await pool\(\s*candidates,/);
   });
 
@@ -77,7 +90,9 @@ describe('the work phase takes on what the run made eligible', () => {
     expect(start).toBeGreaterThan(0);
     expect(start).toBeLessThan(work);
     expect(tokens).toContain(flat('place: () => placeBacklog(allIssues()),'));
-    expect(tokens).toContain(flat("select: (placement) => selectCandidates(placement as Placement, { quiet: true }),"));
+    expect(tokens).toContain(
+      flat('select: (placement) => selectCandidates(placement as Placement, { quiet: true }),'),
+    );
     expect(tokens).toContain(flat("release = claimLock(ctx, 'appraise.lock');"));
   });
 
@@ -89,6 +104,8 @@ describe('the work phase takes on what the run made eligible', () => {
   });
 
   it('counts the start-of-run appraisals in the run budget', () => {
-    expect(tokens).toContain(flat('for (const n of await sizeTheWindow(placement)) ADMISSION.appraised.add(n);'));
+    expect(tokens).toContain(
+      flat('for (const n of await sizeTheWindow(placement)) ADMISSION.appraised.add(n);'),
+    );
   });
 });

@@ -1,7 +1,20 @@
 import { describe, expect, it } from 'bun:test';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import type { Context } from './context.ts';
-import { ceilingFor, countOf, DLQ_PHASES, dlqLabel, dlqPhase, HOLD_LABELS, isDlqLabel, closeIssue, isHeldBy, loopLabels, recordCount, sendToDlq } from './labels.ts';
+import {
+  ceilingFor,
+  countOf,
+  DLQ_PHASES,
+  dlqLabel,
+  dlqPhase,
+  HOLD_LABELS,
+  isDlqLabel,
+  closeIssue,
+  isHeldBy,
+  loopLabels,
+  recordCount,
+  sendToDlq,
+} from './labels.ts';
 
 const labels = (...names: string[]) => names.map((name) => ({ name }));
 
@@ -27,7 +40,7 @@ describe('dead-letter labels', () => {
     expect(isDlqLabel('loop/dlq: work')).toBe(true);
   });
 
-  it('holds an issue for the caller\'s skip list or any dead letter', () => {
+  it("holds an issue for the caller's skip list or any dead letter", () => {
     expect(isHeldBy(labels('loop/dlq: carve'), ['needs-human'])).toBe(true);
     expect(isHeldBy(labels('needs-human'), ['needs-human'])).toBe(true);
     expect(isHeldBy(labels('size: 3'), ['needs-human'])).toBe(false);
@@ -37,7 +50,8 @@ describe('dead-letter labels', () => {
 describe('the labels the loop creates', () => {
   it('keeps every description under the 100 characters GitHub accepts, and lists every queue', () => {
     const labels = loopLabels();
-    for (const [name, , description] of labels) expect(description.length, name).toBeLessThanOrEqual(100);
+    for (const [name, , description] of labels)
+      expect(description.length, name).toBeLessThanOrEqual(100);
     for (const phase of DLQ_PHASES) expect(labels.map(([name]) => name)).toContain(dlqLabel(phase));
   });
 });
@@ -64,8 +78,17 @@ describe('the label a count is written as', () => {
   function rig(repo: string) {
     const io = new FakeTracker('loop-bot', [fakeIssue(1), fakeIssue(2)]);
     const lines: string[] = [];
-    const ctx = { botLogin: 'loop-bot', runId: 'host-1-1', dryRun: false, dryRunLog: [], project: { repo }, log: (m: string) => lines.push(m), io } as unknown as Context;
-    const created = () => io.writes.filter((w) => w.argv[1] === 'label' && w.argv[2] === 'create').length;
+    const ctx = {
+      botLogin: 'loop-bot',
+      runId: 'host-1-1',
+      dryRun: false,
+      dryRunLog: [],
+      project: { repo },
+      log: (m: string) => lines.push(m),
+      io,
+    } as unknown as Context;
+    const created = () =>
+      io.writes.filter((w) => w.argv[1] === 'label' && w.argv[2] === 'create').length;
     const on = (n: number) => io.view(n)!.labels.map((l) => l.name);
     return { io, ctx, lines, created, on };
   }
@@ -97,11 +120,12 @@ describe('the label a count is written as', () => {
     expect(r.on(1)).toContain('loop/carves: 1');
   });
 
-  it('is not ensured again for a failure that is not a missing label: that one is the caller\'s to know about', () => {
+  it("is not ensured again for a failure that is not a missing label: that one is the caller's to know about", () => {
     const r = rig('o/other-failure');
     recordCount(r.ctx, 'reviews', 1, 0);
     r.io.beforeWrite = (op) => {
-      if (op.argv.includes('--add-label')) throw new Error('HTTP 403: Resource not accessible by integration');
+      if (op.argv.includes('--add-label'))
+        throw new Error('HTTP 403: Resource not accessible by integration');
     };
     expect(() => recordCount(r.ctx, 'reviews', 2, 0)).toThrow(/403/);
     // One label create in all, from the first count: the refusal bought no second create and no second mark.
@@ -113,7 +137,8 @@ describe('the label a count is written as', () => {
     // Like gh: a label the repository does not have cannot be put on an issue.
     r.io.beforeWrite = (op) => {
       const at = op.argv.indexOf('--add-label');
-      if (at > -1 && !r.io.repoLabels.has(op.argv[at + 1])) throw new Error(`'${op.argv[at + 1]}' not found`);
+      if (at > -1 && !r.io.repoLabels.has(op.argv[at + 1]))
+        throw new Error(`'${op.argv[at + 1]}' not found`);
     };
     recordCount(r.ctx, 'redrives', 1, 0);
     r.io.repoLabels.delete('loop/redrives: 1');
@@ -125,8 +150,19 @@ describe('the label a count is written as', () => {
 
 describe('a dead letter', () => {
   it('takes its phase counter off, so lifting the label is the fresh budget its comment promises', () => {
-    const io = new FakeTracker('loop-bot', [fakeIssue(1, { labels: [{ name: 'loop/attempts: 3' }] }), fakeIssue(2)]);
-    const ctx = { botLogin: 'loop-bot', runId: 'host-1-1', dryRun: false, dryRunLog: [], project: { repo: 'o/dlq-budget' }, log: () => {}, io } as unknown as Context;
+    const io = new FakeTracker('loop-bot', [
+      fakeIssue(1, { labels: [{ name: 'loop/attempts: 3' }] }),
+      fakeIssue(2),
+    ]);
+    const ctx = {
+      botLogin: 'loop-bot',
+      runId: 'host-1-1',
+      dryRun: false,
+      dryRunLog: [],
+      project: { repo: 'o/dlq-budget' },
+      log: () => {},
+      io,
+    } as unknown as Context;
     sendToDlq(ctx, 1, 'work', 'the worker failed three times');
     const on = io.view(1)!.labels.map((l) => l.name);
     expect(on).toContain('loop/dlq: work');
@@ -137,8 +173,20 @@ describe('a dead letter', () => {
 describe('a close', () => {
   it('records a superseded child as not planned, so nothing that depends on it reads it as done', async () => {
     const io = new FakeTracker('loop-bot', [fakeIssue(1), fakeIssue(2)]);
-    const ctx = { botLogin: 'loop-bot', runId: 'host-1-1', dryRun: false, dryRunLog: [], project: { repo: 'o/close-superseded' }, log: () => {}, io } as unknown as Context;
-    await closeIssue(ctx, 1, 'Superseded by #2', { kind: 'closed', reason: 'superseded by #2', by: 'knife' });
+    const ctx = {
+      botLogin: 'loop-bot',
+      runId: 'host-1-1',
+      dryRun: false,
+      dryRunLog: [],
+      project: { repo: 'o/close-superseded' },
+      log: () => {},
+      io,
+    } as unknown as Context;
+    await closeIssue(ctx, 1, 'Superseded by #2', {
+      kind: 'closed',
+      reason: 'superseded by #2',
+      by: 'knife',
+    });
     expect(io.view(1)!.state).toBe('CLOSED');
     expect(io.view(1)!.stateReason).toBe('NOT_PLANNED');
   });

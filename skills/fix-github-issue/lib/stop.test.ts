@@ -57,19 +57,26 @@ try {
     if (chunk.done) break;
     out += new TextDecoder().decode(chunk.value);
   }
-  return { code: await proc.exited, lines: out.trim().split('\n'), stderr: await new Response(proc.stderr).text() };
+  return {
+    code: await proc.exited,
+    lines: out.trim().split('\n'),
+    stderr: await new Response(proc.stderr).text(),
+  };
 }
 
 describe('the stop handler, in a process of its own', () => {
   it('hears a signal during a synchronous read only after an event loop turn', async () => {
-    const run = await drive(`
+    const run = await drive(
+      `
       Bun.spawnSync(['sleep', '1']);
       console.log('AFTER READ ' + isStopping());
       await Promise.resolve();
       console.log('AFTER MICROTASK ' + isStopping());
       await Bun.sleep(0);
       console.log('AFTER TURN ' + isStopping());
-    `, 1);
+    `,
+      1,
+    );
     expect(run.code).toBe(130);
     expect(run.lines).toContain('AFTER READ false');
     expect(run.lines).toContain('AFTER MICROTASK false');
@@ -90,7 +97,10 @@ describe('the stop handler, in a process of its own', () => {
   it('hears a signal that arrived during synchronous reads before it begins a merge', async () => {
     // The signal lands while the process is inside a synchronous child, as it would inside the
     // tracker reads that precede a merge; nothing has heard it when those reads return.
-    const run = await drive("Bun.spawnSync(['sleep', '1']); await yieldToStop('merge PR #1'); console.log('MERGE BEGUN');", 1);
+    const run = await drive(
+      "Bun.spawnSync(['sleep', '1']); await yieldToStop('merge PR #1'); console.log('MERGE BEGUN');",
+      1,
+    );
     expect(run.code).toBe(130);
     expect(run.lines.some((l) => l.includes('MERGE BEGUN'))).toBe(false);
     expect(run.lines.some((l) => l.includes('RELEASED true'))).toBe(true);
@@ -112,16 +122,20 @@ describe('the stop handler, in a process of its own', () => {
     git('config', 'user.name', 'Test');
     git('config', 'user.email', 'test@example.com');
     writeFileSync(join(root, 'shared.txt'), 'original\n');
-    git('add', 'shared.txt'); git('commit', '-m', 'initial');
-    git('init', '--bare', remote); git('remote', 'add', 'origin', remote);
+    git('add', 'shared.txt');
+    git('commit', '-m', 'initial');
+    git('init', '--bare', remote);
+    git('remote', 'add', 'origin', remote);
     git('push', 'origin', 'main');
     git('switch', '-c', 'fix/test');
     writeFileSync(join(root, 'shared.txt'), 'lane\n');
-    git('commit', '-am', 'lane'); git('push', 'origin', 'HEAD');
+    git('commit', '-am', 'lane');
+    git('push', 'origin', 'HEAD');
     const head = git('rev-parse', 'HEAD');
     git('switch', 'main');
     writeFileSync(join(root, 'shared.txt'), 'base\n');
-    git('commit', '-am', 'base'); git('push', 'origin', 'main');
+    git('commit', '-am', 'base');
+    git('push', 'origin', 'main');
     git('worktree', 'add', '-q', cwd, 'fix/test');
     at = cwd;
     const lane = `
@@ -206,7 +220,8 @@ describe('the stop handler, in a process of its own', () => {
   ]) {
     it(`hears a sibling signal before a gate checks after ${name}`, async () => {
       for (const signal of [true, false]) {
-        const run = await drive(`
+        const run = await drive(
+          `
           ${siblingRead(read!, signal)}
           try {
             await yieldToStop('sibling act');
@@ -216,7 +231,9 @@ describe('the stop handler, in a process of its own', () => {
             throw error;
           }
           await sibling;
-        `, 0);
+        `,
+          0,
+        );
         expect(run.code).toBe(signal ? 130 : 0);
         expect(run.lines).toContain('SIGNAL');
         expect(run.lines.includes('ACT')).toBe(!signal);
@@ -233,7 +250,8 @@ describe('the stop handler, in a process of its own', () => {
     const cwd = join(root, 'lane');
     writeFileSync(answer, '{}');
     for (const signal of [true, false]) {
-      const run = await drive(`
+      const run = await drive(
+        `
         ${siblingRead("Bun.spawnSync(['true']);", signal)}
         try {
           await runAgentOnce({ ...ctx, repoRoot: ${JSON.stringify(root)}, runDir: ${JSON.stringify(join(root, 'runs'))}, log: console.log },
@@ -244,7 +262,9 @@ describe('the stop handler, in a process of its own', () => {
           throw error;
         }
         await sibling;
-      `, 0);
+      `,
+        0,
+      );
       expect(run.code).toBe(signal ? 130 : 0);
       expect(run.lines).toContain('SIGNAL');
       expect(run.lines.some((l) => l.includes('running worker'))).toBe(!signal);
@@ -257,7 +277,8 @@ describe('the stop handler, in a process of its own', () => {
 
   it('gives simultaneous gates separate turns to hear a signal after the first gate', async () => {
     for (const signal of [true, false]) {
-      const run = await drive(`
+      const run = await drive(
+        `
         await Promise.all([
           (async () => {
             await yieldToStop('first');
@@ -276,7 +297,9 @@ describe('the stop handler, in a process of its own', () => {
             }
           })(),
         ]);
-      `, 0);
+      `,
+        0,
+      );
       expect(run.code).toBe(signal ? 130 : 0);
       expect(run.lines).toContain('FIRST');
       expect(run.lines).toContain('SIGNAL');
@@ -288,7 +311,8 @@ describe('the stop handler, in a process of its own', () => {
 
   it('hears a signal across seeded lane orderings with timer and I/O waits', async () => {
     for (let seed = 1; seed <= 12; seed++) {
-      const run = await drive(`
+      const run = await drive(
+        `
         let state = ${seed};
         const pick = (n) => ((state = (Math.imul(state, 1664525) + 1013904223) >>> 0) % n);
         const plans = Array.from({ length: 3 }, () =>
@@ -326,7 +350,9 @@ describe('the stop handler, in a process of its own', () => {
         }));
         console.log('MISSES ' + misses);
         console.log('REFUSED ' + refused);
-      `, 0);
+      `,
+        0,
+      );
       expect(run.code).toBe(130);
       expect(run.lines).toContain('SIGNAL');
       expect(run.lines).toContain('MISSES 0');
@@ -338,7 +364,10 @@ describe('the stop handler, in a process of its own', () => {
   it('keeps a refused lane stopped without counting an attempt or writing a dead letter', async () => {
     const root = mkdtempSync(join(scratch, 'settlement-'));
     const answer = join(root, 'answer.json');
-    writeFileSync(answer, JSON.stringify({ issue: 7, verdict: 'failed', reason: 'could not reproduce' }));
+    writeFileSync(
+      answer,
+      JSON.stringify({ issue: 7, verdict: 'failed', reason: 'could not reproduce' }),
+    );
     const lane = `
       io.issues.set(7, fakeIssue(7, { labels: [{ name: 'size: 1' }] }));
       const laneCtx = createContext({
@@ -363,7 +392,9 @@ describe('the stop handler, in a process of its own', () => {
     expect(stopped.lines).toContain('RELEASED true');
     expect(stopped.lines.some((l) => l.includes('running coder'))).toBe(false);
     expect(stopped.lines.some((l) => l.includes('the lane is kept'))).toBe(true);
-    expect(stopped.lines.find((l) => l.startsWith('WRITES '))).not.toMatch(/loop\/attempts|loop\/dlq/);
+    expect(stopped.lines.find((l) => l.startsWith('WRITES '))).not.toMatch(
+      /loop\/attempts|loop\/dlq/,
+    );
     expect(existsSync(join(root, 'wt', 'issue-7', 'loop-code.json'))).toBe(false);
 
     const control = await drive(lane, 0);
@@ -378,7 +409,9 @@ describe('the stop handler, in a process of its own', () => {
   it('exits at once on a second signal, naming the claim a lane that will not unwind still holds', async () => {
     const run = await drive('await Bun.sleep(600_000);', 2);
     expect(run.code).toBe(130);
-    expect(run.lines.some((l) => /again; exiting now, abandoning claim\(s\).*o\/r#1/.test(l))).toBe(true);
+    expect(run.lines.some((l) => /again; exiting now, abandoning claim\(s\).*o\/r#1/.test(l))).toBe(
+      true,
+    );
     expect(run.lines.some((l) => l.startsWith('RELEASED'))).toBe(false);
   }, 20_000);
 });

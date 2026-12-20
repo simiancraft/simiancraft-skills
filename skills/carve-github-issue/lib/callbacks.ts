@@ -8,14 +8,23 @@
  * it on repair; the payload's `key` is the idempotency key an adopter drops replays on.
  */
 
-import { type CallbackResult, runCallback as runSlot } from '../../fix-github-issue/lib/callbacks.ts';
+import {
+  type CallbackResult,
+  runCallback as runSlot,
+} from '../../fix-github-issue/lib/callbacks.ts';
 import type { Relation, Seam } from './tree.ts';
 
 export type CarveCallbackName = 'on-carve-pass' | 'on-carve-fail';
 export type { CallbackResult };
 
 export type CarveCallbackPayload = {
-  key: { issue: number; generation: number | null; epoch: number; revisits: number; verdict: string };
+  key: {
+    issue: number;
+    generation: number | null;
+    epoch: number;
+    revisits: number;
+    verdict: string;
+  };
   issue: number;
   title: string;
   mode: 'carve' | 'revisit';
@@ -32,6 +41,11 @@ export type CarveCallbackPayload = {
   repoRoot: string;
 };
 
-export function runCarveCallback(dir: string, name: CarveCallbackName, payload: CarveCallbackPayload, log: (message: string) => void): Promise<CallbackResult> {
+export function runCarveCallback(
+  dir: string,
+  name: CarveCallbackName,
+  payload: CarveCallbackPayload,
+  log: (message: string) => void,
+): Promise<CallbackResult> {
   return runSlot(dir, name, payload, log, { timeoutMs: 0 });
 }

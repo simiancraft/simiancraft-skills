@@ -50,10 +50,25 @@ export type Node = Issue & {
 };
 
 /** `token` names one acquisition: a run claims an issue more than once, and only the token tells its claims apart. */
-export type Claim = { kind: 'carving' | 'working'; runId: string; at: string; expires: string; commentId: number; released: boolean; token: string | null };
+export type Claim = {
+  kind: 'carving' | 'working';
+  runId: string;
+  at: string;
+  expires: string;
+  commentId: number;
+  released: boolean;
+  token: string | null;
+};
 
 export type IntentKind = 'applying' | 'released' | 'carve-handoff' | 'appraise-handoff' | 'close';
-export type Intent = { kind: IntentKind; generation: number | null; commentId: number; createdAt: string; payload: unknown; finished: boolean };
+export type Intent = {
+  kind: IntentKind;
+  generation: number | null;
+  commentId: number;
+  createdAt: string;
+  payload: unknown;
+  finished: boolean;
+};
 
 export type Fingerprint = {
   title: string;
@@ -132,9 +147,12 @@ export function hashText(text: string): string {
 // ---------------------------------------------------------------------------
 
 /** Every marker the collection writes; a comment carrying one, by the bot, is not a person's word. */
-export const MARKER = /<!--\s*(carve-record|carve-rollup|carve-claim|carve-unclaim|carve-handoff|appraise-handoff|carve-answer|carve-pause|carve-unpause|loop-close|loop-step|loop-note|appraise-stamp|appraise-close-disputed|carve)\b([^>]*)-->/;
+export const MARKER =
+  /<!--\s*(carve-record|carve-rollup|carve-claim|carve-unclaim|carve-handoff|appraise-handoff|carve-answer|carve-pause|carve-unpause|loop-close|loop-step|loop-note|appraise-stamp|appraise-close-disputed|carve)\b([^>]*)-->/;
 
-export function parseMarker(text: string): { name: string; fields: { [key: string]: string } } | null {
+export function parseMarker(
+  text: string,
+): { name: string; fields: { [key: string]: string } } | null {
   const match = MARKER.exec(text);
   if (!match) return null;
   const fields: { [key: string]: string } = {};
@@ -153,7 +171,8 @@ export function isBotMarker(comment: Comment, botLogin: string): boolean {
 // GitHub
 // ---------------------------------------------------------------------------
 
-const VIEW_FIELDS = 'number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url';
+const VIEW_FIELDS =
+  'number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url';
 const LIST_FIELDS = 'number,title,createdAt,labels,parent,subIssuesSummary,blockedBy';
 
 type RawView = {
@@ -171,12 +190,22 @@ type RawView = {
   subIssues: { nodes: Array<{ number: number }>; totalCount: number } | Array<{ number: number }>;
   subIssuesSummary: { total: number; completed: number };
   blockedBy: { nodes: Blocker[] } | Blocker[];
-  comments: Array<{ id: string; author: { login: string } | null; body: string; createdAt: string }>;
+  comments: Array<{
+    id: string;
+    author: { login: string } | null;
+    body: string;
+    createdAt: string;
+  }>;
   /** `.../pull/<n>` for a pull request; absent from recorded answers that predate the field. */
   url?: string;
 };
 
-type RawRestComment = { id: number; node_id: string; user: { login: string } | null; body?: string };
+type RawRestComment = {
+  id: number;
+  node_id: string;
+  user: { login: string } | null;
+  body?: string;
+};
 
 /** The production tracker. A 404 is a deleted issue, not an error. */
 export function ghIo(ctx: Context): TrackerIo {
@@ -184,7 +213,9 @@ export function ghIo(ctx: Context): TrackerIo {
     view(n) {
       let raw: RawView;
       try {
-        raw = JSON.parse(sh(ctx, ['gh', 'issue', 'view', String(n), '--json', VIEW_FIELDS])) as RawView;
+        raw = JSON.parse(
+          sh(ctx, ['gh', 'issue', 'view', String(n), '--json', VIEW_FIELDS]),
+        ) as RawView;
       } catch (error) {
         if (/could not resolve|not found|404/i.test((error as Error).message)) return null;
         throw error;
@@ -193,23 +224,76 @@ export function ghIo(ctx: Context): TrackerIo {
       // records: an issue another run holds would read as free. The read fails instead.
       let rest: RawRestComment[];
       try {
-        const pages = api(ctx, `repos/{repo}/issues/${n}/comments`, ['--paginate', '--slurp', '-X', 'GET', '-f', 'per_page=100']);
+        const pages = api(ctx, `repos/{repo}/issues/${n}/comments`, [
+          '--paginate',
+          '--slurp',
+          '-X',
+          'GET',
+          '-f',
+          'per_page=100',
+        ]);
         rest = (JSON.parse(pages) as RawRestComment[][]).flat();
       } catch (error) {
-        throw new Error(`could not list the comments on #${n} through the REST api, so its claims and records cannot be read: ${(error as Error).message.split('\n')[0]}`);
+        throw new Error(
+          `could not list the comments on #${n} through the REST api, so its claims and records cannot be read: ${(error as Error).message.split('\n')[0]}`,
+        );
       }
       return enrichBlockers(ctx, [toNode(raw, rest, ctx.botLogin, ctx.log)])[0];
     },
     sizedAt(n) {
-      const pages = JSON.parse(api(ctx, `repos/{repo}/issues/${n}/timeline`, ['--paginate', '--slurp', '-X', 'GET', '-f', 'per_page=100'])) as Array<Array<{ event?: string; created_at?: string; label?: { name?: string } }>>;
-      const sized = pages.flat().filter((e) => e.event === 'labeled' && SIZE_LABEL.test(e.label?.name ?? '') && e.created_at);
+      const pages = JSON.parse(
+        api(ctx, `repos/{repo}/issues/${n}/timeline`, [
+          '--paginate',
+          '--slurp',
+          '-X',
+          'GET',
+          '-f',
+          'per_page=100',
+        ]),
+      ) as Array<Array<{ event?: string; created_at?: string; label?: { name?: string } }>>;
+      const sized = pages
+        .flat()
+        .filter(
+          (e) => e.event === 'labeled' && SIZE_LABEL.test(e.label?.name ?? '') && e.created_at,
+        );
       return sized.at(-1)?.created_at ?? null;
     },
     openPullBranches() {
-      return sh(ctx, ['gh', 'pr', 'list', '--state', 'open', '--limit', '5000', '--json', 'headRefName', '--jq', '.[].headRefName']).split('\n').filter(Boolean);
+      return sh(ctx, [
+        'gh',
+        'pr',
+        'list',
+        '--state',
+        'open',
+        '--limit',
+        '5000',
+        '--json',
+        'headRefName',
+        '--jq',
+        '.[].headRefName',
+      ])
+        .split('\n')
+        .filter(Boolean);
     },
     search(q) {
-      return enrichBlockers(ctx, JSON.parse(sh(ctx, ['gh', 'issue', 'list', '--search', q, '--state', 'all', '--limit', '5000', '--json', LIST_FIELDS])) as Issue[]);
+      return enrichBlockers(
+        ctx,
+        JSON.parse(
+          sh(ctx, [
+            'gh',
+            'issue',
+            'list',
+            '--search',
+            q,
+            '--state',
+            'all',
+            '--limit',
+            '5000',
+            '--json',
+            LIST_FIELDS,
+          ]),
+        ) as Issue[],
+      );
     },
     write(op) {
       sh(ctx, op.argv);
@@ -217,7 +301,8 @@ export function ghIo(ctx: Context): TrackerIo {
     create(op) {
       const url = sh(ctx, op.argv);
       const number = Number(/(\d+)\s*$/.exec(url)?.[1]);
-      if (!Number.isInteger(number) || number <= 0) throw new Error(`could not read the new issue number from: ${url}`);
+      if (!Number.isInteger(number) || number <= 0)
+        throw new Error(`could not read the new issue number from: ${url}`);
       return number;
     },
   };
@@ -229,24 +314,39 @@ function isPullRequest(raw: RawView): boolean {
   return /\/pull\/\d+$/.test(raw.url ?? '');
 }
 
-export function toNode(raw: RawView, rest: RawRestComment[], botLogin: string, log: (m: string) => void = () => {}): Node {
+export function toNode(
+  raw: RawView,
+  rest: RawRestComment[],
+  botLogin: string,
+  log: (m: string) => void = () => {},
+): Node {
   const byNodeId = new Map(rest.map((c) => [c.node_id, c]));
   const comments: Comment[] = [];
   const unreconciled: Array<{ author: string; body: string }> = [];
   for (const c of raw.comments) {
     const match = byNodeId.get(c.id);
     if (!match) {
-      log(`  #${raw.number}  comment ${c.id} seen by GraphQL only; held as unreconciled until the next read`);
+      log(
+        `  #${raw.number}  comment ${c.id} seen by GraphQL only; held as unreconciled until the next read`,
+      );
       unreconciled.push({ author: c.author?.login ?? 'ghost', body: c.body });
       continue;
     }
-    comments.push({ id: c.id, databaseId: match.id, author: c.author?.login ?? match.user?.login ?? 'ghost', body: c.body, createdAt: c.createdAt });
+    comments.push({
+      id: c.id,
+      databaseId: match.id,
+      author: c.author?.login ?? match.user?.login ?? 'ghost',
+      body: c.body,
+      createdAt: c.createdAt,
+    });
   }
   comments.sort((a, b) => a.databaseId - b.databaseId);
   const graphIds = new Set(raw.comments.map((c) => c.id));
   for (const c of rest) {
     if (graphIds.has(c.node_id) || typeof c.body !== 'string') continue;
-    log(`  #${raw.number}  comment ${c.node_id} seen by REST only; held as unreconciled until the next read`);
+    log(
+      `  #${raw.number}  comment ${c.node_id} seen by REST only; held as unreconciled until the next read`,
+    );
     unreconciled.push({ author: c.user?.login ?? 'ghost', body: c.body });
   }
   const subIssues = Array.isArray(raw.subIssues) ? raw.subIssues : raw.subIssues.nodes;
@@ -265,7 +365,12 @@ export function toNode(raw: RawView, rest: RawRestComment[], botLogin: string, l
     // A pull request's MERGED reads as finished work and an unmerged close as dropped work, so
     // every later read of it agrees with how the record settled it.
     state: raw.state === 'CLOSED' || raw.state === 'MERGED' ? 'CLOSED' : 'OPEN',
-    stateReason: raw.state === 'MERGED' ? 'COMPLETED' : isPullRequest(raw) && raw.state === 'CLOSED' ? 'NOT_PLANNED' : (raw.stateReason ?? null),
+    stateReason:
+      raw.state === 'MERGED'
+        ? 'COMPLETED'
+        : isPullRequest(raw) && raw.state === 'CLOSED'
+          ? 'NOT_PLANNED'
+          : (raw.stateReason ?? null),
     closedAt: raw.closedAt ?? null,
     subIssues: subIssues.map((s) => s.number),
     comments,
@@ -273,7 +378,9 @@ export function toNode(raw: RawView, rest: RawRestComment[], botLogin: string, l
     record: null,
     ...(unreconciled.length > 0 ? { unreconciled } : {}),
   };
-  if (isPullRequest(raw)) node.pullRequest = raw.state === 'MERGED' ? 'merged' : raw.state === 'CLOSED' ? 'closed' : 'open';
+  if (isPullRequest(raw))
+    node.pullRequest =
+      raw.state === 'MERGED' ? 'merged' : raw.state === 'CLOSED' ? 'closed' : 'open';
   node.record = latestRecord(node, botLogin, log);
   return node;
 }
@@ -302,12 +409,21 @@ export function deletedNode(number: number): Node {
 // ---------------------------------------------------------------------------
 
 /** The newest comment by the bot carrying a valid record marker and JSON; anything else is not a record. */
-export function latestRecord(node: Node, botLogin: string, log: (m: string) => void = () => {}): Record | null {
+export function latestRecord(
+  node: Node,
+  botLogin: string,
+  log: (m: string) => void = () => {},
+): Record | null {
   return latestRecordWhere(node, botLogin, () => true, log);
 }
 
 /** The newest valid record by the bot that also satisfies `test`. */
-export function latestRecordWhere(node: Node, botLogin: string, test: (record: Record) => boolean, log: (m: string) => void = () => {}): Record | null {
+export function latestRecordWhere(
+  node: Node,
+  botLogin: string,
+  test: (record: Record) => boolean,
+  log: (m: string) => void = () => {},
+): Record | null {
   for (let i = node.comments.length - 1; i >= 0; i--) {
     const c = node.comments[i];
     if (c.author !== botLogin || !c.body.includes('<!-- carve-record')) continue;
@@ -330,7 +446,9 @@ export function readTree(ctx: Context, number: number, io: TrackerIo = ghIo(ctx)
   const issue = io.view(number);
   if (!issue) throw new Error(`#${number} does not exist`);
   const children = issue.subIssues.map((n) => io.view(n) ?? deletedNode(n));
-  const blockers = (issue.blockedBy?.nodes ?? []).map((b) => io.view(b.number) ?? deletedNode(b.number));
+  const blockers = (issue.blockedBy?.nodes ?? []).map(
+    (b) => io.view(b.number) ?? deletedNode(b.number),
+  );
   const ancestors: Tree['ancestors'] = [];
   const seen = new Set<number>([number]);
   let parent = issue.parent?.number ?? null;
@@ -338,7 +456,11 @@ export function readTree(ctx: Context, number: number, io: TrackerIo = ghIo(ctx)
     seen.add(parent);
     const node = io.view(parent);
     if (!node) break;
-    ancestors.push({ number: node.number, labels: node.labels.map((l) => l.name), record: node.record });
+    ancestors.push({
+      number: node.number,
+      labels: node.labels.map((l) => l.name),
+      record: node.record,
+    });
     parent = node.parent?.number ?? null;
   }
   const recordBlockers: Tree['recordBlockers'] = [];
@@ -351,7 +473,10 @@ export function readTree(ctx: Context, number: number, io: TrackerIo = ghIo(ctx)
       const target = rec.children.find((c) => c.piece === dep);
       if (!target || target.number === null || target.number === number) continue;
       if (recordBlockers.some((b) => b.node.number === target.number)) continue;
-      recordBlockers.push({ via: ancestor.number, node: io.view(target.number) ?? deletedNode(target.number) });
+      recordBlockers.push({
+        via: ancestor.number,
+        node: io.view(target.number) ?? deletedNode(target.number),
+      });
     }
   }
   const record = issue.record;
@@ -403,7 +528,10 @@ export function claimsOf(node: Node, botLogin: string): Claim[] {
     if (c.author !== botLogin) continue;
     const marker = parseMarker(c.body);
     if (!marker) continue;
-    if (marker.name === 'carve-claim' && (marker.fields.kind === 'carving' || marker.fields.kind === 'working')) {
+    if (
+      marker.name === 'carve-claim' &&
+      (marker.fields.kind === 'carving' || marker.fields.kind === 'working')
+    ) {
       claims.push({
         kind: marker.fields.kind,
         runId: marker.fields.run ?? '',
@@ -415,7 +543,8 @@ export function claimsOf(node: Node, botLogin: string): Claim[] {
       });
     } else if (marker.name === 'carve-unclaim') {
       for (const claim of claims) {
-        if (claim.kind === marker.fields.kind && claim.runId === marker.fields.run) claim.released = true;
+        if (claim.kind === marker.fields.kind && claim.runId === marker.fields.run)
+          claim.released = true;
       }
     }
   }
@@ -426,10 +555,17 @@ export function claimsOf(node: Node, botLogin: string): Claim[] {
  * The earliest (by databaseId) unreleased, unexpired claim of either kind that is not ours. Two
  * runs that both claimed see the same winner, because both read the same order.
  */
-export function liveClaim(tree: Tree, now: string, ours?: string, isDead: (runId: string) => boolean = deadOnThisHost): Claim | null {
+export function liveClaim(
+  tree: Tree,
+  now: string,
+  ours?: string,
+  isDead: (runId: string) => boolean = deadOnThisHost,
+): Claim | null {
   const nowMs = Date.parse(now);
   const live = tree.claims
-    .filter((c) => !c.released && Date.parse(c.expires) > nowMs && c.runId !== ours && !isDead(c.runId))
+    .filter(
+      (c) => !c.released && Date.parse(c.expires) > nowMs && c.runId !== ours && !isDead(c.runId),
+    )
     .sort((a, b) => a.commentId - b.commentId);
   return live[0] ?? null;
 }
@@ -477,7 +613,10 @@ export function intentsOf(node: Node, botLogin: string): Intent[] {
     }
   }
   const liveAfter = (comment: Comment, test: (r: Record) => boolean) =>
-    records.some((r) => r.comment.databaseId > comment.databaseId && r.record.state === 'live' && test(r.record));
+    records.some(
+      (r) =>
+        r.comment.databaseId > comment.databaseId && r.record.state === 'live' && test(r.record),
+    );
 
   for (const c of node.comments) {
     if (c.author !== botLogin) continue;
@@ -490,7 +629,13 @@ export function intentsOf(node: Node, botLogin: string): Intent[] {
         if (!entry) break;
         const { record } = entry;
         if (record.state === 'applying') {
-          intents.push({ ...base, kind: 'applying', generation: record.generation, payload: record, finished: liveAfter(c, (r) => r.generation === record.generation) });
+          intents.push({
+            ...base,
+            kind: 'applying',
+            generation: record.generation,
+            payload: record,
+            finished: liveAfter(c, (r) => r.generation === record.generation),
+          });
         } else if (record.state === 'released') {
           // Consumed by the label, by the release appraisal that took the label off again (a size
           // label, a newer record, or a close), never resurrected by a later reopen.
@@ -498,30 +643,63 @@ export function intentsOf(node: Node, botLogin: string): Intent[] {
           // A size is evidence only once the trunk labels are gone: the release takes the old size
           // and then `loop/carved` off before anything else, so a size beside `loop/carved` is the
           // old one surviving a crash, not the release appraisal's new one.
-          const stillCarved = labels.has('loop/carved') || [...labels].some((l) => l.startsWith('loop/carve-gen:'));
-          const finished = labels.has('loop/released') || newer || node.state !== 'OPEN' || (pointsOf(node.labels) !== null && !stillCarved);
-          intents.push({ ...base, kind: 'released', generation: record.generation, payload: record, finished });
+          const stillCarved =
+            labels.has('loop/carved') || [...labels].some((l) => l.startsWith('loop/carve-gen:'));
+          const finished =
+            labels.has('loop/released') ||
+            newer ||
+            node.state !== 'OPEN' ||
+            (pointsOf(node.labels) !== null && !stillCarved);
+          intents.push({
+            ...base,
+            kind: 'released',
+            generation: record.generation,
+            payload: record,
+            finished,
+          });
         }
         break;
       }
       case 'carve-handoff': {
         const verdict = marker.fields.verdict ?? '';
         const gen = marker.fields.gen ? Number(marker.fields.gen) : null;
-        intents.push({ ...base, kind: 'carve-handoff', generation: gen, payload: { verdict, ...(fencedJson(c.body) as object | null) }, finished: liveAfter(c, (r) => r.verdict === verdict) });
+        intents.push({
+          ...base,
+          kind: 'carve-handoff',
+          generation: gen,
+          payload: { verdict, ...(fencedJson(c.body) as object | null) },
+          finished: liveAfter(c, (r) => r.verdict === verdict),
+        });
         break;
       }
       case 'appraise-handoff': {
         const verdict = marker.fields.verdict ?? '';
         const hold = verdict === 'needs-decision' ? 'needs-decision' : 'needs-human';
-        intents.push({ ...base, kind: 'appraise-handoff', generation: null, payload: { verdict, ...(fencedJson(c.body) as object | null) }, finished: labels.has(hold) });
+        intents.push({
+          ...base,
+          kind: 'appraise-handoff',
+          generation: null,
+          payload: { verdict, ...(fencedJson(c.body) as object | null) },
+          finished: labels.has(hold),
+        });
         break;
       }
       case 'loop-close': {
         // Finished by a close with the reason the verdict names, not by any close.
         const verdict = marker.fields.verdict ?? '';
-        const wanted = /^(obsolete|superseded|not-planned)/.test(verdict) ? 'NOT_PLANNED' : 'COMPLETED';
-        const finished = node.state === 'DELETED' || (node.state === 'CLOSED' && (node.stateReason ?? 'COMPLETED') === wanted);
-        intents.push({ ...base, kind: 'close', generation: null, payload: { verdict, by: marker.fields.by }, finished });
+        const wanted = /^(obsolete|superseded|not-planned)/.test(verdict)
+          ? 'NOT_PLANNED'
+          : 'COMPLETED';
+        const finished =
+          node.state === 'DELETED' ||
+          (node.state === 'CLOSED' && (node.stateReason ?? 'COMPLETED') === wanted);
+        intents.push({
+          ...base,
+          kind: 'close',
+          generation: null,
+          payload: { verdict, by: marker.fields.by },
+          finished,
+        });
         break;
       }
       default:
@@ -569,7 +747,9 @@ export function fingerprint(tree: Tree, botLogin: string): Fingerprint {
         recordAt: c.record?.at ?? null,
       }))
       .sort(byNumber),
-    blockers: tree.blockers.map((b) => ({ number: b.number, state: b.state, stateReason: b.stateReason })).sort(byNumber),
+    blockers: tree.blockers
+      .map((b) => ({ number: b.number, state: b.state, stateReason: b.stateReason }))
+      .sort(byNumber),
   };
 }
 

@@ -14,7 +14,11 @@ describe('fix.ts --help', () => {
   });
 
   it('answers before it validates anything, config and --issue included', () => {
-    const run = Bun.spawnSync(['bun', join(import.meta.dir, 'fix.ts'), '--help'], { cwd: '/', stdout: 'pipe', stderr: 'pipe' });
+    const run = Bun.spawnSync(['bun', join(import.meta.dir, 'fix.ts'), '--help'], {
+      cwd: '/',
+      stdout: 'pipe',
+      stderr: 'pipe',
+    });
     expect(run.exitCode).toBe(0);
     expect(run.stdout.toString()).toContain('--redrive');
   });

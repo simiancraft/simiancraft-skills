@@ -110,7 +110,11 @@ export type Context = {
   /** The decision panel an agent-raised `needs-decision` is weighed by before it holds; absent, the hold is applied directly. */
   panel?: PanelSetup;
   /** When set, every mutation goes here instead of to gh: a fake tracker under test. */
-  io?: { write: (op: { description: string; argv: string[] }) => void; view?: (n: number) => unknown; search?: (q: string) => unknown };
+  io?: {
+    write: (op: { description: string; argv: string[] }) => void;
+    view?: (n: number) => unknown;
+    search?: (q: string) => unknown;
+  };
 };
 
 /**
@@ -121,7 +125,9 @@ function readBotLogin(): string {
   const proc = Bun.spawnSync(['gh', 'api', 'user', '--jq', '.login'], { stderr: 'pipe' });
   const login = proc.stdout.toString().trim();
   if (proc.exitCode !== 0 || !login) {
-    throw new Error(`cannot read the GitHub login this run acts as (gh api user): ${proc.stderr.toString().trim() || 'empty answer'}`);
+    throw new Error(
+      `cannot read the GitHub login this run acts as (gh api user): ${proc.stderr.toString().trim() || 'empty answer'}`,
+    );
   }
   return login;
 }
@@ -129,14 +135,36 @@ function readBotLogin(): string {
 /** The worker or reviewer a pipeline step runs; a driver that seats neither cannot reach one. */
 export function pipelineSeat(ctx: Pick<Context, 'seats'>, role: 'worker' | 'reviewer'): Seat {
   const seat = ctx.seats[role];
-  if (!seat) throw new Error(`this command seats no ${role}, so it cannot run a step that needs one`);
+  if (!seat)
+    throw new Error(`this command seats no ${role}, so it cannot run a step that needs one`);
   return seat;
 }
 
 export function createContext(options: {
   project: ProjectConfig;
   /** The newest knobs default, so a driver that predates them still compiles and runs. */
-  knobs: Partial<Pick<PipelineKnobs, 'pointScale' | 'maxWorkerAttempts' | 'checks' | 'requiredChecks' | 'idleCheckSuiteApps' | 'agentTimeoutMinutes'>> & Omit<PipelineKnobs, 'seats' | 'roster' | 'pointScale' | 'maxWorkerAttempts' | 'checks' | 'requiredChecks' | 'idleCheckSuiteApps' | 'agentTimeoutMinutes'>;
+  knobs: Partial<
+    Pick<
+      PipelineKnobs,
+      | 'pointScale'
+      | 'maxWorkerAttempts'
+      | 'checks'
+      | 'requiredChecks'
+      | 'idleCheckSuiteApps'
+      | 'agentTimeoutMinutes'
+    >
+  > &
+    Omit<
+      PipelineKnobs,
+      | 'seats'
+      | 'roster'
+      | 'pointScale'
+      | 'maxWorkerAttempts'
+      | 'checks'
+      | 'requiredChecks'
+      | 'idleCheckSuiteApps'
+      | 'agentTimeoutMinutes'
+    >;
   seats: { worker?: Seat; reviewer?: Seat; confirmer?: Seat };
   repoRoot: string;
   invokeRoot: string;

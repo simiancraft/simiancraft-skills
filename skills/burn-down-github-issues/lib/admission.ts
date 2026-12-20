@@ -10,9 +10,14 @@
 /** The slice of a placement this module reads: the lane each issue is in, and why. */
 export type PlacedIssue = {
   number: number;
-  blockedBy?: { nodes: Array<{ number: number; state: string; stateReason?: string | null }> } | null;
+  blockedBy?: {
+    nodes: Array<{ number: number; state: string; stateReason?: string | null }>;
+  } | null;
 };
-export type AdmissionPlacement<I extends PlacedIssue> = Map<number, { lane: string; why: string; issue: I }>;
+export type AdmissionPlacement<I extends PlacedIssue> = Map<
+  number,
+  { lane: string; why: string; issue: I }
+>;
 
 export type AdmissionDeps<I extends PlacedIssue> = {
   /** `--limit`: every issue handed to a worker this run counts, the first batch included. */
@@ -30,7 +35,11 @@ export type AdmissionDeps<I extends PlacedIssue> = {
    * Appraise the inbox lane, leaving out `skip`, at most `limit` issues; the numbers it appraised,
    * or null when the appraisal lock is held elsewhere and this pass must not size anything.
    */
-  appraise: (placement: AdmissionPlacement<I>, skip: (issue: I) => boolean, limit: number) => Promise<number[] | null>;
+  appraise: (
+    placement: AdmissionPlacement<I>,
+    skip: (issue: I) => boolean,
+    limit: number,
+  ) => Promise<number[] | null>;
   /** The run's selection over Ready, in its order, without logging every exclusion again. */
   select: (placement: AdmissionPlacement<I>) => I[];
   log: (line: string) => void;
@@ -67,7 +76,9 @@ export function createAdmission<I extends PlacedIssue>(deps: AdmissionDeps<I>): 
       const dead = blockers.filter((b) => b.stateReason !== 'COMPLETED').map((b) => `#${b.number}`);
       if (dead.length === 0) continue;
       reportedStuck.add(issue.number);
-      deps.log(`#${issue.number}  waits on ${dead.join(', ')}, closed without completing; a person decides whether it still applies`);
+      deps.log(
+        `#${issue.number}  waits on ${dead.join(', ')}, closed without completing; a person decides whether it still applies`,
+      );
     }
   };
 
@@ -89,11 +100,19 @@ export function createAdmission<I extends PlacedIssue>(deps: AdmissionDeps<I>): 
       // freshly carved children nobody will appraise.
       for (let pass = 0; pass < MAX_APPRAISAL_PASSES; pass++) {
         const budget = deps.appraiseLimit - appraised.size;
-        const unsized = [...placement.values()].some(({ lane, issue }) => lane === 'A1' && !appraised.has(issue.number));
+        const unsized = [...placement.values()].some(
+          ({ lane, issue }) => lane === 'A1' && !appraised.has(issue.number),
+        );
         if (!unsized || budget <= 0 || !deps.canAppraise() || deps.stopping()) break;
-        const sized = await deps.appraise(placement, (issue) => appraised.has(issue.number), budget);
+        const sized = await deps.appraise(
+          placement,
+          (issue) => appraised.has(issue.number),
+          budget,
+        );
         if (sized === null) {
-          deps.log('the appraisal lock is held elsewhere; cards freed mid-run are sized by the next run');
+          deps.log(
+            'the appraisal lock is held elsewhere; cards freed mid-run are sized by the next run',
+          );
           break;
         }
         for (const n of sized) appraised.add(n);
@@ -107,7 +126,9 @@ export function createAdmission<I extends PlacedIssue>(deps: AdmissionDeps<I>): 
         .slice(0, room);
       for (const issue of admitted) {
         dispatched.add(issue.number);
-        deps.log(`#${issue.number}  admitted mid-run: ${placement.get(issue.number)?.why ?? 'Ready'}`);
+        deps.log(
+          `#${issue.number}  admitted mid-run: ${placement.get(issue.number)?.why ?? 'Ready'}`,
+        );
       }
       return admitted;
     },

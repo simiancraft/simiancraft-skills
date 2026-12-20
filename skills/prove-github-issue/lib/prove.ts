@@ -7,7 +7,13 @@
  */
 
 import { join } from 'node:path';
-import { agentCapMs, logTail, readResult, renderPrompt, runAgent } from '../../fix-github-issue/lib/agent.ts';
+import {
+  agentCapMs,
+  logTail,
+  readResult,
+  renderPrompt,
+  runAgent,
+} from '../../fix-github-issue/lib/agent.ts';
 import type { ProjectConfig } from '../../fix-github-issue/lib/config.ts';
 import { type Context, pipelineSeat } from '../../fix-github-issue/lib/context.ts';
 import { PROOF_FILE } from '../../fix-github-issue/lib/control-files.ts';
@@ -47,7 +53,11 @@ const KNOWN: ProveVerdict[] = ['proved', 'unprovable', 'needs-decision', 'needs-
 const TOUCHES: Touch[] = ['code', 'data', 'migration', 'stored-string', 'ci'];
 
 /** The command this proof owes, or null when the coder's gate still stands. */
-export function decidingCommand(project: ProjectConfig, head: string, gated: string): string | null {
+export function decidingCommand(
+  project: ProjectConfig,
+  head: string,
+  gated: string,
+): string | null {
   return project.ciCommand ?? (!gated || head !== gated ? project.checkCommand : null);
 }
 
@@ -57,9 +67,10 @@ export function gateText(project: ProjectConfig, head: string, gated: string): s
   if (command === null) {
     return `The coder ran \`${project.checkCommand}\` on \`${gated}\`, the head you are proving. Its gate stands and CI is the second opinion; do not run it again.`;
   }
-  const prerequisite = (!gated || head !== gated) && command !== project.checkCommand
-    ? ` Then run \`${project.checkCommand}\` first; the coder's gate no longer stands on this head.`
-    : '';
+  const prerequisite =
+    (!gated || head !== gated) && command !== project.checkCommand
+      ? ` Then run \`${project.checkCommand}\` first; the coder's gate no longer stands on this head.`
+      : '';
   return `At the lane head \`${head}\`, run \`${project.installCommand}\`.${prerequisite} Then run the deciding command \`${command}\` on this head. If any run fails, return \`unprovable\` with what failed. Record only the deciding command in \`gateRun\`: command exactly as given, the full SHA it ran at, and the numeric exitCode.`;
 }
 
@@ -105,8 +116,16 @@ export async function runProve(
     GATE: gateText(ctx.project, head, coded.gated),
     CI_COVERAGE: ciCoverageText(ctx.project),
   });
-  const { logPath, exitCode, notRun, timedOut } = await runAgent(ctx, 'prover', issue.number, cwd, pipelineSeat(ctx, 'worker'), prompt);
-  if (notRun) return { issue: issue.number, verdict: 'not-run', reason: 'dry run: the prover was not run' };
+  const { logPath, exitCode, notRun, timedOut } = await runAgent(
+    ctx,
+    'prover',
+    issue.number,
+    cwd,
+    pipelineSeat(ctx, 'worker'),
+    prompt,
+  );
+  if (notRun)
+    return { issue: issue.number, verdict: 'not-run', reason: 'dry run: the prover was not run' };
   if (exitCode !== 0) {
     return fail(
       issue.number,
@@ -118,28 +137,59 @@ export async function runProve(
 
   const result = readResult<ProveResult>(cwd, PROOF_FILE);
   if (!result || !KNOWN.includes(result.verdict as ProveVerdict)) {
-    return fail(issue.number, result ? `prover verdict '${result.verdict}' is not one the driver knows; log ends: ${logTail(logPath)}` : `no verdict from the prover; log ends: ${logTail(logPath)}`);
+    return fail(
+      issue.number,
+      result
+        ? `prover verdict '${result.verdict}' is not one the driver knows; log ends: ${logTail(logPath)}`
+        : `no verdict from the prover; log ends: ${logTail(logPath)}`,
+    );
   }
   if (Number(result.issue) !== issue.number || typeof result.reason !== 'string') {
-    return fail(issue.number, `prover verdict names issue ${JSON.stringify(result.issue)} or has no reason; log ends: ${logTail(logPath)}`);
+    return fail(
+      issue.number,
+      `prover verdict names issue ${JSON.stringify(result.issue)} or has no reason; log ends: ${logTail(logPath)}`,
+    );
   }
-  result.touches = Array.isArray(result.touches) ? result.touches.filter((t) => TOUCHES.includes(t)) : undefined;
+  result.touches = Array.isArray(result.touches)
+    ? result.touches.filter((t) => TOUCHES.includes(t))
+    : undefined;
   if (result.verdict === 'proved') {
-    if (!Number.isInteger(Number(result.pr)) || Number(result.pr) <= 0) return fail(issue.number, `proved without naming the pull request; log ends: ${logTail(logPath)}`);
+    if (!Number.isInteger(Number(result.pr)) || Number(result.pr) <= 0)
+      return fail(
+        issue.number,
+        `proved without naming the pull request; log ends: ${logTail(logPath)}`,
+      );
     result.pr = Number(result.pr);
     // The prover pushes nothing, so the head it proved is the head it was given, and the remote
     // must hold it: a proof pinned anywhere else describes a tree that will not be reviewed.
     if (!ctx.dryRun) {
       const now = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
-      if (result.sha !== head || now !== head) return fail(issue.number, `proved ${String(result.sha).slice(0, 12)} on a lane now at ${now.slice(0, 12)}, but it was given ${head.slice(0, 12)}, and pushes nothing; log ends: ${logTail(logPath)}`);
-      const remote = Bun.spawnSync(['git', 'ls-remote', '--heads', ctx.project.remote, `refs/heads/${coded.branch}`], { cwd, stdout: 'pipe', stderr: 'pipe' });
+      if (result.sha !== head || now !== head)
+        return fail(
+          issue.number,
+          `proved ${String(result.sha).slice(0, 12)} on a lane now at ${now.slice(0, 12)}, but it was given ${head.slice(0, 12)}, and pushes nothing; log ends: ${logTail(logPath)}`,
+        );
+      const remote = Bun.spawnSync(
+        ['git', 'ls-remote', '--heads', ctx.project.remote, `refs/heads/${coded.branch}`],
+        { cwd, stdout: 'pipe', stderr: 'pipe' },
+      );
       const onRemote = remote.stdout.toString().trim().split(/\s+/)[0] ?? '';
-      if (onRemote !== head) return fail(issue.number, `proved ${head.slice(0, 12)}, but ${ctx.project.remote}/${coded.branch} is ${onRemote ? onRemote.slice(0, 12) : 'not there'}; log ends: ${logTail(logPath)}`);
+      if (onRemote !== head)
+        return fail(
+          issue.number,
+          `proved ${head.slice(0, 12)}, but ${ctx.project.remote}/${coded.branch} is ${onRemote ? onRemote.slice(0, 12) : 'not there'}; log ends: ${logTail(logPath)}`,
+        );
     }
     result.branch = coded.branch;
   }
-  if (result.verdict === 'unprovable' && (typeof result.brief !== 'string' || result.brief.trim() === '')) {
-    return fail(issue.number, `unprovable without saying what the coder must fix; log ends: ${logTail(logPath)}`);
+  if (
+    result.verdict === 'unprovable' &&
+    (typeof result.brief !== 'string' || result.brief.trim() === '')
+  ) {
+    return fail(
+      issue.number,
+      `unprovable without saying what the coder must fix; log ends: ${logTail(logPath)}`,
+    );
   }
   return result;
 }

@@ -4,13 +4,19 @@ import { join } from 'node:path';
 import { createBoardWriter, waitForBoard } from './board-writer.ts';
 
 let scratch: string;
-beforeAll(() => { scratch = mkdtempSync(join(import.meta.dir, '.board-writer-')); });
-afterAll(() => { rmSync(scratch, { recursive: true, force: true }); });
+beforeAll(() => {
+  scratch = mkdtempSync(join(import.meta.dir, '.board-writer-'));
+});
+afterAll(() => {
+  rmSync(scratch, { recursive: true, force: true });
+});
 
 /** Exercise the real stop handler in a child, synchronizing signals with its output. */
 async function drive(resolveAfter: number | null, timeoutMs?: number, twice = false) {
   const script = join(scratch, `driver-${Math.random().toString(36).slice(2)}.ts`);
-  writeFileSync(script, `
+  writeFileSync(
+    script,
+    `
 import { waitForBoard } from '${join(import.meta.dir, 'board-writer.ts')}';
 import { installStopHandler } from '${join(import.meta.dir, '../../fix-github-issue/lib/stop.ts')}';
 installStopHandler(console.log, async () => {
@@ -23,7 +29,8 @@ installStopHandler(console.log, async () => {
 });
 setInterval(() => {}, 1000);
 console.log('READY');
-`);
+`,
+  );
   const proc = Bun.spawn([process.execPath, script], { stdout: 'pipe', stderr: 'pipe' });
   const reader = proc.stdout.getReader();
   let out = '';
@@ -58,7 +65,11 @@ console.log('READY');
 
 describe('board writer settlement', () => {
   it('settles an idle writer and permits a driver without a board', async () => {
-    const writer = createBoardWriter({ id: 'board', number: 1, title: 'Board', owner: 'owner', url: 'url' }, 'o/r', () => {});
+    const writer = createBoardWriter(
+      { id: 'board', number: 1, title: 'Board', owner: 'owner', url: 'url' },
+      'o/r',
+      () => {},
+    );
     await writer.settled();
     await waitForBoard(undefined);
   });

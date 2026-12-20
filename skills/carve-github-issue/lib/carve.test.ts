@@ -3,7 +3,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import { FakeTracker, fakeIssue } from './fake-tracker.ts';
-import { buildLedger, carryIds, type Ledger, pauseSet, parseRecord, type Record, renderRecord } from './record.ts';
+import {
+  buildLedger,
+  carryIds,
+  type Ledger,
+  pauseSet,
+  parseRecord,
+  type Record,
+  renderRecord,
+} from './record.ts';
 import {
   type Comment,
   claimsOf,
@@ -25,7 +33,13 @@ function ctxFor(io: FakeTracker): Context {
 }
 
 function comment(partial: Partial<Comment> & { body: string }): Comment {
-  return { id: `IC_${partial.databaseId ?? 1}`, databaseId: 1, author: BOT, createdAt: NOW, ...partial };
+  return {
+    id: `IC_${partial.databaseId ?? 1}`,
+    databaseId: 1,
+    author: BOT,
+    createdAt: NOW,
+    ...partial,
+  };
 }
 
 function record(partial: Partial<Record> = {}): Record {
@@ -41,7 +55,17 @@ function record(partial: Partial<Record> = {}): Record {
     affected: [],
     ledger: [],
     revisits: 0,
-    seen: { title: '', bodyHash: '', size: null, labels: [], holds: [], parent: null, comments: [], children: [], blockers: [] },
+    seen: {
+      title: '',
+      bodyHash: '',
+      size: null,
+      labels: [],
+      holds: [],
+      parent: null,
+      comments: [],
+      children: [],
+      blockers: [],
+    },
     at: NOW,
     ...partial,
   };
@@ -53,16 +77,40 @@ function record(partial: Partial<Record> = {}): Record {
 
 describe('parseRecord', () => {
   test('round-trips renderRecord', () => {
-    const r = record({ children: [{ number: 12, piece: 0, kind: 'author', link: 'sub-issue', points: 2, order: 1, orderRung: 'dependency', dependsOn: [], status: 'open', paused: false, role: 'work', title: 'a' }], ledger: [{ id: 'A1', text: 'x', owner: 0, status: 'open' }] });
+    const r = record({
+      children: [
+        {
+          number: 12,
+          piece: 0,
+          kind: 'author',
+          link: 'sub-issue',
+          points: 2,
+          order: 1,
+          orderRung: 'dependency',
+          dependsOn: [],
+          status: 'open',
+          paused: false,
+          role: 'work',
+          title: 'a',
+        },
+      ],
+      ledger: [{ id: 'A1', text: 'x', owner: 0, status: 'open' }],
+    });
     const parsed = parseRecord(comment({ body: renderRecord(r) }), BOT);
     expect(parsed).toEqual(r);
   });
   test('rejects a wrong author, a missing marker, and malformed json', () => {
     const body = renderRecord(record());
     expect(parseRecord(comment({ body, author: 'person' }), BOT)).toBeNull();
-    expect(parseRecord(comment({ body: body.replace('<!-- carve-record', '<!-- carve-recor') }), BOT)).toBeNull();
-    expect(parseRecord(comment({ body: body.replace('```json\n{', '```json\n{{') }), BOT)).toBeNull();
-    expect(parseRecord(comment({ body: body.replace('state=live', 'state=applying') }), BOT)).toBeNull();
+    expect(
+      parseRecord(comment({ body: body.replace('<!-- carve-record', '<!-- carve-recor') }), BOT),
+    ).toBeNull();
+    expect(
+      parseRecord(comment({ body: body.replace('```json\n{', '```json\n{{') }), BOT),
+    ).toBeNull();
+    expect(
+      parseRecord(comment({ body: body.replace('state=live', 'state=applying') }), BOT),
+    ).toBeNull();
   });
 });
 
@@ -73,11 +121,18 @@ describe('carryIds', () => {
     { id: 'A7', text: 'an authors table with a name', owner: 1, status: 'open' },
   ];
   test('keeps ids for equal and lightly edited text, mints new ones otherwise, and drops vanished ones', () => {
-    const next = carryIds(previous, [{ text: 'A posts table, with title and body.' }, { text: 'a comments table' }, { text: 'an authors table with the name' }]);
+    const next = carryIds(previous, [
+      { text: 'A posts table, with title and body.' },
+      { text: 'a comments table' },
+      { text: 'an authors table with the name' },
+    ]);
     expect(next.map((c) => c.id)).toEqual(['A1', 'A3', 'A7']);
   });
   test('breaks ties by the earliest old id and never reuses one twice', () => {
-    const next = carryIds(previous, [{ text: 'a posts table with title and body' }, { text: 'a posts table with title and body' }]);
+    const next = carryIds(previous, [
+      { text: 'a posts table with title and body' },
+      { text: 'a posts table with title and body' },
+    ]);
     expect(next.map((c) => c.id)).toEqual(['A1', 'A3']);
   });
 });
@@ -85,8 +140,34 @@ describe('carryIds', () => {
 describe('buildLedger', () => {
   const rec = record({
     children: [
-      { number: 11, piece: 0, kind: 'author', link: 'sub-issue', points: 2, order: 1, orderRung: 'dependency', dependsOn: [], status: 'open', paused: false, role: 'work', title: 'posts' },
-      { number: 12, piece: 1, kind: 'author', link: 'sub-issue', points: 1, order: 2, orderRung: 'risk', dependsOn: [], status: 'open', paused: false, role: 'spike', title: 'which cache' },
+      {
+        number: 11,
+        piece: 0,
+        kind: 'author',
+        link: 'sub-issue',
+        points: 2,
+        order: 1,
+        orderRung: 'dependency',
+        dependsOn: [],
+        status: 'open',
+        paused: false,
+        role: 'work',
+        title: 'posts',
+      },
+      {
+        number: 12,
+        piece: 1,
+        kind: 'author',
+        link: 'sub-issue',
+        points: 1,
+        order: 2,
+        orderRung: 'risk',
+        dependsOn: [],
+        status: 'open',
+        paused: false,
+        role: 'spike',
+        title: 'which cache',
+      },
     ],
     ledger: [
       { id: 'A1', text: 'posts', owner: 0, status: 'open' },
@@ -95,7 +176,10 @@ describe('buildLedger', () => {
     ],
   });
   const crit = rec.ledger.map(({ id, text }) => ({ id, text }));
-  function treeWith(children: Array<Parameters<typeof fakeIssue>[1]>, trunkComments: Comment[] = []): Tree {
+  function treeWith(
+    children: Array<Parameters<typeof fakeIssue>[1]>,
+    trunkComments: Comment[] = [],
+  ): Tree {
     const io = new FakeTracker(BOT, [
       fakeIssue(10, { subIssues: [11, 12], comments: trunkComments }),
       fakeIssue(11, { parentNumber: 10, ...children[0] }),
@@ -106,32 +190,127 @@ describe('buildLedger', () => {
   const cite = comment({ id: 'IC_5', databaseId: 5, author: 'person', body: 'drop the old ask' });
 
   test('a child closed COMPLETED completes; NOT_PLANNED orphans; reopened returns to open', () => {
-    expect(buildLedger(rec.ledger, crit, rec, treeWith([{ state: 'CLOSED', stateReason: 'COMPLETED' }, {}], [cite]))[0].status).toBe('completed');
-    expect(buildLedger(rec.ledger, crit, rec, treeWith([{ state: 'CLOSED', stateReason: 'NOT_PLANNED' }, {}], [cite]))[0].status).toBe('orphaned');
-    const completed: Ledger = [{ ...rec.ledger[0], status: 'completed' }, rec.ledger[1], rec.ledger[2]];
+    expect(
+      buildLedger(
+        rec.ledger,
+        crit,
+        rec,
+        treeWith([{ state: 'CLOSED', stateReason: 'COMPLETED' }, {}], [cite]),
+      )[0].status,
+    ).toBe('completed');
+    expect(
+      buildLedger(
+        rec.ledger,
+        crit,
+        rec,
+        treeWith([{ state: 'CLOSED', stateReason: 'NOT_PLANNED' }, {}], [cite]),
+      )[0].status,
+    ).toBe('orphaned');
+    const completed: Ledger = [
+      { ...rec.ledger[0], status: 'completed' },
+      rec.ledger[1],
+      rec.ledger[2],
+    ];
     expect(buildLedger(completed, crit, rec, treeWith([{}, {}], [cite]))[0].status).toBe('open');
   });
   test('a spike closed makes its deferred criterion open and unowned', () => {
-    const row = buildLedger(rec.ledger, crit, rec, treeWith([{}, { state: 'CLOSED', stateReason: 'COMPLETED' }], [cite]))[1];
+    const row = buildLedger(
+      rec.ledger,
+      crit,
+      rec,
+      treeWith([{}, { state: 'CLOSED', stateReason: 'COMPLETED' }], [cite]),
+    )[1];
     expect(row).toMatchObject({ status: 'open', owner: null });
   });
   test('a withdrawal stands while its comment does, and reopens when the comment is gone', () => {
-    expect(buildLedger(rec.ledger, crit, rec, treeWith([{}, {}], [cite]))[2].status).toBe('withdrawn');
+    expect(buildLedger(rec.ledger, crit, rec, treeWith([{}, {}], [cite]))[2].status).toBe(
+      'withdrawn',
+    );
     expect(buildLedger(rec.ledger, crit, rec, treeWith([{}, {}], []))[2].status).toBe('open');
   });
   test('a criterion with no prior row is open and unowned', () => {
-    expect(buildLedger(null, crit, null, treeWith([{}, {}]))[0]).toEqual({ id: 'A1', text: 'posts', owner: null, status: 'open' });
+    expect(buildLedger(null, crit, null, treeWith([{}, {}]))[0]).toEqual({
+      id: 'A1',
+      text: 'posts',
+      owner: null,
+      status: 'open',
+    });
   });
 });
 
 describe('pauseSet', () => {
   const rec = record({
     children: [
-      { number: 11, piece: 0, kind: 'author', link: 'sub-issue', points: 2, order: 1, orderRung: 'dependency', dependsOn: [], status: 'open', paused: false, role: 'work', title: 'a' },
-      { number: 12, piece: 1, kind: 'author', link: 'sub-issue', points: 2, order: 2, orderRung: 'dependency', dependsOn: [0], status: 'open', paused: false, role: 'work', title: 'b' },
-      { number: 13, piece: 2, kind: 'author', link: 'sub-issue', points: 2, order: 3, orderRung: 'dependency', dependsOn: [1], status: 'open', paused: false, role: 'work', title: 'c' },
-      { number: 14, piece: 3, kind: 'reference', link: 'blocker', points: 2, order: 4, orderRung: 'dependency', dependsOn: [0], status: 'open', paused: false, role: 'work', title: 'd' },
-      { number: 15, piece: 4, kind: 'author', link: 'sub-issue', points: 2, order: 5, orderRung: 'dependency', dependsOn: [], status: 'open', paused: false, role: 'work', title: 'e' },
+      {
+        number: 11,
+        piece: 0,
+        kind: 'author',
+        link: 'sub-issue',
+        points: 2,
+        order: 1,
+        orderRung: 'dependency',
+        dependsOn: [],
+        status: 'open',
+        paused: false,
+        role: 'work',
+        title: 'a',
+      },
+      {
+        number: 12,
+        piece: 1,
+        kind: 'author',
+        link: 'sub-issue',
+        points: 2,
+        order: 2,
+        orderRung: 'dependency',
+        dependsOn: [0],
+        status: 'open',
+        paused: false,
+        role: 'work',
+        title: 'b',
+      },
+      {
+        number: 13,
+        piece: 2,
+        kind: 'author',
+        link: 'sub-issue',
+        points: 2,
+        order: 3,
+        orderRung: 'dependency',
+        dependsOn: [1],
+        status: 'open',
+        paused: false,
+        role: 'work',
+        title: 'c',
+      },
+      {
+        number: 14,
+        piece: 3,
+        kind: 'reference',
+        link: 'blocker',
+        points: 2,
+        order: 4,
+        orderRung: 'dependency',
+        dependsOn: [0],
+        status: 'open',
+        paused: false,
+        role: 'work',
+        title: 'd',
+      },
+      {
+        number: 15,
+        piece: 4,
+        kind: 'author',
+        link: 'sub-issue',
+        points: 2,
+        order: 5,
+        orderRung: 'dependency',
+        dependsOn: [],
+        status: 'open',
+        paused: false,
+        role: 'work',
+        title: 'e',
+      },
     ],
     ledger: [
       { id: 'A1', text: 'x', owner: 0, status: 'open' },
@@ -156,8 +335,18 @@ function markerComment(body: string, databaseId: number, author = BOT): Comment 
 describe('fingerprint and needsRevisit', () => {
   function tree(mutate: (io: FakeTracker) => void = () => {}): Tree {
     const io = new FakeTracker(BOT, [
-      fakeIssue(10, { title: 'trunk', body: 'b', labels: [{ name: 'size: 8' }, { name: 'loop/carved' }, { name: 'bug' }], subIssues: [11], blockedBy: { nodes: [{ number: 20, state: 'OPEN', stateReason: null }] } }),
-      fakeIssue(11, { parentNumber: 10, title: 'leaf', comments: [markerComment('hi', 3, 'person')] }),
+      fakeIssue(10, {
+        title: 'trunk',
+        body: 'b',
+        labels: [{ name: 'size: 8' }, { name: 'loop/carved' }, { name: 'bug' }],
+        subIssues: [11],
+        blockedBy: { nodes: [{ number: 20, state: 'OPEN', stateReason: null }] },
+      }),
+      fakeIssue(11, {
+        parentNumber: 10,
+        title: 'leaf',
+        comments: [markerComment('hi', 3, 'person')],
+      }),
       fakeIssue(20, {}),
     ]);
     mutate(io);
@@ -167,29 +356,74 @@ describe('fingerprint and needsRevisit', () => {
     const base = fingerprint(tree(), BOT);
     expect(base.labels).toEqual(['bug', 'size: 8']);
     expect(base.holds).toEqual([]);
-    const withMarker = fingerprint(tree((io) => io.comment(10, BOT, '<!-- carve-claim kind=carving run=x at=t expires=t -->')), BOT);
+    const withMarker = fingerprint(
+      tree((io) => io.comment(10, BOT, '<!-- carve-claim kind=carving run=x at=t expires=t -->')),
+      BOT,
+    );
     expect(withMarker).toEqual(base);
-    const withStamp = fingerprint(tree((io) => io.comment(10, BOT, '<!-- appraise-stamp base=none thread=x points=3 at=t -->\nAppraised.')), BOT);
+    const withStamp = fingerprint(
+      tree((io) =>
+        io.comment(10, BOT, '<!-- appraise-stamp base=none thread=x points=3 at=t -->\nAppraised.'),
+      ),
+      BOT,
+    );
     expect(withStamp).toEqual(base);
-    const withDispute = fingerprint(tree((io) => io.comment(10, BOT, '<!-- appraise-close-disputed -->\nThe confirmer disagreed.')), BOT);
+    const withDispute = fingerprint(
+      tree((io) =>
+        io.comment(10, BOT, '<!-- appraise-close-disputed -->\nThe confirmer disagreed.'),
+      ),
+      BOT,
+    );
     expect(withDispute).toEqual(base);
-    const withNote = fingerprint(tree((io) => io.comment(10, BOT, '<!-- loop-note -->\nCleared by the sweep.')), BOT);
+    const withNote = fingerprint(
+      tree((io) => io.comment(10, BOT, '<!-- loop-note -->\nCleared by the sweep.')),
+      BOT,
+    );
     expect(withNote).toEqual(base);
-    const withOperator = fingerprint(tree((io) => io.comment(10, BOT, 'A ruling, written by the person whose account the loop runs under.')), BOT);
+    const withOperator = fingerprint(
+      tree((io) =>
+        io.comment(10, BOT, 'A ruling, written by the person whose account the loop runs under.'),
+      ),
+      BOT,
+    );
     expect(withOperator.comments.length).toBe(1);
-    const withPerson = fingerprint(tree((io) => io.comment(10, 'person', 'thoughts')), BOT);
+    const withPerson = fingerprint(
+      tree((io) => io.comment(10, 'person', 'thoughts')),
+      BOT,
+    );
     expect(withPerson.comments.length).toBe(1);
-    const withHold = fingerprint(tree((io) => io.addLabel(10, 'needs-human')), BOT);
+    const withHold = fingerprint(
+      tree((io) => io.addLabel(10, 'needs-human')),
+      BOT,
+    );
     expect(withHold.holds).toEqual(['needs-human']);
     expect(withHold.labels).toEqual(['bug', 'needs-human', 'size: 8']);
-    const blockerClosed = fingerprint(tree((io) => io.close(20)), BOT);
+    const blockerClosed = fingerprint(
+      tree((io) => io.close(20)),
+      BOT,
+    );
     expect(blockerClosed.blockers[0].state).toBe('CLOSED');
   });
   test('is order-independent', () => {
-    const a = fingerprint(tree((io) => { io.issues.get(10)!.subIssues = [11]; }), BOT);
+    const a = fingerprint(
+      tree((io) => {
+        io.issues.get(10)!.subIssues = [11];
+      }),
+      BOT,
+    );
     const io2 = new FakeTracker(BOT, [
-      fakeIssue(10, { title: 'trunk', body: 'b', labels: [{ name: 'bug' }, { name: 'loop/carved' }, { name: 'size: 8' }], subIssues: [11], blockedBy: { nodes: [{ number: 20, state: 'OPEN', stateReason: null }] } }),
-      fakeIssue(11, { parentNumber: 10, title: 'leaf', comments: [markerComment('hi', 3, 'person')] }),
+      fakeIssue(10, {
+        title: 'trunk',
+        body: 'b',
+        labels: [{ name: 'bug' }, { name: 'loop/carved' }, { name: 'size: 8' }],
+        subIssues: [11],
+        blockedBy: { nodes: [{ number: 20, state: 'OPEN', stateReason: null }] },
+      }),
+      fakeIssue(11, {
+        parentNumber: 10,
+        title: 'leaf',
+        comments: [markerComment('hi', 3, 'person')],
+      }),
       fakeIssue(20, {}),
     ]);
     expect(fingerprint(readTree(ctxFor(io2), 10, io2), BOT)).toEqual(a);
@@ -200,16 +434,22 @@ describe('fingerprint and needsRevisit', () => {
     expect(needsRevisit(null, t, BOT)).toBe('no-record');
     expect(needsRevisit(record({ seen }), t, BOT)).toBeNull();
     expect(needsRevisit(record({ seen: { ...seen, title: 'other' } }), t, BOT)).toBe('title');
-    expect(needsRevisit(record({ seen: { ...seen, holds: ['needs-human'] } }), t, BOT)).toBe('holds');
-    expect(needsRevisit(record({ state: 'released', seen: { ...seen, title: 'other' } }), t, BOT)).toBeNull();
+    expect(needsRevisit(record({ seen: { ...seen, holds: ['needs-human'] } }), t, BOT)).toBe(
+      'holds',
+    );
+    expect(
+      needsRevisit(record({ state: 'released', seen: { ...seen, title: 'other' } }), t, BOT),
+    ).toBeNull();
     const closedChild = tree((io) => io.close(11));
     expect(needsRevisit(record({ seen }), closedChild, BOT)).toBe('children');
   });
 });
 
 describe('claims', () => {
-  const claim = (run: string, expires: string, id: number, kind = 'carving') => markerComment(`<!-- carve-claim kind=${kind} run=${run} at=${NOW} expires=${expires} -->`, id);
-  const unclaim = (run: string, id: number, kind = 'carving') => markerComment(`<!-- carve-unclaim kind=${kind} run=${run} -->`, id);
+  const claim = (run: string, expires: string, id: number, kind = 'carving') =>
+    markerComment(`<!-- carve-claim kind=${kind} run=${run} at=${NOW} expires=${expires} -->`, id);
+  const unclaim = (run: string, id: number, kind = 'carving') =>
+    markerComment(`<!-- carve-unclaim kind=${kind} run=${run} -->`, id);
   function treeWith(comments: Comment[]): Tree {
     const io = new FakeTracker(BOT, [fakeIssue(10, { comments })]);
     return readTree(ctxFor(io), 10, io);
@@ -219,34 +459,68 @@ describe('claims', () => {
     const later = '2026-09-03T12:30:00Z';
     const t = treeWith([claim('a', later, 1), claim('b', later, 2), unclaim('a', 3)]);
     expect(liveClaim(t, NOW, undefined, alive)?.runId).toBe('b');
-    expect(liveClaim(treeWith([claim('a', '2026-09-03T11:00:00Z', 1)]), NOW, undefined, alive)).toBeNull();
+    expect(
+      liveClaim(treeWith([claim('a', '2026-09-03T11:00:00Z', 1)]), NOW, undefined, alive),
+    ).toBeNull();
     expect(liveClaim(treeWith([claim('a', later, 1)]), NOW, 'a', alive)).toBeNull();
-    expect(liveClaim(treeWith([claim('a', later, 2), claim('b', later, 1, 'working')]), NOW, undefined, alive)?.runId).toBe('b');
+    expect(
+      liveClaim(
+        treeWith([claim('a', later, 2), claim('b', later, 1, 'working')]),
+        NOW,
+        undefined,
+        alive,
+      )?.runId,
+    ).toBe('b');
     expect(liveClaim(treeWith([claim('a', later, 1)]), NOW, undefined, () => true)).toBeNull();
     expect(claimsOf(treeWith([claim('a', later, 1, 'other' as 'carving')]).issue, BOT)).toEqual([]);
   });
 });
 
 describe('intents', () => {
-  const trunk = (labels: string[], comments: Comment[], state: 'OPEN' | 'CLOSED' = 'OPEN', stateReason: string | null = null) =>
-    new FakeTracker(BOT, [fakeIssue(10, { labels: labels.map((name) => ({ name })), comments, state, stateReason })]).view(10)!;
-  const rec = (state: Record['state'], id: number, gen = 1, verdict = 'carve') => markerComment(renderRecord(record({ state, generation: gen, verdict })), id);
+  const trunk = (
+    labels: string[],
+    comments: Comment[],
+    state: 'OPEN' | 'CLOSED' = 'OPEN',
+    stateReason: string | null = null,
+  ) =>
+    new FakeTracker(BOT, [
+      fakeIssue(10, { labels: labels.map((name) => ({ name })), comments, state, stateReason }),
+    ]).view(10)!;
+  const rec = (state: Record['state'], id: number, gen = 1, verdict = 'carve') =>
+    markerComment(renderRecord(record({ state, generation: gen, verdict })), id);
 
   test('an applying record is finished by a live record of the same generation', () => {
-    expect(intentsOf(trunk([], [rec('applying', 1)]), BOT)).toMatchObject([{ kind: 'applying', finished: false }]);
+    expect(intentsOf(trunk([], [rec('applying', 1)]), BOT)).toMatchObject([
+      { kind: 'applying', finished: false },
+    ]);
     expect(intentsOf(trunk([], [rec('applying', 1), rec('live', 2)]), BOT)[0].finished).toBe(true);
-    expect(intentsOf(trunk([], [rec('applying', 1), rec('live', 2, 2)]), BOT)[0].finished).toBe(false);
+    expect(intentsOf(trunk([], [rec('applying', 1), rec('live', 2, 2)]), BOT)[0].finished).toBe(
+      false,
+    );
   });
   test('a released record is finished by the label, by a size label, by a newer record, or by a close, and a reopen does not revive it', () => {
     expect(intentsOf(trunk([], [rec('released', 1)]), BOT)[0].finished).toBe(false);
     expect(intentsOf(trunk(['loop/released'], [rec('released', 1)]), BOT)[0].finished).toBe(true);
     expect(intentsOf(trunk(['size: 1'], [rec('released', 1)]), BOT)[0].finished).toBe(true);
-    expect(intentsOf(trunk([], [rec('released', 1), rec('applying', 2, 2)]), BOT)[0].finished).toBe(true);
+    expect(intentsOf(trunk([], [rec('released', 1), rec('applying', 2, 2)]), BOT)[0].finished).toBe(
+      true,
+    );
   });
   test('a hand-off is finished by a later live record with its verdict; a close by a close with the matching reason', () => {
-    const handoff = markerComment('<!-- carve-handoff verdict=too-uncertain gen=1 -->\n```json\n{"reason":"why"}\n```', 1);
-    expect(intentsOf(trunk([], [handoff]), BOT)).toMatchObject([{ kind: 'carve-handoff', finished: false, payload: { verdict: 'too-uncertain', reason: 'why' } }]);
-    expect(intentsOf(trunk([], [handoff, rec('live', 2, 1, 'too-uncertain')]), BOT)[0].finished).toBe(true);
+    const handoff = markerComment(
+      '<!-- carve-handoff verdict=too-uncertain gen=1 -->\n```json\n{"reason":"why"}\n```',
+      1,
+    );
+    expect(intentsOf(trunk([], [handoff]), BOT)).toMatchObject([
+      {
+        kind: 'carve-handoff',
+        finished: false,
+        payload: { verdict: 'too-uncertain', reason: 'why' },
+      },
+    ]);
+    expect(
+      intentsOf(trunk([], [handoff, rec('live', 2, 1, 'too-uncertain')]), BOT)[0].finished,
+    ).toBe(true);
     const close = markerComment('<!-- loop-close verdict=obsolete by=appraiser -->\nnot needed', 1);
     expect(intentsOf(trunk([], [close]), BOT)[0].finished).toBe(false);
     expect(intentsOf(trunk([], [close], 'CLOSED', 'COMPLETED'), BOT)[0].finished).toBe(false);
@@ -295,18 +569,34 @@ describe('toNode', () => {
     // Unmatched comments hold no claim or record, but their text stays readable as history.
     expect(node.unreconciled).toEqual([{ author: 'p', body: 'z' }]);
     // A comment only the later REST listing returned is held the same way.
-    const restOnly = toNode(raw, [...rest, { id: 30, node_id: 'IC_d', user: { login: BOT }, body: 'w' }], BOT);
-    expect(restOnly.unreconciled).toEqual([{ author: 'p', body: 'z' }, { author: BOT, body: 'w' }]);
+    const restOnly = toNode(
+      raw,
+      [...rest, { id: 30, node_id: 'IC_d', user: { login: BOT }, body: 'w' }],
+      BOT,
+    );
+    expect(restOnly.unreconciled).toEqual([
+      { author: 'p', body: 'z' },
+      { author: BOT, body: 'w' },
+    ]);
     expect(restOnly.comments.map((c) => c.id)).toEqual(['IC_a', 'IC_b']);
     expect(node.pullRequest).toBeUndefined();
   });
 
   test('marks a pull request read through the issue view, and settles its state as an issue would', () => {
-    const at = (state: string, url: string) => toNode({ ...raw, state, stateReason: '', url }, rest, BOT);
+    const at = (state: string, url: string) =>
+      toNode({ ...raw, state, stateReason: '', url }, rest, BOT);
     const merged = at('MERGED', 'https://github.com/o/r/pull/5');
-    expect([merged.pullRequest, merged.state, merged.stateReason]).toEqual(['merged', 'CLOSED', 'COMPLETED']);
+    expect([merged.pullRequest, merged.state, merged.stateReason]).toEqual([
+      'merged',
+      'CLOSED',
+      'COMPLETED',
+    ]);
     const dropped = at('CLOSED', 'https://github.com/o/r/pull/5');
-    expect([dropped.pullRequest, dropped.state, dropped.stateReason]).toEqual(['closed', 'CLOSED', 'NOT_PLANNED']);
+    expect([dropped.pullRequest, dropped.state, dropped.stateReason]).toEqual([
+      'closed',
+      'CLOSED',
+      'NOT_PLANNED',
+    ]);
     const open = at('OPEN', 'https://github.com/o/r/pull/5');
     expect([open.pullRequest, open.state]).toEqual(['open', 'OPEN']);
     // An issue keeps its own state and reason, empty reason included.
@@ -319,8 +609,17 @@ describe('readTree and descendants', () => {
   test('reads children, blockers, ancestors, depth, generation from the larger of record and label, and epoch', () => {
     const io = new FakeTracker(BOT, [
       fakeIssue(1, { subIssues: [2] }),
-      fakeIssue(2, { parentNumber: 1, subIssues: [3], labels: [{ name: 'loop/carve-gen: 3' }], comments: [markerComment(renderRecord(record({ generation: 2, epoch: 4 })), 1)] }),
-      fakeIssue(3, { parentNumber: 2, subIssues: [4], blockedBy: { nodes: [{ number: 9, state: 'OPEN', stateReason: null }] } }),
+      fakeIssue(2, {
+        parentNumber: 1,
+        subIssues: [3],
+        labels: [{ name: 'loop/carve-gen: 3' }],
+        comments: [markerComment(renderRecord(record({ generation: 2, epoch: 4 })), 1)],
+      }),
+      fakeIssue(3, {
+        parentNumber: 2,
+        subIssues: [4],
+        blockedBy: { nodes: [{ number: 9, state: 'OPEN', stateReason: null }] },
+      }),
       fakeIssue(4, { parentNumber: 3 }),
     ]);
     const t = readTree(ctxFor(io), 3, io);
@@ -338,17 +637,49 @@ describe('readTree and descendants', () => {
 describe('FakeTracker writes', () => {
   test('interprets create, edit, comment, close, and throws once when told to', () => {
     const io = new FakeTracker(BOT, [fakeIssue(1)]);
-    io.write({ description: 'create', argv: ['gh', 'issue', 'create', '--title', 'child', '--body', 'b', '--parent', '1', '--label', 'spike'] });
+    io.write({
+      description: 'create',
+      argv: [
+        'gh',
+        'issue',
+        'create',
+        '--title',
+        'child',
+        '--body',
+        'b',
+        '--parent',
+        '1',
+        '--label',
+        'spike',
+      ],
+    });
     const child = io.lastCreated();
     expect(io.view(1)?.subIssues).toEqual([child]);
     expect(io.view(child)?.labels).toEqual([{ name: 'spike' }]);
-    io.write({ description: 'edge', argv: ['gh', 'issue', 'edit', String(child), '--add-blocked-by', '1', '--add-label', 'loop/paused'] });
+    io.write({
+      description: 'edge',
+      argv: [
+        'gh',
+        'issue',
+        'edit',
+        String(child),
+        '--add-blocked-by',
+        '1',
+        '--add-label',
+        'loop/paused',
+      ],
+    });
     expect(io.view(child)?.blockedBy?.nodes[0].number).toBe(1);
     io.throwOn = /boom/;
-    expect(() => io.write({ description: 'boom', argv: ['gh', 'issue', 'comment', '1', '--body', 'x'] })).toThrow('injected failure');
+    expect(() =>
+      io.write({ description: 'boom', argv: ['gh', 'issue', 'comment', '1', '--body', 'x'] }),
+    ).toThrow('injected failure');
     io.write({ description: 'boom', argv: ['gh', 'issue', 'comment', '1', '--body', 'x'] });
     expect(io.view(1)?.comments.length).toBe(1);
-    io.write({ description: 'close', argv: ['gh', 'issue', 'close', '1', '--reason', 'not planned'] });
+    io.write({
+      description: 'close',
+      argv: ['gh', 'issue', 'close', '1', '--reason', 'not planned'],
+    });
     expect(io.view(1)?.stateReason).toBe('NOT_PLANNED');
   });
 });

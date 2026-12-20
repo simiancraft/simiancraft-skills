@@ -76,7 +76,10 @@ export function mark(issue: number, title: string, lane: string, note = ''): voi
 export function setLine(state: 'active' | 'paused', reason = ''): void {
   if (line.state === state) return;
   line = { state, since: new Date(), reason };
-  if (!silent) console.log(state === 'paused' ? `⏸️ line paused${reason ? `: ${reason}` : ''}` : `🟢 line active again`);
+  if (!silent)
+    console.log(
+      state === 'paused' ? `⏸️ line paused${reason ? `: ${reason}` : ''}` : `🟢 line active again`,
+    );
 }
 
 export function lineState(): LineState {
@@ -88,13 +91,20 @@ export function pulse(label = 'pulse'): void {
   if (silent) return;
   const now = new Date();
   const counts = new Map<Lane['phase'], number>();
-  for (const card of board.values()) counts.set(card.lane.phase, (counts.get(card.lane.phase) ?? 0) + 1);
+  for (const card of board.values())
+    counts.set(card.lane.phase, (counts.get(card.lane.phase) ?? 0) + 1);
   const summary = (Object.keys(PHASES) as Lane['phase'][])
     .filter((phase) => counts.has(phase))
-    .map((phase) => `${PHASES[phase].emoji} ${counts.get(phase)} ${PHASES[phase].label.toLowerCase()}`)
+    .map(
+      (phase) => `${PHASES[phase].emoji} ${counts.get(phase)} ${PHASES[phase].label.toLowerCase()}`,
+    )
     .join('  ');
-  console.log(`\n💓 ${label}  ${lineText(now)}${line.state === 'paused' && line.reason ? ` (${line.reason})` : ''}  ⏱ ${stamp(now)}  ${summary || 'nothing touched yet'}`);
-  for (const [issue, card] of [...board.entries()].sort((a, b) => b[1].at.getTime() - a[1].at.getTime())) {
+  console.log(
+    `\n💓 ${label}  ${lineText(now)}${line.state === 'paused' && line.reason ? ` (${line.reason})` : ''}  ⏱ ${stamp(now)}  ${summary || 'nothing touched yet'}`,
+  );
+  for (const [issue, card] of [...board.entries()].sort(
+    (a, b) => b[1].at.getTime() - a[1].at.getTime(),
+  )) {
     console.log(`   ${cardText(issue, card, now)}`);
   }
   console.log('');

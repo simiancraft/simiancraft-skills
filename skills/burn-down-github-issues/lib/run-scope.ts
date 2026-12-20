@@ -23,7 +23,8 @@ export class RunScope {
     do {
       changed = false;
       for (const fact of facts) {
-        if (!fact.parent || !this.members.has(fact.parent.number) || this.members.has(fact.number)) continue;
+        if (!fact.parent || !this.members.has(fact.parent.number) || this.members.has(fact.number))
+          continue;
         this.members.add(fact.number);
         admitted.push(fact.number);
         changed = true;

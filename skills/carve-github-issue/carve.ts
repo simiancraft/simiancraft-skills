@@ -26,7 +26,13 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { enrichBlockers } from '../fix-github-issue/lib/blockers.ts';
 import { resolveCallbacksDir } from '../appraise-github-issues/lib/appraise.ts';
-import { invokeRootFrom, loadProjectConfig, PIPELINE_DEFAULTS, type PipelineKnobs, repoRootFrom } from '../fix-github-issue/lib/config.ts';
+import {
+  invokeRootFrom,
+  loadProjectConfig,
+  PIPELINE_DEFAULTS,
+  type PipelineKnobs,
+  repoRootFrom,
+} from '../fix-github-issue/lib/config.ts';
 import { createContext } from '../fix-github-issue/lib/context.ts';
 import { isFixture, type Seat } from '../fix-github-issue/lib/engines.ts';
 import { parseRoster, resolveSeats } from '../fix-github-issue/lib/roster.ts';
@@ -39,7 +45,11 @@ import { carveIssue } from './lib/knife.ts';
 import { installStopHandler } from '../fix-github-issue/lib/stop.ts';
 import { guardCli } from '../fix-github-issue/lib/cli.ts';
 import type { Board } from '../burn-down-github-issues/board.ts';
-import { type BoardWriter, waitForBoard, createBoardWriter } from '../burn-down-github-issues/lib/board-writer.ts';
+import {
+  type BoardWriter,
+  waitForBoard,
+  createBoardWriter,
+} from '../burn-down-github-issues/lib/board-writer.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PROMPTS = join(HERE, 'prompts');
@@ -47,7 +57,10 @@ const PROMPTS = join(HERE, 'prompts');
 const args = process.argv.slice(2);
 
 /** Every flag this command reads is named here and in USAGE; a source test holds the three together. */
-export const CLI = { flags: ['dry-run'], options: ['issue', 'ceiling', 'carver', 'confirmer', 'fail-after'] } as const;
+export const CLI = {
+  flags: ['dry-run'],
+  options: ['issue', 'ceiling', 'carver', 'confirmer', 'fail-after'],
+} as const;
 export const USAGE = `carve-github-issue: carve one oversized issue into sub-issues, or revisit one already carved.
 Run it from inside the target repository.
 
@@ -87,7 +100,9 @@ const positive = (name: string): number | undefined => {
 const DRY_RUN = flag('dry-run');
 const ISSUE_NUMBER = positive('issue');
 if (ISSUE_NUMBER === undefined) {
-  console.error('usage: bun run carve.ts --issue <n> [--dry-run] [--ceiling <n>] [--carver <seat>] [--confirmer <seat>]');
+  console.error(
+    'usage: bun run carve.ts --issue <n> [--dry-run] [--ceiling <n>] [--carver <seat>] [--confirmer <seat>]',
+  );
   process.exit(2);
 }
 const FAIL_AFTER = (() => {
@@ -108,16 +123,39 @@ const REPO_ROOT = repoRootFrom(process.cwd());
 const INVOKE_ROOT = invokeRootFrom(process.cwd(), REPO_ROOT);
 
 /** Its own config when the repository has one, the burndown's otherwise. */
-const CONFIG_FILE = ['carve-github-issue.config.ts', 'burn-down-github-issues.config.ts'].find((name) => existsSync(join(INVOKE_ROOT, name)));
+const CONFIG_FILE = ['carve-github-issue.config.ts', 'burn-down-github-issues.config.ts'].find(
+  (name) => existsSync(join(INVOKE_ROOT, name)),
+);
 
-type Knobs = PipelineKnobs & { maxPoints: number; callbacksDir: string; carve: typeof CARVE_DEFAULTS };
+type Knobs = PipelineKnobs & {
+  maxPoints: number;
+  callbacksDir: string;
+  carve: typeof CARVE_DEFAULTS;
+};
 
 const CONFIG = await loadProjectConfig<Knobs>({
   invokeRoot: INVOKE_ROOT,
   repoRoot: REPO_ROOT,
   fileName: CONFIG_FILE ?? 'carve-github-issue.config.ts',
-  defaults: { ...PIPELINE_DEFAULTS, maxPoints: 2, callbacksDir: '<worktreeRoot>/appraisal-callbacks', carve: CARVE_DEFAULTS },
-  positiveIntegers: ['maxPoints', 'maxReviewRounds', 'checksTimeoutMinutes', 'smokeTimeoutMinutes', 'maxWorkerAttempts', 'carve.maxDepth', 'carve.maxChildren', 'carve.maxCarveRounds', 'carve.maxCarveAttempts', 'carve.maxGenerations', 'carve.maxRevisitsPerGeneration'],
+  defaults: {
+    ...PIPELINE_DEFAULTS,
+    maxPoints: 2,
+    callbacksDir: '<worktreeRoot>/appraisal-callbacks',
+    carve: CARVE_DEFAULTS,
+  },
+  positiveIntegers: [
+    'maxPoints',
+    'maxReviewRounds',
+    'checksTimeoutMinutes',
+    'smokeTimeoutMinutes',
+    'maxWorkerAttempts',
+    'carve.maxDepth',
+    'carve.maxChildren',
+    'carve.maxCarveRounds',
+    'carve.maxCarveAttempts',
+    'carve.maxGenerations',
+    'carve.maxRevisitsPerGeneration',
+  ],
   blocks: ['carve'],
   help: [
     'The knife is shared across repositories; everything true of a repository lives in that file.',
@@ -127,8 +165,14 @@ const CONFIG = await loadProjectConfig<Knobs>({
 
 const SEATS = (() => {
   try {
-    const carverSpec = opt('carver') ?? process.env.LOOP_CARVER ?? CONFIG.seats.carver ?? CONFIG.seats.worker;
-    const confirmerSpec = opt('confirmer') ?? process.env.LOOP_CARVE_CONFIRMER ?? CONFIG.seats.carveConfirmer ?? CONFIG.seats.confirmer ?? CONFIG.seats.reviewer;
+    const carverSpec =
+      opt('carver') ?? process.env.LOOP_CARVER ?? CONFIG.seats.carver ?? CONFIG.seats.worker;
+    const confirmerSpec =
+      opt('confirmer') ??
+      process.env.LOOP_CARVE_CONFIRMER ??
+      CONFIG.seats.carveConfirmer ??
+      CONFIG.seats.confirmer ??
+      CONFIG.seats.reviewer;
     const { seats, picks } = resolveSeats(
       [
         { role: 'carver', spec: carverSpec, source: '--carver' },
@@ -172,14 +216,21 @@ const KNOBS: CarveKnobs = {
 teeConsole(join(ctx.runDir, 'carve.log'));
 step(`${ctx.project.name} carve-github-issue`);
 log(`run pid ${process.pid} started ${new Date().toISOString()}`);
-log(`issue #${ISSUE_NUMBER} | ceiling ${KNOBS.ceiling} | scale ${ctx.knobs.pointScale.join(', ')} | depth up to ${KNOBS.maxDepth} | up to ${KNOBS.maxChildren} children | ${KNOBS.maxCarveRounds} rounds | config ${CONFIG_FILE}`);
+log(
+  `issue #${ISSUE_NUMBER} | ceiling ${KNOBS.ceiling} | scale ${ctx.knobs.pointScale.join(', ')} | depth up to ${KNOBS.maxDepth} | up to ${KNOBS.maxChildren} children | ${KNOBS.maxCarveRounds} rounds | config ${CONFIG_FILE}`,
+);
 log(`seats: ${SEATS.picks.join(' | ')} | callbacks ${KNOBS.callbacksDir}`);
-if (DRY_RUN) log('DRY RUN: no lock, no claim, no journal file; only fixture seats run; only this log is written');
+if (DRY_RUN)
+  log(
+    'DRY RUN: no lock, no claim, no journal file; only fixture seats run; only this log is written',
+  );
 
 // Not refused here: finishing an announced generation runs no seat, so a dry run can rehearse a
 // resume without one. The knife stops at the first seat it would actually have to run and says so.
 if (DRY_RUN && !(isFixture(SEATS.carver) && isFixture(SEATS.confirmer))) {
-  log('DRY RUN: no fixture seats, so anything that needs the carver or the confirmer stops there; an announced generation is still rehearsed to its end');
+  log(
+    'DRY RUN: no fixture seats, so anything that needs the carver or the confirmer stops there; an announced generation is still rehearsed to its end',
+  );
 }
 
 let writer: BoardWriter | undefined;
@@ -194,7 +245,11 @@ if (!DRY_RUN) {
   const pointer = join(resolve(REPO_ROOT, CONFIG.project.worktreeRoot, 'runs'), 'board.json');
   try {
     if (existsSync(pointer)) {
-      writer = createBoardWriter(JSON.parse(readFileSync(pointer, 'utf8')) as Board, CONFIG.project.repo, log);
+      writer = createBoardWriter(
+        JSON.parse(readFileSync(pointer, 'utf8')) as Board,
+        CONFIG.project.repo,
+        log,
+      );
       ctx.onLane = (event) => {
         writer?.onLane(event);
       };
@@ -202,14 +257,20 @@ if (!DRY_RUN) {
     }
   } catch (error) {
     // A board is a projection. An unreadable one costs the operator a moving card, never the carve.
-    log(`board: ${pointer} could not be read (${(error as Error).message.split('\n')[0]}); carving without it`);
+    log(
+      `board: ${pointer} could not be read (${(error as Error).message.split('\n')[0]}); carving without it`,
+    );
   }
 }
 
-const issue: Issue = JSON.parse(sh(ctx, ['gh', 'issue', 'view', String(ISSUE_NUMBER), '--json', ISSUE_LIST_FIELDS]));
+const issue: Issue = JSON.parse(
+  sh(ctx, ['gh', 'issue', 'view', String(ISSUE_NUMBER), '--json', ISSUE_LIST_FIELDS]),
+);
 enrichBlockers(ctx, [issue]);
 const result = await carveIssue(ctx, issue, KNOBS);
-log(`${result.outcome}: ${result.reason}${result.generation !== undefined ? ` (generation ${result.generation})` : ''}${result.children?.length ? ` children ${result.children.map((n) => `#${n}`).join(', ')}` : ''}`);
+log(
+  `${result.outcome}: ${result.reason}${result.generation !== undefined ? ` (generation ${result.generation})` : ''}${result.children?.length ? ` children ${result.children.map((n) => `#${n}`).join(', ')}` : ''}`,
+);
 step(result.outcome);
 await writer?.settled();
 process.exit(result.outcome === 'failed' ? 1 : result.outcome === 'busy' ? 3 : 0);

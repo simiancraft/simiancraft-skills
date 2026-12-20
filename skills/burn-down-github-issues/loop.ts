@@ -29,31 +29,96 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { agentCapMs, children, killAgent } from '../fix-github-issue/lib/agent.ts';
-import { invokeRootFrom, loadProjectConfig, parseOnly, repoRootFrom } from '../fix-github-issue/lib/config.ts';
+import {
+  invokeRootFrom,
+  loadProjectConfig,
+  parseOnly,
+  repoRootFrom,
+} from '../fix-github-issue/lib/config.ts';
 import { createContext } from '../fix-github-issue/lib/context.ts';
 import { reportPreflight } from './lib/preflight.ts';
 import { type Seat, seatLabel } from '../fix-github-issue/lib/engines.ts';
-import { DEFAULT_ROSTER, DEFAULT_SEAT, expandSpec, parseRoster, type RosterEntry, resolveSeats, seatToEnv } from '../fix-github-issue/lib/roster.ts';
-import { closeIssue, ensureLabels, HOLD_LABELS, isHeldBy, repairDurableState, reviewCount } from '../fix-github-issue/lib/labels.ts';
+import {
+  DEFAULT_ROSTER,
+  DEFAULT_SEAT,
+  expandSpec,
+  parseRoster,
+  type RosterEntry,
+  resolveSeats,
+  seatToEnv,
+} from '../fix-github-issue/lib/roster.ts';
+import {
+  closeIssue,
+  ensureLabels,
+  HOLD_LABELS,
+  isHeldBy,
+  repairDurableState,
+  reviewCount,
+} from '../fix-github-issue/lib/labels.ts';
 import { claimLock } from '../fix-github-issue/lib/lane.ts';
-import { DELIBERATING_LABEL, deliberatingSince, holdInterruptedPanel, PANEL_DEFAULTS, type PanelKnobs, type PanelSetup } from '../fix-github-issue/lib/panel.ts';
+import {
+  DELIBERATING_LABEL,
+  deliberatingSince,
+  holdInterruptedPanel,
+  PANEL_DEFAULTS,
+  type PanelKnobs,
+  type PanelSetup,
+} from '../fix-github-issue/lib/panel.ts';
 import { fixIssue, type Issue, redriveIssue } from '../fix-github-issue/lib/pipeline.ts';
 import { pool, refillingPool } from '../fix-github-issue/lib/pool.ts';
-import { claimHolder, findStranded, judgeLane, parkForInspection, reconcile, resumeStranded } from '../fix-github-issue/lib/resume.ts';
-import { isStopping, log, RunStopping, sh, step, stoppableSleep, teeConsole } from '../fix-github-issue/lib/shell.ts';
+import {
+  claimHolder,
+  findStranded,
+  judgeLane,
+  parkForInspection,
+  reconcile,
+  resumeStranded,
+} from '../fix-github-issue/lib/resume.ts';
+import {
+  isStopping,
+  log,
+  RunStopping,
+  sh,
+  step,
+  stoppableSleep,
+  teeConsole,
+} from '../fix-github-issue/lib/shell.ts';
 import { importClosure } from '../fix-github-issue/lib/staleness.ts';
-import { appraiseIssue, assertConfirmCloses, recordAppraisalThrow, allOpenIssues, looksLikeTrunk, pointsFromLabels, resolveCallbacksDir, selectForAppraisal } from '../appraise-github-issues/lib/appraise.ts';
+import {
+  appraiseIssue,
+  assertConfirmCloses,
+  recordAppraisalThrow,
+  allOpenIssues,
+  looksLikeTrunk,
+  pointsFromLabels,
+  resolveCallbacksDir,
+  selectForAppraisal,
+} from '../appraise-github-issues/lib/appraise.ts';
 import { refusal, trackerIo } from '../carve-github-issue/lib/claims.ts';
 import { readTree } from '../carve-github-issue/lib/tree.ts';
 import { CARVE_DEFAULTS, type CarveKnobs } from '../carve-github-issue/lib/carve.ts';
-import { waitForBoard, createBoardWriter, placeByFacts, readBoardPointer } from './lib/board-writer.ts';
+import {
+  waitForBoard,
+  createBoardWriter,
+  placeByFacts,
+  readBoardPointer,
+} from './lib/board-writer.ts';
 import { Carving } from './lib/carving.ts';
 import { placeSizeCallbacks as renderSizeCallbacks } from './lib/place-callbacks.ts';
 import { issueRefs } from './lib/refs.ts';
 import { type FloorConfigInput, resolveFloor } from './lib/floor/config.ts';
 import { Floor, FLOOR_PAUSE } from './lib/floor/floor.ts';
 import { INCIDENT_LABEL } from './lib/floor/incident.ts';
-import { configureStatus, elapsed, lineState, mark, pulse, setLine, stamp, startPulse } from './status.ts';
+import {
+  configureStatus,
+  elapsed,
+  lineState,
+  mark,
+  pulse,
+  setLine,
+  stamp,
+  startPulse,
+} from './status.ts';
 import { installStopHandler } from '../fix-github-issue/lib/stop.ts';
 import { guardCli } from '../fix-github-issue/lib/cli.ts';
 
@@ -95,7 +160,16 @@ type LoopKnobs = {
   /** The agents this repository can seat, each in a tier; see fix-github-issue/lib/roster.ts. */
   roster: readonly RosterEntry[];
   /** Each seat is `tier:<name>` (a roster tier) or an explicit `engine[:model]`. */
-  seats: { appraiser: string; confirmer: string; callback: string; worker: string; reviewer: string; walker: string; carver?: string; carveConfirmer?: string };
+  seats: {
+    appraiser: string;
+    confirmer: string;
+    callback: string;
+    worker: string;
+    reviewer: string;
+    walker: string;
+    carver?: string;
+    carveConfirmer?: string;
+  };
   /** The knife's knobs; see carve-github-issue/references/adopting.md. */
   carve: typeof CARVE_DEFAULTS;
   /**
@@ -235,7 +309,28 @@ const CARVE_PROMPTS = join(HERE, '..', 'carve-github-issue', 'prompts');
  * repository, so this answers with the main checkout wherever it is invoked from.
  */
 /** Every flag this command reads is named here and in USAGE; a source test holds the three together. */
-export const CLI = { flags: ['dry-run', 'no-appraise', 'silent'], options: ['limit', 'only', 'max-points', 'appraise-limit', 'pulse', 'closure', 'issue', 'worker', 'reviewer', 'confirmer', 'appraiser', 'carver', 'carve-confirmer', 'callback-seat', 'walker', 'floor', 'base-url'] } as const;
+export const CLI = {
+  flags: ['dry-run', 'no-appraise', 'silent'],
+  options: [
+    'limit',
+    'only',
+    'max-points',
+    'appraise-limit',
+    'pulse',
+    'closure',
+    'issue',
+    'worker',
+    'reviewer',
+    'confirmer',
+    'appraiser',
+    'carver',
+    'carve-confirmer',
+    'callback-seat',
+    'walker',
+    'floor',
+    'base-url',
+  ],
+} as const;
 export const USAGE = `burn-down-github-issues: appraise, carve, work, review, and land a repository's open issues, headless.
 Run it from inside the target repository. With no flags it starts a REAL run on the whole window.
 
@@ -359,7 +454,9 @@ async function waitForGo(where: string, passFloorPause = false): Promise<void> {
     }
     setLine('paused', sw.reason);
     if (!announced) {
-      log(`line is paused (${sw.reason || 'no reason given'}); holding ${where} until ${SWITCH_FILE} says go`);
+      log(
+        `line is paused (${sw.reason || 'no reason given'}); holding ${where} until ${SWITCH_FILE} says go`,
+      );
       announced = true;
     } else if (!SILENT) {
       console.log(`⏸️ paused ${elapsed(lineState().since)}  holding ${where}  ⏱ ${stamp()}`);
@@ -414,7 +511,9 @@ const MAX_POINTS = (() => {
 })();
 // One named issue is what the sibling fix skill is; the loop is selection over a backlog.
 if (opt('issue') !== undefined) {
-  console.error('--issue moved to the fix-github-issue skill: bun run <skill-dir>/fix.ts --issue <n>');
+  console.error(
+    '--issue moved to the fix-github-issue skill: bun run <skill-dir>/fix.ts --issue <n>',
+  );
   process.exit(2);
 }
 const SKIP_APPRAISAL = flag('no-appraise');
@@ -422,16 +521,18 @@ const SKIP_APPRAISAL = flag('no-appraise');
  * `--only 12,34`: the run restricts itself to these roots and their descendants in every scope reader,
  * and lifts the age window for them; every other filter still applies and an exclusion is logged.
  */
-const SCOPE = new RunScope((() => {
-  const raw = opt('only');
-  if (raw === undefined) return null;
-  try {
-    return new Set(parseOnly(raw));
-  } catch (error) {
-    console.error((error as Error).message);
-    process.exit(1);
-  }
-})());
+const SCOPE = new RunScope(
+  (() => {
+    const raw = opt('only');
+    if (raw === undefined) return null;
+    try {
+      return new Set(parseOnly(raw));
+    } catch (error) {
+      console.error((error as Error).message);
+      process.exit(1);
+    }
+  })(),
+);
 const ONLY = SCOPE.effective;
 const APPRAISE_LIMIT = countOption('appraise-limit', CONFIG.appraiseLimit);
 const CLOSURE_PROBE = opt('closure');
@@ -474,21 +575,83 @@ const SEATING = (() => {
     const roster = parseRoster(CONFIG.roster, 'roster');
     const { seats, picks } = resolveSeats(
       [
-        { role: 'appraiser', spec: opt('appraiser') ?? CONFIG.seats.appraiser, source: '--appraiser' },
+        {
+          role: 'appraiser',
+          spec: opt('appraiser') ?? CONFIG.seats.appraiser,
+          source: '--appraiser',
+        },
         { role: 'worker', spec: opt('worker') ?? CONFIG.seats.worker, source: '--worker' },
         // The knife's seats resolve after the merge, so an adopter's worker override carries.
-        { role: 'carver', spec: opt('carver') ?? CONFIG.seats.carver ?? CONFIG.seats.worker, source: '--carver' },
-        { role: 'callback', spec: opt('callback-seat') ?? CONFIG.seats.callback, source: '--callback-seat' },
-        { role: 'confirmer', spec: opt('confirmer') ?? CONFIG.seats.confirmer, source: '--confirmer', checks: ['worker'] },
-        ...(CONFIG.confirmCloses ? [{ role: 'appraisalConfirmer', spec: opt('confirmer') ?? CONFIG.seats.confirmer, source: '--confirmer', checks: ['appraiser'] }] : []),
-        { role: 'reviewer', spec: opt('reviewer') ?? CONFIG.seats.reviewer, source: '--reviewer', checks: ['worker'] },
-        { role: 'carveConfirmer', spec: opt('carve-confirmer') ?? CONFIG.seats.carveConfirmer ?? CONFIG.seats.confirmer ?? CONFIG.seats.reviewer, source: '--carve-confirmer', checks: ['carver'] },
+        {
+          role: 'carver',
+          spec: opt('carver') ?? CONFIG.seats.carver ?? CONFIG.seats.worker,
+          source: '--carver',
+        },
+        {
+          role: 'callback',
+          spec: opt('callback-seat') ?? CONFIG.seats.callback,
+          source: '--callback-seat',
+        },
+        {
+          role: 'confirmer',
+          spec: opt('confirmer') ?? CONFIG.seats.confirmer,
+          source: '--confirmer',
+          checks: ['worker'],
+        },
+        ...(CONFIG.confirmCloses
+          ? [
+              {
+                role: 'appraisalConfirmer',
+                spec: opt('confirmer') ?? CONFIG.seats.confirmer,
+                source: '--confirmer',
+                checks: ['appraiser'],
+              },
+            ]
+          : []),
+        {
+          role: 'reviewer',
+          spec: opt('reviewer') ?? CONFIG.seats.reviewer,
+          source: '--reviewer',
+          checks: ['worker'],
+        },
+        {
+          role: 'carveConfirmer',
+          spec:
+            opt('carve-confirmer') ??
+            CONFIG.seats.carveConfirmer ??
+            CONFIG.seats.confirmer ??
+            CONFIG.seats.reviewer,
+          source: '--carve-confirmer',
+          checks: ['carver'],
+        },
         // The walker walks only a configured floor; without one it is never seated or checked.
-        ...(FLOOR_CONFIG ? [{ role: 'walker', spec: opt('walker') ?? CONFIG.seats.walker, source: '--walker', checks: ['worker'] }] : []),
+        ...(FLOOR_CONFIG
+          ? [
+              {
+                role: 'walker',
+                spec: opt('walker') ?? CONFIG.seats.walker,
+                source: '--walker',
+                checks: ['worker'],
+              },
+            ]
+          : []),
       ],
       roster,
     );
-    return { roster, picks, seats: seats as Record<'appraiser' | 'worker' | 'carver' | 'callback' | 'confirmer' | 'reviewer' | 'carveConfirmer', Seat> & { appraisalConfirmer?: Seat; walker?: Seat } };
+    return {
+      roster,
+      picks,
+      seats: seats as Record<
+        | 'appraiser'
+        | 'worker'
+        | 'carver'
+        | 'callback'
+        | 'confirmer'
+        | 'reviewer'
+        | 'carveConfirmer',
+        Seat
+      > & { appraisalConfirmer?: Seat; walker?: Seat },
+    };
   } catch (error) {
     // A mistyped engine or an unfillable seat deserves the composed message, not a raw stack trace.
     console.error((error as Error).message);
@@ -529,7 +692,9 @@ function placeFromTracker(issue: number, title: string, note: string): void {
     // Every fact the placement reads, from the one tree: holds, another run's claim, a pause
     // above, children, blockers, and the pull requests that name the issue.
     const now = Date.now();
-    const foreign = tree.claims.find((c) => !c.released && Date.parse(c.expires) > now && c.runId !== ctx.runId);
+    const foreign = tree.claims.find(
+      (c) => !c.released && Date.parse(c.expires) > now && c.runId !== ctx.runId,
+    );
     const placed = placeByFacts({
       state: tree.issue.state === 'OPEN' ? 'OPEN' : 'CLOSED',
       labels: tree.issue.labels.map((l) => l.name),
@@ -543,14 +708,28 @@ function placeFromTracker(issue: number, title: string, note: string): void {
     });
     place(issue, title, placed.lane, `${note}; ${placed.why}`.slice(0, 120));
   } catch (error) {
-    log(`  #${issue} could not be placed from the tracker: ${(error as Error).message.split('\n')[0]}`);
+    log(
+      `  #${issue} could not be placed from the tracker: ${(error as Error).message.split('\n')[0]}`,
+    );
   }
 }
 
 /** The open pull requests whose branch names the issue. Throws when the list cannot be read: "unknown" is not "none", and the caller leaves the card where it is. */
 function pullsNaming(issue: number): Array<{ number: number; isDraft: boolean; merged: boolean }> {
-  const raw = sh(ctx, ['gh', 'pr', 'list', '--state', 'open', '--limit', '200', '--json', 'number,isDraft,headRefName']);
-  return (JSON.parse(raw) as Array<{ number: number; isDraft: boolean; headRefName: string }>).filter((pr) => pr.headRefName.endsWith(`-${issue}`)).map((pr) => ({ number: pr.number, isDraft: pr.isDraft, merged: false }));
+  const raw = sh(ctx, [
+    'gh',
+    'pr',
+    'list',
+    '--state',
+    'open',
+    '--limit',
+    '200',
+    '--json',
+    'number,isDraft,headRefName',
+  ]);
+  return (JSON.parse(raw) as Array<{ number: number; isDraft: boolean; headRefName: string }>)
+    .filter((pr) => pr.headRefName.endsWith(`-${issue}`))
+    .map((pr) => ({ number: pr.number, isDraft: pr.isDraft, merged: false }));
 }
 
 /**
@@ -564,15 +743,32 @@ const PANEL: PanelSetup = (() => {
   const configured = CONFIG.panel.seats ?? [];
   let seats: Seat[];
   try {
-    const fills = [SEATS.confirmer, SEATS.appraisalConfirmer, SEATS.reviewer, SEATS.worker, SEATS.appraiser, SEATS.carver, SEATS.carveConfirmer, SEATS.callback, SEATS.walker].filter((seat) => seat !== undefined);
-    const pool = configured.length > 0 ? configured.flatMap((spec, i) => expandSpec(spec, SEATING.roster, `panel.seats[${i}]`)) : [...fills, ...SEATING.roster.map((agent) => ({ ...agent.seat, tier: agent.tier }))];
+    const fills = [
+      SEATS.confirmer,
+      SEATS.appraisalConfirmer,
+      SEATS.reviewer,
+      SEATS.worker,
+      SEATS.appraiser,
+      SEATS.carver,
+      SEATS.carveConfirmer,
+      SEATS.callback,
+      SEATS.walker,
+    ].filter((seat) => seat !== undefined);
+    const pool =
+      configured.length > 0
+        ? configured.flatMap((spec, i) => expandSpec(spec, SEATING.roster, `panel.seats[${i}]`))
+        : [...fills, ...SEATING.roster.map((agent) => ({ ...agent.seat, tier: agent.tier }))];
     const key = (seat: Seat) => `${seatLabel(seat)} ${seat.tier ?? ''}`;
     seats = pool.filter((seat, i) => pool.findIndex((other) => key(other) === key(seat)) === i);
   } catch (error) {
     console.error((error as Error).message);
     process.exit(1);
   }
-  return { seats, maxPanels: CONFIG.panel.maxPanels ?? PANEL_DEFAULTS.maxPanels, effort: CONFIG.panel.effort ?? PANEL_DEFAULTS.effort };
+  return {
+    seats,
+    maxPanels: CONFIG.panel.maxPanels ?? PANEL_DEFAULTS.maxPanels,
+    effort: CONFIG.panel.effort ?? PANEL_DEFAULTS.effort,
+  };
 })();
 
 const ctx = createContext({
@@ -601,7 +797,10 @@ const ctx = createContext({
   // An incident's fix is the merge that clears the floor's own pause, so it passes that pause;
   // a person's pause holds it like any other.
   mayMerge: async (issue) => {
-    await waitForGo('the merge queue', issue.labels.some((label) => label.name === INCIDENT_LABEL));
+    await waitForGo(
+      'the merge queue',
+      issue.labels.some((label) => label.name === INCIDENT_LABEL),
+    );
     return { ok: true } as const;
   },
   // The pipeline has already placed the card in Merged by the time this fires.
@@ -633,8 +832,15 @@ const FLOOR: Floor | null =
         // A walk that passes is the machine's WALKED event: the card moves to Verified on the floor.
         onWalked: (item, entry, incident) => {
           if (!item.ref?.issue) return;
-          if (entry.verdict === 'present' || entry.verdict === 'intact') place(item.ref.issue, item.text, 'T3', `${entry.verdict} by ${entry.rung}`);
-          else if (entry.verdict === 'absent') place(item.ref.issue, item.text, 'T1', `floor: absent${incident ? `; incident #${incident}` : ''}`);
+          if (entry.verdict === 'present' || entry.verdict === 'intact')
+            place(item.ref.issue, item.text, 'T3', `${entry.verdict} by ${entry.rung}`);
+          else if (entry.verdict === 'absent')
+            place(
+              item.ref.issue,
+              item.text,
+              'T1',
+              `floor: absent${incident ? `; incident #${incident}` : ''}`,
+            );
         },
       })
     : null;
@@ -680,7 +886,11 @@ function allIssues(): Issue[] {
 const NOT_A_LEAF = ['loop/carved', 'loop/released', 'loop/carving', 'loop/working', 'loop/paused'];
 
 function notALeafLabel(issue: Issue): string | null {
-  return issue.labels.map((l) => l.name).find((name) => NOT_A_LEAF.includes(name) || name.startsWith('loop/carve-gen')) ?? null;
+  return (
+    issue.labels
+      .map((l) => l.name)
+      .find((name) => NOT_A_LEAF.includes(name) || name.startsWith('loop/carve-gen')) ?? null
+  );
 }
 
 /**
@@ -704,7 +914,9 @@ const mergedPullRequests = (() => {
   let cached: Merged[] | null = null;
   return (): Merged[] => {
     if (cached) return cached;
-    const since = new Date(Date.now() - CONFIG.reconciliationDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const since = new Date(Date.now() - CONFIG.reconciliationDays * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10);
     cached = JSON.parse(
       sh(ctx, [
         'gh',
@@ -731,7 +943,9 @@ async function reconcileMergedPullRequests(all: Issue[]): Promise<void> {
   try {
     merged = mergedPullRequests();
   } catch (error) {
-    log(`could not list merged pull requests: ${(error as Error).message}; skipping merge reconciliation`);
+    log(
+      `could not list merged pull requests: ${(error as Error).message}; skipping merge reconciliation`,
+    );
     return;
   }
   const open = new Map(all.map((issue) => [issue.number, issue]));
@@ -742,9 +956,18 @@ async function reconcileMergedPullRequests(all: Issue[]): Promise<void> {
     for (const ref of new Set(issueRefs([pr], 'closing'))) {
       const issue = open.get(ref);
       if (!issue) continue;
-      if (isHeldBy(issue.labels, CONFIG.skipLabels) || issue.labels.some((l) => HOLD_LABELS.includes(l.name))) continue;
+      if (
+        isHeldBy(issue.labels, CONFIG.skipLabels) ||
+        issue.labels.some((l) => HOLD_LABELS.includes(l.name))
+      )
+        continue;
       if (notALeafLabel(issue) || looksLikeTrunk(issue)) continue;
-      if ((issue.blockedBy?.nodes ?? []).some((b) => !(b.state === 'CLOSED' && b.stateReason === 'COMPLETED'))) continue;
+      if (
+        (issue.blockedBy?.nodes ?? []).some(
+          (b) => !(b.state === 'CLOSED' && b.stateReason === 'COMPLETED'),
+        )
+      )
+        continue;
       if (pointsFromLabels(issue.labels) === null) continue; // an unsized issue was never the loop's merge
       // Immediately before the close, once more against the live issue.
       if (!DRY_RUN) {
@@ -752,21 +975,42 @@ async function reconcileMergedPullRequests(all: Issue[]): Promise<void> {
         if (!tree) continue;
         const why = refusal(tree, MAX_POINTS);
         if (why) {
-          log(`repair: #${issue.number} is referenced by merged PR #${pr.number} but is not closed, because ${why}`);
+          log(
+            `repair: #${issue.number} is referenced by merged PR #${pr.number} but is not closed, because ${why}`,
+          );
           continue;
         }
       }
-      log(`repair: #${issue.number} is open but PR #${pr.number} merged at ${pr.mergedAt} closes it; closing with a pointer`);
-      await closeIssue(ctx, issue.number, `Resolved by #${pr.number}, merged at ${pr.mergedAt}. The run that merged it did not finish recording the close.`, {
-        kind: 'merged',
-        pr: pr.number,
-        mergeSha: pr.mergeCommit?.oid,
-        reason: `merged #${pr.number} by reconciliation`,
-        by: 'reconcile',
-      });
-      place(issue.number, issue.title, 'T1', `PR #${pr.number} ${(pr.mergeCommit?.oid ?? '').slice(0, 10)} (recovered)`);
+      log(
+        `repair: #${issue.number} is open but PR #${pr.number} merged at ${pr.mergedAt} closes it; closing with a pointer`,
+      );
+      await closeIssue(
+        ctx,
+        issue.number,
+        `Resolved by #${pr.number}, merged at ${pr.mergedAt}. The run that merged it did not finish recording the close.`,
+        {
+          kind: 'merged',
+          pr: pr.number,
+          mergeSha: pr.mergeCommit?.oid,
+          reason: `merged #${pr.number} by reconciliation`,
+          by: 'reconcile',
+        },
+      );
+      place(
+        issue.number,
+        issue.title,
+        'T1',
+        `PR #${pr.number} ${(pr.mergeCommit?.oid ?? '').slice(0, 10)} (recovered)`,
+      );
       if (!DRY_RUN && pr.mergeCommit) {
-        FLOOR?.put({ issue: issue.number, title: pr.title, pr: pr.number, sha: pr.mergeCommit.oid, mergedAt: pr.mergedAt, paths: pr.files.map((f) => f.path) });
+        FLOOR?.put({
+          issue: issue.number,
+          title: pr.title,
+          pr: pr.number,
+          sha: pr.mergeCommit.oid,
+          mergedAt: pr.mergedAt,
+          paths: pr.files.map((f) => f.path),
+        });
       }
       open.delete(ref);
     }
@@ -774,7 +1018,15 @@ async function reconcileMergedPullRequests(all: Issue[]): Promise<void> {
 }
 
 /** Where the facts put every issue in the window: the queue the run dispatches from. */
-type Placement = Map<number, { lane: string; why: string; issue: Issue; pull?: { number: number; branch: string; author: string } }>;
+type Placement = Map<
+  number,
+  {
+    lane: string;
+    why: string;
+    issue: Issue;
+    pull?: { number: number; branch: string; author: string };
+  }
+>;
 
 /**
  * The machine's `reconcile` for every card at once: the run start puts each issue in the window,
@@ -787,19 +1039,47 @@ type Placement = Map<number, { lane: string; why: string; issue: Issue; pull?: {
  */
 async function placeBacklog(all: Issue[]): Promise<Placement> {
   const placement: Placement = new Map();
-  let cards = new Map<number, { lane?: { key: string; phase: string }; state: 'OPEN' | 'CLOSED'; labels: string[] }>();
+  let cards = new Map<
+    number,
+    { lane?: { key: string; phase: string }; state: 'OPEN' | 'CLOSED'; labels: string[] }
+  >();
   if (BOARD) {
     try {
       cards = BOARD.snapshot();
     } catch (error) {
-      log(`board: could not read the cards: ${(error as Error).message}; the placement is computed but not written`);
+      log(
+        `board: could not read the cards: ${(error as Error).message}; the placement is computed but not written`,
+      );
     }
   }
   const cutoff = Date.now() - CONFIG.ageDays * 24 * 60 * 60 * 1000;
-  const inWindow = (issue: Issue) => (ONLY ? ONLY.has(issue.number) : Boolean(issue.parent) || Date.parse(issue.createdAt) >= cutoff || cards.has(issue.number));
-  type Pull = { number: number; isDraft: boolean; body: string; title: string; headRefName: string; author?: { login?: string } };
-  const openPulls = JSON.parse(sh(ctx, ['gh', 'pr', 'list', '--state', 'open', '--limit', '5000', '--json', 'number,isDraft,body,title,headRefName,author'])) as Pull[];
-  const owning = (pulls: Array<Pull | Merged>, issue: number) => pulls.filter((pr) => issueRefs([pr], 'owning').includes(issue));
+  const inWindow = (issue: Issue) =>
+    ONLY
+      ? ONLY.has(issue.number)
+      : Boolean(issue.parent) || Date.parse(issue.createdAt) >= cutoff || cards.has(issue.number);
+  type Pull = {
+    number: number;
+    isDraft: boolean;
+    body: string;
+    title: string;
+    headRefName: string;
+    author?: { login?: string };
+  };
+  const openPulls = JSON.parse(
+    sh(ctx, [
+      'gh',
+      'pr',
+      'list',
+      '--state',
+      'open',
+      '--limit',
+      '5000',
+      '--json',
+      'number,isDraft,body,title,headRefName,author',
+    ]),
+  ) as Pull[];
+  const owning = (pulls: Array<Pull | Merged>, issue: number) =>
+    pulls.filter((pr) => issueRefs([pr], 'owning').includes(issue));
   let moved = 0;
   let kept = 0;
   const settle = (issue: number, title: string, lane: string, why: string) => {
@@ -820,7 +1100,11 @@ async function placeBacklog(all: Issue[]): Promise<Placement> {
     open.add(issue.number);
     const labels = issue.labels.map((l) => l.name);
     if (labels.includes('loop/working') || labels.includes('loop/carving')) {
-      placement.set(issue.number, { lane: cards.get(issue.number)?.lane?.key ?? 'W3', why: `it carries ${labels.includes('loop/working') ? 'loop/working' : 'loop/carving'}`, issue });
+      placement.set(issue.number, {
+        lane: cards.get(issue.number)?.lane?.key ?? 'W3',
+        why: `it carries ${labels.includes('loop/working') ? 'loop/working' : 'loop/carving'}`,
+        issue,
+      });
       kept += 1;
       continue;
     }
@@ -831,39 +1115,72 @@ async function placeBacklog(all: Issue[]): Promise<Placement> {
       pulls: mine.map((pr) => ({ number: pr.number, isDraft: pr.isDraft, merged: false })),
       points: pointsFromLabels(issue.labels) ?? undefined,
       ceiling: MAX_POINTS,
-      blocked: (issue.blockedBy?.nodes ?? []).some((b) => !(b.state === 'CLOSED' && b.stateReason === 'COMPLETED')),
+      blocked: (issue.blockedBy?.nodes ?? []).some(
+        (b) => !(b.state === 'CLOSED' && b.stateReason === 'COMPLETED'),
+      ),
       openChildren: looksLikeTrunk(issue),
     });
-    placement.set(issue.number, { ...placed, issue, pull: mine[0] ? { number: mine[0].number, branch: mine[0].headRefName, author: mine[0].author?.login ?? '' } : undefined });
+    placement.set(issue.number, {
+      ...placed,
+      issue,
+      pull: mine[0]
+        ? {
+            number: mine[0].number,
+            branch: mine[0].headRefName,
+            author: mine[0].author?.login ?? '',
+          }
+        : undefined,
+    });
     if (BOARD) settle(issue.number, issue.title, placed.lane, placed.why);
   }
   const byLane = new Map<string, number>();
   for (const { lane } of placement.values()) byLane.set(lane, (byLane.get(lane) ?? 0) + 1);
-  log(`backlog by lane: ${[...byLane.entries()].sort().map(([lane, n]) => `${lane} ${n}`).join(', ') || 'nothing in the window'}`);
+  log(
+    `backlog by lane: ${
+      [...byLane.entries()]
+        .sort()
+        .map(([lane, n]) => `${lane} ${n}`)
+        .join(', ') || 'nothing in the window'
+    }`,
+  );
   if (!BOARD) return placement;
   // A card whose issue closed since it was placed: merged by a pull request that owns it, or closed without code.
   let merged: Merged[] = [];
   try {
     merged = mergedPullRequests();
   } catch (error) {
-    log(`board: could not list merged pull requests: ${(error as Error).message}; closed cards keep their lane`);
+    log(
+      `board: could not list merged pull requests: ${(error as Error).message}; closed cards keep their lane`,
+    );
   }
   for (const [number, card] of cards) {
     if (open.has(number) || card.state !== 'CLOSED' || card.lane?.phase === 'terminal') continue;
     const placed = placeByFacts({
       state: 'CLOSED',
       labels: card.labels,
-      pulls: owning(merged, number).map((pr) => ({ number: pr.number, isDraft: false, merged: true })),
+      pulls: owning(merged, number).map((pr) => ({
+        number: pr.number,
+        isDraft: false,
+        merged: true,
+      })),
       ceiling: MAX_POINTS,
     });
     settle(number, '', placed.lane, placed.why);
   }
   await BOARD.settled();
-  log(`board: ${moved} card(s) ${DRY_RUN ? 'would be ' : ''}placed by their facts, ${kept} already where the facts put them`);
+  log(
+    `board: ${moved} card(s) ${DRY_RUN ? 'would be ' : ''}placed by their facts, ${kept} already where the facts put them`,
+  );
   return placement;
 }
 
-async function resumePull({ issue, pull }: { issue: Issue; pull: { number: number; branch: string } }): Promise<void> {
+async function resumePull({
+  issue,
+  pull,
+}: {
+  issue: Issue;
+  pull: { number: number; branch: string };
+}): Promise<void> {
   await waitForGo(`#${issue.number}`);
 
   const holder = claimHolder(ctx, issue.number, new Map());
@@ -872,7 +1189,9 @@ async function resumePull({ issue, pull }: { issue: Issue; pull: { number: numbe
     return;
   }
   const judgement = judgeLane(ctx, issue.number, () => {
-    const view: { headRefOid: string } = JSON.parse(sh(ctx, ['gh', 'pr', 'view', String(pull.number), '--json', 'headRefOid']));
+    const view: { headRefOid: string } = JSON.parse(
+      sh(ctx, ['gh', 'pr', 'view', String(pull.number), '--json', 'headRefOid']),
+    );
     return view.headRefOid;
   });
   if (judgement.kind === 'dirty' || judgement.kind === 'off-head') {
@@ -892,11 +1211,18 @@ async function resumePull({ issue, pull }: { issue: Issue; pull: { number: numbe
   try {
     objection = lastObjection(issue.number, pull.number);
   } catch (error) {
-    log(`#${issue.number}  PR #${pull.number} not resumed this run: its thread could not be read (${(error as Error).message.split('\n')[0]})`);
+    log(
+      `#${issue.number}  PR #${pull.number} not resumed this run: its thread could not be read (${(error as Error).message.split('\n')[0]})`,
+    );
     return;
   }
-  const result = await redriveIssue(ctx, issue, pull, objection, { maxPoints: MAX_POINTS, ceiling: MAX_POINTS, confirmer: SEATS.confirmer });
-  if (result.outcome === 'busy') place(issue.number, issue.title, 'W3', result.reason.slice(0, 120));
+  const result = await redriveIssue(ctx, issue, pull, objection, {
+    maxPoints: MAX_POINTS,
+    ceiling: MAX_POINTS,
+    confirmer: SEATS.confirmer,
+  });
+  if (result.outcome === 'busy')
+    place(issue.number, issue.title, 'W3', result.reason.slice(0, 120));
 }
 
 /**
@@ -907,7 +1233,9 @@ async function resumePull({ issue, pull }: { issue: Issue; pull: { number: numbe
  * requests the loop itself worked, which its claim markers on the thread show: a person's own
  * branch that happens to name the issue is theirs.
  */
-function selectResumable(placement: Placement): Array<{ issue: Issue; pull: { number: number; branch: string } }> {
+function selectResumable(
+  placement: Placement,
+): Array<{ issue: Issue; pull: { number: number; branch: string } }> {
   const io = trackerIo(ctx);
   const out: Array<{ issue: Issue; pull: { number: number; branch: string } }> = [];
   for (const { lane, issue, pull } of placement.values()) {
@@ -916,13 +1244,17 @@ function selectResumable(placement: Placement): Array<{ issue: Issue; pull: { nu
     // make a person's later branch for it the loop's to resume. The loop's own pull requests are
     // opened by its login on a branch that ends in the issue number.
     if (pull.author !== ctx.botLogin || !pull.branch.endsWith(`-${issue.number}`)) {
-      log(`  #${issue.number} has PR #${pull.number} by ${pull.author || 'an unknown author'} on ${pull.branch}, which is not the loop's; left to its author`);
+      log(
+        `  #${issue.number} has PR #${pull.number} by ${pull.author || 'an unknown author'} on ${pull.branch}, which is not the loop's; left to its author`,
+      );
       continue;
     }
     const tree = threadOf(issue.number);
     if (!tree) continue;
     if (!tree.claims.some((c) => c.kind === 'working')) {
-      log(`  #${issue.number} has PR #${pull.number} but the loop never worked it; left to its author`);
+      log(
+        `  #${issue.number} has PR #${pull.number} but the loop never worked it; left to its author`,
+      );
       continue;
     }
     const why = refusal(tree, MAX_POINTS);
@@ -944,10 +1276,25 @@ function selectResumable(placement: Placement): Array<{ issue: Issue; pull: { nu
  * A thread that cannot be read throws: "unknown" is neither an objection nor the absence of one.
  */
 function lastObjection(issue: number, pull: number): string | null {
-  const opened = sh(ctx, ['gh', 'pr', 'view', String(pull), '--json', 'createdAt', '--jq', '.createdAt']).trim();
+  const opened = sh(ctx, [
+    'gh',
+    'pr',
+    'view',
+    String(pull),
+    '--json',
+    'createdAt',
+    '--jq',
+    '.createdAt',
+  ]).trim();
   if (!opened) throw new Error(`pull request #${pull} has no creation time`);
   const raw = sh(ctx, [
-    'gh', 'issue', 'view', String(issue), '--json', 'comments', '--jq',
+    'gh',
+    'issue',
+    'view',
+    String(issue),
+    '--json',
+    'comments',
+    '--jq',
     `[.comments[] | select(.author.login == "${ctx.botLogin}") | select(.createdAt > "${opened}") | select(.body | test("dead-letter queue|parked|Parked"))] | last | .body // ""`,
   ]);
   return raw.trim() || null;
@@ -961,7 +1308,10 @@ function lastObjection(issue: number, pull: number): string | null {
  * lanes wait for a person. A trunk's leaves are worked in the order its newest carving record
  * says, grouped where the trunk's newest leaf would have sat; the rest stays newest-first.
  */
-function selectCandidates(placement: Placement, { quiet = false }: { quiet?: boolean } = {}): Issue[] {
+function selectCandidates(
+  placement: Placement,
+  { quiet = false }: { quiet?: boolean } = {},
+): Issue[] {
   const io = trackerIo(ctx);
   const orderIn = new Map<number, Map<number, number>>();
   const exclude = (issue: Issue, rule: string): false => {
@@ -972,7 +1322,8 @@ function selectCandidates(placement: Placement, { quiet = false }: { quiet?: boo
   const kept = [...placement.values()]
     .filter(({ lane, why, issue }) => {
       if (lane !== 'B1') return ONLY ? exclude(issue, `it is in ${lane} (${why})`) : false;
-      if (reviewCount(issue.labels) >= CONFIG.maxReviewRounds) return exclude(issue, 'its review budget is spent');
+      if (reviewCount(issue.labels) >= CONFIG.maxReviewRounds)
+        return exclude(issue, 'its review budget is spent');
       // Ancestors and blockers need the thread: a pause above, an edge on the tracker or in a record.
       if (issue.parent || (issue.blockedBy?.nodes.length ?? 0) > 0) {
         const tree = threadOf(issue.number);
@@ -982,7 +1333,8 @@ function selectCandidates(placement: Placement, { quiet = false }: { quiet?: boo
         const trunk = tree.ancestors[0];
         if (trunk?.record) {
           const orders = orderIn.get(trunk.number) ?? new Map<number, number>();
-          for (const child of trunk.record.children) if (child.number !== null) orders.set(child.number, child.order);
+          for (const child of trunk.record.children)
+            if (child.number !== null) orders.set(child.number, child.order);
           orderIn.set(trunk.number, orders);
         }
       }
@@ -1010,7 +1362,11 @@ function selectCandidates(placement: Placement, { quiet = false }: { quiet?: boo
     const orders = orderIn.get(parent) ?? new Map<number, number>();
     const group = newestFirst
       .filter((i) => i.parent?.number === parent)
-      .sort((a, b) => (orders.get(a.number) ?? Number.POSITIVE_INFINITY) - (orders.get(b.number) ?? Number.POSITIVE_INFINITY) || a.number - b.number);
+      .sort(
+        (a, b) =>
+          (orders.get(a.number) ?? Number.POSITIVE_INFINITY) -
+            (orders.get(b.number) ?? Number.POSITIVE_INFINITY) || a.number - b.number,
+      );
     for (const member of group) {
       out.push(member);
       emitted.add(member.number);
@@ -1028,7 +1384,9 @@ function threadOf(issue: number): ReturnType<typeof readTree> | null {
     return readTree(ctx, issue, trackerIo(ctx));
   } catch (error) {
     if (error instanceof RunStopping || isStopping()) throw error;
-    log(`  #${issue} could not read its thread (${(error as Error).message.split('\n')[0]}); skipped this pass`);
+    log(
+      `  #${issue} could not read its thread (${(error as Error).message.split('\n')[0]}); skipped this pass`,
+    );
     return null;
   }
 }
@@ -1041,7 +1399,17 @@ function threadOf(issue: number): ReturnType<typeof readTree> | null {
  * receipt reading "1,234 packages" claim issue 1234 and silently drop it from selection.
  */
 function openPullRequestIssueRefs(): number[] {
-  const raw = sh(ctx, ['gh', 'pr', 'list', '--state', 'open', '--limit', '5000', '--json', 'body,title,headRefName']);
+  const raw = sh(ctx, [
+    'gh',
+    'pr',
+    'list',
+    '--state',
+    'open',
+    '--limit',
+    '5000',
+    '--json',
+    'body,title,headRefName',
+  ]);
   return issueRefs(JSON.parse(raw), 'owning');
 }
 
@@ -1058,7 +1426,17 @@ const SHIPPED_CALLBACKS = join(HERE, 'callbacks');
 function placeSizeCallbacks(): string {
   const dir = resolveCallbacksDir(ctx, CONFIG.callbacksDir);
   const template = readFileSync(join(SHIPPED_CALLBACKS, 'on-size-over-ceiling'), 'utf8');
-  renderSizeCallbacks(dir, template, { repoRoot: REPO_ROOT, carveDir: join(HERE, '..', 'carve-github-issue'), maxPoints: MAX_POINTS }, log, DRY_RUN);
+  renderSizeCallbacks(
+    dir,
+    template,
+    {
+      repoRoot: REPO_ROOT,
+      carveDir: join(HERE, '..', 'carve-github-issue'),
+      maxPoints: MAX_POINTS,
+    },
+    log,
+    DRY_RUN,
+  );
   return dir;
 }
 
@@ -1067,7 +1445,13 @@ function placeSizeCallbacks(): string {
  * `skip` leaves out issues already appraised this run, and `limit` is what is left of the run's
  * appraisal budget. Returns the issues it appraised, so a later pass in the same run does not repeat them.
  */
-async function sizeTheWindow(placement: Placement, { skip = () => false, limit = APPRAISE_LIMIT }: { skip?: (issue: Issue) => boolean; limit?: number } = {}): Promise<number[]> {
+async function sizeTheWindow(
+  placement: Placement,
+  {
+    skip = () => false,
+    limit = APPRAISE_LIMIT,
+  }: { skip?: (issue: Issue) => boolean; limit?: number } = {},
+): Promise<number[]> {
   // Appraisers judge "already in the base" against the fetched base ref, not the main checkout's
   // working state, which may be stale, dirty, or on another branch; give them a fresh ref.
   if (!DRY_RUN) sh(ctx, ['git', 'fetch', REMOTE, BASE]);
@@ -1075,8 +1459,13 @@ async function sizeTheWindow(placement: Placement, { skip = () => false, limit =
   log(`size callbacks in ${callbacksDir}`);
   // The appraisers' queue is the inbox lane; the appraise skill's own filter runs over it too, so
   // its contract (the window, the holds, the trunks) is honoured by the same code its command uses.
-  const inbox = [...placement.values()].filter(({ lane, issue }) => lane === 'A1' && !skip(issue)).map(({ issue }) => issue);
-  const toAppraise = selectForAppraisal(inbox, CONFIG, { allAges: ONLY !== null }).slice(0, Math.max(0, limit));
+  const inbox = [...placement.values()]
+    .filter(({ lane, issue }) => lane === 'A1' && !skip(issue))
+    .map(({ issue }) => issue);
+  const toAppraise = selectForAppraisal(inbox, CONFIG, { allAges: ONLY !== null }).slice(
+    0,
+    Math.max(0, limit),
+  );
   if (toAppraise.length === 0) {
     log('nothing to appraise; the window is fully sized');
   } else {
@@ -1102,11 +1491,29 @@ async function sizeTheWindow(placement: Placement, { skip = () => false, limit =
           // A lane that threw is a failed appraisal: counted, a dead letter at the cap, and the
           // card says which. Never left saying Appraising, and never an uncounted retry.
           try {
-            const counted = recordAppraisalThrow(ctx, issue, CONFIG.maxAppraiseAttempts, error as Error, (m) => log(`#${issue.number}  ${m}`));
-            place(issue.number, issue.title, counted.deadLetter ? 'Q1' : 'A1', counted.reason.slice(0, 120));
+            const counted = recordAppraisalThrow(
+              ctx,
+              issue,
+              CONFIG.maxAppraiseAttempts,
+              error as Error,
+              (m) => log(`#${issue.number}  ${m}`),
+            );
+            place(
+              issue.number,
+              issue.title,
+              counted.deadLetter ? 'Q1' : 'A1',
+              counted.reason.slice(0, 120),
+            );
           } catch (second) {
-            log(`#${issue.number}  could not record the failed appraisal: ${(second as Error).message.split('\n')[0]}`);
-            place(issue.number, issue.title, 'A1', `appraiser threw: ${(error as Error).message}`.slice(0, 120));
+            log(
+              `#${issue.number}  could not record the failed appraisal: ${(second as Error).message.split('\n')[0]}`,
+            );
+            place(
+              issue.number,
+              issue.title,
+              'A1',
+              `appraiser threw: ${(error as Error).message}`.slice(0, 120),
+            );
           }
           throw error;
         }
@@ -1115,8 +1522,18 @@ async function sizeTheWindow(placement: Placement, { skip = () => false, limit =
         // A callback is another driver: the knife, usually, which carves, hands off, or fails, and
         // writes what it did to the tracker. Nothing here can name the lane that left behind, so
         // the tracker is asked, as for any other issue that changed under this appraisal.
-        if (outcome.changed || outcome.callback?.executable !== undefined || (outcome.verdict === 'failed' && !outcome.retry && !outcome.deadLetter)) {
-          placeFromTracker(issue.number, issue.title, outcome.callback?.executable ? `${outcome.reason}; ${outcome.callback.name} ran` : outcome.reason);
+        if (
+          outcome.changed ||
+          outcome.callback?.executable !== undefined ||
+          (outcome.verdict === 'failed' && !outcome.retry && !outcome.deadLetter)
+        ) {
+          placeFromTracker(
+            issue.number,
+            issue.title,
+            outcome.callback?.executable
+              ? `${outcome.reason}; ${outcome.callback.name} ran`
+              : outcome.reason,
+          );
           return;
         }
         // `retry` means nothing changed on the issue and the next run tries again; the card
@@ -1135,15 +1552,15 @@ async function sizeTheWindow(placement: Placement, { skip = () => false, limit =
           ? 'Q1'
           : outcome.retry || outcome.panel === 'proceed'
             ? 'A1'
-          : outcome.verdict === 'valid'
-            ? (outcome.points ?? 0) > MAX_POINTS
-              ? 'C1'
-              : 'B1'
-            : outcome.close === 'confirmed' || outcome.close === 'skipped'
-              ? 'T2'
-              : outcome.verdict === 'needs-decision'
-                ? 'H1'
-                : 'H2';
+            : outcome.verdict === 'valid'
+              ? (outcome.points ?? 0) > MAX_POINTS
+                ? 'C1'
+                : 'B1'
+              : outcome.close === 'confirmed' || outcome.close === 'skipped'
+                ? 'T2'
+                : outcome.verdict === 'needs-decision'
+                  ? 'H1'
+                  : 'H2';
         place(issue.number, issue.title, lane, note.slice(0, 120));
       },
       (issue) => `#${issue.number}`,
@@ -1192,7 +1609,9 @@ async function main(): Promise<void> {
   teeConsole(join(RUN_DIR, 'driver.log'));
   step(`${PROJECT.name} burn-down-github-issues`);
   log(`run pid ${process.pid} started ${new Date().toISOString()}`);
-  log(`base ${BASE} | last ${CONFIG.ageDays} days | up to ${MAX_POINTS} points | merge: ${CONFIG.autoMerge}`);
+  log(
+    `base ${BASE} | last ${CONFIG.ageDays} days | up to ${MAX_POINTS} points | merge: ${CONFIG.autoMerge}`,
+  );
   // Every checking pair the stages refuse issue by issue was refused when the seats resolved.
   log(`seats: ${SEATING.picks.join(' | ')}`);
   if (DRY_RUN) {
@@ -1214,7 +1633,7 @@ async function main(): Promise<void> {
   // lock: a second run never walks the same floor at the same time.
   const finish = async () => {
     if (FLOOR) {
-      step('Walking the floor until this run\'s merges are verified');
+      step("Walking the floor until this run's merges are verified");
       await FLOOR.drain('run');
     }
     step('done');
@@ -1224,7 +1643,10 @@ async function main(): Promise<void> {
     releaseLock();
   };
   const stopPulse = startPulse(PULSE_MINUTES);
-  if (!SILENT) log(`operator board: a line per issue on every change, the whole board every ${PULSE_MINUTES} minute(s); --silent turns it off`);
+  if (!SILENT)
+    log(
+      `operator board: a line per issue on every change, the whole board every ${PULSE_MINUTES} minute(s); --silent turns it off`,
+    );
   process.on('exit', () => {
     stopPulse();
     FLOOR?.stop();
@@ -1265,7 +1687,11 @@ async function main(): Promise<void> {
     // An age that cannot be read is not an old one; that card waits for the next run.
     const panelStaleMs = 3 * agentCapMs(ctx, 'panelist') + 15 * 60_000;
     for (const issue of allIssues()) {
-      if ((ONLY && !ONLY.has(issue.number)) || !issue.labels.some((label) => label.name === DELIBERATING_LABEL)) continue;
+      if (
+        (ONLY && !ONLY.has(issue.number)) ||
+        !issue.labels.some((label) => label.name === DELIBERATING_LABEL)
+      )
+        continue;
       const since = deliberatingSince(ctx, issue.number);
       if (since === null || Date.now() - since < panelStaleMs) continue;
       log(`  #${issue.number}  its decision review was interrupted; held for a person`);
@@ -1277,14 +1703,14 @@ async function main(): Promise<void> {
     // it first also moves the base before fresh lanes cut their branches from it. Re-read the
     // issues rather than reusing the repair pass's snapshot; the repair may have moved labels.
     // `--only` bounds resumption too: a run restricted to #12 must not land a stranded #34.
-    const stranded = findStranded(ctx, allIssues().filter((issue) => !ONLY || ONLY.has(issue.number)), CONFIG.skipLabels);
-    for (const entry of stranded) place(entry.issue.number, entry.issue.title, 'E1', `resumed PR #${entry.result.pr}`);
-    await resumeStranded(
+    const stranded = findStranded(
       ctx,
-      stranded,
-      CONFIG.concurrency,
-      MAX_POINTS,
+      allIssues().filter((issue) => !ONLY || ONLY.has(issue.number)),
+      CONFIG.skipLabels,
     );
+    for (const entry of stranded)
+      place(entry.issue.number, entry.issue.title, 'E1', `resumed PR #${entry.result.pr}`);
+    await resumeStranded(ctx, stranded, CONFIG.concurrency, MAX_POINTS);
   }
 
   // The sweep: finish what a crash left announced, repair torn claims and pauses, and hand the
@@ -1318,7 +1744,8 @@ async function main(): Promise<void> {
       SKIP_APPRAISAL_THIS_RUN = true;
     }
     try {
-      if (!SKIP_APPRAISAL_THIS_RUN) for (const n of await sizeTheWindow(placement)) ADMISSION.appraised.add(n);
+      if (!SKIP_APPRAISAL_THIS_RUN)
+        for (const n of await sizeTheWindow(placement)) ADMISSION.appraised.add(n);
     } finally {
       releaseAppraisal();
     }
@@ -1331,35 +1758,42 @@ async function main(): Promise<void> {
   // which also moves the base before fresh lanes are cut from it.
   const stranded = DRY_RUN ? [] : selectResumable(placement);
   const resumable = stranded.slice(0, LIMIT);
-  for (const { issue, pull } of stranded.slice(LIMIT)) log(`  #${issue.number} not resumed: over this run's limit of ${LIMIT} (PR #${pull.number}; --limit raises it)`);
+  for (const { issue, pull } of stranded.slice(LIMIT))
+    log(
+      `  #${issue.number} not resumed: over this run's limit of ${LIMIT} (PR #${pull.number}; --limit raises it)`,
+    );
   const ready = selectCandidates(placement);
   const room = Math.max(0, LIMIT - resumable.length);
   const candidates = ready.slice(0, room);
   // An issue left out by the limit is Ready, not held: say so, or it reads as silently skipped.
-  for (const issue of ready.slice(room)) log(`  #${issue.number} not selected: over this run's limit of ${LIMIT} (--limit raises it)`);
+  for (const issue of ready.slice(room))
+    log(`  #${issue.number} not selected: over this run's limit of ${LIMIT} (--limit raises it)`);
   if (resumable.length > 0) {
     step(`Resuming ${resumable.length} pull request(s) with no driver`);
     log(resumable.map((r) => `#${r.issue.number} (PR #${r.pull.number})`).join(', '));
-    await pool(
-      resumable,
-      CONFIG.concurrency,
-      resumePull,
-      ({ issue }) => `#${issue.number}`,
-    );
+    await pool(resumable, CONFIG.concurrency, resumePull, ({ issue }) => `#${issue.number}`);
   }
   // Recorded before any lane runs, so the refill neither repeats this batch nor leaves it out of `--limit`.
-  ADMISSION.start([...resumable.map(({ issue }) => issue.number), ...candidates.map((issue) => issue.number)]);
+  ADMISSION.start([
+    ...resumable.map(({ issue }) => issue.number),
+    ...candidates.map((issue) => issue.number),
+  ]);
   // Nothing Ready yet can still mean work this run made: children the knife carved during the sizing
   // above (unsized, so the placement after it left them in the Inbox), or a dependent a resumed merge
   // freed. Ask the refill once before calling the run idle.
   const first = candidates.length > 0 ? candidates : await ADMISSION.admit();
   if (first.length === 0) {
-    if (resumable.length === 0) log('nothing in Ready; the backlog by lane above says where the window is (widen CONFIG.ageDays, raise --max-points, or clear a hold)');
+    if (resumable.length === 0)
+      log(
+        'nothing in Ready; the backlog by lane above says where the window is (widen CONFIG.ageDays, raise --max-points, or clear a hold)',
+      );
     await finish();
     return;
   }
 
-  step(`Working ${first.length} issue(s), ${Math.min(CONFIG.concurrency, first.length)} at a time; more join as lanes settle`);
+  step(
+    `Working ${first.length} issue(s), ${Math.min(CONFIG.concurrency, first.length)} at a time; more join as lanes settle`,
+  );
   log(first.map((i) => `#${i.number}`).join(', '));
   await refillingPool(
     first,
@@ -1368,9 +1802,15 @@ async function main(): Promise<void> {
       await waitForGo(`#${issue.number}`);
       // The pipeline places the card at every seam from Coding on; the two ways it can decline to
       // start are placed here, since no lane of its own ever saw the issue.
-      const result = await fixIssue(ctx, issue, { maxPoints: MAX_POINTS, ceiling: MAX_POINTS, confirmer: SEATS.confirmer });
-      if (result.outcome === 'busy') place(issue.number, issue.title, 'W3', result.reason.slice(0, 120));
-      if (result.outcome === 'left-alone') log(`#${issue.number}  card left where the facts put it: ${result.reason}`);
+      const result = await fixIssue(ctx, issue, {
+        maxPoints: MAX_POINTS,
+        ceiling: MAX_POINTS,
+        confirmer: SEATS.confirmer,
+      });
+      if (result.outcome === 'busy')
+        place(issue.number, issue.title, 'W3', result.reason.slice(0, 120));
+      if (result.outcome === 'left-alone')
+        log(`#${issue.number}  card left where the facts put it: ${result.reason}`);
     },
     ADMISSION.admit,
     (issue) => `#${issue.number}`,
@@ -1382,7 +1822,9 @@ async function main(): Promise<void> {
 /** `--floor <mode>`: the floor alone, under the instance lock, so it never races a running loop. */
 async function walkTheFloorOnly(mode: (typeof FLOOR_MODES)[number]): Promise<number> {
   if (!FLOOR) {
-    log('--floor needs a floor block in burn-down-github-issues.config.ts; see references/floor.md');
+    log(
+      '--floor needs a floor block in burn-down-github-issues.config.ts; see references/floor.md',
+    );
     return 2;
   }
   step(`${PROJECT.name} floor: ${mode}`);

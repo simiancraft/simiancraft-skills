@@ -15,7 +15,8 @@ describe('cleanup never runs under live work', () => {
     it(`${name} awaits every pipeline call it returns from inside its try`, () => {
       const body = flat(bodyOf(name));
       expect(body).toContain(flat('} finally {'));
-      const unawaited = body.match(/\breturn (workIssue|reviewAndLand|redriveIssue|fixIssue)\(/g) ?? [];
+      const unawaited =
+        body.match(/\breturn (workIssue|reviewAndLand|redriveIssue|fixIssue)\(/g) ?? [];
       expect(unawaited).toEqual([]);
     });
 
@@ -37,11 +38,15 @@ describe('a person landing past the merge boundary', () => {
   const pipeline = flat(source);
   const fix = flat(readFileSync(join(import.meta.dir, '..', 'fix.ts'), 'utf8'));
   it('routes the boundary through boundaryWaived (tested in land.test.ts) and records the waiver', () => {
-    expect(pipeline).toContain(flat('!mergeAllowed(ctx, effective) && boundaryWaived(ctx.landPastBoundary, issue.number, effective)'));
+    expect(pipeline).toContain(
+      flat(
+        '!mergeAllowed(ctx, effective) && boundaryWaived(ctx.landPastBoundary, issue.number, effective)',
+      ),
+    );
     expect(pipeline).toContain(flat('note the boundary waiver on PR'));
   });
   it('re-proves and re-reviews rather than sending the work back to a coder', () => {
-    expect(fix).toContain(flat("landPastBoundary: LAND ? ISSUE_NUMBER : undefined"));
+    expect(fix).toContain(flat('landPastBoundary: LAND ? ISSUE_NUMBER : undefined'));
     expect(fix).toContain(flat('LAND ? null : OBJECTION'));
   });
 });

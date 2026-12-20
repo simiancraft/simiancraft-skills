@@ -20,10 +20,22 @@ import { readResult, renderPrompt, runAgent } from '../../../fix-github-issue/li
 import { runCallback, runCallbackPrompt } from '../../../fix-github-issue/lib/callbacks.ts';
 import type { Context } from '../../../fix-github-issue/lib/context.ts';
 import type { Seat } from '../../../fix-github-issue/lib/engines.ts';
-import { isStopping, RunStopping, sh, stoppableSleep } from '../../../fix-github-issue/lib/shell.ts';
+import {
+  isStopping,
+  RunStopping,
+  sh,
+  stoppableSleep,
+} from '../../../fix-github-issue/lib/shell.ts';
 import { matchesPath } from '../../../fix-github-issue/lib/staleness.ts';
 import { type Line, renderReadout } from '../../../emoji-readout/lib/readout.ts';
-import { DRIVER_SKILLS, type FloorConfig, type FloorState, inQuietWindow, nextWalkMinutes, type Walk } from './config.ts';
+import {
+  DRIVER_SKILLS,
+  type FloorConfig,
+  type FloorState,
+  inQuietWindow,
+  nextWalkMinutes,
+  type Walk,
+} from './config.ts';
 import { handleIncident, mergedSince, openIncidentFor } from './incident.ts';
 import {
   AGENT_RUNGS,
@@ -46,7 +58,15 @@ import { classify, deployedRevision, describe, probe } from './probe.ts';
 const VERDICT_FILE = 'walk-verdict.json';
 
 /** A merge, as the pipeline's afterMerge hook reports it. */
-export type MergeEvent = { issue: number; title: string; pr: number; sha: string; mergedAt: string; paths: string[]; unseenBase?: string };
+export type MergeEvent = {
+  issue: number;
+  title: string;
+  pr: number;
+  sha: string;
+  mergedAt: string;
+  paths: string[];
+  unseenBase?: string;
+};
 
 export type WalkResult = {
   at: string;
@@ -81,7 +101,15 @@ export type FloorOptions = {
   print?: (readout: string) => void;
 };
 
-type AgentVerdictFile = { entries: Array<{ itemId: string; rung: string; verdict: string; reason: string; evidence?: string }> };
+type AgentVerdictFile = {
+  entries: Array<{
+    itemId: string;
+    rung: string;
+    verdict: string;
+    reason: string;
+    evidence?: string;
+  }>;
+};
 
 /** The reason the floor writes when it pauses the line; a pause without this prefix is a person's. */
 export const FLOOR_PAUSE = 'floor:';
@@ -109,9 +137,16 @@ export class Floor {
 
   constructor(options: FloorOptions) {
     this.o = options;
-    this.env = { ...options.config.environment, ...(options.baseUrl ? { baseUrl: options.baseUrl } : {}) };
+    this.env = {
+      ...options.config.environment,
+      ...(options.baseUrl ? { baseUrl: options.baseUrl } : {}),
+    };
     this.rehearsal = options.ctx.dryRun || options.baseUrl !== undefined;
-    this.checkout = resolve(options.ctx.repoRoot, options.ctx.project.worktreeRoot, 'floor-checkout');
+    this.checkout = resolve(
+      options.ctx.repoRoot,
+      options.ctx.project.worktreeRoot,
+      'floor-checkout',
+    );
   }
 
   /** Merge-up: one list item per merge, so the next walk checks what landed. */
@@ -122,8 +157,17 @@ export class Floor {
       addedAt: new Date().toISOString(),
       source: 'burndown',
       // A merge that landed across a commit nobody checked it against is the first suspect.
-      text: event.unseenBase ? `${event.title} (landed on unseen base ${event.unseenBase.slice(0, 10)})` : event.title,
-      ref: { issue: event.issue, pullRequest: event.pr, sha: event.sha, mergedAt: event.mergedAt, paths: event.paths, unseenBase: event.unseenBase },
+      text: event.unseenBase
+        ? `${event.title} (landed on unseen base ${event.unseenBase.slice(0, 10)})`
+        : event.title,
+      ref: {
+        issue: event.issue,
+        pullRequest: event.pr,
+        sha: event.sha,
+        mergedAt: event.mergedAt,
+        paths: event.paths,
+        unseenBase: event.unseenBase,
+      },
     });
   }
 
@@ -141,7 +185,9 @@ export class Floor {
 
   /** Items still owed a terminal verdict, less those a person owns: this run's, or every one. */
   owed(scope: 'run' | 'all' = 'all'): ListItem[] {
-    return pending(readList(this.o.dir), readLedger(this.o.dir)).filter((item) => !this.withAPerson.has(item.id) && (scope === 'all' || this.mine.has(item.id)));
+    return pending(readList(this.o.dir), readLedger(this.o.dir)).filter(
+      (item) => !this.withAPerson.has(item.id) && (scope === 'all' || this.mine.has(item.id)),
+    );
   }
 
   /**
@@ -159,13 +205,17 @@ export class Floor {
     for (;;) {
       if (this.halted() || this.owed(scope).length === 0) break;
       if (Date.now() >= deadline) {
-        this.o.log(`floor: ${this.owed(scope).length} item(s) still pending after ${this.o.config.drainMinutes} minute(s); stopping. Finish them with loop.ts --floor drain`);
+        this.o.log(
+          `floor: ${this.owed(scope).length} item(s) still pending after ${this.o.config.drainMinutes} minute(s); stopping. Finish them with loop.ts --floor drain`,
+        );
         return;
       }
       await this.walkOnce();
       if (this.halted() || this.owed(scope).length === 0) break;
       const wait = Math.min(deadline - Date.now(), this.nextMinutes() * 60_000);
-      this.o.log(`floor: draining; ${this.owed(scope).length} item(s) pending, next walk in ${Math.max(1, Math.ceil(wait / 60_000))} minute(s)`);
+      this.o.log(
+        `floor: draining; ${this.owed(scope).length} item(s) pending, next walk in ${Math.max(1, Math.ceil(wait / 60_000))} minute(s)`,
+      );
       try {
         if (wait > 0) await stoppableSleep(wait);
       } catch {
@@ -173,7 +223,8 @@ export class Floor {
       }
     }
     if (this.owed(scope).length > 0) return;
-    if (this.withAPerson.size > 0) this.o.log(`floor: clear but for ${[...this.withAPerson].join(', ')}, which a person owns`);
+    if (this.withAPerson.size > 0)
+      this.o.log(`floor: clear but for ${[...this.withAPerson].join(', ')}, which a person owns`);
     else this.o.log('floor: clear; every merge is verified');
   }
 
@@ -182,7 +233,8 @@ export class Floor {
     if (!this.current) {
       this.current = this.walk(options)
         .catch((error) => {
-          if (!(error instanceof RunStopping)) this.o.log(`floor: walk threw: ${(error as Error).message}`);
+          if (!(error instanceof RunStopping))
+            this.o.log(`floor: walk threw: ${(error as Error).message}`);
           return null;
         })
         .finally(() => {
@@ -202,7 +254,12 @@ export class Floor {
   }
 
   private nextMinutes(): number {
-    const state: FloorState = { pending: this.owed().length, wrong: this.lastWrong, paused: this.paused(), draining: this.draining };
+    const state: FloorState = {
+      pending: this.owed().length,
+      wrong: this.lastWrong,
+      paused: this.paused(),
+      draining: this.draining,
+    };
     return nextWalkMinutes(this.o.config.every, state);
   }
 
@@ -234,7 +291,9 @@ export class Floor {
 
   /** Items whose newest entry says the environment is wrong, liveness included; quiet-window ones aside. */
   private wrongNow(): LedgerEntry[] {
-    return [...latestByItem(readLedger(this.o.dir)).values()].filter((entry) => REPAIR.has(entry.verdict) && !entry.quiet);
+    return [...latestByItem(readLedger(this.o.dir)).values()].filter(
+      (entry) => REPAIR.has(entry.verdict) && !entry.quiet,
+    );
   }
 
   /** Pauses for the floor, unless a person already paused the line: their reason stands. */
@@ -242,8 +301,13 @@ export class Floor {
     if (this.rehearsal) return;
     const lines = this.switchLines();
     if (this.paused() && !lines[1]?.startsWith(FLOOR_PAUSE)) return;
-    const reason = this.wrongNow().map((e) => `${e.itemId} is ${e.verdict}`).join('; ');
-    writeFileSync(this.o.switchFile, `pause\n${FLOOR_PAUSE} ${reason}; see the ledger on the floor\n`);
+    const reason = this.wrongNow()
+      .map((e) => `${e.itemId} is ${e.verdict}`)
+      .join('; ');
+    writeFileSync(
+      this.o.switchFile,
+      `pause\n${FLOOR_PAUSE} ${reason}; see the ledger on the floor\n`,
+    );
     this.o.log(`floor: line paused (${reason})`);
   }
 
@@ -262,7 +326,9 @@ export class Floor {
   private record(entry: LedgerEntry, entries: LedgerEntry[]): void {
     entries.push(entry);
     if (this.rehearsal) {
-      this.o.log(`floor: rehearsal  would record ${entry.itemId}: ${entry.verdict} by ${entry.rung}`);
+      this.o.log(
+        `floor: rehearsal  would record ${entry.itemId}: ${entry.verdict} by ${entry.rung}`,
+      );
       return;
     }
     appendEntry(this.o.dir, entry);
@@ -298,7 +364,11 @@ export class Floor {
       verdict: result.up ? 'intact' : 'down',
       reason: describe(result),
       // Expected only when it began inside the window: an outage already paused stays a handled one.
-      ...(quiet && !result.up && !(before.get(LIVENESS_ITEM)?.verdict === 'down' && !before.get(LIVENESS_ITEM)?.quiet) ? { quiet: true as const } : {}),
+      ...(quiet &&
+      !result.up &&
+      !(before.get(LIVENESS_ITEM)?.verdict === 'down' && !before.get(LIVENESS_ITEM)?.quiet)
+        ? { quiet: true as const }
+        : {}),
     };
     this.record(live, entries);
     const health = `${result.up ? 'up' : 'down'}: ${live.reason}; deployed ${deployed?.slice(0, 10) ?? 'revision unknown'}${quiet ? '; inside a quiet window' : ''}`;
@@ -309,7 +379,13 @@ export class Floor {
       if (this.o.config.forge && !this.rehearsal) this.fromForge(items);
       // 2. Classify. Pending verdicts need no agent; one is recorded only when it changes.
       for (const item of pending([...items.values()], readLedger(this.o.dir))) {
-        const state = classify({ deployed, sha: item.ref?.sha, mergedAt: item.ref?.mergedAt, graceMinutes: this.env.graceMinutes, repoRoot: ctx.repoRoot });
+        const state = classify({
+          deployed,
+          sha: item.ref?.sha,
+          mergedAt: item.ref?.mergedAt,
+          graceMinutes: this.env.graceMinutes,
+          repoRoot: ctx.repoRoot,
+        });
         if (!state) {
           walkable.push(item);
           continue;
@@ -322,7 +398,10 @@ export class Floor {
             deployedRevision: deployed ?? undefined,
             rung: 'classify',
             verdict: state,
-            reason: state === 'not-yet-deployed' ? `merge ${item.ref?.sha?.slice(0, 12)} is not an ancestor of the deployed revision` : `no revision signal and inside the ${this.env.graceMinutes}-minute grace window`,
+            reason:
+              state === 'not-yet-deployed'
+                ? `merge ${item.ref?.sha?.slice(0, 12)} is not an ancestor of the deployed revision`
+                : `no revision signal and inside the ${this.env.graceMinutes}-minute grace window`,
           },
           entries,
         );
@@ -363,11 +442,20 @@ export class Floor {
           if (!turned.includes(entry) && this.incidentOpen(entry.itemId)) continue;
           // A fix that merged but has not deployed yet is not a failed fix: wait for its walk.
           const fix = this.fixedBy.get(entry.itemId);
-          if (fix !== undefined && pending([...items.values()], readLedger(this.o.dir)).some((item) => item.ref?.issue === fix)) {
+          if (
+            fix !== undefined &&
+            pending([...items.values()], readLedger(this.o.dir)).some(
+              (item) => item.ref?.issue === fix,
+            )
+          ) {
             notes.push(`${entry.itemId}: waiting for incident #${fix}'s fix to deploy`);
             continue;
           }
-          const incident = await this.repair(entry, deployed, items.get(entry.itemId)?.ref?.mergedAt);
+          const incident = await this.repair(
+            entry,
+            deployed,
+            items.get(entry.itemId)?.ref?.mergedAt,
+          );
           if (incident?.outcome === 'merged') this.fixedBy.set(entry.itemId, incident.issue);
           if (incident) incidents.push({ itemId: entry.itemId, ...incident });
           const item = items.get(entry.itemId);
@@ -385,8 +473,18 @@ export class Floor {
 
     const stillPending = pending([...items.values()], readLedger(this.o.dir)).length;
     const readout = this.readout(entries, items, incidents, health, notes, stillPending);
-    const news = entries.some((e) => e.itemId !== LIVENESS_ITEM) || before.get(LIVENESS_ITEM)?.verdict !== live.verdict || notes.length > 0;
-    const walked: WalkResult = { at, entries, wrong: this.lastWrong, pending: stillPending, incidents, readout };
+    const news =
+      entries.some((e) => e.itemId !== LIVENESS_ITEM) ||
+      before.get(LIVENESS_ITEM)?.verdict !== live.verdict ||
+      notes.length > 0;
+    const walked: WalkResult = {
+      at,
+      entries,
+      wrong: this.lastWrong,
+      pending: stillPending,
+      incidents,
+      readout,
+    };
     if (news) {
       if (this.o.print) this.o.print(readout);
       else for (const line of readout.split('\n')) log(line);
@@ -402,12 +500,28 @@ export class Floor {
    * otherwise fall behind it and never be read.
    */
   private fromForge(items: Map<string, ListItem>): void {
-    const newest = [...items.values()].filter((item) => item.source === 'forge').map((item) => item.ref?.mergedAt).filter((at): at is string => !!at).sort().at(-1);
+    const newest = [...items.values()]
+      .filter((item) => item.source === 'forge')
+      .map((item) => item.ref?.mergedAt)
+      .filter((at): at is string => !!at)
+      .sort()
+      .at(-1);
     try {
       for (const pr of mergedSince(this.o.ctx, newest ?? this.openedAt).reverse()) {
         const id = `pull-request:${pr.number}`;
         if (items.has(id) || !pr.mergeCommit) continue;
-        const item: ListItem = { id, addedAt: new Date().toISOString(), source: 'forge', text: pr.title, ref: { pullRequest: pr.number, sha: pr.mergeCommit, mergedAt: pr.mergedAt, paths: pr.paths } };
+        const item: ListItem = {
+          id,
+          addedAt: new Date().toISOString(),
+          source: 'forge',
+          text: pr.title,
+          ref: {
+            pullRequest: pr.number,
+            sha: pr.mergeCommit,
+            mergedAt: pr.mergedAt,
+            paths: pr.paths,
+          },
+        };
         appendItem(this.o.dir, item);
         items.set(id, item);
       }
@@ -418,7 +532,9 @@ export class Floor {
 
   private walksFor(item: ListItem): Walk[] {
     const paths = item.ref?.paths ?? [];
-    return this.o.config.walks.filter((walk) => paths.some((file) => walk.paths.some((pattern) => matchesPath(file, pattern))));
+    return this.o.config.walks.filter((walk) =>
+      paths.some((file) => walk.paths.some((pattern) => matchesPath(file, pattern))),
+    );
   }
 
   private makeCheckout(revision: string): void {
@@ -436,14 +552,21 @@ export class Floor {
     }
   }
 
-  private async walkItems(walkable: ListItem[], deployed: string | null, entries: LedgerEntry[], notes: string[]): Promise<void> {
+  private async walkItems(
+    walkable: ListItem[],
+    deployed: string | null,
+    entries: LedgerEntry[],
+    notes: string[],
+  ): Promise<void> {
     const { ctx, log } = this.o;
     const env = this.env;
     this.makeCheckout(deployed ?? `${ctx.project.remote}/${ctx.project.baseBranch}`);
     try {
       const login = env.login
         ? `sign in at ${env.login.url} with the user in \`$${env.login.userEnv}\` and the password in \`$${env.login.passwordEnv}\` (environment variables; never write their values anywhere).${
-            env.login.restrictedUserEnv ? ` A restricted account is in \`$${env.login.restrictedUserEnv}\` / \`$${env.login.restrictedPasswordEnv}\`, for checks that something is refused.` : ''
+            env.login.restrictedUserEnv
+              ? ` A restricted account is in \`$${env.login.restrictedUserEnv}\` / \`$${env.login.restrictedPasswordEnv}\`, for checks that something is refused.`
+              : ''
           }`
         : 'no login is configured; walk what is reachable without one';
       const prompt = renderPrompt(ctx, 'walk.md', {
@@ -452,17 +575,27 @@ export class Floor {
         BASE_URL: env.baseUrl,
         DEPLOYED_REVISION: deployed ?? 'unknown',
         LOGIN: login,
-        SAFE_ENDPOINTS: env.safeEndpoints.length > 0 ? env.safeEndpoints.map((p) => `\`${p}\``).join(', ') : 'none',
+        SAFE_ENDPOINTS:
+          env.safeEndpoints.length > 0
+            ? env.safeEndpoints.map((p) => `\`${p}\``).join(', ')
+            : 'none',
         CHECKOUT: this.checkout,
         EVIDENCE_DIR: evidenceDir(this.o.dir),
-        WALKS: this.o.config.walks.length === 0 ? '(none configured)' : this.o.config.walks.map((w) => `- **${w.name}** (paths: ${w.paths.join(', ')}): ${w.steps}`).join('\n'),
+        WALKS:
+          this.o.config.walks.length === 0
+            ? '(none configured)'
+            : this.o.config.walks
+                .map((w) => `- **${w.name}** (paths: ${w.paths.join(', ')}): ${w.steps}`)
+                .join('\n'),
         ITEMS: walkable
           .map((item) => {
             const ref = item.ref;
             const refText = ref?.pullRequest
               ? `pull request #${ref.pullRequest}, merge ${ref.sha?.slice(0, 12) ?? '?'}, merged ${ref.mergedAt ?? '?'}; paths: ${(ref.paths ?? []).slice(0, 15).join(', ') || 'none listed'}`
               : 'no reference; treat the text as the instruction';
-            const walks = this.walksFor(item).map((w) => w.name).join(', ');
+            const walks = this.walksFor(item)
+              .map((w) => w.name)
+              .join(', ');
             return `- **\`${item.id}\`**: ${item.text}\n  ${refText}${walks ? `\n  standing walks: ${walks}` : ''}`;
           })
           .join('\n'),
@@ -470,17 +603,28 @@ export class Floor {
       });
       log(`floor: walking ${walkable.length} item(s)`);
       const run = await runAgent(ctx, 'walker', 0, this.checkout, this.o.seats.walker, prompt);
-      const file = run.exitCode === 0 ? readResult<AgentVerdictFile>(this.checkout, VERDICT_FILE) : null;
+      const file =
+        run.exitCode === 0 ? readResult<AgentVerdictFile>(this.checkout, VERDICT_FILE) : null;
       if (!file || !Array.isArray(file.entries)) {
-        notes.push(run.exitCode === 0 ? 'the walker wrote no verdicts; every item is walked again next time' : `the walker exited ${run.exitCode}; nothing recorded`);
+        notes.push(
+          run.exitCode === 0
+            ? 'the walker wrote no verdicts; every item is walked again next time'
+            : `the walker exited ${run.exitCode}; nothing recorded`,
+        );
         return;
       }
       const wanted = new Map(walkable.map((item) => [item.id, item]));
       for (const raw of file.entries) {
         const item = wanted.get(raw.itemId);
         if (!item) continue;
-        if (!AGENT_RUNGS.has(raw.rung as never) || !AGENT_VERDICTS.has(raw.verdict as never) || typeof raw.reason !== 'string') {
-          log(`floor: ignoring a malformed verdict for ${raw.itemId}: rung '${raw.rung}', verdict '${raw.verdict}'`);
+        if (
+          !AGENT_RUNGS.has(raw.rung as never) ||
+          !AGENT_VERDICTS.has(raw.verdict as never) ||
+          typeof raw.reason !== 'string'
+        ) {
+          log(
+            `floor: ignoring a malformed verdict for ${raw.itemId}: rung '${raw.rung}', verdict '${raw.verdict}'`,
+          );
           continue;
         }
         const entry: LedgerEntry = {
@@ -496,7 +640,8 @@ export class Floor {
         wanted.delete(raw.itemId);
         if (TERMINAL.has(entry.verdict)) this.o.onWalked?.(item, entry);
       }
-      if (wanted.size > 0) notes.push(`no verdict for ${[...wanted.keys()].join(', ')}; walked again next time`);
+      if (wanted.size > 0)
+        notes.push(`no verdict for ${[...wanted.keys()].join(', ')}; walked again next time`);
     } finally {
       this.removeCheckout();
     }
@@ -513,7 +658,11 @@ export class Floor {
     }
   }
 
-  private async repair(entry: LedgerEntry, deployed: string | null, mergedAt?: string): Promise<{ issue: number; outcome: string } | null> {
+  private async repair(
+    entry: LedgerEntry,
+    deployed: string | null,
+    mergedAt?: string,
+  ): Promise<{ issue: number; outcome: string } | null> {
     const { ctx } = this.o;
     this.makeCheckout(deployed ?? `${ctx.project.remote}/${ctx.project.baseBranch}`);
     try {
@@ -529,7 +678,10 @@ export class Floor {
       if (result.withAPerson) this.withAPerson.add(entry.itemId);
       else this.withAPerson.delete(entry.itemId);
       this.incidentOf.set(entry.itemId, result.issue);
-      return { issue: result.issue, outcome: result.fix?.outcome ?? (result.withAPerson ? 'with a person' : 'filed') };
+      return {
+        issue: result.issue,
+        outcome: result.fix?.outcome ?? (result.withAPerson ? 'with a person' : 'filed'),
+      };
     } catch (error) {
       if (error instanceof RunStopping) throw error;
       this.o.log(`floor: incident for ${entry.itemId} failed: ${(error as Error).message}`);
@@ -543,10 +695,21 @@ export class Floor {
   // The readout and the callbacks
   // -------------------------------------------------------------------------
 
-  private readout(entries: LedgerEntry[], items: Map<string, ListItem>, incidents: WalkResult['incidents'], health: string, notes: string[], stillPending: number): string {
+  private readout(
+    entries: LedgerEntry[],
+    items: Map<string, ListItem>,
+    incidents: WalkResult['incidents'],
+    health: string,
+    notes: string[],
+    stillPending: number,
+  ): string {
     const label = (id: string) => {
       const item = items.get(id);
-      const title = item ? (item.text.length > 60 ? `${item.text.slice(0, 57)}...` : item.text) : '';
+      const title = item
+        ? item.text.length > 60
+          ? `${item.text.slice(0, 57)}...`
+          : item.text
+        : '';
       return item?.ref?.pullRequest ? `PR #${item.ref.pullRequest} ${title}` : id;
     };
     const verified: Line[] = [];
@@ -555,24 +718,36 @@ export class Floor {
     const waiting: Line[] = [];
     for (const entry of entries) {
       if (entry.itemId === LIVENESS_ITEM) continue;
-      if (entry.verdict === 'present' || entry.verdict === 'intact') verified.push(`${label(entry.itemId)}: ${entry.verdict} (${entry.rung})`);
-      else if (entry.verdict === 'not-checkable') headsUp.push(`${label(entry.itemId)}: not checkable; ${entry.reason}`);
-      else if (!REPAIR.has(entry.verdict)) pendingLines.push(`${label(entry.itemId)}: ${entry.verdict.replaceAll('-', ' ')}`);
+      if (entry.verdict === 'present' || entry.verdict === 'intact')
+        verified.push(`${label(entry.itemId)}: ${entry.verdict} (${entry.rung})`);
+      else if (entry.verdict === 'not-checkable')
+        headsUp.push(`${label(entry.itemId)}: not checkable; ${entry.reason}`);
+      else if (!REPAIR.has(entry.verdict))
+        pendingLines.push(`${label(entry.itemId)}: ${entry.verdict.replaceAll('-', ' ')}`);
     }
     // Only what a person must act on is waiting on them, and it stays there every walk until they
     // do, walked this time or not; a failure the floor is still repairing is in flight.
-    for (const entry of entries.filter((e) => REPAIR.has(e.verdict) && !this.withAPerson.has(e.itemId))) {
+    for (const entry of entries.filter(
+      (e) => REPAIR.has(e.verdict) && !this.withAPerson.has(e.itemId),
+    )) {
       const incident = incidents.find((i) => i.itemId === entry.itemId);
       const text = `${label(entry.itemId)} is ${entry.verdict}: ${entry.reason}`;
-      if (incident) pendingLines.push(`${text}; incident #${incident.issue}: ${incident.outcome}, walked again next time`);
+      if (incident)
+        pendingLines.push(
+          `${text}; incident #${incident.issue}: ${incident.outcome}, walked again next time`,
+        );
       else headsUp.push(text);
     }
     for (const itemId of this.withAPerson) {
       const issue = this.incidentOf.get(itemId);
-      waiting.push(`${label(itemId)} is still wrong and incident ${issue ? `#${issue}` : '(see floor/incident)'} is parked for you: fix it, close it, or lift its label to hand it back`);
+      waiting.push(
+        `${label(itemId)} is still wrong and incident ${issue ? `#${issue}` : '(see floor/incident)'} is parked for you: fix it, close it, or lift its label to hand it back`,
+      );
     }
-    if (this.ownPause()) headsUp.push('the merge line is paused until a walk finds the floor right again');
-    if (stillPending > 0) pendingLines.push(`${stillPending} item(s) on the floor still owed a verdict`);
+    if (this.ownPause())
+      headsUp.push('the merge line is paused until a walk finds the floor right again');
+    if (stillPending > 0)
+      pendingLines.push(`${stillPending} item(s) on the floor still owed a verdict`);
     return renderReadout({
       since: new Date(this.openedAt),
       title: 'floor walk',
@@ -598,7 +773,8 @@ export class Floor {
     try {
       const slot = await runCallback(callbacksDir, name, payload, say);
       this.checkpoint();
-      if (slot.prompt !== undefined) await runCallbackPrompt(ctx, this.o.seats.callback, name, slot.prompt, vars, 0, say);
+      if (slot.prompt !== undefined)
+        await runCallbackPrompt(ctx, this.o.seats.callback, name, slot.prompt, vars, 0, say);
     } catch (error) {
       // A callback is the producer's; it can never stop the walk, only a stop can.
       if (error instanceof RunStopping) throw error;
@@ -607,16 +783,24 @@ export class Floor {
   }
 
   private onWalk(walk: WalkResult): Promise<void> {
-    return this.slot('on-walk', { ...walk, ...this.payloadBase() }, { READOUT: walk.readout, WALK: JSON.stringify(walk, null, 2), FLOOR_DIR: this.o.dir });
+    return this.slot(
+      'on-walk',
+      { ...walk, ...this.payloadBase() },
+      { READOUT: walk.readout, WALK: JSON.stringify(walk, null, 2), FLOOR_DIR: this.o.dir },
+    );
   }
 
   private onWalkFail(entry: LedgerEntry, item: ListItem | undefined): Promise<void> {
-    return this.slot('on-walk-fail', { entry, item: item ?? null, ...this.payloadBase() }, {
-      ITEM: entry.itemId,
-      VERDICT: entry.verdict,
-      REASON: entry.reason,
-      ENTRY: JSON.stringify(entry, null, 2),
-      FLOOR_DIR: this.o.dir,
-    });
+    return this.slot(
+      'on-walk-fail',
+      { entry, item: item ?? null, ...this.payloadBase() },
+      {
+        ITEM: entry.itemId,
+        VERDICT: entry.verdict,
+        REASON: entry.reason,
+        ENTRY: JSON.stringify(entry, null, 2),
+        FLOOR_DIR: this.o.dir,
+      },
+    );
   }
 }

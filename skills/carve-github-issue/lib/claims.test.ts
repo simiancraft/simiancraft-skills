@@ -1,6 +1,19 @@
 import { describe, expect, test } from 'bun:test';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
-import { CLAIM_LOSS_MARGIN_MS, CLAIM_READBACK, CLAIM_RENEW_MS, CLAIM_RETRY_MS, type ClaimHandle, type Schedule, claim, isTrunk, keepClaimed, leaseLost, liveGate, refusal } from './claims.ts';
+import {
+  CLAIM_LOSS_MARGIN_MS,
+  CLAIM_READBACK,
+  CLAIM_RENEW_MS,
+  CLAIM_RETRY_MS,
+  type ClaimHandle,
+  type Schedule,
+  claim,
+  isTrunk,
+  keepClaimed,
+  leaseLost,
+  liveGate,
+  refusal,
+} from './claims.ts';
 import { FakeTracker, fakeIssue } from './fake-tracker.ts';
 import { type Record, renderRecord } from './record.ts';
 import { readTree } from './tree.ts';
@@ -32,7 +45,17 @@ function record(partial: Partial<Record> = {}): Record {
     affected: [],
     ledger: [],
     revisits: 0,
-    seen: { title: '', bodyHash: '', size: null, labels: [], holds: [], parent: null, comments: [], children: [], blockers: [] },
+    seen: {
+      title: '',
+      bodyHash: '',
+      size: null,
+      labels: [],
+      holds: [],
+      parent: null,
+      comments: [],
+      children: [],
+      blockers: [],
+    },
     at: '2026-09-03T12:00:00Z',
     ...partial,
   };
@@ -44,7 +67,10 @@ describe('refusal and isTrunk', () => {
     return refusal(readTree(ctxFor(io), n, io), ceiling);
   }
   test('passes an oversized issue the knife judged one piece', () => {
-    const io = new FakeTracker(BOT, [fakeIssue(4, { labels: [{ name: 'size: 8' }, { name: 'loop/work-whole' }] }), fakeIssue(5, { labels: [{ name: 'size: 8' }] })]);
+    const io = new FakeTracker(BOT, [
+      fakeIssue(4, { labels: [{ name: 'size: 8' }, { name: 'loop/work-whole' }] }),
+      fakeIssue(5, { labels: [{ name: 'size: 8' }] }),
+    ]);
     expect(gate(io, 4)).toBeNull();
     expect(gate(io, 5)).toMatch(/over the ceiling/);
   });
@@ -54,9 +80,15 @@ describe('refusal and isTrunk', () => {
       fakeIssue(2, { parentNumber: 1, labels: [{ name: 'size: 1' }] }),
       fakeIssue(3, { parentNumber: 1, state: 'CLOSED', stateReason: 'COMPLETED' }),
       fakeIssue(4, { labels: [{ name: 'size: 3' }] }),
-      fakeIssue(5, { labels: [{ name: 'size: 1' }], blockedBy: { nodes: [{ number: 6, state: 'OPEN', stateReason: null }] } }),
+      fakeIssue(5, {
+        labels: [{ name: 'size: 1' }],
+        blockedBy: { nodes: [{ number: 6, state: 'OPEN', stateReason: null }] },
+      }),
       fakeIssue(6, { state: 'CLOSED', stateReason: 'NOT_PLANNED' }),
-      fakeIssue(7, { labels: [{ name: 'size: 1' }], blockedBy: { nodes: [{ number: 3, state: 'OPEN', stateReason: null }] } }),
+      fakeIssue(7, {
+        labels: [{ name: 'size: 1' }],
+        blockedBy: { nodes: [{ number: 3, state: 'OPEN', stateReason: null }] },
+      }),
       fakeIssue(8, { labels: [{ name: 'needs-human' }] }),
     ]);
     expect(gate(io, 3)).toMatch(/closed/);
@@ -72,8 +104,34 @@ describe('refusal and isTrunk', () => {
   test('an edge in an ancestor record holds even after the tracker edge was removed', () => {
     const rec = record({
       children: [
-        { number: 12, piece: 0, kind: 'author', link: 'sub-issue', points: 1, order: 1, orderRung: 'dependency', dependsOn: [], status: 'open', paused: false, role: 'work', title: 'a' },
-        { number: 13, piece: 1, kind: 'author', link: 'sub-issue', points: 1, order: 2, orderRung: 'dependency', dependsOn: [0], status: 'open', paused: false, role: 'work', title: 'b' },
+        {
+          number: 12,
+          piece: 0,
+          kind: 'author',
+          link: 'sub-issue',
+          points: 1,
+          order: 1,
+          orderRung: 'dependency',
+          dependsOn: [],
+          status: 'open',
+          paused: false,
+          role: 'work',
+          title: 'a',
+        },
+        {
+          number: 13,
+          piece: 1,
+          kind: 'author',
+          link: 'sub-issue',
+          points: 1,
+          order: 2,
+          orderRung: 'dependency',
+          dependsOn: [0],
+          status: 'open',
+          paused: false,
+          role: 'work',
+          title: 'b',
+        },
       ],
     });
     const io = new FakeTracker(BOT, [
@@ -88,7 +146,10 @@ describe('refusal and isTrunk', () => {
     expect(gate(io, 10)).toMatch(/trunk/);
   });
   test('a released trunk with only closed children and a small size is a leaf', () => {
-    const io = new FakeTracker(BOT, [fakeIssue(10, { subIssues: [11], labels: [{ name: 'size: 1' }] }), fakeIssue(11, { parentNumber: 10, state: 'CLOSED', stateReason: 'COMPLETED' })]);
+    const io = new FakeTracker(BOT, [
+      fakeIssue(10, { subIssues: [11], labels: [{ name: 'size: 1' }] }),
+      fakeIssue(11, { parentNumber: 10, state: 'CLOSED', stateReason: 'COMPLETED' }),
+    ]);
     io.comment(10, BOT, renderRecord(record({ state: 'released' })));
     expect(gate(io, 10)).toBeNull();
     io.addLabel(10, 'loop/released');
@@ -126,7 +187,11 @@ describe('claim', () => {
     io.beforeWrite = (op) => {
       if (!injected && op.argv[2] === 'edit') {
         injected = true;
-        io.comment(1, BOT, '<!-- carve-claim kind=working run=other-host-5-5 at=2026-09-03T12:00:00Z expires=2999-01-01T00:00:00Z -->');
+        io.comment(
+          1,
+          BOT,
+          '<!-- carve-claim kind=working run=other-host-5-5 at=2026-09-03T12:00:00Z expires=2999-01-01T00:00:00Z -->',
+        );
       }
     };
     // The other run's comment lands after ours, so ours is earlier and wins.
@@ -141,14 +206,24 @@ describe('claim', () => {
     io.beforeWrite = (op) => {
       if (!injected && op.argv[2] === 'comment') {
         injected = true;
-        io.comment(1, BOT, '<!-- carve-claim kind=working run=other-host-5-5 at=2026-09-03T12:00:00Z expires=2999-01-01T00:00:00Z -->');
+        io.comment(
+          1,
+          BOT,
+          '<!-- carve-claim kind=working run=other-host-5-5 at=2026-09-03T12:00:00Z expires=2999-01-01T00:00:00Z -->',
+        );
       }
     };
     expect(await claim(ctxFor(io), io, 1, 'working')).toBe('busy');
     const tree = readTree(ctxFor(io), 1, io);
     const live = tree.claims.filter((c) => !c.released);
     expect(live.map((c) => c.runId)).toEqual(['other-host-5-5']);
-    expect(io.writes.some((w) => w.argv[2] === 'comment' && String(w.argv[w.argv.length - 1]).includes('carve-unclaim kind=working run=host-1-1'))).toBe(true);
+    expect(
+      io.writes.some(
+        (w) =>
+          w.argv[2] === 'comment' &&
+          String(w.argv[w.argv.length - 1]).includes('carve-unclaim kind=working run=host-1-1'),
+      ),
+    ).toBe(true);
   });
   test('liveGate answers busy under a foreign claim and left-alone for a refusal', async () => {
     const io = new FakeTracker(BOT, [fakeIssue(1, { labels: [{ name: 'size: 1' }] })]);
@@ -208,9 +283,23 @@ describe('keepClaimed', () => {
         entry.cancelled = true;
       };
     };
-    const handle: ClaimHandle = { kind: 'working', commentId: 1, label: 'loop/claimed', issue, key: `o/r#${issue}`, expires: () => expiresAt, renew, release: () => {} };
+    const handle: ClaimHandle = {
+      kind: 'working',
+      commentId: 1,
+      label: 'loop/claimed',
+      issue,
+      key: `o/r#${issue}`,
+      expires: () => expiresAt,
+      renew,
+      release: () => {},
+    };
     const state = { now: 0, lost: 0 };
-    const stop = keepClaimed(handle, () => state.lost++, () => state.now, schedule);
+    const stop = keepClaimed(
+      handle,
+      () => state.lost++,
+      () => state.now,
+      schedule,
+    );
     /** Fires the newest scheduled tick the way the timer would: a cancelled one never runs. */
     const fire = () => {
       const entry = pending[pending.length - 1];

@@ -5,7 +5,16 @@
  * found, and the evidence. Nothing here knows about GitHub or agents; see references/floor.md.
  */
 
-import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
+import {
+  appendFileSync,
+  closeSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  readSync,
+  statSync,
+} from 'node:fs';
 import { join } from 'node:path';
 
 export const FILES = {
@@ -19,21 +28,57 @@ export type ListItem = {
   addedAt: string;
   source: string;
   text: string;
-  ref?: { issue?: number; pullRequest?: number; sha?: string; mergedAt?: string; paths?: string[]; unseenBase?: string };
+  ref?: {
+    issue?: number;
+    pullRequest?: number;
+    sha?: string;
+    mergedAt?: string;
+    paths?: string[];
+    unseenBase?: string;
+  };
 };
 
-export const RUNGS = ['liveness', 'classify', 'look', 'exercise', 'fallback', 'exists-in-git'] as const;
+export const RUNGS = [
+  'liveness',
+  'classify',
+  'look',
+  'exercise',
+  'fallback',
+  'exists-in-git',
+] as const;
 export type Rung = (typeof RUNGS)[number];
 /** Rungs an agent may report; the other two belong to the driver. */
-export const AGENT_RUNGS: ReadonlySet<Rung> = new Set<Rung>(['look', 'exercise', 'fallback', 'exists-in-git']);
+export const AGENT_RUNGS: ReadonlySet<Rung> = new Set<Rung>([
+  'look',
+  'exercise',
+  'fallback',
+  'exists-in-git',
+]);
 
-export const VERDICTS = ['present', 'intact', 'not-checkable', 'absent', 'down', 'not-yet-deployed', 'unverified'] as const;
+export const VERDICTS = [
+  'present',
+  'intact',
+  'not-checkable',
+  'absent',
+  'down',
+  'not-yet-deployed',
+  'unverified',
+] as const;
 export type Verdict = (typeof VERDICTS)[number];
 
 /** Verdicts that retire an item. Everything else leaves it on the walk list. */
-export const TERMINAL: ReadonlySet<Verdict> = new Set<Verdict>(['present', 'intact', 'not-checkable']);
+export const TERMINAL: ReadonlySet<Verdict> = new Set<Verdict>([
+  'present',
+  'intact',
+  'not-checkable',
+]);
 /** Verdicts the agent may write. The pending ones are the driver's to assign. */
-export const AGENT_VERDICTS: ReadonlySet<Verdict> = new Set<Verdict>(['present', 'intact', 'not-checkable', 'absent']);
+export const AGENT_VERDICTS: ReadonlySet<Verdict> = new Set<Verdict>([
+  'present',
+  'intact',
+  'not-checkable',
+  'absent',
+]);
 /** Verdicts that mean the environment is wrong and an incident is owed. */
 export const REPAIR: ReadonlySet<Verdict> = new Set<Verdict>(['absent', 'down']);
 
@@ -79,7 +124,8 @@ export function readList(dir: string): ListItem[] {
     if (!item?.id) continue;
     const kept = byId.get(item.id);
     if (!kept) byId.set(item.id, item);
-    else if (kept.source === 'forge' && item.source !== 'forge') byId.set(item.id, { ...kept, ...item, ref: { ...kept.ref, ...item.ref } });
+    else if (kept.source === 'forge' && item.source !== 'forge')
+      byId.set(item.id, { ...kept, ...item, ref: { ...kept.ref, ...item.ref } });
   }
   return [...byId.values()];
 }

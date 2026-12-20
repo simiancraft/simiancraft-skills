@@ -3,7 +3,13 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Context } from './context.ts';
 import type { Issue, WorkerResult } from './pipeline.ts';
-import { claimHolder, findStranded, judgeLane, parkForInspection, resumeStranded } from './resume.ts';
+import {
+  claimHolder,
+  findStranded,
+  judgeLane,
+  parkForInspection,
+  resumeStranded,
+} from './resume.ts';
 import { RunStopping } from './shell.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 
@@ -11,7 +17,10 @@ let scratch: string;
 let repo: string;
 let head: string;
 const git = (cwd: string, ...args: string[]) => {
-  const run = Bun.spawnSync(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
+  const run = Bun.spawnSync(
+    ['git', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args],
+    { cwd, stdout: 'pipe', stderr: 'pipe' },
+  );
   if (run.exitCode !== 0) throw new Error(run.stderr.toString());
   return run.stdout.toString().trim();
 };
@@ -36,11 +45,16 @@ afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 
 describe('judgeLane', () => {
   it('does not read a head for a missing or dirty lane', () => {
-    const read = () => { throw new Error('must not read'); };
+    const read = () => {
+      throw new Error('must not read');
+    };
     expect(judgeLane(ctx(), 1, read)).toEqual({ kind: 'no-lane' });
     const dir = lane(2);
     writeFileSync(join(dir, 'unfinished.txt'), 'work');
-    expect(judgeLane(ctx(), 2, read)).toMatchObject({ kind: 'dirty', reason: expect.stringContaining('unfinished.txt') });
+    expect(judgeLane(ctx(), 2, read)).toMatchObject({
+      kind: 'dirty',
+      reason: expect.stringContaining('unfinished.txt'),
+    });
   });
 
   it('recognizes the head and leaves an unpushed revision unpublished', () => {
@@ -62,17 +76,29 @@ describe('judgeLane', () => {
 
   it('leaves a failed tracker read pending and tries again next time', () => {
     lane(4);
-    expect(judgeLane(ctx(), 4, () => { throw new Error('offline'); })).toMatchObject({ kind: 'unreadable' });
+    expect(
+      judgeLane(ctx(), 4, () => {
+        throw new Error('offline');
+      }),
+    ).toMatchObject({ kind: 'unreadable' });
     expect(judgeLane(ctx(), 4, () => head)).toEqual({ kind: 'clean-at-head' });
     const stop = new RunStopping('stop');
-    expect(() => judgeLane(ctx(), 4, () => { throw stop; })).toThrow(stop);
+    expect(() =>
+      judgeLane(ctx(), 4, () => {
+        throw stop;
+      }),
+    ).toThrow(stop);
   });
 
   it('names a failed local git read and never reads the tracker', () => {
     const dir = lane(5);
     rmSync(join(dir, '.git'));
     writeFileSync(join(dir, '.git'), 'gitdir: missing-git-directory\n');
-    expect(judgeLane(ctx(), 5, () => { throw new Error('must not read'); })).toMatchObject({ kind: 'dirty', reason: expect.stringContaining('git status --porcelain') });
+    expect(
+      judgeLane(ctx(), 5, () => {
+        throw new Error('must not read');
+      }),
+    ).toMatchObject({ kind: 'dirty', reason: expect.stringContaining('git status --porcelain') });
   });
 
   it('names a failed HEAD read', () => {
@@ -83,21 +109,32 @@ describe('judgeLane', () => {
       return original(args, opts as any);
     }) as typeof Bun.spawnSync);
     try {
-      expect(judgeLane(ctx(), 6, () => head)).toMatchObject({ kind: 'dirty', reason: expect.stringContaining('git rev-parse HEAD') });
-    } finally { spy.mockRestore(); }
+      expect(judgeLane(ctx(), 6, () => head)).toMatchObject({
+        kind: 'dirty',
+        reason: expect.stringContaining('git rev-parse HEAD'),
+      });
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
 
 it('claimHolder fails closed on a failed read and propagates a stop', () => {
   const io = new FakeTracker('bot', [fakeIssue(7)]);
   const context = { ...ctx(), io, runId: 'this-run', botLogin: 'bot' } as Context;
-  const spy = spyOn(io, 'view').mockImplementation(() => { throw new Error('offline'); });
+  const spy = spyOn(io, 'view').mockImplementation(() => {
+    throw new Error('offline');
+  });
   try {
     expect(claimHolder(context, 7, new Map())).toContain('unreadable claim');
     const stop = new RunStopping('stop');
-    spy.mockImplementation(() => { throw stop; });
+    spy.mockImplementation(() => {
+      throw stop;
+    });
     expect(() => claimHolder(context, 7, new Map())).toThrow(stop);
-  } finally { spy.mockRestore(); }
+  } finally {
+    spy.mockRestore();
+  }
 });
 
 it('records dirty and off-head reasons in the work dead letter', () => {
@@ -114,31 +151,54 @@ it('records dirty and off-head reasons in the work dead letter', () => {
   try {
     for (const issue of [2, 3]) {
       const judgement = judgeLane(context, issue, () => head);
-      if (judgement.kind !== 'dirty' && judgement.kind !== 'off-head') throw new Error('expected held work');
+      if (judgement.kind !== 'dirty' && judgement.kind !== 'off-head')
+        throw new Error('expected held work');
       parkForInspection(context, issue, judgement.reason);
-      expect(io.view(issue)?.labels.map(l => l.name)).toContain('loop/dlq: work');
+      expect(io.view(issue)?.labels.map((l) => l.name)).toContain('loop/dlq: work');
       expect(io.view(issue)?.comments.at(-1)?.body).toContain(judgement.reason);
     }
-  } finally { spy.mockRestore(); }
+  } finally {
+    spy.mockRestore();
+  }
 });
 
 describe('findStranded', () => {
   const run = (claimed: boolean) => {
     const issue = 20 + Number(claimed);
     const io = new FakeTracker('bot', [fakeIssue(issue)]);
-    if (claimed) io.comment(issue, 'bot', '<!-- carve-claim kind=working run=other-host-5-5 at=2026-09-03T12:00:00Z expires=2999-01-01T00:00:00Z -->');
+    if (claimed)
+      io.comment(
+        issue,
+        'bot',
+        '<!-- carve-claim kind=working run=other-host-5-5 at=2026-09-03T12:00:00Z expires=2999-01-01T00:00:00Z -->',
+      );
     const logs: string[] = [];
-    const context = { ...ctx(), io, runId: 'this-run', botLogin: 'bot', dryRun: false, knobs: { maxReviewRounds: 3 }, log: (m: string) => logs.push(m) } as unknown as Context;
+    const context = {
+      ...ctx(),
+      io,
+      runId: 'this-run',
+      botLogin: 'bot',
+      dryRun: false,
+      knobs: { maxReviewRounds: 3 },
+      log: (m: string) => logs.push(m),
+    } as unknown as Context;
     lane(issue);
     const original = Bun.spawnSync;
     const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
-      if (args[0] === 'gh') return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
+      if (args[0] === 'gh')
+        return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
       return original(args, opts as any);
     }) as typeof Bun.spawnSync);
     try {
-      const found = findStranded(context, [{ number: issue, title: 't', createdAt: '', labels: [] } as Issue], []);
+      const found = findStranded(
+        context,
+        [{ number: issue, title: 't', createdAt: '', labels: [] } as Issue],
+        [],
+      );
       return { found, logs, labels: io.view(issue)?.labels.map((l) => l.name) ?? [] };
-    } finally { spy.mockRestore(); }
+    } finally {
+      spy.mockRestore();
+    }
   };
 
   it('leaves a lane without a verdict to the live run that claims it', () => {
@@ -154,17 +214,29 @@ describe('findStranded', () => {
     expect(labels).toContain('loop/dlq: work');
   });
 
-  const ghOpen = (also?: (args: string[]) => { exitCode: number; stdout: Buffer; stderr: Buffer } | null) => {
+  const ghOpen = (
+    also?: (args: string[]) => { exitCode: number; stdout: Buffer; stderr: Buffer } | null,
+  ) => {
     const original = Bun.spawnSync;
     return spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
       const answer = also?.(args);
       if (answer) return answer;
-      if (args[0] === 'gh') return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
+      if (args[0] === 'gh')
+        return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
       return original(args, opts as any);
     }) as typeof Bun.spawnSync);
   };
   const strandedContext = (io: FakeTracker, logs: string[] = []) =>
-    ({ ...ctx(), io, runId: 'this-run', botLogin: 'bot', dryRun: false, knobs: { maxReviewRounds: 3 }, log: (m: string) => logs.push(m), step: () => {} }) as unknown as Context;
+    ({
+      ...ctx(),
+      io,
+      runId: 'this-run',
+      botLogin: 'bot',
+      dryRun: false,
+      knobs: { maxReviewRounds: 3 },
+      log: (m: string) => logs.push(m),
+      step: () => {},
+    }) as unknown as Context;
   const issueOf = (n: number) => ({ number: n, title: 't', createdAt: '', labels: [] }) as Issue;
 
   it('parks a lane listed twice once: two registrations resolving to one directory are one lane', () => {
@@ -176,7 +248,11 @@ describe('findStranded', () => {
       const real = original(args, { cwd: repo, stdout: 'pipe', stderr: 'pipe' });
       const listed = real.stdout.toString().trim();
       const block = listed.split('\n\n').find((b) => b.startsWith(`worktree ${dir}`)) ?? '';
-      return { exitCode: 0, stdout: Buffer.from(`${listed}\n\n${block}\n`), stderr: Buffer.from('') };
+      return {
+        exitCode: 0,
+        stdout: Buffer.from(`${listed}\n\n${block}\n`),
+        stderr: Buffer.from(''),
+      };
     });
     try {
       findStranded(strandedContext(io), [issueOf(26)], []);
@@ -203,9 +279,20 @@ describe('findStranded', () => {
     const dir = lane(28);
     git(repo, 'worktree', 'lock', dir);
     const logs: string[] = [];
-    const result = { issue: 28, verdict: 'fixed', reason: 'done', pr: 1, branch: 'fix/resume-28' } as WorkerResult;
+    const result = {
+      issue: 28,
+      verdict: 'fixed',
+      reason: 'done',
+      pr: 1,
+      branch: 'fix/resume-28',
+    } as WorkerResult;
     try {
-      await resumeStranded(strandedContext(io, logs), [{ issue: issueOf(28), cwd: dir, result }], 1, 3);
+      await resumeStranded(
+        strandedContext(io, logs),
+        [{ issue: issueOf(28), cwd: dir, result }],
+        1,
+        3,
+      );
     } finally {
       git(repo, 'worktree', 'unlock', dir);
     }
@@ -218,25 +305,47 @@ describe('findStranded', () => {
     const dir = lane(29);
     rmSync(dir, { recursive: true, force: true });
     const logs: string[] = [];
-    const result = { issue: 29, verdict: 'fixed', reason: 'done', pr: 1, branch: 'fix/resume-29' } as WorkerResult;
-    await resumeStranded(strandedContext(io, logs), [{ issue: issueOf(29), cwd: dir, result }], 1, 3);
+    const result = {
+      issue: 29,
+      verdict: 'fixed',
+      reason: 'done',
+      pr: 1,
+      branch: 'fix/resume-29',
+    } as WorkerResult;
+    await resumeStranded(
+      strandedContext(io, logs),
+      [{ issue: issueOf(29), cwd: dir, result }],
+      1,
+      3,
+    );
     expect(logs.join('\n')).toContain('not resuming: its lane is gone');
     expect(io.view(29)?.comments.length ?? 0).toBe(0);
   });
 
   it('neither resumes nor parks a lane git has locked: a person holds it', () => {
     const io = new FakeTracker('bot', [fakeIssue(23)]);
-    const context = { ...ctx(), io, runId: 'this-run', botLogin: 'bot', dryRun: false, knobs: { maxReviewRounds: 3 }, log: () => {} } as unknown as Context;
+    const context = {
+      ...ctx(),
+      io,
+      runId: 'this-run',
+      botLogin: 'bot',
+      dryRun: false,
+      knobs: { maxReviewRounds: 3 },
+      log: () => {},
+    } as unknown as Context;
     lane(23);
     const dir = join(repo, 'wt', 'issue-23');
     git(repo, 'worktree', 'lock', dir);
     const original = Bun.spawnSync;
     const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
-      if (args[0] === 'gh') return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
+      if (args[0] === 'gh')
+        return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
       return original(args, opts as any);
     }) as typeof Bun.spawnSync);
     try {
-      expect(findStranded(context, [{ number: 23, title: 't', createdAt: '', labels: [] } as Issue], [])).toEqual([]);
+      expect(
+        findStranded(context, [{ number: 23, title: 't', createdAt: '', labels: [] } as Issue], []),
+      ).toEqual([]);
       expect(io.view(23)?.labels.map((l) => l.name) ?? []).not.toContain('loop/dlq: work');
     } finally {
       spy.mockRestore();

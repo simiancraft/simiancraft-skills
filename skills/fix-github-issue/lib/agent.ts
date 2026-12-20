@@ -3,19 +3,52 @@
  * when it overruns, streaming its output to a log, and reading the verdict back off disk.
  */
 
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import type { Context } from './context.ts';
-import { APPRAISAL_FILE, CARVING_FILE, CODE_FILE, CONFIRMATION_FILE, LAST_MESSAGE_FILE, PANEL_JUDGMENT_FILE, PANEL_QUESTIONS_FILE, PANEL_REVIEW_FILE, PROOF_FILE, REVIEW_FILE, VERDICT_FILE } from './control-files.ts';
+import {
+  APPRAISAL_FILE,
+  CARVING_FILE,
+  CODE_FILE,
+  CONFIRMATION_FILE,
+  LAST_MESSAGE_FILE,
+  PANEL_JUDGMENT_FILE,
+  PANEL_QUESTIONS_FILE,
+  PANEL_REVIEW_FILE,
+  PROOF_FILE,
+  REVIEW_FILE,
+  VERDICT_FILE,
+} from './control-files.ts';
 import { ENGINES, isFixture, type Seat, seatLabel } from './engines.ts';
 import { LeaseLostError, leaseLost } from '../../carve-github-issue/lib/claims.ts';
 import { assertNotMainCheckout, inFlight } from './lane.ts';
 import { beginStop, isStopping, RunStopping, stoppableSleep, yieldToStop } from './shell.ts';
 
-export { APPRAISAL_FILE, CONTROL_FILES, LAST_MESSAGE_FILE, REVIEW_FILE, VERDICT_FILE } from './control-files.ts';
+export {
+  APPRAISAL_FILE,
+  CONTROL_FILES,
+  LAST_MESSAGE_FILE,
+  REVIEW_FILE,
+  VERDICT_FILE,
+} from './control-files.ts';
 
 /** Live agent processes, so a signal can take them down rather than orphaning them. */
-export const children = new Set<{ pid: number; kill: () => void; exitCode: number | null; issue?: number; repo?: string; ownDriver?: true }>();
+export const children = new Set<{
+  pid: number;
+  kill: () => void;
+  exitCode: number | null;
+  issue?: number;
+  repo?: string;
+  ownDriver?: true;
+}>();
 
 /**
  * A child that is itself a driver of this collection needs its own stop to finish: it kills its
@@ -46,7 +79,12 @@ export function agentCapMs(ctx: Context, role: string): number {
   if (typeof knob === 'number') return knob * 60_000;
   // The coder and the prover sit in the worker seat: one cap for the Work lanes, never a budget per step.
   // The panel's three turns (framing, each seat's review, the judgment) share one cap, `panel`.
-  const seat = role.startsWith('worker') || role.startsWith('coder') || role === 'prover' ? 'worker' : role.startsWith('panel') ? 'panel' : role;
+  const seat =
+    role.startsWith('worker') || role.startsWith('coder') || role === 'prover'
+      ? 'worker'
+      : role.startsWith('panel')
+        ? 'panel'
+        : role;
   const minutes = knob?.[seat] ?? knob?.default;
   return minutes === undefined ? agentTimeout.ms : minutes * 60_000;
 }
@@ -129,13 +167,17 @@ export async function shutdownAgents(graceMs = 10_000): Promise<number> {
   // A driver of this collection gets the longer grace: it is unwinding its own lanes and releasing
   // its claims, and a SIGKILL at an agent's pace would leave those standing until they expire. The
   // escalation inside killAgent runs on the same clock, or it would cut that short.
-  const graceFor = (proc: { ownDriver?: true }) => (proc.ownDriver ? Math.max(graceMs, DRIVER_GRACE_MS) : graceMs);
+  const graceFor = (proc: { ownDriver?: true }) =>
+    proc.ownDriver ? Math.max(graceMs, DRIVER_GRACE_MS) : graceMs;
   for (const proc of running) {
-    void Promise.resolve((proc as { exited?: Promise<number> }).exited).then(() => left.set(proc, false));
+    void Promise.resolve((proc as { exited?: Promise<number> }).exited).then(() =>
+      left.set(proc, false),
+    );
     killAgent(proc, graceFor(proc));
   }
   const started = Date.now();
-  const waiting = () => running.filter((proc) => left.get(proc) === true && Date.now() - started < graceFor(proc));
+  const waiting = () =>
+    running.filter((proc) => left.get(proc) === true && Date.now() - started < graceFor(proc));
   while (waiting().length > 0) await Bun.sleep(100);
   for (const proc of running) {
     if (left.get(proc) === false) continue;
@@ -169,7 +211,11 @@ export function renderPrompt(ctx: Context, file: string, vars: Record<string, st
 }
 
 /** The same rendering for prompt text that did not come from a shipped file: a producer's callback prompt, say. */
-export function renderTemplate(ctx: Context, template: string, vars: Record<string, string>): string {
+export function renderTemplate(
+  ctx: Context,
+  template: string,
+  vars: Record<string, string>,
+): string {
   let text = template;
   const withProject: Record<string, string> = {
     PROJECT: ctx.project.name,
@@ -203,7 +249,11 @@ export function renderTemplate(ctx: Context, template: string, vars: Record<stri
  * exactly the run whose output you need. Appending per chunk costs nothing and makes a killed run
  * diagnosable.
  */
-export async function pump(stream: ReadableStream<Uint8Array> | null, logPath: string, prefix = ''): Promise<string> {
+export async function pump(
+  stream: ReadableStream<Uint8Array> | null,
+  logPath: string,
+  prefix = '',
+): Promise<string> {
   if (!stream) return '';
   const decoder = new TextDecoder();
   let collected = '';
@@ -254,7 +304,9 @@ export async function runAgent(
     const reason = retryableFailure(run.logPath);
     if (!reason) return run;
 
-    ctx.log(`  #${issue}  ${role} hit an upstream refusal ("${reason}"); retrying once in ${RETRY_BACKOFF_MS / 1000}s`);
+    ctx.log(
+      `  #${issue}  ${role} hit an upstream refusal ("${reason}"); retrying once in ${RETRY_BACKOFF_MS / 1000}s`,
+    );
     onRetry?.();
     await stoppableSleep(RETRY_BACKOFF_MS);
   }
@@ -269,11 +321,19 @@ export async function runAgent(
 export type AgentRun = { logPath: string; exitCode: number; notRun?: true; timedOut?: true };
 
 /** Runs one headless agent process to completion, capturing its output into a per-issue log. */
-export async function runAgentOnce(ctx: Context, role: string, issue: number, cwd: string, seat: Seat, prompt: string): Promise<AgentRun> {
+export async function runAgentOnce(
+  ctx: Context,
+  role: string,
+  issue: number,
+  cwd: string,
+  seat: Seat,
+  prompt: string,
+): Promise<AgentRun> {
   await yieldToStop(`${role} not started on #${issue}`);
   // A lease can run out where no agent is running to be killed: in the backoff before a retry.
   // An agent started then would push and open pull requests on an issue another run may hold.
-  if (leaseLost(ctx, issue)) throw new LeaseLostError(`this run lost its lease on #${issue}; ${role} not started`);
+  if (leaseLost(ctx, issue))
+    throw new LeaseLostError(`this run lost its lease on #${issue}; ${role} not started`);
   mkdirSync(ctx.runDir, { recursive: true });
   const logPath = join(ctx.runDir, `${issue}-${role}-${Date.now()}.log`);
 
@@ -281,7 +341,9 @@ export async function runAgentOnce(ctx: Context, role: string, issue: number, cw
   // whole flow in a dry run needs its answers.
   if (ctx.dryRun && !isFixture(seat)) {
     writeFileSync(logPath, prompt);
-    ctx.log(`  DRY RUN  would run ${role} (${seatLabel(seat)}) on #${issue} (prompt written to ${logPath})`);
+    ctx.log(
+      `  DRY RUN  would run ${role} (${seatLabel(seat)}) on #${issue} (prompt written to ${logPath})`,
+    );
     return { logPath, exitCode: 0, notRun: true };
   }
   mkdirSync(cwd, { recursive: true });
@@ -312,7 +374,16 @@ export async function runAgentOnce(ctx: Context, role: string, issue: number, cw
     'panel-judge': [PANEL_JUDGMENT_FILE, LAST_MESSAGE_FILE],
   };
   // A role the table does not name (a reproof, a diagnosis) clears every answer file there is.
-  const answers = clearsByRole[role] ?? [VERDICT_FILE, CODE_FILE, PROOF_FILE, REVIEW_FILE, APPRAISAL_FILE, CONFIRMATION_FILE, CARVING_FILE, LAST_MESSAGE_FILE];
+  const answers = clearsByRole[role] ?? [
+    VERDICT_FILE,
+    CODE_FILE,
+    PROOF_FILE,
+    REVIEW_FILE,
+    APPRAISAL_FILE,
+    CONFIRMATION_FILE,
+    CARVING_FILE,
+    LAST_MESSAGE_FILE,
+  ];
   for (const stale of answers) rmSync(join(cwd, stale), { force: true });
 
   // The worktree belongs to the agent until it exits. Nothing else may touch it in the meantime.
@@ -344,13 +415,21 @@ export async function runAgentOnce(ctx: Context, role: string, issue: number, cw
       timedOut = true;
       ctx.log(`  #${issue}  ${role} exceeded ${capMs / 60000} minutes; killing it`);
     } else {
-      ctx.log(`  #${issue}  ${role} exited ${proc.exitCode} but left a process holding its output past ${capMs / 60000} minutes; killing that`);
+      ctx.log(
+        `  #${issue}  ${role} exited ${proc.exitCode} but left a process holding its output past ${capMs / 60000} minutes; killing that`,
+      );
     }
     killAgent(proc);
   }, capMs);
 
-  writeFileSync(logPath, `${new Date().toISOString()} ${role} on #${issue} via ${seatLabel(seat)}\n`);
-  const [output, errors] = await Promise.all([pump(proc.stdout, logPath), pump(proc.stderr, logPath, 'stderr: ')]);
+  writeFileSync(
+    logPath,
+    `${new Date().toISOString()} ${role} on #${issue} via ${seatLabel(seat)}\n`,
+  );
+  const [output, errors] = await Promise.all([
+    pump(proc.stdout, logPath),
+    pump(proc.stderr, logPath, 'stderr: '),
+  ]);
   const exited = await proc.exited;
   clearTimeout(timeout);
   // The driver killed it, so whatever code the engine chose on its way down says nothing: every
@@ -360,22 +439,32 @@ export async function runAgentOnce(ctx: Context, role: string, issue: number, cw
   // `claude -p` prints its final message to stdout and writes no file, so without this the
   // fallback verdict channel would exist only for engines with an --output-last-message flag.
   const lastMessagePath = join(cwd, LAST_MESSAGE_FILE);
-  if (!existsSync(lastMessagePath) && output.trim().length > 0) writeFileSync(lastMessagePath, output);
+  if (!existsSync(lastMessagePath) && output.trim().length > 0)
+    writeFileSync(lastMessagePath, output);
 
   children.delete(proc);
-  appendFileSync(logPath, timedOut ? `\nkilled by the driver after ${capMs / 60000} minutes (the engine exited ${exited}); exit code: ${exitCode}\n` : `\nexit code: ${exitCode}\n`);
+  appendFileSync(
+    logPath,
+    timedOut
+      ? `\nkilled by the driver after ${capMs / 60000} minutes (the engine exited ${exited}); exit code: ${exitCode}\n`
+      : `\nexit code: ${exitCode}\n`,
+  );
   if (entry) entry.busy = false;
   // An agent that ended under a stop was stopped: that is no answer and no failure, so nothing
   // downstream may count it, queue it, or trust what it left behind.
   if (isStopping()) {
-    ctx.log(`  #${issue}  ${role} was stopped with the run (exit ${exitCode}); nothing is settled from it`);
+    ctx.log(
+      `  #${issue}  ${role} was stopped with the run (exit ${exitCode}); nothing is settled from it`,
+    );
     throw new RunStopping(`the run is stopping; ${role} on #${issue} was stopped, not answered`);
   }
   if (timedOut) {
     // Every seat distrusts the exit code, but the resume path reads a verdict file from a lane a
     // dead run left behind, so what a killed agent wrote does not stay on disk to be found later.
     for (const left of answers) rmSync(join(cwd, left), { force: true });
-    ctx.log(`  #${issue}  ${role} timed out at ${capMs / 60000} minutes and was killed; its answer is not trusted`);
+    ctx.log(
+      `  #${issue}  ${role} timed out at ${capMs / 60000} minutes and was killed; its answer is not trusted`,
+    );
     return { logPath, exitCode, timedOut: true };
   }
   if (exitCode !== 0) ctx.log(`  #${issue}  ${role} exited ${exitCode}; its answer is not trusted`);

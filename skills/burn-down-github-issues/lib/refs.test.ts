@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 import { issueRefs } from './refs.ts';
 
-const pr = (body: string, headRefName = 'feature/unrelated', title = 'A change') => ({ body, title, headRefName });
+const pr = (body: string, headRefName = 'feature/unrelated', title = 'A change') => ({
+  body,
+  title,
+  headRefName,
+});
 
 describe('issue references hold for every issue number, the first nine included', () => {
   it('reads a single-digit issue in each mode', () => {

@@ -137,7 +137,12 @@ describe('refillingPool', () => {
 
   it('works nothing and asks once when it starts empty', async () => {
     let asks = 0;
-    await refillingPool<number>([], 2, async () => {}, async () => (asks++, []));
+    await refillingPool<number>(
+      [],
+      2,
+      async () => {},
+      async () => (asks++, []),
+    );
     expect(asks).toBe(1);
   });
 });

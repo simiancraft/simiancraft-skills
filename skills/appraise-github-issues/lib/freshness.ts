@@ -20,7 +20,8 @@ import { latestStamp, threadChanges, threadDigest, threadParts } from './stamp.t
  * - `stamp-incomplete`: a stamp is there, but it names no base, or does not know the paths.
  * - `uncheckable`: the stamp is whole, but git could not compare its base with the base now.
  */
-export type UnknowableCause = 'never-stamped' | 'stamp-missing' | 'stamp-unaccounted' | 'stamp-incomplete' | 'uncheckable';
+export type UnknowableCause =
+  'never-stamped' | 'stamp-missing' | 'stamp-unaccounted' | 'stamp-incomplete' | 'uncheckable';
 
 /**
  * What a stamped verdict was read from. `thread-only` is a stamp whose appraisal named no paths (a
@@ -43,22 +44,56 @@ export type Freshness = {
   stampBase: string | null;
 };
 
-type Thread = { title: string; body?: string | null; comments: Array<{ author: string; body: string }> };
+type Thread = {
+  title: string;
+  body?: string | null;
+  comments: Array<{ author: string; body: string }>;
+};
 
 /** Commits on the base since `from` that touch any of `paths`; throws when git cannot answer. */
 export type CommitsSince = (from: string, paths: string[]) => string[];
 
 export function gitCommitsSince(ctx: Context): CommitsSince {
   return (from, paths) => {
-    const out = sh(ctx, ['git', 'log', '--format=%h', `${from}..${ctx.project.remote}/${ctx.project.baseBranch}`, '--', ...paths], ctx.repoRoot, 1);
-    return out.split('\n').map((l) => l.trim()).filter(Boolean);
+    const out = sh(
+      ctx,
+      [
+        'git',
+        'log',
+        '--format=%h',
+        `${from}..${ctx.project.remote}/${ctx.project.baseBranch}`,
+        '--',
+        ...paths,
+      ],
+      ctx.repoRoot,
+      1,
+    );
+    return out
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
   };
 }
 
 export function gitFilesSince(ctx: Context): (from: string, paths: string[]) => string[] {
   return (from, paths) => {
-    const out = sh(ctx, ['git', 'diff', '--name-only', `${from}..${ctx.project.remote}/${ctx.project.baseBranch}`, '--', ...paths], ctx.repoRoot, 1);
-    return out.split('\n').map((l) => l.trim()).filter(Boolean);
+    const out = sh(
+      ctx,
+      [
+        'git',
+        'diff',
+        '--name-only',
+        `${from}..${ctx.project.remote}/${ctx.project.baseBranch}`,
+        '--',
+        ...paths,
+      ],
+      ctx.repoRoot,
+      1,
+    );
+    return out
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
   };
 }
 
@@ -72,9 +107,14 @@ export type FreshnessChecks = {
   filesSince?: (from: string, paths: string[]) => string[];
 };
 
-export function appraisalFreshness(issue: Thread, botLogin: string, checks: FreshnessChecks): Freshness {
+export function appraisalFreshness(
+  issue: Thread,
+  botLogin: string,
+  checks: FreshnessChecks,
+): Freshness {
   const stamp = latestStamp(issue.comments, botLogin);
-  if (!stamp) return { verdict: 'unknowable', ...unstamped(checks), stampAt: null, stampBase: null };
+  if (!stamp)
+    return { verdict: 'unknowable', ...unstamped(checks), stampAt: null, stampBase: null };
   const reasons: string[] = [];
   let cause: UnknowableCause | undefined;
   let moved = false;
@@ -83,23 +123,33 @@ export function appraisalFreshness(issue: Thread, botLogin: string, checks: Fres
   if (threadDigest(issue, botLogin) !== stamp.thread) {
     moved = true;
     const changes = stamp.parts ? threadChanges(stamp.parts, threadParts(issue, botLogin)) : [];
-    reasons.push(changes.length ? `since the appraisal, ${changes.join('; ')}` : 'the thread changed since the appraisal');
+    reasons.push(
+      changes.length
+        ? `since the appraisal, ${changes.join('; ')}`
+        : 'the thread changed since the appraisal',
+    );
   }
   if (!stamp.base) {
     cause = 'stamp-incomplete';
     reasons.push('the stamp records no base');
   } else if (stamp.touches === null) {
     cause = 'stamp-incomplete';
-    reasons.push('the appraisal did not say which paths the work changes, so movement under the issue cannot be scoped');
+    reasons.push(
+      'the appraisal did not say which paths the work changes, so movement under the issue cannot be scoped',
+    );
   } else if (stamp.touches.length === 0) {
     scope = 'thread-only';
-    reasons.push('paths: none; the appraisal said the work changes no repository paths, so the thread alone decides');
+    reasons.push(
+      'paths: none; the appraisal said the work changes no repository paths, so the thread alone decides',
+    );
   } else {
     try {
       const commits = checks.commitsSince(stamp.base, stamp.touches);
       if (commits.length) {
         moved = true;
-        reasons.push(`${commits.length} commit${commits.length === 1 ? '' : 's'} on its paths since the appraisal (${commits.slice(0, 3).join(', ')}${commits.length > 3 ? ', ...' : ''})`);
+        reasons.push(
+          `${commits.length} commit${commits.length === 1 ? '' : 's'} on its paths since the appraisal (${commits.slice(0, 3).join(', ')}${commits.length > 3 ? ', ...' : ''})`,
+        );
         try {
           if (checks.filesSince) movedFiles = checks.filesSince(stamp.base, stamp.touches);
         } catch {
@@ -111,7 +161,12 @@ export function appraisalFreshness(issue: Thread, botLogin: string, checks: Fres
       reasons.push(`git could not compare the base: ${(error as Error).message.split('\n')[0]}`);
     }
   }
-  const seen = { scope, ...(movedFiles ? { movedFiles } : {}), stampAt: stamp.at, stampBase: stamp.base };
+  const seen = {
+    scope,
+    ...(movedFiles ? { movedFiles } : {}),
+    stampAt: stamp.at,
+    stampBase: stamp.base,
+  };
   // A move that was seen outranks a check that could not run: stale is the stronger statement.
   if (moved) return { verdict: 'stale', reasons, ...seen };
   if (cause) return { verdict: 'unknowable', reasons, cause, ...seen };
@@ -128,9 +183,25 @@ function unstamped(checks: FreshnessChecks): { reasons: string[]; cause: Unknowa
     sized = null;
   }
   if (since && sized) {
-    if (Date.parse(sized) < Date.parse(since)) return { cause: 'never-stamped', reasons: [`no appraisal stamp; it was sized at ${sized}, before stamping began at ${since}`] };
-    return { cause: 'stamp-missing', reasons: [`no appraisal stamp, though it was sized at ${sized}, after stamping began at ${since}`] };
+    if (Date.parse(sized) < Date.parse(since))
+      return {
+        cause: 'never-stamped',
+        reasons: [
+          `no appraisal stamp; it was sized at ${sized}, before stamping began at ${since}`,
+        ],
+      };
+    return {
+      cause: 'stamp-missing',
+      reasons: [
+        `no appraisal stamp, though it was sized at ${sized}, after stamping began at ${since}`,
+      ],
+    };
   }
-  const unknown = [since ? null : 'when stamping began', sized ? null : 'when it was sized'].filter(Boolean).join(' or ');
-  return { cause: 'stamp-unaccounted', reasons: [`no appraisal stamp on the thread, and ${unknown} is not known`] };
+  const unknown = [since ? null : 'when stamping began', sized ? null : 'when it was sized']
+    .filter(Boolean)
+    .join(' or ');
+  return {
+    cause: 'stamp-unaccounted',
+    reasons: [`no appraisal stamp on the thread, and ${unknown} is not known`],
+  };
 }

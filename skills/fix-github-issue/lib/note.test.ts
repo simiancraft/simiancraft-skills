@@ -16,7 +16,9 @@ describe('loopNote', () => {
 
 describe('noteText', () => {
   it('gives back the words loopNote wrapped', () => {
-    expect(noteText(loopNote('autoMerge is code-only and the change touches code'))).toBe('autoMerge is code-only and the change touches code');
+    expect(noteText(loopNote('autoMerge is code-only and the change touches code'))).toBe(
+      'autoMerge is code-only and the change touches code',
+    );
   });
   it('leaves a body without the marker as written', () => {
     expect(noteText('  a person writes  ')).toBe('a person writes');

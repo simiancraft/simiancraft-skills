@@ -14,16 +14,41 @@ const bot = 'loop-bot';
 
 function carving(io: FakeTracker, lines: string[] = []) {
   const ctx = {
-    botLogin: bot, runId: 'host-1-1', dryRun: false, dryRunLog: [], io,
-    repoRoot: scratch, invokeRoot: scratch, runDir: join(scratch, 'runs'), promptsDirs: [],
+    botLogin: bot,
+    runId: 'host-1-1',
+    dryRun: false,
+    dryRunLog: [],
+    io,
+    repoRoot: scratch,
+    invokeRoot: scratch,
+    runDir: join(scratch, 'runs'),
+    promptsDirs: [],
     project: { repo: 'o/r', baseBranch: 'main', remote: 'origin', worktreeRoot: '../wt' },
-    knobs: { checks: 'required', checksTimeoutMinutes: 10, maxWorkerAttempts: 3, pointScale: [1, 2, 3, 5, 8] },
-    seats: { worker: { engine: 'fixture' }, reviewer: { engine: 'fixture2' } }, log: () => {}, step: () => {},
+    knobs: {
+      checks: 'required',
+      checksTimeoutMinutes: 10,
+      maxWorkerAttempts: 3,
+      pointScale: [1, 2, 3, 5, 8],
+    },
+    seats: { worker: { engine: 'fixture' }, reviewer: { engine: 'fixture2' } },
+    log: () => {},
+    step: () => {},
   } as unknown as Context;
   return new Carving({
     ctx,
-    knobs: { ...CARVE_DEFAULTS, ceiling: 2, callbacksDir: join(scratch, 'absent'), seats: { carver: { engine: 'fixture' }, confirmer: { engine: 'fixture2' } } },
-    appraisal: { seats: { appraiser: { engine: 'fixture' }, confirmer: { engine: 'fixture2' } }, confirmCloses: true, skipLabels: [], maxAppraiseAttempts: 1, sizeCallbackTimeoutMinutes: 1 },
+    knobs: {
+      ...CARVE_DEFAULTS,
+      ceiling: 2,
+      callbacksDir: join(scratch, 'absent'),
+      seats: { carver: { engine: 'fixture' }, confirmer: { engine: 'fixture2' } },
+    },
+    appraisal: {
+      seats: { appraiser: { engine: 'fixture' }, confirmer: { engine: 'fixture2' } },
+      confirmCloses: true,
+      skipLabels: [],
+      maxAppraiseAttempts: 1,
+      sizeCallbackTimeoutMinutes: 1,
+    },
     only: null,
     ageDays: 100,
     mark: () => {},
@@ -41,8 +66,13 @@ function trunk() {
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: the knife's entry is private; the tests count its calls.
-const knife = (during: () => Promise<void> = async () => {}) => spyOn(Carving.prototype as any, 'visitTree').mockImplementation(during);
-afterEach(() => (Carving.prototype as unknown as { visitTree: { mockRestore?: () => void } }).visitTree.mockRestore?.());
+const knife = (during: () => Promise<void> = async () => {}) =>
+  spyOn(Carving.prototype as any, 'visitTree').mockImplementation(during);
+afterEach(() =>
+  (
+    Carving.prototype as unknown as { visitTree: { mockRestore?: () => void } }
+  ).visitTree.mockRestore?.(),
+);
 
 describe('revisiting a trunk within one run', () => {
   it('does not visit again when nothing on the tree moved', async () => {
@@ -97,7 +127,9 @@ describe('revisiting a trunk within one run', () => {
       await run.revisit(10, `a person commented (${i})`);
     }
     expect(visits).toHaveBeenCalledTimes(MAX_REVISITS_PER_RUN);
-    expect(lines.some((l) => l.includes(`revisited ${MAX_REVISITS_PER_RUN} times this run`))).toBe(true);
+    expect(lines.some((l) => l.includes(`revisited ${MAX_REVISITS_PER_RUN} times this run`))).toBe(
+      true,
+    );
   });
 
   it('finishes when the visit itself closes a child of the trunk, and serves that close with one more pass', async () => {
@@ -114,7 +146,10 @@ describe('revisiting a trunk within one run', () => {
     });
     run = carving(io);
     const done = run.revisit(10, 'the sweep');
-    const outcome = await Promise.race([done.then(() => 'done'), new Promise((resolve) => setTimeout(() => resolve('stuck'), 1000))]);
+    const outcome = await Promise.race([
+      done.then(() => 'done'),
+      new Promise((resolve) => setTimeout(() => resolve('stuck'), 1000)),
+    ]);
     expect(outcome).toBe('done');
     expect(calls).toBe(2);
   });

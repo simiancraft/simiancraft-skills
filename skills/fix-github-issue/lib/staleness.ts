@@ -18,7 +18,9 @@ import { sh, shUntrimmed } from './shell.ts';
  * '.github/workflows/' stays a prefix.
  */
 export function matchesPath(file: string, pattern: string): boolean {
-  return pattern.startsWith('.') && !pattern.includes('/') ? file.endsWith(pattern) : file.startsWith(pattern);
+  return pattern.startsWith('.') && !pattern.includes('/')
+    ? file.endsWith(pattern)
+    : file.startsWith(pattern);
 }
 
 /** Beyond this the closure is not worth computing; treat the proof as stale and re-review. */
@@ -42,11 +44,17 @@ const TYPESCRIPT_TWINS: ReadonlyArray<readonly [string, readonly string[]]> = [
  * The repository-relative paths an import specifier can name, in the order resolution tries them;
  * empty for a bare package, which leaves the tree.
  */
-function resolutionCandidates(ctx: Pick<Context, 'project'>, fromFile: string, specifier: string): string[] {
+function resolutionCandidates(
+  ctx: Pick<Context, 'project'>,
+  fromFile: string,
+  specifier: string,
+): string[] {
   let base: string | undefined;
   // Longest prefix wins, so a project declaring both `~/` and `~/components/` resolves the more
   // specific one rather than whichever happens to be listed first.
-  for (const alias of [...ctx.project.pathAliases].sort((a, b) => b.prefix.length - a.prefix.length)) {
+  for (const alias of [...ctx.project.pathAliases].sort(
+    (a, b) => b.prefix.length - a.prefix.length,
+  )) {
     if (specifier.startsWith(alias.prefix)) {
       base = join(alias.dir, specifier.slice(alias.prefix.length));
       break;
@@ -57,7 +65,9 @@ function resolutionCandidates(ctx: Pick<Context, 'project'>, fromFile: string, s
 
   const stem = base;
   const twins = TYPESCRIPT_TWINS.flatMap(([emitted, sources]) =>
-    stem.endsWith(emitted) ? sources.map((source) => `${stem.slice(0, -emitted.length)}${source}`) : [],
+    stem.endsWith(emitted)
+      ? sources.map((source) => `${stem.slice(0, -emitted.length)}${source}`)
+      : [],
   );
   return [
     stem,
@@ -73,8 +83,16 @@ const isFileIn = (cwd: string, file: string): boolean => {
 };
 
 /** Resolves an import specifier to a repository-relative file, or null when it leaves the tree. */
-export function resolveSpecifier(ctx: Pick<Context, 'project'>, cwd: string, fromFile: string, specifier: string): string | null {
-  return resolutionCandidates(ctx, fromFile, specifier).find((candidate) => isFileIn(cwd, candidate)) ?? null;
+export function resolveSpecifier(
+  ctx: Pick<Context, 'project'>,
+  cwd: string,
+  fromFile: string,
+  specifier: string,
+): string | null {
+  return (
+    resolutionCandidates(ctx, fromFile, specifier).find((candidate) => isFileIn(cwd, candidate)) ??
+    null
+  );
 }
 
 /**
@@ -85,7 +103,11 @@ export function resolveSpecifier(ctx: Pick<Context, 'project'>, cwd: string, fro
 function importSpecifiers(cwd: string, file: string): string[] {
   const abs = join(cwd, file);
   if (!existsSync(abs)) return [];
-  return [...readFileSync(abs, 'utf8').matchAll(/(?:from|import\s*\(|import|require\()\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
+  return [
+    ...readFileSync(abs, 'utf8').matchAll(
+      /(?:from|import\s*\(|import|require\()\s*['"]([^'"]+)['"]/g,
+    ),
+  ].map((match) => match[1]);
 }
 
 /**
@@ -94,7 +116,11 @@ function importSpecifiers(cwd: string, file: string): string[] {
  * This is what an artifact actually covers. A check-command receipt or a rendered frame depends on the
  * whole graph beneath the component, not on the handful of files the diff happens to edit.
  */
-export function importClosure(ctx: Pick<Context, 'project'>, cwd: string, entries: string[]): Set<string> {
+export function importClosure(
+  ctx: Pick<Context, 'project'>,
+  cwd: string,
+  entries: string[],
+): Set<string> {
   const seen = new Set<string>();
   const queue = [...entries];
 
@@ -119,7 +145,12 @@ export function importClosure(ctx: Pick<Context, 'project'>, cwd: string, entrie
  * the change never edited (`./config` reaching a new `config.ts` ahead of `config/index.ts`), and
  * no closure of the tree before the merge contains it.
  */
-function shadowingArrivals(ctx: Pick<Context, 'project'>, cwd: string, closure: Set<string>, arrivals: string[]): string[] {
+function shadowingArrivals(
+  ctx: Pick<Context, 'project'>,
+  cwd: string,
+  closure: Set<string>,
+  arrivals: string[],
+): string[] {
   const pending = new Set(arrivals.filter((file) => !closure.has(file)));
   if (pending.size === 0) return [];
   const found = new Set<string>();
@@ -139,7 +170,9 @@ function shadowingArrivals(ctx: Pick<Context, 'project'>, cwd: string, closure: 
 function manifestAt(ctx: Context, cwd: string, rev: string): Record<string, unknown> | null {
   try {
     const parsed: unknown = JSON.parse(sh(ctx, ['git', 'show', `${rev}:package.json`], cwd, 1));
-    return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null;
+    return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : null;
   } catch {
     return null;
   }
@@ -164,7 +197,12 @@ const isVersion = (value: unknown): boolean => typeof value === 'string' && SEMV
  * from a change to another field written on the version's line. Both sides must carry a version: a
  * manifest that loses its version, or takes one that is not a version, is not bumped.
  */
-export function isVersionOnlyPackageJsonBump(ctx: Context, cwd: string, sinceSha: string, baseSha?: string): boolean {
+export function isVersionOnlyPackageJsonBump(
+  ctx: Context,
+  cwd: string,
+  sinceSha: string,
+  baseSha?: string,
+): boolean {
   const target = baseSha ?? `${ctx.project.remote}/${ctx.project.baseBranch}`;
   let since: string;
   try {
@@ -174,7 +212,14 @@ export function isVersionOnlyPackageJsonBump(ctx: Context, cwd: string, sinceSha
   }
   const before = manifestAt(ctx, cwd, since);
   const after = manifestAt(ctx, cwd, target);
-  if (!before || !after || !isVersion(before.version) || !isVersion(after.version) || before.version === after.version) return false;
+  if (
+    !before ||
+    !after ||
+    !isVersion(before.version) ||
+    !isVersion(after.version) ||
+    before.version === after.version
+  )
+    return false;
   const { version: _before, ...restBefore } = before;
   const { version: _after, ...restAfter } = after;
   return JSON.stringify(restBefore) === JSON.stringify(restAfter);
@@ -186,7 +231,9 @@ export function isVersionOnlyPackageJsonBump(ctx: Context, cwd: string, sinceSha
  * entry in a closure. The output is split untrimmed, since a name may begin with a space.
  */
 function diffPaths(ctx: Context, cwd: string, args: string[]): string[] {
-  return shUntrimmed(ctx, ['git', 'diff', '--name-only', '-z', ...args], cwd).split('\0').filter(Boolean);
+  return shUntrimmed(ctx, ['git', 'diff', '--name-only', '-z', ...args], cwd)
+    .split('\0')
+    .filter(Boolean);
 }
 
 /**
@@ -254,7 +301,12 @@ export function behindBeyondNoise(ctx: Context, cwd: string, baseSha: string): s
  * added (`./config` reaching a new `src/config.ts` ahead of `src/config/index.ts`), which no closure
  * of the tree before the merge contains.
  */
-export function staleAgainstBase(ctx: Context, cwd: string, sinceSha: string, baseSha?: string): string[] {
+export function staleAgainstBase(
+  ctx: Context,
+  cwd: string,
+  sinceSha: string,
+  baseSha?: string,
+): string[] {
   // The pinned commit when the caller fetched already; otherwise fetch here and pin for this call.
   const target = baseSha ?? fetchBase(ctx, cwd);
   const alwaysInvalidates: readonly string[] = ctx.project.alwaysInvalidates;
@@ -275,7 +327,9 @@ export function staleAgainstBase(ctx: Context, cwd: string, sinceSha: string, ba
   if (changed.length === 0) return [];
   const incoming = changed.filter((file) => !machineNoise(file));
 
-  const global = incoming.filter((file) => alwaysInvalidates.some((pattern) => matchesPath(file, pattern)));
+  const global = incoming.filter((file) =>
+    alwaysInvalidates.some((pattern) => matchesPath(file, pattern)),
+  );
   if (global.length > 0) return global;
 
   // Noise is noise only to work that does not read it. A release file the change imports carries new

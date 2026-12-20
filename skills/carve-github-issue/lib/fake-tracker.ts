@@ -78,7 +78,11 @@ export class FakeTracker implements TrackerIo {
       blockedBy: {
         nodes: (issue.blockedBy?.nodes ?? []).map((b) => {
           const target = this.issues.get(b.number);
-          return { number: b.number, state: target?.state ?? 'DELETED', stateReason: target?.stateReason ?? null };
+          return {
+            number: b.number,
+            state: target?.state ?? 'DELETED',
+            stateReason: target?.stateReason ?? null,
+          };
         }),
       },
       bodyHash: hashText(issue.body),
@@ -162,7 +166,8 @@ export class FakeTracker implements TrackerIo {
       const i = rest.indexOf(name);
       return i >= 0 ? rest[i + 1] : undefined;
     };
-    const flags = (name: string): string[] => rest.flatMap((v, i) => (v === name ? [rest[i + 1]] : []));
+    const flags = (name: string): string[] =>
+      rest.flatMap((v, i) => (v === name ? [rest[i + 1]] : []));
     if (sub === 'issue' && verb === 'comment') {
       this.comment(Number(rest[0]), this.botLogin, flag('--body') ?? '');
       return;
@@ -170,16 +175,28 @@ export class FakeTracker implements TrackerIo {
     if (sub === 'issue' && verb === 'edit') {
       const n = Number(rest[0]);
       // Like GitHub: a pull request is no issue node, so it cannot be a parent, a sub-issue, or a blocker.
-      const related = [String(n), flag('--parent'), ...flags('--add-blocked-by')].filter((x): x is string => x !== undefined);
+      const related = [String(n), flag('--parent'), ...flags('--add-blocked-by')].filter(
+        (x): x is string => x !== undefined,
+      );
       const relating = flag('--parent') !== undefined || flags('--add-blocked-by').length > 0;
       const pr = related.map(Number).find((x) => this.issues.get(x)?.pullRequest);
-      if (relating && pr !== undefined) throw new Error(`fake tracker: Could not resolve to Issue node for #${pr}, a pull request`);
+      if (relating && pr !== undefined)
+        throw new Error(`fake tracker: Could not resolve to Issue node for #${pr}, a pull request`);
       for (const name of flags('--add-label')) this.addLabel(n, name);
       for (const name of flags('--remove-label')) this.removeLabel(n, name);
       const parent = flag('--parent');
       if (parent !== undefined) this.attach(Number(parent), n);
-      for (const b of flags('--add-blocked-by')) this.must(n).blockedBy = { nodes: [...(this.must(n).blockedBy?.nodes ?? []), { number: Number(b), state: 'OPEN', stateReason: null }] };
-      for (const b of flags('--remove-blocked-by')) this.must(n).blockedBy = { nodes: (this.must(n).blockedBy?.nodes ?? []).filter((x) => x.number !== Number(b)) };
+      for (const b of flags('--add-blocked-by'))
+        this.must(n).blockedBy = {
+          nodes: [
+            ...(this.must(n).blockedBy?.nodes ?? []),
+            { number: Number(b), state: 'OPEN', stateReason: null },
+          ],
+        };
+      for (const b of flags('--remove-blocked-by'))
+        this.must(n).blockedBy = {
+          nodes: (this.must(n).blockedBy?.nodes ?? []).filter((x) => x.number !== Number(b)),
+        };
       const body = flag('--body');
       if (body !== undefined) this.must(n).body = body;
       const title = flag('--title');
@@ -196,7 +213,12 @@ export class FakeTracker implements TrackerIo {
     }
     if (sub === 'issue' && verb === 'create') {
       const number = this.nextNumber++;
-      const issue = fakeIssue(number, { title: flag('--title') ?? '', body: flag('--body') ?? '', author: this.botLogin, createdAt: this.now });
+      const issue = fakeIssue(number, {
+        title: flag('--title') ?? '',
+        body: flag('--body') ?? '',
+        author: this.botLogin,
+        createdAt: this.now,
+      });
       for (const name of flags('--label')) issue.labels.push({ name });
       this.issues.set(number, issue);
       const parent = flag('--parent');
@@ -219,7 +241,10 @@ export class FakeTracker implements TrackerIo {
     if (sub === 'label') {
       // Like gh: creating a label the repository already has is refused unless forced.
       if (verb === 'create' && !rest.includes('--force')) {
-        if (this.repoLabels.has(rest[0])) throw new Error(`label with name "${rest[0]}" already exists; use \`--force\` to update its color and description`);
+        if (this.repoLabels.has(rest[0]))
+          throw new Error(
+            `label with name "${rest[0]}" already exists; use \`--force\` to update its color and description`,
+          );
         this.repoLabels.add(rest[0]);
       }
       return;
