@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "test",
+    "before"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/staleness.test.ts"
+  ],
+  "capture_commit": "5bcd861cee0fd07c4c48e4a5605b970e41b41f73",
+  "capture_method": "checkout of 5bcd861cee0fd07c4c48e4a5605b970e41b41f73 with staleness.ts replaced by its blob at 94a56a9e535996dade124c6c8bdbcd9b2a89e4a1 (the transcript carries the git diff), then bun test skills/fix-github-issue/lib/staleness.test.ts; the checkout's absolute path is replaced with <checkout>",
+  "content_hash": "sha256:0f382c30c7a6c7ec28b10ae0987f40b1f71e5c4875c5154d82dc27eb8ac2bd24"
+}

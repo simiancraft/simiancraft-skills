@@ -1,0 +1,7 @@
+$ git rev-parse HEAD
+5bcd861cee0fd07c4c48e4a5605b970e41b41f73
+$ bun 00182-2026-12-20-specifier-pattern-sweep.ts
+skills/fix-github-issue/lib/staleness.test.ts: gained ["./spaced"] lost []
+skills/fix-github-issue/lib/staleness.ts: gained ["./shared"] lost []
+123 files, 698 specifiers matched by the new pattern, 2 files whose match list differs
+exit code: 0

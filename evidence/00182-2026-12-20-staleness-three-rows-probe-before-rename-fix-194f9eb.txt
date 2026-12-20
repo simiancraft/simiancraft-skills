@@ -1,0 +1,28 @@
+checkout HEAD: 194f9eb4a1961a85c6ba959ef5c4608fa9662099
+staleness.ts blob: 1c60bc8b747e696a9ddabd573920e5794358cefd
+bun 1.4.4
+
+[3a] issue row 3: the change uses `require ("./shared")`; the base edits src/shared.ts
+     want ["src/shared.ts"]  got []  DIFFERS
+[3b] a tab before the parenthesis
+     want ["src/shared.ts"]  got []  DIFFERS
+[3c] three spaces before the parenthesis
+     want ["src/shared.ts"]  got []  DIFFERS
+[3d] a line break and indentation before the parenthesis
+     want ["src/shared.ts"]  got []  DIFFERS
+[3e] spaced calls two deep: feature requires ./middle, which requires ./shared
+     want ["src/shared.ts"]  got []  DIFFERS
+[3f] control: the tight call `require("./shared")`
+     want ["src/shared.ts"]  got ["src/shared.ts"]  as expected
+[3g] control: a spaced call to another module, `require ("./unrelated")`
+     want []  got []  as expected
+[3h] control: a longer identifier, `requires ("./shared")`, is not a require call
+     want []  got []  as expected
+[3i] landing (behindBeyondNoise): `require ("./version")`; the base edits src/version.ts, a release artifact
+     want ["src/version.ts"]  got []  DIFFERS
+[1] issue row 1 (behindBeyondNoise): the base renames an imported src/helper.ts into generated/, a release artifact path
+     want ["src/helper.ts"]  got []  DIFFERS
+[2] issue row 2 (staleAgainstBase): the change imports `./ shared`; the base edits the root file ` shared.ts`
+     want [" shared.ts"]  got []  DIFFERS
+
+3 of 11 answers are what issue #182 expects

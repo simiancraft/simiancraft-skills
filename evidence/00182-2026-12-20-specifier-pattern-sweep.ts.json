@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "5bcd861cee0fd07c4c48e4a5605b970e41b41f73",
+  "capture_method": "hand-written script; run from a checkout root as: bun 00182-2026-12-20-specifier-pattern-sweep.ts",
+  "content_hash": "sha256:122065a3db2e17782cdbcaea536dd0ad9509627c020b3b8bace02a7e126bca82"
+}

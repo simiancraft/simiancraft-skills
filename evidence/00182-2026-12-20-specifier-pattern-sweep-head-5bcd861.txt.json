@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "5bcd861cee0fd07c4c48e4a5605b970e41b41f73",
+  "capture_method": "bun 00182-2026-12-20-specifier-pattern-sweep.ts from the root of a checkout at 5bcd861cee0fd07c4c48e4a5605b970e41b41f73; script sha256:122065a3db2e17782cdbcaea536dd0ad9509627c020b3b8bace02a7e126bca82",
+  "content_hash": "sha256:e853d7d81ccae76bf5503a189335a2ffb3b8cfda4c4d972af3e6dbf30c440985"
+}

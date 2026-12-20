@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "test",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/staleness.test.ts"
+  ],
+  "capture_commit": "5bcd861cee0fd07c4c48e4a5605b970e41b41f73",
+  "capture_method": "checkout of 5bcd861cee0fd07c4c48e4a5605b970e41b41f73 with --no-renames removed from behindBase (the transcript carries the git diff), then bun test skills/fix-github-issue/lib/staleness.test.ts; the checkout's absolute path is replaced with <checkout>",
+  "content_hash": "sha256:bd721b6e8f523bd09311579200e161febaa73333e2beb0e42f78028c7addfe87"
+}

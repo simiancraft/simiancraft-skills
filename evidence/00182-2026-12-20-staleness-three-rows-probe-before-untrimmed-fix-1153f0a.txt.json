@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "before"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "1153f0a09e7fd0ad32b93a3ac2fecaf425f2dd15",
+  "capture_method": "bun 00182-2026-12-20-staleness-three-rows-probe.ts <checkout at 1153f0a09e7fd0ad32b93a3ac2fecaf425f2dd15, the parent of 6e7aa60>; probe sha256:4a59a8b0541b6bfdf599b2875269da7b71f271625d08179fd0b4d4fa5b7a033d",
+  "content_hash": "sha256:48df2e169a05acd9b057e910a4c0616aebc82b00927b24d43f60283d4815a784"
+}
