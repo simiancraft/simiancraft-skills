@@ -6,13 +6,14 @@ sources:
   - "adb help (install and its -r and -g flags, -s SERIAL) and adb install output on a booted emulator"
   - "aapt2 dump (the badging, packagename, and permissions subcommands) and their output on a built APK"
   - "adb shell pm help (path, list packages, grant, revoke, resolve-activity) and adb shell am help (start -W, -n, force-stop), read on a booted emulator"
-  - "adb shell monkey, dumpsys package, and dumpsys activity activities output on booted emulators (API 34 x86_64 and API 30 x86)"
-  - "eas build:list, build:view, build:download, and build:run --help (eas-cli 28.5.0), and that eas-cli's run/android/emulator.js (which emulator build:run picks and the adb commands it issues)"
+  - "adb install, pm grant, pm revoke, monkey, dumpsys package, and dumpsys activity activities output on booted google_apis emulators (API 30 x86, API 34 x86_64, and API 36 x86_64), with one sample app"
+  - "eas build:list, build:view, build:download, and build:run --help (eas-cli 28.5.0); no eas command was run against an account"
+  - "./gradlew assembleRelease and installDebug output on one sample project (the unsigned release APK and its refusal; what installDebug grants)"
   - https://developer.android.com/build/building-cmdline (assembleDebug, installDebug, the output directory, debug and release signing)
   - https://developer.android.com/tools/adb (install, the package manager and activity manager commands)
   - https://developer.android.com/tools/aapt2 (the dump subcommands)
   - https://developer.android.com/studio/test/other-testing-tools/monkey (the -p and -c constraints)
-  - https://docs.expo.dev/build-reference/apk/ (EAS builds an AAB by default; the profile settings that produce an APK; eas build:run)
+  - https://docs.expo.dev/build-reference/apk/ (EAS builds an AAB by default; the profile settings that produce an APK; eas build:run downloads a build and installs it on the emulator)
   - https://developer.android.com/guide/topics/permissions/overview (runtime permissions and the system prompt)
   - https://docs.expo.dev/build-reference/android-builds/ (the Gradle project sits in the android directory of an Expo project)
   - https://reactnative.dev/docs/signed-apk-android (the android directory of a React Native project)
@@ -68,16 +69,27 @@ package runner (`bunx eas-cli build:list ...`).
   prints the project's builds; `--git-commit-hash <sha>` and `--build-profile <name>`
   narrow the list. A host with the Expo MCP server can list builds with its `build_list`
   tool instead.
-- **Download only.** `eas build:download --build-id <id>` fetches the application archive
-  and prints `Build downloaded to <path>`; with `--json` it prints the path as
-  `{"path": "..."}`. Install that file yourself, as below.
-- **Download, install, and launch.** `eas build:run -p android --latest` (or `--id <id>`)
-  downloads the build, installs it on the running emulator, and starts its launcher
-  activity. Three limits follow from how it does that: it installs with
-  `adb install -r -d`, so runtime permissions are **not** granted; it uses the first
-  running emulator adb reports, with no flag to choose another (`--simulator` is iOS
-  only); and with no emulator running it prompts for an AVD to boot, which blocks an
-  unattended run. When any of these matters, download and install yourself.
+- **Download only.** `eas build:download --build-id <id>` downloads the build's
+  application archive. `--non-interactive` runs it in non-interactive mode, and `--json`
+  switches it to JSON output (other messages go to stderr) and implies
+  `--non-interactive`. The help does not say where the file is written; take the
+  location from what the command prints on your run. Install that file yourself, as
+  below.
+- **Download and install.** `eas build:run -p android --latest` (or `--id <id>`)
+  downloads the build and installs it on the Android Emulator. With no build named, it
+  shows a list of the project's builds to select from, which is a prompt. Its help sets
+  three limits for an unattended run:
+  - No option names the Android device. `--simulator` takes an iOS simulator name or
+    UDID, and nothing else in the list selects a target, so with more than one emulator
+    up you cannot say which one receives the build. Afterward, ask each serial
+    (`"$ADB" -s <serial> shell pm path <package>`).
+  - No option grants permissions. Read what is granted afterward ("Permission grants").
+  - There is no `--non-interactive` flag, unlike `build:list` and `build:download`.
+
+  The help calls this running the build, and Expo's page says only that the installed
+  build appears on the home screen; neither settles what is in the foreground when the
+  command returns, so read it yourself ("Hand off at the landing activity"). When any of
+  this matters, download and install yourself.
 
 ## Know which build you have
 
@@ -122,18 +134,32 @@ PKG="$("$AAPT2" dump packagename app.apk)"
 ## Install
 
 ```bash
-"$ADB" install -r -g app.apk        # prints Success and exits 0
+"$ADB" install -r -g app.apk        # must print Success and exit 0; stop on anything else
 "$ADB" shell pm path "$PKG"         # package:/data/app/.../base.apk
 ```
 
 - `-r` replaces an installed copy of the app.
 - `-g` grants all runtime permissions at install time (next section).
-- `pm path` is the confirmation: it prints the installed APK's path and exits 0, or
-  prints nothing and exits 1 when the package is not installed.
-- A refused install prints `Failure [INSTALL_FAILED_<REASON>]` and exits 1. One reason
-  worth knowing before you pick an emulator image: `INSTALL_FAILED_NO_MATCHING_ABIS`, when
-  none of the ABIs on the APK's `native-code:` line (`"$AAPT2" dump badging app.apk`) is
-  in the device's `"$ADB" shell getprop ro.product.cpu.abilist`.
+- **The install's own result is the confirmation:** `Success` and exit 0. A refused
+  install prints `adb: failed to install app.apk: Failure [<CODE>]` (often with
+  `: <detail>` after the code, inside the brackets) and exits 1, and the device keeps
+  whatever it had.
+- **`pm path` counts only after a `Success`.** It prints the installed APK's path and
+  exits 0, or prints nothing and exits 1 when the package is not installed. It reports
+  any installed copy, so it cannot tell a new install from an old one: a file with
+  version code 1, refused over an installed version code 2, left the device on 2 with
+  its `lastUpdateTime` unmoved.
+- **The codes come in more than one family,** so match `Failure [`, not a prefix. The
+  three seen while walking this reference:
+  - `INSTALL_FAILED_NO_MATCHING_ABIS`: none of the ABIs on the APK's `native-code:` line
+    (`"$AAPT2" dump badging app.apk`) is in the device's
+    `"$ADB" shell getprop ro.product.cpu.abilist`. Worth knowing before you pick an
+    emulator image.
+  - `INSTALL_FAILED_VERSION_DOWNGRADE`: the file's version code is lower than the
+    installed one. `"$ADB" help` lists `-d` for this ("allow version code downgrade
+    (debuggable packages only)").
+  - `INSTALL_PARSE_FAILED_NO_CERTIFICATES`: the APK is unsigned, as an `assembleRelease`
+    output is when the project configures no release signing.
 
 ## Permission grants
 
@@ -147,17 +173,31 @@ already granted.
   "$ADB" shell pm grant "$PKG" android.permission.CAMERA
   "$ADB" shell pm revoke "$PKG" android.permission.CAMERA
   ```
-  `pm grant` and `pm revoke` accept only runtime permissions that the app's manifest
-  declares; anything else fails with a `SecurityException` (`is not a changeable
-  permission type` for an install-time permission such as `INTERNET`, `has not requested
-  permission` for one the manifest lacks). This is the route for a build that
-  `eas build:run` installed.
+  These change a runtime permission that the app's manifest declares. A clean exit does
+  not show that anything changed, so read the permission back (below) after each one.
+  For any other permission, the three images walked did not agree:
+  - An install-time permission such as `INTERNET` was refused on all three with a
+    `SecurityException` (`is not a changeable permission type`), exit 255.
+  - A permission the manifest lacks was refused on API 30 and API 34 with a
+    `SecurityException` (`has not requested permission`), exit 255. On API 36 the same
+    `pm grant` and `pm revoke` printed nothing and exited 0, and nothing was granted.
+
+  This is the route when the install was not yours to flag: `./gradlew installDebug`
+  granted no runtime permission to the sample walked, and `eas build:run --help` lists
+  no option that grants any.
 - **What the manifest declares:** `"$AAPT2" dump permissions app.apk`.
-- **What is granted now:**
+- **What is granted now.** Ask for the one permission you need, by name:
   ```bash
-  "$ADB" shell dumpsys package "$PKG" | grep "granted="
+  "$ADB" shell dumpsys package "$PKG" | grep "android.permission.CAMERA: granted="
   # android.permission.CAMERA: granted=true, flags=[ ... ]
   ```
+  Only `granted=true` on that permission's own line is a grant. No line (the grep exits
+  1) is not one, and which permissions get a line varies by image. After an install
+  without `-g`, API 34 listed each declared runtime permission with `granted=false`,
+  while API 30 and API 36 listed none of them; there a permission's line appeared once
+  it had been granted, and stayed, reading `granted=false`, after a revoke. On API 30,
+  `POST_NOTIFICATIONS` had no line even after `-g`. So do not count lines or grep for
+  `granted=false`; `grep "granted="` alone shows the whole list when you want to see it.
 
 Granting up front means the prompt never appears, so the app's own request path goes
 unexercised. When the prompt is itself under test, install without `-g` and drive the
@@ -173,8 +213,9 @@ launcher, so you do not need the activity's name:
 ```
 
 `-p` confines the Monkey to the package and `-c` to activities in the LAUNCHER category;
-the trailing `1` is the event count. Success ends with `Events injected: 1` and exit 0.
-A package that is not installed, or has no launcher activity, ends with
+the trailing `1` is the event count. A dispatched launch ends with `Events injected: 1`
+and exit 0; that is the Monkey's result, not the app's (see the hand-off below). A
+package that is not installed, or has no launcher activity, ends with
 `** No activities found to run, monkey aborted.` and a nonzero exit.
 
 To start the activity by name instead (for example, a cold start you can time):
@@ -188,8 +229,10 @@ To start the activity by name instead (for example, a cold start you can time):
 
 ## Hand off at the landing activity
 
-`monkey` returns when its event is injected, which is before the app finishes starting.
-Read what is in the foreground, and gate on it, not on a sleep:
+`Events injected: 1` says the launch intent was dispatched. It does not say the app
+started, stayed up, or is in front: on every image walked, a launch that ended on a
+permission dialog printed the same line. Read what is in the foreground, and gate on
+that, not on the Monkey's exit and not on a sleep:
 
 ```bash
 for i in $(seq 1 30); do
@@ -202,16 +245,29 @@ done
 ```
 
 Grep for `ResumedActivity`, not a longer key: the `ResumedActivity:` line is present on
-both images this was read on (API 34 and API 30), while the other matching line reads
-`topResumedActivity=` on API 34 and `mResumedActivity:` on API 30, so a grep for
-`topResumedActivity` prints nothing on the older image.
+all three images this was read on (API 30, API 34, and API 36), while the other matching
+line reads `topResumedActivity=` on API 34 and API 36 and `mResumedActivity:` on API 30,
+so a grep for `topResumedActivity` prints nothing on the oldest image.
 
-- **The line names your package.** The app reached the foreground. The activity it names
-  decides the next step; that decision is the launch-type fork in the harness `SKILL.md`,
-  which takes over from here.
+The read reports what is in front at that moment and nothing more; it does not say how
+the device got there. Take the cases in this order:
+
+- **The line names your package.** An activity of the app is in front. The activity it
+  names decides the next step; that decision is the launch-type fork in the harness
+  `SKILL.md`, which takes over from here.
+- **The line names `GrantPermissionsActivity`** (on the images walked,
+  `com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity`).
+  A runtime-permission dialog is in front, and the loop above runs out its 30 tries. On
+  every image walked this was the sample app asking, at start, for a permission it did
+  not hold; that is a prompt waiting for an answer, not a crash. Read what is granted
+  ("Permission grants"), then `am force-stop` the app, `pm grant` the permission, and
+  launch again; or, when the prompt is itself under test, drive the dialog. Rule this
+  out before looking for a crash.
 - **The line names something else** (the home screen's launcher activity, or another
-  package). The app did not reach the foreground. Re-read the launch command's output,
-  then run the harness's logcat gate for a crash at startup before going further.
+  package). That is what is visible now; by itself it does not say whether the app never
+  started, started and exited, or sits behind another window. Re-read the launch
+  command's output, then run the harness's logcat gate for a crash at startup before
+  going further.
 
 ## See also
 
