@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts"
+  ],
+  "capture_commit": "d41453ff351f382f7c3b5941e632f81d060ca584",
+  "capture_method": "bun test skills/burn-down-github-issues/lib/pressure.test.ts -t \"resume dispatch\"; CLAUDECODE unset; at a checkout of d41453ff351f382f7c3b5941e632f81d060ca584 with only skills/burn-down-github-issues/loop.ts restored from 4ac876815c8631dc650476d900cadd2482662cb7 (git checkout 4ac876815c8631dc650476d900cadd2482662cb7 -- skills/burn-down-github-issues/loop.ts); bun 1.4.4, Linux; checkout path redacted to <checkout>",
+  "content_hash": "sha256:d9f51f1cd262c3358164637980c7f991c441d6080f1843e27b02e205c3b5b3ec"
+}

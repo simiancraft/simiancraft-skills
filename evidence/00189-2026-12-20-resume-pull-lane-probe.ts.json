@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts"
+  ],
+  "capture_commit": "d41453ff351f382f7c3b5941e632f81d060ca584",
+  "capture_method": "hand-written probe script; run as: bun 00189-2026-12-20-resume-pull-lane-probe.ts <checkout-root>; it reads resumePull from the checkout's loop.ts and runs it with that checkout's keepsOut and judgeLane over a temporary git repository",
+  "content_hash": "sha256:50d796f208222fbe22a0fadbc18452fb99096d6e52199760f1c1de091c93286a"
+}

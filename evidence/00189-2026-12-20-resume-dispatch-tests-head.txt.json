@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts"
+  ],
+  "capture_commit": "d41453ff351f382f7c3b5941e632f81d060ca584",
+  "capture_method": "bun test skills/burn-down-github-issues/lib/pressure.test.ts -t \"resume dispatch\"; CLAUDECODE unset so bun prints a line per test; at a clean checkout of d41453ff351f382f7c3b5941e632f81d060ca584; bun 1.4.4, Linux",
+  "content_hash": "sha256:afacc234293ffa3856b937544f616c4944a00ce704fa0bd83e2447f6ef02916f"
+}

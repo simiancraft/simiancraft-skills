@@ -1,0 +1,29 @@
+# command: env -u CLAUDECODE bun test skills/burn-down-github-issues/lib/pressure.test.ts -t "resume dispatch"
+# checkout: d41453ff351f382f7c3b5941e632f81d060ca584, clean (the head under proof); bun 1.4.4, Linux
+
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+(pass) resume dispatch judges the lane before continuing > dirty never continues, including a failed dead-letter write (false) [1.23ms]
+(pass) resume dispatch judges the lane before continuing > dirty never continues, including a failed dead-letter write (true) [0.36ms]
+(pass) resume dispatch judges the lane before continuing > off-head never continues, including a failed dead-letter write (false) [0.32ms]
+(pass) resume dispatch judges the lane before continuing > off-head never continues, including a failed dead-letter write (true) [0.21ms]
+(pass) resume dispatch judges the lane before continuing > unreadable never continues, including a failed dead-letter write (false) [0.22ms]
+(pass) resume dispatch judges the lane before continuing > unreadable never continues, including a failed dead-letter write (true) [0.19ms]
+(pass) resume dispatch judges the lane before continuing > no-lane continues with the objection [0.29ms]
+(pass) resume dispatch judges the lane before continuing > clean-at-head continues with the objection [0.20ms]
+(pass) resume dispatch judges the lane before continuing > does not judge or park a held lane [0.29ms]
+(pass) resume dispatch judges the lane before continuing > does not judge, park, or redrive a lane the loop is kept out of [0.22ms]
+(pass) resume dispatch judges the lane before continuing > propagates a stop from claimHolder [0.35ms]
+(pass) resume dispatch judges the lane before continuing > propagates a stop from judgeLane [0.18ms]
+(pass) resume dispatch over lanes git made > parks the issue of its own lane that holds uncommitted work [15.97ms]
+(pass) resume dispatch over lanes git made > leaves a lane a person locked unjudged, and its issue as it is [7.27ms]
+(pass) resume dispatch over lanes git made > leaves a directory git cannot vouch for unjudged, and its issue as it is [6.35ms]
+(pass) resume dispatch over lanes git made > resumes a pull request whose lane is gone [4.77ms]
+
+ 16 pass
+ 116 filtered out
+ 0 fail
+ 87 expect() calls
+Ran 16 tests across 1 file. [62.00ms]
+exit=0

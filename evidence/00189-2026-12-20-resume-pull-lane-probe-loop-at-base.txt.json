@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "test/source-shape.ts"
+  ],
+  "capture_commit": "d41453ff351f382f7c3b5941e632f81d060ca584",
+  "capture_method": "bun 00189-2026-12-20-resume-pull-lane-probe.ts <checkout>; at a checkout of d41453ff351f382f7c3b5941e632f81d060ca584 with only skills/burn-down-github-issues/loop.ts restored from 4ac876815c8631dc650476d900cadd2482662cb7; bun 1.4.4, Linux",
+  "content_hash": "sha256:1f5328ec3c143e5ac143bb1c6c082e7ad23a20fc31470a961ae7f1baee95420a"
+}
