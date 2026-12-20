@@ -1428,18 +1428,76 @@ export async function catchUp(
 }
 
 /**
+ * The lane heads each catch-up since the proved head started from, oldest first, or the reason the
+ * commits between the two are not catch-ups alone.
+ *
+ * A catch-up is what `updateFromBase` leaves: one merge, whose first parent is the lane, whose
+ * second is a commit of the base, and whose tree is exactly what git makes of the two by itself.
+ * Reachability and a patch id cannot say that. An ordinary commit sits above the proved head as a
+ * merge does, a merge can carry an edit of its own, and a patch id does not see spacing, so each
+ * step down the lane's first-parent line is held to all three, and then to the patch id a live
+ * catch-up compares across its merge.
+ */
+function catchUpsSince(
+  ctx: Context,
+  cwd: string,
+  provedSha: string,
+  head: string,
+  baseTip: string,
+): string[] | { reprove: string } {
+  const starts: string[] = [];
+  for (let at = head; at !== provedSha; ) {
+    const name = at.slice(0, 12);
+    const [first, second, ...more] = (probeGit(cwd, ['rev-list', '--parents', '-n', '1', at]) ?? '')
+      .split(' ')
+      .slice(1);
+    if (!first || !second || more.length > 0)
+      return {
+        reprove: `${name}, a commit on the lane since the proved head (${provedSha.slice(0, 12)}), is not a merge of ${ctx.project.baseBranch} into it`,
+      };
+    if (probeGit(cwd, ['merge-base', '--is-ancestor', provedSha, first]) === null)
+      return {
+        reprove: `the proved head (${provedSha.slice(0, 12)}) is not on the lane's own line of commits: ${name} merged it in from the side`,
+      };
+    if (probeGit(cwd, ['merge-base', '--is-ancestor', second, baseTip]) === null)
+      return {
+        reprove: `${name} merged in ${second.slice(0, 12)}, which ${ctx.project.remote}/${ctx.project.baseBranch} does not contain`,
+      };
+    // Git merges the two parents again, into a tree and nothing else: no index, no working tree.
+    // A conflict exits non-zero, and a hand's resolution of one is an edit nobody proved.
+    const merged = probeGit(cwd, ['merge-tree', '--write-tree', '--no-messages', first, second]);
+    if (merged === null || merged !== probeGit(cwd, ['rev-parse', `${at}^{tree}`]))
+      return {
+        reprove: `${name} is not what merging ${second.slice(0, 12)} into ${first.slice(0, 12)} makes by itself: the merge conflicted, or it carries edits of its own`,
+      };
+    const contributed = netChangeId(cwd, second, first);
+    if (contributed === '' || contributed !== netChangeId(cwd, second, at))
+      return { reprove: `the catch-up ${name} changed what the branch contributes` };
+    starts.unshift(first);
+    at = first;
+  }
+  return starts;
+}
+
+/**
  * What a resumed lane's recorded proof is worth at the head the lane now holds. A dead run may have
  * merged the base in on top of the head its prover proved, and the judgement it made of that merge
  * died with it, so it is made again here from what git holds.
  *
  * Null when the lane still sits at the proved head. A `CaughtUp`, always a clean one, when every
- * commit since is a catch-up that reached nothing the proof covers and left the branch's own patch
- * id as it was. Otherwise the reason the proof has to be reacquired before any review: no head was
- * recorded, git cannot place it beneath this one, or the commits since reached the work.
+ * commit since is a catch-up (see `catchUpsSince`) and none of them reached what the proof covers.
+ * Otherwise the reason the proof has to be reacquired before any review: no head was recorded, git
+ * cannot place it beneath this one, a commit since is not a merge of the base that git made by
+ * itself, or a catch-up reached the work.
+ *
+ * Each catch-up is judged, not the net movement across them: a base change to a covered path that a
+ * later catch-up put back was still merged beneath the proof, and the net movement does not show
+ * it. For each, the movement from the base its lane head held to the base the lane holds now is
+ * judged; whichever catch-up last touched a path names it there.
  *
  * A live catch-up intersects the incoming change with the closure of the tree before the merge as
- * well as the merged one. Only the merged tree is on disk here, and it cannot place a path the base
- * removed, so a removal since the proved head is never judged clean.
+ * well as the merged one. Only the last merged tree is on disk here, and it cannot place a path the
+ * base removed, so a removal in any catch-up since the proved head is never judged clean.
  */
 export function caughtUpSinceProof(
   ctx: Context,
@@ -1458,28 +1516,28 @@ export function caughtUpSinceProof(
     };
   // The base this lane already holds, however far the base has moved since: what is still to come
   // is the next catch-up's to judge.
-  const held = probeGit(cwd, ['merge-base', head, fetchBase(ctx, cwd)]);
+  const baseTip = fetchBase(ctx, cwd);
+  const held = probeGit(cwd, ['merge-base', head, baseTip]);
   if (!held) return { reprove: `the lane shares no history with ${ctx.project.baseBranch}` };
-  const removed = sh(
-    ctx,
-    ['git', 'diff', '--no-renames', '--diff-filter=D', '--name-only', `${provedSha}...${held}`],
-    cwd,
-  );
-  if (removed)
-    return {
-      reprove: `the base merged in since the proved head removed files (${removed.split('\n').slice(0, 3).join(', ')}), and only the tree the proof was captured on could say whether it covered them`,
-    };
-  const overlap = staleAgainstBase(ctx, cwd, provedSha, held);
-  if (overlap.length > 0)
-    return {
-      reprove: `the base merged in since the proved head reached what the proof covers (${overlap.slice(0, 3).join(', ')})`,
-    };
-  const proved = netChangeId(cwd, held, provedSha);
-  if (proved === '' || proved !== netChangeId(cwd, held, head))
-    return {
-      reprove: `the commits since the proved head (${provedSha.slice(0, 12)}) changed what the branch contributes`,
-    };
-  return { before: provedSha, after: head, overlap, netChangeIntact: true };
+  const starts = catchUpsSince(ctx, cwd, provedSha, head, baseTip);
+  if (!Array.isArray(starts)) return starts;
+  for (const start of starts) {
+    const removed = sh(
+      ctx,
+      ['git', 'diff', '--no-renames', '--diff-filter=D', '--name-only', `${start}...${held}`],
+      cwd,
+    );
+    if (removed)
+      return {
+        reprove: `the base merged in since the proved head removed files (${removed.split('\n').slice(0, 3).join(', ')}), and only the tree the proof was captured on could say whether it covered them`,
+      };
+    const overlap = staleAgainstBase(ctx, cwd, start, held);
+    if (overlap.length > 0)
+      return {
+        reprove: `the base merged in since the proved head reached what the proof covers (${overlap.slice(0, 3).join(', ')})`,
+      };
+  }
+  return { before: provedSha, after: head, overlap: [], netChangeIntact: true };
 }
 
 export type Reviewed = { review: ReviewResult; reviewedSha: string };

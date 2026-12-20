@@ -216,12 +216,102 @@ describe("what a resumed lane's recorded proof is worth at the head it holds", (
     });
   });
 
-  it("is reacquired when a commit since the proved head changed the branch's own contribution", () => {
+  it('is reacquired when a commit since the proved head is not a merge at all', () => {
     const { ctx, lane, proved } = resumedLane();
     writeFileSync(join(lane, 'src/feature.ts'), 'export const feature = 3;\n');
     git(lane, 'commit', '-q', '-am', 'revise the feature');
     expect(caughtUpSinceProof(ctx, lane, proved)).toEqual({
+      reprove: expect.stringContaining('is not a merge of main into it'),
+    });
+  });
+
+  it('is reacquired when an ordinary commit changed only the spacing inside a string, which a patch id cannot see', () => {
+    const { ctx, lane } = resumedLane();
+    const feature = (value: string) =>
+      writeFileSync(
+        join(lane, 'src/feature.ts'),
+        `import { shared } from './shared';\nexport const feature = shared + ${value};\n`,
+      );
+    feature('"a b"');
+    git(lane, 'commit', '-q', '-am', 'join with a spaced string');
+    const proved = git(lane, 'rev-parse', 'HEAD');
+    feature('"ab"');
+    git(lane, 'commit', '-q', '-am', 'close the string up');
+    expect(caughtUpSinceProof(ctx, lane, proved)).toEqual({
+      reprove: expect.stringContaining('is not a merge of main into it'),
+    });
+  });
+
+  it('is reacquired when a merge of the base carries an edit of its own', () => {
+    const { ctx, lane, proved, land } = resumedLane();
+    land('src/unrelated.ts', 'export const unrelated = 2;\n');
+    git(lane, 'fetch', '-q', 'origin', 'main');
+    git(lane, 'merge', '-q', '--no-commit', 'origin/main');
+    writeFileSync(
+      join(lane, 'src/feature.ts'),
+      "import { shared } from './shared';\nexport const feature = shared+1;\n",
+    );
+    git(lane, 'commit', '-q', '-a', '--no-edit');
+    expect(caughtUpSinceProof(ctx, lane, proved)).toEqual({
+      reprove: expect.stringContaining('carries edits of its own'),
+    });
+  });
+
+  it('is reacquired when what was merged in is not the base', () => {
+    const { ctx, lane, proved } = resumedLane();
+    git(lane, 'switch', '-q', '-c', 'side', 'main');
+    writeFileSync(join(lane, 'src/side.ts'), 'export const side = 1;\n');
+    git(lane, 'add', '.');
+    git(lane, 'commit', '-q', '-m', 'a side branch');
+    git(lane, 'switch', '-q', 'fix/feature-12');
+    git(lane, 'merge', '-q', '--no-edit', 'side');
+    expect(caughtUpSinceProof(ctx, lane, proved)).toEqual({
+      reprove: expect.stringContaining('which origin/main does not contain'),
+    });
+  });
+
+  it('is reacquired when the proved head was merged in from the side, not built on', () => {
+    const { ctx, lane, proved } = resumedLane();
+    git(lane, 'reset', '-q', '--hard', 'main');
+    git(lane, 'merge', '-q', '--no-ff', '--no-edit', proved);
+    expect(caughtUpSinceProof(ctx, lane, proved)).toEqual({
+      reprove: expect.stringContaining("is not on the lane's own line of commits"),
+    });
+  });
+
+  it("is reacquired when a clean merge of the base changed the branch's own patch id", () => {
+    const { ctx, lane, proved, land, catchUp } = resumedLane();
+    land(
+      'src/feature.ts',
+      "// one\n// two\n// three\n// four\nimport { shared } from './shared';\nexport const feature = shared;\n",
+    );
+    catchUp();
+    expect(caughtUpSinceProof(ctx, lane, proved)).toEqual({
       reprove: expect.stringContaining('changed what the branch contributes'),
+    });
+  });
+
+  it('is reacquired when one catch-up reached a module the change imports and a later one put it back', () => {
+    const { ctx, lane, proved, land, catchUp } = resumedLane();
+    land('src/shared.ts', 'export const shared = 2;\n');
+    catchUp();
+    land('src/shared.ts', 'export const shared = 1;\n');
+    catchUp();
+    expect(git(lane, 'diff', '--name-only', `${proved}...origin/main`)).toBe('');
+    expect(caughtUpSinceProof(ctx, lane, proved)).toEqual({
+      reprove: expect.stringContaining('reached what the proof covers (src/shared.ts)'),
+    });
+  });
+
+  it('is reacquired when one catch-up added a file and a later one removed it', () => {
+    const { ctx, lane, proved, land, catchUp } = resumedLane();
+    land('src/extra.ts', 'export const extra = 1;\n');
+    catchUp();
+    land('src/extra.ts', null);
+    catchUp();
+    expect(git(lane, 'diff', '--name-only', `${proved}...origin/main`)).toBe('');
+    expect(caughtUpSinceProof(ctx, lane, proved)).toEqual({
+      reprove: expect.stringContaining('removed files (src/extra.ts)'),
     });
   });
 

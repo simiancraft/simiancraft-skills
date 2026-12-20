@@ -305,14 +305,19 @@ selection gate resumption too.
 
 The proof is corroborated the same way. The dead run may have merged the base in on top of the head
 its prover proved, and whatever it judged of that merge died with it. The resume keeps the head the
-proof file records and judges the commits since it again, before any review: when every one is a
-catch-up that reached nothing the proof covers and left the branch's own patch id as it was, the
-reviewer is told the receipts were captured at the proved head, exactly as after a catch-up a live
-run made. When that cannot be shown (no head was recorded, git cannot place it beneath the lane's
-head, the merged base reached the closure, or the branch's own change differs), the proof goes back
-to the prover to be reacquired first, which spends no review round. Only the merged tree is on disk
-at a resume, and it cannot place a path the base removed, so a base that removed any file since the
-proved head is never judged clean.
+proof file records and judges the commits since it again, before any review. Each one has to be a
+catch-up as the pipeline makes them: a merge whose first parent is the lane, whose second is a commit
+of the base, and whose tree is exactly what git makes of the two by itself. Being above the proved
+head is not enough, since an ordinary commit is too, and neither is an unchanged patch id, which does
+not see spacing. When every one is such a catch-up, reached nothing the proof covers, and left the
+branch's own patch id as it was, the reviewer is told the receipts were captured at the proved head,
+exactly as after a catch-up a live run made. When that cannot be shown (no head was recorded, git
+cannot place it beneath the lane's head, a commit since is an ordinary commit or a merge that carries
+an edit, a catch-up reached the closure, or the branch's own change differs), the proof goes back to
+the prover to be reacquired first, which spends no review round. Each catch-up is judged, not the net
+movement across them: a base change to a covered path that a later catch-up put back still sends the
+proof back. Only the last merged tree is on disk at a resume, and it cannot place a path the base
+removed, so a catch-up that removed any file since the proved head is never judged clean.
 
 Two windows remain unrecoverable, because no trusted verdict exists on disk during them: after the
 pull request opens and before the verdict file is written, and during a revision between clearing
