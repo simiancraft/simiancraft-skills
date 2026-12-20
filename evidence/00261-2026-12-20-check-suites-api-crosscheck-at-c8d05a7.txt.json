@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "api",
+    "live"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/preflight.ts",
+    "burn-down-github-issues.config.ts"
+  ],
+  "capture_commit": "c8d05a7a2877aec87a506e9857597eb1c2161996",
+  "capture_method": "gh pr view and gh api repos/simiancraft/simiancraft-skills/commits/<sha>/check-suites for the head and merge commits of pull request 260; gh pr list --state merged",
+  "content_hash": "sha256:826ca94fd356a8199dc060126599a0bd96ba6afd528fff876ffd0b3a750d73cd"
+}

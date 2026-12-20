@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "test",
+    "before"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/preflight.ts",
+    "skills/burn-down-github-issues/lib/preflight.test.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "c8d05a7a2877aec87a506e9857597eb1c2161996",
+  "capture_method": "checkout of the head with skills/burn-down-github-issues/lib/preflight.ts replaced by the file at 9e4cb344984dc127a511aad056b114c5aa39cb5c; bun test skills/burn-down-github-issues/lib/preflight.test.ts",
+  "content_hash": "sha256:bf390062123180e5c9eb85ef4d4575e7446125c5dfe0e6a5d79bd92773ce8846"
+}

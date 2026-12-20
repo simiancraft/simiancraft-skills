@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "test",
+    "cli"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/preflight.ts",
+    "skills/burn-down-github-issues/lib/preflight.test.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "c8d05a7a2877aec87a506e9857597eb1c2161996",
+  "capture_method": "bun test skills/burn-down-github-issues/lib/preflight.test.ts",
+  "content_hash": "sha256:05c1d175b17a338ad37ee35ab17725a6d684d77b1df56f37b2402780b462c570"
+}

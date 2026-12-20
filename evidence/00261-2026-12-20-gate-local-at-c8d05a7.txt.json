@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "gate",
+    "deciding-command"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "c8d05a7a2877aec87a506e9857597eb1c2161996",
+  "capture_method": "bun run gate, run in a checkout of the head after bun install --frozen-lockfile",
+  "content_hash": "sha256:1a56b8b5122d9115dce1744ffc0bb9875d73ddcfa86bcf01fd4584888248811d"
+}

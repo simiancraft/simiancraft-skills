@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "api",
+    "live",
+    "pagination"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/preflight.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "c8d05a7a2877aec87a506e9857597eb1c2161996",
+  "capture_method": "bun 00261-2026-12-20-live-reporter-probe.ts <page-size> [owner/repo], run from the checkout root at the head",
+  "content_hash": "sha256:f95e7d460b0b05a84627e052543690438c56c33e099969a58279916b020ba4b3"
+}
