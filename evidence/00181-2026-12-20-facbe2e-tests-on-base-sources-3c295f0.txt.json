@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/review-freshness.test.ts",
+    "skills/fix-github-issue/lib/resume.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "3c295f037c964ac3e3028623ea4aea361da65888",
+  "capture_method": "a checkout of 3c295f0 with the three test files taken from facbe2e (`git checkout facbe2e -- <the three files>`), then `CLAUDECODE= bun test <the three files>`; local paths shown as <checkout>",
+  "content_hash": "sha256:143c15bf89a093e1e8e9bb28ca210a286dbfbef196f4ebda800a4a3f1f078bbd"
+}

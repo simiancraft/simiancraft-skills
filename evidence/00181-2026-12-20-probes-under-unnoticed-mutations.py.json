@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "facbe2eee1b554932ff848d6adcd7dd4a03f762e",
+  "capture_method": "authored for this proof; run as `python3 00181-2026-12-20-probes-under-unnoticed-mutations.py <clean checkout> <directory holding the two probes>`",
+  "content_hash": "sha256:3c1ae5eaca65d9af412af27c5d435d8ff75758aa8a560c9ac6b405811df1095d"
+}

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "facbe2eee1b554932ff848d6adcd7dd4a03f762e",
+  "capture_method": "`python3 00181-2026-12-20-probes-under-unnoticed-mutations.py <clean checkout of facbe2e> <probe directory>`: each probe run with one line of pipeline.ts changed and diffed against its unmodified run",
+  "content_hash": "sha256:4147d0aa082ae8752fcb2cb01d5c2baf4fb3c62de9e0385fff808a682d07e6a7"
+}

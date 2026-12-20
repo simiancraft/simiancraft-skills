@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/resume.ts"
+  ],
+  "capture_commit": "facbe2eee1b554932ff848d6adcd7dd4a03f762e",
+  "capture_method": "authored for this proof, from 00181-2026-12-20-resume-sequence-probe.ts with scenarios H to K added; run as `bun 00181-2026-12-20-resume-sequence-probe-with-lane-histories.ts <checkout>`",
+  "content_hash": "sha256:fb98e759f34bad64b8a8b66cb4a6695eca2c29454d283aa2bef94e68d9410fbf"
+}

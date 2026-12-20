@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "facbe2eee1b554932ff848d6adcd7dd4a03f762e",
+  "capture_method": "authored for this proof, from 00181-2026-12-20-live-versus-resume-probe.ts with rows 23 to 31 of section 1, rows 13 to 25 of section 2, and the seeded section 3 added; run as `bun 00181-2026-12-20-live-versus-resume-probe-per-commit.ts <checkout> [seed] [count]`",
+  "content_hash": "sha256:2938c34ef5b7b2645846cb63667c8ee83d3bb1aaad2950a0ef7c443d6260be87"
+}

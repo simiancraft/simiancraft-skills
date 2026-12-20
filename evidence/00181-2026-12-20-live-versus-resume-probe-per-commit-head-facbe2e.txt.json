@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "facbe2eee1b554932ff848d6adcd7dd4a03f762e",
+  "capture_method": "`bun 00181-2026-12-20-live-versus-resume-probe-per-commit.ts <checkout> 181 500` against a clean checkout of facbe2e",
+  "content_hash": "sha256:b07a40ee6768c0fba8144ae9271882a1b2da14374b25f486b80a0c2160850c0d"
+}

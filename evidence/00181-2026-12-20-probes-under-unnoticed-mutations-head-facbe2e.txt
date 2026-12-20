@@ -1,0 +1,283 @@
+checkout HEAD: facbe2eee1b554932ff848d6adcd7dd4a03f762e
+unmodified: bun 00181-2026-12-20-live-versus-resume-probe-per-commit.ts <checkout> 181 150: exit code 0, 344 lines
+unmodified: bun 00181-2026-12-20-resume-sequence-probe-with-lane-histories.ts <checkout>: exit code 0, 139 lines
+
+## a commit with more than two parents can be a catch-up
+@@ -1454 +1454 @@ function catchUpsSince(
+-    if (!first || !second || more.length > 0)
++    if (!first || !second)
+
+$ bun 00181-2026-12-20-live-versus-resume-probe-per-commit.ts <checkout> 181 150   (exit code 0)
+$ diff -U1 <probe output, unmodified> <probe output, mutated>
+--- unmodified
++++ mutated
+@@ -1,4 +1,4 @@
+ checkout HEAD: facbe2eee1b554932ff848d6adcd7dd4a03f762e
+-working tree changes under skills/: none
+-pipeline.ts blob: 5af8513bb8aeed6951303fda1c99392a2fdf9efb
++working tree changes under skills/: M skills/fix-github-issue/lib/pipeline.ts
++pipeline.ts blob: 1165773adc66422c6c9d05c57de7ae9879837f14
+ staleness.ts blob: cbfc26e104cdef1bd382ab98abfe444e878b0aad
+@@ -175,3 +175,3 @@
+ 20. one merge commit with three parents: the lane, the base, and a side branch
+-   resume: reprove: lane head, a commit on the lane since the proved head (P), is not a merge of main into it
++   resume: reprove: lane head is not what merging <a commit> into P makes by itself: the merge conflicted, or it carries edits of its own
+ 21. the lane merged a sibling branch that the base has since taken in; it added a file the change does not reach
+lines that differ, the header's two aside: 2
+
+## a merge git cannot make by itself (a conflict) is not turned away for that
+@@ -1469 +1469 @@ function catchUpsSince(
+-    if (merged === null || merged !== probeGit(cwd, ['rev-parse', `${at}^{tree}`]))
++    if (merged !== null && merged !== probeGit(cwd, ['rev-parse', `${at}^{tree}`]))
+
+$ bun 00181-2026-12-20-live-versus-resume-probe-per-commit.ts <checkout> 181 150   (exit code 0)
+$ diff -U1 <probe output, unmodified> <probe output, mutated>
+--- unmodified
++++ mutated
+@@ -1,4 +1,4 @@
+ checkout HEAD: facbe2eee1b554932ff848d6adcd7dd4a03f762e
+-working tree changes under skills/: none
+-pipeline.ts blob: 5af8513bb8aeed6951303fda1c99392a2fdf9efb
++working tree changes under skills/: M skills/fix-github-issue/lib/pipeline.ts
++pipeline.ts blob: a488bb09e26d9ec1ca76d4ec01a29c281914fd58
+ staleness.ts blob: cbfc26e104cdef1bd382ab98abfe444e878b0aad
+@@ -169,3 +169,3 @@
+ 17. the base edited the line the change wrote; the catch-up conflicted and was resolved by hand to the lane's side
+-   resume: reprove: lane head is not what merging <a commit> into P makes by itself: the merge conflicted, or it carries edits of its own
++   resume: reprove: the catch-up lane head changed what the branch contributes
+ 18. the base was merged with the `ours` strategy, which records the merge and takes nothing from it
+lines that differ, the header's two aside: 2
+
+## only the last catch-up's movement is judged
+@@ -1524 +1524 @@ export function caughtUpSinceProof(
+-  for (const start of starts) {
++  for (const start of starts.slice(-1)) {
+
+$ bun 00181-2026-12-20-live-versus-resume-probe-per-commit.ts <checkout> 181 150   (exit code 0)
+$ diff -U1 <probe output, unmodified> <probe output, mutated>
+--- unmodified
++++ mutated
+@@ -1,4 +1,4 @@
+ checkout HEAD: facbe2eee1b554932ff848d6adcd7dd4a03f762e
+-working tree changes under skills/: none
+-pipeline.ts blob: 5af8513bb8aeed6951303fda1c99392a2fdf9efb
++working tree changes under skills/: M skills/fix-github-issue/lib/pipeline.ts
++pipeline.ts blob: d70abd93fdedf9f2267157fceb7e218040126573
+ staleness.ts blob: cbfc26e104cdef1bd382ab98abfe444e878b0aad
+@@ -102,4 +102,4 @@
+    live:   stale (src/shared.ts); then stale (src/shared.ts); then clean
+-   resume: reprove: the base merged in since the proved head reached what the proof covers (src/shared.ts)
+-   => both send the proof back
++   resume: clean (before: P, after: lane head)
++   => LIVE STALE, RESUME KEEPS
+ 25. the base: three catch-ups: an imported module set to 2, then to 3, then to 2 again
+@@ -118,4 +118,4 @@
+    live:   stale (src/config.ts); then stale (src/config.ts); then clean
+-   resume: reprove: the base merged in since the proved head removed files (src/config.ts), and only the tree the proof was captured on could say whether it covered them
+-   => both send the proof back
++   resume: clean (before: P, after: lane head)
++   => LIVE STALE, RESUME KEEPS
+ 29. the base: two catch-ups: adds a file the change does not reach, then deletes it again
+@@ -133,3 +133,5 @@
+ 
+-rows where a live merge found the proof stale and the resume keeps it: 0
++rows where a live merge found the proof stale and the resume keeps it: 2
++  24. three catch-ups: edits a module the change imports, puts it back, then an unreached file
++  28. three catch-ups: adds src/config.ts, deletes it again, then an unreached file
+ 
+@@ -190,6 +192,6 @@
+ 1. [(bun.lock "lock 2", bun.lock "lock 1": no net change, nothing landed) | src/fresh.ts "export const fresh = 2;", src/shared.ts removed] live: stale; merges on the lane: 1; resume: reprove: the base merged in since the proved head removed files (src/shared.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
+-2. [src/button.ts "export const button = 2;", src/deep.ts "export const deep = 2;" | src/config/index.ts "export const config = 3;" | src/deep.ts removed, src/deep.ts "export const deep = 1;"] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/button.ts, src/config/index.ts) => both send the proof back
++2. [src/button.ts "export const button = 2;", src/deep.ts "export const deep = 2;" | src/config/index.ts "export const config = 3;" | src/deep.ts removed, src/deep.ts "export const deep = 1;"] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/deep.ts) => both send the proof back
+ 3. [(src/config/values.ts removed, src/config/values.ts "export const values = 1;": no net change, nothing landed)] live: nothing landed; merges on the lane: 0; resume: null => both keep the proof
+ 4. [src/unrelated.ts "export const unrelated = 2;", src/unrelated.ts removed | src/unrelated.ts "export const unrelated = 1;", src/shared.ts "export const shared = 2;"] live: clean; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/shared.ts) => both send the proof back
+-5. [src/feature.ts "// a note from the base" | src/lib/util.ts "export const util = 2;" | CHANGELOG.md "# 1.0.1", src/config/index.ts "export const config = 3;"] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config/index.ts, src/feature.ts, src/lib/util.ts) => both send the proof back
++5. [src/feature.ts "// a note from the base" | src/lib/util.ts "export const util = 2;" | CHANGELOG.md "# 1.0.1", src/config/index.ts "export const config = 3;"] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config/index.ts) => both send the proof back
+ 6. [CHANGELOG.md "# 1.0.1", src/deep.ts "export const deep = 2;" | bun.lock "lock 2", src/lib/util.ts "export const util = 2;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (bun.lock) => both send the proof back
+@@ -201,3 +203,3 @@
+ 12. [src/fresh.ts "export const fresh = 1;"] live: clean; merges on the lane: 1; resume: clean => both keep the proof
+-13. [src/other.ts removed | CHANGELOG.md "# 1.0.1", src/button.ios.ts "export const button = 2;" | src/other.ts "export const other = 1;", src/config/index.ts "export const config = 3;"] live: clean; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/button.ios.ts, src/config/index.ts) => both send the proof back
++13. [src/other.ts removed | CHANGELOG.md "# 1.0.1", src/button.ios.ts "export const button = 2;" | src/other.ts "export const other = 1;", src/config/index.ts "export const config = 3;"] live: clean; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config/index.ts) => both send the proof back
+ 14. [CHANGELOG.md "# 1.0.1"] live: clean; merges on the lane: 1; resume: clean => both keep the proof
+@@ -212,25 +214,25 @@
+ 23. [(bun.lock "lock 2", bun.lock "lock 1": no net change, nothing landed) | bun.lock "lock 2"] live: stale; merges on the lane: 1; resume: reprove: the base merged in since the proved head reached what the proof covers (bun.lock) => both send the proof back
+-24. [src/config.ts "import { values } from './co" | src/deep.ts "export const deep = 2;" | (src/config.ts removed, src/config.ts "import { values } from './co": no net change, nothing landed)] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config.ts, src/deep.ts) => both send the proof back
+-25. [src/middle.ts "export const middle = 2;" | CHANGELOG.md "# 1.0.1" | (CHANGELOG.md "# 1.0.0", CHANGELOG.md "# 1.0.1": no net change, nothing landed)] live: stale; clean; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/middle.ts) => both send the proof back
++24. [src/config.ts "import { values } from './co" | src/deep.ts "export const deep = 2;" | (src/config.ts removed, src/config.ts "import { values } from './co": no net change, nothing landed)] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/deep.ts) => both send the proof back
++25. [src/middle.ts "export const middle = 2;" | CHANGELOG.md "# 1.0.1" | (CHANGELOG.md "# 1.0.0", CHANGELOG.md "# 1.0.1": no net change, nothing landed)] live: stale; clean; merges on the lane: 2; resume: clean => LIVE STALE, RESUME KEEPS
+ 26. [(src/button.ios.ts "export const button = 2;", src/button.ios.ts removed: no net change, nothing landed) | (src/button.ios.ts "export const button = 2;", src/button.ios.ts removed: no net change, nothing landed) | src/lib/util.ts "export const util = 2;"] live: stale; merges on the lane: 1; resume: reprove: the base merged in since the proved head reached what the proof covers (src/lib/util.ts) => both send the proof back
+-27. [src/config/values.ts removed | src/button.ios.ts "export const button = 2;", src/middle.ts "export const middle = 2;" | src/config/values.ts "export const values = 1;", src/config.ts "export const config = 2;"] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/button.ios.ts, src/config.ts, src/middle.ts) => both send the proof back
++27. [src/config/values.ts removed | src/button.ios.ts "export const button = 2;", src/middle.ts "export const middle = 2;" | src/config/values.ts "export const values = 1;", src/config.ts "export const config = 2;"] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config.ts) => both send the proof back
+ 28. [src/config.ts "import { values } from './co", src/config.ts "export const config = 2;" | src/config.ts "import { values } from './co", src/config.ts removed] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head removed files (src/config.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
+ 29. [(src/config/index.ts "export const config = 3;", src/config/index.ts "import { values } from './va": no net change, nothing landed)] live: nothing landed; merges on the lane: 0; resume: null => both keep the proof
+-30. [(src/config/index.ts "export const config = 3;", src/config/index.ts "import { values } from './va": no net change, nothing landed) | src/config/index.ts "export const config = 3;", bun.lock "lock 2" | bun.lock "lock 1"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config/index.ts) => both send the proof back
++30. [(src/config/index.ts "export const config = 3;", src/config/index.ts "import { values } from './va": no net change, nothing landed) | src/config/index.ts "export const config = 3;", bun.lock "lock 2" | bun.lock "lock 1"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (bun.lock) => both send the proof back
+ 31. [src/unrelated.ts removed | package.json "{", src/unrelated.ts "export const unrelated = 1;" | package.json "{"] live: clean; clean; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (package.json) => both send the proof back
+ 32. [src/config/index.ts "export const config = 3;" | src/config.ts "export const config = 2;", src/middle.ts "export const middle = 2;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config.ts, src/middle.ts) => both send the proof back
+-33. [bun.lock "lock 2", src/button.ios.ts "export const button = 2;" | src/config.ts "export const config = 2;", src/button.ios.ts removed] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (bun.lock) => both send the proof back
++33. [bun.lock "lock 2", src/button.ios.ts "export const button = 2;" | src/config.ts "export const config = 2;", src/button.ios.ts removed] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head removed files (src/button.ios.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
+ 34. [(CHANGELOG.md "# 1.0.1", CHANGELOG.md "# 1.0.0": no net change, nothing landed) | CHANGELOG.md "# 1.0.1"] live: clean; merges on the lane: 1; resume: clean => both keep the proof
+-35. [src/shared.ts removed, CHANGELOG.md "# 1.0.1" | CHANGELOG.md "# 1.0.0" | CHANGELOG.md "# 1.0.1", src/lib/util.ts "export const util = 2;"] live: stale; clean; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head removed files (src/shared.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
++35. [src/shared.ts removed, CHANGELOG.md "# 1.0.1" | CHANGELOG.md "# 1.0.0" | CHANGELOG.md "# 1.0.1", src/lib/util.ts "export const util = 2;"] live: stale; clean; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/lib/util.ts) => both send the proof back
+ 36. [src/feature.ts "// a note from the base", src/button.ios.ts "export const button = 2;" | src/feature.ts "import { shared } from './sh", src/button.ios.ts removed] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head removed files (src/button.ios.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
+-37. [src/fresh.ts "export const fresh = 2;" | CHANGELOG.md "# 1.0.1", src/config/values.ts removed | src/fresh.ts removed] live: clean; stale; clean; merges on the lane: 3; resume: reprove: the base merged in since the proved head removed files (src/config/values.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
++37. [src/fresh.ts "export const fresh = 2;" | CHANGELOG.md "# 1.0.1", src/config/values.ts removed | src/fresh.ts removed] live: clean; stale; clean; merges on the lane: 3; resume: reprove: the base merged in since the proved head removed files (src/fresh.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
+ 38. [src/lib/util.ts "export const util = 2;"] live: stale; merges on the lane: 1; resume: reprove: the base merged in since the proved head reached what the proof covers (src/lib/util.ts) => both send the proof back
+ 39. [(src/other.ts "export const other = 2;", src/other.ts "export const other = 1;": no net change, nothing landed)] live: nothing landed; merges on the lane: 0; resume: null => both keep the proof
+-40. [src/button.ios.ts "export const button = 2;", src/shared.ts removed | src/button.ios.ts removed] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head removed files (src/shared.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
+-41. [src/shared.ts "export const shared = 2;" | CHANGELOG.md "# 1.0.1"] live: stale; clean; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/shared.ts) => both send the proof back
++40. [src/button.ios.ts "export const button = 2;", src/shared.ts removed | src/button.ios.ts removed] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head removed files (src/button.ios.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
++41. [src/shared.ts "export const shared = 2;" | CHANGELOG.md "# 1.0.1"] live: stale; clean; merges on the lane: 2; resume: clean => LIVE STALE, RESUME KEEPS
+ 42. [src/other.ts "export const other = 2;"] live: clean; merges on the lane: 1; resume: clean => both keep the proof
+-43. [bun.lock "lock 2", package.json "{" | package.json "{", bun.lock "lock 1" | (bun.lock "lock 2", bun.lock "lock 1": no net change, nothing landed)] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (package.json) => both send the proof back
++43. [bun.lock "lock 2", package.json "{" | package.json "{", bun.lock "lock 1" | (bun.lock "lock 2", bun.lock "lock 1": no net change, nothing landed)] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (bun.lock, package.json) => both send the proof back
+ 44. [CHANGELOG.md "# 1.0.1"] live: clean; merges on the lane: 1; resume: clean => both keep the proof
+ 45. [src/config/index.ts "export const config = 3;" | (src/config/index.ts "import { values } from './va", src/config/index.ts "export const config = 3;": no net change, nothing landed)] live: stale; merges on the lane: 1; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config/index.ts) => both send the proof back
+-46. [src/config/values.ts "export const values = 2;" | src/button.ts "export const button = 2;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/button.ts, src/config/values.ts) => both send the proof back
++46. [src/config/values.ts "export const values = 2;" | src/button.ts "export const button = 2;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/button.ts) => both send the proof back
+ 47. [src/fresh.ts "export const fresh = 1;"] live: clean; merges on the lane: 1; resume: clean => both keep the proof
+@@ -249,3 +251,3 @@
+ 60. [(src/deep.ts "export const deep = 2;", src/deep.ts "export const deep = 1;": no net change, nothing landed) | src/feature.ts "// a note from the base"] live: stale; merges on the lane: 1; resume: reprove: the base merged in since the proved head reached what the proof covers (src/feature.ts) => both send the proof back
+-61. [src/button.ios.ts "export const button = 2;" | src/fresh.ts "export const fresh = 1;", src/config/values.ts removed | src/middle.ts "export const middle = 2;", src/button.ios.ts removed] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head removed files (src/config/values.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
++61. [src/button.ios.ts "export const button = 2;" | src/fresh.ts "export const fresh = 1;", src/config/values.ts removed | src/middle.ts "export const middle = 2;", src/button.ios.ts removed] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head removed files (src/button.ios.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
+ 62. [src/other.ts "export const other = 2;"] live: clean; merges on the lane: 1; resume: clean => both keep the proof
+@@ -254,7 +256,7 @@
+ 65. [src/config/index.ts "export const config = 3;" | (src/config/index.ts "import { values } from './va", src/config/index.ts "export const config = 3;": no net change, nothing landed) | src/config/values.ts removed, src/unrelated.ts removed] live: stale; clean; merges on the lane: 2; resume: reprove: the base merged in since the proved head removed files (src/config/values.ts, src/unrelated.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
+-66. [src/middle.ts "export const middle = 2;" | src/middle.ts "import { deep } from './deep", src/config.ts "export const config = 2;" | src/config/index.ts "export const config = 3;"] live: stale; stale; clean; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config.ts) => both send the proof back
++66. [src/middle.ts "export const middle = 2;" | src/middle.ts "import { deep } from './deep", src/config.ts "export const config = 2;" | src/config/index.ts "export const config = 3;"] live: stale; stale; clean; merges on the lane: 3; resume: clean => LIVE STALE, RESUME KEEPS
+ 67. [bun.lock "lock 2"] live: stale; merges on the lane: 1; resume: reprove: the base merged in since the proved head reached what the proof covers (bun.lock) => both send the proof back
+ 68. [src/middle.ts "export const middle = 2;" | src/deep.ts "export const deep = 2;", src/middle.ts "import { deep } from './deep" | src/middle.ts "export const middle = 2;", src/config/index.ts "export const config = 3;"] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config/index.ts, src/middle.ts) => both send the proof back
+-69. [src/button.ts "export const button = 2;" | src/button.ts "export const button = 1;", src/shared.ts "export const shared = 2;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/shared.ts) => both send the proof back
+-70. [src/middle.ts "export const middle = 2;" | src/button.ts "export const button = 2;", CHANGELOG.md "# 1.0.1" | src/button.ts "export const button = 1;", CHANGELOG.md "# 1.0.0"] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/middle.ts) => both send the proof back
++69. [src/button.ts "export const button = 2;" | src/button.ts "export const button = 1;", src/shared.ts "export const shared = 2;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/button.ts, src/shared.ts) => both send the proof back
++70. [src/middle.ts "export const middle = 2;" | src/button.ts "export const button = 2;", CHANGELOG.md "# 1.0.1" | src/button.ts "export const button = 1;", CHANGELOG.md "# 1.0.0"] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/button.ts) => both send the proof back
+ 71. [src/config/index.ts "export const config = 3;"] live: stale; merges on the lane: 1; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config/index.ts) => both send the proof back
+@@ -264,3 +266,3 @@
+ 75. [src/deep.ts "export const deep = 2;" | src/deep.ts removed] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head removed files (src/deep.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
+-76. [src/lib/util.ts "export const util = 2;", src/config/values.ts "export const values = 2;" | src/config.ts "import { values } from './co", src/config/values.ts "export const values = 1;" | src/feature.ts "// a note from the base"] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config.ts, src/feature.ts, src/lib/util.ts) => both send the proof back
++76. [src/lib/util.ts "export const util = 2;", src/config/values.ts "export const values = 2;" | src/config.ts "import { values } from './co", src/config/values.ts "export const values = 1;" | src/feature.ts "// a note from the base"] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/feature.ts) => both send the proof back
+ 77. [src/button.ts "export const button = 2;" | src/config/values.ts "export const values = 2;", src/button.ts "export const button = 1;" | src/unrelated.ts removed, src/config/values.ts "export const values = 1;"] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head removed files (src/unrelated.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
+@@ -268,4 +270,4 @@
+ 79. [src/config/index.ts "export const config = 3;"] live: stale; merges on the lane: 1; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config/index.ts) => both send the proof back
+-80. [src/deep.ts removed | (src/feature.ts "// a note from the base", src/feature.ts "import { shared } from './sh": no net change, nothing landed) | src/lib/util.ts "export const util = 2;", src/deep.ts "export const deep = 1;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/lib/util.ts) => both send the proof back
+-81. [src/config/values.ts removed, src/config/index.ts "export const config = 3;" | src/config.ts "export const config = 2;" | src/config/index.ts "import { values } from './va", src/lib/util.ts "export const util = 2;"] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head removed files (src/config/values.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
++80. [src/deep.ts removed | (src/feature.ts "// a note from the base", src/feature.ts "import { shared } from './sh": no net change, nothing landed) | src/lib/util.ts "export const util = 2;", src/deep.ts "export const deep = 1;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/deep.ts, src/lib/util.ts) => both send the proof back
++81. [src/config/values.ts removed, src/config/index.ts "export const config = 3;" | src/config.ts "export const config = 2;" | src/config/index.ts "import { values } from './va", src/lib/util.ts "export const util = 2;"] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/lib/util.ts) => both send the proof back
+ 82. [src/other.ts "export const other = 2;" | src/button.ios.ts "export const button = 2;"] live: clean; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/button.ios.ts) => both send the proof back
+@@ -288,3 +290,3 @@
+ 99. [src/unrelated.ts removed] live: clean; merges on the lane: 1; resume: reprove: the base merged in since the proved head removed files (src/unrelated.ts), and only the tree the proof was captured on could say whether it covered them => resume is stricter
+-100. [src/lib/util.ts "export const util = 2;", src/button.ts "export const button = 2;" | src/button.ts "export const button = 1;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/lib/util.ts) => both send the proof back
++100. [src/lib/util.ts "export const util = 2;", src/button.ts "export const button = 2;" | src/button.ts "export const button = 1;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/button.ts) => both send the proof back
+ 101. [src/shared.ts removed] live: stale; merges on the lane: 1; resume: reprove: the base merged in since the proved head removed files (src/shared.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
+@@ -299,11 +301,11 @@
+ 110. [src/deep.ts "export const deep = 2;" | src/deep.ts "export const deep = 1;", src/deep.ts removed] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head removed files (src/deep.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
+-111. [bun.lock "lock 2" | src/fresh.ts "export const fresh = 2;", src/shared.ts "export const shared = 2;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (bun.lock) => both send the proof back
+-112. [CHANGELOG.md "# 1.0.1", src/shared.ts "export const shared = 2;" | src/config/values.ts "export const values = 2;", src/config/index.ts "export const config = 3;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config/index.ts, src/shared.ts) => both send the proof back
++111. [bun.lock "lock 2" | src/fresh.ts "export const fresh = 2;", src/shared.ts "export const shared = 2;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/shared.ts) => both send the proof back
++112. [CHANGELOG.md "# 1.0.1", src/shared.ts "export const shared = 2;" | src/config/values.ts "export const values = 2;", src/config/index.ts "export const config = 3;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config/index.ts) => both send the proof back
+ 113. [src/config.ts "export const config = 2;"] live: stale; merges on the lane: 1; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config.ts) => both send the proof back
+-114. [src/unrelated.ts removed | src/config/values.ts removed | src/config/values.ts "export const values = 2;"] live: clean; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head removed files (src/unrelated.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
++114. [src/unrelated.ts removed | src/config/values.ts removed | src/config/values.ts "export const values = 2;"] live: clean; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config/values.ts) => both send the proof back
+ 115. [(src/other.ts removed, src/other.ts "export const other = 1;": no net change, nothing landed) | src/lib/util.ts "export const util = 2;"] live: stale; merges on the lane: 1; resume: reprove: the base merged in since the proved head reached what the proof covers (src/lib/util.ts) => both send the proof back
+-116. [src/deep.ts removed, src/deep.ts "export const deep = 2;" | (src/config/index.ts "export const config = 3;", src/config/index.ts "import { values } from './va": no net change, nothing landed) | src/button.ts "export const button = 2;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/button.ts, src/deep.ts) => both send the proof back
+-117. [src/button.ios.ts "export const button = 2;" | src/unrelated.ts removed | src/fresh.ts "export const fresh = 1;"] live: stale; clean; clean; merges on the lane: 3; resume: reprove: the base merged in since the proved head removed files (src/unrelated.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
++116. [src/deep.ts removed, src/deep.ts "export const deep = 2;" | (src/config/index.ts "export const config = 3;", src/config/index.ts "import { values } from './va": no net change, nothing landed) | src/button.ts "export const button = 2;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/button.ts) => both send the proof back
++117. [src/button.ios.ts "export const button = 2;" | src/unrelated.ts removed | src/fresh.ts "export const fresh = 1;"] live: stale; clean; clean; merges on the lane: 3; resume: clean => LIVE STALE, RESUME KEEPS
+ 118. [CHANGELOG.md "# 1.0.1" | src/config/index.ts "export const config = 3;"] live: clean; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config/index.ts) => both send the proof back
+-119. [src/button.ts "export const button = 2;" | src/deep.ts removed | bun.lock "lock 2"] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head removed files (src/deep.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
++119. [src/button.ts "export const button = 2;" | src/deep.ts removed | bun.lock "lock 2"] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (bun.lock) => both send the proof back
+ 120. [src/button.ios.ts "export const button = 2;", src/deep.ts "export const deep = 2;"] live: stale; merges on the lane: 1; resume: reprove: the base merged in since the proved head reached what the proof covers (src/button.ios.ts, src/deep.ts) => both send the proof back
+@@ -313,3 +315,3 @@
+ 124. [(src/button.ts "export const button = 2;", src/button.ts "export const button = 1;": no net change, nothing landed) | (src/button.ts "export const button = 2;", src/button.ts "export const button = 1;": no net change, nothing landed) | src/unrelated.ts removed] live: clean; merges on the lane: 1; resume: reprove: the base merged in since the proved head removed files (src/unrelated.ts), and only the tree the proof was captured on could say whether it covered them => resume is stricter
+-125. [src/other.ts removed | src/lib/util.ts "export const util = 2;" | src/lib/util.ts "export const util = 1;"] live: clean; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head removed files (src/other.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
++125. [src/other.ts removed | src/lib/util.ts "export const util = 2;" | src/lib/util.ts "export const util = 1;"] live: clean; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/lib/util.ts) => both send the proof back
+ 126. [src/shared.ts "export const shared = 2;" | src/shared.ts "export const shared = 1;", src/shared.ts removed | src/shared.ts "export const shared = 1;", src/config/values.ts removed] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head removed files (src/config/values.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
+@@ -321,5 +323,5 @@
+ 132. [src/middle.ts "export const middle = 2;" | src/middle.ts "import { deep } from './deep", src/other.ts "export const other = 2;" | src/middle.ts "export const middle = 2;"] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/middle.ts) => both send the proof back
+-133. [src/unrelated.ts "export const unrelated = 2;", src/unrelated.ts removed | src/config/values.ts removed | src/unrelated.ts "export const unrelated = 2;", src/lib/util.ts "export const util = 2;"] live: clean; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head removed files (src/config/values.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
+-134. [CHANGELOG.md "# 1.0.1", src/lib/util.ts "export const util = 2;" | CHANGELOG.md "# 1.0.0", src/fresh.ts "export const fresh = 1;" | (src/lib/util.ts "export const util = 1;", src/lib/util.ts "export const util = 2;": no net change, nothing landed)] live: stale; clean; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/lib/util.ts) => both send the proof back
+-135. [bun.lock "lock 2" | bun.lock "lock 1", src/config.ts "export const config = 2;" | src/fresh.ts "export const fresh = 2;", src/config.ts removed] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (bun.lock) => both send the proof back
++133. [src/unrelated.ts "export const unrelated = 2;", src/unrelated.ts removed | src/config/values.ts removed | src/unrelated.ts "export const unrelated = 2;", src/lib/util.ts "export const util = 2;"] live: clean; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head reached what the proof covers (src/lib/util.ts) => both send the proof back
++134. [CHANGELOG.md "# 1.0.1", src/lib/util.ts "export const util = 2;" | CHANGELOG.md "# 1.0.0", src/fresh.ts "export const fresh = 1;" | (src/lib/util.ts "export const util = 1;", src/lib/util.ts "export const util = 2;": no net change, nothing landed)] live: stale; clean; merges on the lane: 2; resume: clean => LIVE STALE, RESUME KEEPS
++135. [bun.lock "lock 2" | bun.lock "lock 1", src/config.ts "export const config = 2;" | src/fresh.ts "export const fresh = 2;", src/config.ts removed] live: stale; stale; stale; merges on the lane: 3; resume: reprove: the base merged in since the proved head removed files (src/config.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
+ 136. [(bun.lock "lock 2", bun.lock "lock 1": no net change, nothing landed) | bun.lock "lock 2", package.json "{"] live: stale; merges on the lane: 1; resume: reprove: the base merged in since the proved head reached what the proof covers (bun.lock) => both send the proof back
+@@ -327,3 +329,3 @@
+ 138. [(CHANGELOG.md "# 1.0.1", CHANGELOG.md "# 1.0.0": no net change, nothing landed)] live: nothing landed; merges on the lane: 0; resume: null => both keep the proof
+-139. [(package.json "{", package.json "{": no net change, nothing landed) | package.json "{", src/middle.ts "export const middle = 2;" | src/config.ts "export const config = 2;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (package.json) => both send the proof back
++139. [(package.json "{", package.json "{": no net change, nothing landed) | package.json "{", src/middle.ts "export const middle = 2;" | src/config.ts "export const config = 2;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config.ts) => both send the proof back
+ 140. [src/config/index.ts "export const config = 3;", src/feature.ts "// a note from the base"] live: stale; merges on the lane: 1; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config/index.ts, src/feature.ts) => both send the proof back
+@@ -333,3 +335,3 @@
+ 144. [src/deep.ts "export const deep = 2;"] live: stale; merges on the lane: 1; resume: reprove: the base merged in since the proved head reached what the proof covers (src/deep.ts) => both send the proof back
+-145. [src/unrelated.ts removed | src/lib/util.ts "export const util = 2;", src/config/index.ts "export const config = 3;"] live: clean; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head removed files (src/unrelated.ts), and only the tree the proof was captured on could say whether it covered them => both send the proof back
++145. [src/unrelated.ts removed | src/lib/util.ts "export const util = 2;", src/config/index.ts "export const config = 3;"] live: clean; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config/index.ts, src/lib/util.ts) => both send the proof back
+ 146. [(src/config/index.ts "export const config = 3;", src/config/index.ts "import { values } from './va": no net change, nothing landed) | src/config/index.ts "export const config = 3;" | (src/config/index.ts "import { values } from './va", src/config/index.ts "export const config = 3;": no net change, nothing landed)] live: stale; merges on the lane: 1; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config/index.ts) => both send the proof back
+@@ -338,7 +340,12 @@
+ 149. [src/unrelated.ts removed | src/config.ts "import { values } from './co", src/unrelated.ts "export const unrelated = 1;"] live: clean; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config.ts) => both send the proof back
+-150. [src/middle.ts "export const middle = 2;" | src/config.ts "export const config = 2;", src/other.ts "export const other = 2;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config.ts, src/middle.ts) => both send the proof back
++150. [src/middle.ts "export const middle = 2;" | src/config.ts "export const config = 2;", src/other.ts "export const other = 2;"] live: stale; stale; merges on the lane: 2; resume: reprove: the base merged in since the proved head reached what the proof covers (src/config.ts) => both send the proof back
+ 
+ histories by number of catch-ups drawn: {"1":48,"2":48,"3":54}
+-outcomes: {"both keep the proof":26,"both send the proof back":121,"resume is stricter":3,"LIVE STALE, RESUME KEEPS":0}
++outcomes: {"both keep the proof":26,"both send the proof back":116,"resume is stricter":3,"LIVE STALE, RESUME KEEPS":5}
+ histories of two or more merges where both keep the proof: 5
+-histories where a live merge found the proof stale and the resume keeps it: 0
++histories where a live merge found the proof stale and the resume keeps it: 5
++  25. [src/middle.ts "export const middle = 2;" | CHANGELOG.md "# 1.0.1" | (CHANGELOG.md "# 1.0.0", CHANGELOG.md "# 1.0.1": no net change, nothing landed)] live: stale; clean; merges on the lane: 2; resume: clean => LIVE STALE, RESUME KEEPS
++  41. [src/shared.ts "export const shared = 2;" | CHANGELOG.md "# 1.0.1"] live: stale; clean; merges on the lane: 2; resume: clean => LIVE STALE, RESUME KEEPS
++  66. [src/middle.ts "export const middle = 2;" | src/middle.ts "import { deep } from './deep", src/config.ts "export const config = 2;" | src/config/index.ts "export const config = 3;"] live: stale; stale; clean; merges on the lane: 3; resume: clean => LIVE STALE, RESUME KEEPS
++  117. [src/button.ios.ts "export const button = 2;" | src/unrelated.ts removed | src/fresh.ts "export const fresh = 1;"] live: stale; clean; clean; merges on the lane: 3; resume: clean => LIVE STALE, RESUME KEEPS
++  134. [CHANGELOG.md "# 1.0.1", src/lib/util.ts "export const util = 2;" | CHANGELOG.md "# 1.0.0", src/fresh.ts "export const fresh = 1;" | (src/lib/util.ts "export const util = 1;", src/lib/util.ts "export const util = 2;": no net change, nothing landed)] live: stale; clean; merges on the lane: 2; resume: clean => LIVE STALE, RESUME KEEPS
+lines that differ, the header's two aside: 91
+
+## a resumed lane's reproof counts against the base-refresh cap
+@@ -2529 +2529 @@ export async function reviewAndLand(
+-      if (stale) refreshes += 1;
++      refreshes += 1;
+
+$ bun 00181-2026-12-20-resume-sequence-probe-with-lane-histories.ts <checkout>   (exit code 0)
+$ diff -U1 <probe output, unmodified> <probe output, mutated>
+--- unmodified
++++ mutated
+@@ -1,4 +1,4 @@
+ checkout HEAD: facbe2eee1b554932ff848d6adcd7dd4a03f762e
+-working tree changes under skills/: none
+-pipeline.ts blob: 5af8513bb8aeed6951303fda1c99392a2fdf9efb
++working tree changes under skills/: M skills/fix-github-issue/lib/pipeline.ts
++pipeline.ts blob: 959e347b6fd878de162adedd06919e587e751271
+ resume.ts blob: 8e67e46f25f2d31ff646d70ef9b24d58d236a5b9
+@@ -45,10 +45,5 @@
+   - resumeStranded calls reviewAndLand with 9 arguments; from the eighth on: ["P",true]
+-  - gh: return PR #7 to draft for the reproof
+-  - prover turn (confidence: resume, reproof: false): This pull request lost its driver before its review finished, and its proof cannot be shown to describe the head it now holds: the base merged in since the proved head reached what the proof covers (src/shared.ts). Nobody has objected to the change; its proof has to be current before a review can start.
+-  - this run looks for a catch-up: the lane holds the base, nothing to merge
+-  - card to E1 (PR #7 back for review)
+-  - review: receipts are at M, freshness is judged at M: merge
+-  - outcome: merged
+-  reviewer was told: freshness, for you, means the proof was captured at the pull request's current head.
+-  => review rounds spent by this resume: 0; prover turns: 1
++  - dead letter (landing): The base moved into this work 1 times, past the refresh cap; the landing needs a quiet base or a person.
++  - outcome: dlq
++  => review rounds spent by this resume: 0; prover turns: 0
+ 
+lines that differ, the header's two aside: 11
+
+## a reacquired proof does not move the card back to review
+@@ -2590 +2589,0 @@ export async function reviewAndLand(
+-      if (lost !== null) reacquired = true;
+
+$ bun 00181-2026-12-20-resume-sequence-probe-with-lane-histories.ts <checkout>   (exit code 0)
+$ diff -U1 <probe output, unmodified> <probe output, mutated>
+--- unmodified
++++ mutated
+@@ -1,4 +1,4 @@
+ checkout HEAD: facbe2eee1b554932ff848d6adcd7dd4a03f762e
+-working tree changes under skills/: none
+-pipeline.ts blob: 5af8513bb8aeed6951303fda1c99392a2fdf9efb
++working tree changes under skills/: M skills/fix-github-issue/lib/pipeline.ts
++pipeline.ts blob: 3f99ba2e0f9005b331f8a6fd6f08c3ed13c64d21
+ resume.ts blob: 8e67e46f25f2d31ff646d70ef9b24d58d236a5b9
+@@ -71,3 +71,2 @@
+   - this run looks for a catch-up: the lane holds the base, nothing to merge
+-  - card to E1 (PR #7 back for review)
+   - review: receipts are at P, freshness is judged at P: merge
+lines that differ, the header's two aside: 1

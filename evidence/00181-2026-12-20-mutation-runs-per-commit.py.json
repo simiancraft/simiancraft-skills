@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/review-freshness.test.ts",
+    "skills/fix-github-issue/lib/resume.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "facbe2eee1b554932ff848d6adcd7dd4a03f762e",
+  "capture_method": "authored for this proof, from 00181-2026-12-20-mutation-runs.py with the mutations of the per-commit judgement; run as `python3 00181-2026-12-20-mutation-runs-per-commit.py <clean checkout>`",
+  "content_hash": "sha256:e57b3e31a58e5d855b4810c1e80023d03adda47cf1bc55b53da5f48bdab01c0d"
+}

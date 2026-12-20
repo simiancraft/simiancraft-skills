@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/resume.ts"
+  ],
+  "capture_commit": "3322feba53f135594b2dac5607d3e40e535823d3",
+  "capture_method": "`bun 00181-2026-12-20-resume-sequence-probe-with-lane-histories.ts <checkout>` against a clean checkout of 3322feb",
+  "content_hash": "sha256:51339a798ef079b30b1f35775161a8f617f16ffb5ce9e30e2df139c0c25b53c0"
+}
