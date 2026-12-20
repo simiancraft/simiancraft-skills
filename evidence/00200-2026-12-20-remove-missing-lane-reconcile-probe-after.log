@@ -1,0 +1,18 @@
+git: git version 2.53.0
+checkout: 312fea61161ae7b615a422f3d0f4dd44ed622f0c
+tracked changes in checkout: (none)
+lane.ts blob probed: 8f4d2ee6ce22a0bcbd6d2969b411c08716d70349
+
+reconcile: scratch lane of an unclaimed issue, directory gone, detached commit only it holds
+    log | removing abandoned scratch worktree: <tmp>/repo/wt/issue-306-before
+    log | #306  kept 82954d4cdc59, the HEAD of <tmp>/repo/wt/issue-306-before, whose directory is gone, as refs/loop/rescued/issue-306/82954d4cdc59
+    log | reconcile: cleared 1 abandoned worktree(s) from an earlier run
+    registrations left: 0
+    rescue refs: refs/loop/rescued/issue-306/82954d4cdc59 82954d4cdc590a6d3aab124e970a85d99cafb083
+    commit 82954d4cdc59 after reflog expire and gc --prune=now: present
+    ok    the registration is dropped
+    ok    a rescue ref resolves to the original commit
+    ok    the commit survives a prune
+
+every expectation held
+exit code: 0

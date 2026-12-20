@@ -1,0 +1,17 @@
+git: git version 2.53.0
+checkout: 312fea61161ae7b615a422f3d0f4dd44ed622f0c
+tracked changes in checkout: M  skills/fix-github-issue/lib/lane.ts
+lane.ts blob probed: 82f978df577e4e91eeb06bc05f1b1613a8be17d6
+
+reconcile: scratch lane of an unclaimed issue, directory gone, detached commit only it holds
+    log | removing abandoned scratch worktree: <tmp>/repo/wt/issue-306-before
+    log | reconcile: cleared 1 abandoned worktree(s) from an earlier run
+    registrations left: 0
+    rescue refs: (none)
+    commit 82954d4cdc59 after reflog expire and gc --prune=now: GONE
+    ok    the registration is dropped
+    FAIL  a rescue ref resolves to the original commit
+    FAIL  the commit survives a prune
+
+2 expectation(s) FAILED
+exit code: 1

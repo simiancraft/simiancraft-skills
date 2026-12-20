@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts"
+  ],
+  "capture_commit": "312fea61161ae7b615a422f3d0f4dd44ed622f0c",
+  "capture_method": "LANE_TREE=<checkout at 312fea61161ae7b615a422f3d0f4dd44ed622f0c> bun run 00200-2026-12-20-remove-missing-lane-reconcile-probe.ts; stdout and stderr, temporary paths shown as <tmp>",
+  "content_hash": "sha256:3dc1233ac6d9afff84d18015bb244400baefef9265e016f36b3e868ca2952830"
+}

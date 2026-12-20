@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts"
+  ],
+  "capture_commit": "312fea61161ae7b615a422f3d0f4dd44ed622f0c",
+  "capture_method": "hand-written probe, not part of the change; run as LANE_TREE=<checkout> bun run <this file>, bun 1.4.4, git 2.53.0",
+  "content_hash": "sha256:9aeb18daff51e86b5a8005098bbcecbff2f66d3c4a16eba77f5337bbbaaadfde"
+}
