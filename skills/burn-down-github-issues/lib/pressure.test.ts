@@ -15,6 +15,7 @@ import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
 import { awaitGreenChecks } from '../../fix-github-issue/lib/pipeline.ts';
 import { judgeLane } from '../../fix-github-issue/lib/resume.ts';
 import { RunStopping } from '../../fix-github-issue/lib/shell.ts';
+import { staleStop } from '../../fix-github-issue/lib/stale-stop.fixture.ts';
 import { placeByFacts } from './board-writer.ts';
 import { Carving, type CarvingDeps } from './carving.ts';
 import { LANES } from './lanes.ts';
@@ -2485,8 +2486,9 @@ describe('catch-up stop boundaries', () => {
       netChangeId: () => 'patch',
       move: noop,
       updateFromBase: () => false,
+      // Gate 1 is land's own, on entry; the conflict's is the catch-up's third.
       yieldToStop: async () => {
-        if (++gates === 3) throw new RunStopping('stop');
+        if (++gates === 4) throw new RunStopping('stop');
       },
       mutate: (_ctx: unknown, _why: string, argv: string[]) =>
         acts.push(argv.includes('--undo') ? 'draft' : 'ready'),
@@ -2533,5 +2535,158 @@ describe('catch-up stop boundaries', () => {
       ),
     ).rejects.toBeInstanceOf(RunStopping);
     expect(acts).toEqual([]);
+  });
+});
+
+describe('land hears a stop signal that arrived during a read', () => {
+  const pipeline = '../../fix-github-issue/lib/pipeline.ts';
+  type Scenario = {
+    decision: 'block' | 'merge';
+    /** What the stubbed catch-up returns. */
+    caught?: 'conflict';
+    /** Whether the merge boundary lets the loop merge, and whether a person waived it. */
+    allowed?: boolean;
+    waived?: boolean;
+    /** The lane's head as it is read; anything but the reviewed commit ends the landing as stale. */
+    head?: string;
+    smoke?: boolean;
+  };
+  const ACTS: Record<string, string> = {
+    ready: 'ready',
+    comment: 'note',
+    edit: 'park',
+    merge: 'merge',
+  };
+  /**
+   * Runs `land` with every stubbed read reported to `stop`. Answers with what `land` returned or
+   * threw, and with the number of reads taken before each act began.
+   */
+  const landUnder = async (stop: ReturnType<typeof staleStop>, scenario: Scenario) => {
+    const readsBefore: Record<string, number> = {};
+    const act = (name: string) => {
+      readsBefore[name] ??= stop.reads;
+      stop.act(name);
+    };
+    const read =
+      <T>(value: T) =>
+      () => {
+        stop.read();
+        return value;
+      };
+    const ctx = context(new FakeTracker(bot));
+    ctx.knobs.smokeTimeoutMinutes = 1;
+    if (scenario.smoke) ctx.project.smokeCommand = 'boot';
+    const api = loadFunctions(pipeline, ['land', 'landedOnUnseenBase'], {
+      DEFAULT_MAX_POINTS: 2,
+      MAX_BASE_REFRESHES: 2,
+      isStopping: stop.isStopping,
+      yieldToStop: stop.yieldToStop,
+      RunStopping: stop.RunStopping,
+      effectiveTouches: read(['code']),
+      mergeAllowed: () => scenario.allowed ?? true,
+      boundaryWaived: () => scenario.waived ?? false,
+      waiverNoted: new Set<number>(),
+      sh: (_ctx: unknown, argv: string[]) => {
+        stop.read();
+        if (argv[1] === 'rev-parse')
+          return argv.at(-1) === 'origin/main' ? 'A' : (scenario.head ?? 'h');
+        if (argv.includes('mergedAt')) return '2026-09-20T00:00:00Z';
+        if (argv.includes('mergeCommit')) return 'merge-sha';
+        if (argv.at(-1) === '.parents[0].sha') return 'A';
+        return '';
+      },
+      catchUp: read(scenario.caught ?? null),
+      pullRequestMatchesReview: async () => read(null)(),
+      behindBase: read([]),
+      behindBeyondNoise: read([]),
+      requiresUpToDate: read(false),
+      fetchBase: read('A'),
+      checksOn: read({ names: ['ci'], passed: ['ci'] }),
+      requiredStatusChecks: read(['ci']),
+      awaitGreenChecks: async () => read(null)(),
+      // A card move reads the board before it writes, so a signal can arrive during one too.
+      move: read(undefined),
+      liveGate: read({ ok: true }),
+      trackerIo: noop,
+      mutate: (_ctx: unknown, _why: string, argv: string[]) =>
+        act(argv.includes('--undo') ? 'draft' : ACTS[argv[2]]),
+      // The smoke command starts through the global, which a dependency of the same name shadows.
+      Bun: {
+        spawn: () => {
+          act('smoke');
+          return { stdout: null, stderr: null, exited: Promise.resolve(0), signalCode: null };
+        },
+      },
+      SETSID: null,
+      children: new Set(),
+      killAgent: noop,
+      followBase: noop,
+      removeWorktree: () => 0,
+      closeIssue: async () => {},
+    });
+    const outcome: unknown = await api
+      .land(
+        ctx,
+        { number: 1 },
+        7,
+        ['code'],
+        { review: { decision: scenario.decision }, reviewedSha: 'h' },
+        '/fake',
+        noop,
+      )
+      .catch((error: unknown) => error);
+    return { outcome, readsBefore };
+  };
+  const sweeps: Array<{ name: string; scenario: Scenario; acts: string[] }> = [
+    { name: 'a rejection', scenario: { decision: 'block' }, acts: ['draft'] },
+    {
+      name: 'a landing past the merge boundary',
+      scenario: { decision: 'merge', allowed: false },
+      acts: ['park'],
+    },
+    {
+      name: 'a landing a person waived past the boundary',
+      scenario: { decision: 'merge', allowed: false, waived: true, head: 'moved' },
+      acts: ['note'],
+    },
+    {
+      name: 'a landing the whole way to a merge with a smoke command',
+      scenario: { decision: 'merge', smoke: true },
+      acts: ['smoke', 'merge'],
+    },
+  ];
+  for (const { name, scenario, acts } of sweeps)
+    it(`${name} takes no act after a signal during any read before it`, async () => {
+      // The control: with no signal the scenario reaches each act, and reads on the way.
+      const control = staleStop();
+      const reached = await landUnder(control, scenario);
+      expect(control.acts.slice(0, acts.length)).toEqual(acts);
+      const last = acts.at(-1) as string;
+      const beforeLast = reached.readsBefore[last];
+      // K is every read of the run, or, on the way to a merge, every read before it began.
+      const K = last === 'merge' ? beforeLast : control.reads;
+      expect(K).toBeGreaterThan(0);
+      // Reads separate the acts, so the sweep lands a signal between them as well as before them.
+      for (let i = 1; i < acts.length; i++)
+        expect(reached.readsBefore[acts[i]]).toBeGreaterThan(reached.readsBefore[acts[i - 1]]);
+      for (let n = 0; n <= K; n++) {
+        const stop = staleStop(n);
+        const { outcome } = await landUnder(stop, scenario);
+        expect(stop.late).toEqual([]);
+        // A signal that arrived before the last act stops the landing; one after it changes nothing.
+        if (n <= beforeLast) expect(outcome).toBeInstanceOf(RunStopping);
+        else expect(outcome).toEqual(reached.outcome);
+      }
+    });
+  it('a rejection that would conflict flips nothing when the signal came before land was called', async () => {
+    const scenario: Scenario = { decision: 'block', caught: 'conflict' };
+    const control = staleStop();
+    expect((await landUnder(control, scenario)).outcome).toEqual({
+      dlq: 'the branch conflicts with main',
+    });
+    expect(control.acts).toEqual(['draft', 'ready']);
+    const stop = staleStop(0);
+    expect((await landUnder(stop, scenario)).outcome).toBeInstanceOf(RunStopping);
+    expect(stop.acts).toEqual([]);
   });
 });
