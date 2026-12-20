@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "tests",
+    "integration"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/fix-github-issue/lib/stopping.test.ts",
+    "skills/fix-github-issue/lib/stop.test.ts"
+  ],
+  "capture_commit": "daefde698ae5e3cae3d32b788dd3f13d23754475",
+  "capture_method": "in a throwaway detached checkout of daefde698ae5e3cae3d32b788dd3f13d23754475: git merge --no-ff cf627bf7b74eeef0020541c5e25f2ccdd3c84645 (main, carrying #257), never pushed; then CLAUDECODE= bun test skills/burn-down-github-issues/lib/pressure.test.ts skills/fix-github-issue/lib/stopping.test.ts skills/fix-github-issue/lib/stop.test.ts; bun 1.4.4.",
+  "content_hash": "sha256:0845a24ae091c0d730e95a0a0eeeb70887a6f2d95bedbc6c623e6416a415e14f"
+}
