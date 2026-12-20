@@ -2731,6 +2731,9 @@ export async function fixIssue(
     // guards is still going.
     return await workIssue(ctx, issue, cwd, maxPoints, ceiling, say);
   } catch (error) {
+    // A read can throw under a signal nobody has heard yet. Hear it before the throw is judged, so
+    // it settles as a stop; swallowed, because a throw out of here would skip keeping the lane.
+    await yieldToStop('record a throw').catch(() => {});
     const recorded = recordThrow(ctx, issue, error as Error, say);
     keepLane = recorded.keepLane;
     return recorded.outcome;
@@ -3061,7 +3064,9 @@ export async function redriveIssue(
     // The pull request goes back to draft first, so the catch-up and the revision's pushes spend
     // no CI run. Then the base: a redriven pull request has usually sat, and no revision begins on
     // a stale lane.
-    if (!isDraft(ctx, pull.number))
+    if (!isDraft(ctx, pull.number)) {
+      // The read above is synchronous: a signal that arrived during it is heard before the flip.
+      await yieldToStop(`return PR #${pull.number} to draft for the redrive`);
       mutate(ctx, `return PR #${pull.number} to draft for the redrive`, [
         'gh',
         'pr',
@@ -3069,6 +3074,7 @@ export async function redriveIssue(
         String(pull.number),
         '--undo',
       ]);
+    }
     const head = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
     if ((await catchUp(ctx, issue, cwd, head, say, 'before the redrive')) === 'conflict') {
       return deadLetter(
@@ -3123,6 +3129,8 @@ export async function redriveIssue(
     // started, so two live redrives reviewed and merged with no claim and no lease.
     return await reviewAndLand(ctx, issue, cwd, result, maxPoints, say, ceiling, result.provedSha);
   } catch (error) {
+    // As in fixIssue: hear a signal that arrived during the read that threw, without throwing.
+    await yieldToStop('record a throw').catch(() => {});
     const recorded = recordThrow(ctx, issue, error as Error, say, pull.number);
     keepLane = recorded.keepLane;
     return recorded.outcome;

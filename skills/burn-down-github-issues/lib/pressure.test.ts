@@ -2939,3 +2939,167 @@ describe('land hears a stop signal that arrived during a read', () => {
     expect(stop.acts).toEqual([]);
   });
 });
+
+describe('the frame around a lane hears a stop signal that arrived during a read', () => {
+  const pipeline = '../../fix-github-issue/lib/pipeline.ts';
+  const resume = '../../fix-github-issue/lib/resume.ts';
+  type Frame = 'fixIssue' | 'redriveIssue' | 'resumeStranded';
+  type Scenario = {
+    /** Whether the pull request a redrive continues is ready, so the redrive returns it to draft. */
+    ready?: boolean;
+    /** What the step inside the frame does after its read: throw as a failed read does, or meet a gate. */
+    step: 'throws' | 'gates';
+  };
+  /**
+   * Runs one frame over the real `recordThrow`, with every stubbed read reported to `stop`. The
+   * step the frame guards (`workIssue`, or `reviewAndLand`) puts the card in a landing lane, reads,
+   * and then throws or meets a gate. Answers with what the frame returned, the reads taken before
+   * the draft flip, and the reads taken through the step's own.
+   */
+  const frameUnder = async (
+    stop: ReturnType<typeof staleStop>,
+    frame: Frame,
+    scenario: Scenario,
+  ) => {
+    let beforeDraft: number | undefined;
+    let throughStep = 0;
+    const read =
+      <T>(value: T) =>
+      () => {
+        stop.read();
+        return value;
+      };
+    const ctx = context(new FakeTracker(bot));
+    const issue = { number: 1, title: 'issue', labels: [] };
+    const step = async () => {
+      api.move(ctx, issue, 'F3');
+      stop.read();
+      throughStep = stop.reads;
+      if (scenario.step === 'throws') throw new Error('the checks could not be read');
+      await stop.yieldToStop('settle a landing');
+      return { outcome: 'merged' };
+    };
+    const shared = {
+      trackerIo: noop,
+      liveGate: read({ ok: true }),
+      claim: async () => read({ release: noop })(),
+      keepClaimed: () => noop,
+      inFlight: new Map(),
+      isStopping: stop.isStopping,
+      yieldToStop: stop.yieldToStop,
+      RunStopping: stop.RunStopping,
+      reviewAndLand: step,
+      retireLane: () => stop.act('retireLane'),
+    };
+    const source = readFileSync(new URL(pipeline, import.meta.url), 'utf8');
+    const api = loadFunctions(
+      pipeline,
+      ['phaseOfLane', 'move', 'recordThrow', 'fixIssue', 'redriveIssue'],
+      {
+        ...shared,
+        DEFAULT_MAX_POINTS: 2,
+        ceilingFor: (_labels: unknown, _points: unknown, ceiling: number) => ceiling,
+        labelPoints: () => null,
+        assertDistinctMakers: noop,
+        worktreeFor: read('/fake'),
+        worktreeAtPullRequest: read('/fake'),
+        isDraft: read(!scenario.ready),
+        mutate: (_ctx: unknown, _why: string, argv: string[]) => {
+          if (!argv.includes('--undo')) throw new Error(`unexpected write: ${argv.join(' ')}`);
+          beforeDraft = stop.reads;
+          stop.act('draft');
+        },
+        sh: read('h'),
+        catchUp: read(null),
+        runWorker: async () => read({ verdict: 'fixed', reason: 'proved', pr: 7 })(),
+        settleTerminalVerdict: async () => null,
+        workIssue: step,
+        // Read only by `recordThrow`, after the catch block's yield: a signal there is not claimed.
+        openPullFor: read(7),
+        deadLetter: (_ctx: unknown, _issue: unknown, phase: string) => {
+          stop.act(`deadLetter:${phase}`);
+          return { outcome: 'dlq' };
+        },
+        countFailure: () => {
+          stop.act('countFailure');
+          return { outcome: 'failed' };
+        },
+      },
+      `const lastLane = new Map();\n${source.match(/^const laneKeyOf = [\s\S]*?;$/m)![0]}\n`,
+    );
+    let outcome: unknown;
+    if (frame === 'fixIssue') outcome = await api.fixIssue(ctx, issue);
+    else if (frame === 'redriveIssue')
+      outcome = await api.redriveIssue(ctx, issue, { number: 7, branch: 'fix-1' }, null);
+    else
+      await loadFunctions(resume, ['resumeStranded'], {
+        ...shared,
+        pool: async (items: unknown[], _width: number, work: (item: unknown) => Promise<void>) => {
+          for (const item of items) await work(item);
+        },
+        existsSync: read(true),
+        parkForInspection: noop,
+        recordThrow: api.recordThrow,
+      }).resumeStranded(ctx, [{ issue, cwd: '/fake', result: { pr: 7 } }], 1, 2);
+    return { outcome, beforeDraft, throughStep };
+  };
+
+  it('a redrive of a ready pull request flips nothing to draft after a signal during any read before the flip', async () => {
+    const scenario: Scenario = { ready: true, step: 'gates' };
+    // The control: with no signal the redrive reaches the flip, reads on the way, and lands.
+    const control = staleStop();
+    const reached = await frameUnder(control, 'redriveIssue', scenario);
+    expect(control.acts).toEqual(['draft', 'retireLane']);
+    expect(reached.outcome).toEqual({ outcome: 'merged' });
+    const beforeDraft = reached.beforeDraft as number;
+    expect(beforeDraft).toBeGreaterThan(0);
+    const K = control.reads;
+    expect(K).toBeGreaterThan(beforeDraft);
+    for (let n = 0; n <= K; n++) {
+      const stop = staleStop(n);
+      const { outcome } = await frameUnder(stop, 'redriveIssue', scenario);
+      expect(stop.late).toEqual([]);
+      // A signal during the `isDraft` read or an earlier one leaves the pull request ready; a later
+      // one finds it already draft, and the lane is stopped and kept either way.
+      expect(stop.acts).toEqual(n <= beforeDraft ? [] : ['draft']);
+      expect(outcome).toMatchObject({ outcome: 'stopped' });
+    }
+  });
+
+  for (const frame of ['fixIssue', 'redriveIssue', 'resumeStranded'] as const)
+    it(`${frame}: a read that throws under the signal settles as stopped, and the lane is kept`, async () => {
+      const scenario: Scenario = { step: 'throws' };
+      // The control: with no signal the same throw reaches the landing dead letter, and the lane goes.
+      const control = staleStop();
+      const reached = await frameUnder(control, frame, scenario);
+      expect(control.acts).toEqual(['deadLetter:landing', 'retireLane']);
+      if (frame !== 'resumeStranded') expect(reached.outcome).toEqual({ outcome: 'dlq' });
+      // K is every read through the one that throws; a later one is `recordThrow`'s own.
+      const K = reached.throughStep;
+      expect(K).toBeGreaterThan(0);
+      for (let n = 0; n <= K; n++) {
+        const stop = staleStop(n);
+        const { outcome } = await frameUnder(stop, frame, scenario);
+        // No dead letter, no counted attempt, and no retired lane.
+        expect(stop.acts).toEqual([]);
+        if (frame !== 'resumeStranded') expect(outcome).toMatchObject({ outcome: 'stopped' });
+      }
+    });
+
+  for (const frame of ['fixIssue', 'redriveIssue'] as const)
+    it(`${frame}: a gate that refuses settles as stopped, and the lane is kept`, async () => {
+      const scenario: Scenario = { step: 'gates' };
+      const control = staleStop();
+      const reached = await frameUnder(control, frame, scenario);
+      expect(reached.outcome).toEqual({ outcome: 'merged' });
+      expect(control.acts).toEqual(['retireLane']);
+      const K = reached.throughStep;
+      expect(K).toBeGreaterThan(0);
+      for (let n = 0; n <= K; n++) {
+        const stop = staleStop(n);
+        const { outcome } = await frameUnder(stop, frame, scenario);
+        expect(stop.acts).toEqual([]);
+        expect(outcome).toMatchObject({ outcome: 'stopped' });
+      }
+    });
+});
