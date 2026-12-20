@@ -54,19 +54,12 @@ cases that have no supported command.
 
 ## 3. Acquire + launch the app
 
-APKs come from: a local `./android/gradlew assembleDebug|Release`, or an EAS
-artifact (`eas build:run -p android --latest` downloads AND installs to the running
-emulator; `eas build:download --build-id <id>` fetches only; the Expo MCP
-`mcp__expo-mcp__build_list` works too). Inspect a build's git commit
-(`eas build:list --json`) BEFORE diagnosing; a stale binary vs fresh JS is a common
-false bug.
-
-```bash
-AAPT2="$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)"   # newest installed build-tools
-PKG=$("$AAPT2" dump badging app.apk | sed -n "s/package: name='\([^']*\)'.*/\1/p")
-$ADB install -r -g app.apk            # -g grants runtime perms (CAMERA, etc.) up front
-$ADB shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
-```
+Get an APK, install it, and bring it to the foreground: `references/apk.md`. In short,
+the APK comes from a local Gradle build (`./gradlew assembleDebug`) or an EAS artifact
+(`eas build:download` to fetch, `eas build:run` to fetch and install); pin down which
+build it is BEFORE diagnosing, since a stale binary vs fresh JS is a common false bug;
+then read the package name with `aapt2`, `adb install -r -g` it (`-g` grants runtime
+permissions up front), dispatch the launcher intent, and read the landing activity.
 
 **Launch-type fork (check the landing activity):**
 `$ADB shell dumpsys activity activities | grep topResumedActivity`
