@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "cli",
+    "emulator"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/apk.md",
+    "skills/android-emulator-harness/references/prerequisites.md"
+  ],
+  "capture_commit": "ef623210c34c938c265dd0948c3fdeaeabb11a96",
+  "capture_method": "bash 00271-2026-12-20-gradle-path-02.sh ef623210c34c938c265dd0948c3fdeaeabb11a96 <sample-project> emulator-5570 <apk-out-dir>, from an empty environment (HOME and PATH only, plus GRADLE_USER_HOME); the sample is 00271-2026-12-20-sample-project.tar.gz; API 34 x86_64 emulator; Gradle 9.4.1, Android Gradle plugin 9.2.1, JDK 17",
+  "content_hash": "sha256:6b623f91192f7515ae9e618a16648b23683a593c39de9f6fc20ef5ff7e619891"
+}

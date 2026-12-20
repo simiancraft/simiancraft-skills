@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "structure"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/apk.md",
+    "skills/android-emulator-harness/references/prerequisites.md"
+  ],
+  "capture_commit": "ef623210c34c938c265dd0948c3fdeaeabb11a96",
+  "capture_method": "the script that wrote 00271-2026-12-20-text-map-02.txt; reads commits with git show, git diff, and git merge-tree, writes nothing",
+  "content_hash": "sha256:20148464092305316cf55836b6ba4d687bcb73d0d914b1b03fee417177a05da5"
+}

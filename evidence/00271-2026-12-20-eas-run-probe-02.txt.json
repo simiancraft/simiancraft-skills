@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "cli",
+    "emulator"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/apk.md"
+  ],
+  "capture_commit": "ef623210c34c938c265dd0948c3fdeaeabb11a96",
+  "capture_method": "bash 00271-2026-12-20-eas-run-probe.sh emulator-5570 <apk-dir>/app.apk (the script and its .js stored earlier, unchanged); eas-cli 28.5.0; three emulators of this proof running (API 34, 36, and 30), and a fourth that is only listed",
+  "content_hash": "sha256:ef5c9c42fc6dd77711231d7d9c5af9725f005551f5a00c8f45fc94fd53b181a0"
+}

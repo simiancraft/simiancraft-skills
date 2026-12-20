@@ -1,0 +1,350 @@
+
+### 0. what this runs against
+commit under proof: ef623210c34c938c265dd0948c3fdeaeabb11a96
+host: Ubuntu 26.04.1 LTS, x86_64; 2026-12-20T18:14:13Z
+
+### 1. the harness variable block (references/prerequisites.md, first bash block), run as written
+SKILL.md at this commit routes to it ("## Before anything"):
+  SKILL.md:30:Resolve the binaries and run the checks: `references/prerequisites.md`. In short, a
+  SKILL.md:31-Linux/WSL host where `emulator -accel-check` reports KVM usable, the Android SDK
+  SKILL.md:32-(`emulator`, `adb`, `sdkmanager`, `avdmanager`), a JDK 17 or newer that the launchers
+  SKILL.md:33-resolve, and Maestro. Its shell block defines `$SDK`, `$EMU`, `$ADB`, `$SDKMGR`,
+  SKILL.md:34-`$AVDMGR`, and `$MAESTRO`; every command in this skill and its references assumes that
+  SKILL.md:35-block has run in the current shell.
+| # ANDROID_HOME is the SDK root (it holds platform-tools/ and emulator/).
+| # Examples: $HOME/Android/Sdk (the Linux host this was verified on; the fallback below),
+| #   ~/Library/Android/sdk (macOS; the example in Android's variables documentation).
+| export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
+| # JDK home is OS/distro-specific; point this at wherever your JDK 17 lives.
+| #   Debian/Ubuntu: /usr/lib/jvm/java-17-openjdk-amd64   macOS: $(/usr/libexec/java_home -v 17)
+| export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
+| export PATH="$JAVA_HOME/bin:$PATH"          # so a bare `java` is the same JDK the launchers pick
+| SDK="$ANDROID_HOME"; EMU="$SDK/emulator/emulator"; ADB="$SDK/platform-tools/adb"
+| # modern SDKs install to cmdline-tools/latest/bin; older/hand-installed to cmdline-tools/tools/bin
+| CLT="$(ls -d "$SDK"/cmdline-tools/latest/bin 2>/dev/null || ls -d "$SDK"/cmdline-tools/*/bin 2>/dev/null | head -1)"
+| SDKMGR="$CLT/sdkmanager"; AVDMGR="$CLT/avdmanager"
+| MAESTRO="$HOME/.maestro/bin/maestro"
+SDK=<home>/Android/Sdk
+ADB=<home>/Android/Sdk/platform-tools/adb
+DEPARTURE: ANDROID_SERIAL=emulator-5570 is exported, so every adb call below addresses one emulator.
+           The text names the target with -s <serial> on each command; adb documents both:
+$ "$ADB" help 2>&1 | grep -E "^ -s SERIAL|ANDROID_SERIAL"
+ -s SERIAL                use device with given serial (overrides $ANDROID_SERIAL)
+ $ANDROID_SERIAL          serial number to connect to (see -s)
+[exit 0]
+$ "$ADB" devices
+List of devices attached
+emulator-5570	device
+emulator-5572	device
+emulator-5574	device
+
+[exit 0]
+the image: API 34, ro.product.cpu.abilist=x86_64,arm64-v8a
+versions: platform-tools 37.0.3, emulator 37.3.10
+DEPARTURE: the commands run in a temporary directory that holds the sample as app.apk, the name the text uses.
+27e7fcd393405404ecd3d3be5a719fce4e926c20afa728cb7d92a502799d60f0  app.apk
+d6bb53846946940770899b78088f1544ae3a3ea974c926b747732bad7446a02a  app-v2.apk
+1843e61794eca0dc38619529b2eb66fa741ba3493b5446aea2e1d1d80d6c54d5  app-x86_64-only.apk
+
+### 2. apk.md, block 2 (Know which build you have), run as written
+| AAPT2="$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)"   # newest installed build-tools
+| "$AAPT2" dump badging app.apk | grep -E "^(package|launchable-activity):"
+| # package: name='com.example.app' versionCode='1' versionName='1.0' ...
+| # launchable-activity: name='com.example.app.MainActivity' ...
+| sha256sum app.apk                      # pin the exact file in your notes
+package: name='com.example.apkwalk' versionCode='1' versionName='1.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+launchable-activity: name='com.example.apkwalk.MainActivity'  label='' icon=''
+27e7fcd393405404ecd3d3be5a719fce4e926c20afa728cb7d92a502799d60f0  app.apk
+AAPT2=<home>/Android/Sdk/build-tools/37.0.0/aapt2
+
+### 3. apk.md, block 4 (Find the package), run as written
+| PKG="$("$AAPT2" dump packagename app.apk)"
+PKG=com.example.apkwalk
+-- the line this replaced (SKILL.md on the base commit read the name with sed over dump badging):
+sed over dump badging gives: com.example.apkwalk  (same)
+
+### 4. before any install: pm path, and what is in the foreground
+$ "$ADB" shell pm path "$PKG"
+[exit 1]
+$ "$ADB" shell pm list packages apkwalk
+[exit 0]
+the landing-activity read with nothing launched ('The line names something else'):
+      topResumedActivity=ActivityRecord{321e0f3 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  ResumedActivity: ActivityRecord{321e0f3 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+
+### 5. a refused install: the x86_64-only build against this image's ABI list
+$ "$AAPT2" dump badging app-x86_64-only.apk | grep -E "^native-code:"
+native-code: 'x86_64'
+[exit 0]
+$ "$ADB" shell getprop ro.product.cpu.abilist
+x86_64,arm64-v8a
+[exit 0]
+$ "$ADB" install -r -g app-x86_64-only.apk
+Performing Streamed Install
+Success
+[exit 0]
+$ "$ADB" shell pm path "$PKG"
+package:/data/app/~~b-mUkw4UbK4k1XPBwDlx_w==/com.example.apkwalk-SNrRmOYkDVRpNd_NWLx6VA==/base.apk
+[exit 0]
+(accepted on this image; removing it again so the next step is a first install)
+$ "$ADB" uninstall "$PKG"
+Success
+[exit 0]
+
+### 6. an install with no flags, then a launch: what -g is for
+device clock before the install: 2026-12-20 12:14:13
+$ "$ADB" install app.apk
+Performing Streamed Install
+Success
+[exit 0]
+$ "$ADB" shell dumpsys package "$PKG" | grep "granted="
+      android.permission.INTERNET: granted=true
+        android.permission.POST_NOTIFICATIONS: granted=false
+        android.permission.CAMERA: granted=false
+        android.permission.RECORD_AUDIO: granted=false
+[exit 0]
+    versionCode=1 minSdk=24 targetSdk=34
+    versionName=1.0
+    lastUpdateTime=2026-12-20 12:14:13
+    firstInstallTime=2026-12-20 12:14:13
+the app asks for the camera on start; with the permission not granted, launch it and read the foreground:
+$ "$ADB" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 2>&1 | tail -2
+Events injected: 1
+## Network stats: elapsed time=12ms (0ms mobile, 0ms wifi, 12ms not connected)
+[exit 0]
+    topResumedActivity=ActivityRecord{5c9a1d2 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t8}
+  ResumedActivity: ActivityRecord{5c9a1d2 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t8}
+apk.md, block 10 (the poll loop and the read), run as written against that state:
+| for i in $(seq 1 30); do
+| "$ADB" shell dumpsys activity activities | grep ResumedActivity | grep -q "$PKG/" && break
+| sleep 1
+| done
+| "$ADB" shell dumpsys activity activities | grep ResumedActivity
+| #   topResumedActivity=ActivityRecord{... u0 com.example.app/.MainActivity t8}
+| #   ResumedActivity: ActivityRecord{... u0 com.example.app/.MainActivity t8}
+    topResumedActivity=ActivityRecord{5c9a1d2 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t8}
+  ResumedActivity: ActivityRecord{5c9a1d2 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t8}
+the loop ended after 30 seconds with i=30 (30 tries of one second each)
+$ "$ADB" shell am force-stop "$PKG"
+[exit 0]
+
+### 7. apk.md, block 5 (Install), run as written over the installed copy
+device clock before the install: 2026-12-20 12:14:50
+| "$ADB" install -r -g app.apk        # prints Success and exits 0
+| "$ADB" shell pm path "$PKG"         # package:/data/app/.../base.apk
+Performing Streamed Install
+Success
+package:/data/app/~~-9cummDX0TG17Wu3vHdTQg==/com.example.apkwalk-BHJhG8ruegAkN9qyYxe5sw==/base.apk
+$ "$ADB" install -r -g app.apk >/dev/null
+[exit 0]
+$ "$ADB" shell pm path "$PKG" >/dev/null
+[exit 0]
+
+### 8. apk.md, block 3 (What is installed), run as written
+| "$ADB" shell dumpsys package "$PKG" | grep -E "versionCode|versionName|lastUpdateTime"
+    versionCode=1 minSdk=24 targetSdk=34
+    versionName=1.0
+    lastUpdateTime=2026-12-20 12:14:50
+lastUpdateTime after the first install was 2026-12-20 12:14:13; firstInstallTime for comparison:
+    firstInstallTime=2026-12-20 12:14:13
+
+### 9. apk.md, blocks 6 and 7 (Permission grants)
+-- block 7 (What is granted now), run as written, after the -g install:
+| "$ADB" shell dumpsys package "$PKG" | grep "granted="
+| # android.permission.CAMERA: granted=true, flags=[ ... ]
+      android.permission.INTERNET: granted=true
+        android.permission.POST_NOTIFICATIONS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.CAMERA: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.RECORD_AUDIO: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+-- What the manifest declares:
+$ "$AAPT2" dump permissions app.apk
+package: com.example.apkwalk
+uses-permission: name='android.permission.CAMERA'
+uses-permission: name='android.permission.RECORD_AUDIO'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.INTERNET'
+[exit 0]
+-- block 6 as written (grant, then revoke), then the state; then grant again:
+| "$ADB" shell pm grant "$PKG" android.permission.CAMERA
+| "$ADB" shell pm revoke "$PKG" android.permission.CAMERA
+$ "$ADB" shell dumpsys package "$PKG" | grep "CAMERA: granted="
+        android.permission.CAMERA: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+[exit 0]
+$ "$ADB" shell pm grant "$PKG" android.permission.CAMERA
+[exit 0]
+$ "$ADB" shell dumpsys package "$PKG" | grep "CAMERA: granted="
+        android.permission.CAMERA: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+[exit 0]
+-- an install-time permission the manifest declares, and a runtime permission it does not:
+   (each command's output is shown without its stack-trace lines; the second run of each shows its exit code)
+$ "$ADB" shell pm grant "$PKG" android.permission.INTERNET 2>&1 | trim
+Exception occurred while executing 'grant':
+java.lang.SecurityException: Permission android.permission.INTERNET requested by com.example.apkwalk is not a changeable permission type
+[exit 0]
+$ "$ADB" shell pm grant "$PKG" android.permission.INTERNET >/dev/null 2>&1
+[exit 255]
+$ "$ADB" shell pm grant "$PKG" android.permission.ACCESS_FINE_LOCATION 2>&1 | trim
+Exception occurred while executing 'grant':
+java.lang.SecurityException: Package com.example.apkwalk has not requested permission android.permission.ACCESS_FINE_LOCATION
+[exit 0]
+$ "$ADB" shell pm grant "$PKG" android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1
+[exit 255]
+$ "$ADB" shell pm revoke "$PKG" android.permission.ACCESS_FINE_LOCATION 2>&1 | trim
+Exception occurred while executing 'revoke':
+java.lang.SecurityException: Package com.example.apkwalk has not requested permission android.permission.ACCESS_FINE_LOCATION
+[exit 0]
+$ "$ADB" shell pm revoke "$PKG" android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1
+[exit 255]
+$ "$ADB" shell dumpsys package "$PKG" | grep -c "ACCESS_FINE_LOCATION"
+0
+[exit 1]
+
+### 10. apk.md, block 8 (Launch), run as written
+| "$ADB" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.example.apkwalk
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, com.example.apkwalk, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.example.apkwalk"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.example.apkwalk"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=24ms (0ms mobile, 0ms wifi, 24ms not connected)
+$ "$ADB" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+[exit 0]
+
+### 11. apk.md, block 10 (Hand off at the landing activity), run as written
+(the app was force-stopped first; this is what one adb shell reads straight after monkey returns, then one second later)
+  ResumedActivity: ActivityRecord{6b09f34 u0 com.example.apkwalk/.MainActivity t10}
+  -- one second later:
+    topResumedActivity=ActivityRecord{6b09f34 u0 com.example.apkwalk/.MainActivity t10}
+  ResumedActivity: ActivityRecord{6b09f34 u0 com.example.apkwalk/.MainActivity t10}
+| for i in $(seq 1 30); do
+| "$ADB" shell dumpsys activity activities | grep ResumedActivity | grep -q "$PKG/" && break
+| sleep 1
+| done
+| "$ADB" shell dumpsys activity activities | grep ResumedActivity
+| #   topResumedActivity=ActivityRecord{... u0 com.example.app/.MainActivity t8}
+| #   ResumedActivity: ActivityRecord{... u0 com.example.app/.MainActivity t8}
+  ResumedActivity: ActivityRecord{39aba7 u0 com.example.apkwalk/.MainActivity t11}
+the loop ended after 0 seconds with i=1
+-- the same read through the longer key that SKILL.md's launch-type fork uses, now and three seconds on:
+$ "$ADB" shell dumpsys activity activities | grep topResumedActivity
+[exit 1]
+$ "$ADB" shell dumpsys activity activities | grep topResumedActivity
+    topResumedActivity=ActivityRecord{39aba7 u0 com.example.apkwalk/.MainActivity t11}
+[exit 0]
+
+### 12. apk.md, block 9 (start the activity by name)
+| "$ADB" shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$PKG"
+| # last line: com.example.app/.MainActivity    ("No activity found" when there is none)
+| "$ADB" shell am force-stop "$PKG"                         # only if you want a cold start
+| "$ADB" shell am start -W -n com.example.app/.MainActivity # -W waits; prints Status: ok, LaunchState, and TotalTime
+lines 1 to 3 as written:
+priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+com.example.apkwalk/.MainActivity
+DEPARTURE: line 4 names the placeholder com.example.app/.MainActivity; it is run with the component
+           that line 1 printed last (com.example.apkwalk/.MainActivity).
+$ "$ADB" shell am start -W -n com.example.apkwalk/.MainActivity
+Starting: Intent { cmp=com.example.apkwalk/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.apkwalk/.MainActivity
+TotalTime: 343
+WaitTime: 345
+Complete
+[exit 0]
+    topResumedActivity=ActivityRecord{ce5f01f u0 com.example.apkwalk/.MainActivity t12}
+  ResumedActivity: ActivityRecord{ce5f01f u0 com.example.apkwalk/.MainActivity t12}
+
+### 13. the failure ends the Launch section names
+-- a package that is not installed:
+$ "$ADB" shell monkey -p com.example.absent -c android.intent.category.LAUNCHER 1 2>&1 | tail -1
+** No activities found to run, monkey aborted.
+[exit 0]
+$ "$ADB" shell monkey -p com.example.absent -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+[exit 252]
+$ "$ADB" shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER com.example.absent
+No activity found
+[exit 0]
+-- an installed package with no launcher activity (com.android.shell):
+$ "$ADB" shell pm path com.android.shell | cut -c1-40
+package:/system/priv-app/Shell/Shell.apk
+[exit 0]
+$ "$ADB" shell monkey -p com.android.shell -c android.intent.category.LAUNCHER 1 2>&1 | tail -1
+** No activities found to run, monkey aborted.
+[exit 0]
+$ "$ADB" shell monkey -p com.android.shell -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+[exit 252]
+$ "$ADB" shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER com.android.shell
+No activity found
+[exit 0]
+
+### 14. 'Know which build you have': the device against the file, across a newer build and a refused install
+device clock: 2026-12-20 12:15:01
+$ "$ADB" install -r -g app-v2.apk
+Performing Streamed Install
+Success
+[exit 0]
+    versionCode=2 minSdk=24 targetSdk=34
+    versionName=2.0
+    lastUpdateTime=2026-12-20 12:15:03
+    firstInstallTime=2026-12-20 12:14:13
+the file the walk started with still says:
+$ "$AAPT2" dump badging app.apk | grep -E "^package:" | cut -d" " -f2-4
+name='com.example.apkwalk' versionCode='1' versionName='1.0'
+[exit 0]
+device clock before installing that file over the newer build: 2026-12-20 12:15:03
+$ "$ADB" install -r -g app.apk
+Performing Streamed Install
+adb: failed to install app.apk: Failure [INSTALL_FAILED_VERSION_DOWNGRADE: Downgrade detected: Update version code 1 is older than current 2]
+
+[exit 1]
+    versionCode=2 minSdk=24 targetSdk=34
+    versionName=2.0
+    lastUpdateTime=2026-12-20 12:15:03
+    firstInstallTime=2026-12-20 12:14:13
+(the install was refused; lastUpdateTime 2026-12-20 12:15:03 predates the clock reading 2026-12-20 12:15:05 taken just before it, and the device still reports the other build)
+
+### 15. the tools' own help for the commands the text uses, read on this emulator and this host
+$ "$ADB" help 2>&1 | sed -n "/^ install \[/,/^ uninstall/p" | grep -E "^ install \[|^ +-(r|d|g): "
+ install [-lrtsdg] [--instant] PACKAGE
+     -r: replace existing application
+     -d: allow version code downgrade (debuggable packages only)
+     -g: grant all runtime permissions
+[exit 0]
+$ "$ADB" shell pm help 2>&1 | grep -E "^  (path|list packages|grant|revoke|resolve-activity) "
+  path [--user USER_ID] PACKAGE
+  list packages [-f] [-d] [-e] [-s] [-3] [-i] [-l] [-u] [-U] 
+  resolve-activity [--brief] [--components] [--query-flags FLAGS]
+  grant [--user USER_ID] PACKAGE PERMISSION
+  revoke [--user USER_ID] PACKAGE PERMISSION
+[exit 0]
+$ "$ADB" shell pm help 2>&1 | grep -E "^ +-g: grant all"
+      -g: grant all runtime permissions
+[exit 0]
+$ "$ADB" shell am help 2>&1 | grep -E "^  (start-activity|force-stop) |^ +-W: |^ +-n <COMPONENT>|^ +\[-n <COMPONENT>\]"
+  start-activity [-D] [-N] [-W] [-P <FILE>] [--start-profiler <FILE>]
+      -W: wait for launch to complete
+  force-stop [--user <USER_ID> | all | current] <PACKAGE>
+[exit 0]
+$ "$AAPT2" dump 2>&1 | grep -E "^ +(badging|packagename|permissions) "
+ badging                                           Print information extracted from the manifest of the APK.
+ packagename                                       Print the package name of the APK.
+ permissions                                       Print the permissions extracted from the manifest of the APK.
+[exit 0]
+
+### 16. leave the emulator as it was found
+$ "$ADB" uninstall "$PKG"
+Success
+[exit 0]
+$ "$ADB" shell pm path "$PKG"
+[exit 1]
+
+### end of walk

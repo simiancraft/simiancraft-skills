@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "cli",
+    "emulator"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/apk.md",
+    "skills/android-emulator-harness/references/prerequisites.md"
+  ],
+  "capture_commit": "ef623210c34c938c265dd0948c3fdeaeabb11a96",
+  "capture_method": "bash 00271-2026-12-20-apk-walk-02.sh ef623210c34c938c265dd0948c3fdeaeabb11a96 emulator-5572 <apk-dir>, from an empty environment (HOME and PATH only); system-images;android-36;google_apis;x86_64",
+  "content_hash": "sha256:4b4c0e41e401dc6e90a7b00755b1ed038f52c83691efde9df5acd995ed612862"
+}

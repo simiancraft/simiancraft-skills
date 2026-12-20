@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "cli",
+    "emulator"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/apk.md",
+    "skills/android-emulator-harness/references/prerequisites.md"
+  ],
+  "capture_commit": "ef623210c34c938c265dd0948c3fdeaeabb11a96",
+  "capture_method": "the script that wrote 00271-2026-12-20-gradle-path-02.txt; runs the variable block of references/prerequisites.md and the Gradle block of apk.md at a commit on the sample project",
+  "content_hash": "sha256:0e5d053618b1b030079647dd39bde1f6728b76cb5a971d0438921edae21e1b71"
+}

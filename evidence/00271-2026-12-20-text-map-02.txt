@@ -1,0 +1,174 @@
+base d1fe057b2131f51683a3dd6a4f2cb4bc28257b3c
+head ef623210c34c938c265dd0948c3fdeaeabb11a96
+
+1. files that differ between base and head
+M	skills/android-emulator-harness/SKILL.md
+A	skills/android-emulator-harness/references/apk.md
+6	13	skills/android-emulator-harness/SKILL.md
+221	0	skills/android-emulator-harness/references/apk.md
+  ok    exactly SKILL.md and references/apk.md of android-emulator-harness differ
+  ok    skills/android-emulator-harness/references/prerequisites.md: same git object at base and head
+  ok    skills/android-emulator-harness/references/lifecycle.md: same git object at base and head
+  ok    skills/android-emulator-mask-testing: same git object at base and head
+  ok    skills/ios-simulator: same git object at base and head
+  ok    skills/ios-simulator-flow-evidence: same git object at base and head
+  ok    skills/ios-simulator-triage: same git object at base and head
+  ok    skills/expo-ios-simulator: same git object at base and head
+  ok    agents: same git object at base and head
+  ok    README.md: same git object at base and head
+
+2. SKILL.md, section by section (SHA-256 of the text, first 16 hex digits)
+  IDENTICAL  0768caf361e2015a  0768caf361e2015a  (front matter and preamble)
+  IDENTICAL  93aa11d01254fd94  93aa11d01254fd94  ## Before anything
+  IDENTICAL  4fc4919c5460d030  4fc4919c5460d030  ## The loop
+  CHANGED    8c96f3ad91ca51b1  326ff69ceb97cc63  ## 3. Acquire + launch the app
+  IDENTICAL  d014c99718ddb406  d014c99718ddb406  ## 4. Drive the UI with Maestro (preferred)
+  IDENTICAL  f8f49594ab70534d  f8f49594ab70534d  ## 5. Assert
+  IDENTICAL  f1eab161f6c2aca1  f1eab161f6c2aca1  ## What the emulator CAN and CANNOT validate
+  IDENTICAL  c24f3f0c12cf50f2  c24f3f0c12cf50f2  ## Specializations that layer on this base
+  IDENTICAL  10468595f38ed13d  10468595f38ed13d  ## Source-of-truth priority
+  inside section 3, split at the line '**Launch-type fork (check the landing activity):**':
+    before it  base b562cc344f212e55  head 6a172be2e92243b8  (16 lines at base, 9 at head)
+    from it on base d837bc62d5e452b9  head d837bc62d5e452b9  (22 lines)
+  ok    section 3 from the launch-type fork on (fork, dev menu, auth/login) is byte-identical
+  ok    section 3 is the only section of SKILL.md that differs
+  ok    section 3 routes to `references/apk.md` (SKILL.md line [52])
+  section 3 before the fork, as it stands at the head:
+    | Get an APK, install it, and bring it to the foreground: `references/apk.md`. In short,
+    | the APK comes from a local Gradle build (`./gradlew assembleDebug`) or an EAS artifact
+    | (`eas build:download` to fetch, `eas build:run` to fetch and install); pin down which
+    | build it is BEFORE diagnosing, since a stale binary vs fresh JS is a common false bug;
+    | then read the package name with `aapt2`, `adb install -r -g` it (`-g` grants runtime
+    | permissions up front), dispatch the launcher intent, and read the landing activity.
+    | 
+
+3. the text that left section 3, and where it sits at the head
+  the removed opening, as it stood at the base:
+    | APKs come from: a local `./android/gradlew assembleDebug|Release`, or an EAS
+    | artifact (`eas build:run -p android --latest` downloads AND installs to the running
+    | emulator; `eas build:download --build-id <id>` fetches only; the Expo MCP
+    | `mcp__expo-mcp__build_list` works too). Inspect a build's git commit
+    | (`eas build:list --json`) BEFORE diagnosing; a stale binary vs fresh JS is a common
+    | false bug.
+    | 
+    | ```bash
+    | AAPT2="$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)"   # newest installed build-tools
+    | PKG=$("$AAPT2" dump badging app.apk | sed -n "s/package: name='\([^']*\)'.*/\1/p")
+    | $ADB install -r -g app.apk            # -g grants runtime perms (CAMERA, etc.) up front
+    | $ADB shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
+    | ```
+    | 
+  ok    local Gradle build: `gradlew assembleDebug` was in the removed text; apk.md lines [45]
+  ok    the Release variant: `assembleDebug|Release` was in the removed text; `assembleRelease` is on apk.md lines [51, 53]
+  ok    EAS: download and install: `eas build:run -p android --latest` was in the removed text; apk.md lines [74]
+  ok    EAS: download only: `eas build:download --build-id <id>` was in the removed text; apk.md lines [71]
+  ok    the Expo MCP tool: `build_list` was in the removed text; apk.md lines [19, 69]
+  ok    inspect the build list: `eas build:list` was in the removed text; apk.md lines [10, 67]
+  ok    JSON output: `--json` was in the removed text; apk.md lines [67, 72, 96]
+  ok    the stale-binary warning: `stale binary` was in the removed text; apk.md lines [84]
+  ok    newest aapt2: `AAPT2="$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | sort -V` was in the removed text; apk.md lines [88]
+  ok    aapt2 dump badging: `dump badging app.apk` was in the removed text; apk.md lines [89, 135]
+  ok    install with grants: `install -r -g app.apk` was in the removed text; apk.md lines [125]
+  ok    launcher dispatch: `shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1` was in the removed text; apk.md lines [172]
+  forms the change dropped on purpose (count at base in SKILL.md section 3, count at head in apk.md):
+    `./android/gradlew`: 1 -> 0;  now `./gradlew assembleDebug` at apk.md lines [45]
+    `mcp__expo-mcp__build_list`: 1 -> 0;  now ``build_list`` at apk.md lines [69]
+    `sed -n "s/package: name=`: 1 -> 0;  now `dump packagename` at apk.md lines [114]
+
+4. the issue's acceptance list against the headings of apk.md
+      22  # APK acquisition and first launch
+      34  ## Get an APK
+      38  ### A local Gradle build
+      58  ### An EAS artifact
+      82  ## Know which build you have
+     109  ## Find the package
+     122  ## Install
+     138  ## Permission grants
+     166  ## Launch
+     189  ## Hand off at the landing activity
+     216  ## See also
+  ok    local Gradle: heading '### A local Gradle build'
+  ok    EAS artifacts: heading '### An EAS artifact'
+  ok    build identity: heading '## Know which build you have'
+  ok    package discovery: heading '## Find the package'
+  ok    installation: heading '## Install'
+  ok    permission grants: heading '## Permission grants'
+  ok    launcher dispatch: heading '## Launch'
+  ok    hand off at the landing activity: heading '## Hand off at the landing activity'
+
+5. no Metro instructions in apk.md (case-insensitive line counts)
+  ok    'metro': 0 lines
+  ok    'adb reverse': 0 lines
+  ok    'expo-development-client': 0 lines
+  ok    '8081': 0 lines
+  ok    'expo start': 0 lines
+  ok    'devlauncher': 0 lines
+  ok    '10.0.2.2': 0 lines
+  the hand-off: apk.md lines [210, 218] name the launch-type fork; SKILL.md line [59] holds it
+
+6. project-agnostic examples: every package-like and scope-like token in apk.md
+    reverse-DNS tokens: ['com.example.app', 'com.example.app.MainActivity']
+  ok    the only package named is the placeholder com.example.app
+    @scope/ tokens: []
+
+7. sources: tool output or official documentation, and no prior-art citation
+    14 entries: 9 URLs, 5 tool-output descriptions
+    hosts: ['developer.android.com', 'docs.expo.dev', 'reactnative.dev']
+  ok    every URL host is the documentation site of the tool's maker
+  ok    'github.com' does not appear in apk.md
+  ok    'stackoverflow' does not appear in apk.md
+  ok    'medium.com' does not appear in apk.md
+  ok    'blog' does not appear in apk.md
+  ok    no issue or pull request number in apk.md
+  ok    no URL outside the sources list
+
+8. the frontmatter convention (keys of every skills/ios-simulator/references/*.md at the head, then apk.md)
+    capture.md: ['title', 'summary', 'status', 'sources']
+    device-state.md: ['title', 'summary', 'status', 'sources']
+    driving.md: ['title', 'summary', 'status', 'sources']
+    lifecycle.md: ['title', 'summary', 'status', 'sources']
+    permissions.md: ['title', 'summary', 'status', 'sources']
+    simulator-ui.md: ['title', 'summary', 'status', 'sources']
+    apk.md: ['title', 'summary', 'status', 'sources']
+  ok    apk.md carries the same keys in the same order
+
+9. every reference in the new text resolves at the head
+  ok    SKILL.md names `references/apk.md`: skills/android-emulator-harness/references/apk.md exists
+  ok    apk.md names the harness `SKILL.md` (lines [210, 218]): it exists
+  ok    apk.md names **android-emulator-mask-testing** (line [220]): its SKILL.md exists
+  ok    apk.md names **android-emulator-harness** (line [24]): its SKILL.md exists
+  ok    'launch-type fork' (apk.md lines [210, 218]) -> '**Launch-type fork' at SKILL.md line [59]
+  ok    'developer menu' (apk.md lines [218]) -> '**The dev menu.**' at SKILL.md line [71]
+  ok    'login' (apk.md lines [218]) -> '**Auth/login.**' at SKILL.md line [76]
+  ok    'logcat gate' (apk.md lines [214]) -> '**HARD (gate the run), logcat:**' at SKILL.md line [143]
+  ok    'unzip -l app.apk | grep mediapipe' (apk.md lines [221]) -> 'unzip -l app.apk | grep mediapipe' at android-emulator-mask-testing/SKILL.md line [33]
+  ok    '"Find the package"' (apk.md lines [56]) -> '## Find the package' at apk.md line [109]
+  ok    '(next section)' on apk.md line [130] is followed by the heading '## Permission grants'
+    the 'environment block' pointer, followed from apk.md:
+      apk.md lines 26 to 27: app's launcher activity in the foreground of a booted emulator. Every command uses `$SDK` and `$ADB` from the harness's environment block (the one that resolves the binaries); run that block first. The tools' own help is the authority (`"$ADB" help`,
+      assignments of ADB= in SKILL.md at the head: lines []
+  ok    SKILL.md at the head holds no variable block of its own (no SDK= or ADB= assignment)
+  ok    SKILL.md '## Before anything' (line [28]) routes to `references/prerequisites.md` (line [30])
+      SKILL.md:30: Resolve the binaries and run the checks: `references/prerequisites.md`. In short, a
+      SKILL.md:31: Linux/WSL host where `emulator -accel-check` reports KVM usable, the Android SDK
+      SKILL.md:32: (`emulator`, `adb`, `sdkmanager`, `avdmanager`), a JDK 17 or newer that the launchers
+      SKILL.md:33: resolve, and Maestro. Its shell block defines `$SDK`, `$EMU`, `$ADB`, `$SDKMGR`,
+      SKILL.md:34: `$AVDMGR`, and `$MAESTRO`; every command in this skill and its references assumes that
+      SKILL.md:35: block has run in the current shell.
+  ok    references/prerequisites.md exists and holds '## Resolve the binaries' (line [25])
+  ok    $SDK, which apk.md uses, is assigned inside the first fenced block of references/prerequisites.md (line [38])
+  ok    $ADB, which apk.md uses, is assigned inside the first fenced block of references/prerequisites.md (line [38])
+  ok    apk.md itself does not name prerequisites.md; its pointer reaches the block through SKILL.md, not directly
+    shell variables apk.md uses: ['AAPT2', 'ADB', 'PKG', 'SDK']; it assigns ['AAPT2', 'PKG'] itself
+
+10. punctuation of the added lines
+  ok    no em dash or en dash on the 227 added lines
+
+11. the head is a merge of the base into the branch's earlier commit ef3df7bd46dfbd5abab26b7dc05727ba085fccc1
+    parents of the head: ['ef3df7bd46dfbd5abab26b7dc05727ba085fccc1', 'd1fe057b2131f51683a3dd6a4f2cb4bc28257b3c']
+  ok    the head's two parents are the earlier commit and the base
+  ok    git merge-tree --write-tree of the two exits 0 with tree 0683390688bc; the head's tree is 0683390688bc (the merge needed no hand edit)
+  ok    references/apk.md is the same git object at the earlier commit and at the head (6acf79099d4f)
+  ok    section 3 of SKILL.md is byte-identical at the earlier commit and at the head (326ff69ceb97cc63)
+
+ALL CHECKS PASS
