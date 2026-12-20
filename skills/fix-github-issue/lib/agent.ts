@@ -3,7 +3,7 @@
  * when it overruns, streaming its output to a log, and reading the verdict back off disk.
  */
 
-import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Context } from './context.ts';
 import { APPRAISAL_FILE, CARVING_FILE, CODE_FILE, CONFIRMATION_FILE, LAST_MESSAGE_FILE, PANEL_JUDGMENT_FILE, PANEL_QUESTIONS_FILE, PANEL_REVIEW_FILE, PROOF_FILE, REVIEW_FILE, VERDICT_FILE } from './control-files.ts';
@@ -219,6 +219,16 @@ export async function pump(stream: ReadableStream<Uint8Array> | null, logPath: s
 /** The argv that runs one prompt to completion, non-interactively, on the seat's engine. */
 export function agentCommand(seat: Seat, cwd: string, prompt: string): string[] {
   return ENGINES[seat.engine].command(cwd, prompt, seat.model, seat.effort);
+}
+
+/**
+ * A scratch directory for one seat's turn, made fresh under the run directory with a name nobody
+ * can predict, so the delete after the turn takes only what this call created, never a directory
+ * someone else left at a guessable path.
+ */
+export function freshScratch(ctx: Context, name: string): string {
+  mkdirSync(ctx.runDir, { recursive: true });
+  return mkdtempSync(join(ctx.runDir, `${name}-`));
 }
 
 /**

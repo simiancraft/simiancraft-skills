@@ -6,7 +6,7 @@
  * with no owner and, sometimes, a finished pull request with a verdict file nobody read.
  */
 
-import { existsSync, rmSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { claim, keepClaimed, liveGate, trackerIo } from '../../carve-github-issue/lib/claims.ts';
 import { liveClaim, readTree } from '../../carve-github-issue/lib/tree.ts';
@@ -14,7 +14,7 @@ import { killAgentsOn, parseJsonFile, VERDICT_FILE } from './agent.ts';
 import { PROOF_FILE } from './control-files.ts';
 import type { Context } from './context.ts';
 import { isHeldBy, reviewCount, sendToDlq } from './labels.ts';
-import { dirtyPaths, inFlight } from './lane.ts';
+import { dirtyPaths, inFlight, removeLane } from './lane.ts';
 import { type Issue, recordThrow, retireLane, reviewAndLand, type WorkerResult } from './pipeline.ts';
 import { pool } from './pool.ts';
 import { isStopping, RunStopping, sh } from './shell.ts';
@@ -84,12 +84,9 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
     }
 
     if (isSibling) {
-      ctx.log(`reconcile: removing abandoned scratch worktree ${dir}`);
-      try {
-        sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
-      } catch {
-        rmSync(dir, { recursive: true, force: true });
-      }
+      // By the rule every lane cleanup uses: a locked, foreign, unregistered, or unproven directory
+      // is kept and logged, never deleted because git would not remove it.
+      if (!removeLane(ctx, Number(issue), dir, 'abandoned scratch worktree')) continue;
     } else {
       // Committed work is kept or pushed first; reconcile is a clean-up, not a place work is lost.
       ctx.log(`reconcile: retiring the abandoned worktree for #${issue}`);
