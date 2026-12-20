@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "bc76dcaf2744b77dd3ad1c4ff26285b74e404372",
+  "capture_method": "Status bar section: the section's bash block and its 'Recognize it' commands from device-state.md, run with adb (platform-tools 37.0.3) against google_apis API 30, 34, and 36 AVDs booted under emulator 37.3.10 with -no-window; repeated after one adb reboot and on the first boot of three more newly created AVDs. Same captured output as status-bar-demo-mode-transcript.txt with one note corrected: the third API 30 AVD was sampled eight times, not five.",
+  "content_hash": "sha256:a465396db305f37e8ce9c07c34d198bbafaad602d115d817a4ba494ecdfb0dac"
+}

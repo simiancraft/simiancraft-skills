@@ -1,0 +1,495 @@
+# Captured 2026-12-20 against skills/android-emulator-harness/references/device-state.md at commit bc76dcaf2744b77dd3ad1c4ff26285b74e404372.
+# Host: Linux x86_64 with KVM; Android emulator 37.3.10.0 (build 16970787); platform-tools 37.0.3; Maestro 2.14.0.
+# Devices: newly created AVDs, one per image, made with
+#   avdmanager create avd -n <name> -k "system-images;android-<30|34|36>;google_apis;<x86|x86_64|x86_64>" -d pixel_6 --force
+# and booted with
+#   emulator -avd <name> -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port <port>
+# API 30 is emulator-5574, API 34 is emulator-5576, API 36 is emulator-5578. All were stopped and their AVDs deleted afterwards.
+# Each "$ line" is the command as run; the lines under it are its output; "[exit status N]" is printed when N is not 0;
+# lines starting with "#" are notes. Local scratch paths are shortened.
+#
+## Status bar (SystemUI demo mode): API 30, emulator-5574, google/sdk_gphone_x86/generic_x86_arm:11/RSR1.240422.006/12134477:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5574' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window
+
+# 1. Before the setting is written
+$ $ADB shell settings get global sysui_demo_allowed
+null
+# defined: demo() { $ADB shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
+$ demo enter
+$ demo clock -e hhmm 0941
+$ $ADB shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941
+Broadcasting: Intent { act=com.android.systemui.demo flg=0x400000 (has extras) }
+Broadcast completed: result=0
+$ $ADB shell date +%H:%M
+13:50
+# screenshot taken: top 140 px kept as strip-api30-1-before-setting.png (sha256 7e6f1baa997f9126...)
+
+# 2. The block from the reference, verbatim
+$ $ADB shell settings put global sysui_demo_allowed 1
+$ demo enter
+$ demo clock -e hhmm 0941
+$ demo battery -e level 100 -e plugged false
+$ demo network -e wifi show -e level 4 -e fully true
+$ demo network -e mobile show -e datatype lte -e level 4
+$ demo notifications -e visible false
+# screenshot taken: top 140 px kept as strip-api30-2-demo-block.png (sha256 56003db50e924cf3...)
+
+# 3. Recognize it
+$ $ADB shell settings get global sysui_demo_allowed
+1
+$ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[exit status 1]
+$ $ADB shell date +%H:%M
+13:50
+$ $ADB shell dumpsys battery | grep -E "level|AC powered|status"
+  AC powered: true
+  status: 2
+  level: 100
+
+# 4. datatype variants (mobile icon), each followed by a screenshot
+$ demo network -e mobile show -e datatype 4g -e level 4
+# screenshot taken: top 140 px kept as strip-api30-4-datatype-4g.png (sha256 ec957f6a77ef9c6f...)
+$ demo network -e mobile show -e datatype none -e level 4
+# screenshot taken: top 140 px kept as strip-api30-4-datatype-none.png (sha256 2d753ed482d582d3...)
+$ demo network -e mobile show -e datatype 3g -e level 4
+# screenshot taken: top 140 px kept as strip-api30-4-datatype-3g.png (sha256 8d2904c12098aa7c...)
+$ demo network -e mobile show -e datatype lte -e level 4
+
+# 5. wifi without '-e fully true'
+$ demo exit
+$ demo enter
+$ demo clock -e hhmm 0941
+$ demo battery -e level 100 -e plugged false
+$ demo network -e wifi show -e level 4
+$ demo network -e mobile show -e datatype lte -e level 4
+$ demo notifications -e visible false
+# screenshot taken: top 140 px kept as strip-api30-5-wifi-without-fully.png (sha256 e545edcfa342629b...)
+$ demo network -e wifi show -e level 4 -e fully true
+# screenshot taken: top 140 px kept as strip-api30-5-wifi-with-fully-again.png (sha256 11845707a49826b0...)
+
+# 6. Exit
+$ demo exit
+$ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[exit status 1]
+$ $ADB shell date +%H:%M
+13:50
+# screenshot taken: top 140 px kept as strip-api30-6-after-exit.png (sha256 d9809190b59b07ed...)
+
+
+## Status bar (SystemUI demo mode): API 34, emulator-5576, google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5576' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window
+
+# 1. Before the setting is written
+$ $ADB shell settings get global sysui_demo_allowed
+0
+# defined: demo() { $ADB shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
+$ demo enter
+$ demo clock -e hhmm 0941
+$ $ADB shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941
+Broadcasting: Intent { act=com.android.systemui.demo flg=0x400000 (has extras) }
+Broadcast completed: result=0
+$ $ADB shell date +%H:%M
+13:50
+# screenshot taken: top 140 px kept as strip-api34-1-before-setting.png (sha256 df429f7ea3ddd071...)
+
+# 2. The block from the reference, verbatim
+$ $ADB shell settings put global sysui_demo_allowed 1
+$ demo enter
+$ demo clock -e hhmm 0941
+$ demo battery -e level 100 -e plugged false
+$ demo network -e wifi show -e level 4 -e fully true
+$ demo network -e mobile show -e datatype lte -e level 4
+$ demo notifications -e visible false
+# screenshot taken: top 140 px kept as strip-api34-2-demo-block.png (sha256 44baaac433b97748...)
+
+# 3. Recognize it
+$ $ADB shell settings get global sysui_demo_allowed
+1
+$ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+$ $ADB shell date +%H:%M
+13:50
+$ $ADB shell dumpsys battery | grep -E "level|AC powered|status"
+  AC powered: true
+  status: 2
+  level: 100
+
+# 4. datatype variants (mobile icon), each followed by a screenshot
+$ demo network -e mobile show -e datatype 4g -e level 4
+# screenshot taken: top 140 px kept as strip-api34-4-datatype-4g.png (sha256 40c2225dfdf10b84...)
+$ demo network -e mobile show -e datatype none -e level 4
+# screenshot taken: top 140 px kept as strip-api34-4-datatype-none.png (sha256 c9dbfe7451294d66...)
+$ demo network -e mobile show -e datatype 3g -e level 4
+# screenshot taken: top 140 px kept as strip-api34-4-datatype-3g.png (sha256 02b85729cd878e7c...)
+$ demo network -e mobile show -e datatype lte -e level 4
+
+# 5. wifi without '-e fully true'
+$ demo exit
+$ demo enter
+$ demo clock -e hhmm 0941
+$ demo battery -e level 100 -e plugged false
+$ demo network -e wifi show -e level 4
+$ demo network -e mobile show -e datatype lte -e level 4
+$ demo notifications -e visible false
+# screenshot taken: top 140 px kept as strip-api34-5-wifi-without-fully.png (sha256 3b0150e770ce1f9b...)
+$ demo network -e wifi show -e level 4 -e fully true
+# screenshot taken: top 140 px kept as strip-api34-5-wifi-with-fully-again.png (sha256 a3a629ca704ff0a6...)
+
+# 6. Exit
+$ demo exit
+$ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=false
+      isDemoModeAllowed=true
+$ $ADB shell date +%H:%M
+13:50
+# screenshot taken: top 140 px kept as strip-api34-6-after-exit.png (sha256 b8056060816509d0...)
+
+
+## Status bar (SystemUI demo mode): API 36, emulator-5578, google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5578' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window
+
+# 1. Before the setting is written
+$ $ADB shell settings get global sysui_demo_allowed
+0
+# defined: demo() { $ADB shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
+$ demo enter
+$ demo clock -e hhmm 0941
+$ $ADB shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941
+Broadcasting: Intent { act=com.android.systemui.demo flg=0x400000 (has extras) }
+Broadcast completed: result=0
+$ $ADB shell date +%H:%M
+13:50
+# screenshot taken: top 140 px kept as strip-api36-1-before-setting.png (sha256 ae537cd086217547...)
+
+# 2. The block from the reference, verbatim
+$ $ADB shell settings put global sysui_demo_allowed 1
+$ demo enter
+$ demo clock -e hhmm 0941
+$ demo battery -e level 100 -e plugged false
+$ demo network -e wifi show -e level 4 -e fully true
+$ demo network -e mobile show -e datatype lte -e level 4
+$ demo notifications -e visible false
+# screenshot taken: top 140 px kept as strip-api36-2-demo-block.png (sha256 fb9a56b8ef77fa4b...)
+
+# 3. Recognize it
+$ $ADB shell settings get global sysui_demo_allowed
+1
+$ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+$ $ADB shell date +%H:%M
+13:50
+$ $ADB shell dumpsys battery | grep -E "level|AC powered|status"
+  AC powered: true
+  status: 2
+  level: 100
+  Capacity level: -1
+
+# 4. datatype variants (mobile icon), each followed by a screenshot
+$ demo network -e mobile show -e datatype 4g -e level 4
+# screenshot taken: top 140 px kept as strip-api36-4-datatype-4g.png (sha256 bca5ff4ee115f665...)
+$ demo network -e mobile show -e datatype none -e level 4
+# screenshot taken: top 140 px kept as strip-api36-4-datatype-none.png (sha256 22a19f701fb59d11...)
+$ demo network -e mobile show -e datatype 3g -e level 4
+# screenshot taken: top 140 px kept as strip-api36-4-datatype-3g.png (sha256 5555cf3355bb6e79...)
+$ demo network -e mobile show -e datatype lte -e level 4
+
+# 5. wifi without '-e fully true'
+$ demo exit
+$ demo enter
+$ demo clock -e hhmm 0941
+$ demo battery -e level 100 -e plugged false
+$ demo network -e wifi show -e level 4
+$ demo network -e mobile show -e datatype lte -e level 4
+$ demo notifications -e visible false
+# screenshot taken: top 140 px kept as strip-api36-5-wifi-without-fully.png (sha256 ddea635cee54d6f4...)
+$ demo network -e wifi show -e level 4 -e fully true
+# screenshot taken: top 140 px kept as strip-api36-5-wifi-with-fully-again.png (sha256 88d86e6e2283798f...)
+
+# 6. Exit
+$ demo exit
+$ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=false
+      isDemoModeAllowed=true
+$ $ADB shell date +%H:%M
+13:50
+# screenshot taken: top 140 px kept as strip-api36-6-after-exit.png (sha256 57fceccfc46f731c...)
+
+
+## Status bar after one reboot (same AVD, second boot): API 30, emulator-5574
+# '$ADB' below is 'adb -s emulator-5574'. The device was rebooted with 'adb reboot' in the dark mode transcript; nothing else was reset.
+$ $ADB shell cmd uimode night no
+Night mode: no
+$ $ADB shell input keyevent KEYCODE_HOME
+$ $ADB shell uptime
+ 13:53:10 up 0 min,  0 users,  load average: 1.41, 0.41, 0.14
+$ $ADB shell getprop persist.sys.timezone
+America/Chicago
+$ $ADB shell settings get global sysui_demo_allowed
+1
+$ $ADB shell date +%H:%M
+13:53
+$ $ADB shell dumpsys window | grep -m1 'type=statusBars frame='
+[exit status 1]
+# screenshot taken: top 140 px kept as strip-api30-7-second-boot-before-demo.png (sha256 cb2dd377aa6ca1a9...)
+$ demo enter
+$ demo clock -e hhmm 0941
+$ demo battery -e level 100 -e plugged false
+$ demo network -e wifi show -e level 4 -e fully true
+$ demo network -e mobile show -e datatype lte -e level 4
+$ demo notifications -e visible false
+# screenshot taken: top 140 px kept as strip-api30-8-second-boot-demo-block.png (sha256 423c262943044d5d...)
+$ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[exit status 1]
+$ demo exit
+
+
+## Status bar after one reboot (same AVD, second boot): API 34, emulator-5576
+# '$ADB' below is 'adb -s emulator-5576'. The device was rebooted with 'adb reboot' in the dark mode transcript; nothing else was reset.
+$ $ADB shell cmd uimode night no
+Night mode: no
+$ $ADB shell input keyevent KEYCODE_HOME
+$ $ADB shell uptime
+ 13:53:10 up 0 min,  0 users,  load average: 3.68, 0.99, 0.34
+$ $ADB shell getprop persist.sys.timezone
+America/Chicago
+$ $ADB shell settings get global sysui_demo_allowed
+1
+$ $ADB shell date +%H:%M
+13:53
+$ $ADB shell dumpsys window | grep -m1 'type=statusBars frame='
+        InsetsSource id=cbeb0000 type=statusBars frame=[0,0][1080,128] visible=true flags= insetsRoundedCornerFrame=false
+# screenshot taken: top 140 px kept as strip-api34-7-second-boot-before-demo.png (sha256 2a2051d2f3484c3b...)
+$ demo enter
+$ demo clock -e hhmm 0941
+$ demo battery -e level 100 -e plugged false
+$ demo network -e wifi show -e level 4 -e fully true
+$ demo network -e mobile show -e datatype lte -e level 4
+$ demo notifications -e visible false
+# screenshot taken: top 140 px kept as strip-api34-8-second-boot-demo-block.png (sha256 ed77adfc4eaf792f...)
+$ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+$ demo exit
+
+
+## Status bar after one reboot (same AVD, second boot): API 36, emulator-5578
+# '$ADB' below is 'adb -s emulator-5578'. The device was rebooted with 'adb reboot' in the dark mode transcript; nothing else was reset.
+$ $ADB shell cmd uimode night no
+Night mode: no
+$ $ADB shell input keyevent KEYCODE_HOME
+$ $ADB shell uptime
+ 13:53:10 up 0 min,  0 users,  load average: 5.43, 1.54, 0.52
+$ $ADB shell getprop persist.sys.timezone
+America/Chicago
+$ $ADB shell settings get global sysui_demo_allowed
+1
+$ $ADB shell date +%H:%M
+13:53
+$ $ADB shell dumpsys window | grep -m1 'type=statusBars frame='
+        InsetsSource id=6fed0000 type=statusBars frame=[0,0][1080,128] visible=true flags= sideHint=TOP boundingRects=null
+# screenshot taken: top 140 px kept as strip-api36-7-second-boot-before-demo.png (sha256 f08a7e38c79e9f06...)
+$ demo enter
+$ demo clock -e hhmm 0941
+$ demo battery -e level 100 -e plugged false
+$ demo network -e wifi show -e level 4 -e fully true
+$ demo network -e mobile show -e datatype lte -e level 4
+$ demo notifications -e visible false
+# screenshot taken: top 140 px kept as strip-api36-8-second-boot-demo-block.png (sha256 fdd3888a7e794c53...)
+$ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+$ demo exit
+
+
+# The two transcripts below are from a second pair of newly created AVDs (API 30 and API 36, same commands and options, ports 5580 and 5582), first boot.
+
+## Status bar on the first boot of a second, newly created AVD: API 30, emulator-5580, google/sdk_gphone_x86/generic_x86_arm:11/RSR1.240422.006/12134477:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5580'. AVD created with avdmanager (-d pixel_6) and booted once with -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect; no reboot since.
+$ $ADB shell getprop sys.boot_completed
+1
+$ $ADB shell uptime
+ 14:00:52 up 6 min,  0 users,  load average: 0.08, 0.35, 0.24
+$ $ADB shell getprop persist.sys.timezone
+America/Chicago
+$ $ADB shell date +%H:%M
+14:00
+$ $ADB shell dumpsys window | grep -m1 'type=statusBars frame='
+[exit status 1]
+# screenshot taken: top 140 px kept as strip-api30-9-fresh-first-boot-before-demo.png (sha256 139ed702af3388db...)
+$ $ADB shell settings put global sysui_demo_allowed 1
+$ demo enter
+$ demo clock -e hhmm 0941
+$ demo battery -e level 100 -e plugged false
+$ demo network -e wifi show -e level 4 -e fully true
+$ demo network -e mobile show -e datatype lte -e level 4
+$ demo notifications -e visible false
+# screenshot taken: top 140 px kept as strip-api30-9-fresh-first-boot-demo-block.png (sha256 ee85a945acfd8d7a...)
+$ demo clock -e hhmm 1200
+# screenshot taken: top 140 px kept as strip-api30-9-fresh-first-boot-demo-clock-1200.png (sha256 dd6739474448d1bb...)
+$ demo exit
+
+
+## Status bar on the first boot of a second, newly created AVD: API 36, emulator-5582, google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5582'. AVD created with avdmanager (-d pixel_6) and booted once with -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect; no reboot since.
+$ $ADB shell getprop sys.boot_completed
+1
+$ $ADB shell uptime
+ 14:00:58 up 7 min,  0 users,  load average: 0.10, 0.84, 0.63
+$ $ADB shell getprop persist.sys.timezone
+America/Chicago
+$ $ADB shell date +%H:%M
+14:00
+$ $ADB shell dumpsys window | grep -m1 'type=statusBars frame='
+        InsetsSource id=9f860000 type=statusBars frame=[0,0][1080,63] visible=true flags= sideHint=TOP boundingRects=null
+# screenshot taken: top 140 px kept as strip-api36-9-fresh-first-boot-before-demo.png (sha256 54e82a2abfdbf8bf...)
+$ $ADB shell settings put global sysui_demo_allowed 1
+$ demo enter
+$ demo clock -e hhmm 0941
+$ demo battery -e level 100 -e plugged false
+$ demo network -e wifi show -e level 4 -e fully true
+$ demo network -e mobile show -e datatype lte -e level 4
+$ demo notifications -e visible false
+# screenshot taken: top 140 px kept as strip-api36-9-fresh-first-boot-demo-block.png (sha256 d770ee0678084aaf...)
+$ demo clock -e hhmm 1200
+# screenshot taken: top 140 px kept as strip-api36-9-fresh-first-boot-demo-clock-1200.png (sha256 014fd2522e887509...)
+$ demo exit
+
+
+# The transcript below is from a third newly created API 30 AVD (port 5580), first boot: eight samples about 45 s apart.
+
+adb: device offline
+## Status bar clock on the first boot of a third newly created API 30 AVD, sampled over time: emulator-5580, google/sdk_gphone_x86/generic_x86_arm:11/RSR1.240422.006/12134477:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5580'. Same avdmanager and emulator options as the others; no reboot. Each sample re-enters demo mode and takes a screenshot.
+$ $ADB shell getprop sys.boot_completed
+1
+$ $ADB shell settings put global sysui_demo_allowed 1
+
+# sample 1
+$ $ADB shell uptime
+ 14:01:51 up 0 min,  0 users,  load average: 0.59, 0.13, 0.04
+$ $ADB shell getprop persist.sys.timezone
+America/Chicago
+$ $ADB shell date +%H:%M
+14:01
+$ demo enter
+$ demo clock -e hhmm 0941
+# screenshot taken: top 140 px kept as strip-api30-t1-demo-clock.png (sha256 905c91522e06a076...)
+$ demo exit
+# screenshot taken: top 140 px kept as strip-api30-t1-after-exit.png (sha256 49752e9917e01f46...)
+
+# sample 2
+$ $ADB shell uptime
+ 14:02:39 up 1 min,  0 users,  load average: 2.35, 0.87, 0.31
+$ $ADB shell getprop persist.sys.timezone
+America/Chicago
+$ $ADB shell date +%H:%M
+14:02
+$ demo enter
+$ demo clock -e hhmm 0941
+# screenshot taken: top 140 px kept as strip-api30-t2-demo-clock.png (sha256 303a6e10d54da725...)
+$ demo exit
+# screenshot taken: top 140 px kept as strip-api30-t2-after-exit.png (sha256 dc5dd1aa01687fdd...)
+
+# sample 3
+$ $ADB shell uptime
+ 14:03:24 up 1 min,  0 users,  load average: 1.30, 0.80, 0.31
+$ $ADB shell getprop persist.sys.timezone
+America/Chicago
+$ $ADB shell date +%H:%M
+14:03
+$ demo enter
+$ demo clock -e hhmm 0941
+# screenshot taken: top 140 px kept as strip-api30-t3-demo-clock.png (sha256 451c496e1e26d3a8...)
+$ demo exit
+# screenshot taken: top 140 px kept as strip-api30-t3-after-exit.png (sha256 334a61958ea0f407...)
+
+# sample 4
+$ $ADB shell uptime
+ 14:04:09 up 2 min,  0 users,  load average: 0.61, 0.68, 0.29
+$ $ADB shell getprop persist.sys.timezone
+America/Chicago
+$ $ADB shell date +%H:%M
+14:04
+$ demo enter
+$ demo clock -e hhmm 0941
+# screenshot taken: top 140 px kept as strip-api30-t4-demo-clock.png (sha256 93675bf60295ab09...)
+$ demo exit
+# screenshot taken: top 140 px kept as strip-api30-t4-after-exit.png (sha256 2f7759c66ddbbe49...)
+
+# sample 5
+$ $ADB shell uptime
+ 14:04:54 up 3 min,  0 users,  load average: 0.29, 0.59, 0.28
+$ $ADB shell getprop persist.sys.timezone
+America/Chicago
+$ $ADB shell date +%H:%M
+14:04
+$ demo enter
+$ demo clock -e hhmm 0941
+# screenshot taken: top 140 px kept as strip-api30-t5-demo-clock.png (sha256 055ce4f5278dde0c...)
+$ demo exit
+# screenshot taken: top 140 px kept as strip-api30-t5-after-exit.png (sha256 eda5ae9765ee2fc5...)
+
+# sample 6
+$ $ADB shell uptime
+ 14:05:39 up 4 min,  0 users,  load average: 0.18, 0.52, 0.27
+$ $ADB shell getprop persist.sys.timezone
+America/Chicago
+$ $ADB shell date +%H:%M
+14:05
+$ demo enter
+$ demo clock -e hhmm 0941
+# screenshot taken: top 140 px kept as strip-api30-t6-demo-clock.png (sha256 21b02b3ffcde222e...)
+$ demo exit
+# screenshot taken: top 140 px kept as strip-api30-t6-after-exit.png (sha256 9d168422cc4c595f...)
+
+# sample 7
+$ $ADB shell uptime
+ 14:06:23 up 4 min,  0 users,  load average: 0.09, 0.45, 0.25
+$ $ADB shell getprop persist.sys.timezone
+America/Chicago
+$ $ADB shell date +%H:%M
+14:06
+$ demo enter
+$ demo clock -e hhmm 0941
+# screenshot taken: top 140 px kept as strip-api30-t7-demo-clock.png (sha256 46e0efb2fe303eb8...)
+$ demo exit
+# screenshot taken: top 140 px kept as strip-api30-t7-after-exit.png (sha256 c1b24b88a435812c...)
+
+# sample 8
+$ $ADB shell uptime
+ 14:07:08 up 5 min,  0 users,  load average: 0.04, 0.39, 0.24
+$ $ADB shell getprop persist.sys.timezone
+America/Chicago
+$ $ADB shell date +%H:%M
+14:07
+$ demo enter
+$ demo clock -e hhmm 0941
+# screenshot taken: top 140 px kept as strip-api30-t8-demo-clock.png (sha256 1baf775dfc2efdb3...)
+$ demo exit
+# screenshot taken: top 140 px kept as strip-api30-t8-after-exit.png (sha256 a3505118e6a996e9...)
+
+
+## Status bar icon variants on the second boot (status bar drawn at full height): API 36, emulator-5578
+# '$ADB' below is 'adb -s emulator-5578'.
+$ $ADB shell input keyevent KEYCODE_HOME
+$ $ADB shell dumpsys window | grep -m1 'type=statusBars frame='
+        InsetsSource id=6fed0000 type=statusBars frame=[0,0][1080,128] visible=true flags= sideHint=TOP boundingRects=null
+$ demo enter
+$ demo clock -e hhmm 0941
+$ demo battery -e level 100 -e plugged false
+$ demo notifications -e visible false
+$ demo network -e wifi show -e level 4
+$ demo network -e mobile show -e datatype lte -e level 4
+# screenshot taken: top 140 px kept as strip-api36-v-nofully-datatype-lte.png (sha256 b4d3266993522c75...)
+$ demo network -e mobile show -e datatype 4g -e level 4
+# screenshot taken: top 140 px kept as strip-api36-v-nofully-datatype-4g.png (sha256 bb8cddbe892c393f...)
+$ demo network -e mobile show -e datatype none -e level 4
+# screenshot taken: top 140 px kept as strip-api36-v-nofully-datatype-none.png (sha256 ac044a918a581494...)
+$ demo network -e mobile show -e datatype 3g -e level 4
+# screenshot taken: top 140 px kept as strip-api36-v-nofully-datatype-3g.png (sha256 cdc7f517e8ba01c0...)
+$ demo network -e wifi show -e level 4 -e fully true
+$ demo network -e mobile show -e datatype lte -e level 4
+# screenshot taken: top 140 px kept as strip-api36-v-fully-datatype-lte.png (sha256 c3d8f9be40d4a584...)
+$ demo exit
