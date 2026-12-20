@@ -35,7 +35,7 @@ export type ProveResult = {
   branch?: string;
   /** The head the proof is pinned to. For `proved`, the lane's head. */
   sha?: string;
-  /** The deciding command run at the lane head, passed through as the prover reports it. */
+  /** The deciding command run at the lane head, as the prover reports it; see `gateRunFault`. */
   gateRun?: { command: string; sha: string; exitCode: number };
   /** For `unprovable`: what the coder must fix. */
   brief?: string;
@@ -66,6 +66,29 @@ export function decidingCommand(
   gated: string,
 ): string | null {
   return project.ciCommand ?? (!gated || head !== gated ? project.checkCommand : null);
+}
+
+/**
+ * Why a `proved` answer's record of the deciding command cannot be believed, or null when the proof
+ * owes none or the record shows that command passing at `head`. The record is the prover's
+ * statement: this checks its command, its pin, and its exit code, and runs nothing.
+ */
+export function gateRunFault(
+  project: ProjectConfig,
+  head: string,
+  gated: string,
+  gateRun: unknown,
+): string | null {
+  const command = decidingCommand(project, head, gated);
+  if (command === null) return null;
+  const record =
+    typeof gateRun === 'object' && gateRun !== null
+      ? (gateRun as { command?: unknown; sha?: unknown; exitCode?: unknown })
+      : null;
+  if (record && record.command === command && record.sha === head && record.exitCode === 0)
+    return null;
+  const said = gateRun === undefined ? 'absent' : JSON.stringify(gateRun).slice(0, 300);
+  return `proved without a passing record of the deciding command \`${command}\` at ${head.slice(0, 12)}: gateRun is ${said}`;
 }
 
 /** Render commands directly: inserted template values are not expanded a second time. */
@@ -123,7 +146,8 @@ export function movedFromBase(ctx: Context, cwd: string, base: string): string |
 /**
  * Runs the prover on the lane's current head and returns its answer, or `failed` when the answer
  * cannot be believed: a crash, a kill at the cap, a verdict the driver does not know, a `proved`
- * pinned to a head that is not the lane's, or an `unprovable` that tells the coder nothing. On a
+ * pinned to a head that is not the lane's or carrying no passing record of the deciding command at
+ * that head, or an `unprovable` that tells the coder nothing. On a
  * `proof-only` brief there is no branch to pin to, so the pin is the brief's `base`: `proved` is
  * believed when it carries the proof, names that commit, and the lane still holds nothing else.
  */
@@ -258,6 +282,10 @@ export async function runProve(
           `proved ${head.slice(0, 12)}, but ${ctx.project.remote}/${coded.branch} is ${onRemote ? onRemote.slice(0, 12) : 'not there'}; log ends: ${logTail(logPath)}`,
         );
     }
+    // The same head and gated commit the prompt's gate was rendered from, so the record owed is
+    // the one the prover was asked for.
+    const fault = gateRunFault(ctx.project, head, coded.gated, result.gateRun);
+    if (fault) return fail(issue.number, `${fault}; log ends: ${logTail(logPath)}`);
     result.branch = coded.branch;
   }
   if (

@@ -23,7 +23,7 @@ remote holds, each covering one thing the change claims.
 
 | Verdict | What it means | What happens next |
 |---|---|---|
-| `proved` | a ready pull request, `pr`, whose head is `sha`, the lane's head | the card goes to review |
+| `proved` | a ready pull request, `pr`, whose head is `sha`, the lane's head, with `gateRun` recording the deciding command passing at that head whenever one is owed | the card goes to review |
 | `unprovable` | the change does not do what the issue asks, or what it claims cannot be shown; `brief` says what | the driver announces it (`<!-- loop-step unproved ... -->`), spends an attempt, and a coder fixes it on the same branch |
 | `needs-decision`, `needs-human` | proof needs a ruling, or access an agent lacks | the issue is held with the question stated |
 | `failed` | anything else | the attempt is counted; the coded commit stands |
@@ -68,7 +68,14 @@ path left in the lane reads to the review as work nobody committed, and dead-let
 `lib/prove.ts` exports `runProve(ctx, issue, cwd, coded, brief)`. It runs the seat and returns its
 answer, or `failed` when the answer cannot be believed: a crash, a kill at the cap, an unknown
 verdict, a `proved` that names no pull request or is pinned to a head other than the lane's, or an
-`unprovable` that tells the coder nothing to fix. On a `proof-only` brief there is no pull request
+`unprovable` that tells the coder nothing to fix. A `proved` that owes a deciding command is also
+refused unless its `gateRun` is a record of exactly that command, at the lane's head, with the
+numeric exit code 0 (`gateRunFault`); an absent record, another command, another SHA, and a
+non-zero or non-numeric exit code are all `failed`, with the command named in the reason. With
+`ciCommand` unset at the head the coder gated, no command is owed and no record is asked for. The
+other verdicts owe no record. A resume reads a dead lane's `loop-proof.json` without running the
+seat, and applies the same check there (`strandedVerdict` in `fix-github-issue`), so an answer
+refused once is not believed on the next start. On a `proof-only` brief there is no pull request
 and no branch to check; the brief carries `base`, the commit the lane held before the coder's turn,
 and `proved` is believed when it carries the proof to post, names that commit, and leaves the lane
 detached there with no tracked file changed (`movedFromBase`). The control file is
@@ -86,3 +93,7 @@ detached there with no tracked file changed (`movedFromBase`). The control file 
 A proof is evidence an independent reviewer can re-check, not a verdict; the reviewer, running
 another maker's model, still decides whether it is enough. The prover runs on the coder's seat by
 default: a fresh context stops proof-by-memory, and maker independence is the reviewer's job.
+
+`gateRun` is the prover's statement. The driver checks it for its command, its pin, and its exit
+code; it does not run the command again, so a prover that records a run it did not make is caught
+by CI, not here.
