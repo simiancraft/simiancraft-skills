@@ -1,0 +1,100 @@
+# Mutation check of actions-refusal.test.ts: one rule of the reader removed at a time
+# repository: simiancraft/simiancraft-skills
+# commit under test: 6266be85f2520678e45801eae8b5dbf4e6d4f198 (git status --short prints nothing)
+# bun 1.4.4; captured 2026-12-20T14:26Z
+# The absolute path of the checkout is replaced by <checkout>.
+# The script is stored beside this transcript as 00263-2026-12-20-actions-refusal-mutations.ts.
+# It rewrites actions-refusal.ts in a throwaway checkout and restores it after every mutant.
+
+$ bun run 00263-2026-12-20-actions-refusal-mutations.ts
+unmutated: 24 pass, 0 fail, exit 0 (bun test skills/fix-github-issue/lib/actions-refusal.test.ts)
+
+M01 killed    rule removed: ask gh for every page (--paginate)
+    22 pass, 2 fail, exit 1
+    (fail) the account-refusal reader > finds a refusal annotation beyond the first page of annotations
+    (fail) the account-refusal reader > finds the failed run beyond the first page of check runs
+
+M02 killed    rule removed: a run must report the landing head as its head_sha
+    23 pass, 1 fail, exit 1
+    (fail) the account-refusal reader > ignores a run the listing returns for a head that is not the landing head
+
+M03 killed    rule removed: a run must belong to the github-actions app
+    22 pass, 2 fail, exit 1
+    (fail) the account-refusal reader > ignores a same-named check from another provider, and never reads its annotations
+    (fail) the account-refusal reader > recognizes nothing in malformed check runs
+
+M04 killed    rule removed: a run must be named in failedChecks
+    23 pass, 1 fail, exit 1
+    (fail) the account-refusal reader > ignores a refused check nobody named as failed
+
+M05 killed    rule removed: a passed, neutral, skipped, or cancelled run is not read
+    23 pass, 1 fail, exit 1
+    (fail) the account-refusal reader > reads only runs that failed: not a passed, skipped, cancelled, or unfinished one
+
+M06 killed    rule removed: an unfinished run (null or empty conclusion) is not read
+    23 pass, 1 fail, exit 1
+    (fail) the account-refusal reader > reads only runs that failed: not a passed, skipped, cancelled, or unfinished one
+
+M07 killed    rule removed: a check run id must be a number
+    23 pass, 1 fail, exit 1
+    (fail) the account-refusal reader > recognizes nothing in malformed check runs
+
+M08 killed    rule removed: the message must say the job was not started
+    23 pass, 1 fail, exit 1
+    (fail) the account-refusal classifier > requires the message to say the job never started
+
+M09 killed    rule removed: whitespace in a message is collapsed before matching
+    23 pass, 1 fail, exit 1
+    (fail) the account-refusal classifier > reads a message wrapped across lines
+
+M10 killed    rule removed: a line that is not a JSON object discards the whole read
+    23 pass, 1 fail, exit 1
+    (fail) the account-refusal reader > recognizes nothing in malformed annotations
+
+M11 killed    rule removed: a read that throws answers no evidence instead of throwing
+    19 pass, 5 fail, exit 1
+    (fail) the account-refusal reader > recognizes nothing when the check runs cannot be read
+    (fail) the account-refusal reader > recognizes nothing when the annotations cannot be read
+    (fail) the account-refusal reader > recognizes nothing in malformed check runs
+    (fail) the account-refusal reader > recognizes nothing in malformed annotations
+    (fail) the account-refusal reader > still answers for one check when the annotations of another cannot be read
+
+M12 killed    rule removed: unreadable annotations of one run do not end the whole answer
+    23 pass, 1 fail, exit 1
+    (fail) the account-refusal reader > still answers for one check when the annotations of another cannot be read
+
+M13 killed    rule removed: the listing asks for the latest run under each name (filter=latest)
+    22 pass, 2 fail, exit 1
+    (fail) the account-refusal reader > asks for the supplied repository and landing head, then for the failed run under the failed name
+    (fail) the account-refusal reader > ignores a refusal on another commit
+
+M14 killed    rule removed: the locked-account message is its own cause
+    22 pass, 2 fail, exit 1
+    (fail) the account-refusal classifier > names a locked account as its own cause
+    (fail) the account-refusal reader > keeps each refusal with its own check, and lists the failed checks it found no refusal for
+
+M15 SURVIVED  rule removed: a message that is not a string is passed over
+    24 pass, 0 fail, exit 0
+
+M16 killed    rule removed: no repository, no head, or no failed check reads nothing
+    23 pass, 1 fail, exit 1
+    (fail) the account-refusal reader > reads nothing at all without a repository, a head, or a failed check
+
+M17 killed    rule removed: unevidenced lists the failed checks with no recognized refusal
+    22 pass, 2 fail, exit 1
+    (fail) the account-refusal reader > keeps each refusal with its own check, and lists the failed checks it found no refusal for
+    (fail) the account-refusal reader > still answers for one check when the annotations of another cannot be read
+
+M18 SURVIVED  rule removed: the first matching annotation settles a run (break)
+    24 pass, 0 fail, exit 0
+
+M19 SURVIVED  rule removed: failedChecks is de-duplicated
+    24 pass, 0 fail, exit 0
+
+19 mutant(s): 16 killed, 3 survived (M15, M18, M19)
+module restored: byte-identical
+[exit code: 0]
+
+$ git status --short
+[exit code: 0]
+

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "contract",
+    "offline-probe",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/actions-refusal.ts",
+    "skills/fix-github-issue/lib/actions-refusal.test.ts"
+  ],
+  "capture_commit": "6266be85f2520678e45801eae8b5dbf4e6d4f198",
+  "capture_method": "written by hand; the script that produced 00263-2026-12-20-actions-refusal-contract-probe-at-6266be8.txt",
+  "content_hash": "sha256:0d445e106f5c20d0621e20484c70d7b1c147285476354a49009c3134b26fdf9f"
+}

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "live-read-only",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/actions-refusal.ts",
+    "skills/fix-github-issue/lib/actions-refusal.test.ts"
+  ],
+  "capture_commit": "6266be85f2520678e45801eae8b5dbf4e6d4f198",
+  "capture_method": "written by hand; the script that produced 00263-2026-12-20-actions-refusal-live-probe-at-6266be8.txt",
+  "content_hash": "sha256:1663f505568377a28a593c7b454031f27a5aa8f4ebcfbb913b19f14d299dc025"
+}

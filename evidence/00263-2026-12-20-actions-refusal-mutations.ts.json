@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/actions-refusal.ts",
+    "skills/fix-github-issue/lib/actions-refusal.test.ts"
+  ],
+  "capture_commit": "6266be85f2520678e45801eae8b5dbf4e6d4f198",
+  "capture_method": "written by hand; the script that produced 00263-2026-12-20-actions-refusal-mutations-at-6266be8.txt",
+  "content_hash": "sha256:0da625bed6ade07bc5bc71560b467992c4561940b600b576bcc6f31acbfbe5ed"
+}

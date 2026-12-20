@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "live-read-only"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/actions-refusal.ts",
+    "skills/fix-github-issue/lib/actions-refusal.test.ts"
+  ],
+  "capture_commit": "6266be85f2520678e45801eae8b5dbf4e6d4f198",
+  "capture_method": "bun run 00263-2026-12-20-actions-refusal-live-probe.ts, from the root of a checkout of the capture commit, with gh authenticated for reads; then gh api 'repos/pytorch/pytorch/commits/<sha>/check-runs?per_page=1&filter=<all|latest>' --jq .total_count",
+  "content_hash": "sha256:1312ee31694d8636506e5ae6b4e0b1d2b171123080fe8270ea86dce60c48e56d"
+}

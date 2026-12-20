@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "tests",
+    "coverage",
+    "regression"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/actions-refusal.ts",
+    "skills/fix-github-issue/lib/actions-refusal.test.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/pipeline.checks.test.ts"
+  ],
+  "capture_commit": "6266be85f2520678e45801eae8b5dbf4e6d4f198",
+  "capture_method": "bun test skills/fix-github-issue/lib/actions-refusal.test.ts; bun test skills/fix-github-issue/lib/pipeline.checks.test.ts; bun test --coverage skills/fix-github-issue/lib/actions-refusal.test.ts; from a clean checkout of the capture commit",
+  "content_hash": "sha256:47ddf46557ce8160f5b6acc45c4c094f03832e63a3fb2049eccea729e0455e89"
+}
