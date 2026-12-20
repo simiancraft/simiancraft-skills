@@ -216,6 +216,11 @@ A landing hears it on entry and after its reads: before it returns a rejected pu
 draft or marks it ready again, before it notes a boundary waiver or parks the pull request, before
 the smoke command starts, and before the merge begins. A merge or a push already running when the
 signal lands is not interrupted.
+A redrive hears it after reading whether its pull request is a draft, before it returns a ready one
+to draft. A read that throws under a signal nobody has heard yet settles as `stopped`, in a first
+attempt, a redrive, and a resumed pull request alike: the signal is heard before the throw is
+recorded, so nothing is counted or sent to a dead-letter queue, and the lane is kept. A signal that
+arrives later still, during the reads that recording a throw makes itself, is not heard.
 A signal arriving during another lane's synchronous work, however short, is heard the same way
 before a waiting stop gate lets its lane act.
 The worker pool that refills as lanes settle (`refillingPool`) hears it before it admits each
