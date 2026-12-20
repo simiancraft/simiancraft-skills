@@ -190,6 +190,28 @@ describe('judgeCase', () => {
     ]);
   });
 
+  it('judges a global or sticky pattern the same on every comparison', () => {
+    for (const pattern of [/boom/g, /console: boom/y, /console: boom/gy]) {
+      const once = { ...clean, expected: [pattern], observed: ['console: boom'] };
+      expect(judgeCase(once)).toEqual([]);
+      expect(judgeCase(once)).toEqual([]);
+      expect(pattern.lastIndex).toBe(0);
+
+      // A pattern the case already used elsewhere, and one that has to match two errors.
+      pattern.lastIndex = 5;
+      const twice = { ...once, observed: ['console: boom', 'console: boom again'] };
+      expect(judgeCase(twice)).toEqual([]);
+      expect(pattern.lastIndex).toBe(5);
+    }
+  });
+
+  it('anchors a sticky pattern at the start of the error', () => {
+    expect(judgeCase({ ...clean, expected: [/boom/y], observed: ['console: boom'] })).toEqual([
+      'unexpected error: console: boom',
+      'expected error not observed: /boom/y',
+    ]);
+  });
+
   it('does not let a declared error hide an undeclared one', () => {
     const observed = ['pageerror: boom', 'console: something else broke'];
     expect(judgeCase({ ...clean, expected: ['pageerror: boom'], observed })).toEqual([
@@ -210,5 +232,24 @@ describe('judgeCase', () => {
     });
     expect(result).toEqual(['threw: wrong pixel', 'unexpected error: console: bad']);
     expect(judgeCase({ ...clean, thrown: 'a string' })).toEqual(['threw: a string']);
+  });
+});
+
+describe('the static-sub-path case', () => {
+  /** The error the run collects when `path` on a fixture server answers 404. */
+  const notFound = (path: string) =>
+    `console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:39145${path})`;
+  const own = [notFound('/_app/app.js'), notFound('/static/style.css')];
+
+  it('declares its own two asset errors, and no other 404 that ends the same way', async () => {
+    // A computed specifier: a case is a plain module the run loads, outside the typed program.
+    const file = new URL('./static-sub-path.case.mjs', import.meta.url).href;
+    const { default: subPath } = await import(file);
+    const judge = (observed: string[]) =>
+      judgeCase({ observed, expected: subPath.expectErrors, screenshots: 1 });
+
+    expect(judge(own)).toEqual([]);
+    for (const path of ['/other/_app/app.js', '/base-path/static/style.css', '/_app/app.js.map'])
+      expect(judge([...own, notFound(path)])).toEqual([`unexpected error: ${notFound(path)}`]);
   });
 });

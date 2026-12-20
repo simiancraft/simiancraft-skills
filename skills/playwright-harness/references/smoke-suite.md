@@ -72,14 +72,14 @@ export default {
   // All four are optional.
   launch: { args: ['--use-gl=angle'] }, // chromium.launch options; headless is always on
   context: { viewport: { width: 800, height: 600 } }, // options for the first context
-  expectErrors: [/status of 404.*\/missing\.js\)$/], // substrings or patterns
+  expectErrors: [], // substrings or patterns the case must cause; this page causes none
   timeoutMs: 120_000, // the default
 
   async run({ page, serve, screenshot, note }) {
     const url = await serve(FIXTURE); // python3 -m http.server on a free loopback port
     await page.goto(`${url}/`, { waitUntil: 'load' });
     const shot = await screenshot(page.locator('#root'), 'root');
-    shot.expectPixel(10, 10, [0, 90, 200]); // throws unless each channel is within 8
+    shot.expectPixel(230, 110, [0, 90, 200]); // throws unless each channel is within 8
     note('anything worth showing in the run output');
   },
 };
@@ -110,11 +110,12 @@ A `data:` page needs no server: `await page.goto('data:text/html,...')`.
 |---|---|
 | `data-page` | a `data:` page; case-specific launch and context options reach Chromium; a declared page error and a declared console error are both observed |
 | `static-loose` | a loose fixture directory served by `python3 -m http.server`; an element screenshot is read back |
-| `static-sub-path` | one build served at the root (every asset 200, page styled and hydrated) and under a sub-path (the `/_app/...` and `/static/...` requests 404, page unstyled and unhydrated); the two expected 404 errors must be observed |
+| `static-sub-path` | one build served at the root (every asset 200, page styled and hydrated) and under a sub-path (the `/_app/...` and `/static/...` requests 404, page unstyled and unhydrated); the collected errors must be exactly the 404s for those two URLs |
 
 `smoke/broken/` holds cases that must fail, one per way the gate can bite: an undeclared page
-error, an undeclared console error, a screenshot whose pixels are wrong, and a declared error
-that never happens. They are not discovered. Run them by path to see the gate fail a run:
+error, an undeclared console error, a screenshot whose pixels are wrong, a declared error that
+never happens, and one 404 more than `static-sub-path` declares. They are not discovered. Run
+them by path to see the gate fail a run:
 
 ```bash
 node skills/playwright-harness/smoke/run.mjs /path/to/an-install/node_modules skills/playwright-harness/smoke/broken

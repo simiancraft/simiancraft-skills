@@ -9,10 +9,18 @@ import { fileURLToPath } from 'node:url';
 
 const BUILD = fileURLToPath(new URL('./fixtures/build', import.meta.url));
 const ASSETS = ['/_app/app.js', '/static/style.css'];
+const NOT_FOUND =
+  'console: Failed to load resource: the server responded with a status of 404 (File not found)';
 
 export default {
   // The nested mount's two failed loads are the point of the case; anything else still fails it.
-  expectErrors: [/status of 404.*\/_app\/app\.js\)$/, /status of 404.*\/static\/style\.css\)$/],
+  // Each pattern is one whole error for one asset at the server's own root, so a 404 for any other
+  // path, even one ending the same way, is undeclared. Only the port is open here, because it is
+  // not known until the mount is served; `run` closes it.
+  expectErrors: [
+    /^console: Failed to load resource: the server responded with a status of 404 \(File not found\) \(http:\/\/127\.0\.0\.1:\d+\/_app\/app\.js\)$/,
+    /^console: Failed to load resource: the server responded with a status of 404 \(File not found\) \(http:\/\/127\.0\.0\.1:\d+\/static\/style\.css\)$/,
+  ],
 
   async run({ page, serve, screenshot, note, scratch, errors }) {
     const statuses = new Map();
@@ -53,5 +61,12 @@ export default {
       throw new Error('the nested mount ran a script that should have been a 404');
     const shot = await screenshot(atNested, 'nested');
     shot.expectPixel(shot.width - 10, shot.height - 2, [255, 255, 255]);
+
+    // Exactly the two asset URLs of this mount, once each, and nothing else.
+    const wanted = ASSETS.map((path) => `${NOT_FOUND} (${nested}${path})`).sort();
+    if ([...errors].sort().join('\n') !== wanted.join('\n'))
+      throw new Error(
+        `the nested mount reported [${errors.join('; ')}]; expected exactly [${wanted.join('; ')}]`,
+      );
   },
 };

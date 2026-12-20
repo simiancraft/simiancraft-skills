@@ -170,6 +170,8 @@ export function decodePng(bytes) {
  * The reasons a finished case failed; an empty list is a pass. An observed error passes only when
  * the case declared it, and a declared error passes only when it was observed, so expecting one
  * failure never hides another. A case that threw is not also blamed for what it never reached.
+ * A pattern is compared from the start of each error every time, whatever its `lastIndex`, so a
+ * global or sticky one gives the same answer on every comparison; sticky still anchors at the start.
  * @param {object} result
  * @param {unknown} [result.thrown] what the case's run threw, if anything
  * @param {string[]} result.observed the page and console errors collected, in order
@@ -178,9 +180,11 @@ export function decodePng(bytes) {
  * @returns {string[]}
  */
 export function judgeCase({ thrown, observed, expected, screenshots }) {
+  // `test` on a global or sticky pattern starts at its `lastIndex` and moves it, so each
+  // comparison runs on a copy, which starts at 0 and leaves the case's own pattern alone.
   /** @param {string | RegExp} wanted @param {string} error */
   const matches = (wanted, error) =>
-    typeof wanted === 'string' ? error.includes(wanted) : wanted.test(error);
+    typeof wanted === 'string' ? error.includes(wanted) : new RegExp(wanted).test(error);
 
   const failures = [];
   if (thrown !== undefined)
