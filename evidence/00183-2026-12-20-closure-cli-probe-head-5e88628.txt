@@ -1,0 +1,80 @@
+checkout HEAD: 5e8862887234aec79aace409b2cc88d486c087b4
+skills/fix-github-issue/lib/staleness.ts blob at HEAD b1a7a4aaf853fe677a2c0b751dce0d3e22f33392, on disk b1a7a4aaf853fe677a2c0b751dce0d3e22f33392
+skills/fix-github-issue/lib/config.ts blob at HEAD 7cd77c85bac53812eafacd7f600668d8f43d5d63, on disk 7cd77c85bac53812eafacd7f600668d8f43d5d63
+bun 1.4.4
+
+scratch tree:
+  lib/theme.ts
+  lib/theme.web.ts
+  src/button.android.tsx
+  src/button.ios.tsx
+  src/icons/index.native.ts
+  src/icons/index.ts
+  src/origin.ts
+  src/resolve-image-uri.ts
+  src/resolve-image-uri.web.ts
+  src/screen.tsx
+  src/unrelated.web.ts
+
+== no platformExtensions key
+$ bun <checkout>/skills/burn-down-github-issues/loop.ts --closure src/screen.tsx
+lib/theme.ts
+src/icons/index.ts
+src/resolve-image-uri.ts
+src/screen.tsx
+4 module(s) reachable from src/screen.tsx
+exit 0
+
+== platformExtensions: ['.web', '.native', '.ios', '.android']
+$ bun <checkout>/skills/burn-down-github-issues/loop.ts --closure src/screen.tsx
+lib/theme.ts
+lib/theme.web.ts
+src/button.android.tsx
+src/button.ios.tsx
+src/icons/index.native.ts
+src/icons/index.ts
+src/origin.ts
+src/resolve-image-uri.ts
+src/resolve-image-uri.web.ts
+src/screen.tsx
+10 module(s) reachable from src/screen.tsx
+exit 0
+
+== platformExtensions: ['.web']
+$ bun <checkout>/skills/burn-down-github-issues/loop.ts --closure src/screen.tsx
+lib/theme.ts
+lib/theme.web.ts
+src/icons/index.ts
+src/origin.ts
+src/resolve-image-uri.ts
+src/resolve-image-uri.web.ts
+src/screen.tsx
+7 module(s) reachable from src/screen.tsx
+exit 0
+
+== platformExtensions: []
+$ bun <checkout>/skills/burn-down-github-issues/loop.ts --closure src/screen.tsx
+lib/theme.ts
+src/icons/index.ts
+src/resolve-image-uri.ts
+src/screen.tsx
+4 module(s) reachable from src/screen.tsx
+exit 0
+
+== platformExtensions: ['web'] (no leading dot)
+$ bun <checkout>/skills/burn-down-github-issues/loop.ts --closure src/screen.tsx
+stderr: config <scratch>/burn-down-github-issues.config.ts is invalid:
+stderr:   - project.platformExtensions must be an array of extensions such as '.web' when present
+exit 1
+
+== platformExtensions: '.web' (not an array)
+$ bun <checkout>/skills/burn-down-github-issues/loop.ts --closure src/screen.tsx
+stderr: config <scratch>/burn-down-github-issues.config.ts is invalid:
+stderr:   - project.platformExtensions must be an array of extensions such as '.web' when present
+exit 1
+
+== platformExtensions: ['.web.ts'] (two extensions)
+$ bun <checkout>/skills/burn-down-github-issues/loop.ts --closure src/screen.tsx
+stderr: config <scratch>/burn-down-github-issues.config.ts is invalid:
+stderr:   - project.platformExtensions must be an array of extensions such as '.web' when present
+exit 1

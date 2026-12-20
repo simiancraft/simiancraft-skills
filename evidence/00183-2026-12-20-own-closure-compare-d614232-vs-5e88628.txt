@@ -1,0 +1,9 @@
+before: HEAD d614232c1a73df5157ab2f0b320a15b7bfb48363, skills/fix-github-issue/lib/staleness.ts blob on disk 04bcdee27a36846d2e11cd46d5dfb508703e4669
+after:  HEAD 5e8862887234aec79aace409b2cc88d486c087b4, skills/fix-github-issue/lib/staleness.ts blob on disk b1a7a4aaf853fe677a2c0b751dce0d3e22f33392
+tree walked: the after checkout; uncommitted changes to tracked files: none
+config: sourceExtensions [".ts"], pathAliases [], platformExtensions (key absent)
+entry files walked: 121
+modules reached, summed over entries (after): 2323; largest closure: 53
+sha256 of every closure, before: cc166eec677937aa6748eac7d38d962530d9c747414a3647faec20734f64695c
+sha256 of every closure, after:  cc166eec677937aa6748eac7d38d962530d9c747414a3647faec20734f64695c
+entries whose closure differs: 0

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/staleness.test.ts"
+  ],
+  "capture_commit": "5e8862887234aec79aace409b2cc88d486c087b4",
+  "capture_method": "the same command in a second checkout at the capture commit, after the edit the transcript's git diff shows (platformVariants returns []); temporary directory paths are replaced with <tmp>",
+  "content_hash": "sha256:ec6d39a01da15eb77c271a1eb7c963424bb7c9888fcb9998a69ca2b428f43947"
+}

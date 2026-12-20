@@ -1,0 +1,86 @@
+checkout HEAD: d614232c1a73df5157ab2f0b320a15b7bfb48363
+skills/fix-github-issue/lib/staleness.ts blob at HEAD: 04bcdee27a36846d2e11cd46d5dfb508703e4669
+skills/fix-github-issue/lib/staleness.ts blob on disk: 04bcdee27a36846d2e11cd46d5dfb508703e4669
+bun 1.4.4; git version 2.53.0
+
+01  the issue's reproduction: plain file and web variant on disk, base edits the web variant
+    platformExtensions: [".web",".native",".ios",".android"]
+    base movement: edit src/resolve-image-uri.web.ts
+    staleAgainstBase: []
+02  the same movement, config with no platformExtensions key
+    platformExtensions: (key absent)
+    base movement: edit src/resolve-image-uri.web.ts
+    staleAgainstBase: []
+03  the same movement, platformExtensions: [] (present and empty)
+    platformExtensions: []
+    base movement: edit src/resolve-image-uri.web.ts
+    staleAgainstBase: []
+04  base edits the plain file, not the variant
+    platformExtensions: [".web",".native",".ios",".android"]
+    base movement: edit src/resolve-image-uri.ts
+    staleAgainstBase: ["src/resolve-image-uri.ts"]
+05  no plain file: button.ios.tsx beside button.android.tsx, base edits the ios one
+    platformExtensions: [".web",".native",".ios",".android"]
+    base movement: edit src/button.ios.tsx
+    staleAgainstBase: []
+06  base edits a module only the web variant imports
+    platformExtensions: [".web",".native",".ios",".android"]
+    base movement: edit src/origin.ts
+    staleAgainstBase: []
+07  index file variant: icons/index.native.ts beside icons/index.ts
+    platformExtensions: [".web",".native",".ios",".android"]
+    base movement: edit src/icons/index.native.ts
+    staleAgainstBase: []
+08  aliased specifier (~/lib/uri) with a web variant
+    platformExtensions: [".web",".native",".ios",".android"]
+    base movement: edit lib/uri.web.ts
+    staleAgainstBase: []
+09  emitted-extension specifier (./legacy.js) whose TypeScript twin has a web variant
+    platformExtensions: [".web",".native",".ios",".android"]
+    base movement: edit src/legacy.web.ts
+    staleAgainstBase: []
+10  asset required with its extension (./logo.png), base edits logo.ios.png
+    platformExtensions: [".web",".native",".ios",".android"]
+    base movement: edit src/logo.ios.png
+    staleAgainstBase: []
+11  dynamic import with a literal specifier
+    platformExtensions: [".web",".native",".ios",".android"]
+    base movement: edit src/resolve-image-uri.web.ts
+    staleAgainstBase: []
+12  base deletes the web variant
+    platformExtensions: [".web",".native",".ios",".android"]
+    base movement: delete src/resolve-image-uri.web.ts
+    staleAgainstBase: []
+13  base adds a web variant the lane has never held (asked before the merge, then after)
+    platformExtensions: [".web",".native",".ios",".android"]
+    base movement: add src/resolve-image-uri.web.ts
+    staleAgainstBase, lane not yet merged: []
+    staleAgainstBase, base merged into the lane: []
+14  control: base edits a web variant of a module the change does not import
+    platformExtensions: [".web",".native",".ios",".android"]
+    base movement: edit src/other.web.ts
+    staleAgainstBase: []
+15  control: base edits resolve-image-uri.webview.ts, which no listed platform names
+    platformExtensions: [".web",".native",".ios",".android"]
+    base movement: edit src/resolve-image-uri.webview.ts
+    staleAgainstBase: []
+16  control: only .web is listed, base edits the .ios variant
+    platformExtensions: [".web"]
+    base movement: edit src/resolve-image-uri.ios.ts
+    staleAgainstBase: []
+17  over-inclusion: config.ts wins the import, base edits config/index.web.ts
+    platformExtensions: [".web",".native",".ios",".android"]
+    base movement: edit src/config/index.web.ts
+    staleAgainstBase: []
+18  boundary: the change edits resolve-image-uri.ts itself and imports nothing; base edits its web sibling
+    platformExtensions: [".web",".native",".ios",".android"]
+    base movement: edit src/resolve-image-uri.web.ts
+    staleAgainstBase: []
+19  landing: base adds a release artifact that is a web variant of an imported module
+    platformExtensions: [".web",".native",".ios",".android"]
+    base movement: add src/shared.web.ts
+    behindBeyondNoise: []
+20  landing: the same arrival, config with no platformExtensions key
+    platformExtensions: (key absent)
+    base movement: add src/shared.web.ts
+    behindBeyondNoise: []

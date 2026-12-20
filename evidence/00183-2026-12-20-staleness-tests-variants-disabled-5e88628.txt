@@ -1,0 +1,148 @@
+$ git rev-parse HEAD
+5e8862887234aec79aace409b2cc88d486c087b4
+$ git diff
+diff --git a/skills/fix-github-issue/lib/staleness.ts b/skills/fix-github-issue/lib/staleness.ts
+index b1a7a4a..522f952 100644
+--- a/skills/fix-github-issue/lib/staleness.ts
++++ b/skills/fix-github-issue/lib/staleness.ts
+@@ -93,7 +93,8 @@ function platformVariants(ctx: Pick<Context, 'project'>, candidate: string): str
+   const extension = extname(candidate);
+   if (platforms.length === 0 || extension === '') return [];
+   const stem = candidate.slice(0, -extension.length);
+-  return platforms.map((platform) => `${stem}${platform}${extension}`);
++  void stem;
++  return [];
+ }
+ 
+ /** Resolves an import specifier to a repository-relative file, or null when it leaves the tree. */
+$ bun test skills/fix-github-issue/lib/staleness.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/staleness.test.ts:
+(pass) behindBase: is the lane behind at all > is empty when the lane holds the current base [39.42ms]
+(pass) behindBase: is the lane behind at all > names what the base changed, even when it is nowhere near the work [55.10ms]
+(pass) behindBase: is the lane behind at all > is empty again once the base is merged in [65.00ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says no when the movement is outside the import closure, though the lane is behind [64.97ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports moved, though the diff never touched it [54.85ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes for a global invalidator whatever the closure holds [54.57ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says no when only release artifacts moved and the change does not import them [54.64ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a release artifact the change imports moved: the proof exercised its old contents [82.15ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached [54.39ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes, once the base is merged in, when the merged tree resolves an unedited import to a file the base added [93.32ms]
+207 |       '.native',
+208 |       '.ios',
+209 |       '.android',
+210 |     ];
+211 |     landUpstream(other, 'src/resolve-image-uri.web.ts', "export const uri = 'web 2';\n");
+212 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/resolve-image-uri.web.ts']);
+                                                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/resolve-image-uri.web.ts",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/staleness.test.ts:212:52)
+(fail) staleAgainstBase: did the world move beneath the proof > says yes when a platform variant of a module the change imports moved, though the plain file did not [80.62ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says no for a moved platform variant when the project declares no platforms [83.75ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports has a name outside ASCII, which git quotes by default [81.51ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports has a name that begins with a space and is listed first [81.91ms]
+(pass) staleAgainstBase: did the world move beneath the proof > judges a manifest by its parsed fields: a version bump alone is noise, a field changed on its line is not [107.51ms]
+(pass) staleAgainstBase: did the world move beneath the proof > judges a manifest that loses its version, or takes one that is not a version, as changed [105.24ms]
+(pass) staleAgainstBase: did the world move beneath the proof > reads a numeric pre-release identifier with a leading zero as not a version, and build metadata as part of one [108.68ms]
+(pass) behindBeyondNoise: what a landing must catch up on > is empty when the base moved only by release artifacts, though the lane is behind [57.28ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps everything else the base changed [67.41ms]
+(pass) behindBeyondNoise: what a landing must catch up on > treats no changelog as noise when no release artifacts are configured [53.16ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a version-only package.json bump, which code can read and no adopter declared [77.86ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a release artifact the work imports: the change has to be checked with its new contents [83.51ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a module the work imports that the base renamed into a release artifact path: its old path is what the work reached [53.61ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a release artifact the base added that an import of the work would resolve to after the merge [83.94ms]
+419 |     (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = ['src/shared.web.ts'];
+420 |     // Without platforms './shared' reaches src/shared.ts alone, and the arrival is noise.
+421 |     expect(behindBeyondNoise(ctx, lane, fetchBase(ctx, lane))).toEqual([]);
+422 |     (ctx.project as { platformExtensions?: string[] }).platformExtensions = ['.web'];
+423 |     // With them, a web resolver tries src/shared.web.ts ahead of src/shared.ts once it is merged.
+424 |     expect(behindBeyondNoise(ctx, lane, fetchBase(ctx, lane))).toEqual(['src/shared.web.ts']);
+                                                                     ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/shared.web.ts",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/staleness.test.ts:424:64)
+(fail) behindBeyondNoise: what a landing must catch up on > keeps a release artifact the base added that is a platform variant of a module the work imports [64.93ms]
+(pass) behindBeyondNoise: what a landing must catch up on > drops a release artifact the base added that no import of the work would resolve to [54.60ms]
+(pass) importClosure: TypeScript import specifiers > follows a .js specifier to the .ts file tsc compiles it from [0.39ms]
+(pass) importClosure: TypeScript import specifiers > prefers a .js file that exists over its .ts twin [0.15ms]
+516 |   }
+517 |   const PLATFORMS = ['.web', '.native', '.ios', '.android'];
+518 | 
+519 |   it('follows an import to every platform variant on disk, and on through what each variant imports', () => {
+520 |     const { ctx, root } = platformTree(PLATFORMS);
+521 |     expect([...importClosure(ctx, root, ['src/screen.tsx'])].sort()).toEqual([
+                                                                           ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "src/button.android.tsx",
+-   "src/button.ios.tsx",
+    "src/config.ts",
+-   "src/config.web.tsx",
+-   "src/icons/index.native.ts",
+    "src/icons/index.ts",
+    "src/legacy.ts",
+-   "src/legacy.web.ts",
+-   "src/origin.ts",
+    "src/resolve-image-uri.ts",
+-   "src/resolve-image-uri.web.ts",
+    "src/screen.tsx",
+  ]
+
+- Expected  - 7
++ Received  + 0
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/staleness.test.ts:521:70)
+(fail) importClosure: platform variants of an import > follows an import to every platform variant on disk, and on through what each variant imports [0.45ms]
+(pass) importClosure: platform variants of an import > follows only the plain file when the project declares no platforms [0.26ms]
+547 | 
+548 |   it('lists the variants on disk, then the plain file', () => {
+549 |     const { ctx, root } = platformTree(PLATFORMS);
+550 |     expect(
+551 |       resolveSpecifierOnEveryPlatform(ctx, root, 'src/screen.tsx', './resolve-image-uri'),
+552 |     ).toEqual(['src/resolve-image-uri.web.ts', 'src/resolve-image-uri.ts']);
+            ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "src/resolve-image-uri.web.ts",
+    "src/resolve-image-uri.ts",
+  ]
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/staleness.test.ts:552:7)
+(fail) importClosure: platform variants of an import > lists the variants on disk, then the plain file [0.20ms]
+(pass) importClosure: platform variants of an import > reaches nothing for a bare package, with or without platforms [0.12ms]
+(pass) importClosure: platform variants of an import > accepts an omitted platform list and rejects entries that would match no file [0.17ms]
+
+4 tests failed:
+(fail) staleAgainstBase: did the world move beneath the proof > says yes when a platform variant of a module the change imports moved, though the plain file did not [80.62ms]
+(fail) behindBeyondNoise: what a landing must catch up on > keeps a release artifact the base added that is a platform variant of a module the work imports [64.93ms]
+(fail) importClosure: platform variants of an import > follows an import to every platform variant on disk, and on through what each variant imports [0.45ms]
+(fail) importClosure: platform variants of an import > lists the variants on disk, then the plain file [0.20ms]
+
+ 29 pass
+ 4 fail
+ 50 expect() calls
+Ran 33 tests across 1 file. [1.87s]
+exit 1

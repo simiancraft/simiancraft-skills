@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "5e8862887234aec79aace409b2cc88d486c087b4",
+  "capture_method": "written for this proof; run as: bun <probe> <before-checkout> <after-checkout>",
+  "content_hash": "sha256:50ad9087ea2ff325e55c1e93c543172960605e50d4682eb15f2b386b0fe38f10"
+}

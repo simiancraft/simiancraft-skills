@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "before"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "d614232c1a73df5157ab2f0b320a15b7bfb48363",
+  "capture_method": "bun 00183-2026-12-20-platform-variant-staleness-probe.ts <checkout at d614232c1a73df5157ab2f0b320a15b7bfb48363>; probe sha256:080efd8810f763e47956a48ecb02061f730773d4298f692f94cf8d327b12d7f5",
+  "content_hash": "sha256:c9b9bfcdf0bc4dd8a410087d84ce49486db43593198fdcea1f2f599fa339a2d7"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/fix-github-issue/lib/staleness.test.ts"
+  ],
+  "capture_commit": "5e8862887234aec79aace409b2cc88d486c087b4",
+  "capture_method": "env -u CLAUDECODE bun test skills/fix-github-issue/lib/staleness.test.ts, in a checkout at the capture commit (the variable is unset so bun prints each passing test)",
+  "content_hash": "sha256:cf4ad0c417997754841c0b3a52a7b143514d2a68371b3255e8950e52f66330b6"
+}

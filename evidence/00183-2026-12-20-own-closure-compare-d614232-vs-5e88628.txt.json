@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "before",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "burn-down-github-issues.config.ts"
+  ],
+  "capture_commit": "5e8862887234aec79aace409b2cc88d486c087b4",
+  "capture_method": "bun 00183-2026-12-20-own-closure-compare.ts <checkout at d614232c1a73df5157ab2f0b320a15b7bfb48363> <checkout at 5e8862887234aec79aace409b2cc88d486c087b4>; probe sha256:50ad9087ea2ff325e55c1e93c543172960605e50d4682eb15f2b386b0fe38f10",
+  "content_hash": "sha256:fe79c1c93cd588d8ba93ecf4e721ab61f399e84bfa576a2064700e1693a52a61"
+}

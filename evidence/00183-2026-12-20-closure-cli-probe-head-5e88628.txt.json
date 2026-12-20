@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "code",
+    "config",
+    "cli",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/burn-down-github-issues/loop.ts"
+  ],
+  "capture_commit": "5e8862887234aec79aace409b2cc88d486c087b4",
+  "capture_method": "bun 00183-2026-12-20-closure-cli-probe.ts <checkout at 5e8862887234aec79aace409b2cc88d486c087b4>; probe sha256:fef0034d73f0eac47d87a41529487aad2eb3dab59033c22e80105af4d738edcd; the scratch repository's absolute path is replaced with <scratch> and log timestamps are stripped",
+  "content_hash": "sha256:abaeb9a3bfbc249bbeb99a5ba39666faa10b9093c0087b76f0790aea5174c636"
+}

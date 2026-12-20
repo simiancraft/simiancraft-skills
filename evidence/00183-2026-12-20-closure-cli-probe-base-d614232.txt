@@ -1,0 +1,80 @@
+checkout HEAD: d614232c1a73df5157ab2f0b320a15b7bfb48363
+skills/fix-github-issue/lib/staleness.ts blob at HEAD 04bcdee27a36846d2e11cd46d5dfb508703e4669, on disk 04bcdee27a36846d2e11cd46d5dfb508703e4669
+skills/fix-github-issue/lib/config.ts blob at HEAD 527362c6adc27df6c53589c309c7d74b3e78135d, on disk 527362c6adc27df6c53589c309c7d74b3e78135d
+bun 1.4.4
+
+scratch tree:
+  lib/theme.ts
+  lib/theme.web.ts
+  src/button.android.tsx
+  src/button.ios.tsx
+  src/icons/index.native.ts
+  src/icons/index.ts
+  src/origin.ts
+  src/resolve-image-uri.ts
+  src/resolve-image-uri.web.ts
+  src/screen.tsx
+  src/unrelated.web.ts
+
+== no platformExtensions key
+$ bun <checkout>/skills/burn-down-github-issues/loop.ts --closure src/screen.tsx
+lib/theme.ts
+src/icons/index.ts
+src/resolve-image-uri.ts
+src/screen.tsx
+4 module(s) reachable from src/screen.tsx
+exit 0
+
+== platformExtensions: ['.web', '.native', '.ios', '.android']
+$ bun <checkout>/skills/burn-down-github-issues/loop.ts --closure src/screen.tsx
+lib/theme.ts
+src/icons/index.ts
+src/resolve-image-uri.ts
+src/screen.tsx
+4 module(s) reachable from src/screen.tsx
+exit 0
+
+== platformExtensions: ['.web']
+$ bun <checkout>/skills/burn-down-github-issues/loop.ts --closure src/screen.tsx
+lib/theme.ts
+src/icons/index.ts
+src/resolve-image-uri.ts
+src/screen.tsx
+4 module(s) reachable from src/screen.tsx
+exit 0
+
+== platformExtensions: []
+$ bun <checkout>/skills/burn-down-github-issues/loop.ts --closure src/screen.tsx
+lib/theme.ts
+src/icons/index.ts
+src/resolve-image-uri.ts
+src/screen.tsx
+4 module(s) reachable from src/screen.tsx
+exit 0
+
+== platformExtensions: ['web'] (no leading dot)
+$ bun <checkout>/skills/burn-down-github-issues/loop.ts --closure src/screen.tsx
+lib/theme.ts
+src/icons/index.ts
+src/resolve-image-uri.ts
+src/screen.tsx
+4 module(s) reachable from src/screen.tsx
+exit 0
+
+== platformExtensions: '.web' (not an array)
+$ bun <checkout>/skills/burn-down-github-issues/loop.ts --closure src/screen.tsx
+lib/theme.ts
+src/icons/index.ts
+src/resolve-image-uri.ts
+src/screen.tsx
+4 module(s) reachable from src/screen.tsx
+exit 0
+
+== platformExtensions: ['.web.ts'] (two extensions)
+$ bun <checkout>/skills/burn-down-github-issues/loop.ts --closure src/screen.tsx
+lib/theme.ts
+src/icons/index.ts
+src/resolve-image-uri.ts
+src/screen.tsx
+4 module(s) reachable from src/screen.tsx
+exit 0
