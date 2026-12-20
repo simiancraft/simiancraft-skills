@@ -2,6 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { CRASH, plantSentinel, recordTurns, scratchUse } from '../../../test/agent-scratch.ts';
 import { flat, topLevelFunction } from '../../../test/source-shape.ts';
 import { appraiseIssue } from '../../appraise-github-issues/lib/appraise.ts';
 import {
@@ -2234,5 +2235,117 @@ describe('a carve dead letter', () => {
     expect(out.outcome).toBe('dlq');
     expect(labels(io, 10)).toContain('loop/dlq: carve');
     expect(labels(io, 10).some((l) => l.startsWith('loop/carves'))).toBe(false);
+  });
+});
+
+describe("a seat's scratch directory", () => {
+  const runs = () => join(scratch, 'runs');
+  const unavailable = () => {
+    throw new Error('engine unavailable');
+  };
+
+  test('is made fresh for every carver and carve confirmer turn, and removed however the turn ends', async () => {
+    const theirs = [plantSentinel(runs(), 'carve-10'), plantSentinel(runs(), 'confirm-carve-10')];
+    const carve = () => {
+      const io = trunk();
+      const k = knobs(
+        fixture('carve', carving(10)),
+        fixture('cover', confirmation(10, 'carve', 'cover', true)),
+      );
+      return carveIssue(ctxFor(io), issue10, k, io);
+    };
+    const settled = [...(await recordTurns(carve)), ...(await recordTurns(carve))];
+    expect(settled).toHaveLength(4);
+    expect(scratchUse(settled)).toEqual({
+      distinct: true,
+      parents: [runs()],
+      names: ['carve-10', 'confirm-carve-10'],
+      left: [],
+    });
+
+    // A seat that crashes and an engine that cannot be started leave nothing behind either. Whether
+    // the knife returns or throws then is its own business, so both are let through.
+    const failed: string[] = [];
+    for (const seat of ['fixture', 'fixture2'] as const)
+      for (const failure of [() => CRASH, unavailable])
+        failed.push(
+          ...(await recordTurns(
+            () => carve().catch(() => {}),
+            (engine) => (engine === seat ? failure() : undefined),
+          )),
+        );
+    // The carver's failures end at its turn; the confirmer's come after a carver turn that worked.
+    expect(failed).toHaveLength(6);
+    expect(scratchUse(failed)).toEqual({
+      distinct: true,
+      parents: [runs()],
+      names: ['carve-10', 'confirm-carve-10'],
+      left: [],
+    });
+
+    for (const sentinel of theirs) {
+      expect([...settled, ...failed]).not.toContain(sentinel.dir);
+      expect(sentinel.intact()).toBe(true);
+    }
+  });
+
+  test('is made fresh for every appraiser turn, removed however the turn ends, and kept only for an unusable answer', async () => {
+    const theirs = plantSentinel(runs(), 'appraise-31');
+    const issue = {
+      number: 31,
+      title: 'add a palette',
+      createdAt: '2026-09-01T00:00:00Z',
+      labels: [],
+    };
+    const appraise = (answer: unknown) =>
+      appraiseIssue(
+        ctxFor(new FakeTracker(BOT, [fakeIssue(31, { title: 'add a palette' })])),
+        issue as never,
+        {
+          ageDays: null,
+          seats: { appraiser: { engine: 'fixture', model: fixture('appraisal', answer) } },
+          confirmCloses: false,
+          skipLabels: [],
+        } as never,
+      );
+    const valid = { issue: 31, verdict: 'valid', points: 2, reason: 'one new palette' };
+    const outcomes: string[] = [];
+    const sized = async () => {
+      outcomes.push((await appraise(valid)).verdict);
+    };
+    const settled = [...(await recordTurns(sized)), ...(await recordTurns(sized))];
+    expect(outcomes).toEqual(['valid', 'valid']);
+    const crashed = await recordTurns(sized, () => CRASH);
+    expect(outcomes).toEqual(['valid', 'valid', 'failed']);
+    const thrown = await recordTurns(
+      () => expect(appraise(valid)).rejects.toThrow('engine unavailable'),
+      unavailable,
+    );
+    const removed = [...settled, ...crashed, ...thrown];
+    expect(removed).toHaveLength(4);
+    expect(scratchUse(removed)).toEqual({
+      distinct: true,
+      parents: [runs()],
+      names: ['appraise-31'],
+      left: [],
+    });
+
+    // An answer nobody can use is kept to be read, in the directory this call made and no other.
+    const kept = await recordTurns(() => appraise({}));
+    try {
+      expect(kept).toHaveLength(1);
+      expect(scratchUse(kept)).toEqual({
+        distinct: true,
+        parents: [runs()],
+        names: ['appraise-31'],
+        left: kept,
+      });
+      expect(removed).not.toContain(kept[0]);
+    } finally {
+      for (const dir of kept) rmSync(dir, { recursive: true, force: true });
+    }
+
+    expect([...removed, ...kept]).not.toContain(theirs.dir);
+    expect(theirs.intact()).toBe(true);
   });
 });
