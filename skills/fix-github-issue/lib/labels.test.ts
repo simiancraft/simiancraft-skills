@@ -3,13 +3,13 @@ import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracke
 import type { Context } from './context.ts';
 import {
   ceilingFor,
+  closeIssue,
   countOf,
   DLQ_PHASES,
   dlqLabel,
   dlqPhase,
   HOLD_LABELS,
   isDlqLabel,
-  closeIssue,
   isHeldBy,
   loopLabels,
   recordCount,

@@ -14,13 +14,13 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
+import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
 import { decidingCommand, gateText, runProve } from '../../prove-github-issue/lib/prove.ts';
 import { agentCapMs } from './agent.ts';
-import { ENGINES } from './engines.ts';
 import { ciCommandFault, type ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
+import { ENGINES } from './engines.ts';
 import {
   canonicalPath,
   checkoutAt,

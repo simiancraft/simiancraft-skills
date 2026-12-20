@@ -11,8 +11,8 @@ import { join, resolve } from 'node:path';
 import { claim, keepClaimed, liveGate, trackerIo } from '../../carve-github-issue/lib/claims.ts';
 import { liveClaim, readTree } from '../../carve-github-issue/lib/tree.ts';
 import { killAgentsOn, parseJsonFile, VERDICT_FILE } from './agent.ts';
-import { PROOF_FILE } from './control-files.ts';
 import type { Context } from './context.ts';
+import { PROOF_FILE } from './control-files.ts';
 import { isHeldBy, reviewCount, sendToDlq } from './labels.ts';
 import {
   canonicalPath,

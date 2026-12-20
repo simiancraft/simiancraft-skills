@@ -6,13 +6,13 @@ import {
   CLAIM_RENEW_MS,
   CLAIM_RETRY_MS,
   type ClaimHandle,
-  type Schedule,
   claim,
   isTrunk,
   keepClaimed,
   leaseLost,
   liveGate,
   refusal,
+  type Schedule,
 } from './claims.ts';
 import { FakeTracker, fakeIssue } from './fake-tracker.ts';
 import { type Record, renderRecord } from './record.ts';

@@ -2,9 +2,9 @@ import '../../../test/no-real-gh.preload.ts';
 import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { topLevelFunction } from '../../../test/source-shape.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import { reportPreflight } from './preflight.ts';
-import { topLevelFunction } from '../../../test/source-shape.ts';
 
 function fixture(protection: string[] | Error, requiredChecks: string[] = [], checks = 'required') {
   const messages: string[] = [];

@@ -6,7 +6,7 @@ import {
 } from '../../carve-github-issue/lib/claims.ts';
 import type { Context } from './context.ts';
 import { move, serializePullMaster } from './pipeline.ts';
-import { beginStop, resetStop, RunStopping } from './shell.ts';
+import { beginStop, RunStopping, resetStop } from './shell.ts';
 
 const issue = (number: number) => ({
   number,

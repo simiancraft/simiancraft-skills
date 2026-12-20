@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import type { Context } from './context.ts';
 import { awaitGreenChecks, reviewedChecks } from './pipeline.ts';
-import { beginStop, resetStop, RunStopping } from './shell.ts';
+import { beginStop, RunStopping, resetStop } from './shell.ts';
 
 type Check = { name: string; conclusion: string };
 

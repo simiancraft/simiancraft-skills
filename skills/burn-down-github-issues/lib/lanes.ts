@@ -10,7 +10,7 @@
  * carries the phase where colors run out.
  */
 
-import { MACHINE, type Phase, PHASE_OF_STATE, walk } from './machine.ts';
+import { MACHINE, PHASE_OF_STATE, type Phase, walk } from './machine.ts';
 
 export type { Phase } from './machine.ts';
 

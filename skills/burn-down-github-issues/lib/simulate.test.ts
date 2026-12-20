@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { LANES } from './lanes.ts';
 import { MACHINE, transitions, walk } from './machine.ts';
-import { atoms, fire, laneKey, laneState, Leak, settle, successors } from './simulate.ts';
+import { atoms, fire, Leak, laneKey, laneState, settle, successors } from './simulate.ts';
 
 /**
  * Lane sequences the real driver wrote to its logs, per issue, from real runs; issue numbers are

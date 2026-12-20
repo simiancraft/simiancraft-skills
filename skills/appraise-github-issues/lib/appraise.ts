@@ -19,7 +19,6 @@
 
 import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { enrichBlockers } from '../../fix-github-issue/lib/blockers.ts';
 import { isTrunk, leaseLost, trackerIo } from '../../carve-github-issue/lib/claims.ts';
 import { liveClaim, readTree, type Tree } from '../../carve-github-issue/lib/tree.ts';
 import {
@@ -29,10 +28,10 @@ import {
   renderPrompt,
   runAgent,
 } from '../../fix-github-issue/lib/agent.ts';
+import { enrichBlockers } from '../../fix-github-issue/lib/blockers.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import { APPRAISAL_FILE, CONFIRMATION_FILE } from '../../fix-github-issue/lib/control-files.ts';
 import { assertDistinctMakers, type Seat } from '../../fix-github-issue/lib/engines.ts';
-import { DEFAULT_SEAT } from '../../fix-github-issue/lib/roster.ts';
 import {
   appraisalCount,
   clearAppraisals,
@@ -42,8 +41,10 @@ import {
   sendToDlq,
   WORK_WHOLE,
 } from '../../fix-github-issue/lib/labels.ts';
-import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
+import { loopNote } from '../../fix-github-issue/lib/note.ts';
 import { clearSizeLabels, weighHold } from '../../fix-github-issue/lib/panel.ts';
+import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
+import { DEFAULT_SEAT } from '../../fix-github-issue/lib/roster.ts';
 import { isStopping, mutate, RunStopping, sh } from '../../fix-github-issue/lib/shell.ts';
 import { runSizeCallback, type SizeCallbackResult } from './callbacks.ts';
 import {
@@ -53,7 +54,6 @@ import {
   threadDigest,
   threadParts,
 } from './stamp.ts';
-import { loopNote } from '../../fix-github-issue/lib/note.ts';
 
 export const APPRAISAL_VERDICTS = [
   'valid',

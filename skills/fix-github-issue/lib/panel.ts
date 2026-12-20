@@ -20,7 +20,7 @@ import { LeaseLostError, trackerIo } from '../../carve-github-issue/lib/claims.t
 import { readResult, renderPrompt, runAgent } from './agent.ts';
 import type { Context } from './context.ts';
 import { PANEL_JUDGMENT_FILE, PANEL_QUESTIONS_FILE, PANEL_REVIEW_FILE } from './control-files.ts';
-import { isFixture, isInstalled, sameModel, type Seat, seatLabel, seatMaker } from './engines.ts';
+import { isFixture, isInstalled, type Seat, sameModel, seatLabel, seatMaker } from './engines.ts';
 import { countOf, ensureLabel, recordCount } from './labels.ts';
 import { mutate, RunStopping } from './shell.ts';
 

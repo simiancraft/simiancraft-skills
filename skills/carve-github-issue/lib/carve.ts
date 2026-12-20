@@ -9,7 +9,7 @@
 
 import type { Seat } from '../../fix-github-issue/lib/engines.ts';
 import type { Cut, Ledger, Piece, Record } from './record.ts';
-import type { OrderRung, Relation, Seam, Tree, TrackerIo } from './tree.ts';
+import type { OrderRung, Relation, Seam, TrackerIo, Tree } from './tree.ts';
 
 export const SEAMS: Seam[] = ['domain', 'tier', 'route', 'area', 'file', 'unit', 'material'];
 export const RELATIONS: Relation[] = ['shards', 'layers', 'mixed', 'waiting'];

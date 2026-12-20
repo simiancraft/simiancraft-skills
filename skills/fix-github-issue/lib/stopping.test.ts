@@ -19,8 +19,8 @@ import {
   finishDespiteStop,
   isStopping,
   mutate,
-  resetStop,
   RunStopping,
+  resetStop,
   stoppableSleep,
 } from './shell.ts';
 

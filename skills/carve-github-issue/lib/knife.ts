@@ -20,13 +20,19 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
+import {
+  appraisalFreshness,
+  gitCommitsSince,
+  gitFilesSince,
+} from '../../appraise-github-issues/lib/freshness.ts';
+import { stampingSince, wroteStampHere } from '../../appraise-github-issues/lib/stamp.ts';
 import { logTail, readResult, renderPrompt, runAgent } from '../../fix-github-issue/lib/agent.ts';
+import type { Context } from '../../fix-github-issue/lib/context.ts';
 import {
   CARVING_FILE,
   CONFIRMATION_FILE,
   LAST_MESSAGE_FILE,
 } from '../../fix-github-issue/lib/control-files.ts';
-import type { Context } from '../../fix-github-issue/lib/context.ts';
 import { assertDistinctMakers } from '../../fix-github-issue/lib/engines.ts';
 import {
   carveCount,
@@ -34,26 +40,20 @@ import {
   closeIssue,
   dlqLabel,
   ensureLabel,
-  isDlqLabel,
   HOLD_LABELS,
+  isDlqLabel,
   loopLabels,
   recordCarve,
   WORK_WHOLE,
 } from '../../fix-github-issue/lib/labels.ts';
-import { isStopping, RunStopping, sh } from '../../fix-github-issue/lib/shell.ts';
 import { claimLock } from '../../fix-github-issue/lib/lane.ts';
 import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
+import { isStopping, RunStopping, sh } from '../../fix-github-issue/lib/shell.ts';
 import { runCarveCallback } from './callbacks.ts';
 import {
-  appraisalFreshness,
-  gitCommitsSince,
-  gitFilesSince,
-} from '../../appraise-github-issues/lib/freshness.ts';
-import { stampingSince, wroteStampHere } from '../../appraise-github-issues/lib/stamp.ts';
-import {
-  type Carving,
   type CarveKnobs,
   type CarveOutcome,
+  type Carving,
   type Confirmation,
   HAND_OFFS,
   type Journal,
@@ -73,6 +73,7 @@ import {
 } from './claims.ts';
 
 export { LeaseLostError };
+
 import {
   buildLedger,
   carryIds,

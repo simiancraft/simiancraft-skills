@@ -28,7 +28,21 @@ import { RunScope } from './lib/run-scope.ts';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  allOpenIssues,
+  appraiseIssue,
+  assertConfirmCloses,
+  looksLikeTrunk,
+  pointsFromLabels,
+  recordAppraisalThrow,
+  resolveCallbacksDir,
+  selectForAppraisal,
+} from '../appraise-github-issues/lib/appraise.ts';
+import { CARVE_DEFAULTS, type CarveKnobs } from '../carve-github-issue/lib/carve.ts';
+import { refusal, trackerIo } from '../carve-github-issue/lib/claims.ts';
+import { readTree } from '../carve-github-issue/lib/tree.ts';
 import { agentCapMs, children, killAgent } from '../fix-github-issue/lib/agent.ts';
+import { guardCli } from '../fix-github-issue/lib/cli.ts';
 import {
   invokeRootFrom,
   loadProjectConfig,
@@ -36,17 +50,7 @@ import {
   repoRootFrom,
 } from '../fix-github-issue/lib/config.ts';
 import { createContext } from '../fix-github-issue/lib/context.ts';
-import { reportPreflight } from './lib/preflight.ts';
 import { type Seat, seatLabel } from '../fix-github-issue/lib/engines.ts';
-import {
-  DEFAULT_ROSTER,
-  DEFAULT_SEAT,
-  expandSpec,
-  parseRoster,
-  type RosterEntry,
-  resolveSeats,
-  seatToEnv,
-} from '../fix-github-issue/lib/roster.ts';
 import {
   closeIssue,
   ensureLabels,
@@ -75,6 +79,15 @@ import {
   resumeStranded,
 } from '../fix-github-issue/lib/resume.ts';
 import {
+  DEFAULT_ROSTER,
+  DEFAULT_SEAT,
+  expandSpec,
+  parseRoster,
+  type RosterEntry,
+  resolveSeats,
+  seatToEnv,
+} from '../fix-github-issue/lib/roster.ts';
+import {
   isStopping,
   log,
   RunStopping,
@@ -84,31 +97,20 @@ import {
   teeConsole,
 } from '../fix-github-issue/lib/shell.ts';
 import { importClosure } from '../fix-github-issue/lib/staleness.ts';
+import { installStopHandler } from '../fix-github-issue/lib/stop.ts';
 import {
-  appraiseIssue,
-  assertConfirmCloses,
-  recordAppraisalThrow,
-  allOpenIssues,
-  looksLikeTrunk,
-  pointsFromLabels,
-  resolveCallbacksDir,
-  selectForAppraisal,
-} from '../appraise-github-issues/lib/appraise.ts';
-import { refusal, trackerIo } from '../carve-github-issue/lib/claims.ts';
-import { readTree } from '../carve-github-issue/lib/tree.ts';
-import { CARVE_DEFAULTS, type CarveKnobs } from '../carve-github-issue/lib/carve.ts';
-import {
-  waitForBoard,
   createBoardWriter,
   placeByFacts,
   readBoardPointer,
+  waitForBoard,
 } from './lib/board-writer.ts';
 import { Carving } from './lib/carving.ts';
-import { placeSizeCallbacks as renderSizeCallbacks } from './lib/place-callbacks.ts';
-import { issueRefs } from './lib/refs.ts';
 import { type FloorConfigInput, resolveFloor } from './lib/floor/config.ts';
-import { Floor, FLOOR_PAUSE } from './lib/floor/floor.ts';
+import { FLOOR_PAUSE, Floor } from './lib/floor/floor.ts';
 import { INCIDENT_LABEL } from './lib/floor/incident.ts';
+import { placeSizeCallbacks as renderSizeCallbacks } from './lib/place-callbacks.ts';
+import { reportPreflight } from './lib/preflight.ts';
+import { issueRefs } from './lib/refs.ts';
 import {
   configureStatus,
   elapsed,
@@ -119,8 +121,6 @@ import {
   stamp,
   startPulse,
 } from './status.ts';
-import { installStopHandler } from '../fix-github-issue/lib/stop.ts';
-import { guardCli } from '../fix-github-issue/lib/cli.ts';
 
 // ---------------------------------------------------------------------------
 // Defaults. Every boundary the loop enforces is here or in the repository's config file; nothing

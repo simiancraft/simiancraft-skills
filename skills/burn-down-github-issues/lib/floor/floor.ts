@@ -16,6 +16,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { type Line, renderReadout } from '../../../emoji-readout/lib/readout.ts';
 import { readResult, renderPrompt, runAgent } from '../../../fix-github-issue/lib/agent.ts';
 import { runCallback, runCallbackPrompt } from '../../../fix-github-issue/lib/callbacks.ts';
 import type { Context } from '../../../fix-github-issue/lib/context.ts';
@@ -27,7 +28,6 @@ import {
   stoppableSleep,
 } from '../../../fix-github-issue/lib/shell.ts';
 import { matchesPath } from '../../../fix-github-issue/lib/staleness.ts';
-import { type Line, renderReadout } from '../../../emoji-readout/lib/readout.ts';
 import {
   DRIVER_SKILLS,
   type FloorConfig,
@@ -43,14 +43,14 @@ import {
   appendEntry,
   appendItem,
   evidenceDir,
-  latestByItem,
-  LIVENESS_ITEM,
   type LedgerEntry,
+  LIVENESS_ITEM,
   type ListItem,
+  latestByItem,
   pending,
+  REPAIR,
   readLedger,
   readList,
-  REPAIR,
   TERMINAL,
 } from './ledger.ts';
 import { classify, deployedRevision, describe, probe } from './probe.ts';

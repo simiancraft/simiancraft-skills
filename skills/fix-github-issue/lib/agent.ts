@@ -13,6 +13,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
+import { LeaseLostError, leaseLost } from '../../carve-github-issue/lib/claims.ts';
 import type { Context } from './context.ts';
 import {
   APPRAISAL_FILE,
@@ -28,7 +29,6 @@ import {
   VERDICT_FILE,
 } from './control-files.ts';
 import { ENGINES, isFixture, type Seat, seatLabel } from './engines.ts';
-import { LeaseLostError, leaseLost } from '../../carve-github-issue/lib/claims.ts';
 import { assertNotMainCheckout, inFlight } from './lane.ts';
 import { beginStop, isStopping, RunStopping, stoppableSleep, yieldToStop } from './shell.ts';
 

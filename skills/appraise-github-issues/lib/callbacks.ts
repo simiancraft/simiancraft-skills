@@ -17,8 +17,8 @@
 
 import { readdirSync } from 'node:fs';
 import {
-  type CallbackVerdict,
   CALLBACK_FILE,
+  type CallbackVerdict,
   hasCallback,
   runCallback,
   runCallbackPrompt,
@@ -41,7 +41,7 @@ export type SizePayload = {
   repoRoot: string;
 };
 
-export { type CallbackVerdict, CALLBACK_FILE };
+export { CALLBACK_FILE, type CallbackVerdict };
 
 export type SizeCallbackResult = {
   /** The slot name that matched, or null when the directory holds nothing for this size. */

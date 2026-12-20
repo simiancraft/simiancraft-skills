@@ -11,13 +11,13 @@ import {
 } from 'node:fs';
 import { hostname, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { ProjectConfig } from './config.ts';
-import type { Context } from './context.ts';
 import { claim } from '../../carve-github-issue/lib/claims.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
+import type { ProjectConfig } from './config.ts';
+import type { Context } from './context.ts';
+import { resetLane, updateFromBase, worktreeAtPullRequest } from './lane.ts';
 import { preserveLaneWork, retireLane } from './pipeline.ts';
 import { reconcile } from './resume.ts';
-import { resetLane, updateFromBase, worktreeAtPullRequest } from './lane.ts';
 
 /** A real remote, a real lane: what a failed attempt leaves behind is only interesting on disk. */
 let scratch: string;

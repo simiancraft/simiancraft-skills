@@ -2,8 +2,22 @@ import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { type Context, createContext } from '../../fix-github-issue/lib/context.ts';
+import { flat, topLevelFunction } from '../../../test/source-shape.ts';
+import { appraiseIssue } from '../../appraise-github-issues/lib/appraise.ts';
+import {
+  latestStamp,
+  renderStamp,
+  threadDigest,
+  threadParts,
+} from '../../appraise-github-issues/lib/stamp.ts';
+import { Carving as CarvingDriver } from '../../burn-down-github-issues/lib/carving.ts';
+import { laneState, successors } from '../../burn-down-github-issues/lib/simulate.ts';
+import { runAgent } from '../../fix-github-issue/lib/agent.ts';
 import type { ProjectConfig } from '../../fix-github-issue/lib/config.ts';
+import { type Context, createContext } from '../../fix-github-issue/lib/context.ts';
+import { ENGINES } from '../../fix-github-issue/lib/engines.ts';
+import { loopLabels } from '../../fix-github-issue/lib/labels.ts';
+import { beginStop, RunStopping, resetStop } from '../../fix-github-issue/lib/shell.ts';
 import {
   CARVE_DEFAULTS,
   type CarveKnobs,
@@ -12,8 +26,6 @@ import {
   validateCarving,
   validateConfirmation,
 } from './carve.ts';
-import { FakeTracker, fakeIssue } from './fake-tracker.ts';
-import { beginStop, resetStop, RunStopping } from '../../fix-github-issue/lib/shell.ts';
 import {
   awaitReleases,
   type ClaimHandle,
@@ -22,22 +34,10 @@ import {
   keepClaimed,
   leaseLost,
 } from './claims.ts';
-import { loopLabels } from '../../fix-github-issue/lib/labels.ts';
+import { FakeTracker, fakeIssue } from './fake-tracker.ts';
 import { carveIssue, workStarted } from './knife.ts';
-import { flat, topLevelFunction } from '../../../test/source-shape.ts';
-import { type Cut, renderRecord, type Record } from './record.ts';
+import { type Cut, type Record, renderRecord } from './record.ts';
 import { readTree } from './tree.ts';
-import { Carving as CarvingDriver } from '../../burn-down-github-issues/lib/carving.ts';
-import { laneState, successors } from '../../burn-down-github-issues/lib/simulate.ts';
-import { ENGINES } from '../../fix-github-issue/lib/engines.ts';
-import { runAgent } from '../../fix-github-issue/lib/agent.ts';
-import { appraiseIssue } from '../../appraise-github-issues/lib/appraise.ts';
-import {
-  latestStamp,
-  renderStamp,
-  threadDigest,
-  threadParts,
-} from '../../appraise-github-issues/lib/stamp.ts';
 
 const BOT = 'loop-bot';
 const HERE = import.meta.dir;

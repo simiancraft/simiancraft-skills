@@ -26,7 +26,14 @@
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  createBoardWriter,
+  placeByFacts,
+  readBoardPointer,
+  waitForBoard,
+} from '../burn-down-github-issues/lib/board-writer.ts';
 import { enrichBlockers } from './lib/blockers.ts';
+import { guardCli } from './lib/cli.ts';
 import {
   invokeRootFrom,
   loadProjectConfig,
@@ -36,13 +43,6 @@ import {
 } from './lib/config.ts';
 import { createContext } from './lib/context.ts';
 import type { Seat } from './lib/engines.ts';
-import { parseRoster, resolveSeats } from './lib/roster.ts';
-import {
-  waitForBoard,
-  createBoardWriter,
-  placeByFacts,
-  readBoardPointer,
-} from '../burn-down-github-issues/lib/board-writer.ts';
 import {
   clearCount,
   ensureLabels,
@@ -54,7 +54,7 @@ import {
 import { landBlocker } from './lib/land.ts';
 import { noteText } from './lib/note.ts';
 import { fixIssue, type Issue, redriveIssue } from './lib/pipeline.ts';
-import { guardCli } from './lib/cli.ts';
+import { parseRoster, resolveSeats } from './lib/roster.ts';
 import { log, mutate, sh, step } from './lib/shell.ts';
 import { installStopHandler } from './lib/stop.ts';
 

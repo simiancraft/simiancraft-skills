@@ -8,8 +8,8 @@
  */
 
 import type { CloseEvent, Context } from './context.ts';
-import { mutate, sh } from './shell.ts';
 import { loopNote } from './note.ts';
+import { mutate, sh } from './shell.ts';
 
 /** The shape every function here reads. Callers carry richer issues; these only need the labels. */
 export type LabelledIssue = { number: number; labels: Array<{ name: string }> };

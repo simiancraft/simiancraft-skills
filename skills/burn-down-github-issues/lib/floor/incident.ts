@@ -6,11 +6,11 @@
 
 import { join } from 'node:path';
 import { readResult, renderPrompt, runAgent } from '../../../fix-github-issue/lib/agent.ts';
+import { enrichBlockers } from '../../../fix-github-issue/lib/blockers.ts';
 import type { Context } from '../../../fix-github-issue/lib/context.ts';
 import type { Seat } from '../../../fix-github-issue/lib/engines.ts';
 import { ensureLabels, parkIssue } from '../../../fix-github-issue/lib/labels.ts';
-import { enrichBlockers } from '../../../fix-github-issue/lib/blockers.ts';
-import { fixIssue, type FixOutcome, type Issue } from '../../../fix-github-issue/lib/pipeline.ts';
+import { type FixOutcome, fixIssue, type Issue } from '../../../fix-github-issue/lib/pipeline.ts';
 import { sh } from '../../../fix-github-issue/lib/shell.ts';
 import { type LedgerEntry, lastClean, readLedger } from './ledger.ts';
 

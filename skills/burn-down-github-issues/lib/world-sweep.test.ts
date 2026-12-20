@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'bun:test';
-import { LANES } from './lanes.ts';
-import { transitions, walk, MACHINE } from './machine.ts';
-import { atoms, Card, fire, handles, laneKey, laneState, successors } from './simulate.ts';
+import { readFileSync } from 'node:fs';
+import { refusedAsTrunk } from '../../appraise-github-issues/lib/appraise.ts';
 import { CLAIM_READBACK, claim, isTrunk } from '../../carve-github-issue/lib/claims.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { readTree } from '../../carve-github-issue/lib/tree.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import { awaitGreenChecks } from '../../fix-github-issue/lib/pipeline.ts';
-import { refusedAsTrunk } from '../../appraise-github-issues/lib/appraise.ts';
-import { readFileSync } from 'node:fs';
+import { LANES } from './lanes.ts';
+import { MACHINE, transitions, walk } from './machine.ts';
+import { atoms, Card, fire, handles, laneKey, laneState, successors } from './simulate.ts';
 
 // All guards are observations of this finite world. No test supplies a set of true guards.
 // Each axis includes every equivalence class read by its predicates. The sweep takes the

@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import type { ProjectConfig } from '../../../fix-github-issue/lib/config.ts';
 import { createContext } from '../../../fix-github-issue/lib/context.ts';
 import { nextWalkMinutes, resolveFloor } from './config.ts';
-import { Floor, FLOOR_PAUSE } from './floor.ts';
+import { FLOOR_PAUSE, Floor } from './floor.ts';
 import { appendEntry, appendItem, readLedger, readList } from './ledger.ts';
 
 let scratch: string;

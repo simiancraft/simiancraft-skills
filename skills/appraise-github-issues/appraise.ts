@@ -22,10 +22,11 @@
  *   bun run <skill-dir>/appraise.ts --callbacks <dir>     # where a producer's on-size-<N> callbacks live
  */
 
-import { existsSync } from 'node:fs';
+import { existsSync as dirExists, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { enrichBlockers } from '../fix-github-issue/lib/blockers.ts';
+import { guardCli } from '../fix-github-issue/lib/cli.ts';
 import {
   invokeRootFrom,
   loadProjectConfig,
@@ -35,26 +36,24 @@ import {
 } from '../fix-github-issue/lib/config.ts';
 import { createContext } from '../fix-github-issue/lib/context.ts';
 import { type Seat, seatLabel } from '../fix-github-issue/lib/engines.ts';
-import { parseRoster, resolveSeats } from '../fix-github-issue/lib/roster.ts';
-import { claimLock } from '../fix-github-issue/lib/lane.ts';
 import { ensureLabels } from '../fix-github-issue/lib/labels.ts';
+import { claimLock } from '../fix-github-issue/lib/lane.ts';
 import type { Issue } from '../fix-github-issue/lib/pipeline.ts';
 import { pool } from '../fix-github-issue/lib/pool.ts';
+import { parseRoster, resolveSeats } from '../fix-github-issue/lib/roster.ts';
 import { log, sh, step, teeConsole } from '../fix-github-issue/lib/shell.ts';
+import { installStopHandler } from '../fix-github-issue/lib/stop.ts';
 import {
-  allOpenIssues,
   APPRAISE_DEFAULTS,
   type AppraiseKnobs,
+  allOpenIssues,
   appraiseIssue,
   assertConfirmCloses,
+  ISSUE_LIST_FIELDS,
   isHeld,
   resolveCallbacksDir,
   selectForAppraisal,
-  ISSUE_LIST_FIELDS,
 } from './lib/appraise.ts';
-import { existsSync as dirExists } from 'node:fs';
-import { installStopHandler } from '../fix-github-issue/lib/stop.ts';
-import { guardCli } from '../fix-github-issue/lib/cli.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PROMPTS = join(HERE, 'prompts');

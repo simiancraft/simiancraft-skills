@@ -5,8 +5,8 @@ import {
   ENGINES,
   normalizeMaker,
   parseSeat,
-  sameModel,
   type Seat,
+  sameModel,
   seatLabel,
   seatMaker,
 } from './engines.ts';

@@ -6,10 +6,10 @@
 
 import { createHash } from 'node:crypto';
 import { hostname } from 'node:os';
+import { type Blocker, enrichBlockers } from '../../fix-github-issue/lib/blockers.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import { HOLD_LABELS } from '../../fix-github-issue/lib/labels.ts';
 import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
-import { enrichBlockers, type Blocker } from '../../fix-github-issue/lib/blockers.ts';
 import { api, sh } from '../../fix-github-issue/lib/shell.ts';
 import { parseRecord, type Record } from './record.ts';
 

@@ -24,8 +24,15 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ISSUE_LIST_FIELDS, resolveCallbacksDir } from '../appraise-github-issues/lib/appraise.ts';
+import type { Board } from '../burn-down-github-issues/board.ts';
+import {
+  type BoardWriter,
+  createBoardWriter,
+  waitForBoard,
+} from '../burn-down-github-issues/lib/board-writer.ts';
 import { enrichBlockers } from '../fix-github-issue/lib/blockers.ts';
-import { resolveCallbacksDir } from '../appraise-github-issues/lib/appraise.ts';
+import { guardCli } from '../fix-github-issue/lib/cli.ts';
 import {
   invokeRootFrom,
   loadProjectConfig,
@@ -35,21 +42,13 @@ import {
 } from '../fix-github-issue/lib/config.ts';
 import { createContext } from '../fix-github-issue/lib/context.ts';
 import { isFixture, type Seat } from '../fix-github-issue/lib/engines.ts';
-import { parseRoster, resolveSeats } from '../fix-github-issue/lib/roster.ts';
 import { ensureLabels } from '../fix-github-issue/lib/labels.ts';
 import type { Issue } from '../fix-github-issue/lib/pipeline.ts';
+import { parseRoster, resolveSeats } from '../fix-github-issue/lib/roster.ts';
 import { log, sh, step, teeConsole } from '../fix-github-issue/lib/shell.ts';
-import { ISSUE_LIST_FIELDS } from '../appraise-github-issues/lib/appraise.ts';
+import { installStopHandler } from '../fix-github-issue/lib/stop.ts';
 import { CARVE_DEFAULTS, type CarveKnobs, JOURNAL_STEPS, type JournalStep } from './lib/carve.ts';
 import { carveIssue } from './lib/knife.ts';
-import { installStopHandler } from '../fix-github-issue/lib/stop.ts';
-import { guardCli } from '../fix-github-issue/lib/cli.ts';
-import type { Board } from '../burn-down-github-issues/board.ts';
-import {
-  type BoardWriter,
-  waitForBoard,
-  createBoardWriter,
-} from '../burn-down-github-issues/lib/board-writer.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PROMPTS = join(HERE, 'prompts');

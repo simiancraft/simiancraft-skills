@@ -6,14 +6,12 @@
  * to call it and what to do with the answer.
  */
 
-import { placeByFacts } from './board-writer.ts';
 import {
-  appraiseIssue,
-  recordAppraisalThrow,
   type AppraiseKnobs,
+  appraiseIssue,
   isHeld,
+  recordAppraisalThrow,
 } from '../../appraise-github-issues/lib/appraise.ts';
-import type { Seat } from '../../fix-github-issue/lib/engines.ts';
 import type { CarveKnobs } from '../../carve-github-issue/lib/carve.ts';
 import { claim, keepClaimed, leaseLost, trackerIo } from '../../carve-github-issue/lib/claims.ts';
 import { carveIssue, unreleasedPauseMarkers } from '../../carve-github-issue/lib/knife.ts';
@@ -27,10 +25,12 @@ import {
   type Tree,
 } from '../../carve-github-issue/lib/tree.ts';
 import type { CloseEvent, Context } from '../../fix-github-issue/lib/context.ts';
+import type { Seat } from '../../fix-github-issue/lib/engines.ts';
 import { ceilingFor, HOLD_LABELS } from '../../fix-github-issue/lib/labels.ts';
+import { loopNote } from '../../fix-github-issue/lib/note.ts';
 import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
 import { isStopping, mutate, RunStopping } from '../../fix-github-issue/lib/shell.ts';
-import { loopNote } from '../../fix-github-issue/lib/note.ts';
+import { placeByFacts } from './board-writer.ts';
 
 export type CarvingDeps = {
   ctx: Context;
@@ -728,5 +728,5 @@ export class Carving {
   }
 }
 
-export { isHeld };
 export type { AppraiseKnobs };
+export { isHeld };

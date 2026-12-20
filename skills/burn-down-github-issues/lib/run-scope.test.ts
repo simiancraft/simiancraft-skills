@@ -1,14 +1,14 @@
 import '../../../test/no-real-gh.preload.ts';
 import { describe, expect, it, spyOn } from 'bun:test';
-import { RunScope } from './run-scope.ts';
-import { Carving } from './carving.ts';
-import { placeByFacts } from './board-writer.ts';
 import { selectForAppraisal } from '../../appraise-github-issues/lib/appraise.ts';
-import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { CARVE_DEFAULTS } from '../../carve-github-issue/lib/carve.ts';
-import { readTree } from '../../carve-github-issue/lib/tree.ts';
 import { refusal } from '../../carve-github-issue/lib/claims.ts';
+import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
+import { readTree } from '../../carve-github-issue/lib/tree.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
+import { placeByFacts } from './board-writer.ts';
+import { Carving } from './carving.ts';
+import { RunScope } from './run-scope.ts';
 
 // Children precede their parents, and a selected leaf belongs to an unrelated tree.
 function tree() {

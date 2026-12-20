@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import type { Context } from './context.ts';
 import type { Issue, WorkerResult } from './pipeline.ts';
 import {
@@ -11,7 +12,6 @@ import {
   resumeStranded,
 } from './resume.ts';
 import { RunStopping } from './shell.ts';
-import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 
 let scratch: string;
 let repo: string;

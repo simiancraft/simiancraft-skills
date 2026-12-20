@@ -4,9 +4,15 @@
  * throw, or interleave a second runner, and read the whole write log back.
  */
 
-import { hashText, type Node, SIZE_LABEL, type TrackerIo, type TrackerWrite } from './tree.ts';
-import { latestRecord } from './tree.ts';
 import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
+import {
+  hashText,
+  latestRecord,
+  type Node,
+  SIZE_LABEL,
+  type TrackerIo,
+  type TrackerWrite,
+} from './tree.ts';
 
 export type FakeIssue = Omit<Node, 'bodyHash' | 'record'> & { parentNumber: number | null };
 

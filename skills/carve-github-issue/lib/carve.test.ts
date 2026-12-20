@@ -7,8 +7,8 @@ import {
   buildLedger,
   carryIds,
   type Ledger,
-  pauseSet,
   parseRecord,
+  pauseSet,
   type Record,
   renderRecord,
 } from './record.ts';
@@ -21,8 +21,8 @@ import {
   liveClaim,
   needsRevisit,
   readTree,
-  toNode,
   type Tree,
+  toNode,
 } from './tree.ts';
 
 const BOT = 'loop-bot';

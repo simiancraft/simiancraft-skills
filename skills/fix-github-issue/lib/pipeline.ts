@@ -12,8 +12,6 @@
 import { existsSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { confirmClose, validateConfirmation } from '../../appraise-github-issues/lib/appraise.ts';
-import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
-import { type ProveBrief, runProve } from '../../prove-github-issue/lib/prove.ts';
 import {
   claim,
   keepClaimed,
@@ -22,6 +20,8 @@ import {
   liveGate,
   trackerIo,
 } from '../../carve-github-issue/lib/claims.ts';
+import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
+import { type ProveBrief, runProve } from '../../prove-github-issue/lib/prove.ts';
 import {
   children,
   freshScratch,
@@ -50,7 +50,7 @@ import {
   reviewCount,
   sendToDlq,
 } from './labels.ts';
-import { clearSizeLabels, weighHold } from './panel.ts';
+import { boundaryWaived } from './land.ts';
 import {
   dirtyPaths,
   inFlight,
@@ -64,6 +64,8 @@ import {
   worktreeAtPullRequest,
   worktreeFor,
 } from './lane.ts';
+import { loopNote } from './note.ts';
+import { clearSizeLabels, weighHold } from './panel.ts';
 import {
   finishDespiteStop,
   isFinishing,
@@ -74,7 +76,6 @@ import {
   stoppableSleep,
   yieldToStop,
 } from './shell.ts';
-import { boundaryWaived } from './land.ts';
 import {
   behindBase,
   behindBeyondNoise,
@@ -90,7 +91,6 @@ import {
   type Touch,
   unprovedComment,
 } from './work-markers.ts';
-import { loopNote } from './note.ts';
 
 /**
  * How the pipeline finished with an issue, and why.
