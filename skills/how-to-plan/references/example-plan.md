@@ -122,14 +122,14 @@ Each follows the Commit 3a template verbatim with the action name swapped. Three
 **Goal:** Strip the now-redundant inline implementations from the dispatcher.
 
 **Files rewritten:**
-- `features/resources/use-resource-actions.ts`: final state: imports the five per-action hooks, composes them into one `ResourceActions` object, returns it. Target line count: ≤80.
+- `features/resources/use-resource-actions.ts`: final state: imports the five per-action hooks, composes them into one `ResourceActions` object, returns it. Target line count: ≤80. Its header comment carries the two code-level claims from Knowledge survival.
 
 **Gate:** Full validation. Diff should show ~790 lines removed from the dispatcher and zero changes outside the file.
 
 ### Commit 5: Delete this plan
 
 - Delete `features/resources/split-resource-actions-hook.md`.
-- Verify no convention is worth keeping (none expected; this is a one-off refactor, not a pattern introduction).
+- Run the pre-destruction docs audit first: confirm every Knowledge survival line reads migrated (two header-comment claims land in Commit 4; the follow-up needs an opened issue), then re-read the plan for durable claims added since.
 
 **Gate:** Full validation. `grep -r "split-resource-actions-hook"` returns zero matches.
 
@@ -140,12 +140,21 @@ Each follows the Commit 3a template verbatim with the action name swapped. Three
 - [ ] All 11 consumers continue to call `useResourceActions()` with no signature change.
 - [ ] `use-resource-actions.test.ts` passes unchanged; coverage on `actions/*.ts` is ≥ pre-refactor coverage on `use-resource-actions.ts`.
 - [ ] No new circular-dependency warnings.
+- [ ] Durable knowledge migrated, or none found (pre-destruction docs audit).
 - [ ] Plan file deleted (Inspector Gadget Rule: no orphan plans).
 
 ## Out of scope (noted for future)
 
 - **Type-safe error union per action.** The current actions throw on failure; introducing a `Result<T, E>` shape is a separate concern. Likely follow-up: `features/resources/actions/result-types.md`.
 - **Optimistic-update consolidation.** Each per-action hook duplicates a small optimistic-update pattern; that is intentional for this plan (less indirection beats DRY at this size). Revisit if a sixth mutation is added.
+
+## Knowledge survival
+
+Durable claims this plan introduces that should outlive the plan file:
+
+- **Consumers call the dispatcher, never an individual action hook**: target = header comment in `features/resources/use-resource-actions.ts`. Status: not yet migrated.
+- **Each action keeps its own optimistic update on purpose; revisit at a sixth mutation**: target = header comment in `features/resources/use-resource-actions.ts`. Status: not yet migrated.
+- **Type-safe error union per action**: target = follow-up issue. Status: not yet migrated.
 
 ## References
 
@@ -166,6 +175,7 @@ Each follows the Commit 3a template verbatim with the action name swapped. Three
 - **Atomic commits with Gates:** Commit 4 is reachable only after Commits 2–3 ship; final commit is "Delete this plan."
 - **Self-destruct reminder as the last line:** the plan itself tells a cold reader to propose deletion once everything except the deletion commit and its checkbox is done.
 - **Out of scope** lists two adjacent ideas that explicitly will not happen here.
+- **Knowledge survival** names each durable claim and its target while the plan is being written, so the deletion commit confirms statuses instead of discovering what the plan knew.
 - **No rollout strategy and no restated workflow conventions:** packaging and standing rules belong elsewhere.
 
 ## Where plans live, by scope

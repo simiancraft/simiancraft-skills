@@ -17,7 +17,7 @@ This skill encodes the methodology for producing such plans. Follow it in order.
 4. **Name the file** descriptively. Never `PLAN.md`.
 5. **Draft** the plan with required front matter, required sections, ASCII file trees, and atomic commit steps with verification gates.
 6. **Execute** against the plan; mark progress with status glyphs.
-7. **Self-destruct** the plan via the two-key Inspector Gadget Rule when work is verifiably done.
+7. **Self-destruct** the plan via the two-key Inspector Gadget Rule when work is verifiably done and the pre-destruction docs audit has moved its durable knowledge out of the plan.
 
 Each step is detailed below. References in `references/` carry the long-form templates and anti-patterns.
 
@@ -134,6 +134,7 @@ Situational sections (include when relevant):
 - **Open questions** + **Answered questions** (track decisions explicitly).
 - **Interrogation log** for plans shaped across multiple design sessions.
 - **Anti-patterns / scope boundaries:** what is explicitly NOT in scope.
+- **Knowledge survival** (recommended for any plan that makes a non-obvious decision): the durable claims the plan introduces, each with the doc path, code location, or follow-up issue it will migrate to, and a migration status. Fill it in *as the plan is authored*, so the targets are scoped from the start; the pre-destruction docs audit in Step 7 confirms each line before deletion. Template in `references/plan-template.md`.
 
 ### The Goal section: north star, not a summary
 
@@ -259,6 +260,30 @@ Plans are **tactical, disposable artifacts:** like the self-destructing notes in
 
 The agent deletes **exactly the file at the path declared in the plan's front-matter filename, and no other paths**. The plan's filename is the one the plan was created with (e.g. `features/resources/split-resource-actions-hook.md`); deletion of any other file; sibling docs, "stale" notes, related plans; is out of scope for this protocol and requires its own justification.
 
+### Pre-destruction docs audit
+
+Deleting the plan deletes its prose. Commit history keeps the diff, but not the reasoning behind the diff anywhere a future contributor would look without already knowing a deleted file existed. Before proposing deletion, the agent audits the plan for durable knowledge and moves it to a home that outlives the plan. The audit is judgment exercised by reading the plan, not a pattern match, and it is never skipped silently.
+
+1. **Identify durable claims in the plan.** Read the whole plan (Goal, Domain context, commit notes, question logs, Out of scope) for content that:
+   - explains *why* a design decision was made, where the reasoning is not visible from the diff;
+   - names an invariant future contributors must preserve (e.g. "X and Y must be updated in lockstep");
+   - documents a non-obvious constraint (database behavior, a library quirk, a business rule that overrides spec semantics);
+   - records a follow-up idea that should outlive the current work.
+
+   If the plan carries a `Knowledge survival` section (see "Situational sections" in Step 5), start from its lines, then re-read the rest of the plan for claims added since it was written.
+2. **Locate the target.** Each project has its own documentation surface; the rule is "find the right home," not "always write here." Typical homes:
+   - subsystem docs, for knowledge about one area;
+   - convention docs, for patterns that apply across areas;
+   - rule files / agent guidance docs (`AGENTS.md`, `CLAUDE.md`, or equivalent), for repo-wide conventions;
+   - a docstring or comment at the code itself, for a tightly-scoped invariant.
+3. **Migrate the knowledge.** For each durable claim, do one of:
+   - write a paragraph into the target doc, with a path back to the code it describes;
+   - add a code-level comment at the place the invariant must be honored (the helper, the migration, the schema column);
+   - open a follow-up issue for an idea that outlives the current scope.
+
+   Migrations that edit the repository (a doc paragraph, a code comment) land in their own commit(s) **before** the deletion commit. A follow-up issue is not a repository edit and needs no commit; it counts as migrated once the issue is opened, before deletion, and its number is cited in the deletion proposal (`issue #N`). Migrated text never points back at the plan file; that path is about to stop existing.
+4. **Report the result in the deletion proposal.** The proposal sentence (handshake step 2 below) lists each claim and where it went. If the audit found nothing to migrate, the proposal says so explicitly. "Nothing worth keeping" is a legitimate audit result; an unstated audit is not.
+
 ### Two-key handshake (mandatory)
 
 Deletion is a two-key event; both developer and agent must agree. Failure modes go both ways:
@@ -272,15 +297,16 @@ Protocol:
    - Every commit in the plan has shipped, except the final "Delete this plan" commit, which follows the developer's confirmation (step 4).
    - The verification checklist passes in full, except its "Plan file deleted" item, which that commit satisfies.
    - The project's full validation command (and any domain-specific gates) is green.
-2. The agent states the proposal explicitly: *"All verification items pass and the work appears complete. May I delete the plan file at `<exact path from front matter>`, or do you want to hold off?"*
+   - The pre-destruction docs audit above is complete: every durable claim is migrated, or the audit found none.
+2. The agent states the proposal explicitly, audit result included: *"All verification items pass and the work appears complete. Durable knowledge has been migrated: [one entry per claim, e.g. 'why each action keeps its own optimistic update → header comment in `use-resource-actions.ts`', 'cache-key naming rule → `docs/conventions/caching.md`', 'typed error union per action → issue #N']. May I delete the plan file at `<exact path from front matter>`, or do you want to hold off?"* When the audit found nothing to migrate, the agent says that instead of dropping the sentence: *"All verification items pass and the work appears complete. I reviewed the plan for durable knowledge and found nothing not already captured by the diff or by code-level comments. May I delete the plan file at `<exact path from front matter>`, or do you want to hold off?"*
 3. The developer confirms with an **explicit confirmation phrase:** any unambiguous affirmative that names the action or unmistakably refers to the agent's proposal. Examples that count: `"confirm delete"`, `"yes, delete it"`, `"go ahead and delete"`, `"yep delete"`, `"do it"`, `"ship it"`, `"yes"` (only as a direct response to the agent's proposal turn). **Ambiguous standalone responses (`"sure"`, `"looks good"`, `"nice work"`, `"great"`) do NOT count as confirmation:** the agent must re-prompt with the explicit question.
 4. **Only on explicit developer confirmation** does the agent delete the file and commit the deletion. No implicit approval. **Before issuing the delete**, the agent verifies the candidate path: (a) ends in `.md`, (b) is repo-relative (not absolute, not parent-of-repo), (c) currently exists in the working tree, and (d) matches the path declared in the plan's own front matter. If any check fails, the agent does not delete and surfaces the mismatch.
 
-**The agent MUST proactively propose deletion the moment all three conditions in step 1 become true, even if the developer has moved on to a different topic.** Do not wait for the developer to bring it up. The unshipped deletion commit and the unticked "Plan file deleted" box are what the proposal asks permission for; they are never a reason to delay it. The proposal is the one sentence in step 2, with the exact path filled in. Saying "the plan can self-destruct" without actually proposing deletion is not enough. State the path, ask the question, then either delete (on explicit confirmation, per steps 3 and 4) or stand down and leave the file in place (on a refusal or a request to hold off); an ambiguous reply still gets the step 3 re-prompt. The handshake guards against deleting too early; this rule guards against never deleting.
+**The agent MUST proactively propose deletion the moment every condition in step 1 becomes true, even if the developer has moved on to a different topic.** Do not wait for the developer to bring it up. The unshipped deletion commit and the unticked "Plan file deleted" box are what the proposal asks permission for; they are never a reason to delay it. The proposal is the one sentence in step 2, with the exact path filled in. Saying "the plan can self-destruct" without actually proposing deletion is not enough. State the path, ask the question, then either delete (on explicit confirmation, per steps 3 and 4) or stand down and leave the file in place (on a refusal or a request to hold off); an ambiguous reply still gets the step 3 re-prompt. The handshake guards against deleting too early; this rule guards against never deleting.
 
 If the developer says "this is totally done" without the agent having proposed deletion, the agent still confirms the step 1 conditions hold before acting; "done" is a signal to verify-then-propose-then-delete, not to delete blind. Same path check applies.
 
-If the developer says "delete it" *before* the agent has proposed deletion (developer-ahead-of-protocol), the agent still runs the verification (the three step 1 conditions, plus the step 4 path checks). If verification passes, the developer's instruction counts as the confirmation; if any check fails, the agent surfaces what's not green and does not delete.
+If the developer says "delete it" *before* the agent has proposed deletion (developer-ahead-of-protocol), the agent still runs the verification (the step 1 conditions, docs audit included, plus the step 4 path checks). If verification passes, the developer's instruction counts as the confirmation, and the agent reports the audit result alongside the deletion; if any check fails, the agent surfaces what's not green and does not delete.
 
 **Dangling-handshake fallback.** If the developer is not present to confirm (the agent is running in a long unattended session, or the user has stepped away without responding), the agent **leaves the plan file in place and does not delete unilaterally**. A plan rotting in the tree briefly is preferable to deleting in error. The agent still states the proposal in its session output, so the developer finds it on return.
 
@@ -288,11 +314,11 @@ If the developer says "delete it" *before* the agent has proposed deletion (deve
 
 - **Plans rot.** File paths move, conventions change, decisions get reversed. An archived plan is a loaded gun pointed at future readers who assume it is current.
 - **Commit history is the archive.** Every plan is preserved in git. `git log --diff-filter=D -- <plan-file>` finds it. A file sitting in the tree is not.
-- **The durable output is the code.** The plan's job was to make the code correct. Once the code is correct, the plan has nothing left to contribute.
+- **The durable output is the code.** The plan's job was to make the code correct. Once the code is correct and the docs audit has moved the durable knowledge out, the plan has nothing left to contribute.
 
 ### What stays (does not self-destruct)
 
-- **Convention docs** in `docs/` (or equivalent); describe how things work, not what to do next. If a plan produced a new convention worth keeping, extract it into the convention layer **before** deleting the plan.
+- **Convention docs** in `docs/` (or equivalent); describe how things work, not what to do next. If a plan produced a new convention worth keeping, extract it into the convention layer **before** deleting the plan; the pre-destruction docs audit is the step that checks this.
 - **Rule files / agent guidance docs:** durable.
 - **Skill docs:** durable.
 
@@ -304,7 +330,7 @@ Add a Self-destruct step as the literal last item of the Commits section and the
 ### Commit N+1: Delete this plan
 
 - Delete `<this-plan-filename>.md`.
-- If any convention is worth keeping, extract it to the project's convention docs first in a prior commit.
+- Run the pre-destruction docs audit first: every durable claim is migrated (a repository edit in a prior commit; a follow-up idea in an opened issue, cited by number), or the audit explicitly found none.
 
 **Gate:** Project validation passes. Repo contains no references to the plan file.
 ```
@@ -312,6 +338,7 @@ Add a Self-destruct step as the literal last item of the Commits section and the
 ```markdown
 ## Verification checklist
 - [ ] …
+- [ ] Durable knowledge migrated, or none found (pre-destruction docs audit).
 - [ ] Plan file deleted (Inspector Gadget Rule: no orphan plans).
 ```
 

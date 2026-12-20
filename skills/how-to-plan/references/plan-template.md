@@ -110,7 +110,7 @@ Symbols, lineage notes (`←`, `→`, `// from …`), and the inline-legend rule
 ### Commit N+1: Delete this plan
 
 - Delete `<this-plan-filename>.md`.
-- If any convention is worth keeping, extract it to the project's convention docs first in a prior commit.
+- Run the pre-destruction docs audit first: every durable claim is migrated (a repository edit in a prior commit; a follow-up idea in an opened issue, cited by number), or the audit explicitly found none.
 
 **Gate:** Project validation passes. Repo contains no references to the plan file.
 
@@ -119,6 +119,7 @@ Symbols, lineage notes (`←`, `→`, `// from …`), and the inline-legend rule
 - [ ] Project validation command passes on every commit.
 - [ ] <domain-specific assertion 1>
 - [ ] <domain-specific assertion 2>
+- [ ] Durable knowledge migrated, or none found (pre-destruction docs audit).
 - [ ] Plan file deleted (Inspector Gadget Rule: no orphan plans).
 
 ## References
@@ -135,6 +136,22 @@ Symbols, lineage notes (`←`, `→`, `// from …`), and the inline-legend rule
 The reminder is required and stays the literal last line of the plan; optional sections go above it.
 
 ## Optional sections (include when relevant)
+
+### Knowledge survival (recommended)
+
+Fill this in while authoring the plan, so the migration targets are scoped from the start. The pre-destruction docs audit (SKILL.md Step 7) confirms every line's status before the agent proposes deletion.
+
+```markdown
+## Knowledge survival
+
+Durable claims this plan introduces that should outlive the plan file:
+
+- **<short claim>**: target = `<doc path or code location>`. Status: not yet migrated / migrated in commit <hash>.
+- **<follow-up idea>**: target = follow-up issue. Status: not yet migrated / migrated in issue #<n>.
+- …
+```
+
+A durable claim is a *why* the diff does not show, an invariant future contributors must preserve, a non-obvious constraint, or a follow-up idea worth tracking. Omit the section only when the plan introduces none; the audit still runs at deletion time either way.
 
 ### Open questions
 
