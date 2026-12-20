@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/floor/deploy-signal.ts"
+  ],
+  "capture_commit": "361aafc6449763295fcaf2ae4dfb3f07305022a4",
+  "capture_method": "bun live-deploy-evidence-paged.ts watch <query> 400, once for each signal, from the root of a checkout of the capture commit; gh api -X GET requests only",
+  "content_hash": "sha256:5a96170d24f146a5972fdc88c5eaf6ab05e42e13e2e1f2c41baeffb8498c4f9b"
+}

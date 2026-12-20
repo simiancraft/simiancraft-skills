@@ -1,0 +1,33 @@
+The two signals read live for one commit as its evidence changed, through readDeployEvidence at 361aafc6449763295fcaf2ae4dfb3f07305022a4 with its default gh reads.
+The commit is this pull request's head, read on its own branch, which stands in for the base branch because that is where its runs are. The evidence that changes is the CI run the pull request started when it was marked ready at 2026-12-20T14:03:12Z.
+Script: live-deploy-evidence-paged.ts (00262-2026-12-20-live-deploy-evidence-paged.ts on the evidence branch); its watch mode reads every 8 seconds, prints a read only when the result differs from the one before, stops at success, and then repeats the last read with what GitHub returned. It refuses any gh call that is not 'api -X GET'.
+Both watches ran at the same time. The intermediate reads cannot be repeated; the last one can.
+
+## The workflow signal
+$ bun live-deploy-evidence-paged.ts watch '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"361aafc6449763295fcaf2ae4dfb3f07305022a4"}' 400
+watching {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"361aafc6449763295fcaf2ae4dfb3f07305022a4"}
+2026-12-20T14:03:00Z  read 1  {"state":"unsuccessful","reason":"run 50633862690 (attempt 1) of workflow ci.yml for 361aafc64497 completed with conclusion skipped"}
+2026-12-20T14:03:26Z  read 4  {"state":"pending","reason":"run 50634851331 (attempt 1) of workflow ci.yml for 361aafc64497 is in_progress"}
+2026-12-20T14:04:26Z  read 11  {"state":"success","reason":"run 50634851331 (attempt 1) of workflow ci.yml for 361aafc64497 succeeded"}
+2026-12-20T14:04:26Z  the last read again, with what GitHub returned:
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=fix/define-floor-deploy-signal-46 -f head_sha=361aafc6449763295fcaf2ae4dfb3f07305022a4 -f per_page=100 -f page=1
+    total_count 2
+    run 50634851331 attempt 1 event pull_request branch fix/define-floor-deploy-signal-46 head 361aafc64497 completed/success started 2026-12-20T14:03:15Z path .github/workflows/ci.yml
+    run 50633862690 attempt 1 event pull_request branch fix/define-floor-deploy-signal-46 head 361aafc64497 completed/skipped started 2026-12-20T13:53:34Z path .github/workflows/ci.yml
+  => {"state":"success","reason":"run 50634851331 (attempt 1) of workflow ci.yml for 361aafc64497 succeeded"}
+exit code: 0
+
+## The check signal
+$ bun live-deploy-evidence-paged.ts watch '{"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"361aafc6449763295fcaf2ae4dfb3f07305022a4"}' 400
+watching {"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"361aafc6449763295fcaf2ae4dfb3f07305022a4"}
+2026-12-20T14:03:00Z  read 1  {"state":"unsuccessful","reason":"check run 156238567012 of 'Lint, Typecheck, Test' for 361aafc64497 completed with conclusion skipped"}
+2026-12-20T14:03:17Z  read 3  {"state":"pending","reason":"check run 156241651287 of 'Lint, Typecheck, Test' for 361aafc64497 is queued"}
+2026-12-20T14:03:26Z  read 4  {"state":"pending","reason":"check run 156241651287 of 'Lint, Typecheck, Test' for 361aafc64497 is in_progress"}
+2026-12-20T14:04:25Z  read 11  {"state":"success","reason":"check run 156241651287 of 'Lint, Typecheck, Test' for 361aafc64497 succeeded"}
+2026-12-20T14:04:25Z  the last read again, with what GitHub returned:
+  gh api -X GET repos/simiancraft/simiancraft-skills/commits/361aafc6449763295fcaf2ae4dfb3f07305022a4/check-runs -f check_name=Lint, Typecheck, Test -f filter=all -f per_page=100 -f page=1
+    total_count 2
+    check run 156241651287 'Lint, Typecheck, Test' head 361aafc64497 completed/success
+    check run 156238567012 'Lint, Typecheck, Test' head 361aafc64497 completed/skipped
+  => {"state":"success","reason":"check run 156241651287 of 'Lint, Typecheck, Test' for 361aafc64497 succeeded"}
+exit code: 0
