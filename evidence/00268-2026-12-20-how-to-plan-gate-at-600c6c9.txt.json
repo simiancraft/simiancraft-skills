@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "gate",
+    "transcript"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan"
+  ],
+  "capture_commit": "600c6c9da6ce9aa5b7acedd31bcdd5a220ede11e",
+  "capture_method": "bun run gate",
+  "content_hash": "sha256:2b2767e3db1c6ec0e918d2ed229c3458fe49d5393f2f0f341f49f3df3003a6ee"
+}
