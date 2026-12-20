@@ -1,0 +1,23 @@
+working directory: an empty directory outside any git checkout (0 entries; git rev-parse here: fatal: not a git repository (or any parent up to mount point /))
+gh 2.108.0
+repository visibility: PUBLIC
+
+$ gh api -R simiancraft/simiancraft-skills "repos/simiancraft/simiancraft-skills/contents/evidence/00178-2026-12-20-proof-only-r3-focused-tests-head.txt?ref=883874d50caee08054d584dd64814afae8049c08"
+unknown shorthand flag: 'R' in -R
+
+Makes an authenticated HTTP request to the GitHub API and prints the response.
+exit code: 1
+
+$ gh api "repos/simiancraft/simiancraft-skills/contents/evidence/00178-2026-12-20-proof-only-r3-focused-tests-head.txt?ref=883874d50caee08054d584dd64814afae8049c08" -H "Accept: application/vnd.github.raw+json" | sha256sum
+exit code: 0
+e731caf1d8be43445ed517cf53e9f88ec8635f220e9855fd55ad1f251a338359  -
+bytes: 3290
+first line: (the absolute path of the checkout is replaced with <checkout> and terminal colour codes are removed; nothing else is edited)
+
+$ gh api "repos/simiancraft/simiancraft-skills/contents/evidence/00178-2026-12-20-proof-only-r3-focused-tests-head.txt.json?ref=883874d50caee08054d584dd64814afae8049c08" -H "Accept: application/vnd.github.raw+json" -q .content_hash    (the sidecar's recorded hash)
+sha256:e731caf1d8be43445ed517cf53e9f88ec8635f220e9855fd55ad1f251a338359
+exit code: 0
+
+$ git show 883874d50caee08054d584dd64814afae8049c08:evidence/00178-2026-12-20-proof-only-r3-focused-tests-head.txt | sha256sum    (the same blob, read from a clone after git fetch origin __evidence_locker__)
+e731caf1d8be43445ed517cf53e9f88ec8635f220e9855fd55ad1f251a338359  -
+bytes: 3290

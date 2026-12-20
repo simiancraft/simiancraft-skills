@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "behavior",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/prompts/confirm-proof.md"
+  ],
+  "capture_commit": "9d4f8b63bc507882e18b0bb92612aa4741da7ed1",
+  "capture_method": "gh api, run from an empty directory outside any checkout, against this repository (public); read-only",
+  "content_hash": "sha256:200fa4ae64a3360f35784eddd9510492a87171c6420c3309167f2c88a9d8fdf1"
+}
