@@ -40,7 +40,9 @@ const SEVERE_TARGET_DP = 32;
  * captured mid-mount. The sweep's MIN_TEXT_NODES overrides it, so the sweep's
  * retry floor and the report's suspect flag use the same number.
  */
-export const MIN_TEXT_NODES = Number(process.env.MIN_TEXT_NODES) || 8;
+export const MIN_TEXT_NODES = /^\d+$/.test(process.env.MIN_TEXT_NODES ?? '')
+  ? Number(process.env.MIN_TEXT_NODES)
+  : 8;
 
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -54,7 +56,9 @@ import { fileURLToPath } from 'node:url';
  * (a "Notifications" button) is still audited.
  */
 const SYSTEM_NAME =
-  /^(?:\d{1,2}:\d{2}\b|Wifi\b|Phone signal|Phone \w+ bars|Battery\b|Android System\b|Security & privacy)|\bnotification(?::|$)/i;
+  /^(?:\d{1,2}:\d{2}\b|Wifi\b|Phone signal|Phone \w+ bars|Battery\b|Android System\b|Security & privacy)|\bnotification:/i;
+
+const SYSTEM_ID = 'com.android.systemui';
 
 /**
  * React Native's LogBox toast renders over the app in a debug build. Its nodes
@@ -165,8 +169,13 @@ function flatten(root: RawNode): Node[] {
   return out;
 }
 
+/**
+ * System UI by resource id, inherited by everything below it; by name only for
+ * a node with no id at all, since an id from another package is the app's own.
+ */
 const isSystemUi = (n: Node): boolean =>
-  n.id.startsWith('com.android.systemui') || SYSTEM_NAME.test(n.text) || SYSTEM_NAME.test(n.desc);
+  [n, ...n.ancestors].some((a) => a.id.startsWith(SYSTEM_ID)) ||
+  (!n.id && (SYSTEM_NAME.test(n.text) || SYSTEM_NAME.test(n.desc)));
 
 /** Text or an accessibility name: what a settled screen has and a mid-mount one lacks. */
 const speaks = (n: Node): boolean => Boolean(n.text || n.desc);
@@ -176,8 +185,17 @@ const speaks = (n: Node): boolean => Boolean(n.text || n.desc);
  * toast, plus the LogBox messages seen.
  */
 function appOf(all: Node[]): { app: Node[]; jsErrors: string[] } {
-  const logboxRoots = all.filter((n) => n.clickable && LOGBOX_NAME.test(n.desc));
-  const inLogbox = (n: Node) => logboxRoots.some((r) => contains(r.bounds, n.bounds));
+  // The toast carries no resource id, so a control with one is the app's even
+  // when its name has the toast's shape ("1, January" on a calendar).
+  const logboxRoots = all.filter((n) => n.clickable && !n.id && LOGBOX_NAME.test(n.desc));
+  // Its own nodes are the root and what sits below it. An unnamed node inside
+  // its bounds counts too, in case a dump lists the toast's pieces as siblings;
+  // a named control beneath the toast is the app's and is kept.
+  const inLogbox = (n: Node) =>
+    logboxRoots.some(
+      (r) =>
+        r === n || n.ancestors.includes(r) || (!(n.text || n.desc) && contains(r.bounds, n.bounds)),
+    );
   return {
     app: all.filter((n) => !isSystemUi(n) && !inLogbox(n)),
     jsErrors: logboxRoots.map((n) => n.desc.replace(LOGBOX_NAME, '')),

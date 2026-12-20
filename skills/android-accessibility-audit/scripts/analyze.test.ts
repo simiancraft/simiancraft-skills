@@ -173,6 +173,32 @@ describe('analyze', () => {
     expect(rules(siblings)).toEqual(['clickable-unnamed:error']);
   });
 
+  it('trusts an app resource id over a status bar name, and needs the colon for notifications', () => {
+    const small = (attrs: Record<string, string>) =>
+      node({ class: 'android.widget.Button', clickable: 'true', bounds: '[0,0][20,20]', ...attrs });
+    expect(
+      rules(
+        screen(small({ accessibilityText: 'Battery settings', 'resource-id': 'org.demo:id/x' })),
+      ),
+    ).toEqual(['target-size-48dp:error']);
+    expect(rules(screen(small({ accessibilityText: 'Send notification' })))).toEqual([
+      'target-size-48dp:error',
+    ]);
+  });
+
+  it('keeps a control named like the LogBox badge when it carries an app resource id', () => {
+    const day = node({
+      class: 'android.widget.Button',
+      clickable: 'true',
+      accessibilityText: '1, January',
+      'resource-id': 'org.demo:id/day',
+      bounds: '[0,0][20,20]',
+    });
+    const report = analyze(screen(day), 'fixture');
+    expect(report.findings.map((f) => f.rule)).toEqual(['target-size-48dp']);
+    expect(report.jsErrors).toEqual([]);
+  });
+
   it('marks a capture with too little text as suspect', () => {
     const sparse = node({ class: 'android.widget.FrameLayout', bounds: '[0,0][1080,2400]' }, [
       node({ class: 'android.widget.TextView', text: 'Loading', bounds: big }),
@@ -207,6 +233,33 @@ describe('captureStats', () => {
     expect(captureStats(at('12:30', 'Home')).fingerprint).not.toBe(
       captureStats(at('12:30', 'Profile')).fingerprint,
     );
+  });
+
+  it('leaves out everything below a system UI node, named or not', () => {
+    const bar = node(
+      { class: 'android.widget.FrameLayout', 'resource-id': 'com.android.systemui:id/status_bar' },
+      Array.from({ length: 8 }, (_, i) =>
+        node({ class: 'android.widget.TextView', text: `Item ${i}` }),
+      ),
+    );
+    expect(captureStats(node({ class: 'android.widget.FrameLayout' }, [bar])).textNodes).toBe(0);
+  });
+
+  it('honours a MIN_TEXT_NODES of zero from the environment', () => {
+    const read = (value: string) =>
+      Bun.spawnSync(
+        [
+          process.execPath,
+          '-e',
+          `import('${import.meta.dir}/analyze.ts').then((m) => console.log(m.MIN_TEXT_NODES))`,
+        ],
+        { env: { ...process.env, MIN_TEXT_NODES: value } },
+      )
+        .stdout.toString()
+        .trim();
+    expect(read('0')).toBe('0');
+    expect(read('12')).toBe('12');
+    expect(read('many')).toBe('8');
   });
 
   it('ignores a clock that carries its time as a name rather than text', () => {
