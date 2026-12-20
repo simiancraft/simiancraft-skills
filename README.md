@@ -6,6 +6,10 @@
 
 Curated Claude Code skills and agents from [simiancraft](https://github.com/simiancraft). Most skill collections are grab bags. This one has a spine: it carries a change through its whole life. Plan it, structure it, run it and watch it behave, and prove it on the pull request. No stage advances on narrative. Every gate is something you observed: a screenshot that came back from the emulator, a logcat line, a byte count that got smaller, a plan file that deleted itself when the work shipped.
 
+![Three looping panels from one headless browser run: the fake camera feed showing the person fixture on a gray ground, the white-on-black segmentation mask the model returned for that frame, and the person composited over a rotating pink and yellow sunburst that replaced the background.](assets/receipt-camera-mask.gif)
+
+*This README's own receipt: one headless Chromium run in [`playwright-camera-mask-testing`](skills/playwright-camera-mask-testing/SKILL.md)'s person mode, with the shipped fixture as the camera and MediaPipe selfie segmentation masking every frame on a scratch page; captured frame by frame with [`playwright-gif-capture`](skills/playwright-gif-capture/SKILL.md), and shrunk per [`asset-optimization`](skills/asset-optimization/SKILL.md).*
+
 ## Install
 
 ```sh
