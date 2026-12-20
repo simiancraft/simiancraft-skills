@@ -58,6 +58,11 @@ It records only the deciding command in `gateRun`, with the exact command, full 
 exit code. A failing run is `unprovable`. Focused evidence comes in addition to that run, never
 instead of it. Like the coder, it never chases the base itself.
 
+The prover stages outside the lane. `runProve` makes a fresh directory under the run directory for
+each turn, names it in the prompt, and deletes it when the turn ends: receipts and their manifests
+on the way to the evidence branch, copies of CI logs, and captured output go there. An untracked
+path left in the lane reads to the review as work nobody committed, and dead-letters a proven card.
+
 ## How the driver checks the answer
 
 `lib/prove.ts` exports `runProve(ctx, issue, cwd, coded, brief)`. It runs the seat and returns its
