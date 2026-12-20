@@ -1,0 +1,36 @@
+Receipt: an append to the evidence branch made with the calls in references/evidence-locker.md, 'Writing to the locker', 'Every later artifact (append onto the tip)'.
+Command:
+  bash 00264-2026-12-20-locker-append.sh simiancraft/simiancraft-skills <directory holding the 26 files> 00264-2026-12-20
+Exit code of this run: 0. The files appended are the other 00264-2026-12-20- artifacts and their sidecars.
+
+blob    a2c54c567556abf2b1fba66bbe7915313335d73a  evidence/00264-2026-12-20-citation-check-control.json
+blob    616a1480889eda5afc5f880c583cfc29b36d1384  evidence/00264-2026-12-20-citation-check-control.json.json
+blob    1aa4b2e067087e98f5c15438e3fb11fe4d4a99b1  evidence/00264-2026-12-20-citation-check-control.txt
+blob    9e40c6cf108e51d947ad0de5432acff3b2f41a32  evidence/00264-2026-12-20-citation-check-control.txt.json
+blob    484e34af57b15de6425cf2821328a2abb4d0beec  evidence/00264-2026-12-20-citation-check.sh
+blob    76b22773b1bf4d243235a601d89be7d91deb9d6c  evidence/00264-2026-12-20-citation-check.sh.json
+blob    22d58b58da12b1e5a899d38e84f4dd2c176563f4  evidence/00264-2026-12-20-citation-check.txt
+blob    736f9e598368e7e99769dbd98039bf271dc384eb  evidence/00264-2026-12-20-citation-check.txt.json
+blob    71a540165d3776d3fd9082889f099c15a7442aef  evidence/00264-2026-12-20-citations.json
+blob    f1b84f93d3e1bb04063056c78801a5136479b660  evidence/00264-2026-12-20-citations.json.json
+blob    e4bcd5a07a84abae76b752fa8ea887d0d8626876  evidence/00264-2026-12-20-review-prompt-test.txt
+blob    f30764621f5884f5b937e909816f5d7bf4c0dacc  evidence/00264-2026-12-20-review-prompt-test.txt.json
+blob    b162b53518536cd582122801a9685c25bf5cbd88  evidence/00264-2026-12-20-review-tally.txt
+blob    0f9959f829e4adfbd280710a3141e2e74d6f4538  evidence/00264-2026-12-20-review-tally.txt.json
+blob    f8b6358e16df13b6abd9fab34909e721e0201c2a  evidence/00264-2026-12-20-structure-check.sh
+blob    042aeb0d6fecfc8118e07194ca09aa6674988cb2  evidence/00264-2026-12-20-structure-check.sh.json
+blob    5fbc637ec6fff39aeb966a124a92fada4dc6f638  evidence/00264-2026-12-20-structure-check.txt
+blob    23c07bbf2c504bee080f08cb6186dc45369d7ff3  evidence/00264-2026-12-20-structure-check.txt.json
+blob    1a5a90fecdec333e7bc72e281a4f7817bc9d6fa0  evidence/00264-2026-12-20-sync-check.sh
+blob    ca0a1ef850a6679d086e9cbdd5c680911caf1f0d  evidence/00264-2026-12-20-sync-check.sh.json
+blob    68cbf586d65ac36a63c716e1ee964a0557578ea1  evidence/00264-2026-12-20-sync-check.txt
+blob    171ec7ba439ac76a21bb055929c8dc83369bcbc8  evidence/00264-2026-12-20-sync-check.txt.json
+blob    bce5e9cdfb965855babcc09fbbad21bdffc8bfd4  evidence/00264-2026-12-20-url-form-spot-check.sh
+blob    3a293822648dbe1f8f622432032e5533f0908cd2  evidence/00264-2026-12-20-url-form-spot-check.sh.json
+blob    510f44ae8227cff9c3fc9c03914ca64ceacb0ded  evidence/00264-2026-12-20-url-form-spot-check.txt
+blob    f0c11ff2cc5d3f871c9bf6ab1eb9ead86198c003  evidence/00264-2026-12-20-url-form-spot-check.txt.json
+tip     79c20007cfc8fc89b0221b2ea2b8cc2a6d46b1de (attempt 1)
+base    7a170fd95aaa8aeba5cefb1a9ec7904ec848b942
+tree    100f22ea50f5c7e8bf509b930740394b9f974dc8
+commit  87009f36b1140aa7f02563a80ab6cbb091c51957
+ref     refs/heads/__evidence_locker__ -> 87009f36b1140aa7f02563a80ab6cbb091c51957 (force=false)
