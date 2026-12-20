@@ -9,13 +9,13 @@
  * against two configurations without sharing a queue, a seat, or a run directory.
  */
 
-import { existsSync, mkdirSync, rmSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { confirmClose, validateConfirmation } from '../../appraise-github-issues/lib/appraise.ts';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
 import { type ProveBrief, runProve } from '../../prove-github-issue/lib/prove.ts';
 import { claim, keepClaimed, LeaseLostError, leaseLost, liveGate, trackerIo } from '../../carve-github-issue/lib/claims.ts';
-import { children, killAgent, killAgentsOn, readResult, renderPrompt, runAgent, SETSID } from './agent.ts';
+import { children, freshScratch, killAgent, killAgentsOn, readResult, renderPrompt, runAgent, SETSID } from './agent.ts';
 import type { Blocker } from './blockers.ts';
 import { type Context, pipelineSeat } from './context.ts';
 import { CONFIRMATION_FILE } from './control-files.ts';
@@ -23,7 +23,7 @@ import { assertDistinctMakers, type Seat, seatLabel, seatMaker } from './engines
 import { followBase } from './follow-base.ts';
 import { attemptCount, ceilingFor, closeIssue, type DlqPhase, ensureLabel, parkIssue, recordAttempt, recordCodedBy, recordReview, reviewCount, sendToDlq } from './labels.ts';
 import { clearSizeLabels, weighHold } from './panel.ts';
-import { dirtyPaths, inFlight, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeFor } from './lane.ts';
+import { dirtyPaths, inFlight, keepUnfetchedTip, releaseBranch, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeFor } from './lane.ts';
 import { finishDespiteStop, isFinishing, isStopping, mutate, RunStopping, sh, stoppableSleep, yieldToStop } from './shell.ts';
 import { boundaryWaived } from './land.ts';
 import { behindBase, behindBeyondNoise, fetchBase, MAX_BASE_REFRESHES, matchesPath, staleAgainstBase } from './staleness.ts';
@@ -306,7 +306,7 @@ export function placeWork(ctx: Context, issue: Issue, cwd: string, say: (message
     const pushed = unannouncedBranch(ctx, cwd, issue.number);
     if (!pushed) return first;
     say(`${pushed} holds pushed work for this issue that was never announced; a coder continues it`);
-    switchLane(ctx, cwd, pushed);
+    switchLane(ctx, cwd, issue.number, pushed);
     return { kind: 'code', brief: { kind: 'continue', branch: pushed, text: 'Nothing was announced for it: the coder that pushed it stopped before it said the change was finished.' } };
   }
   const remoteHead = remoteBranchHead(ctx, cwd, step.branch);
@@ -319,7 +319,7 @@ export function placeWork(ctx: Context, issue: Issue, cwd: string, say: (message
     say(`the announced commit ${step.sha.slice(0, 12)} is already in ${ctx.project.baseBranch}; starting from the base`);
     return first;
   }
-  switchLane(ctx, cwd, step.branch);
+  switchLane(ctx, cwd, issue.number, step.branch);
   if (step.kind === 'unproved') return { kind: 'code', brief: { kind: 'unproved', branch: step.branch, text: step.brief } };
   if (remoteHead !== step.sha) {
     return { kind: 'code', brief: { kind: 'continue', branch: step.branch, text: `It was announced coded at ${step.sha}, and has moved to ${remoteHead} since.` } };
@@ -328,9 +328,12 @@ export function placeWork(ctx: Context, issue: Issue, cwd: string, say: (message
 }
 
 /** Checks the lane out on a branch at its remote head. */
-function switchLane(ctx: Context, cwd: string, branch: string): void {
-  sh(ctx, ['git', 'fetch', ctx.project.remote, `+refs/heads/${branch}:refs/remotes/${ctx.project.remote}/${branch}`], cwd);
-  sh(ctx, ['git', 'checkout', '-B', branch, `${ctx.project.remote}/${branch}`], cwd);
+function switchLane(ctx: Context, cwd: string, issue: number, branch: string): void {
+  const target = `${ctx.project.remote}/${branch}`;
+  sh(ctx, ['git', 'fetch', ctx.project.remote, `+refs/heads/${branch}:refs/remotes/${target}`], cwd);
+  keepUnfetchedTip(ctx, issue, branch, target);
+  releaseBranch(ctx, issue, branch, cwd);
+  sh(ctx, ['git', 'checkout', '-B', branch, target], cwd);
 }
 
 /**
@@ -368,15 +371,13 @@ async function seamCatchUp(ctx: Context, issue: Issue, cwd: string, say: (messag
 }
 
 /** Another maker's model on a worker's close: the appraiser's confirmer for a close, its own prompt for a spike's answer. */
-async function confirmWorkerClose(ctx: Context, issue: Issue, result: WorkerResult, say: (message: string) => void): Promise<{ agree: boolean; reason: string } | null> {
+export async function confirmWorkerClose(ctx: Context, issue: Issue, result: WorkerResult, say: (message: string) => void): Promise<{ agree: boolean; reason: string } | null> {
   const confirmer = ctx.seats.confirmer ?? pipelineSeat(ctx, 'reviewer');
   move(ctx, issue, 'A3', `another maker's model re-checks the worker's ${result.verdict}`);
   if (result.verdict !== 'answered') {
     return confirmClose(ctx, issue, { verdict: result.verdict as 'already-fixed' | 'obsolete', reason: result.reason, closeComment: result.closeComment }, confirmer, say);
   }
-  const cwd = join(ctx.runDir, `confirm-${issue.number}-${process.pid}`);
-  rmSync(cwd, { recursive: true, force: true });
-  mkdirSync(cwd, { recursive: true });
+  const cwd = freshScratch(ctx, `confirm-${issue.number}`);
   const prompt = renderPrompt(ctx, 'confirm-answer.md', { ISSUE: String(issue.number), TITLE: issue.title, WORKER_REASON: result.reason, ANSWER: result.answer ?? '' });
   const run = await runAgent(ctx, 'confirmer', issue.number, cwd, confirmer, prompt);
   holdLease(ctx, issue.number, 'settle the confirmer');
