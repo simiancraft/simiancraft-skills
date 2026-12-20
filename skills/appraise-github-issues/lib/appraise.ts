@@ -572,9 +572,9 @@ export async function appraiseIssue(
   }
   const base = readBase(ctx, say);
 
-  const scratch = { cwd: freshScratch(ctx, `appraise-${issue.number}`), keep: false };
+  const cwd = freshScratch(ctx, `appraise-${issue.number}`);
   try {
-    return await appraiseIn(scratch, ctx, issue, options, {
+    return await appraiseIn(cwd, ctx, issue, options, {
       say,
       cap,
       confirmer,
@@ -583,18 +583,17 @@ export async function appraiseIssue(
       base,
     });
   } finally {
-    if (!scratch.keep) rmSync(scratch.cwd, { recursive: true, force: true });
+    rmSync(cwd, { recursive: true, force: true });
   }
 }
 
 /**
  * The appraiser's turn and everything applied from it, in the scratch directory `appraiseIssue`
- * made for this call. The returns below still remove it themselves; the caller's `finally` is what
- * covers a throw, and `keep` is how the one return that leaves an unusable answer to be read
- * tells it so.
+ * made for this call. Some returns below still remove it themselves; the caller's `finally` removes
+ * it however this ends, a throw and an unusable answer included.
  */
 async function appraiseIn(
-  scratch: { cwd: string; keep: boolean },
+  cwd: string,
   ctx: Context,
   issue: Issue,
   options: Parameters<typeof appraiseIssue>[2],
@@ -608,7 +607,6 @@ async function appraiseIn(
   },
 ): Promise<AppraisalOutcome> {
   const { say, cap, confirmer, io, before, base } = read;
-  const { cwd } = scratch;
 
   const prompt = renderPrompt(ctx, 'appraise.md', {
     ISSUE: String(issue.number),
@@ -634,8 +632,7 @@ async function appraiseIn(
   }
   const checked = validateAppraisal(readResult<unknown>(cwd, APPRAISAL_FILE), issue.number);
   if (!checked.ok) {
-    say(`appraiser's answer is unusable (${checked.why}); scratch kept at ${cwd}`);
-    scratch.keep = true;
+    say(`appraiser's answer is unusable (${checked.why})`);
     return countFailedAppraisal(
       ctx,
       issue,

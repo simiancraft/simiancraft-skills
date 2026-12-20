@@ -2289,7 +2289,7 @@ describe("a seat's scratch directory", () => {
     }
   });
 
-  test('is made fresh for every appraiser turn, removed however the turn ends, and kept only for an unusable answer', async () => {
+  test('is made fresh for every appraiser turn, and removed however the turn ends, an unusable answer included', async () => {
     const theirs = plantSentinel(runs(), 'appraise-31');
     const issue = {
       number: 31,
@@ -2321,31 +2321,24 @@ describe("a seat's scratch directory", () => {
       () => expect(appraise(valid)).rejects.toThrow('engine unavailable'),
       unavailable,
     );
-    const removed = [...settled, ...crashed, ...thrown];
-    expect(removed).toHaveLength(4);
-    expect(scratchUse(removed)).toEqual({
+    // An answer nobody can use is a failed appraisal like any other, and leaves nothing behind.
+    const unusable = async () => {
+      outcomes.push((await appraise({})).verdict);
+    };
+    const invalid = [...(await recordTurns(unusable)), ...(await recordTurns(unusable))];
+    expect(outcomes).toEqual(['valid', 'valid', 'failed', 'failed', 'failed']);
+    expect(invalid).toHaveLength(2);
+
+    const turns = [...settled, ...crashed, ...thrown, ...invalid];
+    expect(turns).toHaveLength(6);
+    expect(scratchUse(turns)).toEqual({
       distinct: true,
       parents: [runs()],
       names: ['appraise-31'],
       left: [],
     });
 
-    // An answer nobody can use is kept to be read, in the directory this call made and no other.
-    const kept = await recordTurns(() => appraise({}));
-    try {
-      expect(kept).toHaveLength(1);
-      expect(scratchUse(kept)).toEqual({
-        distinct: true,
-        parents: [runs()],
-        names: ['appraise-31'],
-        left: kept,
-      });
-      expect(removed).not.toContain(kept[0]);
-    } finally {
-      for (const dir of kept) rmSync(dir, { recursive: true, force: true });
-    }
-
-    expect([...removed, ...kept]).not.toContain(theirs.dir);
+    expect(turns).not.toContain(theirs.dir);
     expect(theirs.intact()).toBe(true);
   });
 });
