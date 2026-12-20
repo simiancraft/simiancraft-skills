@@ -426,7 +426,7 @@ export async function runAgentOnce(
     logPath,
     `${new Date().toISOString()} ${role} on #${issue} via ${seatLabel(seat)}\n`,
   );
-  const [output, errors] = await Promise.all([
+  const [output] = await Promise.all([
     pump(proc.stdout, logPath),
     pump(proc.stderr, logPath, 'stderr: '),
   ]);

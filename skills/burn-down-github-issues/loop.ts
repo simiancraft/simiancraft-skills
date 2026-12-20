@@ -949,7 +949,6 @@ async function reconcileMergedPullRequests(all: Issue[]): Promise<void> {
     return;
   }
   const open = new Map(all.map((issue) => [issue.number, issue]));
-  const io = trackerIo(ctx);
   for (const pr of merged) {
     // Only a closing keyword counts: a merged pull request that mentions an issue did not
     // necessarily resolve it, and closing a trunk or a held leaf by reconciliation is a wrong close.
@@ -1236,7 +1235,6 @@ async function resumePull({
 function selectResumable(
   placement: Placement,
 ): Array<{ issue: Issue; pull: { number: number; branch: string } }> {
-  const io = trackerIo(ctx);
   const out: Array<{ issue: Issue; pull: { number: number; branch: string } }> = [];
   for (const { lane, issue, pull } of placement.values()) {
     if ((lane !== 'E1' && lane !== 'D3') || !pull) continue;
@@ -1312,7 +1310,6 @@ function selectCandidates(
   placement: Placement,
   { quiet = false }: { quiet?: boolean } = {},
 ): Issue[] {
-  const io = trackerIo(ctx);
   const orderIn = new Map<number, Map<number, number>>();
   const exclude = (issue: Issue, rule: string): false => {
     if (!quiet) log(`  #${issue.number} not selected: ${rule}`);

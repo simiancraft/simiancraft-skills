@@ -1309,7 +1309,8 @@ export function serializePullMaster<T>(
   // meanwhile; each says once whom it is waiting behind, on the console and on its card.
   // A place in the line is taken at once, not when the turn comes, so two lanes that join in the
   // same tick still see each other.
-  const line = (ctx.landingLine ??= []);
+  ctx.landingLine ??= [];
+  const line = ctx.landingLine;
   const holder = line[0];
   line.push(issue.number);
   if (holder !== undefined) {

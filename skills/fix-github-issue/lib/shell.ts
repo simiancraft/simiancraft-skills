@@ -27,6 +27,7 @@ export function teeConsole(file: string): void {
     return;
   }
   const plain = (args: unknown[]) =>
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: matches the ANSI colour escapes this file prints.
     `${args.map(String).join(' ')}\n`.replace(/\x1b\[[0-9;]*m/g, '');
   // A full disk or a vanished file must not turn logging into a driver crash after a GitHub
   // write: the first failure disables the tee and the console keeps working.

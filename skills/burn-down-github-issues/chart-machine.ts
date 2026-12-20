@@ -28,7 +28,6 @@ const COLORS: Record<string, string> = {
   PURPLE: '#d8b9ff',
 };
 
-const phaseOf = (path: string): string | undefined => path.split('.')[1];
 const lines: string[] = [];
 lines.push('digraph burndown {');
 lines.push(

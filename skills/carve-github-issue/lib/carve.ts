@@ -482,7 +482,7 @@ export function validateCarving(
       const cuts = raw.cuts as unknown[];
       if (!Number.isInteger(raw.chosen) || !cuts[raw.chosen as number])
         faults.push('chosen must index a cut');
-      cuts.forEach((cut, i) =>
+      cuts.forEach((cut, i) => {
         validateCut(cut, faults, `cuts[${i}]`, {
           ceiling: options.knobs.ceiling,
           scale: options.scale,
@@ -490,8 +490,8 @@ export function validateCarving(
           tree: options.tree,
           criteriaIds,
           chosen: i === raw.chosen,
-        }),
-      );
+        });
+      });
       const chosen = cuts[raw.chosen as number] as
         | {
             pieces?: Array<{ criteria?: string[]; role?: string }>;

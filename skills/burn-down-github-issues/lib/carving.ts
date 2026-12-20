@@ -236,7 +236,7 @@ export class Carving {
   }
 
   private async revisitOnce(number: number, why: string): Promise<void> {
-    const { ctx, knobs, mark, log } = this.deps;
+    const { ctx, log } = this.deps;
     const io = trackerIo(ctx);
     const tree = readTree(ctx, number, io);
     const facts = JSON.stringify(fingerprint(tree, ctx.botLogin));

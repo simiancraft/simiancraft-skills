@@ -390,9 +390,9 @@ export function renderReceipt(outcomes: QuestionOutcome[], marker: string): stri
     lines.push('**Still open:**', '');
     for (const o of open) {
       lines.push(`- **${o.question.id}.** ${o.question.text} _(${o.why})_`);
-      o.positions.forEach((p, i) =>
-        lines.push(`  - (${LETTERS[i]}) ${p.text} (${reviewers(p.reviewers)})`),
-      );
+      o.positions.forEach((p, i) => {
+        lines.push(`  - (${LETTERS[i]}) ${p.text} (${reviewers(p.reviewers)})`);
+      });
       for (const owner of o.owners) {
         lines.push(
           `  - Needs from a person: ${owner.missingFact}${owner.offeredDefault ? `; offered default: ${owner.offeredDefault}` : ''} (reviewer ${owner.reviewer})`,

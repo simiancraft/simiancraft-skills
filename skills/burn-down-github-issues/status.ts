@@ -52,10 +52,13 @@ function lineText(now = new Date()): string {
 
 /** One line of display text: whatever it was, coerced to a string with control characters removed. */
 function oneLine(value: unknown): string {
-  return String(value ?? '')
-    .replace(/[\x00-\x1f\x7f]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return (
+    String(value ?? '')
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping control characters is the point.
+      .replace(/[\x00-\x1f\x7f]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
 }
 
 function cardText(issue: number, card: Card, now = new Date()): string {
