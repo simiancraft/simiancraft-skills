@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md",
+    "skills/android-emulator-harness/SKILL.md"
+  ],
+  "capture_commit": "4d8aee6b8d0026115e20b904a968a61cbdab8a90",
+  "capture_method": "bash 00281-2026-12-20-proxy-probe.sh 4d8aee6b8d0026115e20b904a968a61cbdab8a90 5594 46231",
+  "content_hash": "sha256:02d064bbbfdeed5f16814fa22dac1433f25e6dbea8596be4e050d60ad6d26af0"
+}
