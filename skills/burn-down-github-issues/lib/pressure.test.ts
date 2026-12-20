@@ -776,6 +776,111 @@ describe('runtime moves and settlement', () => {
     expect(reproofs).toEqual([true]);
     expect(result.outcome).toBe('merged');
   });
+  describe('a reproof brief tells the prover what its template does: change no code', () => {
+    type Brief = { confidence: string; blocking: string[] };
+    const changesNoCode = (brief: Brief) => {
+      expect(brief.blocking).toHaveLength(1);
+      const text = brief.blocking[0] ?? '';
+      expect(text).toContain('Re-run the checks on the current head, confirm the fix still holds');
+      expect(text).toContain(
+        'Change no code: if the head needs a change, answer `unprovable` and say what failed, so the work goes back to a coder.',
+      );
+      expect(text).not.toMatch(/change code only/i);
+    };
+
+    it('when the base moved into what the proof covers', async () => {
+      const ctx = context(new FakeTracker(bot));
+      ctx.knobs.maxReviewRounds = 3;
+      const briefs: Brief[] = [];
+      let landings = 0;
+      const api = loadFunctions(pipeline, ['reviewAndLand', 'provedBeneath'], {
+        reviewCount: () => 0,
+        sh: () => 'h',
+        catchUp: () => null,
+        move: noop,
+        mutate: noop,
+        MAX_BASE_REFRESHES: 3,
+        review: async () => ({ review: { decision: 'merge', blocking: [] }, reviewedSha: 'h' }),
+        serializePullMaster: (
+          _ctx: unknown,
+          _issue: unknown,
+          _say: unknown,
+          action: () => unknown,
+        ) => action(),
+        land: async () =>
+          landings++ === 0
+            ? { reproof: { before: 'a', after: 'b', overlap: ['src/x.ts'], netChangeIntact: true } }
+            : 'merged',
+        runWorker: async (
+          _c: unknown,
+          _i: unknown,
+          _cwd: unknown,
+          _max: unknown,
+          feedback: Brief,
+        ) => {
+          briefs.push(feedback);
+          return { verdict: 'fixed', pr: 7, reason: 'proof reacquired' };
+        },
+        settleTerminalVerdict: async () => null,
+      });
+      await api.reviewAndLand(ctx, { number: 1, labels: [] }, '/fake', { pr: 7 }, 2, noop);
+      expect(briefs.map((brief) => brief.confidence)).toEqual(['freshness']);
+      expect(briefs[0]?.blocking[0]).toContain('or invalidate everything: src/x.ts. ');
+      changesNoCode(briefs[0] as Brief);
+    });
+
+    for (const landing of [false, true])
+      it(`when a pull request nobody objected to is ${landing ? 'cleared to land' : 'resumed'}`, async () => {
+        const briefs: Brief[] = [];
+        const api = loadFunctions(pipeline, ['redriveIssue'], {
+          DEFAULT_MAX_POINTS: 2,
+          ceilingFor: (_l: unknown, _p: unknown, c: number) => c,
+          labelPoints: () => null,
+          assertDistinctMakers: noop,
+          trackerIo: noop,
+          liveGate: () => ({ ok: true }),
+          claim: async () => ({ release: noop }),
+          keepClaimed: () => noop,
+          worktreeAtPullRequest: () => '/fake',
+          inFlight: new Map(),
+          isDraft: () => true,
+          sh: () => 'h',
+          catchUp: () => null,
+          runWorker: async (
+            _c: unknown,
+            _i: unknown,
+            _cwd: unknown,
+            _max: unknown,
+            feedback: Brief,
+          ) => {
+            briefs.push(feedback);
+            return { verdict: 'failed', reason: 'stop after recording the brief' };
+          },
+          countFailure: () => ({ outcome: 'dlq' }),
+          removeWorktree: noop,
+        });
+        await api.redriveIssue(
+          context(new FakeTracker(bot)),
+          { number: 1, title: 'issue' },
+          { number: 7, branch: 'fix-1' },
+          null,
+          { landing },
+        );
+        expect(briefs.map((brief) => brief.confidence)).toEqual(['resume']);
+        changesNoCode(briefs[0] as Brief);
+      });
+
+    it('and names a verdict that template offers', () => {
+      const template = readFileSync(
+        new URL('../../prove-github-issue/prompts/prove.md', import.meta.url),
+        'utf8',
+      );
+      expect(template.replace(/\s+/g, ' ')).toContain(
+        'You did not write this change, and you do not change it',
+      );
+      expect(template).toContain('"verdict": "proved | unprovable | ');
+    });
+  });
   describe('the proved head a reviewer is given after a clean catch-up', () => {
     const clean = (before: string, after: string) => ({
       before,
