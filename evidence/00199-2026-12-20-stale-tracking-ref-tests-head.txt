@@ -1,0 +1,19 @@
+# head 09c55e50aaf5f0f4bb6f85669ea0af50c9ca5307 (lane.ts blob ba7189aee71250191bea854f887b8fdcf0ba2af2, work-lanes.test.ts blob 95fcbed1cd931c0b36caf14a91cf31debf132569)
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "stale remote-tracking ref still names"
+bun test v1.4.4 (38afee6c8)
+
+ 5 pass
+ 98 filtered out
+ 0 fail
+ 31 expect() calls
+Ran 5 tests across 1 file. [389.00ms]
+[exit 0]
+
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts
+bun test v1.4.4 (38afee6c8)
+
+ 103 pass
+ 0 fail
+ 314 expect() calls
+Ran 103 tests across 1 file. [3.61s]
+[exit 0]

@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["cli", "git", "test"],
+  "covered_paths": ["skills/fix-github-issue/lib/lane.ts", "skills/fix-github-issue/lib/pipeline.ts", "skills/fix-github-issue/lib/work-lanes.test.ts"],
+  "capture_commit": "09c55e50aaf5f0f4bb6f85669ea0af50c9ca5307",
+  "capture_method": "bun test skills/fix-github-issue/lib/work-lanes.test.ts -t 'stale remote-tracking ref still names', then the whole file, at 09c55e5",
+  "content_hash": "sha256:9fbbd792a4fc682a07ddfcd3449f1e11a52a4e671b5c37482b27e15652edfac1"
+}

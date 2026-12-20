@@ -1,0 +1,81 @@
+# lane.ts at base 692c78fc9a0a914c9089f4d2c31689e3507f522b (blob 82f978df577e4e91eeb06bc05f1b1613a8be17d6), work-lanes.test.ts at head 09c55e50aaf5f0f4bb6f85669ea0af50c9ca5307 (blob 95fcbed1cd931c0b36caf14a91cf31debf132569)
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "stale remote-tracking ref still names"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+1263 |       301,
+1264 |       'fix/x-301',
+1265 |     );
+1266 |     expect(git(out, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/x-301');
+1267 |     expect(git(out, 'rev-parse', 'HEAD')).toBe(git(repo, 'rev-parse', 'origin/fix/x-301'));
+1268 |     expect(holdersAfterPrune(sha)).toEqual([rescued(301, sha)]);
+                                          ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "refs/loop/rescued/issue-301/c31e2ff07da0",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<base-checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1268:36)
+(fail) a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a redrive replaces the lane, and outlives the prune [84.11ms]
+1273 |     const dir = lane(302);
+1274 |     const sha = staleTip(dir, 'gone-302');
+1275 |     resetLane(context(new FakeTracker(BOT, [fakeIssue(302)]), 'unused'), 302, dir);
+1276 |     expect(git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('HEAD');
+1277 |     expect(git(dir, 'rev-parse', 'HEAD')).toBe(git(repo, 'rev-parse', 'origin/main'));
+1278 |     expect(holdersAfterPrune(sha)).toEqual([rescued(302, sha)]);
+                                          ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "refs/loop/rescued/issue-302/a4b7db8d36c1",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<base-checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1278:36)
+(fail) a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a retry resets the lane, and outlives the prune [54.40ms]
+1246 |           stderr: Buffer.from('fatal: update_ref failed'),
+1247 |         };
+1248 |       return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+1249 |     }) as typeof Bun.spawnSync);
+1250 |     try {
+1251 |       run();
+             ^
+error: expect(received).toThrow(expected)
+
+Expected substring: "update_ref failed"
+
+Received function did not throw
+Received value: "<tmp>/repo/wt/issue-303"
+
+      at withRescueRefused (<base-checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1251:7)
+      at <anonymous> (<base-checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1286:5)
+(fail) a detached commit only a stale remote-tracking ref still names > stops the redrive, leaving the lane on the commit, when the rescue ref cannot be written [74.27ms]
+1303 |     const sha = staleTip(dir, 'gone-304');
+1304 |     const lines: string[] = [];
+1305 |     const ctx = context(new FakeTracker(BOT, [fakeIssue(304)]), 'unused');
+1306 |     ctx.log = (line: string) => lines.push(line);
+1307 |     withRescueRefused(() => resetLane(ctx, 304, dir));
+1308 |     expect(lines.join('\n')).toContain('could not reset the lane');
+                                    ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "could not reset the lane"
+Received: ""
+
+      at <anonymous> (<base-checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1308:30)
+(fail) a detached commit only a stale remote-tracking ref still names > leaves the lane unreset, on the commit, when the rescue ref cannot be written [47.08ms]
+
+ 1 pass
+ 98 filtered out
+ 4 fail
+ 22 expect() calls
+Ran 5 tests across 1 file. [373.00ms]
+[exit 1]

@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["cli", "git", "test"],
+  "covered_paths": ["skills/fix-github-issue/lib/lane.ts", "skills/fix-github-issue/lib/pipeline.ts", "skills/fix-github-issue/lib/work-lanes.test.ts"],
+  "capture_commit": "09c55e50aaf5f0f4bb6f85669ea0af50c9ca5307",
+  "capture_method": "hand-written script; run as: bun <this file> <checkout>; git 2.53.0, bun 1.4.4",
+  "content_hash": "sha256:7290a2b11e0cc55f126d3b2d9101db299c12897395af4a850b9d54a56d84c744"
+}

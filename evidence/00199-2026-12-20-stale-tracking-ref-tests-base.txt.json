@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["cli", "git", "test"],
+  "covered_paths": ["skills/fix-github-issue/lib/lane.ts", "skills/fix-github-issue/lib/pipeline.ts", "skills/fix-github-issue/lib/work-lanes.test.ts"],
+  "capture_commit": "692c78fc9a0a914c9089f4d2c31689e3507f522b",
+  "capture_method": "the same filtered bun test with lane.ts at 692c78f and work-lanes.test.ts at 09c55e5",
+  "content_hash": "sha256:59f94c310446d18e8b795edad55e61391c6de333b4651b43d78eb240e4ea44f7"
+}
