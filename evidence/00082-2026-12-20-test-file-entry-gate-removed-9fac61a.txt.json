@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "9fac61ad235fb3aa44f177cf4237c9aa57138ff8",
+  "capture_method": "capture commit with the line 'await yieldToStop(`land PR #${pr}`);' deleted from land; bun test skills/burn-down-github-issues/lib/pressure.test.ts; pass lines left out",
+  "content_hash": "sha256:209a3bb7ce70f3ab2a5ec8d89db5db57578a45980b0a0ba145c76dbe44dc2760"
+}

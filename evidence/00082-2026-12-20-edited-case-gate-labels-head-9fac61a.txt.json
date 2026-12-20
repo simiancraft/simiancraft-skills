@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "9fac61ad235fb3aa44f177cf4237c9aa57138ff8",
+  "capture_method": "capture commit with the one console.log line shown in the transcript's diff added to skills/burn-down-github-issues/lib/pressure.test.ts; bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'a conflict stop unwinds'",
+  "content_hash": "sha256:ca1327af3158adfad45e201a61e240d72e7f1b84b3f419a0663f9934c11783f4"
+}

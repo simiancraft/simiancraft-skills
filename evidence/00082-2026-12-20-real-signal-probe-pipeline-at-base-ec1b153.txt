@@ -1,0 +1,107 @@
+# A real SIGINT during a synchronous read, at 9fac61a with skills/fix-github-issue/lib/pipeline.ts put back to main at ec1b153 (git checkout ec1b153 -- skills/fix-github-issue/lib/pipeline.ts)
+(the probe source is evidence/00082-2026-12-20-real-signal-probe.ts, sha256 319a08f1db6ca524e3a0e9fa1294de43a2a635645783a6ace072b3e7ab8b8827)
+
+$ bun 00082-2026-12-20-real-signal-probe.ts <checkout>
+checkout HEAD: 9fac61ad235fb3aa44f177cf4237c9aa57138ff8
+checkout status: M  skills/fix-github-issue/lib/pipeline.ts
+bun 1.4.4
+
+=== rejection: control, no signal
+  READING before land is called
+  READ RETURNED isStopping=false
+  ACT draft flip
+  OUTCOME returned "revise"
+  exit code 0
+
+=== rejection: SIGINT during the read
+  READING before land is called
+  READ RETURNED isStopping=false
+  ACT draft flip
+  OUTCOME returned "revise"
+  HANDLER received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+  exit code 130
+  => acts on the pull request after the signalled read: draft flip
+
+=== rejection that conflicts: control, no signal
+  READING before land is called
+  READ RETURNED isStopping=false
+  ACT draft flip
+  ACT ready flip
+  OUTCOME returned {"dlq":"the branch conflicts with main"}
+  exit code 0
+
+=== rejection that conflicts: SIGINT during the read
+  READING before land is called
+  READ RETURNED isStopping=false
+  ACT draft flip
+  ACT ready flip
+  OUTCOME returned {"dlq":"the branch conflicts with main"}
+  HANDLER received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+  exit code 130
+  => acts on the pull request after the signalled read: draft flip, ready flip
+
+=== rejection on the last round: control, no signal
+  READING before land is called
+  READ RETURNED isStopping=false
+  OUTCOME returned "revise"
+  exit code 0
+
+=== rejection on the last round: SIGINT during the read
+  READING before land is called
+  READ RETURNED isStopping=false
+  OUTCOME returned "revise"
+  HANDLER received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+  exit code 130
+  => acts on the pull request after the signalled read: none
+
+=== past the merge boundary: control, no signal
+  READING effectiveTouches
+  READ RETURNED isStopping=false
+  ACT park
+  OUTCOME returned {"park":"autoMerge is never and the change touches code"}
+  exit code 0
+
+=== past the merge boundary: SIGINT during the read
+  READING effectiveTouches
+  READ RETURNED isStopping=false
+  ACT park
+  OUTCOME returned {"park":"autoMerge is never and the change touches code"}
+  HANDLER received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+  exit code 130
+  => acts on the pull request after the signalled read: park
+
+=== waived past the boundary: control, no signal
+  READING effectiveTouches
+  READ RETURNED isStopping=false
+  ACT waiver note
+  OUTCOME returned "stale"
+  exit code 0
+
+=== waived past the boundary: SIGINT during the read
+  READING effectiveTouches
+  READ RETURNED isStopping=false
+  ACT waiver note
+  OUTCOME returned "stale"
+  HANDLER received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+  exit code 130
+  => acts on the pull request after the signalled read: waiver note
+
+=== merge with a smoke command: control, no signal
+  READING fetchBase
+  READ RETURNED isStopping=false
+  ACT smoke command
+  ACT merge
+  OUTCOME returned "merged"
+  exit code 0
+
+=== merge with a smoke command: SIGINT during the read
+  READING fetchBase
+  READ RETURNED isStopping=false
+  ACT smoke command
+  HANDLER received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+  OUTCOME threw RunStopping: the run is stopping; not begun: merge PR #7
+  exit code 130
+  => acts on the pull request after the signalled read: smoke command
+
+scenarios in which an act followed a signalled read, or no signal could be sent: 5
+exit code 1

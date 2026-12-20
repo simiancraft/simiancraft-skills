@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/fix-github-issue/lib/stale-stop.fixture.ts"
+  ],
+  "capture_commit": "9fac61ad235fb3aa44f177cf4237c9aa57138ff8",
+  "capture_method": "capture commit with the two console.log lines shown in the transcript's diff added to skills/burn-down-github-issues/lib/pressure.test.ts; bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'land hears'",
+  "content_hash": "sha256:95f818f7b463fb3675e21102919e731c9096e0c5ab9c32d48ab693a5edffa5fd"
+}

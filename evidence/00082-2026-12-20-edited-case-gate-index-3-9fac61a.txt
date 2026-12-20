@@ -1,0 +1,33 @@
+# 9fac61a with the edited case throwing at stop gate 3 where the head has 4
+checkout HEAD: 9fac61ad235fb3aa44f177cf4237c9aa57138ff8
+checkout status:  M skills/burn-down-github-issues/lib/pressure.test.ts
+bun 1.4.4
+(the absolute path of the checkout is written as <checkout>)
+
+$ git diff HEAD
+diff --git a/skills/burn-down-github-issues/lib/pressure.test.ts b/skills/burn-down-github-issues/lib/pressure.test.ts
+index 6c09ed1..ecac008 100644
+--- a/skills/burn-down-github-issues/lib/pressure.test.ts
++++ b/skills/burn-down-github-issues/lib/pressure.test.ts
+@@ -2488,7 +2488,7 @@ describe('catch-up stop boundaries', () => {
+       updateFromBase: () => false,
+       // Gate 1 is land's own, on entry; the conflict's is the catch-up's third.
+       yieldToStop: async () => {
+-        if (++gates === 4) throw new RunStopping('stop');
++        if (++gates === 3) throw new RunStopping('stop');
+       },
+       mutate: (_ctx: unknown, _why: string, argv: string[]) =>
+         acts.push(argv.includes('--undo') ? 'draft' : 'ready'),
+
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'a conflict stop unwinds'
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+(pass) catch-up stop boundaries > a conflict stop unwinds a rejected landing before the ready flip [2.17ms]
+
+ 1 pass
+ 141 filtered out
+ 0 fail
+ 2 expect() calls
+Ran 1 test across 1 file. [21.00ms]
+exit code 0

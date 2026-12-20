@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/stop.ts",
+    "skills/fix-github-issue/lib/land.ts",
+    "test/source-shape.ts"
+  ],
+  "capture_commit": "9fac61ad235fb3aa44f177cf4237c9aa57138ff8",
+  "capture_method": "capture commit with git checkout ec1b15364ad1624a786cad48689bcdd24aa0f8df -- skills/fix-github-issue/lib/pipeline.ts; bun 00082-2026-12-20-real-signal-probe.ts <checkout>; the probe source is evidence/00082-2026-12-20-real-signal-probe.ts",
+  "content_hash": "sha256:659509434a1266510a809a4b5993d48d4df8a53e52455e73a9e95070c7d2b33c"
+}

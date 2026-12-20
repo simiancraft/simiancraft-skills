@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "9fac61ad235fb3aa44f177cf4237c9aa57138ff8",
+  "capture_method": "capture commit with '++gates === 4' changed to '++gates === 5' in skills/burn-down-github-issues/lib/pressure.test.ts; bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'a conflict stop unwinds'",
+  "content_hash": "sha256:9820e7204e167c7dfb579aa55896aa476e9e71c7bc5bfb433777d6eae86c0856"
+}

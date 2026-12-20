@@ -1,0 +1,22 @@
+# The new sweep at the head, 9fac61a, clean checkout
+checkout HEAD: 9fac61ad235fb3aa44f177cf4237c9aa57138ff8
+checkout status: (clean)
+bun 1.4.4
+(the absolute path of the checkout is written as <checkout>)
+
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'land hears'
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+(pass) land hears a stop signal that arrived during a read > a rejection takes no act after a signal during any read before it [3.65ms]
+(pass) land hears a stop signal that arrived during a read > a landing past the merge boundary takes no act after a signal during any read before it [1.49ms]
+(pass) land hears a stop signal that arrived during a read > a landing a person waived past the boundary takes no act after a signal during any read before it [2.94ms]
+(pass) land hears a stop signal that arrived during a read > a landing the whole way to a merge with a smoke command takes no act after a signal during any read before it [10.96ms]
+(pass) land hears a stop signal that arrived during a read > a rejection that would conflict flips nothing when the signal came before land was called [0.87ms]
+
+ 5 pass
+ 137 filtered out
+ 0 fail
+ 65 expect() calls
+Ran 5 tests across 1 file. [38.00ms]
+exit code 0

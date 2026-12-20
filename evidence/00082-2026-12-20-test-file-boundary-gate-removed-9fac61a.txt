@@ -1,0 +1,74 @@
+# 9fac61a with the gate after effectiveTouches deleted from land
+checkout HEAD: 9fac61ad235fb3aa44f177cf4237c9aa57138ff8
+checkout status:  M skills/fix-github-issue/lib/pipeline.ts
+bun 1.4.4
+(the absolute path of the checkout is written as <checkout>)
+
+$ git diff HEAD
+diff --git a/skills/fix-github-issue/lib/pipeline.ts b/skills/fix-github-issue/lib/pipeline.ts
+index 4a56b2c..22b94af 100644
+--- a/skills/fix-github-issue/lib/pipeline.ts
++++ b/skills/fix-github-issue/lib/pipeline.ts
+@@ -1677,7 +1677,6 @@ async function land(
+   const effective = effectiveTouches(ctx, touches, verdict.touches, cwd);
+   // That read diffs the lane, synchronously: a signal that arrived during it is heard before the
+   // waiver note or the park below.
+-  await yieldToStop(`settle the merge boundary on PR #${pr}`);
+   const touched = effective?.join(', ') ?? 'unstated';
+   if (
+     !mergeAllowed(ctx, effective) &&
+
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts
+(lines beginning '(pass)' are left out of this transcript; everything else is as printed)
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+late CI: result=nothing names the checks this landing must pass: the config lists no requiredChecks and main requires no status checks (a repository that runs no checks says so with checks: 'none'), elapsed=0
+2670 |       for (let i = 1; i < acts.length; i++)
+2671 |         expect(reached.readsBefore[acts[i]]).toBeGreaterThan(reached.readsBefore[acts[i - 1]]);
+2672 |       for (let n = 0; n <= K; n++) {
+2673 |         const stop = staleStop(n);
+2674 |         const { outcome } = await landUnder(stop, scenario);
+2675 |         expect(stop.late).toEqual([]);
+                                 ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "park",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2675:27)
+(fail) land hears a stop signal that arrived during a read > a landing past the merge boundary takes no act after a signal during any read before it [1.38ms]
+2670 |       for (let i = 1; i < acts.length; i++)
+2671 |         expect(reached.readsBefore[acts[i]]).toBeGreaterThan(reached.readsBefore[acts[i - 1]]);
+2672 |       for (let n = 0; n <= K; n++) {
+2673 |         const stop = staleStop(n);
+2674 |         const { outcome } = await landUnder(stop, scenario);
+2675 |         expect(stop.late).toEqual([]);
+                                 ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "note",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2675:27)
+(fail) land hears a stop signal that arrived during a read > a landing a person waived past the boundary takes no act after a signal during any read before it [1.15ms]
+
+2 tests failed:
+(fail) land hears a stop signal that arrived during a read > a landing past the merge boundary takes no act after a signal during any read before it [1.38ms]
+(fail) land hears a stop signal that arrived during a read > a landing a person waived past the boundary takes no act after a signal during any read before it [1.15ms]
+
+ 140 pass
+ 2 fail
+ 433 expect() calls
+Ran 142 tests across 1 file. [222.00ms]
+exit code 1

@@ -1,0 +1,73 @@
+# 9fac61a with two console.log lines added to the sweep: what the control reaches, and what each arrival n ends in
+checkout HEAD: 9fac61ad235fb3aa44f177cf4237c9aa57138ff8
+checkout status:  M skills/burn-down-github-issues/lib/pressure.test.ts
+bun 1.4.4
+(the absolute path of the checkout is written as <checkout>)
+
+$ git diff HEAD
+diff --git a/skills/burn-down-github-issues/lib/pressure.test.ts b/skills/burn-down-github-issues/lib/pressure.test.ts
+index 6c09ed1..fc32bee 100644
+--- a/skills/burn-down-github-issues/lib/pressure.test.ts
++++ b/skills/burn-down-github-issues/lib/pressure.test.ts
+@@ -2666,12 +2666,14 @@ describe('land hears a stop signal that arrived during a read', () => {
+       // K is every read of the run, or, on the way to a merge, every read before it began.
+       const K = last === 'merge' ? beforeLast : control.reads;
+       expect(K).toBeGreaterThan(0);
++      console.log(`${name}: control acts ${JSON.stringify(control.acts)}; reads before each act ${JSON.stringify(reached.readsBefore)}; reads in the control run ${control.reads}; K ${K}; control outcome ${JSON.stringify(reached.outcome)}`);
+       // Reads separate the acts, so the sweep lands a signal between them as well as before them.
+       for (let i = 1; i < acts.length; i++)
+         expect(reached.readsBefore[acts[i]]).toBeGreaterThan(reached.readsBefore[acts[i - 1]]);
+       for (let n = 0; n <= K; n++) {
+         const stop = staleStop(n);
+         const { outcome } = await landUnder(stop, scenario);
++        console.log(`  n=${n}: acts ${JSON.stringify(stop.acts)}; late ${JSON.stringify(stop.late)}; ${outcome instanceof RunStopping ? `threw RunStopping: ${outcome.message}` : `returned ${JSON.stringify(outcome)}`}`);
+         expect(stop.late).toEqual([]);
+         // A signal that arrived before the last act stops the landing; one after it changes nothing.
+         if (n <= beforeLast) expect(outcome).toBeInstanceOf(RunStopping);
+
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'land hears'
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+a rejection: control acts ["draft"]; reads before each act {"draft":0}; reads in the control run 1; K 1; control outcome "revise"
+  n=0: acts []; late []; threw RunStopping: the run is stopping; not begun: land PR #7
+  n=1: acts ["draft"]; late []; returned "revise"
+(pass) land hears a stop signal that arrived during a read > a rejection takes no act after a signal during any read before it [3.49ms]
+a landing past the merge boundary: control acts ["park"]; reads before each act {"park":1}; reads in the control run 1; K 1; control outcome {"park":"autoMerge is undefined and the change touches code"}
+  n=0: acts []; late []; threw RunStopping: the run is stopping; not begun: land PR #7
+  n=1: acts []; late []; threw RunStopping: the run is stopping; not begun: settle the merge boundary on PR #7
+(pass) land hears a stop signal that arrived during a read > a landing past the merge boundary takes no act after a signal during any read before it [1.67ms]
+a landing a person waived past the boundary: control acts ["note"]; reads before each act {"note":1}; reads in the control run 2; K 2; control outcome "stale"
+  n=0: acts []; late []; threw RunStopping: the run is stopping; not begun: land PR #7
+  n=1: acts []; late []; threw RunStopping: the run is stopping; not begun: settle the merge boundary on PR #7
+  n=2: acts ["note"]; late []; returned "stale"
+(pass) land hears a stop signal that arrived during a read > a landing a person waived past the boundary takes no act after a signal during any read before it [2.15ms]
+a landing the whole way to a merge with a smoke command: control acts ["smoke","merge"]; reads before each act {"smoke":12,"merge":18}; reads in the control run 27; K 18; control outcome "merged"
+  n=0: acts []; late []; threw RunStopping: the run is stopping; not begun: land PR #7
+  n=1: acts []; late []; threw RunStopping: the run is stopping; not begun: settle the merge boundary on PR #7
+  n=2: acts []; late []; threw RunStopping: the run is stopping; not begun: run the smoke command on PR #7
+  n=3: acts []; late []; threw RunStopping: the run is stopping; not begun: run the smoke command on PR #7
+  n=4: acts []; late []; threw RunStopping: the run is stopping; not begun: run the smoke command on PR #7
+  n=5: acts []; late []; threw RunStopping: the run is stopping; not begun: run the smoke command on PR #7
+  n=6: acts []; late []; threw RunStopping: the run is stopping; not begun: run the smoke command on PR #7
+  n=7: acts []; late []; threw RunStopping: the run is stopping; not begun: run the smoke command on PR #7
+  n=8: acts []; late []; threw RunStopping: the run is stopping; not begun: run the smoke command on PR #7
+  n=9: acts []; late []; threw RunStopping: the run is stopping; not begun: run the smoke command on PR #7
+  n=10: acts []; late []; threw RunStopping: the run is stopping; not begun: run the smoke command on PR #7
+  n=11: acts []; late []; threw RunStopping: the run is stopping; not begun: run the smoke command on PR #7
+  n=12: acts []; late []; threw RunStopping: the run is stopping; not begun: run the smoke command on PR #7
+  n=13: acts ["smoke"]; late []; threw RunStopping: the run is stopping; not begun: merge PR #7
+  n=14: acts ["smoke"]; late []; threw RunStopping: the run is stopping; not begun: merge PR #7
+  n=15: acts ["smoke"]; late []; threw RunStopping: the run is stopping; not begun: merge PR #7
+  n=16: acts ["smoke"]; late []; threw RunStopping: the run is stopping; not begun: merge PR #7
+  n=17: acts ["smoke"]; late []; threw RunStopping: the run is stopping; not begun: merge PR #7
+  n=18: acts ["smoke"]; late []; threw RunStopping: the run is stopping; not begun: merge PR #7
+(pass) land hears a stop signal that arrived during a read > a landing the whole way to a merge with a smoke command takes no act after a signal during any read before it [12.07ms]
+(pass) land hears a stop signal that arrived during a read > a rejection that would conflict flips nothing when the signal came before land was called [0.88ms]
+
+ 5 pass
+ 137 filtered out
+ 0 fail
+ 65 expect() calls
+Ran 5 tests across 1 file. [39.00ms]
+exit code 0

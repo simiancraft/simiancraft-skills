@@ -1,0 +1,168 @@
+# 9fac61a with skills/fix-github-issue/lib/pipeline.ts put back to main at ec1b153 (git checkout ec1b153 -- skills/fix-github-issue/lib/pipeline.ts)
+checkout HEAD: 9fac61ad235fb3aa44f177cf4237c9aa57138ff8
+checkout status: M  skills/fix-github-issue/lib/pipeline.ts
+bun 1.4.4
+(the absolute path of the checkout is written as <checkout>)
+
+$ git diff HEAD
+diff --git a/skills/fix-github-issue/lib/pipeline.ts b/skills/fix-github-issue/lib/pipeline.ts
+index 4a56b2c..5fa4ac4 100644
+--- a/skills/fix-github-issue/lib/pipeline.ts
++++ b/skills/fix-github-issue/lib/pipeline.ts
+@@ -1624,9 +1624,6 @@ async function land(
+   revisionFollows = true,
+ ): Promise<Landing> {
+   const { review: verdict, reviewedSha } = reviewed;
+-  // The reads that led here are synchronous, so a signal that arrived during them has not been
+-  // heard yet. Heard now, before the draft flip below and before any read of this landing's own.
+-  await yieldToStop(`land PR #${pr}`);
+ 
+   // Rejections are judged before freshness, because staleness invalidates an approval and not a
+   // rejection. A proof is pinned to the commit it was captured at, so movement into that commit can
+@@ -1675,9 +1672,6 @@ async function land(
+   // caught-up one, and the checks below are waited on for that head, not the reviewed one.
+   // The boundary is a fact about the change itself, so it is asked once, before anything waits.
+   const effective = effectiveTouches(ctx, touches, verdict.touches, cwd);
+-  // That read diffs the lane, synchronously: a signal that arrived during it is heard before the
+-  // waiver note or the park below.
+-  await yieldToStop(`settle the merge boundary on PR #${pr}`);
+   const touched = effective?.join(', ') ?? 'unstated';
+   if (
+     !mergeAllowed(ctx, effective) &&
+@@ -1827,9 +1821,6 @@ async function land(
+     if (ctx.project.smokeCommand) {
+       say(`running the smoke command: ${ctx.project.smokeCommand}`);
+       move(ctx, issue, 'F4');
+-      // The look upstream and the card move are synchronous; a signal that arrived during them is
+-      // heard before the command starts.
+-      await yieldToStop(`run the smoke command on PR #${pr}`);
+       // Awaited, never spawnSync: a synchronous wait of minutes holds the event loop, so a signal
+       // could not even begin the stop until the command ended. Registered with the agents, under
+       // its own process group, so a stop takes it down with them.
+
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts
+(lines beginning '(pass)' are left out of this transcript; everything else is as printed)
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+late CI: result=nothing names the checks this landing must pass: the config lists no requiredChecks and main requires no status checks (a repository that runs no checks says so with checks: 'none'), elapsed=0
+2501 |         [],
+2502 |         { review: { decision: 'block' }, reviewedSha: 'head' },
+2503 |         '/fake',
+2504 |         noop,
+2505 |       ),
+2506 |     ).rejects.toBeInstanceOf(RunStopping);
+                     ^
+error: expect(received).rejects.toBeInstanceOf(expected)
+
+Expected promise that rejects
+Received promise that resolved: Promise { <resolved> }
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2506:15)
+(fail) catch-up stop boundaries > a conflict stop unwinds a rejected landing before the ready flip [1.64ms]
+2670 |       for (let i = 1; i < acts.length; i++)
+2671 |         expect(reached.readsBefore[acts[i]]).toBeGreaterThan(reached.readsBefore[acts[i - 1]]);
+2672 |       for (let n = 0; n <= K; n++) {
+2673 |         const stop = staleStop(n);
+2674 |         const { outcome } = await landUnder(stop, scenario);
+2675 |         expect(stop.late).toEqual([]);
+                                 ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "draft",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2675:27)
+(fail) land hears a stop signal that arrived during a read > a rejection takes no act after a signal during any read before it [2.00ms]
+2670 |       for (let i = 1; i < acts.length; i++)
+2671 |         expect(reached.readsBefore[acts[i]]).toBeGreaterThan(reached.readsBefore[acts[i - 1]]);
+2672 |       for (let n = 0; n <= K; n++) {
+2673 |         const stop = staleStop(n);
+2674 |         const { outcome } = await landUnder(stop, scenario);
+2675 |         expect(stop.late).toEqual([]);
+                                 ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "park",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2675:27)
+(fail) land hears a stop signal that arrived during a read > a landing past the merge boundary takes no act after a signal during any read before it [2.19ms]
+2670 |       for (let i = 1; i < acts.length; i++)
+2671 |         expect(reached.readsBefore[acts[i]]).toBeGreaterThan(reached.readsBefore[acts[i - 1]]);
+2672 |       for (let n = 0; n <= K; n++) {
+2673 |         const stop = staleStop(n);
+2674 |         const { outcome } = await landUnder(stop, scenario);
+2675 |         expect(stop.late).toEqual([]);
+                                 ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "note",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2675:27)
+(fail) land hears a stop signal that arrived during a read > a landing a person waived past the boundary takes no act after a signal during any read before it [1.11ms]
+2670 |       for (let i = 1; i < acts.length; i++)
+2671 |         expect(reached.readsBefore[acts[i]]).toBeGreaterThan(reached.readsBefore[acts[i - 1]]);
+2672 |       for (let n = 0; n <= K; n++) {
+2673 |         const stop = staleStop(n);
+2674 |         const { outcome } = await landUnder(stop, scenario);
+2675 |         expect(stop.late).toEqual([]);
+                                 ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "smoke",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2675:27)
+(fail) land hears a stop signal that arrived during a read > a landing the whole way to a merge with a smoke command takes no act after a signal during any read before it [1.58ms]
+2684 |     expect((await landUnder(control, scenario)).outcome).toEqual({
+2685 |       dlq: 'the branch conflicts with main',
+2686 |     });
+2687 |     expect(control.acts).toEqual(['draft', 'ready']);
+2688 |     const stop = staleStop(0);
+2689 |     expect((await landUnder(stop, scenario)).outcome).toBeInstanceOf(RunStopping);
+                                                             ^
+error: expect(received).toBeInstanceOf(expected)
+
+Expected constructor: [class RunStopping extends Error]
+Received value: {
+  dlq: "the branch conflicts with main",
+}
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2689:55)
+(fail) land hears a stop signal that arrived during a read > a rejection that would conflict flips nothing when the signal came before land was called [0.93ms]
+
+6 tests failed:
+(fail) catch-up stop boundaries > a conflict stop unwinds a rejected landing before the ready flip [1.64ms]
+(fail) land hears a stop signal that arrived during a read > a rejection takes no act after a signal during any read before it [2.00ms]
+(fail) land hears a stop signal that arrived during a read > a landing past the merge boundary takes no act after a signal during any read before it [2.19ms]
+(fail) land hears a stop signal that arrived during a read > a landing a person waived past the boundary takes no act after a signal during any read before it [1.11ms]
+(fail) land hears a stop signal that arrived during a read > a landing the whole way to a merge with a smoke command takes no act after a signal during any read before it [1.58ms]
+(fail) land hears a stop signal that arrived during a read > a rejection that would conflict flips nothing when the signal came before land was called [0.93ms]
+
+ 136 pass
+ 6 fail
+ 387 expect() calls
+Ran 142 tests across 1 file. [213.00ms]
+exit code 1

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/fix-github-issue/lib/stale-stop.fixture.ts"
+  ],
+  "capture_commit": "9fac61ad235fb3aa44f177cf4237c9aa57138ff8",
+  "capture_method": "bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'land hears', in a clean checkout of the capture commit",
+  "content_hash": "sha256:565a1d1c8fee41b9406a9fe71a7df9f5c6ccb9ac48102cce33a3673bd4f2a87e"
+}
