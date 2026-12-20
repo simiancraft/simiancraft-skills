@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md",
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/prerequisites.md",
+    "skills/android-emulator-harness/references/lifecycle.md"
+  ],
+  "capture_commit": "4d8aee6b8d0026115e20b904a968a61cbdab8a90",
+  "capture_method": "the script that produced 00281-2026-12-20-headless-walk.txt",
+  "content_hash": "sha256:789a7d1a382fed8d888f09f1fa5ab6523c7c58a84d04f9cc1d7e960465a28958"
+}

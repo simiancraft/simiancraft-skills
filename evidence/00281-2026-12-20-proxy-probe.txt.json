@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "emulator",
+    "headless"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md"
+  ],
+  "capture_commit": "4d8aee6b8d0026115e20b904a968a61cbdab8a90",
+  "capture_method": "bash 00281-2026-12-20-proxy-probe.sh 4d8aee6b8d0026115e20b904a968a61cbdab8a90 5566 46230; first run",
+  "content_hash": "sha256:ed584b382d2917c485df0afe9a437a6aa9566e353bccd4e73c97a0dcd1fb76cc"
+}

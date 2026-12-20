@@ -1,0 +1,104 @@
+base 0063b7ffed8908f914539d837c64c797d04a711f
+head 4d8aee6b8d0026115e20b904a968a61cbdab8a90
+base is an ancestor of head: yes
+commits from base to head: 1
+
+######## A  files changed from base to head (added lines, removed lines, path)
+5	0	skills/android-emulator-harness/SKILL.md
+204	0	skills/android-emulator-harness/references/emulator-ui.md
+emulator-ui.md at the base: absent; at the head: 204 lines
+
+######## B  SKILL.md: the hunk, and each section at base and head
+diff --git a/skills/android-emulator-harness/SKILL.md b/skills/android-emulator-harness/SKILL.md
+index 4280812..b5184d3 100644
+--- a/skills/android-emulator-harness/SKILL.md
++++ b/skills/android-emulator-harness/SKILL.md
+@@ -49,0 +50,5 @@ block has run in the current shell.
++**The emulator's own chrome** (`references/emulator-ui.md`): the toolbar and the Extended
++controls window belong to the host window, not to the Android display, and `-no-window`
++removes them. That file maps each control to the `adb` or console command that replaces
++it, and names the ones nothing replaces.
++
+
+section: sha256 at base, at head
+  (before the first heading): 16e7bdbebf4e 16e7bdbebf4e same
+  ## Before anything: 057dd323d64d 057dd323d64d same
+  ## The loop: 09a13c21ae0d 9c992d7a5af6 CHANGED
+  ## 3. Acquire + launch the app: 8ab02fb3a262 8ab02fb3a262 same
+  ## 4. Drive the UI with Maestro (preferred): eff134ee108f eff134ee108f same
+  ## 5. Assert: dee5a59741e4 dee5a59741e4 same
+  ## What the emulator CAN and CANNOT validate: 5112019dbbbf 5112019dbbbf same
+  ## Specializations that layer on this base: f4790d9221c6 f4790d9221c6 same
+  ## Source-of-truth priority: 015716e9e891 015716e9e891 same
+sections at the base that the head lacks: []
+front matter (name, description, sources): same
+
+######## C  what did not move (tree or blob at base, at head)
+  skills/android-emulator-harness/references/prerequisites.md: d5072a73a61e d5072a73a61e same
+  skills/android-emulator-harness/references/lifecycle.md: 152411ec6ef2 152411ec6ef2 same
+  skills/android-emulator-harness/references/apk.md: 1930247b8c45 1930247b8c45 same
+  skills/android-emulator-harness/README.md: absent absent same
+  skills/android-emulator-mask-testing: 4c4923caf75c 4c4923caf75c same
+  skills/ios-simulator: 10223e42f9a8 10223e42f9a8 same
+  skills/ios-simulator-flow-evidence: 8b629f7bb2a9 8b629f7bb2a9 same
+  skills/ios-simulator-triage: 6e732fd3168b 6e732fd3168b same
+  skills/expo-ios-simulator: c20be24963b1 c20be24963b1 same
+  README.md: f35aa1c9ad2e f35aa1c9ad2e same
+every path in the diff: skills/android-emulator-harness/SKILL.md, skills/android-emulator-harness/references/emulator-ui.md
+
+######## D  files and skills the new text names, at the head
+  emulator-ui.md names `apk.md` -> skills/android-emulator-harness/references/apk.md: exists
+  emulator-ui.md names `lifecycle.md` -> skills/android-emulator-harness/references/lifecycle.md: exists
+  emulator-ui.md names `prerequisites.md` -> skills/android-emulator-harness/references/prerequisites.md: exists
+  emulator-ui.md names **android-emulator-harness** -> skills/android-emulator-harness/SKILL.md: exists
+  emulator-ui.md names **android-emulator-mask-testing** -> skills/android-emulator-mask-testing/SKILL.md: exists
+  SKILL.md (added lines) names `references/emulator-ui.md` -> skills/android-emulator-harness/references/emulator-ui.md: exists
+  links in Markdown link form in emulator-ui.md: 0
+
+######## E  what emulator-ui.md says its neighbours hold, beside their lines at the head
+  [in the file] "block in `prerequisites.md`"
+      references/prerequisites.md:38: SDK="$ANDROID_HOME"; EMU="$SDK/emulator/emulator"; ADB="$SDK/platform-tools/adb"
+  [in the file] "`-s emulator-<port>`"
+      references/lifecycle.md:57: adb. Pick another pair when 5554 is taken, and pass `-s emulator-<port>` to every `adb`
+  [in the file] "The harness boots it with `-no-window`"
+      references/lifecycle.md:45: -no-window -no-audio -no-boot-anim -no-snapshot \
+  [in the file] "which passes `-no-audio`"
+      references/lifecycle.md:45: -no-window -no-audio -no-boot-anim -no-snapshot \
+  [in the file] "The harness boots with `-no-snapshot`"
+      references/lifecycle.md:67: - **`-no-snapshot`** performs a full boot and saves nothing on exit.
+  [in the file] "`pixel_6`   profile in `lifecycle.md`"
+      references/lifecycle.md:36: echo no | "$AVDMGR" create avd -n harness -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
+  [in the file] "(teardown, `lifecycle.md`)"
+      references/lifecycle.md:93: $ADB -s emulator-5554 emu kill
+  [in the file] "the console port behind the serial"
+      references/lifecycle.md:55: - **`-port 5554`** fixes the console port, and so the adb serial: `emulator-5554`. The
+  [in the file] "Use `adb install` (`apk.md`)"
+      references/apk.md:147: "$ADB" install -r -g app.apk        # must print Success and exit 0; stop on anything else
+  [in the file] "Maestro's hierarchy describes it"
+      SKILL.md:86: ## 4. Drive the UI with Maestro (preferred)
+  [in the file] "feeding the camera"
+      ../android-emulator-mask-testing/SKILL.md:15: # Camera / Mask Testing: specialization of android-emulator-harness
+the "Source-of-truth priority" the file leans on when it sides with the installed tool:
+  SKILL.md:15: - "Installed tool output: emulator -help and -help-<option>, avdmanager, sdkmanager, adb help, and maestro --help; each reference file carries the per
+  SKILL.md:172: ## Source-of-truth priority
+  SKILL.md:174: Verified local command output on the INSTALLED tooling (`-help-*`,
+  SKILL.md:179: of the installed tool, or the official documentation of the tool's maker. Each reference
+  references/lifecycle.md:21: The tools' own help is the authority (`"$EMU" -help`, `"$EMU" -help-<option>`,
+
+######## F  text rules on the added text
+  added lines: 204 + 5
+  em dashes: 0; en dashes: 0
+  front matter keys of emulator-ui.md: ['title', 'summary', 'status', 'sources']
+  front matter keys of prerequisites.md: ['title', 'summary', 'status', 'sources']
+  front matter keys of lifecycle.md: ['title', 'summary', 'status', 'sources']
+  front matter keys of apk.md: ['title', 'summary', 'status', 'sources']
+  URLs: 9; hosts: ['developer.android.com']
+  package-style identifiers (com.x.y, org.x.y, io.x.y): 0 lines
+  testID, resource-id, or accessibility selectors: 0 lines
+  Expo, React Native, Metro, Gradle, or EAS: 0 lines
+  device-state: 0 lines
+  other sites (github.com, stackoverflow, medium, blog): 0 lines
+  issue or pull request numbers: 0 lines
+  names in the examples that could belong to one project:
+      placeholders used: <0-100> <command> <dpi> <file> <flag> <height> <host-dir> <id> <index> <latitude> <longitude> <name> <number> <path> <port> <reason> <text> <width> <x> <y> <z>
+      literal file names in commands: ['shot.png']

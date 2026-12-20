@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md"
+  ],
+  "capture_commit": "4d8aee6b8d0026115e20b904a968a61cbdab8a90",
+  "capture_method": "the script that produced 00281-2026-12-20-proxy-probe.txt and 00281-2026-12-20-proxy-probe-02.txt",
+  "content_hash": "sha256:df14b8a1e94688e9c3b5af1de31bef8d7674a5a9fc8408eb51049ab7cd927330"
+}

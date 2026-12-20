@@ -1,0 +1,825 @@
+
+### 0. what this runs against
+commit under proof: 4d8aee6b8d0026115e20b904a968a61cbdab8a90
+host: Ubuntu 26.04.1 LTS, x86_64; 2026-12-20T20:14:56Z
+
+### 1. the harness variable block (references/prerequisites.md, first bash block), run as written
+| # ANDROID_HOME is the SDK root (it holds platform-tools/ and emulator/).
+| # Examples: $HOME/Android/Sdk (the Linux host this was verified on; the fallback below),
+| #   ~/Library/Android/sdk (macOS; the example in Android's variables documentation).
+| export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
+| # JDK home is OS/distro-specific; point this at wherever your JDK 17 lives.
+| #   Debian/Ubuntu: /usr/lib/jvm/java-17-openjdk-amd64   macOS: $(/usr/libexec/java_home -v 17)
+| export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
+| export PATH="$JAVA_HOME/bin:$PATH"          # so a bare `java` is the same JDK the launchers pick
+| SDK="$ANDROID_HOME"; EMU="$SDK/emulator/emulator"; ADB="$SDK/platform-tools/adb"
+| # modern SDKs install to cmdline-tools/latest/bin; older/hand-installed to cmdline-tools/tools/bin
+| CLT="$(ls -d "$SDK"/cmdline-tools/latest/bin 2>/dev/null || ls -d "$SDK"/cmdline-tools/*/bin 2>/dev/null | head -1)"
+| SDKMGR="$CLT/sdkmanager"; AVDMGR="$CLT/avdmanager"
+| MAESTRO="$HOME/.maestro/bin/maestro"
+EMU=<home>/Android/Sdk/emulator/emulator
+ADB=<home>/Android/Sdk/platform-tools/adb
+$ "$EMU" -version | head -1
+Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[exit 0]
+$ "$ADB" version | head -2
+Android Debug Bridge version 1.0.41
+Version 37.0.3-16887417
+[exit 0]
+DEPARTURE: ANDROID_AVD_HOME=<work>/avd, so the AVD is disposable and no existing AVD is touched.
+DEPARTURE: ANDROID_SERIAL=emulator-5566 is exported, so every adb call below addresses this one
+           emulator while other devices are attached. The text says to add -s emulator-<port>:
+  emulator-ui.md:24:block in `prerequisites.md`; add `-s emulator-<port>` when more than one device is
+$ "$ADB" help 2>&1 | grep -E "^ -s SERIAL|ANDROID_SERIAL"
+ -s SERIAL                use device with given serial (overrides $ANDROID_SERIAL)
+ $ANDROID_SERIAL          serial number to connect to (see -s)
+[exit 0]
+DEPARTURE: DISPLAY and WAYLAND_DISPLAY are unset for the whole run, so no window could be drawn.
+
+### 2. create and boot, by references/lifecycle.md (AVD name, port, and log path swapped)
+DEPARTURE: the sdkmanager line of the create block is not run; the image is already installed:
+$ ls "$SDK/system-images/android-34/google_apis"
+x86_64
+[exit 0]
+$ echo no | "$AVDMGR" create avd -n uiwalk -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force 2>&1 | tail -1
+Auto-selecting single ABI x86_64
+[exit 0]
+the emulator is started from <work>/cwd, so a relative path it writes can be found (step 6, Record and Playback)
+| sg kvm -c "nohup $EMU -avd uiwalk \
+|   -no-window -no-audio -no-boot-anim -no-snapshot \
+|   -gpu swiftshader_indirect \
+|   -accel on -port 5566 > <work>/emulator.log 2>&1 &"
+| $ADB wait-for-device
+| for i in $(seq 1 48); do
+|   [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 5
+| done
+| $ADB shell settings put global window_animation_scale 0   # determinism: kill animations
+| $ADB shell settings put global transition_animation_scale 0
+| $ADB shell settings put global animator_duration_scale 0
+$ "$ADB" shell getprop sys.boot_completed
+1
+[exit 0]
+attached devices: this run's line, and how many others are attached
+emulator-5566	device
+  others attached: 6
+the emulator process of this run:
+    qemu-system-x86 <sdk>/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless -avd uiwalk -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port 5566
+$ "$ADB" shell getprop ro.build.version.sdk
+34
+[exit 0]
+$ "$ADB" shell wm size
+Physical size: 1080x2400
+[exit 0]
+
+### 3. 'Host window versus Android display': ask the emulator which mode it is (block 1 of emulator-ui.md, as written)
+| $ADB emu avd windowtype     # windowtype=headless under -no-window
+windowtype=headless
+OK
+  emulator-ui.md:60:only the headless reply was observed for this file.
+$ "$ADB" emu help avd | grep windowtype
+   avd windowtype       query virtual device headless or qtwindow
+[exit 0]
+
+### 4. 'What -no-window removes': the installed help, and the two substitutes
+$ "$EMU" -help-no-window
+
+disable graphical window display
+[exit 0]
+$ "$EMU" -help-qt-hide-window
+
+Start QT window but hide window display
+[exit 0]
+the console's command list ($ADB emu help):
+$ "$ADB" emu help
+Android console commands:
+    help|h|?
+    help-verbose
+    ping
+    automation
+    event
+    geo
+    gsm
+    cdma
+    crash
+    crash-on-exit
+    kill
+    restart
+    network
+    grpc
+    power
+    quit|exit
+    redir
+    sms
+    avd
+    qemu
+    sensor
+    physics
+    finger
+    debug
+    rotate
+    screenrecord
+    fold
+    unfold
+    posture
+    multidisplay
+    icebox
+    nodraw
+    resize-display
+    virtualscene-image
+    proxy
+    phonenumber
+
+Try 'help-verbose' for more description
+Try 'help <command>' for command-specific help
+OK
+[exit 0]
+'A reply ends in OK, or is KO: <reason> on refusal':
+$ "$ADB" emu ping
+I am alive!
+OK
+[exit 0]
+$ "$ADB" emu nosuchcommand
+KO: unknown command, try 'help'
+[exit 0]
+'$ADB shell input prints the usage':
+$ "$ADB" shell input 2>&1 | grep -n -E "keyevent|tap <|swipe <"
+19:      keyevent [--longpress|--doubletap] <key code number or name> ... (Default: keyboard)
+20:      tap <x> <y> (Default: touchscreen)
+21:      swipe <x1> <y1> <x2> <y2> [duration(ms)] (Default: touchscreen)
+[exit 0]
+
+### 5. Toolbar actions, row by row
+-- Power (block 2 of emulator-ui.md, as written, run twice)
+  emulator-ui.md:83:| Power | `$ADB shell input keyevent KEYCODE_POWER` |
+$ "$ADB" shell dumpsys power | grep -m1 mWakefulness=
+  mWakefulness=Awake
+[exit 0]
+| $ADB shell input keyevent KEYCODE_POWER
+| $ADB shell dumpsys power | grep -m1 mWakefulness=    # Awake -> Asleep, and back on the next press
+  mWakefulness=Dozing
+the block reads at once; the same read repeated over the next seconds (no key press in between):
+    +2 ms: mWakefulness=Dozing
+    +809 ms: mWakefulness=Asleep
+    +1582 ms: mWakefulness=Asleep
+    +2368 ms: mWakefulness=Asleep
+    +3194 ms: mWakefulness=Asleep
+    +4030 ms: mWakefulness=Asleep
+the block again (the next press):
+| $ADB shell input keyevent KEYCODE_POWER
+| $ADB shell dumpsys power | grep -m1 mWakefulness=    # Awake -> Asleep, and back on the next press
+  mWakefulness=Awake
+    two seconds later: mWakefulness=Awake
+five more press pairs, each read at once and again after two seconds:
+    pair 1: first press -> mWakefulness=Dozing, then mWakefulness=Asleep; second press -> mWakefulness=Awake
+    pair 2: first press -> mWakefulness=Dozing, then mWakefulness=Asleep; second press -> mWakefulness=Awake
+    pair 3: first press -> mWakefulness=Dozing, then mWakefulness=Asleep; second press -> mWakefulness=Awake
+    pair 4: first press -> mWakefulness=Dozing, then mWakefulness=Asleep; second press -> mWakefulness=Awake
+    pair 5: first press -> mWakefulness=Dozing, then mWakefulness=Asleep; second press -> mWakefulness=Awake
+-- Volume up, Volume down (read back as the music stream's volume)
+  emulator-ui.md:84:| Volume up, Volume down | `$ADB shell input keyevent KEYCODE_VOLUME_UP` (or `KEYCODE_VOLUME_DOWN`) |
+    before: [V] volume is 5 in range [0..15]
+    $ADB shell input keyevent KEYCODE_VOLUME_UP [exit 0] -> [V] volume is 5 in range [0..15]
+    $ADB shell input keyevent KEYCODE_VOLUME_UP [exit 0] -> [V] volume is 6 in range [0..15]
+    $ADB shell input keyevent KEYCODE_VOLUME_DOWN [exit 0] -> [V] volume is 5 in range [0..15]
+    $ADB shell input keyevent KEYCODE_VOLUME_DOWN [exit 0] -> [V] volume is 4 in range [0..15]
+    $ADB shell input keyevent KEYCODE_VOLUME_DOWN [exit 0] -> [V] volume is 3 in range [0..15]
+-- Rotate left, Rotate right
+  emulator-ui.md:85:| Rotate left, Rotate right | `$ADB emu rotate`, one direction only (below) |
+$ "$ADB" emu help rotate
+rotate the screen clockwise by 90 degrees
+OK
+[exit 0]
+$ "$ADB" shell settings get system accelerometer_rotation
+1
+[exit 0]
+the home screen is in front:
+    mCurrentFocus=Window{62248d5 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+    before: mCurrentRotation=ROTATION_0  acceleration = 0:9.77631:0.812349
+block 3 of emulator-ui.md, as written:
+| $ADB emu rotate
+| $ADB shell dumpsys window displays | grep -m1 -o "mCurrentRotation=[A-Z_0-9]*"
+OK
+mCurrentRotation=ROTATION_0
+    after call 1: mCurrentRotation=ROTATION_0  acceleration = -9.81:-1.90735e-06:0
+    after call 2: mCurrentRotation=ROTATION_0  acceleration = -8.57617e-07:-9.81:0
+    after call 3: mCurrentRotation=ROTATION_0  acceleration = 9.81:-1.90735e-06:0
+    after call 4: mCurrentRotation=ROTATION_0  acceleration = 0:9.81:0
+the same four calls with a rotatable app (Settings) in front:
+    mCurrentFocus=Window{1bc542f u0 com.android.settings/com.android.settings.homepage.SettingsHomepageActivity}
+    after call 1: mCurrentRotation=ROTATION_270  acceleration = -9.81:-1.90735e-06:0
+    after call 2: mCurrentRotation=ROTATION_270  acceleration = -8.57617e-07:-9.81:0
+    after call 3: mCurrentRotation=ROTATION_90  acceleration = 9.81:-1.90735e-06:0
+    after call 4: mCurrentRotation=ROTATION_0  acceleration = 0:9.81:0
+'Rotate left is three calls' (Settings still in front): three calls, then one more to return
+    after three calls: mCurrentRotation=ROTATION_90  acceleration = 9.81:-1.90735e-06:0
+    after the fourth:   mCurrentRotation=ROTATION_0  acceleration = 0:9.81:0
+-- Take screenshot
+  emulator-ui.md:86:| Take screenshot | `$ADB exec-out screencap -p > shot.png` |
+$ "$ADB" exec-out screencap -p > "$WORK/shots/shot.png"; size "$WORK/shots/shot.png"
+shot.png 1080x2400 PNG
+[exit 0]
+$ "$ADB" emu help screenrecord screenshot
+'screenrecord screenshot [options] <dirname>'
+
+Takes a single screenshot of emulator's display and saves the resulting PNG in <dirname>.
+
+Options:
+  --display ID
+    Set display to take screenshot. Default is the device's main display ID = 0
+OK
+[exit 0]
+$ "$ADB" emu screenrecord screenshot "$WORK/console-shots"; sleep 1; size "$WORK"/console-shots/*.png
+OK
+Screenshot_1797797777.png 1080x2400 PNG
+[exit 0]
+'that image follows the device's physical rotation even when the display has not rotated':
+one rotate call with the home screen in front, then both captures again
+    mCurrentRotation=ROTATION_0  acceleration = -9.81:-1.90735e-06:0
+$ "$ADB" exec-out screencap -p > "$WORK/shots/shot-turned.png"; size "$WORK/shots/shot-turned.png"
+shot-turned.png 1080x2400 PNG
+[exit 0]
+$ "$ADB" emu screenrecord screenshot "$WORK/console-shots"; sleep 1; size "$WORK"/console-shots/*.png
+OK
+Screenshot_1797797781.png 2400x1080 PNG
+[exit 0]
+    restored: mCurrentRotation=ROTATION_0  acceleration = 0:9.81:0
+$ "$EMU" -help-save-path
+
+ Override save path for screenshot and bug report. The value will  not be persisted on host OS.
+ -save-path <path>
+ <path> must be a writable full path. If <path> is invalid, default path will still be used.
+
+[exit 0]
+-- Back, Home, and Overview (read back as the focused window)
+  emulator-ui.md:87:| Back, Home, and Overview | `$ADB shell input keyevent KEYCODE_BACK` (or `KEYCODE_HOME`, `KEYCODE_APP_SWITCH`) |
+Settings started:
+    mCurrentFocus=Window{1bc542f u0 com.android.settings/com.android.settings.homepage.SettingsHomepageActivity}
+$ "$ADB" shell input keyevent KEYCODE_HOME
+[exit 0]
+    mCurrentFocus=Window{62248d5 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+Settings started:
+    mCurrentFocus=Window{1bc542f u0 com.android.settings/com.android.settings.homepage.SettingsHomepageActivity}
+$ "$ADB" shell input keyevent KEYCODE_BACK
+[exit 0]
+    mCurrentFocus=Window{62248d5 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+Settings started:
+    mCurrentFocus=Window{4c3fabf u0 com.android.settings/com.android.settings.homepage.SettingsHomepageActivity}
+$ "$ADB" shell input keyevent KEYCODE_APP_SWITCH
+[exit 0]
+    mCurrentFocus=Window{62248d5 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+$ "$ADB" shell dumpsys activity activities | grep -m2 -E "ResumedActivity|topResumedActivity" | cut -c1-160
+      topResumedActivity=ActivityRecord{a38f37a u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+    topResumedActivity=ActivityRecord{43ed37e u0 com.android.settings/.homepage.SettingsHomepageActivity t9}
+[exit 0]
+-- Fold, Unfold
+  emulator-ui.md:88:| Fold, Unfold | `$ADB emu fold`, `$ADB emu unfold`; a non-foldable AVD answers `KO: Device is not foldable` |
+$ "$ADB" emu fold
+KO: Device is not foldable
+[exit 0]
+$ "$ADB" emu unfold
+KO: Device is not foldable
+[exit 0]
+-- Menu
+  emulator-ui.md:89:| Menu (Control+M) | `$ADB shell input keyevent KEYCODE_MENU` (key code 82) |
+$ "$ADB" shell input keyevent KEYCODE_MENU
+[exit 0]
+$ "$ADB" shell input keyevent 82
+[exit 0]
+(no effect was read back: nothing on this image's home screen answers the Menu key)
+-- Close is step 8. Minimize, Resize, Enter zoom mode, and More have no command; see step 7.
+  emulator-ui.md:81:| Close | `$ADB emu kill` (teardown, `lifecycle.md`) |
+  emulator-ui.md:82:| Minimize, Resize, and Enter zoom mode | nothing to replace; they change the window, never the device |
+  emulator-ui.md:90:| More | no window to open; use the next table |
+  emulator-ui.md:92:The Wear OS buttons (Button 1, Button 2, Palm, and Tilt) were not traced. Of the rows
+
+### 6. Extended controls, row by row
+-- Displays
+  emulator-ui.md:132:| Displays | `$ADB emu multidisplay add <index> <width> <height> <dpi> <flag>`, `multidisplay del <index>` |
+$ "$ADB" emu help multidisplay add
+add a new or modify existing display, arguments must be:
+
+  multidisplay add <display-id>:<width>:<height>:<dpi>:<flag>
+
+where:   <display-id>   a number within [1, 10]
+         <width>        display width
+         <height>       display height
+         <dpi>          display dpi
+         <flag>         display flag, 0 for default flag
+
+as an example,
+'multidisplay add 1 1200 800 240 0' will create/modify display 1 with dimension 1200x800,
+ dpi 240 and the default flag
+OK
+[exit 0]
+$ "$ADB" shell dumpsys display | grep -c "DisplayDeviceInfo{"
+1
+[exit 0]
+$ "$ADB" emu multidisplay add 1 1200 800 240 0
+OK
+[exit 0]
+$ "$ADB" shell dumpsys display | grep "DisplayDeviceInfo{" | cut -c1-110
+  DisplayDeviceInfo{"Built-in Screen": uniqueId="local:4619827259835644672", 1080 x 2400, modeId 1, renderFram
+  DisplayDeviceInfo{"Emulator 2D Display": uniqueId="virtual:com.android.emulator.multidisplay:1234562", 1200 
+[exit 0]
+the colon form that the help's syntax line shows:
+$ "$ADB" emu multidisplay add 2:1200:800:240:0
+KO: not enough arguments
+[exit 0]
+$ "$ADB" emu multidisplay del 1
+OK
+[exit 0]
+$ "$ADB" shell dumpsys display | grep -c "DisplayDeviceInfo{"
+1
+[exit 0]
+-- Cellular
+  emulator-ui.md:133:| Cellular | `$ADB emu network speed`, `network delay`, `gsm signal`, `gsm data`, and `gsm voice`; `network status` reads it back |
+$ "$ADB" emu network status
+Current network status:
+  download speed:          0 bits/s (0.0 KB/s)
+  upload speed:            0 bits/s (0.0 KB/s)
+  minimum latency:  0 ms
+  maximum latency:  0 ms
+OK
+[exit 0]
+$ "$ADB" emu network speed edge
+OK
+[exit 0]
+$ "$ADB" emu network delay gprs
+OK
+[exit 0]
+$ "$ADB" emu network status
+Current network status:
+  download speed:     473600 bits/s (57.8 KB/s)
+  upload speed:       473600 bits/s (57.8 KB/s)
+  minimum latency:  35 ms
+  maximum latency:  200 ms
+OK
+[exit 0]
+$ "$ADB" emu network speed full; "$ADB" emu network delay none
+OK
+OK
+[exit 0]
+$ "$ADB" emu gsm status
+gsm voice state: home
+gsm data state:  home
+OK
+[exit 0]
+$ "$ADB" shell dumpsys telephony.registry 2>/dev/null | grep -m1 -o "mIsDataRoamingFromRegistration=[a-z]*"
+mIsDataRoamingFromRegistration=false
+[exit 0]
+$ "$ADB" emu gsm signal 10
+OK
+[exit 0]
+$ "$ADB" emu gsm data roaming
+OK
+[exit 0]
+$ "$ADB" emu gsm voice roaming
+OK
+[exit 0]
+$ "$ADB" emu gsm status
+gsm voice state: roaming
+gsm data state:  roaming
+OK
+[exit 0]
+$ "$ADB" shell dumpsys telephony.registry 2>/dev/null | grep -m1 -o "mIsDataRoamingFromRegistration=[a-z]*"
+mIsDataRoamingFromRegistration=true
+[exit 0]
+(gsm signal: the reply only; no Android-side reading of the signal was taken)
+$ "$ADB" emu gsm data home; "$ADB" emu gsm voice home
+OK
+OK
+[exit 0]
+-- Battery (block 4 of emulator-ui.md, as written)
+  emulator-ui.md:134:| Battery | `$ADB emu power capacity <0-100>`, `power ac on\|off`, `power status`, and `power health` |
+$ "$ADB" emu help power
+allows to change battery and AC power status
+
+available sub-commands:
+   power display          display battery and charger state
+   power ac               set AC charging state
+   power status           set battery status
+   power present          set battery present state
+   power health           set battery health state
+   power capacity         set battery capacity state
+
+OK
+[exit 0]
+| $ADB emu power capacity 42 && $ADB emu power ac off
+| $ADB shell dumpsys battery | grep -E "level|AC powered"   # level: 42, AC powered: false
+OK
+OK
+  AC powered: false
+  level: 42
+$ "$ADB" emu power status discharging
+OK
+[exit 0]
+$ "$ADB" emu power health overheat
+OK
+[exit 0]
+$ "$ADB" emu power display
+AC: offline
+status: Discharging
+health: Overheat
+present: true
+capacity: 42
+OK
+[exit 0]
+$ "$ADB" shell dumpsys battery | grep -E "status|health"
+  status: 3
+  health: 3
+[exit 0]
+$ "$ADB" emu power ac on; "$ADB" emu power capacity 100; "$ADB" emu power status charging; "$ADB" emu power health good
+OK
+OK
+OK
+OK
+[exit 0]
+-- Camera
+  emulator-ui.md:135:| Camera | `$ADB emu virtualscene-image` for the virtual scene; a camera feed is **android-emulator-mask-testing** |
+$ "$ADB" emu help virtualscene-image
+Usage: virtualscene-image <wall|table> [path-to-image].
+If path-to-image is void, restore default image.
+OK
+[exit 0]
+as the row writes it, with no argument:
+$ "$ADB" emu virtualscene-image
+KO usage: "virtualscene-image <wall|table> [path-to-image]"
+[exit 0]
+with the wall named and no image path (the help: restore the default image):
+$ "$ADB" emu virtualscene-image wall
+OK
+[exit 0]
+-- Location
+  emulator-ui.md:136:| Location | `$ADB emu geo fix <longitude> <latitude>` for a single point |
+$ "$ADB" emu help geo
+allows you to change Geo-related settings, or to send GPS NMEA sentences
+
+available sub-commands:
+   geo nmea             send a GPS NMEA sentence
+   geo fix              send a simple GPS fix
+   geo gnss             send a GNSS sentence
+
+OK
+[exit 0]
+$ "$ADB" emu help geo fix
+'geo fix <longitude> <latitude> [<altitude> [<satellites> [<velocity>]]]'
+ allows you to send a simple GPS fix to the emulated system.
+ The parameters are:
+
+  <longitude>   longitude, in decimal degrees
+  <latitude>    latitude, in decimal degrees
+  <altitude>    optional altitude in meters
+  <satellites>  number of satellites being tracked (1-12)
+  <velocity>    optional velocity in knots
+
+OK
+[exit 0]
+$ "$ADB" emu geo fix -122.084 37.422
+OK
+[exit 0]
+$ "$ADB" shell cmd location is-location-enabled
+true
+[exit 0]
+$ "$ADB" shell dumpsys location | sed -n "/^    gps provider:/,/^    [a-z]* provider:/p" | grep -m1 "last location"
+      last location=null
+[exit 0]
+(no app on this image had asked for a location, so there was no Android-side reading of the fix)
+-- Phone
+  emulator-ui.md:137:| Phone | `$ADB emu gsm call <number>`, `gsm cancel <number>`, and `sms send <number> <text>` |
+$ "$ADB" shell dumpsys telephony.registry 2>/dev/null | grep -m1 mCallState
+    mCallState=0
+[exit 0]
+$ "$ADB" emu gsm call 5551230230
+OK
+[exit 0]
+$ "$ADB" shell dumpsys telephony.registry 2>/dev/null | grep -m1 mCallState
+    mCallState=1
+[exit 0]
+$ "$ADB" emu gsm cancel 5551230230
+OK
+[exit 0]
+$ "$ADB" shell dumpsys telephony.registry 2>/dev/null | grep -m1 mCallState
+    mCallState=0
+[exit 0]
+$ "$ADB" emu sms send 5551230230 walk-text-0281
+OK
+[exit 0]
+$ "$ADB" shell dumpsys notification --noredact | grep -c walk-text-0281
+3
+[exit 0]
+-- Directional Pad
+  emulator-ui.md:138:| Directional Pad | `$ADB shell input keyevent KEYCODE_DPAD_UP` (and `_DOWN`, `_LEFT`, `_RIGHT`, `_CENTER`) |
+$ "$ADB" shell input keyevent KEYCODE_DPAD_UP
+[exit 0]
+$ "$ADB" shell input keyevent KEYCODE_DPAD_DOWN
+[exit 0]
+$ "$ADB" shell input keyevent KEYCODE_DPAD_LEFT
+[exit 0]
+$ "$ADB" shell input keyevent KEYCODE_DPAD_RIGHT
+[exit 0]
+$ "$ADB" shell input keyevent KEYCODE_DPAD_CENTER
+[exit 0]
+(exit status only; the effect was not read back)
+-- Microphone
+  emulator-ui.md:139:| Microphone | `$ADB emu avd hostmicon`, `avd hostmicoff`; Voice Assist is `input keyevent KEYCODE_ASSIST` |
+$ "$ADB" emu help avd hostmicon
+'avd hostmicon' allows real audio to go through the guest microphone input.
+OK
+[exit 0]
+$ "$ADB" emu avd hostmicon
+OK
+[exit 0]
+$ "$ADB" emu avd hostmicoff
+OK
+[exit 0]
+  emulator-ui.md:168:- **Microphone** has no effect on the harness boot, which passes `-no-audio`.
+$ "$ADB" shell input keyevent KEYCODE_ASSIST
+[exit 0]
+    mCurrentFocus=Window{5d5910f u0 VoiceInteractionSession}
+-- Fingerprint
+  emulator-ui.md:140:| Fingerprint | `$ADB emu finger touch <id>`, `finger remove` |
+$ "$ADB" emu help finger
+allows you to touch the emulator finger print sensor
+
+available sub-commands:
+   finger touch            touch finger print sensor with <fingerid>
+   finger remove           remove finger from the fingerprint sensor
+
+OK
+[exit 0]
+$ "$ADB" emu finger touch 1
+OK
+[exit 0]
+$ "$ADB" emu finger remove
+OK
+[exit 0]
+no fingerprint is enrolled on this image:
+$ "$ADB" shell dumpsys fingerprint | grep -m2 -i -E "\"count\"|enrolled" | cut -c1-120
+{"service":"FingerprintProvider\/default","prints":[{"id":0,"count":0,"accept":0,"reject":0,"acquire":0,"lockout":0,"per
+[exit 0]
+-- Virtual sensors
+  emulator-ui.md:141:| Virtual sensors | `$ADB emu sensor status`, `sensor get <name>`, and `sensor set <name> <x>:<y>:<z>` |
+$ "$ADB" emu sensor status
+acceleration: enabled.
+gyroscope: enabled.
+magnetic-field: enabled.
+orientation: enabled.
+temperature: enabled.
+proximity: enabled.
+light: enabled.
+pressure: enabled.
+humidity: enabled.
+magnetic-field-uncalibrated: enabled.
+gyroscope-uncalibrated: enabled.
+hinge-angle0: disabled.
+hinge-angle1: disabled.
+hinge-angle2: disabled.
+heart-rate: disabled.
+rgbc-light: disabled.
+wrist-tilt: disabled.
+acceleration-uncalibrated: enabled.
+heading: disabled.
+OK
+[exit 0]
+$ "$ADB" emu sensor get acceleration
+acceleration = 0:9.81:0
+OK
+[exit 0]
+$ "$ADB" emu sensor set acceleration 1:2:3
+OK
+[exit 0]
+$ "$ADB" emu sensor get acceleration
+acceleration = 1:2:3
+OK
+[exit 0]
+$ "$ADB" emu sensor set acceleration 0:9.81:0
+OK
+[exit 0]
+$ "$ADB" emu sensor get acceleration
+acceleration = 0:9.81:0
+OK
+[exit 0]
+-- Bug report
+  emulator-ui.md:142:| Bug report | `$ADB emu avd bugreport` (console help: "generate bug report info"); `$ADB bugreport <path>` writes Android's own report |
+$ "$ADB" emu help avd bugreport
+'avd bugreport' will print out bug report information which is used for the filling the template in issue tracker.
+OK
+[exit 0]
+$ADB emu avd bugreport (the reply names this host, so only its shape is printed):
+    169 lines; first: Please Read:; last: OK
+    field names: Please Read: https: Android Studio Version: Emulator Version (Emulator--> Extended Controls--> Emulator Version): Hypervisor Version: Android SDK Tools: Host Operating System: CPU Manufacturer: RAM: GPU: Build Fingerprint: AVD Details: CPU/ABI: Path: Target: Skin: SD Card: PlayStore.enabled: avd.id: avd.ini.encoding: avd.name: disk.cachePartition: disk.cachePartition.size: disk.dataPartition.path: disk.dataPartition.size: disk.systemPartition.size: disk.vendorPartition.size: environment.height: environment.width: fastboot.forceChosenSnapshotBoot: fastboot.forceColdBoot: fastboot.forceFastBoot: firstboot.bootFromDownloadableSnapshot: firstboot.bootFromLocalSnapshot: firstboot.saveToLocalSnapshot: hw.accelerometer: hw.arc: hw.audioInput: hw.audioOutput: hw.battery: hw.camera.back: hw.camera.back.orientation: hw.camera.front: hw.camera.front.orientation: hw.cpu.ncore: hw.dPad: hw.device.manufacturer: hw.device.name: hw.displayless: hw.gltransport: hw.gltransport.asg.dataRingSize: hw.gltransport.asg.writeBufferSize: hw.gltransport.asg.writeStepSize: hw.gltransport.drawFlushInterval: hw.gps: hw.gpu.enabled: hw.gpu.mode: hw.gsmModem: hw.gyroscope: hw.initialOrientation: hw.keyboard: hw.keyboard.charmap: hw.keyboard.lid: hw.lcd.backlight: hw.lcd.circular: hw.lcd.density: hw.lcd.depth: hw.lcd.height: hw.lcd.transparent: hw.lcd.vsync: hw.lcd.width: hw.mainKeys: hw.ramSize: hw.rotaryInput: hw.screen: hw.sdCard: hw.sensor.hinge: hw.sensor.hinge.count: hw.sensor.hinge.resizable.config: hw.sensor.hinge.type: hw.sensor.roll: hw.sensor.roll.count: hw.sensors.heading: hw.sensors.humidity: hw.sensors.light: hw.sensors.orientation: hw.sensors.pressure: hw.sensors.proximity: hw.sensors.rgbclight: hw.sensors.temperature: hw.trackBall: kernel.newDeviceNaming: runtime.network.latency: runtime.network.speed: showDeviceFrame: tag.display: tag.displaynames: tag.id: tag.ids: target: test.delayAdbTillBootComplete: test.monitorAdb: test.quitAfterBootTimeOut: vm.heapSize: 
+$ADB bugreport <path>:
+    [exit 0] in 21 seconds; Bug report copied to <work>/bugreport.zip
+    8026410 bytes; Zip archive data, at least v0.0 to extra
+-- Record and Playback
+  emulator-ui.md:143:| Record and Playback | `$ADB emu screenrecord start <file>.webm`, then `screenrecord stop`; or `$ADB shell screenrecord` on the device |
+  emulator-ui.md:169:- **Record and Playback.** The console recorder writes WebM on the host and requires the
+$ "$ADB" emu help screenrecord start
+'screenrecord start [options] <filename>'
+
+Records the emulator's display to a .webm file.
+
+Options:
+  --size WIDTHxHEIGHT
+    Set the video size, e.g. "1280x720". Default is the device's main
+    display resolution.
+  --bit-rate RATE
+    Set the video bit rate, in bits per second. Value may be specified as
+    bits or megabits, e.g. '4000000' is equivalent to '4M'. Default 4Mbps.
+  --time-limit TIME
+    Set the maximum recording time, in seconds. Default is 180, maximum is 14400 (4 hours).
+  --fps FPS
+    Set the frames per second for the video recording. Default is 24 fps, maximum is 60 fps.
+  --display DISPLAY
+    Set the display id for the video recording. Default is 0.
+
+The recording will stop with 'screenrecord stop' or when the time limit
+is reached
+OK
+[exit 0]
+an absolute path:
+$ "$ADB" emu screenrecord start --time-limit 4 "$WORK/abs.webm"
+OK
+[exit 0]
+$ "$ADB" emu screenrecord stop
+OK: recording is already stopped.
+OK
+[exit 0]
+$ ls -l "$WORK/abs.webm" | awk "{print \$5, \"bytes\"}"; streams "$WORK/abs.webm"
+3632570 bytes
+    stream: vp9,video,1080,2400
+    stream: vorbis,audio
+[exit 0]
+a bare file name:
+$ "$ADB" emu screenrecord start --time-limit 3 bare-0281.webm
+OK
+[exit 0]
+$ "$ADB" emu screenrecord stop
+OK: recording is already stopped.
+OK
+[exit 0]
+$ find "$WORK" "$HOME/.android/avd" -name bare-0281.webm 2>/dev/null
+<work>/cwd/bare-0281.webm
+[exit 0]
+$ ls -d "$WORK/avd/$AVD.avd/console_out"
+ls: cannot access '<work>/avd/uiwalk.avd/console_out': No such file or directory
+[exit 2]
+    (<work>/cwd is the directory the emulator was started from, step 2)
+another extension:
+$ "$ADB" emu screenrecord start --time-limit 3 "$WORK/other.mp4"
+KO: file must have a .webm extension
+[exit 0]
+on the device:
+$ "$ADB" shell screenrecord --time-limit 3 /sdcard/walk-0281.mp4
+[exit 0]
+$ "$ADB" shell ls -l /sdcard/walk-0281.mp4
+-rw-rw---- 1 u0_a181 media_rw 60809 2026-12-20 14:17 /sdcard/walk-0281.mp4
+[exit 0]
+    stream: h264,video,1080,2400
+    stream: unknown,data
+    stream: unknown,data
+-- Snapshots
+  emulator-ui.md:144:| Snapshots | `$ADB emu avd snapshot list`, `save <name>`, `load <name>`, and `delete <name>` |
+$ "$ADB" emu help avd snapshot
+allows you to save and restore the virtual device state in snapshots
+
+available sub-commands:
+   avd snapshot list             list available state snapshots
+   avd snapshot save             save state snapshot
+   avd snapshot load             load state snapshot
+   avd snapshot del              delete state snapshot
+   avd snapshot delete           delete state snapshot
+   avd snapshot remap            remap current snapshot RAM
+   avd snapshot get              print the name of the snapshot loaded into the current session
+   avd snapshot pull             export an existing snapshot from the emulator into a file
+   avd snapshot push             import a snapshot from a file into the emulator
+
+OK
+[exit 0]
+$ "$ADB" emu avd snapshot list
+There is no snapshot available.
+OK
+[exit 0]
+$ "$ADB" emu avd snapshot save walk0281
+OK
+[exit 0]
+$ "$ADB" emu avd snapshot list
+List of snapshots present on all disks:
+ID        TAG                 VM SIZE                DATE       VM CLOCK
+--        walk0281               149M 2026-12-20 14:17:41   00:02:44.434
+OK
+[exit 0]
+$ "$ADB" emu avd snapshot load walk0281
+OK
+[exit 0]
+$ "$ADB" shell getprop sys.boot_completed
+1
+[exit 0]
+$ "$ADB" emu avd snapshot delete walk0281
+OK
+[exit 0]
+$ "$ADB" emu avd snapshot list
+There is no snapshot available.
+OK
+[exit 0]
+$ "$EMU" -help-no-snapshot
+
+  This inhibits both the autoload and autosave operations, forcing
+  emulator to perform a full boot sequence and losing state on close.
+  It overrides the '-snapshot' parameter.
+  If '-snapshot' was specified anyway, a warning is raised.
+
+
+[exit 0]
+-- Google Play, Settings, and Help
+  emulator-ui.md:145:| Google Play | none; the panel only displays a version |
+  emulator-ui.md:146:| Settings | the window theme, shortcut routing, and window frame have nothing to replace; a proxy is `-http-proxy` at launch |
+  emulator-ui.md:147:| Help | none for the shortcut list; About's values are `$ADB devices` and `"$EMU" -version` |
+$ "$EMU" -help-http-proxy | head -12
+
+  the Android emulator allows you to redirect all TCP connections through
+  a HTTP/HTTPS proxy. this can be enabled by using the '-http-proxy <proxy>'
+  option, or by defining the 'http_proxy' environment variable.
+
+  <proxy> can be one of the following:
+
+    http://<server>:<port>
+    http://<username>:<password>@<server>:<port>
+
+  the 'http://' prefix can be omitted. If '-http-proxy <proxy>' is not used,
+  the 'http_proxy' environment variable is looked up and any value matching
+[exit 0]
+$ "$ADB" devices | grep "^emulator-$PORT"
+emulator-5566	device
+[exit 0]
+$ "$EMU" -version | head -1
+Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[exit 0]
+
+### 7. 'Explicit limits when headless'
+-- the display size is the AVD's, and screencap returns it whole
+  emulator-ui.md:183:  size is the AVD's, and `screencap` returns it whole (1080 x 2400 for the `pixel_6`
+$ size "$WORK/shots/shot.png"; "$ADB" shell wm size
+shot.png 1080x2400 PNG
+Physical size: 1080x2400
+[exit 0]
+-- taps and swipes; no pinch in the input usage
+$ "$ADB" shell input 2>&1 | grep -E "tap <|swipe <"
+      tap <x> <y> (Default: touchscreen)
+      swipe <x1> <y1> <x2> <y2> [duration(ms)] (Default: touchscreen)
+[exit 0]
+$ "$ADB" shell input 2>&1 | grep -c -i pinch
+0
+[exit 1]
+$ "$ADB" shell input tap 540 1200
+[exit 0]
+$ "$ADB" shell input swipe 540 1800 540 600 200
+[exit 0]
+-- the geo commands
+$ "$ADB" emu help geo | grep "   geo"
+   geo nmea             send a GPS NMEA sentence
+   geo fix              send a simple GPS fix
+   geo gnss             send a GNSS sentence
+[exit 0]
+-- resize-display and proxy set
+  emulator-ui.md:192:- **`resize-display` and `proxy set`.** Both are console commands, and the Android
+$ "$ADB" emu help resize-display
+Allows you to resize the default display resolution to the following preset sizes (for example)
+	index: size type, width-height-dpi
+	0: phone size, 1080-2340-420
+	1: unfolded size, 1768-2208-420
+	2: tablet size, 1920-1200-240
+As an example: 'resize-display 2' resizes the default display to the size of tabletOK
+[exit 0]
+$ "$ADB" emu resize-display 2
+KO: Failed to resize display
+[exit 0]
+$ "$ADB" shell wm size
+Physical size: 1080x2400
+[exit 0]
+$ "$ADB" emu help proxy
+manage network proxy server settings
+
+available sub-commands:
+   proxy set              set the proxy server to use
+   proxy clear            clear proxy server setting
+
+OK
+[exit 0]
+$ "$ADB" emu proxy set 127.0.0.1:46230
+OK
+[exit 0]
+$ "$ADB" emu proxy clear
+OK
+[exit 0]
+(the reply only; whether the proxy took effect was not measured)
+
+### 8. Close: teardown by this run's serial
+  emulator-ui.md:81:| Close | `$ADB emu kill` (teardown, `lifecycle.md`) |
+$ "$ADB" -s emulator-5566 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]
+this run's serial in adb devices afterwards (count): 0
+this run's emulator processes afterwards (count): 0
+temporary directory removed: yes

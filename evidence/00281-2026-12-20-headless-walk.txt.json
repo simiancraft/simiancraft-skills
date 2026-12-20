@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "docs",
+    "emulator",
+    "headless"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md",
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/prerequisites.md",
+    "skills/android-emulator-harness/references/lifecycle.md"
+  ],
+  "capture_commit": "4d8aee6b8d0026115e20b904a968a61cbdab8a90",
+  "capture_method": "bash 00281-2026-12-20-headless-walk.sh 4d8aee6b8d0026115e20b904a968a61cbdab8a90 5566; emulator 37.3.10, API 34 google_apis x86_64 image, pixel_6 profile, booted with -no-window",
+  "content_hash": "sha256:edf1dbaa708173b634914b304e48d90b1d362867e020abb8f6deccdb0d929c17"
+}

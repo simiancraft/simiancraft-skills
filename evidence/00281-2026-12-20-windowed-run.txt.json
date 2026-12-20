@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "docs",
+    "emulator",
+    "windowed"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md",
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/prerequisites.md",
+    "skills/android-emulator-harness/references/lifecycle.md"
+  ],
+  "capture_commit": "4d8aee6b8d0026115e20b904a968a61cbdab8a90",
+  "capture_method": "bash 00281-2026-12-20-windowed-run.sh 4d8aee6b8d0026115e20b904a968a61cbdab8a90 <out-dir> 5568 230; the same image booted with its window on an Xvfb display",
+  "content_hash": "sha256:f9452c80347eff1389a958ca8eac32d608bdd1205149e752336842267aadaf3c"
+}

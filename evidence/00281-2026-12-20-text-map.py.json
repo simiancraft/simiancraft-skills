@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md",
+    "skills/android-emulator-harness/SKILL.md"
+  ],
+  "capture_commit": "4d8aee6b8d0026115e20b904a968a61cbdab8a90",
+  "capture_method": "the script that produced 00281-2026-12-20-text-map.txt",
+  "content_hash": "sha256:6b871e62b92d1e2c03d2c9003d023463b9364d508f3f3274fce292d5c5813db9"
+}

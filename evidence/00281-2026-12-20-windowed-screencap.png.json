@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "emulator",
+    "windowed",
+    "screenshot"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md"
+  ],
+  "capture_commit": "4d8aee6b8d0026115e20b904a968a61cbdab8a90",
+  "capture_method": "written by 00281-2026-12-20-windowed-run.sh as 02-screencap.png: adb exec-out screencap -p in the same run, scaled from 1080x2400 to 396x880",
+  "content_hash": "sha256:f30751fc703032a60ecbfed4dc4804ec6102232156b40688fe24b8abf64a5d6b"
+}

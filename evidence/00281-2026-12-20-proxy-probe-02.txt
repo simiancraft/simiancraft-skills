@@ -1,0 +1,105 @@
+
+### 0. what this runs against
+commit under proof: 4d8aee6b8d0026115e20b904a968a61cbdab8a90; 2026-12-20T20:29:40Z
+  emulator-ui.md:192:- **`resize-display` and `proxy set`.** Both are console commands, and the Android
+  emulator-ui.md:193-  documentation marks each as unsupported or failing in a headless run. Set the proxy
+  emulator-ui.md:194-  with `-http-proxy` at launch, and the display size in the AVD.
+  emulator-ui.md:195-- **The Google Play, Settings, and Help panels**, apart from the launch flags named in
+$ "$EMU" -version | head -1
+Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[exit 0]
+listener started on 127.0.0.1:46230
+
+### 1. booted with -no-window and no proxy flag
+| sg kvm -c "nohup $EMU -avd uiproxy \
+|   -no-window -no-audio -no-boot-anim -no-snapshot \
+|   -gpu swiftshader_indirect \
+|   -accel on -port 5566  > <work>/emulator.log 2>&1 &"
+$ "$ADB" shell getprop sys.boot_completed
+1
+[exit 0]
+$ "$ADB" emu avd windowtype
+windowtype=headless
+OK
+[exit 0]
+-- before any proxy is set
+$ "$ADB" shell cmd connectivity airplane-mode enable; sleep 4; "$ADB" shell cmd connectivity airplane-mode disable; sleep 25; "$ADB" shell cmd connectivity airplane-mode
+disabled
+[exit 0]
+    listener log, no proxy set: 0 connections
+-- the console's proxy set
+$ "$ADB" emu proxy set 127.0.0.1:46230
+OK
+[exit 0]
+    listener log, the two seconds after proxy set: 1 connections
+      connection; first line: ''
+$ "$ADB" shell cmd connectivity airplane-mode enable; sleep 4; "$ADB" shell cmd connectivity airplane-mode disable; sleep 25; "$ADB" shell cmd connectivity airplane-mode
+disabled
+[exit 0]
+    listener log, after proxy set: 45 connections
+      connection; first line: 'CONNECT 127.0.0.53:853 HTTP/1.1'
+      connection; first line: 'CONNECT 142.251.151.119:443 HTTP/1.1'
+      connection; first line: 'GET http://connectivitycheck.gstatic.com/generate_204 HTTP/1.1'
+      connection; first line: 'GET http://www.google.com/gen_204 HTTP/1.1'
+      connection; first line: 'CONNECT 142.250.115.188:5228 HTTP/1.1'
+      connection; first line: 'CONNECT 173.194.112.188:5228 HTTP/1.1'
+      connection; first line: 'CONNECT 142.251.150.119:443 HTTP/1.1'
+      connection; first line: 'CONNECT 142.251.150.119:443 HTTP/1.1'
+      ... and 37 more; request methods among all 45:  35 CONNECT 10 GET 
+$ "$ADB" emu proxy clear
+OK
+[exit 0]
+$ "$ADB" shell cmd connectivity airplane-mode enable; sleep 4; "$ADB" shell cmd connectivity airplane-mode disable; sleep 25; "$ADB" shell cmd connectivity airplane-mode
+disabled
+[exit 0]
+    listener log, after proxy clear: 0 connections
+$ "$ADB" -s emulator-5566 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]
+
+### 2. booted with -no-window and -http-proxy 127.0.0.1:46230 at launch
+$ "$EMU" -help-http-proxy | head -4
+
+  the Android emulator allows you to redirect all TCP connections through
+  a HTTP/HTTPS proxy. this can be enabled by using the '-http-proxy <proxy>'
+  option, or by defining the 'http_proxy' environment variable.
+[exit 0]
+| sg kvm -c "nohup $EMU -avd uiproxy \
+|   -no-window -no-audio -no-boot-anim -no-snapshot \
+|   -gpu swiftshader_indirect \
+|   -accel on -port 5566 -http-proxy 127.0.0.1:46230 > <work>/emulator.log 2>&1 &"
+$ "$ADB" shell getprop sys.boot_completed
+1
+[exit 0]
+    listener log, from launch to fifteen seconds after boot: 1507 connections
+      connection; first line: ''
+      connection; first line: 'CONNECT 127.0.0.53:853 HTTP/1.1'
+      connection; first line: 'CONNECT 142.251.150.119:443 HTTP/1.1'
+      connection; first line: 'GET http://connectivitycheck.gstatic.com/generate_204 HTTP/1.1'
+      connection; first line: 'GET http://www.google.com/gen_204 HTTP/1.1'
+      connection; first line: 'CONNECT 142.251.155.119:443 HTTP/1.1'
+      connection; first line: 'GET http://connectivitycheck.gstatic.com/generate_204 HTTP/1.1'
+      connection; first line: 'GET http://www.google.com/gen_204 HTTP/1.1'
+      ... and 1499 more; request methods among all 1507:  1 1496 CONNECT 10 GET 
+$ "$ADB" shell cmd connectivity airplane-mode enable; sleep 4; "$ADB" shell cmd connectivity airplane-mode disable; sleep 25; "$ADB" shell cmd connectivity airplane-mode
+disabled
+[exit 0]
+    listener log, with -http-proxy at launch: 57 connections
+      connection; first line: 'CONNECT 127.0.0.53:853 HTTP/1.1'
+      connection; first line: 'GET http://connectivitycheck.gstatic.com/generate_204 HTTP/1.1'
+      connection; first line: 'CONNECT 142.251.153.119:443 HTTP/1.1'
+      connection; first line: 'GET http://www.google.com/gen_204 HTTP/1.1'
+      connection; first line: 'CONNECT 142.250.115.188:5228 HTTP/1.1'
+      connection; first line: 'CONNECT 142.250.96.188:5228 HTTP/1.1'
+      connection; first line: 'CONNECT 216.239.38.133:443 HTTP/1.1'
+      connection; first line: 'GET http://nwp.t-mobile.com/getcpid HTTP/1.1'
+      ... and 49 more; request methods among all 57:  45 CONNECT 12 GET 
+$ "$ADB" -s emulator-5566 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]
+
+### 3. teardown
+this run's serial in adb devices afterwards (count): 0
+temporary directory removed: yes

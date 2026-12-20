@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "emulator",
+    "windowed",
+    "screenshot"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md"
+  ],
+  "capture_commit": "4d8aee6b8d0026115e20b904a968a61cbdab8a90",
+  "capture_method": "written by 00281-2026-12-20-windowed-run.sh as 01-host-window.png: the X display, cropped to the emulator windows",
+  "content_hash": "sha256:da355f1e29ea3a9328a484b28044537ca6dcf5e67efdf1e8013eb4735c214538"
+}
