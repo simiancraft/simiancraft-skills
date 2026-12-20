@@ -1,0 +1,36 @@
+# the sweep at the head with one console.log added after the control run, to print the counts it sweeps over
+$ git rev-parse HEAD
+6b01b4547f79572e82618d4c2c747b9ef52e76e3
+$ git diff
+diff --git a/skills/burn-down-github-issues/lib/pressure.test.ts b/skills/burn-down-github-issues/lib/pressure.test.ts
+index afa93ae..7dbcfb7 100644
+--- a/skills/burn-down-github-issues/lib/pressure.test.ts
++++ b/skills/burn-down-github-issues/lib/pressure.test.ts
+@@ -2642,6 +2642,7 @@ describe('land hears a stop signal that arrived during a read', () => {
+       // K is every read of the run, or, on the way to a merge, every read before it began.
+       const K = last === 'merge' ? beforeLast : control.reads;
+       expect(K).toBeGreaterThan(0);
++      console.log(`COUNTS ${name}: reads in the control run=${control.reads}, K=${K}, reads before each act=${JSON.stringify(reached.readsBefore)}, control acts=${JSON.stringify(control.acts)}, control outcome=${JSON.stringify(reached.outcome)}`);
+       // Reads separate the acts, so the sweep lands a signal between them as well as before them.
+       for (let i = 1; i < acts.length; i++)
+         expect(reached.readsBefore[acts[i]]).toBeGreaterThan(reached.readsBefore[acts[i - 1]]);
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'land hears'
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+COUNTS a rejection: reads in the control run=1, K=1, reads before each act={"draft":0}, control acts=["draft"], control outcome="revise"
+(pass) land hears a stop signal that arrived during a read > a rejection takes no act after a signal during any read before it [3.68ms]
+COUNTS a landing past the merge boundary: reads in the control run=1, K=1, reads before each act={"park":1}, control acts=["park"], control outcome={"park":"autoMerge is undefined and the change touches code"}
+(pass) land hears a stop signal that arrived during a read > a landing past the merge boundary takes no act after a signal during any read before it [1.80ms]
+COUNTS a landing a person waived past the boundary: reads in the control run=2, K=2, reads before each act={"note":1}, control acts=["note"], control outcome="stale"
+(pass) land hears a stop signal that arrived during a read > a landing a person waived past the boundary takes no act after a signal during any read before it [1.95ms]
+COUNTS a landing the whole way to a merge with a smoke command: reads in the control run=27, K=18, reads before each act={"smoke":12,"merge":18}, control acts=["smoke","merge"], control outcome="merged"
+(pass) land hears a stop signal that arrived during a read > a landing the whole way to a merge with a smoke command takes no act after a signal during any read before it [12.73ms]
+(pass) land hears a stop signal that arrived during a read > a rejection that would conflict flips nothing when the signal came before land was called [0.89ms]
+
+ 5 pass
+ 136 filtered out
+ 0 fail
+ 65 expect() calls
+Ran 5 tests across 1 file. [41.00ms]
+exit code: 0

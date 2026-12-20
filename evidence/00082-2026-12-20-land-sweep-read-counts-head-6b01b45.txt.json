@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "6b01b4547f79572e82618d4c2c747b9ef52e76e3",
+  "capture_method": "capture commit with one console.log added to the sweep after its control run (the diff is in the transcript); env -u CLAUDECODE bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'land hears'",
+  "content_hash": "sha256:fe13deedcb8e891e07430bfd802559be44dd7e4c1d3f65ed49189130ff116889"
+}
