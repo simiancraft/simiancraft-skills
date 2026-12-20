@@ -70,25 +70,38 @@ const ACTIONS_APP = 'github-actions';
 /** Conclusions the build gate does not call a failure; a run with one of these was not refused. */
 const NOT_FAILED = new Set(['success', 'neutral', 'skipped', 'cancelled']);
 
-/** The refusal has to say the job never began; an account complaint in a job's own output is not one. */
-const NEVER_STARTED = /\bjob was not started\b/i;
+/**
+ * A refusal is one direct statement, and the whole of the message's opening sentence: the job was
+ * not started because of the cause, with nothing before the statement and nothing between its two
+ * halves. A message that only quotes a refusal (a failed assertion's output) or names an account
+ * cause to rule it out is an ordinary failure.
+ */
+const NOT_STARTED_BECAUSE = 'the job was not started because ';
 
-const CAUSES: ReadonlyArray<{ cause: AccountRefusalCause; pattern: RegExp }> = [
+const CAUSES: ReadonlyArray<{ cause: AccountRefusalCause; wording: string }> = [
   {
     cause: 'billing or spending limit',
-    pattern: /recent account payments have failed or your spending limit needs to be increased/i,
+    wording: 'recent account payments have failed or your spending limit needs to be increased',
   },
   {
     cause: 'account locked for a billing issue',
-    pattern: /account is locked due to a billing issue/i,
+    wording: 'your account is locked due to a billing issue',
   },
 ];
 
 /** The account cause an annotation message names, or null when it is not a pre-start account refusal. */
 export function refusalCause(message: string): AccountRefusalCause | null {
-  const text = message.replace(/\s+/g, ' ');
-  if (!NEVER_STARTED.test(text)) return null;
-  return CAUSES.find(({ pattern }) => pattern.test(text))?.cause ?? null;
+  const text = message.replace(/\s+/g, ' ').trim().toLowerCase();
+  if (!text.startsWith(NOT_STARTED_BECAUSE)) return null;
+  const stated = text.slice(NOT_STARTED_BECAUSE.length);
+  // The sentence ends at the cause: at the message's end, or at a full stop that ends the message
+  // or is followed by another sentence (GitHub's advice on where to look).
+  return (
+    CAUSES.find(
+      ({ wording }) =>
+        stated === wording || stated === `${wording}.` || stated.startsWith(`${wording}. `),
+    )?.cause ?? null
+  );
 }
 
 type Row = Record<string, unknown>;

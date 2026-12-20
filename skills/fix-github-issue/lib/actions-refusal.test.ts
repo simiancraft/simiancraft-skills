@@ -7,6 +7,20 @@ const BILLING =
 const LOCKED = 'The job was not started because your account is locked due to a billing issue.';
 const ORDINARY = 'Process completed with exit code 1.';
 
+/** Ordinary failures whose output quotes a whole refusal: a failed assertion, a logged fixture. */
+const QUOTED = [
+  `AssertionError: expected "${LOCKED}" to equal "ok"`,
+  `AssertionError: expected "${BILLING}" to be null`,
+  `error: ${LOCKED}`,
+  `Expected: null\nReceived: "${BILLING}"`,
+];
+
+/** The job was not started, for a reason that is not the account cause the message goes on to name. */
+const RULED_OUT = [
+  'The job was not started because no runner matched, not because your account is locked due to a billing issue.',
+  'The job was not started because no runner matched, not because recent account payments have failed or your spending limit needs to be increased.',
+];
+
 const REPO = 'o/r';
 const SHA = 'a'.repeat(40);
 const OTHER_SHA = 'b'.repeat(40);
@@ -92,10 +106,46 @@ describe('the account-refusal classifier', () => {
     expect(refusalCause('The job was not started because no runner matched the label.')).toBeNull();
   });
 
+  it('reads a message with whitespace around it, and in another letter case', () => {
+    expect(refusalCause(`\n  ${LOCKED}\n`)).toBe('account locked for a billing issue');
+    expect(refusalCause(LOCKED.replace(/ /g, '\t\n'))).toBe('account locked for a billing issue');
+    expect(refusalCause(BILLING.toUpperCase())).toBe('billing or spending limit');
+  });
+
+  it('reads a cause that ends the message with no full stop', () => {
+    expect(refusalCause(LOCKED.slice(0, -1))).toBe('account locked for a billing issue');
+  });
+
   it('requires the message to say the job never started', () => {
     expect(
       refusalCause(
         'expected "recent account payments have failed or your spending limit needs to be increased" to equal "ok"',
+      ),
+    ).toBeNull();
+  });
+
+  it('recognizes nothing in a message that only quotes a complete refusal', () => {
+    for (const quoted of QUOTED) expect(refusalCause(quoted)).toBeNull();
+  });
+
+  it('recognizes nothing when the account cause is named to rule it out', () => {
+    for (const ruledOut of RULED_OUT) expect(refusalCause(ruledOut)).toBeNull();
+  });
+
+  it('recognizes nothing when the sentence runs on past the cause', () => {
+    expect(
+      refusalCause(
+        'The job was not started because your account is locked due to a billing issue is the text the fixture must not match',
+      ),
+    ).toBeNull();
+    expect(
+      refusalCause(
+        'The job was not started because your account is locked due to a billing issue, or so the stub says',
+      ),
+    ).toBeNull();
+    expect(
+      refusalCause(
+        'The job was not started because your account is locked due to a billing issue.txt was not found',
       ),
     ).toBeNull();
   });
@@ -136,6 +186,45 @@ describe('the account-refusal reader', () => {
       annotations: { 7: [{ message: ORDINARY }, { message: 'src/a.ts(3,1): error TS2304' }] },
     });
     expect(readActionsRefusal(QUERY, t.read)).toBeNull();
+  });
+
+  it('recognizes nothing in a failure whose annotation quotes a complete refusal', () => {
+    for (const message of QUOTED) {
+      const t = tracker({
+        runs: { [SHA]: [{ id: 7, name: 'build' }] },
+        annotations: { 7: [{ message }] },
+      });
+      expect(readActionsRefusal(QUERY, t.read)).toBeNull();
+      expect(t.asked).toHaveLength(2);
+    }
+  });
+
+  it('recognizes nothing in an unstarted job whose annotation rules the account cause out', () => {
+    for (const message of RULED_OUT) {
+      const t = tracker({
+        runs: { [SHA]: [{ id: 7, name: 'build' }] },
+        annotations: { 7: [{ message }] },
+      });
+      expect(readActionsRefusal(QUERY, t.read)).toBeNull();
+      expect(t.asked).toHaveLength(2);
+    }
+  });
+
+  it('reads past a quoted refusal to a genuine one on the same run, and keeps the genuine message', () => {
+    const t = tracker({
+      runs: { [SHA]: [{ id: 7, name: 'build' }] },
+      annotations: {
+        7: [{ message: QUOTED[0] }, { message: `  ${LOCKED.replace(/ /g, '\n ')}\n` }],
+      },
+    });
+    expect(readActionsRefusal(QUERY, t.read)?.evidence).toEqual([
+      {
+        check: 'build',
+        checkRunId: 7,
+        cause: 'account locked for a billing issue',
+        message: LOCKED,
+      },
+    ]);
   });
 
   it('ignores a same-named check from another provider, and never reads its annotations', () => {
