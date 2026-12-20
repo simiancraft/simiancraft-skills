@@ -32,7 +32,7 @@ import {
   type WorkerResult,
 } from './pipeline.ts';
 import { pool } from './pool.ts';
-import { isStopping, RunStopping, sh } from './shell.ts';
+import { isStopping, RunStopping, sh, yieldToStop } from './shell.ts';
 
 /** A pull request a dead run left behind, with the worktree and verdict to resume it from. */
 export type Stranded = { issue: Issue; cwd: string; result: WorkerResult };
@@ -389,6 +389,10 @@ export async function resumeStranded(
         if (!ctx.dryRun) lockLane(ctx, entry.cwd);
         await reviewAndLand(ctx, issue, entry.cwd, entry.result, maxPoints, say, ceiling);
       } catch (error) {
+        // A read can throw under a signal nobody has heard yet. Hear it before the throw is
+        // judged, so it settles as a stop; swallowed, because a throw out of here would skip
+        // keeping the lane.
+        await yieldToStop('record a throw').catch(() => {});
         keepLane = recordThrow(ctx, issue, error as Error, say, entry.result.pr).keepLane;
       } finally {
         try {
