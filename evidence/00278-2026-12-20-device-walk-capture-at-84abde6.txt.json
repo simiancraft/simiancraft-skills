@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "logs",
+    "screenshot"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md"
+  ],
+  "capture_commit": "84abde67eadba626c6817cf08b46969e18e8dae8",
+  "capture_method": "the logcat gate on a clean launch, a crash, and an ANR; adb exec-out screencap; the bundle script of capture.md, one run; script in 00278-2026-12-20-device-walk-scripts-at-84abde6.txt (c-capture.sh)",
+  "content_hash": "sha256:3c3c72665dccb92ca1b64401c6a2629fa82be5f6469271af2298f61b1aae045a"
+}

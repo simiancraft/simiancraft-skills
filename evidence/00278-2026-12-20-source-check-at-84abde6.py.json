@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "sources"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md",
+    "skills/mobile-accessibility/SKILL.md"
+  ],
+  "capture_commit": "84abde67eadba626c6817cf08b46969e18e8dae8",
+  "capture_method": "script: fetch each cited URL and match the sentence each claim rests on",
+  "content_hash": "sha256:5d0c7dd6b11c19d73f17e71e62ce84d51f431e05eabdcc5db2d9b35a994dff30"
+}

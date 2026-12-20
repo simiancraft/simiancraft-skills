@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md"
+  ],
+  "capture_commit": "84abde67eadba626c6817cf08b46969e18e8dae8",
+  "capture_method": "the slider block of driving.md on Settings > Sound (three runs) and on the Settings home screen, an id present in one dump and absent from another, and five flows whose last step cannot succeed, timed from commands.json; script in 00278-2026-12-20-device-walk-scripts-at-84abde6.txt (d-slider.sh)",
+  "content_hash": "sha256:7736cb6f5decf57bb238b1ce8dcc3cc1c52b7055902db819a2ea4e27cd8e5004"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "screenshot"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/capture.md"
+  ],
+  "capture_commit": "84abde67eadba626c6817cf08b46969e18e8dae8",
+  "capture_method": "adb exec-out screencap -p > screen.png, as capture.md prints it (section C5 of the capture transcript)",
+  "content_hash": "sha256:ba0b3479138d621c1d3a7092c150241e2ac0013c6d85de4a5f8ac0e33cc24196"
+}

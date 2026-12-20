@@ -1,0 +1,54 @@
+# Device walk for skills/android-emulator-harness/references/driving.md at 84abde67eadba626c6817cf08b46969e18e8dae8
+# Host: Android emulator 37.3.10.0, system-images;android-34;google_apis;x86_64, pixel_6 profile, platform-tools 37.0.3,
+# Maestro 2.14.0, OpenJDK 17. The AVD was created for this run, booted headless with -no-snapshot, and deleted afterwards.
+# $ADB and $MAESTRO are wrapper scripts that add "-s emulator-5632" and "--device emulator-5632", because other emulators
+# were attached to the same host: a second AVD created for this run (emulator-5634, used only as the second device of
+# section G4 and stopped after the first run of section G) and others that were not part of this run. Each "$ ..." line is a command; "[exit N, T s]" is its exit code and wall time.
+# The home directory is written as ~ in this transcript; nothing else was altered. Script: 00278-2026-12-20-device-walk-scripts-at-84abde6.txt
+# Device clock is local time (UTC-6); run on 2026-12-20.
+
+
+== F1. Every assert and tapOn step: section, run folder under --test-output-dir, command, status, duration in ms
+B (flows)	<timestamp>/text-partial	assertConditionCommand	FAILED	17131
+B (flows)	<timestamp>/text-regex	assertConditionCommand	COMPLETED	630
+B (flows)	<timestamp>/id-full	assertConditionCommand	COMPLETED	628
+B (flows)	<timestamp>/id-short	assertConditionCommand	COMPLETED	653
+B (flows)	<timestamp>/assert-missing	assertConditionCommand	FAILED	17169
+B (flows)	<timestamp>/tap-missing	tapOnElement	FAILED	17104
+B (flows)	<timestamp>/text-content-description	assertConditionCommand	COMPLETED	662
+B (flows)	<timestamp>/text-content-description	assertConditionCommand	COMPLETED	631
+B (flows)	<timestamp>/point-percent	tapOnPointV2Command	COMPLETED	3068
+B (flows)	<timestamp>/point-percent	assertConditionCommand	COMPLETED	120
+B (flows)	<timestamp>/point-absolute	tapOnPointV2Command	COMPLETED	2784
+B (flows)	<timestamp>/point-absolute	assertConditionCommand	COMPLETED	126
+B (flows)	login/<timestamp>/login-parts	tapOnElement	COMPLETED	4350
+B (flows)	login/<timestamp>/login-parts	assertConditionCommand	COMPLETED	78
+D	assert-missing/<timestamp>/assert-missing	assertConditionCommand	FAILED	17152
+D	assert-missing-optional/<timestamp>/assert-missing-optional	assertConditionCommand	WARNED	17162
+D	assert-missing-text/<timestamp>/assert-missing-text	assertConditionCommand	FAILED	17147
+D	not-visible-but-present/<timestamp>/not-visible-but-present	assertConditionCommand	FAILED	17066
+D	tap-missing/<timestamp>/tap-missing	tapOnElement	FAILED	17107
+E (repeats)	assert-missing-3/<timestamp>/assert-missing	assertConditionCommand	FAILED	17147
+E (repeats)	assert-missing-text-2/<timestamp>/assert-missing-text	assertConditionCommand	FAILED	17133
+E (repeats)	assert-missing-text-3/<timestamp>/assert-missing-text	assertConditionCommand	FAILED	17185
+E (repeats)	not-visible-but-present-2/<timestamp>/not-visible-but-present	assertConditionCommand	FAILED	17081
+E (repeats)	not-visible-but-present-3/<timestamp>/not-visible-but-present	assertConditionCommand	FAILED	17084
+E (repeats)	tap-missing-2/<timestamp>/tap-missing	tapOnElement	FAILED	17082
+E (repeats)	tap-missing-3/<timestamp>/tap-missing	tapOnElement	FAILED	17097
+
+== F2. Steps that did not succeed (FAILED or WARNED), by flow: runs, shortest, longest, and each duration
+all: 15 steps, 17066 to 17185 ms
+assert-missing             assertConditionCommand FAILED  runs=3 min=17147 max=17169 : 17169 17152 17147
+assert-missing-optional    assertConditionCommand WARNED  runs=1 min=17162 max=17162 : 17162
+assert-missing-text        assertConditionCommand FAILED  runs=3 min=17133 max=17185 : 17147 17133 17185
+not-visible-but-present    assertConditionCommand FAILED  runs=3 min=17066 max=17084 : 17066 17081 17084
+tap-missing                tapOnElement           FAILED  runs=4 min=17082 max=17107 : 17104 17107 17082 17097
+text-partial               assertConditionCommand FAILED  runs=1 min=17131 max=17131 : 17131
+
+== F3. Steps that succeeded, by command: count, shortest, longest
+assertConditionCommand   count=8 min=78 max=662
+tapOnElement             count=1 min=4350 max=4350
+tapOnPointV2Command      count=2 min=2784 max=3068
+
+== F4. Run folders (a folder holding commands.json) and how many of them hold manifest.json
+run folders: 22; with manifest.json: 22

@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "docs",
+    "links"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md",
+    "skills/android-emulator-harness/references/apk.md",
+    "skills/mobile-accessibility/SKILL.md"
+  ],
+  "capture_commit": "84abde67eadba626c6817cf08b46969e18e8dae8",
+  "capture_method": "script: resolve every reference path, skill name, and named section in the changed files",
+  "content_hash": "sha256:462de57ec7e18274404537e495ae9829487fa42eee24794486d8797424ec63a5"
+}

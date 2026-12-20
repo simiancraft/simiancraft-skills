@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md"
+  ],
+  "capture_commit": "84abde67eadba626c6817cf08b46969e18e8dae8",
+  "capture_method": "the scripts, wrappers, and flow files that produced the five device transcripts, concatenated",
+  "content_hash": "sha256:3ebf4dec3a15eb1e3a22b31eec946171e97c93b78cb4b6f1197e8da606205058"
+}

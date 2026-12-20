@@ -1,0 +1,225 @@
+head: 84abde67eadba626c6817cf08b46969e18e8dae8
+User-Agent: Mozilla/5.0 (X11; Linux x86_64) doc-check
+
+== 1. Every URL in the sources blocks, fetched live ==
+HTTP 200    520494 bytes  https://docs.maestro.dev/reference/selectors/core-selectors   (cited by skills/android-emulator-harness/references/driving.md)
+            Markdown form https://docs.maestro.dev/reference/selectors/core-selectors.md: HTTP 200, 5619 bytes
+HTTP 200    549164 bytes  https://docs.maestro.dev/get-started/supported-platform/react-native   (cited by skills/android-emulator-harness/references/driving.md)
+            Markdown form https://docs.maestro.dev/get-started/supported-platform/react-native.md: HTTP 200, 6069 bytes
+HTTP 200    600622 bytes  https://docs.maestro.dev/reference/commands-available/tapon   (cited by skills/android-emulator-harness/references/driving.md)
+            Markdown form https://docs.maestro.dev/reference/commands-available/tapon.md: HTTP 200, 7012 bytes
+HTTP 200    504764 bytes  https://docs.maestro.dev/reference/commands-available/assertvisible   (cited by skills/android-emulator-harness/references/driving.md)
+            Markdown form https://docs.maestro.dev/reference/commands-available/assertvisible.md: HTTP 200, 4571 bytes
+HTTP 200    508489 bytes  https://docs.maestro.dev/reference/commands-available/assertnotvisible   (cited by skills/android-emulator-harness/references/driving.md)
+            Markdown form https://docs.maestro.dev/reference/commands-available/assertnotvisible.md: HTTP 200, 4616 bytes
+HTTP 200    502108 bytes  https://docs.maestro.dev/reference/commands-available/extendedwaituntil   (cited by skills/android-emulator-harness/references/driving.md)
+            Markdown form https://docs.maestro.dev/reference/commands-available/extendedwaituntil.md: HTTP 200, 3932 bytes
+HTTP 200    615242 bytes  https://docs.maestro.dev/reference/commands-available/inputtext   (cited by skills/android-emulator-harness/references/driving.md)
+            Markdown form https://docs.maestro.dev/reference/commands-available/inputtext.md: HTTP 200, 6490 bytes
+HTTP 200    677662 bytes  https://docs.maestro.dev/reference/commands-available/launchapp   (cited by skills/android-emulator-harness/references/driving.md)
+            Markdown form https://docs.maestro.dev/reference/commands-available/launchapp.md: HTTP 200, 7128 bytes
+HTTP 200    549090 bytes  https://docs.maestro.dev/reference/commands-available/takescreenshot   (cited by skills/android-emulator-harness/references/driving.md)
+            Markdown form https://docs.maestro.dev/reference/commands-available/takescreenshot.md: HTTP 200, 6396 bytes
+HTTP 200    629344 bytes  https://docs.maestro.dev/maestro-flows/flow-control-and-logic/parameters-and-constants   (cited by skills/android-emulator-harness/references/driving.md)
+            Markdown form https://docs.maestro.dev/maestro-flows/flow-control-and-logic/parameters-and-constants.md: HTTP 200, 7997 bytes
+HTTP 200    720607 bytes  https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts   (cited by skills/android-emulator-harness/references/driving.md)
+            Markdown form https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts.md: HTTP 200, 20957 bytes
+HTTP 200    405893 bytes  https://docs.maestro.dev/maestro-studio/maestro-studio-overview   (cited by skills/android-emulator-harness/references/driving.md)
+            Markdown form https://docs.maestro.dev/maestro-studio/maestro-studio-overview.md: HTTP 200, 4827 bytes
+HTTP 200    366689 bytes  https://developer.android.com/tools/adb   (cited by skills/android-emulator-harness/references/capture.md)
+HTTP 200    284402 bytes  https://developer.android.com/tools/logcat   (cited by skills/android-emulator-harness/references/capture.md)
+HTTP 200    325877 bytes  https://developer.android.com/topic/performance/vitals/crash   (cited by skills/android-emulator-harness/references/capture.md)
+HTTP 200   2198832 bytes  https://developer.android.com/reference/java/lang/UnsatisfiedLinkError   (cited by skills/android-emulator-harness/references/capture.md)
+HTTP 200    219247 bytes  https://reactnative.dev/docs/accessibility   (cited by skills/mobile-accessibility/SKILL.md)
+HTTP 200     99821 bytes  https://reactnative.dev/docs/view   (cited by skills/mobile-accessibility/SKILL.md)
+HTTP 200     18865 bytes  https://developer.apple.com/documentation/uikit/uiaccessibilityidentification/accessibilityidentifier   (cited by skills/mobile-accessibility/SKILL.md)
+HTTP 200     18757 bytes  https://developer.apple.com/documentation/uikit/uiaccessibilityelement/accessibilitylabel   (cited by skills/mobile-accessibility/SKILL.md)
+HTTP 200    549164 bytes  https://docs.maestro.dev/get-started/supported-platform/react-native   (cited by skills/mobile-accessibility/SKILL.md)
+            Markdown form https://docs.maestro.dev/get-started/supported-platform/react-native.md: HTTP 200, 6069 bytes
+
+== 2. Each claim against its page ==
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/driving.md:105: Both `id` and `text` are regular expressions. A text expression must match the whole
+page   https://docs.maestro.dev/reference/selectors/core-selectors  (Markdown form, HTTP 200)
+  FOUND    [text and id are regular expressions]
+           line 25: You can handle dynamic values easily because `text` and `id` are regex-based.&#x20;
+  FOUND    [text selectors are regular expressions]
+           line 42: * **Regex by Default**: All text selectors are treated as regular expressions.
+  FOUND    [shorthand string matches the whole value]
+           line 46: - tapOn: Login              # Shorthand (matches exactly "Login")
+  FOUND    [partial match needs a regex]
+           line 48: text: ".*Continue.*"    # Regex for partial match
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/driving.md:66: - **`resource-id`** is what an `id:` selector matches. Maestro's documentation maps `id` to
+page   https://docs.maestro.dev/reference/selectors/core-selectors  (Markdown form, HTTP 200)
+  FOUND    [id maps to the Android resource ID]
+           line 56: * **Android**: Maps to the Resource ID.
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/driving.md:69: (`uiautomator dump` prints the same value as `content-desc`). A text selector matches
+page   https://docs.maestro.dev/reference/selectors/core-selectors  (Markdown form, HTTP 200)
+  FOUND    [text includes the content description]
+           line 40: The `text` selector finds elements based on the string displayed on the screen. On Android, this includes `contentDescription`, and on iOS, it includes `accessibilityLabel`.
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/driving.md:99: 2. **Text**: the name. `tapOn: "Sign in"` is shorthand for `{ text: "Sign in" }`, and
+page   https://docs.maestro.dev/reference/selectors/core-selectors  (Markdown form, HTTP 200)
+  FOUND    [shorthand skips the key]
+           line 43: * **Shorthand**: You can skip the key and use a string directly for commands like `tapOn` or `assertVisible`.
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/driving.md:67: the Android resource ID, and names a React Native `testID` as what `id` selects.
+page   https://docs.maestro.dev/get-started/supported-platform/react-native  (Markdown form, HTTP 200)
+  FOUND    [a testID is what id selects]
+           line 42: Using visible text is easy but brittle, tests break if you change the label or translate the app. The best practice is to use the `testID` property, which Maestro maps to a unique `id`.
+  FOUND    [example selects by id]
+           line 57: id: "username_input"
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/driving.md:275: Inside a flow the same tap is `- tapOn: { point: "<cx>,<cy>" }` (absolute pixels, or
+page   https://docs.maestro.dev/reference/commands-available/tapon  (Markdown form, HTTP 200)
+  FOUND    [point: percentages or absolute pixels]
+           line 23: | `point`                 | String        | A specific coordinate to tap on the screen or within a selected element. Use relative percentages (e.g. `"50%,50%"`) or absolute pixel values (e.g. `"100,200"`).                                      |
+  FOUND    [percentage example]
+           line 77: point: "50%,50%"
+  FOUND    [absolute example]
+           line 84: point: "100,200"
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/driving.md:144: - **Maestro's documentation states a shorter wait**: up to 7 seconds for `assertVisible`.
+page   https://docs.maestro.dev/reference/commands-available/assertvisible  (Markdown form, HTTP 200)
+  FOUND    [the page states a wait and retry of up to 7 seconds]
+           line 13: If the element is not visible when the command is first called, Maestro will not immediately fail the test. Instead, it will automatically wait and retry for up to 7 seconds, giving the UI time to update or for animations to complete.
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/driving.md:13: - https://docs.maestro.dev/reference/commands-available/assertvisible (states a wait and retry of up to 7 seconds; the installed 2.14.0 took about 17, per the observed entry above)
+page   https://docs.maestro.dev/reference/commands-available/assertvisible  (Markdown form, HTTP 200)
+  FOUND    [the page states a wait and retry of up to 7 seconds]
+           line 13: If the element is not visible when the command is first called, Maestro will not immediately fail the test. Instead, it will automatically wait and retry for up to 7 seconds, giving the UI time to update or for animations to complete.
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/driving.md:14: - https://docs.maestro.dev/reference/commands-available/assertnotvisible
+page   https://docs.maestro.dev/reference/commands-available/assertnotvisible  (Markdown form, HTTP 200)
+  FOUND    [waits for the element to disappear]
+           line 7: The `assertNotVisible` command asserts that a UI element is not visible on the screen. If the element is currently visible, this command waits for it to disappear before proceeding.
+  FOUND    [the page's own figure (driving.md hangs no figure on this page)]
+           line 13: If the element is visible when the command is first called, Maestro will not immediately fail the test. Instead, it will automatically wait and retry for up to 7 seconds, giving the UI time to update or for animations to complete.
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/driving.md:147: - **`extendedWaitUntil`** takes `visible` or `notVisible` and a `timeout` in
+page   https://docs.maestro.dev/reference/commands-available/extendedwaituntil  (Markdown form, HTTP 200)
+  FOUND    [visible]
+           line 17: | `visible`    | The selector for the element to wait for. The command proceeds when the element is visible.           |
+  FOUND    [notVisible]
+           line 18: | `notVisible` | The selector for the element to wait for. The command proceeds when the element is no longer visible. |
+  FOUND    [timeout in milliseconds]
+           line 19: | `timeout`    | The maximum time to wait, in milliseconds.                                                            |
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/driving.md:124: - inputText: "battery"                   # types into the focused field
+page   https://docs.maestro.dev/reference/commands-available/inputtext  (Markdown form, HTTP 200)
+  FOUND    [inputText types a string]
+           line 7: the `inputText` command inputs a specified text string. This command works even if no text field is focused.
+  FOUND    [focus]
+           line 7: the `inputText` command inputs a specified text string. This command works even if no text field is focused.
+  FOUND    [shorthand]
+           line 14: - inputText: "string"
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/driving.md:184: clearState: true              # start signed out, so the flow repeats
+page   https://docs.maestro.dev/reference/commands-available/launchapp  (Markdown form, HTTP 200)
+  FOUND    [clearState clears app state before launch]
+           line 16: | `clearState`    | **Optional.** If `true`, clears the app's state before launch.                                                                                                                                 |
+  FOUND    [example]
+           line 54: To clear all app data before launch use `clearState: true`:
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/driving.md:128: - takeScreenshot: searched
+page   https://docs.maestro.dev/reference/commands-available/takescreenshot  (Markdown form, HTTP 200)
+  FOUND    [saves a PNG]
+           line 7: The `takeScreenshot` command saves a screenshot of the current screen as a PNG file.
+  FOUND    [shorthand]
+           line 41: - takeScreenshot: MainScreen
+  FOUND    [lands in the takeScreenshot folder]
+           line 53: Maestro writes this command's output into the `takeScreenshot` folder of the Flow's artifact bundle. See [Layout of a Flow's artifact folder](https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts.md#layout-of-a-flows-artifact-folder).
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/driving.md:198: - **`-e NAME=value`** (long form `--env`) passes one value per flag; the flow reads it as
+page   https://docs.maestro.dev/maestro-flows/flow-control-and-logic/parameters-and-constants  (Markdown form, HTTP 200)
+  FOUND    [-e NAME=value]
+           line 32: maestro test -e USERNAME=user@example.com -e PASSWORD=secret flow.yaml
+  FOUND    [${NAME}]
+           line 42: In your Flow, you can access these values using the `${VARIABLE_NAME}` syntax. The following Flow uses the provided username and password to log in.
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/driving.md:201: - **A shell variable whose name starts with `MAESTRO_`** is available in the flow under
+page   https://docs.maestro.dev/maestro-flows/flow-control-and-logic/parameters-and-constants  (Markdown form, HTTP 200)
+  FOUND    [MAESTRO_ prefix]
+           line 56: Maestro automatically reads shell environment variables prefixed with `MAESTRO_` and makes them available in your flows. This is convenient for CI/CD environments where secrets are often exposed as environment variables.
+  FOUND    [CLI only]
+           line 59: This feature works only with the Maestro CLI, not Maestro Studio.
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/driving.md:164: - **Artifacts** go to `~/.maestro/tests/<timestamp>/<flow name>/`: `takeScreenshot/<name>.png`
+page   https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts  (Markdown form, HTTP 200)
+  FOUND    [~/.maestro/tests]
+           line 13: * **macOS and Linux**: `~/.maestro/tests`
+  FOUND    [timestamped folder per session]
+           line 163: Each session gets a timestamped folder inside the output directory, holding the log for the session as a whole. On iOS it also holds the raw XCTest runner log, which each Flow copies into its own folder as `logs/device-xctest.log` when it finishes. Each Flow then gets its own folder inside that, nam
+  FOUND    [one folder per flow]
+           line 163: Each session gets a timestamped folder inside the output directory, holding the log for the session as a whole. On iOS it also holds the raw XCTest runner log, which each Flow copies into its own folder as `logs/device-xctest.log` when it finishes. Each Flow then gets its own folder inside that, nam
+  FOUND    [commands.json]
+           line 171: ├── commands.json                    # one entry per executed step
+  FOUND    [logs/]
+           line 172: ├── logs/
+  FOUND    [screenshots/ only for the failing step]
+           line 191: | `screenshots/`      | Step screenshots, named `step-<NNN>-<type>-<detail>.png`. In a normal `maestro test` session only the failing step is captured, so a passing Flow has no `screenshots/` folder at all.                                                                                              
+  FOUND    [screen-hierarchy/]
+           line 180: ├── screen-hierarchy/                # view hierarchy JSON on failing steps
+  FOUND    [takeScreenshot/]
+           line 181: ├── takeScreenshot/                  # your takeScreenshot output
+  FOUND    [--test-output-dir]
+           line 22: maestro test --test-output-dir=build/maestro-results ./e2e
+  FOUND    [manifest.json]
+           line 170: ├── manifest.json                    # index of every artifact in this folder
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/driving.md:162: - **`--format junit --output <file>`** writes the machine-readable report: one `testcase`
+page   https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts  (Markdown form, HTTP 200)
+  FOUND    [--output]
+           line 61: You can specify an output file using the `--output` flag. If omitted, Maestro will generate a `report.xml` file in your current working directory. Note that these reports are not included in the `--test-output-dir` or `--debug-output` folders.
+  FOUND    [status=SUCCESS on a testcase]
+           line 135: <testcase id="Login Flow" name="Login Flow" classname="Login Flow" time="27.406" timestamp="2026-07-27T10:54:35" status="SUCCESS">
+  NO MATCH [status=ERROR (driving.md marks this observed, not documented)]  pattern: status=\"ERROR\"
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/driving.md:83: differently named node here, not a flaky tap. `"$MAESTRO" studio` launches Maestro Studio,
+page   https://docs.maestro.dev/maestro-studio/maestro-studio-overview  (Markdown form, HTTP 200)
+  FOUND    [the Studio description]
+           line 5: Maestro Studio is the desktop app for writing, running, and debugging mobile UI tests visually, using simple YAML files and a live connection to your device.
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/capture.md:73: "$ADB" exec-out screencap -p > screen.png
+page   https://developer.android.com/tools/adb  (HTML, tags stripped, HTTP 200)
+  FOUND    [the documented command]
+           ...ing it locally in a single command: # use 'exec-out' instead of 'shell' to get raw data $ adb exec-out screencap -p > screen.png Record a video The screenrecord command is a shell utility for recording the display of d...
+  FOUND    [exec-out returns raw data]
+           ...Here's an example of capturing a screenshot and saving it locally in a single command: # use 'exec-out' instead of 'shell' to get raw data $ adb exec-out screencap -p > screen.png Record a video The screenrecord command is a she...
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/capture.md:54: dump is the slice the action produced. Without `-b`, logcat reads its default buffers,
+page   https://developer.android.com/tools/logcat  (HTML, tags stripped, HTTP 200)
+  FOUND    [the buffers]
+           ...he system process logd . The set of available buffers is fixed and defined by the system. The most relevant buffers are: main : Stores most application logs. system : Stores messages originating from the Android OS. crash : Stores crash logs. Each log entry has a priority, a tag that identifies the origin of the log, and the actu...
+  FOUND    [run logcat --help for the device at hand]
+           ...ons. What options are available will depend on the OS version of the device you're using. To see help for logcat specific to the device you're using, execute: adb logcat --help Note that because logcat is a tool for OS developers as well as app developers (with app...
+  FOUND    [the page's own default set (capture.md's set comes from the device's help, not this page)]
+           ...buffer (default). crash : Views the crash log buffer (default). all : Views all buffers. default : Reports main , system , and crash buffers. The usage of the -b option is: [adb] logcat [-b <buffer>] Here is an example of how to v...
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/capture.md:43: (`E AndroidRuntime: FATAL EXCEPTION: main`, then `Process: <package>, PID: <pid>`).
+page   https://developer.android.com/topic/performance/vitals/crash  (HTML, tags stripped, HTTP 200)
+  FOUND    [a sample trace opening with AndroidRuntime FATAL EXCEPTION]
+           ...example of a crash on an app written using Jetpack Compose: --------- beginning of crash AndroidRuntime: FATAL EXCEPTION: main Process: com.android.developer.crashsample, PID: 3686 java.lang.NullPointerException at com.android.developer.crashsample.ComposableSingletons$...
+------------------------------------------------------------------------------
+claim  skills/android-emulator-harness/references/capture.md:46: - **`UnsatisfiedLink`**: an `UnsatisfiedLinkError`, thrown when a method declared `native`
+page   https://developer.android.com/reference/java/lang/UnsatisfiedLinkError  (HTML, tags stripped, HTTP 200)
+  FOUND    [the class description]
+           ...ang.Throwable ↳ java.lang.Error ↳ java.lang.LinkageError ↳ java.lang.UnsatisfiedLinkError Thrown if the Java Virtual Machine cannot find an appropriate native-language definition of a method declared native . See also: Runtime Summary Public constructors UnsatisfiedLinkError () Constructs an Uns...
+------------------------------------------------------------------------------
+claim  skills/mobile-accessibility/SKILL.md:52: `references/driving.md`). On Android the driver is Maestro, and the same `testID` is what
+page   https://docs.maestro.dev/get-started/supported-platform/react-native  (Markdown form, HTTP 200)
+  FOUND    [a testID is what id selects]
+           line 42: Using visible text is easy but brittle, tests break if you change the label or translate the app. The best practice is to use the `testID` property, which Maestro maps to a unique `id`.
+  FOUND    [the page covers Android]
+           line 9: Maestro provides full support for React Native applications on both Android and iOS. By operating at the accessibility layer, Maestro enables cross-platform testing with a single test suite, requiring zero instrumentation or modifications to your JavaScript/TypeScript source code.
+
+== 3. Tally ==
+patterns found: 53; patterns with no match: 1
+  no match: ('skills/android-emulator-harness/references/driving.md', 'status=ERROR (driving.md marks this observed, not documented)', 'https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts')
+cited URLs with no claim checked in section 2: 4
+   https://reactnative.dev/docs/accessibility
+   https://reactnative.dev/docs/view
+   https://developer.apple.com/documentation/uikit/uiaccessibilityidentification/accessibilityidentifier
+   https://developer.apple.com/documentation/uikit/uiaccessibilityelement/accessibilitylabel

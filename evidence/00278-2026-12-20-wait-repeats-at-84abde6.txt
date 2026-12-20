@@ -1,0 +1,108 @@
+# Device walk for skills/android-emulator-harness/references/driving.md at 84abde67eadba626c6817cf08b46969e18e8dae8
+# Host: Android emulator 37.3.10.0, system-images;android-34;google_apis;x86_64, pixel_6 profile, platform-tools 37.0.3,
+# Maestro 2.14.0, OpenJDK 17. The AVD was created for this run, booted headless with -no-snapshot, and deleted afterwards.
+# $ADB and $MAESTRO are wrapper scripts that add "-s emulator-5632" and "--device emulator-5632", because other emulators
+# were attached to the same host: a second AVD created for this run (emulator-5634, used only as the second device of
+# section G4 and stopped after the first run of section G) and others that were not part of this run. Each "$ ..." line is a command; "[exit N, T s]" is its exit code and wall time.
+# The home directory is written as ~ in this transcript; nothing else was altered. Script: 00278-2026-12-20-device-walk-scripts-at-84abde6.txt
+# Device clock is local time (UTC-6); run on 2026-12-20.
+
+# In E1 the first run (run 2 of assert-missing.yaml) did not start: Maestro answered that the device was not connected
+# (its output is dropped by the script), so that run left no commands.json and the jq line prints an error.
+# The other 7 runs ran.
+
+
+==================================================================
+== E1. The four failing steps of driving.md (Waits and assertions), two more runs each; step durations from commands.json
+==================================================================
+
+run 2  flows/assert-missing.yaml  (- assertVisible: { id: "no-such-id" })  maestro exit 1
+jq: error: Could not open file /tmp/proof3-228/work/mt4/assert-missing-2/*/*/commands.json: No such file or directory
+
+run 2  flows/assert-missing-text.yaml  (- assertVisible: "No such text on this screen")  maestro exit 1
+    Assert that "No such text on this screen" is visible... FAILED
+    Assertion is false: "No such text on this screen" is visible
+    Assertion '"No such text on this screen" is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+    {"step":"launchAppCommand","status":"COMPLETED","duration_ms":1796}
+    {"step":"assertConditionCommand","status":"FAILED","duration_ms":17133}
+
+run 2  flows/not-visible-but-present.yaml  (- assertNotVisible: "Network & internet")  maestro exit 1
+    Assert that "Network & internet" is not visible... FAILED
+    Assertion is false: "Network & internet" is not visible
+    Assertion '"Network & internet" is not visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+    {"step":"launchAppCommand","status":"COMPLETED","duration_ms":1858}
+    {"step":"assertConditionCommand","status":"FAILED","duration_ms":17081}
+
+run 2  flows/tap-missing.yaml  (- tapOn: { id: "no-such-id" })  maestro exit 1
+    Tap on id: no-such-id... FAILED
+    Element not found: Id matching regex: no-such-id
+    Element with Id matching regex: no-such-id not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+    {"step":"launchAppCommand","status":"COMPLETED","duration_ms":1803}
+    {"step":"tapOnElement","status":"FAILED","duration_ms":17082}
+
+run 3  flows/assert-missing.yaml  (- assertVisible: { id: "no-such-id" })  maestro exit 1
+    Assert that id: no-such-id is visible... FAILED
+    Assertion is false: id: no-such-id is visible
+    Assertion 'id: no-such-id is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+    {"step":"launchAppCommand","status":"COMPLETED","duration_ms":1833}
+    {"step":"assertConditionCommand","status":"FAILED","duration_ms":17147}
+
+run 3  flows/assert-missing-text.yaml  (- assertVisible: "No such text on this screen")  maestro exit 1
+    Assert that "No such text on this screen" is visible... FAILED
+    Assertion is false: "No such text on this screen" is visible
+    Assertion '"No such text on this screen" is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+    {"step":"launchAppCommand","status":"COMPLETED","duration_ms":1809}
+    {"step":"assertConditionCommand","status":"FAILED","duration_ms":17185}
+
+run 3  flows/not-visible-but-present.yaml  (- assertNotVisible: "Network & internet")  maestro exit 1
+    Assert that "Network & internet" is not visible... FAILED
+    Assertion is false: "Network & internet" is not visible
+    Assertion '"Network & internet" is not visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+    {"step":"launchAppCommand","status":"COMPLETED","duration_ms":1917}
+    {"step":"assertConditionCommand","status":"FAILED","duration_ms":17084}
+
+run 3  flows/tap-missing.yaml  (- tapOn: { id: "no-such-id" })  maestro exit 1
+    Tap on id: no-such-id... FAILED
+    Element not found: Id matching regex: no-such-id
+    Element with Id matching regex: no-such-id not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+    {"step":"launchAppCommand","status":"COMPLETED","duration_ms":1937}
+    {"step":"tapOnElement","status":"FAILED","duration_ms":17097}
+
+==================================================================
+== E2. Every failing-step duration of E1, one per line
+==================================================================
+jq: error: Could not open file /tmp/proof3-228/work/mt4/assert-missing-2//*/*/commands.json: No such file or directory
+assert-missing-3	assertConditionCommand	17147
+assert-missing-text-2	assertConditionCommand	17133
+assert-missing-text-3	assertConditionCommand	17185
+not-visible-but-present-2	assertConditionCommand	17081
+not-visible-but-present-3	assertConditionCommand	17084
+tap-missing-2	tapOnElement	17082
+tap-missing-3	tapOnElement	17097
+
+==================================================================
+== E3. For contrast, the steps of flows that pass (durations from the commands.json of the B3, B4, and B7 runs); driving.md states no figure for a passing step
+==================================================================
+text-partial	assertConditionCommand	FAILED	17131
+text-regex	assertConditionCommand	COMPLETED	630
+id-full	assertConditionCommand	COMPLETED	628
+id-short	assertConditionCommand	COMPLETED	653
+assert-missing	assertConditionCommand	FAILED	17169
+tap-missing	tapOnElement	FAILED	17104
+text-content-description	assertConditionCommand	COMPLETED	662
+text-content-description	assertConditionCommand	COMPLETED	631
+point-percent	tapOnPointV2Command	COMPLETED	3068
+point-percent	assertConditionCommand	COMPLETED	120
+point-absolute	tapOnPointV2Command	COMPLETED	2784
+point-absolute	assertConditionCommand	COMPLETED	126
+
+==================================================================
+== E4. Each run folder of E1 holds manifest.json (driving.md, Run it)
+==================================================================
+mt4/<timestamp>/assert-missing: commands.json logs manifest.json screen-hierarchy screenshots 
+mt4/<timestamp>/assert-missing-text: commands.json logs manifest.json screen-hierarchy screenshots 
+mt4/<timestamp>/assert-missing-text: commands.json logs manifest.json screen-hierarchy screenshots 
+mt4/<timestamp>/not-visible-but-present: commands.json logs manifest.json screen-hierarchy screenshots 
+mt4/<timestamp>/not-visible-but-present: commands.json logs manifest.json screen-hierarchy screenshots 
+mt4/<timestamp>/tap-missing: commands.json logs manifest.json screen-hierarchy screenshots 
+mt4/<timestamp>/tap-missing: commands.json logs manifest.json screen-hierarchy screenshots 

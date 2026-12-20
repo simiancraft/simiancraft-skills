@@ -1,0 +1,535 @@
+######## env.sh
+export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
+export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
+export PATH="$JAVA_HOME/bin:$PATH"
+SDK="$ANDROID_HOME"; EMU="$SDK/emulator/emulator"; ADB="$SDK/platform-tools/adb"
+CLT="$(ls -d "$SDK"/cmdline-tools/latest/bin 2>/dev/null || ls -d "$SDK"/cmdline-tools/*/bin 2>/dev/null | head -1)"
+SDKMGR="$CLT/sdkmanager"; AVDMGR="$CLT/avdmanager"
+MAESTRO="$HOME/.maestro/bin/maestro"
+export ANDROID_AVD_HOME=/tmp/proof3-228/avd
+SERIAL=emulator-5632
+
+######## lib.sh
+. /tmp/proof3-228/env.sh
+REAL_ADB="$ADB"; REAL_MAESTRO="$MAESTRO"
+ADB=/tmp/proof3-228/bin/adb; MAESTRO=/tmp/proof3-228/bin/maestro
+export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
+now() { echo "$EPOCHREALTIME"; }
+el() { awk -v a="$1" -v b="$2" 'BEGIN{printf "%.1f", b-a}'; }
+t() { echo; echo "\$ $*"; local s=$EPOCHREALTIME; eval "$@" 2>&1 | sed -E 's/\x1b\[[0-9;?]*[a-zA-Z]//g'; local rc=${PIPESTATUS[0]}; echo "[exit $rc, $(el "$s" "$EPOCHREALTIME") s]"; return $rc; }
+h() { echo; echo "=================================================================="; echo "== $*"; echo "=================================================================="; }
+
+######## bin/adb
+#!/bin/bash
+exec "~/Android/Sdk/platform-tools/adb" -s emulator-5632 "$@"
+
+######## bin/maestro
+#!/bin/bash
+exec "~/.maestro/bin/maestro" --device emulator-5632 "$@"
+
+######## bin/adb-vol
+#!/bin/bash
+# $ADB for the slider block: the same wrapper as bin/adb, and after each "shell input" call it waits one second
+# and appends the media volume to vol.log, so the block itself runs as written.
+~/Android/Sdk/platform-tools/adb -s emulator-5632 "$@"; rc=$?
+if [ "$1 $2" = "shell input" ]; then
+  sleep 1
+  echo "after 'adb $*': $(~/Android/Sdk/platform-tools/adb -s emulator-5632 shell cmd media_session volume --get --stream 3 | tail -1 | tr -d '\r')" >> /tmp/proof3-228/work/vol.log
+fi
+exit $rc
+
+######## a-hierarchy.sh
+#!/bin/bash
+. /tmp/proof3-228/lib.sh
+cd /tmp/proof3-228/work
+h "A1. Host and device"
+t '"$REAL_ADB" version | head -2'
+t '"$EMU" -version 2>&1 | head -1'
+t '"$REAL_MAESTRO" --version 2>&1 | tail -1'
+t '"$ADB" shell getprop ro.build.version.sdk'
+t '"$ADB" shell getprop ro.build.fingerprint'
+t '"$ADB" shell wm size'
+h "A2. Open the stock Settings app and dump the hierarchy (driving.md, Find what to target)"
+t '"$ADB" shell am start -W -n com.android.settings/.Settings | tail -4'
+sleep 3
+t '"$MAESTRO" hierarchy > /tmp/hierarchy.json; wc -c /tmp/hierarchy.json; head -c 300 /tmp/hierarchy.json'
+h "A3. The two sample nodes of driving.md, as the live hierarchy carries them (every attribute, in file order)"
+t "jq -c '.. | objects | .attributes? | select(. != null) | select(.[\"resource-id\"] == \"com.android.settings:id/search_action_bar\")' /tmp/hierarchy.json"
+t "jq -c '.. | objects | .attributes? | select(. != null) | select(.text == \"Network & internet\")' /tmp/hierarchy.json"
+t "grep -n -B8 -A8 '\"resource-id\" : \"com.android.settings:id/search_action_bar\"' /tmp/hierarchy.json | head -40"
+h "A4. The listing filter of driving.md, verbatim"
+cat > /tmp/proof3-228/work/filter.sh <<'F'
+jq -r '.. | objects | .attributes? | select(. != null)
+  | select((.["resource-id"] // "") != "" or (.text // "") != "" or (.accessibilityText // "") != "")
+  | [.["resource-id"], .text, .accessibilityText, .bounds] | @tsv' /tmp/hierarchy.json
+F
+t 'cat filter.sh; bash filter.sh | head -40; echo "lines: $(bash filter.sh | wc -l)"'
+h "A5. hierarchy --compact"
+t '"$MAESTRO" hierarchy --compact | head -25'
+h "A6. uiautomator dump prints the content description as content-desc; Maestro prints it as accessibilityText"
+t '"$ADB" shell uiautomator dump /sdcard/window_dump.xml'
+t '"$ADB" exec-out cat /sdcard/window_dump.xml > /tmp/window_dump.xml; wc -c /tmp/window_dump.xml'
+t "grep -o '<node[^>]*content-desc=\"[^\"][^\"]*\"[^>]*>' /tmp/window_dump.xml | sed -E 's/.*(resource-id=\"[^\"]*\").*(content-desc=\"[^\"]*\").*(bounds=\"[^\"]*\").*/\1 \2 \3/' | head"
+t "jq -c '.. | objects | .attributes? | select(. != null) | select((.accessibilityText // \"\") != \"\") | {rid: .[\"resource-id\"], accessibilityText, bounds}' /tmp/hierarchy.json | head"
+
+######## b-flows.sh
+#!/bin/bash
+. /tmp/proof3-228/lib.sh
+cd /tmp/proof3-228/work
+OUT=/tmp/proof3-228/work/mt; mkdir -p "$OUT"
+h "B1. flows/smoke.yaml exactly as driving.md prints it (extracted from the file at the head), run with the documented command"
+t 'cat flows/smoke.yaml'
+MARK=$(mktemp); sleep 1
+t '"$MAESTRO" test flows/smoke.yaml --format junit --output /tmp/maestro-report-228.xml'
+t 'cat /tmp/maestro-report-228.xml'
+h "B2. Where the default run put its artifacts (driving.md: ~/.maestro/tests/<timestamp>/<flow name>/)"
+D=$(find "$HOME/.maestro/tests" -newer "$MARK" -type f -path '*takeScreenshot/searched.png' 2>/dev/null | head -1)
+echo "found: ${D/#$HOME/~}"
+RUN=$(dirname "$(dirname "$(dirname "$D")")")
+t "cd '$RUN' && find . -maxdepth 3 | sort | head -40"
+cp "$D" /tmp/proof3-228/out/smoke-searched.png
+h "B3. A text expression must match the whole value"
+t 'cat flows/text-partial.yaml; "$MAESTRO" test flows/text-partial.yaml --test-output-dir "$OUT"'
+t 'cat flows/text-regex.yaml; "$MAESTRO" test flows/text-regex.yaml --test-output-dir "$OUT"'
+h "B4. id: the full resource id and the part after :id/ both match"
+t 'cat flows/id-full.yaml; "$MAESTRO" test flows/id-full.yaml --test-output-dir "$OUT"'
+t 'cat flows/id-short.yaml; "$MAESTRO" test flows/id-short.yaml --test-output-dir "$OUT"'
+h "B5. A failing assertion: exit code, message, JUnit report, and the failure artifacts"
+t 'cat flows/assert-missing.yaml; "$MAESTRO" test flows/assert-missing.yaml --format junit --output "$OUT/assert-missing.xml" --test-output-dir "$OUT"'
+t 'cat "$OUT/assert-missing.xml"'
+h "B6. tapOn waits for its element before failing"
+t 'cat flows/tap-missing.yaml; "$MAESTRO" test flows/tap-missing.yaml --test-output-dir "$OUT"'
+h "B7. A text selector matches the content description; assertNotVisible"
+t 'cat flows/text-content-description.yaml; "$MAESTRO" test flows/text-content-description.yaml --test-output-dir "$OUT"'
+h "B8. tapOn point, percentage and absolute pixels (the point lies inside search_action_bar [42,591][1038,728])"
+t 'cat flows/point-percent.yaml; "$MAESTRO" test flows/point-percent.yaml --test-output-dir "$OUT"'
+t 'cat flows/point-absolute.yaml; "$MAESTRO" test flows/point-absolute.yaml --test-output-dir "$OUT"'
+h "B9. The parts of the login flow, against Settings: clearState, a value from -e read as \${NAME}, a MAESTRO_ shell variable read with no flag, inputText"
+echo "The values are canaries made for this run, not credentials."
+t 'cat /tmp/proof3-228/secrets/test-credentials.env'
+t 'cat flows/login-parts.yaml'
+export MAESTRO_LOGIN_PASSWORD=canary-228-password
+t 'set -a; . /tmp/proof3-228/secrets/test-credentials.env; set +a; "$MAESTRO" test flows/login-parts.yaml -e LOGIN_EMAIL="$LOGIN_EMAIL" --test-output-dir "$OUT/login"'
+h "B10. The run's artifacts record what was typed"
+t "cd '$OUT/login' && grep -rlE 'canary-228-(email|password)' . | sort"
+t "cd '$OUT/login' && grep -rhoE '.{0,60}canary-228-(email|password).{0,20}' . | sort | uniq -c | sort -rn | head -12"
+cp "$(find "$OUT/login" -name typed.png | head -1)" /tmp/proof3-228/out/login-parts-typed.png
+h "B11. The tree under --test-output-dir, with a passed and a failed flow"
+t "cd '$OUT' && find . -maxdepth 4 -not -path './login/*' | sort | head -80"
+
+######## c-capture.sh
+#!/bin/bash
+. /tmp/proof3-228/lib.sh
+cd /tmp/proof3-228/work
+h "C1. What the installed tools say (capture.md sources)"
+t '"$ADB" logcat --help 2>&1 | grep -n -iE -A12 "^ *-b,|--buffer" | head -30'
+t '"$ADB" logcat --help 2>&1 | grep -n -E "^ *(-c|-d)[, ]" '
+t '"$REAL_ADB" help 2>&1 | grep -n -E "exec|logcat|-s SERIAL"; echo "lines of adb help: $("$REAL_ADB" help 2>&1 | wc -l)"'
+t '"$ADB" shell screencap -h 2>&1'
+h "C2. The gate on a clean launch (the block of capture.md; the action is a cold launch of Settings)"
+"$ADB" shell am force-stop com.android.settings
+GATE='FATAL EXCEPTION|ANR in|UnsatisfiedLink'
+t '"$ADB" logcat -c'
+t '"$ADB" shell am start -W -n com.android.settings/.Settings | tail -2; sleep 4'
+t '"$ADB" logcat -d > logcat-clean.txt; wc -l logcat-clean.txt'
+t 'grep -iE "$GATE" logcat-clean.txt'
+t 'grep -c "Displayed com.android.settings" logcat-clean.txt; grep -m1 "Displayed com.android.settings" logcat-clean.txt'
+h "C3. The gate on a crash raised with adb shell am crash"
+t '"$ADB" logcat -c'
+t '"$ADB" shell am crash com.android.settings; sleep 4'
+t '"$ADB" logcat -d > logcat-crash.txt; wc -l logcat-crash.txt'
+t 'grep -iE "$GATE" logcat-crash.txt'
+t 'grep -A3 "FATAL EXCEPTION" logcat-crash.txt | head -8'
+h "C4. The gate on input sent to a stopped app process (an ANR)"
+t '"$ADB" root; "$ADB" wait-for-device; sleep 2; "$ADB" shell id -u'
+t '"$ADB" shell am start -W -n com.android.settings/.Settings | tail -1; sleep 3'
+PID=$("$ADB" shell pidof com.android.settings | tr -d '\r'); echo "Settings pid: $PID"
+t '"$ADB" logcat -c'
+echo; echo "The tap is sent in the background, because adb shell input does not return while the app is stopped. Device clock just before the tap:"
+( "$ADB" shell "kill -STOP $PID; date '+%m-%d %H:%M:%S.%N' | cut -c1-18; input tap 540 900; echo input-exit=\$?; date '+%m-%d %H:%M:%S.%N' | cut -c1-18" 2>&1 | sed 's/^/[tap shell] /' ) &
+TAPJOB=$!
+sleep 2
+t '"$ADB" logcat -d > logcat-anr-2s.txt; echo "about 2 s after the tap, gate hits: $(grep -ciE "$GATE" logcat-anr-2s.txt)"'
+sleep 6
+t '"$ADB" logcat -d > logcat-anr-8s.txt; echo "about 8 s after the tap, gate hits: $(grep -ciE "$GATE" logcat-anr-8s.txt)"'
+sleep 20
+t '"$ADB" logcat -d > logcat-anr.txt; echo "about 28 s after the tap, gate hits: $(grep -ciE "$GATE" logcat-anr.txt)"'
+t 'grep -iE "$GATE" logcat-anr.txt | cut -c1-260'
+wait $TAPJOB
+t "\"\$ADB\" shell 'kill -CONT $PID'; \"\$ADB\" shell am force-stop com.android.settings; \"\$ADB\" unroot; \"\$ADB\" wait-for-device; sleep 2; \"\$ADB\" shell id -u"
+h "C5. The screenshot command, and its size against wm size"
+t '"$ADB" shell am start -W -n com.android.settings/.Settings | tail -1; sleep 3'
+t '"$ADB" exec-out screencap -p > screen.png'
+t 'file screen.png'
+t '"$ADB" shell wm size'
+cp screen.png /tmp/proof3-228/out/screen.png
+h "C6. adb shell input exits 0 for a point off the screen (driving.md, Coordinates)"
+t '"$ADB" shell input tap 5000 5000; echo "input exit: $?"'
+h "C7. The bundle script of capture.md, verbatim (extracted from the file at the head)"
+rm -rf /tmp/checks/search-opens
+t 'cat bundle.sh'
+t '. ./bundle.sh'
+t 'ls -l /tmp/checks/search-opens | sed -E "s/^(\S+) +\S+ +\S+ +\S+ +(\S+) +.* (\S+)$/\1 \2 \3/"'
+t 'cat /tmp/checks/search-opens/verdict.txt; echo "gate-hits.txt bytes: $(wc -c < /tmp/checks/search-opens/gate-hits.txt)"; file /tmp/checks/search-opens/screen.png | sed "s#/tmp/checks/search-opens/##"; wc -l < /tmp/checks/search-opens/logcat.txt; cat /tmp/checks/search-opens/report.xml'
+cp /tmp/checks/search-opens/screen.png /tmp/proof3-228/out/bundle-screen.png
+
+######## d-slider.sh
+#!/bin/bash
+. /tmp/proof3-228/lib.sh
+cd /tmp/proof3-228/work
+OUT=/tmp/proof3-228/work/mt3; mkdir -p "$OUT"
+VOL='"$ADB" shell cmd media_session volume --get --stream 3 | tail -1'
+h "D1. Settings > Sound: the SeekBar nodes and the text nodes beside them"
+t '"$ADB" shell am start -W -a android.settings.SOUND_SETTINGS | tail -1; sleep 3'
+t "\"\$MAESTRO\" hierarchy > /tmp/hierarchy-sound.json; jq -c '.. | objects | .attributes? | select(. != null) | select(.class == \"android.widget.SeekBar\")' /tmp/hierarchy-sound.json"
+t "jq -r '.. | objects | .attributes? | select(. != null) | select((.text // \"\") != \"\") | [.text, .bounds] | @tsv' /tmp/hierarchy-sound.json | head -12"
+"$ADB" exec-out screencap -p > /tmp/proof3-228/out/sound-before.png
+h "D1b. An id the app sets is in the dump of one screen and not of another (driving.md, the targeting ladder, rung 1): nodes with resource-id com.android.settings:id/search_action_bar in the Settings home dump of section A2, then in the Sound dump of D1"
+t "jq '[.. | objects | .attributes? | select(. != null) | select(.[\"resource-id\"] == \"com.android.settings:id/search_action_bar\")] | length' /tmp/hierarchy.json /tmp/hierarchy-sound.json"
+h "D2. The slider block of driving.md, verbatim (extracted from the file at the head), on Settings > Sound. For this step \$ADB is bin/adb-vol, which also reads the media volume one second after each input call"
+t 'cat slider.sh'
+t "$VOL"
+: > vol.log
+t 'ADB=/tmp/proof3-228/bin/adb-vol; . ./slider.sh; echo "block status: $?"; echo "B=$B  x0=$x0 y0=$y0 x1=$x1 y1=$y1  y=$y  x(10)=$(x 10) x(40)=$(x 40) x(90)=$(x 90)"; echo "input calls: $(wc -l < vol.log)"; cat vol.log'
+t "$VOL"
+"$ADB" exec-out screencap -p > /tmp/proof3-228/out/sound-after.png
+h "D2b. The same block on the Settings home screen, which has no SeekBar"
+t '"$ADB" shell am start -W -n com.android.settings/.Settings | tail -1; sleep 3'
+t "\"\$MAESTRO\" hierarchy | jq '[.. | objects | select(.attributes?.class? == \"android.widget.SeekBar\")] | length'"
+t "$VOL"
+: > vol.log
+t 'ADB=/tmp/proof3-228/bin/adb-vol; . ./slider.sh; echo "block status: $?"; echo "input calls: $(wc -l < vol.log)"; cat vol.log'
+t "$VOL"
+"$ADB" exec-out screencap -p > /tmp/proof3-228/out/home-after-block.png
+h "D2c. The block twice more on Settings > Sound (volume before, after each input call, and the block's status)"
+for i in 2 3; do
+  "$ADB" shell am start -W -a android.settings.SOUND_SETTINGS > /dev/null; sleep 3
+  : > vol.log
+  t 'echo "before: $("$ADB" shell cmd media_session volume --get --stream 3 | tail -1)"; ADB=/tmp/proof3-228/bin/adb-vol; . ./slider.sh; echo "block status: $?"; cat vol.log'
+done
+h "D3. How long a missing element takes to fail (driving.md, Waits and assertions); the step durations are the ones Maestro records in commands.json; stderr of maestro is dropped here"
+for f in assert-missing assert-missing-text tap-missing not-visible-but-present assert-missing-optional; do
+  t "cat flows/$f.yaml | tail -1; \"\$MAESTRO\" test flows/$f.yaml --test-output-dir \"\$OUT/$f\" 2>/dev/null | grep -E 'FAILED|COMPLETED|WARNED|SKIPPED|Assertion|not found'"
+  jq -c '.[] | {step: (.command|keys[0]), status: .metadata.status, duration_ms: .metadata.duration}' "$OUT/$f"/*/*/commands.json | grep -vE 'defineVariables|applyConfiguration'
+  grep -hE 'RUNNING|CommandFailed|CommandWarned|FAILED|WARNED' "$OUT/$f"/*/*/logs/maestro.log | grep -vE 'Launch app|metadata' | cut -c1-150
+done
+
+######## e-wait-repeats.sh
+#!/bin/bash
+. /tmp/proof3-228/lib.sh
+cd /tmp/proof3-228/work
+OUT=/tmp/proof3-228/work/mt4; mkdir -p "$OUT"
+h "E1. The four failing steps of driving.md (Waits and assertions), two more runs each; step durations from commands.json"
+for r in 2 3; do
+  for f in assert-missing assert-missing-text not-visible-but-present tap-missing; do
+    "$MAESTRO" test flows/$f.yaml --test-output-dir "$OUT/$f-$r" > "$OUT/$f-$r.out" 2>/dev/null; rc=$?
+    echo; echo "run $r  flows/$f.yaml  ($(tail -1 flows/$f.yaml))  maestro exit $rc"
+    grep -E 'FAILED|Assertion|not found' "$OUT/$f-$r.out" | sed -E 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | sed 's/^/    /'
+    jq -c '.[] | {step: (.command|keys[0]), status: .metadata.status, duration_ms: .metadata.duration}' "$OUT/$f-$r"/*/*/commands.json | grep -vE 'defineVariables|applyConfiguration' | sed 's/^/    /'
+  done
+done
+h "E2. Every failing-step duration of E1, one per line"
+for d in "$OUT"/*/; do
+  jq -r --arg run "$(basename "$d")" '.[] | select(.metadata.status == "FAILED") | [$run, (.command|keys[0]), .metadata.duration] | @tsv' "$d"/*/*/commands.json
+done
+h "E3. For contrast, the steps of flows that pass (durations from the commands.json of the B3, B4, and B7 runs); driving.md states no figure for a passing step"
+for d in /tmp/proof3-228/work/mt/*/*/; do
+  [ -f "$d/commands.json" ] || continue
+  jq -r --arg flow "$(basename "$d")" '.[] | select((.command|keys[0]) | test("assert|tapOn")) | [$flow, (.command|keys[0]), .metadata.status, .metadata.duration] | @tsv' "$d/commands.json"
+done
+h "E4. Each run folder of E1 holds manifest.json (driving.md, Run it)"
+for d in "$OUT"/*/*/*/; do echo "$(basename "$(dirname "$(dirname "$(dirname "$d")")")")/<timestamp>/$(basename "$d"): $(ls "$d" | tr '\n' ' ')"; done
+
+######## f-wait-summary.sh
+#!/bin/bash
+# Tally of every assert and tapOn step Maestro recorded in this session's run folders. No device is used:
+# it only reads the commands.json files the earlier sections left under --test-output-dir.
+# Two labels in the wait-repeats transcript are imprecise and are corrected here: its E3 heading says
+# "flows that pass" though three of its rows are failing steps (marked FAILED), and its E4 lines print
+# "mt4" where the run folder's name (for example assert-missing-2) belongs.
+W=/tmp/proof3-228/work
+h() { echo; echo "== $*"; }
+rows() { # section label, base dir
+  find "$2" -name commands.json 2>/dev/null | sort | while read -r c; do
+    d=$(dirname "$c"); rel=${d#$2/}
+    jq -r --arg s "$1" --arg rel "$rel" '.[] | select((.command|keys[0]) | test("assert|tapOn")) | [$s, $rel, (.command|keys[0]), .metadata.status, .metadata.duration] | @tsv' "$c"
+  done
+}
+all() {
+  rows "B (flows)" "$W/mt"
+  rows "D first run" "$W/mt3-run1"
+  rows "D" "$W/mt3"
+  rows "E (repeats)" "$W/mt4"
+}
+h "F1. Every assert and tapOn step: section, run folder under --test-output-dir, command, status, duration in ms"
+all | sed -E 's#[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{6}#<timestamp>#'
+h "F2. Steps that did not succeed (FAILED or WARNED), by flow: runs, shortest, longest, and each duration"
+all | awk -F'\t' '$4 != "COMPLETED" { n=split($2, p, "/"); f=p[n]; c[f]++; l[f]=l[f] " " $5; if (!(f in mn) || $5 < mn[f]) mn[f]=$5; if ($5 > mx[f]) mx[f]=$5; st[f]=$4; cmd[f]=$3; T++; if (!gm || $5 < gm) gm=$5; if ($5 > gx) gx=$5 }
+  END { for (f in c) printf "%-26s %-22s %-7s runs=%d min=%d max=%d :%s\n", f, cmd[f], st[f], c[f], mn[f], mx[f], l[f]; printf "all: %d steps, %d to %d ms\n", T, gm, gx }' | sort
+h "F3. Steps that succeeded, by command: count, shortest, longest"
+all | awk -F'\t' '$4 == "COMPLETED" { c[$3]++; if (!($3 in mn) || $5 < mn[$3]) mn[$3]=$5; if ($5 > mx[$3]) mx[$3]=$5 }
+  END { for (k in c) printf "%-24s count=%d min=%d max=%d\n", k, c[k], mn[k], mx[k] }' | sort
+h "F4. Run folders (a folder holding commands.json) and how many of them hold manifest.json"
+n=0; m=0; while read -r c; do n=$((n+1)); [ -f "$(dirname "$c")/manifest.json" ] && m=$((m+1)); done < <(find "$W/mt" "$W/mt3-run1" "$W/mt3" "$W/mt4" -name commands.json 2>/dev/null)
+echo "run folders: $n; with manifest.json: $m"
+
+######## g-bundle-controls.sh
+#!/bin/bash
+. /tmp/proof3-228/lib.sh
+cd /tmp/proof3-228/work
+C=/tmp/checks/search-opens
+SHOW='cat $C/verdict.txt; echo "gate-hits.txt lines: $(wc -l < $C/gate-hits.txt)"; echo "logcat.txt lines: $(wc -l < $C/logcat.txt)"; echo "Displayed lines for Settings: $(grep -c "Displayed com.android.settings/" $C/logcat.txt)"; grep "Displayed com.android.settings/" $C/logcat.txt | cut -c1-140; file $C/screen.png | sed "s#$C/##"'
+h "G1. The bundle block of capture.md, verbatim (extracted from the file at the head), three runs in a row; [exit N] is the block's own status"
+t 'cat bundle.sh'
+for i in 1 2 3; do
+  rm -rf $C
+  echo; echo "---- run $i"
+  t '. ./bundle.sh'
+  t "$SHOW"
+done
+cp $C/screen.png /tmp/proof3-228/out/bundle-screen.png
+h "G2. The same block with a crash raised 4 seconds into the flow (adb shell am crash com.android.settings, sent from a second shell)"
+rm -rf $C
+( sleep 4; "$ADB" shell am crash com.android.settings ) &
+t '. ./bundle.sh'
+wait
+t "$SHOW"
+t 'cut -c1-160 $C/gate-hits.txt'
+h "G3. The same block with READY set to a line Settings does not log (the only edit, shown as a diff)"
+sed "s#^READY='[^']*'#READY='Displayed com.example.neverlogged/'#" bundle.sh > bundle-ready-other.sh
+t 'diff bundle.sh bundle-ready-other.sh'
+rm -rf $C
+t '. ./bundle-ready-other.sh'
+t "$SHOW"
+h "G4. The installed adb with no serial while more than one device is attached: logcat -c and logcat -d each exit non-zero, and the block, run as written with \$ADB set to that adb, fails on the clear. \$MAESTRO still names the device."
+t '"$REAL_ADB" devices | grep -c "device$"'
+t '"$REAL_ADB" logcat -c'
+t '"$REAL_ADB" logcat -d > /dev/null'
+rm -rf $C
+t 'ADB="$REAL_ADB"; . ./bundle.sh'
+t 'cat $C/verdict.txt; echo "logcat.txt bytes: $(wc -c < $C/logcat.txt)"; echo "screen.png bytes: $(wc -c < $C/screen.png)"'
+h "G5. The installed adb with a serial that is not attached: logcat -c and logcat -d wait instead of exiting (stopped here by timeout after 10 seconds, exit 124)"
+t 'timeout 10 "$REAL_ADB" -s emulator-9999 logcat -c'
+t 'timeout 10 "$REAL_ADB" -s emulator-9999 logcat -d'
+h "G6. One more run as written, to leave the device and the folder in the clean state"
+rm -rf $C
+t '. ./bundle.sh'
+t "$SHOW"
+
+######## g-bundle-controls-2.sh
+#!/bin/bash
+. /tmp/proof3-228/lib.sh
+cd /tmp/proof3-228/work
+C=/tmp/checks/search-opens
+SHOW='cat $C/verdict.txt; echo "gate-hits.txt lines: $(wc -l < $C/gate-hits.txt)"; echo "logcat.txt lines: $(wc -l < $C/logcat.txt)"; echo "Displayed lines for Settings: $(grep -c "Displayed com.android.settings/" $C/logcat.txt)"; grep "Displayed com.android.settings/" $C/logcat.txt | cut -c1-140; file $C/screen.png | sed "s#$C/##"'
+h "G1. Second run of this section in the session. The bundle block of capture.md, verbatim (extracted from the file at the head), three runs in a row; [exit N] is the block's own status"
+t 'cat bundle.sh'
+for i in 1 2 3; do
+  rm -rf $C
+  echo; echo "---- run $i"
+  t '. ./bundle.sh'
+  t "$SHOW"
+done
+cp $C/screen.png /tmp/proof3-228/out/bundle-screen.png
+h "G2. The same block with a crash raised during the flow: a second shell waits until the dump holds the Displayed line of this run's launch, then sends adb shell am crash com.android.settings"
+rm -rf $C
+( sleep 2; for i in $(seq 1 80); do "$ADB" logcat -d 2>/dev/null | grep -qF "Displayed com.android.settings/" && break; sleep 0.5; done; "$ADB" shell am crash com.android.settings; echo "[second shell] am crash sent after $i polls, exit $?" ) &
+t '. ./bundle.sh'
+wait
+t "$SHOW"
+t 'cut -c1-160 $C/gate-hits.txt'
+t 'cat $C/report.xml'
+h "G3. The same block with READY set to a line Settings does not log (the only edit, shown as a diff)"
+sed "s#^READY='[^']*'#READY='Displayed com.example.neverlogged/'#" bundle.sh > bundle-ready-other.sh
+t 'diff bundle.sh bundle-ready-other.sh'
+rm -rf $C
+t '. ./bundle-ready-other.sh'
+t "$SHOW"
+h "G4. The installed adb with no serial while more than one device is attached: logcat -c and logcat -d each exit non-zero, and the block, run as written with \$ADB set to that adb, fails on the clear. \$MAESTRO still names the device."
+t '"$REAL_ADB" devices | grep -c "device$"'
+t '"$REAL_ADB" logcat -c'
+t '"$REAL_ADB" logcat -d > /dev/null'
+rm -rf $C
+t 'ADB="$REAL_ADB"; . ./bundle.sh'
+t 'cat $C/verdict.txt; echo "logcat.txt bytes: $(wc -c < $C/logcat.txt)"; echo "screen.png bytes: $(wc -c < $C/screen.png)"'
+h "G5. The installed adb with a serial that is not attached: logcat -c and logcat -d wait instead of exiting (stopped here by timeout after 10 seconds, exit 124)"
+t 'timeout 10 "$REAL_ADB" -s emulator-9999 logcat -c'
+t 'timeout 10 "$REAL_ADB" -s emulator-9999 logcat -d'
+h "G6. One more run as written, to leave the device and the folder in the clean state"
+rm -rf $C
+t '. ./bundle.sh'
+t "$SHOW"
+
+######## work/flows/assert-missing-optional.yaml
+appId: com.android.settings
+---
+- launchApp
+- assertVisible: { id: "no-such-id", optional: true }
+
+######## work/flows/assert-missing-text.yaml
+appId: com.android.settings
+---
+- launchApp
+- assertVisible: "No such text on this screen"
+
+######## work/flows/assert-missing.yaml
+appId: com.android.settings
+---
+- launchApp
+- assertVisible: { id: "no-such-id" }
+
+######## work/flows/id-full.yaml
+appId: com.android.settings
+---
+- launchApp
+- assertVisible: { id: "com.android.settings:id/search_action_bar" }
+
+######## work/flows/id-short.yaml
+appId: com.android.settings
+---
+- launchApp
+- assertVisible: { id: "search_action_bar" }
+
+######## work/flows/login-as-written.yaml
+# flows/login.yaml
+appId: com.example.app
+---
+- launchApp:
+    clearState: true              # start signed out, so the flow repeats
+- tapOn: { id: "email" }
+- inputText: ${LOGIN_EMAIL}
+- tapOn: { id: "password" }
+- inputText: ${LOGIN_PASSWORD}
+- tapOn: { id: "sign-in" }
+- assertVisible: { id: "home" }
+
+######## work/flows/login-parts.yaml
+appId: com.android.settings
+---
+- launchApp:
+    clearState: true
+- tapOn: { id: "search_action_bar" }
+- inputText: ${LOGIN_EMAIL}
+- inputText: ${MAESTRO_LOGIN_PASSWORD}
+- assertVisible: "canary-228-email.*"
+- takeScreenshot: typed
+
+######## work/flows/not-visible-but-present.yaml
+appId: com.android.settings
+---
+- launchApp
+- assertNotVisible: "Network & internet"
+
+######## work/flows/point-absolute.yaml
+appId: com.android.settings
+---
+- launchApp
+- tapOn: { point: "540,660" }
+- assertVisible: { id: "open_search_view_edit_text" }
+
+######## work/flows/point-percent.yaml
+appId: com.android.settings
+---
+- launchApp
+- tapOn: { point: "50%,27%" }
+- assertVisible: { id: "open_search_view_edit_text" }
+
+######## work/flows/smoke.yaml
+# flows/smoke.yaml
+appId: com.android.settings
+---
+- launchApp
+- assertVisible: "Network & internet"    # by text; waits and retries
+- tapOn: { id: "search_action_bar" }     # by id; a React Native testID is selected the same way
+- inputText: "battery"                   # types into the focused field
+- extendedWaitUntil:                     # an explicit wait with its own timeout
+    visible: "Battery Saver"
+    timeout: 10000
+- takeScreenshot: searched
+
+######## work/flows/tap-missing.yaml
+appId: com.android.settings
+---
+- launchApp
+- tapOn: { id: "no-such-id" }
+
+######## work/flows/text-content-description.yaml
+appId: com.android.settings
+---
+- launchApp
+- assertVisible: "Profile picture, double tap to open Google Account"
+- assertNotVisible: "No such text on this screen"
+
+######## work/flows/text-partial.yaml
+appId: com.android.settings
+---
+- launchApp
+- assertVisible: "Network"
+
+######## work/flows/text-regex.yaml
+appId: com.android.settings
+---
+- launchApp
+- assertVisible: "Network.*"
+
+######## work/bundle.sh
+CHECK=/tmp/checks/search-opens; mkdir -p "$CHECK"
+GATE='FATAL EXCEPTION|ANR in|UnsatisfiedLink'
+READY='Displayed com.android.settings/'    # a line the app under test logs once it is up
+"$ADB" logcat -c; cleared=$?
+"$MAESTRO" test flows/smoke.yaml --format junit --output "$CHECK/report.xml"; flow=$?
+"$ADB" exec-out screencap -p > "$CHECK/screen.png"
+"$ADB" logcat -d > "$CHECK/logcat.txt"; dumped=$?
+grep -iE "$GATE" "$CHECK/logcat.txt" > "$CHECK/gate-hits.txt"; hit=$?   # 0 a hit, 1 none, 2 grep failed
+grep -qF -- "$READY" "$CHECK/logcat.txt"; ready=$?                      # 0 present, 1 absent, 2 grep failed
+if   (( cleared != 0 ));         then gate="fail (logcat -c exited $cleared)"
+elif (( dumped != 0 ));          then gate="fail (logcat -d exited $dumped)"
+elif (( hit > 1 || ready > 1 )); then gate="fail (grep could not search the dump)"
+elif (( hit == 0 ));             then gate="fail (gate pattern found; see gate-hits.txt)"
+elif [[ -z $READY ]] || (( ready == 1 )); then gate="fail (ready line absent)"
+else gate=pass; fi
+echo "flow exit: $flow; logcat gate: $gate" > "$CHECK/verdict.txt"
+[[ $flow -eq 0 && $gate == pass ]]         # the bundle's own exit status
+
+######## work/bundle-ready-other.sh
+CHECK=/tmp/checks/search-opens; mkdir -p "$CHECK"
+GATE='FATAL EXCEPTION|ANR in|UnsatisfiedLink'
+READY='Displayed com.example.neverlogged/'    # a line the app under test logs once it is up
+"$ADB" logcat -c; cleared=$?
+"$MAESTRO" test flows/smoke.yaml --format junit --output "$CHECK/report.xml"; flow=$?
+"$ADB" exec-out screencap -p > "$CHECK/screen.png"
+"$ADB" logcat -d > "$CHECK/logcat.txt"; dumped=$?
+grep -iE "$GATE" "$CHECK/logcat.txt" > "$CHECK/gate-hits.txt"; hit=$?   # 0 a hit, 1 none, 2 grep failed
+grep -qF -- "$READY" "$CHECK/logcat.txt"; ready=$?                      # 0 present, 1 absent, 2 grep failed
+if   (( cleared != 0 ));         then gate="fail (logcat -c exited $cleared)"
+elif (( dumped != 0 ));          then gate="fail (logcat -d exited $dumped)"
+elif (( hit > 1 || ready > 1 )); then gate="fail (grep could not search the dump)"
+elif (( hit == 0 ));             then gate="fail (gate pattern found; see gate-hits.txt)"
+elif [[ -z $READY ]] || (( ready == 1 )); then gate="fail (ready line absent)"
+else gate=pass; fi
+echo "flow exit: $flow; logcat gate: $gate" > "$CHECK/verdict.txt"
+[[ $flow -eq 0 && $gate == pass ]]         # the bundle's own exit status
+
+######## work/slider.sh
+B=$("$MAESTRO" hierarchy | jq -r 'first(.. | objects
+  | select(.attributes?.class? == "android.widget.SeekBar") | .attributes.bounds)')
+re='^\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]$'       # "[189,711][1038,837]" -> 189 711 1038 837
+if [[ $B =~ $re ]] && (( BASH_REMATCH[3] > BASH_REMATCH[1] && BASH_REMATCH[4] > BASH_REMATCH[2] )); then
+  x0=${BASH_REMATCH[1]} y0=${BASH_REMATCH[2]} x1=${BASH_REMATCH[3]} y1=${BASH_REMATCH[4]}
+  y=$(( (y0 + y1) / 2 ))                                 # the center line of the track
+  x() { echo $(( x0 + (x1 - x0) * $1 / 100 )); }         # a percentage along the track
+  "$ADB" shell input swipe "$(x 10)" "$y" "$(x 90)" "$y" 500   # drag from 10% to 90% in 500 ms
+  "$ADB" shell input tap "$(x 40)" "$y"                        # or jump straight to 40%
+else
+  echo "no usable SeekBar bounds (read '$B'); no input sent" >&2; false
+fi
+
+######## work/filter.sh
+jq -r '.. | objects | .attributes? | select(. != null)
+  | select((.["resource-id"] // "") != "" or (.text // "") != "" or (.accessibilityText // "") != "")
+  | [.["resource-id"], .text, .accessibilityText, .bounds] | @tsv' /tmp/hierarchy.json
+
+######## secrets/test-credentials.env
+LOGIN_EMAIL=canary-228-email
+LOGIN_PASSWORD=unused
+

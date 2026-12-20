@@ -1,0 +1,451 @@
+# Device walk for skills/android-emulator-harness/references/driving.md at 84abde67eadba626c6817cf08b46969e18e8dae8
+# Host: Android emulator 37.3.10.0, system-images;android-34;google_apis;x86_64, pixel_6 profile, platform-tools 37.0.3,
+# Maestro 2.14.0, OpenJDK 17. The AVD was created for this run, booted headless with -no-snapshot, and deleted afterwards.
+# $ADB and $MAESTRO are wrapper scripts that add "-s emulator-5632" and "--device emulator-5632", because other emulators
+# were attached to the same host: a second AVD created for this run (emulator-5634, used only as the second device of
+# section G4 and stopped after the first run of section G) and others that were not part of this run. Each "$ ..." line is a command; "[exit N, T s]" is its exit code and wall time.
+# The home directory is written as ~ in this transcript; nothing else was altered. Script: 00278-2026-12-20-device-walk-scripts-at-84abde6.txt
+# Device clock is local time (UTC-6); run on 2026-12-20.
+
+
+==================================================================
+== B1. flows/smoke.yaml exactly as driving.md prints it (extracted from the file at the head), run with the documented command
+==================================================================
+
+$ cat flows/smoke.yaml
+# flows/smoke.yaml
+appId: com.android.settings
+---
+- launchApp
+- assertVisible: "Network & internet"    # by text; waits and retries
+- tapOn: { id: "search_action_bar" }     # by id; a React Native testID is selected the same way
+- inputText: "battery"                   # types into the focused field
+- extendedWaitUntil:                     # an explicit wait with its own timeout
+    visible: "Battery Saver"
+    timeout: 10000
+- takeScreenshot: searched
+[exit 0, 0.0 s]
+
+$ "$MAESTRO" test flows/smoke.yaml --format junit --output /tmp/maestro-report-228.xml
+
+Waiting for flows to complete...
+[Passed] smoke (12s)
+
+1/1 Flow Passed in 12s
+
+[exit 0, 17.2 s]
+
+$ cat /tmp/maestro-report-228.xml
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="emulator-5632" tests="1" failures="0" time="12.12" timestamp="2026-12-20T17:33:06">
+    <testcase id="smoke" name="smoke" classname="smoke" file="flows/smoke.yaml" time="12.113" timestamp="2026-12-20T17:33:06" status="SUCCESS"/>
+  </testsuite>
+</testsuites>
+[exit 0, 0.0 s]
+
+==================================================================
+== B2. Where the default run put its artifacts (driving.md: ~/.maestro/tests/<timestamp>/<flow name>/)
+==================================================================
+found: ~/.maestro/tests/2026-12-20_173302/smoke/takeScreenshot/searched.png
+
+$ cd '~/.maestro/tests/2026-12-20_173302' && find . -maxdepth 3 | sort | head -40
+.
+./maestro.log
+./smoke
+./smoke/commands.json
+./smoke/logs
+./smoke/logs/device-logcat.txt
+./smoke/logs/maestro.log
+./smoke/manifest.json
+./smoke/takeScreenshot
+./smoke/takeScreenshot/searched.png
+[exit 0, 0.0 s]
+
+==================================================================
+== B3. A text expression must match the whole value
+==================================================================
+
+$ cat flows/text-partial.yaml; "$MAESTRO" test flows/text-partial.yaml --test-output-dir "$OUT"
+appId: com.android.settings
+---
+- launchApp
+- assertVisible: "Network"
+Running on emulator-5632
+ > Flow text-partial
+Launch app "com.android.settings"... COMPLETED
+Assert that "Network" is visible... FAILED
+
+Assertion is false: "Network" is visible
+
+Assertion '"Network" is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+
+==== Debug output (logs & screenshots) ====
+
+/tmp/proof3-228/work/mt/2026-12-20_173319
+2026-12-20T23:33:43.854388173Z Thread-5 ERROR Unable to write to stream ~/.maestro/tests/2026-12-20_173319/maestro.log for appender File
+org.apache.logging.log4j.core.appender.AppenderLoggingException: Error writing to stream ~/.maestro/tests/2026-12-20_173319/maestro.log
+	at org.apache.logging.log4j.core.appender.OutputStreamManager.writeToDestination(OutputStreamManager.java:265)
+	at org.apache.logging.log4j.core.appender.FileManager.writeToDestination(FileManager.java:335)
+	at org.apache.logging.log4j.core.appender.OutputStreamManager.flushBuffer(OutputStreamManager.java:296)
+	at org.apache.logging.log4j.core.appender.OutputStreamManager.flush(OutputStreamManager.java:307)
+	at org.apache.logging.log4j.core.appender.AbstractOutputStreamAppender.directEncodeEvent(AbstractOutputStreamAppender.java:229)
+	at org.apache.logging.log4j.core.appender.AbstractOutputStreamAppender.tryAppend(AbstractOutputStreamAppender.java:220)
+	at org.apache.logging.log4j.core.appender.AbstractOutputStreamAppender.append(AbstractOutputStreamAppender.java:211)
+	at org.apache.logging.log4j.core.config.AppenderControl.tryCallAppender(AppenderControl.java:160)
+	at org.apache.logging.log4j.core.config.AppenderControl.callAppender0(AppenderControl.java:133)
+	at org.apache.logging.log4j.core.config.AppenderControl.callAppenderPreventRecursion(AppenderControl.java:124)
+	at org.apache.logging.log4j.core.config.AppenderControl.callAppender(AppenderControl.java:88)
+	at org.apache.logging.log4j.core.config.LoggerConfig.callAppenders(LoggerConfig.java:711)
+	at org.apache.logging.log4j.core.config.LoggerConfig.processLogEvent(LoggerConfig.java:669)
+	at org.apache.logging.log4j.core.config.LoggerConfig.log(LoggerConfig.java:645)
+	at org.apache.logging.log4j.core.config.LoggerConfig.logParent(LoggerConfig.java:702)
+	at org.apache.logging.log4j.core.config.LoggerConfig.processLogEvent(LoggerConfig.java:671)
+	at org.apache.logging.log4j.core.config.LoggerConfig.log(LoggerConfig.java:645)
+	at org.apache.logging.log4j.core.config.LoggerConfig.log(LoggerConfig.java:589)
+	at org.apache.logging.log4j.core.config.DefaultReliabilityStrategy.log(DefaultReliabilityStrategy.java:73)
+	at org.apache.logging.log4j.core.Logger.log(Logger.java:187)
+	at org.apache.logging.log4j.spi.AbstractLogger.tryLogMessage(AbstractLogger.java:2970)
+	at org.apache.logging.log4j.spi.AbstractLogger.logMessageTrackRecursion(AbstractLogger.java:2922)
+	at org.apache.logging.log4j.spi.AbstractLogger.logMessageSafely(AbstractLogger.java:2904)
+	at org.apache.logging.log4j.spi.AbstractLogger.logMessage(AbstractLogger.java:2653)
+	at org.apache.logging.log4j.spi.AbstractLogger.logIfEnabled(AbstractLogger.java:2393)
+	at org.apache.logging.slf4j.Log4jLogger.info(Log4jLogger.java:173)
+	at maestro.drivers.AndroidDriver.close(AndroidDriver.kt:181)
+	at maestro.Maestro.close(Maestro.kt:606)
+	at maestro.cli.session.MaestroSessionManager$MaestroSession.close(MaestroSessionManager.kt:469)
+	at maestro.cli.session.MaestroSessionManager.newSession$lambda$1(MaestroSessionManager.kt:127)
+	at kotlin.concurrent.ThreadsKt$thread$thread$1.run(Thread.kt:30)
+Caused by: java.io.IOException: Stream Closed
+	at java.base/java.io.FileOutputStream.writeBytes(Native Method)
+	at java.base/java.io.FileOutputStream.write(FileOutputStream.java:349)
+	at org.apache.logging.log4j.core.appender.OutputStreamManager.writeToDestination(OutputStreamManager.java:263)
+	... 30 more
+
+2026-12-20T23:33:43.855258498Z Thread-5 ERROR An exception occurred processing Appender File
+org.apache.logging.log4j.core.appender.AppenderLoggingException: Error writing to stream ~/.maestro/tests/2026-12-20_173319/maestro.log
+	at org.apache.logging.log4j.core.appender.OutputStreamManager.writeToDestination(OutputStreamManager.java:265)
+	at org.apache.logging.log4j.core.appender.FileManager.writeToDestination(FileManager.java:335)
+	at org.apache.logging.log4j.core.appender.OutputStreamManager.flushBuffer(OutputStreamManager.java:296)
+	at org.apache.logging.log4j.core.appender.OutputStreamManager.flush(OutputStreamManager.java:307)
+	at org.apache.logging.log4j.core.appender.AbstractOutputStreamAppender.directEncodeEvent(AbstractOutputStreamAppender.java:229)
+	at org.apache.logging.log4j.core.appender.AbstractOutputStreamAppender.tryAppend(AbstractOutputStreamAppender.java:220)
+	at org.apache.logging.log4j.core.appender.AbstractOutputStreamAppender.append(AbstractOutputStreamAppender.java:211)
+	at org.apache.logging.log4j.core.config.AppenderControl.tryCallAppender(AppenderControl.java:160)
+	at org.apache.logging.log4j.core.config.AppenderControl.callAppender0(AppenderControl.java:133)
+	at org.apache.logging.log4j.core.config.AppenderControl.callAppenderPreventRecursion(AppenderControl.java:124)
+	at org.apache.logging.log4j.core.config.AppenderControl.callAppender(AppenderControl.java:88)
+	at org.apache.logging.log4j.core.config.LoggerConfig.callAppenders(LoggerConfig.java:711)
+	at org.apache.logging.log4j.core.config.LoggerConfig.processLogEvent(LoggerConfig.java:669)
+	at org.apache.logging.log4j.core.config.LoggerConfig.log(LoggerConfig.java:645)
+	at org.apache.logging.log4j.core.config.LoggerConfig.logParent(LoggerConfig.java:702)
+	at org.apache.logging.log4j.core.config.LoggerConfig.processLogEvent(LoggerConfig.java:671)
+	at org.apache.logging.log4j.core.config.LoggerConfig.log(LoggerConfig.java:645)
+	at org.apache.logging.log4j.core.config.LoggerConfig.log(LoggerConfig.java:589)
+	at org.apache.logging.log4j.core.config.DefaultReliabilityStrategy.log(DefaultReliabilityStrategy.java:73)
+	at org.apache.logging.log4j.core.Logger.log(Logger.java:187)
+	at org.apache.logging.log4j.spi.AbstractLogger.tryLogMessage(AbstractLogger.java:2970)
+	at org.apache.logging.log4j.spi.AbstractLogger.logMessageTrackRecursion(AbstractLogger.java:2922)
+	at org.apache.logging.log4j.spi.AbstractLogger.logMessageSafely(AbstractLogger.java:2904)
+	at org.apache.logging.log4j.spi.AbstractLogger.logMessage(AbstractLogger.java:2653)
+	at org.apache.logging.log4j.spi.AbstractLogger.logIfEnabled(AbstractLogger.java:2393)
+	at org.apache.logging.slf4j.Log4jLogger.info(Log4jLogger.java:173)
+	at maestro.drivers.AndroidDriver.close(AndroidDriver.kt:181)
+	at maestro.Maestro.close(Maestro.kt:606)
+	at maestro.cli.session.MaestroSessionManager$MaestroSession.close(MaestroSessionManager.kt:469)
+	at maestro.cli.session.MaestroSessionManager.newSession$lambda$1(MaestroSessionManager.kt:127)
+	at kotlin.concurrent.ThreadsKt$thread$thread$1.run(Thread.kt:30)
+Caused by: java.io.IOException: Stream Closed
+	at java.base/java.io.FileOutputStream.writeBytes(Native Method)
+	at java.base/java.io.FileOutputStream.write(FileOutputStream.java:349)
+	at org.apache.logging.log4j.core.appender.OutputStreamManager.writeToDestination(OutputStreamManager.java:263)
+	... 30 more
+
+[exit 1, 24.9 s]
+
+$ cat flows/text-regex.yaml; "$MAESTRO" test flows/text-regex.yaml --test-output-dir "$OUT"
+appId: com.android.settings
+---
+- launchApp
+- assertVisible: "Network.*"
+Running on emulator-5632
+ > Flow text-regex
+Launch app "com.android.settings"... COMPLETED
+Assert that "Network.*" is visible... COMPLETED
+[exit 0, 7.9 s]
+
+==================================================================
+== B4. id: the full resource id and the part after :id/ both match
+==================================================================
+
+$ cat flows/id-full.yaml; "$MAESTRO" test flows/id-full.yaml --test-output-dir "$OUT"
+appId: com.android.settings
+---
+- launchApp
+- assertVisible: { id: "com.android.settings:id/search_action_bar" }
+Running on emulator-5632
+ > Flow id-full
+Launch app "com.android.settings"... COMPLETED
+Assert that id: com.android.settings:id/search_action_bar is visible... COMPLETED
+[exit 0, 8.0 s]
+
+$ cat flows/id-short.yaml; "$MAESTRO" test flows/id-short.yaml --test-output-dir "$OUT"
+appId: com.android.settings
+---
+- launchApp
+- assertVisible: { id: "search_action_bar" }
+Running on emulator-5632
+ > Flow id-short
+Launch app "com.android.settings"... COMPLETED
+Assert that id: search_action_bar is visible... COMPLETED
+[exit 0, 8.1 s]
+
+==================================================================
+== B5. A failing assertion: exit code, message, JUnit report, and the failure artifacts
+==================================================================
+
+$ cat flows/assert-missing.yaml; "$MAESTRO" test flows/assert-missing.yaml --format junit --output "$OUT/assert-missing.xml" --test-output-dir "$OUT"
+appId: com.android.settings
+---
+- launchApp
+- assertVisible: { id: "no-such-id" }
+
+Waiting for flows to complete...
+[Failed] assert-missing (20s) (Assertion is false: id: no-such-id is visible)
+
+1/1 Flow Failed
+
+[exit 1, 24.8 s]
+
+$ cat "$OUT/assert-missing.xml"
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="emulator-5632" tests="1" failures="1" time="19.743" timestamp="2026-12-20T17:34:12">
+    <testcase id="assert-missing" name="assert-missing" classname="assert-missing" file="flows/assert-missing.yaml" time="19.737" timestamp="2026-12-20T17:34:12" status="ERROR">
+      <failure>Assertion is false: id: no-such-id is visible</failure>
+    </testcase>
+  </testsuite>
+</testsuites>
+[exit 0, 0.0 s]
+
+==================================================================
+== B6. tapOn waits for its element before failing
+==================================================================
+
+$ cat flows/tap-missing.yaml; "$MAESTRO" test flows/tap-missing.yaml --test-output-dir "$OUT"
+appId: com.android.settings
+---
+- launchApp
+- tapOn: { id: "no-such-id" }
+Running on emulator-5632
+ > Flow tap-missing
+Launch app "com.android.settings"... COMPLETED
+Tap on id: no-such-id... FAILED
+
+Element not found: Id matching regex: no-such-id
+
+Element with Id matching regex: no-such-id not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state.
+- This could be a real regression that needs to be addressed.
+
+==== Debug output (logs & screenshots) ====
+
+/tmp/proof3-228/work/mt/2026-12-20_173433
+[exit 1, 24.8 s]
+
+==================================================================
+== B7. A text selector matches the content description; assertNotVisible
+==================================================================
+
+$ cat flows/text-content-description.yaml; "$MAESTRO" test flows/text-content-description.yaml --test-output-dir "$OUT"
+appId: com.android.settings
+---
+- launchApp
+- assertVisible: "Profile picture, double tap to open Google Account"
+- assertNotVisible: "No such text on this screen"
+Running on emulator-5632
+ > Flow text-content-description
+Launch app "com.android.settings"... COMPLETED
+Assert that "Profile picture, double tap to open Google Account" is visible... COMPLETED
+Assert that "No such text on this screen" is not visible... COMPLETED
+[exit 0, 8.6 s]
+
+==================================================================
+== B8. tapOn point, percentage and absolute pixels (the point lies inside search_action_bar [42,591][1038,728])
+==================================================================
+
+$ cat flows/point-percent.yaml; "$MAESTRO" test flows/point-percent.yaml --test-output-dir "$OUT"
+appId: com.android.settings
+---
+- launchApp
+- tapOn: { point: "50%,27%" }
+- assertVisible: { id: "open_search_view_edit_text" }
+Running on emulator-5632
+ > Flow point-percent
+Launch app "com.android.settings"... COMPLETED
+Tap on point (50%,27%)... COMPLETED
+Assert that id: open_search_view_edit_text is visible... COMPLETED
+[exit 0, 10.5 s]
+
+$ cat flows/point-absolute.yaml; "$MAESTRO" test flows/point-absolute.yaml --test-output-dir "$OUT"
+appId: com.android.settings
+---
+- launchApp
+- tapOn: { point: "540,660" }
+- assertVisible: { id: "open_search_view_edit_text" }
+Running on emulator-5632
+ > Flow point-absolute
+Launch app "com.android.settings"... COMPLETED
+Tap on point (540,660)... COMPLETED
+Assert that id: open_search_view_edit_text is visible... COMPLETED
+[exit 0, 10.2 s]
+
+==================================================================
+== B9. The parts of the login flow, against Settings: clearState, a value from -e read as ${NAME}, a MAESTRO_ shell variable read with no flag, inputText
+==================================================================
+The values are canaries made for this run, not credentials.
+
+$ cat /tmp/proof3-228/secrets/test-credentials.env
+LOGIN_EMAIL=canary-228-email
+LOGIN_PASSWORD=unused
+[exit 0, 0.0 s]
+
+$ cat flows/login-parts.yaml
+appId: com.android.settings
+---
+- launchApp:
+    clearState: true
+- tapOn: { id: "search_action_bar" }
+- inputText: ${LOGIN_EMAIL}
+- inputText: ${MAESTRO_LOGIN_PASSWORD}
+- assertVisible: "canary-228-email.*"
+- takeScreenshot: typed
+[exit 0, 0.0 s]
+
+$ set -a; . /tmp/proof3-228/secrets/test-credentials.env; set +a; "$MAESTRO" test flows/login-parts.yaml -e LOGIN_EMAIL="$LOGIN_EMAIL" --test-output-dir "$OUT/login"
+Running on emulator-5632
+ > Flow login-parts
+Launch app "com.android.settings" with clear state... COMPLETED
+Tap on id: search_action_bar... COMPLETED
+Input text ${LOGIN_EMAIL}... COMPLETED
+Input text ${MAESTRO_LOGIN_PASSWORD}... COMPLETED
+Assert that "canary-228-email.*" is visible... COMPLETED
+Take screenshot typed... COMPLETED
+[exit 0, 18.4 s]
+
+==================================================================
+== B10. The run's artifacts record what was typed
+==================================================================
+
+$ cd '/tmp/proof3-228/work/mt/login' && grep -rlE 'canary-228-(email|password)' . | sort
+./2026-12-20_173527/login-parts/commands.json
+./2026-12-20_173527/login-parts/logs/maestro.log
+[exit 0, 0.0 s]
+
+$ cd '/tmp/proof3-228/work/mt/login' && grep -rhoE '.{0,60}canary-228-(email|password).{0,20}' . | sort | uniq -c | sort -rn | head -12
+      1 ner.MaestroCommandRunner.runCommands$lambda$2: Assert that "canary-228-email.*" is visible COMPL
+      1 ner.MaestroCommandRunner.runCommands$lambda$0: Assert that "canary-228-email.*" is visible RUNNI
+      1 mmand=MaestroCommand(inputTextCommand=InputTextCommand(text=canary-228-password, label=null, option
+      1 mmand=MaestroCommand(inputTextCommand=InputTextCommand(text=canary-228-email, label=null, option
+      1 ineVariablesCommand=DefineVariablesCommand(env={LOGIN_EMAIL=canary-228-email, MAESTRO_CLI_NO_ANA
+      1 er.MaestroCommandRunner.runCommands$lambda$11: Assert that "canary-228-email.*" is visible metad
+      1 LYTICS=1, MAESTRO_LOGIN_PASSWORD=canary-228-password, MAESTRO_CLI_ANALYS
+      1 =Condition(platform=null, visible=ElementSelector(textRegex=canary-228-email.*, idRegex=null, si
+      1 5:41.479 [ INFO] maestro.Maestro.inputText: Inputting text: canary-228-password
+      1 5:38.778 [ INFO] maestro.Maestro.inputText: Inputting text: canary-228-email
+      1         "text" : "canary-228-password",
+      1         "text" : "canary-228-email",
+[exit 0, 0.0 s]
+
+==================================================================
+== B11. The tree under --test-output-dir, with a passed and a failed flow
+==================================================================
+
+$ cd '/tmp/proof3-228/work/mt' && find . -maxdepth 4 -not -path './login/*' | sort | head -80
+.
+./2026-12-20_173319
+./2026-12-20_173319/text-partial
+./2026-12-20_173319/text-partial/commands.json
+./2026-12-20_173319/text-partial/logs
+./2026-12-20_173319/text-partial/logs/device-logcat.txt
+./2026-12-20_173319/text-partial/logs/maestro.log
+./2026-12-20_173319/text-partial/manifest.json
+./2026-12-20_173319/text-partial/screen-hierarchy
+./2026-12-20_173319/text-partial/screen-hierarchy/step-004-assertCondition-Network.json
+./2026-12-20_173319/text-partial/screenshots
+./2026-12-20_173319/text-partial/screenshots/step-004-assertCondition-Network.png
+./2026-12-20_173344
+./2026-12-20_173344/text-regex
+./2026-12-20_173344/text-regex/commands.json
+./2026-12-20_173344/text-regex/logs
+./2026-12-20_173344/text-regex/logs/device-logcat.txt
+./2026-12-20_173344/text-regex/logs/maestro.log
+./2026-12-20_173344/text-regex/manifest.json
+./2026-12-20_173352
+./2026-12-20_173352/id-full
+./2026-12-20_173352/id-full/commands.json
+./2026-12-20_173352/id-full/logs
+./2026-12-20_173352/id-full/logs/device-logcat.txt
+./2026-12-20_173352/id-full/logs/maestro.log
+./2026-12-20_173352/id-full/manifest.json
+./2026-12-20_173400
+./2026-12-20_173400/id-short
+./2026-12-20_173400/id-short/commands.json
+./2026-12-20_173400/id-short/logs
+./2026-12-20_173400/id-short/logs/device-logcat.txt
+./2026-12-20_173400/id-short/logs/maestro.log
+./2026-12-20_173400/id-short/manifest.json
+./2026-12-20_173408
+./2026-12-20_173408/assert-missing
+./2026-12-20_173408/assert-missing/commands.json
+./2026-12-20_173408/assert-missing/logs
+./2026-12-20_173408/assert-missing/logs/device-logcat.txt
+./2026-12-20_173408/assert-missing/logs/maestro.log
+./2026-12-20_173408/assert-missing/manifest.json
+./2026-12-20_173408/assert-missing/screen-hierarchy
+./2026-12-20_173408/assert-missing/screen-hierarchy/step-004-assertCondition-no-such-id.json
+./2026-12-20_173408/assert-missing/screenshots
+./2026-12-20_173408/assert-missing/screenshots/step-004-assertCondition-no-such-id.png
+./2026-12-20_173433
+./2026-12-20_173433/tap-missing
+./2026-12-20_173433/tap-missing/commands.json
+./2026-12-20_173433/tap-missing/logs
+./2026-12-20_173433/tap-missing/logs/device-logcat.txt
+./2026-12-20_173433/tap-missing/logs/maestro.log
+./2026-12-20_173433/tap-missing/manifest.json
+./2026-12-20_173433/tap-missing/screen-hierarchy
+./2026-12-20_173433/tap-missing/screen-hierarchy/step-004-tapOnElement-no-such-id.json
+./2026-12-20_173433/tap-missing/screenshots
+./2026-12-20_173433/tap-missing/screenshots/step-004-tapOnElement-no-such-id.png
+./2026-12-20_173458
+./2026-12-20_173458/text-content-description
+./2026-12-20_173458/text-content-description/commands.json
+./2026-12-20_173458/text-content-description/logs
+./2026-12-20_173458/text-content-description/logs/device-logcat.txt
+./2026-12-20_173458/text-content-description/logs/maestro.log
+./2026-12-20_173458/text-content-description/manifest.json
+./2026-12-20_173506
+./2026-12-20_173506/point-percent
+./2026-12-20_173506/point-percent/commands.json
+./2026-12-20_173506/point-percent/logs
+./2026-12-20_173506/point-percent/logs/device-logcat.txt
+./2026-12-20_173506/point-percent/logs/maestro.log
+./2026-12-20_173506/point-percent/manifest.json
+./2026-12-20_173517
+./2026-12-20_173517/point-absolute
+./2026-12-20_173517/point-absolute/commands.json
+./2026-12-20_173517/point-absolute/logs
+./2026-12-20_173517/point-absolute/logs/device-logcat.txt
+./2026-12-20_173517/point-absolute/logs/maestro.log
+./2026-12-20_173517/point-absolute/manifest.json
+./assert-missing.xml
+./login
+[exit 0, 0.0 s]

@@ -1,0 +1,231 @@
+# Device walk for skills/android-emulator-harness/references/capture.md at 84abde67eadba626c6817cf08b46969e18e8dae8
+# Host: Android emulator 37.3.10.0, system-images;android-34;google_apis;x86_64, pixel_6 profile, platform-tools 37.0.3,
+# Maestro 2.14.0, OpenJDK 17. The AVD was created for this run, booted headless with -no-snapshot, and deleted afterwards.
+# $ADB and $MAESTRO are wrapper scripts that add "-s emulator-5632" and "--device emulator-5632", because other emulators
+# were attached to the same host: a second AVD created for this run (emulator-5634, used only as the second device of
+# section G4 and stopped after the first run of section G) and others that were not part of this run. Each "$ ..." line is a command; "[exit N, T s]" is its exit code and wall time.
+# The home directory is written as ~ in this transcript; nothing else was altered. Script: 00278-2026-12-20-device-walk-scripts-at-84abde6.txt
+# Device clock is local time (UTC-6); run on 2026-12-20.
+
+# Second run of section G in the session; the first run is stored as 00278-2026-12-20-device-bundle-controls-first-run-at-84abde6.txt.
+# In G6 Maestro again answered that the device was not connected (G4 of this run counted 7 attached devices);
+# the block's verdict for that run is printed as it was.
+
+
+==================================================================
+== G1. Second run of this section in the session. The bundle block of capture.md, verbatim (extracted from the file at the head), three runs in a row; [exit N] is the block's own status
+==================================================================
+
+$ cat bundle.sh
+CHECK=/tmp/checks/search-opens; mkdir -p "$CHECK"
+GATE='FATAL EXCEPTION|ANR in|UnsatisfiedLink'
+READY='Displayed com.android.settings/'    # a line the app under test logs once it is up
+"$ADB" logcat -c; cleared=$?
+"$MAESTRO" test flows/smoke.yaml --format junit --output "$CHECK/report.xml"; flow=$?
+"$ADB" exec-out screencap -p > "$CHECK/screen.png"
+"$ADB" logcat -d > "$CHECK/logcat.txt"; dumped=$?
+grep -iE "$GATE" "$CHECK/logcat.txt" > "$CHECK/gate-hits.txt"; hit=$?   # 0 a hit, 1 none, 2 grep failed
+grep -qF -- "$READY" "$CHECK/logcat.txt"; ready=$?                      # 0 present, 1 absent, 2 grep failed
+if   (( cleared != 0 ));         then gate="fail (logcat -c exited $cleared)"
+elif (( dumped != 0 ));          then gate="fail (logcat -d exited $dumped)"
+elif (( hit > 1 || ready > 1 )); then gate="fail (grep could not search the dump)"
+elif (( hit == 0 ));             then gate="fail (gate pattern found; see gate-hits.txt)"
+elif [[ -z $READY ]] || (( ready == 1 )); then gate="fail (ready line absent)"
+else gate=pass; fi
+echo "flow exit: $flow; logcat gate: $gate" > "$CHECK/verdict.txt"
+[[ $flow -eq 0 && $gate == pass ]]         # the bundle's own exit status
+[exit 0, 0.0 s]
+
+---- run 1
+
+$ . ./bundle.sh
+
+Waiting for flows to complete...
+[Passed] smoke (10s)
+
+1/1 Flow Passed in 10s
+
+[exit 0, 15.4 s]
+
+$ cat $C/verdict.txt; echo "gate-hits.txt lines: $(wc -l < $C/gate-hits.txt)"; echo "logcat.txt lines: $(wc -l < $C/logcat.txt)"; echo "Displayed lines for Settings: $(grep -c "Displayed com.android.settings/" $C/logcat.txt)"; grep "Displayed com.android.settings/" $C/logcat.txt | cut -c1-140; file $C/screen.png | sed "s#$C/##"
+flow exit: 0; logcat gate: pass
+gate-hits.txt lines: 0
+logcat.txt lines: 2855
+Displayed lines for Settings: 1
+12-20 17:44:25.662   550   567 I ActivityTaskManager: Displayed com.android.settings/.Settings for user 0: +253ms
+screen.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+[exit 0, 0.0 s]
+
+---- run 2
+
+$ . ./bundle.sh
+
+Waiting for flows to complete...
+[Passed] smoke (9s)
+
+1/1 Flow Passed in 9s
+
+[exit 0, 15.1 s]
+
+$ cat $C/verdict.txt; echo "gate-hits.txt lines: $(wc -l < $C/gate-hits.txt)"; echo "logcat.txt lines: $(wc -l < $C/logcat.txt)"; echo "Displayed lines for Settings: $(grep -c "Displayed com.android.settings/" $C/logcat.txt)"; grep "Displayed com.android.settings/" $C/logcat.txt | cut -c1-140; file $C/screen.png | sed "s#$C/##"
+flow exit: 0; logcat gate: pass
+gate-hits.txt lines: 0
+logcat.txt lines: 2695
+Displayed lines for Settings: 1
+12-20 17:44:41.298   550   567 I ActivityTaskManager: Displayed com.android.settings/.Settings for user 0: +264ms
+screen.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+[exit 0, 0.0 s]
+
+---- run 3
+
+$ . ./bundle.sh
+
+Waiting for flows to complete...
+[Passed] smoke (10s)
+
+1/1 Flow Passed in 10s
+
+[exit 0, 15.4 s]
+
+$ cat $C/verdict.txt; echo "gate-hits.txt lines: $(wc -l < $C/gate-hits.txt)"; echo "logcat.txt lines: $(wc -l < $C/logcat.txt)"; echo "Displayed lines for Settings: $(grep -c "Displayed com.android.settings/" $C/logcat.txt)"; grep "Displayed com.android.settings/" $C/logcat.txt | cut -c1-140; file $C/screen.png | sed "s#$C/##"
+flow exit: 0; logcat gate: pass
+gate-hits.txt lines: 0
+logcat.txt lines: 2727
+Displayed lines for Settings: 1
+12-20 17:44:56.362   550   567 I ActivityTaskManager: Displayed com.android.settings/.Settings for user 0: +268ms
+screen.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+[exit 0, 0.0 s]
+
+==================================================================
+== G2. The same block with a crash raised during the flow: a second shell waits until the dump holds the Displayed line of this run's launch, then sends adb shell am crash com.android.settings
+==================================================================
+
+$ . ./bundle.sh
+[second shell] am crash sent after 12 polls, exit 0
+
+Waiting for flows to complete...
+[Failed] smoke (20s) (Assertion is false: "Network & internet" is visible)
+
+1/1 Flow Failed
+
+[exit 1, 26.2 s]
+
+$ cat $C/verdict.txt; echo "gate-hits.txt lines: $(wc -l < $C/gate-hits.txt)"; echo "logcat.txt lines: $(wc -l < $C/logcat.txt)"; echo "Displayed lines for Settings: $(grep -c "Displayed com.android.settings/" $C/logcat.txt)"; grep "Displayed com.android.settings/" $C/logcat.txt | cut -c1-140; file $C/screen.png | sed "s#$C/##"
+flow exit: 1; logcat gate: fail (gate pattern found; see gate-hits.txt)
+gate-hits.txt lines: 1
+logcat.txt lines: 2979
+Displayed lines for Settings: 1
+12-20 17:45:11.811   550   567 I ActivityTaskManager: Displayed com.android.settings/.Settings for user 0: +244ms
+screen.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+[exit 0, 0.0 s]
+
+$ cut -c1-160 $C/gate-hits.txt
+12-20 17:45:12.078 10118 10118 E AndroidRuntime: FATAL EXCEPTION: main
+[exit 0, 0.0 s]
+
+$ cat $C/report.xml
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="emulator-5632" tests="1" failures="1" time="20.208" timestamp="2026-12-20T17:45:09">
+    <testcase id="smoke" name="smoke" classname="smoke" file="flows/smoke.yaml" time="20.2" timestamp="2026-12-20T17:45:09" status="ERROR">
+      <failure>Assertion is false: "Network &amp; internet" is visible</failure>
+    </testcase>
+  </testsuite>
+</testsuites>
+[exit 0, 0.0 s]
+
+==================================================================
+== G3. The same block with READY set to a line Settings does not log (the only edit, shown as a diff)
+==================================================================
+
+$ diff bundle.sh bundle-ready-other.sh
+3c3
+< READY='Displayed com.android.settings/'    # a line the app under test logs once it is up
+---
+> READY='Displayed com.example.neverlogged/'    # a line the app under test logs once it is up
+[exit 1, 0.0 s]
+
+$ . ./bundle-ready-other.sh
+
+Waiting for flows to complete...
+[Passed] smoke (10s)
+
+1/1 Flow Passed in 10s
+
+[exit 1, 16.0 s]
+
+$ cat $C/verdict.txt; echo "gate-hits.txt lines: $(wc -l < $C/gate-hits.txt)"; echo "logcat.txt lines: $(wc -l < $C/logcat.txt)"; echo "Displayed lines for Settings: $(grep -c "Displayed com.android.settings/" $C/logcat.txt)"; grep "Displayed com.android.settings/" $C/logcat.txt | cut -c1-140; file $C/screen.png | sed "s#$C/##"
+flow exit: 0; logcat gate: fail (ready line absent)
+gate-hits.txt lines: 0
+logcat.txt lines: 2771
+Displayed lines for Settings: 1
+12-20 17:45:38.292   550   567 I ActivityTaskManager: Displayed com.android.settings/.Settings for user 0: +294ms
+screen.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+[exit 0, 0.0 s]
+
+==================================================================
+== G4. The installed adb with no serial while more than one device is attached: logcat -c and logcat -d each exit non-zero, and the block, run as written with $ADB set to that adb, fails on the clear. $MAESTRO still names the device.
+==================================================================
+
+$ "$REAL_ADB" devices | grep -c "device$"
+7
+[exit 0, 0.0 s]
+
+$ "$REAL_ADB" logcat -c
+- waiting for device -
+error: more than one device/emulator
+[exit 1, 0.0 s]
+
+$ "$REAL_ADB" logcat -d > /dev/null
+- waiting for device -
+error: more than one device/emulator
+[exit 1, 0.0 s]
+
+$ ADB="$REAL_ADB"; . ./bundle.sh
+- waiting for device -
+error: more than one device/emulator
+
+Waiting for flows to complete...
+[Passed] smoke (10s)
+
+1/1 Flow Passed in 10s
+
+error: more than one device/emulator
+- waiting for device -
+error: more than one device/emulator
+[exit 1, 15.4 s]
+
+$ cat $C/verdict.txt; echo "logcat.txt bytes: $(wc -c < $C/logcat.txt)"; echo "screen.png bytes: $(wc -c < $C/screen.png)"
+flow exit: 0; logcat gate: fail (logcat -c exited 1)
+logcat.txt bytes: 0
+screen.png bytes: 0
+[exit 0, 0.0 s]
+
+==================================================================
+== G5. The installed adb with a serial that is not attached: logcat -c and logcat -d wait instead of exiting (stopped here by timeout after 10 seconds, exit 124)
+==================================================================
+
+$ timeout 10 "$REAL_ADB" -s emulator-9999 logcat -c
+- waiting for device -
+[exit 124, 10.0 s]
+
+$ timeout 10 "$REAL_ADB" -s emulator-9999 logcat -d
+- waiting for device -
+[exit 124, 10.0 s]
+
+==================================================================
+== G6. One more run as written, to leave the device and the folder in the clean state
+==================================================================
+
+$ . ./bundle.sh
+
+Device emulator-5632 was requested, but it is not connected.
+[exit 1, 3.3 s]
+
+$ cat $C/verdict.txt; echo "gate-hits.txt lines: $(wc -l < $C/gate-hits.txt)"; echo "logcat.txt lines: $(wc -l < $C/logcat.txt)"; echo "Displayed lines for Settings: $(grep -c "Displayed com.android.settings/" $C/logcat.txt)"; grep "Displayed com.android.settings/" $C/logcat.txt | cut -c1-140; file $C/screen.png | sed "s#$C/##"
+flow exit: 1; logcat gate: fail (ready line absent)
+gate-hits.txt lines: 0
+logcat.txt lines: 13
+Displayed lines for Settings: 0
+screen.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+[exit 0, 0.0 s]

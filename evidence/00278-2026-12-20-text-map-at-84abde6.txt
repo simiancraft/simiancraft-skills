@@ -1,0 +1,277 @@
+base: origin/main = 0063b7ffed8908f914539d837c64c797d04a711f
+head: 84abde67eadba626c6817cf08b46969e18e8dae8
+merge base: 0063b7ffed8908f914539d837c64c797d04a711f
+
+== 1. Each item the issue requires preserved: old line(s), then the head line(s) that carry it ==
+
+-- external secrets
+    old  origin/main:skills/android-emulator-harness/SKILL.md:77: authenticate from env or an out-of-repo secrets file (NEVER hardcode). Pass secrets to
+    old  origin/main:skills/android-emulator-harness/SKILL.md:78: Maestro with `--env KEY=VALUE` (or an env file) and read them in the flow as `${KEY}`;
+    old  origin/main:skills/android-emulator-harness/SKILL.md:79: drive the login like any other screen and keep creds outside the repo.
+    head skills/android-emulator-harness/references/driving.md:176: credentials live **outside the repo** and are **never written into a flow file**: the
+    head skills/android-emulator-harness/references/driving.md:194: set -a; . "$HOME/.config/example-app/test-credentials.env"; set +a   # LOGIN_EMAIL=..., LOGIN_PASSWORD=...
+    head skills/android-emulator-harness/references/driving.md:195: "$MAESTRO" test flows/login.yaml -e LOGIN_EMAIL="$LOGIN_EMAIL" -e LOGIN_PASSWORD="$LOGIN_PASSWORD"
+    head skills/android-emulator-harness/SKILL.md:46: `testID` or text, wait, assert; log in from secrets kept outside the repo. See
+    => CARRIED (4 head line(s) matched)
+
+-- hierarchy discovery
+    old  origin/main:skills/android-emulator-harness/SKILL.md:115: **Finding selectors:** `$MAESTRO hierarchy` prints the live view tree (text + resolved
+    old  origin/main:skills/android-emulator-harness/SKILL.md:122: 1. **Find the track.** Parse the SeekBar's own `"bounds"` from `$MAESTRO hierarchy`
+    head skills/android-emulator-harness/references/driving.md:39: ## Find what to target: the hierarchy
+    head skills/android-emulator-harness/references/driving.md:42: "$MAESTRO" hierarchy > /tmp/hierarchy.json   # the live view tree, as JSON
+    head skills/android-emulator-harness/references/driving.md:82: Read this before writing a flow; a selector that "cannot find" an element is an absent or
+    head skills/android-emulator-harness/SKILL.md:45: 4. **Drive the UI with Maestro** (`references/driving.md`): read the hierarchy, select by
+    head skills/android-emulator-harness/SKILL.md:82: Driving lives in `references/driving.md`: finding selectors with `maestro hierarchy`, the
+    => CARRIED (5 head line(s) matched)
+
+-- testID-first selectors
+    old  origin/main:skills/android-emulator-harness/SKILL.md:88: **Selector best practice for React Native: `testID`.** A `testID` prop on a component
+    old  origin/main:skills/android-emulator-harness/SKILL.md:92: smoke flows but brittle as a contract. If you can edit the app, prefer `testID`.
+    old  origin/main:skills/android-emulator-harness/SKILL.md:102: - tapOn: { id: "preview-toggle" }    # by testID, stable
+    head skills/android-emulator-harness/references/driving.md:29: is added to the app's build. The rule: **address elements by identity, not coordinates.**
+    head skills/android-emulator-harness/references/driving.md:91: 1. **`id`**: the handle. `{ id: "preview-toggle" }` selects the element a React Native
+    head skills/android-emulator-harness/references/driving.md:123: - tapOn: { id: "search_action_bar" }     # by id; a React Native testID is selected the same way
+    head skills/mobile-accessibility/SKILL.md:49: - **Driving** wants the handle. Prefer `testID` -> `accessibilityIdentifier`; it does not
+    head skills/mobile-accessibility/SKILL.md:52: `references/driving.md`). On Android the driver is Maestro, and the same `testID` is what
+    => CARRIED (5 head line(s) matched)
+
+-- text selectors
+    old  origin/main:skills/android-emulator-harness/SKILL.md:91: `{ id: "preview" }`. Visible-text taps (`tapOn: "Dark Office"`) are fine for quick
+    old  origin/main:skills/android-emulator-harness/SKILL.md:103: - tapOn: "Dark Office"               # by visible label, quick but brittle
+    head skills/android-emulator-harness/references/driving.md:99: 2. **Text**: the name. `tapOn: "Sign in"` is shorthand for `{ text: "Sign in" }`, and
+    head skills/android-emulator-harness/references/driving.md:100: matches visible text or the content description. Fine for a quick smoke flow, brittle
+    head skills/android-emulator-harness/references/driving.md:122: - assertVisible: "Network & internet"    # by text; waits and retries
+    head skills/android-emulator-harness/references/driving.md:276: percentages of the screen such as `"50%,50%"`). It is brittle either way: the point is
+    => CARRIED (4 head line(s) matched)
+
+-- waits
+    old  origin/main:skills/android-emulator-harness/SKILL.md:84: by text/id, waits for elements, retries, screenshots; it is app-agnostic and tests the
+    old  origin/main:skills/android-emulator-harness/SKILL.md:104: - assertVisible: { id: "preview" }   # waits, retries
+    head skills/android-emulator-harness/references/driving.md:135: ## Waits and assertions
+    head skills/android-emulator-harness/references/driving.md:137: A flow needs no sleeps; the commands wait on the hierarchy.
+    head skills/android-emulator-harness/references/driving.md:139: - **`assertVisible`**, **`assertNotVisible`**, and **`tapOn`** each wait and retry before
+    head skills/android-emulator-harness/references/driving.md:147: - **`extendedWaitUntil`** takes `visible` or `notVisible` and a `timeout` in
+    => CARRIED (4 head line(s) matched)
+
+-- assertions
+    old  origin/main:skills/android-emulator-harness/SKILL.md:101: - assertVisible: "Sign in"          # or your first screen
+    old  origin/main:skills/android-emulator-harness/SKILL.md:104: - assertVisible: { id: "preview" }   # waits, retries
+    head skills/android-emulator-harness/references/driving.md:122: - assertVisible: "Network & internet"    # by text; waits and retries
+    head skills/android-emulator-harness/references/driving.md:139: - **`assertVisible`**, **`assertNotVisible`**, and **`tapOn`** each wait and retry before
+    head skills/android-emulator-harness/references/driving.md:150: - **End every flow on an assertion of the state the last action should have produced.**
+    head skills/android-emulator-harness/references/driving.md:190: - assertVisible: { id: "home" }
+    => CARRIED (4 head line(s) matched)
+
+-- coordinate exceptions, only inside verified bounds, after the semantic action failed
+    old  origin/main:skills/android-emulator-harness/SKILL.md:119: **Driving a slider (Android `SeekBar`).** RN sliders back onto a native
+    old  origin/main:skills/android-emulator-harness/SKILL.md:125: widget's own bounds, not the label's.
+    old  origin/main:skills/android-emulator-harness/SKILL.md:128: 3. **Verify.** Read the value text back and confirm it changed; **re-fetch y after any
+    old  origin/main:skills/android-emulator-harness/SKILL.md:137: Last-resort fallback when Maestro genuinely can't see a custom-rendered (e.g. GL)
+    old  ... and 1 more line(s) matching /Driving a slider|widget's own bounds|Last-resort fallback|use only when `hierarchy` shows nothing tappable|re-fetch y after any/
+    head skills/android-emulator-harness/references/driving.md:212: ## Coordinates: only inside verified bounds
+    head skills/android-emulator-harness/references/driving.md:216: - **The semantic action failed first.** Either the element is in the hierarchy but
+    head skills/android-emulator-harness/references/driving.md:219: - **The point comes from bounds read in this run**, from `"$MAESTRO" hierarchy` or
+    head skills/android-emulator-harness/references/driving.md:220: `uiautomator dump`, on the screen as it stands. Bounds are screen positions: read them
+    head ... and 4 more line(s) matching /^## Coordinates: only inside verified bounds|\*\*The semantic action failed first\.\*\*|\*\*The point comes from bounds read in this run\*\*|^### A slider|^### A surface the hierarchy cannot see into|Last resort, when the hierarchy shows nothing tappable|read them$|again after any scroll/
+    head skills/mobile-accessibility/SKILL.md:53: its `id:` selector matches; the selectors, and the rule for when a coordinate is
+    => CARRIED (9 head line(s) matched)
+
+-- the logcat hard gate
+    old  origin/main:skills/android-emulator-harness/SKILL.md:143: - **HARD (gate the run), logcat:** clear before the action (`adb logcat -c`), act,
+    old  origin/main:skills/android-emulator-harness/SKILL.md:144: then `adb logcat -d | grep -iE "FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink|<your app's error tags>"`
+    old  origin/main:skills/android-emulator-harness/SKILL.md:145: must be empty. Also assert expected init lines ARE present.
+    head skills/android-emulator-harness/references/capture.md:25: ## The hard gate: logcat
+    head skills/android-emulator-harness/references/capture.md:32: GATE='FATAL EXCEPTION|ANR in|UnsatisfiedLink'   # append your app's own error tags: |MyAppError
+    head skills/android-emulator-harness/references/capture.md:33: "$ADB" logcat -c                                # clear before the action
+    head skills/android-emulator-harness/references/capture.md:35: "$ADB" logcat -d > logcat.txt                   # dump what the action produced, then exit
+    head ... and 3 more line(s) matching /^## The hard gate: logcat|^GATE=|logcat -c  |logcat -d > logcat\.txt|grep -iE \"\$GATE\" logcat\.txt|\*\*Assert the expected lines too\.\*\*/
+    head skills/android-emulator-harness/SKILL.md:49: 5. **Assert** (`references/capture.md`): the logcat hard gate, then a screenshot you read,
+    => CARRIED (8 head line(s) matched)
+
+-- adb exec-out screencap -p
+    old  origin/main:skills/android-emulator-harness/SKILL.md:146: - **SOFT (agent eyeballs), screenshot:** `adb exec-out screencap -p > shot.png`, then
+    head skills/android-emulator-harness/references/capture.md:10: - https://developer.android.com/tools/adb (adb exec-out screencap -p > screen.png; exec-out returns raw data)
+    head skills/android-emulator-harness/references/capture.md:73: "$ADB" exec-out screencap -p > screen.png
+    => CARRIED (2 head line(s) matched)
+
+-- visual review
+    old  origin/main:skills/android-emulator-harness/SKILL.md:146: - **SOFT (agent eyeballs), screenshot:** `adb exec-out screencap -p > shot.png`, then
+    old  origin/main:skills/android-emulator-harness/SKILL.md:147: Read it. Don't pixel-diff animated/GPU content; judge structurally + by eye.
+    head skills/android-emulator-harness/references/capture.md:70: ## The read gate: a screenshot
+    head skills/android-emulator-harness/references/capture.md:83: Then **open the PNG and read it**. A file on disk is raw data, not a result: confirm the
+    head skills/android-emulator-harness/references/capture.md:85: (an error overlay, a dialog, a keyboard). Do not pixel-diff animated or GPU-drawn
+    head skills/android-emulator-harness/SKILL.md:49: 5. **Assert** (`references/capture.md`): the logcat hard gate, then a screenshot you read,
+    => CARRIED (4 head line(s) matched)
+
+-- per-check bundle
+    old  origin/main:skills/android-emulator-harness/SKILL.md:148: - Keep a per-check artifact bundle (screenshot + logcat slice + pass/fail).
+    head skills/android-emulator-harness/references/capture.md:91: ## One bundle per check
+    head skills/android-emulator-harness/references/capture.md:93: Keep one folder per check, holding what both gates saw and what you concluded:
+    head skills/android-emulator-harness/references/capture.md:98: - `verdict.txt`: pass or fail, and which gate decided it.
+    head skills/android-emulator-harness/SKILL.md:50: kept as one bundle per check.
+    => CARRIED (4 head line(s) matched)
+
+-- Expo Go caveat kept in the core
+    old  origin/main:skills/android-emulator-harness/SKILL.md:132: **Expo Go caveat:** you cannot `launchApp` a custom `appId` in Expo Go; use
+    head skills/android-emulator-harness/SKILL.md:67: (`bunx expo start` in the app dir), `adb reverse tcp:8081 tcp:8081`, then open the
+    head skills/android-emulator-harness/SKILL.md:86: **Expo Go caveat:** you cannot `launchApp` a custom `appId` in Expo Go; use
+    head skills/android-emulator-harness/SKILL.md:87: `openLink: exp://10.0.2.2:8081` instead (the host-loopback alias from inside the
+    head skills/android-emulator-harness/SKILL.md:88: emulator; `127.0.0.1` only reaches host Metro after `adb reverse tcp:8081 tcp:8081`).
+    head skills/android-emulator-harness/references/driving.md:133: `launchApp`; the Expo Go caveat is in the core `SKILL.md`.
+    => CARRIED (5 head line(s) matched)
+
+-- mask specialization link
+    old  origin/main:skills/android-emulator-harness/SKILL.md:12: domain skill on top for specialized inputs (see android-emulator-mask-testing for
+    old  origin/main:skills/android-emulator-harness/SKILL.md:160: - **android-emulator-mask-testing**: get a real person in the camera so
+    head skills/android-emulator-harness/SKILL.md:12: domain skill on top for specialized inputs (see android-emulator-mask-testing for
+    head skills/android-emulator-harness/SKILL.md:101: - **android-emulator-mask-testing**: get a real person in the camera so
+    head skills/android-emulator-harness/references/driving.md:285: - **android-emulator-mask-testing**: drives camera effects with these same flows.
+    head skills/android-emulator-harness/references/capture.md:47: has no native definition to bind to. **android-emulator-mask-testing** documents one
+    head skills/android-emulator-harness/references/capture.md:137: - **android-emulator-mask-testing**: adds its own patterns to the logcat gate and a
+    => CARRIED (5 head line(s) matched)
+
+-- Expo Go caveat, byte comparison of the paragraph (old against head)
+    identical: True (4 lines)
+
+== 2. Project-agnostic examples and prior-art citations in the two new files ==
+-- skills/android-emulator-harness/references/driving.md: package and resource namespaces named: ['com.android.settings', 'com.example.app']
+   sources entries: 16; URL hosts: ['docs.maestro.dev']; non-URL entries: 4
+     non-URL source: "maestro --help, maestro test --help, maestro hierarchy --help, and maestro studio --help (Maestro 2.14.0: the subcommands, --device, -e/--env, --form
+     non-URL source: "Observed, reproducible (Maestro 2.14.0 against the stock Settings app of an API 34 google_apis emulator): the hierarchy JSON attributes, id and text 
+     non-URL source: "adb shell input (usage text: tap, swipe), adb shell uiautomator help (dump), and adb shell cmd media_session volume --get (reading a stock SeekBar's 
+     non-URL source: "Observed, reproducible (bash 5.3 and jq 1.8.1): the slider block's jq filter prints nothing for a hierarchy with no SeekBar (the Settings home screen
+   /prior[- ]art/ in file: 0 line(s)
+   /github\.com/ in file: 0 line(s)
+   /\bskill\b.{0,30}\b(source|cite)/ in file: 0 line(s)
+   /Dark Office/ in file: 0 line(s)
+   /refcount/ in file: 0 line(s)
+-- skills/android-emulator-harness/references/capture.md: package and resource namespaces named: ['com.android.settings']
+   sources entries: 8; URL hosts: ['developer.android.com']; non-URL entries: 4
+     non-URL source: "adb help (logcat, -s SERIAL) and adb logcat --help on a booted API 34 emulator (-c, -d, -b and its default buffers)"
+     non-URL source: "adb shell screencap -h (-p; the image goes to stdout when no file name is given)"
+     non-URL source: "Observed, reproducible (API 34 google_apis emulator): the gate on a clean launch, on a crash raised with adb shell am crash (the AndroidRuntime FATAL
+     non-URL source: "grep --help (GNU grep 3.12: exit status 0 if any line is selected, 1 otherwise, 2 if an error occurs)"
+   /prior[- ]art/ in file: 0 line(s)
+   /github\.com/ in file: 0 line(s)
+   /\bskill\b.{0,30}\b(source|cite)/ in file: 0 line(s)
+   /Dark Office/ in file: 0 line(s)
+   /refcount/ in file: 0 line(s)
+
+== 3. Removed text: every sentence deleted from the core SKILL.md, with its closest head line ==
+   Method: take the '-' lines of `git diff base...head` for the core SKILL.md, join them per hunk,
+   split on sentence ends, and score each against every line-window of the head files by shared
+   word tokens (a rough similarity, printed so the low scores can be read; it is not a judgement).
+  0.23  REMOVED: A flow is YAML (`appId` header, then steps): # flows/smoke.yaml appId: com.example.app - launchApp - assertVisible: "Sign in"          # or your first screen - tapOn: { id: "preview-toggle" }    # by testID, stable - tapOn: "Dark 
+        closest head text skills/android-emulator-harness/references/driving.md:6: - "maestro --help, maestro test --help, maestro hierarchy --help, and maestro studio --help (Maestro 2.14.0: the subcommands, --device, -e/--env, --format, --output, --te
+  0.25  REMOVED: **Driving a slider (Android `SeekBar`).** RN sliders back onto a native `android.widget.SeekBar`, which `tapOn` selects but can't set a value.
+        closest head text skills/android-emulator-harness/references/driving.md:7: - "Observed, reproducible (Maestro 2.14.0 against the stock Settings app of an API 34 google_apis emulator): the hierarchy JSON attributes, id and text matching, how long
+  0.32  REMOVED: `~/.maestro/bin/maestro`) is the resilient driver: selects by text/id, waits for elements, retries, screenshots; it is app-agnostic and tests the final bundled binary (no Detox/Appium npm shim inside the app).
+        closest head text skills/android-emulator-harness/references/driving.md:27: (`$MAESTRO`, resolved and installed per `prerequisites.md`). It finds elements in the view hierarchy, waits for them, and acts on them, against the installed binary; noth
+  0.33  REMOVED: Both beat guessing.
+        closest head text skills/android-emulator-harness/references/driving.md:7: - "Observed, reproducible (Maestro 2.14.0 against the stock Settings app of an API 34 google_apis emulator): the hierarchy JSON attributes, id and text matching, how long
+  0.33  REMOVED: If a long vertical swipe lands as a tap on a selectable control, re-check that earlier selections survived.
+        closest head text skills/android-emulator-harness/references/driving.md:6: - "maestro --help, maestro test --help, maestro hierarchy --help, and maestro studio --help (Maestro 2.14.0: the subcommands, --device, -e/--env, --format, --output, --te
+  0.35  REMOVED: Pass secrets to Maestro with `--env KEY=VALUE` (or an env file) and read them in the flow as `${KEY}`; drive the login like any other screen and keep creds outside the repo.
+        closest head text skills/android-emulator-harness/SKILL.md:44: `adb install`, then the launch-type fork. 4. **Drive the UI with Maestro** (`references/driving.md`): read the hierarchy, select by    `testID` or text, wait, assert; log
+  0.41  REMOVED: `testID`.** A `testID` prop on a component is what Maestro matches via `id:`, and it's stable across copy changes, localization, and re-layout, unlike visible text.
+        closest head text skills/mobile-accessibility/SKILL.md:50: change when copy, locale, or layout changes. Tapping by visible label is the fallback   when no handle exists. Coordinates are the last resort (brittle; see **ios-simulat
+  0.42  REMOVED: - **SOFT (agent eyeballs), screenshot:** `adb exec-out screencap -p > shot.png`, then Read it.
+        closest head text skills/android-emulator-harness/references/capture.md:1: --- title: Asserting and capturing summary: gate a check on logcat, capture the screen with adb exec-out screencap -p and read it, and keep one artifact bundle per check
+  0.44  REMOVED: **Drive the track-center y.** `adb shell input swipe <x_from> <y> <x_to> <y> 500` (or `input tap <x> <y>`), with `x = x0 + value*(x1-x0)` across the track bounds.
+        closest head text skills/android-emulator-harness/references/driving.md:240: y=$(( (y0 + y1) / 2 ))                                 # the center line of the track   x() { echo $(( x0 + (x1 - x0) * $1 / 100 )); }         # a percentage along the tr
+  0.46  REMOVED: The first flow must authenticate from env or an out-of-repo secrets file (NEVER hardcode).
+        closest head text skills/android-emulator-harness/references/driving.md:174: Many apps gate the first screen behind a login, so the first flow authenticates. The credentials live **outside the repo** and are **never written into a flow file**: the
+  0.47  REMOVED: **Find the track.** Parse the SeekBar's own `"bounds"` from `$MAESTRO hierarchy` (the `"bounds"` that immediately precedes `"class" : "android.widget.SeekBar"`).
+        closest head text skills/android-emulator-harness/references/driving.md:1: --- title: Driving the UI summary: find targets in the view hierarchy, write and run a Maestro flow that selects by testID or text, waits, and asserts, log in from secret
+  0.50  REMOVED: `curl -Ls "https://get.maestro.mobile.dev" | bash`.
+        closest head text skills/android-emulator-harness/references/driving.md:8: - "adb shell input (usage text: tap, swipe), adb shell uiautomator help (dump), and adb shell cmd media_session volume --get (reading a stock SeekBar's effect back)"   - 
+  0.50  REMOVED: Brittle; use only when `hierarchy` shows nothing tappable. ## 5.
+        closest head text skills/android-emulator-harness/references/driving.md:263: ### A surface the hierarchy cannot see into  Last resort, when the hierarchy shows nothing tappable where the screenshot shows a
+  0.53  REMOVED: Visible-text taps (`tapOn: "Dark Office"`) are fine for quick smoke flows but brittle as a contract.
+        closest head text skills/android-emulator-harness/references/driving.md:98: rung. 2. **Text**: the name. `tapOn: "Sign in"` is shorthand for `{ text: "Sign in" }`, and    matches visible text or the content description. Fine for a quick smoke flo
+  0.55  REMOVED: Last-resort fallback when Maestro genuinely can't see a custom-rendered (e.g.
+        closest head text skills/mobile-accessibility/SKILL.md:50: change when copy, locale, or layout changes. Tapping by visible label is the fallback   when no handle exists. Coordinates are the last resort (brittle; see **ios-simulat
+  0.55  REMOVED: Assert - **HARD (gate the run), logcat:** clear before the action (`adb logcat -c`), act, then `adb logcat -d | grep -iE "FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink|<your app's error tags>"` must be empty.
+        closest head text skills/android-emulator-harness/references/capture.md:32: GATE='FATAL EXCEPTION|ANR in|UnsatisfiedLink'   # append your app's own error tags: |MyAppError "$ADB" logcat -c                                # clear before the action 
+  0.57  REMOVED: Also assert expected init lines ARE present.
+        closest head text skills/android-emulator-harness/references/capture.md:63: occurred (`grep --help`), so "printed nothing" is also what a pattern that does not   compile, or a dump file that was never written, looks like. - **Assert the expected 
+  0.60  REMOVED: `$MAESTRO studio` is the interactive picker.
+        closest head text skills/android-emulator-harness/SKILL.md:14: sources:   - "Installed tool output: emulator -help and -help-<option>, avdmanager, sdkmanager, adb help, and maestro --help; each reference file carries the per-command 
+  0.60  REMOVED: **re-fetch y after any scroll** (it drifts).
+        closest head text skills/android-emulator-harness/references/driving.md:219: - **The point comes from bounds read in this run**, from `"$MAESTRO" hierarchy` or   `uiautomator dump`, on the screen as it stands. Bounds are screen positions: read the
+  0.60  REMOVED: - Keep a per-check artifact bundle (screenshot + logcat slice + pass/fail).
+        closest head text skills/android-emulator-harness/references/capture.md:1: --- title: Asserting and capturing summary: gate a check on logcat, capture the screen with adb exec-out screencap -p and read it, and keep one artifact bundle per check
+  0.62  REMOVED: Tapping the slider's label y can miss the track and just scroll the parent; use the widget's own bounds, not the label's.
+        closest head text skills/android-emulator-harness/references/driving.md:230: Selecting the slider does not say where on its track to act, so compute the point from the widget's own bounds. Use the `SeekBar` node, not its label: the label is a sepa
+  0.67  REMOVED: Drive the UI with Maestro (preferred) Maestro (`$MAESTRO`, i.e.
+        closest head text skills/android-emulator-harness/SKILL.md:7: the UI with Maestro (resilient tap-by-label/wait/assert), and gates on logcat +   screenshots that come back for inspection. Use for ANY Android/Expo/React-Native   proje
+  0.67  REMOVED: **Selector best practice for React Native:
+        closest head text skills/android-emulator-harness/references/driving.md:9: - "Observed, reproducible (bash 5.3 and jq 1.8.1): the slider block's jq filter prints nothing for a hierarchy with no SeekBar (the Settings home screen) and null for a S
+  0.71  REMOVED: Add `testID="preview"` in the app, select with `{ id: "preview" }`.
+        closest head text skills/android-emulator-harness/SKILL.md:45: 4. **Drive the UI with Maestro** (`references/driving.md`): read the hierarchy, select by    `testID` or text, wait, assert; log in from secrets kept outside the repo. Se
+  0.73  REMOVED: **Drive the UI with Maestro** (section 4 below): select by `testID` or text, wait, assert.
+        closest head text skills/android-emulator-harness/SKILL.md:44: `adb install`, then the launch-type fork. 4. **Drive the UI with Maestro** (`references/driving.md`): read the hierarchy, select by    `testID` or text, wait, assert; log
+  0.78  REMOVED: **Auth/login.** Many apps gate the first screen behind login.
+        closest head text skills/android-emulator-harness/references/driving.md:173: ## Log in  Many apps gate the first screen behind a login, so the first flow authenticates. The
+  0.78  REMOVED: **Verify.** Read the value text back and confirm it changed;
+        closest head text skills/android-emulator-harness/references/driving.md:224: Then verify the effect. `adb shell input` exits 0 wherever the point lands (observed, off screen included), and a gesture that misses can activate whatever it hit: read t
+  0.82  REMOVED: **Assert** (section 5 below): the logcat hard gate, then a screenshot you read.
+        closest head text skills/android-emulator-harness/SKILL.md:47: **mobile-accessibility** for what makes an app addressable. The Expo Go caveat is in    section 4 below. 5. **Assert** (`references/capture.md`): the logcat hard gate, th
+  0.86  REMOVED: If you can edit the app, prefer `testID`.
+        closest head text skills/android-emulator-harness/references/driving.md:95: right screen, finished loading, the element actually rendered), then read the component    that should carry the `testID`. Only when the component sets none is it a sourc
+  0.89  REMOVED: Don't pixel-diff animated/GPU content; judge structurally + by eye.
+        closest head text skills/android-emulator-harness/references/capture.md:84: expected screen rendered, the change you made is visible, and nothing sits on top of it (an error overlay, a dialog, a keyboard). Do not pixel-diff animated or GPU-drawn 
+  0.90  REMOVED: `uiautomator dump` + parse bounds + `adb shell input tap <cx> <cy>`.
+        closest head text skills/android-emulator-harness/references/driving.md:270: "$ADB" shell uiautomator dump /sdcard/window_dump.xml    # each node carries bounds="[x0,y0][x1,y1]" "$ADB" exec-out cat /sdcard/window_dump.xml > /tmp/window_dump.xml "$
+
+== 4. Named phrases of the removed text: present anywhere at the head? ==
+  /refcount < 1/  old core lines: 1; head hits in skills/, agents/, README.md: 0
+  /refcount/  old core lines: 1; head hits in skills/, agents/, README.md: 0
+  /env file/  old core lines: 1; head hits in skills/, agents/, README.md: 0
+  /Detox/  old core lines: 1; head hits in skills/, agents/, README.md: 0
+  /Appium/  old core lines: 1; head hits in skills/, agents/, README.md: 0
+  /RN sliders back onto/  old core lines: 1; head hits in skills/, agents/, README.md: 0
+  /interactive picker/  old core lines: 1; head hits in skills/, agents/, README.md: 0
+  /auto-targets/  old core lines: 1; head hits in skills/, agents/, README.md: 0
+  /get\.maestro\.mobile\.dev/  old core lines: 1; head hits in skills/, agents/, README.md: 1
+       skills/android-emulator-harness/references/prerequisites.md:67:  missing, install it: `curl -fsSL "https://get.maestro.mobile.dev" | bash` (it lands in
+  /Dark Office/  old core lines: 2; head hits in skills/, agents/, README.md: 1
+       skills/android-emulator-mask-testing/SKILL.md:89:Then drive an effect (Maestro: `tapOn: "Dark Office"`) and Read the screenshot. A
+  /preview-toggle/  old core lines: 1; head hits in skills/, agents/, README.md: 2
+       skills/android-emulator-harness/references/driving.md:91:1. **`id`**: the handle. `{ id: "preview-toggle" }` selects the element a React Native
+       skills/android-emulator-harness/references/driving.md:92:   app marks with `testID="preview-toggle"`. It does not change with copy, locale, or
+  /app-agnostic/  old core lines: 1; head hits in skills/, agents/, README.md: 0
+  /final bundled binary/  old core lines: 1; head hits in skills/, agents/, README.md: 0
+  /SOFT \(agent eyeballs\)/  old core lines: 1; head hits in skills/, agents/, README.md: 0
+  /immediately precedes/  old core lines: 1; head hits in skills/, agents/, README.md: 0
+  /scroll the parent/  old core lines: 1; head hits in skills/, agents/, README.md: 0
+  /earlier selections survived/  old core lines: 1; head hits in skills/, agents/, README.md: 0
+  /\(preferred\)/  old core lines: 1; head hits in skills/, agents/, README.md: 0
+
+== 5. Gate patterns at the head ==
+    head skills/android-emulator-harness/references/capture.md:32: GATE='FATAL EXCEPTION|ANR in|UnsatisfiedLink'   # append your app's own error tags: |MyAppError
+    head skills/android-emulator-harness/references/capture.md:102: GATE='FATAL EXCEPTION|ANR in|UnsatisfiedLink'
+    head skills/android-emulator-mask-testing/SKILL.md:84: ## Asserting the mask (beyond the base's logcat gate)
+    head skills/android-emulator-mask-testing/SKILL.md:86: Add these to the base's HARD logcat gate (all must be ABSENT):
+    head skills/android-emulator-mask-testing/SKILL.md:87: `UnsatisfiedLink`, `GL_INVALID_ENUM`, `glCreateShader`, `CalculatorGraph::Run() failed`.
+    head agents/android-emulator-tester.md:74: Gate on the harness skill's assertion model: a HARD logcat gate (clear with
+    head agents/android-emulator-tester.md:75: `adb logcat -c`, act, then `adb logcat -d` shows no `FATAL EXCEPTION`, `ANR in`,
+    head agents/android-emulator-tester.md:76: `UnsatisfiedLink`, or the app's error tags; mask work adds `GL_INVALID_ENUM`,
+  old core gate line:
+    old  origin/main:skills/android-emulator-harness/SKILL.md:144: then `adb logcat -d | grep -iE "FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink|<your app's error tags>"`
+
+== 6. Files changed, base...head ==
+ skills/android-emulator-harness/SKILL.md           |  79 +-----
+ skills/android-emulator-harness/references/apk.md  |   5 +-
+ .../android-emulator-harness/references/capture.md | 138 ++++++++++
+ .../android-emulator-harness/references/driving.md | 285 +++++++++++++++++++++
+ skills/mobile-accessibility/SKILL.md               |  15 +-
+ 5 files changed, 446 insertions(+), 76 deletions(-)
+
+  changed under skills/ios-: 0 
+  changed under skills/expo-ios-simulator: 0 
+  changed under skills/android-emulator-mask-testing: 0 
+  changed under agents/: 0 
+  changed under README.md: 0 
+  changed under skills/expo-developer-tools: 0 
+  changed under skills/android-accessibility-audit: 0 

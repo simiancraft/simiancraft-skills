@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "logs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md"
+  ],
+  "capture_commit": "84abde67eadba626c6817cf08b46969e18e8dae8",
+  "capture_method": "script: run the slider block and the bundle block of both commits against stand-ins for adb and maestro",
+  "content_hash": "sha256:403d8441e4ef87cc8765fb11366c7144f2f389fed849a0e8d17c054da6d8a90f"
+}

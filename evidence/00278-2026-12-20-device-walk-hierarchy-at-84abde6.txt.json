@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md"
+  ],
+  "capture_commit": "84abde67eadba626c6817cf08b46969e18e8dae8",
+  "capture_method": "maestro hierarchy and uiautomator dump of the stock Settings app; script in 00278-2026-12-20-device-walk-scripts-at-84abde6.txt (a-hierarchy.sh)",
+  "content_hash": "sha256:80d43c623bee9a44ddfc877bca84dc528cb06b0576ec3254673a2c2e1d08827b"
+}

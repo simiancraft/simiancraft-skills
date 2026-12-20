@@ -1,0 +1,179 @@
+head: 84abde67eadba626c6817cf08b46969e18e8dae8
+
+== 1. Markdown files named in backticks, resolved from the naming file ==
+EXISTS  skills/android-emulator-harness/SKILL.md:30 `references/prerequisites.md` -> skills/android-emulator-harness/references/prerequisites.md
+EXISTS  skills/android-emulator-harness/SKILL.md:39 `references/lifecycle.md` -> skills/android-emulator-harness/references/lifecycle.md
+EXISTS  skills/android-emulator-harness/SKILL.md:41 `references/lifecycle.md` -> skills/android-emulator-harness/references/lifecycle.md
+EXISTS  skills/android-emulator-harness/SKILL.md:45 `references/driving.md` -> skills/android-emulator-harness/references/driving.md
+EXISTS  skills/android-emulator-harness/SKILL.md:49 `references/capture.md` -> skills/android-emulator-harness/references/capture.md
+EXISTS  skills/android-emulator-harness/SKILL.md:51 `references/lifecycle.md` -> skills/android-emulator-harness/references/lifecycle.md
+EXISTS  skills/android-emulator-harness/SKILL.md:56 `references/apk.md` -> skills/android-emulator-harness/references/apk.md
+EXISTS  skills/android-emulator-harness/SKILL.md:82 `references/driving.md` -> skills/android-emulator-harness/references/driving.md
+EXISTS  skills/android-emulator-harness/SKILL.md:104 `references/lifecycle.md` -> skills/android-emulator-harness/references/lifecycle.md
+EXISTS  skills/android-emulator-harness/references/driving.md:27 `prerequisites.md` -> skills/android-emulator-harness/references/prerequisites.md
+EXISTS  skills/android-emulator-harness/references/driving.md:34 `prerequisites.md` -> skills/android-emulator-harness/references/prerequisites.md
+EXISTS  skills/android-emulator-harness/references/driving.md:72 `capture.md` -> skills/android-emulator-harness/references/capture.md
+EXISTS  skills/android-emulator-harness/references/driving.md:133 `SKILL.md` -> skills/android-emulator-harness/SKILL.md
+EXISTS  skills/android-emulator-harness/references/driving.md:171 `capture.md` -> skills/android-emulator-harness/references/capture.md
+EXISTS  skills/android-emulator-harness/references/driving.md:267 `capture.md` -> skills/android-emulator-harness/references/capture.md
+EXISTS  skills/android-emulator-harness/references/driving.md:282 `prerequisites.md` -> skills/android-emulator-harness/references/prerequisites.md
+EXISTS  skills/android-emulator-harness/references/driving.md:283 `capture.md` -> skills/android-emulator-harness/references/capture.md
+EXISTS  skills/android-emulator-harness/references/capture.md:20 `driving.md` -> skills/android-emulator-harness/references/driving.md
+EXISTS  skills/android-emulator-harness/references/capture.md:22 `prerequisites.md` -> skills/android-emulator-harness/references/prerequisites.md
+EXISTS  skills/android-emulator-harness/references/capture.md:81 `driving.md` -> skills/android-emulator-harness/references/driving.md
+EXISTS  skills/android-emulator-harness/references/capture.md:88 `driving.md` -> skills/android-emulator-harness/references/driving.md
+EXISTS  skills/android-emulator-harness/references/capture.md:130 `driving.md` -> skills/android-emulator-harness/references/driving.md
+EXISTS  skills/android-emulator-harness/references/capture.md:135 `driving.md` -> skills/android-emulator-harness/references/driving.md
+EXISTS  skills/android-emulator-harness/references/capture.md:136 `lifecycle.md` -> skills/android-emulator-harness/references/lifecycle.md
+EXISTS  skills/android-emulator-harness/references/apk.md:277 `SKILL.md` -> skills/android-emulator-harness/SKILL.md
+EXISTS  skills/android-emulator-harness/references/apk.md:296 `SKILL.md` -> skills/android-emulator-harness/SKILL.md
+EXISTS  skills/android-emulator-harness/references/apk.md:298 `driving.md` -> skills/android-emulator-harness/references/driving.md
+OTHER   skills/mobile-accessibility/SKILL.md:52 `references/driving.md` names another skill's file, not one under skills/mobile-accessibility; resolved in 1b
+OTHER   skills/mobile-accessibility/SKILL.md:54 `references/driving.md` names another skill's file, not one under skills/mobile-accessibility; resolved in 1b
+EXISTS  skills/mobile-accessibility/SKILL.md:60 `references/ios-native.md` -> skills/mobile-accessibility/references/ios-native.md
+EXISTS  skills/mobile-accessibility/SKILL.md:61 `references/react-native-expo.md` -> skills/mobile-accessibility/references/react-native-expo.md
+EXISTS  skills/mobile-accessibility/SKILL.md:62 `references/auditing.md` -> skills/mobile-accessibility/references/auditing.md
+OTHER   skills/mobile-accessibility/SKILL.md:75 `references/driving.md` names another skill's file, not one under skills/mobile-accessibility; resolved in 1b
+
+== 1b. mobile-accessibility names `references/driving.md` twice: once for ios-simulator, once for android-emulator-harness ==
+51-  when no handle exists. Coordinates are the last resort (brittle; see **ios-simulator**
+52:  `references/driving.md`). On Android the driver is Maestro, and the same `testID` is what
+53-  its `id:` selector matches; the selectors, and the rule for when a coordinate is
+54:  allowed, are in **android-emulator-harness** `references/driving.md`.
+--
+74-Android specifics -> android-emulator-harness lineage (driving by `testID` and text is in
+75:its `references/driving.md`).
+EXISTS  skills/ios-simulator/references/driving.md
+EXISTS  skills/android-emulator-harness/references/driving.md
+
+== 2. Skill names in bold, each must be skills/<name>/SKILL.md with a matching name: field ==
+EXISTS  skills/android-emulator-harness/SKILL.md:47 **mobile-accessibility** -> skills/mobile-accessibility/SKILL.md (frontmatter name: mobile-accessibility)
+EXISTS  skills/android-emulator-harness/SKILL.md:78 **expo-developer-tools** -> skills/expo-developer-tools/SKILL.md (frontmatter name: expo-developer-tools)
+EXISTS  skills/android-emulator-harness/SKILL.md:101 **android-emulator-mask-testing** -> skills/android-emulator-mask-testing/SKILL.md (frontmatter name: android-emulator-mask-testing)
+EXISTS  skills/android-emulator-harness/references/driving.md:26 **android-emulator-harness** -> skills/android-emulator-harness/SKILL.md (frontmatter name: android-emulator-harness)
+EXISTS  skills/android-emulator-harness/references/driving.md:30 **mobile-accessibility** -> skills/mobile-accessibility/SKILL.md (frontmatter name: mobile-accessibility)
+EXISTS  skills/android-emulator-harness/references/driving.md:97 **mobile-accessibility** -> skills/mobile-accessibility/SKILL.md (frontmatter name: mobile-accessibility)
+EXISTS  skills/android-emulator-harness/references/driving.md:284 **mobile-accessibility** -> skills/mobile-accessibility/SKILL.md (frontmatter name: mobile-accessibility)
+EXISTS  skills/android-emulator-harness/references/driving.md:285 **android-emulator-mask-testing** -> skills/android-emulator-mask-testing/SKILL.md (frontmatter name: android-emulator-mask-testing)
+EXISTS  skills/android-emulator-harness/references/capture.md:18 **android-emulator-harness** -> skills/android-emulator-harness/SKILL.md (frontmatter name: android-emulator-harness)
+EXISTS  skills/android-emulator-harness/references/capture.md:47 **android-emulator-mask-testing** -> skills/android-emulator-mask-testing/SKILL.md (frontmatter name: android-emulator-mask-testing)
+EXISTS  skills/android-emulator-harness/references/capture.md:137 **android-emulator-mask-testing** -> skills/android-emulator-mask-testing/SKILL.md (frontmatter name: android-emulator-mask-testing)
+EXISTS  skills/android-emulator-harness/references/apk.md:26 **android-emulator-harness** -> skills/android-emulator-harness/SKILL.md (frontmatter name: android-emulator-harness)
+EXISTS  skills/android-emulator-harness/references/apk.md:299 **android-emulator-mask-testing** -> skills/android-emulator-mask-testing/SKILL.md (frontmatter name: android-emulator-mask-testing)
+EXISTS  skills/mobile-accessibility/SKILL.md:51 **ios-simulator** -> skills/ios-simulator/SKILL.md (frontmatter name: ios-simulator)
+EXISTS  skills/mobile-accessibility/SKILL.md:54 **android-emulator-harness** -> skills/android-emulator-harness/SKILL.md (frontmatter name: android-emulator-harness)
+
+== 3. Sections and blocks the text points at by name ==
+-- apk.md points at driving.md "Log in"
+298:- `driving.md`: login ("Log in"), once the app is in front.
+173:## Log in
+-- driving.md ladder points at "Coordinates" below
+102:3. **A coordinate, only inside verified bounds**: see "Coordinates" below. Never a
+212:## Coordinates: only inside verified bounds
+-- core loop step 4 and driving.md point at the Expo Go caveat in core section 4
+47:   **mobile-accessibility** for what makes an app addressable. The Expo Go caveat is in
+48:   section 4 below.
+80:## 4. Drive the UI with Maestro
+86:**Expo Go caveat:** you cannot `launchApp` a custom `appId` in Expo Go; use
+133:`launchApp`; the Expo Go caveat is in the core `SKILL.md`.
+-- core loop step 3 points at section 3 below
+43:3. **Acquire, install, and launch the app** (section 3 below): a Gradle or EAS APK,
+54:## 3. Acquire + launch the app
+-- prerequisites.md variable block defines \$MAESTRO and \$ADB
+38:SDK="$ANDROID_HOME"; EMU="$SDK/emulator/emulator"; ADB="$SDK/platform-tools/adb"
+42:MAESTRO="$HOME/.maestro/bin/maestro"
+-- capture.md points at lifecycle.md for the fixed serial
+136:- `lifecycle.md`: booting the emulator, and the fixed serial for `-s`.
+55:- **`-port 5554`** fixes the console port, and so the adb serial: `emulator-5554`. The
+93:$ADB -s emulator-5554 emu kill
+-- capture.md says driving.md tells where Maestro puts a takeScreenshot file
+89:says where Maestro puts the file.
+164:- **Artifacts** go to `~/.maestro/tests/<timestamp>/<flow name>/`: `takeScreenshot/<name>.png`
+-- driving.md and capture.md name the pixel space of each other
+72:  `adb shell input` and a screenshot use (`capture.md`).
+171:read, in `capture.md`.
+267:from a screenshot of the same screen (`capture.md`; same pixel space), and tap it:
+283:- `capture.md`: the logcat gate and the screenshot that decide whether the check passed.
+20:passed (`driving.md`) has satisfied neither on its own: an app can crash after the last
+81:(`driving.md`).
+88:Inside a flow, `- takeScreenshot: <name>` captures the same screen mid-run; `driving.md`
+130:check that typed credentials leaves them in Maestro's own artifacts (`driving.md`); the
+135:- `driving.md`: the Maestro flow that produces the state these gates judge.
+
+== 4. Mutual discoverability: the pointers, file:line ==
+-- the harness names mobile-accessibility
+skills/android-emulator-harness/SKILL.md:47:   **mobile-accessibility** for what makes an app addressable. The Expo Go caveat is in
+skills/android-emulator-harness/references/driving.md:30:A `testID` or a label survives a re-layout; a pixel does not. See **mobile-accessibility**
+skills/android-emulator-harness/references/driving.md:97:   (**mobile-accessibility**); then, if you can edit the app, closing it beats dropping a
+skills/android-emulator-harness/references/driving.md:284:- **mobile-accessibility**: what makes elements addressable (`testID` versus label).
+-- mobile-accessibility names android-emulator-harness
+skills/mobile-accessibility/SKILL.md:11:  expo-ios-simulator, and android-emulator-harness for driving, and by the auditing
+skills/mobile-accessibility/SKILL.md:54:  allowed, are in **android-emulator-harness** `references/driving.md`.
+skills/mobile-accessibility/SKILL.md:74:Android specifics -> android-emulator-harness lineage (driving by `testID` and text is in
+
+== 5. Pointers into the removed text, searched across skills/, agents/, and README.md at the head ==
+-- pattern: section 5
+   (no hit)
+-- pattern: section 4
+skills/android-emulator-harness/SKILL.md:48:   section 4 below.
+-- pattern: refcount
+   (no hit)
+-- pattern: env file
+   (no hit)
+-- pattern: Dark Office
+skills/android-emulator-mask-testing/SKILL.md:89:Then drive an effect (Maestro: `tapOn: "Dark Office"`) and Read the screenshot. A
+-- pattern: interactive picker
+   (no hit)
+-- pattern: auto-targets
+   (no hit)
+-- pattern: Detox|Appium
+   (no hit)
+-- pattern: get\.maestro\.mobile\.dev
+skills/android-emulator-harness/references/prerequisites.md:67:  missing, install it: `curl -fsSL "https://get.maestro.mobile.dev" | bash` (it lands in
+-- any statement that login lives in the core SKILL.md
+skills/android-accessibility-audit/scripts/sweep.sh:15:#   - the app installed and already past login and any onboarding gate
+skills/android-emulator-harness/SKILL.md:46:   `testID` or text, wait, assert; log in from secrets kept outside the repo. See
+skills/android-emulator-harness/SKILL.md:83:flow YAML, waits and assertions, running a flow, login, and the coordinate exceptions (a
+skills/android-emulator-harness/SKILL.md:93:- **CAN:** no-crash / no-ANR, navigation + layout + UI wiring, form/login flows,
+skills/android-emulator-harness/references/apk.md:285:  force-stop alone left the dialog in front on every image walked; the read named the
+skills/android-emulator-harness/references/apk.md:298:- `driving.md`: login ("Log in"), once the app is in front.
+skills/android-emulator-harness/references/driving.md:3:summary: find targets in the view hierarchy, write and run a Maestro flow that selects by testID or text, waits, and asserts, log in from secrets held outside the r
+skills/android-emulator-harness/references/driving.md:149:  first render after login.
+skills/android-emulator-harness/references/driving.md:173:## Log in
+skills/android-emulator-harness/references/driving.md:175:Many apps gate the first screen behind a login, so the first flow authenticates. The
+skills/android-emulator-harness/references/driving.md:180:# flows/login.yaml
+skills/android-emulator-harness/references/driving.md:186:- inputText: ${LOGIN_EMAIL}
+skills/android-emulator-harness/references/driving.md:188:- inputText: ${LOGIN_PASSWORD}
+skills/android-emulator-harness/references/driving.md:194:set -a; . "$HOME/.config/example-app/test-credentials.env"; set +a   # LOGIN_EMAIL=..., LOGIN_PASSWORD=...
+skills/android-emulator-harness/references/driving.md:195:"$MAESTRO" test flows/login.yaml -e LOGIN_EMAIL="$LOGIN_EMAIL" -e LOGIN_PASSWORD="$LOGIN_PASSWORD"
+skills/android-emulator-harness/references/driving.md:202:  that same name with no flag (`export MAESTRO_LOGIN_PASSWORD=...`, then
+skills/android-emulator-harness/references/driving.md:203:  `${MAESTRO_LOGIN_PASSWORD}`), which keeps the value off the command line.
+skills/android-emulator-harness/references/driving.md:209:Past the variables, a login screen is driven like any other: ids, waits, an assertion on
+skills/android-emulator-harness/references/prerequisites.md:84:- **`sg` may not be installed.** Ubuntu 22.04 ships `sg` and `newgrp` in the `login`
+-- statements elsewhere about where the harness gate or driving text lives
+agents/android-emulator-tester.md:74:Gate on the harness skill's assertion model: a HARD logcat gate (clear with
+skills/android-emulator-harness/references/apk.md:291:  command's output, then run the harness's logcat gate for a crash at startup before
+skills/android-emulator-mask-testing/SKILL.md:84:## Asserting the mask (beyond the base's logcat gate)
+skills/android-emulator-mask-testing/SKILL.md:86:Add these to the base's HARD logcat gate (all must be ABSENT):
+
+== 6. What the two new files say about android-emulator-mask-testing, against that skill at the head (unchanged by this diff) ==
+47:  has no native definition to bind to. **android-emulator-mask-testing** documents one
+48-  cause: an APK that ships no library for the emulator image's ABI.
+--
+137:- **android-emulator-mask-testing**: adds its own patterns to the logcat gate and a
+138-  mask-specific reading of the screenshot.
+285:- **android-emulator-mask-testing**: drives camera effects with these same flows.
+-- the mask skill, lines 29-33 and 84-90
+1. **Use a 32-bit `x86` system image, NOT the base's `x86_64`.** MediaPipe Tasks
+   Vision ships `libmediapipe_tasks_vision_jni.so` for `arm64-v8a`, `armeabi-v7a`,
+   and `x86`, **not `x86_64`**. On x86_64 it fails with `UnsatisfiedLinkError` and
+   segmentation silently falls through to the raw frame. API 30 is the highest
+   32-bit x86 `google_apis` image. Verify in the APK: `unzip -l app.apk | grep mediapipe`
+## Asserting the mask (beyond the base's logcat gate)
+
+Add these to the base's HARD logcat gate (all must be ABSENT):
+`UnsatisfiedLink`, `GL_INVALID_ENUM`, `glCreateShader`, `CalculatorGraph::Run() failed`.
+
+Then drive an effect (Maestro: `tapOn: "Dark Office"`) and Read the screenshot. A
+working mask shows the **person kept** and the background **replaced**. Failure
+-- files changed under the mask skill, origin/main...84abde67eadba626c6817cf08b46969e18e8dae8: 0
