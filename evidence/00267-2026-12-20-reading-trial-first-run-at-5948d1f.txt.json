@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan/SKILL.md",
+    "skills/how-to-plan/references/plan-template.md",
+    "skills/how-to-plan/references/example-plan.md"
+  ],
+  "capture_commit": "5948d1f07cc9d55a6f7324c305bdeeb5331f7bf7",
+  "capture_method": "same method as 00267-2026-12-20-reading-trial-at-5948d1f.txt, on an earlier fixture build with a defect; kept for the record",
+  "content_hash": "sha256:ff4f6ee70d1a8f6e2d8aa298ecf7dc13b978038e0a87ef1ee503a7fc18348708"
+}

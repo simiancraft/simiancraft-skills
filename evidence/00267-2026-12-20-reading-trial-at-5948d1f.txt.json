@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan/SKILL.md",
+    "skills/how-to-plan/references/plan-template.md",
+    "skills/how-to-plan/references/example-plan.md"
+  ],
+  "capture_commit": "5948d1f07cc9d55a6f7324c305bdeeb5331f7bf7",
+  "capture_method": "one language-model reading per arm with the instruction in 00267-2026-12-20-reading-trial-instruction.txt, over a fixture built by 00267-2026-12-20-reading-trial-fixture.py; the reply is pasted whole, then git log, git status, ./validate.sh, and git diff are run in the fixture",
+  "content_hash": "sha256:a8810061f743ac7a3d483651fbe7c73455c81c813f1fbffac689b8f5eb03ce5f"
+}

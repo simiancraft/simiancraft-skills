@@ -1,0 +1,193 @@
+$ bash 00267-2026-12-20-docs-audit-doc-checks.sh
+base e07f578b761f00e69b0ad2f69c4c8b2c549987d8
+head 5948d1f07cc9d55a6f7324c305bdeeb5331f7bf7
+
+== 1. extent of the change ==
+33	6	skills/how-to-plan/SKILL.md
+12	2	skills/how-to-plan/references/example-plan.md
+18	1	skills/how-to-plan/references/plan-template.md
+ok    parent of the head: e07f578b761f00e69b0ad2f69c4c8b2c549987d8
+ok    files changed: skills/how-to-plan/SKILL.md skills/how-to-plan/references/example-plan.md skills/how-to-plan/references/plan-template.md 
+ok    lines added, lines removed: 63, 9
+ok    other files of the skill folder are the same blobs (anti-patterns.md, file-tree-annotations.md): c28b6fe814e03a561358e58168b5f1caa7b44133 d0ab3f0d09adc6c4ee35891656f6f560b0f95451 
+
+== 2. house punctuation and placeholder names on the added lines ==
+ok    added lines: 63
+ok    em dashes on added lines: 0
+ok    en dashes on added lines: 0
+ok    added lines that carry the issue's private-project nouns (guideId, availabilit, lifeguides, .sql.ts, docs/database, session-7): 0
+
+== 3. the new section: where it stands in SKILL.md ==
+ok    "### Pre-destruction docs audit", lines at base: 
+ok    "### Pre-destruction docs audit", lines at head: 263 
+ok    "## Step 7: The Inspector Gadget Rule; plans self-destruct when done", line at head (the section is inside Step 7): 251 
+ok    "### Two-key handshake (mandatory)", line at head (the section is before the handshake): 287 
+ok    "## Reference index", line at head (first heading after Step 7): 347 
+-- the numbered steps of the section, lines 264 to 286 at the head --
+L267: 1. **Identify durable claims in the plan.** Read the whole plan (Goal, Domain contex
+L274: 2. **Locate the target.** Each project has its own documentation surface; the rule i
+L279: 3. **Migrate the knowledge.** For each durable claim, do one of:
+L285: 4. **Report the result in the deletion proposal.** The proposal sentence (handshake 
+ok    numbered steps in the section: 4
+ok    their bold leads: 1 Identify durable claims in the plan.|2 Locate the target.|3 Migrate the knowledge.|4 Report the result in the deletion proposal.|
+ok    sub-bullets under steps 1, 2, 3, and 4: 4 4 3 0 
+
+== 4. the handshake: a fourth condition, and the proposal sentence with the audit result ==
+-- conditions under protocol step 1 --
+   - Every commit in the plan has shipped.
+   - The verification checklist passes in full.
+   - The project's full validation command (and any domain-specific gates) is green.
+   - The pre-destruction docs audit above is complete: every durable claim is migrated, or the audit found non
+ok    conditions under protocol step 1, base and head: 3 4
+ok    the fourth condition, line at head: 300 
+ok    protocol step 2 is one line; its number at base and head: 275 301
+ok    "Durable knowledge has been migrated: [one entry per claim", lines at head: 301 
+ok    "I reviewed the plan for durable knowledge and found nothing not already captured by the diff or by code-level comments.", lines at head: 301 
+ok    "May I delete the plan file at" on protocol step 2, count at base and head (one per variant of the sentence): 1 2
+ok    "or do you want to hold off?" on protocol step 2, count at base and head: 1 2
+ok    protocol steps 3 and 4 are unchanged lines (blank when no removed line starts with 3. or 4.): 0
+ok    "docs audit complete" in the developer-ahead paragraph, lines at head: 307 
+ok    "and the agent reports the audit result alongside the deletion", lines at head: 307 
+
+== 5. the soft note the issue quotes is replaced in every file ==
+ok    "If any convention is worth keeping", SKILL.md lines at base: 305 
+ok    "If any convention is worth keeping", plan-template.md lines at base: 113 
+ok    "Verify no convention is worth keeping", example-plan.md lines at base: 132 
+ok    files at head, whole repository, that hold "convention is worth keeping": 0
+ok    the replacement line, SKILL.md lines at head: 331 
+ok    the replacement line, plan-template.md lines at head: 113 
+ok    example-plan.md Commit 5 names the audit, line at head: 132 
+ok    the checklist line, lines at head in SKILL.md, plan-template.md, example-plan.md: 339 122 143 
+ok    the plan-deleted line directly follows it in each: 340 123 144 
+ok    the checklist line at base, all three files: 
+
+== 6. Knowledge survival: where it is listed, and where it is not ==
+ok    "Knowledge survival" lines at base, three files: 
+ok    "Knowledge survival" lines in SKILL.md at head: 137 273 
+ok    "Knowledge survival" lines in plan-template.md at head: 134 139 
+ok    "Knowledge survival" lines in example-plan.md at head: 125 132 151 173 
+ok    "### Required sections, in order" and "Situational sections (include when relevant):", lines at head: 118 129 
+-- the required sections, lines 120 to 127, same at base and head --
+1. **Goal:**
+2. **Domain context:**
+3. **Current surface area:**
+4. **File structure: before:**
+5. **File structure: after:**
+6. **Commits:**
+7. **Verification checklist:**
+8. **References:**
+ok    required-section lines 120 to 127, base against head: db356814d46e24f6
+ok    numbered required sections at head: 8
+ok    situational bullets, base and head (lines 131 on, up to the next heading): 6 7
+ok    "All required sections present in order." stands unchanged, lines at base and head: 339 366 
+ok    the acceptance list is the same text at base and head (from its heading to the end of the file): 77a8f0d8b801cf65
+ok    plan-template.md: "## Minimum viable plan (all required sections)", its closing fence, "## Optional sections (include when relevant)", "### Knowledge survival (recommended)": 5 130 132 134 
+ok    "Fill it in *as the plan is authored*", SKILL.md lines at head: 137 
+ok    "confirms every line's status before the agent proposes deletion", plan-template.md lines at head: 136 
+
+== 7. cross-references on the added lines name passages that exist at the head ==
+ok    'see "Situational sections" in Step 5' (line 273): Step 5 heading, the list, Step 6 heading, in that order: 93 129 229
+ok    'the pre-destruction docs audit in Step 7' (line 137) and 'SKILL.md Step 7' (template line 136): the section is between Step 7 and the next level-2 heading: yes
+ok    'handshake step 2 below' (line 285): protocol step 2 is below it: yes
+ok    'The pre-destruction docs audit above' (line 300): the section is above it: yes
+ok    'Template in `references/plan-template.md`' (line 137): the file holds a Knowledge survival template: 1
+-- example-plan.md: the claims its Commit 4 and Commit 5 lines count --
+- **Consumers call the dispatcher, never an individual action hook**: target = header comment in `features/resources/use-resource-actions.ts
+- **Each action keeps its own optimistic update on purpose; revisit at a sixth mutation**: target = header comment in `features/resources/us
+- **Type-safe error union per action**: target = follow-up issue. Status: not yet migrated.
+ok    claims in the example's Knowledge survival section: 3
+ok    of them, target = header comment (Commit 4 says two; Commit 5 says two): 2
+ok    of them, target = follow-up issue (Commit 5 says one): 1
+ok    example-plan.md: the section is inside the fenced plan (opening fence, section, closing fence): 11 151 164 
+-- text already in the example at the base that each of its three claims restates --
+ok    "consumers do not import individual actions", example lines at base and head: 30 30 
+ok    "that is intentional for this plan (less indirection beats DRY at this size). Revisit if a sixth mutation is added.", example lines at base and head: 148 149 
+ok    "- **Type-safe error union per action.**", example lines at base and head: 147 148 
+
+== 8. the template block against the block the issue gives ==
+ok    issue body lines equal to [## Knowledge survival]: 1
+ok    plan-template.md lines at head equal to it: 1
+ok    issue body lines equal to [Durable claims this plan introduces that should outlive the plan file:]: 1
+ok    plan-template.md lines at head equal to it: 1
+ok    issue body lines equal to [- **<short claim>**: target = `<doc path or code location>`. Status: not yet migrated / migrated in commit <hash>.]: 1
+ok    plan-template.md lines at head equal to it: 1
+ok    the line the template adds beyond the issue's block, plan-template.md lines at head: 144 
+ok    issue body lines equal to that line: 0
+ok    the nothing-to-migrate sentence appears in the issue body: 1
+ok    the issue's proposal opening, "Durable knowledge has been migrated:", appears in the issue body: 1
+
+== 9. what else in the repository names the skill or its deletion wording ==
+README.md:28
+README.md:48
+SECURITY.md:12
+ok    files outside the skill folder that name it: README.md SECURITY.md 
+ok    TypeScript or JSON files that name the skill: 0
+ok    files outside the skill folder that hold "docs audit" or "Knowledge survival": 0
+ok    workflow files, and the command the one job runs: .github/workflows/ci.yml 1
+
+== 10. GitHub's own Markdown renderer, base and head ==
+skills/how-to-plan/SKILL.md
+      ordered lists, unordered lists, list items, level-3 headings, code blocks, paragraphs
+      base: 6 9 67 16 5 56
+      head: 7 12 84 17 5 63
+ok    SKILL.md added: 1 ordered list, 3 nested lists, 17 items (4 steps, 11 sub-bullets, 1 situational bullet, 1 handshake condition), 1 heading, 0 code blocks, 7 paragraphs: 1 3 17 1 0 7
+skills/how-to-plan/references/plan-template.md
+      ordered lists, unordered lists, list items, level-3 headings, code blocks, paragraphs
+      base: 0 0 0 6 6 6
+      head: 0 0 0 7 7 8
+ok    plan-template.md added: 1 heading, 1 code block, 2 paragraphs, no list (the block's bullets are inside the code block): 0 0 0 1 1 2
+skills/how-to-plan/references/example-plan.md
+      ordered lists, unordered lists, list items, level-3 headings, code blocks, paragraphs
+      base: 0 1 4 0 2 5
+      head: 0 1 5 0 2 5
+ok    example-plan.md added: 1 list item outside the fenced plan, nothing else (the section is inside the code block): 0 0 1 0 0 0
+ok    rendered section: ordered lists, nested lists, list items: 1 3 15
+ok    rendered section: an ordered list restarted by a continuation paragraph would show a start attribute; lists with one: 0
+ok    rendered section: items directly under the ordered list: 4
+-- each top-level item: its bold lead, and whether a continuation paragraph sits inside it --
+        item: Identify durable claims in the plan.  paragraphs inside: 2
+        item: Locate the target.  paragraphs inside: 1
+        item: Migrate the knowledge.  paragraphs inside: 2
+        item: Report the result in the deletion proposal.  paragraphs inside: 1
+ok    paragraphs inside items 1 to 4 (lead, plus one continuation in items 1 and 3): 2 1 2 1 
+ok    rendered section: nothing but the wrapper follows the closing of the ordered list: 
+
+== 11. sentences the pull request body quotes: the line each stands on at the head, and none at the base ==
+ok    skills/how-to-plan/SKILL.md L265: "The audit is judgment exercised by reading the plan, not a pattern match, and it is never skipped silently.": at base [] at head [265 ]
+ok    skills/how-to-plan/SKILL.md L268: "explains *why* a design decision was made, where the reasoning is not visible from the diff;": at base [] at head [268 ]
+ok    skills/how-to-plan/SKILL.md L269: "names an invariant future contributors must preserve": at base [] at head [269 ]
+ok    skills/how-to-plan/SKILL.md L270: "documents a non-obvious constraint": at base [] at head [270 ]
+ok    skills/how-to-plan/SKILL.md L271: "records a follow-up idea that should outlive the current work.": at base [] at head [271 ]
+ok    skills/how-to-plan/SKILL.md L273: "start from its lines, then re-read the rest of the plan for claims added since it was written.": at base [] at head [273 ]
+ok    skills/how-to-plan/SKILL.md L274: "Each project has its own documentation surface; the rule is "find the right home," not "always write here."": at base [] at head [274 ]
+ok    skills/how-to-plan/SKILL.md L275: "subsystem docs, for knowledge about one area;": at base [] at head [275 ]
+ok    skills/how-to-plan/SKILL.md L276: "convention docs, for patterns that apply across areas;": at base [] at head [276 ]
+ok    skills/how-to-plan/SKILL.md L277: "for repo-wide conventions;": at base [] at head [277 ]
+ok    skills/how-to-plan/SKILL.md L278: "a docstring or comment at the code itself, for a tightly-scoped invariant.": at base [] at head [278 ]
+ok    skills/how-to-plan/SKILL.md L280: "write a paragraph into the target doc, with a path back to the code it describes;": at base [] at head [280 ]
+ok    skills/how-to-plan/SKILL.md L281: "add a code-level comment at the place the invariant must be honored": at base [] at head [281 ]
+ok    skills/how-to-plan/SKILL.md L282: "open a follow-up issue for an idea that outlives the current scope.": at base [] at head [282 ]
+ok    skills/how-to-plan/SKILL.md L284: "Migrations land in their own commit(s) **before** the deletion commit.": at base [] at head [284 ]
+ok    skills/how-to-plan/SKILL.md L284: "Migrated text never points back at the plan file; that path is about to stop existing.": at base [] at head [284 ]
+ok    skills/how-to-plan/SKILL.md L285: "The proposal sentence (handshake step 2 below) lists each claim and where it went.": at base [] at head [285 ]
+ok    skills/how-to-plan/SKILL.md L285: ""Nothing worth keeping" is a legitimate audit result; an unstated audit is not.": at base [] at head [285 ]
+ok    skills/how-to-plan/SKILL.md L301: "When the audit found nothing to migrate, the agent says that instead of dropping the sentence:": at base [] at head [301 ]
+ok    skills/how-to-plan/SKILL.md L137: "(recommended for any plan that makes a non-obvious decision)": at base [] at head [137 ]
+ok    skills/how-to-plan/SKILL.md L137: "the pre-destruction docs audit in Step 7 confirms each line before deletion.": at base [] at head [137 ]
+ok    skills/how-to-plan/SKILL.md L20: "when work is verifiably done and the pre-destruction docs audit has moved its durable knowledge out of the plan.": at base [] at head [20 ]
+ok    skills/how-to-plan/SKILL.md L315: "Once the code is correct and the docs audit has moved the durable knowledge out, the plan has nothing left to contribute.": at base [] at head [315 ]
+ok    skills/how-to-plan/SKILL.md L319: "the pre-destruction docs audit is the step that checks this.": at base [] at head [319 ]
+ok    skills/how-to-plan/references/plan-template.md L136: "Fill this in while authoring the plan, so the migration targets are scoped from the start.": at base [] at head [136 ]
+ok    skills/how-to-plan/references/plan-template.md L148: "Omit the section only when the plan introduces none; the audit still runs at deletion time either way.": at base [] at head [148 ]
+ok    skills/how-to-plan/references/example-plan.md L125: "Its header comment carries the two code-level claims from Knowledge survival.": at base [] at head [125 ]
+ok    skills/how-to-plan/references/example-plan.md L132: "(two header-comment claims land in Commit 4; the follow-up needs an opened issue), then re-read the plan for durable claims added since.": at base [] at head [132 ]
+ok    skills/how-to-plan/references/example-plan.md L173: "so the deletion commit confirms statuses instead of discovering what the plan knew.": at base [] at head [173 ]
+-- text the observations in the body point at; these lines are unchanged by the commit --
+ok    "Likely follow-up: `features/resources/actions/result-types.md`.", example lines at base and head: 147 148 
+ok    "Final commit is \"Delete this plan\" and the verification checklist includes plan-file deletion.", SKILL.md lines at base and head: 343 370 
+ok    "Add a Self-destruct step as the literal last item of the Commits section and the Verification checklist:", SKILL.md lines at base and head: 299 325 
+ok    "**Dangling-handshake fallback.**", SKILL.md lines at base and head: 283 309 
+ok    acceptance-list lines that name the audit or durable knowledge, at head: 0
+
+ALL CHECKS PASS
+exit code: 0

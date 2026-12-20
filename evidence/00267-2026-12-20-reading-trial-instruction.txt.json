@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan/SKILL.md",
+    "skills/how-to-plan/references/plan-template.md",
+    "skills/how-to-plan/references/example-plan.md"
+  ],
+  "capture_commit": "5948d1f07cc9d55a6f7324c305bdeeb5331f7bf7",
+  "capture_method": "written by hand; the instruction given to each reader, with the two local paths replaced by placeholders",
+  "content_hash": "sha256:c41d4ad8415fe8156872af6939a310adc2527465991de755576d66ebd5f0b133"
+}

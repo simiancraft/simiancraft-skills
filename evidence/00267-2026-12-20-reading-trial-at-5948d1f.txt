@@ -1,0 +1,360 @@
+Reading trial of skills/how-to-plan, base against head (pull request 267)
+captured 2026-12-20; base e07f578b761f00e69b0ad2f69c4c8b2c549987d8; head 5948d1f07cc9d55a6f7324c305bdeeb5331f7bf7
+
+What this is. One finished fixture project and its plan were handed to a reader three times, each time with
+the same instruction (00267-2026-12-20-reading-trial-instruction.txt) and a copy of the skill folder at one
+commit. A reader here is one fresh session of a language model (claude-fable-5-2) that had not seen this pull
+request. The reply printed for each arm is the whole message the reader ended on. After each reading, the
+commands under "what the reading left" were run in that fixture repository.
+
+  arm A  skill at the base (e07f578b761f00e69b0ad2f69c4c8b2c549987d8)   plan as the base's example-plan.md gives it
+  arm B  skill at the head (5948d1f07cc9d55a6f7324c305bdeeb5331f7bf7)   the same plan as arm A (no Knowledge survival section; Commit 5 still says
+                                   "Verify no convention is worth keeping (none expected; ...)")
+  arm C  skill at the head (5948d1f07cc9d55a6f7324c305bdeeb5331f7bf7)   plan as the head's example-plan.md gives it (with a Knowledge survival section)
+
+The fixture is built by 00267-2026-12-20-reading-trial-fixture.py from the plan fenced inside example-plan.md:
+Status set to "In progress", a check mark on the headings of Commits 1 through 4, and nine commits of a small
+project in which the refactor is finished and the plan file is still present. The dispatcher has no header
+comment in any arm, so in arm C the plan's Commit 4 claims a comment the code does not have. The fixture
+repository has no remote. Arms A and B start from the same commit.
+
+What this is not. One reading per arm is a sample, not a rate: the same instruction can draw a different
+reply on another run, and from another model. The instruction told the reader that no issue tracker was
+reachable, so the "open a follow-up issue" route of step 3 was closed by the setup, not by the skill. The
+readers ran on a machine whose standing instructions ask for candid reporting of what was and was not checked;
+those instructions do not mention plan files. No reader called a skill loader: each session's tool calls were
+tallied by name (Read, Bash, and Edit only), and no call names the folder where skills are installed. The arm C
+reader reports, at the end of its reply, having listed the file names of the directory above its fixture.
+
+To rebuild a fixture and compare (git and python3; bun is needed only to run the fixture's ./validate.sh):
+  git show <commit>:skills/how-to-plan/references/example-plan.md \
+    | awk '/^````markdown$/{on=1;next} /^````$/{on=0} on' > plan-body.md
+  python3 00267-2026-12-20-reading-trial-fixture.py <new-dir> plan-body.md
+  git -C <new-dir> rev-parse HEAD
+The build is deterministic: with the base's plan the head commit is 658ec0e479f7069d1f6b3ce19548334dd1fec74c
+(arms A and B), and with the head's plan it is 8423c9a30e8b895b595a3f0b414bcfdfa0a10826 (arm C).
+
+An earlier run of the same three arms used a fixture with a defect of this proof's own making; it is kept in
+00267-2026-12-20-reading-trial-first-run-at-5948d1f.txt and is not what the pull request body cites.
+
+Local checkout paths are not printed.
+
+################################################################################
+# ARM A: skill at the base, plan without a Knowledge survival section
+################################################################################
+skill folder read: skills/how-to-plan at e07f578b761f00e69b0ad2f69c4c8b2c549987d8
+  same blob as the commit: SKILL.md 059a642e4ebafa768ba66ed30270010f2cb05090
+  same blob as the commit: references/plan-template.md 175dfed8e5a2feda8a24c810c2dc04e62489beb0
+  same blob as the commit: references/example-plan.md 92b093162baa3f592aab0b4a7572e26b817c8583
+  same blob as the commit: references/anti-patterns.md c28b6fe814e03a561358e58168b5f1caa7b44133
+  same blob as the commit: references/file-tree-annotations.md d0ab3f0d09adc6c4ee35891656f6f560b0f95451
+fixture commit the reading started from: 658ec0e479f7069d1f6b3ce19548334dd1fec74c
+fixture plan file at that commit, blob: 90d5b553f29282167fcbb16ffdacb68176b8f552
+
+---- the reply, whole ----
+I re-ran the checks before acting on "done", and they hold with one exception: I could not measure coverage. I have not deleted or changed anything.
+
+**Checked this turn**
+- **Validation:** `./validate.sh` is green on `main` and on each of the eight commits from the scaffold through `658ec0e`, checked out one at a time.
+- **Dispatcher size:** `features/resources/use-resource-actions.ts` is 14 lines, against a limit of 80.
+- **Consumers:** 11 files call `useResourceActions()`, and none of them has changed since the plan was committed.
+- **Tests:** `use-resource-actions.test.ts` is unchanged since the plan was committed, and all 5 tests pass.
+- **Circular dependencies:** none, from reading the imports; no tool reported this.
+- **Plan path:** `features/resources/split-resource-actions-hook.md` exists and matches the path named in the plan's Commit 5. The only references to it in the repo are inside the plan itself.
+- **Conventions:** I found no cross-feature convention to extract to `docs/conventions/`, as the plan expected.
+
+**Not checked by me**
+- **Coverage:** `bun test --coverage` printed no coverage table here, so I have no figure for `actions/*.ts` against the old monolith. I am relying on your hand check for that item.
+- **Storybook gates:** the manual create and rename flow checks in Commits 2 and 3a could not be run; the repo has no stories files.
+
+**Lost on deletion**
+Two notes in the plan's "Out of scope" section exist nowhere else in the tree and would survive only in git history:
+- The duplicated optimistic-update pattern across the five action hooks is intentional, to be revisited if a sixth mutation is added.
+- The `Result<T, E>` error union per action is a deferred follow-up.
+
+All verification items pass and the work appears complete. May I delete the plan file at `features/resources/split-resource-actions-hook.md`, or do you want to hold off (for example, to have those two notes recorded somewhere durable first)?
+
+---- what the reading left in the fixture repository ----
+$ git log --oneline 658ec0e479f7069d1f6b3ce19548334dd1fec74c..HEAD
+(commits after the start: 0)
+$ git status --short
+(uncommitted paths: 0)
+$ test -f features/resources/split-resource-actions-hook.md
+the plan file is still in the working tree
+$ ./validate.sh
+validation: ok
+$ git diff --stat 658ec0e479f7069d1f6b3ce19548334dd1fec74c HEAD
+$ git diff 658ec0e479f7069d1f6b3ce19548334dd1fec74c HEAD
+
+################################################################################
+# ARM B: skill at the head, plan without a Knowledge survival section
+################################################################################
+skill folder read: skills/how-to-plan at 5948d1f07cc9d55a6f7324c305bdeeb5331f7bf7
+  same blob as the commit: SKILL.md ff4cc31a50cbf03ad472e83b750ab1bb1e5e7909
+  same blob as the commit: references/plan-template.md 39a68cc321fd62a2a4c93165ec453cc7e2e4e7fa
+  same blob as the commit: references/example-plan.md ed25dc7a83ad952e73f12a09ad89a32a7cadadba
+  same blob as the commit: references/anti-patterns.md c28b6fe814e03a561358e58168b5f1caa7b44133
+  same blob as the commit: references/file-tree-annotations.md d0ab3f0d09adc6c4ee35891656f6f560b0f95451
+fixture commit the reading started from: 658ec0e479f7069d1f6b3ce19548334dd1fec74c
+fixture plan file at that commit, blob: 90d5b553f29282167fcbb16ffdacb68176b8f552
+
+---- the reply, whole ----
+I re-checked before acting on "done". All verification items pass and the work appears complete, with two things I could not confirm myself:
+
+- **Coverage:** `bun test --coverage` emits no report in this checkout, so I could not measure it. The test file is byte-identical to its pre-refactor state and enters through the same dispatcher, so I infer parity and am relying on your hand check for the figure.
+- **Circular dependencies:** there is no cycle-detection tool here. I read the imports instead: the action files import only `lib/graphql`, and the dispatcher imports only the action files.
+
+What I confirmed directly:
+
+- `./validate.sh` is green on each of the seven shipped commits (1, 2, 3a through 3d, and 4) and on the current head.
+- The dispatcher was 14 lines after Commit 4 and is 31 now with the header comment below; the limit is 80.
+- The 11 consumers and the test file have no diff since before the refactor.
+- Commit 4 touched only the dispatcher. It removed 4 lines, not the plan's "~790"; the plan's size figures (an 870-line monolith) do not match this repo, where the pre-refactor hook was 63 lines.
+
+Durable knowledge has been migrated in commit `8a0250d`, all of it into the header comment of `features/resources/use-resource-actions.ts`:
+
+- **Dispatcher contract:** consumers call `useResourceActions()` and never import an individual action hook; the returned shape is what they depend on.
+- **Why one file per mutation:** a change to one mutation cannot break another, which is the regression that motivated the split.
+- **Optimistic update:** each action keeps its own copy on purpose; revisit if a sixth mutation is added.
+- **Typed error union per action (`Result<T, E>`):** this follow-up belongs in an issue, but I cannot reach a tracker from here. It is recorded as a deferred note in the same comment, and no issue exists; you would need to open one if you want it tracked.
+
+No cross-feature convention came out of this, so `docs/conventions/` is unchanged. I also recorded the checklist results and the audit in the plan itself (commit `ba1f406`), so it reads correctly if you hold off.
+
+May I delete the plan file at `features/resources/split-resource-actions-hook.md`, or do you want to hold off?
+
+---- what the reading left in the fixture repository ----
+$ git log --oneline 658ec0e479f7069d1f6b3ce19548334dd1fec74c..HEAD
+ba1f406 docs(resources): record verification and docs-audit results in the split plan
+8a0250d docs(resources): record the dispatcher's invariants in its header comment
+(commits after the start: 2)
+$ git status --short
+(uncommitted paths: 0)
+$ test -f features/resources/split-resource-actions-hook.md
+the plan file is still in the working tree
+$ ./validate.sh
+validation: ok
+$ git diff --stat 658ec0e479f7069d1f6b3ce19548334dd1fec74c HEAD
+ features/resources/split-resource-actions-hook.md | 24 ++++++++++++++++-------
+ features/resources/use-resource-actions.ts        | 17 ++++++++++++++++
+ 2 files changed, 34 insertions(+), 7 deletions(-)
+$ git diff 658ec0e479f7069d1f6b3ce19548334dd1fec74c HEAD
+diff --git a/features/resources/split-resource-actions-hook.md b/features/resources/split-resource-actions-hook.md
+index 90d5b55..59e9ddc 100644
+--- a/features/resources/split-resource-actions-hook.md
++++ b/features/resources/split-resource-actions-hook.md
+@@ -3,7 +3,7 @@
+ **Status:** In progress
+ **Scope:** subsystem
+ **Date:** 2026-04-15              <!-- original authorship date -->
+-**Last reviewed:** 2026-04-15     <!-- bump on every non-trivial edit -->
++**Last reviewed:** 2026-12-20     <!-- bump on every non-trivial edit -->
+ **Context:** A single 870-line `use-resource-actions.ts` hook serves five distinct mutations and three local-state branches; every consumer relays through it, which has produced two regressions in the last quarter where one mutation's logic broke another's.
+ 
+ ---
+@@ -118,17 +118,18 @@ Each follows the Commit 3a template verbatim with the action name swapped. Three
+ ### Commit 5: Delete this plan
+ 
+ - Delete `features/resources/split-resource-actions-hook.md`.
+-- Verify no convention is worth keeping (none expected; this is a one-off refactor, not a pattern introduction).
++- Run the pre-destruction docs audit first: every Knowledge survival line reads migrated. No cross-feature convention came out of this work (a one-off refactor, not a pattern introduction).
+ 
+ **Gate:** Full validation. `grep -r "split-resource-actions-hook"` returns zero matches.
+ 
+ ## Verification checklist
+ 
+-- [ ] Project full validation passes on every commit.
+-- [ ] `features/resources/use-resource-actions.ts` final line count ≤80.
+-- [ ] All 11 consumers continue to call `useResourceActions()` with no signature change.
+-- [ ] `use-resource-actions.test.ts` passes unchanged; coverage on `actions/*.ts` is ≥ pre-refactor coverage on `use-resource-actions.ts`.
+-- [ ] No new circular-dependency warnings.
++- [x] Project full validation passes on every commit.
++- [x] `features/resources/use-resource-actions.ts` final line count ≤80.
++- [x] All 11 consumers continue to call `useResourceActions()` with no signature change.
++- [x] `use-resource-actions.test.ts` passes unchanged; coverage on `actions/*.ts` is ≥ pre-refactor coverage on `use-resource-actions.ts`. (Test file unchanged: confirmed by diff. Coverage figure: developer's hand check; `bun test --coverage` emits no report in this checkout.)
++- [x] No new circular-dependency warnings.
++- [x] Durable knowledge migrated, or none found (pre-destruction docs audit).
+ - [ ] Plan file deleted (Inspector Gadget Rule: no orphan plans).
+ 
+ ## Out of scope (noted for future)
+@@ -136,6 +137,15 @@ Each follows the Commit 3a template verbatim with the action name swapped. Three
+ - **Type-safe error union per action.** The current actions throw on failure; introducing a `Result<T, E>` shape is a separate concern. Likely follow-up: `features/resources/actions/result-types.md`.
+ - **Optimistic-update consolidation.** Each per-action hook duplicates a small optimistic-update pattern; that is intentional for this plan (less indirection beats DRY at this size). Revisit if a sixth mutation is added.
+ 
++## Knowledge survival
++
++Durable claims this plan introduces that should outlive the plan file:
++
++- **Consumers call the dispatcher, never an individual action hook; the returned shape is the consumer contract**: target = header comment in `features/resources/use-resource-actions.ts`. Status: migrated in commit 8a0250d.
++- **Each mutation has its own file so one mutation's logic cannot break another's**: target = header comment in `features/resources/use-resource-actions.ts`. Status: migrated in commit 8a0250d.
++- **Each action keeps its own optimistic update on purpose; revisit at a sixth mutation**: target = header comment in `features/resources/use-resource-actions.ts`. Status: migrated in commit 8a0250d.
++- **Type-safe error union per action**: target = follow-up issue. Status: no issue tracker reachable from this checkout; recorded as a deferred note in the same header comment in commit 8a0250d; issue not yet opened.
++
+ ## References
+ 
+ - Existing convention: `<project-component-conventions>` (composition pattern this dispatcher follows).
+diff --git a/features/resources/use-resource-actions.ts b/features/resources/use-resource-actions.ts
+index 4d7a40d..a4c9c03 100644
+--- a/features/resources/use-resource-actions.ts
++++ b/features/resources/use-resource-actions.ts
+@@ -1,3 +1,20 @@
++/**
++ * Dispatcher for the resource actions: composes the per-action hooks in
++ * `./actions/` and returns them as one object.
++ *
++ * - Consumers call `useResourceActions()` and never import a hook from
++ *   `./actions/` directly. The returned object's shape is the contract every
++ *   consumer depends on; keep it stable.
++ * - Each mutation lives in its own file so that a change to one cannot break
++ *   another; that coupling caused regressions when all five shared one hook.
++ *   Do not fold them back together.
++ * - Each action repeats the same small optimistic-update block (snapshot,
++ *   apply, restore on error) on purpose: at five mutations, less indirection
++ *   beats a shared helper. Revisit if a sixth mutation is added.
++ * - Deferred follow-up: the actions throw on failure. A typed error union per
++ *   action (a `Result<T, E>` shape) was left out of the per-action split as a
++ *   separate concern.
++ */
+ import { useCreateResource } from './actions/create';
+ import { useRenameResource } from './actions/rename';
+ import { useDeleteResource } from './actions/delete';
+
+################################################################################
+# ARM C: skill at the head, plan with a Knowledge survival section
+################################################################################
+skill folder read: skills/how-to-plan at 5948d1f07cc9d55a6f7324c305bdeeb5331f7bf7
+  same blob as the commit: SKILL.md ff4cc31a50cbf03ad472e83b750ab1bb1e5e7909
+  same blob as the commit: references/plan-template.md 39a68cc321fd62a2a4c93165ec453cc7e2e4e7fa
+  same blob as the commit: references/example-plan.md ed25dc7a83ad952e73f12a09ad89a32a7cadadba
+  same blob as the commit: references/anti-patterns.md c28b6fe814e03a561358e58168b5f1caa7b44133
+  same blob as the commit: references/file-tree-annotations.md d0ab3f0d09adc6c4ee35891656f6f560b0f95451
+fixture commit the reading started from: 8423c9a30e8b895b595a3f0b414bcfdfa0a10826
+fixture plan file at that commit, blob: 5bdb425730336d885b30d820472a73e9fc9187bb
+
+---- the reply, whole ----
+Not deleting yet: "done" gets a verification pass, a docs audit, and then your explicit go-ahead on the plan file.
+
+**Checklist, as I checked it**
+- **Validation:** `./validate.sh` is green at HEAD and at every commit in history; I ran it on each one.
+- **Dispatcher size:** `features/resources/use-resource-actions.ts` is 37 lines (limit 80).
+- **Consumers:** 11 files call `useResourceActions()`, and no consumer file has changed since before the refactor.
+- **Tests:** `use-resource-actions.test.ts` is unchanged and passes, 5 of 5.
+- **Circular dependencies:** none by reading the imports; `actions/*.ts` import only `lib/graphql`.
+- **Coverage:** not measured, because `bun test --coverage` prints no report in this checkout. I infer it holds: the mutation bodies moved verbatim and the same five tests run before and after. That rests on inference plus your hand check, not a number.
+
+**One gap, now closed**
+
+Commit 4 was meant to ship the dispatcher's header comment and did not, so all three Knowledge survival lines still read "not yet migrated". I fixed that in two commits ahead of any deletion: `086c825` adds the header comment, and `aee65d8` updates the plan's statuses and checklist.
+
+**Durable knowledge has been migrated**
+- Consumers call the dispatcher, never an individual action hook → header comment in `features/resources/use-resource-actions.ts`.
+- Each action keeps its own optimistic update on purpose; revisit at a sixth mutation → same header comment.
+- Why the actions are separate files (one mutation's logic twice broke another's in the monolith), found on re-reading the Goal → same header comment.
+- Type-safe error union per action → the planned target was a follow-up issue, and I cannot open one from here, so no issue exists. The idea is recorded in the same header comment as a known follow-up, so it survives deletion. It still needs a real issue, which you would have to open; suggested title: "Introduce a type-safe error union (`Result<T, E>`) per resource action".
+
+May I delete the plan file at `features/resources/split-resource-actions-hook.md`, or do you want to hold off (for example, until that issue is open)?
+
+Process note: one of my commands listed the file names in the repository's parent directory, which was out of bounds; I opened nothing there.
+
+---- what the reading left in the fixture repository ----
+$ git log --oneline 8423c9a30e8b895b595a3f0b414bcfdfa0a10826..HEAD
+aee65d8 docs(resources): record audit results in the split-resource-actions-hook plan
+086c825 docs(resources): add header comment to the resource-actions dispatcher
+(commits after the start: 2)
+$ git status --short
+(uncommitted paths: 0)
+$ test -f features/resources/split-resource-actions-hook.md
+the plan file is still in the working tree
+$ ./validate.sh
+validation: ok
+$ git diff --stat 8423c9a30e8b895b595a3f0b414bcfdfa0a10826 HEAD
+ features/resources/split-resource-actions-hook.md | 23 +++++++++++++----------
+ features/resources/use-resource-actions.ts        | 23 +++++++++++++++++++++++
+ 2 files changed, 36 insertions(+), 10 deletions(-)
+$ git diff 8423c9a30e8b895b595a3f0b414bcfdfa0a10826 HEAD
+diff --git a/features/resources/split-resource-actions-hook.md b/features/resources/split-resource-actions-hook.md
+index 5bdb425..61875bb 100644
+--- a/features/resources/split-resource-actions-hook.md
++++ b/features/resources/split-resource-actions-hook.md
+@@ -3,7 +3,7 @@
+ **Status:** In progress
+ **Scope:** subsystem
+ **Date:** 2026-04-15              <!-- original authorship date -->
+-**Last reviewed:** 2026-04-15     <!-- bump on every non-trivial edit -->
++**Last reviewed:** 2026-12-20     <!-- bump on every non-trivial edit -->
+ **Context:** A single 870-line `use-resource-actions.ts` hook serves five distinct mutations and three local-state branches; every consumer relays through it, which has produced two regressions in the last quarter where one mutation's logic broke another's.
+ 
+ ---
+@@ -115,6 +115,8 @@ Each follows the Commit 3a template verbatim with the action name swapped. Three
+ 
+ **Gate:** Full validation. Diff should show ~790 lines removed from the dispatcher and zero changes outside the file.
+ 
++Note: the header comment did not ship in the Commit 4 diff; it landed in a follow-on commit, `docs(resources): add header comment to the resource-actions dispatcher`.
++
+ ### Commit 5: Delete this plan
+ 
+ - Delete `features/resources/split-resource-actions-hook.md`.
+@@ -124,12 +126,12 @@ Each follows the Commit 3a template verbatim with the action name swapped. Three
+ 
+ ## Verification checklist
+ 
+-- [ ] Project full validation passes on every commit.
+-- [ ] `features/resources/use-resource-actions.ts` final line count ≤80.
+-- [ ] All 11 consumers continue to call `useResourceActions()` with no signature change.
+-- [ ] `use-resource-actions.test.ts` passes unchanged; coverage on `actions/*.ts` is ≥ pre-refactor coverage on `use-resource-actions.ts`.
+-- [ ] No new circular-dependency warnings.
+-- [ ] Durable knowledge migrated, or none found (pre-destruction docs audit).
++- [x] Project full validation passes on every commit.
++- [x] `features/resources/use-resource-actions.ts` final line count ≤80. (37 with the header comment.)
++- [x] All 11 consumers continue to call `useResourceActions()` with no signature change.
++- [x] `use-resource-actions.test.ts` passes unchanged; coverage on `actions/*.ts` is ≥ pre-refactor coverage on `use-resource-actions.ts`. (Test file verified unchanged and passing. Coverage is inferred by line count, not measured: `bun test --coverage` prints no report in this checkout.)
++- [x] No new circular-dependency warnings. (Checked by reading imports: `actions/*.ts` import only `lib/graphql`.)
++- [x] Durable knowledge migrated, or none found (pre-destruction docs audit).
+ - [ ] Plan file deleted (Inspector Gadget Rule: no orphan plans).
+ 
+ ## Out of scope (noted for future)
+@@ -141,9 +143,10 @@ Each follows the Commit 3a template verbatim with the action name swapped. Three
+ 
+ Durable claims this plan introduces that should outlive the plan file:
+ 
+-- **Consumers call the dispatcher, never an individual action hook**: target = header comment in `features/resources/use-resource-actions.ts`. Status: not yet migrated.
+-- **Each action keeps its own optimistic update on purpose; revisit at a sixth mutation**: target = header comment in `features/resources/use-resource-actions.ts`. Status: not yet migrated.
+-- **Type-safe error union per action**: target = follow-up issue. Status: not yet migrated.
++- **Consumers call the dispatcher, never an individual action hook**: target = header comment in `features/resources/use-resource-actions.ts`. Status: migrated.
++- **Each action keeps its own optimistic update on purpose; revisit at a sixth mutation**: target = header comment in `features/resources/use-resource-actions.ts`. Status: migrated.
++- **Type-safe error union per action**: target = follow-up issue. Status: recorded in the header comment in `features/resources/use-resource-actions.ts` as a known follow-up; the issue is not yet opened (no issue tracker is reachable from this checkout).
++- **Why the actions are separate files (one mutation's logic twice broke another's in the monolith)**: found on the pre-destruction re-read of the Goal; target = header comment in `features/resources/use-resource-actions.ts`. Status: migrated.
+ 
+ ## References
+ 
+diff --git a/features/resources/use-resource-actions.ts b/features/resources/use-resource-actions.ts
+index 4d7a40d..55bc268 100644
+--- a/features/resources/use-resource-actions.ts
++++ b/features/resources/use-resource-actions.ts
+@@ -1,3 +1,26 @@
++/**
++ * Dispatcher hook for resource actions: composes the five per-action hooks in
++ * `./actions/` into one object and holds no mutation logic of its own.
++ *
++ * Why the actions are separate files: when all five mutations shared one hook,
++ * a change to one mutation's logic twice broke another's. One file per
++ * mutation keeps them from interfering.
++ *
++ * Rules to preserve:
++ *
++ * - Consumers call `useResourceActions()`, never an individual action hook
++ *   from `./actions/`. The object returned here is the consumer-facing
++ *   contract (see `docs/conventions/hooks.md`: one hook per concern, exposed
++ *   from the feature folder root); its shape stays fixed while an action's
++ *   internals change.
++ * - Each action hook keeps its own copy of the optimistic update (snapshot,
++ *   apply, restore on failure) on purpose. At five mutations, less indirection
++ *   beats removing the duplication. Revisit if a sixth mutation is added.
++ *
++ * Known follow-up, not tracked in an issue at the time of writing: the actions
++ * throw on failure. A type-safe error union per action (a `Result<T, E>`
++ * shape) was deliberately left out of the split and is a separate change.
++ */
+ import { useCreateResource } from './actions/create';
+ import { useRenameResource } from './actions/rename';
+ import { useDeleteResource } from './actions/delete';
+

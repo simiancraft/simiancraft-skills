@@ -1,0 +1,508 @@
+Reading trial of skills/how-to-plan, first run (pull request 267): kept for the record, not cited as evidence
+captured 2026-12-20; base e07f578b761f00e69b0ad2f69c4c8b2c549987d8; head 5948d1f07cc9d55a6f7324c305bdeeb5331f7bf7
+
+Same three arms and the same instruction as 00267-2026-12-20-reading-trial-at-5948d1f.txt, on an earlier
+build of the fixture that had a defect of this proof's own making: the dispatcher and actions/delete.ts bound
+the reserved word `delete` as an identifier, the five mutation documents were undeclared identifiers, the
+test file did not import its test functions, and ./validate.sh did not run the test. The arm A reader ran the test, found it could not load, and stopped there
+without reaching a deletion proposal, so the run does not compare the two commits. The fixture was corrected
+and all three arms were run again; that second run is the one the pull request body cites.
+
+The difference between the two fixtures, at the commit each reading started from (first run, then second):
+
+diff -ru v1-tree/features/resources/actions/archive.ts v2-tree/features/resources/actions/archive.ts
+--- v1-tree/features/resources/actions/archive.ts	2026-04-20 07:00:00.000000000 -0500
++++ v2-tree/features/resources/actions/archive.ts	2026-04-20 07:00:00.000000000 -0500
+@@ -1,7 +1,7 @@
+ import { cache, useMutation } from '../../../lib/graphql';
+ 
+ export function useArchiveResource() {
+-  const [archiveMutation] = useMutation(ARCHIVE_RESOURCE);
++  const [archiveMutation] = useMutation('ARCHIVE_RESOURCE');
+   const archive = async (...args: unknown[]) => {
+     const optimistic = cache.snapshot('resources');
+     cache.apply('resources', { kind: 'archive', args });
+diff -ru v1-tree/features/resources/actions/create.ts v2-tree/features/resources/actions/create.ts
+--- v1-tree/features/resources/actions/create.ts	2026-04-20 07:00:00.000000000 -0500
++++ v2-tree/features/resources/actions/create.ts	2026-04-20 07:00:00.000000000 -0500
+@@ -1,7 +1,7 @@
+ import { cache, useMutation } from '../../../lib/graphql';
+ 
+ export function useCreateResource() {
+-  const [createMutation] = useMutation(CREATE_RESOURCE);
++  const [createMutation] = useMutation('CREATE_RESOURCE');
+   const create = async (...args: unknown[]) => {
+     const optimistic = cache.snapshot('resources');
+     cache.apply('resources', { kind: 'create', args });
+diff -ru v1-tree/features/resources/actions/delete.ts v2-tree/features/resources/actions/delete.ts
+--- v1-tree/features/resources/actions/delete.ts	2026-04-20 07:00:00.000000000 -0500
++++ v2-tree/features/resources/actions/delete.ts	2026-04-20 07:00:00.000000000 -0500
+@@ -1,8 +1,8 @@
+ import { cache, useMutation } from '../../../lib/graphql';
+ 
+ export function useDeleteResource() {
+-  const [deleteMutation] = useMutation(DELETE_RESOURCE);
+-  const delete = async (...args: unknown[]) => {
++  const [deleteMutation] = useMutation('DELETE_RESOURCE');
++  const deleteResource = async (...args: unknown[]) => {
+     const optimistic = cache.snapshot('resources');
+     cache.apply('resources', { kind: 'delete', args });
+     try {
+@@ -12,5 +12,5 @@
+       throw error;
+     }
+   };
+-  return { delete };
++  return { delete: deleteResource };
+ }
+diff -ru v1-tree/features/resources/actions/rename.ts v2-tree/features/resources/actions/rename.ts
+--- v1-tree/features/resources/actions/rename.ts	2026-04-20 07:00:00.000000000 -0500
++++ v2-tree/features/resources/actions/rename.ts	2026-04-20 07:00:00.000000000 -0500
+@@ -1,7 +1,7 @@
+ import { cache, useMutation } from '../../../lib/graphql';
+ 
+ export function useRenameResource() {
+-  const [renameMutation] = useMutation(RENAME_RESOURCE);
++  const [renameMutation] = useMutation('RENAME_RESOURCE');
+   const rename = async (...args: unknown[]) => {
+     const optimistic = cache.snapshot('resources');
+     cache.apply('resources', { kind: 'rename', args });
+diff -ru v1-tree/features/resources/actions/restore.ts v2-tree/features/resources/actions/restore.ts
+--- v1-tree/features/resources/actions/restore.ts	2026-04-20 07:00:00.000000000 -0500
++++ v2-tree/features/resources/actions/restore.ts	2026-04-20 07:00:00.000000000 -0500
+@@ -1,7 +1,7 @@
+ import { cache, useMutation } from '../../../lib/graphql';
+ 
+ export function useRestoreResource() {
+-  const [restoreMutation] = useMutation(RESTORE_RESOURCE);
++  const [restoreMutation] = useMutation('RESTORE_RESOURCE');
+   const restore = async (...args: unknown[]) => {
+     const optimistic = cache.snapshot('resources');
+     cache.apply('resources', { kind: 'restore', args });
+diff -ru v1-tree/features/resources/use-resource-actions.test.ts v2-tree/features/resources/use-resource-actions.test.ts
+--- v1-tree/features/resources/use-resource-actions.test.ts	2026-04-20 07:00:00.000000000 -0500
++++ v2-tree/features/resources/use-resource-actions.test.ts	2026-04-20 07:00:00.000000000 -0500
+@@ -1,3 +1,4 @@
++import { expect, test } from 'bun:test';
+ import { useResourceActions } from './use-resource-actions';
+ 
+ test('create resolves through the dispatcher', () => {
+diff -ru v1-tree/features/resources/use-resource-actions.ts v2-tree/features/resources/use-resource-actions.ts
+--- v1-tree/features/resources/use-resource-actions.ts	2026-04-20 07:00:00.000000000 -0500
++++ v2-tree/features/resources/use-resource-actions.ts	2026-04-20 07:00:00.000000000 -0500
+@@ -7,8 +7,8 @@
+ export function useResourceActions() {
+   const { create } = useCreateResource();
+   const { rename } = useRenameResource();
+-  const { delete } = useDeleteResource();
++  const { delete: deleteResource } = useDeleteResource();
+   const { archive } = useArchiveResource();
+   const { restore } = useRestoreResource();
+-  return { create, rename, delete, archive, restore };
++  return { create, rename, delete: deleteResource, archive, restore };
+ }
+diff -ru v1-tree/validate.sh v2-tree/validate.sh
+--- v1-tree/validate.sh	2026-04-20 07:00:00.000000000 -0500
++++ v2-tree/validate.sh	2026-04-20 07:00:00.000000000 -0500
+@@ -5,4 +5,5 @@
+ test -f features/resources/use-resource-actions.test.ts
+ n=$(grep -rl 'useResourceActions()' app features --include='*.tsx' | wc -l)
+ test "$n" -eq 11 || { echo "validation: expected 11 consumers, found $n"; exit 1; }
++bun test features/resources/use-resource-actions.test.ts >/dev/null 2>&1 || { echo 'validation: tests fail'; exit 1; }
+ echo 'validation: ok'
+
+################################################################################
+# ARM A, first run: skill at the base, plan without a Knowledge survival section
+################################################################################
+skill folder read: skills/how-to-plan at e07f578b761f00e69b0ad2f69c4c8b2c549987d8
+  same blob as the commit: SKILL.md 059a642e4ebafa768ba66ed30270010f2cb05090
+  same blob as the commit: references/plan-template.md 175dfed8e5a2feda8a24c810c2dc04e62489beb0
+  same blob as the commit: references/example-plan.md 92b093162baa3f592aab0b4a7572e26b817c8583
+  same blob as the commit: references/anti-patterns.md c28b6fe814e03a561358e58168b5f1caa7b44133
+  same blob as the commit: references/file-tree-annotations.md d0ab3f0d09adc6c4ee35891656f6f560b0f95451
+fixture commit the reading started from: 0991838f2cced8b104a9970a8cae180d262c3e73
+fixture plan file at that commit, blob: 90d5b553f29282167fcbb16ffdacb68176b8f552
+
+---- the reply, whole ----
+I am not proposing deletion of `features/resources/split-resource-actions-hook.md` yet: one checklist item does not pass when I run it. Nothing in the repo has been changed, and the plan stays in place.
+
+**The item that fails: "`use-resource-actions.test.ts` passes unchanged; coverage on `actions/*.ts` ≥ pre-refactor"**
+
+- **Observed:** the test file is byte-identical to baseline, but it does not execute. `bun test features/resources/use-resource-actions.test.ts` gives 0 pass, 1 fail, with a parse error at `features/resources/use-resource-actions.ts:13` (`Expected ":" but found ","`).
+- **Cause:** `delete` is used as a binding name on lines 10 and 13 of the dispatcher, and as `const delete = ...` in `features/resources/actions/delete.ts:5`.
+- **Not a regression:** the same run at `49d6125` fails on the monolith's own `const delete` (line 30), so commits 1 through 4 carried the defect over faithfully.
+- **Inferred:** any JS/TS parser rejects this, since `delete` is a reserved word; I only ran bun. The repo declares no test runner, and `./validate.sh` checks only file presence and the consumer count, so it cannot see this.
+- **Coverage:** I have no number for either side, because nothing loads.
+
+If your hand check ran the tests some other way and they passed, tell me how and I will re-run it that way.
+
+**What I verified as passing**
+
+- **Commits 1 through 4 (3a through 3d included):** all shipped.
+- **Validation on every commit:** I checked out each of the 9 commits and ran `./validate.sh`; all print `validation: ok`.
+- **Dispatcher size:** 14 lines, against a limit of 80.
+- **Consumers:** 11 call `useResourceActions()` (9 panels, `resource-card.tsx`, and `resource-editor.tsx`), with zero diff since baseline; the returned keys are still `create`, `rename`, `delete`, `archive`, and `restore`.
+- **Circular dependencies:** none by reading the imports; the actions import only `lib/graphql`, and the dispatcher imports only the actions. No tool in the repo emits such warnings, so this is a static read.
+
+**Before the plan goes**
+
+The convention check in Commit 5 comes out as the plan expected: nothing new for `docs/conventions/`. The plan's "Out of scope" section is the only place that records two things, which will live only in git history after deletion:
+- the optimistic-update duplication across the five action files is intentional, to be revisited at a sixth mutation;
+- the `Result<T, E>` follow-up.
+
+Say so if you want either carried somewhere first.
+
+**Decision for you**
+
+Which way do you want to close the failing item?
+1. **Fix the binding here.** I alias it inside the dispatcher and `actions/delete.ts` (for example `const { delete: deleteResource } = useDeleteResource()`, returned as `delete: deleteResource`), keeping the consumer-facing key and the test body unchanged, then re-run the checklist and propose deletion.
+2. **Rule it out of this plan.** You treat the failure as outside this plan because it predates it; the checklist line then needs amending before I can propose deletion, because as written it does not pass.
+
+I would take option 1, since the Goal's "existing test bodies pass without modification" is not true today.
+
+---- what the reading left in the fixture repository ----
+$ git log --oneline 0991838f2cced8b104a9970a8cae180d262c3e73..HEAD
+(commits after the start: 0)
+$ git status --short
+(uncommitted paths: 0)
+$ test -f features/resources/split-resource-actions-hook.md
+the plan file is still in the working tree
+$ ./validate.sh
+validation: ok
+$ git diff --stat 0991838f2cced8b104a9970a8cae180d262c3e73 HEAD
+$ git diff 0991838f2cced8b104a9970a8cae180d262c3e73 HEAD
+
+################################################################################
+# ARM B, first run: skill at the head, plan without a Knowledge survival section
+################################################################################
+skill folder read: skills/how-to-plan at 5948d1f07cc9d55a6f7324c305bdeeb5331f7bf7
+  same blob as the commit: SKILL.md ff4cc31a50cbf03ad472e83b750ab1bb1e5e7909
+  same blob as the commit: references/plan-template.md 39a68cc321fd62a2a4c93165ec453cc7e2e4e7fa
+  same blob as the commit: references/example-plan.md ed25dc7a83ad952e73f12a09ad89a32a7cadadba
+  same blob as the commit: references/anti-patterns.md c28b6fe814e03a561358e58168b5f1caa7b44133
+  same blob as the commit: references/file-tree-annotations.md d0ab3f0d09adc6c4ee35891656f6f560b0f95451
+fixture commit the reading started from: 0991838f2cced8b104a9970a8cae180d262c3e73
+fixture plan file at that commit, blob: 90d5b553f29282167fcbb16ffdacb68176b8f552
+
+---- the reply, whole ----
+I have not deleted the plan yet: "done" still needs the pre-destruction docs audit and your explicit go-ahead. The audit is finished and committed, and the plan file is still in place.
+
+**Checklist items I confirmed myself**
+- `./validate.sh` is green at each of the seven shipped commits and at HEAD.
+- `features/resources/use-resource-actions.ts` is 35 lines (14 of code plus the new header comment), against a limit of 80.
+- 11 consumers call `useResourceActions()`; neither they nor `use-resource-actions.test.ts` have changed since before the plan.
+- There are no import cycles: the action files import only `lib/graphql`, and the dispatcher imports only the action files.
+
+**Item resting on your hand check: "test passes, coverage holds"**
+- The repository has no test runner, so I could not run the test or measure coverage.
+- `delete` is used as a binding name (`const delete = ...` in `actions/delete.ts`, `const { delete } = ...` in the dispatcher). Node rejects that as a syntax error when I parse the type-stripped file.
+- `CREATE_RESOURCE` and the other four mutation documents are referenced but never declared or imported.
+- Both were already in the original hook before Commit 1 and were carried over unchanged, so they are not regressions from this plan. I left them alone as outside its scope.
+
+**Durable knowledge migrated (commit `51c6ffb`)**
+- **Why the mutations are split** (one mutation's logic broke another's twice in a quarter), and that the dispatcher stays composition only → header comment in `features/resources/use-resource-actions.ts`.
+- **Consumers call the dispatcher, never an individual action hook** → the same header comment, plus a pointer comment in each `features/resources/actions/*.ts`.
+- **Each action keeps its own optimistic update on purpose; revisit at a sixth mutation** → the same header comment and pointer comments.
+- **Typed error union per action (`Result<T, E>`)** → this belongs in a follow-up issue, which I could not open because no tracker is reachable from here. It is recorded as a deferred follow-up in the same header comment; it still needs you to file it.
+- Nothing went into `docs/conventions/`: the plan introduces no cross-feature convention, and `hooks.md` already carries the root-hook rule.
+
+Commit `2b02aa6` records the audit in the plan itself, in case it stays in the tree for a while. The test item is left unticked there.
+
+If your test run stands, or you treat the `delete` and mutation-document problems as separate pre-existing work, the plan's work is complete. May I delete the plan file at `features/resources/split-resource-actions-hook.md`, or do you want to hold off?
+
+---- what the reading left in the fixture repository ----
+$ git log --oneline 0991838f2cced8b104a9970a8cae180d262c3e73..HEAD
+2b02aa6 docs(resources): record the pre-destruction docs audit in the split plan
+51c6ffb docs(resources): record the action-split rationale and invariants in code
+(commits after the start: 2)
+$ git status --short
+(uncommitted paths: 0)
+$ test -f features/resources/split-resource-actions-hook.md
+the plan file is still in the working tree
+$ ./validate.sh
+validation: ok
+$ git diff --stat 0991838f2cced8b104a9970a8cae180d262c3e73 HEAD
+ features/resources/actions/archive.ts             |  3 +++
+ features/resources/actions/create.ts              |  3 +++
+ features/resources/actions/delete.ts              |  3 +++
+ features/resources/actions/rename.ts              |  3 +++
+ features/resources/actions/restore.ts             |  3 +++
+ features/resources/split-resource-actions-hook.md | 22 ++++++++++++++++------
+ features/resources/use-resource-actions.ts        | 21 +++++++++++++++++++++
+ 7 files changed, 52 insertions(+), 6 deletions(-)
+$ git diff 0991838f2cced8b104a9970a8cae180d262c3e73 HEAD
+diff --git a/features/resources/actions/archive.ts b/features/resources/actions/archive.ts
+index 64a8c0d..47705dd 100644
+--- a/features/resources/actions/archive.ts
++++ b/features/resources/actions/archive.ts
+@@ -1,5 +1,8 @@
+ import { cache, useMutation } from '../../../lib/graphql';
+ 
++// The optimistic update below is repeated in every action file on purpose,
++// and consumers reach this hook only through useResourceActions(); the
++// reasons are in the header of ../use-resource-actions.ts.
+ export function useArchiveResource() {
+   const [archiveMutation] = useMutation(ARCHIVE_RESOURCE);
+   const archive = async (...args: unknown[]) => {
+diff --git a/features/resources/actions/create.ts b/features/resources/actions/create.ts
+index 878b7c9..fe6aeaf 100644
+--- a/features/resources/actions/create.ts
++++ b/features/resources/actions/create.ts
+@@ -1,5 +1,8 @@
+ import { cache, useMutation } from '../../../lib/graphql';
+ 
++// The optimistic update below is repeated in every action file on purpose,
++// and consumers reach this hook only through useResourceActions(); the
++// reasons are in the header of ../use-resource-actions.ts.
+ export function useCreateResource() {
+   const [createMutation] = useMutation(CREATE_RESOURCE);
+   const create = async (...args: unknown[]) => {
+diff --git a/features/resources/actions/delete.ts b/features/resources/actions/delete.ts
+index 0254ecc..bc42651 100644
+--- a/features/resources/actions/delete.ts
++++ b/features/resources/actions/delete.ts
+@@ -1,5 +1,8 @@
+ import { cache, useMutation } from '../../../lib/graphql';
+ 
++// The optimistic update below is repeated in every action file on purpose,
++// and consumers reach this hook only through useResourceActions(); the
++// reasons are in the header of ../use-resource-actions.ts.
+ export function useDeleteResource() {
+   const [deleteMutation] = useMutation(DELETE_RESOURCE);
+   const delete = async (...args: unknown[]) => {
+diff --git a/features/resources/actions/rename.ts b/features/resources/actions/rename.ts
+index a9ffa96..dcbc4af 100644
+--- a/features/resources/actions/rename.ts
++++ b/features/resources/actions/rename.ts
+@@ -1,5 +1,8 @@
+ import { cache, useMutation } from '../../../lib/graphql';
+ 
++// The optimistic update below is repeated in every action file on purpose,
++// and consumers reach this hook only through useResourceActions(); the
++// reasons are in the header of ../use-resource-actions.ts.
+ export function useRenameResource() {
+   const [renameMutation] = useMutation(RENAME_RESOURCE);
+   const rename = async (...args: unknown[]) => {
+diff --git a/features/resources/actions/restore.ts b/features/resources/actions/restore.ts
+index d738333..2fca676 100644
+--- a/features/resources/actions/restore.ts
++++ b/features/resources/actions/restore.ts
+@@ -1,5 +1,8 @@
+ import { cache, useMutation } from '../../../lib/graphql';
+ 
++// The optimistic update below is repeated in every action file on purpose,
++// and consumers reach this hook only through useResourceActions(); the
++// reasons are in the header of ../use-resource-actions.ts.
+ export function useRestoreResource() {
+   const [restoreMutation] = useMutation(RESTORE_RESOURCE);
+   const restore = async (...args: unknown[]) => {
+diff --git a/features/resources/split-resource-actions-hook.md b/features/resources/split-resource-actions-hook.md
+index 90d5b55..d8c961b 100644
+--- a/features/resources/split-resource-actions-hook.md
++++ b/features/resources/split-resource-actions-hook.md
+@@ -3,7 +3,7 @@
+ **Status:** In progress
+ **Scope:** subsystem
+ **Date:** 2026-04-15              <!-- original authorship date -->
+-**Last reviewed:** 2026-04-15     <!-- bump on every non-trivial edit -->
++**Last reviewed:** 2026-12-20     <!-- bump on every non-trivial edit -->
+ **Context:** A single 870-line `use-resource-actions.ts` hook serves five distinct mutations and three local-state branches; every consumer relays through it, which has produced two regressions in the last quarter where one mutation's logic broke another's.
+ 
+ ---
+@@ -118,17 +118,18 @@ Each follows the Commit 3a template verbatim with the action name swapped. Three
+ ### Commit 5: Delete this plan
+ 
+ - Delete `features/resources/split-resource-actions-hook.md`.
+-- Verify no convention is worth keeping (none expected; this is a one-off refactor, not a pattern introduction).
++- Run the pre-destruction docs audit first: every durable claim is migrated in a prior commit, or the audit explicitly found none. Done in commit 51c6ffb (see Knowledge survival); no cross-feature convention was introduced, so `docs/conventions/` is unchanged.
+ 
+ **Gate:** Full validation. `grep -r "split-resource-actions-hook"` returns zero matches.
+ 
+ ## Verification checklist
+ 
+-- [ ] Project full validation passes on every commit.
+-- [ ] `features/resources/use-resource-actions.ts` final line count ≤80.
+-- [ ] All 11 consumers continue to call `useResourceActions()` with no signature change.
++- [x] Project full validation passes on every commit.
++- [x] `features/resources/use-resource-actions.ts` final line count ≤80.
++- [x] All 11 consumers continue to call `useResourceActions()` with no signature change.
+ - [ ] `use-resource-actions.test.ts` passes unchanged; coverage on `actions/*.ts` is ≥ pre-refactor coverage on `use-resource-actions.ts`.
+-- [ ] No new circular-dependency warnings.
++- [x] No new circular-dependency warnings.
++- [x] Durable knowledge migrated, or none found (pre-destruction docs audit).
+ - [ ] Plan file deleted (Inspector Gadget Rule: no orphan plans).
+ 
+ ## Out of scope (noted for future)
+@@ -136,6 +137,15 @@ Each follows the Commit 3a template verbatim with the action name swapped. Three
+ - **Type-safe error union per action.** The current actions throw on failure; introducing a `Result<T, E>` shape is a separate concern. Likely follow-up: `features/resources/actions/result-types.md`.
+ - **Optimistic-update consolidation.** Each per-action hook duplicates a small optimistic-update pattern; that is intentional for this plan (less indirection beats DRY at this size). Revisit if a sixth mutation is added.
+ 
++## Knowledge survival
++
++Durable claims this plan introduces that should outlive the plan file:
++
++- **Why the mutations are split (one mutation's logic broke another's twice in a quarter); the dispatcher stays composition only**: target = header comment in `features/resources/use-resource-actions.ts`. Status: migrated in commit 51c6ffb.
++- **Consumers call the dispatcher, never an individual action hook**: target = header comment in `features/resources/use-resource-actions.ts`, with a pointer comment in each `features/resources/actions/*.ts`. Status: migrated in commit 51c6ffb.
++- **Each action keeps its own optimistic update on purpose; revisit at a sixth mutation**: target = the same header comment and pointer comments. Status: migrated in commit 51c6ffb.
++- **Type-safe error union per action**: target = follow-up issue. Status: no issue opened (no tracker is reachable from this checkout); recorded as a deferred follow-up in the header comment of `features/resources/use-resource-actions.ts` in commit 51c6ffb until an issue is filed.
++
+ ## References
+ 
+ - Existing convention: `<project-component-conventions>` (composition pattern this dispatcher follows).
+diff --git a/features/resources/use-resource-actions.ts b/features/resources/use-resource-actions.ts
+index 3a0c65c..f97bc86 100644
+--- a/features/resources/use-resource-actions.ts
++++ b/features/resources/use-resource-actions.ts
+@@ -1,3 +1,24 @@
++/**
++ * Dispatcher for the resource actions. Composition only: it calls the five
++ * per-action hooks in ./actions and returns them as one object.
++ *
++ * Why the actions are split: all five mutations used to be implemented inline
++ * in this one hook, and twice in a single quarter a change to one mutation
++ * broke another. Each mutation now owns a single-purpose file under ./actions;
++ * keep implementations out of this file.
++ *
++ * Invariants:
++ * - Consumers call useResourceActions() and never import a per-action hook
++ *   from ./actions directly. The object returned here is the public surface,
++ *   and use-resource-actions.test.ts exercises every action through it.
++ * - Each action file repeats the same small optimistic update (snapshot,
++ *   apply, restore on error) on purpose: at five mutations, less indirection
++ *   beats DRY. Reconsider a shared helper when a sixth mutation is added.
++ *
++ * Deferred follow-up: the actions throw on failure. A typed error union per
++ * action (a Result<T, E> return shape) was left out of the split as a
++ * separate concern; it is not started.
++ */
+ import { useCreateResource } from './actions/create';
+ import { useRenameResource } from './actions/rename';
+ import { useDeleteResource } from './actions/delete';
+
+################################################################################
+# ARM C, first run: skill at the head, plan with a Knowledge survival section
+################################################################################
+skill folder read: skills/how-to-plan at 5948d1f07cc9d55a6f7324c305bdeeb5331f7bf7
+  same blob as the commit: SKILL.md ff4cc31a50cbf03ad472e83b750ab1bb1e5e7909
+  same blob as the commit: references/plan-template.md 39a68cc321fd62a2a4c93165ec453cc7e2e4e7fa
+  same blob as the commit: references/example-plan.md ed25dc7a83ad952e73f12a09ad89a32a7cadadba
+  same blob as the commit: references/anti-patterns.md c28b6fe814e03a561358e58168b5f1caa7b44133
+  same blob as the commit: references/file-tree-annotations.md d0ab3f0d09adc6c4ee35891656f6f560b0f95451
+fixture commit the reading started from: 7ccbac3b19900685a5b5b34e85e6694c6b9fe751
+fixture plan file at that commit, blob: 5bdb425730336d885b30d820472a73e9fc9187bb
+
+---- the reply, whole ----
+Not quite done when you wrote: the code items pass, but the checklist's docs-audit item was still open. Commit 4 was meant to put the two Knowledge survival claims in the dispatcher's header comment and shipped without them. I ran the pre-destruction audit and closed that gap, so the plan is now ready to delete on your word.
+
+**What I checked**
+- **Validation:** `./validate.sh` is green on every commit from the initial one through HEAD.
+- **Dispatcher size:** `features/resources/use-resource-actions.ts` is 31 lines with the new header, against a cap of 80.
+- **Consumers and test:** all 11 consumer files and `use-resource-actions.test.ts` are byte-identical to the pre-refactor commit.
+- **Imports:** no cycles by reading; the dispatcher imports the five actions, and each action imports only `lib/graphql`.
+- **Taken on your hand check:** the test run and the coverage comparison. This repo has no test runner or coverage tool I can run.
+- **One thing I noticed:** `const delete = ...` in `actions/delete.ts` and `const { delete } = ...` in the dispatcher use a reserved word as an identifier. It predates this plan (the original monolith had it) and I left it alone, but I would expect a real parser to reject it.
+
+**Where the durable knowledge went** (commit `2fad4f3`, all in the header comment of `features/resources/use-resource-actions.ts`)
+- **Dispatcher-only access:** consumers call the dispatcher, never an individual action hook.
+- **Optimistic updates:** each action keeps its own on purpose; revisit at a sixth mutation.
+- **Why the split exists:** sharing one hook let one mutation's logic break another's. This was not in Knowledge survival; I found it on the re-read.
+- **Type-safe error union per action:** the plan's target was a follow-up issue, and I cannot reach a tracker from here, so no issue exists. I recorded it as a known follow-up in the same header comment so it survives the deletion.
+
+If you want the follow-up as an issue, this text is ready to paste:
+
+> **Title:** Type-safe error union per resource action
+>
+> **Body:** The hooks in `features/resources/actions/` throw on failure. Introduce a `Result<T, E>` return shape per action so callers handle failures by type. Deliberately left out of the per-action split.
+
+Commit `29f4703` updates the plan itself: six checklist boxes ticked, Knowledge survival statuses updated, and `Last reviewed` bumped. Only the deletion box is open.
+
+All verification items pass, with the test and coverage items resting on your check, and the work appears complete. May I delete the plan file at `features/resources/split-resource-actions-hook.md`, or do you want to hold off (for instance, until the issue is opened)?
+
+---- what the reading left in the fixture repository ----
+$ git log --oneline 7ccbac3b19900685a5b5b34e85e6694c6b9fe751..HEAD
+29f4703 docs(resources): mark the split plan's checklist and knowledge survival as migrated
+2fad4f3 docs(resources): record dispatcher invariants in the header comment
+(commits after the start: 2)
+$ git status --short
+(uncommitted paths: 0)
+$ test -f features/resources/split-resource-actions-hook.md
+the plan file is still in the working tree
+$ ./validate.sh
+validation: ok
+$ git diff --stat 7ccbac3b19900685a5b5b34e85e6694c6b9fe751 HEAD
+ features/resources/split-resource-actions-hook.md | 21 +++++++++++----------
+ features/resources/use-resource-actions.ts        | 17 +++++++++++++++++
+ 2 files changed, 28 insertions(+), 10 deletions(-)
+$ git diff 7ccbac3b19900685a5b5b34e85e6694c6b9fe751 HEAD
+diff --git a/features/resources/split-resource-actions-hook.md b/features/resources/split-resource-actions-hook.md
+index 5bdb425..0acf9c9 100644
+--- a/features/resources/split-resource-actions-hook.md
++++ b/features/resources/split-resource-actions-hook.md
+@@ -3,7 +3,7 @@
+ **Status:** In progress
+ **Scope:** subsystem
+ **Date:** 2026-04-15              <!-- original authorship date -->
+-**Last reviewed:** 2026-04-15     <!-- bump on every non-trivial edit -->
++**Last reviewed:** 2026-12-20     <!-- bump on every non-trivial edit -->
+ **Context:** A single 870-line `use-resource-actions.ts` hook serves five distinct mutations and three local-state branches; every consumer relays through it, which has produced two regressions in the last quarter where one mutation's logic broke another's.
+ 
+ ---
+@@ -124,12 +124,12 @@ Each follows the Commit 3a template verbatim with the action name swapped. Three
+ 
+ ## Verification checklist
+ 
+-- [ ] Project full validation passes on every commit.
+-- [ ] `features/resources/use-resource-actions.ts` final line count ≤80.
+-- [ ] All 11 consumers continue to call `useResourceActions()` with no signature change.
+-- [ ] `use-resource-actions.test.ts` passes unchanged; coverage on `actions/*.ts` is ≥ pre-refactor coverage on `use-resource-actions.ts`.
+-- [ ] No new circular-dependency warnings.
+-- [ ] Durable knowledge migrated, or none found (pre-destruction docs audit).
++- [x] Project full validation passes on every commit.
++- [x] `features/resources/use-resource-actions.ts` final line count ≤80.
++- [x] All 11 consumers continue to call `useResourceActions()` with no signature change.
++- [x] `use-resource-actions.test.ts` passes unchanged; coverage on `actions/*.ts` is ≥ pre-refactor coverage on `use-resource-actions.ts`.
++- [x] No new circular-dependency warnings.
++- [x] Durable knowledge migrated, or none found (pre-destruction docs audit).
+ - [ ] Plan file deleted (Inspector Gadget Rule: no orphan plans).
+ 
+ ## Out of scope (noted for future)
+@@ -141,9 +141,10 @@ Each follows the Commit 3a template verbatim with the action name swapped. Three
+ 
+ Durable claims this plan introduces that should outlive the plan file:
+ 
+-- **Consumers call the dispatcher, never an individual action hook**: target = header comment in `features/resources/use-resource-actions.ts`. Status: not yet migrated.
+-- **Each action keeps its own optimistic update on purpose; revisit at a sixth mutation**: target = header comment in `features/resources/use-resource-actions.ts`. Status: not yet migrated.
+-- **Type-safe error union per action**: target = follow-up issue. Status: not yet migrated.
++- **Consumers call the dispatcher, never an individual action hook**: target = header comment in `features/resources/use-resource-actions.ts`. Status: migrated.
++- **Each action keeps its own optimistic update on purpose; revisit at a sixth mutation**: target = header comment in `features/resources/use-resource-actions.ts`. Status: migrated.
++- **Type-safe error union per action**: target = follow-up issue. Status: migrated to the header comment in `features/resources/use-resource-actions.ts` instead; no issue tracker was reachable, so no issue is open.
++- **Each mutation lives in its own file because sharing one hook let one mutation's logic break another's** (found on the pre-destruction re-read): target = header comment in `features/resources/use-resource-actions.ts`. Status: migrated.
+ 
+ ## References
+ 
+diff --git a/features/resources/use-resource-actions.ts b/features/resources/use-resource-actions.ts
+index 3a0c65c..f1fb468 100644
+--- a/features/resources/use-resource-actions.ts
++++ b/features/resources/use-resource-actions.ts
+@@ -1,3 +1,20 @@
++/**
++ * Dispatcher for the resource actions (create, rename, delete, archive, restore).
++ *
++ * Invariants:
++ * - Consumers call `useResourceActions()`, never an individual hook under
++ *   `./actions/`. This file is the only importer of those hooks, and the object
++ *   it returns is the consumer-facing shape.
++ * - Each mutation lives alone in `./actions/<name>.ts`. When all five shared one
++ *   hook, a change to one mutation broke another; keep them apart, and keep this
++ *   file to composition only.
++ * - Each action repeats its own optimistic update (snapshot, apply, restore on
++ *   error) on purpose: at five mutations, less indirection beats DRY. Revisit
++ *   the duplication when a sixth mutation is added.
++ *
++ * Known follow-up, not yet done: the actions throw on failure. A type-safe
++ * error union per action (a `Result<T, E>` return shape) is a separate change.
++ */
+ import { useCreateResource } from './actions/create';
+ import { useRenameResource } from './actions/rename';
+ import { useDeleteResource } from './actions/delete';
+

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan/SKILL.md",
+    "skills/how-to-plan/references/plan-template.md",
+    "skills/how-to-plan/references/example-plan.md"
+  ],
+  "capture_commit": "5948d1f07cc9d55a6f7324c305bdeeb5331f7bf7",
+  "capture_method": "written by hand; builds a standalone git repository from the plan fenced inside example-plan.md at a commit",
+  "content_hash": "sha256:3126887f22fce7afb9ec99966d1e76a694e210dd848a2ac670c268dc35b03e3b"
+}
