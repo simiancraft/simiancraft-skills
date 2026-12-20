@@ -46,7 +46,7 @@ import {
   worktreeFor,
 } from './lane.ts';
 import { confirmWorkerClose, fixIssue, placeWork, redriveIssue, retireLane } from './pipeline.ts';
-import { resumeStranded } from './resume.ts';
+import { resumeStranded, strandedVerdict } from './resume.ts';
 import {
   codedComment,
   coderMakers,
@@ -2735,6 +2735,43 @@ describe("the prover's answer is believed only on the head it was given", () => 
       expect(elsewhere.reason).toContain('pushes nothing');
     });
   }
+
+  it('does not leave a proof it refused for its record where the resume of a dead lane would believe it', async () => {
+    const dir = lane(774);
+    const branch = 'fix/owed-774';
+    const sha = code(dir, branch);
+    // The announcement says the coder gated this head, so with no ciCommand the resume owes no
+    // record; a more-evidence turn is handed no gated commit, so it owes one.
+    const io = new FakeTracker(BOT, [fakeIssue(774)]);
+    io.comment(
+      774,
+      BOT,
+      codedComment('run-1', { branch, sha, gated: sha, touches: ['code'] }, 'the hand-off'),
+    );
+    const turn = (gateRun: unknown, gated: string, brief: ProveBrief) => {
+      const answer = { issue: 774, verdict: 'proved', reason: 'proved', pr: 774, sha, gateRun };
+      const ctx = context(io, answerFile('owed-774', answer));
+      return runProve(ctx, issue(774), dir, { branch, gated }, brief).then((result) => ({
+        result,
+        stranded: strandedVerdict(ctx, 774, dir),
+      }));
+    };
+    const more: ProveBrief = { kind: 'more-evidence', text: 'more' };
+
+    const refused = await turn(undefined, '', more);
+    expect(refused.result.verdict).toBe('failed');
+    expect(refused.result.reason).toContain('gateRun is absent');
+    expect(refused.stranded).toBeNull();
+
+    // A believed proof stays for the resume: one with the record it owed, and a gated hand-off's.
+    const fixed = { issue: 774, verdict: 'fixed', pr: 774 };
+    const recorded = await turn({ command: PROJECT.checkCommand, sha, exitCode: 0 }, '', more);
+    expect(recorded.result.verdict).toBe('proved');
+    expect(recorded.stranded).toMatchObject(fixed);
+    const gated = await turn(undefined, sha, { kind: 'handoff', text: 'h' });
+    expect(gated.result.verdict).toBe('proved');
+    expect(gated.stranded).toMatchObject(fixed);
+  });
 
   it('asks no record of an answer that is not proved', async () => {
     const dir = lane(773);

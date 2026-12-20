@@ -285,7 +285,13 @@ export async function runProve(
     // The same head and gated commit the prompt's gate was rendered from, so the record owed is
     // the one the prover was asked for.
     const fault = gateRunFault(ctx.project, head, coded.gated, result.gateRun);
-    if (fault) return fail(issue.number, `${fault}; log ends: ${logTail(logPath)}`);
+    if (fault) {
+      // The resume of a dead lane reads this file too, and takes the gated commit from the issue's
+      // announcement, which this turn may not have been given: a proof refused here does not stay
+      // on disk to be believed there.
+      rmSync(join(cwd, PROOF_FILE), { force: true });
+      return fail(issue.number, `${fault}; log ends: ${logTail(logPath)}`);
+    }
     result.branch = coded.branch;
   }
   if (

@@ -74,8 +74,10 @@ numeric exit code 0 (`gateRunFault`); an absent record, another command, another
 non-zero or non-numeric exit code are all `failed`, with the command named in the reason. With
 `ciCommand` unset at the head the coder gated, no command is owed and no record is asked for. The
 other verdicts owe no record. A resume reads a dead lane's `loop-proof.json` without running the
-seat, and applies the same check there (`strandedVerdict` in `fix-github-issue`), so an answer
-refused once is not believed on the next start. On a `proof-only` brief there is no pull request
+seat, and applies the same check there (`strandedVerdict` in `fix-github-issue`). The resume takes
+the gated commit from the issue's announcement, which a `more-evidence` or `reproof` turn is not
+given, so `runProve` removes a `loop-proof.json` it refuses for its record: an answer refused once
+is not believed on the next start. On a `proof-only` brief there is no pull request
 and no branch to check; the brief carries `base`, the commit the lane held before the coder's turn,
 and `proved` is believed when it carries the proof to post, names that commit, and leaves the lane
 detached there with no tracked file changed (`movedFromBase`). The control file is
