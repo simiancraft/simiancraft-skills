@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "test",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/prove-github-issue/prompts/prove.md",
+    "test/source-shape.ts",
+    "test/no-real-gh.preload.ts",
+    "bunfig.toml"
+  ],
+  "capture_commit": "9f3149082eafdffd69861295e28ecf7377cfe75a",
+  "capture_method": "env -u CLAUDECODE bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'reproof brief' in a checkout at 9f3149082eafdffd69861295e28ecf7377cfe75a; bun 1.4.4",
+  "content_hash": "sha256:d2bf4dc6dbf7776e5397ad04fb1a0fbf3fcded830adbf459f4d774f17005a879"
+}

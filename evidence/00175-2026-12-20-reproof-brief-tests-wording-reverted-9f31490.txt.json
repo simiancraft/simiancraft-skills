@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "test",
+    "before"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/prove-github-issue/prompts/prove.md",
+    "test/source-shape.ts",
+    "test/no-real-gh.preload.ts",
+    "bunfig.toml"
+  ],
+  "capture_commit": "9f3149082eafdffd69861295e28ecf7377cfe75a",
+  "capture_method": "checkout at 9f3149082eafdffd69861295e28ecf7377cfe75a with skills/fix-github-issue/lib/pipeline.ts replaced by its blob at 8ba59d0b990626c7241b5a70a7ad7b04650a4893, then env -u CLAUDECODE bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'reproof brief'; local checkout paths in stack traces rewritten to <checkout>; bun 1.4.4",
+  "content_hash": "sha256:07c40fa47eb9296f6fcdd7bcd71beee1756d79f2797af0fb9cd385c94a3a5a30"
+}

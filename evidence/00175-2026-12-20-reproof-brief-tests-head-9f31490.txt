@@ -1,0 +1,18 @@
+$ git rev-parse HEAD
+9f3149082eafdffd69861295e28ecf7377cfe75a
+$ git status --porcelain -- skills test
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'reproof brief'
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+(pass) runtime moves and settlement > a reproof brief tells the prover what its template does: change no code > when the base moved into what the proof covers [1.79ms]
+(pass) runtime moves and settlement > a reproof brief tells the prover what its template does: change no code > when a pull request nobody objected to is resumed [1.12ms]
+(pass) runtime moves and settlement > a reproof brief tells the prover what its template does: change no code > when a pull request nobody objected to is cleared to land [0.42ms]
+(pass) runtime moves and settlement > a reproof brief tells the prover what its template does: change no code > and names a verdict that template offers [0.07ms]
+
+ 4 pass
+ 132 filtered out
+ 0 fail
+ 18 expect() calls
+Ran 4 tests across 1 file. [20.00ms]
+exit code: 0

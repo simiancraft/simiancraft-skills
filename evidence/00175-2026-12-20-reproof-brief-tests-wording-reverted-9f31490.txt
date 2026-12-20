@@ -1,0 +1,85 @@
+$ git rev-parse HEAD
+9f3149082eafdffd69861295e28ecf7377cfe75a
+$ git show 8ba59d0b990626c7241b5a70a7ad7b04650a4893:skills/fix-github-issue/lib/pipeline.ts > skills/fix-github-issue/lib/pipeline.ts
+$ git status --porcelain -- skills test
+ M skills/fix-github-issue/lib/pipeline.ts
+$ git diff
+diff --git a/skills/fix-github-issue/lib/pipeline.ts b/skills/fix-github-issue/lib/pipeline.ts
+index 3b7cb5f..b19dede 100644
+--- a/skills/fix-github-issue/lib/pipeline.ts
++++ b/skills/fix-github-issue/lib/pipeline.ts
+@@ -2418,7 +2418,7 @@ export async function reviewAndLand(
+             'The base branch moved into the paths this proof covers after it was captured, so the receipts describe a tree that no longer exists.',
+           confidence: 'freshness',
+           blocking: [
+-            `The branch has been caught up with ${ctx.project.baseBranch}. These incoming files are inside the import closure of your change, or invalidate everything: ${current.overlap.join(', ') || 'the merge altered your own change'}. Re-run the checks on the current head, confirm the fix still holds, reacquire every receipt whose covered paths they reach, and update the proof. Change no code: if the head needs a change, answer \`unprovable\` and say what failed, so the work goes back to a coder.`,
++            `The branch has been caught up with ${ctx.project.baseBranch}. These incoming files are inside the import closure of your change, or invalidate everything: ${current.overlap.join(', ') || 'the merge altered your own change'}. Re-run the checks on the current head, confirm the fix still holds, reacquire every receipt whose covered paths they reach, and update the proof. Change code only if the base's movement requires it.`,
+           ],
+         },
+         true,
+@@ -2996,7 +2996,7 @@ export async function redriveIssue(
+               : 'This pull request lost its driver before it was reviewed. Nobody has objected to the change; its proof has to be current before a review can start.',
+             confidence: 'resume',
+             blocking: [
+-              `The branch has been caught up with ${ctx.project.baseBranch}. Re-run the checks on the current head, confirm the fix still holds, reacquire any receipt that no longer describes this head, and update the proof. Change no code: if the head needs a change, answer \`unprovable\` and say what failed, so the work goes back to a coder.`,
++              `The branch has been caught up with ${ctx.project.baseBranch}. Re-run the checks on the current head, confirm the fix still holds, reacquire any receipt that no longer describes this head, and update the proof. Change code only if something fails.`,
+             ],
+           }
+         : {
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'reproof brief'
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+780 |     type Brief = { confidence: string; blocking: string[] };
+781 |     const changesNoCode = (brief: Brief) => {
+782 |       expect(brief.blocking).toHaveLength(1);
+783 |       const text = brief.blocking[0] ?? '';
+784 |       expect(text).toContain('Re-run the checks on the current head, confirm the fix still holds');
+785 |       expect(text).toContain(
+                         ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "Change no code: if the head needs a change, answer `unprovable` and say what failed, so the work goes back to a coder."
+Received: "The branch has been caught up with main. These incoming files are inside the import closure of your change, or invalidate everything: src/x.ts. Re-run the checks on the current head, confirm the fix still holds, reacquire every receipt whose covered paths they reach, and update the proof. Change code only if the base's movement requires it."
+
+      at changesNoCode (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:785:20)
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:829:7)
+(fail) runtime moves and settlement > a reproof brief tells the prover what its template does: change no code > when the base moved into what the proof covers [1.95ms]
+780 |     type Brief = { confidence: string; blocking: string[] };
+781 |     const changesNoCode = (brief: Brief) => {
+782 |       expect(brief.blocking).toHaveLength(1);
+783 |       const text = brief.blocking[0] ?? '';
+784 |       expect(text).toContain('Re-run the checks on the current head, confirm the fix still holds');
+785 |       expect(text).toContain(
+                         ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "Change no code: if the head needs a change, answer `unprovable` and say what failed, so the work goes back to a coder."
+Received: "The branch has been caught up with main. Re-run the checks on the current head, confirm the fix still holds, reacquire any receipt that no longer describes this head, and update the proof. Change code only if something fails."
+
+      at changesNoCode (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:785:20)
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:870:9)
+(fail) runtime moves and settlement > a reproof brief tells the prover what its template does: change no code > when a pull request nobody objected to is resumed [1.13ms]
+780 |     type Brief = { confidence: string; blocking: string[] };
+781 |     const changesNoCode = (brief: Brief) => {
+782 |       expect(brief.blocking).toHaveLength(1);
+783 |       const text = brief.blocking[0] ?? '';
+784 |       expect(text).toContain('Re-run the checks on the current head, confirm the fix still holds');
+785 |       expect(text).toContain(
+                         ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "Change no code: if the head needs a change, answer `unprovable` and say what failed, so the work goes back to a coder."
+Received: "The branch has been caught up with main. Re-run the checks on the current head, confirm the fix still holds, reacquire any receipt that no longer describes this head, and update the proof. Change code only if something fails."
+
+      at changesNoCode (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:785:20)
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:870:9)
+(fail) runtime moves and settlement > a reproof brief tells the prover what its template does: change no code > when a pull request nobody objected to is cleared to land [0.59ms]
+(pass) runtime moves and settlement > a reproof brief tells the prover what its template does: change no code > and names a verdict that template offers [0.08ms]
+
+ 1 pass
+ 132 filtered out
+ 3 fail
+ 15 expect() calls
+Ran 4 tests across 1 file. [21.00ms]
+exit code: 1

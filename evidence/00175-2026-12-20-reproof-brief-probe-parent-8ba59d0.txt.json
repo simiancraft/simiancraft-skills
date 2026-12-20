@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "code",
+    "before"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/prove-github-issue/prompts/prove.md",
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/control-files.ts",
+    "burn-down-github-issues.config.ts"
+  ],
+  "capture_commit": "8ba59d0b990626c7241b5a70a7ad7b04650a4893",
+  "capture_method": "bun 00175-2026-12-20-reproof-brief-probe.ts <checkout> with the checkout at 8ba59d0b990626c7241b5a70a7ad7b04650a4893 (exit 1); script sha256:1ed48860024736f7e17ffa41ac51a255038040a8fa2e9a7a4c1d707b99f289c1",
+  "content_hash": "sha256:28de672422bc02d5df66cd7750b0cde4bb000e2cb02135249e2904cdef7783b7"
+}

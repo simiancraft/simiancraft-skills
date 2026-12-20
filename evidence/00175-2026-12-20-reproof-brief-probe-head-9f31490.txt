@@ -1,0 +1,107 @@
+checkout HEAD   9f3149082eafdffd69861295e28ecf7377cfe75a
+blob            3b7cb5ff20ed6b3cb217d940203370031bcc055c  skills/fix-github-issue/lib/pipeline.ts
+blob            af87dad3137733ab910dd33035c9ed96efdd6564  skills/prove-github-issue/lib/prove.ts
+blob            27fa97bd15ec1615c7f26367406f2301437590c0  skills/prove-github-issue/prompts/prove.md
+worktree clean  yes
+
+================ PART 1: what the prover is handed ================
+
+---- base moved into what the proof covers (reviewAndLand, land returned a reproof)
+prompt: 7059 characters, unfilled {{placeholders}}: 0
+template tells the prover "You did not write this change, and you do not change it":  yes
+template tells the prover "You push nothing to" its branch:                          yes
+verdict file in the prompt offers `unprovable`:                                     yes
+brief tells the prover it may change code (/change code only/i):                     no
+brief tells the prover to change no code:                                            yes
+brief names the verdict `unprovable`:                                               yes
+=> the brief and the template AGREE
+
+The section as rendered:
+
+    | ## Your brief
+    | 
+    | Nobody rejected this work. The base moved beneath its proof, and the branch has been caught up for you. Confirm the change still holds on this head, reacquire the receipts the movement reached, update the proof on the same pull request, and mark it ready again.
+    | 
+    | {
+    |   "pr": 7,
+    |   "decision": "gather-more",
+    |   "adequacy": "The base branch moved into the paths this proof covers after it was captured, so the receipts describe a tree that no longer exists.",
+    |   "confidence": "freshness",
+    |   "blocking": [
+    |     "The branch has been caught up with main. These incoming files are inside the import closure of your change, or invalidate everything: src/x.ts. Re-run the checks on the current head, confirm the fix still holds, reacquire every receipt whose covered paths they reach, and update the proof. Change no code: if the head needs a change, answer `unprovable` and say what failed, so the work goes back to a coder."
+    |   ]
+    | }
+
+---- pull request lost its driver (redriveIssue, no objection, landing: false)
+prompt: 6970 characters, unfilled {{placeholders}}: 0
+template tells the prover "You did not write this change, and you do not change it":  yes
+template tells the prover "You push nothing to" its branch:                          yes
+verdict file in the prompt offers `unprovable`:                                     yes
+brief tells the prover it may change code (/change code only/i):                     no
+brief tells the prover to change no code:                                            yes
+brief names the verdict `unprovable`:                                               yes
+=> the brief and the template AGREE
+
+The section as rendered:
+
+    | ## Your brief
+    | 
+    | Nobody rejected this work. The base moved beneath its proof, and the branch has been caught up for you. Confirm the change still holds on this head, reacquire the receipts the movement reached, update the proof on the same pull request, and mark it ready again.
+    | 
+    | {
+    |   "pr": 7,
+    |   "decision": "gather-more",
+    |   "adequacy": "This pull request lost its driver before it was reviewed. Nobody has objected to the change; its proof has to be current before a review can start.",
+    |   "confidence": "resume",
+    |   "blocking": [
+    |     "The branch has been caught up with main. Re-run the checks on the current head, confirm the fix still holds, reacquire any receipt that no longer describes this head, and update the proof. Change no code: if the head needs a change, answer `unprovable` and say what failed, so the work goes back to a coder."
+    |   ]
+    | }
+
+---- pull request cleared to land (redriveIssue, no objection, landing: true)
+prompt: 7041 characters, unfilled {{placeholders}}: 0
+template tells the prover "You did not write this change, and you do not change it":  yes
+template tells the prover "You push nothing to" its branch:                          yes
+verdict file in the prompt offers `unprovable`:                                     yes
+brief tells the prover it may change code (/change code only/i):                     no
+brief tells the prover to change no code:                                            yes
+brief names the verdict `unprovable`:                                               yes
+=> the brief and the template AGREE
+
+The section as rendered:
+
+    | ## Your brief
+    | 
+    | Nobody rejected this work. The base moved beneath its proof, and the branch has been caught up for you. Confirm the change still holds on this head, reacquire the receipts the movement reached, update the proof on the same pull request, and mark it ready again.
+    | 
+    | {
+    |   "pr": 7,
+    |   "decision": "gather-more",
+    |   "adequacy": "This pull request was reviewed and approved, then parked by the merge boundary, and a person has cleared it to land. Nobody has objected to the change; its proof has to be current before it is reviewed again and lands.",
+    |   "confidence": "resume",
+    |   "blocking": [
+    |     "The branch has been caught up with main. Re-run the checks on the current head, confirm the fix still holds, reacquire any receipt that no longer describes this head, and update the proof. Change no code: if the head needs a change, answer `unprovable` and say what failed, so the work goes back to a coder."
+    |   ]
+    | }
+
+================ PART 2: a prover that answers `unprovable` ================
+
+---- attempts already spent: 0 of 3
+prover turns: 1; coder turns that followed: 1
+coder brief: {"kind":"unproved","branch":"fix/a-fixture-branch-1","text":"FIXTURE BRIEF: src/x.ts renamed parse() to parseLine(); the change still calls parse()."}
+announced: announce #1 not proved at aaaaaaaaaaaa
+reviewAndLand settled as: {"outcome":"failure-counted","reason":"while reacquiring stale proof: the probe stops at the coder turn"}
+
+---- attempts already spent: 2 of 3
+prover turns: 1; coder turns that followed: 0
+reviewAndLand settled as: {"outcome":"failure-counted","reason":"while reacquiring stale proof: the change could not be proved: FIXTURE BRIEF: src/x.ts renamed parse() to parseLine(); the change still calls parse()."}
+
+================ PART 3: a prover that commits and answers `proved` ================
+
+lane head given to the prover: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+lane head after its turn:      cccccccccccccccccccccccccccccccccccccccc
+runProve returned: {"issue":1,"verdict":"failed","reason":"proved cccccccccccc on a lane now at cccccccccccc, but it was given aaaaaaaaaaaa, and pushes nothing; log ends: (a probe keeps no agent log)"}
+coder turns that followed: 0
+reviewAndLand settled as: {"outcome":"failure-counted","reason":"while reacquiring stale proof: proved cccccccccccc on a lane now at cccccccccccc, but it was given aaaaaaaaaaaa, and pushes nothing; log ends: (a probe keeps no agent log)"}
+
+briefs in part 1 that tell the prover it may change code: 0 of 3

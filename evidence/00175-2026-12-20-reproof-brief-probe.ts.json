@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "code",
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/prove-github-issue/prompts/prove.md",
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/control-files.ts",
+    "burn-down-github-issues.config.ts"
+  ],
+  "capture_commit": "9f3149082eafdffd69861295e28ecf7377cfe75a",
+  "capture_method": "written by hand for this proof; run as: bun 00175-2026-12-20-reproof-brief-probe.ts <checkout>",
+  "content_hash": "sha256:1ed48860024736f7e17ffa41ac51a255038040a8fa2e9a7a4c1d707b99f289c1"
+}

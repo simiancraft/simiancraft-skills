@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "code",
+    "docs",
+    "before",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/",
+    "agents/",
+    "README.md",
+    "CONTRIBUTING.md"
+  ],
+  "capture_commit": "9f3149082eafdffd69861295e28ecf7377cfe75a",
+  "capture_method": "git grep -n -i -E 'chang(e|es|ed|ing) (no |the |any |its |your )?code' <rev> -- skills agents README.md CONTRIBUTING.md at 8ba59d0b990626c7241b5a70a7ad7b04650a4893 and at 9f3149082eafdffd69861295e28ecf7377cfe75a; each match trimmed to the 150 characters around it",
+  "content_hash": "sha256:aa2e3c0b8291e2e8ea75d97094a5317f0e07d17bfb4f7147a51b9669d848cc8a"
+}
