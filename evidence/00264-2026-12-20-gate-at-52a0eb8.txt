@@ -1,0 +1,31 @@
+Receipt: the command the pipeline decides with, run locally at the head.
+Command, from a checkout of simiancraft/simiancraft-skills after bun install --frozen-lockfile:
+  bun run gate
+Exit code of this run: 0. Colour codes are stripped. The checkout held two untracked JSON files that are not part of
+the commit; Biome's count of 281 files includes them.
+
+commit 52a0eb822ce4732b02a4848332bbabfdc73de9ba; bun 1.4.4
+started 2026-12-20T15:03:42Z
+$ biome ci --error-on-warnings . && tsc --noEmit -p . && bun test
+Checked 281 files in 45ms. No fixes applied.
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+late CI: result=nothing names the checks this landing must pass: the config lists no requiredChecks and main requires no status checks (a repository that runs no checks says so with checks: 'none'), elapsed=0
+
+skills/burn-down-github-issues/lib/world-sweep.test.ts:
+world sweep: 43405 cases, 255 disabled events, stale Merging entries: 
+reconcile: 1117 world pairs
+
+skills/fix-github-issue/lib/pool.test.ts:
+
+refill threw: tracker unreachable
+
+refill threw: tracker unreachable
+
+ 1054 pass
+ 0 fail
+ 49539 expect() calls
+Ran 1054 tests across 53 files. [38.81s]
+exit code: 0
+2026-12-20T15:04:21Z
