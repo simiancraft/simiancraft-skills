@@ -12,6 +12,9 @@
  *
  * Usage: bun analyze.ts <hierarchy.json> <label> [density]
  * Emits a JSON report on stdout.
+ *
+ * Usage: bun analyze.ts --stats <hierarchy.json>
+ * Emits "<textNodes> <fingerprint>" for the sweep's capture checks.
  */
 
 /**
@@ -39,6 +42,7 @@ const SEVERE_TARGET_DP = 32;
  */
 export const MIN_TEXT_NODES = 8;
 
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -194,7 +198,7 @@ export function analyze(root: RawNode, label: string, density = DEFAULT_DENSITY)
       n,
       descendantSpeaks
         ? 'Clickable has no contentDescription; a descendant supplies text, so announcement depends on label merging'
-        : 'Clickable has no contentDescription, text, or hint; announced as an unnamed control',
+        : 'Clickable has no contentDescription or text; announced as an unnamed control',
     );
   }
 
@@ -280,12 +284,47 @@ export function analyze(root: RawNode, label: string, density = DEFAULT_DENSITY)
   };
 }
 
+/** What the sweep needs to accept or retry a capture before analyzing it. */
+export interface CaptureStats {
+  /**
+   * Nodes anywhere in the tree with text or an accessibility name, system UI
+   * included. Below MIN_TEXT_NODES the sweep treats the dump as mid-mount.
+   */
+  textNodes: number;
+  /**
+   * A digest of the app's own nodes (class, text, and name, in tree order),
+   * leaving out system UI such as the clock. Two routes with the same digest
+   * show the same screen, so a deep link that did not navigate is caught
+   * rather than auditing the previous screen under the new route's name.
+   */
+  fingerprint: string;
+}
+
+export function captureStats(root: RawNode): CaptureStats {
+  const all = flatten(root);
+  const textNodes = all.filter((n) => n.text || n.desc).length;
+  const app = all.filter((n) => !SYSTEM_NOISE.test(`${n.text} ${n.desc}`));
+  const digest = createHash('sha1');
+  for (const n of app) digest.update(`${n.cls}\u0000${n.text}\u0000${n.desc}\n`);
+  return { textNodes, fingerprint: digest.digest('hex') };
+}
+
 // `import.meta.main` is not portable across runtimes; comparing the resolved
 // entry path is.
 const invokedDirectly =
   process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
 
-if (invokedDirectly) {
+if (invokedDirectly && process.argv[2] === '--stats') {
+  // One line, "<textNodes> <fingerprint>", for sweep.sh to read with `read`.
+  const file = process.argv[3];
+  try {
+    const stats = captureStats(JSON.parse(readFileSync(file ?? '', 'utf8')) as RawNode);
+    console.log(`${stats.textNodes} ${stats.fingerprint}`);
+  } catch {
+    // A missing or unparseable capture counts as empty, so the caller retries it.
+    console.log('0 none');
+  }
+} else if (invokedDirectly) {
   const [file, label, density] = process.argv.slice(2);
   if (!file || !label) {
     console.error('usage: analyze.ts <hierarchy.json> <label> [density]');
