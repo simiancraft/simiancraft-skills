@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "structure"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/apk.md",
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/prerequisites.md"
+  ],
+  "capture_commit": "bc2be2610cb60fba2875b0d9e1ca56d5e5ca4653",
+  "capture_method": "python3 00271-2026-12-20-text-map-03.py d1fe057b2131f51683a3dd6a4f2cb4bc28257b3c bc2be2610cb60fba2875b0d9e1ca56d5e5ca4653 ef623210c34c938c265dd0948c3fdeaeabb11a96",
+  "content_hash": "sha256:501f900bbbea7665c2544870aac4ce8804cbefedbdec39dd721b456cd0165e95"
+}

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/apk.md",
+    "skills/android-emulator-harness/references/prerequisites.md"
+  ],
+  "capture_commit": "bc2be2610cb60fba2875b0d9e1ca56d5e5ca4653",
+  "capture_method": "script; third version of 00271-2026-12-20-gradle-path.sh",
+  "content_hash": "sha256:08f357258cb6817f473aa30ec2894fd65019e46d278ff25e79aaf534701352aa"
+}

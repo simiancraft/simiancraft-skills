@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "sources",
+    "cli"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/apk.md"
+  ],
+  "capture_commit": "bc2be2610cb60fba2875b0d9e1ca56d5e5ca4653",
+  "capture_method": "bash 00271-2026-12-20-source-check-03.sh bc2be2610cb60fba2875b0d9e1ca56d5e5ca4653; pages fetched and eas-cli 28.5.0 help printed at run time",
+  "content_hash": "sha256:9c6dee7cd5f0573835e13b02db36bf881d931267f81c59fa72ac8b53aed139ab"
+}

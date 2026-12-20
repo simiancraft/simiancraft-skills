@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/apk.md",
+    "skills/android-emulator-harness/references/prerequisites.md"
+  ],
+  "capture_commit": "bc2be2610cb60fba2875b0d9e1ca56d5e5ca4653",
+  "capture_method": "script; third version of 00271-2026-12-20-apk-walk.sh",
+  "content_hash": "sha256:f07e273cb07aa6e8f2dc74cd70fda9f2a8d12b39e411dec106c2eaddab77aa66"
+}

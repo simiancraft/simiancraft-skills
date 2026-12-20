@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/apk.md"
+  ],
+  "capture_commit": "bc2be2610cb60fba2875b0d9e1ca56d5e5ca4653",
+  "capture_method": "script; third version of 00271-2026-12-20-source-check.sh",
+  "content_hash": "sha256:5c6946ff44b9dc3b6edbbe7f50b242f370161571c06ff77b11855566fd3b0ca2"
+}

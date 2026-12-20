@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/apk.md",
+    "skills/android-emulator-harness/SKILL.md"
+  ],
+  "capture_commit": "bc2be2610cb60fba2875b0d9e1ca56d5e5ca4653",
+  "capture_method": "script; reads three commits with git show, git diff, and git log; third version of 00271-2026-12-20-text-map.py",
+  "content_hash": "sha256:861c8f896e06524774293f9d987c527e41252e2f4de5f7e4a0d2e4c1c07f05fb"
+}

@@ -1,0 +1,222 @@
+#!/usr/bin/env bash
+# Check what skills/android-emulator-harness/references/apk.md says about Gradle, EAS, adb, aapt2,
+# the Monkey, and permissions against the primary sources the file names in its `sources:` list:
+# the cited documentation pages (fetched when this runs), the eas-cli command help, and the
+# installed adb and aapt2 help.
+#
+# Usage (inside a clone of the repository; needs network access, curl, python3, bunx, and an
+# Android SDK at $ANDROID_HOME or ~/Android/Sdk):
+#   bash 00271-2026-12-20-source-check-03.sh <commit>
+# Reads only. It downloads the pages into a temporary directory, which it removes. It runs no EAS
+# command that talks to an account, and it starts no emulator.
+# Third version, for the revised text: the eas-cli package source is no longer read (the text no
+# longer cites it). Part E2 prints the four help texts whole, part E3 sets every sentence of the
+# EAS text beside the help line or the page sentence it rests on, and part E5 lists what in the
+# EAS text neither backs. A1 quotes adb help for -d.
+set -u
+SHA="$1"
+DOC=skills/android-emulator-harness/references/apk.md
+EAS_VERSION=28.5.0
+T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+
+say()  { printf '\n\n######## %s\n' "$*"; }
+note() { printf '%s\n' "$*"; }
+says() { # says <pattern>: the lines of apk.md at the commit that match, with their line numbers
+  git show "$SHA:$DOC" | grep -n -E -- "$1" | cut -c1-240 | sed 's/^/  apk.md:/'
+}
+page() { # page <url>: fetch, print the status, leave plain text in $T/page.txt
+  local code try
+  : > "$T/page.html"
+  for try in 1 2 3 4; do
+    code=$(curl -sL -A 'Mozilla/5.0 (X11; Linux x86_64) docs-check' --max-time 60 -o "$T/page.html" -w '%{http_code}' "$1")
+    [ "$code" = 200 ] && break; sleep 10
+  done
+  printf 'GET %s -> HTTP %s (try %s, %s)\n' "$1" "$code" "$try" "$(date -u +%FT%TZ)"
+  python3 -I - "$T/page.html" > "$T/page.txt" <<'PY'
+import html, re, sys
+t = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+t = re.sub(r'(?is)<(script|style|noscript)\b.*?</\1>', ' ', t)
+t = re.sub(r'(?i)<(br|/p|/li|/tr|/h[1-6]|/div|/td|/th|/pre|/dd|/dt)\b[^>]*>', '\n', t)
+t = html.unescape(re.sub(r'<[^>]+>', '', t))
+t = re.sub(r'[ \t\r\f\v]+', ' ', t)
+sys.stdout.write(re.sub(r'\n\s*\n+', '\n', t))
+PY
+}
+quote() { # quote <pattern> [max matches] [lines after]: matching lines of the fetched page
+  if grep -q -i -E -- "$1" "$T/page.txt"; then grep -m"${2:-1}" -A"${3:-0}" -i -E -- "$1" "$T/page.txt" | cut -c1-330 | sed 's/^ */    > /'
+  else note '    (NOT FOUND ON THE PAGE)'; fi
+}
+src() { # src <file> <first> <last>: numbered lines of a file in the eas-cli package
+  sed -n "$2,$3p;$3q" "$T/eas/package/build/$1" | cut -c1-200 | awk -v n="$2" -v f="$1" '{ printf "    %s:%d: %s\n", f, n + NR - 1, $0 }'
+}
+help() { # help <command>: the lines of `eas <command> --help` that match a pattern
+  (cd "$T" && bunx "eas-cli@$EAS_VERSION" "$1" --help 2>/dev/null) | grep -E -- "$2" | cut -c1-200 | sed 's/^/    /'
+}
+
+fullhelp() { # fullhelp <command>: the whole of `eas <command> --help`, kept in $T/help-<command>.txt
+  (cd "$T" && bunx "eas-cli@$EAS_VERSION" "$1" --help 2>/dev/null) > "$T/help-$1.txt"
+  sed 's/^/    | /' "$T/help-$1.txt"
+}
+inhelp() { # inhelp <command> <fixed string>: the help's lines that hold it, or a line saying it holds none
+  if grep -q -F -- "$2" "$T/help-$1.txt"; then grep -n -F -- "$2" "$T/help-$1.txt" | cut -c1-200 | sed "s/^/    help $1:/"
+  else note "    help $1: no line contains '$2'"; fi
+}
+lines() { # lines <first> <last>: those lines of apk.md at the commit
+  git show "$SHA:$DOC" | sed -n "$1,$2p" | awk -v n="$1" '{ printf "  apk.md:%d: %s\n", n + NR - 1, $0 }'
+}
+at() { git show "$SHA:$DOC" | grep -n -F -- "$1" | head -1 | cut -d: -f1; }
+
+note "commit under proof: $SHA; $(date -u +%FT%TZ)"
+
+say "G1  'Run Gradle from the Android project root, the directory that holds the gradlew wrapper'; assembleDebug; the output directory; the debug key"
+says 'Run Gradle from|assembleDebug. writes|already signed with the debug key'
+page https://developer.android.com/build/building-cmdline
+quote 'navigate to the root of your' 1 3
+quote 'This creates an APK named module_name-debug.apk' 1 4
+
+say "G2  'A release build must be signed with your own key before a device accepts it'"
+says 'must be signed with your own key|configures release signing'
+quote 'must be signed with a' 1 4
+
+say "G3  './gradlew installDebug builds and installs on the running emulator in one step'; 'Debug in the task name is the build variant'"
+says 'installDebug. builds and installs|is the build variant'
+quote 'Or to build the APK and immediately install' 1 5
+
+say "G4  'In an Expo or React Native project that is the android/ directory, not the repository root'"
+says 'In an Expo or React Native project'
+page https://docs.expo.dev/build-reference/android-builds/
+quote 'gradlew COMMAND in the android directory'
+page https://reactnative.dev/docs/signed-apk-android
+quote 'android/app/build\.gradle in your project folder'
+quote 'can be found under android/app/build/outputs'
+
+say "E1  'EAS builds an AAB for Android by default, and an AAB cannot be installed directly'; the four profile settings that produce an APK; eas build:run in the documentation"
+says 'EAS builds an AAB|developmentClient: true|android.gradleCommand. that assembles'
+page https://docs.expo.dev/build-reference/apk/
+quote 'The default file format used when building Android apps'
+quote '^ ?developmentClient to true'
+quote '^ ?distribution to internal'
+quote '^ ?android.buildType to apk'
+quote '^ ?android.gradleCommand to'
+quote 'run the eas build:run command at any time'
+quote 'The command also shows a list of available builds' 1 0
+quote 'installation is complete, it will appear on the home screen'
+quote 'Pass the --latest flag'
+
+say "E2  the four eas commands' help, whole (eas-cli $EAS_VERSION)"
+note "$ bunx eas-cli@$EAS_VERSION --version"
+(cd "$T" && bunx "eas-cli@$EAS_VERSION" --version 2>/dev/null) | sed 's/^/    /'
+for c in build:list build:view build:download build:run; do
+  note "\$ bunx eas-cli@$EAS_VERSION $c --help"
+  fullhelp "$c"
+done
+
+say "E3  the EAS text, statement by statement, against that help and Expo's page"
+A=$(at '### An EAS artifact'); B=$(at '## Know which build you have')
+note "the section as it stands at the commit (apk.md lines $A to $((B - 1))):"
+lines "$A" "$((B - 1))"
+note ""
+note "-- 'Find the build': eas build:list -p android --status finished --json --non-interactive; --git-commit-hash; --build-profile"
+inhelp build:list '-p, --platform'
+inhelp build:list 'errored|finished|canceled'
+inhelp build:list '--json  '
+inhelp build:list '--non-interactive  '
+inhelp build:list '--git-commit-hash=<value>'
+inhelp build:list '-e, --build-profile=<value>'
+note "-- 'Download only': --build-id; 'downloads the build's application archive'; --non-interactive; --json"
+inhelp build:download '--build-id=<value>'
+inhelp build:download 'the application archive is downloaded'
+inhelp build:download '--non-interactive  '
+inhelp build:download '--json  '
+inhelp build:download 'printed to stderr. Implies --non-interactive.'
+note "-- 'The help does not say where the file is written':"
+for w in 'path' 'director' 'saved' 'written' 'output' 'location' 'cache'; do inhelp build:download "$w"; done
+note "-- 'Download and install': -p android --latest, or --id <id>"
+inhelp build:run '-p, --platform'
+inhelp build:run '--latest  '
+inhelp build:run '--id=<value>'
+note "-- 'downloads the build and installs it on the Android Emulator'; 'it shows a list of the project's builds to select from' (Expo's page, quoted under E1)"
+note "-- 'No option names the Android device. --simulator takes an iOS simulator name or UDID, and nothing else in the list selects a target'"
+inhelp build:run '--simulator=<value>'
+note "    every flag build:run --help lists:"
+grep -o -E -- '^ +(-[a-z], )?--[a-z-]+' "$T/help-build:run.txt" | tr -s ' ' | tr '\n' ';' | sed 's/^/     /'; echo
+for w in 'emulator name' 'serial' 'device' 'avd' 'AVD'; do inhelp build:run "$w"; done
+note "-- 'No option grants permissions'"
+for w in 'permission' 'grant'; do inhelp build:run "$w"; done
+note "-- 'There is no --non-interactive flag, unlike build:list and build:download'"
+inhelp build:run 'non-interactive'
+inhelp build:list '--non-interactive  '
+inhelp build:download '--non-interactive  '
+note "-- 'The help calls this running the build'"
+inhelp build:run 'run simulator/emulator builds'
+note "-- 'neither settles what is in the foreground when the command returns'"
+for w in 'foreground' 'launch' 'start' 'open'; do inhelp build:run "$w"; done
+note "    Expo's page, every line that holds 'launch', 'foreground', or 'opens' (count: $(grep -c -i -E 'launch|foreground|opens' "$T/page.txt"))"
+note "-- 'Know which build you have': eas build:view <id> --json, or the build:list entry; 'compare its git commit hash'"
+lines "$(at '**The source commit.**')" "$(( $(at '**The source commit.**') + 3 ))"
+inhelp build:view 'eas build:view'
+inhelp build:view '--json'
+inhelp build:list 'git commit hash'
+quote 'the git commit information' 1 0
+
+say "E5  what in the EAS text the help and the pages do not back"
+note "  - That the JSON of 'eas build:view <id> --json' or of a 'build:list --json' entry prints the commit: the help backs a"
+note "    filter by git commit hash, and Expo's page says each build in build:run's list shows 'the git commit information'."
+note "    Neither shows the JSON. No build:view or build:list was run (they need an account and a project)."
+note "  - No eas command was run against an account here, so nothing above is an observation of a download or an install."
+note "    eas whoami on this host, output not shown: exit $( (cd "$T" && bunx "eas-cli@$EAS_VERSION" whoami >/dev/null 2>&1); echo $?)"
+
+say "E4  'A host with the Expo MCP server can list builds with its build_list tool'"
+says 'build_list'
+page https://docs.expo.dev/mcp/
+quote '^ ?build_list' 1 1
+quote '^ ?build_info' 1 1
+
+say "A1  adb: install -r and -g, pm path, list packages, grant, revoke, am start -W -n, force-stop, and -s"
+says 'replaces an installed copy|grants all runtime permissions at install|pm path. counts only after|pm list packages <text>|lists .-d. for this|allow version code downgrade'
+page https://developer.android.com/tools/adb
+quote '^ ?install \[options\] path' 1 0
+quote '^ ?-r: Reinstall an existing app'
+quote '^ ?-g: Grant all permissions listed'
+quote '^ ?path package' 1 1
+quote '^ ?list packages \[options\] filter' 1 1
+quote '^ ?grant package_name permission' 1 2
+quote '^ ?revoke package_name permission' 1 2
+quote '^ ?start \[options\] intent' 1 1
+quote '^ ?-W: Wait for launch to complete'
+quote '^ ?-n component' 1 1
+quote '^ ?force-stop package' 1 1
+quote 'adb \[-d \| -e \| -s serial_number\] command'
+note "-- the installed adb's own help for install (the text quotes the -d line):"
+ADB_BIN="${ANDROID_HOME:-$HOME/Android/Sdk}/platform-tools/adb"
+"$ADB_BIN" help 2>&1 | sed -n "/^ install \[/,/^ uninstall/p" | grep -E "^ install \[|^ +-(r|d|g): " | sed 's/^/    adb help:/'
+"$ADB_BIN" version | head -2 | sed 's/^/    /'
+
+say "A2  aapt2 dump: badging, packagename, permissions"
+says 'dump badging app.apk|dump packagename|dump permissions'
+page https://developer.android.com/tools/aapt2
+quote '^ ?badging' 1 1
+quote '^ ?packagename' 1 1
+quote 'Prints the permissions extracted from the APK'
+
+say "A3  the Monkey: -p confines it to the package, -c to a category"
+says 'confines the Monkey'
+page https://developer.android.com/studio/test/other-testing-tools/monkey
+quote '^ ?-p <allowed-package-name>' 1 2
+quote '^ ?-c <main-category>' 1 4
+
+say "A4  'A runtime permission ... raises a system prompt when the app requests it'"
+says 'raises a system prompt'
+page https://developer.android.com/guide/topics/permissions/overview
+quote 'The system permission prompt that appears' 1 1
+quote 'Runtime permissions, also known as dangerous permissions' 1 5
+
+say "R1  every URL in the file's sources list answers"
+git show "$SHA:$DOC" | sed -n '/^sources:/,/^---$/p' | grep -o 'https://[^ )]*' | while read -r u; do
+  for try in 1 2 3; do
+    code=$(curl -sL -A 'Mozilla/5.0 (X11; Linux x86_64) docs-check' --max-time 60 -o /dev/null -w '%{http_code}' "$u"); [ "$code" = 200 ] && break; sleep 10
+  done
+  printf '  HTTP %s  %s\n' "$code" "$u"
+done
+note "URLs anywhere else in the file: $(git show "$SHA:$DOC" | awk 'f >= 2 { print } /^---$/ { f++ }' | grep -c -E 'https?://')"
+say "end"
