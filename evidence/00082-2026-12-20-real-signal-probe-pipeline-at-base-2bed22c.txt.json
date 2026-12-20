@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/stop.ts",
+    "skills/fix-github-issue/lib/land.ts"
+  ],
+  "capture_commit": "6b01b4547f79572e82618d4c2c747b9ef52e76e3",
+  "capture_method": "env -u CLAUDECODE bun 00082-2026-12-20-real-signal-probe.ts <checkout>, with <checkout> the capture commit after 'git checkout 2bed22c8538bf80dfc07e72f019111aa08e4ddb9 -- skills/fix-github-issue/lib/pipeline.ts'",
+  "content_hash": "sha256:9160f585c5f30385d99fc47f5964c3071b1ecb93468af35922851d42f8c32d28"
+}

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/fix-github-issue/lib/stop.test.ts",
+    "skills/fix-github-issue/lib/stale-stop.fixture.ts"
+  ],
+  "capture_commit": "6b01b4547f79572e82618d4c2c747b9ef52e76e3",
+  "capture_method": "env -u CLAUDECODE bun test skills/burn-down-github-issues/lib/pressure.test.ts skills/fix-github-issue/lib/stop.test.ts, in a clean checkout of the capture commit",
+  "content_hash": "sha256:ebc7723f2b1cdba4854809413768f1dd9e84b2751f4d958237b0e1b14d67cf59"
+}

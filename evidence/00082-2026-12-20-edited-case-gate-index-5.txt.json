@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "6b01b4547f79572e82618d4c2c747b9ef52e76e3",
+  "capture_method": "capture commit with the gate index of 'a conflict stop unwinds a rejected landing before the ready flip' set to 5; env -u CLAUDECODE bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'a conflict stop unwinds a rejected landing'",
+  "content_hash": "sha256:8b07c86d8939fb831b8e0a43d0c3a6102aeb5e17d9a6ed9de6a99317ac4a5fe4"
+}

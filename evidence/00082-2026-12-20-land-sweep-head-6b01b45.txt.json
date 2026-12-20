@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "6b01b4547f79572e82618d4c2c747b9ef52e76e3",
+  "capture_method": "env -u CLAUDECODE bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'land hears', in a clean checkout of the capture commit",
+  "content_hash": "sha256:68de6f4819753c2eb945c34a841888d43f88dc7042261630e34d953a0411d932"
+}

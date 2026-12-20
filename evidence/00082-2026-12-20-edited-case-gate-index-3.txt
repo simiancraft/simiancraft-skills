@@ -1,0 +1,29 @@
+# the edited case 'a conflict stop unwinds a rejected landing before the ready flip' with its gate index set to 3 (the head has 4); everything else at the head
+$ git rev-parse HEAD
+6b01b4547f79572e82618d4c2c747b9ef52e76e3
+$ git diff
+diff --git a/skills/burn-down-github-issues/lib/pressure.test.ts b/skills/burn-down-github-issues/lib/pressure.test.ts
+index afa93ae..3d8392d 100644
+--- a/skills/burn-down-github-issues/lib/pressure.test.ts
++++ b/skills/burn-down-github-issues/lib/pressure.test.ts
+@@ -2464,7 +2464,7 @@ describe('catch-up stop boundaries', () => {
+       updateFromBase: () => false,
+       // Gate 1 is land's own, on entry; the conflict's is the catch-up's third.
+       yieldToStop: async () => {
+-        if (++gates === 4) throw new RunStopping('stop');
++        if (++gates === 3) throw new RunStopping('stop');
+       },
+       mutate: (_ctx: unknown, _why: string, argv: string[]) =>
+         acts.push(argv.includes('--undo') ? 'draft' : 'ready'),
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'a conflict stop unwinds a rejected landing'
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+(pass) catch-up stop boundaries > a conflict stop unwinds a rejected landing before the ready flip [2.32ms]
+
+ 1 pass
+ 140 filtered out
+ 0 fail
+ 2 expect() calls
+Ran 1 test across 1 file. [19.00ms]
+exit code: 0

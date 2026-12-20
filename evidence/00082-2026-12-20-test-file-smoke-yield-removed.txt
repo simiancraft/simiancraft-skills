@@ -1,0 +1,49 @@
+# the smoke yield deleted from land; everything else at the head
+$ git rev-parse HEAD
+6b01b4547f79572e82618d4c2c747b9ef52e76e3
+$ git diff
+diff --git a/skills/fix-github-issue/lib/pipeline.ts b/skills/fix-github-issue/lib/pipeline.ts
+index 4a56b2c..c560821 100644
+--- a/skills/fix-github-issue/lib/pipeline.ts
++++ b/skills/fix-github-issue/lib/pipeline.ts
+@@ -1829,7 +1829,6 @@ async function land(
+       move(ctx, issue, 'F4');
+       // The look upstream and the card move are synchronous; a signal that arrived during them is
+       // heard before the command starts.
+-      await yieldToStop(`run the smoke command on PR #${pr}`);
+       // Awaited, never spawnSync: a synchronous wait of minutes holds the event loop, so a signal
+       // could not even begin the stop until the command ended. Registered with the agents, under
+       // its own process group, so a stop takes it down with them.
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+late CI: result=nothing names the checks this landing must pass: the config lists no requiredChecks and main requires no status checks (a repository that runs no checks says so with checks: 'none'), elapsed=0
+2646 |       for (let i = 1; i < acts.length; i++)
+2647 |         expect(reached.readsBefore[acts[i]]).toBeGreaterThan(reached.readsBefore[acts[i - 1]]);
+2648 |       for (let n = 0; n <= K; n++) {
+2649 |         const stop = staleStop(n);
+2650 |         const { outcome } = await landUnder(stop, scenario);
+2651 |         expect(stop.late).toEqual([]);
+                                 ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "smoke",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2651:27)
+(fail) land hears a stop signal that arrived during a read > a landing the whole way to a merge with a smoke command takes no act after a signal during any read before it [2.15ms]
+
+1 tests failed:
+(fail) land hears a stop signal that arrived during a read > a landing the whole way to a merge with a smoke command takes no act after a signal during any read before it [2.15ms]
+
+ 140 pass
+ 1 fail
+ 402 expect() calls
+Ran 141 tests across 1 file. [215.00ms]
+exit code: 1

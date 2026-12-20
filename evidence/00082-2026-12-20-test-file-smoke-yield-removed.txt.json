@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "6b01b4547f79572e82618d4c2c747b9ef52e76e3",
+  "capture_method": "capture commit with the line 'await yieldToStop(`run the smoke command on PR #${pr}`);' deleted from land; env -u CLAUDECODE bun test skills/burn-down-github-issues/lib/pressure.test.ts; pass lines filtered out",
+  "content_hash": "sha256:bf09c6ab9998c6b9dd3b92d3b11f6e8fd6b5e5af789f2f0656ccc019a04899ed"
+}

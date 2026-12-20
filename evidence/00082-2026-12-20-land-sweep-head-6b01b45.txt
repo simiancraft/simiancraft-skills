@@ -1,0 +1,21 @@
+$ git rev-parse HEAD
+6b01b4547f79572e82618d4c2c747b9ef52e76e3
+$ git status --short
+$ bun --version
+1.4.4
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts -t land hears
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+(pass) land hears a stop signal that arrived during a read > a rejection takes no act after a signal during any read before it [3.50ms]
+(pass) land hears a stop signal that arrived during a read > a landing past the merge boundary takes no act after a signal during any read before it [1.65ms]
+(pass) land hears a stop signal that arrived during a read > a landing a person waived past the boundary takes no act after a signal during any read before it [2.18ms]
+(pass) land hears a stop signal that arrived during a read > a landing the whole way to a merge with a smoke command takes no act after a signal during any read before it [11.91ms]
+(pass) land hears a stop signal that arrived during a read > a rejection that would conflict flips nothing when the signal came before land was called [0.93ms]
+
+ 5 pass
+ 136 filtered out
+ 0 fail
+ 65 expect() calls
+Ran 5 tests across 1 file. [38.00ms]
+exit code: 0

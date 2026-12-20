@@ -1,0 +1,42 @@
+# the edited case 'a conflict stop unwinds a rejected landing before the ready flip' with its gate index set to 5 (the head has 4); everything else at the head
+$ git rev-parse HEAD
+6b01b4547f79572e82618d4c2c747b9ef52e76e3
+$ git diff
+diff --git a/skills/burn-down-github-issues/lib/pressure.test.ts b/skills/burn-down-github-issues/lib/pressure.test.ts
+index afa93ae..12c4569 100644
+--- a/skills/burn-down-github-issues/lib/pressure.test.ts
++++ b/skills/burn-down-github-issues/lib/pressure.test.ts
+@@ -2464,7 +2464,7 @@ describe('catch-up stop boundaries', () => {
+       updateFromBase: () => false,
+       // Gate 1 is land's own, on entry; the conflict's is the catch-up's third.
+       yieldToStop: async () => {
+-        if (++gates === 4) throw new RunStopping('stop');
++        if (++gates === 5) throw new RunStopping('stop');
+       },
+       mutate: (_ctx: unknown, _why: string, argv: string[]) =>
+         acts.push(argv.includes('--undo') ? 'draft' : 'ready'),
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'a conflict stop unwinds a rejected landing'
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+2477 |         [],
+2478 |         { review: { decision: 'block' }, reviewedSha: 'head' },
+2479 |         '/fake',
+2480 |         noop,
+2481 |       ),
+2482 |     ).rejects.toBeInstanceOf(RunStopping);
+                     ^
+error: expect(received).rejects.toBeInstanceOf(expected)
+
+Expected promise that rejects
+Received promise that resolved: Promise { <resolved> }
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2482:15)
+(fail) catch-up stop boundaries > a conflict stop unwinds a rejected landing before the ready flip [2.59ms]
+
+ 0 pass
+ 140 filtered out
+ 1 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [21.00ms]
+exit code: 1
