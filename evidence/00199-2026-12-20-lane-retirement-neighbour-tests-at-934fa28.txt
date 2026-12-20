@@ -1,0 +1,14 @@
+$ git rev-parse HEAD
+934fa285bee1706ebe8bbff9a778086065aa5fc9
+$ git status --porcelain -- skills test   # empty: the tracked tree is the commit
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts skills/fix-github-issue/lib/lane-work.test.ts skills/fix-github-issue/lib/pipeline.source.test.ts skills/fix-github-issue/lib/work-lanes.test.ts   # bun 1.4.4, git version 2.53.0
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+late CI: result=nothing names the checks this landing must pass: the config lists no requiredChecks and main requires no status checks (a repository that runs no checks says so with checks: 'none'), elapsed=0
+
+ 272 pass
+ 0 fail
+ 767 expect() calls
+Ran 272 tests across 4 files. [5.05s]
+[exit 0]

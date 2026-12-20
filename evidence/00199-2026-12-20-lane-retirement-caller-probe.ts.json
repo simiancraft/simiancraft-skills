@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["cli", "git", "test"],
+  "covered_paths": ["skills/fix-github-issue/lib/lane.ts", "skills/fix-github-issue/lib/pipeline.ts", "skills/fix-github-issue/lib/work-lanes.test.ts"],
+  "capture_commit": "934fa285bee1706ebe8bbff9a778086065aa5fc9",
+  "capture_method": "hand-written script, second revision of 00199-2026-12-20-stale-tracking-ref-caller-probe.ts; run as: bun <this file> <checkout>; git 2.53.0, bun 1.4.4",
+  "content_hash": "sha256:0997a69c12fea192d7f7a558bd82438beccbc914147be6486e812f14bf45120f"
+}

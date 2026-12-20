@@ -1,0 +1,26 @@
+$ git rev-parse HEAD   # the checkout whose lane.ts and pipeline.ts are under test
+934fa285bee1706ebe8bbff9a778086065aa5fc9
+$ git hash-object skills/fix-github-issue/lib/lane.ts skills/fix-github-issue/lib/pipeline.ts skills/fix-github-issue/lib/work-lanes.test.ts
+32b908d8579fd0577ee6e11bdc2928bcdd684a2a
+a9025c8efcc05be0b7d5ed337be486e3c378ce12
+64dbe0b24b38cfc8c774f85985cd880dab3f8a52
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "stale remote-tracking ref still names"   # bun 1.4.4, git version 2.53.0
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a redrive replaces the lane, and outlives the prune [95.50ms]
+(pass) a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a retry resets the lane, and outlives the prune [62.46ms]
+(pass) a detached commit only a stale remote-tracking ref still names > stops the redrive, leaving the lane on the commit, when the rescue ref cannot be written [61.10ms]
+(pass) a detached commit only a stale remote-tracking ref still names > leaves the lane unreset, on the commit, when the rescue ref cannot be written [49.59ms]
+(pass) a detached commit only a stale remote-tracking ref still names > rescues nothing for a lane detached at the base: an ordinary redrive and an ordinary retry go on as before [78.95ms]
+(pass) a detached commit only a stale remote-tracking ref still names > keeps the lane through the cleanup of a redrive whose rescue ref git refused to write [95.49ms]
+(pass) a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a finished lane is retired, and outlives the prune [63.82ms]
+(pass) a detached commit only a stale remote-tracking ref still names > keeps a lane a refused reset left on the commit when retiring it cannot write the rescue ref either [79.79ms]
+(pass) a detached commit only a stale remote-tracking ref still names > retires a lane detached at the base, or on a branch a stale ref names, with no rescue ref [81.76ms]
+
+ 9 pass
+ 98 filtered out
+ 0 fail
+ 64 expect() calls
+Ran 9 tests across 1 file. [705.00ms]
+[exit 0]

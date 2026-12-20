@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["cli", "git", "test"],
+  "covered_paths": ["skills/fix-github-issue/lib/lane.ts", "skills/fix-github-issue/lib/pipeline.ts", "skills/fix-github-issue/lib/work-lanes.test.ts"],
+  "capture_commit": "934fa285bee1706ebe8bbff9a778086065aa5fc9",
+  "capture_method": "bun test skills/fix-github-issue/lib/work-lanes.test.ts -t \"stale remote-tracking ref still names\" in a checkout at 934fa28; git 2.53.0, bun 1.4.4",
+  "content_hash": "sha256:45440874559133f2c907339de52cae35548e85cde1882ab022102fcc314cd59e"
+}

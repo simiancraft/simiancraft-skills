@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["cli", "git", "test"],
+  "covered_paths": ["skills/fix-github-issue/lib/lane.ts", "skills/fix-github-issue/lib/pipeline.ts", "skills/fix-github-issue/lib/work-lanes.test.ts"],
+  "capture_commit": "692c78fc9a0a914c9089f4d2c31689e3507f522b",
+  "capture_method": "bun 00199-2026-12-20-lane-retirement-caller-probe.ts <checkout at 692c78f>",
+  "content_hash": "sha256:15c1cb62061239f889fb13c978384bcdc5ea063fd5d10702ac10cc41e2487364"
+}
