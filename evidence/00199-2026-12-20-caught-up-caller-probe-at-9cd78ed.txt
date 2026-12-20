@@ -1,0 +1,355 @@
+caller-level probe for #199 against 9cd78ed7d4cd404b352d43c3e43932a7b848f7fe
+lane.ts blob 8f4d2ee6ce22a0bcbd6d2969b411c08716d70349
+pipeline.ts blob 67b7068c63b1736d8710e9c85996707f8bffb7f7
+git version 2.53.0, bun 1.4.4
+<BASE> is the base commit, <TIP> the detached commit under test, <MOVED_BASE> a later base commit the local base branch does not have, <name:12> its first 12 characters.
+
+=== C1 redrive through its caller: the rescue ref can be written
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  -- redriveIssue(ctx, #11, { number: 7, branch: 'fix/x-11' }, 'an objection')
+      returned {
+      returned  "outcome": "failed",
+      returned  "reason": "on a redrive: the stub worker does nothing"
+      returned }
+      log: #11  verdict: failed; the stub worker does nothing
+      took 0.1 s
+      stubs reached, in order: catchUp, runWorker, countFailure
+  -- after the call
+      lane directory IS GONE: <tmp>/repo/wt/issue-11
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  repo$ git for-each-ref --format=%(refname) refs/loop/
+      (no output)
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      Pruning origin
+      URL: <tmp>/origin.git
+       * [pruned] origin/gone
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      error: no such commit <TIP>
+      [exit 129]
+  repo$ git cat-file -t <TIP>
+      fatal: git cat-file: could not get object info
+      [exit 128]
+
+=== C2 redrive through its caller: the rescue ref cannot be written (a real ref conflict)
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  -- redriveIssue(ctx, #12, { number: 7, branch: 'fix/x-12' }, 'an objection')
+      returned {
+      returned  "outcome": "failed",
+      returned  "reason": "on a redrive: the stub worker does nothing"
+      returned }
+      log: #12  verdict: failed; the stub worker does nothing
+      took 0.1 s
+      stubs reached, in order: catchUp, runWorker, countFailure
+  -- after the call
+      lane directory IS GONE: <tmp>/repo/wt/issue-12
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  repo$ git for-each-ref --format=%(refname) refs/loop/
+      refs/loop/rescued/issue-12
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      Pruning origin
+      URL: <tmp>/origin.git
+       * [pruned] origin/gone
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      error: no such commit <TIP>
+      [exit 129]
+  repo$ git cat-file -t <TIP>
+      fatal: git cat-file: could not get object info
+      [exit 128]
+
+=== C3 reset, then the lane is retired: the rescue ref cannot be written (a real ref conflict)
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  -- resetLane(ctx, 13, lane), then retireLane(ctx, 13, say) as the driver's cleanup calls it
+  lane$ git rev-parse HEAD
+      <BASE>
+  -- retireLane(ctx, 13, say)
+      retireLane returned 1
+      took 0.0 s
+      stubs reached, in order: (none)
+  -- after the call
+      lane directory IS GONE: <tmp>/repo/wt/issue-13
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  repo$ git for-each-ref --format=%(refname) refs/loop/
+      refs/loop/rescued/issue-13
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      Pruning origin
+      URL: <tmp>/origin.git
+       * [pruned] origin/gone
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      error: no such commit <TIP>
+      [exit 129]
+  repo$ git cat-file -t <TIP>
+      fatal: git cat-file: could not get object info
+      [exit 128]
+
+=== C4 retirement as reconcile calls it: the rescue ref can be written
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  -- retireLane(ctx, 14, say, false), as reconcile calls it
+      retireLane returned 1
+      took 0.0 s
+      stubs reached, in order: (none)
+  -- after the call
+      lane directory IS GONE: <tmp>/repo/wt/issue-14
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  repo$ git for-each-ref --format=%(refname) refs/loop/
+      (no output)
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      Pruning origin
+      URL: <tmp>/origin.git
+       * [pruned] origin/gone
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      error: no such commit <TIP>
+      [exit 129]
+  repo$ git cat-file -t <TIP>
+      fatal: git cat-file: could not get object info
+      [exit 128]
+
+=== C5 retirement as reconcile calls it: the rescue ref cannot be written, then can
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  -- retireLane(ctx, 15, say, false), as reconcile calls it
+      retireLane returned 1
+      lane directory IS GONE: <tmp>/repo/wt/issue-15
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  -- the conflicting ref refs/loop/rescued/issue-15 is deleted, so a rescue ref can be written again
+  -- retireLane(ctx, 15, say, false), as reconcile calls it
+      retireLane returned 0
+      took 0.0 s
+      stubs reached, in order: (none)
+  -- after the call
+      lane directory IS GONE: <tmp>/repo/wt/issue-15
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  repo$ git for-each-ref --format=%(refname) refs/loop/
+      (no output)
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      Pruning origin
+      URL: <tmp>/origin.git
+       * [pruned] origin/gone
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      error: no such commit <TIP>
+      [exit 129]
+  repo$ git cat-file -t <TIP>
+      fatal: git cat-file: could not get object info
+      [exit 128]
+
+=== C6 redrive through its caller twice: the rescue ref cannot be written, then can
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  -- redriveIssue(ctx, #16, { number: 7, branch: 'fix/x-16' }, 'an objection')
+      returned {
+      returned  "outcome": "failed",
+      returned  "reason": "on a redrive: the stub worker does nothing"
+      returned }
+      log: #16  verdict: failed; the stub worker does nothing
+      lane directory IS GONE: <tmp>/repo/wt/issue-16
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  -- the conflicting ref refs/loop/rescued/issue-16 is deleted, so a rescue ref can be written again
+  -- redriveIssue(ctx, #16, { number: 7, branch: 'fix/x-16' }, 'an objection')
+      returned {
+      returned  "outcome": "failed",
+      returned  "reason": "on a redrive: the stub worker does nothing"
+      returned }
+      log: #16  verdict: failed; the stub worker does nothing
+      took 0.1 s
+      stubs reached, in order: catchUp, runWorker, countFailure, catchUp, runWorker, countFailure
+  -- after the call
+      lane directory IS GONE: <tmp>/repo/wt/issue-16
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  repo$ git for-each-ref --format=%(refname) refs/loop/
+      (no output)
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      Pruning origin
+      URL: <tmp>/origin.git
+       * [pruned] origin/gone
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      error: no such commit <TIP>
+      [exit 129]
+  repo$ git cat-file -t <TIP>
+      fatal: git cat-file: could not get object info
+      [exit 128]
+
+=== C7 ordinary: redrive through its caller of a lane detached at the base
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <BASE> --format=%(refname)
+      refs/heads/main
+      refs/remotes/origin/fix/x-17
+      refs/remotes/origin/main
+  -- redriveIssue(ctx, #17, { number: 7, branch: 'fix/x-17' }, 'an objection')
+      returned {
+      returned  "outcome": "failed",
+      returned  "reason": "on a redrive: the stub worker does nothing"
+      returned }
+      log: #17  verdict: failed; the stub worker does nothing
+      took 0.1 s
+      stubs reached, in order: catchUp, runWorker, countFailure
+  -- after the call
+      lane directory IS GONE: <tmp>/repo/wt/issue-17
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+  repo$ git for-each-ref --contains <BASE> --format=%(refname)
+      refs/heads/fix/x-17
+      refs/heads/main
+      refs/remotes/origin/fix/x-17
+      refs/remotes/origin/main
+  repo$ git for-each-ref --format=%(refname) refs/loop/
+      (no output)
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      (no output)
+  repo$ git for-each-ref --contains <BASE> --format=%(refname)
+      refs/heads/fix/x-17
+      refs/heads/main
+      refs/remotes/origin/fix/x-17
+      refs/remotes/origin/main
+  repo$ git cat-file -t <BASE>
+      commit
+
+=== C8 ordinary: retirement of a lane detached at a base the local base branch is behind
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <MOVED_BASE> --format=%(refname)
+      refs/remotes/origin/HEAD
+      refs/remotes/origin/fix/x-18
+      refs/remotes/origin/main
+  -- retireLane(ctx, 18, say, false), as reconcile calls it
+      retireLane returned 1
+      took 0.0 s
+      stubs reached, in order: (none)
+  -- after the call
+      lane directory IS GONE: <tmp>/repo/wt/issue-18
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+  repo$ git for-each-ref --contains <MOVED_BASE> --format=%(refname)
+      refs/remotes/origin/HEAD
+      refs/remotes/origin/fix/x-18
+      refs/remotes/origin/main
+  repo$ git for-each-ref --format=%(refname) refs/loop/
+      (no output)
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      (no output)
+  repo$ git for-each-ref --contains <MOVED_BASE> --format=%(refname)
+      refs/remotes/origin/HEAD
+      refs/remotes/origin/fix/x-18
+      refs/remotes/origin/main
+  repo$ git cat-file -t <MOVED_BASE>
+      commit
+
+=== C9 the same retirement with the remote unreachable, so the base cannot be fetched
+  -- the remote URL is pointed at a path that does not exist
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <MOVED_BASE> --format=%(refname)
+      refs/remotes/origin/HEAD
+      refs/remotes/origin/fix/x-19
+      refs/remotes/origin/main
+  -- retireLane(ctx, 19, say, false), as reconcile calls it
+      retireLane returned 1
+      took 0.0 s
+      stubs reached, in order: (none)
+  -- after the call
+      lane directory IS GONE: <tmp>/repo/wt/issue-19
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+  repo$ git for-each-ref --contains <MOVED_BASE> --format=%(refname)
+      refs/remotes/origin/HEAD
+      refs/remotes/origin/fix/x-19
+      refs/remotes/origin/main
+  repo$ git for-each-ref --format=%(refname) refs/loop/
+      (no output)
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      (no output)
+  repo$ git for-each-ref --contains <MOVED_BASE> --format=%(refname)
+      refs/remotes/origin/HEAD
+      refs/remotes/origin/fix/x-19
+      refs/remotes/origin/main
+  repo$ git cat-file -t <MOVED_BASE>
+      commit

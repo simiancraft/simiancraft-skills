@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "cli",
+    "git",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "a0efa80fa74c5829b82a672f1dbdd010fb3380c9",
+  "capture_method": "bun 00199-2026-12-20-lane-retirement-caller-probe.ts <checkout at a0efa80>; the script is stored at locker commit 57871a5fe60db0967eb8e2e147747d1856916f24; git 2.53.0, bun 1.4.4",
+  "content_hash": "sha256:92e66fc84ed9c39ee4f8e3bbec919121abedf5b6199382766a8f7c6ede6ba1a0"
+}

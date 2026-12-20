@@ -1,0 +1,334 @@
+probe for #199 against a0efa80fa74c5829b82a672f1dbdd010fb3380c9
+lane.ts blob ff0e59ce90b44d8201bce5f403379fd352c5471d
+git version 2.53.0, bun 1.4.4
+<BASE> is the base commit, <TIP> the detached commit under test, <name:12> its first 12 characters.
+
+=== S1 redrive: detached tip named only by a stale tracking ref
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  repo$ git ls-remote --heads origin
+      <BASE>	refs/heads/fix/x-1
+      <BASE>	refs/heads/main
+  -- worktreeAtPullRequest(ctx, 1, 'fix/x-1')
+      returned <tmp>/repo/wt/issue-1
+      took 0.0 s
+      log:   #1  kept <TIP:12>, the detached HEAD of <tmp>/repo/wt/issue-1, which no local ref or base holds, as refs/loop/rescued/issue-1/<TIP:12>
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      Pruning origin
+      URL: <tmp>/origin.git
+       * [pruned] origin/gone
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/loop/rescued/issue-1/<TIP:12>
+  repo$ git cat-file -t <TIP>
+      commit
+  repo$ git for-each-ref --format=%(refname) %(objectname) refs/loop/
+      refs/loop/rescued/issue-1/<TIP:12> <TIP>
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+      
+      worktree <tmp>/repo/wt/issue-1
+      HEAD <BASE>
+      branch refs/heads/fix/x-1
+  lane$ git rev-parse --abbrev-ref HEAD
+      fix/x-1
+  lane$ git rev-parse HEAD
+      <BASE>
+  lane$ git status --porcelain
+      (no output)
+
+=== S2 reset: detached tip named only by a stale tracking ref
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  repo$ git ls-remote --heads origin
+      <BASE>	refs/heads/main
+  -- resetLane(ctx, 2, lane)
+      returned undefined
+      took 0.0 s
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      Pruning origin
+      URL: <tmp>/origin.git
+       * [pruned] origin/gone
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/loop/rescued/issue-2/<TIP:12>
+  repo$ git cat-file -t <TIP>
+      commit
+  repo$ git for-each-ref --format=%(refname) %(objectname) refs/loop/
+      refs/loop/rescued/issue-2/<TIP:12> <TIP>
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+      
+      worktree <tmp>/repo/wt/issue-2
+      HEAD <BASE>
+      detached
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-parse HEAD
+      <BASE>
+  lane$ git status --porcelain
+      (no output)
+
+=== S3 redrive: the rescue ref cannot be written (a real ref conflict, no stub)
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  repo$ git ls-remote --heads origin
+      <BASE>	refs/heads/fix/x-3
+      <BASE>	refs/heads/main
+  -- worktreeAtPullRequest(ctx, 3, 'fix/x-3')
+      THREW git update-ref refs/loop/rescued/issue-3/<TIP:12> <TIP>
+      THREW fatal: update_ref failed for ref 'refs/loop/rescued/issue-3/<TIP:12>': cannot lock ref 'refs/loop/rescued/issue-3/<TIP:12>': 'refs/loop/rescued/issue-3' exists; cannot create 'refs/loop/rescued/issue-3/<TIP:12>'
+      took 3.5 s
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      Pruning origin
+      URL: <tmp>/origin.git
+       * [pruned] origin/gone
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      (no output)
+  repo$ git cat-file -t <TIP>
+      commit
+  repo$ git for-each-ref --format=%(refname) %(objectname) refs/loop/
+      refs/loop/rescued/issue-3 <BASE>
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+      
+      worktree <tmp>/repo/wt/issue-3
+      HEAD <TIP>
+      detached
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-parse HEAD
+      <TIP>
+  lane$ git status --porcelain
+      (no output)
+
+=== S4 reset: the rescue ref cannot be written (a real ref conflict, no stub)
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  repo$ git ls-remote --heads origin
+      <BASE>	refs/heads/main
+  -- resetLane(ctx, 4, lane)
+      returned undefined
+      took 3.5 s
+      log:   #4  could not reset the lane before retrying: Error: git update-ref refs/loop/rescued/issue-4/<TIP:12> <TIP>
+      log: fatal: update_ref failed for ref 'refs/loop/rescued/issue-4/<TIP:12>': cannot lock ref 'refs/loop/rescued/issue-4/<TIP:12>': 'refs/loop/rescued/issue-4' exists; cannot create 'refs/loop/rescued/issue-4/<TIP:12>'
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      Pruning origin
+      URL: <tmp>/origin.git
+       * [pruned] origin/gone
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      (no output)
+  repo$ git cat-file -t <TIP>
+      commit
+  repo$ git for-each-ref --format=%(refname) %(objectname) refs/loop/
+      refs/loop/rescued/issue-4 <BASE>
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+      
+      worktree <tmp>/repo/wt/issue-4
+      HEAD <TIP>
+      detached
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-parse HEAD
+      <TIP>
+  lane$ git status --porcelain
+      (no output)
+
+=== S5 ordinary redrive: lane detached at a base the remote has since moved past
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <BASE> --format=%(refname)
+      refs/remotes/origin/HEAD
+      refs/remotes/origin/fix/x-5
+      refs/remotes/origin/main
+  repo$ git ls-remote --heads origin
+      <BASE2>	refs/heads/fix/x-5
+      <BASE2>	refs/heads/main
+  -- worktreeAtPullRequest(ctx, 5, 'fix/x-5')
+      returned <tmp>/repo/wt/issue-5
+      took 0.0 s
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      (no output)
+  repo$ git for-each-ref --contains <BASE> --format=%(refname)
+      refs/heads/fix/x-5
+      refs/remotes/origin/HEAD
+      refs/remotes/origin/fix/x-5
+      refs/remotes/origin/main
+  repo$ git cat-file -t <BASE>
+      commit
+  repo$ git for-each-ref --format=%(refname) %(objectname) refs/loop/
+      (no output)
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      detached
+      
+      worktree <tmp>/repo/wt/issue-5
+      HEAD <BASE2>
+      branch refs/heads/fix/x-5
+  lane$ git rev-parse --abbrev-ref HEAD
+      fix/x-5
+  lane$ git rev-parse HEAD
+      <BASE2>
+  lane$ git status --porcelain
+      (no output)
+
+=== S6 ordinary reset: lane detached at a base the remote has since moved past, scratch file left
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <BASE> --format=%(refname)
+      refs/remotes/origin/main
+  repo$ git ls-remote --heads origin
+      <BASE2>	refs/heads/main
+  -- resetLane(ctx, 6, lane)
+      returned undefined
+      took 0.0 s
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      (no output)
+  repo$ git for-each-ref --contains <BASE> --format=%(refname)
+      refs/remotes/origin/main
+  repo$ git cat-file -t <BASE>
+      commit
+  repo$ git for-each-ref --format=%(refname) %(objectname) refs/loop/
+      (no output)
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      detached
+      
+      worktree <tmp>/repo/wt/issue-6
+      HEAD <BASE2>
+      detached
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-parse HEAD
+      <BASE2>
+  lane$ git status --porcelain
+      (no output)
+
+=== S7 side effect: detached tip on a LIVE remote branch, redriven twice
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/live
+  repo$ git ls-remote --heads origin
+      <BASE>	refs/heads/fix/x-7
+      <TIP>	refs/heads/live
+      <BASE>	refs/heads/main
+  -- worktreeAtPullRequest(ctx, 7, 'fix/x-7'), first pass
+      returned <tmp>/repo/wt/issue-7
+      took 0.0 s
+      log:   #7  kept <TIP:12>, the detached HEAD of <tmp>/repo/wt/issue-7, which no local ref or base holds, as refs/loop/rescued/issue-7/<TIP:12>
+  repo$ git for-each-ref --format=%(refname) %(objectname) refs/loop/
+      refs/loop/rescued/issue-7/<TIP:12> <TIP>
+  -- the same call again, lane detached on <TIP> again
+      returned <tmp>/repo/wt/issue-7
+      took 0.0 s
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      (no output)
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/loop/rescued/issue-7/<TIP:12>
+      refs/remotes/origin/live
+  repo$ git cat-file -t <TIP>
+      commit
+  repo$ git for-each-ref --format=%(refname) %(objectname) refs/loop/
+      refs/loop/rescued/issue-7/<TIP:12> <TIP>
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+      
+      worktree <tmp>/repo/wt/issue-7
+      HEAD <BASE>
+      branch refs/heads/fix/x-7
+  lane$ git rev-parse --abbrev-ref HEAD
+      fix/x-7
+  lane$ git rev-parse HEAD
+      <BASE>
+  lane$ git status --porcelain
+      (no output)
+
+=== S8 redrive: detached tip also held by the local pull request branch the redrive resets
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/heads/fix/x-8
+      refs/remotes/origin/gone
+  repo$ git ls-remote --heads origin
+      <BASE>	refs/heads/fix/x-8
+      <BASE>	refs/heads/main
+  -- worktreeAtPullRequest(ctx, 8, 'fix/x-8')
+      returned <tmp>/repo/wt/issue-8
+      took 0.0 s
+      log:   #8  kept <TIP:12>, which origin/fix/x-8 does not contain, as refs/loop/rescued/issue-8/<TIP:12>
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      Pruning origin
+      URL: <tmp>/origin.git
+       * [pruned] origin/gone
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/loop/rescued/issue-8/<TIP:12>
+  repo$ git cat-file -t <TIP>
+      commit
+  repo$ git for-each-ref --format=%(refname) %(objectname) refs/loop/
+      refs/loop/rescued/issue-8/<TIP:12> <TIP>
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+      
+      worktree <tmp>/repo/wt/issue-8
+      HEAD <BASE>
+      branch refs/heads/fix/x-8
+  lane$ git rev-parse --abbrev-ref HEAD
+      fix/x-8
+  lane$ git rev-parse HEAD
+      <BASE>
+  lane$ git status --porcelain
+      (no output)

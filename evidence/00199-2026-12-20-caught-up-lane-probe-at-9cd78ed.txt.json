@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "cli",
+    "git",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "9cd78ed7d4cd404b352d43c3e43932a7b848f7fe",
+  "capture_method": "bun 00199-2026-12-20-stale-tracking-ref-lane-probe.ts <checkout at 9cd78ed>; the script is stored at locker commit 024113eacf872330b11feb1463c712952f45d4ae; git 2.53.0, bun 1.4.4",
+  "content_hash": "sha256:1a7b9dcd5fbbfd8ab0b41929809fb32bdec8241423e08f6e131f442562371bc3"
+}
