@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test",
+    "gate"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "00587fc4b211dec457db5760032f6c313cf28dd5",
+  "capture_method": "bun run gate",
+  "content_hash": "sha256:d27e9a57e9446d94f23b0c9456963c2cbbf75408cff57e7b80116680e1981fe5"
+}
