@@ -137,6 +137,8 @@ This is unlike frameworks where every folder is a fixed slot (Microsoft-style) o
 | `<Entity>Submitting` (optional) | Submitting state: user-triggered action in flight, post-hydration. May visually resemble Hydrated with a zone swap (e.g., CTA-loading), or may have a distinct render (e.g., a search bar showing a spinner where the magnifying glass was). Only when the surface has interactive submit/in-flight flows. |
 | `<Entity>Unauthorized` / `<Entity>Gate` (optional) | Precondition gate: not signed in, missing role, feature flag off, capability absent. A complete "not available" render that flat-branches *before* the data states (e.g. a dev-tools surface returns this before it fetches). |
 
+**The suffix decides the tier, not the importer.** `Screen` and `Panel` differ in composition role, not just visual chrome. An `<Entity>Screen` is the one component a route-shell file renders directly; it sits at the top of the tier ladder (see *The tier ladder* under *Component folder organization*). An `<Entity>Panel` is a domain-tier piece that a screen assembles, the same as any other feature component, and it stays domain-tier whatever renders it. A route file that mounts a panel directly is a route composing a domain piece; the panel is not promoted to "the screen" because a route touched it first. Anything that describes the component tree outside the app (a Storybook taxonomy, a docs generator, an architecture diagram) classifies by the suffix for the same reason.
+
 **Layouts stay small** (~30 lines). If a layout grows, logic is leaking in.
 
 **Parts promotion rule** (prevents `parts/` from becoming a junk drawer):
@@ -287,6 +289,7 @@ Quick smell-to-fix lookup for spotting code that has fallen out of the pattern. 
 | `useQuery` in any file other than `index.tsx` | Chassis owns query lifecycle; move it up |
 | `useEffect` for a user-action side effect | Move to a handler function; effects are an escape hatch |
 | Router hook (`useRouter`, `useParams`, `useNavigate`, etc.) downstream of the shell | Push router contact to the shell; pass resolved values + callbacks as props |
+| Import that points up the tier ladder (a `ui/` or `primitives/` component importing from `components/<domain>/`; a domain component importing a `Screen`) | Move the shared piece down a tier so both sides import it from below (see *The tier ladder*) |
 
 ## Component folder organization
 
@@ -309,3 +312,24 @@ components/
 **Cross-domain features** (e.g., a tool relating two domain concepts) live in the **primary** domain folder by ownership of the relationship, not as a separate top-level cross-cutting bucket. A "members-by-company" tool lives under whichever side owns the relationship semantically.
 
 **File vs folder is the intelligence boundary.** A `.tsx` file in a domain folder is presentational and standalone. A folder triggers zone-composer rules: `index.tsx` is the chassis; everything else is presentational or extracted logic.
+
+### The tier ladder (imports flow one way)
+
+The folders above and the route-shell layer (`references/key-patterns.md`, *The route-shell layer*) connect into one ladder, and imports only flow down it:
+
+```
+Screen → Domain → UI → Primitives
+```
+
+| Tier | What sits there |
+|---|---|
+| **Screen** | The full-route chassis a route-shell file renders (`<Entity>Screen`). The tier is a composition role decided by the suffix, not a folder (see *The suffix decides the tier*). |
+| **Domain** | Everything else under `components/<domain>/`: features, panels, and simple domain components. App-specific. |
+| **UI** | `components/ui/`: shadcn-style primitives. Portable; could live in any project. |
+| **Primitives** | `components/primitives/`: low-level, portable but platform-divergent interop infrastructure, where a project has that layer. |
+
+The route shell sits above the ladder and imports into it. Shared-language folders (`charts/`, `datetime/`) are cross-domain by definition, so they sit below Domain with the portable tiers; they never import from a `<domain>/` folder.
+
+**Imports point down; none point up.** A tier may skip tiers on the way down (a screen may use a `ui/` primitive directly). A component importing from a tier above it is an architecture defect, not a style preference. The common case is a portable `ui/` or `primitives/` component importing a domain component: the supposedly portable piece now depends on an app-specific feature that also depends on it, a two-way dependency. The fix is a promotion: move the shared piece down a tier so both sides import it from below. If that piece encodes domain semantics and must stay local (see the *Parts promotion rule*), the importer was never portable; move the importer up into the domain instead.
+
+**The law is about the import graph, not a router or framework.** It is checkable from the graph alone, and it reads the same whatever a project names its tiers: "Screens", "Pages", or "Routes" for the top tier, or a top tier split by auth level.
