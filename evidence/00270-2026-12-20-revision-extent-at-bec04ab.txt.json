@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "sources",
+    "structure"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/prerequisites.md"
+  ],
+  "capture_commit": "bec04ab7453f412a73e1836d5d476038bc7275fd",
+  "capture_method": "bash 00270-2026-12-20-revision-extent.sh 6eded2c53416ee41b9e6c54be0abad512f0366fc bec04ab7453f412a73e1836d5d476038bc7275fd, inside a clone; reads two commits with git and writes nothing",
+  "content_hash": "sha256:111e80f33eb030d2df277b950b4a17c593765b293f0d0f26fc68906c36dce586"
+}

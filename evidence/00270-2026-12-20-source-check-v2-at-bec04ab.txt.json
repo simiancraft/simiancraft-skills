@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "sources",
+    "cli"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/prerequisites.md",
+    "skills/android-emulator-harness/references/lifecycle.md"
+  ],
+  "capture_commit": "bec04ab7453f412a73e1836d5d476038bc7275fd",
+  "capture_method": "bash 00270-2026-12-20-source-check-v2.sh bec04ab7453f412a73e1836d5d476038bc7275fd, inside a clone, on Ubuntu 26.04.1 with emulator 37.3.10, platform-tools 37.0.3, cmdline-tools 24.0, Maestro 2.14.0, and OpenJDK 17.0.21; fetches the cited pages when it runs",
+  "content_hash": "sha256:8deb5f41bee89464fb89371a5c7d90920f051e175f9432751b81ffbeea774258"
+}

@@ -1,0 +1,108 @@
+# What the revision from 6eded2c53416ee41b9e6c54be0abad512f0366fc to bec04ab7453f412a73e1836d5d476038bc7275fd changed, and what it left alone.
+# Produced 2026-12-20 by: bash 00270-2026-12-20-revision-extent.sh 6eded2c53416ee41b9e6c54be0abad512f0366fc bec04ab7453f412a73e1836d5d476038bc7275fd
+# The script is 00270-2026-12-20-revision-extent.sh in this directory. It reads the two commits with git and writes nothing.
+# Output is unedited. It exited 0.
+
+reviewed 6eded2c53416ee41b9e6c54be0abad512f0366fc
+head     bec04ab7453f412a73e1836d5d476038bc7275fd
+
+== 1. where the head sits
+  parents of the head: 6eded2c53416ee41b9e6c54be0abad512f0366fc
+  PASS  the head's only parent is the reviewed commit
+  subject: docs(android-emulator-harness): source the SDK locations from the host and Android's docs
+
+== 2. files the revision touches (git diff --numstat reviewed head)
+  4	3	skills/android-emulator-harness/references/prerequisites.md
+  PASS  exactly one file differs, and it is prerequisites.md
+
+== 3. the revision itself (git diff -U0 reviewed head)
+  @@ -13 +13,2 @@ sources:
+  -  - https://developer.android.com/tools/variables (ANDROID_HOME, ANDROID_AVD_HOME)
+  +  - "ls \"$HOME/Android/Sdk\" (the SDK root on the Linux host this file was verified on; emulator, adb, sdkmanager, and avdmanager resolved under it with ANDROID_HOME unset)"
+  +  - https://developer.android.com/tools/variables (ANDROID_HOME, ANDROID_AVD_HOME; its export example uses ~/Library/Android/sdk)
+  @@ -15 +15,0 @@ sources:
+  -  - https://reactnative.dev/docs/set-up-your-environment (common ANDROID_HOME locations)
+  @@ -31 +31,2 @@ Resolve every binary explicitly; do not trust a stale PATH `emulator` or the sys
+  -# Common locations: Linux $HOME/Android/Sdk, macOS $HOME/Library/Android/sdk
+  +# Examples: $HOME/Android/Sdk (the Linux host this was verified on; the fallback below),
+  +#   ~/Library/Android/sdk (macOS; the example in Android's variables documentation).
+
+== 4. blobs the revision left alone (git rev-parse <commit>:<path>)
+  2892ad4d0f697cb1f91326fac22d17ac0ab82678  2892ad4d0f697cb1f91326fac22d17ac0ab82678  skills/android-emulator-harness/SKILL.md
+  PASS  same blob at both commits: skills/android-emulator-harness/SKILL.md
+  152411ec6ef21e65d8fd437e73f3f54be80901bb  152411ec6ef21e65d8fd437e73f3f54be80901bb  skills/android-emulator-harness/references/lifecycle.md
+  PASS  same blob at both commits: skills/android-emulator-harness/references/lifecycle.md
+  a2a62248b9f3e8e68fcf292479757d0c7c2fe625  a2a62248b9f3e8e68fcf292479757d0c7c2fe625  skills/android-emulator-mask-testing/SKILL.md
+  PASS  same blob at both commits: skills/android-emulator-mask-testing/SKILL.md
+  d2568bb9adbdb7ae4ee3580d89a74607e5ccce12  d2568bb9adbdb7ae4ee3580d89a74607e5ccce12  agents/android-emulator-tester.md
+  PASS  same blob at both commits: agents/android-emulator-tester.md
+
+== 5. the sources: block of prerequisites.md, parsed as YAML at each commit
+-- at 6eded2c53416
+  keys: title, summary, status, sources
+  sources: 11
+   1  command  emulator -accel-check and emulator -help-accel (ship with the SDK emulator package; the KVM check and what acceleration requires)
+   2  command  ls -l /dev/kvm and id -nG (the device's owning group and the caller's groups)
+   3  command  newgrp(1) (the sg page), gpasswd(1), sudo(8), and sudoers(5) man pages (running under a group, adding a member, sudo -g, env_reset)
+   4  command  dpkg -S "$(command -v sg)" (the package that ships sg on this host)
+   5  page     https://packages.ubuntu.com/jammy/amd64/login/filelist (sg and newgrp in the login package on Ubuntu 22.04)
+   6  command  The avdmanager and maestro launcher scripts (how each resolves java) and maestro --version
+   7  page     https://developer.android.com/studio/run/emulator-acceleration
+   8  page     https://developer.android.com/tools/variables (ANDROID_HOME, ANDROID_AVD_HOME)
+   9  page     https://developer.android.com/tools/sdkmanager (the cmdline-tools/latest layout)
+  10  page     https://reactnative.dev/docs/set-up-your-environment (common ANDROID_HOME locations)
+  11  page     https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli
+-- at bec04ab7453f
+  keys: title, summary, status, sources
+  sources: 11
+   1  command  emulator -accel-check and emulator -help-accel (ship with the SDK emulator package; the KVM check and what acceleration requires)
+   2  command  ls -l /dev/kvm and id -nG (the device's owning group and the caller's groups)
+   3  command  newgrp(1) (the sg page), gpasswd(1), sudo(8), and sudoers(5) man pages (running under a group, adding a member, sudo -g, env_reset)
+   4  command  dpkg -S "$(command -v sg)" (the package that ships sg on this host)
+   5  page     https://packages.ubuntu.com/jammy/amd64/login/filelist (sg and newgrp in the login package on Ubuntu 22.04)
+   6  command  The avdmanager and maestro launcher scripts (how each resolves java) and maestro --version
+   7  page     https://developer.android.com/studio/run/emulator-acceleration
+   8  command  ls "$HOME/Android/Sdk" (the SDK root on the Linux host this file was verified on; emulator, adb, sdkmanager, and avdmanager resolved under it with ANDROID_HOME unset)
+   9  page     https://developer.android.com/tools/variables (ANDROID_HOME, ANDROID_AVD_HOME; its export example uses ~/Library/Android/sdk)
+  10  page     https://developer.android.com/tools/sdkmanager (the cmdline-tools/latest layout)
+  11  page     https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli
+
+== 6. hosts of every URL in a sources: block of the three files, at each commit
+-- at 6eded2c53416
+  10 https://developer.android.com
+  1 https://docs.maestro.dev
+  1 https://packages.ubuntu.com
+  1 https://reactnative.dev
+-- at bec04ab7453f
+  10 https://developer.android.com
+  1 https://docs.maestro.dev
+  1 https://packages.ubuntu.com
+
+== 7. reactnative.dev in the skill's folder (git grep -n -i reactnative.dev <commit> -- skills/android-emulator-harness)
+-- at 6eded2c53416: 1 matching line(s)
+  skills/android-emulator-harness/references/prerequisites.md:15:  - https://reactnative.dev/docs/set-up-your-environment (common ANDROID_HOME locations)
+-- at bec04ab7453f: 0 matching line(s)
+  PASS  no line under skills/android-emulator-harness names reactnative.dev at the head
+
+== 8. the first bash block of prerequisites.md (Resolve the binaries)
+  lines at reviewed: 12, at head: 13
+  SHA-256 of the block with whole-line comments removed:
+    reviewed  284695f2d7867d307607fc6ae48189802bf8ec6c2f56400829e8f352d82e0d72
+    head      284695f2d7867d307607fc6ae48189802bf8ec6c2f56400829e8f352d82e0d72
+  PASS  every line of the block that is not a comment is the same at both commits
+  the lines of the block that differ (diff reviewed head):
+    2c2,3
+    < # Common locations: Linux $HOME/Android/Sdk, macOS $HOME/Library/Android/sdk
+    ---
+    > # Examples: $HOME/Android/Sdk (the Linux host this was verified on; the fallback below),
+    > #   ~/Library/Android/sdk (macOS; the example in Android's variables documentation).
+  the line that sets the fallback, at the head:
+    4:export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
+
+== 9. phrases of the variable block comment: lines of prerequisites.md that carry each, at each commit
+  'Common locations'                   reviewed: 1   head: 0
+  'the Linux host this'                reviewed: 0   head: 2
+  'Android's variables documentation'  reviewed: 0   head: 1
+  'Android Studio default'             reviewed: 0   head: 0
+
+failed checks: 0

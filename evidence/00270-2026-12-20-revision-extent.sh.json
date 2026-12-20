@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "sources",
+    "structure"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/prerequisites.md"
+  ],
+  "capture_commit": "bec04ab7453f412a73e1836d5d476038bc7275fd",
+  "capture_method": "capture script for 00270-2026-12-20-revision-extent-at-bec04ab.txt",
+  "content_hash": "sha256:d45e2dffbac6a5f59bb4b6aa73f2413405eccbf9a8181d5b0f6737833c4d423d"
+}

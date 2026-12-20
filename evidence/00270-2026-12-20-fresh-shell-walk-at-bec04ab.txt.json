@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "cli",
+    "emulator"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/prerequisites.md",
+    "skills/android-emulator-harness/references/lifecycle.md"
+  ],
+  "capture_commit": "bec04ab7453f412a73e1836d5d476038bc7275fd",
+  "capture_method": "env -i HOME=$HOME USER=$USER PATH=/usr/bin:/bin bash --noprofile --norc 00270-2026-12-20-fresh-shell-walk.sh bec04ab7453f412a73e1836d5d476038bc7275fd, inside a clone, on Ubuntu 26.04.1 with emulator 37.3.10, platform-tools 37.0.3, cmdline-tools 24.0, Maestro 2.14.0, and OpenJDK 17.0.21, with three other devices attached to adb",
+  "content_hash": "sha256:70c66f6b1ad4dac6eeeefe8d704e3b419e02838f1559cb36098c49b73c987e23"
+}

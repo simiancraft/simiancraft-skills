@@ -1,0 +1,401 @@
+# Source check of references/prerequisites.md and references/lifecycle.md at bec04ab7453f412a73e1836d5d476038bc7275fd.
+# Produced 2026-12-20 on Ubuntu 26.04.1 (x86_64) by: bash 00270-2026-12-20-source-check-v2.sh bec04ab7453f412a73e1836d5d476038bc7275fd
+# The script is 00270-2026-12-20-source-check-v2.sh in this directory. It exited 0 in 24 seconds.
+# "$ " lines are commands; "GET" lines are page fetches made when this ran, with their status;
+# lines starting "    > " are quoted from the fetched page's text. In S13 the home directory is
+# shown as ~. Nothing else is changed.
+# S1 to S5 and S7 to S12 are the checks of 00270-2026-12-20-source-check.sh; S6 no longer fetches
+# reactnative.dev, and S13 is new.
+
+host: Ubuntu 26.04.1 LTS, x86_64; 2026-12-20T17:59:18Z
+emulator 37.3.10, platform-tools 37.0.3, cmdline-tools 24.0, Maestro 2.14.0, openjdk version "17.0.21.1" 2026-11-17
+
+
+######## S1  prerequisites.md, the JDK bullet: both launchers run $JAVA_HOME/bin/java when JAVA_HOME is set, and the java on PATH only when it is not
+-- the Maestro launcher, its 'Determine the Java command' part:
+120: # Determine the Java command to use to start the JVM.
+121: if [ -n "$JAVA_HOME" ] ; then
+122:     if [ -x "$JAVA_HOME/jre/sh/java" ] ; then
+123:         # IBM's JDK on AIX uses strange locations for the executables
+124:         JAVACMD=$JAVA_HOME/jre/sh/java
+125:     else
+126:         JAVACMD=$JAVA_HOME/bin/java
+127:     fi
+128:     if [ ! -x "$JAVACMD" ] ; then
+129:         die "ERROR: JAVA_HOME is set to an invalid directory: $JAVA_HOME
+130: 
+131: Please set the JAVA_HOME variable in your environment to match the
+132: location of your Java installation."
+133:     fi
+134: else
+135:     JAVACMD=java
+136:     if ! command -v java >/dev/null 2>&1
+137:     then
+138:         die "ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH.
+139: 
+140: Please set the JAVA_HOME variable in your environment to match the
+141: location of your Java installation."
+142:     fi
+143: fi
+-- the avdmanager launcher, the same part:
+69: # Determine the Java command to use to start the JVM.
+70: if [ -n "$JAVA_HOME" ] ; then
+71:     if [ -x "$JAVA_HOME/jre/sh/java" ] ; then
+72:         # IBM's JDK on AIX uses strange locations for the executables
+73:         JAVACMD="$JAVA_HOME/jre/sh/java"
+74:     else
+75:         JAVACMD="$JAVA_HOME/bin/java"
+76:     fi
+77:     if [ ! -x "$JAVACMD" ] ; then
+78:         die "ERROR: JAVA_HOME is set to an invalid directory: $JAVA_HOME
+79: 
+80: Please set the JAVA_HOME variable in your environment to match the
+81: location of your Java installation."
+82:     fi
+83: else
+84:     JAVACMD="java"
+85:     which java >/dev/null 2>&1 || die "ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH.
+86: 
+87: Please set the JAVA_HOME variable in your environment to match the
+88: location of your Java installation."
+89: fi
+-- live: JAVA_HOME names a directory with no java, while a working java 17 is first on PATH
+$ JAVA_HOME=/nonexistent "$MAESTRO" --version 2>&1 | grep -m1 ERROR
+ERROR: JAVA_HOME is set to an invalid directory: /nonexistent
+$ JAVA_HOME=/nonexistent "$AVDMGR" list avd 2>&1 | grep -m1 ERROR
+ERROR: JAVA_HOME is set to an invalid directory: /nonexistent
+-- live: two stand-in wrappers that record being called and then run the real java 17;
+   one is at $JAVA_HOME/bin/java, the other is the first java on PATH
+$ JAVA_HOME=<wrapper A> PATH=<wrapper B>:$PATH "$MAESTRO" --version
+2.14.0
+    2 the JAVA_HOME java ran
+$ env -u JAVA_HOME PATH=<wrapper B>:$PATH "$MAESTRO" --version
+2.14.0
+    2 the PATH java ran
+$ JAVA_HOME=<wrapper A> PATH=<wrapper B>:$PATH "$AVDMGR" list avd
+Available Android Virtual Devices:
+    2 the JAVA_HOME java ran
+$ env -u JAVA_HOME PATH=<wrapper B>:$PATH "$AVDMGR" list avd
+Available Android Virtual Devices:
+    2 the PATH java ran
+
+
+######## S2  prerequisites.md, the JDK bullet: Maestro 2.x exits with 'ERROR: Java 17 or higher is required' on an older Java, so a stale JAVA_HOME overrides a good PATH java
+-- the Maestro launcher's version gate:
+250: JAVA_VERSION=$( "$JAVACMD" -classpath "$APP_HOME"/bin/*.jar JvmVersion )
+251: if [ "$JAVA_VERSION" -lt 17 ]; then
+252:   die "ERROR: Java 17 or higher is required.
+253: 
+254: Please update Java, then try again.
+255: To check your Java version, run: java -version
+256: 
+257: See https://maestro.dev/blog/introducing-maestro-2-0-0 for more details."
+258: fi
+-- live, with a stand-in: no JDK older than 17 is installed on this host (default-java java-1.17.0-openjdk-amd64 java-1.25.0-openjdk-amd64 java-17-openjdk-amd64 java-25-openjdk-amd64 ),
+   so JAVA_HOME points at a wrapper that answers the launcher's version probe with 8. The java on PATH is the real 17.
+$ JAVA_HOME=<stand-in reporting Java 8> "$MAESTRO" --version; java -version
+ERROR: Java 17 or higher is required.
+    exit 1
+openjdk version "17.0.21.1" 2026-11-17
+-- for comparison, the avdmanager launcher's gate with the same stand-in (the file names no message for avdmanager; shown for completeness):
+This tool requires JDK 17 or later. Your version was detected as 1.8.0_392.
+
+
+######## S3  prerequisites.md, 'A JDK 17 or newer that every launcher resolves' names avdmanager and Maestro, not sdkmanager: what sdkmanager is in this SDK
+$ file -b "$SDKMGR"
+POSIX shell script, ASCII text executable
+$ grep -c -E "JAVACMD|JAVA_HOME" "$SDKMGR"
+0
+$ grep -n -m1 "is the replacement for" "$SDKMGR" | cut -c1-200
+73:echo "The 'android' binary can also be found in the cmdline-tools directory, and 'android sdk' is the replacement for 'sdkmanager'." >&2
+$ grep -n -A2 "^add_package()" "$SDKMGR"
+211:add_package() {
+212-  PKG="$(printf '%s\n' "$1" | tr -d '\r' | tr ';' '/')"
+213-  # Accumulate packages delimited by newlines to preserve spaces in paths or IDs.
+(add_package is the only evidence here for the ';' form of the package path in lifecycle.md's sdkmanager line; that line was not run, see the walk transcript.)
+
+
+######## S4  prerequisites.md, KVM access: acceleration on Linux is KVM, and -accel-check is the check
+$ "$EMU" -help-accel
+
+  Use '-accel <mode>' to control how CPU emulation can be accelerated
+  when launching the Android emulator. Hardware acceleration is required.
+  On Linux, it relies on KVM being installed. On Windows, it relies on
+  WHPX. On macOS, it relies on HVF.
+  Valid values for <mode> are:
+
+     auto   The default, determines automatically if acceleration
+            is supported, and uses it when possible.
+
+     on     Force acceleration. If a hardware CPU accelerator is not
+            installed or usable, the emulator will refuse to start and
+            print an error message.
+
+     off    UNSUPPORTED: software CPU emulation (TCG) is no longer
+            supported, and '-accel off' returns an error unless
+            ANDROID_I_WANT_MY_TCG=yes is set in the environment.
+
+
+$ "$EMU" -accel-check
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+$ ls -l /dev/kvm | cut -d" " -f1,3,4
+crw-rw----+ root kvm
+-- the symptom string, in the installed emulator binary (not reproduced: that needs a host without KVM access):
+$ strings -a "$SDK/emulator/qemu/linux-x86_64/qemu-system-x86_64" | grep -m1 "requires hardware acceleration"
+%s emulation currently requires hardware acceleration!
+
+
+######## S5  prerequisites.md, KVM access: which package ships sg
+$ dpkg -S "$(command -v sg)"
+util-linux-extra: /usr/bin/sg
+$ apt-cache show util-linux-extra | grep -m2 -E "^(Package|Priority):"
+Package: util-linux-extra
+Priority: optional
+GET https://packages.ubuntu.com/jammy/amd64/login/filelist -> HTTP 200 (try 1, 2026-12-20T17:59:25Z)
+    > /usr/bin/newgrp
+    > /usr/bin/sg
+-- man pages on this host for the wrapper and its substitutes (gpasswd -a and sudo -g were not run: both need a password):
+$ MANWIDTH=100 man newgrp | col -b | sed -n "/^SYNOPSIS/,/^OPTIONS/p" | grep -v -E "^(SYNOPSIS|OPTIONS|DESCRIPTION)$" | grep -E "newgrp \[|optional command|invoked after"
+       newgrp [group [command]]
+       newgrp [-c command] [group]
+       An optional command can be specified, which is invoked after group change instead of the
+$ MANWIDTH=100 man gpasswd | col -b | grep -A1 -E "^ +-a, --add"
+       -a, --add user
+	   Add the user to the named group.
+$ MANWIDTH=100 man sudo | col -b | grep -A2 -E "^ +-g group, --group=group"
+       -g group, --group=group
+	      Use  this	 group as the primary group instead of using the primary group specified in
+	      the password database for the target user.
+$ MANWIDTH=100 man sudoers | col -b | tr -s " \t" " " | grep -m1 -B1 -A1 "minimal environment"
+ In sudo-rs, the env_reset flag cannot be disabled. This causes commands to be executed with
+ a new, minimal environment. The HOME, SHELL, LOGNAME and USER environment variables are
+ initialized based on the target user and the SUDO_* variables are set based on the invoking
+$ sudo --version 2>&1 | head -1
+sudo-rs 0.2.13-0ubuntu1.3
+
+
+######## S6  prerequisites.md, the variable block comments and the Maestro bullet: cited pages
+GET https://developer.android.com/tools/variables -> HTTP 200 (try 1, 2026-12-20T17:59:26Z)
+    > export ANDROID_HOME=~/Library/Android/sdk
+    > ANDROID_AVD_HOME
+    > Sets the path to the directory that contains all AVD-specific
+    > files, which mostly consist of very large disk images. The default location is
+    > $ANDROID_EMULATOR_HOME/avd/. You might want to specify a new location if
+GET https://developer.android.com/tools/sdkmanager -> HTTP 200 (try 1, 2026-12-20T17:59:26Z)
+    > In the unzipped cmdline-tools directory, create a subdirectory called
+    > latest.
+    > android_sdk/cmdline-tools/latest/bin/sdkmanager --install "cmdline-tools;version"
+GET https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli -> HTTP 200 (try 1, 2026-12-20T17:59:27Z)
+    > Ensure that the JAVA_HOME environment variable points to your Java 17+ installation.
+    > curl -fsSL "https://get.maestro.mobile.dev" | bash
+
+
+######## S7  lifecycle.md, Choose an image: the image must suit the host CPU for VM acceleration
+GET https://developer.android.com/studio/run/emulator-acceleration -> HTTP 200 (try 1, 2026-12-20T17:59:27Z)
+    > CPU Architecture
+    > System Image Requirement
+    > X86_64
+    > x86 or x86_64 system images for Android 2.3.3 (API level 10) and higher
+    > ARM64
+    > arm64-v8a system images for Android 5.0 (API level 21) and higher
+    > Warning: AVDs that don't follow the requirements, such as ARM- or
+    > MIPS-based system images on Intel or AMD CPUs, can't use the VM
+    > acceleration that is described on this page.
+
+
+######## S8  lifecycle.md, Create an AVD: --force, -d, list device -c, delete avd, -list-avds
+$ "$AVDMGR" create avd 2>&1 | grep -E "^  -(f|d|k|n) " -A1
+  -k --package : Package path of the system image for this AVD (e.g.
+                 'system-images;android-19;google_apis;x86').
+  -n --name    : Name of the new AVD. [required]
+     --skin    : The optional name of a skin to use with this device.
+  -f --force   : Forces creation (overwrites an existing AVD)
+  -b --abi     : The ABI to use for the AVD. The default is to auto-select the
+--
+  -d --device  : The optional device definition to use. Can be a device index
+                 or id.
+$ "$AVDMGR" delete avd 2>&1 | grep -E "Deletes|-n --name"
+  Deletes an Android Virtual Device.
+  -n --name    : Name of the AVD to delete. [required]
+$ "$AVDMGR" list device -c | grep -n -x -E "pixel_3|pixel_6"
+39:pixel_3
+47:pixel_6
+$ "$EMU" -help-list-avds
+
+  List all available AVDs
+
+  When this flag is used, the emulator will not start, but instead
+  probe the Android 'home' directory and print the names of all AVDs
+  that were created by the user, and which can be started with
+  '@<name>', or the equivalent '-name <avd>'.
+
+  Note that the home directory can be overriden by defining the
+  ANDROID_SDK_HOME environment variable.
+
+
+GET https://developer.android.com/tools/avdmanager -> HTTP 200 (try 1, 2026-12-20T17:59:28Z)
+    > list [target|device|avd] [-c]
+    > List all available targets, device definitions, or AVDs. If you don't
+
+
+######## S9  lifecycle.md, Boot headless: -accel on, -port, -gpu, -no-snapshot (the installed emulator's help)
+$ "$EMU" -help-port
+
+  at startup, the emulator tries to bind its control console at a free port
+  starting from 5554, in increments of two (i.e. 5554, then 5556, 5558, etc..)
+  this allows several emulator instances to run concurrently on the same
+  machine, each one using a different console port number.
+
+  use '-port <port>' to force an emulator instance to use a given console port
+
+  note that <port> must be an *even* integer between 5554 and 5584 included.
+  <port>+1 must also be free and will be reserved for ADB. if any of these
+  ports is already used, the emulator will fail to start.
+
+
+$ "$EMU" -help-gpu
+
+  Use -gpu <mode> to override the mode of GPU emulation indicated by the
+  AVD's hardware-qemu.inifile.
+
+     auto (default)       -> Auto-select the renderer, recommended.
+     host                 -> Use the host system's GPU drivers.
+     software             -> Use default software renderer.
+     lavapipe             -> Use Lavapipe software renderer for Vulkan and
+                             auto-select software backend for GLES.
+     swiftshader          -> Use SwiftShader software renderer for GLES
+                             and Vulkan.
+     swangle              -> Use ANGLE with Swiftshader backend for GLES and
+                             Swiftshader for Vulkan.
+
+
+$ "$EMU" -help-no-snapshot
+
+  This inhibits both the autoload and autosave operations, forcing
+  emulator to perform a full boot sequence and losing state on close.
+  It overrides the '-snapshot' parameter.
+  If '-snapshot' was specified anyway, a warning is raised.
+
+
+$ "$EMU" -help-no-window
+
+disable graphical window display
+-- the -gpu mode names in the documentation:
+GET https://developer.android.com/studio/run/emulator-acceleration -> HTTP 200 (try 1, 2026-12-20T17:59:29Z)
+    > The following mode options are deprecated:
+    > mesa: Deprecated in version 25.3.0.
+    > angle: Deprecated in version 27.0.2.
+    > angle_indirect: Deprecated in version 34.2.14.
+    > guest: Deprecated in version 36.4.9.
+    > swiftshader_indirect: Deprecated in version 36.4.9.
+    > swangle_indirect: Deprecated in version 36.4.9.
+-- the -port range in the documentation, which differs from the installed help above:
+GET https://developer.android.com/studio/run/emulator-commandline -> HTTP 200 (try 1, 2026-12-20T17:59:29Z)
+    > 5558/5559. The range is 5554 to 5682, allowing for 64 concurrent
+    > virtual devices.
+    > Note that if the port value is not even and is in the
+    > range 5554 to 5584, the virtual device will start but not be visible when you
+    > use the adb devices command, if the adb server starts after
+
+
+######## S10 lifecycle.md, Wait for readiness: the device state is not a finished boot; the three animation scales
+GET https://developer.android.com/tools/adb -> HTTP 200 (try 1, 2026-12-20T17:59:30Z)
+    > device: The device is connected to the adb server. Note that
+    > this state does not imply that the Android system is fully booted and operational, because
+    > the device connects to adb
+    > while the system is still booting. After boot-up, this is the normal operational
+    > Here's an example serial number: emulator-5554
+GET https://developer.android.com/training/testing/espresso/setup -> HTTP 200 (try 1, 2026-12-20T17:59:30Z)
+    > To avoid flakiness, we highly recommend that you turn off system animations on
+    > the virtual or physical devices used for testing. On your device, under
+    > Settings > Developer options, disable the following 3 settings:
+    > Window animation scale
+    > Transition animation scale
+    > Animator duration scale
+$ "$ADB" help 2>&1 | grep -E "^ -s SERIAL|^ emu COMMAND|^ wait-for"
+ -s SERIAL                use device with given serial (overrides $ANDROID_SERIAL)
+ emu COMMAND              run emulator console command
+ wait-for[-TRANSPORT]-STATE...
+
+
+######## S11 lifecycle.md, Teardown: the console kill command
+GET https://developer.android.com/studio/run/emulator-console -> HTTP 200 (try 1, 2026-12-20T17:59:30Z)
+    > kill Terminates the emulator instance
+    > --
+    > kill: Terminates the virtual device.
+
+
+######## S12 every URL in a sources: block of the three changed files answers
+  HTTP 200  (try 1)  https://developer.android.com/studio/run/emulator-acceleration
+  HTTP 200  (try 1)  https://developer.android.com/studio/run/emulator-commandline
+  HTTP 200  (try 1)  https://developer.android.com/studio/run/emulator-console
+  HTTP 200  (try 1)  https://developer.android.com/tools/adb
+  HTTP 200  (try 1)  https://developer.android.com/tools/avdmanager
+  HTTP 200  (try 1)  https://developer.android.com/tools/sdkmanager
+  HTTP 200  (try 1)  https://developer.android.com/tools/variables
+  HTTP 200  (try 1)  https://developer.android.com/training/testing/espresso/setup
+  HTTP 200  (try 1)  https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli
+  HTTP 200  (try 1)  https://packages.ubuntu.com/jammy/amd64/login/filelist
+
+
+######## S13 prerequisites.md, the variable block comment: $HOME/Android/Sdk (the Linux host this was verified on) and ~/Library/Android/sdk (macOS; the example in Android's variables documentation)
+-- the comment and the fallback line, as they stand at the commit:
+    30:# ANDROID_HOME is the SDK root (it holds platform-tools/ and emulator/).
+    31:# Examples: $HOME/Android/Sdk (the Linux host this was verified on; the fallback below),
+    32:#   ~/Library/Android/sdk (macOS; the example in Android's variables documentation).
+    33:export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
+-- the sources: entry 'ls "$HOME/Android/Sdk"', from a shell with an empty environment (HOME, USER, and PATH=/usr/bin:/bin only):
+ANDROID_HOME on entry: (unset)
+$ ls "$HOME/Android/Sdk"
+build-tools
+cmake
+cmdline-tools
+emulator
+licenses
+ndk
+platform-tools
+platforms
+system-images
+ANDROID_HOME after the fallback line: ~/Android/Sdk
+  executable  ~/Android/Sdk/emulator/emulator
+  executable  ~/Android/Sdk/platform-tools/adb
+  executable  ~/Android/Sdk/cmdline-tools/latest/bin/sdkmanager
+  executable  ~/Android/Sdk/cmdline-tools/latest/bin/avdmanager
+$ ls -d "$HOME/Library/Android/sdk"
+ls: cannot access '~/Library/Android/sdk': No such file or directory
+-- the variables page: the heading its export example sits under, and the example
+GET https://developer.android.com/tools/variables -> HTTP 200 (try 1, 2026-12-20T17:59:36Z)
+    > 414: Windows: In a terminal window, type the following:
+    > 424: macOS and Linux: The precise method of setting environment variables depends on
+    > 445:export ANDROID_HOME=~/Library/Android/sdk
+    > 448:setenv ANDROID_HOME ~/Library/Android/sdk
+   (the numbers are line numbers of the page's text; the example follows the 'macOS and Linux:' paragraph, and the page does not label the path as macOS only)
+-- the emulator command-line page, which SKILL.md and lifecycle.md cite: its uses of the same location
+GET https://developer.android.com/studio/run/emulator-commandline -> HTTP 200 (try 1, 2026-12-20T17:59:36Z)
+    > For example, if you launch the emulator from within Android Studio running on a Mac, the default
+    > command line will be similar to the following:
+    > /Users/janedoe/Library/Android/sdk/emulator/emulator -avd Pixel8_API_34 -netdelay none -netspeed full -qt-hide-window -grpc-use-token -idle-grpc-timeout 300
+    > macOS and Linux - ~/Library/Android/sdk/system-images/android-apiLevel/variant/arch/
+-- a search of Android's documentation for the Linux location: occurrences in the full HTML of each page, read whole
+    page                                                         HTTP     bytes  Android/Sdk  Library/Android/sdk
+    developer.android.com/tools/variables                         200    283784            0                    2
+    developer.android.com/studio/install                          200    543515            0                    0
+    developer.android.com/studio/intro/studio-config              200    332547            0                    0
+    developer.android.com/studio/intro/update                     200    310557            0                    0
+    developer.android.com/studio/command-line                     200    272165            0                    0
+    developer.android.com/tools                                   200    272161            0                    0
+    developer.android.com/tools/sdkmanager                        200    278886            0                    0
+    developer.android.com/tools/avdmanager                        200    272390            0                    0
+    developer.android.com/studio/run/emulator-commandline         200    371019            0                    7
+    developer.android.com/studio/run/emulator-acceleration        200    319746            0                    0
+    developer.android.com/studio/run/managing-avds                200    330607            0                    0
+    control: prerequisites.md at the commit                         -      5872            3                    2
+   (control: the same two counts over the file under proof, which names $HOME/Android/Sdk three times and ~/Library/Android/sdk twice)
+   (the 'Android/Sdk' column counts <parent>/android/sdk in any capitalisation whose parent is not Library. The Windows default,
+    which studio-config gives, is a third location:)
+GET https://developer.android.com/studio/intro/studio-config -> HTTP 200 (try 1, 2026-12-20T17:59:42Z)
+    > directory, located at %USERPROFILE%\AppData\Local\Android\SDK by default,
+end of source check
