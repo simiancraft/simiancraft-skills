@@ -4,12 +4,12 @@ summary: find targets in the view hierarchy, write and run a Maestro flow that s
 status: complete
 sources:
   - "maestro --help, maestro test --help, maestro hierarchy --help, and maestro studio --help (Maestro 2.14.0: the subcommands, --device, -e/--env, --format, --output, --test-output-dir, --compact)"
-  - "Observed, reproducible (Maestro 2.14.0 against the stock Settings app of an API 34 google_apis emulator): the hierarchy JSON attributes, id and text matching, how long a missing element takes to fail, the exit codes, where the run's artifacts land, and that they record typed text"
+  - "Observed, reproducible (Maestro 2.14.0 against the stock Settings app of an API 34 google_apis emulator): the hierarchy JSON attributes, id and text matching, how long assertVisible, assertNotVisible, and tapOn wait before they fail, the exit codes, where the run's artifacts land, and that they record typed text"
   - "adb shell input (usage text: tap, swipe), adb shell uiautomator help (dump), and adb shell cmd media_session volume --get (reading a stock SeekBar's effect back)"
   - https://docs.maestro.dev/reference/selectors/core-selectors (text and id are regular expressions; id maps to the Android resource ID; text includes contentDescription; point)
   - https://docs.maestro.dev/get-started/supported-platform/react-native (a testID is what the id selector matches)
   - https://docs.maestro.dev/reference/commands-available/tapon (point takes percentages or absolute pixels)
-  - https://docs.maestro.dev/reference/commands-available/assertvisible (waits and retries for up to 7 seconds)
+  - https://docs.maestro.dev/reference/commands-available/assertvisible (states a wait and retry of up to 7 seconds; the installed 2.14.0 took about 17, per the observed entry above)
   - https://docs.maestro.dev/reference/commands-available/assertnotvisible
   - https://docs.maestro.dev/reference/commands-available/extendedwaituntil (visible, notVisible, timeout in milliseconds)
   - https://docs.maestro.dev/reference/commands-available/inputtext
@@ -132,10 +132,14 @@ text takes the labels on screen. An app running inside Expo Go is the exception 
 
 A flow needs no sleeps; the commands wait on the hierarchy.
 
-- **`assertVisible`** waits and retries for up to 7 seconds before it fails (Maestro's
-  documentation); **`assertNotVisible`** does the same for an element that must be gone.
-- **`tapOn`** also waits for its element: one aimed at an id that never appears failed
-  with `Element not found` after about 17 seconds (observed).
+- **`assertVisible`**, **`assertNotVisible`**, and **`tapOn`** each wait and retry before
+  they fail. On Maestro 2.14.0 that took about 17 seconds for all three (observed, from
+  the step durations in `commands.json`): `assertVisible` on an id and on text that never
+  appear, `assertNotVisible` on text that stays on screen, and `tapOn` on an id that
+  never appears, which fails with `Element not found`.
+- **Maestro's documentation states a shorter wait**: up to 7 seconds for `assertVisible`.
+  Plan around what the installed version does, and time a failing step again after a
+  Maestro upgrade.
 - **`extendedWaitUntil`** takes `visible` or `notVisible` and a `timeout` in
   milliseconds; use it for a screen that takes longer than the defaults, such as the
   first render after login.
@@ -154,10 +158,10 @@ A flow needs no sleeps; the commands wait on the hierarchy.
 - **`--format junit --output <file>`** writes the machine-readable report: one `testcase`
   per flow, `status="SUCCESS"` or `status="ERROR"` with a `failure` element.
 - **Artifacts** go to `~/.maestro/tests/<timestamp>/<flow name>/`: `takeScreenshot/<name>.png`
-  for each `takeScreenshot` step, `commands.json`, and `logs/`. A failed flow also gets
-  `screenshots/` and `screen-hierarchy/`, holding the screen and the tree at the failing
-  step. `--test-output-dir <dir>` puts the timestamped folder under `<dir>` instead
-  (observed).
+  for each `takeScreenshot` step, `commands.json`, `manifest.json`, and `logs/`. A failed
+  flow also gets `screenshots/` and `screen-hierarchy/`, holding the screen and the tree
+  at the failing step. `--test-output-dir <dir>` puts the timestamped folder under `<dir>`
+  instead (observed).
 
 A passing flow is half the check. The other half is the logcat gate and a screenshot you
 read, in `capture.md`.

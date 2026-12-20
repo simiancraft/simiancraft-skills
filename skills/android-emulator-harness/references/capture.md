@@ -3,7 +3,7 @@ title: Asserting and capturing
 summary: gate a check on logcat, capture the screen with adb exec-out screencap -p and read it, and keep one artifact bundle per check
 status: complete
 sources:
-  - "adb help (exec-out, logcat, -s SERIAL) and adb logcat --help on a booted API 34 emulator (-c, -d, -b and its default buffers)"
+  - "adb help (logcat, -s SERIAL) and adb logcat --help on a booted API 34 emulator (-c, -d, -b and its default buffers)"
   - "adb shell screencap -h (-p; the image goes to stdout when no file name is given)"
   - "Observed, reproducible (API 34 google_apis emulator): the gate on a clean launch, on a crash raised with adb shell am crash (the AndroidRuntime FATAL EXCEPTION line), and on input sent to a stopped app process (the ANR in lines and their delay); the screenshot's size against adb shell wm size"
   - https://developer.android.com/tools/adb (adb exec-out screencap -p > screen.png; exec-out returns raw data)
