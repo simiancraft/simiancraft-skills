@@ -1,0 +1,146 @@
+Contradictory result counts and thrown reads, passed to readDeployEvidence through injected reads, at the commit the review blocked (9b59dab7637487ff70ee3b47a66512e8003da038) and at the head (361aafc6449763295fcaf2ae4dfb3f07305022a4).
+Script: review-cases.ts (stored beside this transcript as 00262-2026-12-20-deploy-signal-review-cases.ts), run from the root of a checkout of each commit. No network and no gh call. bun 1.4.4.
+Calls 01 to 05 are the five the review named. 06 to 26 are the same faults in other forms. 27 to 31 are controls: lists that agree with themselves.
+
+## At 9b59dab7637487ff70ee3b47a66512e8003da038
+$ git rev-parse HEAD && bun review-cases.ts
+9b59dab7637487ff70ee3b47a66512e8003da038
+01  one successful check run, total_count 0
+    returned {"state":"success","reason":"check run 2001 of 'Deploy to staging' for 9e4cb344984d succeeded"}
+02  one successful check run, total_count -1
+    returned {"state":"success","reason":"check run 2001 of 'Deploy to staging' for 9e4cb344984d succeeded"}
+03  two pages of one successful check run each, total_count 3 then 2
+    returned {"state":"success","reason":"check run 2 of 'Deploy to staging' for 9e4cb344984d succeeded"}
+04  the check read throws the string 'offline'
+    THREW TypeError: undefined is not an object (evaluating 'rows.map')
+05  the check read throws null
+    THREW TypeError: null is not an object (evaluating 'error.message')
+06  one successful check run, total_count 1.5
+    returned {"state":"success","reason":"check run 2001 of 'Deploy to staging' for 9e4cb344984d succeeded"}
+07  one successful check run, total_count NaN
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the check_runs list runs past 10 pages of 100"}
+08  one successful check run, total_count Infinity
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the check_runs list runs past 10 pages of 100"}
+09  one successful workflow run, total_count 0
+    returned {"state":"success","reason":"run 1001 (attempt 1) of workflow deploy.yml for 9e4cb344984d succeeded"}
+10  one successful workflow run, total_count -1
+    returned {"state":"success","reason":"run 1001 (attempt 1) of workflow deploy.yml for 9e4cb344984d succeeded"}
+11  two successful workflow runs on one page, total_count 1
+    returned {"state":"success","reason":"run 2 (attempt 1) of workflow deploy.yml for 9e4cb344984d succeeded"}
+12  two pages of one successful workflow run each, total_count 2 then 3
+    returned {"state":"success","reason":"run 3 (attempt 1) of workflow deploy.yml for 9e4cb344984d succeeded"}
+13  a failed newer check run on page 2, total_count 3 then 2 (the newer failure is past the first total)
+    returned {"state":"unsuccessful","reason":"check run 2 of 'Deploy to staging' for 9e4cb344984d completed with conclusion failure"}
+14  the workflow read throws the string 'offline'
+    THREW TypeError: undefined is not an object (evaluating 'rows.map')
+15  the workflow read throws null
+    THREW TypeError: null is not an object (evaluating 'error.message')
+16  the check read throws undefined
+    THREW TypeError: undefined is not an object (evaluating 'error.message')
+17  the check read throws the number 7
+    THREW TypeError: undefined is not an object (evaluating 'rows.map')
+18  the check read throws the empty string ''
+    THREW TypeError: undefined is not an object (evaluating 'rows.map')
+19  the check read throws {}
+    THREW TypeError: undefined is not an object (evaluating 'rows.map')
+20  the check read throws { message: 'not an error' }
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: not an error"}
+21  the check read throws an object with no prototype
+    THREW TypeError: undefined is not an object (evaluating 'rows.map')
+22  the check read throws new Error('')
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: "}
+23  the check read throws a Proxy whose prototype cannot be read
+    THREW TypeError: undefined is not an object (evaluating 'rows.map')
+24  the check read throws new Error('gh: Not Found (HTTP 404)')
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: gh: Not Found (HTTP 404)"}
+25  a workflow run whose run_started_at is the JSON object {"toString":1}
+    THREW TypeError: No default value
+26  a workflow run whose run_started_at is a number
+    returned {"state":"unreadable","reason":"could not read workflow deploy.yml on main for 9e4cb344984d: a result is not shaped like one"}
+27  control: one successful check run, total_count 1
+    returned {"state":"success","reason":"check run 2001 of 'Deploy to staging' for 9e4cb344984d succeeded"}
+28  control: no check run, total_count 0
+    returned {"state":"missing","reason":"GitHub lists no check 'Deploy to staging' on 9e4cb344984d"}
+29  control: three pages of one check run each, total_count 3 on every page, the newest failed
+    returned {"state":"unsuccessful","reason":"check run 3 of 'Deploy to staging' for 9e4cb344984d completed with conclusion failure"}
+30  control: a list that ends at 1 of 2 results
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the check_runs list ended at 1 of 2 results"}
+31  control: one running workflow run, total_count 1
+    returned {"state":"pending","reason":"run 1001 (attempt 1) of workflow deploy.yml for 9e4cb344984d is in_progress"}
+
+31 calls: 11 threw, 9 returned success
+exit code: 0
+
+## At 361aafc6449763295fcaf2ae4dfb3f07305022a4
+$ git rev-parse HEAD && bun review-cases.ts
+361aafc6449763295fcaf2ae4dfb3f07305022a4
+01  one successful check run, total_count 0
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the check_runs list held more results (1) than its total_count of 0"}
+02  one successful check run, total_count -1
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the check_runs list reported a total_count of -1, which is not a count"}
+03  two pages of one successful check run each, total_count 3 then 2
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the check_runs list changed its total_count from 3 to 2 between pages"}
+04  the check read throws the string 'offline'
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: offline"}
+05  the check read throws null
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the read threw something that carries no message"}
+06  one successful check run, total_count 1.5
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the check_runs list reported a total_count of 1.5, which is not a count"}
+07  one successful check run, total_count NaN
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the check_runs list reported a total_count of NaN, which is not a count"}
+08  one successful check run, total_count Infinity
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the check_runs list reported a total_count of Infinity, which is not a count"}
+09  one successful workflow run, total_count 0
+    returned {"state":"unreadable","reason":"could not read workflow deploy.yml on main for 9e4cb344984d: the workflow_runs list held more results (1) than its total_count of 0"}
+10  one successful workflow run, total_count -1
+    returned {"state":"unreadable","reason":"could not read workflow deploy.yml on main for 9e4cb344984d: the workflow_runs list reported a total_count of -1, which is not a count"}
+11  two successful workflow runs on one page, total_count 1
+    returned {"state":"unreadable","reason":"could not read workflow deploy.yml on main for 9e4cb344984d: the workflow_runs list held more results (2) than its total_count of 1"}
+12  two pages of one successful workflow run each, total_count 2 then 3
+    returned {"state":"unreadable","reason":"could not read workflow deploy.yml on main for 9e4cb344984d: the workflow_runs list changed its total_count from 2 to 3 between pages"}
+13  a failed newer check run on page 2, total_count 3 then 2 (the newer failure is past the first total)
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the check_runs list changed its total_count from 3 to 2 between pages"}
+14  the workflow read throws the string 'offline'
+    returned {"state":"unreadable","reason":"could not read workflow deploy.yml on main for 9e4cb344984d: offline"}
+15  the workflow read throws null
+    returned {"state":"unreadable","reason":"could not read workflow deploy.yml on main for 9e4cb344984d: the read threw something that carries no message"}
+16  the check read throws undefined
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the read threw something that carries no message"}
+17  the check read throws the number 7
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the read threw something that carries no message"}
+18  the check read throws the empty string ''
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the read threw something that carries no message"}
+19  the check read throws {}
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the read threw something that carries no message"}
+20  the check read throws { message: 'not an error' }
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the read threw something that carries no message"}
+21  the check read throws an object with no prototype
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the read threw something that carries no message"}
+22  the check read throws new Error('')
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the read threw something that carries no message"}
+23  the check read throws a Proxy whose prototype cannot be read
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the read threw something that carries no message"}
+24  the check read throws new Error('gh: Not Found (HTTP 404)')
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: gh: Not Found (HTTP 404)"}
+25  a workflow run whose run_started_at is the JSON object {"toString":1}
+    returned {"state":"unreadable","reason":"could not read workflow deploy.yml on main for 9e4cb344984d: a result is not shaped like one"}
+26  a workflow run whose run_started_at is a number
+    returned {"state":"unreadable","reason":"could not read workflow deploy.yml on main for 9e4cb344984d: a result is not shaped like one"}
+27  control: one successful check run, total_count 1
+    returned {"state":"success","reason":"check run 2001 of 'Deploy to staging' for 9e4cb344984d succeeded"}
+28  control: no check run, total_count 0
+    returned {"state":"missing","reason":"GitHub lists no check 'Deploy to staging' on 9e4cb344984d"}
+29  control: three pages of one check run each, total_count 3 on every page, the newest failed
+    returned {"state":"unsuccessful","reason":"check run 3 of 'Deploy to staging' for 9e4cb344984d completed with conclusion failure"}
+30  control: a list that ends at 1 of 2 results
+    returned {"state":"unreadable","reason":"could not read check 'Deploy to staging' on 9e4cb344984d: the check_runs list ended at 1 of 2 results"}
+31  control: one running workflow run, total_count 1
+    returned {"state":"pending","reason":"run 1001 (attempt 1) of workflow deploy.yml for 9e4cb344984d is in_progress"}
+
+31 calls: 0 threw, 1 returned success
+exit code: 0
+
+## The calls that read differently
+$ diff before.out after.out | grep -c '^<'
+25
+(25 lines differ: the results of calls 01 to 23 and of call 25, and the closing count. Call 24, a thrown Error that carries a message, call 26, and the five controls read the same at both commits.)

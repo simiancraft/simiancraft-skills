@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "before-after",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/floor/deploy-signal.ts",
+    "skills/burn-down-github-issues/lib/floor/deploy-signal.fixture.ts"
+  ],
+  "capture_commit": "361aafc6449763295fcaf2ae4dfb3f07305022a4",
+  "capture_method": "bun review-cases.ts from the root of a checkout of 9b59dab7637487ff70ee3b47a66512e8003da038 and of the capture commit; injected reads, no network",
+  "content_hash": "sha256:ea5b8262c9282547d6bd5fafe767142d3841f643c32cc8d9371f42b951be95da"
+}

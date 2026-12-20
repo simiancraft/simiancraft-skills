@@ -1,0 +1,259 @@
+One-line changes to the deploy-signal reader and the selector validation, each run against the floor tests, at 361aafc6449763295fcaf2ae4dfb3f07305022a4.
+Script: mutate-at-361aafc.ts (stored beside this transcript as 00262-2026-12-20-deploy-signal-mutate-at-361aafc.ts), run in a second checkout of the commit; every file is put back after its run and git status was clean afterwards.
+R01 to R24 and C01 to C07 are the changes run at 9b59dab7637487ff70ee3b47a66512e8003da038, with R11, R12, and R19 re-aimed at the lines the revision rewrote. N01 to N14 are changes to the lines the revision added. bun 1.4.4.
+
+$ git rev-parse HEAD && bun mutate-at-361aafc.ts
+361aafc6449763295fcaf2ae4dfb3f07305022a4
+unchanged: 52 pass, 0 fail, exit 0
+
+R01 caught   a workflow run on any branch counts
+    deploy-signal.ts: "headBranch === query.baseBranch &&" -> "true &&"
+    50 pass, 2 fail, exit 1
+    fails: a workflow deploy signal > does not take a success on another commit, branch, or workflow
+    fails: a workflow deploy signal > judges the merge by its own run among unrelated ones
+
+R02 caught   a workflow run on any commit counts
+    deploy-signal.ts: "sameSha(headSha, query.sha) &&\n      headBranch" -> "true &&\n      headBranch"
+    50 pass, 2 fail, exit 1
+    fails: a workflow deploy signal > does not take a success on another commit, branch, or workflow
+    fails: a workflow deploy signal > judges the merge by its own run among unrelated ones
+
+R03 caught   a run of any workflow counts
+    deploy-signal.ts: "(path === file || path.startsWith(`${file}@`))" -> "true"
+    51 pass, 1 fail, exit 1
+    fails: a workflow deploy signal > does not take a success on another commit, branch, or workflow
+
+R04 caught   a check run of any name counts
+    deploy-signal.ts: "sameSha(headSha, query.sha) && name === query.check" -> "sameSha(headSha, query.sha)"
+    51 pass, 1 fail, exit 1
+    fails: a check deploy signal > does not take a success from another check or another commit
+
+R05 caught   a check run on any commit counts
+    deploy-signal.ts: "sameSha(headSha, query.sha) && name === query.check" -> "name === query.check"
+    51 pass, 1 fail, exit 1
+    fails: a check deploy signal > does not take a success from another check or another commit
+
+R06 caught   the oldest attempt decides, not the newest
+    deploy-signal.ts: ".sort(newer)\n    .at(-1)" -> ".sort(newer)\n    .at(0)"
+    46 pass, 6 fail, exit 1
+    fails: a workflow deploy signal > lets the newest run decide, in whatever order the forge lists them
+    fails: a workflow deploy signal > counts a rerun of an older run as newer than a run that started before the rerun
+    fails: a workflow deploy signal > breaks a tie in start time by attempt, then by run id
+    fails: a workflow deploy signal > orders by the creation time when a run carries no start time
+    fails: a check deploy signal > lets the newest check run decide, so a rerun hides the success before it
+    fails: a deploy signal whose results span pages > reads every page before judging, so a later page can overturn an earlier one
+
+R07 caught   workflow runs are not ordered by start time
+    deploy-signal.ts: "rank: [started, attempt, id]" -> "rank: [0, attempt, id]"
+    51 pass, 1 fail, exit 1
+    fails: a workflow deploy signal > orders by the creation time when a run carries no start time
+
+R08 SURVIVED workflow runs are not ordered by attempt
+    deploy-signal.ts: "rank: [started, attempt, id]" -> "rank: [started, 0, id]"
+    52 pass, 0 fail, exit 0
+
+R09 caught   workflow runs are not ordered by run id
+    deploy-signal.ts: "rank: [started, attempt, id]" -> "rank: [started, attempt, 0]"
+    51 pass, 1 fail, exit 1
+    fails: a workflow deploy signal > breaks a tie in start time by attempt, then by run id
+
+R10 caught   check runs are not ordered by id
+    deploy-signal.ts: "rank: [0, 0, id]" -> "rank: [0, 0, 0]"
+    51 pass, 1 fail, exit 1
+    fails: a check deploy signal > lets the newest check run decide, so a rerun hides the success before it
+
+R11 caught   only the first page is read
+    deploy-signal.ts: "if (rows.length === total) return rows;" -> "return rows;"
+    46 pass, 6 fail, exit 1
+    fails: a deploy signal whose results span pages > reads every page before judging, so a later page can overturn an earlier one
+    fails: a deploy signal whose results span pages > finds the one matching check run on the last page
+    fails: a deploy signal whose results span pages > reads unreadable, never a verdict, from a list that stops short of its total
+    fails: a deploy signal whose results span pages > reads unreadable from a list longer than it will page through
+    fails: a deploy signal whose results span pages > reads unreadable from a list that holds more results than its total
+    fails: a deploy signal whose results span pages > reads unreadable when the total changes between pages, down or up
+
+R12 caught   a list that ends short of its total is judged anyway
+    deploy-signal.ts: "if (batch.length === 0) return `the ${key} list ended at ${rows.length} of ${total} results`;" -> "if (batch.length === 0) return rows;"
+    51 pass, 1 fail, exit 1
+    fails: a deploy signal whose results span pages > reads unreadable, never a verdict, from a list that stops short of its total
+
+R13 caught   a list past the page cap is judged on what was read
+    deploy-signal.ts: "return `the ${key} list runs past ${MAX_PAGES} pages of ${PER_PAGE}`;" -> "return rows;"
+    51 pass, 1 fail, exit 1
+    fails: a deploy signal whose results span pages > reads unreadable from a list longer than it will page through
+
+R14 caught   a row that is not shaped like a result is skipped, not refused
+    deploy-signal.ts: "if (attempts.includes(null))" -> "if (false)"
+    51 pass, 1 fail, exit 1
+    fails: deploy evidence that cannot be read > reads unreadable when any result is not shaped like one, even beside a success
+
+R15 caught   an attempt that has not completed is judged by its conclusion
+    deploy-signal.ts: "if (newest.status !== 'completed')" -> "if (false)"
+    47 pass, 5 fail, exit 1
+    fails: a workflow deploy signal > reads pending for a run that has not completed, whatever it is waiting on
+    fails: a workflow deploy signal > lets the newest run decide, in whatever order the forge lists them
+    fails: a workflow deploy signal > counts a rerun of an older run as newer than a run that started before the rerun
+    fails: a check deploy signal > reads missing, pending, and unsuccessful as a workflow signal does
+    fails: a check deploy signal > lets the newest check run decide, so a rerun hides the success before it
+
+R16 caught   any conclusion but failure reads success
+    deploy-signal.ts: "if (newest.conclusion === 'success')" -> "if (newest.conclusion !== 'failure')"
+    49 pass, 3 fail, exit 1
+    fails: a workflow deploy signal > reads unsuccessful for every completed conclusion but success
+    fails: a workflow deploy signal > breaks a tie in start time by attempt, then by run id
+    fails: a check deploy signal > reads missing, pending, and unsuccessful as a workflow signal does
+
+R17 caught   a short SHA is accepted
+    deploy-signal.ts: "const FULL_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;" -> "const FULL_SHA = /^[0-9a-f]+$/;"
+    51 pass, 1 fail, exit 1
+    fails: deploy evidence that cannot be read > refuses a query it cannot ask exactly, without reading anything
+
+R18 caught   the reader does not validate the selector
+    deploy-signal.ts: "if (fault) return unreadable(fault);" -> ""
+    51 pass, 1 fail, exit 1
+    fails: deploy evidence that cannot be read > refuses a query it cannot ask exactly, without reading anything
+
+R19 caught   a failed read throws instead of reading unreadable
+    deploy-signal.ts: "return unreadable(`could not read ${where}: ${thrownReason(error)}`);" -> "throw error;"
+    49 pass, 3 fail, exit 1
+    fails: deploy evidence that cannot be read > reads unreadable, with the error, when a read throws
+    fails: deploy evidence that cannot be read > reads unreadable, and does not throw, whatever a read throws
+    fails: the gh reads > read unreadable when gh fails or prints something that is not JSON
+
+R20 caught   the gh read is not a GET
+    deploy-signal.ts: "'-X',\n        'GET'," -> "'-X',\n        'POST',"
+    50 pass, 2 fail, exit 1
+    fails: the gh reads > get a workflow's runs for the branch and commit
+    fails: the gh reads > get every attempt of a named check on the commit
+
+R21 caught   the check read asks for the latest attempt only
+    deploy-signal.ts: "filter: 'all'," -> ""
+    51 pass, 1 fail, exit 1
+    fails: the gh reads > get every attempt of a named check on the commit
+
+R22 caught   a repository that is not owner/name is accepted
+    deploy-signal.ts: "!REPO.test(repo)" -> "false"
+    51 pass, 1 fail, exit 1
+    fails: deploy evidence that cannot be read > refuses a query it cannot ask exactly, without reading anything
+
+R23 caught   SHA comparison is case-sensitive
+    deploy-signal.ts: "value.toLowerCase() === sha.toLowerCase()" -> "value === sha"
+    51 pass, 1 fail, exit 1
+    fails: deploy evidence that cannot be read > matches a commit whatever the case of its SHA
+
+R24 caught   a workflow signal with no base branch is read anyway
+    deploy-signal.ts: "if (typeof baseBranch !== 'string' || baseBranch === '')" -> "if (false)"
+    51 pass, 1 fail, exit 1
+    fails: deploy evidence that cannot be read > refuses a query it cannot ask exactly, without reading anything
+
+N01 caught   a total that changes between pages is accepted
+    deploy-signal.ts: "    if (total !== undefined && count !== total)\n      return `the ${key} list changed its total_count from ${total} to ${count} between pages`;\n" -> ""
+    51 pass, 1 fail, exit 1
+    fails: a deploy signal whose results span pages > reads unreadable when the total changes between pages, down or up
+
+N02 caught   more rows than the total are judged (=== back to >=)
+    deploy-signal.ts: "if (rows.length === total) return rows;" -> "if (rows.length >= total) return rows;"
+    51 pass, 1 fail, exit 1
+    fails: a deploy signal whose results span pages > reads unreadable from a list that holds more results than its total
+
+N03 caught   a negative total is not refused as a count
+    deploy-signal.ts: "!Number.isSafeInteger(count) || count < 0" -> "!Number.isSafeInteger(count)"
+    51 pass, 1 fail, exit 1
+    fails: a deploy signal whose results span pages > reads unreadable from a total that is not a whole count of zero or more
+
+N04 caught   a fractional, NaN, or infinite total is not refused as a count
+    deploy-signal.ts: "!Number.isSafeInteger(count) || count < 0" -> "count < 0"
+    51 pass, 1 fail, exit 1
+    fails: a deploy signal whose results span pages > reads unreadable from a total that is not a whole count of zero or more
+
+N05 caught   no total is refused as a count
+    deploy-signal.ts: "    if (!Number.isSafeInteger(count) || count < 0)\n      return `the ${key} list reported a total_count of ${count}, which is not a count`;\n" -> ""
+    51 pass, 1 fail, exit 1
+    fails: a deploy signal whose results span pages > reads unreadable from a total that is not a whole count of zero or more
+
+N06 caught   more rows than the total are not refused by their own check
+    deploy-signal.ts: "    if (rows.length > total)\n      return `the ${key} list held more results (${rows.length}) than its total_count of ${total}`;\n" -> ""
+    51 pass, 1 fail, exit 1
+    fails: a deploy signal whose results span pages > reads unreadable from a list that holds more results than its total
+
+N07 caught   a thrown string is not used as the reason
+    deploy-signal.ts: "    if (typeof thrown === 'string' && thrown.trim() !== '') return thrown;\n" -> ""
+    51 pass, 1 fail, exit 1
+    fails: deploy evidence that cannot be read > reads unreadable, and does not throw, whatever a read throws
+
+N08 caught   a thrown blank string is used as the reason
+    deploy-signal.ts: "typeof thrown === 'string' && thrown.trim() !== ''" -> "typeof thrown === 'string'"
+    51 pass, 1 fail, exit 1
+    fails: deploy evidence that cannot be read > reads unreadable, and does not throw, whatever a read throws
+
+N09 caught   the message is read off any thrown value
+    deploy-signal.ts: "thrown instanceof Error && typeof thrown.message === 'string' && thrown.message !== ''" -> "typeof (thrown as Error).message === 'string' && (thrown as Error).message !== ''"
+    51 pass, 1 fail, exit 1
+    fails: deploy evidence that cannot be read > reads unreadable, and does not throw, whatever a read throws
+
+N10 caught   an empty Error message is used as the reason
+    deploy-signal.ts: "typeof thrown.message === 'string' && thrown.message !== ''" -> "typeof thrown.message === 'string'"
+    51 pass, 1 fail, exit 1
+    fails: deploy evidence that cannot be read > reads unreadable, and does not throw, whatever a read throws
+
+N11 caught   a thrown value that cannot be inspected escapes
+    deploy-signal.ts: "  } catch {\n    // A thrown value that cannot even be inspected says nothing; fall through.\n  }" -> "  } finally {\n    // nothing\n  }"
+    51 pass, 1 fail, exit 1
+    fails: deploy evidence that cannot be read > reads unreadable, and does not throw, whatever a read throws
+
+N12 caught   the catch hands a message to rows.map as the reviewed commit did
+    deploy-signal.ts: "return unreadable(`could not read ${where}: ${thrownReason(error)}`);" -> "rows = (error as Error).message;"
+    51 pass, 1 fail, exit 1
+    fails: deploy evidence that cannot be read > reads unreadable, and does not throw, whatever a read throws
+
+N13 caught   any start time is made a string before it is parsed
+    deploy-signal.ts: "typeof startedAt === 'string' ? Date.parse(startedAt) : Number.NaN" -> "Date.parse(String(startedAt))"
+    51 pass, 1 fail, exit 1
+    fails: deploy evidence that cannot be read > reads unreadable when any result is not shaped like one, even beside a success
+
+N14 caught   a list entry that is not an object is passed on as a row
+    deploy-signal.ts: "    if (!batch.every(isRow)) return `the ${key} list held something that is not an object`;\n" -> ""
+    51 pass, 1 fail, exit 1
+    fails: deploy evidence that cannot be read > reads unreadable when any result is not shaped like one, even beside a success
+
+C01 caught   resolveFloor does not validate the selector
+    config.ts: "if (environment.deploySignal !== undefined)\n    faults.push(...deploySignalFaults(environment.deploySignal));" -> ""
+    51 pass, 1 fail, exit 1
+    fails: the deploy signal setting > reports a malformed selector as a fault of the floor block
+
+C02 caught   a selector naming both a workflow and a check is accepted
+    config.ts: "if (hasWorkflow && hasCheck) faults.push(`${at} must name a workflow or a check, not both`);" -> ""
+    50 pass, 2 fail, exit 1
+    fails: the deploy signal setting > refuses a selector that names both signals, neither, or something else
+    fails: deploy evidence that cannot be read > refuses a query it cannot ask exactly, without reading anything
+
+C03 caught   an unknown selector key is accepted
+    config.ts: "if (unknown.length > 0) faults.push(`${at} has unknown key(s): ${unknown.join(', ')}`);" -> ""
+    51 pass, 1 fail, exit 1
+    fails: the deploy signal setting > refuses a selector that names both signals, neither, or something else
+
+C04 caught   a workflow given with a directory is accepted
+    config.ts: "const WORKFLOW_FILE = /^[A-Za-z0-9._-]+\\.ya?ml$/;" -> "const WORKFLOW_FILE = /\\.ya?ml$/;"
+    50 pass, 2 fail, exit 1
+    fails: the deploy signal setting > refuses a workflow that is not a bare file name under .github/workflows/
+    fails: deploy evidence that cannot be read > refuses a query it cannot ask exactly, without reading anything
+
+C05 caught   a check name of only spaces is accepted
+    config.ts: "selector.check.trim() === ''" -> "selector.check === ''"
+    50 pass, 2 fail, exit 1
+    fails: the deploy signal setting > refuses a check that is not a name
+    fails: deploy evidence that cannot be read > refuses a query it cannot ask exactly, without reading anything
+
+C06 caught   a selector naming neither is accepted
+    config.ts: "if (!hasWorkflow && !hasCheck) faults.push(shape);" -> ""
+    50 pass, 2 fail, exit 1
+    fails: the deploy signal setting > refuses a selector that names both signals, neither, or something else
+    fails: deploy evidence that cannot be read > refuses a query it cannot ask exactly, without reading anything
+
+C07 caught   an array is taken as a selector object
+    config.ts: "if (typeof signal !== 'object' || signal === null || Array.isArray(signal)) return [shape];" -> "if (typeof signal !== 'object' || signal === null) return [shape];"
+    51 pass, 1 fail, exit 1
+    fails: the deploy signal setting > refuses a selector that names both signals, neither, or something else
+
+45 changes, 44 caught, 1 survived
+exit code: 0

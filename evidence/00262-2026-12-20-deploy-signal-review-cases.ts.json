@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/floor/deploy-signal.ts",
+    "skills/burn-down-github-issues/lib/floor/deploy-signal.fixture.ts"
+  ],
+  "capture_commit": "361aafc6449763295fcaf2ae4dfb3f07305022a4",
+  "capture_method": "the script the review-cases transcript ran",
+  "content_hash": "sha256:0fe66370ab31161509e2b1988be607c9038a7df3eb83fce0a63065cde98c2206"
+}

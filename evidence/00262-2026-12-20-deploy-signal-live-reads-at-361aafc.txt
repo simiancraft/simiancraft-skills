@@ -1,0 +1,258 @@
+Live, read-only reads of evidence already on GitHub, through readDeployEvidence at 361aafc6449763295fcaf2ae4dfb3f07305022a4 with its default gh reads.
+The reader at this commit judges a list only when every page reports the same total_count and the rows add up to exactly it; these reads show what GitHub's two endpoints report against that rule.
+simiancraft/simiancraft-skills has no deploy workflow, so its CI workflow (ci.yml) and that workflow's check run stand in for a deploy signal.
+Captured starting 2026-12-20T13:58:47Z. Script: live-deploy-evidence-paged.ts (stored beside this transcript as 00262-2026-12-20-live-deploy-evidence-paged.ts); it refuses any gh call that is not 'api -X GET'.
+Cases: 1-2 a merge on main, by workflow and by check; 3 a check name nothing carries; 4 a workflow file that does not exist;
+5 the right commit on another branch name; 6 the right branch with a commit that is not on it; 7-8 a commit whose run failed;
+9-10 a commit with an older skipped run and a newer successful one; 11 a short SHA, refused before any read;
+12-13 the commit the review read, which now carries a skipped and a successful run; 14-15 the head of this pull request while it is a draft (one skipped run);
+16-18 the two-row lists of cases 9, 10, and 12 asked for one row a page, so each spans two pages;
+19-24 a public repository's commit (cli/cli e76c5f02e39f, 392 check runs under many names when captured, no longer the head of its branch):
+19-20 one check name out of the many, in one page; 21 the same list ten rows a page (five pages); 22-24 workflows that ran dozens of times on that commit, in one page and in five.
+In cases 16 to 24 the script prints each page as its total_count and its rows' ids and states.
+
+## Case 1
+$ bun live-deploy-evidence-paged.ts read '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}'
+query {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=main -f head_sha=9e4cb344984dc127a511aad056b114c5aa39cb5c -f per_page=100 -f page=1
+    total_count 1
+    run 50630398694 attempt 1 event push branch main head 9e4cb344984d completed/success started 2026-12-20T13:19:46Z path .github/workflows/ci.yml
+  => {"state":"success","reason":"run 50630398694 (attempt 1) of workflow ci.yml for 9e4cb344984d succeeded"}
+exit code: 0
+
+## Case 2
+$ bun live-deploy-evidence-paged.ts read '{"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}'
+query {"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/commits/9e4cb344984dc127a511aad056b114c5aa39cb5c/check-runs -f check_name=Lint, Typecheck, Test -f filter=all -f per_page=100 -f page=1
+    total_count 1
+    check run 156227662473 'Lint, Typecheck, Test' head 9e4cb344984d completed/success
+  => {"state":"success","reason":"check run 156227662473 of 'Lint, Typecheck, Test' for 9e4cb344984d succeeded"}
+exit code: 0
+
+## Case 3
+$ bun live-deploy-evidence-paged.ts read '{"signal":{"check":"Deploy to staging"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}'
+query {"signal":{"check":"Deploy to staging"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/commits/9e4cb344984dc127a511aad056b114c5aa39cb5c/check-runs -f check_name=Deploy to staging -f filter=all -f per_page=100 -f page=1
+    total_count 0
+  => {"state":"missing","reason":"GitHub lists no check 'Deploy to staging' on 9e4cb344984d"}
+exit code: 0
+
+## Case 4
+$ bun live-deploy-evidence-paged.ts read '{"signal":{"workflow":"no-such.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}'
+query {"signal":{"workflow":"no-such.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/no-such.yml/runs -f branch=main -f head_sha=9e4cb344984dc127a511aad056b114c5aa39cb5c -f per_page=100 -f page=1
+    gh failed: gh: Not Found (HTTP 404)
+  => {"state":"unreadable","reason":"could not read workflow no-such.yml on main for 9e4cb344984d: gh: Not Found (HTTP 404)"}
+exit code: 0
+
+## Case 5
+$ bun live-deploy-evidence-paged.ts read '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"not-main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}'
+query {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"not-main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=not-main -f head_sha=9e4cb344984dc127a511aad056b114c5aa39cb5c -f per_page=100 -f page=1
+    total_count 0
+  => {"state":"missing","reason":"GitHub lists no workflow ci.yml on not-main for 9e4cb344984d"}
+exit code: 0
+
+## Case 6
+$ bun live-deploy-evidence-paged.ts read '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"361aafc6449763295fcaf2ae4dfb3f07305022a4"}'
+query {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"361aafc6449763295fcaf2ae4dfb3f07305022a4"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=main -f head_sha=361aafc6449763295fcaf2ae4dfb3f07305022a4 -f per_page=100 -f page=1
+    total_count 0
+  => {"state":"missing","reason":"GitHub lists no workflow ci.yml on main for 361aafc64497"}
+exit code: 0
+
+## Case 7
+$ bun live-deploy-evidence-paged.ts read '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"chore/biome","sha":"eb8022aaa5fb3a2badcdf8680469ea12ce37786a"}'
+query {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"chore/biome","sha":"eb8022aaa5fb3a2badcdf8680469ea12ce37786a"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=chore/biome -f head_sha=eb8022aaa5fb3a2badcdf8680469ea12ce37786a -f per_page=100 -f page=1
+    total_count 1
+    run 50547935094 attempt 1 event pull_request branch chore/biome head eb8022aaa5fb completed/failure started 2026-12-19T22:28:26Z path .github/workflows/ci.yml
+  => {"state":"unsuccessful","reason":"run 50547935094 (attempt 1) of workflow ci.yml for eb8022aaa5fb completed with conclusion failure"}
+exit code: 0
+
+## Case 8
+$ bun live-deploy-evidence-paged.ts read '{"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"chore/biome","sha":"eb8022aaa5fb3a2badcdf8680469ea12ce37786a"}'
+query {"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"chore/biome","sha":"eb8022aaa5fb3a2badcdf8680469ea12ce37786a"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/commits/eb8022aaa5fb3a2badcdf8680469ea12ce37786a/check-runs -f check_name=Lint, Typecheck, Test -f filter=all -f per_page=100 -f page=1
+    total_count 1
+    check run 155970282856 'Lint, Typecheck, Test' head eb8022aaa5fb completed/failure
+  => {"state":"unsuccessful","reason":"check run 155970282856 of 'Lint, Typecheck, Test' for eb8022aaa5fb completed with conclusion failure"}
+exit code: 0
+
+## Case 9
+$ bun live-deploy-evidence-paged.ts read '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/refuse-proved-without-gate-run-77","sha":"7b6e735c6d41f9637acc0bbb81503ae78061f013"}'
+query {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/refuse-proved-without-gate-run-77","sha":"7b6e735c6d41f9637acc0bbb81503ae78061f013"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=fix/refuse-proved-without-gate-run-77 -f head_sha=7b6e735c6d41f9637acc0bbb81503ae78061f013 -f per_page=100 -f page=1
+    total_count 2
+    run 50629969277 attempt 1 event pull_request branch fix/refuse-proved-without-gate-run-77 head 7b6e735c6d41 completed/success started 2026-12-20T13:15:35Z path .github/workflows/ci.yml
+    run 50629156560 attempt 1 event pull_request branch fix/refuse-proved-without-gate-run-77 head 7b6e735c6d41 completed/skipped started 2026-12-20T13:07:43Z path .github/workflows/ci.yml
+  => {"state":"success","reason":"run 50629969277 (attempt 1) of workflow ci.yml for 7b6e735c6d41 succeeded"}
+exit code: 0
+
+## Case 10
+$ bun live-deploy-evidence-paged.ts read '{"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/refuse-proved-without-gate-run-77","sha":"7b6e735c6d41f9637acc0bbb81503ae78061f013"}'
+query {"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/refuse-proved-without-gate-run-77","sha":"7b6e735c6d41f9637acc0bbb81503ae78061f013"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/commits/7b6e735c6d41f9637acc0bbb81503ae78061f013/check-runs -f check_name=Lint, Typecheck, Test -f filter=all -f per_page=100 -f page=1
+    total_count 2
+    check run 156226302853 'Lint, Typecheck, Test' head 7b6e735c6d41 completed/success
+    check run 156223780763 'Lint, Typecheck, Test' head 7b6e735c6d41 completed/skipped
+  => {"state":"success","reason":"check run 156226302853 of 'Lint, Typecheck, Test' for 7b6e735c6d41 succeeded"}
+exit code: 0
+
+## Case 11
+$ bun live-deploy-evidence-paged.ts read '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984d"}'
+query {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984d"}
+  => {"state":"unreadable","reason":"'9e4cb344984d' is not a full commit SHA"}
+exit code: 0
+
+## Case 12
+$ bun live-deploy-evidence-paged.ts read '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}'
+query {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=fix/define-floor-deploy-signal-46 -f head_sha=9b59dab7637487ff70ee3b47a66512e8003da038 -f per_page=100 -f page=1
+    total_count 2
+    run 50633138198 attempt 1 event pull_request branch fix/define-floor-deploy-signal-46 head 9b59dab76374 completed/success started 2026-12-20T13:46:22Z path .github/workflows/ci.yml
+    run 50632485323 attempt 1 event pull_request branch fix/define-floor-deploy-signal-46 head 9b59dab76374 completed/skipped started 2026-12-20T13:40:07Z path .github/workflows/ci.yml
+  => {"state":"success","reason":"run 50633138198 (attempt 1) of workflow ci.yml for 9b59dab76374 succeeded"}
+exit code: 0
+
+## Case 13
+$ bun live-deploy-evidence-paged.ts read '{"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}'
+query {"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/commits/9b59dab7637487ff70ee3b47a66512e8003da038/check-runs -f check_name=Lint, Typecheck, Test -f filter=all -f per_page=100 -f page=1
+    total_count 2
+    check run 156236300740 'Lint, Typecheck, Test' head 9b59dab76374 completed/success
+    check run 156234245992 'Lint, Typecheck, Test' head 9b59dab76374 completed/skipped
+  => {"state":"success","reason":"check run 156236300740 of 'Lint, Typecheck, Test' for 9b59dab76374 succeeded"}
+exit code: 0
+
+## Case 14
+$ bun live-deploy-evidence-paged.ts read '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"361aafc6449763295fcaf2ae4dfb3f07305022a4"}'
+query {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"361aafc6449763295fcaf2ae4dfb3f07305022a4"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=fix/define-floor-deploy-signal-46 -f head_sha=361aafc6449763295fcaf2ae4dfb3f07305022a4 -f per_page=100 -f page=1
+    total_count 1
+    run 50633862690 attempt 1 event pull_request branch fix/define-floor-deploy-signal-46 head 361aafc64497 completed/skipped started 2026-12-20T13:53:34Z path .github/workflows/ci.yml
+  => {"state":"unsuccessful","reason":"run 50633862690 (attempt 1) of workflow ci.yml for 361aafc64497 completed with conclusion skipped"}
+exit code: 0
+
+## Case 15
+$ bun live-deploy-evidence-paged.ts read '{"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"361aafc6449763295fcaf2ae4dfb3f07305022a4"}'
+query {"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"361aafc6449763295fcaf2ae4dfb3f07305022a4"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/commits/361aafc6449763295fcaf2ae4dfb3f07305022a4/check-runs -f check_name=Lint, Typecheck, Test -f filter=all -f per_page=100 -f page=1
+    total_count 1
+    check run 156238567012 'Lint, Typecheck, Test' head 361aafc64497 completed/skipped
+  => {"state":"unsuccessful","reason":"check run 156238567012 of 'Lint, Typecheck, Test' for 361aafc64497 completed with conclusion skipped"}
+exit code: 0
+
+## Case 16
+$ bun live-deploy-evidence-paged.ts paged 1 '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/refuse-proved-without-gate-run-77","sha":"7b6e735c6d41f9637acc0bbb81503ae78061f013"}'
+query {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/refuse-proved-without-gate-run-77","sha":"7b6e735c6d41f9637acc0bbb81503ae78061f013"}  (1 rows per page)
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=fix/refuse-proved-without-gate-run-77 -f head_sha=7b6e735c6d41f9637acc0bbb81503ae78061f013 -f per_page=1 -f page=1
+    total_count 2
+    1 rows: 50629969277 completed/success
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=fix/refuse-proved-without-gate-run-77 -f head_sha=7b6e735c6d41f9637acc0bbb81503ae78061f013 -f per_page=1 -f page=2
+    total_count 2
+    1 rows: 50629156560 completed/skipped
+  => {"state":"success","reason":"run 50629969277 (attempt 1) of workflow ci.yml for 7b6e735c6d41 succeeded"}
+exit code: 0
+
+## Case 17
+$ bun live-deploy-evidence-paged.ts paged 1 '{"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/refuse-proved-without-gate-run-77","sha":"7b6e735c6d41f9637acc0bbb81503ae78061f013"}'
+query {"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/refuse-proved-without-gate-run-77","sha":"7b6e735c6d41f9637acc0bbb81503ae78061f013"}  (1 rows per page)
+  gh api -X GET repos/simiancraft/simiancraft-skills/commits/7b6e735c6d41f9637acc0bbb81503ae78061f013/check-runs -f check_name=Lint, Typecheck, Test -f filter=all -f per_page=1 -f page=1
+    total_count 2
+    1 rows: 156226302853 completed/success
+  gh api -X GET repos/simiancraft/simiancraft-skills/commits/7b6e735c6d41f9637acc0bbb81503ae78061f013/check-runs -f check_name=Lint, Typecheck, Test -f filter=all -f per_page=1 -f page=2
+    total_count 2
+    1 rows: 156223780763 completed/skipped
+  => {"state":"success","reason":"check run 156226302853 of 'Lint, Typecheck, Test' for 7b6e735c6d41 succeeded"}
+exit code: 0
+
+## Case 18
+$ bun live-deploy-evidence-paged.ts paged 1 '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}'
+query {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}  (1 rows per page)
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=fix/define-floor-deploy-signal-46 -f head_sha=9b59dab7637487ff70ee3b47a66512e8003da038 -f per_page=1 -f page=1
+    total_count 2
+    1 rows: 50633138198 completed/success
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=fix/define-floor-deploy-signal-46 -f head_sha=9b59dab7637487ff70ee3b47a66512e8003da038 -f per_page=1 -f page=2
+    total_count 2
+    1 rows: 50632485323 completed/skipped
+  => {"state":"success","reason":"run 50633138198 (attempt 1) of workflow ci.yml for 9b59dab76374 succeeded"}
+exit code: 0
+
+## Case 19
+$ bun live-deploy-evidence-paged.ts paged 100 '{"signal":{"check":"dispatch"},"repo":"cli/cli","baseBranch":"trunk","sha":"e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f"}'
+query {"signal":{"check":"dispatch"},"repo":"cli/cli","baseBranch":"trunk","sha":"e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f"}  (100 rows per page)
+  gh api -X GET repos/cli/cli/commits/e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f/check-runs -f check_name=dispatch -f filter=all -f per_page=100 -f page=1
+    total_count 47
+    47 rows: 155293345595 completed/success, 155275185075 completed/success, 155253094072 completed/success, 155234044517 completed/success, 155213890806 completed/success, 155196902152 completed/success, 155176952509 completed/success, 155160730005 completed/success, 155143002322 completed/success, 155130454695 completed/success, 155111085560 completed/success, 155095522990 completed/success, 155078533205 completed/success, 155063024136 completed/success, 155045519722 completed/success, 155030758170 completed/success, 155013207347 completed/success, 155000835876 completed/success, 154983808354 completed/success, 154972151562 completed/success, 154958087567 completed/success, 154948020089 completed/success, 154931446746 completed/success, 154919742408 completed/success, 154906781773 completed/success, 154896156265 completed/success, 154882370911 completed/success, 154871350899 completed/success, 154856848459 completed/success, 154846220295 completed/success, 154829884917 completed/success, 154817736945 completed/success, 154803678738 completed/success, 154795164630 completed/success, 154769393335 completed/success, 154753082064 completed/success, 154734839994 completed/success, 154715960695 completed/success, 154696281844 completed/success, 154676824886 completed/success, 154655328370 completed/success, 154636397171 completed/success, 154613879523 completed/success, 154593228114 completed/success, 154571621859 completed/success, 154552836259 completed/success, 154528995655 completed/success
+  => {"state":"success","reason":"check run 155293345595 of 'dispatch' for e76c5f02e39f succeeded"}
+exit code: 0
+
+## Case 20
+$ bun live-deploy-evidence-paged.ts paged 100 '{"signal":{"check":"stale"},"repo":"cli/cli","baseBranch":"trunk","sha":"e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f"}'
+query {"signal":{"check":"stale"},"repo":"cli/cli","baseBranch":"trunk","sha":"e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f"}  (100 rows per page)
+  gh api -X GET repos/cli/cli/commits/e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f/check-runs -f check_name=stale -f filter=all -f per_page=100 -f page=1
+    total_count 45
+    45 rows: 155273751466 completed/skipped, 155237260926 completed/skipped, 155232679773 completed/skipped, 155202931580 completed/skipped, 155199823754 completed/skipped, 155195062714 completed/skipped, 155193117297 completed/skipped, 155159465533 completed/skipped, 155148205961 completed/skipped, 155129125277 completed/skipped, 155094432514 completed/skipped, 155061942735 completed/skipped, 155029236237 completed/skipped, 154999797677 completed/skipped, 154971211917 completed/skipped, 154969885500 completed/skipped, 154948798001 completed/skipped, 154947024238 completed/skipped, 154918821054 completed/skipped, 154895258022 completed/skipped, 154882575653 completed/skipped, 154880853385 completed/skipped, 154880249952 completed/skipped, 154876972199 completed/skipped, 154872768175 completed/skipped, 154870442960 completed/skipped, 154864990088 completed/skipped, 154864043174 completed/skipped, 154845167296 completed/skipped, 154816555157 completed/skipped, 154794032844 completed/skipped, 154751666993 completed/skipped, 154748174556 completed/skipped, 154725045931 completed/skipped, 154724211440 completed/skipped, 154722990525 completed/skipped, 154714512108 completed/skipped, 154709945731 completed/skipped, 154707235078 completed/skipped, 154675322712 completed/skipped, 154634939387 completed/skipped, 154591398762 completed/skipped, 154555159095 completed/skipped, 154551085958 completed/skipped, 154537683159 completed/skipped
+  => {"state":"unsuccessful","reason":"check run 155273751466 of 'stale' for e76c5f02e39f completed with conclusion skipped"}
+exit code: 0
+
+## Case 21
+$ bun live-deploy-evidence-paged.ts paged 10 '{"signal":{"check":"dispatch"},"repo":"cli/cli","baseBranch":"trunk","sha":"e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f"}'
+query {"signal":{"check":"dispatch"},"repo":"cli/cli","baseBranch":"trunk","sha":"e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f"}  (10 rows per page)
+  gh api -X GET repos/cli/cli/commits/e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f/check-runs -f check_name=dispatch -f filter=all -f per_page=10 -f page=1
+    total_count 47
+    10 rows: 155293345595 completed/success, 155275185075 completed/success, 155253094072 completed/success, 155234044517 completed/success, 155213890806 completed/success, 155196902152 completed/success, 155176952509 completed/success, 155160730005 completed/success, 155143002322 completed/success, 155130454695 completed/success
+  gh api -X GET repos/cli/cli/commits/e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f/check-runs -f check_name=dispatch -f filter=all -f per_page=10 -f page=2
+    total_count 47
+    10 rows: 155111085560 completed/success, 155095522990 completed/success, 155078533205 completed/success, 155063024136 completed/success, 155045519722 completed/success, 155030758170 completed/success, 155013207347 completed/success, 155000835876 completed/success, 154983808354 completed/success, 154972151562 completed/success
+  gh api -X GET repos/cli/cli/commits/e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f/check-runs -f check_name=dispatch -f filter=all -f per_page=10 -f page=3
+    total_count 47
+    10 rows: 154958087567 completed/success, 154948020089 completed/success, 154931446746 completed/success, 154919742408 completed/success, 154906781773 completed/success, 154896156265 completed/success, 154882370911 completed/success, 154871350899 completed/success, 154856848459 completed/success, 154846220295 completed/success
+  gh api -X GET repos/cli/cli/commits/e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f/check-runs -f check_name=dispatch -f filter=all -f per_page=10 -f page=4
+    total_count 47
+    10 rows: 154829884917 completed/success, 154817736945 completed/success, 154803678738 completed/success, 154795164630 completed/success, 154769393335 completed/success, 154753082064 completed/success, 154734839994 completed/success, 154715960695 completed/success, 154696281844 completed/success, 154676824886 completed/success
+  gh api -X GET repos/cli/cli/commits/e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f/check-runs -f check_name=dispatch -f filter=all -f per_page=10 -f page=5
+    total_count 47
+    7 rows: 154655328370 completed/success, 154636397171 completed/success, 154613879523 completed/success, 154593228114 completed/success, 154571621859 completed/success, 154552836259 completed/success, 154528995655 completed/success
+  => {"state":"success","reason":"check run 155293345595 of 'dispatch' for e76c5f02e39f succeeded"}
+exit code: 0
+
+## Case 22
+$ bun live-deploy-evidence-paged.ts paged 100 '{"signal":{"workflow":"dependabot-triage-schedule.yml"},"repo":"cli/cli","baseBranch":"trunk","sha":"e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f"}'
+query {"signal":{"workflow":"dependabot-triage-schedule.yml"},"repo":"cli/cli","baseBranch":"trunk","sha":"e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f"}  (100 rows per page)
+  gh api -X GET repos/cli/cli/actions/workflows/dependabot-triage-schedule.yml/runs -f branch=trunk -f head_sha=e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f -f per_page=100 -f page=1
+    total_count 47
+    47 rows: 50341033007 completed/success, 50335813833 completed/success, 50329494023 completed/success, 50324022647 completed/success, 50318235052 completed/success, 50313322575 completed/success, 50307499574 completed/success, 50302774531 completed/success, 50297543600 completed/success, 50293839839 completed/success, 50288104966 completed/success, 50283524850 completed/success, 50278519121 completed/success, 50273947528 completed/success, 50268788415 completed/success, 50264420365 completed/success, 50259161672 completed/success, 50255479772 completed/success, 50250306353 completed/success, 50246762194 completed/success, 50242466827 completed/success, 50239377028 completed/success, 50234291988 completed/success, 50230694056 completed/success, 50226687894 completed/success, 50223429165 completed/success, 50219206843 completed/success, 50215879577 completed/success, 50211483616 completed/success, 50208310760 completed/success, 50203380627 completed/success, 50199729737 completed/success, 50195596813 completed/success, 50193099040 completed/success, 50185595471 completed/success, 50180867920 completed/success, 50175618197 completed/success, 50170220532 completed/success, 50164589284 completed/success, 50159089434 completed/success, 50152990582 completed/success, 50147615684 completed/success, 50141224237 completed/success, 50135336184 completed/success, 50129202462 completed/success, 50123852546 completed/success, 50117063817 completed/success
+  => {"state":"success","reason":"run 50341033007 (attempt 1) of workflow dependabot-triage-schedule.yml for e76c5f02e39f succeeded"}
+exit code: 0
+
+## Case 23
+$ bun live-deploy-evidence-paged.ts paged 10 '{"signal":{"workflow":"dependabot-triage-schedule.yml"},"repo":"cli/cli","baseBranch":"trunk","sha":"e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f"}'
+query {"signal":{"workflow":"dependabot-triage-schedule.yml"},"repo":"cli/cli","baseBranch":"trunk","sha":"e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f"}  (10 rows per page)
+  gh api -X GET repos/cli/cli/actions/workflows/dependabot-triage-schedule.yml/runs -f branch=trunk -f head_sha=e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f -f per_page=10 -f page=1
+    total_count 47
+    10 rows: 50341033007 completed/success, 50335813833 completed/success, 50329494023 completed/success, 50324022647 completed/success, 50318235052 completed/success, 50313322575 completed/success, 50307499574 completed/success, 50302774531 completed/success, 50297543600 completed/success, 50293839839 completed/success
+  gh api -X GET repos/cli/cli/actions/workflows/dependabot-triage-schedule.yml/runs -f branch=trunk -f head_sha=e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f -f per_page=10 -f page=2
+    total_count 47
+    10 rows: 50288104966 completed/success, 50283524850 completed/success, 50278519121 completed/success, 50273947528 completed/success, 50268788415 completed/success, 50264420365 completed/success, 50259161672 completed/success, 50255479772 completed/success, 50250306353 completed/success, 50246762194 completed/success
+  gh api -X GET repos/cli/cli/actions/workflows/dependabot-triage-schedule.yml/runs -f branch=trunk -f head_sha=e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f -f per_page=10 -f page=3
+    total_count 47
+    10 rows: 50242466827 completed/success, 50239377028 completed/success, 50234291988 completed/success, 50230694056 completed/success, 50226687894 completed/success, 50223429165 completed/success, 50219206843 completed/success, 50215879577 completed/success, 50211483616 completed/success, 50208310760 completed/success
+  gh api -X GET repos/cli/cli/actions/workflows/dependabot-triage-schedule.yml/runs -f branch=trunk -f head_sha=e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f -f per_page=10 -f page=4
+    total_count 47
+    10 rows: 50203380627 completed/success, 50199729737 completed/success, 50195596813 completed/success, 50193099040 completed/success, 50185595471 completed/success, 50180867920 completed/success, 50175618197 completed/success, 50170220532 completed/success, 50164589284 completed/success, 50159089434 completed/success
+  gh api -X GET repos/cli/cli/actions/workflows/dependabot-triage-schedule.yml/runs -f branch=trunk -f head_sha=e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f -f per_page=10 -f page=5
+    total_count 47
+    7 rows: 50152990582 completed/success, 50147615684 completed/success, 50141224237 completed/success, 50135336184 completed/success, 50129202462 completed/success, 50123852546 completed/success, 50117063817 completed/success
+  => {"state":"success","reason":"run 50341033007 (attempt 1) of workflow dependabot-triage-schedule.yml for e76c5f02e39f succeeded"}
+exit code: 0
+
+## Case 24
+$ bun live-deploy-evidence-paged.ts paged 100 '{"signal":{"workflow":"triage-scheduled-tasks.yml"},"repo":"cli/cli","baseBranch":"trunk","sha":"e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f"}'
+query {"signal":{"workflow":"triage-scheduled-tasks.yml"},"repo":"cli/cli","baseBranch":"trunk","sha":"e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f"}  (100 rows per page)
+  gh api -X GET repos/cli/cli/actions/workflows/triage-scheduled-tasks.yml/runs -f branch=trunk -f head_sha=e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f -f per_page=100 -f page=1
+    total_count 46
+    46 rows: 50335395039 completed/success, 50324942955 completed/success, 50323629212 completed/success, 50315080562 completed/success, 50314167100 completed/success, 50312788451 completed/success, 50312214611 completed/success, 50302402979 completed/success, 50299078472 completed/success, 50293431192 completed/success, 50283203465 completed/success, 50273628855 completed/success, 50263961344 completed/success, 50255164209 completed/success, 50246468240 completed/success, 50246061208 completed/success, 50239615262 completed/success, 50239069538 completed/success, 50230407458 completed/success, 50223150050 completed/success, 50219268071 completed/success, 50218747061 completed/success, 50218565778 completed/success, 50217559863 completed/success, 50216306173 completed/success, 50215599133 completed/success, 50214516766 completed/success, 50213954533 completed/success, 50213657736 completed/success, 50207993218 completed/success, 50199381907 completed/success, 50192750914 completed/success, 50180459232 completed/success, 50179449212 completed/success, 50172809740 completed/success, 50172574680 completed/success, 50172201195 completed/success, 50169806301 completed/success, 50168492490 completed/success, 50167699789 completed/success, 50158660485 completed/success, 50147204299 completed/success, 50134813993 completed/success, 50124507247 completed/success, 50123321311 completed/success, 50119506655 completed/success
+  => {"state":"success","reason":"run 50335395039 (attempt 1) of workflow triage-scheduled-tasks.yml for e76c5f02e39f succeeded"}
+exit code: 0

@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "scope"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/"
+  ],
+  "capture_commit": "361aafc6449763295fcaf2ae4dfb3f07305022a4",
+  "capture_method": "git diff --stat, git diff --quiet, and git grep, as printed in the transcript",
+  "content_hash": "sha256:aa6e97faabfd36b534a3b5b14cc84940fa8bd3230e3a4d8d3bb70d02700ad12f"
+}

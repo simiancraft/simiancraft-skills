@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "before-after",
+    "config"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/floor/config.ts"
+  ],
+  "capture_commit": "361aafc6449763295fcaf2ae4dfb3f07305022a4",
+  "capture_method": "bun floor-config-compat.ts from the root of a checkout of 9e4cb344984dc127a511aad056b114c5aa39cb5c and of the capture commit; sha256sum and diff of the two outputs",
+  "content_hash": "sha256:e3dfed964fb90a696bdda85a7a2a1bfc425f0065ca6c9b13d108385f5ca8d413"
+}

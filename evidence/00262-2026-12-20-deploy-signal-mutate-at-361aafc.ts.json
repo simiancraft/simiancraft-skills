@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/floor/config.ts",
+    "skills/burn-down-github-issues/lib/floor/deploy-signal.ts"
+  ],
+  "capture_commit": "361aafc6449763295fcaf2ae4dfb3f07305022a4",
+  "capture_method": "the script the mutation transcript ran",
+  "content_hash": "sha256:67aa7906f90386d4a54b77cf61045b957789fbe13899cc56f87802f4e1f2bcc8"
+}

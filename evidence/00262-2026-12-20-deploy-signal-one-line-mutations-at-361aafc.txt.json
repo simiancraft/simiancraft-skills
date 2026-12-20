@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "mutation",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/floor/config.ts",
+    "skills/burn-down-github-issues/lib/floor/deploy-signal.ts",
+    "skills/burn-down-github-issues/lib/floor/config.test.ts",
+    "skills/burn-down-github-issues/lib/floor/deploy-signal.test.ts"
+  ],
+  "capture_commit": "361aafc6449763295fcaf2ae4dfb3f07305022a4",
+  "capture_method": "bun mutate-at-361aafc.ts from the root of a clean checkout of the capture commit",
+  "content_hash": "sha256:b0dffe29cd0787cff393ebf354c977d7b172bd2eae1be41bccc5f9ce16f92615"
+}

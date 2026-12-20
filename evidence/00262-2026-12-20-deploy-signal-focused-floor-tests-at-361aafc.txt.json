@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/floor/config.ts",
+    "skills/burn-down-github-issues/lib/floor/config.test.ts",
+    "skills/burn-down-github-issues/lib/floor/deploy-signal.ts",
+    "skills/burn-down-github-issues/lib/floor/deploy-signal.test.ts",
+    "skills/burn-down-github-issues/lib/floor/deploy-signal.fixture.ts",
+    "skills/burn-down-github-issues/lib/floor/floor.test.ts"
+  ],
+  "capture_commit": "361aafc6449763295fcaf2ae4dfb3f07305022a4",
+  "capture_method": "bun test skills/burn-down-github-issues/lib/floor/",
+  "content_hash": "sha256:54c3ff4c8c68f7509099d05806a6246dd239aca9a548dd40f965cdcd83ec3f9d"
+}

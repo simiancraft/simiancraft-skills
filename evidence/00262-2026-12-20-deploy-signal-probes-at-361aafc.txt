@@ -1,0 +1,67 @@
+Probes of readDeployEvidence beyond the committed tests, at 361aafc6449763295fcaf2ae4dfb3f07305022a4.
+The probe file is 00262-2026-12-20-deploy-signal.probe.test.ts on the evidence branch, unchanged since it was run at 9b59dab7637487ff70ee3b47a66512e8003da038; it is saved as skills/burn-down-github-issues/lib/floor/deploy-signal.probe.test.ts for the run and removed afterwards. It is not part of the change.
+Checkout path redacted as <checkout>. bun 1.4.4.
+
+## Against the head as committed
+$ git rev-parse HEAD && bun test skills/burn-down-github-issues/lib/floor/deploy-signal.probe.test.ts
+361aafc6449763295fcaf2ae4dfb3f07305022a4
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/floor/deploy-signal.probe.test.ts:
+(pass) probe 01: two rows that started in the same second are ordered by attempt > lets attempt 2 decide when it is listed after attempt 1 [0.56ms]
+(pass) probe 01: two rows that started in the same second are ordered by attempt > lets attempt 2 decide when it is listed before attempt 1 [0.04ms]
+(pass) probe 01: two rows that started in the same second are ordered by attempt > lets a successful attempt 2 decide over a failed attempt 1, in either order [0.04ms]
+(pass) probe 02: the selector a config resolves is the selector the reader takes > reads through a workflow selector and a check selector taken from a resolved floor block [0.28ms]
+(pass) probe 03: no evidence short of an explicit success reads success > reads success from exactly one of every status and conclusion pairing [1.29ms]
+
+ 5 pass
+ 0 fail
+ 10 expect() calls
+Ran 5 tests across 1 file. [6.00ms]
+exit code: 0
+
+## Against the head with the one surviving change of the mutation run applied (R08: rank: [started, attempt, id] -> rank: [started, 0, id])
+$ bun test skills/burn-down-github-issues/lib/floor/deploy-signal.probe.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/floor/deploy-signal.probe.test.ts:
+(pass) probe 01: two rows that started in the same second are ordered by attempt > lets attempt 2 decide when it is listed after attempt 1 [0.53ms]
+20 |   const secondFailed = workflowRun({ id: 1, run_attempt: 2, conclusion: 'failure' });
+21 |   it('lets attempt 2 decide when it is listed after attempt 1', () => {
+22 |     expect(fromRuns(first, secondFailed)).toBe('unsuccessful');
+23 |   });
+24 |   it('lets attempt 2 decide when it is listed before attempt 1', () => {
+25 |     expect(fromRuns(secondFailed, first)).toBe('unsuccessful');
+                                               ^
+error: expect(received).toBe(expected)
+
+Expected: "unsuccessful"
+Received: "success"
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/floor/deploy-signal.probe.test.ts:25:43)
+(fail) probe 01: two rows that started in the same second are ordered by attempt > lets attempt 2 decide when it is listed before attempt 1 [0.17ms]
+26 |   });
+27 |   it('lets a successful attempt 2 decide over a failed attempt 1, in either order', () => {
+28 |     const firstFailed = workflowRun({ id: 1, run_attempt: 1, conclusion: 'failure' });
+29 |     const second = workflowRun({ id: 1, run_attempt: 2 });
+30 |     expect(fromRuns(firstFailed, second)).toBe('success');
+31 |     expect(fromRuns(second, firstFailed)).toBe('success');
+                                               ^
+error: expect(received).toBe(expected)
+
+Expected: "success"
+Received: "unsuccessful"
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/floor/deploy-signal.probe.test.ts:31:43)
+(fail) probe 01: two rows that started in the same second are ordered by attempt > lets a successful attempt 2 decide over a failed attempt 1, in either order [0.05ms]
+(pass) probe 02: the selector a config resolves is the selector the reader takes > reads through a workflow selector and a check selector taken from a resolved floor block [0.27ms]
+(pass) probe 03: no evidence short of an explicit success reads success > reads success from exactly one of every status and conclusion pairing [1.14ms]
+
+ 3 pass
+ 2 fail
+ 10 expect() calls
+Ran 5 tests across 1 file. [5.00ms]
+exit code: 1
+
+$ git checkout -- skills/burn-down-github-issues/lib/floor/deploy-signal.ts && rm skills/burn-down-github-issues/lib/floor/deploy-signal.probe.test.ts && git status --short && git rev-parse HEAD
+361aafc6449763295fcaf2ae4dfb3f07305022a4
