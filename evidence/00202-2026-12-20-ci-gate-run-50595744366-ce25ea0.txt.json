@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "test",
+    "ci"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9",
+  "capture_method": "gh run view 50595744366 --log, the lines of the step 'Gate (Biome, tsc, bun test)' (bun run gate) of job 156119284162; the run was made by the CI workflow for the pull request, on the merge of ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9 into f14bb282a3bbe710e98947d9b598b89f90fb6788; the job and step columns and the colour codes are removed, and three header lines are added",
+  "content_hash": "sha256:cf694114a55baf00c7c8b54a91014802497f4c92d1c81327b04658e656868e6e"
+}
