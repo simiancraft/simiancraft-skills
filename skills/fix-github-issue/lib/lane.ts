@@ -581,11 +581,11 @@ export function removeStrayWorktrees(ctx: Context, issue: number): number {
  * Removes one of an issue's lanes, through git alone, and says whether it went. This is the one path
  * by which the loop deletes a lane, and it fails closed: the lane must be positively proven this
  * repository's own linked worktree for this issue (`reuseRefusal` finds nothing), and hold no
- * checkout of its own anywhere below it (`nestedCheckout`), since git deletes the directory
- * recursively, nested checkouts and their locks included. Anything unproven (a link, a directory git
- * sees no checkout in, another repository, a lock, the main checkout) is kept and logged. When git
- * itself refuses, the directory stays: git's check at the moment of removal is the last word, and a
- * refusal is never license to delete the tree by hand.
+ * checkout of its own at its root or anywhere below it (`nestedCheckout`), since git deletes the
+ * directory recursively, nested checkouts and their locks included. Anything unproven (a link, a
+ * directory git sees no checkout in, another repository, a lock, the main checkout) is kept and
+ * logged. When git itself refuses, the directory stays: git's check at the moment of removal is the
+ * last word, and a refusal is never license to delete the tree by hand.
  */
 export function removeLane(ctx: Context, issue: number, dir: string, what?: string): boolean {
   const path = canonicalPath(dir);
@@ -619,19 +619,23 @@ export function removeLane(ctx: Context, issue: number, dir: string, what?: stri
   }
 }
 
-/** Why a directory may not be removed for what lies below it, read from disk, or null. */
+/** Why a directory may not be removed for what lies at its root or below it, read from disk, or null. */
 function nestedRefusal(path: string): string | null {
   const nested = nestedCheckout(path);
+  if (nested === path)
+    return 'its own root is a git directory (a bare repository) or cannot be read, and what it holds would go with it';
   return nested ? `it holds the checkout ${nested}, which would go with it` : null;
 }
 
 /**
  * The first directory below `dir` that holds a `.git` (a worktree of any repository, a clone, or a
  * submodule checkout), that is itself a git directory (a bare repository), or that cannot be read,
- * so cannot be vouched empty of one; null when there is none. Links are not followed. The disk is
- * read, not the registrations: a worktree moved in by hand is registered elsewhere, and another
- * repository's worktrees are registered in that repository. A lane of tens of thousands of files
- * reads in well under a second.
+ * so cannot be vouched empty of one; null when there is none. `dir` itself is returned when it is a
+ * git directory beside its own `.git`, or cannot be read: a bare repository initialized at a linked
+ * worktree's root leaves the `.git` file in place, so git still finds the worktree there. Links are
+ * not followed. The disk is read, not the registrations: a worktree moved in by hand is registered
+ * elsewhere, and another repository's worktrees are registered in that repository. A lane of tens of
+ * thousands of files reads in well under a second.
  */
 export function nestedCheckout(dir: string): string | null {
   const pending: string[] = [];
@@ -642,6 +646,7 @@ export function nestedCheckout(dir: string): string | null {
     // Only a directory that is not there holds nothing; one that cannot be read cannot be vouched for.
     return (error as NodeJS.ErrnoException).code === 'ENOENT' ? null : dir;
   }
+  if (isGitDirectory(top)) return dir;
   for (const entry of top)
     if (entry.isDirectory() && entry.name !== '.git') pending.push(join(dir, entry.name));
   while (pending.length > 0) {
