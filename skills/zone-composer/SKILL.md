@@ -289,7 +289,7 @@ Quick smell-to-fix lookup for spotting code that has fallen out of the pattern. 
 | `useQuery` in any file other than `index.tsx` | Chassis owns query lifecycle; move it up |
 | `useEffect` for a user-action side effect | Move to a handler function; effects are an escape hatch |
 | Router hook (`useRouter`, `useParams`, `useNavigate`, etc.) downstream of the shell | Push router contact to the shell; pass resolved values + callbacks as props |
-| Import that points up the tier ladder (a `ui/` or `primitives/` component importing from `components/<domain>/`; a domain component importing a `Screen`) | Move the shared piece down a tier so both sides import it from below (see *The tier ladder*) |
+| Import that points up the tier ladder (a `ui/` or `primitives/` component importing from `components/<domain>/`; a domain component importing a `Screen`) | Move the imported piece down to a tier that every one of its importers can legally import from, or move the code that depends on it up to its tier and pass the lower component what it needs as props (see *The tier ladder*) |
 
 ## Component folder organization
 
@@ -328,8 +328,8 @@ Screen → Domain → UI → Primitives
 | **UI** | `components/ui/`: shadcn-style primitives. Portable; could live in any project. |
 | **Primitives** | `components/primitives/`: low-level, portable but platform-divergent interop infrastructure, where a project has that layer. |
 
-The route shell sits above the ladder and imports into it. Shared-language folders (`charts/`, `datetime/`) are cross-domain by definition, so they sit below Domain with the portable tiers; they never import from a `<domain>/` folder.
+The route shell sits above the ladder and imports into it.
 
-**Imports point down; none point up.** A tier may skip tiers on the way down (a screen may use a `ui/` primitive directly). A component importing from a tier above it is an architecture defect, not a style preference. The common case is a portable `ui/` or `primitives/` component importing a domain component: the supposedly portable piece now depends on an app-specific feature that also depends on it, a two-way dependency. The fix is a promotion: move the shared piece down a tier so both sides import it from below. If that piece encodes domain semantics and must stay local (see the *Parts promotion rule*), the importer was never portable; move the importer up into the domain instead.
+**Imports point down; none point up.** A tier may skip tiers on the way down (a screen may use a `ui/` primitive directly). A component importing from a tier above it is an architecture defect, not a style preference, whether or not anything imports back. The common case is a portable `ui/` or `primitives/` component importing a domain component: the supposedly portable piece now depends on an app-specific feature, and when that feature also depends on it the two form a two-way dependency. There are two repairs. Move the imported piece down to a tier that every one of its importers can legally import from; one tier down is not always far enough (a domain piece moved to `ui/` still sits above a `primitives/` importer). Or, when the piece encodes domain semantics and must stay where it is (see the *Parts promotion rule*), move the dependency up instead: the domain-dependent code leaves the lower component for a domain-tier caller, which passes the lower component what it needs as props.
 
 **The law is about the import graph, not a router or framework.** It is checkable from the graph alone, and it reads the same whatever a project names its tiers: "Screens", "Pages", or "Routes" for the top tier, or a top tier split by auth level.
