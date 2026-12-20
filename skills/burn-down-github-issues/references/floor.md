@@ -101,8 +101,10 @@ read. Evidence is matched to the merge commit exactly: a run on another branch, 
 a commit has several attempts the newest alone decides, so a success that was rerun does not
 outlive the rerun. Workflow runs are ordered by start time (a rerun restarts its run's clock), then
 by attempt, then by run id; check runs by id, since a rerun is a new check run. Every page is read
-before anything is judged, and a list that ends short of its total, or runs past ten pages of a
-hundred, reads `unreadable`.
+before anything is judged, and the rows must add up to exactly the total GitHub reports: a list
+that ends short of its total, holds more rows than it, reports a total that is not a whole count of
+zero or more, changes its total between pages, or runs past ten pages of a hundred reads
+`unreadable`.
 
 Setting it changes no verdict yet: Classify, below, does not read the signal.
 

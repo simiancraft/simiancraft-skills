@@ -303,6 +303,65 @@ describe('a deploy signal whose results span pages', () => {
     });
     expect(pages).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   });
+
+  it('reads unreadable from a total that is not a whole count of zero or more', () => {
+    for (const total of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const reads: DeployReads = {
+        workflowRuns: () => ({ total_count: total, workflow_runs: [workflowRun()] }),
+        checkRuns: () => ({ total_count: total, check_runs: [checkRun()] }),
+      };
+      expect(readDeployEvidence(query(CHECK), reads)).toEqual({
+        state: 'unreadable',
+        reason: `could not read check 'Deploy to staging' on ${SHORT}: the check_runs list reported a total_count of ${total}, which is not a count`,
+      });
+      expect(readDeployEvidence(query(WORKFLOW), reads).state).toBe('unreadable');
+    }
+  });
+
+  it('reads unreadable from a list that holds more results than its total', () => {
+    const reads: DeployReads = {
+      workflowRuns: () => ({
+        total_count: 1,
+        workflow_runs: [workflowRun({ id: 1 }), workflowRun({ id: 2 })],
+      }),
+      checkRuns: () => ({ total_count: 0, check_runs: [checkRun()] }),
+    };
+    expect(readDeployEvidence(query(CHECK), reads)).toEqual({
+      state: 'unreadable',
+      reason: `could not read check 'Deploy to staging' on ${SHORT}: the check_runs list held more results (1) than its total_count of 0`,
+    });
+    expect(readDeployEvidence(query(WORKFLOW), reads)).toEqual({
+      state: 'unreadable',
+      reason: `could not read workflow deploy.yml on main for ${SHORT}: the workflow_runs list held more results (2) than its total_count of 1`,
+    });
+  });
+
+  it('reads unreadable when the total changes between pages, down or up', () => {
+    const pages: number[] = [];
+    const shrinking: DeployReads = {
+      workflowRuns: () => ({ total_count: 0, workflow_runs: [] }),
+      checkRuns: ({ page }) => {
+        pages.push(page);
+        return { total_count: page === 1 ? 3 : 2, check_runs: [checkRun({ id: page })] };
+      },
+    };
+    expect(readDeployEvidence(query(CHECK), shrinking)).toEqual({
+      state: 'unreadable',
+      reason: `could not read check 'Deploy to staging' on ${SHORT}: the check_runs list changed its total_count from 3 to 2 between pages`,
+    });
+    expect(pages).toEqual([1, 2]);
+    const growing: DeployReads = {
+      workflowRuns: ({ page }) => ({
+        total_count: page === 1 ? 2 : 3,
+        workflow_runs: [workflowRun({ id: page })],
+      }),
+      checkRuns: () => ({ total_count: 0, check_runs: [] }),
+    };
+    expect(readDeployEvidence(query(WORKFLOW), growing)).toEqual({
+      state: 'unreadable',
+      reason: `could not read workflow deploy.yml on main for ${SHORT}: the workflow_runs list changed its total_count from 2 to 3 between pages`,
+    });
+  });
 });
 
 describe('deploy evidence that cannot be read', () => {
@@ -319,6 +378,48 @@ describe('deploy evidence that cannot be read', () => {
       state: 'unreadable',
       reason: `could not read check 'Deploy to staging' on ${SHORT}: HTTP 403: rate limit`,
     });
+  });
+
+  it('reads unreadable, and does not throw, whatever a read throws', () => {
+    const throwing = (thrown: unknown): DeployReads => {
+      const read = () => {
+        throw thrown;
+      };
+      return { workflowRuns: read, checkRuns: read };
+    };
+    expect(readDeployEvidence(query(CHECK), throwing('offline'))).toEqual({
+      state: 'unreadable',
+      reason: `could not read check 'Deploy to staging' on ${SHORT}: offline`,
+    });
+    expect(readDeployEvidence(query(WORKFLOW), throwing('offline'))).toEqual({
+      state: 'unreadable',
+      reason: `could not read workflow deploy.yml on main for ${SHORT}: offline`,
+    });
+    const uninspectable = new Proxy(
+      {},
+      {
+        getPrototypeOf() {
+          throw new Error('no prototype for you');
+        },
+      },
+    );
+    for (const thrown of [
+      null,
+      undefined,
+      7,
+      '',
+      {},
+      { message: 'not an error' },
+      Object.create(null),
+      new Error(''),
+      uninspectable,
+    ]) {
+      expect(readDeployEvidence(query(CHECK), throwing(thrown))).toEqual({
+        state: 'unreadable',
+        reason: `could not read check 'Deploy to staging' on ${SHORT}: the read threw something that carries no message`,
+      });
+      expect(readDeployEvidence(query(WORKFLOW), throwing(thrown)).state).toBe('unreadable');
+    }
   });
 
   it('reads unreadable from a body that is not the list it asked for', () => {
@@ -340,6 +441,9 @@ describe('deploy evidence that cannot be read', () => {
       workflowRun({ path: undefined }),
       workflowRun({ run_started_at: 'yesterday' }),
       workflowRun({ run_started_at: undefined, created_at: undefined }),
+      workflowRun({ run_started_at: 1_796_119_200_000 }),
+      // A start time that cannot be made a string, as a JSON body can carry.
+      workflowRun({ run_started_at: { toString: 1 } }),
     ]) {
       expect(fromRuns(workflowRun(), broken)).toBe('unreadable');
     }

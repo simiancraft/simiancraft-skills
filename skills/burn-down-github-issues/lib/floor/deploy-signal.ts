@@ -109,21 +109,44 @@ type Row = Record<string, unknown>;
 const isRow = (value: unknown): value is Row =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** Every row of a paged list, or a sentence saying why the whole list could not be had. */
+/**
+ * Every row of a paged list, or a sentence saying why the whole list could not be had. The list is
+ * whole only when every page reports the same count of results and the rows add up to exactly it.
+ */
 function readAll(key: string, read: (page: Page) => unknown): Row[] | string {
   const rows: Row[] = [];
+  let total: number | undefined;
   for (let page = 1; page <= MAX_PAGES; page++) {
     const body = read({ page, perPage: PER_PAGE });
     if (!isRow(body) || !Array.isArray(body[key]) || typeof body.total_count !== 'number')
       return `the response carried no ${key} list with a total_count`;
+    const count = body.total_count;
+    if (!Number.isSafeInteger(count) || count < 0)
+      return `the ${key} list reported a total_count of ${count}, which is not a count`;
+    if (total !== undefined && count !== total)
+      return `the ${key} list changed its total_count from ${total} to ${count} between pages`;
+    total = count;
     const batch: unknown[] = body[key];
     if (!batch.every(isRow)) return `the ${key} list held something that is not an object`;
     rows.push(...batch);
-    if (rows.length >= body.total_count) return rows;
-    if (batch.length === 0)
-      return `the ${key} list ended at ${rows.length} of ${body.total_count} results`;
+    if (rows.length === total) return rows;
+    if (rows.length > total)
+      return `the ${key} list held more results (${rows.length}) than its total_count of ${total}`;
+    if (batch.length === 0) return `the ${key} list ended at ${rows.length} of ${total} results`;
   }
   return `the ${key} list runs past ${MAX_PAGES} pages of ${PER_PAGE}`;
+}
+
+/** What a failed read threw, as a sentence, whatever it threw; reading it never throws either. */
+function thrownReason(thrown: unknown): string {
+  try {
+    if (typeof thrown === 'string' && thrown.trim() !== '') return thrown;
+    if (thrown instanceof Error && typeof thrown.message === 'string' && thrown.message !== '')
+      return thrown.message;
+  } catch {
+    // A thrown value that cannot even be inspected says nothing; fall through.
+  }
+  return 'the read threw something that carries no message';
 }
 
 const sameSha = (value: string, sha: string) => value.toLowerCase() === sha.toLowerCase();
@@ -138,7 +161,8 @@ function workflowAttempt(
 ): Attempt | null {
   const { id, head_sha: headSha, head_branch: headBranch, path, status, conclusion } = row;
   const attempt = row.run_attempt ?? 1;
-  const started = Date.parse(String(row.run_started_at ?? row.created_at));
+  const startedAt = row.run_started_at ?? row.created_at;
+  const started = typeof startedAt === 'string' ? Date.parse(startedAt) : Number.NaN;
   if (
     typeof id !== 'number' ||
     typeof headSha !== 'string' ||
@@ -233,7 +257,7 @@ export function readDeployEvidence(
   try {
     rows = readAll(key, read);
   } catch (error) {
-    rows = (error as Error).message;
+    return unreadable(`could not read ${where}: ${thrownReason(error)}`);
   }
   if (typeof rows === 'string') return unreadable(`could not read ${where}: ${rows}`);
   const attempts = rows.map(toAttempt);
