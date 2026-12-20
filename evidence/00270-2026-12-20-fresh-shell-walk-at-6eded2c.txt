@@ -1,0 +1,194 @@
+# Fresh-shell walk of references/prerequisites.md and references/lifecycle.md at 6eded2c53416ee41b9e6c54be0abad512f0366fc.
+# Produced 2026-12-20 on Ubuntu 26.04.1 (x86_64) by:
+#   env -i HOME="$HOME" USER="$USER" PATH=/usr/bin:/bin bash --noprofile --norc 00270-2026-12-20-fresh-shell-walk.sh 6eded2c53416ee41b9e6c54be0abad512f0366fc
+# The script is 00270-2026-12-20-fresh-shell-walk.sh in this directory. It ran to exit code 0 in 52 seconds.
+# Lines starting "| " are the documented block as read from the commit; lines starting "$ " are a
+# single command; everything else is output or a note. Lines starting "DEPARTURE" say where the run
+# left the documented text. Edits to the output: the home directory is shown as ~, and carriage
+# returns (the avdmanager progress bar) are removed. Nothing else is changed.
+#
+# The host is shared. In step 10, after both emulators this run started were killed, adb lists
+# emulator-5580 as offline and the process count is 1, not 0, under the heading "then the host is
+# clean". That is an emulator this run did not start: it was not in the lists of step 9, and it
+# began booting while steps 9 and 10 ran. Directly after the script exited, the same process
+# listing the script uses printed one line, an AVD of another name on -port 5580; neither
+# -avd harness nor -avd harness_b was listed. The run never addressed emulator-5580.
+
+
+### 0. the shell this starts from
+commit under proof: 6eded2c53416ee41b9e6c54be0abad512f0366fc
+environment variables set on entry: HOME PATH PWD SHLVL USER _ 
+PATH=/usr/bin:/bin
+host: Ubuntu 26.04.1 LTS, x86_64
+
+### 1. prerequisites.md, block 1 (Resolve the binaries), run as written
+| # ANDROID_HOME is the SDK root (it holds platform-tools/ and emulator/).
+| # Common locations: Linux $HOME/Android/Sdk, macOS $HOME/Library/Android/sdk
+| export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
+| # JDK home is OS/distro-specific; point this at wherever your JDK 17 lives.
+| #   Debian/Ubuntu: /usr/lib/jvm/java-17-openjdk-amd64   macOS: $(/usr/libexec/java_home -v 17)
+| export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
+| export PATH="$JAVA_HOME/bin:$PATH"          # so a bare `java` is the same JDK the launchers pick
+| SDK="$ANDROID_HOME"; EMU="$SDK/emulator/emulator"; ADB="$SDK/platform-tools/adb"
+| # modern SDKs install to cmdline-tools/latest/bin; older/hand-installed to cmdline-tools/tools/bin
+| CLT="$(ls -d "$SDK"/cmdline-tools/latest/bin 2>/dev/null || ls -d "$SDK"/cmdline-tools/*/bin 2>/dev/null | head -1)"
+| SDKMGR="$CLT/sdkmanager"; AVDMGR="$CLT/avdmanager"
+| MAESTRO="$HOME/.maestro/bin/maestro"
+SDK=~/Android/Sdk  (present)
+EMU=~/Android/Sdk/emulator/emulator  (present)
+ADB=~/Android/Sdk/platform-tools/adb  (present)
+CLT=~/Android/Sdk/cmdline-tools/latest/bin  (present)
+SDKMGR=~/Android/Sdk/cmdline-tools/latest/bin/sdkmanager  (present)
+AVDMGR=~/Android/Sdk/cmdline-tools/latest/bin/avdmanager  (present)
+MAESTRO=~/.maestro/bin/maestro  (present)
+JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+
+### 2. prerequisites.md, block 2 (The checks), each line run as written
+$ java -version 2>&1 | head -1    # 17 or newer
+openjdk version "17.0.21.1" 2026-11-17
+$ "$ADB" version | head -1        # Android Debug Bridge version ...
+Android Debug Bridge version 1.0.41
+$ "$EMU" -accel-check             # KVM (version N) is installed and usable.
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+$ "$MAESTRO" --version            # 2.x
+2.14.0
+$ "$ADB" devices                  # is an emulator already up?
+List of devices attached
+
+versions: emulator 37.3.10, platform-tools 37.0.3, cmdline-tools 24.0
+
+### 3. prerequisites.md, KVM access: the facts the section tells the reader to look at
+$ ls -l /dev/kvm | cut -d" " -f1,3,4
+crw-rw----+ root kvm
+$ id -nG | tr " " "\n" | grep -x kvm
+kvm
+$ command -v sg
+/usr/bin/sg
+
+### 4. lifecycle.md, block 1 (Create an AVD)
+DEPARTURE: ANDROID_AVD_HOME is set to a new temporary directory, so the AVDs are disposable and
+           nothing is written to the default AVD directory. The text does not set it.
+| yes | "$SDKMGR" "system-images;android-34;google_apis;x86_64" "platforms;android-34"
+| # the -d id must exist in this SDK's catalog: "$AVDMGR" list device -c
+| echo no | "$AVDMGR" create avd -n harness -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
+DEPARTURE: line 1 of that block (the sdkmanager install) is not run: it would install or update
+           packages in an SDK this host shares. The packages it names are already installed:
+$ "$SDKMGR" --list_installed 2>/dev/null | grep -E "system-images/android-34/google_apis/x86_64 |platforms/android-34 "
+  platforms/android-34                                3.0.0             Android SDK Platform 34                   
+  system-images/android-34/google_apis/x86_64         14.0.0            Google APIs Intel x86_64 Atom System Image
+$ "$AVDMGR" list device -c | grep -x pixel_6
+pixel_6
+lines 2 and 3 of the block, run as written:
+| # the -d id must exist in this SDK's catalog: "$AVDMGR" list device -c
+| echo no | "$AVDMGR" create avd -n harness -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+a second AVD, harness_b, from the same line with only the name changed (for the teardown check in step 9):
+| echo no | "$AVDMGR" create avd -n harness_b -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+$ "$EMU" -list-avds
+harness
+harness_b
+
+### 5. lifecycle.md, block 2 (Boot headless under KVM), run as written
+| sg kvm -c "nohup $EMU -avd harness \
+|   -no-window -no-audio -no-boot-anim -no-snapshot \
+|   -gpu swiftshader_indirect \
+|   -accel on -port 5554 > /tmp/emulator.log 2>&1 &"
+
+### 6. lifecycle.md, block 3 (Wait for readiness), run as written
+| $ADB wait-for-device
+| for i in $(seq 1 48); do
+|   [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 5
+| done
+| $ADB shell settings put global window_animation_scale 0   # determinism: kill animations
+| $ADB shell settings put global transition_animation_scale 0
+| $ADB shell settings put global animator_duration_scale 0
+the first line alone, then what the property reads the moment adb reports the device:
+$ $ADB wait-for-device
+seconds from the boot line to wait-for-device returning: 10
+$ $ADB get-state
+device
+sys.boot_completed right now: ''  (empty or 0 means Android is still booting)
+the whole block:
+seconds from the boot line to the end of the block: 20
+$ $ADB shell getprop sys.boot_completed
+1
+$ $ADB shell settings get global window_animation_scale
+0
+$ $ADB shell settings get global transition_animation_scale
+0
+$ $ADB shell settings get global animator_duration_scale
+0
+$ $ADB devices
+List of devices attached
+emulator-5554	device
+
+
+### 7. lifecycle.md, the -gpu bullet: what the documented mode name selects on this emulator
+$ $ADB shell dumpsys SurfaceFlinger | grep -m1 "GLES:"
+GLES: Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+$ grep -m3 -E "gles_mode_selected|Graphics backend|GPU mode|-gpu" /tmp/emulator.log | cut -c1-200
+INFO         | Graphics backend: gfxstream
+INFO         | emuglConfig_init: vulkan_mode_selected:swiftshader gles_mode_selected:swiftshader
+$ grep -m1 -i "boot completed" /tmp/emulator.log | cut -c1-200
+INFO         | Boot completed in 19515 ms
+
+### 8. a second emulator: no sg wrapper, -gpu swiftshader, -port 5582
+This exercises three things the text says: the first substitute under KVM access (drop the wrapper
+when id -nG already lists kvm), the mode name that -help-gpu lists on emulator 37, and a console
+port other than 5554 with -s emulator-<port> on every adb call.
+$ nohup $EMU -avd harness_b -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -accel on -port 5582 > $WORK/emulator-b.log 2>&1 &
+$ $ADB -s emulator-5582 wait-for-device
+the readiness loop with -s emulator-5582: sys.boot_completed read 1 on try 3 of 48, 20 seconds after the boot line
+$ $ADB -s emulator-5582 shell getprop sys.boot_completed
+1
+$ $ADB -s emulator-5582 shell dumpsys SurfaceFlinger | grep -m1 "GLES:"
+GLES: Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+$ grep -m1 -E "gles_mode_selected" "$WORK/emulator-b.log" | cut -c1-200
+INFO         | emuglConfig_init: vulkan_mode_selected:swiftshader gles_mode_selected:swiftshader
+
+### 9. lifecycle.md, block 4 (Teardown), run as written, with two emulators up
+$ $ADB devices
+List of devices attached
+emulator-5554	device
+emulator-5582	device
+
+emulator processes on this host:
+pid 224915  -avd harness  -port 5554
+pid 226309  -avd harness_b  -port 5582
+| $ADB -s emulator-5554 emu kill
+OK: killing emulator, bye bye
+OK
+after the kill (waited 2s for the serial to leave the list):
+$ $ADB devices
+List of devices attached
+emulator-5582	device
+
+emulator processes on this host:
+pid 226309  -avd harness_b  -port 5582
+the other emulator still answers: sys.boot_completed = 1
+
+### 10. the same teardown for the second emulator, then the host is clean
+$ $ADB -s emulator-5582 emu kill
+OK: killing emulator, bye bye
+OK
+$ $ADB devices
+List of devices attached
+emulator-5580	offline
+
+emulator processes on this host: 1
+
+### 11. lifecycle.md, Teardown: delete the AVD that should not outlive the run
+$ "$AVDMGR" delete avd -n harness
+
+AVD 'harness' deleted.
+$ "$AVDMGR" delete avd -n harness_b
+
+AVD 'harness_b' deleted.
+AVDs left in the temporary AVD directory: 0
+temporary directory: removed;  /tmp/emulator.log: removed
+
+### end of walk

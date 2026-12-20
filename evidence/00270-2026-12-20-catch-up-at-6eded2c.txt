@@ -1,0 +1,73 @@
+# What the merge of main into this branch brought, and what it left alone.
+# Produced 2026-12-20 inside a clone; every command reads commits and writes nothing. Output is unedited.
+# 214f5e47e1d2b914845022cc62811823ea2a9bac is the commit the earlier receipts were captured at; 6eded2c53416ee41b9e6c54be0abad512f0366fc is the head.
+
+$ git rev-list --parents -1 6eded2c53416ee41b9e6c54be0abad512f0366fc
+6eded2c53416ee41b9e6c54be0abad512f0366fc 214f5e47e1d2b914845022cc62811823ea2a9bac 85b010ce8a4ec2d561e58922fe617ac6a4f63750
+
+$ git diff --name-status 214f5e47e1d2b914845022cc62811823ea2a9bac 6eded2c53416ee41b9e6c54be0abad512f0366fc
+M	README.md
+M	skills/playwright-harness/SKILL.md
+A	skills/playwright-harness/references/smoke-suite.md
+A	skills/playwright-harness/smoke/broken/console-error.case.mjs
+A	skills/playwright-harness/smoke/broken/missing-expected-error.case.mjs
+A	skills/playwright-harness/smoke/broken/page-error.case.mjs
+A	skills/playwright-harness/smoke/broken/sub-path-extra-404.case.mjs
+A	skills/playwright-harness/smoke/broken/wrong-screenshot.case.mjs
+A	skills/playwright-harness/smoke/data-page.case.mjs
+A	skills/playwright-harness/smoke/fixtures/build/_app/app.js
+A	skills/playwright-harness/smoke/fixtures/build/index.html
+A	skills/playwright-harness/smoke/fixtures/build/static/style.css
+A	skills/playwright-harness/smoke/fixtures/loose/index.html
+A	skills/playwright-harness/smoke/kit.mjs
+A	skills/playwright-harness/smoke/kit.test.ts
+A	skills/playwright-harness/smoke/run.mjs
+A	skills/playwright-harness/smoke/static-loose.case.mjs
+A	skills/playwright-harness/smoke/static-sub-path.case.mjs
+M	tsconfig.json
+
+$ git diff --name-status 85b010ce8a4ec2d561e58922fe617ac6a4f63750 6eded2c53416ee41b9e6c54be0abad512f0366fc
+M	skills/android-emulator-harness/SKILL.md
+A	skills/android-emulator-harness/references/lifecycle.md
+A	skills/android-emulator-harness/references/prerequisites.md
+
+$ git rev-parse 214f5e47e1d2b914845022cc62811823ea2a9bac:skills/android-emulator-harness 6eded2c53416ee41b9e6c54be0abad512f0366fc:skills/android-emulator-harness
+fb962ead4bd64bf3243b8964207d1daf97563453
+fb962ead4bd64bf3243b8964207d1daf97563453
+
+$ git rev-parse 214f5e47e1d2b914845022cc62811823ea2a9bac:skills/android-emulator-mask-testing 6eded2c53416ee41b9e6c54be0abad512f0366fc:skills/android-emulator-mask-testing
+4c4923caf75c14e35b6019b6aef1822364ed6527
+4c4923caf75c14e35b6019b6aef1822364ed6527
+
+$ git rev-parse 214f5e47e1d2b914845022cc62811823ea2a9bac:skills/expo-developer-tools/SKILL.md 6eded2c53416ee41b9e6c54be0abad512f0366fc:skills/expo-developer-tools/SKILL.md
+a36d32a026198be838bcef9c711294d132954f63
+a36d32a026198be838bcef9c711294d132954f63
+
+$ git diff 09249455142f571a8657befc40f79826b231e898 214f5e47e1d2b914845022cc62811823ea2a9bac | git patch-id --stable | cut -d' ' -f1
+e519fdddfaba93b386af0a57d91414091a0273da
+
+$ git diff 85b010ce8a4ec2d561e58922fe617ac6a4f63750 6eded2c53416ee41b9e6c54be0abad512f0366fc | git patch-id --stable | cut -d' ' -f1
+e519fdddfaba93b386af0a57d91414091a0273da
+
+$ git diff 214f5e47e1d2b914845022cc62811823ea2a9bac 6eded2c53416ee41b9e6c54be0abad512f0366fc -- tsconfig.json
+diff --git a/tsconfig.json b/tsconfig.json
+index 015f367..244278b 100644
+--- a/tsconfig.json
++++ b/tsconfig.json
+@@ -8,6 +8,8 @@
+     "allowImportingTsExtensions": true,
+     "verbatimModuleSyntax": true,
+     "skipLibCheck": true,
++    "allowJs": true,
++    "checkJs": true,
+     "types": ["bun"]
+   },
+   "include": ["skills/**/*.ts", "test/**/*.ts", "burn-down-github-issues.config.ts"]
+
+$ git grep -n -I -E 'android-emulator-harness' 6eded2c53416ee41b9e6c54be0abad512f0366fc -- tsconfig.json biome.jsonc package.json bunfig.toml | cat
+
+$ git ls-tree -r --name-only 6eded2c53416ee41b9e6c54be0abad512f0366fc skills/android-emulator-harness
+skills/android-emulator-harness/SKILL.md
+skills/android-emulator-harness/references/lifecycle.md
+skills/android-emulator-harness/references/prerequisites.md
+

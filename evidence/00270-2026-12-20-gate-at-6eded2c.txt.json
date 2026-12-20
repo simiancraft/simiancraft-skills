@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci",
+    "gate"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "6eded2c53416ee41b9e6c54be0abad512f0366fc",
+  "capture_method": "bun install --frozen-lockfile, then bun run gate, in a checkout of 6eded2c53416ee41b9e6c54be0abad512f0366fc with no untracked files; bun 1.4.4 on Ubuntu 26.04.1",
+  "content_hash": "sha256:a1bb1e5c9e6482687892d6c5c8bb89effc6f190659b1d27ca9c1946851c41af7"
+}

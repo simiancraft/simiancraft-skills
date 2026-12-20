@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "docs",
+    "structure"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/prerequisites.md",
+    "skills/android-emulator-harness/references/lifecycle.md",
+    "skills/android-emulator-mask-testing/SKILL.md",
+    "skills/expo-developer-tools/SKILL.md"
+  ],
+  "capture_commit": "6eded2c53416ee41b9e6c54be0abad512f0366fc",
+  "capture_method": "python3 00270-2026-12-20-section-map.py 85b010ce8a4ec2d561e58922fe617ac6a4f63750 6eded2c53416ee41b9e6c54be0abad512f0366fc, inside a clone",
+  "content_hash": "sha256:17f3c657eb4ef61fb7f9232dd65f9cdedd4cf5fd021b1f4be5806d3895a3ad21"
+}

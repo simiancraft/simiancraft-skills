@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "docs",
+    "structure",
+    "freshness"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/",
+    "skills/android-emulator-mask-testing/",
+    "skills/expo-developer-tools/SKILL.md",
+    "tsconfig.json"
+  ],
+  "capture_commit": "6eded2c53416ee41b9e6c54be0abad512f0366fc",
+  "capture_method": "the git commands printed in the file, inside a clone; they read commits and write nothing",
+  "content_hash": "sha256:d453733b88b3b38f960ca2030d54beaf8a0dab48718cb151d2132d5ca08706de"
+}
