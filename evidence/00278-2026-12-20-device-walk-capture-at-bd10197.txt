@@ -1,0 +1,237 @@
+# Device walk for skills/android-emulator-harness/references/capture.md at bd10197d1000bd137a14dbd895ef070785291320
+# Host: Android emulator 37.3.10.0, system-images;android-34;google_apis;x86_64, pixel_6 profile, platform-tools 37.0.3,
+# Maestro 2.14.0, OpenJDK 17. The AVD was created for this run, booted headless with -no-snapshot, and deleted afterwards.
+# $ADB and $MAESTRO are wrapper scripts that add "-s emulator-5628" and "--device emulator-5628", because another emulator
+# was attached to the same host. Each "$ ..." line is a command; "[exit N, T s]" is its exit code and wall time.
+# The home directory is written as ~ in this transcript; nothing else was altered. Script: 00278-2026-12-20-device-walk-scripts-at-bd10197.txt
+# Device clock is local time (UTC-6); run on 2026-12-20.
+
+# This is the second run of this section in the session. In the first run the bundle script (bundle.sh, section C7) was missing from the
+# working folder (an omission in the capture's setup), so that step did not execute; the first run is stored as
+# 00278-2026-12-20-device-walk-capture-first-run-at-bd10197.txt
+
+
+==================================================================
+== C1. What the installed tools say (capture.md sources)
+==================================================================
+
+$ "$ADB" logcat --help 2>&1 | grep -n -iE -A12 "^ *-b,|--buffer" | head -30
+6:  -b BUFFER, --buffer=BUFFER
+7-      Request alternate ring buffer(s). Options are:
+8-          main system radio events crash default all
+9-      Additionally, 'kernel' for userdebug and eng builds, and 'security' for
+10-      Device Owner installations.
+11-      Multiple -b parameters or comma separated list of buffers are
+12-      allowed. Buffers are interleaved.
+13-      Default is "main,system,crash,kernel".
+14-  -c, --clear
+15-      Clear (flush) the entire log and exit. With -f, clear the specified file
+16-      and its related rotated log files instead. With -L, clear pstore instead.
+17-  -d            Dump the log and then exit (don't block).
+18-  -L, --last    Dump logs from prior to last reboot from pstore.
+--
+28:  -B, --binary                Output the log in binary.
+29-
+30-  Output files:
+31-
+32-  -f, --file=FILE             Log to FILE instead of stdout.
+33-  -r, --rotate-kbytes=N       Rotate log every N KiB. Requires -f.
+34-  -n, --rotate-count=N        Sets max number of rotated logs, default 4.
+35-  --id=<id>
+36-      Clears the associated files if the signature <id> for logging to file
+37-      changes.
+38-
+39-  Logd control:
+40-
+--
+45:  -g, --buffer-size
+46-      Get size of the ring buffers within logd.
+[exit 0, 0.0 s]
+
+$ "$ADB" logcat --help 2>&1 | grep -n -E "^ *(-c|-d)[, ]" 
+14:  -c, --clear
+17:  -d            Dump the log and then exit (don't block).
+[exit 0, 0.0 s]
+
+$ "$REAL_ADB" help 2>&1 | grep -n -E "exec|logcat|-s SERIAL"; echo "lines of adb help: $("$REAL_ADB" help 2>&1 | wc -l)"
+10: -s SERIAL                use device with given serial (overrides $ANDROID_SERIAL)
+121: logcat                   show device log (logcat --help for more)
+167: $ANDROID_LOG_TAGS        tags to be used by logcat (see logcat --help)
+lines of adb help: 172
+[exit 0, 0.0 s]
+
+$ "$ADB" shell screencap -h 2>&1
+usage: screencap [-hp] [-d display-id] [FILENAME]
+   -h: this message
+   -p: save the file as a png.
+   -d: specify the display ID to capture (default: 4619827259835644672)
+       see "dumpsys SurfaceFlinger --display-id" for valid display IDs.
+If FILENAME ends with .png it will be saved as a png.
+If FILENAME is not given, the results will be printed to stdout.
+[exit 1, 0.0 s]
+
+==================================================================
+== C2. The gate on a clean launch (the block of capture.md; the action is a cold launch of Settings)
+==================================================================
+
+$ "$ADB" logcat -c
+[exit 0, 0.0 s]
+
+$ "$ADB" shell am start -W -n com.android.settings/.Settings | tail -2; sleep 4
+WaitTime: 221
+Complete
+[exit 0, 4.2 s]
+
+$ "$ADB" logcat -d > logcat-clean.txt; wc -l logcat-clean.txt
+818 logcat-clean.txt
+[exit 0, 0.0 s]
+
+$ grep -iE "$GATE" logcat-clean.txt
+[exit 1, 0.0 s]
+
+$ grep -c "Displayed com.android.settings" logcat-clean.txt; grep -m1 "Displayed com.android.settings" logcat-clean.txt
+1
+12-20 17:09:40.080   540   557 I ActivityTaskManager: Displayed com.android.settings/.Settings for user 0: +218ms
+[exit 0, 0.0 s]
+
+==================================================================
+== C3. The gate on a crash raised with adb shell am crash
+==================================================================
+
+$ "$ADB" logcat -c
+[exit 0, 0.0 s]
+
+$ "$ADB" shell am crash com.android.settings; sleep 4
+[exit 0, 4.0 s]
+
+$ "$ADB" logcat -d > logcat-crash.txt; wc -l logcat-crash.txt
+163 logcat-crash.txt
+[exit 0, 0.0 s]
+
+$ grep -iE "$GATE" logcat-crash.txt
+12-20 17:09:44.133 29992 29992 E AndroidRuntime: FATAL EXCEPTION: main
+[exit 0, 0.0 s]
+
+$ grep -A3 "FATAL EXCEPTION" logcat-crash.txt | head -8
+12-20 17:09:44.133 29992 29992 E AndroidRuntime: FATAL EXCEPTION: main
+12-20 17:09:44.133 29992 29992 E AndroidRuntime: Process: com.android.settings, PID: 29992
+12-20 17:09:44.133 29992 29992 E AndroidRuntime: android.app.RemoteServiceException$CrashedByAdbException: shell-induced crash
+12-20 17:09:44.133 29992 29992 E AndroidRuntime: 	at android.app.ActivityThread.throwRemoteServiceException(ActivityThread.java:2090)
+[exit 0, 0.0 s]
+
+==================================================================
+== C4. The gate on input sent to a stopped app process (an ANR)
+==================================================================
+
+$ "$ADB" root; "$ADB" wait-for-device; sleep 2; "$ADB" shell id -u
+restarting adbd as root
+0
+[exit 0, 3.3 s]
+
+$ "$ADB" shell am start -W -n com.android.settings/.Settings | tail -1; sleep 3
+Complete
+[exit 0, 3.3 s]
+Settings pid: 30079
+
+$ "$ADB" logcat -c
+[exit 0, 0.0 s]
+
+The tap is sent in the background, because adb shell input does not return while the app is stopped. Device clock just before the tap:
+
+$ "$ADB" logcat -d > logcat-anr-2s.txt; echo "about 2 s after the tap, gate hits: $(grep -ciE "$GATE" logcat-anr-2s.txt)"
+about 2 s after the tap, gate hits: 0
+[exit 0, 0.0 s]
+
+$ "$ADB" logcat -d > logcat-anr-8s.txt; echo "about 8 s after the tap, gate hits: $(grep -ciE "$GATE" logcat-anr-8s.txt)"
+about 8 s after the tap, gate hits: 1
+[exit 0, 0.0 s]
+
+$ "$ADB" logcat -d > logcat-anr.txt; echo "about 28 s after the tap, gate hits: $(grep -ciE "$GATE" logcat-anr.txt)"
+about 28 s after the tap, gate hits: 2
+[exit 0, 0.0 s]
+
+$ grep -iE "$GATE" logcat-anr.txt | cut -c1-260
+12-20 17:09:59.811   540   638 I WindowManager: ANR in Window{cb42efd u0 com.android.settings/com.android.settings.Settings}. Reason:Input dispatching timed out (cb42efd com.android.settings/com.android.settings.Settings (server) is not responding. Waited 5003
+12-20 17:10:12.275   540 30138 E ActivityManager: ANR in com.android.settings (com.android.settings/.Settings)
+[exit 0, 0.0 s]
+[tap shell] 12-20 17:09:54.800
+[tap shell] input-exit=0
+[tap shell] 12-20 17:10:24.813
+
+$ "$ADB" shell 'kill -CONT 30079'; "$ADB" shell am force-stop com.android.settings; "$ADB" unroot; "$ADB" wait-for-device; sleep 2; "$ADB" shell id -u
+restarting adbd as non root
+2000
+[exit 0, 2.7 s]
+
+==================================================================
+== C5. The screenshot command, and its size against wm size
+==================================================================
+
+$ "$ADB" shell am start -W -n com.android.settings/.Settings | tail -1; sleep 3
+Complete
+[exit 0, 3.3 s]
+
+$ "$ADB" exec-out screencap -p > screen.png
+[exit 0, 0.1 s]
+
+$ file screen.png
+screen.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+[exit 0, 0.0 s]
+
+$ "$ADB" shell wm size
+Physical size: 1080x2400
+[exit 0, 0.0 s]
+
+==================================================================
+== C6. adb shell input exits 0 for a point off the screen (driving.md, Coordinates)
+==================================================================
+
+$ "$ADB" shell input tap 5000 5000; echo "input exit: $?"
+input exit: 0
+[exit 0, 0.0 s]
+
+==================================================================
+== C7. The bundle script of capture.md, verbatim (extracted from the file at the head)
+==================================================================
+
+$ cat bundle.sh
+CHECK=/tmp/checks/search-opens; mkdir -p "$CHECK"
+GATE='FATAL EXCEPTION|ANR in|UnsatisfiedLink'
+"$ADB" logcat -c
+"$MAESTRO" test flows/smoke.yaml --format junit --output "$CHECK/report.xml"; flow=$?
+"$ADB" exec-out screencap -p > "$CHECK/screen.png"
+"$ADB" logcat -d > "$CHECK/logcat.txt"
+if grep -iE "$GATE" "$CHECK/logcat.txt" > "$CHECK/gate-hits.txt"; then gate=fail; else gate=pass; fi
+echo "flow exit: $flow; logcat gate: $gate" > "$CHECK/verdict.txt"
+[exit 0, 0.0 s]
+
+$ . ./bundle.sh
+
+Waiting for flows to complete...
+[Passed] smoke (10s)
+
+1/1 Flow Passed in 10s
+
+[exit 0, 15.0 s]
+
+$ ls -l /tmp/checks/search-opens | sed -E "s/^(\S+) +\S+ +\S+ +\S+ +(\S+) +.* (\S+)$/\1 \2 \3/"
+total 760
+-rw-rw-r-- 0 gate-hits.txt
+-rw-rw-r-- 586040 logcat.txt
+-rw-rw-r-- 348 report.xml
+-rw-rw-r-- 176995 screen.png
+-rw-rw-r-- 32 verdict.txt
+[exit 0, 0.0 s]
+
+$ cat /tmp/checks/search-opens/verdict.txt; echo "gate-hits.txt bytes: $(wc -c < /tmp/checks/search-opens/gate-hits.txt)"; file /tmp/checks/search-opens/screen.png | sed "s#/tmp/checks/search-opens/##"; wc -l < /tmp/checks/search-opens/logcat.txt; cat /tmp/checks/search-opens/report.xml
+flow exit: 0; logcat gate: pass
+gate-hits.txt bytes: 0
+screen.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+3200
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="emulator-5628" tests="1" failures="0" time="9.834" timestamp="2026-12-20T17:10:35">
+    <testcase id="smoke" name="smoke" classname="smoke" file="flows/smoke.yaml" time="9.827" timestamp="2026-12-20T17:10:35" status="SUCCESS"/>
+  </testsuite>
+</testsuites>
+[exit 0, 0.0 s]

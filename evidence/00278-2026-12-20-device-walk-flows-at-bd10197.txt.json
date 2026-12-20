@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md"
+  ],
+  "capture_commit": "bd10197d1000bd137a14dbd895ef070785291320",
+  "capture_method": "maestro test of the flow printed in driving.md and of selector, wait, point, and variable flows; script in 00278-2026-12-20-device-walk-scripts-at-bd10197.txt (b-flows.sh)",
+  "content_hash": "sha256:6a63dfd196cafe37bcd46da6b752400b309672e29f77fac7e5d3fd4449d74803"
+}

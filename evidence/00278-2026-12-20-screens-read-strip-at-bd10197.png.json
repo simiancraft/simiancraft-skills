@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "screenshot"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md"
+  ],
+  "capture_commit": "bd10197d1000bd137a14dbd895ef070785291320",
+  "capture_method": "six screenshots from the device walk at 25 percent, joined left to right with ImageMagick: screencap of Settings, the smoke flow's takeScreenshot, the bundle's screen.png, Sound before and after the slider block, and the typed canary values",
+  "content_hash": "sha256:1f80fc490885ea02a6823346c755ba08a8495507507409b7291194247a2f66e6"
+}

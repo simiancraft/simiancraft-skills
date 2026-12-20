@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "sources"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md"
+  ],
+  "capture_commit": "bd10197d1000bd137a14dbd895ef070785291320",
+  "capture_method": "script: print the installed help text the two references cite",
+  "content_hash": "sha256:6498ef7e5af218f4428a19bf2da6757befebcf41a0831b45458c065d75cc4e5b"
+}

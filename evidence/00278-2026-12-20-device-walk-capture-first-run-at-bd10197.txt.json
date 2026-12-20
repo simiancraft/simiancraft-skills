@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "logs",
+    "screenshot"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md"
+  ],
+  "capture_commit": "bd10197d1000bd137a14dbd895ef070785291320",
+  "capture_method": "first run of c-capture.sh in the session; its section C7 did not execute (bundle.sh was missing from the working folder)",
+  "content_hash": "sha256:b9cedc0aad1855910ed64f9a1aada99a3de50f2998c7c1f888af878957bb7be8"
+}

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "sources"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md",
+    "skills/mobile-accessibility/SKILL.md"
+  ],
+  "capture_commit": "bd10197d1000bd137a14dbd895ef070785291320",
+  "capture_method": "python3 source-check.py <checkout>",
+  "content_hash": "sha256:0fff6d9abe80c4b2a2f1f65f6b224cbbfc4f54083b2412ff254569d3c77d8313"
+}

@@ -1,0 +1,149 @@
+# Device walk for skills/android-emulator-harness/references/driving.md at bd10197d1000bd137a14dbd895ef070785291320
+# Host: Android emulator 37.3.10.0, system-images;android-34;google_apis;x86_64, pixel_6 profile, platform-tools 37.0.3,
+# Maestro 2.14.0, OpenJDK 17. The AVD was created for this run, booted headless with -no-snapshot, and deleted afterwards.
+# $ADB and $MAESTRO are wrapper scripts that add "-s emulator-5628" and "--device emulator-5628", because another emulator
+# was attached to the same host. Each "$ ..." line is a command; "[exit N, T s]" is its exit code and wall time.
+# The home directory is written as ~ in this transcript; nothing else was altered. Script: 00278-2026-12-20-device-walk-scripts-at-bd10197.txt
+# Device clock is local time (UTC-6); run on 2026-12-20.
+
+# This is the first run of this section in the session. The slider block (slider.sh) was missing from the working folder (an omission
+# in the capture's setup), so section D2 did not execute here; every other step ran. The complete second run is stored as
+# 00278-2026-12-20-device-walk-slider-and-waits-at-bd10197.txt
+
+
+==================================================================
+== D1. Settings > Sound: the SeekBar nodes and the text nodes beside them
+==================================================================
+
+$ "$ADB" shell am start -W -a android.settings.SOUND_SETTINGS | tail -1; sleep 3
+Complete
+[exit 0, 3.3 s]
+
+$ "$MAESTRO" hierarchy > /tmp/hierarchy-sound.json; jq -c '.. | objects | .attributes? | select(. != null) | select(.class == "android.widget.SeekBar")' /tmp/hierarchy-sound.json
+{"text":"","accessibilityText":"Media volume","hintText":"","ignoreBoundsFiltering":"false","resource-id":"android:id/seekbar","clickable":"false","bounds":"[189,711][1038,837]","enabled":"true","focused":"true","checked":"false","scrollable":"false","selected":"false","class":"android.widget.SeekBar","important-for-accessibility":"true","error":""}
+{"text":"","accessibilityText":"Call volume","hintText":"","ignoreBoundsFiltering":"false","resource-id":"android:id/seekbar","clickable":"false","bounds":"[189,950][1038,1076]","enabled":"true","focused":"false","checked":"false","scrollable":"false","selected":"false","class":"android.widget.SeekBar","important-for-accessibility":"true","error":""}
+{"text":"","accessibilityText":"Ring volume","hintText":"","ignoreBoundsFiltering":"false","resource-id":"android:id/seekbar","clickable":"false","bounds":"[189,1189][1038,1315]","enabled":"true","focused":"false","checked":"false","scrollable":"false","selected":"false","class":"android.widget.SeekBar","important-for-accessibility":"true","error":""}
+{"text":"","accessibilityText":"Notification volume","hintText":"","ignoreBoundsFiltering":"false","resource-id":"android:id/seekbar","clickable":"false","bounds":"[189,1428][1038,1554]","enabled":"true","focused":"false","checked":"false","scrollable":"false","selected":"false","class":"android.widget.SeekBar","important-for-accessibility":"true","error":""}
+{"text":"","accessibilityText":"Alarm volume","hintText":"","ignoreBoundsFiltering":"false","resource-id":"android:id/seekbar","clickable":"false","bounds":"[189,1667][1038,1793]","enabled":"true","focused":"false","checked":"false","scrollable":"false","selected":"false","class":"android.widget.SeekBar","important-for-accessibility":"true","error":""}
+[exit 0, 3.3 s]
+
+$ jq -r '.. | objects | .attributes? | select(. != null) | select((.text // "") != "") | [.text, .bounds] | @tsv' /tmp/hierarchy-sound.json | head -12
+5:04 	[50,1][136,128]
+Media volume	[189,640][1038,711]
+Call volume	[189,879][1038,950]
+Ring volume	[189,1118][1038,1189]
+Notification volume	[189,1357][1038,1428]
+Alarm volume	[189,1596][1038,1667]
+Do Not Disturb	[63,1835][408,1906]
+Off	[63,1906][114,1957]
+Phone ringtone	[63,2041][419,2112]
+Flutey Phone	[63,2112][275,2163]
+Live Caption	[63,2247][355,2318]
+Automatically caption speech	[63,2318][547,2337]
+[exit 0, 0.0 s]
+
+==================================================================
+== D2. The slider block of driving.md, verbatim (extracted from the file at the head), with the media volume read before, between, and after
+==================================================================
+
+$ cat slider.sh
+cat: slider.sh: No such file or directory
+[exit 1, 0.0 s]
+
+$ "$ADB" shell cmd media_session volume --get --stream 3 | tail -1
+[V] volume is 5 in range [0..15]
+[exit 0, 0.0 s]
+head: cannot open 'slider.sh' for reading: No such file or directory
+sed: can't read slider.sh: No such file or directory
+sed: can't read slider.sh: No such file or directory
+
+d-slider.sh: line 15: x: command not found
+d-slider.sh: line 15: x: command not found
+d-slider.sh: line 15: x: command not found
+B=  x0= y0= x1= y1=  y=  x(10)= x(40)= x(90)=
+
+$ . ./slider-swipe.sh; sleep 1; "$ADB" shell cmd media_session volume --get --stream 3 | tail -1
+[V] volume is 5 in range [0..15]
+[exit 0, 1.0 s]
+
+$ . ./slider-tap.sh; sleep 1; "$ADB" shell cmd media_session volume --get --stream 3 | tail -1
+[V] volume is 5 in range [0..15]
+[exit 0, 1.0 s]
+
+==================================================================
+== D3. How long a missing element takes to fail (driving.md, Waits and assertions); the step durations are the ones Maestro records in commands.json; stderr of maestro is dropped here
+==================================================================
+
+$ cat flows/assert-missing.yaml | tail -1; "$MAESTRO" test flows/assert-missing.yaml --test-output-dir "$OUT/assert-missing" 2>/dev/null | grep -E 'FAILED|COMPLETED|WARNED|SKIPPED|Assertion|not found'
+- assertVisible: { id: "no-such-id" }
+Launch app "com.android.settings"... COMPLETED
+Assert that id: no-such-id is visible... FAILED
+Assertion is false: id: no-such-id is visible
+Assertion 'id: no-such-id is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+[exit 0, 24.8 s]
+{"step":"launchAppCommand","status":"COMPLETED","duration_ms":1869}
+{"step":"assertConditionCommand","status":"FAILED","duration_ms":17168}
+17:04:21.824 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Define variables RUNNING
+17:04:21.829 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Apply configuration RUNNING
+17:04:23.703 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Assert that id: no-such-id is visible RUNNING
+17:04:40.871 [ERROR] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandFailed: Assertion is false: id: no-such-id is visible
+17:04:41.201 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$4: Assert that id: no-such-id is visible FAILED
+
+$ cat flows/assert-missing-text.yaml | tail -1; "$MAESTRO" test flows/assert-missing-text.yaml --test-output-dir "$OUT/assert-missing-text" 2>/dev/null | grep -E 'FAILED|COMPLETED|WARNED|SKIPPED|Assertion|not found'
+- assertVisible: "No such text on this screen"
+Launch app "com.android.settings"... COMPLETED
+Assert that "No such text on this screen" is visible... FAILED
+Assertion is false: "No such text on this screen" is visible
+Assertion '"No such text on this screen" is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+[exit 0, 24.7 s]
+{"step":"launchAppCommand","status":"COMPLETED","duration_ms":1838}
+{"step":"assertConditionCommand","status":"FAILED","duration_ms":17147}
+17:04:46.563 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Define variables RUNNING
+17:04:46.569 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Apply configuration RUNNING
+17:04:48.411 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Assert that "No such text on this screen" is visible RUNNING
+17:05:05.558 [ERROR] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandFailed: Assertion is false: "No such text on this screen"
+17:05:05.888 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$4: Assert that "No such text on this screen" is visible FAILED
+
+$ cat flows/tap-missing.yaml | tail -1; "$MAESTRO" test flows/tap-missing.yaml --test-output-dir "$OUT/tap-missing" 2>/dev/null | grep -E 'FAILED|COMPLETED|WARNED|SKIPPED|Assertion|not found'
+- tapOn: { id: "no-such-id" }
+Launch app "com.android.settings"... COMPLETED
+Tap on id: no-such-id... FAILED
+Element not found: Id matching regex: no-such-id
+Element with Id matching regex: no-such-id not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+[exit 0, 24.7 s]
+{"step":"launchAppCommand","status":"COMPLETED","duration_ms":1898}
+{"step":"tapOnElement","status":"FAILED","duration_ms":17093}
+17:05:11.251 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Define variables RUNNING
+17:05:11.258 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Apply configuration RUNNING
+17:05:13.160 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Tap on id: no-such-id RUNNING
+17:05:30.252 [ERROR] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandFailed: Element not found: Id matching regex: no-such-id
+17:05:30.590 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$4: Tap on id: no-such-id FAILED
+
+$ cat flows/not-visible-but-present.yaml | tail -1; "$MAESTRO" test flows/not-visible-but-present.yaml --test-output-dir "$OUT/not-visible-but-present" 2>/dev/null | grep -E 'FAILED|COMPLETED|WARNED|SKIPPED|Assertion|not found'
+- assertNotVisible: "Network & internet"
+Launch app "com.android.settings"... COMPLETED
+Assert that "Network & internet" is not visible... FAILED
+Assertion is false: "Network & internet" is not visible
+Assertion '"Network & internet" is not visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+[exit 0, 24.6 s]
+{"step":"launchAppCommand","status":"COMPLETED","duration_ms":1861}
+{"step":"assertConditionCommand","status":"FAILED","duration_ms":17099}
+17:05:35.920 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Define variables RUNNING
+17:05:35.926 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Apply configuration RUNNING
+17:05:37.791 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Assert that "Network & internet" is not visible RUNNING
+17:05:54.889 [ERROR] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandFailed: Assertion is false: "Network & internet" is not v
+17:05:55.219 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$4: Assert that "Network & internet" is not visible FAILED
+
+$ cat flows/assert-missing-optional.yaml | tail -1; "$MAESTRO" test flows/assert-missing-optional.yaml --test-output-dir "$OUT/assert-missing-optional" 2>/dev/null | grep -E 'FAILED|COMPLETED|WARNED|SKIPPED|Assertion|not found'
+- assertVisible: { id: "no-such-id", optional: true }
+Launch app "com.android.settings"... COMPLETED
+Assert that (Optional) id: no-such-id is visible... WARNED
+ Warning: Assertion is false: id: no-such-id is visible
+[exit 0, 24.6 s]
+{"step":"launchAppCommand","status":"COMPLETED","duration_ms":1822}
+{"step":"assertConditionCommand","status":"WARNED","duration_ms":17138}
+17:06:00.584 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Define variables RUNNING
+17:06:00.591 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Apply configuration RUNNING
+17:06:02.417 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Assert that (Optional) id: no-such-id is visible RUNNING
+17:06:19.555 [ INFO] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandWarned: Assertion is false: id: no-such-id is visible
+17:06:19.881 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$6: Assert that (Optional) id: no-such-id is visible WARNED

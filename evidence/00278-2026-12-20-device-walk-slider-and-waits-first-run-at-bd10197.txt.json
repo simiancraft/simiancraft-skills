@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md"
+  ],
+  "capture_commit": "bd10197d1000bd137a14dbd895ef070785291320",
+  "capture_method": "first run of d-slider.sh in the session; its section D2 did not execute (slider.sh was missing from the working folder); section D3 ran",
+  "content_hash": "sha256:c46286afc01318ee37edd7903f290526c68911b78cf143b7114e73f664382cdd"
+}

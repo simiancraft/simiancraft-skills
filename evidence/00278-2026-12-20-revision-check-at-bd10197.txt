@@ -1,0 +1,96 @@
+reviewed: a505eaff671e55c25af3d848db2a98c82f4ebf42
+head:     bd10197d1000bd137a14dbd895ef070785291320
+
+== 1. Commits from the reviewed commit to the head, and the files they touch ==
+bd10197d1000bd137a14dbd895ef070785291320 docs(android-emulator-harness): give the observed Maestro wait and correct the adb help source
+1	1	skills/android-emulator-harness/references/capture.md
+14	10	skills/android-emulator-harness/references/driving.md
+
+== 2. Blob of each file of the change at the reviewed commit and at the head (same blob: the file did not move) ==
+SAME  skills/android-emulator-harness/SKILL.md  695e9700f13b -> 695e9700f13b
+CHANGED  skills/android-emulator-harness/references/driving.md  ae713f20095c -> 7f9da76cc7fc
+CHANGED  skills/android-emulator-harness/references/capture.md  9cecfd7724a9 -> 2141420a1a6f
+SAME  skills/android-emulator-harness/references/apk.md  f82561c4d45a -> f82561c4d45a
+SAME  skills/mobile-accessibility/SKILL.md  30e6346f0e8a -> 30e6346f0e8a
+
+== 3. Fenced code blocks of the two changed files: hash of each block at the reviewed commit and at the head ==
+bb89e9bd2a738fd8 a505eaff671e skills/android-emulator-harness/references/capture.md block 1 (bash) starts at line 28
+bb89e9bd2a738fd8 bd10197d1000 skills/android-emulator-harness/references/capture.md block 1 (bash) starts at line 28
+2398b80d6c34a3ee a505eaff671e skills/android-emulator-harness/references/capture.md block 2 (bash) starts at line 64
+2398b80d6c34a3ee bd10197d1000 skills/android-emulator-harness/references/capture.md block 2 (bash) starts at line 64
+759c176dd5d43a29 a505eaff671e skills/android-emulator-harness/references/capture.md block 3 (bash) starts at line 92
+759c176dd5d43a29 bd10197d1000 skills/android-emulator-harness/references/capture.md block 3 (bash) starts at line 92
+c298d42848b0535a a505eaff671e skills/android-emulator-harness/references/driving.md block 1 (bash) starts at line 40
+c298d42848b0535a bd10197d1000 skills/android-emulator-harness/references/driving.md block 1 (bash) starts at line 40
+a9b5586a6a3c27f4 a505eaff671e skills/android-emulator-harness/references/driving.md block 2 (json) starts at line 48
+a9b5586a6a3c27f4 bd10197d1000 skills/android-emulator-harness/references/driving.md block 2 (json) starts at line 48
+3ab6cf02cd79b288 a505eaff671e skills/android-emulator-harness/references/driving.md block 3 (bash) starts at line 75
+3ab6cf02cd79b288 bd10197d1000 skills/android-emulator-harness/references/driving.md block 3 (bash) starts at line 75
+49152c1bee734ef9 a505eaff671e skills/android-emulator-harness/references/driving.md block 4 (yaml) starts at line 113
+49152c1bee734ef9 bd10197d1000 skills/android-emulator-harness/references/driving.md block 4 (yaml) starts at line 113
+6eb261cb8612a1c5 a505eaff671e skills/android-emulator-harness/references/driving.md block 5 (bash) starts at line 148
+6eb261cb8612a1c5 bd10197d1000 skills/android-emulator-harness/references/driving.md block 5 (bash) starts at line 152
+049b1eca8ed09c2c a505eaff671e skills/android-emulator-harness/references/driving.md block 6 (yaml) starts at line 171
+049b1eca8ed09c2c bd10197d1000 skills/android-emulator-harness/references/driving.md block 6 (yaml) starts at line 175
+2b63824aac4667a3 a505eaff671e skills/android-emulator-harness/references/driving.md block 7 (bash) starts at line 185
+2b63824aac4667a3 bd10197d1000 skills/android-emulator-harness/references/driving.md block 7 (bash) starts at line 189
+1475f19414cdb657 a505eaff671e skills/android-emulator-harness/references/driving.md block 8 (bash) starts at line 226
+1475f19414cdb657 bd10197d1000 skills/android-emulator-harness/references/driving.md block 8 (bash) starts at line 230
+6e9730380d40e2d8 a505eaff671e skills/android-emulator-harness/references/driving.md block 9 (bash) starts at line 249
+6e9730380d40e2d8 bd10197d1000 skills/android-emulator-harness/references/driving.md block 9 (bash) starts at line 253
+-- blocks whose hash differs between the two commits:
+none in skills/android-emulator-harness/references/driving.md
+none in skills/android-emulator-harness/references/capture.md
+
+== 4. Every changed line, without context ==
+@@ -6 +6 @@ sources:
+-  - "adb help (exec-out, logcat, -s SERIAL) and adb logcat --help on a booted API 34 emulator (-c, -d, -b and its default buffers)"
++  - "adb help (logcat, -s SERIAL) and adb logcat --help on a booted API 34 emulator (-c, -d, -b and its default buffers)"
+@@ -7 +7 @@ sources:
+-  - "Observed, reproducible (Maestro 2.14.0 against the stock Settings app of an API 34 google_apis emulator): the hierarchy JSON attributes, id and text matching, how long a missing element takes to fail, the exit codes, where the run's artifacts land, and that they record typed text"
++  - "Observed, reproducible (Maestro 2.14.0 against the stock Settings app of an API 34 google_apis emulator): the hierarchy JSON attributes, id and text matching, how long assertVisible, assertNotVisible, and tapOn wait before they fail, the exit codes, where the run's artifacts land, and that they record typed text"
+@@ -12 +12 @@ sources:
+-  - https://docs.maestro.dev/reference/commands-available/assertvisible (waits and retries for up to 7 seconds)
++  - https://docs.maestro.dev/reference/commands-available/assertvisible (states a wait and retry of up to 7 seconds; the installed 2.14.0 took about 17, per the observed entry above)
+@@ -135,4 +135,8 @@ A flow needs no sleeps; the commands wait on the hierarchy.
+-- **`assertVisible`** waits and retries for up to 7 seconds before it fails (Maestro's
+-  documentation); **`assertNotVisible`** does the same for an element that must be gone.
+-- **`tapOn`** also waits for its element: one aimed at an id that never appears failed
+-  with `Element not found` after about 17 seconds (observed).
++- **`assertVisible`**, **`assertNotVisible`**, and **`tapOn`** each wait and retry before
++  they fail. On Maestro 2.14.0 that took about 17 seconds for all three (observed, from
++  the step durations in `commands.json`): `assertVisible` on an id and on text that never
++  appear, `assertNotVisible` on text that stays on screen, and `tapOn` on an id that
++  never appears, which fails with `Element not found`.
++- **Maestro's documentation states a shorter wait**: up to 7 seconds for `assertVisible`.
++  Plan around what the installed version does, and time a failing step again after a
++  Maestro upgrade.
+@@ -157,4 +161,4 @@ A flow needs no sleeps; the commands wait on the hierarchy.
+-  for each `takeScreenshot` step, `commands.json`, and `logs/`. A failed flow also gets
+-  `screenshots/` and `screen-hierarchy/`, holding the screen and the tree at the failing
+-  step. `--test-output-dir <dir>` puts the timestamped folder under `<dir>` instead
+-  (observed).
++  for each `takeScreenshot` step, `commands.json`, `manifest.json`, and `logs/`. A failed
++  flow also gets `screenshots/` and `screen-hierarchy/`, holding the screen and the tree
++  at the failing step. `--test-output-dir <dir>` puts the timestamped folder under `<dir>`
++  instead (observed).
+
+== 5. Dashes and line length on the added lines ==
+added lines: 15; with an em or en dash: 0; prose lines over 100 characters: 0
+
+== 6. capture.md sources entry for adb help at the head, against the installed adb help ==
+6:  - "adb help (logcat, -s SERIAL) and adb logcat --help on a booted API 34 emulator (-c, -d, -b and its default buffers)"
+Version 37.0.3-16887417
+lines of adb help: 172
+-- lines matching logcat or -s SERIAL:
+10: -s SERIAL                use device with given serial (overrides $ANDROID_SERIAL)
+121: logcat                   show device log (logcat --help for more)
+167: $ANDROID_LOG_TAGS        tags to be used by logcat (see logcat --help)
+-- lines containing exec (any case):
+(no line matched)
+-- where capture.md still names exec-out at the head (it rests on the developer.android.com entry):
+3:summary: gate a check on logcat, capture the screen with adb exec-out screencap -p and read it, and keep one artifact bundle per check
+9:  - https://developer.android.com/tools/adb (adb exec-out screencap -p > screen.png; exec-out returns raw data)
+65:"$ADB" exec-out screencap -p > screen.png
+69:`exec-out` returns the command's raw bytes, and `screencap` with no file name writes the
+97:"$ADB" exec-out screencap -p > "$CHECK/screen.png"

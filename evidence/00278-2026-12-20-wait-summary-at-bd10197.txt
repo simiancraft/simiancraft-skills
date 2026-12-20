@@ -1,0 +1,59 @@
+# Device walk for skills/android-emulator-harness/references/driving.md at bd10197d1000bd137a14dbd895ef070785291320
+# Host: Android emulator 37.3.10.0, system-images;android-34;google_apis;x86_64, pixel_6 profile, platform-tools 37.0.3,
+# Maestro 2.14.0, OpenJDK 17. The AVD was created for this run, booted headless with -no-snapshot, and deleted afterwards.
+# $ADB and $MAESTRO are wrapper scripts that add "-s emulator-5628" and "--device emulator-5628", because another emulator
+# was attached to the same host. Each "$ ..." line is a command; "[exit N, T s]" is its exit code and wall time.
+# The home directory is written as ~ in this transcript; nothing else was altered. Script: 00278-2026-12-20-device-walk-scripts-at-bd10197.txt
+# Device clock is local time (UTC-6); run on 2026-12-20.
+
+
+== F1. Every assert and tapOn step: section, run folder under --test-output-dir, command, status, duration in ms
+B (flows)	<timestamp>/text-partial	assertConditionCommand	FAILED	17169
+B (flows)	<timestamp>/text-regex	assertConditionCommand	COMPLETED	1133
+B (flows)	<timestamp>/id-full	assertConditionCommand	COMPLETED	678
+B (flows)	<timestamp>/id-short	assertConditionCommand	COMPLETED	664
+B (flows)	<timestamp>/assert-missing	assertConditionCommand	FAILED	17162
+B (flows)	<timestamp>/tap-missing	tapOnElement	FAILED	17080
+B (flows)	<timestamp>/text-content-description	assertConditionCommand	COMPLETED	636
+B (flows)	<timestamp>/text-content-description	assertConditionCommand	COMPLETED	614
+B (flows)	<timestamp>/point-percent	tapOnPointV2Command	COMPLETED	3061
+B (flows)	<timestamp>/point-percent	assertConditionCommand	COMPLETED	123
+B (flows)	<timestamp>/point-absolute	tapOnPointV2Command	COMPLETED	2798
+B (flows)	<timestamp>/point-absolute	assertConditionCommand	COMPLETED	142
+B (flows)	login/<timestamp>/login-parts	tapOnElement	COMPLETED	4318
+B (flows)	login/<timestamp>/login-parts	assertConditionCommand	COMPLETED	74
+D first run	assert-missing/<timestamp>/assert-missing	assertConditionCommand	FAILED	17168
+D first run	assert-missing-optional/<timestamp>/assert-missing-optional	assertConditionCommand	WARNED	17138
+D first run	assert-missing-text/<timestamp>/assert-missing-text	assertConditionCommand	FAILED	17147
+D first run	not-visible-but-present/<timestamp>/not-visible-but-present	assertConditionCommand	FAILED	17099
+D first run	tap-missing/<timestamp>/tap-missing	tapOnElement	FAILED	17093
+D	assert-missing/<timestamp>/assert-missing	assertConditionCommand	FAILED	17137
+D	assert-missing-optional/<timestamp>/assert-missing-optional	assertConditionCommand	WARNED	17165
+D	assert-missing-text/<timestamp>/assert-missing-text	assertConditionCommand	FAILED	17158
+D	not-visible-but-present/<timestamp>/not-visible-but-present	assertConditionCommand	FAILED	17088
+D	tap-missing/<timestamp>/tap-missing	tapOnElement	FAILED	17118
+E (repeats)	assert-missing-2/<timestamp>/assert-missing	assertConditionCommand	FAILED	17171
+E (repeats)	assert-missing-3/<timestamp>/assert-missing	assertConditionCommand	FAILED	17173
+E (repeats)	assert-missing-text-2/<timestamp>/assert-missing-text	assertConditionCommand	FAILED	17138
+E (repeats)	assert-missing-text-3/<timestamp>/assert-missing-text	assertConditionCommand	FAILED	17146
+E (repeats)	not-visible-but-present-2/<timestamp>/not-visible-but-present	assertConditionCommand	FAILED	17072
+E (repeats)	not-visible-but-present-3/<timestamp>/not-visible-but-present	assertConditionCommand	FAILED	17098
+E (repeats)	tap-missing-2/<timestamp>/tap-missing	tapOnElement	FAILED	17083
+E (repeats)	tap-missing-3/<timestamp>/tap-missing	tapOnElement	FAILED	17073
+
+== F2. Steps that did not succeed (FAILED or WARNED), by flow: runs, shortest, longest, and each duration
+all: 21 steps, 17072 to 17173 ms
+assert-missing             assertConditionCommand FAILED  runs=5 min=17137 max=17173 : 17162 17168 17137 17171 17173
+assert-missing-optional    assertConditionCommand WARNED  runs=2 min=17138 max=17165 : 17138 17165
+assert-missing-text        assertConditionCommand FAILED  runs=4 min=17138 max=17158 : 17147 17158 17138 17146
+not-visible-but-present    assertConditionCommand FAILED  runs=4 min=17072 max=17099 : 17099 17088 17072 17098
+tap-missing                tapOnElement           FAILED  runs=5 min=17073 max=17118 : 17080 17093 17118 17083 17073
+text-partial               assertConditionCommand FAILED  runs=1 min=17169 max=17169 : 17169
+
+== F3. Steps that succeeded, by command: count, shortest, longest
+assertConditionCommand   count=8 min=74 max=1133
+tapOnElement             count=1 min=4318 max=4318
+tapOnPointV2Command      count=2 min=2798 max=3061
+
+== F4. Run folders (a folder holding commands.json) and how many of them hold manifest.json
+run folders: 28; with manifest.json: 28

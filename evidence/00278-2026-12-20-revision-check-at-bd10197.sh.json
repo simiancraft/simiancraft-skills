@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "sources"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md"
+  ],
+  "capture_commit": "bd10197d1000bd137a14dbd895ef070785291320",
+  "capture_method": "script: what changed from a505eaff671e to the head, block hashes at both commits, and the installed adb help",
+  "content_hash": "sha256:5b37ec3bd36a5c6c3fb777cb9d3c413e2cf8ff8acb2e2cf862e6da60ed329852"
+}

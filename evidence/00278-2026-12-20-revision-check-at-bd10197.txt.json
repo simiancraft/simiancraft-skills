@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "sources"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md"
+  ],
+  "capture_commit": "bd10197d1000bd137a14dbd895ef070785291320",
+  "capture_method": "ADB=<path to adb> bash revision-check.sh <checkout>",
+  "content_hash": "sha256:50e66da6b5f37f0be0c96849da857e87788e976ca474a092a43bab19e5e648ff"
+}
