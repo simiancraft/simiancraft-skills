@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "filesystem"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/callbacks.ts",
+    "skills/appraise-github-issues/lib/appraise.ts"
+  ],
+  "capture_commit": "87f6c2c03d18f3d88c5080bb9490f57bc15be33b",
+  "capture_method": "probe script written for this proof; run as: bun 00202-2026-12-20-scratch-probe.ts <checkout-root> <label>",
+  "content_hash": "sha256:b12056aa7e98dde7aa1c7ec945f953ace1d6cef40ddd9a4a1afbf757add05139"
+}

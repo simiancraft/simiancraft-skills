@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/appraise-github-issues/lib/appraise.ts",
+    "skills/carve-github-issue/lib/knife.ts",
+    "skills/fix-github-issue/lib/callbacks.ts",
+    "skills/fix-github-issue/lib/panel.ts"
+  ],
+  "capture_commit": "87f6c2c03d18f3d88c5080bb9490f57bc15be33b",
+  "capture_method": "script written for this proof; python3 00202-2026-12-20-scratch-test-variants.py <variant> inside a checkout puts it in the named state",
+  "content_hash": "sha256:1713f4120bfb9b73991c0e3542bda1ee0e77e6f3be39665f50b2f5921ac7a1ad"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "filesystem"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/callbacks.ts",
+    "skills/appraise-github-issues/lib/appraise.ts"
+  ],
+  "capture_commit": "95459b3d60e5c3e107e0d1f06ac57f944abcf997",
+  "capture_method": "bun 00202-2026-12-20-scratch-probe.ts <checkout of 95459b3d60e5c3e107e0d1f06ac57f944abcf997>; bun 1.4.4, Linux; the temporary directory shown as <scratch> and the process id as <pid>",
+  "content_hash": "sha256:b14d51c96393a036d85708fc350882150127558e10cefbddf4f81402672a95fd"
+}

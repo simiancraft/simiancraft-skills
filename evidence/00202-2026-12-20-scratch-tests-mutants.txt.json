@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/appraise-github-issues/lib/appraise.ts",
+    "skills/carve-github-issue/lib/knife.ts",
+    "skills/fix-github-issue/lib/callbacks.ts",
+    "skills/fix-github-issue/lib/panel.ts",
+    "skills/carve-github-issue/lib/knife.test.ts",
+    "skills/fix-github-issue/lib/callbacks.test.ts",
+    "skills/fix-github-issue/lib/panel.test.ts",
+    "test/agent-scratch.ts"
+  ],
+  "capture_commit": "87f6c2c03d18f3d88c5080bb9490f57bc15be33b",
+  "capture_method": "bun test skills/fix-github-issue/lib/callbacks.test.ts skills/fix-github-issue/lib/panel.test.ts skills/carve-github-issue/lib/knife.test.ts -t \"scratch directory\"; seven runs, each at 87f6c2c03d18f3d88c5080bb9490f57bc15be33b with one change built by 00202-2026-12-20-scratch-test-variants.py and shown at the top of its section; local paths shown as <lanes> and <tmp>",
+  "content_hash": "sha256:19d1ac91490b34d13d4364c41c5ecfac9485721242204325e8d2f4f505fcdb4f"
+}
