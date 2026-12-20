@@ -223,6 +223,14 @@ recorded, so nothing is counted or sent to a dead-letter queue, and the lane is 
 arrives later still, during the reads that recording a throw makes itself, is not heard.
 A signal arriving during another lane's synchronous work, however short, is heard the same way
 before a waiting stop gate lets its lane act.
+The review and landing loop (`reviewAndLand`) hears it on entry, when a catch-up comes back moved,
+after the review's reads, and after a landing that did not merge: before it counts a review round,
+returns a pull request to draft for a reproof, writes a review, work, or landing dead letter, or
+parks the issue and its pull request. A dead letter or a park the landing had already computed is
+dropped with it. Two things stay uncovered. A settlement already begun is not cut in half: a dead
+letter writes its comment and then its labels, with no gate between them. And a seat's own answer
+settling (the failure count after a worker's turn, and a terminal verdict) keeps the check it had:
+the seat's exit has made the stop flag current, so only a read just after it is exposed.
 The worker pool that refills as lanes settle (`refillingPool`) hears it before it admits each
 worker, whether the issue was queued at the start or returned by a refill, and before each time it
 asks the refill for more, the last idle check included. It then admits and asks for nothing further,
