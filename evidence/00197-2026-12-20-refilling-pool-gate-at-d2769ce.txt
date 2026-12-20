@@ -1,0 +1,32 @@
+# The command CI decides with (.github/workflows/ci.yml: bun install --frozen-lockfile, then bun run gate), run locally at d2769cea165e4f490f28482b7d355e49c706f8b9 with bun 1.4.4.
+# Edits to the capture: terminal colour codes stripped, and the git status lines dropped. The status was not clean: the working
+# tree held one untracked JSON file at its root and no modified tracked file. Biome's count of 273 checked files includes that
+# file; a clean checkout of the same file set counts 272.
+
+$ git rev-parse HEAD
+d2769cea165e4f490f28482b7d355e49c706f8b9
+$ bun --version
+1.4.4
+$ bun run gate
+$ biome ci --error-on-warnings . && tsc --noEmit -p . && bun test
+Checked 273 files in 37ms. No fixes applied.
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+late CI: result=nothing names the checks this landing must pass: the config lists no requiredChecks and main requires no status checks (a repository that runs no checks says so with checks: 'none'), elapsed=0
+
+skills/burn-down-github-issues/lib/world-sweep.test.ts:
+world sweep: 43400 cases, 255 disabled events, stale Merging entries: 
+reconcile: 1117 world pairs
+
+skills/fix-github-issue/lib/pool.test.ts:
+
+refill threw: tracker unreachable
+
+refill threw: tracker unreachable
+
+ 867 pass
+ 0 fail
+ 48268 expect() calls
+Ran 867 tests across 51 files. [32.73s]
+[exit code: 0]

@@ -1,0 +1,114 @@
+# Local checkout paths trimmed to repository-relative; nothing else changed.
+
+$ git rev-parse HEAD
+4ac876815c8631dc650476d900cadd2482662cb7
+$ git checkout d2769cea165e4f490f28482b7d355e49c706f8b9 -- skills/fix-github-issue/lib/stop.test.ts
+$ git status --porcelain
+M  skills/fix-github-issue/lib/stop.test.ts
+$ bun test skills/fix-github-issue/lib/stop.test.ts -t refillingPool
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stop.test.ts:
+517 |         drive(lane(false, at, items, size), 0),
+518 |       ]);
+519 | 
+520 |       // The flag was still down when the read returned; only the gate's turn heard the signal.
+521 |       expect(stopped.lines).toContain('READ false');
+522 |       expect(marked(stopped.lines, 'WORK')).toEqual(worked);
+                                                  ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   1,
++   2,
++ ]
+
+- Expected  - 1
++ Received  + 4
+
+      at <anonymous> (skills/fix-github-issue/lib/stop.test.ts:522:45)
+(fail) refillingPool under a signal, in a process of its own > hears a signal before the first item is taken [331.14ms]
+517 |         drive(lane(false, at, items, size), 0),
+518 |       ]);
+519 | 
+520 |       // The flag was still down when the read returned; only the gate's turn heard the signal.
+521 |       expect(stopped.lines).toContain('READ false');
+522 |       expect(marked(stopped.lines, 'WORK')).toEqual(worked);
+                                                  ^
+error: expect(received).toEqual(expected)
+
+  [
+    1,
++   2,
+  ]
+
+- Expected  - 0
++ Received  + 1
+
+      at <anonymous> (skills/fix-github-issue/lib/stop.test.ts:522:45)
+(fail) refillingPool under a signal, in a process of its own > hears a signal inside the first worker's read, before the second start [328.05ms]
+517 |         drive(lane(false, at, items, size), 0),
+518 |       ]);
+519 | 
+520 |       // The flag was still down when the read returned; only the gate's turn heard the signal.
+521 |       expect(stopped.lines).toContain('READ false');
+522 |       expect(marked(stopped.lines, 'WORK')).toEqual(worked);
+                                                  ^
+error: expect(received).toEqual(expected)
+
+  [
+    1,
++   9,
+  ]
+
+- Expected  - 0
++ Received  + 1
+
+      at <anonymous> (skills/fix-github-issue/lib/stop.test.ts:522:45)
+(fail) refillingPool under a signal, in a process of its own > hears a signal just before the only worker settles, before the refill that follows [377.07ms]
+517 |         drive(lane(false, at, items, size), 0),
+518 |       ]);
+519 | 
+520 |       // The flag was still down when the read returned; only the gate's turn heard the signal.
+521 |       expect(stopped.lines).toContain('READ false');
+522 |       expect(marked(stopped.lines, 'WORK')).toEqual(worked);
+                                                  ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   9,
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (skills/fix-github-issue/lib/stop.test.ts:522:45)
+(fail) refillingPool under a signal, in a process of its own > hears a signal before an empty pool makes its idle ask [327.74ms]
+517 |         drive(lane(false, at, items, size), 0),
+518 |       ]);
+519 | 
+520 |       // The flag was still down when the read returned; only the gate's turn heard the signal.
+521 |       expect(stopped.lines).toContain('READ false');
+522 |       expect(marked(stopped.lines, 'WORK')).toEqual(worked);
+                                                  ^
+error: expect(received).toEqual(expected)
+
+  [
+    1,
++   9,
+  ]
+
+- Expected  - 0
++ Received  + 1
+
+      at <anonymous> (skills/fix-github-issue/lib/stop.test.ts:522:45)
+(fail) refillingPool under a signal, in a process of its own > hears a signal inside a refill, before the item it returned starts [378.05ms]
+
+ 0 pass
+ 16 filtered out
+ 5 fail
+ 10 expect() calls
+Ran 5 tests across 1 file. [1.75s]
+[exit code: 1]

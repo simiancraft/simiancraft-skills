@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test", "process-signal", "mutation"],
+  "covered_paths": ["skills/fix-github-issue/lib/pool.ts", "skills/fix-github-issue/lib/stop.test.ts", "skills/fix-github-issue/lib/pool.test.ts", "skills/fix-github-issue/lib/shell.ts", "skills/fix-github-issue/lib/stop.ts", "skills/fix-github-issue/lib/agent.ts", "skills/fix-github-issue/lib/context.ts", "skills/fix-github-issue/lib/pipeline.ts", "skills/fix-github-issue/lib/callbacks.ts", "skills/fix-github-issue/lib/panel.ts", "skills/appraise-github-issues/lib/appraise.ts", "skills/carve-github-issue/lib/claims.ts", "skills/carve-github-issue/lib/fake-tracker.ts"],
+  "capture_commit": "4ac876815c8631dc650476d900cadd2482662cb7",
+  "capture_method": "bun test skills/fix-github-issue/lib/stop.test.ts -t refillingPool on 4ac876815c8631dc650476d900cadd2482662cb7 with only stop.test.ts taken from d2769cea165e4f490f28482b7d355e49c706f8b9; stdout and stderr, exit code appended, local checkout paths trimmed to repository-relative",
+  "content_hash": "sha256:71bd3d666577013e0a6c1312db39d17c8901bc29efbe71463f74156b1865022d"
+}

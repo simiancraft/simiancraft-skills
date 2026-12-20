@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test"],
+  "covered_paths": ["skills/fix-github-issue/lib/pool.ts", "skills/fix-github-issue/lib/shell.ts"],
+  "capture_commit": "d2769cea165e4f490f28482b7d355e49c706f8b9",
+  "capture_method": "bun 00197-2026-12-20-refilling-pool-no-signal-invariants.ts run against a checkout of d2769cea165e4f490f28482b7d355e49c706f8b9 and a checkout of 4ac876815c8631dc650476d900cadd2482662cb7; stdout of both",
+  "content_hash": "sha256:9f9fc85150aa591a69997097874d21d15ec1745914931b2926403cc98afdac45"
+}

@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test", "lint", "typecheck", "ci-command"],
+  "covered_paths": ["."],
+  "capture_commit": "d2769cea165e4f490f28482b7d355e49c706f8b9",
+  "capture_method": "bun install --frozen-lockfile, then bun run gate (biome ci, tsc, bun test) at d2769cea165e4f490f28482b7d355e49c706f8b9; stdout and stderr, exit code appended, colour codes stripped, git status lines dropped as the header says",
+  "content_hash": "sha256:ebf2923cc0ab614208d616773284a12e1ea2c8722a3436a353f7e66d2cb90cf2"
+}

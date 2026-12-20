@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test"],
+  "covered_paths": ["skills/fix-github-issue/lib/pool.ts", "skills/fix-github-issue/lib/stop.test.ts", "skills/fix-github-issue/lib/pool.test.ts", "skills/fix-github-issue/lib/shell.ts", "skills/fix-github-issue/lib/stop.ts", "skills/fix-github-issue/lib/agent.ts", "skills/fix-github-issue/lib/context.ts", "skills/fix-github-issue/lib/pipeline.ts", "skills/fix-github-issue/lib/callbacks.ts", "skills/fix-github-issue/lib/panel.ts", "skills/appraise-github-issues/lib/appraise.ts", "skills/carve-github-issue/lib/claims.ts", "skills/carve-github-issue/lib/fake-tracker.ts", "skills/fix-github-issue/lib/stopping.test.ts", "skills/carve-github-issue/lib/claims.test.ts", "skills/burn-down-github-issues/lib/pressure.test.ts"],
+  "capture_commit": "d2769cea165e4f490f28482b7d355e49c706f8b9",
+  "capture_method": "bun test of pool.test.ts, stop.test.ts, stopping.test.ts, claims.test.ts, and pressure.test.ts at d2769cea165e4f490f28482b7d355e49c706f8b9; stdout and stderr, exit code appended",
+  "content_hash": "sha256:e10f128a4acaf3669aaa3af2d821f405a65ccbac80da7cf09b6b817e1c8df71e"
+}

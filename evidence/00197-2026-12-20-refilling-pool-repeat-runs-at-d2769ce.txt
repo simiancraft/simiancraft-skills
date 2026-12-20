@@ -1,0 +1,46 @@
+# Repeat runs at d2769cea165e4f490f28482b7d355e49c706f8b9, bun 1.4.4. Each run is one bun test process; a run passes when it exits 0. Local checkout paths in the quoted output are trimmed to repository-relative.
+new refillingPool cases (bun test skills/fix-github-issue/lib/stop.test.ts -t refillingPool), one after another: 30 passed, 0 failed, of 30 runs
+new refillingPool cases, 24 copies of the run started at once, three rounds: 72 passed, 0 failed, of 72 runs
+pool.test.ts at d2769cea165e4f490f28482b7d355e49c706f8b9 (whole file, with the changed test): 3600 passed, 0 failed, of 3600 runs (a batch of 200, then a batch of 3400)
+pool.test.ts as it stands at 4ac876815c8631dc650476d900cadd2482662cb7 (before the change to its one test), run against pool.ts from d2769cea165e4f490f28482b7d355e49c706f8b9: 3394 passed, 6 failed, of 3400 runs (a batch of 400 with no failure, then a batch of 3000 failing on its runs 1209, 1872, 2258, 2289, 2367, and 2791)
+
+All six failing runs fail the same one test with the same difference. Output of the first of them (run 1209 of the second batch):
+
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/pool.test.ts:
+(pass) refillingPool > works an item a settle made eligible, in the same pool [2.74ms]
+(pass) refillingPool > works a chain that frees one item at a time, then ends [5.50ms]
+(pass) refillingPool > never runs more items at once than its size, refills included [15.71ms]
+(pass) refillingPool > asks once more when idle, so the last settle is never missed [1.25ms]
+ 97 |         asks++;
+ 98 |         return [99];
+ 99 |       },
+100 |     );
+101 |     // 1 and 2 were already in flight when 1 stopped the run; 3 never started; nothing was asked.
+102 |     expect(worked.sort()).toEqual([1, 2]);
+                                ^
+error: expect(received).toEqual(expected)
+
+  [
+    1,
+-   2,
+  ]
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> (skills/fix-github-issue/lib/pool.test.ts:102:27)
+(fail) refillingPool > starts nothing and asks for nothing once the run is stopping, and waits for items in flight [4.39ms]
+(pass) refillingPool > starts nothing a refill returned if the run began stopping while the refill was running [1.16ms]
+
+refill threw: tracker unreachable
+
+refill threw: tracker unreachable
+(pass) refillingPool > treats a refill that throws as an empty answer and still ends [0.09ms]
+(pass) refillingPool > works nothing and asks once when it starts empty [0.04ms]
+
+ 7 pass
+ 1 fail
+ 8 expect() calls
+Ran 8 tests across 1 file. [36.00ms]
