@@ -551,6 +551,22 @@ describe("cleanup deletes a directory only once it is proven the issue's own wor
       Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
     }
   });
+
+  it("gives a worktree nested in another issue's scratch lane to no issue, so retiring that issue keeps it", () => {
+    const outer = join(repo, 'wt', 'issue-104-before');
+    const nested = join(outer, 'issue-105');
+    git(repo, 'worktree', 'add', '-q', '--detach', outer, 'origin/main');
+    git(repo, 'worktree', 'add', '-q', '--detach', nested, 'origin/main');
+    try {
+      removeWorktree(context(new FakeTracker(BOT, [fakeIssue(104)]), 'unused'), 104);
+      expect(existsSync(join(nested, 'a.txt'))).toBe(true);
+    } finally {
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', nested], { cwd: repo });
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', outer], { cwd: repo });
+      rmSync(outer, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
 });
 
 describe("a confirmer's scratch directory", () => {

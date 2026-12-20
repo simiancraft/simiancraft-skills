@@ -172,11 +172,13 @@ export function worktreeEntries(ctx: Context, cwd = ctx.repoRoot): WorktreeEntry
 }
 
 /**
- * The issue a directory under the loop's worktree root belongs to. A name starting `issue-<n>` is
- * issue n's, whatever follows (`issue-99-before-18` is 99's). Agents name scratch siblings freely,
- * so any other name belongs to the one number standing alone in it, never a digit run inside a
- * larger one (issue 234 never claims a directory made for 1234). A name with two numbers, or none,
- * is nobody's: an ambiguous owner is no owner. The main checkout is nobody's.
+ * The issue a directory directly under the loop's worktree root belongs to. A name starting
+ * `issue-<n>` is issue n's, whatever follows (`issue-99-before-18` is 99's). Agents name scratch
+ * siblings freely, so any other name belongs to the one number standing alone in it, never a digit
+ * run inside a larger one (issue 234 never claims a directory made for 1234). A name with two
+ * numbers, or none, is nobody's: an ambiguous owner is no owner. The main checkout is nobody's, and
+ * so is anything deeper than one level below the root: `issue-30-before/issue-31` sits inside #30's
+ * scratch lane, and its name would give it to #30, but it may be #31's worktree.
  */
 export function laneOwner(ctx: Context, dir: string): number | null {
   const managed = physicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot));
@@ -184,6 +186,7 @@ export function laneOwner(ctx: Context, dir: string): number | null {
   // A worktree root of '..' puts the main checkout among the lanes; it is never one.
   if (path === physicalPath(ctx.repoRoot) || !path.startsWith(`${managed}/`)) return null;
   const name = path.slice(managed.length + 1);
+  if (name.includes('/')) return null;
   // Only a number written as the issue is written counts: `release-0018` is not #18's.
   const canonical = (digits: string) => (String(Number(digits)) === digits ? Number(digits) : null);
   const named = /^issue-(\d+)(?:-|$)/.exec(name);
