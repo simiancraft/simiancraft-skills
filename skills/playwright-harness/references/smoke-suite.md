@@ -1,0 +1,138 @@
+# Smoke suite
+
+The recipes in this suite are prose, so nothing stops one going stale while it still reads fine.
+The smoke suite runs them: every installed case, in fresh scratch space, against real headless
+Chromium, each one gated the way the skill says to gate (collected page errors plus a screenshot
+that is actually read). A stale recipe fails by name instead of silently.
+
+It follows the run pattern in `SKILL.md`; read that first. This file adds the one command, the
+case contract, and what the run does and does not gate.
+
+## The one command
+
+```bash
+node skills/playwright-harness/smoke/run.mjs /path/to/an-install/node_modules
+```
+
+The argument is the `node_modules` of an install that has `playwright` (and whose Chromium is
+installed: `npx playwright install chromium`). No install handy? Make one, as the run pattern
+says: `mkdir -p /tmp/pw-install && cd /tmp/pw-install && npm i playwright`, then pass
+`/tmp/pw-install/node_modules`. `python3` must be on the path; it serves the fixtures.
+
+Each run:
+
+1. Makes a fresh scratch directory (`<tmp>/pw-smoke-XXXXXX`) and prints it. Nothing is reused
+   from an earlier run. The directory is left in place afterwards, because its screenshots are
+   the half of the evidence only eyes can read; remove it when you have read them.
+2. Links the named `node_modules` into the scratch directory and runs the documented check from
+   there: `node -e "import('playwright').then(() => console.log('resolves'))"`. The run goes on
+   only if that prints `resolves` through the link. Otherwise it stops within 30 seconds, exits 1,
+   and says which way the link is wrong:
+
+   | State | Meaning |
+   |---|---|
+   | `absent` | no `node_modules` was named, so nothing was linked |
+   | `dangling` | the link's target does not exist |
+   | `misdirected` | the target exists and holds no `playwright` package |
+
+3. Discovers the cases: every `<skill>/smoke/*.case.mjs` in the skills installed beside this
+   one, in skill order and then name order. A skill that is not installed contributes none.
+4. Runs each case in its own headless Chromium launch, with its own scratch subdirectory, and
+   prints `ok` or `FAIL` per case with the reasons, the case's notes, and its screenshot paths.
+5. Exits 0 only when every case passed. One failing case, or no cases found, exits 1.
+
+Paths after the first argument select cases in place of discovery: a case file, or a directory
+whose `*.case.mjs` files are run.
+
+## What every case is gated on
+
+- **Errors.** Every `pageerror` and every `console` message of type `error`, from every page of
+  every context the case opens, is collected. A case passes only if each collected error matches
+  one it declared in `expectErrors`, and each declared error was collected. Declaring one failure
+  therefore never hides a different one, and a declared failure that stops happening fails too.
+- **A screenshot read.** A case must take at least one screenshot through the run and gets back
+  its decoded pixels, so it asserts on what the browser painted, not on what the DOM claims. A
+  case that reads no screenshot fails.
+- **What the case throws.** Any throw from `run`, including a 120 second timeout, fails the case.
+
+The pixel read is the machine half. Still Read the printed screenshots (vision) when a run is
+offered as proof; a pixel at one coordinate does not show that the whole element looks right.
+
+## Writing a case
+
+A case is an ES module at `<your-skill>/smoke/<name>.case.mjs` with a default export. It imports
+nothing from Playwright; the run hands it everything, already resolved through the scratch link.
+
+```js
+import { fileURLToPath } from 'node:url';
+
+const FIXTURE = fileURLToPath(new URL('./fixtures/loose', import.meta.url));
+
+export default {
+  // All four are optional.
+  launch: { args: ['--use-gl=angle'] }, // chromium.launch options; headless is always on
+  context: { viewport: { width: 800, height: 600 } }, // options for the first context
+  expectErrors: [], // substrings or patterns the case must cause; this page causes none
+  timeoutMs: 120_000, // the default
+
+  async run({ page, serve, screenshot, note }) {
+    const url = await serve(FIXTURE); // python3 -m http.server on a free loopback port
+    await page.goto(`${url}/`, { waitUntil: 'load' });
+    const shot = await screenshot(page.locator('#root'), 'root');
+    shot.expectPixel(230, 110, [0, 90, 200]); // throws unless each channel is within 8
+    note('anything worth showing in the run output');
+  },
+};
+```
+
+What `run` receives:
+
+| Name | What it is |
+|---|---|
+| `page`, `context` | a page in the first context, made with the case's `context` options |
+| `newContext(options)` | another context, watched by the same error gate; use it in place of `browser.newContext` |
+| `playwright` | the module itself (`devices`, `chromium`, and so on) |
+| `serve(dir)` | serves a directory and resolves to its base URL (`http://127.0.0.1:<port>`); stopped when the case ends |
+| `screenshot(target, name)` | screenshots a locator or page into the case's scratch directory; resolves to `{ path, width, height, pixel(x, y), expectPixel(x, y, [r, g, b], tolerance) }` |
+| `scratch` | the case's own scratch directory, for anything else it writes |
+| `errors` | the errors collected so far, as the gate will judge them |
+| `note(text)` | a line printed under the case's result |
+
+Collected errors read `pageerror: <message>` and `console: <text>`. A failed resource load names
+the resource only in the console message's location, so the run appends it:
+`console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:41873/_app/app.js)`.
+
+A `data:` page needs no server: `await page.goto('data:text/html,...')`.
+
+## The cases this skill ships
+
+| Case | What it runs |
+|---|---|
+| `data-page` | a `data:` page; case-specific launch and context options reach Chromium; a declared page error and a declared console error are both observed |
+| `static-loose` | a loose fixture directory served by `python3 -m http.server`; an element screenshot is read back |
+| `static-sub-path` | one build served at the root (every asset 200, page styled and hydrated) and under a sub-path (the `/_app/...` and `/static/...` requests 404, page unstyled and unhydrated); the collected errors must be exactly the 404s for those two URLs |
+
+`smoke/broken/` holds cases that must fail, one per way the gate can bite: an undeclared page
+error, an undeclared console error, a screenshot whose pixels are wrong, a declared error that
+never happens, and one 404 more than `static-sub-path` declares. They are not discovered. Run
+them by path to see the gate fail a run:
+
+```bash
+node skills/playwright-harness/smoke/run.mjs /path/to/an-install/node_modules skills/playwright-harness/smoke/broken
+```
+
+Every one of them must report `FAIL` for its own reason, and the run must exit 1.
+
+## Not gated here
+
+Documented in this suite, but not provable by a local headless run on one machine. The smoke
+suite notes them and does not gate on them:
+
+- **Real frame rate and device performance.** Headless timing is not device timing; a case that
+  passes says nothing about how fast a page runs on a phone or a laptop GPU.
+- **Firefox and WebKit.** Every case launches Chromium. Capability differences in the other
+  engines are not exercised, and the fake-capture flags the camera specialization depends on
+  (`--use-fake-device-for-media-stream`, `--use-file-for-fake-video-capture`) exist only in
+  Chromium.
+- **The GitHub embed workflow.** Publishing captured media commits to a real repository branch,
+  so it is checked by hand at the time of publication, not by this run.
