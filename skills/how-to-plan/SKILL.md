@@ -281,7 +281,7 @@ Deleting the plan deletes its prose. Commit history keeps the diff, but not the 
    - add a code-level comment at the place the invariant must be honored (the helper, the migration, the schema column);
    - open a follow-up issue for an idea that outlives the current scope.
 
-   Migrations land in their own commit(s) **before** the deletion commit. Migrated text never points back at the plan file; that path is about to stop existing.
+   Migrations that edit the repository (a doc paragraph, a code comment) land in their own commit(s) **before** the deletion commit. A follow-up issue is not a repository edit and needs no commit; it counts as migrated once the issue is opened, before deletion, and its number is cited in the deletion proposal (`issue #N`). Migrated text never points back at the plan file; that path is about to stop existing.
 4. **Report the result in the deletion proposal.** The proposal sentence (handshake step 2 below) lists each claim and where it went. If the audit found nothing to migrate, the proposal says so explicitly. "Nothing worth keeping" is a legitimate audit result; an unstated audit is not.
 
 ### Two-key handshake (mandatory)
@@ -328,7 +328,7 @@ Add a Self-destruct step as the literal last item of the Commits section and the
 ### Commit N+1: Delete this plan
 
 - Delete `<this-plan-filename>.md`.
-- Run the pre-destruction docs audit first: every durable claim is migrated in a prior commit, or the audit explicitly found none.
+- Run the pre-destruction docs audit first: every durable claim is migrated (a repository edit in a prior commit; a follow-up idea in an opened issue, cited by number), or the audit explicitly found none.
 
 **Gate:** Project validation passes. Repo contains no references to the plan file.
 ```

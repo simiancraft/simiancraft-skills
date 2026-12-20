@@ -110,7 +110,7 @@ Symbols, lineage notes (`←`, `→`, `// from …`), and the inline-legend rule
 ### Commit N+1: Delete this plan
 
 - Delete `<this-plan-filename>.md`.
-- Run the pre-destruction docs audit first: every durable claim is migrated in a prior commit, or the audit explicitly found none.
+- Run the pre-destruction docs audit first: every durable claim is migrated (a repository edit in a prior commit; a follow-up idea in an opened issue, cited by number), or the audit explicitly found none.
 
 **Gate:** Project validation passes. Repo contains no references to the plan file.
 
