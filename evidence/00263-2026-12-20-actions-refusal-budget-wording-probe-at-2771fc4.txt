@@ -1,0 +1,114 @@
+# Live, read-only probe: the reader against real jobs GitHub refused for an Actions budget
+# repository: simiancraft/simiancraft-skills
+# commit under test: 2771fc4b5646620bf99a8173a9dc4477f5417256 (git status --short prints nothing)
+# bun 1.4.4; captured 2026-12-20T14:52Z
+# The absolute path of the checkout is replaced by <checkout>.
+# The script is stored beside this transcript as 00263-2026-12-20-actions-refusal-budget-wording-probe.ts; it
+# is the script run at 630e787, unchanged.
+# Its tracker read starts the real gh, refuses anything that is not a gh api GET, and prints
+# every argv it is asked for. Nothing is written to any repository.
+# B1 and B2 are public repositories found by searching public issues for the message text.
+# A later re-run of a job on one of those commits would change what its listing answers.
+
+$ bun run 00263-2026-12-20-actions-refusal-budget-wording-probe.ts
+refusalCause("The job was not started because an Actions budget is preventing further use.")
+  returned "Actions budget"
+
+== B1 a head whose two jobs GitHub refused because of an Actions budget
+  query: {"repo":"larszu/lz-media-station","sha":"55c9f0682ef6568972f0e78bb710d795ad4deaae","failedChecks":["build","check"]}
+  read: gh api --paginate repos/larszu/lz-media-station/commits/55c9f0682ef6568972f0e78bb710d795ad4deaae/check-runs?per_page=100&filter=latest --jq .check_runs[] | {id, name, sha: .head_sha, conclusion, app: .app.slug}
+        -> exit 0, 3 line(s)
+  read: gh api --paginate repos/larszu/lz-media-station/check-runs/122945666565/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 2 line(s)
+           | {"message":"The job was not started because an Actions budget is preventing further use."}
+           | {"message":"\"The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026. For more information, see https://github.com/actions/runner-images/issues/14748\""}
+  read: gh api --paginate repos/larszu/lz-media-station/check-runs/122945664433/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 2 line(s)
+           | {"message":"The job was not started because an Actions budget is preventing further use."}
+           | {"message":"\"The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026. For more information, see https://github.com/actions/runner-images/issues/14748\""}
+  returned {
+    "provider": "GitHub Actions",
+    "causes": [
+      "Actions budget"
+    ],
+    "reason": "GitHub Actions refused to run the checks (Actions budget)",
+    "evidence": [
+      {
+        "check": "build",
+        "checkRunId": 122945666565,
+        "cause": "Actions budget",
+        "message": "The job was not started because an Actions budget is preventing further use."
+      },
+      {
+        "check": "check",
+        "checkRunId": 122945664433,
+        "cause": "Actions budget",
+        "message": "The job was not started because an Actions budget is preventing further use."
+      }
+    ],
+    "unevidenced": []
+  }
+
+== B2 a second repository whose jobs were refused the same way
+  query: {"repo":"MWest2020/roguelite","sha":"11c1d1fc74b5cb786bac5877cf51525413568ec3","failedChecks":["export","test"]}
+  read: gh api --paginate repos/MWest2020/roguelite/commits/11c1d1fc74b5cb786bac5877cf51525413568ec3/check-runs?per_page=100&filter=latest --jq .check_runs[] | {id, name, sha: .head_sha, conclusion, app: .app.slug}
+        -> exit 0, 2 line(s)
+  read: gh api --paginate repos/MWest2020/roguelite/check-runs/154800778866/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 1 line(s)
+           | {"message":"The job was not started because an Actions budget is preventing further use."}
+  read: gh api --paginate repos/MWest2020/roguelite/check-runs/154800778575/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 1 line(s)
+           | {"message":"The job was not started because an Actions budget is preventing further use."}
+  returned {
+    "provider": "GitHub Actions",
+    "causes": [
+      "Actions budget"
+    ],
+    "reason": "GitHub Actions refused to run the checks (Actions budget)",
+    "evidence": [
+      {
+        "check": "export",
+        "checkRunId": 154800778866,
+        "cause": "Actions budget",
+        "message": "The job was not started because an Actions budget is preventing further use."
+      },
+      {
+        "check": "test",
+        "checkRunId": 154800778575,
+        "cause": "Actions budget",
+        "message": "The job was not started because an Actions budget is preventing further use."
+      }
+    ],
+    "unevidenced": []
+  }
+
+2 case(s): 2 refusal(s), 0 null(s)
+[exit code: 0]
+
+# The whole annotation GitHub holds for one refused run of each repository:
+$ gh api repos/larszu/lz-media-station/check-runs/122945666565/annotations --jq '.[] | {path, annotation_level, start_line, title, message}'
+{"annotation_level":"failure","message":"The job was not started because an Actions budget is preventing further use.","path":".github","start_line":1,"title":""}
+{"annotation_level":"notice","message":"\"The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026. For more information, see https://github.com/actions/runner-images/issues/14748\"","path":".github","start_line":1,"title":""}
+[exit code: 0]
+
+$ gh api repos/MWest2020/roguelite/check-runs/154800778575/annotations --jq '.[] | {path, annotation_level, start_line, title, message}'
+{"annotation_level":"failure","message":"The job was not started because an Actions budget is preventing further use.","path":".github","start_line":1,"title":""}
+[exit code: 0]
+
+# How widely each wording is reported in public issues (gh search returns at most 100):
+$ gh search issues '"The job was not started because an Actions budget"' --limit 100 --json repository,createdAt --jq '"\(length) issues, \([.[].repository.nameWithOwner] | unique | length) repositories, \([.[].createdAt[:10]] | min) to \([.[].createdAt[:10]] | max)"'
+99 issues, 74 repositories, 2026-04-28 to 2026-12-19
+[exit code: 0]
+
+$ gh search issues '"The job was not started because recent account payments have failed"' --limit 100 --json repository,createdAt --jq '"\(length) issues, \([.[].repository.nameWithOwner] | unique | length) repositories, \([.[].createdAt[:10]] | min) to \([.[].createdAt[:10]] | max)"'
+100 issues, 81 repositories, 2025-02-21 to 2026-12-20
+[exit code: 0]
+
+$ gh search issues '"The job was not started because your account is locked due to a billing issue"' --limit 100 --json repository,createdAt --jq '"\(length) issues, \([.[].repository.nameWithOwner] | unique | length) repositories, \([.[].createdAt[:10]] | min) to \([.[].createdAt[:10]] | max)"'
+100 issues, 81 repositories, 2026-01-26 to 2026-12-19
+[exit code: 0]
+
+$ gh search issues '"The job was not started because" NOT payments NOT locked NOT budget' --limit 100 --json repository,createdAt --jq '"\(length) issues, \([.[].repository.nameWithOwner] | unique | length) repositories, \([.[].createdAt[:10]] | min) to \([.[].createdAt[:10]] | max)"'
+0 issues, 0 repositories, null to null
+[exit code: 0]
+

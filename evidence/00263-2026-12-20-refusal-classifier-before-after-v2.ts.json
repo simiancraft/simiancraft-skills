@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "behaviour-probe",
+    "offline",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/actions-refusal.ts"
+  ],
+  "capture_commit": "2771fc4b5646620bf99a8173a9dc4477f5417256",
+  "capture_method": "written by hand; the first version of the script with 19 messages and nine injected reads added for the Actions budget wording",
+  "content_hash": "sha256:eb7b7c5d2c4499cc19e66f5097fdd41d2604365a547187b2debc914665b87c82"
+}

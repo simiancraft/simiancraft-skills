@@ -1,0 +1,100 @@
+# Offline probe of readActionsRefusal where no committed test looks
+# repository: simiancraft/simiancraft-skills
+# commit under test: 2771fc4b5646620bf99a8173a9dc4477f5417256 (git status --short prints nothing)
+# bun 1.4.4; captured 2026-12-20T14:52Z
+# The absolute path of the checkout is replaced by <checkout>.
+# The script is stored beside this transcript as 00263-2026-12-20-actions-refusal-contract-probe.ts; it is the
+# script run at 6266be8 and at 630e787, unchanged.
+# Every read is answered from tables in the script; nothing touches the network.
+
+$ bun run 00263-2026-12-20-actions-refusal-contract-probe.ts
+
+== O1 a message that is not a string, then a refusal, on the same run
+  failedChecks: ["build"]
+  returned {
+    "provider": "GitHub Actions",
+    "causes": [
+      "billing or spending limit"
+    ],
+    "reason": "GitHub Actions refused to run the checks (billing or spending limit)",
+    "evidence": [
+      {
+        "check": "build",
+        "checkRunId": 7,
+        "cause": "billing or spending limit",
+        "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      }
+    ],
+    "unevidenced": []
+  }
+
+== O2 two refusal annotations on one run (billing, then locked)
+  failedChecks: ["build"]
+  returned {
+    "provider": "GitHub Actions",
+    "causes": [
+      "billing or spending limit"
+    ],
+    "reason": "GitHub Actions refused to run the checks (billing or spending limit)",
+    "evidence": [
+      {
+        "check": "build",
+        "checkRunId": 7,
+        "cause": "billing or spending limit",
+        "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      }
+    ],
+    "unevidenced": []
+  }
+
+== O3 a failed check with no refusal named twice in failedChecks
+  failedChecks: ["build","lint","lint"]
+  returned {
+    "provider": "GitHub Actions",
+    "causes": [
+      "billing or spending limit"
+    ],
+    "reason": "GitHub Actions refused to run the checks (billing or spending limit)",
+    "evidence": [
+      {
+        "check": "build",
+        "checkRunId": 7,
+        "cause": "billing or spending limit",
+        "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      }
+    ],
+    "unevidenced": [
+      "lint"
+    ]
+  }
+
+== O4 two failed runs under one name: one refused, one failed on code
+  failedChecks: ["build"]
+  returned {
+    "provider": "GitHub Actions",
+    "causes": [
+      "billing or spending limit"
+    ],
+    "reason": "GitHub Actions refused to run the checks (billing or spending limit)",
+    "evidence": [
+      {
+        "check": "build",
+        "checkRunId": 7,
+        "cause": "billing or spending limit",
+        "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      }
+    ],
+    "unevidenced": []
+  }
+
+== O5 a read that throws something that is not an Error
+  failedChecks: ["build"]
+  returned null
+
+== O6 a read that answers something that is not a string
+  failedChecks: ["build"]
+  returned null
+
+6 case(s), 0 threw
+[exit code: 0]
+

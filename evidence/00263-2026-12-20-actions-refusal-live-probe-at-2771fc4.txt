@@ -1,0 +1,306 @@
+# Live, read-only probe of readActionsRefusal against real check runs on GitHub
+# repository: simiancraft/simiancraft-skills
+# commit under test: 2771fc4b5646620bf99a8173a9dc4477f5417256 (git status --short prints nothing)
+# bun 1.4.4; captured 2026-12-20T14:52Z
+# The absolute path of the checkout is replaced by <checkout>.
+# The script is stored beside this transcript as 00263-2026-12-20-actions-refusal-live-probe.ts; it is the
+# script run at 6266be8 and at 630e787, unchanged.
+# Its tracker read starts the real gh, refuses anything that is not a gh api GET, and prints
+# every argv it is asked for. Nothing is written to any repository.
+# The refused jobs are on public repositories found by searching public issues for the
+# message text; L6 is a failed run of this repository. A later re-run of a job on one of those
+# commits would change what its listing answers.
+
+$ bun run 00263-2026-12-20-actions-refusal-live-probe.ts
+
+== L1 a head whose jobs GitHub refused for payments or the spending limit; all eight failed checks named
+  query: {"repo":"Dawe583/nomo","sha":"30bb1ca8777521fbef7da4768413026b28d94ae0","failedChecks":["gates (24)","apple","hosted-mcp","manifest (windows-latest, 26)","manifest (windows-latest, 24)","isolated-postgres","manifest (ubuntu-latest, 24)","manifest (ubuntu-latest, 26)"]}
+  read: gh api --paginate repos/Dawe583/nomo/commits/30bb1ca8777521fbef7da4768413026b28d94ae0/check-runs?per_page=100&filter=latest --jq .check_runs[] | {id, name, sha: .head_sha, conclusion, app: .app.slug}
+        -> exit 0, 9 line(s)
+  read: gh api --paginate repos/Dawe583/nomo/check-runs/131822513593/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 2 line(s)
+           | {"message":"The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing \u0026 plans' section in your settings"}
+           | {"message":"\"The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026. For more information, see https://github.com/actions/runner-images/issues/14748\""}
+  read: gh api --paginate repos/Dawe583/nomo/check-runs/131822513583/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 2 line(s)
+           | {"message":"The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing \u0026 plans' section in your settings"}
+           | {"message":"Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."}
+  read: gh api --paginate repos/Dawe583/nomo/check-runs/131822513226/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 2 line(s)
+           | {"message":"The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing \u0026 plans' section in your settings"}
+           | {"message":"\"The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026. For more information, see https://github.com/actions/runner-images/issues/14748\""}
+  read: gh api --paginate repos/Dawe583/nomo/check-runs/131822513056/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 1 line(s)
+           | {"message":"The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing \u0026 plans' section in your settings"}
+  read: gh api --paginate repos/Dawe583/nomo/check-runs/131822513050/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 1 line(s)
+           | {"message":"The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing \u0026 plans' section in your settings"}
+  read: gh api --paginate repos/Dawe583/nomo/check-runs/131822512990/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 2 line(s)
+           | {"message":"The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing \u0026 plans' section in your settings"}
+           | {"message":"\"The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026. For more information, see https://github.com/actions/runner-images/issues/14748\""}
+  read: gh api --paginate repos/Dawe583/nomo/check-runs/131822512890/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 2 line(s)
+           | {"message":"The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing \u0026 plans' section in your settings"}
+           | {"message":"\"The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026. For more information, see https://github.com/actions/runner-images/issues/14748\""}
+  read: gh api --paginate repos/Dawe583/nomo/check-runs/131822512480/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 2 line(s)
+           | {"message":"The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing \u0026 plans' section in your settings"}
+           | {"message":"\"The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026. For more information, see https://github.com/actions/runner-images/issues/14748\""}
+  returned {
+    "provider": "GitHub Actions",
+    "causes": [
+      "billing or spending limit"
+    ],
+    "reason": "GitHub Actions refused to run the checks (billing or spending limit)",
+    "evidence": [
+      {
+        "check": "gates (24)",
+        "checkRunId": 131822513593,
+        "cause": "billing or spending limit",
+        "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      },
+      {
+        "check": "apple",
+        "checkRunId": 131822513583,
+        "cause": "billing or spending limit",
+        "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      },
+      {
+        "check": "hosted-mcp",
+        "checkRunId": 131822513226,
+        "cause": "billing or spending limit",
+        "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      },
+      {
+        "check": "manifest (windows-latest, 26)",
+        "checkRunId": 131822513056,
+        "cause": "billing or spending limit",
+        "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      },
+      {
+        "check": "manifest (windows-latest, 24)",
+        "checkRunId": 131822513050,
+        "cause": "billing or spending limit",
+        "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      },
+      {
+        "check": "isolated-postgres",
+        "checkRunId": 131822512990,
+        "cause": "billing or spending limit",
+        "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      },
+      {
+        "check": "manifest (ubuntu-latest, 24)",
+        "checkRunId": 131822512890,
+        "cause": "billing or spending limit",
+        "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      },
+      {
+        "check": "manifest (ubuntu-latest, 26)",
+        "checkRunId": 131822512480,
+        "cause": "billing or spending limit",
+        "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      }
+    ],
+    "unevidenced": []
+  }
+
+== L2 the same head, one failed check named: the other seven refused runs are never read
+  query: {"repo":"Dawe583/nomo","sha":"30bb1ca8777521fbef7da4768413026b28d94ae0","failedChecks":["hosted-mcp"]}
+  read: gh api --paginate repos/Dawe583/nomo/commits/30bb1ca8777521fbef7da4768413026b28d94ae0/check-runs?per_page=100&filter=latest --jq .check_runs[] | {id, name, sha: .head_sha, conclusion, app: .app.slug}
+        -> exit 0, 9 line(s)
+  read: gh api --paginate repos/Dawe583/nomo/check-runs/131822513226/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 2 line(s)
+           | {"message":"The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing \u0026 plans' section in your settings"}
+           | {"message":"\"The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026. For more information, see https://github.com/actions/runner-images/issues/14748\""}
+  returned {
+    "provider": "GitHub Actions",
+    "causes": [
+      "billing or spending limit"
+    ],
+    "reason": "GitHub Actions refused to run the checks (billing or spending limit)",
+    "evidence": [
+      {
+        "check": "hosted-mcp",
+        "checkRunId": 131822513226,
+        "cause": "billing or spending limit",
+        "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      }
+    ],
+    "unevidenced": []
+  }
+
+== L3 a head whose jobs GitHub refused because the account was locked
+  query: {"repo":"Oleksii-Bidiak/case-store","sha":"7b019914a2de0e1375f53c998591c2bc7da44239","failedChecks":["Env Drift Gate","npm audit"]}
+  read: gh api --paginate repos/Oleksii-Bidiak/case-store/commits/7b019914a2de0e1375f53c998591c2bc7da44239/check-runs?per_page=100&filter=latest --jq .check_runs[] | {id, name, sha: .head_sha, conclusion, app: .app.slug}
+        -> exit 0, 20 line(s)
+  read: gh api --paginate repos/Oleksii-Bidiak/case-store/check-runs/146925641943/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 1 line(s)
+           | {"message":"The job was not started because your account is locked due to a billing issue."}
+  read: gh api --paginate repos/Oleksii-Bidiak/case-store/check-runs/146925641278/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 1 line(s)
+           | {"message":"The job was not started because your account is locked due to a billing issue."}
+  returned {
+    "provider": "GitHub Actions",
+    "causes": [
+      "account locked for a billing issue"
+    ],
+    "reason": "GitHub Actions refused to run the checks (account locked for a billing issue)",
+    "evidence": [
+      {
+        "check": "Env Drift Gate",
+        "checkRunId": 146925641943,
+        "cause": "account locked for a billing issue",
+        "message": "The job was not started because your account is locked due to a billing issue."
+      },
+      {
+        "check": "npm audit",
+        "checkRunId": 146925641278,
+        "cause": "account locked for a billing issue",
+        "message": "The job was not started because your account is locked due to a billing issue."
+      }
+    ],
+    "unevidenced": []
+  }
+
+== L4 a second repository with the locked-account refusal
+  query: {"repo":"gbrennon/rats_navigation","sha":"cabb349778f7a061b6cb7d987f6896c5ff8f4da5","failedChecks":["Quality checks"]}
+  read: gh api --paginate repos/gbrennon/rats_navigation/commits/cabb349778f7a061b6cb7d987f6896c5ff8f4da5/check-runs?per_page=100&filter=latest --jq .check_runs[] | {id, name, sha: .head_sha, conclusion, app: .app.slug}
+        -> exit 0, 1 line(s)
+  read: gh api --paginate repos/gbrennon/rats_navigation/check-runs/138926323159/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 1 line(s)
+           | {"message":"The job was not started because your account is locked due to a billing issue."}
+  returned {
+    "provider": "GitHub Actions",
+    "causes": [
+      "account locked for a billing issue"
+    ],
+    "reason": "GitHub Actions refused to run the checks (account locked for a billing issue)",
+    "evidence": [
+      {
+        "check": "Quality checks",
+        "checkRunId": 138926323159,
+        "cause": "account locked for a billing issue",
+        "message": "The job was not started because your account is locked due to a billing issue."
+      }
+    ],
+    "unevidenced": []
+  }
+
+== L5 an ordinary code failure (a step exited 1)
+  query: {"repo":"alebarojas2026/echo","sha":"e0af0dc94ed0a8ddee606f0ec1a7f38467268728","failedChecks":["python"]}
+  read: gh api --paginate repos/alebarojas2026/echo/commits/e0af0dc94ed0a8ddee606f0ec1a7f38467268728/check-runs?per_page=100&filter=latest --jq .check_runs[] | {id, name, sha: .head_sha, conclusion, app: .app.slug}
+        -> exit 0, 2 line(s)
+  read: gh api --paginate repos/alebarojas2026/echo/check-runs/132890055301/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 3 line(s)
+           | {"message":"Process completed with exit code 1."}
+           | {"message":"agent/ has tests but no step in ci.yml"}
+           | {"message":"\"The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026. For more information, see https://github.com/actions/runner-images/issues/14748\""}
+  returned null
+
+== L6 an ordinary failure of the required check in this repository
+  query: {"repo":"simiancraft/simiancraft-skills","sha":"eb8022aaa5fb3a2badcdf8680469ea12ce37786a","failedChecks":["Lint, Typecheck, Test"]}
+  read: gh api --paginate repos/simiancraft/simiancraft-skills/commits/eb8022aaa5fb3a2badcdf8680469ea12ce37786a/check-runs?per_page=100&filter=latest --jq .check_runs[] | {id, name, sha: .head_sha, conclusion, app: .app.slug}
+        -> exit 0, 1 line(s)
+  read: gh api --paginate repos/simiancraft/simiancraft-skills/check-runs/155970282856/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 8 line(s)
+           | {"message":"Process completed with exit code 1."}
+           | {"message":"Expected promise that rejects\nReceived promise that resolved: Promise { \u003cresolved\u003e }\n\n      at \u003canonymous\u003e (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/carve-github-issue/lib/knife.test.ts:176:69)"}
+           | {"message":"- [\n-   10,\n-   20,\n- ]\n+ []\n\n- Expected  - 4\n+ Received  + 1\n\n      at \u003canonymous\u003e (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/carve-github-issue/lib/knife.test.ts:144:42)"}
+           | {"message":"fatal: 'fix/seventeen-17' is already used by worktree at '/tmp/work-lanes-Axoq0m/repo/wt/issue-17'\n      at sh (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/shell.ts:94:51)\n      at switchLane (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/pipeline.ts:580:3)\n      at placeWork (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/pipeline.ts:547:3)\n      at \u003canonymous\u003e (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/work-lanes.test.ts:455:12)"}
+           | {"message":"fatal: 'fix/fifteen-15' is already used by worktree at '/tmp/work-lanes-Axoq0m/repo/wt/issue-15'\n      at sh (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/shell.ts:94:51)\n      at switchLane (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/pipeline.ts:580:3)\n      at placeWork (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/pipeline.ts:517:5)\n      at \u003canonymous\u003e (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/work-lanes.test.ts:396:20)"}
+           | {"message":"fatal: 'fix/thirteen-13' is already used by worktree at '/tmp/work-lanes-Axoq0m/repo/wt/issue-13'\n      at sh (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/shell.ts:94:51)\n      at switchLane (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/pipeline.ts:580:3)\n      at placeWork (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/pipeline.ts:547:3)\n      at \u003canonymous\u003e (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/work-lanes.test.ts:368:20)"}
+           | {"message":"fatal: 'fix/twelve-12' is already used by worktree at '/tmp/work-lanes-Axoq0m/repo/wt/issue-12'\n      at sh (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/shell.ts:94:51)\n      at switchLane (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/pipeline.ts:580:3)\n      at placeWork (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/pipeline.ts:547:3)\n      at \u003canonymous\u003e (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/work-lanes.test.ts:338:20)"}
+           | {"message":"fatal: 'fix/eleven-11' is already used by worktree at '/tmp/work-lanes-Axoq0m/repo/wt/issue-11'\n      at sh (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/shell.ts:94:51)\n      at switchLane (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/pipeline.ts:580:3)\n      at placeWork (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/pipeline.ts:547:3)\n      at \u003canonymous\u003e (/home/runner/work/simiancraft-skills/simiancraft-skills/skills/fix-github-issue/lib/work-lanes.test.ts:308:20)"}
+  returned null
+
+== L7 a refused head asked about a check it does not carry: nothing but the listing is read
+  query: {"repo":"Dawe583/nomo","sha":"30bb1ca8777521fbef7da4768413026b28d94ae0","failedChecks":["Lint, Typecheck, Test"]}
+  read: gh api --paginate repos/Dawe583/nomo/commits/30bb1ca8777521fbef7da4768413026b28d94ae0/check-runs?per_page=100&filter=latest --jq .check_runs[] | {id, name, sha: .head_sha, conclusion, app: .app.slug}
+        -> exit 0, 9 line(s)
+  returned null
+
+== L8 a mixed failure: an earlier head of the same repository where one job was refused and three failed on code
+  query: {"repo":"Dawe583/nomo","sha":"becca2d5b87758534d73fb83f04ebfb0bca2ee84","failedChecks":["apple","gates (26)","manifest (windows-latest, 24)","manifest (windows-latest, 26)"]}
+  read: gh api --paginate repos/Dawe583/nomo/commits/becca2d5b87758534d73fb83f04ebfb0bca2ee84/check-runs?per_page=100&filter=latest --jq .check_runs[] | {id, name, sha: .head_sha, conclusion, app: .app.slug}
+        -> exit 0, 10 line(s)
+  read: gh api --paginate repos/Dawe583/nomo/check-runs/128124385815/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 2 line(s)
+           | {"message":"The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing \u0026 plans' section in your settings"}
+           | {"message":"Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."}
+  read: gh api --paginate repos/Dawe583/nomo/check-runs/128124385538/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 3 line(s)
+           | {"message":"Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, pnpm/action-setup@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"}
+           | {"message":"Process completed with exit code 1."}
+           | {"message":"\"The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026. For more information, see https://github.com/actions/runner-images/issues/14748\""}
+  read: gh api --paginate repos/Dawe583/nomo/check-runs/128123958830/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 2 line(s)
+           | {"message":"Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, pnpm/action-setup@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"}
+           | {"message":"Process completed with exit code 1."}
+  read: gh api --paginate repos/Dawe583/nomo/check-runs/128123958621/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 2 line(s)
+           | {"message":"Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, pnpm/action-setup@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"}
+           | {"message":"Process completed with exit code 1."}
+  returned {
+    "provider": "GitHub Actions",
+    "causes": [
+      "billing or spending limit"
+    ],
+    "reason": "GitHub Actions refused to run the checks (billing or spending limit)",
+    "evidence": [
+      {
+        "check": "apple",
+        "checkRunId": 128124385815,
+        "cause": "billing or spending limit",
+        "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      }
+    ],
+    "unevidenced": [
+      "gates (26)",
+      "manifest (windows-latest, 24)",
+      "manifest (windows-latest, 26)"
+    ]
+  }
+
+== L8b the same head asked about two checks that passed there: a passed run is never read
+  query: {"repo":"Dawe583/nomo","sha":"becca2d5b87758534d73fb83f04ebfb0bca2ee84","failedChecks":["hosted-mcp","isolated-postgres"]}
+  read: gh api --paginate repos/Dawe583/nomo/commits/becca2d5b87758534d73fb83f04ebfb0bca2ee84/check-runs?per_page=100&filter=latest --jq .check_runs[] | {id, name, sha: .head_sha, conclusion, app: .app.slug}
+        -> exit 0, 10 line(s)
+  returned null
+
+== L9 a head with several hundred check runs, the failed one far past the first page of 100
+  query: {"repo":"pytorch/pytorch","sha":"ebe6272a1b947b14158b75c6ad662c3be82813fd","failedChecks":["linux-jammy-aarch64-cuda13.4-py3.12-gcc13-sm100 / build"]}
+  read: gh api --paginate repos/pytorch/pytorch/commits/ebe6272a1b947b14158b75c6ad662c3be82813fd/check-runs?per_page=100&filter=latest --jq .check_runs[] | {id, name, sha: .head_sha, conclusion, app: .app.slug}
+        -> exit 0, 731 line(s)
+  read: gh api --paginate repos/pytorch/pytorch/check-runs/156143399492/annotations?per_page=100 --jq .[] | {message}
+        -> exit 0, 6 line(s)
+           | {"message":"Failed to download archive 'https://codeload.github.com/pytorch/pytorch/tar.gz/ebe6272a1b947b14158b75c6ad662c3be82813fd' after 3 attempts."}
+           | {"message":"Response status code does not indicate success: 429 (Too Many Requests)."}
+           | {"message":"Back off 10.43 seconds before retry."}
+           | {"message":"Failed to download action 'https://codeload.github.com/pytorch/pytorch/tar.gz/ebe6272a1b947b14158b75c6ad662c3be82813fd'. Error: Response status code does not indicate success: 429 (Too Many Requests). F34F:181D59:77FA2:186709:6B2795A5"}
+           | {"message":"Back off 26.736 seconds before retry."}
+           | {"message":"Failed to download action 'https://codeload.github.com/pytorch/pytorch/tar.gz/ebe6272a1b947b14158b75c6ad662c3be82813fd'. Error: Exception of type 'System.OutOfMemoryException' was thrown. "}
+  returned null
+
+== L10 a repository that does not exist: the read fails
+  query: {"repo":"octocat/no-such-repository-for-this-probe","sha":"30bb1ca8777521fbef7da4768413026b28d94ae0","failedChecks":["build"]}
+  read: gh api --paginate repos/octocat/no-such-repository-for-this-probe/commits/30bb1ca8777521fbef7da4768413026b28d94ae0/check-runs?per_page=100&filter=latest --jq .check_runs[] | {id, name, sha: .head_sha, conclusion, app: .app.slug}
+        -> exit 1: gh: Not Found (HTTP 404)
+  returned null
+
+== L11 a commit that does not exist in a real repository: the read fails
+  query: {"repo":"Dawe583/nomo","sha":"0000000000000000000000000000000000000000","failedChecks":["hosted-mcp"]}
+  read: gh api --paginate repos/Dawe583/nomo/commits/0000000000000000000000000000000000000000/check-runs?per_page=100&filter=latest --jq .check_runs[] | {id, name, sha: .head_sha, conclusion, app: .app.slug}
+        -> exit 1: gh: No commit found for SHA: 0000000000000000000000000000000000000000 (HTTP 422)
+  returned null
+
+== L12 the refused head of L1 given as an abbreviated SHA: the head comparison is exact
+  query: {"repo":"Dawe583/nomo","sha":"30bb1ca87775","failedChecks":["hosted-mcp"]}
+  read: gh api --paginate repos/Dawe583/nomo/commits/30bb1ca87775/check-runs?per_page=100&filter=latest --jq .check_runs[] | {id, name, sha: .head_sha, conclusion, app: .app.slug}
+        -> exit 0, 9 line(s)
+  returned null
+
+13 case(s): 5 refusal(s), 8 null(s)
+[exit code: 0]
+

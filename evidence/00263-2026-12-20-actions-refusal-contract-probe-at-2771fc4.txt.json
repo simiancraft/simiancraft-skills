@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "behaviour-probe",
+    "offline"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/actions-refusal.ts"
+  ],
+  "capture_commit": "2771fc4b5646620bf99a8173a9dc4477f5417256",
+  "capture_method": "bun run 00263-2026-12-20-actions-refusal-contract-probe.ts, from the root of a checkout of the capture commit",
+  "content_hash": "sha256:6f764ed8e9868aecf9dd6e72d54290f662a3132182cc5a0f4b882bc1812246ff"
+}

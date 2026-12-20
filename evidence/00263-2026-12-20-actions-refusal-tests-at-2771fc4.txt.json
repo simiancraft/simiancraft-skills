@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/actions-refusal.ts",
+    "skills/fix-github-issue/lib/actions-refusal.test.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/pipeline.checks.test.ts"
+  ],
+  "capture_commit": "2771fc4b5646620bf99a8173a9dc4477f5417256",
+  "capture_method": "the six commands printed in the transcript, from the root of a checkout of the capture commit",
+  "content_hash": "sha256:316998d7fdd1c97e9b1aebe1fe197f8e357d3070fe5818d840b4dbb87552d0da"
+}

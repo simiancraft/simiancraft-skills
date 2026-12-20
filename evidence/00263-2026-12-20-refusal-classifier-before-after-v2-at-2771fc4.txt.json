@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "behaviour-probe",
+    "offline",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/actions-refusal.ts"
+  ],
+  "capture_commit": "2771fc4b5646620bf99a8173a9dc4477f5417256",
+  "capture_method": "bun run 00263-2026-12-20-refusal-classifier-before-after-v2.ts, from the root of a checkout of the capture commit",
+  "content_hash": "sha256:fc4dc8e98ac9a93454036c421f5bdc8d83ab94fa2b17691f6c382edae1105606"
+}

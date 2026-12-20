@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/actions-refusal.ts",
+    "skills/fix-github-issue/lib/actions-refusal.test.ts"
+  ],
+  "capture_commit": "2771fc4b5646620bf99a8173a9dc4477f5417256",
+  "capture_method": "written by hand; the second version of the script with five mutants added for the Actions budget cause",
+  "content_hash": "sha256:5b1cedd63a25dce5ea1e67222bc544746550f9a38931e4ea9c5e9321f6d9ba98"
+}

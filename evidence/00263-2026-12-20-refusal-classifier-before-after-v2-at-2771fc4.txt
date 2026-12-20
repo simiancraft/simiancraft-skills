@@ -1,0 +1,268 @@
+# Offline probe of the classifier and the reader, run unchanged at three commits; this is the head
+# repository: simiancraft/simiancraft-skills
+# commit under test: 2771fc4b5646620bf99a8173a9dc4477f5417256 (git status --short prints nothing)
+# bun 1.4.4; captured 2026-12-20T14:53Z
+# The absolute path of the checkout is replaced by <checkout>.
+# The script is stored beside this transcript as 00263-2026-12-20-refusal-classifier-before-after-v2.ts.
+# Every read is answered from tables in the script; nothing touches the network.
+# The same script's output at the other commits: 00263-2026-12-20-refusal-classifier-before-after-v2-at-186aa44.txt,
+# 00263-2026-12-20-refusal-classifier-before-after-v2-at-630e787.txt, and 00263-2026-12-20-refusal-classifier-before-after-v2-at-2771fc4.txt.
+
+$ bun run 00263-2026-12-20-refusal-classifier-before-after-v2.ts
+== Part C: refusalCause(message)
+
+C01 the payments or spending-limit refusal, with its advice
+  message: "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+  returned "billing or spending limit"
+
+C02 the locked-account refusal
+  message: "The job was not started because your account is locked due to a billing issue."
+  returned "account locked for a billing issue"
+
+C03 the locked-account refusal wrapped across lines
+  message: "The\n  job\n  was\n  not\n  started\n  because\n  your\n  account\n  is\n  locked\n  due\n  to\n  a\n  billing\n  issue."
+  returned "account locked for a billing issue"
+
+C04 the locked-account refusal with tabs for spaces and whitespace around it
+  message: "\n\t The\tjob\twas\tnot\tstarted\tbecause\tyour\taccount\tis\tlocked\tdue\tto\ta\tbilling\tissue. \n"
+  returned "account locked for a billing issue"
+
+C05 the payments refusal in upper case
+  message: "THE JOB WAS NOT STARTED BECAUSE RECENT ACCOUNT PAYMENTS HAVE FAILED OR YOUR SPENDING LIMIT NEEDS TO BE INCREASED. PLEASE CHECK THE 'BILLING & PLANS' SECTION IN YOUR SETTINGS"
+  returned "billing or spending limit"
+
+C06 the payments refusal alone, with no advice after it
+  message: "The job was not started because recent account payments have failed or your spending limit needs to be increased."
+  returned "billing or spending limit"
+
+C07 the locked-account refusal with no full stop
+  message: "The job was not started because your account is locked due to a billing issue"
+  returned "account locked for a billing issue"
+
+C08 review case 1: a failed assertion quoting the whole refusal
+  message: "AssertionError: expected \"The job was not started because your account is locked due to a billing issue.\" to equal \"ok\""
+  returned null
+
+C09 review case 2: the account cause named to rule it out
+  message: "The job was not started because no runner matched, not because your account is locked due to a billing issue."
+  returned null
+
+C10 a failed assertion quoting the payments refusal
+  message: "AssertionError: expected \"The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings\" to be null"
+  returned null
+
+C11 a test diff whose received value is the refusal
+  message: "- Expected\n+ Received\n\n- ok\n+ The job was not started because your account is locked due to a billing issue."
+  returned null
+
+C12 the refusal behind an "Error: " prefix
+  message: "Error: The job was not started because your account is locked due to a billing issue."
+  returned null
+
+C13 the whole refusal inside quotation marks
+  message: "\"The job was not started because your account is locked due to a billing issue.\""
+  returned null
+
+C14 an ordinary failure, then the refusal, in one message
+  message: "Process completed with exit code 1. The job was not started because your account is locked due to a billing issue."
+  returned null
+
+C15 the payments cause named to rule it out
+  message: "The job was not started because no runner matched, not because recent account payments have failed or your spending limit needs to be increased."
+  returned null
+
+C16 the job was not started because of a test that mentions the cause
+  message: "The job was not started because the step that checks \"your account is locked due to a billing issue\" failed."
+  returned null
+
+C17 the sentence runs on past the cause with no punctuation
+  message: "The job was not started because your account is locked due to a billing issue is the text the fixture must not match"
+  returned null
+
+C18 the sentence runs on past the cause after a comma
+  message: "The job was not started because your account is locked due to a billing issue, or so the stub says"
+  returned null
+
+C19 a full stop after the cause that starts a file extension
+  message: "The job was not started because your account is locked due to a billing issue.txt was not found"
+  returned null
+
+C20 the job started; only the account wording is present
+  message: "Billing check: your account is locked due to a billing issue."
+  returned null
+
+C21 an ordinary failure
+  message: "Process completed with exit code 1."
+  returned null
+
+C22 an empty message
+  message: ""
+  returned null
+
+C23 the locked-account refusal ending in an exclamation mark
+  message: "The job was not started because your account is locked due to a billing issue!"
+  returned null
+
+C24 the payments refusal with no space before its advice
+  message: "The job was not started because recent account payments have failed or your spending limit needs to be increased.Please check the 'Billing & plans' section in your settings"
+  returned null
+
+C25 the locked-account refusal behind a "GitHub Actions: " prefix
+  message: "GitHub Actions: The job was not started because your account is locked due to a billing issue."
+  returned null
+
+C26 the locked-account refusal without the word "your"
+  message: "The job was not started because account is locked due to a billing issue."
+  returned null
+
+C27 a message that opens with the whole refusal sentence and then says it is a fixture
+  message: "The job was not started because your account is locked due to a billing issue. That is the text the test expected; it received \"ok\"."
+  returned "account locked for a billing issue"
+
+C28 the Actions budget refusal, as read from live check runs
+  message: "The job was not started because an Actions budget is preventing further use."
+  returned "Actions budget"
+
+C29 the budget refusal with no full stop
+  message: "The job was not started because an Actions budget is preventing further use"
+  returned "Actions budget"
+
+C30 the budget refusal wrapped across lines
+  message: "The\n  job\n  was\n  not\n  started\n  because\n  an\n  Actions\n  budget\n  is\n  preventing\n  further\n  use."
+  returned "Actions budget"
+
+C31 the budget refusal in upper case, with tabs for spaces and whitespace around it
+  message: "\n\t THE\tJOB\tWAS\tNOT\tSTARTED\tBECAUSE\tAN\tACTIONS\tBUDGET\tIS\tPREVENTING\tFURTHER\tUSE. \n"
+  returned "Actions budget"
+
+C32 the budget refusal followed by a sentence of advice (GitHub was not seen to add one)
+  message: "The job was not started because an Actions budget is preventing further use. Please check the 'Billing & plans' section in your settings"
+  returned "Actions budget"
+
+C33 a failed assertion quoting the whole budget refusal
+  message: "AssertionError: expected \"The job was not started because an Actions budget is preventing further use.\" to equal \"ok\""
+  returned null
+
+C34 the budget refusal behind an "error: " prefix
+  message: "error: The job was not started because an Actions budget is preventing further use."
+  returned null
+
+C35 the whole budget refusal inside quotation marks
+  message: "\"The job was not started because an Actions budget is preventing further use.\""
+  returned null
+
+C36 the budget cause named to rule it out
+  message: "The job was not started because no runner matched, not because an Actions budget is preventing further use."
+  returned null
+
+C37 the budget sentence runs on past the cause with no punctuation
+  message: "The job was not started because an Actions budget is preventing further use of the runner pool"
+  returned null
+
+C38 the budget sentence runs on past the cause after a comma
+  message: "The job was not started because an Actions budget is preventing further use, or so the stub says"
+  returned null
+
+C39 a full stop after the budget cause that starts a file extension
+  message: "The job was not started because an Actions budget is preventing further use.txt was not found"
+  returned null
+
+C40 the job started; only the budget wording is present
+  message: "Warning: an Actions budget is preventing further use."
+  returned null
+
+C41 an ordinary failure, then the budget refusal, in one message
+  message: "Process completed with exit code 1. The job was not started because an Actions budget is preventing further use."
+  returned null
+
+C42 the budget refusal ending in an exclamation mark
+  message: "The job was not started because an Actions budget is preventing further use!"
+  returned null
+
+C43 the budget refusal with "the" for "an"
+  message: "The job was not started because the Actions budget is preventing further use."
+  returned null
+
+C44 the budget refusal without the word "Actions"
+  message: "The job was not started because a budget is preventing further use."
+  returned null
+
+C45 the budget refusal behind a "GitHub Actions: " prefix
+  message: "GitHub Actions: The job was not started because an Actions budget is preventing further use."
+  returned null
+
+C46 a message that opens with the whole budget sentence and then says it is a fixture
+  message: "The job was not started because an Actions budget is preventing further use. That is the text the test expected; it received \"ok\"."
+  returned "Actions budget"
+
+46 message(s): 14 cause(s), 32 null(s), 0 threw
+
+== Part R: readActionsRefusal(query, read)
+
+R01 review case 1 as the only annotation of the failed run
+  failedChecks: ["build"]
+  returned null
+
+R02 review case 2 as the only annotation of the failed run
+  failedChecks: ["build"]
+  returned null
+
+R03 the genuine payments refusal
+  failedChecks: ["build"]
+  returned {"provider":"GitHub Actions","causes":["billing or spending limit"],"reason":"GitHub Actions refused to run the checks (billing or spending limit)","evidence":[{"check":"build","checkRunId":7,"cause":"billing or spending limit","message":"The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"}],"unevidenced":[]}
+
+R04 the genuine locked-account refusal, wrapped across lines with whitespace around it
+  failedChecks: ["build"]
+  returned {"provider":"GitHub Actions","causes":["account locked for a billing issue"],"reason":"GitHub Actions refused to run the checks (account locked for a billing issue)","evidence":[{"check":"build","checkRunId":7,"cause":"account locked for a billing issue","message":"The job was not started because your account is locked due to a billing issue."}],"unevidenced":[]}
+
+R05 review case 1, then the genuine locked-account refusal, on one run
+  failedChecks: ["build"]
+  returned {"provider":"GitHub Actions","causes":["account locked for a billing issue"],"reason":"GitHub Actions refused to run the checks (account locked for a billing issue)","evidence":[{"check":"build","checkRunId":7,"cause":"account locked for a billing issue","message":"The job was not started because your account is locked due to a billing issue."}],"unevidenced":[]}
+
+R06 two failed checks: build failed on a test that quotes a refusal, lint was refused
+  failedChecks: ["build","lint"]
+  returned {"provider":"GitHub Actions","causes":["billing or spending limit"],"reason":"GitHub Actions refused to run the checks (billing or spending limit)","evidence":[{"check":"lint","checkRunId":8,"cause":"billing or spending limit","message":"The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"}],"unevidenced":["build"]}
+
+R07 an ordinary failure, then review case 2, on one run
+  failedChecks: ["build"]
+  returned null
+
+R08 the genuine budget refusal as the only annotation of the failed run
+  failedChecks: ["build"]
+  returned {"provider":"GitHub Actions","causes":["Actions budget"],"reason":"GitHub Actions refused to run the checks (Actions budget)","evidence":[{"check":"build","checkRunId":7,"cause":"Actions budget","message":"The job was not started because an Actions budget is preventing further use."}],"unevidenced":[]}
+
+R09 the budget refusal beside the runner notice, the two annotations the live runs carry
+  failedChecks: ["build"]
+  returned {"provider":"GitHub Actions","causes":["Actions budget"],"reason":"GitHub Actions refused to run the checks (Actions budget)","evidence":[{"check":"build","checkRunId":7,"cause":"Actions budget","message":"The job was not started because an Actions budget is preventing further use."}],"unevidenced":[]}
+
+R10 the genuine budget refusal, wrapped across lines with whitespace around it
+  failedChecks: ["build"]
+  returned {"provider":"GitHub Actions","causes":["Actions budget"],"reason":"GitHub Actions refused to run the checks (Actions budget)","evidence":[{"check":"build","checkRunId":7,"cause":"Actions budget","message":"The job was not started because an Actions budget is preventing further use."}],"unevidenced":[]}
+
+R11 a failed assertion quoting the budget refusal as the only annotation
+  failedChecks: ["build"]
+  returned null
+
+R12 the budget cause named to rule it out, as the only annotation
+  failedChecks: ["build"]
+  returned null
+
+R13 a quoted budget refusal, then the genuine one, on one run
+  failedChecks: ["build"]
+  returned {"provider":"GitHub Actions","causes":["Actions budget"],"reason":"GitHub Actions refused to run the checks (Actions budget)","evidence":[{"check":"build","checkRunId":7,"cause":"Actions budget","message":"The job was not started because an Actions budget is preventing further use."}],"unevidenced":[]}
+
+R14 two failed checks: build refused for a budget, lint failed on code
+  failedChecks: ["build","lint"]
+  returned {"provider":"GitHub Actions","causes":["Actions budget"],"reason":"GitHub Actions refused to run the checks (Actions budget)","evidence":[{"check":"build","checkRunId":7,"cause":"Actions budget","message":"The job was not started because an Actions budget is preventing further use."}],"unevidenced":["lint"]}
+
+R15 two failed checks refused for different causes: build for a budget, lint for payments
+  failedChecks: ["build","lint"]
+  returned {"provider":"GitHub Actions","causes":["Actions budget","billing or spending limit"],"reason":"GitHub Actions refused to run the checks (Actions budget; billing or spending limit)","evidence":[{"check":"build","checkRunId":7,"cause":"Actions budget","message":"The job was not started because an Actions budget is preventing further use."},{"check":"lint","checkRunId":8,"cause":"billing or spending limit","message":"The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"}],"unevidenced":[]}
+
+R16 two failed checks refused for a budget: one cause, two evidence entries
+  failedChecks: ["build","lint"]
+  returned {"provider":"GitHub Actions","causes":["Actions budget"],"reason":"GitHub Actions refused to run the checks (Actions budget)","evidence":[{"check":"build","checkRunId":7,"cause":"Actions budget","message":"The job was not started because an Actions budget is preventing further use."},{"check":"lint","checkRunId":8,"cause":"Actions budget","message":"The job was not started because an Actions budget is preventing further use."}],"unevidenced":[]}
+
+16 read(s): 11 refusal(s), 5 null(s), 0 threw
+[exit code: 0]
+
