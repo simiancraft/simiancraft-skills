@@ -248,6 +248,18 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([' shared.ts']);
   });
 
+  it('says yes when a module the change requires moved, with whitespace before the call parenthesis', () => {
+    const { ctx, lane, other } = repository();
+    writeFileSync(
+      join(lane, 'src/feature.ts'),
+      'const { shared } = require ("./shared");\nexport const feature = shared + 2;\n',
+    );
+    git(lane, 'commit', '-q', '-am', 'require the shared module');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    landUpstream(other, 'src/shared.ts', 'export const shared = 2;\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/shared.ts']);
+  });
+
   it('judges a manifest by its parsed fields: a version bump alone is noise, a field changed on its line is not', () => {
     const { ctx, lane, other } = repository();
     (ctx.project as { alwaysInvalidates: string[] }).alwaysInvalidates = [
@@ -467,6 +479,29 @@ describe('importClosure: TypeScript import specifiers', () => {
       'src/palettes/normalize.ts',
       'src/palettes/web.ts',
       'src/swatch.tsx',
+    ]);
+  });
+
+  it('follows a require call whatever whitespace sits before its parenthesis', () => {
+    const root = scratch('require-');
+    mkdirSync(join(root, 'src'));
+    writeFileSync(
+      join(root, 'src/index.ts'),
+      [
+        "const tight = require('./tight');",
+        'const spaced = require ("./spaced");',
+        "const broken = require\n  ('./broken');",
+        '',
+      ].join('\n'),
+    );
+    for (const name of ['tight', 'spaced', 'broken'])
+      writeFileSync(join(root, `src/${name}.ts`), 'module.exports = 1;\n');
+    const ctx = { project: { pathAliases: [], sourceExtensions: ['.ts'] } } as unknown as Context;
+    expect([...importClosure(ctx, root, ['src/index.ts'])].sort()).toEqual([
+      'src/broken.ts',
+      'src/index.ts',
+      'src/spaced.ts',
+      'src/tight.ts',
     ]);
   });
 
