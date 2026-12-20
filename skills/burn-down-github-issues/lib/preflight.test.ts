@@ -6,12 +6,35 @@ import { topLevelFunction } from '../../../test/source-shape.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import { reportPreflight } from './preflight.ts';
 
-function fixture(protection: string[] | Error, requiredChecks: string[] = [], checks = 'required') {
+const HEAD = '1111111111111111111111111111111111111111';
+const MERGE = '2222222222222222222222222222222222222222';
+const SUITES_JQ =
+  '{total: .total_count, seen: (.check_suites | length)}, (.check_suites[] | {app: (.app.slug // "unknown app"), runs: .latest_check_runs_count})';
+
+type SuiteRow = { app: string; runs: number; status: string };
+
+/** `gh api --paginate --jq` output: each page's tally, then its suites, one object to a line. */
+function suitePages(pages: SuiteRow[][], total = pages.flat().length): string {
+  return pages
+    .flatMap((page) => [{ total, seen: page.length }, ...page])
+    .map((row) => JSON.stringify(row))
+    .join('\n');
+}
+
+/** The idle-suite reads: no merged pull request unless a test says otherwise. */
+type IdleReads = { listed?: string[]; merged?: unknown[] | Error; suites?: string | Error };
+
+function fixture(
+  protection: string[] | Error,
+  requiredChecks: string[] = [],
+  checks = 'required',
+  idle: IdleReads = {},
+) {
   const messages: string[] = [];
   const reads: string[][] = [];
   const ctx = {
     project: { repo: 'fixture/project', baseBranch: 'release' },
-    knobs: { requiredChecks, checks },
+    knobs: { requiredChecks, checks, idleCheckSuiteApps: idle.listed },
     dryRun: true,
     log: (message: string) => messages.push(message),
   } as unknown as Context;
@@ -19,6 +42,37 @@ function fixture(protection: string[] | Error, requiredChecks: string[] = [], ch
     say: ctx.log,
     read: (argv: string[]) => {
       reads.push(argv);
+      if (argv[1] === 'pr') {
+        expect(argv).toEqual([
+          'gh',
+          'pr',
+          'list',
+          '-R',
+          'fixture/project',
+          '--state',
+          'merged',
+          '--limit',
+          '1',
+          '--json',
+          'number,headRefOid',
+        ]);
+        if (idle.merged instanceof Error) throw idle.merged;
+        return JSON.stringify(idle.merged ?? []);
+      }
+      if (argv[2] === '--paginate') {
+        // The head of the merged pull request, never its merge commit; no filter on suite status.
+        expect(argv).toEqual([
+          'gh',
+          'api',
+          '--paginate',
+          `repos/fixture/project/commits/${HEAD}/check-suites?per_page=100`,
+          '--jq',
+          SUITES_JQ,
+        ]);
+        if (idle.suites === undefined) throw new Error('a test read suites it did not supply');
+        if (idle.suites instanceof Error) throw idle.suites;
+        return idle.suites;
+      }
       expect(argv).toEqual([
         'gh',
         'api',
@@ -48,8 +102,9 @@ describe('landing preflight', () => {
       const f = fixture([...protection], [...configured]);
       reportPreflight(f.ctx, f.io);
       expect(f.messages[1]).toEndWith(JSON.stringify(expected));
-      expect(f.messages).toHaveLength(2);
-      expect(f.reads).toHaveLength(1);
+      expect(f.messages).toHaveLength(3);
+      expect(f.messages[2]).toStartWith('Candidates for idleCheckSuiteApps: unavailable');
+      expect(f.reads).toHaveLength(2);
     });
   }
 
@@ -75,6 +130,113 @@ describe('landing preflight', () => {
     expect(f.messages.join('\n')).not.toContain('WARNING');
     expect(f.messages[2]).toContain('gate is disabled');
   });
+});
+
+describe('idle check-suite app candidates', () => {
+  const scanned = `on head ${HEAD} of merged pull request #12): `;
+  const candidateLines = (messages: string[]) =>
+    messages.filter((line) => line.startsWith('Candidates for idleCheckSuiteApps'));
+
+  it('names each unlisted app with a zero-run suite on the merged head, across every page', () => {
+    const f = fixture(['build'], [], 'required', {
+      listed: ['expo'],
+      merged: [{ number: 12, headRefOid: HEAD, mergeCommit: { oid: MERGE } }],
+      suites: suitePages([
+        [
+          { app: 'codecov', runs: 0, status: 'queued' },
+          { app: 'expo', runs: 0, status: 'queued' },
+          { app: 'github-actions', runs: 3, status: 'completed' },
+          { app: 'codecov', runs: 0, status: 'queued' },
+          { app: 'mixed-app', runs: 2, status: 'completed' },
+        ],
+        [
+          { app: 'renovate', runs: 0, status: 'completed' },
+          { app: 'mixed-app', runs: 0, status: 'queued' },
+          { app: 'github-actions', runs: 1, status: 'in_progress' },
+        ],
+      ]),
+    });
+    reportPreflight(f.ctx, f.io);
+    expect(f.messages[1]).toEndWith('["build"]');
+    expect(candidateLines(f.messages)).toHaveLength(1);
+    expect(f.messages[2]).toEndWith(`${scanned}["codecov","renovate","mixed-app"]`);
+    expect(f.messages[3]).toContain('advice from one commit, not proof');
+    expect(f.messages[3]).toContain('The config was not changed');
+    expect(f.messages).toHaveLength(4);
+    expect(f.reads).toHaveLength(3);
+    expect(f.reads.flat().join(' ')).not.toContain(MERGE);
+    expect(f.ctx.knobs.idleCheckSuiteApps).toEqual(['expo']);
+  });
+
+  it('reports a scan that found none as an empty list, with no advice', () => {
+    const f = fixture(['build'], [], 'required', {
+      listed: ['codecov'],
+      merged: [{ number: 12, headRefOid: HEAD }],
+      suites: suitePages([
+        [
+          { app: 'codecov', runs: 0, status: 'queued' },
+          { app: 'github-actions', runs: 1, status: 'completed' },
+        ],
+      ]),
+    });
+    reportPreflight(f.ctx, f.io);
+    expect(f.messages[2]).toEndWith(`${scanned}[]`);
+    expect(f.messages).toHaveLength(3);
+  });
+
+  it('scans in none mode too, after the disabled-gate line', () => {
+    const f = fixture([], [], 'none', {
+      merged: [{ number: 12, headRefOid: HEAD }],
+      suites: suitePages([[{ app: 'codecov', runs: 0, status: 'queued' }]]),
+    });
+    reportPreflight(f.ctx, f.io);
+    expect(f.messages[2]).toContain('gate is disabled');
+    expect(f.messages[3]).toEndWith(`${scanned}["codecov"]`);
+  });
+
+  for (const [name, idle, why, reads] of [
+    ['no merged pull request', { merged: [] }, 'has no merged pull request to inspect', 2],
+    [
+      'a failed pull request read',
+      { merged: new Error('HTTP 502') },
+      'the merged pull requests of fixture/project cannot be read',
+      2,
+    ],
+    [
+      'a failed suite read',
+      { merged: [{ number: 12, headRefOid: HEAD }], suites: new Error('HTTP 502') },
+      `the check suites on head ${HEAD} of merged pull request #12 cannot be read in full`,
+      3,
+    ],
+    [
+      'a suite read that stops short of the total',
+      {
+        merged: [{ number: 12, headRefOid: HEAD }],
+        suites: suitePages([[{ app: 'github-actions', runs: 1, status: 'completed' }]], 2),
+      },
+      'cannot be read in full',
+      3,
+    ],
+    [
+      'a suite read with no page tally',
+      { merged: [{ number: 12, headRefOid: HEAD }], suites: '' },
+      'cannot be read in full',
+      3,
+    ],
+  ] as const) {
+    it(`reports ${name} as unavailable, not as a scan with no candidates`, () => {
+      const f = fixture(['build'], [], 'required', idle as IdleReads);
+      reportPreflight(f.ctx, f.io);
+      expect(f.messages[1]).toEndWith('["build"]');
+      expect(candidateLines(f.messages)).toEqual([f.messages[2]]);
+      expect(f.messages[2]).toStartWith('Candidates for idleCheckSuiteApps: unavailable; ');
+      expect(f.messages[2]).toContain(why);
+      expect(f.messages[2]).toContain('not a finding of no candidates');
+      expect(f.messages[2]).not.toContain('[]');
+      expect(f.messages).toHaveLength(3);
+      expect(f.reads).toHaveLength(reads);
+    });
+  }
 });
 
 // Exercise the command's actual main body with explicit boundaries, as in pressure.test.ts.
@@ -133,10 +295,18 @@ async function dryRunMain(f: ReturnType<typeof fixture>, backlog: unknown[]) {
 
 it('the command reports before selection, including an empty backlog, without mutations or seats', async () => {
   for (const backlog of [[], [{ number: 1 }]]) {
-    const f = fixture(['build']);
+    const f = fixture(['build'], [], 'required', {
+      merged: [{ number: 12, headRefOid: HEAD }],
+      suites: suitePages([[{ app: 'codecov', runs: 0, status: 'queued' }]]),
+    });
     await dryRunMain(f, backlog);
-    expect(f.reads).toHaveLength(1);
+    expect(f.reads.map((argv) => argv.slice(1, 3))).toEqual([
+      ['api', 'repos/fixture/project/branches/release/protection/required_status_checks'],
+      ['pr', 'list'],
+      ['api', '--paginate'],
+    ]);
     expect(f.messages.some((line) => line.endsWith('["build"]'))).toBe(true);
+    expect(f.messages.some((line) => line.endsWith('["codecov"]'))).toBe(true);
     expect(f.messages.some((line) => line.startsWith('nothing in Ready'))).toBe(true);
   }
 });
