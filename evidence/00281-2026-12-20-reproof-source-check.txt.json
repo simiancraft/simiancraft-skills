@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md",
+    "skills/android-emulator-harness/SKILL.md"
+  ],
+  "capture_commit": "4d8aee6b8d0026115e20b904a968a61cbdab8a90",
+  "capture_method": "python3 -I 00281-2026-12-20-source-check.py 4d8aee6b8d0026115e20b904a968a61cbdab8a90 (pages fetched 2026-12-20)",
+  "content_hash": "sha256:c7ce588c77948b31562d978dc457ccb8bb097b5a1bddaf00507a2d687c70d640"
+}

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md",
+    "skills/android-emulator-harness/SKILL.md"
+  ],
+  "capture_commit": "4d8aee6b8d0026115e20b904a968a61cbdab8a90",
+  "capture_method": "bash 00281-2026-12-20-bare-forms-and-auto-rotate.sh 4d8aee6b8d0026115e20b904a968a61cbdab8a90 5596",
+  "content_hash": "sha256:011b04e58ceefd7f373b67780fff209c01c2a41460c2bee86c9d796c18969493"
+}

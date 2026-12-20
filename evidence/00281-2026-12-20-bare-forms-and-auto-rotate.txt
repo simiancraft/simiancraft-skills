@@ -1,0 +1,173 @@
+
+### 0. what this runs against
+commit under proof: 4d8aee6b8d0026115e20b904a968a61cbdab8a90
+host: Ubuntu 26.04.1 LTS, x86_64; 2026-12-20T21:54:43Z
+$ "$EMU" -version | head -1
+Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[exit 0]
+$ echo no | "$AVDMGR" create avd -n uibare -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force 2>&1 | tail -1
+Auto-selecting single ABI x86_64
+[exit 0]
+| sg kvm -c "nohup $EMU -avd uibare \
+|   -no-window -no-audio -no-boot-anim -no-snapshot \
+|   -gpu swiftshader_indirect \
+|   -accel on -port 5596 > <work>/emulator.log 2>&1 &"
+$ "$ADB" shell getprop sys.boot_completed
+1
+[exit 0]
+$ "$ADB" emu avd windowtype
+windowtype=headless
+OK
+[exit 0]
+
+### 1. the console commands the two tables write, split by how the table writes them
+the table cells, at the commit:
+  emulator-ui.md:133:| Cellular | `$ADB emu network speed`, `network delay`, `gsm signal`, `gsm data`, and `gsm voice`; `network status` reads it back |
+  emulator-ui.md:134:| Battery | `$ADB emu power capacity <0-100>`, `power ac on\|off`, `power status`, and `power health` |
+  emulator-ui.md:135:| Camera | `$ADB emu virtualscene-image` for the virtual scene; a camera feed is **android-emulator-mask-testing** |
+  emulator-ui.md:140:| Fingerprint | `$ADB emu finger touch <id>`, `finger remove` |
+  emulator-ui.md:139:| Microphone | `$ADB emu avd hostmicon`, `avd hostmicoff`; Voice Assist is `input keyevent KEYCODE_ASSIST` |
+  emulator-ui.md:141:| Virtual sensors | `$ADB emu sensor status`, `sensor get <name>`, and `sensor set <name> <x>:<y>:<z>` |
+  emulator-ui.md:144:| Snapshots | `$ADB emu avd snapshot list`, `save <name>`, `load <name>`, and `delete <name>` |
+
+-- written as a bare name that takes a value: sent exactly as written
+$ "$ADB" emu network speed
+KO: missing <speed> argument, see 'help network speed'
+[exit 0]
+$ "$ADB" emu network delay
+KO: missing <delay> argument, see 'help network delay'
+[exit 0]
+$ "$ADB" emu gsm signal
+KO: not enough arguments: see 'help gsm signal' for details
+[exit 0]
+$ "$ADB" emu gsm data
+KO: missing argument, try 'gsm data <state>'
+[exit 0]
+$ "$ADB" emu gsm voice
+KO: missing argument, try 'gsm voice <state>'
+[exit 0]
+$ "$ADB" emu power status
+KO: Usage: "status unknown|charging|discharging|not-charging|full"
+[exit 0]
+$ "$ADB" emu power health
+KO: Usage: "health unknown|good|overheat|dead|overvoltage|failure"
+[exit 0]
+$ "$ADB" emu virtualscene-image
+KO usage: "virtualscene-image <wall|table> [path-to-image]"
+[exit 0]
+-- written as a bare name that takes no value: sent exactly as written
+$ "$ADB" emu network status | tail -2
+  maximum latency:  0 ms
+OK
+[exit 0]
+$ "$ADB" emu sensor status | tail -2
+heading: disabled.
+OK
+[exit 0]
+$ "$ADB" emu finger remove | tail -2
+OK
+[exit 0]
+$ "$ADB" emu avd hostmicon | tail -2
+OK
+[exit 0]
+$ "$ADB" emu avd hostmicoff | tail -2
+OK
+[exit 0]
+$ "$ADB" emu avd snapshot list | tail -2
+There is no snapshot available.
+OK
+[exit 0]
+$ "$ADB" emu screenrecord stop | tail -2
+OK: recording is already stopped.
+OK
+[exit 0]
+$ "$ADB" emu rotate | tail -2
+OK
+[exit 0]
+$ "$ADB" emu rotate | tail -2
+OK
+[exit 0]
+$ "$ADB" emu rotate | tail -2
+OK
+[exit 0]
+$ "$ADB" emu rotate | tail -2
+OK
+[exit 0]
+(rotate was sent four times, so the device is back where it started: acceleration = 0:9.81:0)
+-- written with placeholders: sent with the placeholder left out
+$ "$ADB" emu power capacity | tail -3
+KO: Usage: "capacity <percentage>"
+[exit 0]
+$ "$ADB" emu power ac | tail -3
+KO: Usage: "ac on" or "ac off"
+[exit 0]
+$ "$ADB" emu geo fix | tail -3
+KO: not enough arguments: see 'help geo fix' for details
+[exit 0]
+$ "$ADB" emu gsm call | tail -3
+KO: missing argument, try 'gsm call <phonenumber>'
+[exit 0]
+$ "$ADB" emu gsm cancel | tail -3
+KO: missing argument, try 'gsm call <phonenumber>'
+[exit 0]
+$ "$ADB" emu sms send | tail -3
+KO: missing argument, try 'sms send <phonenumber> <text message>'
+[exit 0]
+$ "$ADB" emu finger touch | tail -3
+KO: missing fingerid
+[exit 0]
+$ "$ADB" emu sensor get | tail -3
+KO: Usage: "get <sensorname>"
+[exit 0]
+$ "$ADB" emu sensor set | tail -3
+KO: Usage: "set <sensorname> <value-a>[:<value-b>[:<value-c>]]"
+[exit 0]
+$ "$ADB" emu multidisplay add | tail -3
+KO: not enough arguments
+[exit 0]
+$ "$ADB" emu multidisplay del | tail -3
+KO: empty arguments
+[exit 0]
+$ "$ADB" emu avd snapshot save | tail -3
+KO: Argument missing, try 'avd snapshot save <name>'
+[exit 0]
+$ "$ADB" emu screenrecord start | tail -3
+KO: Must provide an output filename
+[exit 0]
+the sentence of the file that covers rows it did not run:
+  emulator-ui.md:161:the Android documentation and were not run here; check `$ADB emu help <command>` on your
+what that help prints for the Camera row's command:
+$ "$ADB" emu help virtualscene-image
+Usage: virtualscene-image <wall|table> [path-to-image].
+If path-to-image is void, restore default image.
+OK
+[exit 0]
+
+### 2. 'only when auto-rotate is on and the foreground app allows the orientation'
+  emulator-ui.md:110:follows only when auto-rotate is on and the foreground app allows the orientation, so
+Settings in front: mCurrentFocus=Window{5c9b0be u0 com.android.settings/com.android.settings.homepage.SettingsHomepageActivity}
+$ "$ADB" shell settings get system accelerometer_rotation
+1
+[exit 0]
+    auto-rotate on, before:        mCurrentRotation=ROTATION_0  acceleration = 0:9.81:0
+    auto-rotate on, one call:      mCurrentRotation=ROTATION_270  acceleration = -9.81:-1.90735e-06:0
+    three more calls (restored):   mCurrentRotation=ROTATION_0  acceleration = 0:9.81:0
+$ "$ADB" shell settings put system accelerometer_rotation 0; "$ADB" shell settings get system accelerometer_rotation
+0
+[exit 0]
+    auto-rotate off, before:       mCurrentRotation=ROTATION_0  acceleration = 0:9.81:0
+    auto-rotate off, one call:     mCurrentRotation=ROTATION_0  acceleration = -9.81:-1.90735e-06:0
+    auto-rotate off, second call:  mCurrentRotation=ROTATION_0  acceleration = -8.57617e-07:-9.81:0
+    two more calls (restored):     mCurrentRotation=ROTATION_0  acceleration = 0:9.81:0
+$ "$ADB" shell settings put system accelerometer_rotation 1; "$ADB" shell settings get system accelerometer_rotation
+1
+[exit 0]
+    auto-rotate on again, one call: mCurrentRotation=ROTATION_270  acceleration = -9.81:-1.90735e-06:0
+
+### 3. teardown by this run's serial
+$ "$ADB" -s emulator-5596 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]
+this run's serial in adb devices afterwards (count): 0
+temporary directory removed: yes
