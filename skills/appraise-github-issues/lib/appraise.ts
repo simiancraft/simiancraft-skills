@@ -22,7 +22,7 @@ import { join, resolve } from 'node:path';
 import { enrichBlockers } from '../../fix-github-issue/lib/blockers.ts';
 import { isTrunk, leaseLost, trackerIo } from '../../carve-github-issue/lib/claims.ts';
 import { liveClaim, readTree, type Tree } from '../../carve-github-issue/lib/tree.ts';
-import { logTail, readResult, renderPrompt, runAgent } from '../../fix-github-issue/lib/agent.ts';
+import { freshScratch, logTail, readResult, renderPrompt, runAgent } from '../../fix-github-issue/lib/agent.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import { APPRAISAL_FILE, CONFIRMATION_FILE } from '../../fix-github-issue/lib/control-files.ts';
 import { assertDistinctMakers, type Seat } from '../../fix-github-issue/lib/engines.ts';
@@ -279,7 +279,8 @@ export function validateConfirmation(raw: unknown, issue: number): { ok: true; r
 /**
  * Asks another maker's model whether the appraiser's close holds. Returns the confirmation, or null when
  * the confirmer crashed, wrote nothing, or wrote something malformed; none of those is evidence.
- * The scratch directory is unique to this process so two drivers cannot read each other's answer.
+ * The scratch directory is made fresh for this call (`freshScratch`), so two drivers cannot read
+ * each other's answer and the cleanup deletes nothing this call did not create.
  */
 export async function confirmClose(
   ctx: Context,
@@ -288,9 +289,7 @@ export async function confirmClose(
   confirmer: Seat,
   say: (message: string) => void,
 ): Promise<Confirmation | null> {
-  const cwd = join(ctx.runDir, `confirm-${issue.number}-${process.pid}`);
-  rmSync(cwd, { recursive: true, force: true });
-  mkdirSync(cwd, { recursive: true });
+  const cwd = freshScratch(ctx, `confirm-${issue.number}`);
   const prompt = renderPrompt(ctx, 'confirm-close.md', {
     ISSUE: String(issue.number),
     TITLE: issue.title,

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
@@ -9,8 +9,8 @@ import { agentCapMs } from './agent.ts';
 import { ENGINES } from './engines.ts';
 import { ciCommandFault, type ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
-import { canonicalPath, checkoutAt, inFlight, keepsOut, laneOwner, nestedCheckout, removeStrayWorktrees, removeWorktree, worktreeAtPullRequest, worktreeFor } from './lane.ts';
-import { placeWork } from './pipeline.ts';
+import { canonicalPath, checkoutAt, inFlight, keepsOut, laneOwner, nestedCheckout, removeStrayWorktrees, removeWorktree, resetLane, worktreeAtPullRequest, worktreeFor } from './lane.ts';
+import { confirmWorkerClose, placeWork } from './pipeline.ts';
 import { codedComment, coderMakers, latestStep, provenanceRefusal, unprovedComment } from './work-markers.ts';
 
 /** A real remote and real lanes: whether a push happened is only a fact on disk. */
@@ -293,6 +293,70 @@ describe('placement finds the work a dead coder left, and ignores what already l
     rmSync(dir, { recursive: true, force: true });
     worktreeAtPullRequest(context(new FakeTracker(BOT, [fakeIssue(69)]), 'unused'), 69, 'fix/sixtynine-69');
     expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-69/${revision.slice(0, 12)}`)).toBe(revision);
+  });
+
+  it('releases an abandoned scratch lane holding the branch when a redrive cuts the absent primary lane, keeping its unpushed commit', () => {
+    const sibling = join(repo, 'wt', 'issue-210-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', sibling, 'origin/main');
+    const pushed = code(sibling, 'fix/seventyeight-210');
+    writeFileSync(join(sibling, 'unpushed.txt'), 'only here\n');
+    git(sibling, 'add', '.');
+    git(sibling, 'commit', '-q', '-m', 'unpushed');
+    const unpushed = git(sibling, 'rev-parse', 'HEAD');
+    const dir = worktreeAtPullRequest(context(new FakeTracker(BOT, [fakeIssue(210)]), 'unused'), 210, 'fix/seventyeight-210');
+    expect(git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/seventyeight-210');
+    expect(git(dir, 'rev-parse', 'HEAD')).toBe(pushed);
+    expect(git(sibling, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('HEAD');
+    expect(git(sibling, 'rev-parse', 'HEAD')).toBe(unpushed);
+    expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-210/${unpushed.slice(0, 12)}`)).toBe(unpushed);
+  });
+
+  it("refuses a redrive whose lane path is a symlink to another issue's worktree, and drops no registration for it", () => {
+    const other = lane(212);
+    const link = join(repo, 'wt', 'issue-211');
+    symlinkSync(other, link);
+    try {
+      expect(() => worktreeAtPullRequest(context(new FakeTracker(BOT, [fakeIssue(211)]), 'unused'), 211, 'fix/ninetyfour-211')).toThrow();
+      expect(existsSync(join(other, 'a.txt'))).toBe(true);
+      expect(git(repo, 'worktree', 'list', '--porcelain').split('\n')).toContain(`worktree ${other}`);
+    } finally {
+      rmSync(link, { force: true });
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', other], { cwd: repo });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
+  it('refuses to reuse or reset a lane path that is a symlink to the main checkout, or a lane git has locked', () => {
+    // A checkout of its own: before this guard, the reset detached it and deleted its branch.
+    const main = join(scratch, 'main-213');
+    const root = join(scratch, 'lanes-213');
+    git(scratch, 'clone', '-q', join(scratch, 'origin.git'), main);
+    try {
+      writeFileSync(join(main, '.git', 'info', 'exclude'), 'build/\n');
+      mkdirSync(join(main, 'build'));
+      writeFileSync(join(main, 'build', 'out.txt'), 'ignored\n');
+      mkdirSync(root);
+      const link = join(root, 'issue-213');
+      symlinkSync(main, link);
+      const locked = join(root, 'issue-214');
+      git(main, 'worktree', 'add', '-q', '--detach', locked, 'origin/main');
+      git(main, 'worktree', 'lock', locked);
+      mkdirSync(join(locked, 'build'));
+      writeFileSync(join(locked, 'build', 'out.txt'), 'ignored\n');
+      const ctx = context(new FakeTracker(BOT, [fakeIssue(213), fakeIssue(214)]), 'unused');
+      ctx.repoRoot = main;
+      ctx.project = { ...PROJECT, worktreeRoot: '../lanes-213' };
+      expect(() => worktreeFor(ctx, 213)).toThrow(/cannot be reused/);
+      expect(() => resetLane(ctx, 213, link)).toThrow(/refusing to reset/);
+      expect(git(main, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('main');
+      expect(existsSync(join(main, 'build', 'out.txt'))).toBe(true);
+      expect(() => worktreeFor(ctx, 214)).toThrow(/locked/);
+      expect(() => resetLane(ctx, 214, locked)).toThrow(/locked/);
+      expect(existsSync(join(locked, 'build', 'out.txt'))).toBe(true);
+    } finally {
+      rmSync(main, { recursive: true, force: true });
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it('keeps a detached commit whose only reference was the registration of a lane whose directory is gone', () => {
@@ -676,6 +740,146 @@ describe('placement finds the work a dead coder left, and ignores what already l
     io.comment(17, BOT, codedComment('run-1', { branch: 'fix/seventeen-17', sha: coded, gated: coded, touches: [], maker: 'openai' }, 'h'));
     io.comment(17, BOT, codedComment('run-1', { branch: 'fix/seventeen-17', sha: merged, gated: coded, touches: [], maker: 'openai' }, 'h'));
     expect(placeWork(context(io, 'unused'), issue(17), lane(170), () => {})).toMatchObject({ kind: 'prove', sha: merged, coded: { gated: coded } });
+  });
+});
+
+describe("cleanup deletes a directory only once it is proven the issue's own worktree", () => {
+  it('never deletes the main checkout when a worktree root of .. makes it the lane path', () => {
+    const main = join(scratch, 'parent-18', 'issue-18');
+    mkdirSync(dirname(main), { recursive: true });
+    git(scratch, 'clone', '-q', join(scratch, 'origin.git'), main);
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(18)]), 'unused');
+    ctx.repoRoot = main;
+    ctx.project = { ...PROJECT, worktreeRoot: '..' };
+    try {
+      removeWorktree(ctx, 18);
+    } finally {
+      expect(existsSync(join(main, '.git'))).toBe(true);
+      expect(existsSync(join(main, 'a.txt'))).toBe(true);
+    }
+  });
+
+  it('leaves a locked lane under a symlinked worktree root, which git lists by its real path', () => {
+    const real = join(scratch, 'real-lanes');
+    mkdirSync(real, { recursive: true });
+    symlinkSync(real, join(scratch, 'linked-lanes'));
+    const dir = join(scratch, 'linked-lanes', 'issue-215');
+    git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
+    git(repo, 'worktree', 'lock', dir);
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(215)]), 'unused');
+    ctx.project = { ...PROJECT, worktreeRoot: '../linked-lanes' };
+    removeWorktree(ctx, 215);
+    expect(existsSync(join(real, 'issue-215', 'a.txt'))).toBe(true);
+    git(repo, 'worktree', 'unlock', dir);
+  });
+
+  it('leaves a bare repository put where a registered scratch lane was, though git finds no checkout there', () => {
+    const dir = join(repo, 'wt', 'issue-216-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
+    rmSync(dir, { recursive: true, force: true });
+    git(scratch, 'init', '-q', '--bare', dir);
+    removeWorktree(context(new FakeTracker(BOT, [fakeIssue(216)]), 'unused'), 216);
+    expect(existsSync(join(dir, 'HEAD'))).toBe(true);
+  });
+
+  it('keeps a locked lane that a stale, unlocked registration also resolves to through a symlink', () => {
+    const locked = join(repo, 'wt', 'issue-217-b');
+    const stale = join(repo, 'wt', 'issue-217-a');
+    git(repo, 'worktree', 'add', '-q', '--detach', locked, 'origin/main');
+    git(repo, 'worktree', 'lock', locked);
+    git(repo, 'worktree', 'add', '-q', '--detach', stale, 'origin/main');
+    rmSync(stale, { recursive: true, force: true });
+    symlinkSync(locked, stale);
+    try {
+      removeWorktree(context(new FakeTracker(BOT, [fakeIssue(217)]), 'unused'), 217);
+      expect(existsSync(join(locked, 'a.txt'))).toBe(true);
+    } finally {
+      rmSync(stale, { force: true });
+      Bun.spawnSync(['git', 'worktree', 'unlock', locked], { cwd: repo });
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', locked], { cwd: repo });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
+  it('keeps a lane that another worktree lies inside, which git would remove along with it', () => {
+    const outer = lane(218);
+    const nested = join(outer, 'issue-219');
+    git(repo, 'worktree', 'add', '-q', '--detach', nested, 'origin/main');
+    git(repo, 'worktree', 'lock', nested);
+    try {
+      removeWorktree(context(new FakeTracker(BOT, [fakeIssue(218)]), 'unused'), 218);
+      expect(existsSync(join(nested, 'a.txt'))).toBe(true);
+    } finally {
+      Bun.spawnSync(['git', 'worktree', 'unlock', nested], { cwd: repo });
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', nested], { cwd: repo });
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', outer], { cwd: repo });
+      rmSync(outer, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
+  it("gives a worktree nested in another issue's scratch lane to no issue, so retiring that issue keeps it", () => {
+    const outer = join(repo, 'wt', 'issue-220-before');
+    const nested = join(outer, 'issue-221');
+    git(repo, 'worktree', 'add', '-q', '--detach', outer, 'origin/main');
+    git(repo, 'worktree', 'add', '-q', '--detach', nested, 'origin/main');
+    try {
+      removeWorktree(context(new FakeTracker(BOT, [fakeIssue(220)]), 'unused'), 220);
+      expect(existsSync(join(nested, 'a.txt'))).toBe(true);
+    } finally {
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', nested], { cwd: repo });
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', outer], { cwd: repo });
+      rmSync(outer, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
+  it('keeps a locked worktree moved into the directory of a stale registration, which a redrive of that issue would delete', () => {
+    const stale = join(repo, 'wt', 'issue-222');
+    const moved = join(repo, 'wt', 'issue-223');
+    git(repo, 'worktree', 'add', '-q', '--detach', stale, 'origin/main');
+    rmSync(stale, { recursive: true, force: true });
+    git(repo, 'worktree', 'add', '-q', '--detach', moved, 'origin/main');
+    git(repo, 'worktree', 'lock', moved);
+    renameSync(moved, stale);
+    try {
+      expect(() => worktreeAtPullRequest(context(new FakeTracker(BOT, [fakeIssue(222)]), 'unused'), 222, 'fix/onehundredsix-222')).toThrow();
+      expect(existsSync(join(stale, 'a.txt'))).toBe(true);
+    } finally {
+      if (existsSync(stale) && !existsSync(moved)) renameSync(stale, moved);
+      Bun.spawnSync(['git', 'worktree', 'unlock', moved], { cwd: repo });
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', moved], { cwd: repo });
+      rmSync(moved, { recursive: true, force: true });
+      rmSync(stale, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+});
+
+describe("a confirmer's scratch directory", () => {
+  it('is made fresh for each confirmation, leaving a directory at the old predictable path alone', async () => {
+    const runs = join(scratch, 'runs');
+    const theirs = join(runs, `confirm-224-${process.pid}`);
+    mkdirSync(theirs, { recursive: true });
+    writeFileSync(join(theirs, 'theirs.txt'), 'not the confirmer\'s\n');
+    const before = new Set(readdirSync(runs));
+    const answer = answerFile('confirm-224', { issue: 224, agree: true, reason: 'checked' });
+    try {
+      const ctx = context(new FakeTracker(BOT, [fakeIssue(224)]), 'unused');
+      ctx.seats.confirmer = { engine: 'fixture2', model: answer };
+      ctx.promptsDirs = [...ctx.promptsDirs, join(import.meta.dir, '..', '..', 'appraise-github-issues', 'prompts')];
+      for (const verdict of ['answered', 'obsolete'] as const) {
+        const confirmed = await confirmWorkerClose(ctx, issue(224), { issue: 224, verdict, reason: 'r', answer: 'a', closeComment: 'c' }, () => {});
+        expect(confirmed).toMatchObject({ agree: true, reason: 'checked' });
+        expect(existsSync(join(theirs, 'theirs.txt'))).toBe(true);
+      }
+      // Each confirmation removed the directory it made, and only that.
+      expect(readdirSync(runs).filter((name) => name.startsWith('confirm-224-') && !before.has(name))).toEqual([]);
+    } finally {
+      for (const name of readdirSync(runs)) if (!before.has(name)) rmSync(join(runs, name), { recursive: true, force: true });
+      rmSync(theirs, { recursive: true, force: true });
+      rmSync(answer, { force: true });
+    }
   });
 });
 

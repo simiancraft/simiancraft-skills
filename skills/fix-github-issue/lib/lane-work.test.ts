@@ -182,7 +182,7 @@ describe('what a finished lane leaves behind', () => {
     git(repo, 'worktree', 'lock', dir);
     try {
       const head = git(dir, 'rev-parse', 'HEAD');
-      expect(() => resetLane(ctxFor([]), 95, dir)).toThrow('will not reset');
+      expect(() => resetLane(ctxFor([]), 95, dir)).toThrow('refusing to reset');
       expect(() => updateFromBase(ctxFor([]), dir)).toThrow('will not merge the base into or push from');
       expect(git(dir, 'rev-parse', 'HEAD')).toBe(head);
       expect(onRemote('fix/work-95')).toBe(false);
@@ -338,6 +338,21 @@ describe('reconcile at a loop start', () => {
     reconcile(ctxWith(io, `${hostname()}-${process.pid}-4`), new Set());
     expect(existsSync(locked)).toBe(true);
     expect(existsSync(join(foreign, '.git'))).toBe(true);
+    expect(existsSync(join(bare, 'HEAD'))).toBe(true);
+    git(repo, 'worktree', 'unlock', locked);
+  });
+
+  it('keeps a locked scratch sibling, and a bare repository put at a registered scratch path, rather than deleting what git would not remove', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(86), fakeIssue(87)]);
+    const locked = join(repo, 'wt', 'issue-86-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', locked, 'origin/main');
+    git(repo, 'worktree', 'lock', locked);
+    const bare = join(repo, 'wt', 'issue-87-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', bare, 'origin/main');
+    rmSync(bare, { recursive: true, force: true });
+    git(scratch, 'init', '-q', '--bare', bare);
+    reconcile(ctxWith(io, `${hostname()}-${process.pid}-11`), new Set());
+    expect(existsSync(join(locked, 'a.txt'))).toBe(true);
     expect(existsSync(join(bare, 'HEAD'))).toBe(true);
     git(repo, 'worktree', 'unlock', locked);
   });

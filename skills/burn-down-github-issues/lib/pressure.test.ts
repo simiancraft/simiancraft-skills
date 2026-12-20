@@ -352,7 +352,7 @@ describe('runtime moves and settlement', () => {
     let lane = 'E1'; const edges: string[] = [];
     const move = (_ctx: unknown, _issue: unknown, next: string) => { if (!legal(lane, next)) edges.push(`${lane}->${next}`); lane = next; };
     const ctx = context(new FakeTracker(bot)); ctx.knobs.maxReviewRounds = 3;
-    const api = loadFunctions(pipeline, ['reviewAndLand'], {
+    const api = loadFunctions(pipeline, ['reviewAndLand', 'provedBeneath'], {
       reviewCount: () => 2, sh: () => 'h', catchUp: () => null, move,
       review: async () => { move(null, null, 'E2'); return { review: { decision: 'block', blocking: ['fix defect'] }, reviewedSha: 'h' }; },
       serializePullMaster: (_ctx: unknown, _issue: unknown, _say: unknown, action: () => unknown) => action(),
@@ -367,7 +367,7 @@ describe('runtime moves and settlement', () => {
     const ctx = context(new FakeTracker(bot)); ctx.knobs.maxReviewRounds = 3;
     const reproofs: boolean[] = [];
     let landings = 0;
-    const api = loadFunctions(pipeline, ['reviewAndLand'], {
+    const api = loadFunctions(pipeline, ['reviewAndLand', 'provedBeneath'], {
       reviewCount: () => 0, sh: () => 'h', catchUp: () => null, move: noop, mutate: noop, MAX_BASE_REFRESHES: 3,
       review: async () => ({ review: { decision: 'merge', blocking: [] }, reviewedSha: 'h' }),
       serializePullMaster: (_ctx: unknown, _issue: unknown, _say: unknown, action: () => unknown) => action(),
@@ -381,6 +381,82 @@ describe('runtime moves and settlement', () => {
     const result = await api.reviewAndLand(ctx, { number: 1, labels: [] }, '/fake', { pr: 7 }, 2, noop);
     expect(reproofs).toEqual([true]);
     expect(result.outcome).toBe('merged');
+  });
+  describe('the proved head a reviewer is given after a clean catch-up', () => {
+    const clean = (before: string, after: string) => ({ before, after, overlap: [], netChangeIntact: true });
+    /** reviewAndLand over scripted catch-ups and landings, recording what each review was handed. */
+    const run = async (catchUps: unknown[], landings: unknown[], provedHead?: string) => {
+      const ctx = context(new FakeTracker(bot)); ctx.knobs.maxReviewRounds = 3;
+      const handed: unknown[] = [];
+      const api = loadFunctions(pipeline, ['reviewAndLand', 'provedBeneath'], {
+        reviewCount: () => 0, sh: () => 'h', move: noop, mutate: noop, MAX_BASE_REFRESHES: 3,
+        catchUp: () => catchUps.shift() ?? null,
+        review: async (...args: unknown[]) => { handed.push(args[6]); return { review: { decision: 'merge', blocking: [] }, reviewedSha: 'h' }; },
+        serializePullMaster: (_ctx: unknown, _issue: unknown, _say: unknown, action: () => unknown) => action(),
+        land: async () => landings.shift() ?? 'merged',
+        runWorker: async () => ({ verdict: 'fixed', pr: 7, reason: 'proof reacquired', provedSha: 'r' }),
+        settleTerminalVerdict: async () => null,
+      });
+      const result = await api.reviewAndLand(ctx, { number: 1, labels: [] }, '/fake', { pr: 7 }, 2, noop, 2, provedHead);
+      return { handed, outcome: result.outcome };
+    };
+
+    it('is the head the prover finished on, with the merge made on top of it', async () => {
+      expect(await run([clean('p', 'm')], [], 'p')).toEqual({ handed: [{ provedAt: 'p', head: 'm' }], outcome: 'merged' });
+    });
+
+    it('is none for a lane resumed after a crash, whose proved head nobody watched', async () => {
+      expect(await run([clean('p', 'm')], [])).toEqual({ handed: [undefined], outcome: 'merged' });
+    });
+
+    it('is none when the lane moved past what was proved, and is the verified head once a prover proves again', async () => {
+      const reproof = { reproof: { before: 'm', after: 'n', overlap: ['src/x.ts'], netChangeIntact: true } };
+      expect(await run([clean('x', 'm'), clean('r', 'n2')], [reproof], 'p')).toEqual({ handed: [undefined, { provedAt: 'r', head: 'n2' }], outcome: 'merged' });
+    });
+
+    it('comes from the head the prover was verified to have proved, not from a later read of the lane', async () => {
+      const api = loadFunctions(pipeline, ['runWorker'], {
+        move: noop, holdLease: noop, resetLane: noop, sh: () => 'moved-since',
+        placeWork: () => ({ kind: 'prove', sha: 'P', handoff: 'changed x', coded: { branch: 'fix/x-1', gated: 'P', touches: ['code'] } }),
+        runProve: async () => ({ verdict: 'proved', reason: 'ok', pr: 9, sha: 'P' }),
+      });
+      const ctx = { seats: { worker: {} }, knobs: { pointScale: [1], maxWorkerAttempts: 3 }, dryRun: true, log: noop } as never;
+      expect(await api.runWorker(ctx, { number: 1, title: 't', labels: [] }, '/tmp', 2)).toMatchObject({ verdict: 'fixed', provedSha: 'P' });
+    });
+
+    it('is none when only the merged tree reaches what the base changed', async () => {
+      const overlaps = [[], ['src/config.ts']];
+      const heads = ['p', 'm'];
+      const api = loadFunctions(pipeline, ['catchUp', 'provedBeneath'], {
+        fetchBase: () => 'b', behindBase: () => ['src/config.ts'], behindBeyondNoise: () => ['src/config.ts'],
+        staleAgainstBase: () => overlaps.shift(), sh: () => heads.shift(), netChangeId: () => 'id',
+        move: noop, updateFromBase: () => true,
+      });
+      const caught = await api.catchUp({ dryRun: false }, { number: 1, labels: [] }, '/fake', 'p', noop, 'before the review');
+      expect(caught).toEqual({ before: 'p', after: 'm', overlap: ['src/config.ts'], netChangeIntact: true });
+      expect(api.provedBeneath(caught, 'p')).toBeUndefined();
+    });
+
+    /** review() over a lane at `head`, recording what its reviewer was handed. */
+    const reviewAt = async (head: string, beneath: unknown) => {
+      let handed: unknown = 'not called';
+      const api = loadFunctions(pipeline, ['review'], {
+        isDraft: () => false, dirtyPaths: () => [], move: noop, provenanceRefusal: () => null, trackerIo: () => ({ view: () => ({}) }),
+        sh: (_ctx: unknown, argv: string[]) => (argv[0] === 'gh' ? '{"headRefName":"fix/x-1"}' : head),
+        runReviewer: async (...args: unknown[]) => { handed = args[5]; return { pr: 7, decision: 'merge', adequacy: 'ok', confidence: 'high', blocking: [] }; },
+      });
+      const ctx = { ...context(new FakeTracker(bot)), dryRun: false };
+      await api.review(ctx, { number: 1, labels: [] }, 7, '/fake', noop, 1, beneath);
+      return handed;
+    };
+
+    it('reaches the reviewer when the head under review is the merge it vouches for', async () => {
+      expect(await reviewAt('m', { provedAt: 'p', head: 'm' })).toEqual({ provedAt: 'p', head: 'm' });
+    });
+
+    it('is withheld when the lane moved after the catch-up, so the reviewer judges its own head', async () => {
+      expect(await reviewAt('x', { provedAt: 'p', head: 'm' })).toBeUndefined();
+    });
   });
   it('an exhausted review budget is a machine DLQ even on re-entry', async () => {
     let parked = false; const ctx = context(new FakeTracker(bot)); ctx.knobs.maxReviewRounds = 3;

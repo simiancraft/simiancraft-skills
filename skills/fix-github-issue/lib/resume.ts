@@ -14,7 +14,7 @@ import { killAgentsOn, parseJsonFile, VERDICT_FILE } from './agent.ts';
 import { PROOF_FILE } from './control-files.ts';
 import type { Context } from './context.ts';
 import { isHeldBy, reviewCount, sendToDlq } from './labels.ts';
-import { canonicalPath, dirtyPaths, inFlight, keepsOut, removeRegistered, worktreeEntries } from './lane.ts';
+import { canonicalPath, dirtyPaths, inFlight, keepsOut, removeLane, worktreeEntries } from './lane.ts';
 import { type Issue, recordThrow, retireLane, reviewAndLand, type WorkerResult } from './pipeline.ts';
 import { pool } from './pool.ts';
 import { isStopping, RunStopping, sh } from './shell.ts';
@@ -96,8 +96,9 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
 
     // Counted only when a lane actually went: git may refuse, and retirement may keep one.
     if (isSibling) {
-      ctx.log(`reconcile: removing abandoned scratch worktree ${dir}`);
-      if (removeRegistered(ctx, dir)) repaired++;
+      // By the rule every lane cleanup uses: a locked, foreign, unregistered, or unproven directory
+      // is kept and logged, never deleted because git would not remove it.
+      if (removeLane(ctx, Number(issue), dir, 'abandoned scratch worktree')) repaired++;
     } else {
       // Committed work is kept or pushed first; reconcile is a clean-up, not a place work is lost.
       ctx.log(`reconcile: retiring the abandoned worktree for #${issue}`);
