@@ -53,10 +53,13 @@ function lineText(now = new Date()): string {
 
 /** One line of display text: whatever it was, coerced to a string with control characters removed. */
 function oneLine(value: unknown): string {
-  return String(value ?? '')
-    .replace(/[\x00-\x1f\x7f]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return (
+    String(value ?? '')
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping control characters is the point.
+      .replace(/[\x00-\x1f\x7f]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
 }
 
 function cardText(issue: number, card: Card, now = new Date()): string {
@@ -77,7 +80,14 @@ export function mark(issue: number, title: string, lane: string, note = ''): voi
 export function setLine(state: 'active' | 'paused' | 'finishing', reason = ''): void {
   if (line.state === 'finishing' || line.state === state) return;
   line = { state, since: new Date(), reason };
-  if (!silent) console.log(state === 'finishing' ? `🏁 line finishing${reason ? `: ${reason}` : ''}` : state === 'paused' ? `⏸️ line paused${reason ? `: ${reason}` : ''}` : `🟢 line active again`);
+  if (!silent)
+    console.log(
+      state === 'finishing'
+        ? `🏁 line finishing${reason ? `: ${reason}` : ''}`
+        : state === 'paused'
+          ? `⏸️ line paused${reason ? `: ${reason}` : ''}`
+          : `🟢 line active again`,
+    );
 }
 
 export function lineState(): LineState {
@@ -89,13 +99,20 @@ export function pulse(label = 'pulse'): void {
   if (silent) return;
   const now = new Date();
   const counts = new Map<Lane['phase'], number>();
-  for (const card of board.values()) counts.set(card.lane.phase, (counts.get(card.lane.phase) ?? 0) + 1);
+  for (const card of board.values())
+    counts.set(card.lane.phase, (counts.get(card.lane.phase) ?? 0) + 1);
   const summary = (Object.keys(PHASES) as Lane['phase'][])
     .filter((phase) => counts.has(phase))
-    .map((phase) => `${PHASES[phase].emoji} ${counts.get(phase)} ${PHASES[phase].label.toLowerCase()}`)
+    .map(
+      (phase) => `${PHASES[phase].emoji} ${counts.get(phase)} ${PHASES[phase].label.toLowerCase()}`,
+    )
     .join('  ');
-  console.log(`\n💓 ${label}  ${lineText(now)}${line.state !== 'active' && line.reason ? ` (${line.reason})` : ''}  ⏱ ${stamp(now)}  ${summary || 'nothing touched yet'}`);
-  for (const [issue, card] of [...board.entries()].sort((a, b) => b[1].at.getTime() - a[1].at.getTime())) {
+  console.log(
+    `\n💓 ${label}  ${lineText(now)}${line.state !== 'active' && line.reason ? ` (${line.reason})` : ''}  ⏱ ${stamp(now)}  ${summary || 'nothing touched yet'}`,
+  );
+  for (const [issue, card] of [...board.entries()].sort(
+    (a, b) => b[1].at.getTime() - a[1].at.getTime(),
+  )) {
     console.log(`   ${cardText(issue, card, now)}`);
   }
   console.log('');

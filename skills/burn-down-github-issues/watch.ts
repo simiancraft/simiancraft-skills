@@ -16,7 +16,12 @@
 
 import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { invokeRootFrom, loadProjectConfig, PIPELINE_DEFAULTS, repoRootFrom } from '../fix-github-issue/lib/config.ts';
+import {
+  invokeRootFrom,
+  loadProjectConfig,
+  PIPELINE_DEFAULTS,
+  repoRootFrom,
+} from '../fix-github-issue/lib/config.ts';
 
 const args = process.argv.slice(2);
 const flag = (name: string) => args.includes(`--${name}`);
@@ -161,7 +166,7 @@ async function main(): Promise<void> {
   const lockPath = join(runDir, 'loop.lock');
   const files: Followed[] = [{ path: join(runDir, 'driver.log'), offset: 0, label: 'loop' }];
   // The driver's header is timestamped like every other log line.
-  seekToLastRun(files[0], /^\d{2}:\d{2}:\d{2}  run pid \d+ started/gm);
+  seekToLastRun(files[0], /^\d{2}:\d{2}:\d{2} {2}run pid \d+ started/gm);
 
   const pid = readLockPid(lockPath);
   const held: string[] = [];
@@ -175,11 +180,14 @@ async function main(): Promise<void> {
   };
 
   const pump = () => {
-    for (const file of files) for (const line of drain(file)) if (line.trim() !== '') emit(file.label, line);
+    for (const file of files)
+      for (const line of drain(file)) if (line.trim() !== '') emit(file.label, line);
   };
 
   if (pid === null) {
-    console.log(`no running driver (${lockPath} absent or its pid is gone); showing what the last run left`);
+    console.log(
+      `no running driver (${lockPath} absent or its pid is gone); showing what the last run left`,
+    );
     pump();
     if (WAIT) for (const line of held) console.log(line);
     return;

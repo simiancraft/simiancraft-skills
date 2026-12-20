@@ -1,7 +1,7 @@
 You are the second opinion on a proposed answer to spike **#{{ISSUE}}** of the {{PROJECT}} repository:
 "{{TITLE}}".
 
-A worker on another engine ran the experiments the spike asks for and proposes to close it with the
+A worker running another maker's model ran the experiments the spike asks for and proposes to close it with the
 answer below. You did not run those experiments and you have none of the worker's context. That is
 the point: a spike closed with an answer that does not answer the question sends every leaf that
 waits on it down the wrong path, so the answer gets a reader who trusts nothing.

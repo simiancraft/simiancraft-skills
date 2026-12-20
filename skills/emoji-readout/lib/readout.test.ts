@@ -14,7 +14,11 @@ describe('renderReadout', () => {
       sections: [
         { emoji: '🧱', lines: ['#214 stuck 25 min on the lint gate'] },
         { emoji: '🧪', label: 'Tests', lines: ['  '] },
-        { emoji: '✅', label: 'Landed', lines: ['a1b2c3d merged', { text: 'two checks', children: ['lint pass', 'test pass'] }] },
+        {
+          emoji: '✅',
+          label: 'Landed',
+          lines: ['a1b2c3d merged', { text: 'two checks', children: ['lint pass', 'test pass'] }],
+        },
       ],
     });
     expect(text).toBe(
@@ -33,22 +37,43 @@ describe('renderReadout', () => {
   });
 
   it('gives an unlabelled group one bullet per line, never a bare emoji heading', () => {
-    const text = renderReadout({ at: AT, since: AT, timeZone: 'UTC', sections: [{ emoji: '⚠️', lines: ['slow step', 'flaky check'] }] });
+    const text = renderReadout({
+      at: AT,
+      since: AT,
+      timeZone: 'UTC',
+      sections: [{ emoji: '⚠️', lines: ['slow step', 'flaky check'] }],
+    });
     expect(text).toContain('- ⚠️ slow step\n- ⚠️ flaky check');
   });
 
   it('says nothing needs you with its own emoji, so ⛔ alone means you are needed', () => {
-    expect(renderReadout({ at: AT, since: AT, timeZone: 'UTC', sections: [] })).toBe('22:56 UTC · <1m in\n\n- 🟢 Nothing needs you.');
+    expect(renderReadout({ at: AT, since: AT, timeZone: 'UTC', sections: [] })).toBe(
+      '22:56 UTC · <1m in\n\n- 🟢 Nothing needs you.',
+    );
   });
 
   it('moves a ⛔ section into the requests at the end', () => {
-    const text = renderReadout({ at: AT, since: AT, timeZone: 'UTC', sections: [{ emoji: '⛔', lines: ['approve the migration?'] }, { emoji: '✅', lines: ['done'] }] });
+    const text = renderReadout({
+      at: AT,
+      since: AT,
+      timeZone: 'UTC',
+      sections: [
+        { emoji: '⛔', lines: ['approve the migration?'] },
+        { emoji: '✅', lines: ['done'] },
+      ],
+    });
     expect(text.split('\n').at(-1)).toBe('- ⛔ Needs you: approve the migration?');
     expect(text).not.toContain('Nothing needs you');
   });
 
   it('carries a title and flattens multi-line text and labels', () => {
-    const text = renderReadout({ at: AT, since: SINCE, timeZone: 'UTC', title: 'floor walk', sections: [{ emoji: '✅', label: 'Ver\nified', lines: ['line one\n  line two'] }] });
+    const text = renderReadout({
+      at: AT,
+      since: SINCE,
+      timeZone: 'UTC',
+      title: 'floor walk',
+      sections: [{ emoji: '✅', label: 'Ver\nified', lines: ['line one\n  line two'] }],
+    });
     expect(text.split('\n')[0]).toBe('22:56 UTC · 1h 12m in · floor walk');
     expect(text).toContain('- ✅ Ver ified: line one line two');
   });

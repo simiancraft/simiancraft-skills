@@ -4,7 +4,7 @@
  * One read-only agent turn per issue answers two questions, is it still real and how big is it,
  * and the answer lands on the issue as a `size: N` label, a `needs-decision` or `needs-human`
  * label with the question stated, or a close with a re-checkable receipt. A close is confirmed by
- * a second engine before it is made. This file is the command; the library it drives is in `lib/`,
+ * another maker's model before it is made. This file is the command; the library it drives is in `lib/`,
  * and another driver (the issue burndown) calls `appraiseIssue` directly.
  *
  * This file is shared: it ships with the skill and is not copied into a repository. Everything
@@ -18,36 +18,42 @@
  *   bun run <skill-dir>/appraise.ts --include-sized       # re-judge issues that already carry a size
  *   bun run <skill-dir>/appraise.ts --every <minutes>     # a heartbeat: appraise whatever is new, on a cadence you choose
  *   bun run <skill-dir>/appraise.ts --no-confirm          # close on the appraiser's word alone
- *   bun run <skill-dir>/appraise.ts --appraiser codex:gpt-5.6-sol --confirmer claude:claude-opus-5
+ *   bun run <skill-dir>/appraise.ts --appraiser codex --confirmer tier:workhorse
  *   bun run <skill-dir>/appraise.ts --callbacks <dir>     # where a producer's on-size-<N> callbacks live
  */
 
-import { existsSync } from 'node:fs';
+import { existsSync as dirExists, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { enrichBlockers } from '../fix-github-issue/lib/blockers.ts';
-import { invokeRootFrom, loadProjectConfig, PIPELINE_DEFAULTS, type PipelineKnobs, repoRootFrom } from '../fix-github-issue/lib/config.ts';
+import { guardCli } from '../fix-github-issue/lib/cli.ts';
+import {
+  invokeRootFrom,
+  loadProjectConfig,
+  PIPELINE_DEFAULTS,
+  type PipelineKnobs,
+  repoRootFrom,
+} from '../fix-github-issue/lib/config.ts';
 import { createContext } from '../fix-github-issue/lib/context.ts';
-import { parseSeat, seatLabel } from '../fix-github-issue/lib/engines.ts';
-import { claimLock } from '../fix-github-issue/lib/lane.ts';
+import { type Seat, seatLabel } from '../fix-github-issue/lib/engines.ts';
 import { ensureLabels } from '../fix-github-issue/lib/labels.ts';
+import { claimLock } from '../fix-github-issue/lib/lane.ts';
 import type { Issue } from '../fix-github-issue/lib/pipeline.ts';
 import { pool } from '../fix-github-issue/lib/pool.ts';
+import { parseRoster, resolveSeats } from '../fix-github-issue/lib/roster.ts';
 import { log, sh, step, teeConsole } from '../fix-github-issue/lib/shell.ts';
+import { installStopHandler } from '../fix-github-issue/lib/stop.ts';
 import {
-  allOpenIssues,
   APPRAISE_DEFAULTS,
   type AppraiseKnobs,
+  allOpenIssues,
   appraiseIssue,
   assertConfirmCloses,
+  ISSUE_LIST_FIELDS,
   isHeld,
   resolveCallbacksDir,
   selectForAppraisal,
-  ISSUE_LIST_FIELDS,
 } from './lib/appraise.ts';
-import { existsSync as dirExists } from 'node:fs';
-import { installStopHandler } from '../fix-github-issue/lib/stop.ts';
-import { guardCli } from '../fix-github-issue/lib/cli.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PROMPTS = join(HERE, 'prompts');
@@ -55,7 +61,19 @@ const PROMPTS = join(HERE, 'prompts');
 const args = process.argv.slice(2);
 
 /** Every flag this command reads is named here and in USAGE; a source test holds the three together. */
-export const CLI = { flags: ['dry-run', 'all', 'include-sized', 'no-confirm'], options: ['issue', 'limit', 'age-days', 'every', 'appraiser', 'confirmer', 'callbacks', 'callback-seat'] } as const;
+export const CLI = {
+  flags: ['dry-run', 'all', 'include-sized', 'no-confirm'],
+  options: [
+    'issue',
+    'limit',
+    'age-days',
+    'every',
+    'appraiser',
+    'confirmer',
+    'callbacks',
+    'callback-seat',
+  ],
+} as const;
 export const USAGE = `appraise-github-issues: size the open issues nobody has sized, and hand off the ones that are not work.
 Run it from inside the target repository. With no flags it starts a REAL pass over the window.
 
@@ -70,7 +88,7 @@ Run it from inside the target repository. With no flags it starts a REAL pass ov
   --every <minutes>       a heartbeat: appraise whatever is new, on that cadence
   --no-confirm            close on the appraiser's word alone
   --appraiser, --confirmer, --callback-seat <seat>
-                          engine[:model] for that seat
+                          that seat: a roster tier (tier:<name>) or an explicit engine[:model]
   --callbacks <dir>       where a producer's on-size-<N> callbacks live
   --help, -h              print this and exit`;
 // Before anything else: an argument this command does not know must never fall through to a real run.
@@ -112,17 +130,29 @@ const INVOKE_ROOT = invokeRootFrom(process.cwd(), REPO_ROOT);
  * Its own config when the repository has one, the burndown's otherwise, reading only the fields it
  * needs. An adopter of the burndown gets this command without writing a second file.
  */
-const CONFIG_FILE = ['appraise-github-issues.config.ts', 'burn-down-github-issues.config.ts'].find((name) =>
-  existsSync(join(INVOKE_ROOT, name)),
+const CONFIG_FILE = ['appraise-github-issues.config.ts', 'burn-down-github-issues.config.ts'].find(
+  (name) => existsSync(join(INVOKE_ROOT, name)),
 );
 
-const CONFIG = await loadProjectConfig<PipelineKnobs & AppraiseKnobs & { seats: AppraiseKnobs['seats'] & PipelineKnobs['seats'] }>({
+const CONFIG = await loadProjectConfig<
+  PipelineKnobs & AppraiseKnobs & { seats: AppraiseKnobs['seats'] & PipelineKnobs['seats'] }
+>({
   invokeRoot: INVOKE_ROOT,
   repoRoot: REPO_ROOT,
   fileName: CONFIG_FILE ?? 'appraise-github-issues.config.ts',
   // The loader validates the pipeline's own knobs whatever the caller, so they ride along with defaults.
-  defaults: { ...PIPELINE_DEFAULTS, ...APPRAISE_DEFAULTS, seats: { ...PIPELINE_DEFAULTS.seats, ...APPRAISE_DEFAULTS.seats } },
-  positiveIntegers: ['ageDays', 'appraiseLimit', 'appraiserConcurrency', 'maxReviewRounds', 'maxAppraiseAttempts'],
+  defaults: {
+    ...PIPELINE_DEFAULTS,
+    ...APPRAISE_DEFAULTS,
+    seats: { ...PIPELINE_DEFAULTS.seats, ...APPRAISE_DEFAULTS.seats },
+  },
+  positiveIntegers: [
+    'ageDays',
+    'appraiseLimit',
+    'appraiserConcurrency',
+    'maxReviewRounds',
+    'maxAppraiseAttempts',
+  ],
   nonNegativeIntegers: ['sizeCallbackTimeoutMinutes'],
   help: [
     'Appraisal is shared across repositories; everything true of a repository lives in that file.',
@@ -134,56 +164,106 @@ assertConfirmCloses(CONFIG.confirmCloses, CONFIG_FILE ?? 'appraise-github-issues
 const LIMIT = positive('limit', CONFIG.appraiseLimit);
 const AGE_DAYS = positive('age-days', CONFIG.ageDays);
 
-const SEATS = (() => {
+/**
+ * Each seat: the flag when given, the configured spec otherwise, resolved against the roster. The
+ * confirmer is seated, and checked against the appraiser, only when closes are confirmed. No worker
+ * or reviewer is seated: this command never runs the pipeline.
+ */
+const SEATING = (() => {
   try {
-    return {
-      appraiser: parseSeat(opt('appraiser') ?? CONFIG.seats.appraiser, '--appraiser'),
-      confirmer: parseSeat(opt('confirmer') ?? CONFIG.seats.confirmer, '--confirmer'),
-      callback: parseSeat(opt('callback-seat') ?? CONFIG.seats.callback, '--callback-seat'),
-    };
+    const confirmed = !(NO_CONFIRM || CONFIG.confirmCloses === false);
+    const { seats, picks } = resolveSeats(
+      [
+        {
+          role: 'appraiser',
+          spec: opt('appraiser') ?? CONFIG.seats.appraiser,
+          source: '--appraiser',
+        },
+        {
+          role: 'callback',
+          spec: opt('callback-seat') ?? CONFIG.seats.callback,
+          source: '--callback-seat',
+        },
+        ...(confirmed
+          ? [
+              {
+                role: 'confirmer',
+                spec: opt('confirmer') ?? CONFIG.seats.confirmer,
+                source: '--confirmer',
+                checks: ['appraiser'],
+              },
+            ]
+          : []),
+      ],
+      parseRoster(CONFIG.roster, 'roster'),
+    );
+    return { picks, seats: seats as Record<'appraiser' | 'callback', Seat> & { confirmer?: Seat } };
   } catch (error) {
     console.error((error as Error).message);
     process.exit(1);
   }
 })();
+const SEATS = SEATING.seats;
 
 const ctx = createContext({
   project: CONFIG.project,
-  knobs: { autoMerge: 'never', maxReviewRounds: 1, checksTimeoutMinutes: CONFIG.checksTimeoutMinutes, agentTimeoutMinutes: CONFIG.agentTimeoutMinutes, smokeTimeoutMinutes: CONFIG.smokeTimeoutMinutes, pointScale: CONFIG.pointScale },
-  seats: {
-    worker: parseSeat(CONFIG.seats.worker, 'seats.worker'),
-    reviewer: parseSeat(CONFIG.seats.reviewer, 'seats.reviewer'),
+  knobs: {
+    autoMerge: 'never',
+    maxReviewRounds: 1,
+    checksTimeoutMinutes: CONFIG.checksTimeoutMinutes,
+    agentTimeoutMinutes: CONFIG.agentTimeoutMinutes,
+    smokeTimeoutMinutes: CONFIG.smokeTimeoutMinutes,
+    pointScale: CONFIG.pointScale,
   },
+  seats: {},
   repoRoot: REPO_ROOT,
   invokeRoot: INVOKE_ROOT,
   promptsDirs: [PROMPTS],
   dryRun: DRY_RUN,
 });
 
-const CALLBACKS_DIR = opt('callbacks') ? resolve(opt('callbacks') as string) : resolveCallbacksDir(ctx, CONFIG.callbacksDir);
+const CALLBACKS_DIR = opt('callbacks')
+  ? resolve(opt('callbacks') as string)
+  : resolveCallbacksDir(ctx, CONFIG.callbacksDir);
 
 teeConsole(join(ctx.runDir, 'appraise.log'));
 step(`${ctx.project.name} appraise-github-issues`);
 log(`run pid ${process.pid} started ${new Date().toISOString()}`);
-log(`base ${ctx.project.baseBranch} | ${ALL_AGES ? 'all ages' : `last ${AGE_DAYS} days`} | ${INCLUDE_SIZED ? 'sized and unsized' : 'unsized only'} | config ${CONFIG_FILE}`);
-log(`appraiser ${seatLabel(SEATS.appraiser)} | confirmer ${seatLabel(SEATS.confirmer)} | closes ${NO_CONFIRM || CONFIG.confirmCloses === false ? 'on the appraiser alone' : 'confirmed by the second engine'}`);
-log(`size callbacks: ${CALLBACKS_DIR}${dirExists(CALLBACKS_DIR) ? '' : ' (absent; none will run)'} | callback seat ${seatLabel(SEATS.callback)}`);
-// Refused before any issue is read: every appraisal would otherwise throw on its own.
-if (!(NO_CONFIRM || CONFIG.confirmCloses === false) && SEATS.appraiser.engine === SEATS.confirmer.engine) {
-  console.error(`appraiser and confirmer must be different engines; both are ${SEATS.appraiser.engine}. Pick another --confirmer, or pass --no-confirm.`);
-  process.exit(2);
-}
-if (DRY_RUN) log('DRY RUN: selection only; no lock, no agent, no GitHub mutation; only this log is written');
+log(
+  `base ${ctx.project.baseBranch} | ${ALL_AGES ? 'all ages' : `last ${AGE_DAYS} days`} | ${INCLUDE_SIZED ? 'sized and unsized' : 'unsized only'} | config ${CONFIG_FILE}`,
+);
+log(`seats: ${SEATING.picks.join(' | ')}`);
+log(
+  `closes ${NO_CONFIRM || CONFIG.confirmCloses === false ? 'on the appraiser alone' : "confirmed by another maker's model"}`,
+);
+log(
+  `size callbacks: ${CALLBACKS_DIR}${dirExists(CALLBACKS_DIR) ? '' : ' (absent; none will run)'} | callback seat ${seatLabel(SEATS.callback)}`,
+);
+if (DRY_RUN)
+  log('DRY RUN: selection only; no lock, no agent, no GitHub mutation; only this log is written');
 
 /** A dry run stops at selection: it prints what a real run would appraise and touches nothing else. */
 if (DRY_RUN) {
   const selected = ISSUE_NUMBER
-    ? [JSON.parse(sh(ctx, ['gh', 'issue', 'view', String(ISSUE_NUMBER), '--json', ISSUE_LIST_FIELDS])) as Issue]
-    : selectForAppraisal(allOpenIssues(ctx), { ageDays: AGE_DAYS, skipLabels: CONFIG.skipLabels }, { allAges: ALL_AGES, includeSized: INCLUDE_SIZED }).slice(0, LIMIT);
+    ? [
+        JSON.parse(
+          sh(ctx, ['gh', 'issue', 'view', String(ISSUE_NUMBER), '--json', ISSUE_LIST_FIELDS]),
+        ) as Issue,
+      ]
+    : selectForAppraisal(
+        allOpenIssues(ctx),
+        { ageDays: AGE_DAYS, skipLabels: CONFIG.skipLabels },
+        { allAges: ALL_AGES, includeSized: INCLUDE_SIZED },
+      ).slice(0, LIMIT);
   const held = selected.filter((issue) => isHeld(issue.labels, CONFIG.skipLabels));
-  for (const issue of held) log(`#${issue.number} carries a hold label; a person holds it, so it would not be appraised`);
+  for (const issue of held)
+    log(`#${issue.number} carries a hold label; a person holds it, so it would not be appraised`);
   const would = selected.filter((issue) => !isHeld(issue.labels, CONFIG.skipLabels));
-  log(would.length === 0 ? 'would appraise nothing' : `would appraise ${would.map((i) => `#${i.number}`).join(', ')}`);
+  log(
+    would.length === 0
+      ? 'would appraise nothing'
+      : `would appraise ${would.map((i) => `#${i.number}`).join(', ')}`,
+  );
   step('done');
   process.exit(0);
 }
@@ -209,18 +289,26 @@ async function once(): Promise<void> {
   let issues: Issue[];
   if (ISSUE_NUMBER) {
     // Bypasses the window and the size filter, never the labels a person set to hold an issue.
-    const one: Issue = JSON.parse(sh(ctx, ['gh', 'issue', 'view', String(ISSUE_NUMBER), '--json', ISSUE_LIST_FIELDS]));
+    const one: Issue = JSON.parse(
+      sh(ctx, ['gh', 'issue', 'view', String(ISSUE_NUMBER), '--json', ISSUE_LIST_FIELDS]),
+    );
     enrichBlockers(ctx, [one]);
     if (isHeld(one.labels, CONFIG.skipLabels)) {
-      log(`#${one.number} carries a hold label; a person holds it, so it is not appraised. Remove the label to put it back in reach.`);
+      log(
+        `#${one.number} carries a hold label; a person holds it, so it is not appraised. Remove the label to put it back in reach.`,
+      );
       return;
     }
     issues = [one];
   } else {
-    issues = selectForAppraisal(allOpenIssues(ctx), { ageDays: AGE_DAYS, skipLabels: CONFIG.skipLabels }, {
-      allAges: ALL_AGES,
-      includeSized: INCLUDE_SIZED,
-    }).slice(0, LIMIT);
+    issues = selectForAppraisal(
+      allOpenIssues(ctx),
+      { ageDays: AGE_DAYS, skipLabels: CONFIG.skipLabels },
+      {
+        allAges: ALL_AGES,
+        includeSized: INCLUDE_SIZED,
+      },
+    ).slice(0, LIMIT);
   }
   if (issues.length === 0) {
     log('nothing to appraise; the population is fully sized');

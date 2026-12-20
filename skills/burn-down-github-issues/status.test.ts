@@ -13,7 +13,9 @@ it('keeps finishing on the board and pulse after go', () => {
     pulse();
     const lines = output.mock.calls.map((call) => String(call[0]));
     expect(lines.some((line) => line.includes('🎫 #107') && line.includes('finishing'))).toBe(true);
-    expect(lines.some((line) => line.includes('💓 pulse') && line.includes('finishing'))).toBe(true);
+    expect(lines.some((line) => line.includes('💓 pulse') && line.includes('finishing'))).toBe(
+      true,
+    );
     expect(lines.some((line) => line.includes('active'))).toBe(false);
   } finally {
     output.mockRestore();

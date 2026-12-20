@@ -16,7 +16,12 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { invokeRootFrom, loadProjectConfig, PIPELINE_DEFAULTS, repoRootFrom } from '../fix-github-issue/lib/config.ts';
+import {
+  invokeRootFrom,
+  loadProjectConfig,
+  PIPELINE_DEFAULTS,
+  repoRootFrom,
+} from '../fix-github-issue/lib/config.ts';
 import type { Board } from './board.ts';
 import { type LaneColor, phaseOptions, statusOptions } from './lib/lanes.ts';
 
@@ -44,12 +49,18 @@ type Option = { id: string; name: string; color: LaneColor; description: string 
 type Field = { id: string; name: string; options: Option[] };
 
 function graphql(query: string): unknown {
-  const proc = Bun.spawnSync(['gh', 'api', 'graphql', '-f', `query=${query}`], { stderr: 'pipe', stdout: 'pipe' });
+  const proc = Bun.spawnSync(['gh', 'api', 'graphql', '-f', `query=${query}`], {
+    stderr: 'pipe',
+    stdout: 'pipe',
+  });
   if (proc.exitCode !== 0) {
     console.error(proc.stderr.toString().trim() || proc.stdout.toString().trim());
     process.exit(1);
   }
-  const parsed = JSON.parse(proc.stdout.toString()) as { data: unknown; errors?: Array<{ message: string }> };
+  const parsed = JSON.parse(proc.stdout.toString()) as {
+    data: unknown;
+    errors?: Array<{ message: string }>;
+  };
   if (parsed.errors?.length) {
     console.error(parsed.errors.map((e) => e.message).join('\n'));
     process.exit(1);
@@ -61,27 +72,44 @@ function readFields(): Field[] {
   const data = graphql(
     `{ node(id:"${board.id}") { ... on ProjectV2 { fields(first:50) { nodes { ... on ProjectV2SingleSelectField { id name options { id name color description } } } } } } }`,
   ) as { node: { fields: { nodes: Array<Partial<Field>> } } };
-  return data.node.fields.nodes.filter((f): f is Field => typeof f.id === 'string' && Array.isArray(f.options));
+  return data.node.fields.nodes.filter(
+    (f): f is Field => typeof f.id === 'string' && Array.isArray(f.options),
+  );
 }
 
 /** GraphQL input literal for an option list; names and descriptions are JSON-quoted, colors are enums. */
-function optionsLiteral(options: Array<{ name: string; color: LaneColor; description: string }>): string {
+function optionsLiteral(
+  options: Array<{ name: string; color: LaneColor; description: string }>,
+): string {
   return `[${options.map((o) => `{name:${JSON.stringify(o.name)}, color:${o.color}, description:${JSON.stringify(o.description)}}`).join(', ')}]`;
 }
 
-function same(current: Option[], wanted: Array<{ name: string; color: LaneColor; description: string }>): boolean {
+function same(
+  current: Option[],
+  wanted: Array<{ name: string; color: LaneColor; description: string }>,
+): boolean {
   if (current.length !== wanted.length) return false;
-  return current.every((c, i) => c.name === wanted[i].name && c.color === wanted[i].color && c.description === wanted[i].description);
+  return current.every(
+    (c, i) =>
+      c.name === wanted[i].name &&
+      c.color === wanted[i].color &&
+      c.description === wanted[i].description,
+  );
 }
 
-function ensureField(name: string, wanted: Array<{ name: string; color: LaneColor; description: string }>): void {
+function ensureField(
+  name: string,
+  wanted: Array<{ name: string; color: LaneColor; description: string }>,
+): void {
   const before = readFields().find((f) => f.name === name);
   if (before && same(before.options, wanted)) {
     console.log(`  ${name}: ${wanted.length} options already in place`);
     return;
   }
   if (DRY_RUN) {
-    console.log(`  DRY RUN  ${before ? 'would rewrite' : 'would create'} ${name} with ${wanted.length} options:`);
+    console.log(
+      `  DRY RUN  ${before ? 'would rewrite' : 'would create'} ${name} with ${wanted.length} options:`,
+    );
     for (const o of wanted) console.log(`             ${o.name}`);
     return;
   }
@@ -97,10 +125,14 @@ function ensureField(name: string, wanted: Array<{ name: string; color: LaneColo
   // Verify by an independent read: the mutation's echo is not what is trusted.
   const after = readFields().find((f) => f.name === name);
   if (!after || !same(after.options, wanted)) {
-    console.error(`verification failed: ${name} does not read back as the ${wanted.length} wanted options`);
+    console.error(
+      `verification failed: ${name} does not read back as the ${wanted.length} wanted options`,
+    );
     process.exit(1);
   }
-  console.log(`  ${name}: ${before ? 'rewritten' : 'created'} and verified, ${wanted.length} options`);
+  console.log(
+    `  ${name}: ${before ? 'rewritten' : 'created'} and verified, ${wanted.length} options`,
+  );
 }
 
 console.log(`lanes on ${board.title} #${board.number} ${board.url}`);

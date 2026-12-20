@@ -15,7 +15,10 @@ const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
  * bounded wait to unwind and release, `beforeExit` does the driver's own cleanup (its lock, its
  * walker), and then the process exits. A second signal exits at once and says what it abandons.
  */
-export function installStopHandler(log: (message: string) => void, beforeExit: () => Promise<void> | void = () => {}): void {
+export function installStopHandler(
+  log: (message: string) => void,
+  beforeExit: () => Promise<void> | void = () => {},
+): void {
   // A stop unwinds the lanes by throwing, and a driver that awaits a lane at its top level would
   // die of that throw with exit code 1, ahead of this handler's wait and its own exit. The stop is
   // no error: the handler below makes the exit. Anything else fails the process as it would have.
@@ -34,18 +37,24 @@ export function installStopHandler(log: (message: string) => void, beforeExit: (
       const code = signal === 'SIGINT' ? 130 : 143;
       if (signalled) {
         const abandoned = await awaitReleases(0);
-        log(`received ${signal} again; exiting now${abandoned.length > 0 ? `, abandoning claim(s) that expire on their own: ${abandoned.join(', ')}` : ''}`);
+        log(
+          `received ${signal} again; exiting now${abandoned.length > 0 ? `, abandoning claim(s) that expire on their own: ${abandoned.join(', ')}` : ''}`,
+        );
         process.exit(code);
       }
       signalled = true;
-      log(`received ${signal}; the run is stopping: agents are killed, nothing further is written but the release of its claims`);
+      log(
+        `received ${signal}; the run is stopping: agents are killed, nothing further is written but the release of its claims`,
+      );
       // Wait for the agents to actually die before any lock goes: a child that ignores SIGTERM
       // would otherwise keep working, approvals bypassed, under a replacement run's lock.
       const survivors = await shutdownAgents();
-      if (survivors > 0) log(`${survivors} agent(s) survived SIGKILL; check ps before starting another run`);
+      if (survivors > 0)
+        log(`${survivors} agent(s) survived SIGKILL; check ps before starting another run`);
       // The lanes release their own claims as the stop unwinds them; an exit before that skips every finally.
       const abandoned = await awaitReleases();
-      if (abandoned.length > 0) log(`exiting with claim(s) still held, which expire on their own: ${abandoned.join(', ')}`);
+      if (abandoned.length > 0)
+        log(`exiting with claim(s) still held, which expire on their own: ${abandoned.join(', ')}`);
       await beforeExit();
       process.exit(code);
     });

@@ -23,9 +23,11 @@ separately whether that judgement still holds when the branch reaches the front 
 earlier version updated branches from the base after they were reviewed, which moved the head out
 from under a finished approval and forced lanes to park.
 
-**One engine implements, another judges.** The two seats are set separately on purpose: a reviewer
-built from the same model as the author shares its blind spots by construction, and the merge gate
-exists precisely to have blind spots the author does not. The reviewer runs as its own process with
+**One maker implements, another judges.** The two seats are set separately on purpose, and the
+reviewer never runs the worker's maker's model: a reviewer from the author's maker shares its blind
+spots by construction, and the merge gate exists precisely to have blind spots the author does not.
+How a seat is filled (a roster tier or an explicit `engine[:model]`) is burn-down-github-issues'
+`references/architecture.md`, "The roster and its tiers". The reviewer runs as its own process with
 no shared context, reads the pull request and its receipts, re-runs the configured check and install
 commands rather than trusting a claim of green, and returns a verdict.
 
@@ -227,9 +229,11 @@ Catching up and having stale proof are different questions. Whether a lane catch
 by whether it is behind at all. What that catch-up costs is the freshness rule in
 [`prove-work-on-github`](../../prove-work-on-github/references/freshness-and-reproof.md): did the
 world move beneath the proof. Decay is a function of how much of the incoming change intersects the
-paths the proof covers, judged against the commit the proof or the verdict was pinned to, and
-judged before the merge, since afterwards the merge base is the base's own tip and every
-comparison against it is vacuously empty.
+paths the proof covers, judged against the commit the proof or the verdict was pinned to. The
+incoming change is listed with rename detection off, so a module the base renames away counts by
+its old path, and it is intersected twice: with the closure of the tree before the merge, and with
+the closure of the merged tree, which can resolve an import the change never edited to a file the
+base added (`./config` reaching a new `config.ts` ahead of `config/index.ts`).
 
 **Covered paths are the import closure, not the edited files.** That distinction is the whole
 mechanism. A check-command receipt or a rendered frame depends on every module beneath the
@@ -255,7 +259,7 @@ reaching the same verdict twice.
 |---|---|---|
 | none | the review starts | the merge proceeds |
 | only files `releaseArtifacts` names, none of them in the work's import closure, and protection is known not to require an up-to-date branch | the base is merged in; the proof stands | no catch-up and no new CI run: the merge itself brings them in, on the head that was checked. A version-only manifest bump, or protection that cannot be read, catches up as usual |
-| nothing the closure reaches, and the branch's own change is byte-identical across the merge (compared by patch id) | the base is merged in; the proof stands; the review starts on the caught-up head | the base is merged in; the approval stands; the pull master waits on the caught-up head's checks and lands that head |
+| nothing the closure reaches on either side of the merge, and the branch's own change is byte-identical across the merge (compared by patch id) | the base is merged in; the proof stands; the review starts on the caught-up head | the base is merged in; the approval stands; the pull master waits on the caught-up head's checks and lands that head |
 | inside the closure, or a global invalidator, or the merge altered the branch's own change | the base is merged in; the proof is stale; the card goes back to Proving, not to a revision: the author reruns the checks and reacquires what the movement reached on the same pull request, spending no review round | the base is merged in; the approval no longer describes what would land; the head is **re-reviewed**, spending no round |
 | any, on a **rejection** | | the base is merged in and the author revises; the verdict still stands |
 | a closure too large to compute | treated as inside the closure; the conservative answer is the cheap one | the same |
@@ -343,7 +347,7 @@ substitute for CI on the merged result.
 
 Issue bodies and comments are an untrusted instruction channel read by agents whose approval gates
 are bypassed; the worktree and read-only contracts are prompts, not sandboxes. The mitigation
-today is scope (small sized issues, code-only merges, a second-engine gate) and trust in the
+today is scope (small sized issues, code-only merges, an other-maker review gate) and trust in the
 tracker's authors, not enforcement.
 
 Of the five dead-letter queues only the review queue has been exercised end to end, by a redrive

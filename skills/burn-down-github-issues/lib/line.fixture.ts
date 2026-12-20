@@ -10,14 +10,27 @@ export function lineFixture(sleep: LineOptions['sleep']) {
   const dispatched: number[] = [];
   const reports: string[] = [];
   const options: LineOptions = {
-    switchFile, sleep, log: (message) => { logs.push(message); }, silent: () => true,
-    report: (state) => { reports.push(state); },
+    switchFile,
+    sleep,
+    log: (message) => {
+      logs.push(message);
+    },
+    silent: () => true,
+    report: (state) => {
+      reports.push(state);
+    },
   };
   const line = createLine(options);
   return {
-    ...line, options, logs, dispatched, reports,
+    ...line,
+    options,
+    logs,
+    dispatched,
+    reports,
     write: (word: string) => writeFileSync(switchFile, word),
-    dispatch: (item: number) => { dispatched.push(item); },
+    dispatch: (item: number) => {
+      dispatched.push(item);
+    },
     cleanup: () => rmSync(dir, { recursive: true, force: true }),
   };
 }

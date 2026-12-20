@@ -1,18 +1,25 @@
-import { describe, expect, it } from 'bun:test';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { afterEach, describe, expect, it } from 'bun:test';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { followBase } from './follow-base.ts';
 
 function git(cwd: string, ...args: string[]): string {
   const run = Bun.spawnSync(['git', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
-  if (run.exitCode !== 0) throw new Error(`git ${args.join(' ')} in ${cwd}: ${run.stderr.toString()}`);
+  if (run.exitCode !== 0)
+    throw new Error(`git ${args.join(' ')} in ${cwd}: ${run.stderr.toString()}`);
   return run.stdout.toString().trim();
 }
+
+const roots: string[] = [];
+afterEach(() => {
+  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+});
 
 /** A bare remote, a main checkout on `development`, and a second clone that pushes a merge past it. */
 function repository() {
   const root = mkdtempSync(join(tmpdir(), 'follow-base-'));
+  roots.push(root);
   const remote = join(root, 'remote.git');
   const main = join(root, 'main');
   const other = join(root, 'other');
@@ -44,7 +51,12 @@ function deps(main: string, overrides: Partial<Parameters<typeof followBase>[0]>
     lines,
     deps: {
       repoRoot: main,
-      project: { remote: 'origin', baseBranch: 'development', alwaysInvalidates: ['package.json'], followBase: true },
+      project: {
+        remote: 'origin',
+        baseBranch: 'development',
+        alwaysInvalidates: ['package.json'],
+        followBase: true,
+      },
       dryRun: false,
       log: (m: string) => lines.push(m),
       ...overrides,
@@ -93,7 +105,10 @@ describe('the main checkout follows the base', () => {
     writeFileSync(join(main, 'a.txt'), 'edited\n');
     const before = git(main, 'rev-parse', 'HEAD');
     const outcome = followBase(deps(main).deps, ['c.txt']);
-    expect(outcome).toMatchObject({ followed: false, why: 'it has uncommitted changes to tracked files' });
+    expect(outcome).toMatchObject({
+      followed: false,
+      why: 'it has uncommitted changes to tracked files',
+    });
     expect(git(main, 'rev-parse', 'HEAD')).toBe(before);
   });
 
@@ -114,8 +129,13 @@ describe('the main checkout follows the base', () => {
     const { main, other } = repository();
     landUpstream(other);
     const before = git(main, 'rev-parse', 'HEAD');
-    const off = deps(main, { project: { remote: 'origin', baseBranch: 'development', alwaysInvalidates: [] } });
-    expect(followBase(off.deps, [])).toMatchObject({ followed: false, why: 'project.followBase is not set' });
+    const off = deps(main, {
+      project: { remote: 'origin', baseBranch: 'development', alwaysInvalidates: [] },
+    });
+    expect(followBase(off.deps, [])).toMatchObject({
+      followed: false,
+      why: 'project.followBase is not set',
+    });
     const dry = deps(main, { dryRun: true });
     expect(followBase(dry.deps, [])).toMatchObject({ followed: false, why: 'dry run' });
     expect(dry.lines[0]).toContain('DRY RUN');

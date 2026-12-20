@@ -34,12 +34,15 @@ export default {
   ageDays: 30,                 // only issues opened this recently, unless --all; --age-days <n> overrides it for one run
   appraiseLimit: 12,           // per run, unless --limit
   appraiserConcurrency: 3,
-  confirmCloses: true,         // a second engine must agree before an issue closes
+  confirmCloses: true,         // another maker's model must agree before an issue closes
   maxAppraiseAttempts: 3,      // failed appraisals an issue absorbs before loop/dlq: appraisal
   sizeCallbackTimeoutMinutes: 0, // how long a size callback may run; 0 means no timer
   skipLabels: ['needs-decision', 'needs-human', 'loop/skip', 'loop/parked'],
   callbacksDir: '<worktreeRoot>/appraisal-callbacks', // where on-size-<N> callbacks live; see references/callbacks.md
-  seats: { appraiser: 'codex:gpt-5.6-sol', confirmer: 'claude:claude-opus-5', callback: 'codex:gpt-5.6-sol' },
+  // Each seat is 'tier:<name>' from the roster or an explicit 'engine[:model]'; the default roster is
+  // each CLI on its own default model. See burn-down-github-issues' references/architecture.md.
+  roster: [{ seat: 'codex', tier: 'default' }, { seat: 'claude', tier: 'default' }, { seat: 'agy', tier: 'default' }],
+  seats: { appraiser: 'tier:default', confirmer: 'tier:default', callback: 'tier:default' },
 };
 ```
 

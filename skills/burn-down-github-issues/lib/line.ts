@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { isStopping, RunStopping } from '../../fix-github-issue/lib/shell.ts';
-import { elapsed, lineState, setLine, stamp, type LineState } from '../status.ts';
+import { elapsed, type LineState, lineState, setLine, stamp } from '../status.ts';
 
 export type LineWord = 'go' | 'pause' | 'finish';
 export type LineOptions = {
@@ -51,10 +51,14 @@ export function createLine(options: LineOptions) {
       }
       if (!finishing) report('paused', sw.reason);
       if (!announced) {
-        options.log(`line is ${finishing ? 'finishing' : 'paused'} (${sw.reason || 'no reason given'}); holding ${where} until ${options.switchFile} says go`);
+        options.log(
+          `line is ${finishing ? 'finishing' : 'paused'} (${sw.reason || 'no reason given'}); holding ${where} until ${options.switchFile} says go`,
+        );
         announced = true;
       } else if (!options.silent?.()) {
-        console.log(`${finishing ? '🏁 finishing' : '⏸️ paused'} ${elapsed(lineState().since)}  holding ${where}  ⏱ ${stamp()}`);
+        console.log(
+          `${finishing ? '🏁 finishing' : '⏸️ paused'} ${elapsed(lineState().since)}  holding ${where}  ⏱ ${stamp()}`,
+        );
       }
       await options.sleep(30 * 1000);
     }
