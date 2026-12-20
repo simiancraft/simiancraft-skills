@@ -1,0 +1,67 @@
+commit under proof: b0919129df900257943a403e602cc7e5724f6b59
+unmutated: 8 pass, 0 fail
+
+KILLED   M01 the coder's proof-only is not routed to the prover  [skills/fix-github-issue/lib/pipeline.ts]
+  4 pass, 4 fail
+  failed: skips coding, proves, and closes the issue with the proof once another maker confirms it [60.96ms]
+  failed: holds for a person, with both opinions, a proof another maker does not accept [53.69ms]
+  failed: holds for a person, with the reason, a verification the prover cannot run [52.24ms]
+  failed: holds for a person a verification that ran and failed: there is no coder to send it back to [51.08ms]
+
+KILLED   M02 `proved` is not settled as a close  [skills/fix-github-issue/lib/pipeline.ts]
+  6 pass, 2 fail
+  failed: skips coding, proves, and closes the issue with the proof once another maker confirms it [77.50ms]
+  failed: holds for a person, with both opinions, a proof another maker does not accept [67.49ms]
+
+KILLED   M03 `unprovable` is passed through instead of held as needs-human  [skills/fix-github-issue/lib/pipeline.ts]
+  7 pass, 1 fail
+  failed: holds for a person a verification that ran and failed: there is no coder to send it back to [63.37ms]
+
+KILLED   M04 the proof is confirmed with the spike-answer prompt  [skills/fix-github-issue/lib/pipeline.ts]
+  7 pass, 1 fail
+  failed: renders the proof confirmer's prompt with the proof and no placeholder left [10.86ms]
+
+KILLED   M05 the prover's proof is dropped before the close  [skills/fix-github-issue/lib/pipeline.ts]
+  7 pass, 1 fail
+  failed: skips coding, proves, and closes the issue with the proof once another maker confirms it [89.29ms]
+
+KILLED   M06 the card is not moved to Proving  [skills/fix-github-issue/lib/pipeline.ts]
+  6 pass, 2 fail
+  failed: skips coding, proves, and closes the issue with the proof once another maker confirms it [88.20ms]
+  failed: holds for a person, with the reason, a verification the prover cannot run [68.79ms]
+
+KILLED   M07 the prover's hold loses its reason  [skills/fix-github-issue/lib/pipeline.ts]
+  7 pass, 1 fail
+  failed: holds for a person, with the reason, a verification the prover cannot run [68.10ms]
+
+KILLED   M08 proof-only is believed on a brief that continues a branch  [skills/code-github-issue/lib/code.ts]
+  7 pass, 1 fail
+  failed: believes the mark only from a first attempt that says what must be shown [62.86ms]
+
+KILLED   M09 proof-only is believed without a hand-off  [skills/code-github-issue/lib/code.ts]
+  7 pass, 1 fail
+  failed: believes the mark only from a first attempt that says what must be shown [27.79ms]
+
+KILLED   M10 `proved` is believed without the proof to post  [skills/prove-github-issue/lib/prove.ts]
+  7 pass, 1 fail
+  failed: gives the prover its own prompt, and believes proved only when it carries the proof to post [28.04ms]
+
+KILLED   M11 a pull request and branch the prover names are kept  [skills/prove-github-issue/lib/prove.ts]
+  7 pass, 1 fail
+  failed: gives the prover its own prompt, and believes proved only when it carries the proof to post [14.27ms]
+
+KILLED   M12 the proof-only brief gets the ordinary prover prompt and checks  [skills/prove-github-issue/lib/prove.ts]
+  5 pass, 3 fail
+  failed: skips coding, proves, and closes the issue with the proof once another maker confirms it [75.97ms]
+  failed: holds for a person, with both opinions, a proof another maker does not accept [64.48ms]
+  failed: gives the prover its own prompt, and believes proved only when it carries the proof to post [16.38ms]
+
+KILLED   M13 the machine has no PROOF_ONLY event on Coding  [skills/burn-down-github-issues/lib/machine.ts]
+  7 pass, 1 fail
+  failed: a proof-only issue skips the push: Coding hands it to Proving, and its proof is a close to confirm [0.49ms]
+
+KILLED   M14 PROOF_ONLY announces a coded push  [skills/burn-down-github-issues/lib/machine.ts]
+  7 pass, 1 fail
+  failed: a proof-only issue skips the push: Coding hands it to Proving, and its proof is a close to confirm [0.53ms]
+
+14 of 14 mutants killed; 0 survived

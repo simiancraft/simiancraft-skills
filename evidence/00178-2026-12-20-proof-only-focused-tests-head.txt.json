@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "behavior",
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/code-github-issue/lib/code.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/burn-down-github-issues/lib/machine.ts",
+    "skills/fix-github-issue/prompts/confirm-proof.md",
+    "skills/prove-github-issue/prompts/prove-only.md",
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/burn-down-github-issues/lib/scenarios.test.ts"
+  ],
+  "capture_commit": "b0919129df900257943a403e602cc7e5724f6b59",
+  "capture_method": "clean checkout of the capture commit, bun 1.4.4, bun install --frozen-lockfile, then: env -u CLAUDECODE bun test skills/fix-github-issue/lib/work-lanes.test.ts -t \"proof-only issue\"; env -u CLAUDECODE bun test skills/burn-down-github-issues/lib/scenarios.test.ts -t \"proof-only\"",
+  "content_hash": "sha256:838c9491ce53cdf0941fda9461f925a1f1be7da254fd2555c6ff8bd9f517c406"
+}

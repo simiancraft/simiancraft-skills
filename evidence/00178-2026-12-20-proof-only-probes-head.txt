@@ -1,0 +1,34 @@
+$ git rev-parse HEAD
+b0919129df900257943a403e602cc7e5724f6b59
+$ git status --porcelain
+ M skills/fix-github-issue/lib/work-lanes.test.ts
+?? node_modules
+$ git apply --check <probes patch is the diff above; applied here>
+$ git diff --stat
+ skills/fix-github-issue/lib/work-lanes.test.ts | 148 +++++++++++++++++++++++++
+ 1 file changed, 148 insertions(+)
+
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "probe: proof-only"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+P1 first attempt: {"outcome":{"outcome":"failed","reason":"the pass crashed midway"},"lanes":["D1","D2","B1"],"labels":["loop/coded-by: fixture","loop/attempts: 1"],"state":"OPEN","coder":1,"prover":1}
+P1 second attempt: {"outcome":{"outcome":"closed","reason":"the live pass held"},"lanes":["D1","D2","A3","T2"],"state":"CLOSED","coder":1,"prover":1}
+(pass) probe: proof-only paths the suite does not drive > P1 a prover that fails after the mark costs one attempt, and the next attempt asks the coder again before the prover [167.42ms]
+P2: {"outcome":{"outcome":"failed","reason":"no verdict from the prover; log ends: 2026-12-20T10:02:39.464Z prover on #602 via fixture:<scratch>/probe-602-a.json | fixture prover: <scratch>/probe-602-a.prover.json -> loop-proof.json | exit code: 0"},"lanes":["D1","D2","B1"],"labels":["loop/coded-by: fixture","loop/attempts: 1"],"state":"OPEN"}
+(pass) probe: proof-only paths the suite does not drive > P2 a prover answer the driver cannot read is a failed attempt, and nothing is closed [65.89ms]
+P3: {"outcome":{"outcome":"handed-off","reason":"Does a pass on a shared drive count as a pass for row A28?"},"lanes":["D1","D2","H1"],"labels":["loop/coded-by: fixture","needs-decision"],"state":"OPEN"}
+(pass) probe: proof-only paths the suite does not drive > P3 a prover needs-decision passes through as a hold with its question [66.00ms]
+P4: {"outcome":{"outcome":"failed","reason":"no usable confirmation of the close"},"lanes":["D1","D2","A3","B1"],"labels":["loop/coded-by: fixture","loop/attempts: 1"],"state":"OPEN"}
+(pass) probe: proof-only paths the suite does not drive > P4 a confirmation the driver cannot read closes nothing and costs one attempt [77.26ms]
+P5: {"outcome":{"outcome":"closed","reason":"the live pass held"},"lanes":["D1","D2","A3","T2"],"state":"CLOSED","base":"9e5fcc05553b0f53a13ffd1ad863813648ef8d0c","proverToldDetachedAt":"800903a7aa1dde043ec75a5bb3cd82ff2b5c64b0","toldIsBase":false,"remoteBranches":"800903a7aa1dde043ec75a5bb3cd82ff2b5c64b0\trefs/heads/fix/stray-605","laneStillThere":false,"said":["#605  pushed fix/stray-605: this lane held commits that were on no remote, and the lane is about to go"]}
+(pass) probe: proof-only paths the suite does not drive > P5 a coder that commits and then says proof-only is believed: the prover is told that commit is the base, the issue closes, and the commit is published [96.07ms]
+P6: {"outcome":{"outcome":"closed","reason":"the live pass held"},"lanes":["D1","D2","A3","T2"],"state":"OPEN","rehearsed":["mark #606 loop/coded-by: fixture","comment on #606","close #606"],"proverHead":""}
+(pass) probe: proof-only paths the suite does not drive > P6 a dry run with fixture seats rehearses the close and writes nothing [43.74ms]
+
+ 6 pass
+ 139 filtered out
+ 0 fail
+ 37 expect() calls
+Ran 6 tests across 1 file. [553.00ms]
+exit code: 0

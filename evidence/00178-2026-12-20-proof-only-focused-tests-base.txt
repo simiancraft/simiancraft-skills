@@ -1,0 +1,159 @@
+# The head's two test files, run against the library as it stands on the base of the change.
+$ git rev-parse HEAD   # the base: git merge-base origin/main b0919129df900257943a403e602cc7e5724f6b59
+8ba59d0b990626c7241b5a70a7ad7b04650a4893
+$ git checkout b0919129df900257943a403e602cc7e5724f6b59 -- skills/fix-github-issue/lib/work-lanes.test.ts skills/burn-down-github-issues/lib/scenarios.test.ts
+$ git status --porcelain --untracked-files=no
+M  skills/burn-down-github-issues/lib/scenarios.test.ts
+M  skills/fix-github-issue/lib/work-lanes.test.ts
+
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "proof-only issue"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+2813 |     const { outcome, io, lanes, pullWrites, said } = await fix(
+2814 |       501,
+2815 |       { issue: 501, verdict: 'proved', reason: 'the live pass held', closeComment: PROOF },
+2816 |       true,
+2817 |     );
+2818 |     expect(outcome).toEqual({ outcome: 'closed', reason: 'the live pass held' });
+                           ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "outcome": "closed",
+-   "reason": "the live pass held",
++   "outcome": "failed",
++   "reason": "coder verdict 'proof-only' is not one the driver knows; log ends: 2026-12-20T10:03:29.563Z coder on #501 via fixture:<scratch>/proof-only-501.json | fixture coder: <scratch>/proof-only-501.coder.json -> loop-code.json | exit code: 0",
+  }
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2818:21)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > skips coding, proves, and closes the issue with the proof once another maker confirms it [65.46ms]
+2836 |     const { outcome, io } = await fix(
+2837 |       502,
+2838 |       { issue: 502, verdict: 'proved', reason: 'the live pass held', closeComment: PROOF },
+2839 |       false,
+2840 |     );
+2841 |     expect(outcome.outcome).toBe('handed-off');
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: "handed-off"
+Received: "failed"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2841:29)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person, with both opinions, a proof another maker does not accept [56.04ms]
+2857 |     const { outcome, io, lanes } = await fix(
+2858 |       503,
+2859 |       { issue: 503, verdict: 'needs-human', reason },
+2860 |       true,
+2861 |     );
+2862 |     expect(outcome).toEqual({ outcome: 'handed-off', reason });
+                           ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "outcome": "handed-off",
+-   "reason": "no account the conventions name for live passes has credentials on this machine",
++   "outcome": "failed",
++   "reason": "coder verdict 'proof-only' is not one the driver knows; log ends: 2026-12-20T10:03:29.678Z coder on #503 via fixture:<scratch>/proof-only-503.json | fixture coder: <scratch>/proof-only-503.coder.json -> loop-code.json | exit code: 0",
+  }
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2862:21)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person, with the reason, a verification the prover cannot run [54.48ms]
+2876 |         reason: 'the pass failed',
+2877 |         brief: 'replace_image returned 400 on the object insert_inline_image created',
+2878 |       },
+2879 |       true,
+2880 |     );
+2881 |     expect(outcome.outcome).toBe('handed-off');
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: "handed-off"
+Received: "failed"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2881:29)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person a verification that ran and failed: there is no coder to send it back to [54.76ms]
+2905 |       issue(510),
+2906 |       lane(510),
+2907 |       2,
+2908 |       { kind: 'first' },
+2909 |     );
+2910 |     expect(first).toMatchObject({ verdict: 'proof-only', handoff: 'run the live pass' });
+                         ^
+error: expect(received).toMatchObject(expected)
+
+  {
+-   "handoff": "run the live pass",
+-   "verdict": "proof-only",
++   "issue": 510,
++   "reason": "coder verdict 'proof-only' is not one the driver knows; log ends: 2026-12-20T10:03:29.776Z coder on #510 via fixture:<scratch>/mark-510.json | fixture coder: <scratch>/mark-510.json -> loop-code.json | exit code: 0",
++   "verdict": "failed",
+  }
+
+- Expected  - 2
++ Received  + 3
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2910:19)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > believes the mark only from a first attempt that says what must be shown [14.16ms]
+233 |     PORT_SPAN: String(ctx.project.portSpan),
+234 |     ...vars,
+235 |   };
+236 |   // Inserted values are data. A value carrying `{{...}}` (an issue title, say) must not be
+237 |   // re-expanded by a later placeholder pass, so the braces are broken apart on the way in.
+238 |   const inert = (value: string) => value.replaceAll('{{', '{ {').replaceAll('}}', '} }');
+                                         ^
+TypeError: undefined is not an object (evaluating 'value.replaceAll')
+      at inert (<checkout>/skills/fix-github-issue/lib/agent.ts:238:36)
+      at renderTemplate (<checkout>/skills/fix-github-issue/lib/agent.ts:240:42)
+      at runProve (<checkout>/skills/prove-github-issue/lib/prove.ts:109:18)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2954:28)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > gives the prover its own prompt, and believes proved only when it carries the proof to post [4.62ms]
+204 |  * prompt gets the project vocabulary, so a prompt never names a repository directly and porting the
+205 |  * pipeline does not mean rewriting prose in three files.
+206 |  */
+207 | export function renderPrompt(ctx: Context, file: string, vars: Record<string, string>): string {
+208 |   const found = ctx.promptsDirs.map((dir) => join(dir, file)).find((path) => existsSync(path));
+209 |   if (!found) throw new Error(`no prompt ${file} in ${ctx.promptsDirs.join(', ')}`);
+                              ^
+error: no prompt confirm-close.md in <checkout>/skills/fix-github-issue/prompts
+      at renderPrompt (<checkout>/skills/fix-github-issue/lib/agent.ts:209:25)
+      at confirmClose (<checkout>/skills/appraise-github-issues/lib/appraise.ts:393:18)
+      at confirmWorkerClose (<checkout>/skills/fix-github-issue/lib/pipeline.ts:652:12)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2996:31)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > renders the proof confirmer's prompt with the proof and no placeholder left [0.47ms]
+
+ 0 pass
+ 132 filtered out
+ 7 fail
+ 5 expect() calls
+Ran 7 tests across 1 file. [284.00ms]
+exit code: 1
+
+$ bun test skills/burn-down-github-issues/lib/scenarios.test.ts -t "proof-only"
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/scenarios.test.ts:
+155 |   send(event: string, facts: Facts = new Set()): this {
+156 |     const result = fire(this.state, event, facts);
+157 |     if (!result)
+158 |       throw new Leak(
+159 |         `${this.name} in ${laneKey(this.state)} dropped ${event}: no transition is enabled`,
+160 |       );
+            ^
+error: B in D1 dropped PROOF_ONLY: no transition is enabled
+      at send (<checkout>/skills/burn-down-github-issues/lib/simulate.ts:160:7)
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/scenarios.test.ts:328:37)
+(fail) each Work lane is its own seat > a proof-only issue skips the push: Coding hands it to Proving, and its proof is a close to confirm [0.51ms]
+
+ 0 pass
+ 22 filtered out
+ 1 fail
+Ran 1 test across 1 file. [5.00ms]
+exit code: 1

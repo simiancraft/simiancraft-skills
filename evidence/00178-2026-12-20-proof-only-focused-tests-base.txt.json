@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "behavior",
+    "tests",
+    "before"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/code-github-issue/lib/code.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/burn-down-github-issues/lib/machine.ts",
+    "skills/fix-github-issue/prompts/confirm-proof.md",
+    "skills/prove-github-issue/prompts/prove-only.md",
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/burn-down-github-issues/lib/scenarios.test.ts"
+  ],
+  "capture_commit": "8ba59d0b990626c7241b5a70a7ad7b04650a4893",
+  "capture_method": "checkout of the capture commit (git merge-base origin/main b0919129df900257943a403e602cc7e5724f6b59), then git checkout b0919129df900257943a403e602cc7e5724f6b59 -- skills/fix-github-issue/lib/work-lanes.test.ts skills/burn-down-github-issues/lib/scenarios.test.ts, then: env -u CLAUDECODE bun test skills/fix-github-issue/lib/work-lanes.test.ts -t \"proof-only issue\"; env -u CLAUDECODE bun test skills/burn-down-github-issues/lib/scenarios.test.ts -t \"proof-only\"; (skip) lines and scratch paths filtered",
+  "content_hash": "sha256:cf885064177980a9875855373e3cb31fec7c26546ffd30fa9e010cc4b8405506"
+}

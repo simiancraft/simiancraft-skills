@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/code-github-issue/lib/code.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/burn-down-github-issues/lib/machine.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/burn-down-github-issues/lib/scenarios.test.ts"
+  ],
+  "capture_commit": "b0919129df900257943a403e602cc7e5724f6b59",
+  "capture_method": "hand-written; run from the root of a clean checkout of the capture commit: python3 -I <file>",
+  "content_hash": "sha256:7af9338c5bb43a05151bfef04eb48546a91f4f2405d460e74decdf5c24264f50"
+}

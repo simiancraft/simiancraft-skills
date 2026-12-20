@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "behavior",
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/code-github-issue/lib/code.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/burn-down-github-issues/lib/machine.ts",
+    "skills/fix-github-issue/prompts/confirm-proof.md",
+    "skills/prove-github-issue/prompts/prove-only.md",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "b0919129df900257943a403e602cc7e5724f6b59",
+  "capture_method": "checkout of the capture commit with evidence/00178-2026-12-20-proof-only-probes.patch applied, then: env -u CLAUDECODE bun test skills/fix-github-issue/lib/work-lanes.test.ts -t \"probe: proof-only\"; (skip) lines and scratch paths filtered",
+  "content_hash": "sha256:f4b6a1a01e1b046cc74071cd7cfaf3cbcda9fceb3c5f4fc0f3a6763df9dffb71"
+}

@@ -1,0 +1,37 @@
+$ git rev-parse HEAD
+b0919129df900257943a403e602cc7e5724f6b59
+$ git status --porcelain (tracked changes)
+$ bun --version
+1.4.4
+
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "proof-only issue"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > skips coding, proves, and closes the issue with the proof once another maker confirms it [96.20ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person, with both opinions, a proof another maker does not accept [83.68ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person, with the reason, a verification the prover cannot run [69.11ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person a verification that ran and failed: there is no coder to send it back to [70.09ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > believes the mark only from a first attempt that says what must be shown [61.01ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > gives the prover its own prompt, and believes proved only when it carries the proof to post [27.65ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > renders the proof confirmer's prompt with the proof and no placeholder left [13.83ms]
+
+ 7 pass
+ 132 filtered out
+ 0 fail
+ 46 expect() calls
+Ran 7 tests across 1 file. [454.00ms]
+exit code: 0
+
+$ bun test skills/burn-down-github-issues/lib/scenarios.test.ts -t "proof-only"
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/scenarios.test.ts:
+(pass) each Work lane is its own seat > a proof-only issue skips the push: Coding hands it to Proving, and its proof is a close to confirm [0.41ms]
+
+ 1 pass
+ 22 filtered out
+ 0 fail
+ 5 expect() calls
+Ran 1 test across 1 file. [4.00ms]
+exit code: 0

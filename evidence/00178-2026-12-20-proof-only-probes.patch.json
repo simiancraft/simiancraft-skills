@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "behavior",
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/code-github-issue/lib/code.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/burn-down-github-issues/lib/machine.ts",
+    "skills/fix-github-issue/prompts/confirm-proof.md",
+    "skills/prove-github-issue/prompts/prove-only.md",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "b0919129df900257943a403e602cc7e5724f6b59",
+  "capture_method": "hand-written; git diff of skills/fix-github-issue/lib/work-lanes.test.ts in a checkout of the capture commit; apply with git apply",
+  "content_hash": "sha256:bda7a85e6f6c626ef05982deb4656646690b1f52d5b0eab88ec7da12361af6b7"
+}
