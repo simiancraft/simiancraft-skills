@@ -1,0 +1,141 @@
+# Cleanup-path probe: a person locks a lane while a redrive settles a leftover lane, while an abandoned lane is retired, and while a dead lane holding the branch is detached
+# repository: simiancraft/simiancraft-skills
+# commit under test: 3c295f037c964ac3e3028623ea4aea361da65888 (the merge base of the branch with main)
+# command: bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "CLEANUP 187"
+# exit code: 0
+# captured: 2026-12-20; bun 1.4.4; git version 2.53.0; Linux
+# the probe is 00187-2026-12-20-cleanup-paths-probe.ts, appended to skills/fix-github-issue/lib/work-lanes.test.ts in a throwaway checkout; it asserts nothing and prints what git answered the person and what the loop did next
+# gh is answered by a stub; the remote is a bare repository in the temporary directory
+# environment: CLAUDECODE and CLAUDE_CODE_ENTRYPOINT unset so bun prints one line per test (with them set it prints only failures and totals); NO_COLOR=1; the probe prints the host name as <host> and the temporary directory as <scratch>
+
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+=== CLEANUP redrive, a person locks the leftover lane during the push (this run: <host>-3832104-1797757919804) ===
+the leftover lane: <scratch>/repo/wt/issue-9710, on fix/x-9710; pushed 53e9b6bf1314fbb326e626874b91905a4f51ec31, then committed and never pushed 42eec6b6b80ace0f70dd3f8fe578f73a72aac10c
+outcome: {"outcome":"dlq","reason":"work dead letter: The pipeline threw: worktree for #9710 at <scratch>/repo/wt/issue-9710 is not one cleanup may remove, so no lane is cut there; inspect or remove it"}
+fix/x-9710 on the remote afterwards: 42eec6b6b80ace0f70dd3f8fe578f73a72aac10c
+--- the loop's commands that are not plain reads, each beside that path's lock as git reported it just before ---
+(the loop) [unlocked] git status --porcelain  -> exit 0
+(the loop) [unlocked] git rev-list --count HEAD --not --remotes  -> exit 0
+(a person) git worktree lock --reason 'a person, mid-operation' <scratch>/repo/wt/issue-9710  -> exit 0
+(the loop) [locked a person, mid-operation] git push origin HEAD:refs/heads/fix/x-9710  -> exit 0
+--- the loop's log ---
+  claim #9710 (working)
+  label #9710 loop/working
+#9710  pushed fix/x-9710: the lane held commits from an earlier run that were on no remote
+  leaving <scratch>/repo/wt/issue-9710: git has it locked
+#9710  The pipeline threw: worktree for #9710 at <scratch>/repo/wt/issue-9710 is not one cleanup may remove, so no lane is cut there; inspect or remove it
+  comment on #9710
+  send #9710 to the work DLQ
+  label PR #99710 loop/dlq: work
+(pr write) label PR #99710 loop/dlq: work
+#9710  to the work DLQ: The pipeline threw: worktree for #9710 at <scratch>/repo/wt/issue-9710 is not one cleanup may remove, so no lane is cut there; inspect or remove it
+  unclaim #9710 (working)
+  unlabel #9710 loop/working
+  leaving <scratch>/repo/wt/issue-9710: git has it locked
+--- afterwards: lock at that path = [locked a person, mid-operation], directory exists = true ---
+
+(pass) CLEANUP 187 > redrive: a person locks a leftover lane during the push [78.36ms]
+=== CLEANUP redrive, a person locks the leftover lane after the protection read (this run: <host>-3832104-1797757919881) ===
+the leftover lane: <scratch>/repo/wt/issue-9711, on fix/x-9711; pushed da337cd5b103bba232de5addd83e5ed6b814f77a, then committed and never pushed 02b4f0a39190d88274882341097166695581e172
+outcome: {"outcome":"dlq","reason":"work dead letter: The pipeline threw: worktree for #9711 at <scratch>/repo/wt/issue-9711 is not one cleanup may remove, so no lane is cut there; inspect or remove it"}
+fix/x-9711 on the remote afterwards: 02b4f0a39190d88274882341097166695581e172
+--- the loop's commands that are not plain reads, each beside that path's lock as git reported it just before ---
+(a person) git worktree lock --reason 'a person, mid-operation' <scratch>/repo/wt/issue-9711  -> exit 0
+(the loop) [locked a person, mid-operation] git status --porcelain  -> exit 0
+(the loop) [locked a person, mid-operation] git rev-list --count HEAD --not --remotes  -> exit 0
+(the loop) [locked a person, mid-operation] git push origin HEAD:refs/heads/fix/x-9711  -> exit 0
+--- the loop's log ---
+  claim #9711 (working)
+  label #9711 loop/working
+#9711  pushed fix/x-9711: the lane held commits from an earlier run that were on no remote
+  leaving <scratch>/repo/wt/issue-9711: git has it locked
+#9711  The pipeline threw: worktree for #9711 at <scratch>/repo/wt/issue-9711 is not one cleanup may remove, so no lane is cut there; inspect or remove it
+  comment on #9711
+  send #9711 to the work DLQ
+  label PR #99711 loop/dlq: work
+(pr write) label PR #99711 loop/dlq: work
+#9711  to the work DLQ: The pipeline threw: worktree for #9711 at <scratch>/repo/wt/issue-9711 is not one cleanup may remove, so no lane is cut there; inspect or remove it
+  unclaim #9711 (working)
+  unlabel #9711 loop/working
+  leaving <scratch>/repo/wt/issue-9711: git has it locked
+--- afterwards: lock at that path = [locked a person, mid-operation], directory exists = true ---
+
+(pass) CLEANUP 187 > redrive: a person locks a leftover lane after the protection read [74.76ms]
+=== CLEANUP retirement, a person locks the abandoned lane during the push (this run: <host>-3832104-1797757919942) ===
+the abandoned lane: <scratch>/repo/wt/issue-9720, on fix/y-9720; committed and never pushed ff2d54fceeb32fbb12759d87cc0cffdf325608d9
+lanes removed: 0
+fix/y-9720 on the remote before: (no such branch)
+fix/y-9720 on the remote afterwards: ff2d54fceeb32fbb12759d87cc0cffdf325608d9
+--- the loop's commands that are not plain reads, each beside the lane's lock as git reported it just before ---
+(the loop) [unlocked] git status --porcelain  -> exit 0
+(the loop) [unlocked] git rev-list --count HEAD --not --remotes  -> exit 0
+(a person) git worktree lock --reason 'a person, mid-operation' <scratch>/repo/wt/issue-9720  -> exit 0
+(the loop) [locked a person, mid-operation] git push origin HEAD:refs/heads/fix/y-9720  -> exit 0
+--- the loop's log ---
+#9720  pushed fix/y-9720: this lane held commits that were on no remote, and the lane is about to go
+  leaving <scratch>/repo/wt/issue-9720: git has it locked
+--- afterwards: lane lock = [locked a person, mid-operation], lane directory exists = true ---
+
+(pass) CLEANUP 187 > retirement: a person locks an abandoned lane during the push [59.56ms]
+=== CLEANUP retirement, a person locks the abandoned lane after the protection read (this run: <host>-3832104-1797757920001) ===
+the abandoned lane: <scratch>/repo/wt/issue-9721, on fix/y-9721; committed and never pushed 171662ae84b14556f4aadad3944be7af3f746c9c
+lanes removed: 0
+fix/y-9721 on the remote before: (no such branch)
+fix/y-9721 on the remote afterwards: 171662ae84b14556f4aadad3944be7af3f746c9c
+--- the loop's commands that are not plain reads, each beside the lane's lock as git reported it just before ---
+(a person) git worktree lock --reason 'a person, mid-operation' <scratch>/repo/wt/issue-9721  -> exit 0
+(the loop) [locked a person, mid-operation] git status --porcelain  -> exit 0
+(the loop) [locked a person, mid-operation] git rev-list --count HEAD --not --remotes  -> exit 0
+(the loop) [locked a person, mid-operation] git push origin HEAD:refs/heads/fix/y-9721  -> exit 0
+--- the loop's log ---
+#9721  pushed fix/y-9721: this lane held commits that were on no remote, and the lane is about to go
+  leaving <scratch>/repo/wt/issue-9721: git has it locked
+--- afterwards: lane lock = [locked a person, mid-operation], lane directory exists = true ---
+
+(pass) CLEANUP 187 > retirement: a person locks an abandoned lane after the protection read [59.45ms]
+=== CLEANUP retirement, a person locks the abandoned lane between its release and its removal (this run: <host>-3832104-1797757920061) ===
+the abandoned lane: <scratch>/repo/wt/issue-9722, on fix/y-9722; committed and never pushed c10fc389c9e3daf6af86d62d8b902956dc9cbfbd
+lanes removed: 0
+fix/y-9722 on the remote before: (no such branch)
+fix/y-9722 on the remote afterwards: c10fc389c9e3daf6af86d62d8b902956dc9cbfbd
+--- the loop's commands that are not plain reads, each beside the lane's lock as git reported it just before ---
+(the loop) [unlocked] git status --porcelain  -> exit 0
+(the loop) [unlocked] git rev-list --count HEAD --not --remotes  -> exit 0
+(the loop) [unlocked] git push origin HEAD:refs/heads/fix/y-9722  -> exit 0
+(a person) git worktree lock --reason 'a person, mid-operation' <scratch>/repo/wt/issue-9722  -> exit 0
+(the loop) [locked a person, mid-operation] git worktree remove --force <scratch>/repo/wt/issue-9722  -> exit 128: use 'remove -f -f' to override or unlock first
+--- the loop's log ---
+#9722  pushed fix/y-9722: this lane held commits that were on no remote, and the lane is about to go
+  leaving <scratch>/repo/wt/issue-9722: git would not remove it (use 'remove -f -f' to override or unlock first)
+--- afterwards: lane lock = [locked a person, mid-operation], lane directory exists = true ---
+
+(pass) CLEANUP 187 > retirement: a person locks an abandoned lane between its release and its removal [73.09ms]
+=== CLEANUP detach, a person locks the dead lane during the checkout (this run: <host>-3832104-1797757920143) ===
+the dead lane: <scratch>/repo/wt/issue-9730-before, on fix/x-9730 at 0a13b4513a5c3379c870dae8c3dd784fe3cca645
+outcome: returned
+--- the loop's commands that are not plain reads, each beside the lane's lock as git reported it just before ---
+(a person) git worktree lock --reason 'a person, mid-operation' <scratch>/repo/wt/issue-9730-before  -> exit 0
+(the loop) [locked a person, mid-operation] git checkout --detach  -> exit 0
+--- the loop's log ---
+  #9730  detached <scratch>/repo/wt/issue-9730-before, a dead lane holding fix/x-9730
+--- afterwards: lane lock = [locked a person, mid-operation], the lane's HEAD = HEAD at 0a13b4513a5c3379c870dae8c3dd784fe3cca645 ---
+
+(pass) CLEANUP 187 > detach: a person locks a dead lane holding the branch during the checkout [48.35ms]
+=== CLEANUP detach, a person locks the dead lane after the protection read (this run: <host>-3832104-1797757920192) ===
+the dead lane: <scratch>/repo/wt/issue-9731-before, on fix/x-9731 at b070ccfe6c546f62a03624fdfac9a9548a2e2fec
+outcome: returned
+--- the loop's commands that are not plain reads, each beside the lane's lock as git reported it just before ---
+(a person) git worktree lock --reason 'a person, mid-operation' <scratch>/repo/wt/issue-9731-before  -> exit 0
+(the loop) [locked a person, mid-operation] git checkout --detach  -> exit 0
+--- the loop's log ---
+  #9731  detached <scratch>/repo/wt/issue-9731-before, a dead lane holding fix/x-9731
+--- afterwards: lane lock = [locked a person, mid-operation], the lane's HEAD = HEAD at b070ccfe6c546f62a03624fdfac9a9548a2e2fec ---
+
+(pass) CLEANUP 187 > detach: a person locks a dead lane holding the branch after the protection read [50.33ms]
+
+ 7 pass
+ 114 filtered out
+ 0 fail
+Ran 7 tests across 1 file. [480.00ms]

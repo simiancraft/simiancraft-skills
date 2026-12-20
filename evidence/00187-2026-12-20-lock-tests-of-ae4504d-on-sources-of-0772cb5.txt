@@ -1,0 +1,159 @@
+# The tests of the head run against the sources of the commit before it: which of them need the head's change
+# repository: simiancraft/simiancraft-skills
+# commit under test: ae4504d62dd5045da83c06ef2b5e1d7916a8d245 (head of fix/hold-worktree-lock-while-working-lane-187; test files as committed there)
+# command: bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "the lock the loop holds"
+# exit code: 1
+# captured: 2026-12-20; bun 1.4.4; git version 2.53.0; Linux
+# with three source files taken from 0772cb53515c31e327843f4f09b166893c354203 (the head before this one): git checkout 0772cb53515c31e327843f4f09b166893c354203 -- skills/fix-github-issue/lib/lane.ts skills/fix-github-issue/lib/pipeline.ts skills/fix-github-issue/lib/resume.ts
+# every other file, the test files included, is as committed at the commit under test
+# environment: CLAUDECODE and CLAUDE_CODE_ENTRYPOINT unset so bun prints one line per test (with them set it prints only failures and totals); NO_COLOR=1; the machine host name is shown as <host>
+# the checkout directory is shown as <checkout> and the temporary directory as <scratch>
+
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) the lock the loop holds on a lane it is working > locks the lane under a reason naming the run, which keeps that run out of nothing and makes a second lock fail [44.74ms]
+(pass) the lock the loop holds on a lane it is working > neither takes nor releases a person's lock, under any reason or none [37.78ms]
+(pass) the lock the loop holds on a lane it is working > leaves a lane another run holds, one alive on this host or one on a host it cannot read [21.12ms]
+(pass) the lock the loop holds on a lane it is working > reclaims the lock a dead run of this host left on a lane [18.84ms]
+(pass) the lock the loop holds on a lane it is working > releases its own lock, or a dead run's, immediately before git removes the lane [46.10ms]
+(pass) the lock the loop holds on a lane it is working > cuts a lane again where a dead run's locked registration outlived its directory [18.46ms]
+(pass) the lock the loop holds on a lane it is working > releases every lock the process still holds, for a stop that exits before its lanes unwind [15.28ms]
+(pass) the lock the loop holds on a lane it is working > holds the lock while an agent works the lane, and lets go of a lane it keeps [53.55ms]
+669 |     }
+670 |     // A lane cleanup refused to remove is not gone: nothing below may treat its path as free.
+671 |     if (!removeLane(ctx, issue, dir))
+672 |       throw new Error(
+673 |         `worktree for #${issue} at ${dir} is not one cleanup may remove, so no lane is cut there; inspect or remove it`,
+674 |       );
+            ^
+error: worktree for #420 at <scratch>/repo/wt/issue-420 is not one cleanup may remove, so no lane is cut there; inspect or remove it
+      at worktreeAtPullRequest (<checkout>/skills/fix-github-issue/lib/lane.ts:674:7)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1963:13)
+(fail) the lock the loop holds on a lane it is working > holds the lock while a redrive publishes a leftover lane's commits, so a person's lock fails [49.51ms]
+1975 | 
+1976 |   it("publishes nothing from a leftover lane a person locked after a redrive's protection read", () => {
+1977 |     const { dir, pushed, unpushed } = leftover(421, 'fix/x-421');
+1978 |     const person = personLocks(dir, afterTheProtectionRead(dir));
+1979 |     try {
+1980 |       expect(() => worktreeAtPullRequest(run(421), 421, 'fix/x-421')).toThrow(
+                                                                             ^
+error: expect(received).toThrow(expected)
+
+Expected substring: "is already locked, reason: a person, mid-operation"
+Received message: "worktree for #421 at <scratch>/repo/wt/issue-421 is not one cleanup may remove, so no lane is cut there; inspect or remove it"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1980:71)
+(fail) the lock the loop holds on a lane it is working > publishes nothing from a leftover lane a person locked after a redrive's protection read [48.47ms]
+1994 |     const dir = lane(422);
+1995 |     const sha = code(dir, 'fix/y-422', false);
+1996 |     const ctx = run(422);
+1997 |     const person = personLocks(dir, duringThePush);
+1998 |     try {
+1999 |       expect(retireLane(ctx, 422, () => {})).toBe(1);
+                                                    ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1999:46)
+(fail) the lock the loop holds on a lane it is working > holds the lock while an abandoned lane's commits are published at its retirement, so a person's lock fails [36.27ms]
+2016 |       expect(retireLane(run(423), 423, (line) => said.push(line))).toBe(0);
+2017 |     } finally {
+2018 |       person.restore();
+2019 |     }
+2020 |     expect(person.answers).toEqual(['exit 0: ']);
+2021 |     expect(said.join('\n')).toContain('keeping the lane: it could not be locked for this run');
+                                   ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "keeping the lane: it could not be locked for this run"
+Received: "pushed fix/y-423: this lane held commits that were on no remote, and the lane is about to go"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2021:29)
+(fail) the lock the loop holds on a lane it is working > publishes nothing from an abandoned lane a person locked after its retirement's protection read [37.23ms]
+(pass) the lock the loop holds on a lane it is working > leaves a lock the span around a retirement holds to that span, and takes none of its own [28.03ms]
+2058 |       expect(retireLane(ctx, 426, () => {})).toBe(0);
+2059 |       expect(lockOf(dir)).toBeNull();
+2060 |     } finally {
+2061 |       spy.mockRestore();
+2062 |     }
+2063 |     expect(asked).toEqual(['lock', 'unlock', 'lock', 'unlock']);
+                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "lock",
+-   "unlock",
+-   "lock",
+-   "unlock",
+- ]
++ []
+
+- Expected  - 6
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2063:19)
+(fail) the lock the loop holds on a lane it is working > lets go of a lane it locked for itself and then keeps, at a redrive and at a retirement [25.83ms]
+2070 |     git(repo, 'worktree', 'add', '-q', '--detach', held, 'origin/main');
+2071 |     const sha = code(held, 'fix/x-425');
+2072 |     const ctx = run(425);
+2073 |     const first = personLocks(held, afterTheProtectionRead(held));
+2074 |     try {
+2075 |       expect(() => releaseBranch(ctx, 425, 'fix/x-425', here)).toThrow(
+                                                                      ^
+error: expect(received).toThrow(expected)
+
+Expected substring: "is already locked, reason: a person, mid-operation"
+
+Received function did not throw
+Received value: undefined
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2075:64)
+(fail) the lock the loop holds on a lane it is working > holds the lock while it detaches a dead lane holding the branch, and detaches nothing a person locked first [32.52ms]
+2139 |     } finally {
+2140 |       fault.restore();
+2141 |     }
+2142 |     expect(fault.failures()).toBe(1);
+2143 |     expect(existsSync(dir)).toBe(true);
+2144 |     expect(lockOf(dir)).toBeNull();
+                               ^
+error: expect(received).toBeNull()
+
+Received: "locked loop <host>-3835729-1797757990423"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2144:25)
+(fail) the lock the loop holds on a lane it is working > lets go of the lane a fix leaves standing when its retirement throws [34.27ms]
+2169 |       fault.restore();
+2170 |     }
+2171 |     expect(seen).toEqual([`locked loop ${ctx.runId}`]);
+2172 |     expect(fault.failures()).toBe(1);
+2173 |     expect(existsSync(dir)).toBe(true);
+2174 |     expect(lockOf(dir)).toBeNull();
+                               ^
+error: expect(received).toBeNull()
+
+Received: "locked loop <host>-3835729-1797757990464"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2174:25)
+(fail) the lock the loop holds on a lane it is working > lets go of the lane a redrive leaves standing when its retirement throws [31.79ms]
+2203 |     }
+2204 |     expect(threw).toContain('#432 threw: git worktree list --porcelain');
+2205 |     expect(lines.join('\n')).toContain('The review budget of 3 rounds was already spent');
+2206 |     expect(fault.failures()).toBe(1);
+2207 |     expect(existsSync(dir)).toBe(true);
+2208 |     expect(lockOf(dir)).toBeNull();
+                               ^
+error: expect(received).toBeNull()
+
+Received: "locked loop <host>-3835729-1797757990505"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2208:25)
+(fail) the lock the loop holds on a lane it is working > lets go of the lane a resume leaves standing when its retirement throws [34.27ms]
+
+ 9 pass
+ 114 filtered out
+ 9 fail
+ 76 expect() calls
+Ran 18 tests across 1 file. [655.00ms]

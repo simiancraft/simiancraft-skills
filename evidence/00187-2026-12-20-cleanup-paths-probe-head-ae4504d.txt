@@ -1,0 +1,158 @@
+# Cleanup-path probe: a person locks a lane while a redrive settles a leftover lane, while an abandoned lane is retired, and while a dead lane holding the branch is detached
+# repository: simiancraft/simiancraft-skills
+# commit under test: ae4504d62dd5045da83c06ef2b5e1d7916a8d245 (head of fix/hold-worktree-lock-while-working-lane-187)
+# command: bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "CLEANUP 187"
+# exit code: 0
+# captured: 2026-12-20; bun 1.4.4; git version 2.53.0; Linux
+# the probe is 00187-2026-12-20-cleanup-paths-probe.ts, appended to skills/fix-github-issue/lib/work-lanes.test.ts in a throwaway checkout; it asserts nothing and prints what git answered the person and what the loop did next
+# gh is answered by a stub; the remote is a bare repository in the temporary directory
+# environment: CLAUDECODE and CLAUDE_CODE_ENTRYPOINT unset so bun prints one line per test (with them set it prints only failures and totals); NO_COLOR=1; the probe prints the host name as <host> and the temporary directory as <scratch>
+
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+=== CLEANUP redrive, a person locks the leftover lane during the push (this run: <host>-3831473-1797757919192) ===
+the leftover lane: <scratch>/repo/wt/issue-9710, on fix/x-9710; pushed 53e9b6bf1314fbb326e626874b91905a4f51ec31, then committed and never pushed 42eec6b6b80ace0f70dd3f8fe578f73a72aac10c
+outcome: {"outcome":"dlq","reason":"work dead letter: The worker or its confirmer failed on pull request #99710 (attempt 1): on a redrive: no fix"}
+fix/x-9710 on the remote afterwards: 42eec6b6b80ace0f70dd3f8fe578f73a72aac10c
+--- the loop's commands that are not plain reads, each beside that path's lock as git reported it just before ---
+(the loop) [unlocked] git worktree lock --reason loop <host>-3831473-1797757919192 <scratch>/repo/wt/issue-9710  -> exit 0
+(the loop) [locked loop <host>-3831473-1797757919192] git status --porcelain  -> exit 0
+(the loop) [locked loop <host>-3831473-1797757919192] git rev-list --count HEAD --not --remotes  -> exit 0
+(a person) git worktree lock --reason 'a person, mid-operation' <scratch>/repo/wt/issue-9710  -> exit 128: fatal: '<scratch>/repo/wt/issue-9710' is already locked, reason: loop <host>-3831473-1797757919192
+(the loop) [locked loop <host>-3831473-1797757919192] git push origin HEAD:refs/heads/fix/x-9710  -> exit 0
+(the loop) [locked loop <host>-3831473-1797757919192] git worktree unlock <scratch>/repo/wt/issue-9710  -> exit 0
+(the loop) [unlocked] git worktree remove --force <scratch>/repo/wt/issue-9710  -> exit 0
+(the loop) [lane not registered] git fetch origin fix/x-9710:refs/remotes/origin/fix/x-9710  -> exit 0
+(the loop) [lane not registered] git merge-base --is-ancestor 42eec6b6b80ace0f70dd3f8fe578f73a72aac10c origin/fix/x-9710  -> exit 0
+(the loop) [lane not registered] git worktree add -B fix/x-9710 <scratch>/repo/wt/issue-9710 origin/fix/x-9710  -> exit 0
+(the loop) [unlocked] git branch --set-upstream-to=origin/fix/x-9710 fix/x-9710  -> exit 0
+(the loop) [unlocked] git worktree lock --reason loop <host>-3831473-1797757919192 <scratch>/repo/wt/issue-9710  -> exit 0
+(the loop) [locked loop <host>-3831473-1797757919192] git fetch origin main  -> exit 0
+(the loop) [locked loop <host>-3831473-1797757919192] git rev-list --count HEAD..aa9bd2200cf6129f12ceaa518dd52806ba51dd72  -> exit 0
+(the loop) [locked loop <host>-3831473-1797757919192] git status --porcelain  -> exit 0
+(the loop) [locked loop <host>-3831473-1797757919192] git rev-list --count HEAD --not --remotes  -> exit 0
+(the loop) [locked loop <host>-3831473-1797757919192] git worktree unlock <scratch>/repo/wt/issue-9710  -> exit 0
+(the loop) [unlocked] git worktree remove --force <scratch>/repo/wt/issue-9710  -> exit 0
+--- the loop's log ---
+  claim #9710 (working)
+  label #9710 loop/working
+#9710  pushed fix/x-9710: the lane held commits from an earlier run that were on no remote
+  ensure label loop/coded-by: fixture exists
+  mark #9710 loop/coded-by: fixture
+  running coder-revise on #9710 via fixture:<scratch>/cleanup-9710.json (log: <scratch>/runs/9710-coder-revise-1797757919303.log)
+#9710  verdict: failed; no fix
+  ensure label loop/attempts: 1 exists
+  mark #9710 at loop/attempts: 1
+#9710  attempt 1 of 3 failed
+  comment on #9710
+  send #9710 to the work DLQ
+  clear loop/attempts: 1 on #9710
+  label PR #99710 loop/dlq: work
+(pr write) label PR #99710 loop/dlq: work
+#9710  to the work DLQ: The worker or its confirmer failed on pull request #99710 (attempt 1): on a redrive: no fix
+  unclaim #9710 (working)
+  unlabel #9710 loop/working
+--- afterwards: lock at that path = [lane not registered], directory exists = false ---
+
+(pass) CLEANUP 187 > redrive: a person locks a leftover lane during the push [207.32ms]
+=== CLEANUP redrive, a person locks the leftover lane after the protection read (this run: <host>-3831473-1797757919396) ===
+the leftover lane: <scratch>/repo/wt/issue-9711, on fix/x-9711; pushed da337cd5b103bba232de5addd83e5ed6b814f77a, then committed and never pushed 02b4f0a39190d88274882341097166695581e172
+outcome: {"outcome":"dlq","reason":"work dead letter: The pipeline threw: git worktree lock --reason loop <host>-3831473-1797757919396 <scratch>/repo/wt/issue-9711 | fatal: '<scratch>/repo/wt/issue-9711' is already locked, reason: a person, mid-operation"}
+fix/x-9711 on the remote afterwards: da337cd5b103bba232de5addd83e5ed6b814f77a
+--- the loop's commands that are not plain reads, each beside that path's lock as git reported it just before ---
+(a person) git worktree lock --reason 'a person, mid-operation' <scratch>/repo/wt/issue-9711  -> exit 0
+(the loop) [locked a person, mid-operation] git worktree lock --reason loop <host>-3831473-1797757919396 <scratch>/repo/wt/issue-9711  -> exit 128: fatal: '<scratch>/repo/wt/issue-9711' is already locked, reason: a person, mid-operation
+--- the loop's log ---
+  claim #9711 (working)
+  label #9711 loop/working
+#9711  The pipeline threw: git worktree lock --reason loop <host>-3831473-1797757919396 <scratch>/repo/wt/issue-9711 | fatal: '<scratch>/repo/wt/issue-9711' is already locked, reason: a person, mid-operation
+  comment on #9711
+  send #9711 to the work DLQ
+  label PR #99711 loop/dlq: work
+(pr write) label PR #99711 loop/dlq: work
+#9711  to the work DLQ: The pipeline threw: git worktree lock --reason loop <host>-3831473-1797757919396 <scratch>/repo/wt/issue-9711 | fatal: '<scratch>/repo/wt/issue-9711' is already locked, reason: a person, mid-operation
+  unclaim #9711 (working)
+  unlabel #9711 loop/working
+  leaving <scratch>/repo/wt/issue-9711: git has it locked
+--- afterwards: lock at that path = [locked a person, mid-operation], directory exists = true ---
+
+(pass) CLEANUP 187 > redrive: a person locks a leftover lane after the protection read [54.78ms]
+=== CLEANUP retirement, a person locks the abandoned lane during the push (this run: <host>-3831473-1797757919437) ===
+the abandoned lane: <scratch>/repo/wt/issue-9720, on fix/y-9720; committed and never pushed ff2d54fceeb32fbb12759d87cc0cffdf325608d9
+lanes removed: 1
+fix/y-9720 on the remote before: (no such branch)
+fix/y-9720 on the remote afterwards: ff2d54fceeb32fbb12759d87cc0cffdf325608d9
+--- the loop's commands that are not plain reads, each beside the lane's lock as git reported it just before ---
+(the loop) [unlocked] git worktree lock --reason loop <host>-3831473-1797757919437 <scratch>/repo/wt/issue-9720  -> exit 0
+(the loop) [locked loop <host>-3831473-1797757919437] git status --porcelain  -> exit 0
+(the loop) [locked loop <host>-3831473-1797757919437] git rev-list --count HEAD --not --remotes  -> exit 0
+(a person) git worktree lock --reason 'a person, mid-operation' <scratch>/repo/wt/issue-9720  -> exit 128: fatal: '<scratch>/repo/wt/issue-9720' is already locked, reason: loop <host>-3831473-1797757919437
+(the loop) [locked loop <host>-3831473-1797757919437] git push origin HEAD:refs/heads/fix/y-9720  -> exit 0
+(the loop) [locked loop <host>-3831473-1797757919437] git worktree unlock <scratch>/repo/wt/issue-9720  -> exit 0
+(the loop) [unlocked] git worktree remove --force <scratch>/repo/wt/issue-9720  -> exit 0
+--- the loop's log ---
+#9720  pushed fix/y-9720: this lane held commits that were on no remote, and the lane is about to go
+--- afterwards: lane lock = [lane not registered], lane directory exists = false ---
+
+(pass) CLEANUP 187 > retirement: a person locks an abandoned lane during the push [79.14ms]
+=== CLEANUP retirement, a person locks the abandoned lane after the protection read (this run: <host>-3831473-1797757919516) ===
+the abandoned lane: <scratch>/repo/wt/issue-9721, on fix/y-9721; committed and never pushed 171662ae84b14556f4aadad3944be7af3f746c9c
+lanes removed: 0
+fix/y-9721 on the remote before: (no such branch)
+fix/y-9721 on the remote afterwards: (no such branch)
+--- the loop's commands that are not plain reads, each beside the lane's lock as git reported it just before ---
+(a person) git worktree lock --reason 'a person, mid-operation' <scratch>/repo/wt/issue-9721  -> exit 0
+(the loop) [locked a person, mid-operation] git worktree lock --reason loop <host>-3831473-1797757919516 <scratch>/repo/wt/issue-9721  -> exit 128: fatal: '<scratch>/repo/wt/issue-9721' is already locked, reason: a person, mid-operation
+--- the loop's log ---
+#9721  keeping the lane: it could not be locked for this run (fatal: '<scratch>/repo/wt/issue-9721' is already locked, reason: a person, mid-operation)
+--- afterwards: lane lock = [locked a person, mid-operation], lane directory exists = true ---
+
+(pass) CLEANUP 187 > retirement: a person locks an abandoned lane after the protection read [36.88ms]
+=== CLEANUP retirement, a person locks the abandoned lane between its release and its removal (this run: <host>-3831473-1797757919554) ===
+the abandoned lane: <scratch>/repo/wt/issue-9722, on fix/y-9722; committed and never pushed 34997a95bce174c733e67b4a462c7d1a2f032a08
+lanes removed: 0
+fix/y-9722 on the remote before: (no such branch)
+fix/y-9722 on the remote afterwards: 34997a95bce174c733e67b4a462c7d1a2f032a08
+--- the loop's commands that are not plain reads, each beside the lane's lock as git reported it just before ---
+(the loop) [unlocked] git worktree lock --reason loop <host>-3831473-1797757919554 <scratch>/repo/wt/issue-9722  -> exit 0
+(the loop) [locked loop <host>-3831473-1797757919554] git status --porcelain  -> exit 0
+(the loop) [locked loop <host>-3831473-1797757919554] git rev-list --count HEAD --not --remotes  -> exit 0
+(the loop) [locked loop <host>-3831473-1797757919554] git push origin HEAD:refs/heads/fix/y-9722  -> exit 0
+(the loop) [locked loop <host>-3831473-1797757919554] git worktree unlock <scratch>/repo/wt/issue-9722  -> exit 0
+(a person) git worktree lock --reason 'a person, mid-operation' <scratch>/repo/wt/issue-9722  -> exit 0
+(the loop) [locked a person, mid-operation] git worktree remove --force <scratch>/repo/wt/issue-9722  -> exit 128: use 'remove -f -f' to override or unlock first
+--- the loop's log ---
+#9722  pushed fix/y-9722: this lane held commits that were on no remote, and the lane is about to go
+  leaving <scratch>/repo/wt/issue-9722: git would not remove it (use 'remove -f -f' to override or unlock first)
+--- afterwards: lane lock = [locked a person, mid-operation], lane directory exists = true ---
+
+(pass) CLEANUP 187 > retirement: a person locks an abandoned lane between its release and its removal [81.08ms]
+=== CLEANUP detach, a person locks the dead lane during the checkout (this run: <host>-3831473-1797757919643) ===
+the dead lane: <scratch>/repo/wt/issue-9730-before, on fix/x-9730 at ef83ee7bc14ee8664f5ea9e186234ca1ec300e03
+outcome: returned
+--- the loop's commands that are not plain reads, each beside the lane's lock as git reported it just before ---
+(the loop) [unlocked] git worktree lock --reason loop <host>-3831473-1797757919643 <scratch>/repo/wt/issue-9730-before  -> exit 0
+(a person) git worktree lock --reason 'a person, mid-operation' <scratch>/repo/wt/issue-9730-before  -> exit 128: fatal: '<scratch>/repo/wt/issue-9730-before' is already locked, reason: loop <host>-3831473-1797757919643
+(the loop) [locked loop <host>-3831473-1797757919643] git checkout --detach  -> exit 0
+(the loop) [locked loop <host>-3831473-1797757919643] git worktree unlock <scratch>/repo/wt/issue-9730-before  -> exit 0
+--- the loop's log ---
+  #9730  detached <scratch>/repo/wt/issue-9730-before, a dead lane holding fix/x-9730
+--- afterwards: lane lock = [unlocked], the lane's HEAD = HEAD at ef83ee7bc14ee8664f5ea9e186234ca1ec300e03 ---
+
+(pass) CLEANUP 187 > detach: a person locks a dead lane holding the branch during the checkout [54.13ms]
+=== CLEANUP detach, a person locks the dead lane after the protection read (this run: <host>-3831473-1797757919698) ===
+the dead lane: <scratch>/repo/wt/issue-9731-before, on fix/x-9731 at 44b171c39f64af4e5260402a9f2dbe95d726da72
+outcome: threw: git worktree lock --reason loop <host>-3831473-1797757919698 <scratch>/repo/wt/issue-9731-before
+--- the loop's commands that are not plain reads, each beside the lane's lock as git reported it just before ---
+(a person) git worktree lock --reason 'a person, mid-operation' <scratch>/repo/wt/issue-9731-before  -> exit 0
+(the loop) [locked a person, mid-operation] git worktree lock --reason loop <host>-3831473-1797757919698 <scratch>/repo/wt/issue-9731-before  -> exit 128: fatal: '<scratch>/repo/wt/issue-9731-before' is already locked, reason: a person, mid-operation
+--- the loop's log ---
+--- afterwards: lane lock = [locked a person, mid-operation], the lane's HEAD = fix/x-9731 at 44b171c39f64af4e5260402a9f2dbe95d726da72 ---
+
+(pass) CLEANUP 187 > detach: a person locks a dead lane holding the branch after the protection read [51.01ms]
+
+ 7 pass
+ 132 filtered out
+ 0 fail
+Ran 7 tests across 1 file. [605.00ms]

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "probe-source"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "ae4504d62dd5045da83c06ef2b5e1d7916a8d245",
+  "capture_method": "written by hand; appended to skills/fix-github-issue/lib/work-lanes.test.ts in a throwaway checkout",
+  "content_hash": "sha256:f60ba3d5e718b9e97d60d73770b2de4c3c356e49a593d1d8a7b4188cc3770199"
+}

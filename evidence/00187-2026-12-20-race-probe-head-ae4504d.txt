@@ -1,0 +1,37 @@
+# Race probe on the head: a person's lock lands between the loop's last read of a lane's protection and the loop's own lock
+# repository: simiancraft/simiancraft-skills
+# commit under test: ae4504d62dd5045da83c06ef2b5e1d7916a8d245 (head of fix/hold-worktree-lock-while-working-lane-187)
+# command: bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "RACE 187"
+# exit code: 0
+# captured: 2026-12-20; bun 1.4.4; git version 2.53.0; Linux
+# the probe is the RACE block of 00187-2026-12-20-race-and-uncovered-paths-probe.ts, appended to skills/fix-github-issue/lib/work-lanes.test.ts in a throwaway checkout; it asserts nothing and prints what the loop did next
+# the RESIDUAL blocks of that file are not run here: 00187-2026-12-20-cleanup-paths-probe.ts replaces them
+# environment: CLAUDECODE and CLAUDE_CODE_ENTRYPOINT unset so bun prints one line per test (with them set it prints only failures and totals); NO_COLOR=1; the machine host name is shown as <host>
+
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+=== RACE fixIssue (this run: <host>-3833597-1797757926427) ===
+outcome: {"outcome":"failed","reason":"The pipeline threw: git worktree lock --reason loop <host>-3833597-1797757926427 <scratch>/repo/wt/issue-9387 | fatal: '<scratch>/repo/wt/issue-9387' is already locked, reason: a person, a moment before"}
+agent turns that ran in the lane: none
+--- git worktree commands, in order ---
+(a person) git worktree lock --reason 'a person, a moment before' <scratch>/repo/wt/issue-9387
+(the loop) git worktree lock --reason loop <host>-3833597-1797757926427 <scratch>/repo/wt/issue-9387  -> exit 128: fatal: '<scratch>/repo/wt/issue-9387' is already locked, reason: a person, a moment before
+--- the loop's log ---
+  claim #9387 (working)
+  label #9387 loop/working
+#9387  The pipeline threw: git worktree lock --reason loop <host>-3833597-1797757926427 <scratch>/repo/wt/issue-9387 | fatal: '<scratch>/repo/wt/issue-9387' is already locked, reason: a person, a moment before
+  ensure label loop/attempts: 1 exists
+  mark #9387 at loop/attempts: 1
+#9387  attempt 1 of 3 failed
+  unclaim #9387 (working)
+  unlabel #9387 loop/working
+  leaving <scratch>/repo/wt/issue-9387: git has it locked
+--- after the run settled: lane lock = [locked a person, a moment before], lane directory exists = true ---
+
+(pass) RACE 187 > a person's lock lands just before the loop's own [23.90ms]
+
+ 1 pass
+ 134 filtered out
+ 0 fail
+Ran 1 test across 1 file. [59.00ms]

@@ -1,0 +1,187 @@
+Mutation check at ae4504d62dd5045da83c06ef2b5e1d7916a8d245
+Each mutant changes one place in the sources; test files are exactly as committed for the suite run.
+"killed" = the committed suite (bun test) fails; "survived" = the committed suite still passes.
+A survivor is put to a probe where one applies; the probe is appended to the test file for that run only.
+
+M0  unmutated sources: bun test exit 0; 901 pass, 0 fail
+
+M1  pipeline.ts: fixIssue takes no lock  (1 file changed, 2 deletions(-))
+    committed suite: bun test exit 1; 900 pass, 1 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > holds the lock while an agent works the lane, and lets go of a lane it keeps
+
+M2  pipeline.ts: fixIssue never releases its lock  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 1; 899 pass, 2 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > holds the lock while an agent works the lane, and lets go of a lane it keeps
+    (fail) the lock the loop holds on a lane it is working > lets go of the lane a fix leaves standing when its retirement throws
+
+M3  lane.ts: removeLane does not unlock before git worktree remove  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 1; 896 pass, 5 fail  => killed
+    (fail) a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a redrive replaces the lane, and outlives the prune
+    (fail) a detached commit only a stale remote-tracking ref still names > rescues nothing for a lane detached at the base: an ordinary redrive and an ordinary retry go on as before
+    (fail) resuming a pull request in its lane > pushes commits an earlier run left unpushed on the branch, rather than resetting them away
+    (fail) the lock the loop holds on a lane it is working > holds the lock while a redrive publishes a leftover lane's commits, so a person's lock fails
+    (fail) the lock the loop holds on a lane it is working > releases its own lock, or a dead run's, immediately before git removes the lane
+
+M4  lane.ts: a dead run's lock is never judged orphaned  (1 file changed, 1 insertion(+), 1 deletion(-))
+    committed suite: bun test exit 1; 897 pass, 4 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > cuts a lane again where a dead run's locked registration outlived its directory
+    (fail) the lock the loop holds on a lane it is working > holds the lock while an agent works the lane, and lets go of a lane it keeps
+    (fail) the lock the loop holds on a lane it is working > reclaims the lock a dead run of this host left on a lane
+    (fail) the lock the loop holds on a lane it is working > releases its own lock, or a dead run's, immediately before git removes the lane
+
+M5  lane.ts: keepReason refuses any lock, the run's own included  (1 file changed, 1 insertion(+), 1 deletion(-))
+    committed suite: bun test exit 1; 892 pass, 9 fail  => killed
+    (fail) a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a redrive replaces the lane, and outlives the prune
+    (fail) a detached commit only a stale remote-tracking ref still names > rescues nothing for a lane detached at the base: an ordinary redrive and an ordinary retry go on as before
+    (fail) a detached commit only a stale remote-tracking ref still names > starts no second attempt after an upstream refusal when git refuses the rescue ref, and keeps the lane through the cleanup
+    (fail) resuming a pull request in its lane > pushes commits an earlier run left unpushed on the branch, rather than resetting them away
+    (fail) the lock the loop holds on a lane it is working > holds the lock while a redrive publishes a leftover lane's commits, so a person's lock fails
+    (fail) the lock the loop holds on a lane it is working > holds the lock while an agent works the lane, and lets go of a lane it keeps
+    (fail) the lock the loop holds on a lane it is working > locks the lane under a reason naming the run, which keeps that run out of nothing and makes a second lock fail
+    (fail) the lock the loop holds on a lane it is working > reclaims the lock a dead run of this host left on a lane
+    (fail) the lock the loop holds on a lane it is working > releases its own lock, or a dead run's, immediately before git removes the lane
+
+M6  stop.ts: the second-signal exit does not release lane locks  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 1; 900 pass, 1 fail  => killed
+    (fail) the stop handler, in a process of its own > releases the git lock on a lane that will not unwind before a second signal exits
+
+M7  stop.ts: the grace-expired exit does not release lane locks  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 0; 901 pass, 0 fail  => survived
+    probe (00187-2026-12-20-stop-signal-probe.ts, -t "PROBE 187 stop") against this mutant:
+      === PROBE stop: 1 SIGINT(s) ===
+      driver exit code: 130, after 30.1 s
+      LOCK-WHILE-RUNNING locked loop host-1-1
+      --- after the driver exited: lane still registered = true, lock lines git prints = ["locked loop host-1-1"] ---
+      === PROBE stop: 2 SIGINT(s) ===
+      driver exit code: 130, after 0.3 s
+      LOCK-WHILE-RUNNING locked loop host-1-1
+      --- after the driver exited: lane still registered = true, lock lines git prints = [] ---
+
+M8  pipeline.ts: redriveIssue takes no lock  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 1; 900 pass, 1 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > lets go of the lane a redrive leaves standing when its retirement throws
+
+M9  resume.ts: resumeStranded takes no lock  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 0; 901 pass, 0 fail  => survived
+    probe (00187-2026-12-20-lock-span-probe.ts, -t "PROBE 187 resume") against this mutant:
+      === PROBE resumeStranded, lane retired (this run: <host>-98313-1797758434076) ===
+      agent turn, role reviewer, inside issue-9189
+        lock git reports on this lane: [locked loop <host>-98425-1]
+        a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-98425-1]
+        lock git reports afterwards: [locked loop <host>-98425-1]
+      agent turn, role coder-revise, inside issue-9189
+        lock git reports on this lane: [locked loop <host>-98425-1]
+        a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-98425-1]
+        lock git reports afterwards: [locked loop <host>-98425-1]
+      --- after the run settled: lane lock = [lane not registered], lane directory exists = false ---
+      === PROBE resumeStranded, lane kept (this run: <host>-98313-1797758434249) ===
+      agent turn, role reviewer, inside issue-9289
+        lock git reports on this lane: [locked loop <host>-98781-1]
+        a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-98781-1]
+        lock git reports afterwards: [locked loop <host>-98781-1]
+      agent turn, role coder-revise, inside issue-9289
+        lock git reports on this lane: [locked loop <host>-98781-1]
+        a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-98781-1]
+        lock git reports afterwards: [locked loop <host>-98781-1]
+      --- after the run settled: lane lock = [unlocked], lane directory exists = true ---
+
+M10  lane.ts: the run's own lock is not recognized as its own  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 1; 875 pass, 26 fail  => killed
+    (fail) a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a finished lane is retired, and outlives the prune
+    (fail) a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a redrive replaces the lane, and outlives the prune
+    (fail) a detached commit only a stale remote-tracking ref still names > keeps the lane through the cleanup of a redrive whose rescue ref git refused to write
+    (fail) a detached commit only a stale remote-tracking ref still names > rescues nothing for a lane detached at the base: an ordinary redrive and an ordinary retry go on as before
+    (fail) a detached commit only a stale remote-tracking ref still names > retires a lane detached at the base, or on a branch a stale ref names, with no rescue ref
+    (fail) a detached commit only a stale remote-tracking ref still names > starts no second attempt after an upstream refusal when git refuses the rescue ref, and keeps the lane through the cleanup
+    (fail) reconcile at a loop start > counts every lane it clears, a primary and the scratch sibling retiring it takes along
+    (fail) reconcile at a loop start > retires a clean lane nobody claims
+    (fail) reconcile at a loop start > retires an issue's primary lane without sweeping a lane reconcile does not take for the issue's
+    (fail) resuming a pull request in its lane > pushes commits an earlier run left unpushed on the branch, rather than resetting them away
+    (fail) the lock the loop holds on a lane it is working > holds the lock while a redrive publishes a leftover lane's commits, so a person's lock fails
+    (fail) the lock the loop holds on a lane it is working > holds the lock while an abandoned lane's commits are published at its retirement, so a person's lock fails
+    (fail) the lock the loop holds on a lane it is working > holds the lock while an agent works the lane, and lets go of a lane it keeps
+    (fail) the lock the loop holds on a lane it is working > holds the lock while it detaches a dead lane holding the branch, and detaches nothing a person locked first
+    (fail) the lock the loop holds on a lane it is working > leaves a lane another run holds, one alive on this host or one on a host it cannot read
+    (fail) the lock the loop holds on a lane it is working > lets go of a lane it locked for itself and then keeps, at a redrive and at a retirement
+    (fail) the lock the loop holds on a lane it is working > lets go of the lane a fix leaves standing when its retirement throws
+    (fail) the lock the loop holds on a lane it is working > lets go of the lane a redrive leaves standing when its retirement throws
+    (fail) the lock the loop holds on a lane it is working > lets go of the lane a resume leaves standing when its retirement throws
+    (fail) the lock the loop holds on a lane it is working > locks the lane under a reason naming the run, which keeps that run out of nothing and makes a second lock fail
+    (fail) the lock the loop holds on a lane it is working > reclaims the lock a dead run of this host left on a lane
+    (fail) the lock the loop holds on a lane it is working > releases every lock the process still holds, for a stop that exits before its lanes unwind
+    (fail) the lock the loop holds on a lane it is working > releases its own lock, or a dead run's, immediately before git removes the lane
+    (fail) the stop handler, in a process of its own > releases the git lock on a lane that will not unwind before a second signal exits
+    (fail) what a finished lane leaves behind > keeps a detached lane that committed before it made a branch: nothing else has that work
+    (fail) what a finished lane leaves behind > retires a lane that holds nothing by simply removing it
+
+M11  lane.ts: forgetMissingLane does not unlock before git worktree remove  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 1; 899 pass, 2 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > cuts a lane again where a dead run's locked registration outlived its directory
+    (fail) the lock the loop holds on a lane it is working > holds the lock while an agent works the lane, and lets go of a lane it keeps
+
+M12  lane.ts: releaseBranch does not unlock before git worktree remove  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 0; 901 pass, 0 fail  => survived
+    no probe applies to this mutant
+
+M13  pipeline.ts: redriveIssue never releases its lock  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 1; 900 pass, 1 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > lets go of the lane a redrive leaves standing when its retirement throws
+
+M14  resume.ts: resumeStranded never releases its lock  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 1; 900 pass, 1 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > lets go of the lane a resume leaves standing when its retirement throws
+
+M15  lane.ts: worktreeAtPullRequest takes no lock on a leftover lane  (1 file changed, 1 insertion(+), 1 deletion(-))
+    committed suite: bun test exit 1; 898 pass, 3 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > holds the lock while a redrive publishes a leftover lane's commits, so a person's lock fails
+    (fail) the lock the loop holds on a lane it is working > lets go of a lane it locked for itself and then keeps, at a redrive and at a retirement
+    (fail) the lock the loop holds on a lane it is working > publishes nothing from a leftover lane a person locked after a redrive's protection read
+
+M16  lane.ts: worktreeAtPullRequest never releases the lock it took  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 1; 900 pass, 1 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > lets go of a lane it locked for itself and then keeps, at a redrive and at a retirement
+
+M17  pipeline.ts: preserveLaneWork takes no lock  (1 file changed, 1 insertion(+), 1 deletion(-))
+    committed suite: bun test exit 1; 898 pass, 3 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > holds the lock while an abandoned lane's commits are published at its retirement, so a person's lock fails
+    (fail) the lock the loop holds on a lane it is working > lets go of a lane it locked for itself and then keeps, at a redrive and at a retirement
+    (fail) the lock the loop holds on a lane it is working > publishes nothing from an abandoned lane a person locked after its retirement's protection read
+
+M18  pipeline.ts: preserveLaneWork never releases the lock it took  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 1; 899 pass, 2 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > lets go of a lane it locked for itself and then keeps, at a redrive and at a retirement
+    (fail) what a finished lane leaves behind > keeps a detached lane that committed before it made a branch: nothing else has that work
+
+M19  pipeline.ts: preserveLaneWork releases a lock it did not take  (1 file changed, 1 insertion(+), 1 deletion(-))
+    committed suite: bun test exit 1; 900 pass, 1 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > leaves a lock the span around a retirement holds to that span, and takes none of its own
+
+M20  pipeline.ts: preserveLaneWork goes on to publish from a lane it could not lock  (1 file changed, 1 insertion(+), 1 deletion(-))
+    committed suite: bun test exit 1; 900 pass, 1 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > publishes nothing from an abandoned lane a person locked after its retirement's protection read
+
+M21  lane.ts: releaseBranch takes no lock before it detaches a dead lane  (1 file changed, 1 insertion(+), 1 deletion(-))
+    committed suite: bun test exit 1; 900 pass, 1 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > holds the lock while it detaches a dead lane holding the branch, and detaches nothing a person locked first
+
+M22  lane.ts: releaseBranch never releases the lock it took to detach  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 1; 900 pass, 1 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > holds the lock while it detaches a dead lane holding the branch, and detaches nothing a person locked first
+
+M23  lane.ts: lockLane reports a lock the run already held as newly taken  (1 file changed, 1 insertion(+), 1 deletion(-))
+    committed suite: bun test exit 1; 900 pass, 1 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > leaves a lock the span around a retirement holds to that span, and takes none of its own
+
+M24  pipeline.ts: fixIssue skips the release when its retirement throws  (1 file changed, 1 insertion(+), 3 deletions(-))
+    committed suite: bun test exit 1; 900 pass, 1 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > lets go of the lane a fix leaves standing when its retirement throws
+
+M25  pipeline.ts: redriveIssue skips the release when its retirement throws  (1 file changed, 1 insertion(+), 2 deletions(-))
+    committed suite: bun test exit 1; 900 pass, 1 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > lets go of the lane a redrive leaves standing when its retirement throws
+
+M26  resume.ts: resumeStranded skips the release when its retirement throws  (1 file changed, 1 insertion(+), 2 deletions(-))
+    committed suite: bun test exit 1; 900 pass, 1 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > lets go of the lane a resume leaves standing when its retirement throws
+
+Sources and test files restored from HEAD: working tree clean

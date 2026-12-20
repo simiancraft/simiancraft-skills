@@ -1,0 +1,53 @@
+# The committed tests whose names mention a lock, on the head: one line per test
+# repository: simiancraft/simiancraft-skills
+# commit under test: ae4504d62dd5045da83c06ef2b5e1d7916a8d245 (head of fix/hold-worktree-lock-while-working-lane-187)
+# command: bun test skills/fix-github-issue/lib/work-lanes.test.ts skills/fix-github-issue/lib/stop.test.ts -t "lock"
+# exit code: 0
+# captured: 2026-12-20; bun 1.4.4; git version 2.53.0; Linux
+# environment: CLAUDECODE and CLAUDE_CODE_ENTRYPOINT unset so bun prints one line per test (with them set it prints only failures and totals); NO_COLOR=1; the machine host name is shown as <host>
+# a clean checkout of the commit; test files and sources exactly as committed
+
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) placement finds the work a dead coder left, and ignores what already landed > does not detach a locked worktree moved by hand onto a stale lane registration holding the branch [52.66ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > refuses to reuse or reset a lane path that is a symlink to the main checkout, or a lane git has locked [14.91ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > refuses to hand out an issue's own lane while git has it locked [11.44ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > keeps a path any of its registrations locks, even when an unlocked one is listed first [11.95ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > sees the lock through a worktree root reached by a symlink [15.44ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > leaves a scratch lane that holds a worktree git has locked, which removing it would delete [13.80ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > does not replace a lane for its pull request when the lane holds a locked worktree, ignored or not [14.09ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > refuses a worktree moved into a lane by hand, which keeps the registration and lock of where it was [12.11ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > does not remove a lane holding a locked worktree moved into it by hand, registered elsewhere [22.41ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > does not remove a lane holding a locked worktree registered inside it, even with its .git file lost [17.34ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > leaves a locked lane whose directory is gone registered, writing no rescue ref for it [15.40ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > refuses a holder git has locked, one in flight in this run, and one under the root that is not this issue's [123.01ms]
+(pass) cleanup deletes a directory only once it is proven the issue's own worktree > leaves a locked lane under a symlinked worktree root, which git lists by its real path [9.77ms]
+(pass) cleanup deletes a directory only once it is proven the issue's own worktree > keeps a locked lane that a stale, unlocked registration also resolves to through a symlink [18.44ms]
+(pass) cleanup deletes a directory only once it is proven the issue's own worktree > keeps a locked worktree moved into the directory of a stale registration, which a redrive of that issue would delete [20.96ms]
+(pass) the lock the loop holds on a lane it is working > locks the lane under a reason naming the run, which keeps that run out of nothing and makes a second lock fail [47.05ms]
+(pass) the lock the loop holds on a lane it is working > neither takes nor releases a person's lock, under any reason or none [49.57ms]
+(pass) the lock the loop holds on a lane it is working > leaves a lane another run holds, one alive on this host or one on a host it cannot read [30.14ms]
+(pass) the lock the loop holds on a lane it is working > reclaims the lock a dead run of this host left on a lane [24.41ms]
+(pass) the lock the loop holds on a lane it is working > releases its own lock, or a dead run's, immediately before git removes the lane [65.03ms]
+(pass) the lock the loop holds on a lane it is working > cuts a lane again where a dead run's locked registration outlived its directory [19.07ms]
+(pass) the lock the loop holds on a lane it is working > releases every lock the process still holds, for a stop that exits before its lanes unwind [19.20ms]
+(pass) the lock the loop holds on a lane it is working > holds the lock while an agent works the lane, and lets go of a lane it keeps [58.75ms]
+(pass) the lock the loop holds on a lane it is working > holds the lock while a redrive publishes a leftover lane's commits, so a person's lock fails [93.29ms]
+(pass) the lock the loop holds on a lane it is working > publishes nothing from a leftover lane a person locked after a redrive's protection read [44.96ms]
+(pass) the lock the loop holds on a lane it is working > holds the lock while an abandoned lane's commits are published at its retirement, so a person's lock fails [61.99ms]
+(pass) the lock the loop holds on a lane it is working > publishes nothing from an abandoned lane a person locked after its retirement's protection read [32.31ms]
+(pass) the lock the loop holds on a lane it is working > leaves a lock the span around a retirement holds to that span, and takes none of its own [35.63ms]
+(pass) the lock the loop holds on a lane it is working > lets go of a lane it locked for itself and then keeps, at a redrive and at a retirement [44.05ms]
+(pass) the lock the loop holds on a lane it is working > holds the lock while it detaches a dead lane holding the branch, and detaches nothing a person locked first [66.33ms]
+(pass) the lock the loop holds on a lane it is working > lets go of the lane a fix leaves standing when its retirement throws [41.82ms]
+(pass) the lock the loop holds on a lane it is working > lets go of the lane a redrive leaves standing when its retirement throws [36.79ms]
+(pass) the lock the loop holds on a lane it is working > lets go of the lane a resume leaves standing when its retirement throws [40.99ms]
+
+skills/fix-github-issue/lib/stop.test.ts:
+(pass) the stop handler, in a process of its own > releases the git lock on a lane that will not unwind before a second signal exits [329.85ms]
+
+ 34 pass
+ 120 filtered out
+ 0 fail
+ 141 expect() calls
+Ran 34 tests across 2 files. [1.55s]
