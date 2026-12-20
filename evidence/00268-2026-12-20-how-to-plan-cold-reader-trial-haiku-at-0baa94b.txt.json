@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "behaviour",
+    "transcript"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan/references/example-plan.md"
+  ],
+  "capture_commit": "0baa94bf2ee2bf39880294ff8f63afbfe8c10020",
+  "capture_method": "bash 00268-2026-12-20-how-to-plan-cold-reader-trial.sh 65a63377584b5db38bd5b655fecce78a868e85d0 0baa94bf2ee2bf39880294ff8f63afbfe8c10020 6 haiku",
+  "content_hash": "sha256:f52ac60714678e8c32389f9df8b1b7743f1a045c5f069535aa5f27d1b3b8d27e"
+}

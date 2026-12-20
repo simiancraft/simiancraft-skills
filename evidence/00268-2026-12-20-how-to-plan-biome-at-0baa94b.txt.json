@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "lint",
+    "transcript"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan"
+  ],
+  "capture_commit": "0baa94bf2ee2bf39880294ff8f63afbfe8c10020",
+  "capture_method": "bunx biome ci --colors=off --error-on-warnings skills/how-to-plan",
+  "content_hash": "sha256:ee4a639a981004df4f115581b2e689f5ecdac8b092a0b889366f859bc954bcdb"
+}

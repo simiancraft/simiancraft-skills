@@ -1,0 +1,114 @@
+# Text, structure, and rendering checks for the how-to-plan change, base 65a63377584b5db38bd5b655fecce78a868e85d0 against head 0baa94bf2ee2bf39880294ff8f63afbfe8c10020.
+# Captured 2026-12-20 in a checkout whose HEAD is 0baa94bf2ee2bf39880294ff8f63afbfe8c10020. Command:
+$ bash 00268-2026-12-20-how-to-plan-text-checks.sh 65a63377584b5db38bd5b655fecce78a868e85d0 0baa94bf2ee2bf39880294ff8f63afbfe8c10020
+base: 65a63377584b5db38bd5b655fecce78a868e85d0
+head: 0baa94bf2ee2bf39880294ff8f63afbfe8c10020
+
+== A. Extent
+12	2	skills/how-to-plan/SKILL.md
+5	0	skills/how-to-plan/references/example-plan.md
+6	0	skills/how-to-plan/references/plan-template.md
+PASS  files changed: skills/how-to-plan/SKILL.md skills/how-to-plan/references/example-plan.md skills/how-to-plan/references/plan-template.md 
+PASS  files changed outside skills/how-to-plan: 0
+PASS  lines added, lines removed: 23, 2
+PASS  removed lines that are not the two rewritten ones: 0
+
+== B. Added lines: punctuation
+PASS  added lines carrying an em dash (U+2014): 0
+
+== C. The proactivity rule (issue edit 1)
+PASS  rule sentence, lines at base: 0
+PASS  rule sentence, lines at head: 1
+      head lines: handshake heading 262, step 4 277, rule 279, next paragraph 281, next heading 287
+PASS  rule sits inside the Two-key handshake section: yes
+PASS  rule is the paragraph directly after step 4: 2, 2
+PASS  headings between the handshake heading and the rule: 0
+PASS  rule paragraph says: even if the developer has moved on to a different topic: 1
+PASS  rule paragraph says: Do not wait for the developer to bring it up.: 1
+PASS  rule paragraph says: The proposal is the one sentence in step 2, with the exact path filled in.: 1
+PASS  rule paragraph says: Saying "the plan can self-destruct" without actually proposing deletion is not enough.: 1
+PASS  rule paragraph says: State the path, ask the question, then either delete (on explicit confirmation, per steps 3 and 4): 1
+PASS  rule paragraph says: or stand down and leave the file in place (on a refusal or a request to hold off): 1
+PASS  rule paragraph says: an ambiguous reply still gets the step 3 re-prompt: 1
+PASS  rule paragraph says: The handshake guards against deleting too early; this rule guards against never deleting.: 1
+PASS  step 2 proposal sentence, lines at base and at head: 1, 1
+PASS  conditions listed under step 1 (the rule says "all three"): 3
+PASS  step 3 re-prompt sentence, lines at base and at head: 1, 1
+PASS  steps 1 to 4 identical at base and at head: 89c5036a01c1ca86
+PASS  fallback still leaves the file in place, lines at base and at head: 1, 1
+PASS  fallback "may note" sentence, lines at base and at head: 1, 0
+PASS  fallback "still states the proposal" sentence, lines at base and at head: 0, 1
+PASS  both fallback sentences are on the fallback line: 1, 1
+
+== D. The reminder line (issue edit 2)
+PASS  reminder lines quoted in issue 1: 1
+      issue line: **🔔 Reminder to the agent reading this plan: when every verification item passes, propose deletion of THIS file proactively. Do not wait to be asked. State the path, ask, and act on the answer.**
+      issue line sha256: 3cee92e2734d3c4cd08bf09de48915589543129265644b1b4b9ada987983611b
+PASS  reminder lines at base, skills/how-to-plan/SKILL.md: 0
+PASS  reminder lines at head, skills/how-to-plan/SKILL.md: 1
+PASS  reminder line bytes equal the issue's, skills/how-to-plan/SKILL.md: 3cee92e2734d3c4cd08bf09de48915589543129265644b1b4b9ada987983611b
+PASS  reminder lines at base, skills/how-to-plan/references/plan-template.md: 0
+PASS  reminder lines at head, skills/how-to-plan/references/plan-template.md: 1
+PASS  reminder line bytes equal the issue's, skills/how-to-plan/references/plan-template.md: 3cee92e2734d3c4cd08bf09de48915589543129265644b1b4b9ada987983611b
+PASS  reminder lines at base, skills/how-to-plan/references/example-plan.md: 0
+PASS  reminder lines at head, skills/how-to-plan/references/example-plan.md: 1
+PASS  reminder line bytes equal the issue's, skills/how-to-plan/references/example-plan.md: 3cee92e2734d3c4cd08bf09de48915589543129265644b1b4b9ada987983611b
+PASS  reminder line is bold from first to last character: 1
+PASS  fenced plan, last line is the reminder, skills/how-to-plan/references/plan-template.md: 3cee92e2734d3c4cd08bf09de48915589543129265644b1b4b9ada987983611b
+PASS  fenced plan, the three lines above the reminder (shown with | between), skills/how-to-plan/references/plan-template.md: |---|
+PASS  fenced plan at head minus its last four lines equals the fenced plan at base, skills/how-to-plan/references/plan-template.md: f232e634b3994e59
+PASS  four-backtick fence lines at base and at head, skills/how-to-plan/references/plan-template.md: 2, 2
+PASS  fenced plan, last line is the reminder, skills/how-to-plan/references/example-plan.md: 3cee92e2734d3c4cd08bf09de48915589543129265644b1b4b9ada987983611b
+PASS  fenced plan, the three lines above the reminder (shown with | between), skills/how-to-plan/references/example-plan.md: |---|
+PASS  fenced plan at head minus its last four lines equals the fenced plan at base, skills/how-to-plan/references/example-plan.md: 21b027cf82fa7dca
+PASS  four-backtick fence lines at base and at head, skills/how-to-plan/references/example-plan.md: 2, 2
+PASS  sentence under the template fence: 1
+PASS  that sentence sits between the fence close and the Optional sections heading: yes
+PASS  bullet under "What this example demonstrates": 1
+PASS  SKILL.md reminder sits in the artifacts section: yes
+PASS  SKILL.md snippet: fence open, rule, blank, reminder, fence close (lines 320 to 324, shown with | between): ```markdown|---||```
+PASS  SKILL.md lead-in says literal last line, below References and optional sections: 1
+PASS  three-backtick fence lines at base and at head, SKILL.md: 10, 12
+PASS  acceptance bullet at head: 1
+PASS  acceptance bullets at base and at head: 11, 11
+
+== E. GitHub's renderer (POST /markdown, mode gfm)
+      plan fenced in skills/how-to-plan/references/plan-template.md, rendered on its own:
+        base: h1=1 h2=8 h3=3 hr=1 pre=2 table=1 li=16 p=18 strong=18 
+        head: h1=1 h2=8 h3=3 hr=2 pre=2 table=1 li=16 p=19 strong=19 
+PASS  rendered plan, horizontal rules at base and at head, skills/how-to-plan/references/plan-template.md: 1, 2
+PASS  rendered plan, h1 count unchanged (no setext heading made by the new ---), skills/how-to-plan/references/plan-template.md: 1
+PASS  rendered plan, h2 count unchanged (no setext heading made by the new ---), skills/how-to-plan/references/plan-template.md: 8
+PASS  rendered plan, h3 count unchanged (no setext heading made by the new ---), skills/how-to-plan/references/plan-template.md: 3
+        last two rendered lines at head:
+          <hr>
+          <p><strong>🔔 Reminder to the agent reading this plan: when every verification item passes, propose deletion of THIS file proactively. Do not wait to be asked. State the path, ask, and act on the answer.</strong></p>
+PASS  rendered plan ends with a rule, then one bold paragraph holding the reminder, skills/how-to-plan/references/plan-template.md: 1
+      plan fenced in skills/how-to-plan/references/example-plan.md, rendered on its own:
+        base: h1=1 h2=9 h3=6 hr=1 pre=2 table=1 li=27 p=20 strong=26 
+        head: h1=1 h2=9 h3=6 hr=2 pre=2 table=1 li=27 p=21 strong=27 
+PASS  rendered plan, horizontal rules at base and at head, skills/how-to-plan/references/example-plan.md: 1, 2
+PASS  rendered plan, h1 count unchanged (no setext heading made by the new ---), skills/how-to-plan/references/example-plan.md: 1
+PASS  rendered plan, h2 count unchanged (no setext heading made by the new ---), skills/how-to-plan/references/example-plan.md: 9
+PASS  rendered plan, h3 count unchanged (no setext heading made by the new ---), skills/how-to-plan/references/example-plan.md: 6
+        last two rendered lines at head:
+          <hr>
+          <p><strong>🔔 Reminder to the agent reading this plan: when every verification item passes, propose deletion of THIS file proactively. Do not wait to be asked. State the path, ask, and act on the answer.</strong></p>
+PASS  rendered plan ends with a rule, then one bold paragraph holding the reminder, skills/how-to-plan/references/example-plan.md: 1
+      skills/how-to-plan/SKILL.md, whole file rendered:
+        base: h1=1 h2=10 h3=16 hr=0 pre=5 table=6 li=67 p=56 strong=79 
+        head: h1=1 h2=10 h3=16 hr=0 pre=6 table=6 li=67 p=58 strong=80 
+      skills/how-to-plan/references/plan-template.md, whole file rendered:
+        base: h1=1 h2=2 h3=6 hr=0 pre=6 table=0 li=0 p=6 strong=0 
+        head: h1=1 h2=2 h3=6 hr=0 pre=6 table=0 li=0 p=7 strong=0 
+      skills/how-to-plan/references/example-plan.md, whole file rendered:
+        base: h1=1 h2=2 h3=0 hr=2 pre=2 table=0 li=4 p=5 strong=4 
+        head: h1=1 h2=2 h3=0 hr=2 pre=2 table=0 li=5 p=5 strong=5 
+PASS  SKILL.md rendered: headings and tables unchanged: h1=1 h2=10 h3=16 hr=0 table=6
+PASS  SKILL.md rendered: code blocks at head minus at base: 1
+PASS  SKILL.md rendered: paragraphs at head minus at base (the rule, and the snippet's lead-in): 2
+PASS  SKILL.md rendered: list items unchanged: 67
+PASS  SKILL.md rendered: the rule's first sentence is bold: 1
+
+== result: 69 passed, 0 failed
+exit code: 0

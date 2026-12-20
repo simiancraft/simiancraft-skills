@@ -1,0 +1,13 @@
+# Biome over the changed skill's folder at head 0baa94bf2ee2bf39880294ff8f63afbfe8c10020: the linter step of the repository's gate, limited to this folder.
+# Captured 2026-12-20 in a checkout whose HEAD is 0baa94bf2ee2bf39880294ff8f63afbfe8c10020. Commands:
+$ git ls-files skills/how-to-plan
+skills/how-to-plan/SKILL.md
+skills/how-to-plan/references/anti-patterns.md
+skills/how-to-plan/references/example-plan.md
+skills/how-to-plan/references/file-tree-annotations.md
+skills/how-to-plan/references/plan-template.md
+$ bunx biome ci --colors=off --error-on-warnings skills/how-to-plan
+Checked 5 files in 4ms. No fixes applied.
+exit code: 0
+$ git status --short -- skills
+(no output: the folder matches the commit)
