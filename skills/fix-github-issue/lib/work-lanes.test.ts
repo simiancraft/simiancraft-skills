@@ -12,7 +12,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { hostname, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
@@ -27,11 +27,14 @@ import {
   inFlight,
   keepsOut,
   laneOwner,
+  lockLane,
   nestedCheckout,
+  releaseLaneLocks,
   removeLane,
   removeStrayWorktrees,
   removeWorktree,
   resetLane,
+  unlockLane,
   worktreeAtPullRequest,
   worktreeFor,
 } from './lane.ts';
@@ -1724,6 +1727,186 @@ describe("cleanup deletes a directory only once it is proven the issue's own wor
       Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
     }
   });
+});
+
+describe('the lock the loop holds on a lane it is working', () => {
+  /** The lock line git prints for a lane, or null when it has none. */
+  const lockOf = (dir: string) =>
+    git(repo, 'worktree', 'list', '--porcelain')
+      .split('\n\n')
+      .find((block) => block.split('\n')[0] === `worktree ${dir}`)
+      ?.split('\n')
+      .find((line) => line === 'locked' || line.startsWith('locked ')) ?? null;
+  const run = (n: number, runId?: string, lines: string[] = []) => {
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(n)]), 'unused');
+    if (runId) ctx.runId = runId;
+    ctx.log = (line: string) => lines.push(line);
+    return ctx;
+  };
+  /** A run of this host whose process is gone: it names the pid of a child that has exited. */
+  const deadRun = async () => {
+    const child = Bun.spawn(['true']);
+    await child.exited;
+    return `${hostname()}-${child.pid}-1`;
+  };
+
+  it('locks the lane under a reason naming the run, which keeps that run out of nothing and makes a second lock fail', () => {
+    const dir = lane(401);
+    const ctx = run(401);
+    lockLane(ctx, dir);
+    expect(lockOf(dir)).toBe(`locked loop ${ctx.runId}`);
+    expect(keepsOut(ctx, dir)).toBe(false);
+    writeFileSync(join(dir, 'scratch.txt'), 'a dead attempt left this\n');
+    resetLane(ctx, 401, dir);
+    expect(existsSync(join(dir, 'scratch.txt'))).toBe(false);
+    // What a person who locks the lane now is told: git refuses, and names the run holding it.
+    expect(() => git(repo, 'worktree', 'lock', dir)).toThrow(
+      `is already locked, reason: loop ${ctx.runId}`,
+    );
+    // Held already: no second lock is asked for, so nothing throws.
+    lockLane(ctx, dir);
+    unlockLane(ctx, dir);
+    expect(lockOf(dir)).toBeNull();
+  });
+
+  it("neither takes nor releases a person's lock, under any reason or none", () => {
+    const dir = lane(402);
+    const ctx = run(402);
+    for (const reason of [[], ['--reason', 'on a removable disk'], ['--reason', 'loop']]) {
+      git(repo, 'worktree', 'lock', ...reason, dir);
+      const held = lockOf(dir);
+      expect(() => lockLane(ctx, dir)).toThrow('git has it locked');
+      unlockLane(ctx, dir);
+      expect(lockOf(dir)).toBe(held);
+      expect(keepsOut(ctx, dir)).toBe(true);
+      expect(removeLane(ctx, 402, dir)).toBe(false);
+      git(repo, 'worktree', 'unlock', dir);
+    }
+  });
+
+  it('leaves a lane another run holds, one alive on this host or one on a host it cannot read', () => {
+    const dir = lane(403);
+    const lines: string[] = [];
+    const ctx = run(403, undefined, lines);
+    // Another run of this host whose process is alive: this one's pid, another start.
+    const other = run(403, `${hostname()}-${process.pid}-1`);
+    lockLane(other, dir);
+    expect(keepsOut(ctx, dir)).toBe(true);
+    expect(lines.join('\n')).toContain(`git has it locked for another run (${other.runId})`);
+    expect(() => lockLane(ctx, dir)).toThrow(`locked for another run (${other.runId})`);
+    unlockLane(ctx, dir);
+    expect(removeLane(ctx, 403, dir)).toBe(false);
+    expect(lockOf(dir)).toBe(`locked loop ${other.runId}`);
+    unlockLane(other, dir);
+    expect(lockOf(dir)).toBeNull();
+
+    git(repo, 'worktree', 'lock', '--reason', 'loop some-other-host-1-1', dir);
+    expect(keepsOut(ctx, dir)).toBe(true);
+    expect(() => lockLane(ctx, dir)).toThrow('locked for another run (some-other-host-1-1)');
+    git(repo, 'worktree', 'unlock', dir);
+  });
+
+  it('reclaims the lock a dead run of this host left on a lane', async () => {
+    const dir = lane(404);
+    const dead = await deadRun();
+    git(repo, 'worktree', 'lock', '--reason', `loop ${dead}`, dir);
+    const lines: string[] = [];
+    const ctx = run(404, undefined, lines);
+    expect(keepsOut(ctx, dir)).toBe(false);
+    lockLane(ctx, dir);
+    expect(lockOf(dir)).toBe(`locked loop ${ctx.runId}`);
+    expect(lines.join('\n')).toContain(`the lock a dead run left on it (loop ${dead})`);
+    unlockLane(ctx, dir);
+    expect(lockOf(dir)).toBeNull();
+  });
+
+  it("releases its own lock, or a dead run's, immediately before git removes the lane", async () => {
+    const own = lane(405);
+    const ctx = run(405);
+    lockLane(ctx, own);
+    const asked: string[] = [];
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (args[0] === 'git' && args[1] === 'worktree' && args[2] !== 'list') asked.push(args[2]);
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+    }) as typeof Bun.spawnSync);
+    try {
+      expect(removeLane(ctx, 405, own)).toBe(true);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(asked).toEqual(['unlock', 'remove']);
+    expect(existsSync(own)).toBe(false);
+
+    // What a crashed run leaves: its lane, still locked. The next run's cleanup retires it.
+    const orphan = lane(406);
+    git(repo, 'worktree', 'lock', '--reason', `loop ${await deadRun()}`, orphan);
+    expect(retireLane(run(406), 406, () => {})).toBe(1);
+    expect(existsSync(orphan)).toBe(false);
+    expect(git(repo, 'worktree', 'list', '--porcelain')).not.toContain(`worktree ${orphan}\n`);
+  });
+
+  it("cuts a lane again where a dead run's locked registration outlived its directory", async () => {
+    const dir = lane(407);
+    git(repo, 'worktree', 'lock', '--reason', `loop ${await deadRun()}`, dir);
+    rmSync(dir, { recursive: true, force: true });
+    expect(worktreeFor(run(407), 407)).toBe(dir);
+    expect(existsSync(join(dir, 'a.txt'))).toBe(true);
+    expect(lockOf(dir)).toBeNull();
+  });
+
+  it('releases every lock the process still holds, for a stop that exits before its lanes unwind', () => {
+    releaseLaneLocks();
+    const first = lane(408);
+    const second = lane(409);
+    const ctx = run(408);
+    lockLane(ctx, first);
+    lockLane(ctx, second);
+    expect(releaseLaneLocks()).toBe(2);
+    expect(lockOf(first)).toBeNull();
+    expect(lockOf(second)).toBeNull();
+    expect(releaseLaneLocks()).toBe(0);
+  });
+
+  it('holds the lock while an agent works the lane, and lets go of a lane it keeps', async () => {
+    const dir = lane(410);
+    // The coder's one turn reads the lock from inside the lane, tries to take it as a person would,
+    // and leaves an edit nobody committed, so the lane is kept when the attempt is settled.
+    const answer = answerFile('lock-410', { issue: 410, verdict: 'failed', reason: 'no fix' });
+    const seen = join(scratch, 'seen-410');
+    writeFileSync(
+      answer.replace(/\.json$/, '.coder.sh'),
+      [
+        `git worktree list --porcelain | grep '^locked' > '${seen}'`,
+        `git worktree lock . >> '${seen}' 2>&1 || echo "refused $?" >> '${seen}'`,
+        'echo "mid-edit" > uncommitted.txt',
+      ].join('\n'),
+    );
+    const lines: string[] = [];
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(410)]), answer);
+    ctx.log = (line: string) => lines.push(line);
+    // The one `gh` read on this route is the open pull request list, answered here as empty.
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) =>
+      args[0] === 'gh'
+        ? { exitCode: 0, stdout: Buffer.from('[]'), stderr: Buffer.from('') }
+        : original(args, opts as Parameters<typeof Bun.spawnSync>[1])) as typeof Bun.spawnSync);
+    let outcome: Awaited<ReturnType<typeof fixIssue>> | undefined;
+    try {
+      outcome = await fixIssue(ctx, issue(410));
+    } finally {
+      spy.mockRestore();
+    }
+    expect(outcome?.outcome).toBe('failed');
+    expect(readFileSync(seen, 'utf8').trim().split('\n')).toEqual([
+      `locked loop ${ctx.runId}`,
+      `fatal: '.' is already locked, reason: loop ${ctx.runId}`,
+      'refused 128',
+    ]);
+    expect(lines.join('\n')).toContain('keeping the lane: it holds uncommitted changes');
+    expect(existsSync(join(dir, 'uncommitted.txt'))).toBe(true);
+    expect(lockOf(dir)).toBeNull();
+  }, 30_000);
 });
 
 describe("a confirmer's scratch directory", () => {

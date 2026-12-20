@@ -4,6 +4,7 @@
 
 import { awaitReleases } from '../../carve-github-issue/lib/claims.ts';
 import { shutdownAgents } from './agent.ts';
+import { releaseLaneLocks } from './lane.ts';
 import { beginStop, RunStopping } from './shell.ts';
 
 const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
@@ -14,6 +15,8 @@ const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
  * release of the run's claims. The agents go down with their process groups, the lanes get a
  * bounded wait to unwind and release, `beforeExit` does the driver's own cleanup (its lock, its
  * walker), and then the process exits. A second signal exits at once and says what it abandons.
+ * Either exit first releases the git lock on any lane that did not unwind: unlike a claim, a lock
+ * does not expire on its own.
  */
 export function installStopHandler(
   log: (message: string) => void,
@@ -40,6 +43,7 @@ export function installStopHandler(
         log(
           `received ${signal} again; exiting now${abandoned.length > 0 ? `, abandoning claim(s) that expire on their own: ${abandoned.join(', ')}` : ''}`,
         );
+        releaseLaneLocks();
         process.exit(code);
       }
       signalled = true;
@@ -55,6 +59,7 @@ export function installStopHandler(
       const abandoned = await awaitReleases();
       if (abandoned.length > 0)
         log(`exiting with claim(s) still held, which expire on their own: ${abandoned.join(', ')}`);
+      releaseLaneLocks();
       await beforeExit();
       process.exit(code);
     });

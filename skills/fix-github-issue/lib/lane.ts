@@ -17,6 +17,7 @@ import {
   type Stats,
 } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
+import { deadOnThisHost } from '../../carve-github-issue/lib/tree.ts';
 import type { Context } from './context.ts';
 import { CONTROL_FILES } from './control-files.ts';
 import { acquirePidLock } from './pid-lock.ts';
@@ -132,7 +133,8 @@ export function worktreeFor(ctx: Context, issue: number): string {
 /**
  * A lane whose directory is gone but which git still has registered (a deleted directory, a cleaned
  * disk) makes `git worktree add` refuse its path. The registration is dropped, unless git has it
- * locked: a lock is a person saying the directory is away on purpose. Gone means nothing at all is
+ * locked under anything but the loop's own reason (`lockHolder`): such a lock is a person saying
+ * the directory is away on purpose. Gone means nothing at all is
  * at the path: a symlink, dangling or not, is something, and the registration it resolves to may be
  * another lane's, so nothing is dropped for it and `git worktree add` refuses the path instead.
  */
@@ -145,11 +147,12 @@ function forgetMissingLane(ctx: Context, issue: number, dir: string): void {
     );
   const stale = matching[0];
   if (!stale) return;
-  if (stale.locked)
+  if (lockHolder(ctx, stale) === 'foreign')
     throw new Error(
       `worktree for #${issue} is registered and locked at ${dir}, whose directory is gone; unlock or prune it`,
     );
   rescueLoneHead(ctx, issue, stale.head, dir);
+  unlockForRemoval(ctx, stale.dir, matching);
   sh(ctx, ['git', 'worktree', 'remove', '--force', stale.dir]);
   ctx.log(`  #${issue}  dropped the registration of ${dir}, a lane whose directory is gone`);
 }
@@ -216,7 +219,9 @@ function lookAt(path: string): Stats | null | string {
  *
  * The contract is per operation: a lock, or a change of what is at the path, is honored from the next
  * operation that reads it. Git's lock is advisory and only `worktree remove`, `move`, and `prune`
- * consult it, so no check here can be atomic with a person locking a lane mid-operation.
+ * consult it, so no check here can be atomic with a person locking a lane mid-operation. A lane the
+ * loop is working carries the loop's own lock instead (`lockLane`), which keeps nothing out of it
+ * here and makes a person's `git worktree lock` fail for as long as it is held.
  */
 export function keepsOut(ctx: Context, dir: string, entries?: WorktreeEntry[]): boolean {
   const why = reuseRefusal(ctx, laneOwner(ctx, dir), dir, entries);
@@ -232,6 +237,95 @@ export function keepsOut(ctx: Context, dir: string, entries?: WorktreeEntry[]): 
 export function stillOurs(ctx: Context, cwd: string, what: string): void {
   const why = reuseRefusal(ctx, laneOwner(ctx, cwd), cwd);
   if (why) throw new Error(`will not ${what} ${cwd}: ${why}`);
+}
+
+/** The reason the loop locks a lane under. It names the run, as a claim does, so a lock can be judged as a claim is. */
+const lockReason = (ctx: Context): string => `loop ${ctx.runId}`;
+
+/**
+ * Whose lock a registration carries, or null when git has none on it. `own` is this run's: its
+ * reason names this run. `orphaned` is a dead run's, judged by the host and pid its reason names, as
+ * a claim is (`deadOnThisHost`): the loop's to reclaim or to drop. `foreign` is anyone else's: a
+ * person's (any other reason, or none), or a run that is alive, or whose host cannot be read from
+ * here. A foreign lock means hands off.
+ */
+function lockHolder(ctx: Context, entry: WorktreeEntry): 'own' | 'orphaned' | 'foreign' | null {
+  if (!entry.locked) return null;
+  const run = /^loop (\S+)$/.exec(entry.lockReason ?? '')?.[1];
+  if (!run) return 'foreign';
+  if (run === ctx.runId) return 'own';
+  return deadOnThisHost(run) ? 'orphaned' : 'foreign';
+}
+
+/** Why a foreign lock keeps the loop out, naming the run when a run holds it. */
+function lockRefusal(entry: WorktreeEntry): string {
+  const run = /^loop (\S+)$/.exec(entry.lockReason ?? '')?.[1];
+  return run ? `git has it locked for another run (${run})` : 'git has it locked';
+}
+
+/** The lane locks this process holds, each with the context that took it; a stop that exits early releases them. */
+const heldLocks = new Map<string, Context>();
+
+/**
+ * Takes git's lock on a lane for this run, held for the span the loop writes there: from the moment
+ * the lane is acquired until it is retired or let go (`unlockLane`). Checks alone only narrow the
+ * window in which a person locks a lane under an operation in flight; the lock closes it, since git
+ * refuses a second lock. While the loop holds the lane a person's `git worktree lock` fails and
+ * names the run, and a lock found here under any other reason means hands off: this throws, a lock
+ * taken a moment ago included. A dead run's lock is reclaimed. Other runs are kept out before this,
+ * by the issue's claim.
+ */
+export function lockLane(ctx: Context, dir: string): void {
+  const path = canonicalPath(dir);
+  const locked = worktreeEntries(ctx).filter((w) => w.dir === path && w.locked);
+  const foreign = locked.find((w) => lockHolder(ctx, w) === 'foreign');
+  if (foreign) throw new Error(`will not work in ${dir}: ${lockRefusal(foreign)}`);
+  if (locked.some((w) => lockHolder(ctx, w) === 'own')) return;
+  if (locked.length > 0) {
+    sh(ctx, ['git', 'worktree', 'unlock', path]);
+    ctx.log(`  reclaimed ${dir} from the lock a dead run left on it (${locked[0].lockReason})`);
+  }
+  sh(ctx, ['git', 'worktree', 'lock', '--reason', lockReason(ctx), path]);
+  heldLocks.set(path, ctx);
+}
+
+/**
+ * Releases this run's lock on a lane, where it holds one; never anyone else's. Every exit from the
+ * span `lockLane` opened comes through here, so it does not throw: a lock that could not be released
+ * is logged, and the next run reclaims it as a dead run's once this process is gone.
+ */
+export function unlockLane(ctx: Context, dir: string): void {
+  const path = canonicalPath(dir);
+  try {
+    if (worktreeEntries(ctx).some((w) => w.dir === path && lockHolder(ctx, w) === 'own'))
+      sh(ctx, ['git', 'worktree', 'unlock', path]);
+    heldLocks.delete(path);
+  } catch (error) {
+    ctx.log(
+      `  could not release the lock on ${dir}: ${(error as Error).message.split('\n').slice(-1)[0]}`,
+    );
+  }
+}
+
+/**
+ * For a stopping run about to exit with lanes that never unwound: releases every lane lock this
+ * process still holds, which no lane's `finally` will now reach. Returns how many it released.
+ */
+export function releaseLaneLocks(): number {
+  const held = [...heldLocks];
+  for (const [path, ctx] of held) unlockLane(ctx, path);
+  return held.length - heldLocks.size;
+}
+
+/**
+ * Immediately before git drops a registration: the loop's own lock on it goes first, this run's or a
+ * dead run's, since one `--force` does not pass a lock. A foreign lock stays, for git to refuse on.
+ */
+function unlockForRemoval(ctx: Context, path: string, entries = worktreeEntries(ctx)): void {
+  const holders = entries.filter((w) => w.dir === path).map((w) => lockHolder(ctx, w));
+  if (!holders.some((holder) => holder === 'own' || holder === 'orphaned')) return;
+  sh(ctx, ['git', 'worktree', 'unlock', path]);
+  heldLocks.delete(path);
 }
 
 /** Whether anything at all is at a path, a dangling symlink included; only ENOENT is absence. */
@@ -290,6 +384,8 @@ export type WorktreeEntry = {
   head: string | null;
   branch: string | null;
   locked: boolean;
+  /** The reason git prints beside the lock; absent when unlocked, or locked with none given. */
+  lockReason?: string;
 };
 
 /** Every worktree git has registered, from `git worktree list --porcelain`, each by its physical path. */
@@ -317,6 +413,7 @@ export function worktreeEntries(ctx: Context, cwd = ctx.repoRoot): WorktreeEntry
       head,
       branch,
       locked: lines.some((line) => line === 'locked' || line.startsWith('locked ')),
+      lockReason: lines.find((line) => line.startsWith('locked '))?.slice('locked '.length),
     });
   }
   return entries;
@@ -444,6 +541,7 @@ export function releaseBranch(ctx: Context, issue: number, branch: string, here:
         `${branch} is checked out at ${holder.dir}, which is not an abandoned lane of #${issue}; inspect or remove it`,
       );
     if (gone) {
+      unlockForRemoval(ctx, holder.dir, entries);
       sh(ctx, ['git', 'worktree', 'remove', '--force', holder.dir]);
       ctx.log(
         `  #${issue}  removed the registration of ${holder.dir}, a lane whose directory is gone`,
@@ -637,7 +735,8 @@ export function removeStrayWorktrees(ctx: Context, issue: number): number {
  * checkout of its own at its root or anywhere below it (`nestedCheckout`), since git deletes the
  * directory recursively, nested checkouts and their locks included. Anything unproven (a link, a
  * directory git sees no checkout in, another repository, a lock, the main checkout) is kept and
- * logged. When git itself refuses, the directory stays: git's check at the moment of removal is the
+ * logged. The loop's own lock, this run's or a dead run's, is released immediately before the
+ * removal. When git itself refuses, the directory stays: git's check at the moment of removal is the
  * last word, and a refusal is never license to delete the tree by hand.
  */
 export function removeLane(ctx: Context, issue: number, dir: string, what?: string): boolean {
@@ -648,7 +747,7 @@ export function removeLane(ctx: Context, issue: number, dir: string, what?: stri
     return false;
   }
   if (what) ctx.log(`  removing ${what}: ${path}`);
-  // A directory that is gone leaves one unlocked registration (`keepReason`), and with it the only
+  // A directory that is gone leaves one registration nobody else has locked (`keepReason`), and with it the only
   // reference to a detached HEAD: the commit is kept under a ref first, or the registration stays.
   if (lookAt(path) === null) {
     const stale = worktreeEntries(ctx).find((w) => w.dir === path);
@@ -662,6 +761,7 @@ export function removeLane(ctx: Context, issue: number, dir: string, what?: stri
     }
   }
   try {
+    unlockForRemoval(ctx, path);
     sh(ctx, ['git', 'worktree', 'remove', '--force', path]);
     return true;
   } catch (error) {
@@ -808,7 +908,8 @@ export function assertNotMainCheckout(ctx: Context, cwd: string, role: string): 
 /**
  * Why cleanup must leave a canonical path alone, or null when it is one of this issue's lanes that
  * may go. It is never the main checkout, never another issue's (nor any issue's, when the path is
- * no lane at all), never one git has locked (`--force` once does not pass a lock), and never one
+ * no lane at all), never one git has locked for anyone but the loop itself (`lockHolder`: this run's
+ * lock and a dead run's keep nothing out; `--force` once does not pass a lock), and never one
  * another issue's lane is working in. Two registrations can resolve to one directory (a stale one
  * whose path is now a link to another worktree, or two worktrees moved and repaired onto one path):
  * a lock on either keeps it, and an ambiguous owner is no owner, so a directory two registrations
@@ -834,8 +935,10 @@ function keepReason(
   if (issue === null) return "it is no issue's lane";
   if (laneOwner(ctx, path) !== issue) return `it is not a lane of #${issue}`;
   const registered = entries.filter((w) => w.dir === path);
-  // Any registration's lock counts: an unlocked one listed first must not hide it.
-  if (registered.some((w) => w.locked)) return 'git has it locked';
+  // Any registration's lock counts: an unlocked one listed first must not hide it. The loop's own
+  // lock, this run's or a dead run's, is no refusal.
+  const foreign = registered.find((w) => lockHolder(ctx, w) === 'foreign');
+  if (foreign) return lockRefusal(foreign);
   // Git records a worktree by the real path it cut, so a registration that now resolves elsewhere was
   // moved by hand and a link left at its path: the directory it leads to is not the one git cut there,
   // and its name may give it to another issue. Both readings: the porcelain path, and the path git

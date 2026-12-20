@@ -57,10 +57,12 @@ import {
   keepDetachedTip,
   keepsOut,
   keepUnfetchedTip,
+  lockLane,
   releaseBranch,
   removePrimaryLane,
   removeWorktree,
   resetLane,
+  unlockLane,
   updateFromBase,
   worktreeAtPullRequest,
   worktreeFor,
@@ -2628,6 +2630,8 @@ export async function fixIssue(
     const cwd = ctx.dryRun
       ? resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue.number}`)
       : worktreeFor(ctx, issue.number);
+    // Git's lock, under this run's name, from here until the lane is retired or let go below.
+    if (!ctx.dryRun) lockLane(ctx, cwd);
     inFlight.set(issue.number, { dir: cwd, busy: false });
     // Awaited, not returned: a returned promise would run the cleanup below while the work it
     // guards is still going.
@@ -2643,6 +2647,7 @@ export async function fixIssue(
     } catch (error) {
       say(`could not release the claim: ${(error as Error).message}`);
     }
+    const lane = inFlight.get(issue.number)?.dir;
     inFlight.delete(issue.number);
 
     // Whatever the outcome, this lane is finished with the directory, so it goes here rather than
@@ -2655,6 +2660,8 @@ export async function fixIssue(
     // so reconcile still owns that case on the next start. A throw that could not be recorded on
     // the issue keeps its lane too: the worktree is then the only record of what happened.
     if (!ctx.dryRun && !keepLane) retireLane(ctx, issue.number, say);
+    // A lane that is kept is a person's from here: the run's lock on it goes on every exit.
+    if (lane && !ctx.dryRun) unlockLane(ctx, lane);
   }
 }
 
@@ -2929,6 +2936,7 @@ export async function redriveIssue(
     const cwd = ctx.dryRun
       ? resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue.number}`)
       : worktreeAtPullRequest(ctx, issue.number, pull.branch);
+    if (!ctx.dryRun) lockLane(ctx, cwd);
     inFlight.set(issue.number, { dir: cwd, busy: false });
     if (ctx.dryRun) {
       say(
@@ -3011,7 +3019,9 @@ export async function redriveIssue(
     } catch (error) {
       say(`could not release the claim: ${(error as Error).message}`);
     }
+    const lane = inFlight.get(issue.number)?.dir;
     inFlight.delete(issue.number);
     if (!ctx.dryRun && !keepLane) retireLane(ctx, issue.number, say);
+    if (lane && !ctx.dryRun) unlockLane(ctx, lane);
   }
 }

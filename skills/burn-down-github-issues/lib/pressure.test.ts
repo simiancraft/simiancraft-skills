@@ -418,6 +418,8 @@ function loadFunctions(
     preserveLaneWork: () => true,
     retireLane: () => {},
     keepsOut: () => false,
+    lockLane: () => {},
+    unlockLane: () => {},
     isStopping: () => false,
     RunStopping: class extends Error {},
     leaseLost: () => false,
