@@ -1,0 +1,57 @@
+# Independent read of the GitHub API for the two merged pull requests the live dry runs inspected
+# captured 2026-12-20T13:23:23Z; read-only gh calls
+
+$ gh pr view 259 -R simiancraft/simiancraft-skills --json number,state,createdAt,mergedAt,baseRefName,headRefOid,mergeCommit
+{"baseRefName":"main","createdAt":"2026-12-20T12:26:31Z","headRefOid":"5c45db9f795b73b04ad11207f0304c97b8a995bc","mergeCommit":"7229a9877f300313dced442b8c4a04c5437d5b24","mergedAt":"2026-12-20T12:30:42Z","number":259,"state":"MERGED"}
+
+# check suites on the head commit of #259
+$ gh api "repos/simiancraft/simiancraft-skills/commits/5c45db9f795b73b04ad11207f0304c97b8a995bc/check-suites?per_page=100" --jq '"total_count \(.total_count)", (.check_suites[] | "\(.id) app=\(.app.slug) status=\(.status) conclusion=\(.conclusion) latest_check_runs_count=\(.latest_check_runs_count)")'
+total_count 6
+136795038713 app=expo status=queued conclusion=null latest_check_runs_count=0
+136795039140 app=simiancraft-banana-bot status=queued conclusion=null latest_check_runs_count=0
+136795039517 app=codecov status=queued conclusion=null latest_check_runs_count=0
+136795039861 app=claude status=queued conclusion=null latest_check_runs_count=0
+136797561670 app=github-actions status=completed conclusion=skipped latest_check_runs_count=1
+136797621320 app=github-actions status=completed conclusion=success latest_check_runs_count=1
+
+# check suites on the merge commit of #259
+$ gh api "repos/simiancraft/simiancraft-skills/commits/7229a9877f300313dced442b8c4a04c5437d5b24/check-suites?per_page=100" --jq '"total_count \(.total_count)", (.check_suites[] | "\(.id) app=\(.app.slug) status=\(.status) conclusion=\(.conclusion) latest_check_runs_count=\(.latest_check_runs_count)")'
+total_count 5
+136798664048 app=expo status=queued conclusion=null latest_check_runs_count=0
+136798664485 app=simiancraft-banana-bot status=queued conclusion=null latest_check_runs_count=0
+136798664880 app=codecov status=queued conclusion=null latest_check_runs_count=0
+136798665229 app=claude status=queued conclusion=null latest_check_runs_count=0
+136798669946 app=github-actions status=completed conclusion=success latest_check_runs_count=1
+
+$ gh pr view 260 -R simiancraft/simiancraft-skills --json number,state,createdAt,mergedAt,baseRefName,headRefOid,mergeCommit
+{"baseRefName":"main","createdAt":"2026-12-20T12:48:19Z","headRefOid":"7b6e735c6d41f9637acc0bbb81503ae78061f013","mergeCommit":"9e4cb344984dc127a511aad056b114c5aa39cb5c","mergedAt":"2026-12-20T13:19:43Z","number":260,"state":"MERGED"}
+
+# check suites on the head commit of #260
+$ gh api "repos/simiancraft/simiancraft-skills/commits/7b6e735c6d41f9637acc0bbb81503ae78061f013/check-suites?per_page=100" --jq '"total_count \(.total_count)", (.check_suites[] | "\(.id) app=\(.app.slug) status=\(.status) conclusion=\(.conclusion) latest_check_runs_count=\(.latest_check_runs_count)")'
+total_count 6
+136808576767 app=expo status=queued conclusion=null latest_check_runs_count=0
+136808577142 app=simiancraft-banana-bot status=queued conclusion=null latest_check_runs_count=0
+136808577512 app=codecov status=queued conclusion=null latest_check_runs_count=0
+136808577890 app=claude status=queued conclusion=null latest_check_runs_count=0
+136808593840 app=github-actions status=completed conclusion=skipped latest_check_runs_count=1
+136810727156 app=github-actions status=completed conclusion=success latest_check_runs_count=1
+
+# check suites on the merge commit of #260
+$ gh api "repos/simiancraft/simiancraft-skills/commits/9e4cb344984dc127a511aad056b114c5aa39cb5c/check-suites?per_page=100" --jq '"total_count \(.total_count)", (.check_suites[] | "\(.id) app=\(.app.slug) status=\(.status) conclusion=\(.conclusion) latest_check_runs_count=\(.latest_check_runs_count)")'
+total_count 5
+136811847693 app=expo status=queued conclusion=null latest_check_runs_count=0
+136811848166 app=simiancraft-banana-bot status=queued conclusion=null latest_check_runs_count=0
+136811848591 app=codecov status=queued conclusion=null latest_check_runs_count=0
+136811848991 app=claude status=queued conclusion=null latest_check_runs_count=0
+136811853026 app=github-actions status=completed conclusion=success latest_check_runs_count=1
+
+# order of gh pr list --state merged (the read the scan makes takes the first row)
+$ gh pr list -R simiancraft/simiancraft-skills --state merged --limit 4 --json number,createdAt,mergedAt
+#260 created 2026-12-20T12:48:19Z merged 2026-12-20T13:19:43Z
+#259 created 2026-12-20T12:26:31Z merged 2026-12-20T12:30:42Z
+#258 created 2026-12-20T12:09:10Z merged 2026-12-20T12:48:02Z
+#257 created 2026-12-20T11:43:13Z merged 2026-12-20T12:05:49Z
+
+# the committed config list at the head under proof
+$ git show ebed32247500e92846fd842f4e5ccf30832f2cdc:burn-down-github-issues.config.ts | grep -n idleCheckSuiteApps
+15:  idleCheckSuiteApps: ['expo', 'simiancraft-banana-bot', 'codecov', 'claude'],

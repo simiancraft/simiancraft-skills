@@ -1,0 +1,200 @@
+# The head's preflight.test.ts run against main's preflight.ts (the state before this change)
+# source tree: 311125497e2507bb062423db71a3e9d778e10739 (first parent of the head, on main); test file: from ebed32247500e92846fd842f4e5ccf30832f2cdc
+# bun 1.4.4; absolute checkout path replaced with <checkout>
+$ git checkout 311125497e2507bb062423db71a3e9d778e10739 && git show ebed32247500e92846fd842f4e5ccf30832f2cdc:skills/burn-down-github-issues/lib/preflight.test.ts > skills/burn-down-github-issues/lib/preflight.test.ts
+$ bun test skills/burn-down-github-issues/lib/preflight.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/preflight.test.ts:
+100 |   ] as const) {
+101 |     it(name, () => {
+102 |       const f = fixture([...protection], [...configured]);
+103 |       reportPreflight(f.ctx, f.io);
+104 |       expect(f.messages[1]).toEndWith(JSON.stringify(expected));
+105 |       expect(f.messages).toHaveLength(3);
+                               ^
+error: expect(received).toHaveLength(expected)
+
+Expected length: 3
+Received length: 2
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/preflight.test.ts:105:26)
+(fail) landing preflight > protection only [0.29ms]
+100 |   ] as const) {
+101 |     it(name, () => {
+102 |       const f = fixture([...protection], [...configured]);
+103 |       reportPreflight(f.ctx, f.io);
+104 |       expect(f.messages[1]).toEndWith(JSON.stringify(expected));
+105 |       expect(f.messages).toHaveLength(3);
+                               ^
+error: expect(received).toHaveLength(expected)
+
+Expected length: 3
+Received length: 2
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/preflight.test.ts:105:26)
+(fail) landing preflight > config only [0.02ms]
+100 |   ] as const) {
+101 |     it(name, () => {
+102 |       const f = fixture([...protection], [...configured]);
+103 |       reportPreflight(f.ctx, f.io);
+104 |       expect(f.messages[1]).toEndWith(JSON.stringify(expected));
+105 |       expect(f.messages).toHaveLength(3);
+                               ^
+error: expect(received).toHaveLength(expected)
+
+Expected length: 3
+Received length: 2
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/preflight.test.ts:105:26)
+(fail) landing preflight > overlapping union [0.02ms]
+(pass) landing preflight > names the empty list and both remedies in required mode [0.03ms]
+(pass) landing preflight > uses the landing fallback when protection is unavailable [0.01ms]
+(pass) landing preflight > reports none mode without the required-mode warning [0.01ms]
+156 |         ],
+157 |       ]),
+158 |     });
+159 |     reportPreflight(f.ctx, f.io);
+160 |     expect(f.messages[1]).toEndWith('["build"]');
+161 |     expect(candidateLines(f.messages)).toHaveLength(1);
+                                             ^
+error: expect(received).toHaveLength(expected)
+
+Expected length: 1
+Received length: 0
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/preflight.test.ts:161:40)
+(fail) idle check-suite app candidates > names each unlisted app with a zero-run suite on the merged head, across every page [0.10ms]
+178 |           { app: 'github-actions', runs: 1, status: 'completed' },
+179 |         ],
+180 |       ]),
+181 |     });
+182 |     reportPreflight(f.ctx, f.io);
+183 |     expect(f.messages[2]).toEndWith(`${scanned}[]`);
+                                ^
+error: expect(received).toEndWith(expected)
+
+Expected to end with: "on head 1111111111111111111111111111111111111111 of merged pull request #12): []"
+Received: undefined
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/preflight.test.ts:183:27)
+(fail) idle check-suite app candidates > reports a scan that found none as an empty list, with no advice [0.06ms]
+189 |       merged: [{ number: 12, headRefOid: HEAD }],
+190 |       suites: suitePages([[{ app: 'codecov', runs: 0, status: 'queued' }]]),
+191 |     });
+192 |     reportPreflight(f.ctx, f.io);
+193 |     expect(f.messages[2]).toContain('gate is disabled');
+194 |     expect(f.messages[3]).toEndWith(`${scanned}["codecov"]`);
+                                ^
+error: expect(received).toEndWith(expected)
+
+Expected to end with: "on head 1111111111111111111111111111111111111111 of merged pull request #12): [\"codecov\"]"
+Received: undefined
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/preflight.test.ts:194:27)
+(fail) idle check-suite app candidates > scans in none mode too, after the disabled-gate line [0.03ms]
+227 |     it(`reports ${name} as unavailable, not as a scan with no candidates`, () => {
+228 |       const f = fixture(['build'], [], 'required', idle as IdleReads);
+229 |       reportPreflight(f.ctx, f.io);
+230 |       expect(f.messages[1]).toEndWith('["build"]');
+231 |       expect(candidateLines(f.messages)).toEqual([f.messages[2]]);
+232 |       expect(f.messages[2]).toStartWith('Candidates for idleCheckSuiteApps: unavailable; ');
+                                  ^
+error: expect(received).toStartWith(expected)
+
+Expected to start with: "Candidates for idleCheckSuiteApps: unavailable; "
+Received: undefined
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/preflight.test.ts:232:29)
+(fail) idle check-suite app candidates > reports no merged pull request as unavailable, not as a scan with no candidates [0.04ms]
+227 |     it(`reports ${name} as unavailable, not as a scan with no candidates`, () => {
+228 |       const f = fixture(['build'], [], 'required', idle as IdleReads);
+229 |       reportPreflight(f.ctx, f.io);
+230 |       expect(f.messages[1]).toEndWith('["build"]');
+231 |       expect(candidateLines(f.messages)).toEqual([f.messages[2]]);
+232 |       expect(f.messages[2]).toStartWith('Candidates for idleCheckSuiteApps: unavailable; ');
+                                  ^
+error: expect(received).toStartWith(expected)
+
+Expected to start with: "Candidates for idleCheckSuiteApps: unavailable; "
+Received: undefined
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/preflight.test.ts:232:29)
+(fail) idle check-suite app candidates > reports a failed pull request read as unavailable, not as a scan with no candidates [0.02ms]
+227 |     it(`reports ${name} as unavailable, not as a scan with no candidates`, () => {
+228 |       const f = fixture(['build'], [], 'required', idle as IdleReads);
+229 |       reportPreflight(f.ctx, f.io);
+230 |       expect(f.messages[1]).toEndWith('["build"]');
+231 |       expect(candidateLines(f.messages)).toEqual([f.messages[2]]);
+232 |       expect(f.messages[2]).toStartWith('Candidates for idleCheckSuiteApps: unavailable; ');
+                                  ^
+error: expect(received).toStartWith(expected)
+
+Expected to start with: "Candidates for idleCheckSuiteApps: unavailable; "
+Received: undefined
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/preflight.test.ts:232:29)
+(fail) idle check-suite app candidates > reports a failed suite read as unavailable, not as a scan with no candidates [0.01ms]
+227 |     it(`reports ${name} as unavailable, not as a scan with no candidates`, () => {
+228 |       const f = fixture(['build'], [], 'required', idle as IdleReads);
+229 |       reportPreflight(f.ctx, f.io);
+230 |       expect(f.messages[1]).toEndWith('["build"]');
+231 |       expect(candidateLines(f.messages)).toEqual([f.messages[2]]);
+232 |       expect(f.messages[2]).toStartWith('Candidates for idleCheckSuiteApps: unavailable; ');
+                                  ^
+error: expect(received).toStartWith(expected)
+
+Expected to start with: "Candidates for idleCheckSuiteApps: unavailable; "
+Received: undefined
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/preflight.test.ts:232:29)
+(fail) idle check-suite app candidates > reports a suite read that stops short of the total as unavailable, not as a scan with no candidates [0.01ms]
+227 |     it(`reports ${name} as unavailable, not as a scan with no candidates`, () => {
+228 |       const f = fixture(['build'], [], 'required', idle as IdleReads);
+229 |       reportPreflight(f.ctx, f.io);
+230 |       expect(f.messages[1]).toEndWith('["build"]');
+231 |       expect(candidateLines(f.messages)).toEqual([f.messages[2]]);
+232 |       expect(f.messages[2]).toStartWith('Candidates for idleCheckSuiteApps: unavailable; ');
+                                  ^
+error: expect(received).toStartWith(expected)
+
+Expected to start with: "Candidates for idleCheckSuiteApps: unavailable; "
+Received: undefined
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/preflight.test.ts:232:29)
+(fail) idle check-suite app candidates > reports a suite read with no page tally as unavailable, not as a scan with no candidates [0.01ms]
+298 |     const f = fixture(['build'], [], 'required', {
+299 |       merged: [{ number: 12, headRefOid: HEAD }],
+300 |       suites: suitePages([[{ app: 'codecov', runs: 0, status: 'queued' }]]),
+301 |     });
+302 |     await dryRunMain(f, backlog);
+303 |     expect(f.reads.map((argv) => argv.slice(1, 3))).toEqual([
+                                                          ^
+error: expect(received).toEqual(expected)
+
+  [
+    [
+      "api",
+      "repos/fixture/project/branches/release/protection/required_status_checks",
+    ],
+-   [
+-     "pr",
+-     "list",
+-   ],
+-   [
+-     "api",
+-     "--paginate",
+-   ],
+  ]
+
+- Expected  - 8
++ Received  + 0
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/preflight.test.ts:303:53)
+(fail) the command reports before selection, including an empty backlog, without mutations or seats [1.66ms]
+
+ 3 pass
+ 12 fail
+ 48 expect() calls
+Ran 15 tests across 1 file. [15.00ms]
+exit code: 1

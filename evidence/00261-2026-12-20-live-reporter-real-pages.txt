@@ -1,0 +1,57 @@
+# reportPreflight at the head, called directly with real read-only gh reads
+# code: <checkout> at ebed32247500e92846fd842f4e5ccf30832f2cdc; captured 2026-12-20T13:25:14Z; bun 1.4.4
+# probe: stored beside this transcript as 00261-2026-12-20-live-reporter-probe.ts; it passes idleCheckSuiteApps ['expo'] to the reporter
+# 'read' lines are the argv run and what it printed; 'say' lines are the report
+
+## 1. page size 100: the check-suites request exactly as the code makes it
+$ bun live-reporter-probe.ts 100
+read  ["gh","api","repos/simiancraft/simiancraft-skills/branches/main/protection/required_status_checks","--jq","[.contexts[]?, .checks[]?.context] | unique"]
+      (exit 1) gh: Branch not protected (HTTP 404)
+say   Preflight: simiancraft/simiancraft-skills base main, checks: 'required'
+say   Required landing check names (requiredChecks + base protection): ["Lint, Typecheck, Test"]
+read  ["gh","pr","list","-R","simiancraft/simiancraft-skills","--state","merged","--limit","1","--json","number,headRefOid"]
+      [{"headRefOid":"7b6e735c6d41f9637acc0bbb81503ae78061f013","number":260}]
+read  ["gh","api","--paginate","repos/simiancraft/simiancraft-skills/commits/7b6e735c6d41f9637acc0bbb81503ae78061f013/check-suites?per_page=100","--jq","{total: .total_count, seen: (.check_suites | length)}, (.check_suites[] | {app: (.app.slug // \"unknown app\"), runs: .latest_check_runs_count})"]
+      {"seen":6,"total":6}
+      {"app":"expo","runs":0}
+      {"app":"simiancraft-banana-bot","runs":0}
+      {"app":"codecov","runs":0}
+      {"app":"claude","runs":0}
+      {"app":"github-actions","runs":1}
+      {"app":"github-actions","runs":1}
+say   Candidates for idleCheckSuiteApps (unlisted apps with a check suite holding no check run, on head 7b6e735c6d41f9637acc0bbb81503ae78061f013 of merged pull request #260): ["simiancraft-banana-bot","codecov","claude"]
+say   A candidate is advice from one commit, not proof: list an app in idleCheckSuiteApps only if it runs nothing in this repository. The config was not changed.
+exit code: 0
+
+## 2. page size 2: per_page rewritten in the request, so the six suites arrive over three real pages
+$ bun live-reporter-probe.ts 2
+read  ["gh","api","repos/simiancraft/simiancraft-skills/branches/main/protection/required_status_checks","--jq","[.contexts[]?, .checks[]?.context] | unique"]
+      (exit 1) gh: Branch not protected (HTTP 404)
+say   Preflight: simiancraft/simiancraft-skills base main, checks: 'required'
+say   Required landing check names (requiredChecks + base protection): ["Lint, Typecheck, Test"]
+read  ["gh","pr","list","-R","simiancraft/simiancraft-skills","--state","merged","--limit","1","--json","number,headRefOid"]
+      [{"headRefOid":"7b6e735c6d41f9637acc0bbb81503ae78061f013","number":260}]
+read  ["gh","api","--paginate","repos/simiancraft/simiancraft-skills/commits/7b6e735c6d41f9637acc0bbb81503ae78061f013/check-suites?per_page=2","--jq","{total: .total_count, seen: (.check_suites | length)}, (.check_suites[] | {app: (.app.slug // \"unknown app\"), runs: .latest_check_runs_count})"]
+      {"seen":2,"total":6}
+      {"app":"expo","runs":0}
+      {"app":"simiancraft-banana-bot","runs":0}
+      {"seen":2,"total":6}
+      {"app":"codecov","runs":0}
+      {"app":"claude","runs":0}
+      {"seen":2,"total":6}
+      {"app":"github-actions","runs":1}
+      {"app":"github-actions","runs":1}
+say   Candidates for idleCheckSuiteApps (unlisted apps with a check suite holding no check run, on head 7b6e735c6d41f9637acc0bbb81503ae78061f013 of merged pull request #260): ["simiancraft-banana-bot","codecov","claude"]
+say   A candidate is advice from one commit, not proof: list an app in idleCheckSuiteApps only if it runs nothing in this repository. The config was not changed.
+exit code: 0
+
+## 3. a repository that cannot be read: every gh read fails
+$ bun live-reporter-probe.ts 100 simiancraft/simiancraft-skills-no-such-repository
+read  ["gh","api","repos/simiancraft/simiancraft-skills-no-such-repository/branches/main/protection/required_status_checks","--jq","[.contexts[]?, .checks[]?.context] | unique"]
+      (exit 1) gh: Not Found (HTTP 404)
+say   Preflight: simiancraft/simiancraft-skills-no-such-repository base main, checks: 'required'
+say   Required landing check names (requiredChecks + base protection): ["Lint, Typecheck, Test"]
+read  ["gh","pr","list","-R","simiancraft/simiancraft-skills-no-such-repository","--state","merged","--limit","1","--json","number,headRefOid"]
+      (exit 1) GraphQL: Could not resolve to a Repository with the name 'simiancraft/simiancraft-skills-no-such-repository'. (repository)
+say   Candidates for idleCheckSuiteApps: unavailable; the merged pull requests of simiancraft/simiancraft-skills-no-such-repository cannot be read. Nothing was scanned, so this is not a finding of no candidates.
+exit code: 0

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "cli",
+    "live",
+    "read-only"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/preflight.ts",
+    "skills/burn-down-github-issues/loop.ts"
+  ],
+  "capture_commit": "ebed32247500e92846fd842f4e5ccf30832f2cdc",
+  "capture_method": "the gh wrapper's record of every invocation during the three runs in 00261-2026-12-20-dry-run-live-main-and-head.txt",
+  "content_hash": "sha256:7366e94b3fd457d97e733f8d73b30242cdc6e75c66d9f2d49e99cefa2af4d7f2"
+}

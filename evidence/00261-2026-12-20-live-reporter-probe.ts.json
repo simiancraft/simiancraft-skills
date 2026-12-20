@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "probe-source"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/preflight.ts"
+  ],
+  "capture_commit": "ebed32247500e92846fd842f4e5ccf30832f2cdc",
+  "capture_method": "written by hand; calls reportPreflight with real gh reads and a page-size override",
+  "content_hash": "sha256:ba67e0320be06a3ae73e90fe12a2fd12c6b3651e760b35528a660d7bddde174a"
+}
