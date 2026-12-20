@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "3d155409c8513fe2682343bf98aaa848b63756fe",
+  "capture_method": "Status bar section: 12 more new AVDs covering the setting's gating of the broadcasts, the API 36 density change, and a block sent 3 s into later boots; adb (platform-tools 37.0.3) against google_apis API 30, 34, and 36 AVDs (pixel_6) created for the run and booted under Android emulator 37.3.10.0 with -no-window",
+  "content_hash": "sha256:bae698c6924959fdde298b347f506de0380d60265fdb106017b8220e6c0f2baa"
+}

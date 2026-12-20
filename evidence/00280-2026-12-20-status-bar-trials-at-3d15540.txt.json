@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "3d155409c8513fe2682343bf98aaa848b63756fe",
+  "capture_method": "Status bar section: the section's block, its read-back and frame commands, and screenshots, run on a timed schedule from the first boot of 24 new AVDs through a second (and for six a third) boot; adb (platform-tools 37.0.3) against google_apis API 30, 34, and 36 AVDs (pixel_6) created for the run and booted under Android emulator 37.3.10.0 with -no-window",
+  "content_hash": "sha256:6d4d43fe39bd257ac46b4c35ff8c2119eb71a942cfcfcb576c28cd61ef7f53fa"
+}

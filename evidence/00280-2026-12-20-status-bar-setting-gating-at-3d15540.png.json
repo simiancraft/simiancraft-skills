@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "visual"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "3d155409c8513fe2682343bf98aaa848b63756fe",
+  "capture_method": "adb exec-out screencap -p, top 140 px of each screenshot, stacked under a caption per strip (ImageMagick), palette-reduced with pngquant; first boot of the gating runs on API 30, 34, and 36: broadcasts against the setting never written, 1, 0, deleted, and after the remedy",
+  "content_hash": "sha256:e9000f7f0f79e386ebeaf87b9942b23b35109ec335c135637b0d0c72eaa4e98f"
+}

@@ -1,0 +1,1308 @@
+# The scripts that produced the transcripts, tallies, and images stored for 3d155409c8513fe2682343bf98aaa848b63756fe.
+# Each begins at a line of the form ==> name <==. <scratch> stands for the scratch directory.
+
+==> env.sh <==
+# The variable block from skills/android-emulator-harness/references/prerequisites.md, plus a
+# private AVD home so every AVD made here is disposable and no other AVD is touched.
+export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
+export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
+export PATH="$JAVA_HOME/bin:$PATH"
+SDK="$ANDROID_HOME"; EMU="$SDK/emulator/emulator"; ADB="$SDK/platform-tools/adb"
+CLT="$(ls -d "$SDK"/cmdline-tools/latest/bin 2>/dev/null || ls -d "$SDK"/cmdline-tools/*/bin 2>/dev/null | head -1)"
+SDKMGR="$CLT/sdkmanager"; AVDMGR="$CLT/avdmanager"
+MAESTRO="$HOME/.maestro/bin/maestro"
+export ANDROID_AVD_HOME=<scratch>/avd
+
+==> lib.sh <==
+# usage: . lib.sh <port>     (helpers for the four section walks; the status bar trial has its own)
+. <scratch>/scripts/env.sh
+PORT="$1"; ADB="$ADB -s emulator-$PORT"
+API="$($ADB shell getprop ro.build.version.sdk | tr -d '\r')"
+OUT=<scratch>/out
+# run: print the command line literally, then run it; stderr folded in; exit status shown when not 0
+run() { printf '$ %s\n' "$1"; eval "$1" 2>&1 | tr -d '\r'; local rc=${PIPESTATUS[0]}; [ "$rc" != 0 ] && echo "[exit status $rc]"; return 0; }
+note() { printf '# %s\n' "$*"; }
+
+==> sb-lib.sh <==
+# Helpers shared by the follow-up status bar runs (the same ones sb-trial-v2.sh defines).
+# usage: . sb-lib.sh   with NAME, API, PORT, and ROLE set
+ROOT=<scratch>
+. "$ROOT/scripts/env.sh"
+case "$API" in 30) ABI=x86 ;; *) ABI=x86_64 ;; esac
+IMG="system-images;android-$API;google_apis;$ABI"
+OUT="$ROOT/out/$NAME"; mkdir -p "$OUT"
+ADB="$ADB -s emulator-$PORT"
+BOOT=0; T0=0
+: > "$OUT/data.tsv"; : > "$OUT/shots.tsv"
+
+# Milliseconds from bash's own clock. (The first batch used `date +%s%3N`; this host's date
+# prints a wrong millisecond field about one time in ten, so that batch's times are within a
+# second, not exact.)
+ms() { local r=$EPOCHREALTIME; echo $(( ${r/./} / 1000 )); }
+el() { local d=$(( $(ms) - T0 )); printf '%d.%d' $(( d / 1000 )) $(( (d % 1000) / 100 )); }
+stamp() { printf '[boot %d +%5ss]' "$BOOT" "$(el)"; }
+note() { printf '%s # %s\n' "$(stamp)" "$*"; }
+# run: print the command line literally with the time it started, then its output
+run() {
+  printf '%s $ %s\n' "$(stamp)" "$1"
+  local o; o="$(eval "$1" 2>&1 | tr -d '\r')"
+  if [ -n "$o" ]; then printf '%s\n' "$o"; else echo '[no output]'; fi
+}
+# rd: like run, and also record the value in data.tsv under a key
+rd() {
+  local key="$1" t; t="$(el)"
+  printf '%s $ %s\n' "$(stamp)" "$2"
+  local o; o="$(eval "$2" 2>&1 | tr -d '\r')"
+  if [ -n "$o" ]; then printf '%s\n' "$o"; else echo '[no output]'; fi
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$NAME" "$API" "$ROLE" "$BOOT" "$t" "$key" "$(printf '%s' "${o:-<none>}" | tr '\n\t' '| ')" >> "$OUT/data.tsv"
+}
+at() { local target=$((T0 + $1 * 1000)) now; now=$(ms); [ "$now" -lt "$target" ] && sleep "$(printf '%d.%03d' $(( (target - now) / 1000 )) $(( (target - now) % 1000 )))"; return 0; }
+setting() { rd setting '$ADB shell settings get global sysui_demo_allowed'; }
+frame()   { rd frame "\$ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'"; }
+flags()   { rd flags '$ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"'; }
+shot() {
+  local tag="$1" t; t="$(el)"
+  $ADB exec-out screencap -p > "$OUT/raw-b$BOOT-$tag.png"
+  convert "$OUT/raw-b$BOOT-$tag.png" -crop 1080x140+0+0 +repage "$OUT/strip-b$BOOT-$tag.png"
+  printf '%s # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as %s/strip-b%d-%s.png\n' "$(stamp)" "$NAME" "$BOOT" "$tag"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$NAME" "$API" "$BOOT" "$t" "$tag" "strip-b$BOOT-$tag.png" >> "$OUT/shots.tsv"
+}
+demo() { $ADB shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
+# the section's fenced block, line for line, up to the screenshots
+block() {
+  run '$ADB shell settings put global sysui_demo_allowed 1'
+  run 'demo enter'
+  run 'demo clock -e hhmm 0941'
+  run 'demo battery -e level 100 -e plugged false'
+  run 'demo network -e wifi show -e level 4 -e fully true'
+  run 'demo network -e mobile show -e datatype lte -e level 4'
+  run 'demo notifications -e visible false'
+}
+# the same six broadcasts with no write of the setting
+broadcasts() {
+  run 'demo enter'
+  run 'demo clock -e hhmm 0941'
+  run 'demo battery -e level 100 -e plugged false'
+  run 'demo network -e wifi show -e level 4 -e fully true'
+  run 'demo network -e mobile show -e datatype lte -e level 4'
+  run 'demo notifications -e visible false'
+}
+wait_boot() {
+  $ADB wait-for-device
+  local i
+  for i in $(seq 1 600); do
+    [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+    sleep 0.5
+  done
+  T0=$(ms); BOOT=$((BOOT + 1))
+  note "sys.boot_completed first read 1 (polled every 0.5 s); times below count from here"
+}
+do_reboot() {
+  run '$ADB reboot'
+  local i
+  for i in $(seq 1 80); do
+    [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] || break
+    sleep 0.5
+  done
+  wait_boot
+}
+lifecycle_settings() {
+  run '$ADB shell settings put global window_animation_scale 0'
+  run '$ADB shell settings put global transition_animation_scale 0'
+  run '$ADB shell settings put global animator_duration_scale 0'
+}
+start_avd() {
+  echo "## Status bar follow-up: AVD $NAME, API $API ($IMG), run $ROLE, emulator-$PORT"
+  echo "# \$ADB is 'adb -s emulator-$PORT'; demo() is the function from the section's block"
+  echo "# $("$SDK/platform-tools/adb" version | sed -n 2p); $("$EMU" -version 2>/dev/null | head -1)"
+  echo "# host zone: $(date +%Z) ($(date +%z)); host time at start: $(date '+%Y-%m-%d %H:%M:%S')"
+  echo "\$ echo no | \$AVDMGR create avd -n $NAME -k \"$IMG\" -d pixel_6 --force"
+  echo no | "$AVDMGR" create avd -n "$NAME" -k "$IMG" -d pixel_6 --force 2>&1 | grep -v -e '^\[' -e '^Loading' | tr -d '\r' | sed '/^\s*$/d'
+  echo "\$ nohup \$EMU -avd $NAME -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port $PORT > emulator.log 2>&1 &"
+  setsid nohup "$EMU" -avd "$NAME" -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port "$PORT" > "$ROOT/logs/emu-$NAME.log" 2>&1 < /dev/null &
+  EMUPID=$!
+  echo "# emulator process $EMUPID"
+}
+stop_avd() {
+  run '$ADB emu kill'
+  local i
+  for i in $(seq 1 60); do kill -0 "$EMUPID" 2>/dev/null || break; sleep 0.5; done
+  kill -0 "$EMUPID" 2>/dev/null && echo "# emulator process $EMUPID still running after 30 s" || echo "# emulator process $EMUPID has exited"
+  echo "\$ \$AVDMGR delete avd -n $NAME"
+  "$AVDMGR" delete avd -n "$NAME" 2>&1 | grep -v -e '^\[' -e '^Loading' | tr -d '\r' | sed '/^\s*$/d'
+  echo "## end of $NAME"
+}
+
+==> sb-trial.sh <==
+#!/bin/bash
+# Status bar (SystemUI demo mode) trial on one NEWLY CREATED AVD.
+# usage: sb-trial.sh <name> <api: 30|34|36> <port> <role: E|B|L>
+#   E  first boot: write sysui_demo_allowed as soon as sys.boot_completed reads 1, send nothing,
+#      and read the setting back at intervals; at 45 s apply the section's remedy.
+#   B  first boot: send the section's whole block as soon as sys.boot_completed reads 1, and
+#      screenshot at about 5, 11, and 23 s; at 45 s apply the section's remedy. Third boot: the
+#      block 3 s after boot.
+#   L  first boot: write nothing for 45 s, then send the block.
+# Every role then runs `adb reboot` and sends the block 45 s into the second boot.
+# The commands are the ones in skills/android-emulator-harness/references/device-state.md;
+# $ADB is "adb -s emulator-<port>", as that file says to do when more than one device is attached.
+ROOT=<scratch>
+. "$ROOT/scripts/env.sh"
+NAME="$1"; API="$2"; PORT="$3"; ROLE="$4"
+case "$API" in 30) ABI=x86 ;; *) ABI=x86_64 ;; esac
+IMG="system-images;android-$API;google_apis;$ABI"
+OUT="$ROOT/out/$NAME"; mkdir -p "$OUT"
+ADB="$ADB -s emulator-$PORT"
+BOOT=0; T0=0
+: > "$OUT/data.tsv"; : > "$OUT/shots.tsv"
+
+el() { awk -v a="$(date +%s%3N)" -v b="$T0" 'BEGIN{printf "%.1f", (a-b)/1000}'; }
+stamp() { printf '[boot %d +%5ss]' "$BOOT" "$(el)"; }
+note() { printf '%s # %s\n' "$(stamp)" "$*"; }
+# run: print the command line literally with the time it started, then its output
+run() {
+  printf '%s $ %s\n' "$(stamp)" "$1"
+  local o; o="$(eval "$1" 2>&1 | tr -d '\r')"
+  if [ -n "$o" ]; then printf '%s\n' "$o"; else echo '[no output]'; fi
+}
+# rd: like run, and also record the value in data.tsv under a key
+rd() {
+  local key="$1" t; t="$(el)"
+  printf '%s $ %s\n' "$(stamp)" "$2"
+  local o; o="$(eval "$2" 2>&1 | tr -d '\r')"
+  if [ -n "$o" ]; then printf '%s\n' "$o"; else echo '[no output]'; fi
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$NAME" "$API" "$ROLE" "$BOOT" "$t" "$key" "$(printf '%s' "${o:-<none>}" | tr '\n\t' '| ')" >> "$OUT/data.tsv"
+}
+at() { local target=$((T0 + $1 * 1000)) now; now=$(date +%s%3N); [ "$now" -lt "$target" ] && sleep "$(awk -v d=$((target - now)) 'BEGIN{printf "%.3f", d/1000}')"; return 0; }
+setting() { rd setting '$ADB shell settings get global sysui_demo_allowed'; }
+frame()   { rd frame "\$ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'"; }
+flags()   { rd flags '$ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"'; }
+shot() {
+  local tag="$1" t; t="$(el)"
+  $ADB exec-out screencap -p > "$OUT/raw-b$BOOT-$tag.png"
+  convert "$OUT/raw-b$BOOT-$tag.png" -crop 1080x140+0+0 +repage "$OUT/strip-b$BOOT-$tag.png"
+  printf '%s # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as %s/strip-b%d-%s.png\n' "$(stamp)" "$NAME" "$BOOT" "$tag"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$NAME" "$API" "$BOOT" "$t" "$tag" "strip-b$BOOT-$tag.png" >> "$OUT/shots.tsv"
+}
+demo() { $ADB shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
+# the section's fenced block, line for line, up to the screenshots
+block() {
+  run '$ADB shell settings put global sysui_demo_allowed 1'
+  run 'demo enter'
+  run 'demo clock -e hhmm 0941'
+  run 'demo battery -e level 100 -e plugged false'
+  run 'demo network -e wifi show -e level 4 -e fully true'
+  run 'demo network -e mobile show -e datatype lte -e level 4'
+  run 'demo notifications -e visible false'
+}
+# the same six broadcasts with no write of the setting
+broadcasts() {
+  run 'demo enter'
+  run 'demo clock -e hhmm 0941'
+  run 'demo battery -e level 100 -e plugged false'
+  run 'demo network -e wifi show -e level 4 -e fully true'
+  run 'demo network -e mobile show -e datatype lte -e level 4'
+  run 'demo notifications -e visible false'
+}
+wait_boot() {
+  $ADB wait-for-device
+  local i
+  for i in $(seq 1 600); do
+    [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+    sleep 0.5
+  done
+  T0=$(date +%s%3N); BOOT=$((BOOT + 1))
+  note "sys.boot_completed first read 1 (polled every 0.5 s); times below count from here"
+}
+do_reboot() {
+  run '$ADB reboot'
+  local i
+  for i in $(seq 1 80); do
+    [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] || break
+    sleep 0.5
+  done
+  wait_boot
+}
+lifecycle_settings() {
+  run '$ADB shell settings put global window_animation_scale 0'
+  run '$ADB shell settings put global transition_animation_scale 0'
+  run '$ADB shell settings put global animator_duration_scale 0'
+}
+# what follows the 45 s block on a first boot
+first_boot_tail() {
+  if [ "$API" = 30 ]; then
+    note "API 30: a second hhmm, then exit, to compare the demo clock and the system clock"
+    run 'demo clock -e hhmm 1200'; sleep 2; shot clock-1200
+    run 'demo clock -e hhmm 0941'
+    run 'demo exit'; sleep 2
+    rd date '$ADB shell date +%H:%M'
+    shot after-exit
+    note "back into demo state with the remedy's order: exit, then the whole block"
+    run 'demo exit'; block; sleep 2; shot block-again
+  fi
+  at 60; setting; frame
+  at 90; setting; frame; flags
+  if [ "$API" = 36 ]; then
+    case "$NAME" in
+      *a|*c|*e)
+        note "API 36: the density change and reset, whatever the frame reads"
+        run '$ADB shell wm density'
+        run '$ADB shell wm density 400'; sleep 2; frame
+        run '$ADB shell wm density reset'; sleep 2; frame
+        shot after-density
+        run 'demo exit'; block; sleep 2; shot after-density-exit-block
+        frame; flags ;;
+      *) note "API 36: no density change on this AVD; it is rebooted in whatever state the frame line shows" ;;
+    esac
+  fi
+}
+second_boot() {
+  do_reboot
+  rd uptime '$ADB shell cat /proc/uptime'
+  setting; frame
+  at 10; setting; frame
+  at 20; setting
+  at 40; frame
+  at 44; setting
+  at 45
+  note "second boot, 45 s: the block as written (no remedy first)"
+  block; sleep 2; shot block-45s
+  setting; flags
+  rd date '$ADB shell date +%H:%M'
+  run '$ADB shell dumpsys battery | grep -E "level|AC powered|status"'
+  at 60; setting; frame
+  run 'demo exit'; sleep 2; shot after-exit
+}
+
+echo "## Status bar trial: AVD $NAME, API $API ($IMG), role $ROLE, emulator-$PORT"
+echo "# \$ADB is 'adb -s emulator-$PORT'; demo() is the function from the section's block"
+echo "# $("$SDK/platform-tools/adb" version | sed -n 2p); $("$EMU" -version 2>/dev/null | head -1)"
+echo "# host zone: $(date +%Z) ($(date +%z)); host time at start: $(date '+%Y-%m-%d %H:%M:%S')"
+echo "\$ echo no | \$AVDMGR create avd -n $NAME -k \"$IMG\" -d pixel_6 --force"
+echo no | "$AVDMGR" create avd -n "$NAME" -k "$IMG" -d pixel_6 --force 2>&1 | grep -v -e '^\[' -e '^Loading' | tr -d '\r' | sed '/^\s*$/d'
+echo "\$ nohup \$EMU -avd $NAME -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port $PORT > emulator.log 2>&1 &"
+setsid nohup "$EMU" -avd "$NAME" -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port "$PORT" > "$ROOT/logs/emu-$NAME.log" 2>&1 < /dev/null &
+EMUPID=$!
+echo "# emulator process $EMUPID"
+
+# ---------------- first boot ----------------
+wait_boot
+case "$ROLE" in
+E)
+  lifecycle_settings
+  rd setting-before '$ADB shell settings get global sysui_demo_allowed'
+  rd tuner '$ADB shell settings get secure sysui_tuner_version'
+  note "write the setting at once; send no broadcast"
+  run '$ADB shell settings put global sysui_demo_allowed 1'
+  setting; frame
+  rd uptime '$ADB shell cat /proc/uptime'
+  for s in 2 4 6 8 10; do at $s; setting; done
+  rd tuner '$ADB shell settings get secure sysui_tuner_version'
+  rd anim '$ADB shell settings get global window_animation_scale'
+  frame
+  for s in 15 20 30; do at $s; setting; done
+  at 40; frame
+  at 44; setting
+  at 45
+  note "45 s: the section's remedy for a setting that does not read 1: write it again, demo exit, and send the block again"
+  run '$ADB shell settings put global sysui_demo_allowed 1'
+  run 'demo exit'
+  block; sleep 2; shot remedy-45s
+  setting; flags
+  first_boot_tail
+  ;;
+B)
+  lifecycle_settings
+  note "the whole block at once"
+  block
+  rd uptime '$ADB shell cat /proc/uptime'
+  setting; frame
+  at 5; shot early-05s; setting; flags
+  at 11; shot early-11s; setting; flags; frame
+  at 23; shot early-23s; setting; flags
+  at 26
+  note "26 s: the six broadcasts again, with no write of the setting and no exit"
+  broadcasts
+  at 30; shot resend-30s; setting; flags
+  at 34
+  note "34 s: demo exit, then the six broadcasts again, still with no write of the setting"
+  run 'demo exit'; broadcasts
+  at 38; shot exit-resend-38s; setting; flags
+  at 40; frame
+  at 45
+  note "45 s: the section's remedy: write the setting again, demo exit, and send the block again"
+  run '$ADB shell settings put global sysui_demo_allowed 1'
+  run 'demo exit'
+  block; sleep 2; shot remedy-45s
+  setting; flags
+  first_boot_tail
+  ;;
+L)
+  lifecycle_settings
+  setting; frame
+  rd tuner '$ADB shell settings get secure sysui_tuner_version'
+  rd uptime '$ADB shell cat /proc/uptime'
+  at 10; setting; frame
+  rd tuner '$ADB shell settings get secure sysui_tuner_version'
+  at 20; setting
+  at 30
+  note "30 s: broadcasts sent while the setting has never been written"
+  run '$ADB shell am broadcast -a com.android.systemui.demo -e command enter'
+  run '$ADB shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941'
+  sleep 2
+  rd date '$ADB shell date +%H:%M'
+  shot before-setting
+  at 40; frame
+  at 44; setting
+  at 45
+  note "45 s: the block as written"
+  block; sleep 2; shot block-45s
+  run '$ADB shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941'
+  setting; flags
+  rd date '$ADB shell date +%H:%M'
+  run '$ADB shell dumpsys battery | grep -E "level|AC powered|status"'
+  first_boot_tail
+  ;;
+esac
+rd zone '$ADB shell getprop persist.sys.timezone'
+
+# ---------------- second boot ----------------
+second_boot
+
+# ---------------- third boot (role B only) ----------------
+if [ "$ROLE" = B ]; then
+  do_reboot
+  rd uptime '$ADB shell cat /proc/uptime'
+  setting
+  at 3
+  note "third boot, 3 s: the block as written"
+  block
+  at 6; shot early-06s; setting; flags
+  at 11; shot early-11s; setting; flags; frame
+  at 20; shot early-20s; setting; flags
+  note "then demo exit followed by the whole block"
+  run 'demo exit'; block; sleep 2; shot exit-block
+  setting; flags
+fi
+
+# ---------------- teardown ----------------
+BOOT=$BOOT
+run '$ADB emu kill'
+for i in $(seq 1 60); do kill -0 "$EMUPID" 2>/dev/null || break; sleep 0.5; done
+kill -0 "$EMUPID" 2>/dev/null && echo "# emulator process $EMUPID still running after 30 s" || echo "# emulator process $EMUPID has exited"
+echo "\$ \$AVDMGR delete avd -n $NAME"
+"$AVDMGR" delete avd -n "$NAME" 2>&1 | grep -v -e '^\[' -e '^Loading' | tr -d '\r' | sed '/^\s*$/d'
+echo "## end of $NAME"
+
+==> sb-trial-v2.sh <==
+#!/bin/bash
+# Status bar (SystemUI demo mode) trial on one NEWLY CREATED AVD.
+# usage: sb-trial.sh <name> <api: 30|34|36> <port> <role: E|B|L>
+#   E  first boot: write sysui_demo_allowed as soon as sys.boot_completed reads 1, send nothing,
+#      and read the setting back at intervals; at 45 s apply the section's remedy.
+#   B  first boot: send the section's whole block as soon as sys.boot_completed reads 1, and
+#      screenshot at about 5, 11, and 23 s; at 45 s apply the section's remedy. Third boot: the
+#      block 3 s after boot.
+#   L  first boot: write nothing for 45 s, then send the block.
+# Every role then runs `adb reboot` and sends the block 45 s into the second boot.
+# The commands are the ones in skills/android-emulator-harness/references/device-state.md;
+# $ADB is "adb -s emulator-<port>", as that file says to do when more than one device is attached.
+ROOT=<scratch>
+. "$ROOT/scripts/env.sh"
+NAME="$1"; API="$2"; PORT="$3"; ROLE="$4"
+case "$API" in 30) ABI=x86 ;; *) ABI=x86_64 ;; esac
+IMG="system-images;android-$API;google_apis;$ABI"
+OUT="$ROOT/out/$NAME"; mkdir -p "$OUT"
+ADB="$ADB -s emulator-$PORT"
+BOOT=0; T0=0
+: > "$OUT/data.tsv"; : > "$OUT/shots.tsv"
+
+# Milliseconds from bash's own clock. (The first batch used `date +%s%3N`; this host's date
+# prints a wrong millisecond field about one time in ten, so that batch's times are within a
+# second, not exact.)
+ms() { local r=$EPOCHREALTIME; echo $(( ${r/./} / 1000 )); }
+el() { local d=$(( $(ms) - T0 )); printf '%d.%d' $(( d / 1000 )) $(( (d % 1000) / 100 )); }
+stamp() { printf '[boot %d +%5ss]' "$BOOT" "$(el)"; }
+note() { printf '%s # %s\n' "$(stamp)" "$*"; }
+# run: print the command line literally with the time it started, then its output
+run() {
+  printf '%s $ %s\n' "$(stamp)" "$1"
+  local o; o="$(eval "$1" 2>&1 | tr -d '\r')"
+  if [ -n "$o" ]; then printf '%s\n' "$o"; else echo '[no output]'; fi
+}
+# rd: like run, and also record the value in data.tsv under a key
+rd() {
+  local key="$1" t; t="$(el)"
+  printf '%s $ %s\n' "$(stamp)" "$2"
+  local o; o="$(eval "$2" 2>&1 | tr -d '\r')"
+  if [ -n "$o" ]; then printf '%s\n' "$o"; else echo '[no output]'; fi
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$NAME" "$API" "$ROLE" "$BOOT" "$t" "$key" "$(printf '%s' "${o:-<none>}" | tr '\n\t' '| ')" >> "$OUT/data.tsv"
+}
+at() { local target=$((T0 + $1 * 1000)) now; now=$(ms); [ "$now" -lt "$target" ] && sleep "$(printf '%d.%03d' $(( (target - now) / 1000 )) $(( (target - now) % 1000 )))"; return 0; }
+setting() { rd setting '$ADB shell settings get global sysui_demo_allowed'; }
+frame()   { rd frame "\$ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'"; }
+flags()   { rd flags '$ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"'; }
+shot() {
+  local tag="$1" t; t="$(el)"
+  $ADB exec-out screencap -p > "$OUT/raw-b$BOOT-$tag.png"
+  convert "$OUT/raw-b$BOOT-$tag.png" -crop 1080x140+0+0 +repage "$OUT/strip-b$BOOT-$tag.png"
+  printf '%s # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as %s/strip-b%d-%s.png\n' "$(stamp)" "$NAME" "$BOOT" "$tag"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$NAME" "$API" "$BOOT" "$t" "$tag" "strip-b$BOOT-$tag.png" >> "$OUT/shots.tsv"
+}
+demo() { $ADB shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
+# the section's fenced block, line for line, up to the screenshots
+block() {
+  run '$ADB shell settings put global sysui_demo_allowed 1'
+  run 'demo enter'
+  run 'demo clock -e hhmm 0941'
+  run 'demo battery -e level 100 -e plugged false'
+  run 'demo network -e wifi show -e level 4 -e fully true'
+  run 'demo network -e mobile show -e datatype lte -e level 4'
+  run 'demo notifications -e visible false'
+}
+# the same six broadcasts with no write of the setting
+broadcasts() {
+  run 'demo enter'
+  run 'demo clock -e hhmm 0941'
+  run 'demo battery -e level 100 -e plugged false'
+  run 'demo network -e wifi show -e level 4 -e fully true'
+  run 'demo network -e mobile show -e datatype lte -e level 4'
+  run 'demo notifications -e visible false'
+}
+wait_boot() {
+  $ADB wait-for-device
+  local i
+  for i in $(seq 1 600); do
+    [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+    sleep 0.5
+  done
+  T0=$(ms); BOOT=$((BOOT + 1))
+  note "sys.boot_completed first read 1 (polled every 0.5 s); times below count from here"
+}
+do_reboot() {
+  run '$ADB reboot'
+  local i
+  for i in $(seq 1 80); do
+    [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] || break
+    sleep 0.5
+  done
+  wait_boot
+}
+lifecycle_settings() {
+  run '$ADB shell settings put global window_animation_scale 0'
+  run '$ADB shell settings put global transition_animation_scale 0'
+  run '$ADB shell settings put global animator_duration_scale 0'
+}
+# what follows the 45 s block on a first boot
+first_boot_tail() {
+  if [ "$API" = 30 ]; then
+    note "API 30: a second hhmm, then exit, to compare the demo clock and the system clock"
+    run 'demo clock -e hhmm 1200'; sleep 2; shot clock-1200
+    run 'demo clock -e hhmm 0941'
+    run 'demo exit'; sleep 2
+    rd date '$ADB shell date +%H:%M'
+    shot after-exit
+    note "back into demo state with the remedy's order: exit, then the whole block"
+    run 'demo exit'; block; sleep 2; shot block-again
+  fi
+  at 60; setting; frame
+  at 90; setting; frame; flags
+  if [ "$API" = 36 ]; then
+    case "$NAME" in
+      *a|*c|*e)
+        note "API 36: the density change and reset, whatever the frame reads"
+        run '$ADB shell wm density'
+        run '$ADB shell wm density 400'; sleep 2; frame
+        run '$ADB shell wm density reset'; sleep 2; frame
+        shot after-density
+        run 'demo exit'; block; sleep 2; shot after-density-exit-block
+        frame; flags ;;
+      *) note "API 36: no density change on this AVD; it is rebooted in whatever state the frame line shows" ;;
+    esac
+  fi
+}
+second_boot() {
+  do_reboot
+  rd uptime '$ADB shell cat /proc/uptime'
+  setting; frame
+  at 10; setting; frame
+  at 20; setting
+  at 40; frame
+  at 44; setting
+  at 45
+  note "second boot, 45 s: the block as written (no remedy first)"
+  block; sleep 2; shot block-45s
+  setting; flags
+  rd date '$ADB shell date +%H:%M'
+  run '$ADB shell dumpsys battery | grep -E "level|AC powered|status"'
+  at 60; setting; frame
+  run 'demo exit'; sleep 2; shot after-exit
+}
+
+echo "## Status bar trial: AVD $NAME, API $API ($IMG), role $ROLE, emulator-$PORT"
+echo "# \$ADB is 'adb -s emulator-$PORT'; demo() is the function from the section's block"
+echo "# $("$SDK/platform-tools/adb" version | sed -n 2p); $("$EMU" -version 2>/dev/null | head -1)"
+echo "# host zone: $(date +%Z) ($(date +%z)); host time at start: $(date '+%Y-%m-%d %H:%M:%S')"
+echo "\$ echo no | \$AVDMGR create avd -n $NAME -k \"$IMG\" -d pixel_6 --force"
+echo no | "$AVDMGR" create avd -n "$NAME" -k "$IMG" -d pixel_6 --force 2>&1 | grep -v -e '^\[' -e '^Loading' | tr -d '\r' | sed '/^\s*$/d'
+echo "\$ nohup \$EMU -avd $NAME -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port $PORT > emulator.log 2>&1 &"
+setsid nohup "$EMU" -avd "$NAME" -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port "$PORT" > "$ROOT/logs/emu-$NAME.log" 2>&1 < /dev/null &
+EMUPID=$!
+echo "# emulator process $EMUPID"
+
+# ---------------- first boot ----------------
+wait_boot
+case "$ROLE" in
+E)
+  lifecycle_settings
+  rd setting-before '$ADB shell settings get global sysui_demo_allowed'
+  rd tuner '$ADB shell settings get secure sysui_tuner_version'
+  note "write the setting at once; send no broadcast"
+  run '$ADB shell settings put global sysui_demo_allowed 1'
+  setting; frame
+  rd uptime '$ADB shell cat /proc/uptime'
+  for s in 2 4 6 8 10; do at $s; setting; done
+  rd tuner '$ADB shell settings get secure sysui_tuner_version'
+  rd anim '$ADB shell settings get global window_animation_scale'
+  frame
+  for s in 15 20 30; do at $s; setting; done
+  at 40; frame
+  at 44; setting
+  at 45
+  note "45 s: the section's remedy for a setting that does not read 1: write it again, demo exit, and send the block again"
+  run '$ADB shell settings put global sysui_demo_allowed 1'
+  run 'demo exit'
+  block; sleep 2; shot remedy-45s
+  setting; flags
+  first_boot_tail
+  ;;
+B)
+  lifecycle_settings
+  note "the whole block at once"
+  block
+  rd uptime '$ADB shell cat /proc/uptime'
+  setting; frame
+  at 5; shot early-05s; setting; flags
+  at 11; shot early-11s; setting; flags; frame
+  at 23; shot early-23s; setting; flags
+  at 26
+  note "26 s: the six broadcasts again, with no write of the setting and no exit"
+  broadcasts
+  at 30; shot resend-30s; setting; flags
+  at 34
+  note "34 s: demo exit, then the six broadcasts again, still with no write of the setting"
+  run 'demo exit'; broadcasts
+  at 38; shot exit-resend-38s; setting; flags
+  at 40; frame
+  at 45
+  note "45 s: the section's remedy: write the setting again, demo exit, and send the block again"
+  run '$ADB shell settings put global sysui_demo_allowed 1'
+  run 'demo exit'
+  block; sleep 2; shot remedy-45s
+  setting; flags
+  first_boot_tail
+  ;;
+L)
+  lifecycle_settings
+  setting; frame
+  rd tuner '$ADB shell settings get secure sysui_tuner_version'
+  rd uptime '$ADB shell cat /proc/uptime'
+  at 10; setting; frame
+  rd tuner '$ADB shell settings get secure sysui_tuner_version'
+  at 20; setting
+  at 30
+  note "30 s: broadcasts sent while the setting has never been written"
+  run '$ADB shell am broadcast -a com.android.systemui.demo -e command enter'
+  run '$ADB shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941'
+  sleep 2
+  rd date '$ADB shell date +%H:%M'
+  shot before-setting
+  at 40; frame
+  at 44; setting
+  at 45
+  note "45 s: the block as written"
+  block; sleep 2; shot block-45s
+  run '$ADB shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941'
+  setting; flags
+  rd date '$ADB shell date +%H:%M'
+  run '$ADB shell dumpsys battery | grep -E "level|AC powered|status"'
+  first_boot_tail
+  ;;
+esac
+rd zone '$ADB shell getprop persist.sys.timezone'
+
+# ---------------- second boot ----------------
+second_boot
+
+# ---------------- third boot (role B only) ----------------
+if [ "$ROLE" = B ]; then
+  do_reboot
+  rd uptime '$ADB shell cat /proc/uptime'
+  setting
+  at 3
+  note "third boot, 3 s: the block as written"
+  block
+  at 6; shot early-06s; setting; flags
+  at 11; shot early-11s; setting; flags; frame
+  at 20; shot early-20s; setting; flags
+  note "then demo exit followed by the whole block"
+  run 'demo exit'; block; sleep 2; shot exit-block
+  setting; flags
+fi
+
+# ---------------- teardown ----------------
+BOOT=$BOOT
+run '$ADB emu kill'
+for i in $(seq 1 60); do kill -0 "$EMUPID" 2>/dev/null || break; sleep 0.5; done
+kill -0 "$EMUPID" 2>/dev/null && echo "# emulator process $EMUPID still running after 30 s" || echo "# emulator process $EMUPID has exited"
+echo "\$ \$AVDMGR delete avd -n $NAME"
+"$AVDMGR" delete avd -n "$NAME" 2>&1 | grep -v -e '^\[' -e '^Loading' | tr -d '\r' | sed '/^\s*$/d'
+echo "## end of $NAME"
+
+==> wave.sh <==
+#!/bin/bash
+# Run several status bar trials at once, each on its own new AVD and port.
+# usage: wave.sh <role> <name:api> ...        ports are taken in order from the free even ports
+ROOT=<scratch>
+. "$ROOT/scripts/env.sh"
+ROLE="$1"; shift
+free_ports() {
+  local p
+  for p in $(seq 5554 2 5584); do
+    ss -ltnH "( sport = :$p or sport = :$((p + 1)) )" 2>/dev/null | grep -q . || echo "$p"
+  done
+}
+mapfile -t PORTS < <(free_ports)
+echo "# $(date '+%H:%M:%S') wave role $ROLE: $*"
+echo "# devices attached before the wave (none of them is addressed by it):"
+"$ADB" devices | sed 1d | sed '/^$/d' | sed 's/^/#   /'
+i=0; pids=()
+for spec in "$@"; do
+  name="${spec%%:*}"; api="${spec##*:}"; port="${PORTS[$i]}"; i=$((i + 1))
+  echo "# $name api $api port $port"
+  bash "$ROOT/scripts/sb-trial.sh" "$name" "$api" "$port" "$ROLE" > "$ROOT/out/$name.txt" 2>&1 &
+  pids+=($!)
+done
+for p in "${pids[@]}"; do wait "$p"; done
+echo "# $(date '+%H:%M:%S') wave role $ROLE done"
+
+==> wave-v2.sh <==
+#!/bin/bash
+# Run several status bar trials at once, each on its own new AVD and port.
+# usage: wave.sh <role> <name:api> ...        ports are taken in order from the free even ports
+ROOT=<scratch>
+. "$ROOT/scripts/env.sh"
+ROLE="$1"; shift
+free_ports() {
+  local p
+  for p in $(seq 5554 2 5584); do
+    ss -ltnH "( sport = :$p or sport = :$((p + 1)) )" 2>/dev/null | grep -q . || echo "$p"
+  done
+}
+mapfile -t PORTS < <(free_ports)
+echo "# $(date '+%H:%M:%S') wave role $ROLE: $*"
+echo "# devices attached before the wave (none of them is addressed by it):"
+"$ADB" devices | sed 1d | sed '/^$/d' | sed 's/^/#   /'
+i=0; pids=()
+for spec in "$@"; do
+  name="${spec%%:*}"; api="${spec##*:}"; port="${PORTS[$i]}"; i=$((i + 1))
+  echo "# $name api $api port $port"
+  bash "$ROOT/scripts/sb-trial-v2.sh" "$name" "$api" "$port" "$ROLE" > "$ROOT/out/$name.txt" 2>&1 &
+  pids+=($!)
+done
+for p in "${pids[@]}"; do wait "$p"; done
+echo "# $(date '+%H:%M:%S') wave role $ROLE done"
+
+==> sb-extras.sh <==
+#!/bin/bash
+# Follow-up status bar runs, each on one NEWLY CREATED AVD.
+# usage: sb-extras.sh <name> <api: 30|34|36> <port> <run: G|D|T>
+#   G  does the setting gate the broadcasts at the moment they are sent? First boot, nothing
+#      written for 45 s; then the block, then the setting put to 0 and deleted with broadcasts
+#      after each. Second boot: the setting deleted, broadcasts, then the block and the icon
+#      variants the section's older Limits describe.
+#   D  the density change and reset on API 36, with screenshots 2, 5, and 10 s after the
+#      demo exit and block that follow it.
+#   T  the block 3 s into a second and a third boot.
+NAME="$1"; API="$2"; PORT="$3"; ROLE="$4"
+. <scratch>/scripts/sb-lib.sh
+start_avd
+wait_boot
+lifecycle_settings
+rd uptime '$ADB shell cat /proc/uptime'
+case "$ROLE" in
+G)
+  setting
+  at 45
+  note "1. the setting has never been written; two broadcasts, printed whole"
+  setting
+  run '$ADB shell am broadcast -a com.android.systemui.demo -e command enter'
+  run '$ADB shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941'
+  sleep 2; rd date '$ADB shell date +%H:%M'; shot g1-never-written; flags
+  note "2. the block as written"
+  block; sleep 2; shot g2-block; setting; flags
+  note "3. the setting put to 0 while the demo bar is drawn"
+  run '$ADB shell settings put global sysui_demo_allowed 0'
+  sleep 3; setting; flags; shot g3-after-put-0
+  note "4. a clock broadcast while the setting reads 0"
+  run '$ADB shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200'
+  sleep 2; shot g4-clock-1200-while-0
+  note "5. the setting deleted; a clock broadcast while it reads null"
+  run '$ADB shell settings delete global sysui_demo_allowed'
+  setting
+  run 'demo clock -e hhmm 0730'
+  sleep 2; shot g5-clock-0730-while-null
+  note "6. demo exit, then enter and a clock, all while the setting reads null"
+  run 'demo exit'; sleep 2; shot g6-exit-while-null
+  run 'demo enter'; run 'demo clock -e hhmm 0815'
+  sleep 2; setting; flags; shot g7-enter-0815-while-null
+  note "7. the section's remedy"
+  run '$ADB shell settings put global sysui_demo_allowed 1'
+  run 'demo exit'; block; sleep 2; shot g8-remedy; setting; flags
+  do_reboot
+  rd uptime '$ADB shell cat /proc/uptime'
+  setting
+  at 45
+  note "8. second boot: the setting deleted, then the six broadcasts with no write"
+  setting
+  run '$ADB shell settings delete global sysui_demo_allowed'
+  setting
+  broadcasts; sleep 2; shot g9-broadcasts-while-null; flags
+  note "9. the block as written, then the mobile datatype variants"
+  block; sleep 2; shot g10-block; setting; flags
+  for dt in 4g none 3g; do run "demo network -e mobile show -e datatype $dt -e level 4"; sleep 2; shot g11-datatype-$dt; done
+  run 'demo network -e mobile show -e datatype lte -e level 4'
+  note "10. wifi without '-e fully true', after an exit"
+  run 'demo exit'; sleep 1
+  run 'demo enter'
+  run 'demo clock -e hhmm 0941'
+  run 'demo battery -e level 100 -e plugged false'
+  run 'demo network -e wifi show -e level 4'
+  run 'demo network -e mobile show -e datatype lte -e level 4'
+  run 'demo notifications -e visible false'
+  sleep 3; shot g12-wifi-without-fully
+  run 'demo network -e wifi show -e level 4 -e fully true'
+  sleep 3; shot g13-wifi-with-fully
+  note "11. what the device itself reports while the demo bar is drawn, then exit"
+  rd date '$ADB shell date +%H:%M'
+  run '$ADB shell dumpsys battery | grep -E "level|AC powered|status"'
+  run 'demo exit'; sleep 3; flags; shot g14-after-exit
+  ;;
+D)
+  frame
+  at 10; frame
+  at 40; frame
+  at 45
+  note "45 s: the block as written"
+  block; sleep 2; shot d1-block-45s; setting; flags
+  at 60; frame
+  note "the density change and reset"
+  run '$ADB shell wm density 400'; sleep 2; frame
+  run '$ADB shell wm density reset'; sleep 2; frame
+  shot d2-after-density
+  note "demo exit and the block; screenshots 2, 5, and 10 s after"
+  run 'demo exit'; block
+  sleep 2; shot d3-exit-block-02s
+  sleep 3; shot d4-exit-block-05s
+  sleep 5; shot d5-exit-block-10s
+  frame; flags
+  note "demo exit and the block once more"
+  run 'demo exit'; block; sleep 2; shot d6-exit-block-again
+  sleep 8; shot d7-exit-block-again-10s
+  ;;
+T)
+  at 45
+  note "first boot, 45 s: the block as written"
+  block; sleep 2; shot t1-block-45s; setting
+  for b in 2 3; do
+    do_reboot
+    rd uptime '$ADB shell cat /proc/uptime'
+    setting
+    at 3
+    note "boot $b, 3 s: the block as written"
+    block
+    at 6; shot t-early-06s; setting; flags
+    at 11; shot t-early-11s; setting; flags; frame
+    at 20; shot t-early-20s; setting; flags
+    note "then demo exit followed by the whole block"
+    run 'demo exit'; block; sleep 2; shot t-exit-block
+    setting; flags
+  done
+  ;;
+esac
+stop_avd
+
+==> wave-extras.sh <==
+#!/bin/bash
+# Run several follow-up runs at once, each on its own new AVD and port.
+# usage: wave-extras.sh <name:api:run> ...
+ROOT=<scratch>
+. "$ROOT/scripts/env.sh"
+free_ports() {
+  local p
+  for p in $(seq 5554 2 5584); do
+    ss -ltnH "( sport = :$p or sport = :$((p + 1)) )" 2>/dev/null | grep -q . || echo "$p"
+  done
+}
+mapfile -t PORTS < <(free_ports)
+echo "# $(date '+%H:%M:%S') follow-up wave: $*"
+echo "# devices attached before the wave (none of them is addressed by it):"
+"$ADB" devices | sed 1d | sed '/^$/d' | sed 's/^/#   /'
+i=0; pids=()
+for spec in "$@"; do
+  IFS=: read -r name api kind <<< "$spec"; port="${PORTS[$i]}"; i=$((i + 1))
+  echo "# $name api $api run $kind port $port"
+  bash "$ROOT/scripts/sb-extras.sh" "$name" "$api" "$port" "$kind" > "$ROOT/out/$name.txt" 2>&1 &
+  pids+=($!)
+done
+for p in "${pids[@]}"; do wait "$p"; done
+echo "# $(date '+%H:%M:%S') follow-up wave done"
+
+==> sections.sh <==
+#!/bin/bash
+# The four sections other than the status bar, walked on one NEWLY CREATED AVD per image.
+# usage: sections.sh <name> <api: 30|34|36> <port>
+# Order: location, seed media, clipboard, then dark mode (which reboots the device).
+ROOT=<scratch>
+. "$ROOT/scripts/env.sh"
+NAME="$1"; API="$2"; PORT="$3"
+case "$API" in 30) ABI=x86 ;; *) ABI=x86_64 ;; esac
+IMG="system-images;android-$API;google_apis;$ABI"
+A="$ADB -s emulator-$PORT"
+{
+  echo "## AVD $NAME, API $API ($IMG), emulator-$PORT"
+  echo "\$ echo no | \$AVDMGR create avd -n $NAME -k \"$IMG\" -d pixel_6 --force"
+  echo no | "$AVDMGR" create avd -n "$NAME" -k "$IMG" -d pixel_6 --force 2>&1 | grep -v -e '^\[' -e '^Loading' | tr -d '\r' | sed '/^\s*$/d'
+  echo "\$ nohup \$EMU -avd $NAME -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port $PORT > emulator.log 2>&1 &"
+} > "$ROOT/out/sec-$NAME-boot.txt"
+setsid nohup "$EMU" -avd "$NAME" -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port "$PORT" > "$ROOT/logs/emu-$NAME.log" 2>&1 < /dev/null &
+EMUPID=$!
+$A wait-for-device
+for i in $(seq 1 600); do [ "$($A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 0.5; done
+$A shell settings put global window_animation_scale 0
+$A shell settings put global transition_animation_scale 0
+$A shell settings put global animator_duration_scale 0
+echo "# booted; sys.boot_completed=$($A shell getprop sys.boot_completed | tr -d '\r'); the three animation scales set to 0 as lifecycle.md does" >> "$ROOT/out/sec-$NAME-boot.txt"
+sleep 45
+bash "$ROOT/scripts/s2-geo.sh"   "$PORT" > "$ROOT/out/sec-geo-api$API.txt" 2>&1
+bash "$ROOT/scripts/s4-media.sh" "$PORT" > "$ROOT/out/sec-media-api$API.txt" 2>&1
+bash "$ROOT/scripts/s5-clip.sh"  "$PORT" > "$ROOT/out/sec-clip-api$API.txt" 2>&1
+bash "$ROOT/scripts/s3-dark.sh"  "$PORT" > "$ROOT/out/sec-dark-api$API.txt" 2>&1
+{
+  echo "\$ \$ADB -s emulator-$PORT emu kill"
+  $A emu kill 2>&1 | tr -d '\r'
+  for i in $(seq 1 60); do kill -0 "$EMUPID" 2>/dev/null || break; sleep 0.5; done
+  kill -0 "$EMUPID" 2>/dev/null && echo "# emulator process still running after 30 s" || echo "# emulator process has exited"
+  echo "\$ \$AVDMGR delete avd -n $NAME"
+  "$AVDMGR" delete avd -n "$NAME" 2>&1 | grep -v -e '^\[' -e '^Loading' | tr -d '\r' | sed '/^\s*$/d'
+} >> "$ROOT/out/sec-$NAME-boot.txt"
+
+==> s2-geo.sh <==
+#!/bin/bash
+. <scratch>/scripts/lib.sh "$1"
+echo "## Location (geo fix): API $API, emulator-$PORT, $($ADB shell getprop ro.build.fingerprint | tr -d '\r')"
+note "'\$ADB' below is 'adb -s emulator-$PORT' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window"
+check() { run "\$ADB shell dumpsys location | sed -n '/gps provider:/,/enabled=/p' | grep \"last location=\""; }
+echo; note "1. The console's own usage"
+run '$ADB emu help geo'
+run '$ADB emu help geo fix'
+echo; note "2. Location state on the image"
+run '$ADB shell settings get secure location_mode'
+run '$ADB shell cmd location help | grep -i "location-enabled"'
+run '$ADB shell cmd location is-location-enabled'
+echo; note "3. A fix sent before any app was started to request location"
+check
+run '$ADB emu geo fix 2.2945 48.8584 35'
+sleep 6; check
+echo; note "4. Bad input"
+run '$ADB emu geo fix'
+run '$ADB emu geo fix 200 48.8584'
+echo; note "5. Location switched off, with a client holding the permission on screen"
+run '$ADB shell cmd location set-location-enabled false'
+run '$ADB shell settings get secure location_mode'
+run '$ADB shell pm grant com.google.android.apps.maps android.permission.ACCESS_FINE_LOCATION'
+run '$ADB shell am start -a android.intent.action.VIEW -d geo:0,0'
+sleep 20
+run '$ADB emu geo fix 2.2945 48.8584 35'
+sleep 6; check
+echo; note "6. Location switched on, same client"
+run '$ADB shell cmd location set-location-enabled true'
+run '$ADB shell settings get secure location_mode'
+sleep 5
+run '$ADB emu geo fix 2.2945 48.8584 35'
+for i in $(seq 1 15); do $ADB shell dumpsys location | sed -n '/gps provider:/,/enabled=/p' | grep -q "last location=Location" && break; sleep 2; done
+note "polled the check every 2 s; it first printed a location after $((i*2)) s or less (limit 30 s)"
+check
+run '$ADB shell dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity"'
+run '$ADB shell input keyevent KEYCODE_HOME'
+
+==> s3-dark.sh <==
+#!/bin/bash
+. <scratch>/scripts/lib.sh "$1"
+echo "## Dark mode: API $API, emulator-$PORT, $($ADB shell getprop ro.build.fingerprint | tr -d '\r')"
+note "'\$ADB' below is 'adb -s emulator-$PORT' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window"
+state() { run '$ADB shell cmd uimode night'; run "\$ADB shell am get-config | grep -m1 '^config:' | grep -o -E '(not)?night'"; run '$ADB shell settings get secure ui_night_mode'; }
+echo; note "1. The image's own help (lines that name the night command)"
+run '$ADB shell cmd uimode help | grep -i -A1 night'
+echo; note "2. State on the booted image, before anything is set"
+state
+echo; note "3. cmd uimode night yes"
+run '$ADB shell cmd uimode night yes'; sleep 2; state
+[ "$API" = 34 ] && { $ADB shell am start -a android.settings.SETTINGS >/dev/null 2>&1; sleep 4; $ADB exec-out screencap -p > "$OUT/raw-api$API-settings-night-yes.png"; note "screenshot of the Settings app taken (night yes)"; }
+echo; note "4. cmd uimode night no"
+run '$ADB shell cmd uimode night no'; sleep 2; state
+[ "$API" = 34 ] && { sleep 3; $ADB exec-out screencap -p > "$OUT/raw-api$API-settings-night-no.png"; note "screenshot of the Settings app taken (night no)"; $ADB shell input keyevent KEYCODE_HOME; }
+echo; note "5. cmd uimode night auto, then back to no"
+run '$ADB shell cmd uimode night auto'; sleep 2; state
+run '$ADB shell cmd uimode night no'; sleep 1
+echo; note "6. A word the image does not accept"
+run '$ADB shell cmd uimode night bogus'
+echo; note "7. The settings route, written while the mode is 'no'"
+run '$ADB shell settings put secure ui_night_mode 2'; sleep 5; state
+echo; note "8. Reboot, then read the state again"
+run '$ADB reboot'
+sleep 10; $ADB wait-for-device
+for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 5; done
+run '$ADB shell getprop sys.boot_completed'
+sleep 8; state
+
+==> s4-media.sh <==
+#!/bin/bash
+. <scratch>/scripts/lib.sh "$1"
+cd <scratch>/media
+echo "## Seed media: API $API, emulator-$PORT, $($ADB shell getprop ro.build.fingerprint | tr -d '\r')"
+note "'\$ADB' below is 'adb -s emulator-$PORT' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window"
+note "photo.jpg is a generated 640x480 JPEG of $(stat -c %s photo.jpg) bytes; clip.mp4 is a generated 2 s 320x240 video of $(stat -c %s clip.mp4) bytes"
+q() { run "\$ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height"; }
+# poll until the named row has a non-NULL _size, up to 15 s; print the row either way
+pollrow() { local name="$1" row i; for i in $(seq 1 15); do row="$($ADB shell content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:width:height | tr -d '\r' | grep "_display_name=$name,")"; echo "$row" | grep -q "_size=[0-9]" && break; sleep 1; done; note "row for $name after polling up to 15 s (stopped at ${i} s):"; echo "${row:-<no row>}"; }
+echo; note "1. Before: the image table"
+q
+echo; note "2. The block from the reference: push, then (after a wait that shows the push alone is not enough) scan_file with the /storage/emulated/0 path"
+run '$ADB push photo.jpg /sdcard/Pictures/photo.jpg'
+q
+note "waiting 15 s with no scan"; sleep 15
+q
+run '$ADB shell content call --uri content://media --method scan_file --arg /storage/emulated/0/Pictures/photo.jpg'
+pollrow photo.jpg
+echo; note "3. scan_file given the /sdcard alias, on a fresh file"
+run '$ADB push photo.jpg /sdcard/Pictures/alias.jpg'
+run '$ADB shell content call --uri content://media --method scan_file --arg /sdcard/Pictures/alias.jpg'
+pollrow alias.jpg
+echo; note "4. The deprecated broadcast with a file:///storage/emulated/0 URI, on a fresh file"
+run '$ADB push photo.jpg /sdcard/Pictures/bcast-storage.jpg'
+run '$ADB shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///storage/emulated/0/Pictures/bcast-storage.jpg'
+pollrow bcast-storage.jpg
+echo; note "5. The same broadcast with a file:///sdcard URI, on a fresh file"
+run '$ADB push photo.jpg /sdcard/Pictures/bcast-sdcard.jpg'
+run '$ADB shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/bcast-sdcard.jpg'
+pollrow bcast-sdcard.jpg
+echo; note "6. Video in /sdcard/Movies: stub row, then scan_file"
+run '$ADB push clip.mp4 /sdcard/Movies/clip.mp4'
+run '$ADB shell content query --uri content://media/external/video/media --projection _display_name:relative_path:_size:duration'
+run '$ADB shell content call --uri content://media --method scan_file --arg /storage/emulated/0/Movies/clip.mp4'
+sleep 3
+run '$ADB shell content query --uri content://media/external/video/media --projection _display_name:relative_path:_size:duration'
+echo; note "7. A file pushed outside shared storage"
+run '$ADB push photo.jpg /data/local/tmp/outside.jpg'
+sleep 3
+run '$ADB shell content query --uri content://media/external/images/media --projection _display_name:_data | grep -c outside.jpg'
+echo; note "8. scan_volume external_primary, with one more fresh file (it also reaches any row still unfilled above)"
+run '$ADB push photo.jpg /sdcard/Pictures/volume.jpg'
+run '$ADB shell content call --uri content://media --method scan_volume --arg external_primary'
+pollrow volume.jpg
+q
+echo; note "9. Removing a file removes its row"
+run '$ADB shell rm /sdcard/Pictures/photo.jpg'
+sleep 3
+q
+echo; note "10. Clean up the remaining seeded files"
+run '$ADB shell rm /sdcard/Pictures/alias.jpg /sdcard/Pictures/bcast-storage.jpg /sdcard/Pictures/bcast-sdcard.jpg /sdcard/Pictures/volume.jpg /sdcard/Movies/clip.mp4 /data/local/tmp/outside.jpg'
+sleep 3
+q
+
+==> s5-clip.sh <==
+#!/bin/bash
+. <scratch>/scripts/lib.sh "$1"
+echo "## Clipboard: API $API, emulator-$PORT, $($ADB shell getprop ro.build.fingerprint | tr -d '\r')"
+note "'\$ADB' below is 'adb -s emulator-$PORT' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window"
+note "'field' below is: \$ADB shell uiautomator dump /sdcard/ui.xml, then every android.widget.EditText node's text, focus, and bounds printed from that file"
+field() { printf '$ field\n'; $ADB shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; $ADB shell cat /sdcard/ui.xml | python3 -I <scratch>/scripts/field.py; }
+echo; note "1. No host command for the clipboard"
+run '$ADB shell cmd clipboard help'
+run '$ADB shell dumpsys clipboard | wc -c'
+run '$ADB emu help | grep -i -c clip'
+run '$EMU -help | grep -i -c clip'
+run '$EMU -help-all | grep -i -c clip'
+echo; note "2. What this image's input command offers"
+run '$ADB shell input 2>&1 | grep -i -E "keycombination|keyevent|text <|swipe"'
+echo; note "3. A focused platform text field: the Settings search screen"
+run '$ADB shell am start -a android.settings.APP_SEARCH_SETTINGS'
+sleep 6
+run '$ADB shell dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity"'
+field
+run "\$ADB shell input text 'seed-text'"
+sleep 2; field
+if [ "$API" -ge 34 ]; then
+  echo; note "4. Select all, copy, delete, paste"
+  run '$ADB shell input keycombination CTRL_LEFT A'
+  run '$ADB shell input keyevent KEYCODE_COPY'
+  run '$ADB shell input keyevent KEYCODE_DEL'
+  sleep 2; field
+  run '$ADB shell input keyevent KEYCODE_PASTE'
+  sleep 2; field
+else
+  echo; note "4. No keycombination on this image: long press on the text to select a word, copy, move to the end, paste"
+  run '$ADB shell input keycombination CTRL_LEFT A'
+  B="$($ADB shell cat /sdcard/ui.xml | python3 -I <scratch>/scripts/field.py | grep -m1 -o 'bounds=\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]')"
+  X=$(echo "$B" | sed -E 's/bounds=\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]/\1/'); Y1=$(echo "$B" | sed -E 's/bounds=\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]/\2/'); Y2=$(echo "$B" | sed -E 's/bounds=\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]/\4/')
+  PX=$((X+60)); PY=$(((Y1+Y2)/2))
+  note "long-press point $PX,$PY: 60 px right of the field's left edge, at its vertical middle"
+  run "\$ADB shell input swipe $PX $PY $PX $PY 900"
+  sleep 1
+  run '$ADB shell input keyevent KEYCODE_COPY'
+  run '$ADB shell input keyevent KEYCODE_MOVE_END'
+  run '$ADB shell input keyevent KEYCODE_PASTE'
+  sleep 2; field
+fi
+if [ "$API" = 34 ]; then
+  PKG="$($ADB shell dumpsys activity activities | grep -m1 -E "topResumedActivity" | sed -E 's/.* u0 ([^/]+)\/.*/\1/' | tr -d '\r')"
+  echo; note "5. Is the clip app state? Force-stop the app that copied ($PKG), reopen the field, paste"
+  run "\$ADB shell am force-stop $PKG"
+  sleep 2
+  run '$ADB shell am start -a android.settings.APP_SEARCH_SETTINGS'
+  sleep 6; field
+  run '$ADB shell input keyevent KEYCODE_PASTE'
+  sleep 2; field
+  echo; note "6. Maestro's clipboard commands against the same field, then a device paste"
+  run '$ADB shell input keycombination CTRL_LEFT A'
+  run '$ADB shell input keyevent KEYCODE_DEL'
+  sleep 1; field
+  cat > <scratch>/out/maestro-clipboard-flow.yaml <<Y
+appId: $PKG
+---
+- setClipboard: "from-maestro"
+- pasteText
+Y
+  run 'cat <scratch>/out/maestro-clipboard-flow.yaml'
+  run '$MAESTRO --version'
+  printf '$ $MAESTRO --device emulator-%s test maestro-clipboard-flow.yaml\n' "$PORT"
+  (cd <scratch>/out && MAESTRO_CLI_NO_ANALYTICS=1 $MAESTRO --device emulator-$PORT test maestro-clipboard-flow.yaml 2>&1 | sed 's/\x1b\[[0-9;]*[A-Za-z]//g' | tr -d '\r' | grep -v '^\s*$' | tail -12)
+  sleep 2; field
+  run '$ADB shell input keyevent KEYCODE_PASTE'
+  sleep 2; field
+fi
+run '$ADB shell input keyevent KEYCODE_HOME'
+
+==> field.py <==
+import sys, re, html
+x = sys.stdin.read()
+found = False
+for m in re.finditer(r'<node [^>]*class="android.widget.EditText"[^>]*>', x):
+    n = m.group(0)
+    t = html.unescape(re.search(r' text="([^"]*)"', n).group(1))
+    b = re.search(r' bounds="([^"]*)"', n).group(1)
+    f = re.search(r' focused="([^"]*)"', n).group(1)
+    print(f'EditText text="{t}" focused={f} bounds={b}')
+    found = True
+if not found:
+    print('<no EditText in the hierarchy>')
+
+==> clip-rerun.sh <==
+#!/bin/bash
+# The clipboard walk again on one new API 34 AVD, with no other emulator of this run attached.
+ROOT=<scratch>
+. "$ROOT/scripts/env.sh"
+NAME=s34b; PORT="$1"
+A="$ADB -s emulator-$PORT"
+echo no | "$AVDMGR" create avd -n "$NAME" -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force > /dev/null 2>&1
+setsid nohup "$EMU" -avd "$NAME" -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port "$PORT" > "$ROOT/logs/emu-$NAME.log" 2>&1 < /dev/null &
+EMUPID=$!
+$A wait-for-device
+for i in $(seq 1 600); do [ "$($A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 0.5; done
+$A shell settings put global window_animation_scale 0
+$A shell settings put global transition_animation_scale 0
+$A shell settings put global animator_duration_scale 0
+sleep 45
+echo "# devices attached during this walk:"; "$ADB" devices | sed 1d | sed '/^$/d' | sed 's/^/#   /'
+bash "$ROOT/scripts/s5-clip.sh" "$PORT" > "$ROOT/out/sec-clip-api34-rerun.txt" 2>&1
+$A emu kill
+for i in $(seq 1 60); do kill -0 "$EMUPID" 2>/dev/null || break; sleep 0.5; done
+"$AVDMGR" delete avd -n "$NAME" 2>&1 | grep -v -e '^\[' -e '^Loading' | sed '/^\s*$/d'
+
+==> montage-sel.sh <==
+#!/bin/bash
+# Stack chosen status bar strips, each under a caption, into one image.
+# usage: montage-sel.sh <result.png> <avd>:<boot>:<tag regex> ...
+# Reads <out>/<avd>/shots.tsv (AVD, API, boot, seconds, tag, file); OUT defaults to ./out
+OUT="${OUT:-out}"; RES="$1"; shift
+args=()
+for sel in "$@"; do
+  IFS=: read -r avd b re <<< "$sel"
+  while IFS=$'\t' read -r name api boot t tag file; do
+    [ "$boot" = "$b" ] || continue
+    [[ "$tag" =~ ^($re)$ ]] || continue
+    cap="$name  API $api  boot $boot  +${t}s  $tag"
+    args+=( \( -size 1080x26 xc:'#1d3557' -font DejaVu-Sans-Mono -pointsize 18 -fill white -gravity West -annotate +8+0 "$cap" \) "$OUT/$avd/$file" )
+  done < "$OUT/$avd/shots.tsv"
+done
+convert "${args[@]}" -append -depth 8 -strip "$RES"
+
+==> tally.py <==
+#!/usr/bin/env python3
+"""Tally the status bar trials from their data files.
+
+usage: python3 tally.py <dir holding one sub-directory per AVD, each with data.tsv> [readings.tsv]
+
+data.tsv columns: AVD, API, role, boot, seconds since sys.boot_completed first read 1, key, value.
+readings.tsv (optional) holds what was read by eye from each screenshot strip:
+AVD, boot, tag, clock, wifi icons, mobile icons, battery, notification icons.
+"""
+import collections, csv, os, sys
+
+root = sys.argv[1]
+rows = []
+for name in sorted(os.listdir(root)):
+    p = os.path.join(root, name, "data.tsv")
+    if os.path.isfile(p):
+        for r in csv.reader(open(p), delimiter="\t"):
+            rows.append(dict(avd=r[0], api=r[1], role=r[2], boot=int(r[3]), t=float(r[4]), key=r[5], val=r[6]))
+avds = collections.OrderedDict()
+for r in rows:
+    avds.setdefault(r["avd"], dict(api=r["api"], role=r["role"], rows=[]))["rows"].append(r)
+
+def reads(a, key, boot):
+    return [(r["t"], r["val"]) for r in a["rows"] if r["key"] == key and r["boot"] == boot]
+
+def px(v):
+    return v.split(",")[-1].rstrip("]") if "frame=" in v else "none"
+
+print("## A. sysui_demo_allowed on the first boot, written in the first second (roles E and B)")
+print("# each read is seconds:value; the write is at the start, and nothing writes it again before 45 s")
+n = reset = 0
+per_api = collections.Counter(); per_api_reset = collections.Counter()
+for name, a in avds.items():
+    if a["role"] not in ("E", "B"): continue
+    rs = [(t, v) for t, v in reads(a, "setting", 1) if t < 45]
+    line = "  ".join(f"{t:g}:{v}" for t, v in rs)
+    ones = [t for t, v in rs if v == "1"]
+    others = [t for t, v in rs if v != "1"]
+    was_reset = bool(others)
+    n += 1; reset += was_reset; per_api[a["api"]] += 1; per_api_reset[a["api"]] += was_reset
+    verdict = f"reset: last read of 1 at {max(ones):g} s, first other value at {min(others):g} s" if was_reset and ones else ("reset" if was_reset else "NOT reset")
+    print(f"{name} API {a['api']} role {a['role']}: {line}\n    -> {verdict}")
+print(f"reset before 45 s: {reset} of {n}  (" + ", ".join(f"API {k}: {per_api_reset[k]} of {per_api[k]}" for k in sorted(per_api)) + ")")
+
+print()
+print("## B. sysui_demo_allowed on the first boot, never written before 45 s (role L)")
+for name, a in avds.items():
+    if a["role"] != "L": continue
+    rs = [(t, v) for t, v in reads(a, "setting", 1) if t < 45]
+    print(f"{name} API {a['api']}: " + "  ".join(f"{t:g}:{v}" for t, v in rs))
+
+print()
+print("## C. the setting after a write at 45 s on the first boot, and through the second boot")
+MAIN = ("E", "B", "L")
+print("# roles E, B, and L (the 24 main trials) follow one protocol and are the ones counted; the follow-up")
+print("# runs (roles G, D, and T) write or delete the setting on purpose and are listed, not counted")
+stay = stay_n = surv = surv_n = 0
+for name, a in avds.items():
+    late = [(t, v) for t, v in reads(a, "setting", 1) if t >= 45]
+    b2 = [(t, v) for t, v in reads(a, "setting", 2) if t < 45]
+    ok1 = bool(late) and all(v == "1" for _, v in late)
+    ok2 = bool(b2) and all(v == "1" for _, v in b2)
+    if a["role"] in MAIN:
+        stay_n += 1; stay += ok1; surv_n += 1; surv += ok2
+    print(f"{name} API {a['api']}: first boot " + "  ".join(f"{t:g}:{v}" for t, v in late) + " | second boot before its block " + "  ".join(f"{t:g}:{v}" for t, v in b2))
+print(f"read 1 at every read from the 45 s write to the end of the first boot: {stay} of {stay_n}")
+print(f"read 1 at every read of the second boot before anything wrote it: {surv} of {surv_n}")
+
+print()
+print("## D. the status bar window height (px) from the dumpsys window line; 'none' = the line was not printed")
+clip36 = n36 = 0
+for name, a in avds.items():
+    f1 = reads(a, "frame", 1); f2 = reads(a, "frame", 2)
+    print(f"{name} API {a['api']}: first boot " + "  ".join(f"{t:g}:{px(v)}" for t, v in f1) + " | second boot " + "  ".join(f"{t:g}:{px(v)}" for t, v in f2))
+    if a["api"] == "36" and a["role"] in MAIN:
+        n36 += 1
+        at60 = [px(v) for t, v in f1 if 55 <= t <= 91]
+        clip36 += bool(at60) and all(x == "63" for x in at60)
+print(f"API 36 main trials whose first boot still printed 63 at 60 s and at 90 s: {clip36} of {n36}")
+d36 = [(name, dict((round(t), px(v)) for t, v in reads(a, "frame", 1))) for name, a in avds.items() if a["role"] == "D"]
+dclip = [name for name, f in d36 if f.get(40) == "63" and f.get(60) == "63"]
+print(f"API 36 role D runs whose first boot printed 63 at 40 s and at 60 s: {len(dclip)} of {len(d36)} ({', '.join(dclip)}); "
+      f"printed 128 two seconds after wm density 400: {sum(1 for _, f in d36 if f.get(62) == '128')} of {len(d36)}")
+print(f"API 36 first boots clipped at 60 s, main trials and role D together: {clip36 + len(dclip)} of {n36 + len(d36)}")
+b2ok = collections.Counter(); b2n = collections.Counter()
+for name, a in avds.items():
+    if a["api"] == "30" or a["role"] not in MAIN: continue
+    vals = [px(v) for t, v in reads(a, "frame", 2) if t >= 9]
+    b2n[a["api"]] += 1; b2ok[a["api"]] += bool(vals) and all(x == "128" for x in vals)
+print("main trials, second boot, every read from 10 s on printed 128: " + ", ".join(f"API {k}: {b2ok[k]} of {b2n[k]}" for k in sorted(b2n)))
+e34 = [(name, [(t, px(v)) for t, v in reads(a, "frame", 1)]) for name, a in avds.items() if a["api"] == "34" and a["role"] in MAIN]
+print("API 34 main trials, first boot: read 63 in the first second: %d of %d; read 128 at 40 s: %d of %d" % (
+    sum(1 for _, f in e34 if f and f[0][0] < 1.5 and f[0][1] == "63"), sum(1 for _, f in e34 if f and f[0][0] < 1.5),
+    sum(1 for _, f in e34 if any(39 <= t <= 41 and x == "128" for t, x in f)), sum(1 for _, f in e34 if any(39 <= t <= 41 for t, x in f))))
+
+print()
+print("## E. the isInDemoMode and isDemoModeAllowed lines")
+for name, a in avds.items():
+    out = []
+    for r in a["rows"]:
+        if r["key"] == "flags":
+            v = r["val"].replace(" ", "").replace("isInDemoMode=", "in=").replace("isDemoModeAllowed=", "allowed=").replace("|", ",")
+            out.append(f"b{r['boot']}+{r['t']:g}:{v}")
+    print(f"{name} API {a['api']}: " + "  ".join(out))
+
+print()
+print("## F. sysui_tuner_version (secure), the device zone, and uptime at the first read of each boot")
+for name, a in avds.items():
+    tv = "  ".join(f"b{r['boot']}+{r['t']:g}:{r['val']}" for r in a["rows"] if r["key"] == "tuner")
+    zone = " ".join(r["val"] for r in a["rows"] if r["key"] == "zone")
+    up = "  ".join(f"b{r['boot']}:{r['val'].split()[0]}s" for r in a["rows"] if r["key"] == "uptime")
+    print(f"{name} API {a['api']}: tuner version {tv or 'not read'} | zone {zone} | uptime {up}")
+
+if len(sys.argv) > 2:
+    rd = [r for r in csv.reader(open(sys.argv[2]), delimiter="\t") if r and not r[0].startswith("#")]
+    print()
+    print("## G. what the strips show, read by eye (readings.tsv)")
+    print("# AVD, boot, strip, clock, wifi icons, mobile icons, battery, notification icons")
+    for r in rd:
+        print("  ".join(r))
+    def api(n): return avds[n]["api"] if n in avds else n[1:3]
+    print()
+    sel = [r for r in rd if r[1] == "2" and r[2] == "block-45s"]
+    good = [r for r in sel if r[3] == "9:41" and r[6] == "full, no bolt" and r[7] == "0"]
+    print(f"second boot, block at 45 s: clock 9:41, battery full with no bolt, no notification icons: {len(good)} of {len(sel)}"
+          + "  (" + ", ".join(f"API {k}: {sum(1 for r in good if api(r[0]) == k)} of {sum(1 for r in sel if api(r[0]) == k)}" for k in ("30", "34", "36")) + ")")
+    print(f"  of those {len(sel)}, strips with two wifi icons: {sum(1 for r in sel if r[4] == '2')}; with no mobile icon: {sum(1 for r in sel if r[5] == '0')}")
+    sel = [r for r in rd if r[1] == "1" and r[2] in ("remedy-45s", "block-45s") and api(r[0]) == "30"]
+    print(f"API 30 first boot, hhmm 0941 sent at 45 s: drew 9:41 on {sum(1 for r in sel if r[3] == '9:41')} of {len(sel)}, 3:41 on {sum(1 for r in sel if r[3] == '3:41')}")
+    sel = [r for r in rd if r[1] == "1" and r[2] == "clock-1200"]
+    print(f"API 30 first boot, hhmm 1200: drew 12:00 on {sum(1 for r in sel if r[3] == '12:00')} of {len(sel)}, 6:00 on {sum(1 for r in sel if r[3] == '6:00')}")
+
+    def cnt(pred, sel): return sum(1 for r in sel if pred(r))
+    demo = lambda r: r[3] == "9:41"
+    print()
+    print("## H. counts over the strips of the follow-up runs and of role B (read by eye, from section G)")
+    sel = [r for r in rd if r[1] == "1" and r[2] in ("remedy-45s", "block-45s", "t1-block-45s", "d1-block-45s", "g8-remedy") and api(r[0]) == "30"]
+    names = sorted(set(r[0] for r in sel if r[3] == "3:41"))
+    print(f"API 30 first boots, hhmm 0941 sent at 45 s or later: drew 3:41 on {len(names)} of {len(set(r[0] for r in sel))} AVDs ({', '.join(names)})")
+    for b in ("2", "3"):
+        for k in ("30", "34", "36"):
+            sel = [r for r in rd if r[1] == b and r[2] == "t-early-06s" and api(r[0]) == k]
+            print(f"role T, boot {b}, API {k}, block sent 3 s after boot: strip at 6 s showed the system clock on {cnt(lambda r: r[3] == 'system clock', sel)} of {len(sel)}, 9:41 on {cnt(demo, sel)}")
+    sel = [r for r in rd if r[2] == "t-exit-block"]
+    print(f"role T, demo exit then the whole block, after an early block: drew 9:41 on {cnt(demo, sel)} of {len(sel)}")
+    sel = [r for r in rd if r[2] == "d2-after-density"]
+    print(f"role D, after wm density 400 and wm density reset: three mobile icons and no wifi icon on {cnt(lambda r: r[4] == '0' and r[5] == '3G x3', sel)} of {len(sel)}")
+    sel = [r for r in rd if r[2] in ("d3-exit-block-02s", "d4-exit-block-05s", "d5-exit-block-10s")]
+    print(f"role D, demo exit then the block after the density change: strips with 9:41, one wifi icon, and one 3G icon: {cnt(lambda r: demo(r) and r[4] == '1' and r[5] == '3G', sel)} of {len(sel)} (2, 5, and 10 s after, on 4 AVDs)")
+    for k in ("30", "34", "36"):
+        g = lambda tag: [r for r in rd if r[2] == tag and api(r[0]) == k and r[0].startswith("g")]
+        print(f"role G, API {k}: with the setting put to 0 after a drawn block, clock 1200 drew 12:00 on {cnt(lambda r: r[3] == '12:00', g('g4-clock-1200-while-0'))} of {len(g('g4-clock-1200-while-0'))}; "
+              f"with it deleted, clock 0730 drew 7:30 on {cnt(lambda r: r[3] == '7:30', g('g5-clock-0730-while-null'))} of {len(g('g5-clock-0730-while-null'))}; "
+              f"demo exit while deleted returned the system clock on {cnt(lambda r: r[3] == 'system clock', g('g6-exit-while-null'))} of {len(g('g6-exit-while-null'))}; "
+              f"enter and clock 0815 while deleted drew 8:15 on {cnt(lambda r: r[3] == '8:15', g('g7-enter-0815-while-null'))} of {len(g('g7-enter-0815-while-null'))}")
+    sel = [r for r in rd if r[2] in ("g1-never-written", "g9-broadcasts-while-null")]
+    print(f"role G, broadcasts sent in a boot where the setting had not read 1: strip kept the system clock on {cnt(lambda r: r[3] == 'system clock', sel)} of {len(sel)}")

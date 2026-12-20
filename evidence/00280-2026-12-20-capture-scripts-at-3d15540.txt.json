@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "3d155409c8513fe2682343bf98aaa848b63756fe",
+  "capture_method": "The shell and python scripts that ran the device captures, tallied them, and stacked the strips, concatenated with a name line before each",
+  "content_hash": "sha256:a9c21398222607cc74a0089cda8ec8c56ab99b8dc34286aaf828f2f3668110a4"
+}

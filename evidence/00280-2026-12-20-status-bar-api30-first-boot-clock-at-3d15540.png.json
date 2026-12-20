@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "visual"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "3d155409c8513fe2682343bf98aaa848b63756fe",
+  "capture_method": "adb exec-out screencap -p, top 140 px of each screenshot, stacked under a caption per strip (ImageMagick), palette-reduced with pngquant; API 30 first boots that drew the sent clock and first boots that drew it six hours early, each with its second boot",
+  "content_hash": "sha256:c6500e924fefaade72501de4a595fd6e778ae1255eb95d1840d1872d85bc9ae4"
+}

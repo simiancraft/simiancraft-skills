@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "visual"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "3d155409c8513fe2682343bf98aaa848b63756fe",
+  "capture_method": "adb exec-out screencap -p of the Settings app on API 34 after cmd uimode night no (left) and night yes (right), joined and scaled to half (ImageMagick), palette-reduced with pngquant",
+  "content_hash": "sha256:7fc1e9c76d7c996b283ef5561f495734f5314e74844564303945ce6a25f39d37"
+}

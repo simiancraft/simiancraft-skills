@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "3d155409c8513fe2682343bf98aaa848b63756fe",
+  "capture_method": "Clipboard section: the section's commands and a Maestro 2.14.0 flow (setClipboard, pasteText), run on one new AVD per image, with the API 34 walk repeated on a second new AVD; adb (platform-tools 37.0.3) against google_apis API 30, 34, and 36 AVDs (pixel_6) created for the run and booted under Android emulator 37.3.10.0 with -no-window",
+  "content_hash": "sha256:58e726cd7ba849942ff10b881f2eeb9823c8728b38117319bd205eaf3f9f4b74"
+}

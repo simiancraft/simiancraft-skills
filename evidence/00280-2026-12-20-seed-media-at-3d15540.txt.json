@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "3d155409c8513fe2682343bf98aaa848b63756fe",
+  "capture_method": "Seed media section: the section's bash block and its 'Recognize it' commands, run on one new AVD per image; adb (platform-tools 37.0.3) against google_apis API 30, 34, and 36 AVDs (pixel_6) created for the run and booted under Android emulator 37.3.10.0 with -no-window",
+  "content_hash": "sha256:4fb8ed058b30c8c42ab3aa409f6854a46986bfbdc98b343b78807f9dcb137eb7"
+}

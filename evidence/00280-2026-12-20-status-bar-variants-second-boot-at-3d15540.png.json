@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "visual"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "3d155409c8513fe2682343bf98aaa848b63756fe",
+  "capture_method": "adb exec-out screencap -p, top 140 px of each screenshot, stacked under a caption per strip (ImageMagick), palette-reduced with pngquant; second boot of the gating runs: datatype 4g, none, and 3g; wifi without and with fully true; after demo exit",
+  "content_hash": "sha256:7789c5e9436a596a9b5a2caa46405d3791ffcfe716fc0790b29325c8f86a9c36"
+}

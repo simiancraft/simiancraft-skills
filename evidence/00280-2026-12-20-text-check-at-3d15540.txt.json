@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "scope"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md",
+    "skills/android-emulator-harness/SKILL.md"
+  ],
+  "capture_commit": "3d155409c8513fe2682343bf98aaa848b63756fe",
+  "capture_method": "Output of the stored text-check script: git diff and git show against the base, the earlier reviewed head, and this head; counts of sections, sources, and characters",
+  "content_hash": "sha256:ff7c30c30e0bc3723565a99a24e67efe8b19908e4250bfe9a9c7ce52ff12ab9f"
+}

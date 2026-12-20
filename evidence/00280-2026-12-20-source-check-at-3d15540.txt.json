@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "sources"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "3d155409c8513fe2682343bf98aaa848b63756fe",
+  "capture_method": "Output of the stored source-check script: fetches each cited page and tests for the sentences the document relies on, with control sentences that must be absent",
+  "content_hash": "sha256:8a5a9c19b00c9ec448b1b915d993f87eaa1289ff9a0b0e96c72f6a856a33750a"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "visual"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "3d155409c8513fe2682343bf98aaa848b63756fe",
+  "capture_method": "adb exec-out screencap -p, top 140 px of each screenshot, stacked under a caption per strip (ImageMagick), palette-reduced with pngquant; the block sent 3 s into a second or third boot on API 34, 36, and 30, then demo exit and the block",
+  "content_hash": "sha256:dc2ee3c2bba292e4096573c9272567f8f815112f4266f467b67d244854eef783"
+}

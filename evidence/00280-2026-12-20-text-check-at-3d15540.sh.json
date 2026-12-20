@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "scope"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md",
+    "skills/android-emulator-harness/SKILL.md"
+  ],
+  "capture_commit": "3d155409c8513fe2682343bf98aaa848b63756fe",
+  "capture_method": "The script that produced the text-check output; git, grep, awk, and sha256sum",
+  "content_hash": "sha256:1810041c13bd49eb529cbac416e569eca4a665b63fd11660bea2e2cd2fe4dbf5"
+}

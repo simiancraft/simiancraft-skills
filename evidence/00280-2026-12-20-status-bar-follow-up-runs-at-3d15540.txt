@@ -1,0 +1,2003 @@
+# Captured against 3d155409c8513fe2682343bf98aaa848b63756fe (skills/android-emulator-harness/references/device-state.md), 2026-12-20.
+# Host: Linux x86_64 with KVM, zone America/Chicago (UTC-6). Android emulator 37.3.10.0 (build 16970787),
+# platform-tools 37.0.3, system images google_apis API 30 (x86), API 34 (x86_64), and API 36 (x86_64), device pixel_6.
+# Every AVD was created for its run in a private AVD home, booted with
+#   -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on
+# and deleted afterwards. <scratch> stands for the scratch directory the run wrote to.
+# $ADB, $EMU, $AVDMGR, and $MAESTRO are the variables from references/prerequisites.md.
+#
+# 12 more AVDs, run after the 24 trials to pin down three things those trials left open.
+#   role G (g30a, g30b, g34a, g36a): what the broadcasts do against each value of sysui_demo_allowed: never
+#          written; 1; put back to 0 after a drawn block; deleted; then the remedy. On the second boot: the
+#          broadcasts with the setting deleted, the block, datatype 4g / none / 3g, wifi without and with
+#          `-e fully true`, device date and battery, and demo exit.
+#   role D (d36a to d36d): API 36 first boot; the status bar frame at 0, 10, 40, and 60 s; the block at 45 s;
+#          wm density 400 and wm density reset; then demo exit and the block, screenshots 2, 5, and 10 s after.
+#   role T (t30a, t34a, t34b, t36a): the block at 45 s on the first boot; then on the second and on the third
+#          boot the block 3 s after sys.boot_completed read 1, screenshots at 6, 11, and 20 s, then demo exit
+#          and the block.
+
+################################################################
+## Status bar follow-up: AVD g30a, API 30 (system-images;android-30;google_apis;x86), run G, emulator-5554
+# $ADB is 'adb -s emulator-5554'; demo() is the function from the section's block
+# Version 37.0.3-16887417; Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+# host zone: CST (-0600); host time at start: 2026-12-20 16:08:43
+$ echo no | $AVDMGR create avd -n g30a -k "system-images;android-30;google_apis;x86" -d pixel_6 --force
+Auto-selecting single ABI x86
+$ nohup $EMU -avd g30a -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port 5554 > emulator.log 2>&1 &
+# emulator process 1709519
+[boot 1 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 1 +  0.0s] $ $ADB shell settings put global window_animation_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell settings put global transition_animation_scale 0
+[no output]
+[boot 1 +  0.1s] $ $ADB shell settings put global animator_duration_scale 0
+[no output]
+[boot 1 +  0.2s] $ $ADB shell cat /proc/uptime
+17.91 51.17
+[boot 1 +  0.3s] $ $ADB shell settings get global sysui_demo_allowed
+null
+[boot 1 + 45.0s] # 1. the setting has never been written; two broadcasts, printed whole
+[boot 1 + 45.0s] $ $ADB shell settings get global sysui_demo_allowed
+null
+[boot 1 + 45.0s] $ $ADB shell am broadcast -a com.android.systemui.demo -e command enter
+Broadcasting: Intent { act=com.android.systemui.demo flg=0x400000 (has extras) }
+Broadcast completed: result=0
+[boot 1 + 45.0s] $ $ADB shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941
+Broadcasting: Intent { act=com.android.systemui.demo flg=0x400000 (has extras) }
+Broadcast completed: result=0
+[boot 1 + 47.0s] $ $ADB shell date +%H:%M
+16:09
+[boot 1 + 47.5s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30a/strip-b1-g1-never-written.png
+[boot 1 + 47.5s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 1 + 47.6s] # 2. the block as written
+[boot 1 + 47.6s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 47.6s] $ demo enter
+[no output]
+[boot 1 + 47.6s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 47.6s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 47.7s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 47.7s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 47.7s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 50.1s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30a/strip-b1-g2-block.png
+[boot 1 + 50.1s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 1 + 50.1s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 1 + 50.1s] # 3. the setting put to 0 while the demo bar is drawn
+[boot 1 + 50.1s] $ $ADB shell settings put global sysui_demo_allowed 0
+[no output]
+[boot 1 + 53.2s] $ $ADB shell settings get global sysui_demo_allowed
+0
+[boot 1 + 53.2s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 1 + 53.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30a/strip-b1-g3-after-put-0.png
+[boot 1 + 53.6s] # 4. a clock broadcast while the setting reads 0
+[boot 1 + 53.6s] $ $ADB shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200
+Broadcasting: Intent { act=com.android.systemui.demo flg=0x400000 (has extras) }
+Broadcast completed: result=0
+[boot 1 + 55.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30a/strip-b1-g4-clock-1200-while-0.png
+[boot 1 + 55.9s] # 5. the setting deleted; a clock broadcast while it reads null
+[boot 1 + 55.9s] $ $ADB shell settings delete global sysui_demo_allowed
+Deleted 1 rows
+[boot 1 + 55.9s] $ $ADB shell settings get global sysui_demo_allowed
+null
+[boot 1 + 56.0s] $ demo clock -e hhmm 0730
+[no output]
+[boot 1 + 58.3s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30a/strip-b1-g5-clock-0730-while-null.png
+[boot 1 + 58.3s] # 6. demo exit, then enter and a clock, all while the setting reads null
+[boot 1 + 58.3s] $ demo exit
+[no output]
+[boot 1 + 60.7s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30a/strip-b1-g6-exit-while-null.png
+[boot 1 + 60.7s] $ demo enter
+[no output]
+[boot 1 + 60.7s] $ demo clock -e hhmm 0815
+[no output]
+[boot 1 + 62.7s] $ $ADB shell settings get global sysui_demo_allowed
+null
+[boot 1 + 62.8s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 1 + 63.1s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30a/strip-b1-g7-enter-0815-while-null.png
+[boot 1 + 63.1s] # 7. the section's remedy
+[boot 1 + 63.1s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 63.1s] $ demo exit
+[no output]
+[boot 1 + 63.1s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 63.2s] $ demo enter
+[no output]
+[boot 1 + 63.2s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 63.2s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 63.2s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 63.2s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 63.2s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 65.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30a/strip-b1-g8-remedy.png
+[boot 1 + 65.6s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 1 + 65.6s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 1 + 65.6s] $ $ADB reboot
+[no output]
+[boot 2 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 2 +  0.0s] $ $ADB shell cat /proc/uptime
+15.09 46.09
+[boot 2 +  0.0s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 45.0s] # 8. second boot: the setting deleted, then the six broadcasts with no write
+[boot 2 + 45.0s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 45.0s] $ $ADB shell settings delete global sysui_demo_allowed
+Deleted 1 rows
+[boot 2 + 45.0s] $ $ADB shell settings get global sysui_demo_allowed
+null
+[boot 2 + 45.0s] $ demo enter
+[no output]
+[boot 2 + 45.0s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 + 45.0s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 + 45.0s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 + 45.1s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 45.1s] $ demo notifications -e visible false
+[no output]
+[boot 2 + 47.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30a/strip-b2-g9-broadcasts-while-null.png
+[boot 2 + 47.6s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 2 + 47.6s] # 9. the block as written, then the mobile datatype variants
+[boot 2 + 47.6s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 2 + 47.6s] $ demo enter
+[no output]
+[boot 2 + 47.7s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 + 47.7s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 + 47.7s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 + 47.7s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 47.7s] $ demo notifications -e visible false
+[no output]
+[boot 2 + 50.1s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30a/strip-b2-g10-block.png
+[boot 2 + 50.1s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 50.1s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 2 + 50.1s] $ demo network -e mobile show -e datatype 4g -e level 4
+[no output]
+[boot 2 + 52.5s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30a/strip-b2-g11-datatype-4g.png
+[boot 2 + 52.5s] $ demo network -e mobile show -e datatype none -e level 4
+[no output]
+[boot 2 + 54.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30a/strip-b2-g11-datatype-none.png
+[boot 2 + 54.9s] $ demo network -e mobile show -e datatype 3g -e level 4
+[no output]
+[boot 2 + 57.3s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30a/strip-b2-g11-datatype-3g.png
+[boot 2 + 57.3s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 57.3s] # 10. wifi without '-e fully true', after an exit
+[boot 2 + 57.3s] $ demo exit
+[no output]
+[boot 2 + 58.3s] $ demo enter
+[no output]
+[boot 2 + 58.3s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 + 58.4s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 + 58.4s] $ demo network -e wifi show -e level 4
+[no output]
+[boot 2 + 58.4s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 58.4s] $ demo notifications -e visible false
+[no output]
+[boot 2 + 61.8s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30a/strip-b2-g12-wifi-without-fully.png
+[boot 2 + 61.8s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 + 65.2s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30a/strip-b2-g13-wifi-with-fully.png
+[boot 2 + 65.2s] # 11. what the device itself reports while the demo bar is drawn, then exit
+[boot 2 + 65.2s] $ $ADB shell date +%H:%M
+16:11
+[boot 2 + 65.2s] $ $ADB shell dumpsys battery | grep -E "level|AC powered|status"
+  AC powered: true
+  status: 2
+  level: 100
+[boot 2 + 65.2s] $ demo exit
+[no output]
+[boot 2 + 68.2s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 2 + 68.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30a/strip-b2-g14-after-exit.png
+[boot 2 + 68.6s] $ $ADB emu kill
+OK: killing emulator, bye bye
+OK
+# emulator process 1709519 has exited
+$ $AVDMGR delete avd -n g30a
+AVD 'g30a' deleted.
+## end of g30a
+
+################################################################
+## Status bar follow-up: AVD g30b, API 30 (system-images;android-30;google_apis;x86), run G, emulator-5562
+# $ADB is 'adb -s emulator-5562'; demo() is the function from the section's block
+# Version 37.0.3-16887417; Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+# host zone: CST (-0600); host time at start: 2026-12-20 16:11:46
+$ echo no | $AVDMGR create avd -n g30b -k "system-images;android-30;google_apis;x86" -d pixel_6 --force
+Auto-selecting single ABI x86
+$ nohup $EMU -avd g30b -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port 5562 > emulator.log 2>&1 &
+# emulator process 1729271
+[boot 1 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 1 +  0.0s] $ $ADB shell settings put global window_animation_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell settings put global transition_animation_scale 0
+[no output]
+[boot 1 +  0.1s] $ $ADB shell settings put global animator_duration_scale 0
+[no output]
+[boot 1 +  0.1s] $ $ADB shell cat /proc/uptime
+16.95 47.78
+[boot 1 +  0.2s] $ $ADB shell settings get global sysui_demo_allowed
+null
+[boot 1 + 45.0s] # 1. the setting has never been written; two broadcasts, printed whole
+[boot 1 + 45.0s] $ $ADB shell settings get global sysui_demo_allowed
+null
+[boot 1 + 45.0s] $ $ADB shell am broadcast -a com.android.systemui.demo -e command enter
+Broadcasting: Intent { act=com.android.systemui.demo flg=0x400000 (has extras) }
+Broadcast completed: result=0
+[boot 1 + 45.0s] $ $ADB shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941
+Broadcasting: Intent { act=com.android.systemui.demo flg=0x400000 (has extras) }
+Broadcast completed: result=0
+[boot 1 + 47.0s] $ $ADB shell date +%H:%M
+16:12
+[boot 1 + 47.5s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30b/strip-b1-g1-never-written.png
+[boot 1 + 47.5s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 1 + 47.6s] # 2. the block as written
+[boot 1 + 47.6s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 47.6s] $ demo enter
+[no output]
+[boot 1 + 47.6s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 47.6s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 47.7s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 47.7s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 47.7s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 50.1s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30b/strip-b1-g2-block.png
+[boot 1 + 50.1s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 1 + 50.1s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 1 + 50.1s] # 3. the setting put to 0 while the demo bar is drawn
+[boot 1 + 50.1s] $ $ADB shell settings put global sysui_demo_allowed 0
+[no output]
+[boot 1 + 53.2s] $ $ADB shell settings get global sysui_demo_allowed
+0
+[boot 1 + 53.2s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 1 + 53.5s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30b/strip-b1-g3-after-put-0.png
+[boot 1 + 53.5s] # 4. a clock broadcast while the setting reads 0
+[boot 1 + 53.6s] $ $ADB shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200
+Broadcasting: Intent { act=com.android.systemui.demo flg=0x400000 (has extras) }
+Broadcast completed: result=0
+[boot 1 + 55.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30b/strip-b1-g4-clock-1200-while-0.png
+[boot 1 + 55.9s] # 5. the setting deleted; a clock broadcast while it reads null
+[boot 1 + 55.9s] $ $ADB shell settings delete global sysui_demo_allowed
+Deleted 1 rows
+[boot 1 + 55.9s] $ $ADB shell settings get global sysui_demo_allowed
+null
+[boot 1 + 55.9s] $ demo clock -e hhmm 0730
+[no output]
+[boot 1 + 58.3s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30b/strip-b1-g5-clock-0730-while-null.png
+[boot 1 + 58.3s] # 6. demo exit, then enter and a clock, all while the setting reads null
+[boot 1 + 58.3s] $ demo exit
+[no output]
+[boot 1 + 60.7s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30b/strip-b1-g6-exit-while-null.png
+[boot 1 + 60.7s] $ demo enter
+[no output]
+[boot 1 + 60.7s] $ demo clock -e hhmm 0815
+[no output]
+[boot 1 + 62.7s] $ $ADB shell settings get global sysui_demo_allowed
+null
+[boot 1 + 62.8s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 1 + 63.1s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30b/strip-b1-g7-enter-0815-while-null.png
+[boot 1 + 63.1s] # 7. the section's remedy
+[boot 1 + 63.1s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 63.2s] $ demo exit
+[no output]
+[boot 1 + 63.2s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 63.2s] $ demo enter
+[no output]
+[boot 1 + 63.2s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 63.2s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 63.2s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 63.2s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 63.3s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 65.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30b/strip-b1-g8-remedy.png
+[boot 1 + 65.7s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 1 + 65.7s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 1 + 65.7s] $ $ADB reboot
+[no output]
+[boot 2 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 2 +  0.0s] $ $ADB shell cat /proc/uptime
+15.03 45.92
+[boot 2 +  0.0s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 45.0s] # 8. second boot: the setting deleted, then the six broadcasts with no write
+[boot 2 + 45.0s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 45.0s] $ $ADB shell settings delete global sysui_demo_allowed
+Deleted 1 rows
+[boot 2 + 45.0s] $ $ADB shell settings get global sysui_demo_allowed
+null
+[boot 2 + 45.0s] $ demo enter
+[no output]
+[boot 2 + 45.0s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 + 45.0s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 + 45.0s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 + 45.1s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 45.1s] $ demo notifications -e visible false
+[no output]
+[boot 2 + 47.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30b/strip-b2-g9-broadcasts-while-null.png
+[boot 2 + 47.6s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 2 + 47.6s] # 9. the block as written, then the mobile datatype variants
+[boot 2 + 47.6s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 2 + 47.6s] $ demo enter
+[no output]
+[boot 2 + 47.6s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 + 47.6s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 + 47.7s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 + 47.7s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 47.7s] $ demo notifications -e visible false
+[no output]
+[boot 2 + 50.1s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30b/strip-b2-g10-block.png
+[boot 2 + 50.1s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 50.1s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 2 + 50.1s] $ demo network -e mobile show -e datatype 4g -e level 4
+[no output]
+[boot 2 + 52.5s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30b/strip-b2-g11-datatype-4g.png
+[boot 2 + 52.5s] $ demo network -e mobile show -e datatype none -e level 4
+[no output]
+[boot 2 + 54.8s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30b/strip-b2-g11-datatype-none.png
+[boot 2 + 54.8s] $ demo network -e mobile show -e datatype 3g -e level 4
+[no output]
+[boot 2 + 57.2s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30b/strip-b2-g11-datatype-3g.png
+[boot 2 + 57.2s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 57.2s] # 10. wifi without '-e fully true', after an exit
+[boot 2 + 57.2s] $ demo exit
+[no output]
+[boot 2 + 58.2s] $ demo enter
+[no output]
+[boot 2 + 58.3s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 + 58.3s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 + 58.3s] $ demo network -e wifi show -e level 4
+[no output]
+[boot 2 + 58.3s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 58.3s] $ demo notifications -e visible false
+[no output]
+[boot 2 + 61.7s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30b/strip-b2-g12-wifi-without-fully.png
+[boot 2 + 61.7s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 + 65.1s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30b/strip-b2-g13-wifi-with-fully.png
+[boot 2 + 65.1s] # 11. what the device itself reports while the demo bar is drawn, then exit
+[boot 2 + 65.1s] $ $ADB shell date +%H:%M
+16:14
+[boot 2 + 65.1s] $ $ADB shell dumpsys battery | grep -E "level|AC powered|status"
+  AC powered: true
+  status: 2
+  level: 100
+[boot 2 + 65.1s] $ demo exit
+[no output]
+[boot 2 + 68.1s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 2 + 68.5s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g30b/strip-b2-g14-after-exit.png
+[boot 2 + 68.5s] $ $ADB emu kill
+OK: killing emulator, bye bye
+OK
+# emulator process 1729271 has exited
+$ $AVDMGR delete avd -n g30b
+AVD 'g30b' deleted.
+## end of g30b
+
+################################################################
+## Status bar follow-up: AVD g34a, API 34 (system-images;android-34;google_apis;x86_64), run G, emulator-5556
+# $ADB is 'adb -s emulator-5556'; demo() is the function from the section's block
+# Version 37.0.3-16887417; Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+# host zone: CST (-0600); host time at start: 2026-12-20 16:08:43
+$ echo no | $AVDMGR create avd -n g34a -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
+Auto-selecting single ABI x86_64
+$ nohup $EMU -avd g34a -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port 5556 > emulator.log 2>&1 &
+# emulator process 1709521
+[boot 1 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 1 +  0.0s] $ $ADB shell settings put global window_animation_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell settings put global transition_animation_scale 0
+[no output]
+[boot 1 +  0.1s] $ $ADB shell settings put global animator_duration_scale 0
+[no output]
+[boot 1 +  0.1s] $ $ADB shell cat /proc/uptime
+18.57 36.03
+[boot 1 +  0.1s] $ $ADB shell settings get global sysui_demo_allowed
+null
+[boot 1 + 45.0s] # 1. the setting has never been written; two broadcasts, printed whole
+[boot 1 + 45.0s] $ $ADB shell settings get global sysui_demo_allowed
+0
+[boot 1 + 45.0s] $ $ADB shell am broadcast -a com.android.systemui.demo -e command enter
+Broadcasting: Intent { act=com.android.systemui.demo flg=0x400000 (has extras) }
+Broadcast completed: result=0
+[boot 1 + 45.0s] $ $ADB shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941
+Broadcasting: Intent { act=com.android.systemui.demo flg=0x400000 (has extras) }
+Broadcast completed: result=0
+[boot 1 + 47.0s] $ $ADB shell date +%H:%M
+16:09
+[boot 1 + 47.8s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g34a/strip-b1-g1-never-written.png
+[boot 1 + 47.8s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=false
+      isDemoModeAllowed=false
+[boot 1 + 47.9s] # 2. the block as written
+[boot 1 + 47.9s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 47.9s] $ demo enter
+[no output]
+[boot 1 + 48.0s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 48.0s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 48.0s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 48.0s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 48.0s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 50.7s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g34a/strip-b1-g2-block.png
+[boot 1 + 50.7s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 1 + 50.7s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 1 + 50.8s] # 3. the setting put to 0 while the demo bar is drawn
+[boot 1 + 50.8s] $ $ADB shell settings put global sysui_demo_allowed 0
+[no output]
+[boot 1 + 53.8s] $ $ADB shell settings get global sysui_demo_allowed
+0
+[boot 1 + 53.8s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=false
+[boot 1 + 54.4s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g34a/strip-b1-g3-after-put-0.png
+[boot 1 + 54.4s] # 4. a clock broadcast while the setting reads 0
+[boot 1 + 54.4s] $ $ADB shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200
+Broadcasting: Intent { act=com.android.systemui.demo flg=0x400000 (has extras) }
+Broadcast completed: result=0
+[boot 1 + 57.1s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g34a/strip-b1-g4-clock-1200-while-0.png
+[boot 1 + 57.1s] # 5. the setting deleted; a clock broadcast while it reads null
+[boot 1 + 57.1s] $ $ADB shell settings delete global sysui_demo_allowed
+Deleted 1 rows
+[boot 1 + 57.1s] $ $ADB shell settings get global sysui_demo_allowed
+null
+[boot 1 + 57.1s] $ demo clock -e hhmm 0730
+[no output]
+[boot 1 + 59.8s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g34a/strip-b1-g5-clock-0730-while-null.png
+[boot 1 + 59.8s] # 6. demo exit, then enter and a clock, all while the setting reads null
+[boot 1 + 59.8s] $ demo exit
+[no output]
+[boot 1 + 62.4s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g34a/strip-b1-g6-exit-while-null.png
+[boot 1 + 62.4s] $ demo enter
+[no output]
+[boot 1 + 62.4s] $ demo clock -e hhmm 0815
+[no output]
+[boot 1 + 64.5s] $ $ADB shell settings get global sysui_demo_allowed
+null
+[boot 1 + 64.5s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=false
+[boot 1 + 65.2s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g34a/strip-b1-g7-enter-0815-while-null.png
+[boot 1 + 65.2s] # 7. the section's remedy
+[boot 1 + 65.2s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 65.2s] $ demo exit
+[no output]
+[boot 1 + 65.2s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 65.2s] $ demo enter
+[no output]
+[boot 1 + 65.2s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 65.3s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 65.3s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 65.3s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 65.3s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 67.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g34a/strip-b1-g8-remedy.png
+[boot 1 + 67.9s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 1 + 68.0s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 1 + 68.0s] $ $ADB reboot
+[no output]
+[boot 2 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 2 +  0.0s] $ $ADB shell cat /proc/uptime
+14.02 32.98
+[boot 2 +  0.0s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 45.0s] # 8. second boot: the setting deleted, then the six broadcasts with no write
+[boot 2 + 45.0s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 45.0s] $ $ADB shell settings delete global sysui_demo_allowed
+Deleted 1 rows
+[boot 2 + 45.0s] $ $ADB shell settings get global sysui_demo_allowed
+null
+[boot 2 + 45.0s] $ demo enter
+[no output]
+[boot 2 + 45.0s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 + 45.1s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 + 45.1s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 + 45.1s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 45.1s] $ demo notifications -e visible false
+[no output]
+[boot 2 + 47.8s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g34a/strip-b2-g9-broadcasts-while-null.png
+[boot 2 + 47.8s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=false
+      isDemoModeAllowed=false
+[boot 2 + 47.9s] # 9. the block as written, then the mobile datatype variants
+[boot 2 + 47.9s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 2 + 47.9s] $ demo enter
+[no output]
+[boot 2 + 48.0s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 + 48.0s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 + 48.0s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 + 48.0s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 48.0s] $ demo notifications -e visible false
+[no output]
+[boot 2 + 50.7s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g34a/strip-b2-g10-block.png
+[boot 2 + 50.7s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 50.7s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 2 + 50.8s] $ demo network -e mobile show -e datatype 4g -e level 4
+[no output]
+[boot 2 + 53.5s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g34a/strip-b2-g11-datatype-4g.png
+[boot 2 + 53.5s] $ demo network -e mobile show -e datatype none -e level 4
+[no output]
+[boot 2 + 56.2s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g34a/strip-b2-g11-datatype-none.png
+[boot 2 + 56.2s] $ demo network -e mobile show -e datatype 3g -e level 4
+[no output]
+[boot 2 + 58.8s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g34a/strip-b2-g11-datatype-3g.png
+[boot 2 + 58.8s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 58.9s] # 10. wifi without '-e fully true', after an exit
+[boot 2 + 58.9s] $ demo exit
+[no output]
+[boot 2 + 59.9s] $ demo enter
+[no output]
+[boot 2 + 59.9s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 + 59.9s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 + 59.9s] $ demo network -e wifi show -e level 4
+[no output]
+[boot 2 + 59.9s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 60.0s] $ demo notifications -e visible false
+[no output]
+[boot 2 + 63.7s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g34a/strip-b2-g12-wifi-without-fully.png
+[boot 2 + 63.7s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 + 67.4s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g34a/strip-b2-g13-wifi-with-fully.png
+[boot 2 + 67.4s] # 11. what the device itself reports while the demo bar is drawn, then exit
+[boot 2 + 67.4s] $ $ADB shell date +%H:%M
+16:11
+[boot 2 + 67.4s] $ $ADB shell dumpsys battery | grep -E "level|AC powered|status"
+  AC powered: true
+  status: 2
+  level: 100
+[boot 2 + 67.4s] $ demo exit
+[no output]
+[boot 2 + 70.4s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=false
+      isDemoModeAllowed=true
+[boot 2 + 71.2s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g34a/strip-b2-g14-after-exit.png
+[boot 2 + 71.2s] $ $ADB emu kill
+OK: killing emulator, bye bye
+OK
+# emulator process 1709521 has exited
+$ $AVDMGR delete avd -n g34a
+AVD 'g34a' deleted.
+## end of g34a
+
+################################################################
+## Status bar follow-up: AVD g36a, API 36 (system-images;android-36;google_apis;x86_64), run G, emulator-5558
+# $ADB is 'adb -s emulator-5558'; demo() is the function from the section's block
+# Version 37.0.3-16887417; Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+# host zone: CST (-0600); host time at start: 2026-12-20 16:08:43
+$ echo no | $AVDMGR create avd -n g36a -k "system-images;android-36;google_apis;x86_64" -d pixel_6 --force
+Auto-selecting single ABI x86_64
+$ nohup $EMU -avd g36a -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port 5558 > emulator.log 2>&1 &
+# emulator process 1709527
+[boot 1 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 1 +  0.0s] $ $ADB shell settings put global window_animation_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell settings put global transition_animation_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell settings put global animator_duration_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell cat /proc/uptime
+20.78 37.23
+[boot 1 +  0.1s] $ $ADB shell settings get global sysui_demo_allowed
+null
+[boot 1 + 45.0s] # 1. the setting has never been written; two broadcasts, printed whole
+[boot 1 + 45.0s] $ $ADB shell settings get global sysui_demo_allowed
+0
+[boot 1 + 45.0s] $ $ADB shell am broadcast -a com.android.systemui.demo -e command enter
+Broadcasting: Intent { act=com.android.systemui.demo flg=0x400000 (has extras) }
+Broadcast completed: result=0
+[boot 1 + 45.0s] $ $ADB shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941
+Broadcasting: Intent { act=com.android.systemui.demo flg=0x400000 (has extras) }
+Broadcast completed: result=0
+[boot 1 + 47.0s] $ $ADB shell date +%H:%M
+16:09
+[boot 1 + 47.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g36a/strip-b1-g1-never-written.png
+[boot 1 + 47.9s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=false
+      isDemoModeAllowed=false
+[boot 1 + 48.0s] # 2. the block as written
+[boot 1 + 48.0s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 48.0s] $ demo enter
+[no output]
+[boot 1 + 48.0s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 48.1s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 48.1s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 48.1s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 48.1s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 50.8s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g36a/strip-b1-g2-block.png
+[boot 1 + 50.8s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 1 + 50.8s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 1 + 50.9s] # 3. the setting put to 0 while the demo bar is drawn
+[boot 1 + 50.9s] $ $ADB shell settings put global sysui_demo_allowed 0
+[no output]
+[boot 1 + 53.9s] $ $ADB shell settings get global sysui_demo_allowed
+0
+[boot 1 + 53.9s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=false
+[boot 1 + 54.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g36a/strip-b1-g3-after-put-0.png
+[boot 1 + 54.6s] # 4. a clock broadcast while the setting reads 0
+[boot 1 + 54.6s] $ $ADB shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200
+Broadcasting: Intent { act=com.android.systemui.demo flg=0x400000 (has extras) }
+Broadcast completed: result=0
+[boot 1 + 57.3s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g36a/strip-b1-g4-clock-1200-while-0.png
+[boot 1 + 57.3s] # 5. the setting deleted; a clock broadcast while it reads null
+[boot 1 + 57.3s] $ $ADB shell settings delete global sysui_demo_allowed
+Deleted 1 rows
+[boot 1 + 57.4s] $ $ADB shell settings get global sysui_demo_allowed
+null
+[boot 1 + 57.4s] $ demo clock -e hhmm 0730
+[no output]
+[boot 1 + 60.0s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g36a/strip-b1-g5-clock-0730-while-null.png
+[boot 1 + 60.0s] # 6. demo exit, then enter and a clock, all while the setting reads null
+[boot 1 + 60.0s] $ demo exit
+[no output]
+[boot 1 + 62.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g36a/strip-b1-g6-exit-while-null.png
+[boot 1 + 62.6s] $ demo enter
+[no output]
+[boot 1 + 62.6s] $ demo clock -e hhmm 0815
+[no output]
+[boot 1 + 64.6s] $ $ADB shell settings get global sysui_demo_allowed
+null
+[boot 1 + 64.7s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=false
+[boot 1 + 65.3s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g36a/strip-b1-g7-enter-0815-while-null.png
+[boot 1 + 65.3s] # 7. the section's remedy
+[boot 1 + 65.3s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 65.3s] $ demo exit
+[no output]
+[boot 1 + 65.3s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 65.4s] $ demo enter
+[no output]
+[boot 1 + 65.4s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 65.4s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 65.4s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 65.4s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 65.4s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 68.1s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g36a/strip-b1-g8-remedy.png
+[boot 1 + 68.1s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 1 + 68.1s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 1 + 68.1s] $ $ADB reboot
+[no output]
+[boot 2 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 2 +  0.0s] $ $ADB shell cat /proc/uptime
+15.65 35.97
+[boot 2 +  0.0s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 45.0s] # 8. second boot: the setting deleted, then the six broadcasts with no write
+[boot 2 + 45.0s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 45.0s] $ $ADB shell settings delete global sysui_demo_allowed
+Deleted 1 rows
+[boot 2 + 45.0s] $ $ADB shell settings get global sysui_demo_allowed
+null
+[boot 2 + 45.0s] $ demo enter
+[no output]
+[boot 2 + 45.1s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 + 45.1s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 + 45.1s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 + 45.1s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 45.1s] $ demo notifications -e visible false
+[no output]
+[boot 2 + 48.0s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g36a/strip-b2-g9-broadcasts-while-null.png
+[boot 2 + 48.0s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=false
+      isDemoModeAllowed=false
+[boot 2 + 48.0s] # 9. the block as written, then the mobile datatype variants
+[boot 2 + 48.0s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 2 + 48.1s] $ demo enter
+[no output]
+[boot 2 + 48.1s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 + 48.1s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 + 48.1s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 + 48.1s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 48.2s] $ demo notifications -e visible false
+[no output]
+[boot 2 + 50.8s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g36a/strip-b2-g10-block.png
+[boot 2 + 50.8s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 50.9s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 2 + 50.9s] $ demo network -e mobile show -e datatype 4g -e level 4
+[no output]
+[boot 2 + 53.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g36a/strip-b2-g11-datatype-4g.png
+[boot 2 + 53.6s] $ demo network -e mobile show -e datatype none -e level 4
+[no output]
+[boot 2 + 56.3s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g36a/strip-b2-g11-datatype-none.png
+[boot 2 + 56.3s] $ demo network -e mobile show -e datatype 3g -e level 4
+[no output]
+[boot 2 + 59.0s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g36a/strip-b2-g11-datatype-3g.png
+[boot 2 + 59.0s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 59.0s] # 10. wifi without '-e fully true', after an exit
+[boot 2 + 59.0s] $ demo exit
+[no output]
+[boot 2 + 60.0s] $ demo enter
+[no output]
+[boot 2 + 60.1s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 + 60.1s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 + 60.1s] $ demo network -e wifi show -e level 4
+[no output]
+[boot 2 + 60.1s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 60.1s] $ demo notifications -e visible false
+[no output]
+[boot 2 + 63.8s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g36a/strip-b2-g12-wifi-without-fully.png
+[boot 2 + 63.8s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 + 67.5s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g36a/strip-b2-g13-wifi-with-fully.png
+[boot 2 + 67.5s] # 11. what the device itself reports while the demo bar is drawn, then exit
+[boot 2 + 67.5s] $ $ADB shell date +%H:%M
+16:11
+[boot 2 + 67.6s] $ $ADB shell dumpsys battery | grep -E "level|AC powered|status"
+  AC powered: true
+  status: 2
+  level: 100
+  Capacity level: -1
+[boot 2 + 67.6s] $ demo exit
+[no output]
+[boot 2 + 70.6s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=false
+      isDemoModeAllowed=true
+[boot 2 + 71.3s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as g36a/strip-b2-g14-after-exit.png
+[boot 2 + 71.3s] $ $ADB emu kill
+OK: killing emulator, bye bye
+OK
+# emulator process 1709527 has exited
+$ $AVDMGR delete avd -n g36a
+AVD 'g36a' deleted.
+## end of g36a
+
+################################################################
+## Status bar follow-up: AVD d36a, API 36 (system-images;android-36;google_apis;x86_64), run D, emulator-5554
+# $ADB is 'adb -s emulator-5554'; demo() is the function from the section's block
+# Version 37.0.3-16887417; Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+# host zone: CST (-0600); host time at start: 2026-12-20 16:11:46
+$ echo no | $AVDMGR create avd -n d36a -k "system-images;android-36;google_apis;x86_64" -d pixel_6 --force
+Auto-selecting single ABI x86_64
+$ nohup $EMU -avd d36a -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port 5554 > emulator.log 2>&1 &
+# emulator process 1729268
+[boot 1 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 1 +  0.0s] $ $ADB shell settings put global window_animation_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell settings put global transition_animation_scale 0
+[no output]
+[boot 1 +  0.1s] $ $ADB shell settings put global animator_duration_scale 0
+[no output]
+[boot 1 +  0.1s] $ $ADB shell cat /proc/uptime
+20.90 36.84
+[boot 1 +  0.1s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,63]
+[boot 1 + 10.0s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 1 + 40.0s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 1 + 45.0s] # 45 s: the block as written
+[boot 1 + 45.0s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 45.0s] $ demo enter
+[no output]
+[boot 1 + 45.0s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 45.0s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 45.0s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 45.0s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 45.1s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 47.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36a/strip-b1-d1-block-45s.png
+[boot 1 + 47.9s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 1 + 47.9s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 1 + 60.0s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 1 + 60.0s] # the density change and reset
+[boot 1 + 60.0s] $ $ADB shell wm density 400
+[no output]
+[boot 1 + 62.0s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 1 + 62.1s] $ $ADB shell wm density reset
+[no output]
+[boot 1 + 64.1s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 1 + 64.8s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36a/strip-b1-d2-after-density.png
+[boot 1 + 64.8s] # demo exit and the block; screenshots 2, 5, and 10 s after
+[boot 1 + 64.8s] $ demo exit
+[no output]
+[boot 1 + 64.8s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 64.8s] $ demo enter
+[no output]
+[boot 1 + 64.9s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 64.9s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 64.9s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 64.9s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 64.9s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 67.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36a/strip-b1-d3-exit-block-02s.png
+[boot 1 + 71.2s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36a/strip-b1-d4-exit-block-05s.png
+[boot 1 + 76.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36a/strip-b1-d5-exit-block-10s.png
+[boot 1 + 76.9s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 1 + 76.9s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 1 + 77.0s] # demo exit and the block once more
+[boot 1 + 77.0s] $ demo exit
+[no output]
+[boot 1 + 77.0s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 77.1s] $ demo enter
+[no output]
+[boot 1 + 77.1s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 77.1s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 77.1s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 77.2s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 77.2s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 79.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36a/strip-b1-d6-exit-block-again.png
+[boot 1 + 88.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36a/strip-b1-d7-exit-block-again-10s.png
+[boot 1 + 88.6s] $ $ADB emu kill
+OK: killing emulator, bye bye
+OK
+# emulator process 1729268 has exited
+$ $AVDMGR delete avd -n d36a
+AVD 'd36a' deleted.
+## end of d36a
+
+################################################################
+## Status bar follow-up: AVD d36b, API 36 (system-images;android-36;google_apis;x86_64), run D, emulator-5556
+# $ADB is 'adb -s emulator-5556'; demo() is the function from the section's block
+# Version 37.0.3-16887417; Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+# host zone: CST (-0600); host time at start: 2026-12-20 16:11:46
+$ echo no | $AVDMGR create avd -n d36b -k "system-images;android-36;google_apis;x86_64" -d pixel_6 --force
+Auto-selecting single ABI x86_64
+$ nohup $EMU -avd d36b -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port 5556 > emulator.log 2>&1 &
+# emulator process 1729277
+[boot 1 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 1 +  0.0s] $ $ADB shell settings put global window_animation_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell settings put global transition_animation_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell settings put global animator_duration_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell cat /proc/uptime
+20.28 36.01
+[boot 1 +  0.1s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,63]
+[boot 1 + 10.0s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,63]
+[boot 1 + 40.0s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,63]
+[boot 1 + 45.0s] # 45 s: the block as written
+[boot 1 + 45.0s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 45.0s] $ demo enter
+[no output]
+[boot 1 + 45.0s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 45.0s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 45.0s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 45.0s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 45.1s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 47.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36b/strip-b1-d1-block-45s.png
+[boot 1 + 47.9s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 1 + 47.9s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 1 + 60.0s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,63]
+[boot 1 + 60.0s] # the density change and reset
+[boot 1 + 60.0s] $ $ADB shell wm density 400
+[no output]
+[boot 1 + 62.0s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 1 + 62.1s] $ $ADB shell wm density reset
+[no output]
+[boot 1 + 64.1s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 1 + 64.8s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36b/strip-b1-d2-after-density.png
+[boot 1 + 64.8s] # demo exit and the block; screenshots 2, 5, and 10 s after
+[boot 1 + 64.8s] $ demo exit
+[no output]
+[boot 1 + 64.9s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 64.9s] $ demo enter
+[no output]
+[boot 1 + 64.9s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 64.9s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 64.9s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 64.9s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 64.9s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 67.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36b/strip-b1-d3-exit-block-02s.png
+[boot 1 + 71.3s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36b/strip-b1-d4-exit-block-05s.png
+[boot 1 + 77.0s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36b/strip-b1-d5-exit-block-10s.png
+[boot 1 + 77.0s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 1 + 77.0s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 1 + 77.1s] # demo exit and the block once more
+[boot 1 + 77.1s] $ demo exit
+[no output]
+[boot 1 + 77.1s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 77.1s] $ demo enter
+[no output]
+[boot 1 + 77.1s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 77.2s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 77.2s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 77.2s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 77.2s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 79.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36b/strip-b1-d6-exit-block-again.png
+[boot 1 + 88.5s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36b/strip-b1-d7-exit-block-again-10s.png
+[boot 1 + 88.5s] $ $ADB emu kill
+OK: killing emulator, bye bye
+OK
+# emulator process 1729277 has exited
+$ $AVDMGR delete avd -n d36b
+AVD 'd36b' deleted.
+## end of d36b
+
+################################################################
+## Status bar follow-up: AVD d36c, API 36 (system-images;android-36;google_apis;x86_64), run D, emulator-5558
+# $ADB is 'adb -s emulator-5558'; demo() is the function from the section's block
+# Version 37.0.3-16887417; Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+# host zone: CST (-0600); host time at start: 2026-12-20 16:11:46
+$ echo no | $AVDMGR create avd -n d36c -k "system-images;android-36;google_apis;x86_64" -d pixel_6 --force
+Auto-selecting single ABI x86_64
+$ nohup $EMU -avd d36c -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port 5558 > emulator.log 2>&1 &
+# emulator process 1729261
+[boot 1 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 1 +  0.0s] $ $ADB shell settings put global window_animation_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell settings put global transition_animation_scale 0
+[no output]
+[boot 1 +  0.1s] $ $ADB shell settings put global animator_duration_scale 0
+[no output]
+[boot 1 +  0.1s] $ $ADB shell cat /proc/uptime
+20.87 36.62
+[boot 1 +  0.1s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,63]
+[boot 1 + 10.0s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,63]
+[boot 1 + 40.0s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,63]
+[boot 1 + 45.0s] # 45 s: the block as written
+[boot 1 + 45.0s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 45.0s] $ demo enter
+[no output]
+[boot 1 + 45.0s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 45.0s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 45.0s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 45.0s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 45.1s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 47.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36c/strip-b1-d1-block-45s.png
+[boot 1 + 47.9s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 1 + 47.9s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 1 + 60.0s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,63]
+[boot 1 + 60.0s] # the density change and reset
+[boot 1 + 60.0s] $ $ADB shell wm density 400
+[no output]
+[boot 1 + 62.0s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 1 + 62.1s] $ $ADB shell wm density reset
+[no output]
+[boot 1 + 64.1s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 1 + 64.8s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36c/strip-b1-d2-after-density.png
+[boot 1 + 64.8s] # demo exit and the block; screenshots 2, 5, and 10 s after
+[boot 1 + 64.8s] $ demo exit
+[no output]
+[boot 1 + 64.8s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 64.8s] $ demo enter
+[no output]
+[boot 1 + 64.9s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 64.9s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 64.9s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 64.9s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 64.9s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 67.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36c/strip-b1-d3-exit-block-02s.png
+[boot 1 + 71.3s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36c/strip-b1-d4-exit-block-05s.png
+[boot 1 + 77.0s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36c/strip-b1-d5-exit-block-10s.png
+[boot 1 + 77.0s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 1 + 77.0s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 1 + 77.0s] # demo exit and the block once more
+[boot 1 + 77.0s] $ demo exit
+[no output]
+[boot 1 + 77.1s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 77.1s] $ demo enter
+[no output]
+[boot 1 + 77.1s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 77.1s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 77.1s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 77.2s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 77.2s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 79.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36c/strip-b1-d6-exit-block-again.png
+[boot 1 + 88.5s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36c/strip-b1-d7-exit-block-again-10s.png
+[boot 1 + 88.5s] $ $ADB emu kill
+OK: killing emulator, bye bye
+OK
+# emulator process 1729261 has exited
+$ $AVDMGR delete avd -n d36c
+AVD 'd36c' deleted.
+## end of d36c
+
+################################################################
+## Status bar follow-up: AVD d36d, API 36 (system-images;android-36;google_apis;x86_64), run D, emulator-5560
+# $ADB is 'adb -s emulator-5560'; demo() is the function from the section's block
+# Version 37.0.3-16887417; Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+# host zone: CST (-0600); host time at start: 2026-12-20 16:11:46
+$ echo no | $AVDMGR create avd -n d36d -k "system-images;android-36;google_apis;x86_64" -d pixel_6 --force
+Auto-selecting single ABI x86_64
+$ nohup $EMU -avd d36d -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port 5560 > emulator.log 2>&1 &
+# emulator process 1729297
+[boot 1 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 1 +  0.0s] $ $ADB shell settings put global window_animation_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell settings put global transition_animation_scale 0
+[no output]
+[boot 1 +  0.1s] $ $ADB shell settings put global animator_duration_scale 0
+[no output]
+[boot 1 +  0.2s] $ $ADB shell cat /proc/uptime
+20.92 36.57
+[boot 1 +  0.2s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,63]
+[boot 1 + 10.0s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 1 + 40.0s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 1 + 45.0s] # 45 s: the block as written
+[boot 1 + 45.0s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 45.0s] $ demo enter
+[no output]
+[boot 1 + 45.0s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 45.0s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 45.0s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 45.0s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 45.1s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 47.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36d/strip-b1-d1-block-45s.png
+[boot 1 + 47.9s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 1 + 47.9s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 1 + 60.0s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 1 + 60.0s] # the density change and reset
+[boot 1 + 60.0s] $ $ADB shell wm density 400
+[no output]
+[boot 1 + 62.0s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 1 + 62.1s] $ $ADB shell wm density reset
+[no output]
+[boot 1 + 64.1s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 1 + 64.8s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36d/strip-b1-d2-after-density.png
+[boot 1 + 64.8s] # demo exit and the block; screenshots 2, 5, and 10 s after
+[boot 1 + 64.8s] $ demo exit
+[no output]
+[boot 1 + 64.8s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 64.9s] $ demo enter
+[no output]
+[boot 1 + 64.9s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 64.9s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 64.9s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 64.9s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 64.9s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 67.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36d/strip-b1-d3-exit-block-02s.png
+[boot 1 + 71.3s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36d/strip-b1-d4-exit-block-05s.png
+[boot 1 + 76.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36d/strip-b1-d5-exit-block-10s.png
+[boot 1 + 76.9s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 1 + 77.0s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 1 + 77.0s] # demo exit and the block once more
+[boot 1 + 77.0s] $ demo exit
+[no output]
+[boot 1 + 77.1s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 77.1s] $ demo enter
+[no output]
+[boot 1 + 77.1s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 77.1s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 77.1s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 77.1s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 77.2s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 79.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36d/strip-b1-d6-exit-block-again.png
+[boot 1 + 88.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as d36d/strip-b1-d7-exit-block-again-10s.png
+[boot 1 + 88.6s] $ $ADB emu kill
+OK: killing emulator, bye bye
+OK
+# emulator process 1729297 has exited
+$ $AVDMGR delete avd -n d36d
+AVD 'd36d' deleted.
+## end of d36d
+
+################################################################
+## Status bar follow-up: AVD t30a, API 30 (system-images;android-30;google_apis;x86), run T, emulator-5564
+# $ADB is 'adb -s emulator-5564'; demo() is the function from the section's block
+# Version 37.0.3-16887417; Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+# host zone: CST (-0600); host time at start: 2026-12-20 16:11:46
+$ echo no | $AVDMGR create avd -n t30a -k "system-images;android-30;google_apis;x86" -d pixel_6 --force
+Auto-selecting single ABI x86
+$ nohup $EMU -avd t30a -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port 5564 > emulator.log 2>&1 &
+# emulator process 1729263
+[boot 1 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 1 +  0.0s] $ $ADB shell settings put global window_animation_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell settings put global transition_animation_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell settings put global animator_duration_scale 0
+[no output]
+[boot 1 +  0.1s] $ $ADB shell cat /proc/uptime
+17.29 47.89
+[boot 1 + 45.0s] # first boot, 45 s: the block as written
+[boot 1 + 45.0s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 45.0s] $ demo enter
+[no output]
+[boot 1 + 45.0s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 45.0s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 45.0s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 45.0s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 45.1s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 47.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t30a/strip-b1-t1-block-45s.png
+[boot 1 + 47.6s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 1 + 47.6s] $ $ADB reboot
+[no output]
+[boot 2 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 2 +  0.0s] $ $ADB shell cat /proc/uptime
+15.22 46.52
+[boot 2 +  0.0s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 +  3.0s] # boot 2, 3 s: the block as written
+[boot 2 +  3.0s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 2 +  3.0s] $ demo enter
+[no output]
+[boot 2 +  3.8s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 +  4.1s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 +  4.1s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 +  4.2s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 +  4.2s] $ demo notifications -e visible false
+[no output]
+[boot 2 +  6.4s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t30a/strip-b2-t-early-06s.png
+[boot 2 +  6.4s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 +  6.4s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 2 + 11.3s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t30a/strip-b2-t-early-11s.png
+[boot 2 + 11.3s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 11.3s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 2 + 11.4s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+[no output]
+[boot 2 + 20.3s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t30a/strip-b2-t-early-20s.png
+[boot 2 + 20.3s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 20.3s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 2 + 20.4s] # then demo exit followed by the whole block
+[boot 2 + 20.4s] $ demo exit
+[no output]
+[boot 2 + 20.4s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 2 + 20.4s] $ demo enter
+[no output]
+[boot 2 + 20.4s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 + 20.4s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 + 20.5s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 + 20.5s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 20.5s] $ demo notifications -e visible false
+[no output]
+[boot 2 + 22.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t30a/strip-b2-t-exit-block.png
+[boot 2 + 22.9s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 22.9s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 2 + 22.9s] $ $ADB reboot
+[no output]
+[boot 3 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 3 +  0.0s] $ $ADB shell cat /proc/uptime
+14.09 44.15
+[boot 3 +  0.0s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 +  3.0s] # boot 3, 3 s: the block as written
+[boot 3 +  3.0s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 3 +  3.0s] $ demo enter
+[no output]
+[boot 3 +  3.5s] $ demo clock -e hhmm 0941
+[no output]
+[boot 3 +  3.6s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 3 +  3.6s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 3 +  3.7s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 3 +  3.7s] $ demo notifications -e visible false
+[no output]
+[boot 3 +  6.4s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t30a/strip-b3-t-early-06s.png
+[boot 3 +  6.4s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 +  6.4s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 3 + 11.3s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t30a/strip-b3-t-early-11s.png
+[boot 3 + 11.3s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 + 11.3s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 3 + 11.3s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+[no output]
+[boot 3 + 20.3s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t30a/strip-b3-t-early-20s.png
+[boot 3 + 20.3s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 + 20.3s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 3 + 20.4s] # then demo exit followed by the whole block
+[boot 3 + 20.4s] $ demo exit
+[no output]
+[boot 3 + 20.4s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 3 + 20.4s] $ demo enter
+[no output]
+[boot 3 + 20.4s] $ demo clock -e hhmm 0941
+[no output]
+[boot 3 + 20.4s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 3 + 20.4s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 3 + 20.5s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 3 + 20.5s] $ demo notifications -e visible false
+[no output]
+[boot 3 + 22.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t30a/strip-b3-t-exit-block.png
+[boot 3 + 22.9s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 + 22.9s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+[no output]
+[boot 3 + 22.9s] $ $ADB emu kill
+OK: killing emulator, bye bye
+OK
+# emulator process 1729263 has exited
+$ $AVDMGR delete avd -n t30a
+AVD 't30a' deleted.
+## end of t30a
+
+################################################################
+## Status bar follow-up: AVD t34a, API 34 (system-images;android-34;google_apis;x86_64), run T, emulator-5560
+# $ADB is 'adb -s emulator-5560'; demo() is the function from the section's block
+# Version 37.0.3-16887417; Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+# host zone: CST (-0600); host time at start: 2026-12-20 16:08:43
+$ echo no | $AVDMGR create avd -n t34a -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
+Auto-selecting single ABI x86_64
+$ nohup $EMU -avd t34a -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port 5560 > emulator.log 2>&1 &
+# emulator process 1709496
+[boot 1 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 1 +  0.0s] $ $ADB shell settings put global window_animation_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell settings put global transition_animation_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell settings put global animator_duration_scale 0
+[no output]
+[boot 1 +  0.1s] $ $ADB shell cat /proc/uptime
+18.46 36.08
+[boot 1 + 45.0s] # first boot, 45 s: the block as written
+[boot 1 + 45.0s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 45.0s] $ demo enter
+[no output]
+[boot 1 + 45.0s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 45.0s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 45.0s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 45.1s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 45.1s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 47.8s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t34a/strip-b1-t1-block-45s.png
+[boot 1 + 47.8s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 1 + 47.8s] $ $ADB reboot
+[no output]
+[boot 2 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 2 +  0.0s] $ $ADB shell cat /proc/uptime
+13.65 31.75
+[boot 2 +  0.0s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 +  3.0s] # boot 2, 3 s: the block as written
+[boot 2 +  3.0s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 2 +  3.0s] $ demo enter
+[no output]
+[boot 2 +  3.1s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 +  3.2s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 +  3.2s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 +  3.3s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 +  3.3s] $ demo notifications -e visible false
+[no output]
+[boot 2 +  6.8s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t34a/strip-b2-t-early-06s.png
+[boot 2 +  6.8s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 +  6.9s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 2 + 11.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t34a/strip-b2-t-early-11s.png
+[boot 2 + 11.6s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 11.6s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 2 + 11.7s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 2 + 20.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t34a/strip-b2-t-early-20s.png
+[boot 2 + 20.6s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 20.6s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 2 + 20.6s] # then demo exit followed by the whole block
+[boot 2 + 20.6s] $ demo exit
+[no output]
+[boot 2 + 20.6s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 2 + 20.7s] $ demo enter
+[no output]
+[boot 2 + 20.7s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 + 20.7s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 + 20.7s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 + 20.7s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 20.8s] $ demo notifications -e visible false
+[no output]
+[boot 2 + 23.4s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t34a/strip-b2-t-exit-block.png
+[boot 2 + 23.4s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 23.4s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 2 + 23.4s] $ $ADB reboot
+[no output]
+[boot 3 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 3 +  0.0s] $ $ADB shell cat /proc/uptime
+14.09 32.31
+[boot 3 +  0.0s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 +  3.0s] # boot 3, 3 s: the block as written
+[boot 3 +  3.0s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 3 +  3.0s] $ demo enter
+[no output]
+[boot 3 +  3.1s] $ demo clock -e hhmm 0941
+[no output]
+[boot 3 +  3.1s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 3 +  3.2s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 3 +  3.2s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 3 +  3.2s] $ demo notifications -e visible false
+[no output]
+[boot 3 +  6.7s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t34a/strip-b3-t-early-06s.png
+[boot 3 +  6.7s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 +  6.7s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 3 + 11.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t34a/strip-b3-t-early-11s.png
+[boot 3 + 11.6s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 + 11.7s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 3 + 11.7s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 3 + 20.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t34a/strip-b3-t-early-20s.png
+[boot 3 + 20.6s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 + 20.7s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 3 + 20.7s] # then demo exit followed by the whole block
+[boot 3 + 20.7s] $ demo exit
+[no output]
+[boot 3 + 20.7s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 3 + 20.7s] $ demo enter
+[no output]
+[boot 3 + 20.7s] $ demo clock -e hhmm 0941
+[no output]
+[boot 3 + 20.8s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 3 + 20.8s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 3 + 20.8s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 3 + 20.8s] $ demo notifications -e visible false
+[no output]
+[boot 3 + 23.5s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t34a/strip-b3-t-exit-block.png
+[boot 3 + 23.5s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 + 23.5s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 3 + 23.6s] $ $ADB emu kill
+OK: killing emulator, bye bye
+OK
+# emulator process 1709496 has exited
+$ $AVDMGR delete avd -n t34a
+AVD 't34a' deleted.
+## end of t34a
+
+################################################################
+## Status bar follow-up: AVD t34b, API 34 (system-images;android-34;google_apis;x86_64), run T, emulator-5562
+# $ADB is 'adb -s emulator-5562'; demo() is the function from the section's block
+# Version 37.0.3-16887417; Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+# host zone: CST (-0600); host time at start: 2026-12-20 16:08:43
+$ echo no | $AVDMGR create avd -n t34b -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
+Auto-selecting single ABI x86_64
+$ nohup $EMU -avd t34b -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port 5562 > emulator.log 2>&1 &
+# emulator process 1709516
+[boot 1 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 1 +  0.0s] $ $ADB shell settings put global window_animation_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell settings put global transition_animation_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell settings put global animator_duration_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell cat /proc/uptime
+18.48 36.38
+[boot 1 + 45.0s] # first boot, 45 s: the block as written
+[boot 1 + 45.0s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 45.0s] $ demo enter
+[no output]
+[boot 1 + 45.0s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 45.0s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 45.0s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 45.1s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 45.1s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 47.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t34b/strip-b1-t1-block-45s.png
+[boot 1 + 47.9s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 1 + 47.9s] $ $ADB reboot
+[no output]
+[boot 2 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 2 +  0.0s] $ $ADB shell cat /proc/uptime
+13.28 30.95
+[boot 2 +  0.0s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 +  3.0s] # boot 2, 3 s: the block as written
+[boot 2 +  3.0s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 2 +  3.0s] $ demo enter
+[no output]
+[boot 2 +  3.1s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 +  3.2s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 +  3.2s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 +  3.2s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 +  3.3s] $ demo notifications -e visible false
+[no output]
+[boot 2 +  6.8s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t34b/strip-b2-t-early-06s.png
+[boot 2 +  6.8s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 +  6.9s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 2 + 11.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t34b/strip-b2-t-early-11s.png
+[boot 2 + 11.6s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 11.6s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 2 + 11.7s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 2 + 20.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t34b/strip-b2-t-early-20s.png
+[boot 2 + 20.6s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 20.6s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 2 + 20.6s] # then demo exit followed by the whole block
+[boot 2 + 20.6s] $ demo exit
+[no output]
+[boot 2 + 20.6s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 2 + 20.7s] $ demo enter
+[no output]
+[boot 2 + 20.7s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 + 20.7s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 + 20.7s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 + 20.7s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 20.7s] $ demo notifications -e visible false
+[no output]
+[boot 2 + 23.4s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t34b/strip-b2-t-exit-block.png
+[boot 2 + 23.4s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 23.4s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 2 + 23.4s] $ $ADB reboot
+[no output]
+[boot 3 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 3 +  0.0s] $ $ADB shell cat /proc/uptime
+13.83 32.57
+[boot 3 +  0.0s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 +  3.0s] # boot 3, 3 s: the block as written
+[boot 3 +  3.0s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 3 +  3.0s] $ demo enter
+[no output]
+[boot 3 +  3.1s] $ demo clock -e hhmm 0941
+[no output]
+[boot 3 +  3.1s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 3 +  3.2s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 3 +  3.3s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 3 +  3.3s] $ demo notifications -e visible false
+[no output]
+[boot 3 +  6.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t34b/strip-b3-t-early-06s.png
+[boot 3 +  6.9s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 +  6.9s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 3 + 11.7s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t34b/strip-b3-t-early-11s.png
+[boot 3 + 11.7s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 + 11.7s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 3 + 11.7s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 3 + 20.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t34b/strip-b3-t-early-20s.png
+[boot 3 + 20.6s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 + 20.6s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 3 + 20.7s] # then demo exit followed by the whole block
+[boot 3 + 20.7s] $ demo exit
+[no output]
+[boot 3 + 20.7s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 3 + 20.7s] $ demo enter
+[no output]
+[boot 3 + 20.7s] $ demo clock -e hhmm 0941
+[no output]
+[boot 3 + 20.8s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 3 + 20.8s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 3 + 20.8s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 3 + 20.8s] $ demo notifications -e visible false
+[no output]
+[boot 3 + 23.5s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t34b/strip-b3-t-exit-block.png
+[boot 3 + 23.5s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 + 23.5s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 3 + 23.6s] $ $ADB emu kill
+OK: killing emulator, bye bye
+OK
+# emulator process 1709516 has exited
+$ $AVDMGR delete avd -n t34b
+AVD 't34b' deleted.
+## end of t34b
+
+################################################################
+## Status bar follow-up: AVD t36a, API 36 (system-images;android-36;google_apis;x86_64), run T, emulator-5564
+# $ADB is 'adb -s emulator-5564'; demo() is the function from the section's block
+# Version 37.0.3-16887417; Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+# host zone: CST (-0600); host time at start: 2026-12-20 16:08:43
+$ echo no | $AVDMGR create avd -n t36a -k "system-images;android-36;google_apis;x86_64" -d pixel_6 --force
+Auto-selecting single ABI x86_64
+$ nohup $EMU -avd t36a -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port 5564 > emulator.log 2>&1 &
+# emulator process 1709503
+[boot 1 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 1 +  0.0s] $ $ADB shell settings put global window_animation_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell settings put global transition_animation_scale 0
+[no output]
+[boot 1 +  0.0s] $ $ADB shell settings put global animator_duration_scale 0
+[no output]
+[boot 1 +  0.1s] $ $ADB shell cat /proc/uptime
+20.41 37.13
+[boot 1 + 45.0s] # first boot, 45 s: the block as written
+[boot 1 + 45.0s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 1 + 45.0s] $ demo enter
+[no output]
+[boot 1 + 45.0s] $ demo clock -e hhmm 0941
+[no output]
+[boot 1 + 45.0s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 1 + 45.0s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 1 + 45.1s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 1 + 45.1s] $ demo notifications -e visible false
+[no output]
+[boot 1 + 47.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t36a/strip-b1-t1-block-45s.png
+[boot 1 + 47.9s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 1 + 47.9s] $ $ADB reboot
+[no output]
+[boot 2 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 2 +  0.0s] $ $ADB shell cat /proc/uptime
+15.50 34.73
+[boot 2 +  0.0s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 +  3.0s] # boot 2, 3 s: the block as written
+[boot 2 +  3.0s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 2 +  3.0s] $ demo enter
+[no output]
+[boot 2 +  3.3s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 +  3.6s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 +  4.0s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 +  4.4s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 +  4.8s] $ demo notifications -e visible false
+[no output]
+[boot 2 +  7.1s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t36a/strip-b2-t-early-06s.png
+[boot 2 +  7.1s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 +  7.1s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 2 + 11.9s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t36a/strip-b2-t-early-11s.png
+[boot 2 + 11.9s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 12.0s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 2 + 12.0s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 2 + 20.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t36a/strip-b2-t-early-20s.png
+[boot 2 + 20.6s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 20.6s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 2 + 20.6s] # then demo exit followed by the whole block
+[boot 2 + 20.6s] $ demo exit
+[no output]
+[boot 2 + 20.7s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 2 + 20.7s] $ demo enter
+[no output]
+[boot 2 + 20.7s] $ demo clock -e hhmm 0941
+[no output]
+[boot 2 + 20.7s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 2 + 20.7s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 2 + 20.7s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 2 + 20.8s] $ demo notifications -e visible false
+[no output]
+[boot 2 + 23.4s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t36a/strip-b2-t-exit-block.png
+[boot 2 + 23.4s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 2 + 23.4s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 2 + 23.5s] $ $ADB reboot
+[no output]
+[boot 3 +  0.0s] # sys.boot_completed first read 1 (polled every 0.5 s); times below count from here
+[boot 3 +  0.0s] $ $ADB shell cat /proc/uptime
+15.97 36.45
+[boot 3 +  0.0s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 +  3.0s] # boot 3, 3 s: the block as written
+[boot 3 +  3.0s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 3 +  3.0s] $ demo enter
+[no output]
+[boot 3 +  3.0s] $ demo clock -e hhmm 0941
+[no output]
+[boot 3 +  3.1s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 3 +  3.1s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 3 +  3.1s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 3 +  3.2s] $ demo notifications -e visible false
+[no output]
+[boot 3 +  6.8s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t36a/strip-b3-t-early-06s.png
+[boot 3 +  6.9s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 +  6.9s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 3 + 11.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t36a/strip-b3-t-early-11s.png
+[boot 3 + 11.6s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 + 11.7s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 3 + 11.7s] $ $ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'
+type=statusBars frame=[0,0][1080,128]
+[boot 3 + 20.6s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t36a/strip-b3-t-early-20s.png
+[boot 3 + 20.6s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 + 20.7s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 3 + 20.7s] # then demo exit followed by the whole block
+[boot 3 + 20.7s] $ demo exit
+[no output]
+[boot 3 + 20.7s] $ $ADB shell settings put global sysui_demo_allowed 1
+[no output]
+[boot 3 + 20.7s] $ demo enter
+[no output]
+[boot 3 + 20.8s] $ demo clock -e hhmm 0941
+[no output]
+[boot 3 + 20.8s] $ demo battery -e level 100 -e plugged false
+[no output]
+[boot 3 + 20.8s] $ demo network -e wifi show -e level 4 -e fully true
+[no output]
+[boot 3 + 20.8s] $ demo network -e mobile show -e datatype lte -e level 4
+[no output]
+[boot 3 + 20.8s] $ demo notifications -e visible false
+[no output]
+[boot 3 + 23.5s] # screenshot taken ($ADB exec-out screencap -p); top 140 px kept as t36a/strip-b3-t-exit-block.png
+[boot 3 + 23.5s] $ $ADB shell settings get global sysui_demo_allowed
+1
+[boot 3 + 23.5s] $ $ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"
+      isInDemoMode=true
+      isDemoModeAllowed=true
+[boot 3 + 23.6s] $ $ADB emu kill
+OK: killing emulator, bye bye
+OK
+# emulator process 1709503 has exited
+$ $AVDMGR delete avd -n t36a
+AVD 't36a' deleted.
+## end of t36a

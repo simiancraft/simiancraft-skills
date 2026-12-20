@@ -1,0 +1,1204 @@
+d36a	36	D	1	0.1	uptime	20.90 36.84
+d36a	36	D	1	0.1	frame	type=statusBars frame=[0,0][1080,63]
+d36a	36	D	1	10.0	frame	type=statusBars frame=[0,0][1080,128]
+d36a	36	D	1	40.0	frame	type=statusBars frame=[0,0][1080,128]
+d36a	36	D	1	47.9	setting	1
+d36a	36	D	1	47.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+d36a	36	D	1	60.0	frame	type=statusBars frame=[0,0][1080,128]
+d36a	36	D	1	62.0	frame	type=statusBars frame=[0,0][1080,128]
+d36a	36	D	1	64.1	frame	type=statusBars frame=[0,0][1080,128]
+d36a	36	D	1	76.9	frame	type=statusBars frame=[0,0][1080,128]
+d36a	36	D	1	76.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+d36b	36	D	1	0.0	uptime	20.28 36.01
+d36b	36	D	1	0.1	frame	type=statusBars frame=[0,0][1080,63]
+d36b	36	D	1	10.0	frame	type=statusBars frame=[0,0][1080,63]
+d36b	36	D	1	40.0	frame	type=statusBars frame=[0,0][1080,63]
+d36b	36	D	1	47.9	setting	1
+d36b	36	D	1	47.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+d36b	36	D	1	60.0	frame	type=statusBars frame=[0,0][1080,63]
+d36b	36	D	1	62.0	frame	type=statusBars frame=[0,0][1080,128]
+d36b	36	D	1	64.1	frame	type=statusBars frame=[0,0][1080,128]
+d36b	36	D	1	77.0	frame	type=statusBars frame=[0,0][1080,128]
+d36b	36	D	1	77.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+d36c	36	D	1	0.1	uptime	20.87 36.62
+d36c	36	D	1	0.1	frame	type=statusBars frame=[0,0][1080,63]
+d36c	36	D	1	10.0	frame	type=statusBars frame=[0,0][1080,63]
+d36c	36	D	1	40.0	frame	type=statusBars frame=[0,0][1080,63]
+d36c	36	D	1	47.9	setting	1
+d36c	36	D	1	47.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+d36c	36	D	1	60.0	frame	type=statusBars frame=[0,0][1080,63]
+d36c	36	D	1	62.0	frame	type=statusBars frame=[0,0][1080,128]
+d36c	36	D	1	64.1	frame	type=statusBars frame=[0,0][1080,128]
+d36c	36	D	1	77.0	frame	type=statusBars frame=[0,0][1080,128]
+d36c	36	D	1	77.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+d36d	36	D	1	0.2	uptime	20.92 36.57
+d36d	36	D	1	0.2	frame	type=statusBars frame=[0,0][1080,63]
+d36d	36	D	1	10.0	frame	type=statusBars frame=[0,0][1080,128]
+d36d	36	D	1	40.0	frame	type=statusBars frame=[0,0][1080,128]
+d36d	36	D	1	47.9	setting	1
+d36d	36	D	1	47.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+d36d	36	D	1	60.0	frame	type=statusBars frame=[0,0][1080,128]
+d36d	36	D	1	62.0	frame	type=statusBars frame=[0,0][1080,128]
+d36d	36	D	1	64.1	frame	type=statusBars frame=[0,0][1080,128]
+d36d	36	D	1	76.9	frame	type=statusBars frame=[0,0][1080,128]
+d36d	36	D	1	77.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+g30a	30	G	1	0.2	uptime	17.91 51.17
+g30a	30	G	1	0.3	setting	null
+g30a	30	G	1	45.0	setting	null
+g30a	30	G	1	47.0	date	16:09
+g30a	30	G	1	47.5	flags	<none>
+g30a	30	G	1	50.1	setting	1
+g30a	30	G	1	50.1	flags	<none>
+g30a	30	G	1	53.2	setting	0
+g30a	30	G	1	53.2	flags	<none>
+g30a	30	G	1	55.9	setting	null
+g30a	30	G	1	62.7	setting	null
+g30a	30	G	1	62.8	flags	<none>
+g30a	30	G	1	65.6	setting	1
+g30a	30	G	1	65.6	flags	<none>
+g30a	30	G	2	0.0	uptime	15.09 46.09
+g30a	30	G	2	0.0	setting	1
+g30a	30	G	2	45.0	setting	1
+g30a	30	G	2	45.0	setting	null
+g30a	30	G	2	47.6	flags	<none>
+g30a	30	G	2	50.1	setting	1
+g30a	30	G	2	50.1	flags	<none>
+g30a	30	G	2	65.2	date	16:11
+g30a	30	G	2	68.2	flags	<none>
+g30b	30	G	1	0.1	uptime	16.95 47.78
+g30b	30	G	1	0.2	setting	null
+g30b	30	G	1	45.0	setting	null
+g30b	30	G	1	47.0	date	16:12
+g30b	30	G	1	47.5	flags	<none>
+g30b	30	G	1	50.1	setting	1
+g30b	30	G	1	50.1	flags	<none>
+g30b	30	G	1	53.2	setting	0
+g30b	30	G	1	53.2	flags	<none>
+g30b	30	G	1	55.9	setting	null
+g30b	30	G	1	62.7	setting	null
+g30b	30	G	1	62.8	flags	<none>
+g30b	30	G	1	65.6	setting	1
+g30b	30	G	1	65.7	flags	<none>
+g30b	30	G	2	0.0	uptime	15.03 45.92
+g30b	30	G	2	0.0	setting	1
+g30b	30	G	2	45.0	setting	1
+g30b	30	G	2	45.0	setting	null
+g30b	30	G	2	47.6	flags	<none>
+g30b	30	G	2	50.1	setting	1
+g30b	30	G	2	50.1	flags	<none>
+g30b	30	G	2	65.1	date	16:14
+g30b	30	G	2	68.1	flags	<none>
+g34a	34	G	1	0.1	uptime	18.57 36.03
+g34a	34	G	1	0.1	setting	null
+g34a	34	G	1	45.0	setting	0
+g34a	34	G	1	47.0	date	16:09
+g34a	34	G	1	47.8	flags	      isInDemoMode=false|      isDemoModeAllowed=false
+g34a	34	G	1	50.7	setting	1
+g34a	34	G	1	50.7	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+g34a	34	G	1	53.8	setting	0
+g34a	34	G	1	53.8	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+g34a	34	G	1	57.1	setting	null
+g34a	34	G	1	64.5	setting	null
+g34a	34	G	1	64.5	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+g34a	34	G	1	67.9	setting	1
+g34a	34	G	1	68.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+g34a	34	G	2	0.0	uptime	14.02 32.98
+g34a	34	G	2	0.0	setting	1
+g34a	34	G	2	45.0	setting	1
+g34a	34	G	2	45.0	setting	null
+g34a	34	G	2	47.8	flags	      isInDemoMode=false|      isDemoModeAllowed=false
+g34a	34	G	2	50.7	setting	1
+g34a	34	G	2	50.7	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+g34a	34	G	2	67.4	date	16:11
+g34a	34	G	2	70.4	flags	      isInDemoMode=false|      isDemoModeAllowed=true
+g36a	36	G	1	0.0	uptime	20.78 37.23
+g36a	36	G	1	0.1	setting	null
+g36a	36	G	1	45.0	setting	0
+g36a	36	G	1	47.0	date	16:09
+g36a	36	G	1	47.9	flags	      isInDemoMode=false|      isDemoModeAllowed=false
+g36a	36	G	1	50.8	setting	1
+g36a	36	G	1	50.8	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+g36a	36	G	1	53.9	setting	0
+g36a	36	G	1	53.9	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+g36a	36	G	1	57.4	setting	null
+g36a	36	G	1	64.6	setting	null
+g36a	36	G	1	64.7	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+g36a	36	G	1	68.1	setting	1
+g36a	36	G	1	68.1	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+g36a	36	G	2	0.0	uptime	15.65 35.97
+g36a	36	G	2	0.0	setting	1
+g36a	36	G	2	45.0	setting	1
+g36a	36	G	2	45.0	setting	null
+g36a	36	G	2	48.0	flags	      isInDemoMode=false|      isDemoModeAllowed=false
+g36a	36	G	2	50.8	setting	1
+g36a	36	G	2	50.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+g36a	36	G	2	67.5	date	16:11
+g36a	36	G	2	70.6	flags	      isInDemoMode=false|      isDemoModeAllowed=true
+p30a	30	E	1	0.2	setting-before	null
+p30a	30	E	1	0.3	tuner	4
+p30a	30	E	1	0.7	setting	1
+p30a	30	E	1	0.8	frame	<none>
+p30a	30	E	1	1.4	uptime	19.17 51.35
+p30a	30	E	1	1.1	setting	1
+p30a	30	E	1	4.0	setting	null
+p30a	30	E	1	6.0	setting	null
+p30a	30	E	1	8.0	setting	null
+p30a	30	E	1	10.0	setting	null
+p30a	30	E	1	10.0	tuner	4
+p30a	30	E	1	10.0	anim	0
+p30a	30	E	1	10.1	frame	<none>
+p30a	30	E	1	15.0	setting	null
+p30a	30	E	1	20.0	setting	null
+p30a	30	E	1	30.0	setting	null
+p30a	30	E	1	40.0	frame	<none>
+p30a	30	E	1	44.0	setting	null
+p30a	30	E	1	47.7	setting	1
+p30a	30	E	1	47.7	flags	<none>
+p30a	30	E	1	52.2	date	15:54
+p30a	30	E	1	60.0	setting	1
+p30a	30	E	1	60.0	frame	<none>
+p30a	30	E	1	90.0	setting	1
+p30a	30	E	1	90.0	frame	<none>
+p30a	30	E	1	90.1	flags	<none>
+p30a	30	E	1	90.1	zone	America/Chicago
+p30a	30	E	2	0.0	uptime	15.09 45.94
+p30a	30	E	2	0.0	setting	1
+p30a	30	E	2	0.1	frame	<none>
+p30a	30	E	2	10.0	setting	1
+p30a	30	E	2	10.0	frame	<none>
+p30a	30	E	2	20.0	setting	1
+p30a	30	E	2	40.0	frame	<none>
+p30a	30	E	2	44.0	setting	1
+p30a	30	E	2	47.6	setting	1
+p30a	30	E	2	47.8	flags	<none>
+p30a	30	E	2	48.3	date	15:56
+p30a	30	E	2	59.1	setting	1
+p30a	30	E	2	59.2	frame	<none>
+p30b	30	E	1	0.2	setting-before	null
+p30b	30	E	1	0.3	tuner	4
+p30b	30	E	1	0.6	setting	1
+p30b	30	E	1	0.7	frame	<none>
+p30b	30	E	1	0.8	uptime	17.43 47.38
+p30b	30	E	1	2.0	setting	1
+p30b	30	E	1	4.0	setting	null
+p30b	30	E	1	6.0	setting	null
+p30b	30	E	1	8.0	setting	null
+p30b	30	E	1	10.0	setting	null
+p30b	30	E	1	10.0	tuner	4
+p30b	30	E	1	10.1	anim	0
+p30b	30	E	1	10.1	frame	<none>
+p30b	30	E	1	15.0	setting	null
+p30b	30	E	1	20.0	setting	null
+p30b	30	E	1	30.0	setting	null
+p30b	30	E	1	40.0	frame	<none>
+p30b	30	E	1	44.0	setting	null
+p30b	30	E	1	47.7	setting	1
+p30b	30	E	1	47.7	flags	<none>
+p30b	30	E	1	52.2	date	15:54
+p30b	30	E	1	60.0	setting	1
+p30b	30	E	1	60.0	frame	<none>
+p30b	30	E	1	90.0	setting	1
+p30b	30	E	1	90.0	frame	<none>
+p30b	30	E	1	90.1	flags	<none>
+p30b	30	E	1	90.1	zone	America/Chicago
+p30b	30	E	2	0.0	uptime	14.97 45.24
+p30b	30	E	2	0.0	setting	1
+p30b	30	E	2	0.1	frame	<none>
+p30b	30	E	2	10.0	setting	1
+p30b	30	E	2	10.0	frame	<none>
+p30b	30	E	2	20.0	setting	1
+p30b	30	E	2	40.0	frame	<none>
+p30b	30	E	2	44.0	setting	1
+p30b	30	E	2	47.7	setting	1
+p30b	30	E	2	47.7	flags	<none>
+p30b	30	E	2	47.7	date	15:56
+p30b	30	E	2	60.0	setting	1
+p30b	30	E	2	60.0	frame	<none>
+p30c	30	B	1	9.5	uptime	26.47 48.73
+p30c	30	B	1	9.5	setting	null
+p30c	30	B	1	9.6	frame	<none>
+p30c	30	B	1	10.2	setting	null
+p30c	30	B	1	10.2	flags	<none>
+p30c	30	B	1	11.3	setting	null
+p30c	30	B	1	11.3	flags	<none>
+p30c	30	B	1	11.4	frame	<none>
+p30c	30	B	1	23.3	setting	null
+p30c	30	B	1	23.3	flags	<none>
+p30c	30	B	1	30.3	setting	null
+p30c	30	B	1	30.3	flags	<none>
+p30c	30	B	1	38.3	setting	null
+p30c	30	B	1	38.3	flags	<none>
+p30c	30	B	1	40.0	frame	<none>
+p30c	30	B	1	47.5	setting	1
+p30c	30	B	1	47.5	flags	<none>
+p30c	30	B	1	51.9	date	15:58
+p30c	30	B	1	60.0	setting	1
+p30c	30	B	1	60.0	frame	<none>
+p30c	30	B	1	90.0	setting	1
+p30c	30	B	1	90.0	frame	<none>
+p30c	30	B	1	90.0	flags	<none>
+p30c	30	B	1	90.0	zone	America/Chicago
+p30c	30	B	2	0.0	uptime	15.25 46.35
+p30c	30	B	2	0.0	setting	1
+p30c	30	B	2	0.1	frame	<none>
+p30c	30	B	2	10.0	setting	1
+p30c	30	B	2	10.0	frame	<none>
+p30c	30	B	2	20.0	setting	1
+p30c	30	B	2	40.0	frame	<none>
+p30c	30	B	2	44.0	setting	1
+p30c	30	B	2	47.6	setting	1
+p30c	30	B	2	47.6	flags	<none>
+p30c	30	B	2	47.6	date	15:59
+p30c	30	B	2	60.0	setting	1
+p30c	30	B	2	60.0	frame	<none>
+p30c	30	B	3	0.0	uptime	14.27 44.64
+p30c	30	B	3	0.0	setting	1
+p30c	30	B	3	6.4	setting	1
+p30c	30	B	3	6.4	flags	<none>
+p30c	30	B	3	11.3	setting	1
+p30c	30	B	3	11.3	flags	<none>
+p30c	30	B	3	11.4	frame	<none>
+p30c	30	B	3	20.3	setting	1
+p30c	30	B	3	20.3	flags	<none>
+p30c	30	B	3	22.8	setting	1
+p30c	30	B	3	22.8	flags	<none>
+p30d	30	B	1	8.1	uptime	24.63 47.00
+p30d	30	B	1	8.2	setting	null
+p30d	30	B	1	8.2	frame	<none>
+p30d	30	B	1	9.2	setting	null
+p30d	30	B	1	9.2	flags	<none>
+p30d	30	B	1	11.3	setting	null
+p30d	30	B	1	11.4	flags	<none>
+p30d	30	B	1	11.4	frame	<none>
+p30d	30	B	1	23.3	setting	null
+p30d	30	B	1	23.3	flags	<none>
+p30d	30	B	1	30.3	setting	null
+p30d	30	B	1	30.3	flags	<none>
+p30d	30	B	1	38.3	setting	null
+p30d	30	B	1	38.3	flags	<none>
+p30d	30	B	1	40.0	frame	<none>
+p30d	30	B	1	47.5	setting	1
+p30d	30	B	1	47.5	flags	<none>
+p30d	30	B	1	51.9	date	15:58
+p30d	30	B	1	60.0	setting	1
+p30d	30	B	1	60.0	frame	<none>
+p30d	30	B	1	90.0	setting	1
+p30d	30	B	1	90.0	frame	<none>
+p30d	30	B	1	90.0	flags	<none>
+p30d	30	B	1	90.0	zone	America/Chicago
+p30d	30	B	2	0.0	uptime	14.94 45.16
+p30d	30	B	2	0.0	setting	1
+p30d	30	B	2	0.1	frame	<none>
+p30d	30	B	2	10.0	setting	1
+p30d	30	B	2	10.0	frame	<none>
+p30d	30	B	2	20.0	setting	1
+p30d	30	B	2	40.0	frame	<none>
+p30d	30	B	2	44.0	setting	1
+p30d	30	B	2	47.6	setting	1
+p30d	30	B	2	47.6	flags	<none>
+p30d	30	B	2	47.7	date	15:59
+p30d	30	B	2	60.0	setting	1
+p30d	30	B	2	60.0	frame	<none>
+p30d	30	B	3	0.0	uptime	14.22 44.83
+p30d	30	B	3	0.0	setting	1
+p30d	30	B	3	6.4	setting	1
+p30d	30	B	3	6.4	flags	<none>
+p30d	30	B	3	11.3	setting	1
+p30d	30	B	3	11.3	flags	<none>
+p30d	30	B	3	11.4	frame	<none>
+p30d	30	B	3	20.3	setting	1
+p30d	30	B	3	20.3	flags	<none>
+p30d	30	B	3	22.8	setting	1
+p30d	30	B	3	22.8	flags	<none>
+p30e	30	L	1	0.2	setting	null
+p30e	30	L	1	0.3	frame	<none>
+p30e	30	L	1	0.4	tuner	4
+p30e	30	L	1	0.5	uptime	17.71 47.97
+p30e	30	L	1	10.0	setting	null
+p30e	30	L	1	10.0	frame	<none>
+p30e	30	L	1	10.0	tuner	4
+p30e	30	L	1	20.0	setting	null
+p30e	30	L	1	32.0	date	16:02
+p30e	30	L	1	40.0	frame	<none>
+p30e	30	L	1	44.0	setting	null
+p30e	30	L	1	47.5	setting	1
+p30e	30	L	1	47.5	flags	<none>
+p30e	30	L	1	47.5	date	16:02
+p30e	30	L	1	52.0	date	16:02
+p30e	30	L	1	60.0	setting	1
+p30e	30	L	1	60.0	frame	<none>
+p30e	30	L	1	90.0	setting	1
+p30e	30	L	1	90.0	frame	<none>
+p30e	30	L	1	90.0	flags	<none>
+p30e	30	L	1	90.0	zone	America/Chicago
+p30e	30	L	2	0.0	uptime	15.07 45.57
+p30e	30	L	2	0.0	setting	1
+p30e	30	L	2	0.0	frame	<none>
+p30e	30	L	2	10.0	setting	1
+p30e	30	L	2	10.0	frame	<none>
+p30e	30	L	2	20.0	setting	1
+p30e	30	L	2	40.0	frame	<none>
+p30e	30	L	2	44.0	setting	1
+p30e	30	L	2	47.6	setting	1
+p30e	30	L	2	47.6	flags	<none>
+p30e	30	L	2	47.6	date	16:04
+p30e	30	L	2	60.0	setting	1
+p30e	30	L	2	60.0	frame	<none>
+p30f	30	L	1	0.1	setting	null
+p30f	30	L	1	0.2	frame	<none>
+p30f	30	L	1	0.3	tuner	4
+p30f	30	L	1	0.4	uptime	18.12 51.21
+p30f	30	L	1	10.0	setting	null
+p30f	30	L	1	10.0	frame	<none>
+p30f	30	L	1	10.0	tuner	4
+p30f	30	L	1	20.0	setting	null
+p30f	30	L	1	32.0	date	16:02
+p30f	30	L	1	40.0	frame	<none>
+p30f	30	L	1	44.0	setting	null
+p30f	30	L	1	47.5	setting	1
+p30f	30	L	1	47.5	flags	<none>
+p30f	30	L	1	47.6	date	16:02
+p30f	30	L	1	52.0	date	16:02
+p30f	30	L	1	60.0	setting	1
+p30f	30	L	1	60.0	frame	<none>
+p30f	30	L	1	90.0	setting	1
+p30f	30	L	1	90.0	frame	<none>
+p30f	30	L	1	90.0	flags	<none>
+p30f	30	L	1	90.0	zone	America/Chicago
+p30f	30	L	2	0.0	uptime	15.01 45.39
+p30f	30	L	2	0.0	setting	1
+p30f	30	L	2	0.1	frame	<none>
+p30f	30	L	2	10.0	setting	1
+p30f	30	L	2	10.0	frame	<none>
+p30f	30	L	2	20.0	setting	1
+p30f	30	L	2	40.0	frame	<none>
+p30f	30	L	2	44.0	setting	1
+p30f	30	L	2	47.6	setting	1
+p30f	30	L	2	47.6	flags	<none>
+p30f	30	L	2	47.6	date	16:04
+p30f	30	L	2	60.0	setting	1
+p30f	30	L	2	60.0	frame	<none>
+p34a	34	E	1	0.1	setting-before	null
+p34a	34	E	1	0.3	tuner	4
+p34a	34	E	1	1.0	setting	1
+p34a	34	E	1	0.3	frame	type=statusBars frame=[0,0][1080,63]
+p34a	34	E	1	0.4	uptime	19.35 36.31
+p34a	34	E	1	2.0	setting	1
+p34a	34	E	1	4.0	setting	0
+p34a	34	E	1	6.0	setting	0
+p34a	34	E	1	8.0	setting	0
+p34a	34	E	1	10.0	setting	0
+p34a	34	E	1	10.1	tuner	4
+p34a	34	E	1	10.1	anim	0
+p34a	34	E	1	10.2	frame	type=statusBars frame=[0,0][1080,128]
+p34a	34	E	1	14.3	setting	0
+p34a	34	E	1	20.0	setting	0
+p34a	34	E	1	30.0	setting	0
+p34a	34	E	1	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p34a	34	E	1	44.0	setting	0
+p34a	34	E	1	47.9	setting	1
+p34a	34	E	1	48.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34a	34	E	1	60.0	setting	1
+p34a	34	E	1	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p34a	34	E	1	90.0	setting	1
+p34a	34	E	1	90.0	frame	type=statusBars frame=[0,0][1080,128]
+p34a	34	E	1	90.1	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34a	34	E	1	90.1	zone	America/Chicago
+p34a	34	E	2	0.0	uptime	13.61 31.16
+p34a	34	E	2	0.0	setting	1
+p34a	34	E	2	0.1	frame	type=statusBars frame=[0,0][1080,128]
+p34a	34	E	2	10.0	setting	1
+p34a	34	E	2	10.0	frame	type=statusBars frame=[0,0][1080,128]
+p34a	34	E	2	20.0	setting	1
+p34a	34	E	2	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p34a	34	E	2	44.0	setting	1
+p34a	34	E	2	47.9	setting	1
+p34a	34	E	2	47.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34a	34	E	2	48.0	date	15:56
+p34a	34	E	2	60.0	setting	1
+p34a	34	E	2	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p34b	34	E	1	0.2	setting-before	null
+p34b	34	E	1	0.2	tuner	4
+p34b	34	E	1	0.3	setting	1
+p34b	34	E	1	0.4	frame	type=statusBars frame=[0,0][1080,63]
+p34b	34	E	1	0.4	uptime	18.85 35.76
+p34b	34	E	1	2.0	setting	1
+p34b	34	E	1	4.0	setting	0
+p34b	34	E	1	6.0	setting	0
+p34b	34	E	1	8.0	setting	0
+p34b	34	E	1	10.0	setting	0
+p34b	34	E	1	10.0	tuner	4
+p34b	34	E	1	10.1	anim	0
+p34b	34	E	1	10.1	frame	type=statusBars frame=[0,0][1080,128]
+p34b	34	E	1	15.0	setting	0
+p34b	34	E	1	20.0	setting	0
+p34b	34	E	1	30.0	setting	0
+p34b	34	E	1	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p34b	34	E	1	44.0	setting	0
+p34b	34	E	1	47.9	setting	1
+p34b	34	E	1	48.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34b	34	E	1	60.0	setting	1
+p34b	34	E	1	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p34b	34	E	1	90.0	setting	1
+p34b	34	E	1	90.0	frame	type=statusBars frame=[0,0][1080,128]
+p34b	34	E	1	90.1	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34b	34	E	1	90.1	zone	America/Chicago
+p34b	34	E	2	0.0	uptime	13.46 32.29
+p34b	34	E	2	0.0	setting	1
+p34b	34	E	2	0.1	frame	type=statusBars frame=[0,0][1080,128]
+p34b	34	E	2	10.0	setting	1
+p34b	34	E	2	10.0	frame	type=statusBars frame=[0,0][1080,128]
+p34b	34	E	2	20.0	setting	1
+p34b	34	E	2	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p34b	34	E	2	44.0	setting	1
+p34b	34	E	2	47.9	setting	1
+p34b	34	E	2	48.1	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34b	34	E	2	48.0	date	15:56
+p34b	34	E	2	60.0	setting	1
+p34b	34	E	2	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p34c	34	B	1	1.1	uptime	19.51 35.54
+p34c	34	B	1	1.1	setting	1
+p34c	34	B	1	1.2	frame	type=statusBars frame=[0,0][1080,63]
+p34c	34	B	1	5.9	setting	0
+p34c	34	B	1	6.0	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p34c	34	B	1	11.7	setting	0
+p34c	34	B	1	11.8	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p34c	34	B	1	11.9	frame	type=statusBars frame=[0,0][1080,128]
+p34c	34	B	1	23.6	setting	0
+p34c	34	B	1	23.6	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p34c	34	B	1	30.6	setting	0
+p34c	34	B	1	30.6	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p34c	34	B	1	38.6	setting	0
+p34c	34	B	1	38.6	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p34c	34	B	1	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p34c	34	B	1	47.8	setting	1
+p34c	34	B	1	47.8	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34c	34	B	1	60.0	setting	1
+p34c	34	B	1	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p34c	34	B	1	90.0	setting	1
+p34c	34	B	1	90.0	frame	type=statusBars frame=[0,0][1080,128]
+p34c	34	B	1	90.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34c	34	B	1	90.1	zone	America/Chicago
+p34c	34	B	2	0.0	uptime	14.01 31.81
+p34c	34	B	2	0.0	setting	1
+p34c	34	B	2	0.1	frame	type=statusBars frame=[0,0][1080,128]
+p34c	34	B	2	10.0	setting	1
+p34c	34	B	2	10.0	frame	type=statusBars frame=[0,0][1080,128]
+p34c	34	B	2	20.0	setting	1
+p34c	34	B	2	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p34c	34	B	2	44.0	setting	1
+p34c	34	B	2	47.8	setting	1
+p34c	34	B	2	47.8	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34c	34	B	2	47.9	date	15:59
+p34c	34	B	2	60.0	setting	1
+p34c	34	B	2	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p34c	34	B	3	0.0	uptime	40.60 138.48
+p34c	34	B	3	0.0	setting	1
+p34c	34	B	3	6.3	setting	1
+p34c	34	B	3	6.3	flags	<none>
+p34c	34	B	3	16.6	setting	1
+p34c	34	B	3	16.6	flags	<none>
+p34c	34	B	3	26.6	frame	<none>
+p34c	34	B	3	26.8	setting	1
+p34c	34	B	3	26.9	flags	<none>
+p34c	34	B	3	39.2	setting	1
+p34c	34	B	3	39.2	flags	<none>
+p34d	34	B	1	1.3	uptime	19.69 35.94
+p34d	34	B	1	1.3	setting	1
+p34d	34	B	1	1.4	frame	type=statusBars frame=[0,0][1080,63]
+p34d	34	B	1	6.0	setting	0
+p34d	34	B	1	6.0	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p34d	34	B	1	11.7	setting	0
+p34d	34	B	1	11.7	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p34d	34	B	1	11.9	frame	type=statusBars frame=[0,0][1080,128]
+p34d	34	B	1	23.6	setting	0
+p34d	34	B	1	23.6	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p34d	34	B	1	30.6	setting	0
+p34d	34	B	1	30.6	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p34d	34	B	1	38.6	setting	0
+p34d	34	B	1	38.7	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p34d	34	B	1	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p34d	34	B	1	47.8	setting	1
+p34d	34	B	1	47.8	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34d	34	B	1	60.0	setting	1
+p34d	34	B	1	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p34d	34	B	1	90.0	setting	1
+p34d	34	B	1	90.0	frame	type=statusBars frame=[0,0][1080,128]
+p34d	34	B	1	90.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34d	34	B	1	90.1	zone	America/Chicago
+p34d	34	B	2	0.0	uptime	13.88 31.74
+p34d	34	B	2	0.0	setting	1
+p34d	34	B	2	0.1	frame	type=statusBars frame=[0,0][1080,128]
+p34d	34	B	2	10.0	setting	1
+p34d	34	B	2	10.0	frame	type=statusBars frame=[0,0][1080,128]
+p34d	34	B	2	20.0	setting	1
+p34d	34	B	2	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p34d	34	B	2	44.0	setting	1
+p34d	34	B	2	47.8	setting	1
+p34d	34	B	2	47.8	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34d	34	B	2	47.9	date	15:59
+p34d	34	B	2	60.0	setting	1
+p34d	34	B	2	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p34d	34	B	3	0.0	uptime	13.54 32.03
+p34d	34	B	3	0.0	setting	1
+p34d	34	B	3	6.8	setting	1
+p34d	34	B	3	6.8	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34d	34	B	3	11.6	setting	1
+p34d	34	B	3	11.6	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34d	34	B	3	11.7	frame	type=statusBars frame=[0,0][1080,128]
+p34d	34	B	3	20.6	setting	1
+p34d	34	B	3	20.7	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34d	34	B	3	23.5	setting	1
+p34d	34	B	3	23.5	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34e	34	L	1	0.1	setting	null
+p34e	34	L	1	0.1	frame	type=statusBars frame=[0,0][1080,63]
+p34e	34	L	1	0.2	tuner	4
+p34e	34	L	1	0.3	uptime	19.20 36.48
+p34e	34	L	1	10.0	setting	0
+p34e	34	L	1	10.0	frame	type=statusBars frame=[0,0][1080,128]
+p34e	34	L	1	10.0	tuner	4
+p34e	34	L	1	20.0	setting	0
+p34e	34	L	1	32.0	date	16:02
+p34e	34	L	1	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p34e	34	L	1	44.0	setting	0
+p34e	34	L	1	47.8	setting	1
+p34e	34	L	1	47.8	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34e	34	L	1	47.9	date	16:02
+p34e	34	L	1	60.0	setting	1
+p34e	34	L	1	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p34e	34	L	1	90.0	setting	1
+p34e	34	L	1	90.0	frame	type=statusBars frame=[0,0][1080,128]
+p34e	34	L	1	90.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34e	34	L	1	90.0	zone	America/Chicago
+p34e	34	L	2	0.0	uptime	14.20 33.62
+p34e	34	L	2	0.0	setting	1
+p34e	34	L	2	0.1	frame	type=statusBars frame=[0,0][1080,128]
+p34e	34	L	2	10.0	setting	1
+p34e	34	L	2	10.0	frame	type=statusBars frame=[0,0][1080,128]
+p34e	34	L	2	20.0	setting	1
+p34e	34	L	2	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p34e	34	L	2	44.0	setting	1
+p34e	34	L	2	47.8	setting	1
+p34e	34	L	2	47.8	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34e	34	L	2	47.9	date	16:04
+p34e	34	L	2	60.0	setting	1
+p34e	34	L	2	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p34f	34	L	1	0.1	setting	null
+p34f	34	L	1	0.1	frame	type=statusBars frame=[0,0][1080,63]
+p34f	34	L	1	0.2	tuner	4
+p34f	34	L	1	0.3	uptime	19.21 36.37
+p34f	34	L	1	10.0	setting	0
+p34f	34	L	1	10.0	frame	type=statusBars frame=[0,0][1080,128]
+p34f	34	L	1	10.0	tuner	4
+p34f	34	L	1	20.0	setting	0
+p34f	34	L	1	32.1	date	16:02
+p34f	34	L	1	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p34f	34	L	1	44.0	setting	0
+p34f	34	L	1	47.8	setting	1
+p34f	34	L	1	47.8	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34f	34	L	1	47.9	date	16:02
+p34f	34	L	1	60.0	setting	1
+p34f	34	L	1	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p34f	34	L	1	90.0	setting	1
+p34f	34	L	1	90.0	frame	type=statusBars frame=[0,0][1080,128]
+p34f	34	L	1	90.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34f	34	L	1	90.1	zone	America/Chicago
+p34f	34	L	2	0.0	uptime	14.19 33.15
+p34f	34	L	2	0.0	setting	1
+p34f	34	L	2	0.1	frame	type=statusBars frame=[0,0][1080,128]
+p34f	34	L	2	10.0	setting	1
+p34f	34	L	2	10.0	frame	type=statusBars frame=[0,0][1080,128]
+p34f	34	L	2	20.0	setting	1
+p34f	34	L	2	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p34f	34	L	2	44.0	setting	1
+p34f	34	L	2	47.8	setting	1
+p34f	34	L	2	47.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p34f	34	L	2	47.9	date	16:04
+p34f	34	L	2	60.0	setting	1
+p34f	34	L	2	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p36a	36	E	1	0.2	setting-before	null
+p36a	36	E	1	0.2	tuner	4
+p36a	36	E	1	0.4	setting	1
+p36a	36	E	1	0.5	frame	type=statusBars frame=[0,0][1080,63]
+p36a	36	E	1	0.6	uptime	20.85 36.91
+p36a	36	E	1	2.0	setting	1
+p36a	36	E	1	4.0	setting	0
+p36a	36	E	1	6.0	setting	0
+p36a	36	E	1	8.0	setting	0
+p36a	36	E	1	10.0	setting	0
+p36a	36	E	1	10.0	tuner	4
+p36a	36	E	1	10.1	anim	0
+p36a	36	E	1	10.1	frame	type=statusBars frame=[0,0][1080,63]
+p36a	36	E	1	15.0	setting	0
+p36a	36	E	1	20.0	setting	0
+p36a	36	E	1	30.0	setting	0
+p36a	36	E	1	40.0	frame	type=statusBars frame=[0,0][1080,63]
+p36a	36	E	1	44.0	setting	0
+p36a	36	E	1	48.0	setting	1
+p36a	36	E	1	48.1	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36a	36	E	1	60.0	setting	1
+p36a	36	E	1	60.0	frame	type=statusBars frame=[0,0][1080,63]
+p36a	36	E	1	90.0	setting	1
+p36a	36	E	1	90.0	frame	type=statusBars frame=[0,0][1080,63]
+p36a	36	E	1	90.1	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36a	36	E	1	92.2	frame	type=statusBars frame=[0,0][1080,128]
+p36a	36	E	1	94.3	frame	type=statusBars frame=[0,0][1080,128]
+p36a	36	E	1	97.7	frame	type=statusBars frame=[0,0][1080,128]
+p36a	36	E	1	97.7	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36a	36	E	1	97.8	zone	America/Chicago
+p36a	36	E	2	0.1	uptime	16.60 38.19
+p36a	36	E	2	0.3	setting	1
+p36a	36	E	2	-0.2	frame	<none>
+p36a	36	E	2	10.0	setting	1
+p36a	36	E	2	10.0	frame	type=statusBars frame=[0,0][1080,128]
+p36a	36	E	2	20.0	setting	1
+p36a	36	E	2	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p36a	36	E	2	44.0	setting	1
+p36a	36	E	2	48.0	setting	1
+p36a	36	E	2	48.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36a	36	E	2	48.1	date	15:56
+p36a	36	E	2	60.0	setting	1
+p36a	36	E	2	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p36b	36	E	1	0.2	setting-before	null
+p36b	36	E	1	0.2	tuner	4
+p36b	36	E	1	0.4	setting	1
+p36b	36	E	1	0.4	frame	type=statusBars frame=[0,0][1080,63]
+p36b	36	E	1	0.5	uptime	20.83 35.97
+p36b	36	E	1	2.0	setting	1
+p36b	36	E	1	4.0	setting	0
+p36b	36	E	1	6.0	setting	0
+p36b	36	E	1	8.0	setting	0
+p36b	36	E	1	10.0	setting	0
+p36b	36	E	1	10.0	tuner	4
+p36b	36	E	1	10.1	anim	0
+p36b	36	E	1	10.1	frame	type=statusBars frame=[0,0][1080,128]
+p36b	36	E	1	15.0	setting	0
+p36b	36	E	1	20.0	setting	0
+p36b	36	E	1	30.0	setting	0
+p36b	36	E	1	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p36b	36	E	1	44.0	setting	0
+p36b	36	E	1	48.0	setting	1
+p36b	36	E	1	48.0	flags	<none>
+p36b	36	E	1	60.0	setting	1
+p36b	36	E	1	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p36b	36	E	1	90.0	setting	1
+p36b	36	E	1	90.0	frame	type=statusBars frame=[0,0][1080,128]
+p36b	36	E	1	90.1	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36b	36	E	1	90.1	zone	America/Chicago
+p36b	36	E	2	0.0	uptime	15.68 36.36
+p36b	36	E	2	0.0	setting	1
+p36b	36	E	2	0.1	frame	<none>
+p36b	36	E	2	10.0	setting	1
+p36b	36	E	2	10.0	frame	type=statusBars frame=[0,0][1080,128]
+p36b	36	E	2	20.0	setting	1
+p36b	36	E	2	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p36b	36	E	2	44.0	setting	1
+p36b	36	E	2	48.0	setting	1
+p36b	36	E	2	48.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36b	36	E	2	48.1	date	15:56
+p36b	36	E	2	60.0	setting	1
+p36b	36	E	2	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p36c	36	B	1	2.9	uptime	23.20 35.95
+p36c	36	B	1	2.9	setting	1
+p36c	36	B	1	2.9	frame	type=statusBars frame=[0,0][1080,63]
+p36c	36	B	1	6.2	setting	0
+p36c	36	B	1	6.4	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p36c	36	B	1	11.8	setting	0
+p36c	36	B	1	11.8	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p36c	36	B	1	12.0	frame	type=statusBars frame=[0,0][1080,128]
+p36c	36	B	1	23.7	setting	0
+p36c	36	B	1	23.8	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p36c	36	B	1	30.6	setting	0
+p36c	36	B	1	30.6	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p36c	36	B	1	38.7	setting	0
+p36c	36	B	1	38.7	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p36c	36	B	1	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p36c	36	B	1	47.8	setting	1
+p36c	36	B	1	47.8	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36c	36	B	1	60.0	setting	1
+p36c	36	B	1	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p36c	36	B	1	90.0	setting	1
+p36c	36	B	1	90.0	frame	type=statusBars frame=[0,0][1080,128]
+p36c	36	B	1	90.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36c	36	B	1	92.1	frame	type=statusBars frame=[0,0][1080,128]
+p36c	36	B	1	94.2	frame	type=statusBars frame=[0,0][1080,128]
+p36c	36	B	1	97.7	frame	type=statusBars frame=[0,0][1080,128]
+p36c	36	B	1	97.7	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36c	36	B	1	97.8	zone	America/Chicago
+p36c	36	B	2	0.0	uptime	16.58 38.46
+p36c	36	B	2	0.0	setting	1
+p36c	36	B	2	0.1	frame	<none>
+p36c	36	B	2	10.0	setting	1
+p36c	36	B	2	10.0	frame	type=statusBars frame=[0,0][1080,128]
+p36c	36	B	2	20.0	setting	1
+p36c	36	B	2	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p36c	36	B	2	44.0	setting	1
+p36c	36	B	2	47.9	setting	1
+p36c	36	B	2	47.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36c	36	B	2	48.0	date	16:00
+p36c	36	B	2	60.0	setting	1
+p36c	36	B	2	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p36c	36	B	3	0.0	uptime	16.40 37.63
+p36c	36	B	3	0.0	setting	1
+p36c	36	B	3	6.8	setting	1
+p36c	36	B	3	6.8	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36c	36	B	3	11.7	setting	1
+p36c	36	B	3	11.7	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36c	36	B	3	11.7	frame	type=statusBars frame=[0,0][1080,128]
+p36c	36	B	3	20.6	setting	1
+p36c	36	B	3	20.6	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36c	36	B	3	23.5	setting	1
+p36c	36	B	3	23.5	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36d	36	B	1	2.3	uptime	22.65 36.14
+p36d	36	B	1	2.3	setting	1
+p36d	36	B	1	2.4	frame	type=statusBars frame=[0,0][1080,63]
+p36d	36	B	1	5.5	setting	0
+p36d	36	B	1	5.5	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p36d	36	B	1	11.9	setting	0
+p36d	36	B	1	11.9	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p36d	36	B	1	12.1	frame	type=statusBars frame=[0,0][1080,128]
+p36d	36	B	1	23.7	setting	0
+p36d	36	B	1	23.8	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p36d	36	B	1	30.6	setting	0
+p36d	36	B	1	30.6	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p36d	36	B	1	38.7	setting	0
+p36d	36	B	1	38.7	flags	      isInDemoMode=true|      isDemoModeAllowed=false
+p36d	36	B	1	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p36d	36	B	1	47.8	setting	1
+p36d	36	B	1	47.8	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36d	36	B	1	60.0	setting	1
+p36d	36	B	1	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p36d	36	B	1	90.0	setting	1
+p36d	36	B	1	90.0	frame	type=statusBars frame=[0,0][1080,128]
+p36d	36	B	1	90.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36d	36	B	1	90.1	zone	America/Chicago
+p36d	36	B	2	0.0	uptime	16.18 36.55
+p36d	36	B	2	0.0	setting	1
+p36d	36	B	2	0.0	frame	<none>
+p36d	36	B	2	10.0	setting	1
+p36d	36	B	2	10.0	frame	type=statusBars frame=[0,0][1080,128]
+p36d	36	B	2	20.0	setting	1
+p36d	36	B	2	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p36d	36	B	2	44.0	setting	1
+p36d	36	B	2	47.9	setting	1
+p36d	36	B	2	47.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36d	36	B	2	48.0	date	15:59
+p36d	36	B	2	60.0	setting	1
+p36d	36	B	2	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p36d	36	B	3	0.0	uptime	16.12 36.31
+p36d	36	B	3	0.0	setting	1
+p36d	36	B	3	6.8	setting	1
+p36d	36	B	3	6.8	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36d	36	B	3	11.6	setting	1
+p36d	36	B	3	11.7	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36d	36	B	3	11.7	frame	type=statusBars frame=[0,0][1080,128]
+p36d	36	B	3	20.6	setting	1
+p36d	36	B	3	20.7	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36d	36	B	3	23.5	setting	1
+p36d	36	B	3	23.5	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36e	36	L	1	0.1	setting	null
+p36e	36	L	1	0.1	frame	type=statusBars frame=[0,0][1080,63]
+p36e	36	L	1	0.2	tuner	4
+p36e	36	L	1	0.3	uptime	20.61 36.27
+p36e	36	L	1	10.0	setting	0
+p36e	36	L	1	10.0	frame	type=statusBars frame=[0,0][1080,63]
+p36e	36	L	1	10.1	tuner	4
+p36e	36	L	1	20.0	setting	0
+p36e	36	L	1	32.0	date	16:02
+p36e	36	L	1	40.0	frame	type=statusBars frame=[0,0][1080,63]
+p36e	36	L	1	44.0	setting	0
+p36e	36	L	1	47.7	setting	1
+p36e	36	L	1	47.8	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36e	36	L	1	47.9	date	16:02
+p36e	36	L	1	60.0	setting	1
+p36e	36	L	1	60.0	frame	type=statusBars frame=[0,0][1080,63]
+p36e	36	L	1	90.0	setting	1
+p36e	36	L	1	90.0	frame	type=statusBars frame=[0,0][1080,63]
+p36e	36	L	1	90.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36e	36	L	1	92.1	frame	type=statusBars frame=[0,0][1080,128]
+p36e	36	L	1	94.2	frame	type=statusBars frame=[0,0][1080,128]
+p36e	36	L	1	97.7	frame	type=statusBars frame=[0,0][1080,128]
+p36e	36	L	1	97.7	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36e	36	L	1	97.8	zone	America/Chicago
+p36e	36	L	2	0.0	uptime	16.90 38.61
+p36e	36	L	2	0.0	setting	1
+p36e	36	L	2	0.0	frame	<none>
+p36e	36	L	2	10.0	setting	1
+p36e	36	L	2	10.0	frame	type=statusBars frame=[0,0][1080,128]
+p36e	36	L	2	20.0	setting	1
+p36e	36	L	2	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p36e	36	L	2	44.0	setting	1
+p36e	36	L	2	47.9	setting	1
+p36e	36	L	2	47.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36e	36	L	2	48.0	date	16:04
+p36e	36	L	2	60.0	setting	1
+p36e	36	L	2	60.0	frame	type=statusBars frame=[0,0][1080,128]
+p36f	36	L	1	0.1	setting	null
+p36f	36	L	1	0.2	frame	type=statusBars frame=[0,0][1080,63]
+p36f	36	L	1	0.3	tuner	4
+p36f	36	L	1	0.3	uptime	20.60 35.96
+p36f	36	L	1	10.0	setting	0
+p36f	36	L	1	10.0	frame	type=statusBars frame=[0,0][1080,63]
+p36f	36	L	1	10.1	tuner	4
+p36f	36	L	1	20.0	setting	0
+p36f	36	L	1	32.0	date	16:02
+p36f	36	L	1	40.0	frame	type=statusBars frame=[0,0][1080,63]
+p36f	36	L	1	44.0	setting	0
+p36f	36	L	1	47.8	setting	1
+p36f	36	L	1	47.8	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36f	36	L	1	47.9	date	16:02
+p36f	36	L	1	60.0	setting	1
+p36f	36	L	1	60.0	frame	type=statusBars frame=[0,0][1080,63]
+p36f	36	L	1	90.0	setting	1
+p36f	36	L	1	90.0	frame	type=statusBars frame=[0,0][1080,63]
+p36f	36	L	1	90.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36f	36	L	1	90.1	zone	America/Chicago
+p36f	36	L	2	0.0	uptime	16.40 37.04
+p36f	36	L	2	0.0	setting	1
+p36f	36	L	2	0.0	frame	<none>
+p36f	36	L	2	10.0	setting	1
+p36f	36	L	2	10.0	frame	type=statusBars frame=[0,0][1080,128]
+p36f	36	L	2	20.0	setting	1
+p36f	36	L	2	40.0	frame	type=statusBars frame=[0,0][1080,128]
+p36f	36	L	2	44.0	setting	1
+p36f	36	L	2	47.9	setting	1
+p36f	36	L	2	47.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+p36f	36	L	2	48.0	date	16:04
+p36f	36	L	2	60.0	setting	1
+p36f	36	L	2	60.0	frame	type=statusBars frame=[0,0][1080,128]
+q30a	30	E	1	0.1	setting-before	null
+q30a	30	E	1	0.2	tuner	4
+q30a	30	E	1	0.3	setting	1
+q30a	30	E	1	0.4	frame	<none>
+q30a	30	E	1	0.4	uptime	17.05 47.16
+q30a	30	E	1	2.0	setting	1
+q30a	30	E	1	4.0	setting	null
+q30a	30	E	1	6.0	setting	null
+q30a	30	E	1	8.0	setting	null
+q30a	30	E	1	10.0	setting	null
+q30a	30	E	1	10.0	tuner	4
+q30a	30	E	1	10.0	anim	0
+q30a	30	E	1	10.0	frame	<none>
+q30a	30	E	1	15.0	setting	null
+q30a	30	E	1	20.0	setting	null
+q30a	30	E	1	30.0	setting	null
+q30a	30	E	1	40.0	frame	<none>
+q30a	30	E	1	44.0	setting	null
+q30a	30	E	1	47.6	setting	1
+q30a	30	E	1	47.6	flags	<none>
+q30a	30	E	1	52.1	date	16:06
+q30a	30	E	1	60.0	setting	1
+q30a	30	E	1	60.0	frame	<none>
+q30a	30	E	1	90.0	setting	1
+q30a	30	E	1	90.0	frame	<none>
+q30a	30	E	1	90.0	flags	<none>
+q30a	30	E	1	90.0	zone	America/Chicago
+q30a	30	E	2	0.0	uptime	14.83 45.34
+q30a	30	E	2	0.0	setting	1
+q30a	30	E	2	0.0	frame	<none>
+q30a	30	E	2	10.0	setting	1
+q30a	30	E	2	10.0	frame	<none>
+q30a	30	E	2	20.0	setting	1
+q30a	30	E	2	40.0	frame	<none>
+q30a	30	E	2	44.0	setting	1
+q30a	30	E	2	47.6	setting	1
+q30a	30	E	2	47.6	flags	<none>
+q30a	30	E	2	47.6	date	16:08
+q30a	30	E	2	60.0	setting	1
+q30a	30	E	2	60.0	frame	<none>
+q30b	30	E	1	0.1	setting-before	null
+q30b	30	E	1	0.2	tuner	4
+q30b	30	E	1	0.5	setting	1
+q30b	30	E	1	0.6	frame	<none>
+q30b	30	E	1	0.6	uptime	17.37 47.45
+q30b	30	E	1	2.0	setting	1
+q30b	30	E	1	4.0	setting	null
+q30b	30	E	1	6.0	setting	null
+q30b	30	E	1	8.0	setting	null
+q30b	30	E	1	10.0	setting	null
+q30b	30	E	1	10.0	tuner	4
+q30b	30	E	1	10.0	anim	0
+q30b	30	E	1	10.0	frame	<none>
+q30b	30	E	1	15.0	setting	null
+q30b	30	E	1	20.0	setting	null
+q30b	30	E	1	30.0	setting	null
+q30b	30	E	1	40.0	frame	<none>
+q30b	30	E	1	44.0	setting	null
+q30b	30	E	1	47.6	setting	1
+q30b	30	E	1	47.6	flags	<none>
+q30b	30	E	1	52.1	date	16:06
+q30b	30	E	1	60.0	setting	1
+q30b	30	E	1	60.0	frame	<none>
+q30b	30	E	1	90.0	setting	1
+q30b	30	E	1	90.0	frame	<none>
+q30b	30	E	1	90.0	flags	<none>
+q30b	30	E	1	90.0	zone	America/Chicago
+q30b	30	E	2	0.0	uptime	15.36 45.78
+q30b	30	E	2	0.0	setting	1
+q30b	30	E	2	0.0	frame	<none>
+q30b	30	E	2	10.0	setting	1
+q30b	30	E	2	10.0	frame	<none>
+q30b	30	E	2	20.0	setting	1
+q30b	30	E	2	40.0	frame	<none>
+q30b	30	E	2	44.0	setting	1
+q30b	30	E	2	47.5	setting	1
+q30b	30	E	2	47.6	flags	<none>
+q30b	30	E	2	47.6	date	16:08
+q30b	30	E	2	60.0	setting	1
+q30b	30	E	2	60.0	frame	<none>
+q34a	34	E	1	0.1	setting-before	null
+q34a	34	E	1	0.2	tuner	4
+q34a	34	E	1	0.3	setting	1
+q34a	34	E	1	0.4	frame	type=statusBars frame=[0,0][1080,63]
+q34a	34	E	1	0.5	uptime	19.02 35.48
+q34a	34	E	1	2.0	setting	1
+q34a	34	E	1	4.0	setting	0
+q34a	34	E	1	6.0	setting	0
+q34a	34	E	1	8.0	setting	0
+q34a	34	E	1	10.0	setting	0
+q34a	34	E	1	10.0	tuner	4
+q34a	34	E	1	10.0	anim	0
+q34a	34	E	1	10.0	frame	type=statusBars frame=[0,0][1080,128]
+q34a	34	E	1	15.0	setting	0
+q34a	34	E	1	20.0	setting	0
+q34a	34	E	1	30.0	setting	0
+q34a	34	E	1	40.0	frame	type=statusBars frame=[0,0][1080,128]
+q34a	34	E	1	44.0	setting	0
+q34a	34	E	1	47.9	setting	1
+q34a	34	E	1	47.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+q34a	34	E	1	60.0	setting	1
+q34a	34	E	1	60.0	frame	type=statusBars frame=[0,0][1080,128]
+q34a	34	E	1	90.0	setting	1
+q34a	34	E	1	90.0	frame	type=statusBars frame=[0,0][1080,128]
+q34a	34	E	1	90.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+q34a	34	E	1	90.0	zone	America/Chicago
+q34a	34	E	2	0.0	uptime	13.57 32.05
+q34a	34	E	2	0.0	setting	1
+q34a	34	E	2	0.1	frame	type=statusBars frame=[0,0][1080,128]
+q34a	34	E	2	10.0	setting	1
+q34a	34	E	2	10.0	frame	type=statusBars frame=[0,0][1080,128]
+q34a	34	E	2	20.0	setting	1
+q34a	34	E	2	40.0	frame	type=statusBars frame=[0,0][1080,128]
+q34a	34	E	2	44.0	setting	1
+q34a	34	E	2	47.8	setting	1
+q34a	34	E	2	47.8	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+q34a	34	E	2	47.9	date	16:08
+q34a	34	E	2	60.0	setting	1
+q34a	34	E	2	60.0	frame	type=statusBars frame=[0,0][1080,128]
+q34b	34	E	1	0.2	setting-before	null
+q34b	34	E	1	0.2	tuner	4
+q34b	34	E	1	0.3	setting	1
+q34b	34	E	1	0.4	frame	type=statusBars frame=[0,0][1080,63]
+q34b	34	E	1	0.4	uptime	18.88 35.79
+q34b	34	E	1	2.0	setting	1
+q34b	34	E	1	4.0	setting	0
+q34b	34	E	1	6.0	setting	0
+q34b	34	E	1	8.0	setting	0
+q34b	34	E	1	10.0	setting	0
+q34b	34	E	1	10.0	tuner	4
+q34b	34	E	1	10.0	anim	0
+q34b	34	E	1	10.0	frame	type=statusBars frame=[0,0][1080,128]
+q34b	34	E	1	15.0	setting	0
+q34b	34	E	1	20.0	setting	0
+q34b	34	E	1	30.0	setting	0
+q34b	34	E	1	40.0	frame	type=statusBars frame=[0,0][1080,128]
+q34b	34	E	1	44.0	setting	0
+q34b	34	E	1	47.9	setting	1
+q34b	34	E	1	47.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+q34b	34	E	1	60.0	setting	1
+q34b	34	E	1	60.0	frame	type=statusBars frame=[0,0][1080,128]
+q34b	34	E	1	90.0	setting	1
+q34b	34	E	1	90.0	frame	type=statusBars frame=[0,0][1080,128]
+q34b	34	E	1	90.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+q34b	34	E	1	90.0	zone	America/Chicago
+q34b	34	E	2	0.0	uptime	14.12 32.82
+q34b	34	E	2	0.0	setting	1
+q34b	34	E	2	0.1	frame	type=statusBars frame=[0,0][1080,128]
+q34b	34	E	2	10.0	setting	1
+q34b	34	E	2	10.0	frame	type=statusBars frame=[0,0][1080,128]
+q34b	34	E	2	20.0	setting	1
+q34b	34	E	2	40.0	frame	type=statusBars frame=[0,0][1080,128]
+q34b	34	E	2	44.0	setting	1
+q34b	34	E	2	47.8	setting	1
+q34b	34	E	2	47.8	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+q34b	34	E	2	47.9	date	16:08
+q34b	34	E	2	60.0	setting	1
+q34b	34	E	2	60.0	frame	type=statusBars frame=[0,0][1080,128]
+q36a	36	E	1	0.1	setting-before	null
+q36a	36	E	1	0.2	tuner	4
+q36a	36	E	1	0.2	setting	1
+q36a	36	E	1	0.3	frame	type=statusBars frame=[0,0][1080,63]
+q36a	36	E	1	0.4	uptime	20.74 36.43
+q36a	36	E	1	2.0	setting	1
+q36a	36	E	1	4.0	setting	0
+q36a	36	E	1	6.0	setting	0
+q36a	36	E	1	8.0	setting	0
+q36a	36	E	1	10.0	setting	0
+q36a	36	E	1	10.0	tuner	4
+q36a	36	E	1	10.0	anim	0
+q36a	36	E	1	10.1	frame	type=statusBars frame=[0,0][1080,63]
+q36a	36	E	1	15.0	setting	0
+q36a	36	E	1	20.0	setting	0
+q36a	36	E	1	30.0	setting	0
+q36a	36	E	1	40.0	frame	type=statusBars frame=[0,0][1080,63]
+q36a	36	E	1	44.0	setting	0
+q36a	36	E	1	47.9	setting	1
+q36a	36	E	1	48.0	flags	<none>
+q36a	36	E	1	60.0	setting	1
+q36a	36	E	1	60.0	frame	type=statusBars frame=[0,0][1080,63]
+q36a	36	E	1	90.0	setting	1
+q36a	36	E	1	90.0	frame	type=statusBars frame=[0,0][1080,63]
+q36a	36	E	1	90.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+q36a	36	E	1	92.1	frame	type=statusBars frame=[0,0][1080,128]
+q36a	36	E	1	94.2	frame	type=statusBars frame=[0,0][1080,128]
+q36a	36	E	1	97.6	frame	type=statusBars frame=[0,0][1080,128]
+q36a	36	E	1	97.6	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+q36a	36	E	1	97.7	zone	America/Chicago
+q36a	36	E	2	0.0	uptime	17.02 39.61
+q36a	36	E	2	0.1	setting	1
+q36a	36	E	2	0.1	frame	<none>
+q36a	36	E	2	10.0	setting	1
+q36a	36	E	2	10.0	frame	type=statusBars frame=[0,0][1080,128]
+q36a	36	E	2	20.0	setting	1
+q36a	36	E	2	40.0	frame	type=statusBars frame=[0,0][1080,128]
+q36a	36	E	2	44.0	setting	1
+q36a	36	E	2	47.9	setting	1
+q36a	36	E	2	47.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+q36a	36	E	2	48.0	date	16:08
+q36a	36	E	2	60.0	setting	1
+q36a	36	E	2	60.0	frame	type=statusBars frame=[0,0][1080,128]
+q36b	36	E	1	0.1	setting-before	null
+q36b	36	E	1	0.1	tuner	4
+q36b	36	E	1	0.1	setting	1
+q36b	36	E	1	0.2	frame	type=statusBars frame=[0,0][1080,63]
+q36b	36	E	1	0.2	uptime	20.51 35.91
+q36b	36	E	1	2.0	setting	1
+q36b	36	E	1	4.0	setting	0
+q36b	36	E	1	6.0	setting	0
+q36b	36	E	1	8.0	setting	0
+q36b	36	E	1	10.0	setting	0
+q36b	36	E	1	10.0	tuner	4
+q36b	36	E	1	10.0	anim	0
+q36b	36	E	1	10.1	frame	type=statusBars frame=[0,0][1080,128]
+q36b	36	E	1	15.0	setting	0
+q36b	36	E	1	20.0	setting	0
+q36b	36	E	1	30.0	setting	0
+q36b	36	E	1	40.0	frame	type=statusBars frame=[0,0][1080,128]
+q36b	36	E	1	44.0	setting	0
+q36b	36	E	1	47.9	setting	1
+q36b	36	E	1	48.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+q36b	36	E	1	60.0	setting	1
+q36b	36	E	1	60.0	frame	type=statusBars frame=[0,0][1080,128]
+q36b	36	E	1	90.0	setting	1
+q36b	36	E	1	90.0	frame	type=statusBars frame=[0,0][1080,128]
+q36b	36	E	1	90.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+q36b	36	E	1	90.1	zone	America/Chicago
+q36b	36	E	2	0.0	uptime	15.68 36.19
+q36b	36	E	2	0.0	setting	1
+q36b	36	E	2	0.0	frame	<none>
+q36b	36	E	2	10.0	setting	1
+q36b	36	E	2	10.0	frame	type=statusBars frame=[0,0][1080,128]
+q36b	36	E	2	20.0	setting	1
+q36b	36	E	2	40.0	frame	type=statusBars frame=[0,0][1080,128]
+q36b	36	E	2	44.0	setting	1
+q36b	36	E	2	47.9	setting	1
+q36b	36	E	2	47.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+q36b	36	E	2	48.0	date	16:08
+q36b	36	E	2	60.0	setting	1
+q36b	36	E	2	60.0	frame	type=statusBars frame=[0,0][1080,128]
+t30a	30	T	1	0.1	uptime	17.29 47.89
+t30a	30	T	1	47.6	setting	1
+t30a	30	T	2	0.0	uptime	15.22 46.52
+t30a	30	T	2	0.0	setting	1
+t30a	30	T	2	6.4	setting	1
+t30a	30	T	2	6.4	flags	<none>
+t30a	30	T	2	11.3	setting	1
+t30a	30	T	2	11.3	flags	<none>
+t30a	30	T	2	11.4	frame	<none>
+t30a	30	T	2	20.3	setting	1
+t30a	30	T	2	20.3	flags	<none>
+t30a	30	T	2	22.9	setting	1
+t30a	30	T	2	22.9	flags	<none>
+t30a	30	T	3	0.0	uptime	14.09 44.15
+t30a	30	T	3	0.0	setting	1
+t30a	30	T	3	6.4	setting	1
+t30a	30	T	3	6.4	flags	<none>
+t30a	30	T	3	11.3	setting	1
+t30a	30	T	3	11.3	flags	<none>
+t30a	30	T	3	11.3	frame	<none>
+t30a	30	T	3	20.3	setting	1
+t30a	30	T	3	20.3	flags	<none>
+t30a	30	T	3	22.9	setting	1
+t30a	30	T	3	22.9	flags	<none>
+t34a	34	T	1	0.1	uptime	18.46 36.08
+t34a	34	T	1	47.8	setting	1
+t34a	34	T	2	0.0	uptime	13.65 31.75
+t34a	34	T	2	0.0	setting	1
+t34a	34	T	2	6.8	setting	1
+t34a	34	T	2	6.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t34a	34	T	2	11.6	setting	1
+t34a	34	T	2	11.6	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t34a	34	T	2	11.7	frame	type=statusBars frame=[0,0][1080,128]
+t34a	34	T	2	20.6	setting	1
+t34a	34	T	2	20.6	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t34a	34	T	2	23.4	setting	1
+t34a	34	T	2	23.4	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t34a	34	T	3	0.0	uptime	14.09 32.31
+t34a	34	T	3	0.0	setting	1
+t34a	34	T	3	6.7	setting	1
+t34a	34	T	3	6.7	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t34a	34	T	3	11.6	setting	1
+t34a	34	T	3	11.7	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t34a	34	T	3	11.7	frame	type=statusBars frame=[0,0][1080,128]
+t34a	34	T	3	20.6	setting	1
+t34a	34	T	3	20.7	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t34a	34	T	3	23.5	setting	1
+t34a	34	T	3	23.5	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t34b	34	T	1	0.0	uptime	18.48 36.38
+t34b	34	T	1	47.9	setting	1
+t34b	34	T	2	0.0	uptime	13.28 30.95
+t34b	34	T	2	0.0	setting	1
+t34b	34	T	2	6.8	setting	1
+t34b	34	T	2	6.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t34b	34	T	2	11.6	setting	1
+t34b	34	T	2	11.6	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t34b	34	T	2	11.7	frame	type=statusBars frame=[0,0][1080,128]
+t34b	34	T	2	20.6	setting	1
+t34b	34	T	2	20.6	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t34b	34	T	2	23.4	setting	1
+t34b	34	T	2	23.4	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t34b	34	T	3	0.0	uptime	13.83 32.57
+t34b	34	T	3	0.0	setting	1
+t34b	34	T	3	6.9	setting	1
+t34b	34	T	3	6.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t34b	34	T	3	11.7	setting	1
+t34b	34	T	3	11.7	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t34b	34	T	3	11.7	frame	type=statusBars frame=[0,0][1080,128]
+t34b	34	T	3	20.6	setting	1
+t34b	34	T	3	20.6	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t34b	34	T	3	23.5	setting	1
+t34b	34	T	3	23.5	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t36a	36	T	1	0.1	uptime	20.41 37.13
+t36a	36	T	1	47.9	setting	1
+t36a	36	T	2	0.0	uptime	15.50 34.73
+t36a	36	T	2	0.0	setting	1
+t36a	36	T	2	7.1	setting	1
+t36a	36	T	2	7.1	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t36a	36	T	2	11.9	setting	1
+t36a	36	T	2	12.0	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t36a	36	T	2	12.0	frame	type=statusBars frame=[0,0][1080,128]
+t36a	36	T	2	20.6	setting	1
+t36a	36	T	2	20.6	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t36a	36	T	2	23.4	setting	1
+t36a	36	T	2	23.4	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t36a	36	T	3	0.0	uptime	15.97 36.45
+t36a	36	T	3	0.0	setting	1
+t36a	36	T	3	6.8	setting	1
+t36a	36	T	3	6.9	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t36a	36	T	3	11.6	setting	1
+t36a	36	T	3	11.7	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t36a	36	T	3	11.7	frame	type=statusBars frame=[0,0][1080,128]
+t36a	36	T	3	20.6	setting	1
+t36a	36	T	3	20.7	flags	      isInDemoMode=true|      isDemoModeAllowed=true
+t36a	36	T	3	23.5	setting	1
+t36a	36	T	3	23.5	flags	      isInDemoMode=true|      isDemoModeAllowed=true

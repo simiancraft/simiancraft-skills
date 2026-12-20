@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "3d155409c8513fe2682343bf98aaa848b63756fe",
+  "capture_method": "One row per timed read in the status bar runs (AVD, API, role, boot, seconds since sys.boot_completed read 1, key, value), written by the capture scripts as the commands ran",
+  "content_hash": "sha256:5a6e86fb7c6961ddd26df1d9cd20af3c5de13c87b16ad780749aad7f7ad68b29"
+}

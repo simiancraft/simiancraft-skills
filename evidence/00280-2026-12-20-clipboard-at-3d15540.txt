@@ -1,0 +1,316 @@
+# Captured against 3d155409c8513fe2682343bf98aaa848b63756fe (skills/android-emulator-harness/references/device-state.md), 2026-12-20.
+# Host: Linux x86_64 with KVM, zone America/Chicago (UTC-6). Android emulator 37.3.10.0 (build 16970787),
+# platform-tools 37.0.3, system images google_apis API 30 (x86), API 34 (x86_64), and API 36 (x86_64), device pixel_6.
+# Every AVD was created for its run in a private AVD home, booted with
+#   -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on
+# and deleted afterwards. <scratch> stands for the scratch directory the run wrote to.
+# $ADB, $EMU, $AVDMGR, and $MAESTRO are the variables from references/prerequisites.md.
+#
+# Clipboard section of device-state.md, walked on one new AVD per image (s30, s34, and s36).
+# The Maestro step of the API 34 walk failed in this capture with
+#   Device emulator-5582 was requested, but it is not connected.
+# while nine emulators were attached to the host's adb server. The whole walk was run again on a second new
+# API 34 AVD (s34b, emulator-5554); that run is the last block of this file, and its Maestro step completed.
+
+################################################################
+## AVD s30, API 30 (system-images;android-30;google_apis;x86), emulator-5580
+$ echo no | $AVDMGR create avd -n s30 -k "system-images;android-30;google_apis;x86" -d pixel_6 --force
+Auto-selecting single ABI x86
+$ nohup $EMU -avd s30 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port 5580 > emulator.log 2>&1 &
+# booted; sys.boot_completed=1; the three animation scales set to 0 as lifecycle.md does
+
+## Clipboard: API 30, emulator-5580, google/sdk_gphone_x86/generic_x86_arm:11/RSR1.240422.006/12134477:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5580' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window
+# 'field' below is: $ADB shell uiautomator dump /sdcard/ui.xml, then every android.widget.EditText node's text, focus, and bounds printed from that file
+
+# 1. No host command for the clipboard
+$ $ADB shell cmd clipboard help
+No shell command implementation.
+$ $ADB shell dumpsys clipboard | wc -c
+0
+$ $ADB emu help | grep -i -c clip
+0
+[exit status 1]
+$ $EMU -help | grep -i -c clip
+0
+[exit status 1]
+$ $EMU -help-all | grep -i -c clip
+0
+[exit status 1]
+
+# 2. What this image's input command offers
+$ $ADB shell input 2>&1 | grep -i -E "keycombination|keyevent|text <|swipe"
+      text <string> (Default: touchscreen)
+      keyevent [--longpress] <key code number or name> ... (Default: keyboard)
+      swipe <x1> <y1> <x2> <y2> [duration(ms)] (Default: touchscreen)
+
+# 3. A focused platform text field: the Settings search screen
+$ $ADB shell am start -a android.settings.APP_SEARCH_SETTINGS
+Starting: Intent { act=android.settings.APP_SEARCH_SETTINGS }
+$ $ADB shell dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity"
+    mResumedActivity: ActivityRecord{94a3476 u0 com.android.settings.intelligence/.search.SearchActivity t10}
+$ field
+EditText text="Search…" focused=true bounds=[189,99][933,194]
+$ $ADB shell input text 'seed-text'
+$ field
+EditText text="seed-text" focused=true bounds=[189,99][828,194]
+
+# 4. No keycombination on this image: long press on the text to select a word, copy, move to the end, paste
+$ $ADB shell input keycombination CTRL_LEFT A
+Usage: input [<source>] [-d DISPLAY_ID] <command> [<arg>...]
+
+The sources are: 
+      dpad
+      keyboard
+      mouse
+      touchpad
+      gamepad
+      touchnavigation
+      joystick
+      touchscreen
+      stylus
+      trackball
+
+-d: specify the display ID.
+      (Default: -1 for key event, 0 for motion event if not specified.)
+The commands and default sources are:
+      text <string> (Default: touchscreen)
+      keyevent [--longpress] <key code number or name> ... (Default: keyboard)
+      tap <x> <y> (Default: touchscreen)
+      swipe <x1> <y1> <x2> <y2> [duration(ms)] (Default: touchscreen)
+      draganddrop <x1> <y1> <x2> <y2> [duration(ms)] (Default: touchscreen)
+      press (Default: trackball)
+      roll <dx> <dy> (Default: trackball)
+      motionevent <DOWN|UP|MOVE> <x> <y> (Default: touchscreen)
+
+Error: Error: Unknown command: keycombination
+# long-press point 249,146: 60 px right of the field's left edge, at its vertical middle
+$ $ADB shell input swipe 249 146 249 146 900
+$ $ADB shell input keyevent KEYCODE_COPY
+$ $ADB shell input keyevent KEYCODE_MOVE_END
+$ $ADB shell input keyevent KEYCODE_PASTE
+$ field
+EditText text="seed-textseed-text" focused=true bounds=[189,99][828,194]
+$ $ADB shell input keyevent KEYCODE_HOME
+
+################################################################
+## AVD s34, API 34 (system-images;android-34;google_apis;x86_64), emulator-5582
+$ echo no | $AVDMGR create avd -n s34 -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
+Auto-selecting single ABI x86_64
+$ nohup $EMU -avd s34 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port 5582 > emulator.log 2>&1 &
+# booted; sys.boot_completed=1; the three animation scales set to 0 as lifecycle.md does
+
+## Clipboard: API 34, emulator-5582, google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5582' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window
+# 'field' below is: $ADB shell uiautomator dump /sdcard/ui.xml, then every android.widget.EditText node's text, focus, and bounds printed from that file
+
+# 1. No host command for the clipboard
+$ $ADB shell cmd clipboard help
+No shell command implementation.
+$ $ADB shell dumpsys clipboard | wc -c
+0
+$ $ADB emu help | grep -i -c clip
+0
+[exit status 1]
+$ $EMU -help | grep -i -c clip
+0
+[exit status 1]
+$ $EMU -help-all | grep -i -c clip
+0
+[exit status 1]
+
+# 2. What this image's input command offers
+$ $ADB shell input 2>&1 | grep -i -E "keycombination|keyevent|text <|swipe"
+      text <string> (Default: touchscreen)
+      keyevent [--longpress|--doubletap] <key code number or name> ... (Default: keyboard)
+      swipe <x1> <y1> <x2> <y2> [duration(ms)] (Default: touchscreen)
+      keycombination [-t duration(ms)] <key code 1> <key code 2> ... (Default: keyboard, the key order is important here.)
+
+# 3. A focused platform text field: the Settings search screen
+$ $ADB shell am start -a android.settings.APP_SEARCH_SETTINGS
+Starting: Intent { act=android.settings.APP_SEARCH_SETTINGS }
+$ $ADB shell dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity"
+    topResumedActivity=ActivityRecord{696cc02 u0 com.google.android.settings.intelligence/.modules.search.SearchActivity t9}
+$ field
+EditText text="Search settings" focused=true bounds=[126,149][1080,275]
+$ $ADB shell input text 'seed-text'
+$ field
+EditText text="seed-text" focused=true bounds=[126,149][933,275]
+
+# 4. Select all, copy, delete, paste
+$ $ADB shell input keycombination CTRL_LEFT A
+$ $ADB shell input keyevent KEYCODE_COPY
+$ $ADB shell input keyevent KEYCODE_DEL
+$ field
+EditText text="Search settings" focused=true bounds=[126,149][1080,275]
+$ $ADB shell input keyevent KEYCODE_PASTE
+$ field
+EditText text="seed-text" focused=true bounds=[126,149][933,275]
+
+# 5. Is the clip app state? Force-stop the app that copied (com.google.android.settings.intelligence), reopen the field, paste
+$ $ADB shell am force-stop com.google.android.settings.intelligence
+$ $ADB shell am start -a android.settings.APP_SEARCH_SETTINGS
+Starting: Intent { act=android.settings.APP_SEARCH_SETTINGS }
+$ field
+EditText text="Search settings" focused=true bounds=[126,149][1080,275]
+$ $ADB shell input keyevent KEYCODE_PASTE
+$ field
+EditText text="seed-text" focused=true bounds=[126,149][933,275]
+
+# 6. Maestro's clipboard commands against the same field, then a device paste
+$ $ADB shell input keycombination CTRL_LEFT A
+$ $ADB shell input keyevent KEYCODE_DEL
+$ field
+EditText text="Search settings" focused=true bounds=[126,149][1080,275]
+$ cat <scratch>/out/maestro-clipboard-flow.yaml
+appId: com.google.android.settings.intelligence
+---
+- setClipboard: "from-maestro"
+- pasteText
+$ $MAESTRO --version
+2.14.0
+$ $MAESTRO --device emulator-5582 test maestro-clipboard-flow.yaml
+Device emulator-5582 was requested, but it is not connected.
+$ field
+EditText text="Search settings" focused=true bounds=[126,149][1080,275]
+$ $ADB shell input keyevent KEYCODE_PASTE
+$ field
+EditText text="seed-text" focused=true bounds=[126,149][933,275]
+$ $ADB shell input keyevent KEYCODE_HOME
+
+################################################################
+## AVD s36, API 36 (system-images;android-36;google_apis;x86_64), emulator-5584
+$ echo no | $AVDMGR create avd -n s36 -k "system-images;android-36;google_apis;x86_64" -d pixel_6 --force
+Auto-selecting single ABI x86_64
+$ nohup $EMU -avd s36 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port 5584 > emulator.log 2>&1 &
+# booted; sys.boot_completed=1; the three animation scales set to 0 as lifecycle.md does
+
+## Clipboard: API 36, emulator-5584, google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5584' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window
+# 'field' below is: $ADB shell uiautomator dump /sdcard/ui.xml, then every android.widget.EditText node's text, focus, and bounds printed from that file
+
+# 1. No host command for the clipboard
+$ $ADB shell cmd clipboard help
+No shell command implementation.
+$ $ADB shell dumpsys clipboard | wc -c
+0
+$ $ADB emu help | grep -i -c clip
+0
+[exit status 1]
+$ $EMU -help | grep -i -c clip
+0
+[exit status 1]
+$ $EMU -help-all | grep -i -c clip
+0
+[exit status 1]
+
+# 2. What this image's input command offers
+$ $ADB shell input 2>&1 | grep -i -E "keycombination|keyevent|text <|swipe"
+      text <string> (Default: keyboard)
+      keyevent [--longpress|--duration <duration to hold key down in ms>] [--doubletap] [--async] [--delay <duration between keycodes in ms>] <key code number or name> ... (Default: keyboard)
+      swipe <x1> <y1> <x2> <y2> [duration(ms)] (Default: touchscreen)
+      keycombination [-t duration(ms)] <key code 1> <key code 2> ... (Default: keyboard, the key order is important here.)
+
+# 3. A focused platform text field: the Settings search screen
+$ $ADB shell am start -a android.settings.APP_SEARCH_SETTINGS
+Starting: Intent { act=android.settings.APP_SEARCH_SETTINGS }
+$ $ADB shell dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity"
+    topResumedActivity=ActivityRecord{80164852 u0 com.google.android.settings.intelligence/.modules.search.SearchActivity t10}
+$ field
+EditText text="Search settings" focused=true bounds=[126,128][1080,317]
+$ $ADB shell input text 'seed-text'
+$ field
+EditText text="seed-text" focused=true bounds=[126,128][933,317]
+
+# 4. Select all, copy, delete, paste
+$ $ADB shell input keycombination CTRL_LEFT A
+$ $ADB shell input keyevent KEYCODE_COPY
+$ $ADB shell input keyevent KEYCODE_DEL
+$ field
+EditText text="Search settings" focused=true bounds=[126,128][1080,317]
+$ $ADB shell input keyevent KEYCODE_PASTE
+$ field
+EditText text="seed-text" focused=true bounds=[126,128][933,317]
+$ $ADB shell input keyevent KEYCODE_HOME
+
+################################################################
+## Clipboard: API 34, emulator-5554, google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys
+# '$ADB' below is 'adb -s emulator-5554' from platform-tools 37.0.3; emulator 37.3.10 booted with -no-window
+# 'field' below is: $ADB shell uiautomator dump /sdcard/ui.xml, then every android.widget.EditText node's text, focus, and bounds printed from that file
+
+# 1. No host command for the clipboard
+$ $ADB shell cmd clipboard help
+No shell command implementation.
+$ $ADB shell dumpsys clipboard | wc -c
+0
+$ $ADB emu help | grep -i -c clip
+0
+[exit status 1]
+$ $EMU -help | grep -i -c clip
+0
+[exit status 1]
+$ $EMU -help-all | grep -i -c clip
+0
+[exit status 1]
+
+# 2. What this image's input command offers
+$ $ADB shell input 2>&1 | grep -i -E "keycombination|keyevent|text <|swipe"
+      text <string> (Default: touchscreen)
+      keyevent [--longpress|--doubletap] <key code number or name> ... (Default: keyboard)
+      swipe <x1> <y1> <x2> <y2> [duration(ms)] (Default: touchscreen)
+      keycombination [-t duration(ms)] <key code 1> <key code 2> ... (Default: keyboard, the key order is important here.)
+
+# 3. A focused platform text field: the Settings search screen
+$ $ADB shell am start -a android.settings.APP_SEARCH_SETTINGS
+Starting: Intent { act=android.settings.APP_SEARCH_SETTINGS }
+$ $ADB shell dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity"
+    topResumedActivity=ActivityRecord{adc31af u0 com.google.android.settings.intelligence/.modules.search.SearchActivity t8}
+$ field
+EditText text="Search settings" focused=true bounds=[126,149][1080,275]
+$ $ADB shell input text 'seed-text'
+$ field
+EditText text="seed-text" focused=true bounds=[126,149][933,275]
+
+# 4. Select all, copy, delete, paste
+$ $ADB shell input keycombination CTRL_LEFT A
+$ $ADB shell input keyevent KEYCODE_COPY
+$ $ADB shell input keyevent KEYCODE_DEL
+$ field
+EditText text="Search settings" focused=true bounds=[126,149][1080,275]
+$ $ADB shell input keyevent KEYCODE_PASTE
+$ field
+EditText text="seed-text" focused=true bounds=[126,149][933,275]
+
+# 5. Is the clip app state? Force-stop the app that copied (com.google.android.settings.intelligence), reopen the field, paste
+$ $ADB shell am force-stop com.google.android.settings.intelligence
+$ $ADB shell am start -a android.settings.APP_SEARCH_SETTINGS
+Starting: Intent { act=android.settings.APP_SEARCH_SETTINGS }
+$ field
+EditText text="Search settings" focused=true bounds=[126,149][1080,275]
+$ $ADB shell input keyevent KEYCODE_PASTE
+$ field
+EditText text="seed-text" focused=true bounds=[126,149][933,275]
+
+# 6. Maestro's clipboard commands against the same field, then a device paste
+$ $ADB shell input keycombination CTRL_LEFT A
+$ $ADB shell input keyevent KEYCODE_DEL
+$ field
+EditText text="Search settings" focused=true bounds=[126,149][1080,275]
+$ cat <scratch>/out/maestro-clipboard-flow.yaml
+appId: com.google.android.settings.intelligence
+---
+- setClipboard: "from-maestro"
+- pasteText
+$ $MAESTRO --version
+2.14.0
+$ $MAESTRO --device emulator-5554 test maestro-clipboard-flow.yaml
+Running on emulator-5554
+ > Flow maestro-clipboard-flow
+Set Maestro clipboard to from-maestro... COMPLETED
+Paste text... COMPLETED
+$ field
+EditText text="from-maestro" focused=true bounds=[126,149][933,275]
+$ $ADB shell input keyevent KEYCODE_PASTE
+$ field
+EditText text="from-maestroseed-text" focused=true bounds=[126,149][933,275]
+$ $ADB shell input keyevent KEYCODE_HOME

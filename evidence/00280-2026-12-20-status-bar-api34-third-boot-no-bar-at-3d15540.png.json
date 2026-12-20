@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "visual"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "3d155409c8513fe2682343bf98aaa848b63756fe",
+  "capture_method": "adb exec-out screencap -p of the whole screen, scaled to a quarter (ImageMagick), palette-reduced with pngquant; the one API 34 boot that drew no status bar",
+  "content_hash": "sha256:2abd50f0b106949794df1eda41974282b158721f55c59d37433b69f796a441eb"
+}
