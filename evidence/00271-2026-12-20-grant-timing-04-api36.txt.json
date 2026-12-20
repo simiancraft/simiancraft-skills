@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "cli",
+    "emulator"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/apk.md",
+    "skills/android-emulator-harness/references/prerequisites.md"
+  ],
+  "capture_commit": "529b295ce4eef55db27d3b979257b870c0fdee86",
+  "capture_method": "bash 00271-2026-12-20-grant-timing-04.sh 529b295ce4eef55db27d3b979257b870c0fdee86 emulator-5572 <apk-dir> (TRIALS=10); system-images;android-36;google_apis;x86_64",
+  "content_hash": "sha256:4c02dd5d40de445d561075d642056f110832791912b374e1358050fddb089f63"
+}

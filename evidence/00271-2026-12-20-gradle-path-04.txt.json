@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "cli",
+    "emulator"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/apk.md",
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/prerequisites.md"
+  ],
+  "capture_commit": "529b295ce4eef55db27d3b979257b870c0fdee86",
+  "capture_method": "EXTRA_SERIALS=\"emulator-5572 emulator-5574\" bash 00271-2026-12-20-gradle-path-03.sh 529b295ce4eef55db27d3b979257b870c0fdee86 <sample-project> emulator-5570 <apk-out-dir>, the stored third version of the script run unchanged, with GRADLE_USER_HOME set to an empty directory; API 34, then API 36 and API 30",
+  "content_hash": "sha256:97e23c4c044b1b3aea25f60691b92626d9391020ac424f47f8c7fd85027758df"
+}

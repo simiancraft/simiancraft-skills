@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/apk.md",
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/prerequisites.md"
+  ],
+  "capture_commit": "529b295ce4eef55db27d3b979257b870c0fdee86",
+  "capture_method": "script; fourth version of 00271-2026-12-20-text-map.py",
+  "content_hash": "sha256:c6c4390f59cb7f48f9243c731383208dc2d5f7baac4b847be46f8a4149ef2e65"
+}
