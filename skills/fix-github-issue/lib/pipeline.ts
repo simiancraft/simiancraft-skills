@@ -21,7 +21,7 @@ import {
   trackerIo,
 } from '../../carve-github-issue/lib/claims.ts';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
-import { type ProveBrief, runProve } from '../../prove-github-issue/lib/prove.ts';
+import { movedFromBase, type ProveBrief, runProve } from '../../prove-github-issue/lib/prove.ts';
 import {
   children,
   freshScratch,
@@ -145,6 +145,8 @@ export type Verdict =
   | 'out-of-band'
   | 'fixed'
   | 'answered'
+  /** A proof-only issue's verification, shown with receipts: no change, no pull request, a confirmed close. */
+  | 'proved'
   | 'failed';
 
 export type WorkerResult = {
@@ -153,7 +155,7 @@ export type WorkerResult = {
   verdict: Verdict | 'not-run';
   points?: number;
   reason: string;
-  /** For already-fixed and obsolete: the comment to post before closing, receipt included. */
+  /** For already-fixed, obsolete, and proved: the comment to post before closing, receipt included. */
   closeComment?: string;
   /** For answered: the spike's answers with their evidence, Markdown. */
   answer?: string;
@@ -327,6 +329,12 @@ async function runWorker(
           : note,
       );
       recordTurn();
+      // A first attempt may answer proof-only, which is believed only on the commit the lane held
+      // before the turn, so that commit is pinned here. A retry resets the lane to the base as the
+      // remote then holds it, which is the pin from there on; a reset that failed leaves the lane
+      // somewhere else, and the pin then refuses it.
+      const first = code.kind === 'first' && !ctx.dryRun;
+      let base = first ? sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd) : '';
       // Only a first attempt may be reset on a retry: every other kind holds a branch someone already read.
       const c = await runCode(
         ctx,
@@ -334,11 +342,23 @@ async function runWorker(
         cwd,
         maxPoints,
         code,
-        code.kind === 'first' ? () => resetLane(ctx, issue.number, cwd) : undefined,
+        code.kind === 'first'
+          ? () => {
+              resetLane(ctx, issue.number, cwd);
+              if (first)
+                base = sh(
+                  ctx,
+                  ['git', 'rev-parse', `${ctx.project.remote}/${ctx.project.baseBranch}`],
+                  cwd,
+                );
+            }
+          : undefined,
       );
       holdLease(ctx, issue.number, 'settle the coder');
       if (c.verdict === 'not-run')
         return { issue: issue.number, verdict: 'not-run', reason: c.reason };
+      if (c.verdict === 'proof-only')
+        return proveWithoutChange(ctx, issue, cwd, c.handoff ?? '', base);
       if (c.verdict !== 'coded') {
         // The escapes are the same words either seat may say, with the pull request a revision holds.
         return {
@@ -480,6 +500,57 @@ async function runWorker(
     code = { kind: 'unproved', branch: coded.branch, text: p.brief ?? '' };
     proof = null;
   }
+}
+
+/**
+ * The Work phase of a proof-only issue: one whose whole scope is verifying what the base already
+ * holds, so the coder had nothing to change and said so. The mark is believed only on a lane that
+ * is still what the coder was handed: detached at `base`, the commit pinned before its turn, with
+ * no tracked file changed. The prover then runs the verification in that lane, with no branch, no
+ * seam, and no pull request, and its proof is the answer. `proved` is then a close another maker's
+ * model confirms, like every worker's close. A verification that ran and failed has no coder to go
+ * back to, so a person holds it.
+ */
+async function proveWithoutChange(
+  ctx: Context,
+  issue: Issue,
+  cwd: string,
+  handoff: string,
+  base: string,
+): Promise<WorkerResult> {
+  // A coder that changed its lane and then said nothing needs changing contradicts itself, and the
+  // prover is not started on the result: it would verify, and the close would record, another tree.
+  const moved = ctx.dryRun ? null : movedFromBase(ctx, cwd, base);
+  if (moved)
+    return {
+      issue: issue.number,
+      verdict: 'failed',
+      reason: `the coder answered proof-only, which says nothing was changed, but its lane is no longer the base it was handed: ${moved}`,
+    };
+  move(ctx, issue, 'D2', 'proof-only: nothing to code; proving on a fresh seat');
+  const p = await runProve(
+    ctx,
+    issue,
+    cwd,
+    { branch: '', gated: '' },
+    { kind: 'proof-only', text: handoff, base },
+  );
+  holdLease(ctx, issue.number, 'settle the prover');
+  if (p.verdict === 'not-run') return { issue: issue.number, verdict: 'not-run', reason: p.reason };
+  if (p.verdict === 'proved')
+    return {
+      issue: issue.number,
+      verdict: 'proved',
+      reason: p.reason,
+      closeComment: p.closeComment,
+    };
+  if (p.verdict === 'unprovable')
+    return {
+      issue: issue.number,
+      verdict: 'needs-human',
+      reason: `The verification this proof-only issue asks for ran and did not show what the issue says: ${p.brief}`,
+    };
+  return { issue: issue.number, verdict: p.verdict, reason: p.reason };
 }
 
 /** The branch a lane holds; a detached lane has none to name, which no seat may then continue. */
@@ -639,7 +710,7 @@ async function seamCatchUp(
   return 'conflict';
 }
 
-/** Another maker's model on a worker's close: the appraiser's confirmer for a close, its own prompt for a spike's answer. */
+/** Another maker's model on a worker's close: the appraiser's confirmer for a close, its own prompt for a spike's answer or a proof-only issue's proof. */
 export async function confirmWorkerClose(
   ctx: Context,
   issue: Issue,
@@ -648,7 +719,7 @@ export async function confirmWorkerClose(
 ): Promise<{ agree: boolean; reason: string } | null> {
   const confirmer = ctx.seats.confirmer ?? pipelineSeat(ctx, 'reviewer');
   move(ctx, issue, 'A3', `another maker's model re-checks the worker's ${result.verdict}`);
-  if (result.verdict !== 'answered') {
+  if (result.verdict !== 'answered' && result.verdict !== 'proved') {
     return confirmClose(
       ctx,
       issue,
@@ -662,12 +733,11 @@ export async function confirmWorkerClose(
     );
   }
   const cwd = freshScratch(ctx, `confirm-${issue.number}`);
-  const prompt = renderPrompt(ctx, 'confirm-answer.md', {
-    ISSUE: String(issue.number),
-    TITLE: issue.title,
-    WORKER_REASON: result.reason,
-    ANSWER: result.answer ?? '',
-  });
+  const about = { ISSUE: String(issue.number), TITLE: issue.title, WORKER_REASON: result.reason };
+  const prompt =
+    result.verdict === 'proved'
+      ? renderPrompt(ctx, 'confirm-proof.md', { ...about, PROOF: result.closeComment ?? '' })
+      : renderPrompt(ctx, 'confirm-answer.md', { ...about, ANSWER: result.answer ?? '' });
   const run = await runAgent(ctx, 'confirmer', issue.number, cwd, confirmer, prompt);
   holdLease(ctx, issue.number, 'settle the confirmer');
   if (run.exitCode !== 0) return null;
@@ -2032,7 +2102,9 @@ async function settleTerminalVerdict(
 
   switch (result.verdict) {
     case 'already-fixed':
-    case 'obsolete': {
+    case 'obsolete':
+    // A proof-only issue's proof closes it the way a receipt does: confirmed, gated, then closed.
+    case 'proved': {
       const confirmation = await confirmWorkerClose(ctx, issue, result, say);
       if (!confirmation)
         return { outcome: 'failed', reason: 'no usable confirmation of the close' };
