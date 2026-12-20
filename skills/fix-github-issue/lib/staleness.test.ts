@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'bun:test';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { afterEach, describe, expect, it } from 'bun:test';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Context } from './context.ts';
@@ -11,9 +11,20 @@ function git(cwd: string, ...args: string[]): string {
   return run.stdout.toString().trim();
 }
 
+/** Every temporary directory a test made, removed once it finishes. */
+const made: string[] = [];
+const scratch = (prefix: string) => {
+  const dir = mkdtempSync(join(tmpdir(), prefix));
+  made.push(dir);
+  return dir;
+};
+afterEach(() => {
+  for (const dir of made.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
 /** A bare remote, a lane with a branch that edits `src/feature.ts` (which imports `src/shared.ts`), and a clone that lands upstream. */
 function repository() {
-  const root = mkdtempSync(join(tmpdir(), 'staleness-'));
+  const root = scratch('staleness-');
   const remote = join(root, 'remote.git');
   const lane = join(root, 'lane');
   const other = join(root, 'other');
@@ -103,6 +114,116 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
     landUpstream(other, 'bun.lock', 'lock 2\n');
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['bun.lock']);
   });
+
+  it('says no when only release artifacts moved and the change does not import them', () => {
+    const { ctx, lane, other } = repository();
+    (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = ['changelog/'];
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    mkdirSync(join(other, 'changelog'), { recursive: true });
+    landUpstream(other, 'changelog/1.0.1.md', '# 1.0.1\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+  });
+
+  it('says yes when a release artifact the change imports moved: the proof exercised its old contents', () => {
+    const { ctx, lane, other } = repository();
+    landUpstream(other, 'src/version.ts', "export const version = '1.0.0';\n");
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    writeFileSync(join(lane, 'src/feature.ts'), "import { version } from './version';\nexport const feature = version;\n");
+    git(lane, 'commit', '-q', '-am', 'read the version');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    landUpstream(other, 'src/version.ts', "export const version = '1.0.1';\n");
+    (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = ['src/version.ts'];
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/version.ts']);
+  });
+
+  it('says yes when the base renames away a module the change imports: the old path is what it reached', () => {
+    const { ctx, lane, other } = repository();
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    git(other, 'mv', 'src/shared.ts', 'src/common.ts');
+    git(other, 'commit', '-q', '-m', 'rename shared');
+    git(other, 'push', '-q', 'origin', 'development');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/shared.ts']);
+  });
+
+  it('says yes, once the base is merged in, when the merged tree resolves an unedited import to a file the base added', () => {
+    const { ctx, lane, other } = repository();
+    mkdirSync(join(other, 'src/config'), { recursive: true });
+    landUpstream(other, 'src/config/index.ts', 'export const config = 1;\n');
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    writeFileSync(join(lane, 'src/feature.ts'), "import { config } from './config';\nexport const feature = config;\n");
+    git(lane, 'commit', '-q', '-am', 'read the config');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    landUpstream(other, 'src/config.ts', 'export const config = 2;\n');
+    // Before the merge the import still reaches src/config/index.ts, and no closure of that tree holds the new file.
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/config.ts']);
+  });
+
+  it('says yes when a module the change imports has a name outside ASCII, which git quotes by default', () => {
+    const { ctx, lane, other } = repository();
+    landUpstream(other, 'src/café.ts', 'export const cafe = 1;\n');
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    writeFileSync(join(lane, 'src/feature.ts'), "import { cafe } from './café';\nexport const feature = cafe;\n");
+    git(lane, 'commit', '-q', '-am', 'read the cafe');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    landUpstream(other, 'src/café.ts', 'export const cafe = 2;\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/café.ts']);
+  });
+
+  it('says yes when a module the change imports has a name that begins with a space and is listed first', () => {
+    const { ctx, lane, other } = repository();
+    landUpstream(other, ' shared.ts', 'export const spaced = 1;\n');
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    writeFileSync(join(lane, 'src/feature.ts'), "import { spaced } from '../ shared';\nexport const feature = spaced;\n");
+    git(lane, 'commit', '-q', '-am', 'read the spaced module');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    landUpstream(other, ' shared.ts', 'export const spaced = 2;\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([' shared.ts']);
+  });
+
+  it('judges a manifest by its parsed fields: a version bump alone is noise, a field changed on its line is not', () => {
+    const { ctx, lane, other } = repository();
+    (ctx.project as { alwaysInvalidates: string[] }).alwaysInvalidates = ['bun.lock', 'package.json'];
+    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.0", "type": "commonjs" }\n');
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.1", "type": "commonjs" }\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.2", "type": "module" }\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['package.json']);
+  });
+
+  it('judges a manifest that loses its version, or takes one that is not a version, as changed', () => {
+    const { ctx, lane, other } = repository();
+    (ctx.project as { alwaysInvalidates: string[] }).alwaysInvalidates = ['bun.lock', 'package.json'];
+    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.0", "type": "commonjs" }\n');
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    landUpstream(other, 'package.json', '{ "name": "x", "type": "commonjs" }\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['package.json']);
+    landUpstream(other, 'package.json', '{ "name": "x", "version": 2, "type": "commonjs" }\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['package.json']);
+  });
+
+  it('reads a numeric pre-release identifier with a leading zero as not a version, and build metadata as part of one', () => {
+    const { ctx, lane, other } = repository();
+    (ctx.project as { alwaysInvalidates: string[] }).alwaysInvalidates = ['bun.lock', 'package.json'];
+    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.0", "type": "commonjs" }\n');
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.1-rc.1+rc.01", "type": "commonjs" }\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.1-rc.01", "type": "commonjs" }\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['package.json']);
+  });
 });
 
 describe('behindBeyondNoise: what a landing must catch up on', () => {
@@ -161,12 +282,44 @@ describe('behindBeyondNoise: what a landing must catch up on', () => {
     (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = ['src/version.ts'];
     expect(behindBeyondNoise(ctx, lane, fetchBase(ctx, lane))).toEqual(['src/version.ts']);
   });
+
+  it('keeps a module the work imports that the base renamed into a release artifact path: its old path is what the work reached', () => {
+    const { ctx, lane, other } = repository();
+    mkdirSync(join(other, 'changelog'), { recursive: true });
+    git(other, 'mv', 'src/shared.ts', 'changelog/shared.ts');
+    git(other, 'commit', '-q', '-m', 'move shared');
+    git(other, 'push', '-q', 'origin', 'development');
+    expect(behindBeyondNoise(withArtifacts(ctx), lane, fetchBase(ctx, lane))).toEqual(['src/shared.ts']);
+  });
+
+  it('keeps a release artifact the base added that an import of the work would resolve to after the merge', () => {
+    const { ctx, lane, other } = repository();
+    mkdirSync(join(other, 'src/config'), { recursive: true });
+    landUpstream(other, 'src/config/index.ts', 'export const config = 1;\n');
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    writeFileSync(join(lane, 'src/feature.ts'), "import { config } from './config';\nexport const feature = config;\n");
+    git(lane, 'commit', '-q', '-am', 'read the config');
+    landUpstream(other, 'src/config.ts', 'export const config = 2;\n');
+    (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = ['src/config.ts'];
+    // Before the merge './config' reaches src/config/index.ts; after it, the new src/config.ts comes first.
+    expect(behindBeyondNoise(ctx, lane, fetchBase(ctx, lane))).toEqual(['src/config.ts']);
+  });
+
+  it('drops a release artifact the base added that no import of the work would resolve to', () => {
+    const { ctx, lane, other } = repository();
+    mkdirSync(join(other, 'src/shared'), { recursive: true });
+    landUpstream(other, 'src/shared/index.ts', 'export const shared = 2;\n');
+    (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = ['src/shared/'];
+    // './shared' reaches src/shared.ts, which the resolver tries before src/shared/index.ts.
+    expect(behindBeyondNoise(ctx, lane, fetchBase(ctx, lane))).toEqual([]);
+  });
 });
 
 describe('importClosure: TypeScript import specifiers', () => {
   /** A tree whose source imports its siblings the NodeNext way, by the extension tsc emits. */
   function nodeNextTree() {
-    const root = mkdtempSync(join(tmpdir(), 'closure-'));
+    const root = scratch('closure-');
     mkdirSync(join(root, 'src/palettes'), { recursive: true });
     writeFileSync(join(root, 'src/index.ts'), "export { web } from './palettes/web.js';\nexport { Swatch } from './swatch.jsx';\n");
     writeFileSync(join(root, 'src/palettes/web.ts'), "import { normalize } from './normalize.js';\nexport const web = normalize;\n");
