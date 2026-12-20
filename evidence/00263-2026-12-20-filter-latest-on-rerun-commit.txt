@@ -1,0 +1,15 @@
+# What the check-runs listing answers under filter=all and filter=latest, on a commit with re-run jobs
+# read-only; public repository pytorch/pytorch, commit ebe6272a1b947b14158b75c6ad662c3be82813fd; captured 2026-12-20T14:29Z
+# Each line: the filter, the runs listed, the distinct (check suite, name) pairs, and the pairs with more than one run.
+
+$ gh api 'repos/pytorch/pytorch/commits/ebe6272a1b947b14158b75c6ad662c3be82813fd/check-runs?per_page=100&filter=all' --paginate --jq '.check_runs[] | "\(.check_suite.id)\t\(.name)"' | sort | uniq -c | awk '{n++; t+=$1; if ($1>1) d++} END {print "runs="t" distinct suite+name="n" pairs with more than one run="d}'
+runs=879 distinct suite+name=723 pairs with more than one run=154
+
+$ gh api 'repos/pytorch/pytorch/commits/ebe6272a1b947b14158b75c6ad662c3be82813fd/check-runs?per_page=100&filter=latest' --paginate --jq '.check_runs[] | "\(.check_suite.id)\t\(.name)"' | sort | uniq -c | awk '{n++; t+=$1; if ($1>1) d++} END {print "runs="t" distinct suite+name="n" pairs with more than one run="d}'
+runs=731 distinct suite+name=722 pairs with more than one run=9
+
+# Under filter=latest, three of the pairs that still list more than one run:
+$ gh api 'repos/pytorch/pytorch/commits/ebe6272a1b947b14158b75c6ad662c3be82813fd/check-runs?per_page=100&filter=latest' --paginate --jq '.check_runs[] | "\(.check_suite.id)\t\(.name)\t\(.conclusion)"' | sort | uniq -c | awk '$1>1' | head -3
+      2 136740956006	before-test / get-label-type / runner-determinator	success
+      2 136740956026	before-test / get-label-type / runner-determinator	success
+      2 136740956146	before-test / get-label-type / runner-determinator	success

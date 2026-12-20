@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["over-the-wire", "live-read-only"],
+  "covered_paths": ["skills/fix-github-issue/lib/actions-refusal.ts"],
+  "capture_commit": "6266be85f2520678e45801eae8b5dbf4e6d4f198",
+  "capture_method": "the gh api commands printed in the transcript, with gh signed in; reads of a public repository only, and no code of the capture commit is run",
+  "content_hash": "sha256:ec99342fd916eeaff83fbc3d22d0baff9feb0b748b587dd383024699da50d043"
+}
