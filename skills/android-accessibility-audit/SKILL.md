@@ -42,9 +42,10 @@ another. Those are measurable. Measure them.
 
 ## Dependencies
 
-Nothing to install per project; these are host tools. The sweep preflights all of
-them and exits 127 naming whichever is missing, rather than running to completion
-with empty captures.
+Nothing to install per project; these are host tools. The sweep preflights adb,
+Maestro, the runner, and `timeout`, and exits 127 naming whichever is missing,
+rather than running to completion with empty captures. It does not check the JDK;
+Maestro fails on its own if that is wrong.
 
 | Tool | Why | Override |
 |---|---|---|
@@ -82,7 +83,11 @@ anything.
 
 ### 1. Build the route list
 
-One `url-path<TAB>label` per line. Labels become filenames.
+One `url-path<TAB>label` per line. Labels become filenames, with anything outside
+`A-Za-z0-9._-` turned into `-`, so every label must be present and must stay
+distinct after that: the sweep refuses a list where two labels collide or one is
+missing, before the first route. Paths may carry query strings; the sweep quotes
+each deep link for the device's shell.
 
 ```
 /settings	settings
@@ -148,9 +153,10 @@ bun ./scripts/report.ts /tmp/a11y-out/json
 npx tsx ./scripts/report.ts /tmp/a11y-out/json
 ```
 
-Reports totals, findings by rule, worst routes, and three honesty signals:
-routes that were attempted but never inspected, reports that would not parse, and
-captures thin enough to look mid-mount. **Read those three before believing the
+Reports totals, findings by rule, worst routes, and four honesty signals: routes
+that were attempted but never inspected, reports that would not parse, reports an
+earlier sweep left in a reused output directory (named, not counted), and captures
+thin enough to look mid-mount. **Read those four before believing the
 totals**; a route that failed capture contributes no findings, so without them a
 failure looks identical to a clean pass.
 
@@ -167,9 +173,10 @@ and diff the counts as your receipt.
 |---|---|---|
 | `clickable-unnamed` | error | Clickable with no name; announced as a bare "button". Downgraded to warning when a descendant supplies text, since platforms usually merge that upward |
 | `target-size-48dp` | error under 32dp, else warning | Below Android/Material's 48dp guidance. **Not a WCAG 2.2 result**, see below. The 32dp split is a triage heuristic, not a standard |
-| `nested-touchable` | warning | Clickable inside a clickable; the outer takes focus and the inner is unreachable |
-| `input-name-is-placeholder` | warning | Input announces its placeholder or current value instead of its label |
-| `input-name-is-mask` | error | Password input announces literal asterisks as its name |
+| `nested-touchable` | warning | Clickable inside a clickable; the outer takes focus, so the inner may be unreachable |
+| `input-unnamed` | error | Input with no contentDescription or hint; at most its current value is announced |
+| `input-name-is-placeholder` | warning | Input with no contentDescription whose hint looks like a placeholder (an example address, "e.g.") rather than a label |
+| `input-name-is-mask` | error | Password input with no contentDescription whose text is literal asterisks |
 | `clickable-hidden` | error | Clickable marked `important-for-accessibility=false` |
 
 `target-size-48dp` is the rule a web audit will not give you, but read it as
@@ -180,6 +187,16 @@ This tool evaluates none of them, and CSS px and dp are analogous but not
 normatively interchangeable. So a 40dp isolated control can be flagged here and
 still conform to WCAG 2.2 AA, and a sub-24dp control is not automatically a
 failure. Use the finding to improve the app, not to claim or deny conformance.
+
+The input rules read only what the dump carries: a contentDescription, a hint, and
+the current value. They cannot see a visible label tied to the field some other
+way, and they do not establish what TalkBack finally announces, so treat them as
+leads to confirm on a device, not verdicts.
+
+System UI is left out by its `com.android.systemui` resource id when the dump has
+one, else by the status bar's own names (the clock, Wifi, signal, and battery
+icons, and "... notification:" entries). The names are matched from their start,
+so an app control that merely contains one of those words is still audited.
 
 The analyzer filters React Native's LogBox toast, which is dev-only chrome and
 would otherwise manufacture unnamed-clickable findings on every screen in a debug
