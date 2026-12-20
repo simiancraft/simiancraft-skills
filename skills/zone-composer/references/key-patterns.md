@@ -321,6 +321,8 @@ export function EditUserRoute() {
 export function UserProfileEditor({ userId, onSaved, onCancel }: Props) { ... }
 ```
 
+**The shell sits above the tier ladder.** What a shell file renders is usually an `<Entity>Screen`. When it mounts an `<Entity>Panel` directly, the panel stays domain-tier; the shell touching it first does not make it the screen. See *The suffix decides the tier* and *The tier ladder* in `SKILL.md`.
+
 **Why this matters.** The boundary peels off several cross-cutting concerns at once:
 
 1. **Coupling.** A component reaching up to the router is glued to the URL shape. Renaming a route, lifting a screen into a modal, reusing a panel inside another flow: all become rewrites instead of recompositions. Keeping router contact in the shell means components stay portable across routes.
