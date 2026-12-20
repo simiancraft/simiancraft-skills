@@ -10,9 +10,9 @@ sources:
   - https://packages.ubuntu.com/jammy/amd64/login/filelist (sg and newgrp in the login package on Ubuntu 22.04)
   - "The avdmanager and maestro launcher scripts (how each resolves java) and maestro --version"
   - https://developer.android.com/studio/run/emulator-acceleration
-  - https://developer.android.com/tools/variables (ANDROID_HOME, ANDROID_AVD_HOME)
+  - "ls \"$HOME/Android/Sdk\" (the SDK root on the Linux host this file was verified on; emulator, adb, sdkmanager, and avdmanager resolved under it with ANDROID_HOME unset)"
+  - https://developer.android.com/tools/variables (ANDROID_HOME, ANDROID_AVD_HOME; its export example uses ~/Library/Android/sdk)
   - https://developer.android.com/tools/sdkmanager (the cmdline-tools/latest layout)
-  - https://reactnative.dev/docs/set-up-your-environment (common ANDROID_HOME locations)
   - https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli
 ---
 
@@ -28,7 +28,8 @@ Resolve every binary explicitly; do not trust a stale PATH `emulator` or the sys
 
 ```bash
 # ANDROID_HOME is the SDK root (it holds platform-tools/ and emulator/).
-# Common locations: Linux $HOME/Android/Sdk, macOS $HOME/Library/Android/sdk
+# Examples: $HOME/Android/Sdk (the Linux host this was verified on; the fallback below),
+#   ~/Library/Android/sdk (macOS; the example in Android's variables documentation).
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
 # JDK home is OS/distro-specific; point this at wherever your JDK 17 lives.
 #   Debian/Ubuntu: /usr/lib/jvm/java-17-openjdk-amd64   macOS: $(/usr/libexec/java_home -v 17)
