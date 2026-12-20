@@ -240,7 +240,7 @@ export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]): 
     }
 
     const verdict = strandedVerdict(dir);
-    if (!verdict || verdict.verdict !== 'fixed' || !verdict.pr) {
+    if (verdict?.verdict !== 'fixed' || !verdict.pr) {
       ctx.log(`#${num}  stranded worktree has no usable verdict; leaving it for a human`);
       parkForInspection(
         ctx,

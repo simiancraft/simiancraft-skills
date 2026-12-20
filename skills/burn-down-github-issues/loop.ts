@@ -41,7 +41,7 @@ import {
 import { CARVE_DEFAULTS, type CarveKnobs } from '../carve-github-issue/lib/carve.ts';
 import { refusal, trackerIo } from '../carve-github-issue/lib/claims.ts';
 import { readTree } from '../carve-github-issue/lib/tree.ts';
-import { agentCapMs, children, killAgent } from '../fix-github-issue/lib/agent.ts';
+import { agentCapMs } from '../fix-github-issue/lib/agent.ts';
 import { guardCli } from '../fix-github-issue/lib/cli.ts';
 import {
   invokeRootFrom,

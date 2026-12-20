@@ -11,8 +11,8 @@
  * reconcile state's always-transitions are drawn dashed. Nothing here is read by the loop.
  */
 
-import { LANES, laneByKey, PHASES } from './lib/lanes.ts';
-import { MACHINE, transitions, walk } from './lib/machine.ts';
+import { laneByKey, PHASES } from './lib/lanes.ts';
+import { transitions, walk } from './lib/machine.ts';
 
 const args = process.argv.slice(2);
 const only = args.includes('--phase') ? args[args.indexOf('--phase') + 1] : undefined;

@@ -288,7 +288,7 @@ const RESUME_PR = (() => {
       process.exit(1);
     }
     const found = PULLS.find((pr) => pr.number === n);
-    if (!found || found.state !== 'OPEN') {
+    if (found?.state !== 'OPEN') {
       console.error(`--resume-pr ${n}: not an open pull request that references #${ISSUE_NUMBER}`);
       process.exit(1);
     }

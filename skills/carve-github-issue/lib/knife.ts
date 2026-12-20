@@ -394,7 +394,7 @@ export function reconcilePauses(k: Knife, record: Record): void {
   const candidates = new Set<number>([...commanded, ...descendants(k.trunk, k.io)]);
   for (const n of candidates) {
     const node = k.io.view(n);
-    if (!node || node.state !== 'OPEN') continue;
+    if (node?.state !== 'OPEN') continue;
     const markers = unreleasedPauseMarkers(node.comments, k.ctx.botLogin);
     const mine = markers.get(k.trunk) === true;
     const labels = labelsOf(node);
@@ -592,7 +592,7 @@ export async function applyRecord(
         const target = prevNumber(dep);
         if (target === null || wanted.has(`${old.number}<${target}`)) continue;
         const node = k.io.view(old.number);
-        if (!node || node.state !== 'OPEN') continue;
+        if (node?.state !== 'OPEN') continue;
         if ((node.blockedBy?.nodes ?? []).some((b) => b.number === target)) {
           write(
             k,

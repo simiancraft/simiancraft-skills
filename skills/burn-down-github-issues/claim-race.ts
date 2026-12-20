@@ -16,7 +16,6 @@
  * and the announce-then-reread protocol is only as good as the window between two runs' writes.
  */
 
-import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { claim, trackerIo } from '../carve-github-issue/lib/claims.ts';
 import { readTree } from '../carve-github-issue/lib/tree.ts';

@@ -417,7 +417,7 @@ const ANNOUNCEMENT_FRESH_MS = 30 * 60 * 1000;
 function recentAnnouncement(ctx: Context, issue: number, marker: string): boolean {
   if (ctx.dryRun) return false;
   const node = trackerIo(ctx).view(issue);
-  if (!node || node.state !== 'OPEN') return false;
+  if (node?.state !== 'OPEN') return false;
   return node.comments.some(
     (c) =>
       c.author === ctx.botLogin &&

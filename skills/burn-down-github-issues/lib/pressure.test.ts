@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { topLevelFunction } from '../../../test/source-shape.ts';
 import { allOpenIssues } from '../../appraise-github-issues/lib/appraise.ts';
 import { CARVE_DEFAULTS } from '../../carve-github-issue/lib/carve.ts';
-import { CLAIM_READBACK, claim } from '../../carve-github-issue/lib/claims.ts';
+import { claim } from '../../carve-github-issue/lib/claims.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { readTree } from '../../carve-github-issue/lib/tree.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';

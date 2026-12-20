@@ -261,7 +261,7 @@ export async function handleIncident(
       '```',
       '',
       '## The last clean walk',
-      lastGood ? '```json\n' + JSON.stringify(lastGood, null, 2) + '\n```' : '(none on record)',
+      lastGood ? `\`\`\`json\n${JSON.stringify(lastGood, null, 2)}\n\`\`\`` : '(none on record)',
       '',
       '## Merged between the two',
       renderSuspects(suspects),

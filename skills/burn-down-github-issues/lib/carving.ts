@@ -157,7 +157,7 @@ export class Carving {
     const parent = closed?.parent?.number ?? null;
     if (parent === null) return;
     const trunk = io.view(parent);
-    if (!trunk || trunk.state !== 'OPEN') {
+    if (trunk?.state !== 'OPEN') {
       log(`#${event.issue} closed under #${parent}, which is not open; nothing to roll up`);
       return;
     }
@@ -581,9 +581,7 @@ export class Carving {
           if (!held) await this.guard(issue.number, () => this.releaseAppraisal(issue.number));
           continue;
         }
-        const redrive = Boolean(
-          tree.record && tree.record.seen.holds.some((h) => !labels.includes(h)),
-        );
+        const redrive = Boolean(tree.record?.seen.holds.some((h) => !labels.includes(h)));
         if (held) {
           // The knife snapshots a hold it has not recorded, then leaves the trunk to its person.
           if (tree.record && !tree.record.seen.holds.some((h) => labels.includes(h)))
