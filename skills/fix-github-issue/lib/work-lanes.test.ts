@@ -28,6 +28,7 @@ import {
   keepsOut,
   laneOwner,
   nestedCheckout,
+  removeLane,
   removeStrayWorktrees,
   removeWorktree,
   resetLane,
@@ -1024,6 +1025,87 @@ describe('placement finds the work a dead coder left, and ignores what already l
       spy.mockRestore();
     }
     expect(existsSync(dir)).toBe(true);
+  });
+
+  it('keeps the detached commit of a lane whose directory is gone under a rescue ref before removal drops its registration', () => {
+    const dir = lane(240);
+    git(dir, 'commit', '-q', '--allow-empty', '-m', `only in ${dir}`);
+    const detached = git(dir, 'rev-parse', 'HEAD');
+    rmSync(dir, { recursive: true, force: true });
+    expect(removeLane(context(new FakeTracker(BOT, [fakeIssue(240)]), 'unused'), 240, dir)).toBe(
+      true,
+    );
+    expect(git(repo, 'worktree', 'list', '--porcelain').split('\n')).not.toContain(
+      `worktree ${dir}`,
+    );
+    expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-240/${detached.slice(0, 12)}`)).toBe(
+      detached,
+    );
+  });
+
+  it('keeps the registration of a lane whose directory is gone when its detached commit cannot be written to a rescue ref', () => {
+    const dir = lane(241);
+    git(dir, 'commit', '-q', '--allow-empty', '-m', `only in ${dir}`);
+    const detached = git(dir, 'rev-parse', 'HEAD');
+    rmSync(dir, { recursive: true, force: true });
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (args[0] === 'git' && args[1] === 'update-ref')
+        return {
+          exitCode: 128,
+          stdout: Buffer.from(''),
+          stderr: Buffer.from('fatal: update_ref failed: No space left on device'),
+        };
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+    }) as typeof Bun.spawnSync);
+    try {
+      expect(removeLane(context(new FakeTracker(BOT, [fakeIssue(241)]), 'unused'), 241, dir)).toBe(
+        false,
+      );
+      spy.mockRestore();
+      const registered = git(repo, 'worktree', 'list', '--porcelain').split('\n');
+      expect(registered).toContain(`worktree ${dir}`);
+      expect(registered).toContain(`HEAD ${detached}`);
+      expect(git(repo, 'for-each-ref', 'refs/loop/rescued/issue-241/')).toBe('');
+    } finally {
+      spy.mockRestore();
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
+  it('removes a lane whose directory is gone without a rescue ref when a branch already holds its commit', () => {
+    const dir = lane(242);
+    const held = code(dir, 'fix/held-242', false);
+    git(dir, 'checkout', '-q', '--detach');
+    rmSync(dir, { recursive: true, force: true });
+    expect(removeLane(context(new FakeTracker(BOT, [fakeIssue(242)]), 'unused'), 242, dir)).toBe(
+      true,
+    );
+    expect(git(repo, 'worktree', 'list', '--porcelain').split('\n')).not.toContain(
+      `worktree ${dir}`,
+    );
+    expect(git(repo, 'rev-parse', 'refs/heads/fix/held-242')).toBe(held);
+    expect(git(repo, 'for-each-ref', 'refs/loop/rescued/issue-242/')).toBe('');
+  });
+
+  it('leaves a locked lane whose directory is gone registered, writing no rescue ref for it', () => {
+    const dir = lane(243);
+    git(dir, 'commit', '-q', '--allow-empty', '-m', `only in ${dir}`);
+    const detached = git(dir, 'rev-parse', 'HEAD');
+    git(repo, 'worktree', 'lock', dir);
+    rmSync(dir, { recursive: true, force: true });
+    try {
+      expect(removeLane(context(new FakeTracker(BOT, [fakeIssue(243)]), 'unused'), 243, dir)).toBe(
+        false,
+      );
+      const registered = git(repo, 'worktree', 'list', '--porcelain').split('\n');
+      expect(registered).toContain(`worktree ${dir}`);
+      expect(registered).toContain(`HEAD ${detached}`);
+      expect(git(repo, 'for-each-ref', 'refs/loop/rescued/issue-243/')).toBe('');
+    } finally {
+      git(repo, 'worktree', 'unlock', dir);
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
   });
 
   it("leaves an issue's scratch lane that another issue has in flight when cleaning up", () => {
