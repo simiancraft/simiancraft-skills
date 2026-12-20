@@ -2490,7 +2490,7 @@ export async function reviewAndLand(
             'The base branch moved into the paths this proof covers after it was captured, so the receipts describe a tree that no longer exists.',
           confidence: 'freshness',
           blocking: [
-            `The branch has been caught up with ${ctx.project.baseBranch}. These incoming files are inside the import closure of your change, or invalidate everything: ${current.overlap.join(', ') || 'the merge altered your own change'}. Re-run the checks on the current head, confirm the fix still holds, reacquire every receipt whose covered paths they reach, and update the proof. Change code only if the base's movement requires it.`,
+            `The branch has been caught up with ${ctx.project.baseBranch}. These incoming files are inside the import closure of your change, or invalidate everything: ${current.overlap.join(', ') || 'the merge altered your own change'}. Re-run the checks on the current head, confirm the fix still holds, reacquire every receipt whose covered paths they reach, and update the proof. Change no code: if the head needs a change, answer \`unprovable\` and say what failed, so the work goes back to a coder.`,
           ],
         },
         true,
@@ -3068,7 +3068,7 @@ export async function redriveIssue(
               : 'This pull request lost its driver before it was reviewed. Nobody has objected to the change; its proof has to be current before a review can start.',
             confidence: 'resume',
             blocking: [
-              `The branch has been caught up with ${ctx.project.baseBranch}. Re-run the checks on the current head, confirm the fix still holds, reacquire any receipt that no longer describes this head, and update the proof. Change code only if something fails.`,
+              `The branch has been caught up with ${ctx.project.baseBranch}. Re-run the checks on the current head, confirm the fix still holds, reacquire any receipt that no longer describes this head, and update the proof. Change no code: if the head needs a change, answer \`unprovable\` and say what failed, so the work goes back to a coder.`,
             ],
           }
         : {
