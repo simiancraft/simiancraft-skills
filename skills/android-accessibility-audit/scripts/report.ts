@@ -35,8 +35,18 @@ const readList = (name: string): string[] => {
 const attempted = readList('attempted.txt');
 const failed = readList('failed.txt');
 
+// A reused output directory still holds reports from routes this sweep did not
+// attempt. Counting them would inflate coverage, so when the sweep's list of
+// attempts exists, only its routes count and the rest are named as stale.
+const thisSweep = new Set(attempted);
+const stale: string[] = [];
+
 for (const file of readdirSync(dir).sort()) {
   if (!file.endsWith('.json')) continue;
+  if (attempted.length > 0 && !thisSweep.has(file.replace(/\.json$/, ''))) {
+    stale.push(file);
+    continue;
+  }
   try {
     reports.push(JSON.parse(readFileSync(join(dir, file), 'utf8')) as Report);
   } catch {
@@ -77,6 +87,11 @@ if (failed.length > 0) {
 if (unreadable.length > 0) {
   console.log(`\n!! ${unreadable.length} unreadable report(s), route NOT inspected:`);
   for (const f of unreadable) console.log(`   ${f}`);
+}
+
+if (stale.length > 0) {
+  console.log(`\n!! ${stale.length} stale report(s) from an earlier sweep, not counted:`);
+  for (const f of stale) console.log(`   ${f}`);
 }
 
 const suspect = reports.filter((r) => r.suspectCapture);

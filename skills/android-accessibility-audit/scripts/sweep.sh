@@ -43,11 +43,12 @@ ADB="${ADB:-adb}"
 MAESTRO="${MAESTRO:-maestro}"
 DEVICE="${ANDROID_SERIAL:-emulator-5554}"
 RUNNER="${RUNNER:-bun}"
-BUNDLER_PORT="${BUNDLER_PORT:-8081}"
+# No colon: an explicitly empty BUNDLER_PORT means skip the reverse.
+BUNDLER_PORT="${BUNDLER_PORT-8081}"
 SETTLE_SECONDS="${SETTLE_SECONDS:-7}"
 DENSITY="${DENSITY:-}"
-# Keep in step with MIN_TEXT_NODES in analyze.ts.
-MIN_TEXT_NODES="${MIN_TEXT_NODES:-8}"
+# Exported so analyze.ts flags a suspect capture at the same floor.
+export MIN_TEXT_NODES="${MIN_TEXT_NODES:-8}"
 RETRY_SECONDS="${RETRY_SECONDS:-6}"
 ADB_FLUSH="${ADB_FLUSH:-0}"
 ALLOW_SAME_SCREEN="${ALLOW_SAME_SCREEN:-0}"
@@ -65,6 +66,33 @@ command -v "${RUNNER%% *}" >/dev/null 2>&1 || { echo "missing TS runner: ${RUNNE
 
 LIST="${1:?usage: sweep.sh <route-list> <outdir>}"
 OUT="${2:?usage: sweep.sh <route-list> <outdir>}"
+# Check the list before touching the output: under `set -u` without `-e`, a
+# failed redirection does not stop the script, so a typo in the list's name
+# would empty the accounting files and finish a sweep of nothing with exit 0.
+[ -r "$LIST" ] || { echo "cannot read the route list: $LIST" >&2; exit 2; }
+
+normalise() { printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '-'; }
+
+# Labels become filenames, so two labels that normalise alike would overwrite
+# or delete each other's reports, and an empty one would vanish from the
+# accounting. Refuse the list before the first route rather than mid-sweep.
+declare -A seen=()
+bad=0
+lineno=0
+while IFS=$'\t' read -r path label || [ -n "${path:-}" ]; do
+  lineno=$((lineno + 1))
+  [ -z "${path:-}" ] && continue
+  key="$(normalise "${label:-}")"
+  if [ -z "${label:-}" ]; then
+    echo "route list line $lineno ($path) has no label" >&2; bad=1
+  elif [ -n "${seen[$key]:-}" ]; then
+    echo "route list line $lineno: label \"$label\" becomes $key, as line ${seen[$key]} does" >&2; bad=1
+  else
+    seen[$key]=$lineno
+  fi
+done < "$LIST"
+[ "$bad" -eq 0 ] || exit 2
+
 mkdir -p "$OUT/hier" "$OUT/shot" "$OUT/json"
 : > "$OUT/attempted.txt"
 : > "$OUT/failed.txt"
@@ -77,12 +105,16 @@ capture_stats() {
   $RUNNER "$SCRIPT_DIR/analyze.ts" --stats "$1" 2>/dev/null || echo "0 none"
 }
 
-# Open a route by deep link. `am start` exits 0 even when no activity handles
-# the link, and says so only in its output, so read the output.
+# Open a route by deep link. `adb shell` hands its arguments to a second shell
+# on the device, so the URL is single-quoted for that shell too: unquoted, an
+# `&` in a query string ends the command there and the rest of the URL is lost.
+# `am start` exits 0 even when no activity handles the link, and says so only
+# in its output, so read the output.
 navigate() {
-  local out
+  local url out
+  url="'$(printf '%s' "${APP_SCHEME}://$1" | sed "s/'/'\\\\''/g")'"
   out="$("$TIMEOUT" 30 "$ADB" -s "$DEVICE" shell am start -a android.intent.action.VIEW \
-    -d "${APP_SCHEME}://$1" 2>&1)" || return 1
+    -d "$url" 2>&1)" || return 1
   ! printf '%s' "$out" | grep -q '^Error'
 }
 
@@ -123,7 +155,7 @@ while IFS=$'\t' read -r path label <&3 || [ -n "${path:-}" ]; do
   [ -z "${path:-}" ] && continue
   # Labels become filenames. A slash would write into a directory that does not
   # exist and drop the capture silently, so normalise rather than trust input.
-  label="$(printf '%s' "$label" | tr -c 'A-Za-z0-9._-' '-')"
+  label="$(normalise "$label")"
   echo "--- $label ($path)"
   printf '%s\n' "$label" >> "$OUT/attempted.txt"
 
@@ -183,12 +215,25 @@ while IFS=$'\t' read -r path label <&3 || [ -n "${path:-}" ]; do
   prev_fp="$fp"
   prev_label="$label"
 
-  "$TIMEOUT" 30 "$ADB" -s "$DEVICE" shell screencap -p /sdcard/_a11y.png >/dev/null 2>&1
-  "$TIMEOUT" 30 "$ADB" -s "$DEVICE" pull /sdcard/_a11y.png "$OUT/shot/$label.png" >/dev/null 2>&1
+  # The screenshot is evidence, not the inspection, so a failed one is reported
+  # and the route still counts. Clear both copies first, so a failure can never
+  # leave the previous route's picture under this route's name.
+  rm -f "$OUT/shot/$label.png"
+  "$TIMEOUT" 30 "$ADB" -s "$DEVICE" shell rm -f /sdcard/_a11y.png >/dev/null 2>&1
+  if ! { "$TIMEOUT" 30 "$ADB" -s "$DEVICE" shell screencap -p /sdcard/_a11y.png >/dev/null 2>&1 \
+         && "$TIMEOUT" 30 "$ADB" -s "$DEVICE" pull /sdcard/_a11y.png "$OUT/shot/$label.png" >/dev/null 2>&1; }; then
+    rm -f "$OUT/shot/$label.png"
+    echo "    screenshot failed; the tree was still analyzed"
+  fi
 
   # shellcheck disable=SC2086 # DENSITY is an optional bare argument
-  $RUNNER "$SCRIPT_DIR/analyze.ts" "$OUT/hier/$label.json" "$label" $DENSITY \
-    > "$OUT/json/$label.json"
+  if ! $RUNNER "$SCRIPT_DIR/analyze.ts" "$OUT/hier/$label.json" "$label" $DENSITY \
+       > "$OUT/json/$label.json" || [ ! -s "$OUT/json/$label.json" ]; then
+    echo "    NOT INSPECTED: the analyzer failed on the capture"
+    rm -f "$OUT/json/$label.json"
+    printf '%s\n' "$label" >> "$OUT/failed.txt"
+    continue
+  fi
 
   $RUNNER -e '
   const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
