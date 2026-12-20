@@ -293,7 +293,8 @@ the device got there. Take the cases in this order:
 
 ## See also
 
-- The harness `SKILL.md`: the launch-type fork, the developer menu, and login, which
-  follow the landing activity.
+- The harness `SKILL.md`: the launch-type fork and the developer menu, which follow the
+  landing activity.
+- `driving.md`: login ("Log in"), once the app is in front.
 - **android-emulator-mask-testing**: checks the APK's native libraries against the
   emulator image before installing (`unzip -l app.apk | grep mediapipe`).
