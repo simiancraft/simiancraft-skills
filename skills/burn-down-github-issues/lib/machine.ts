@@ -843,6 +843,9 @@ export const MACHINE: StateNode = {
               on: {
                 // The coder's push is the fact; the driver announces it on the issue, then a fresh seat proves it.
                 CODED: { target: 'ticket.work.proving', actions: ['announceCoded', 'runProver'] },
+                // A proof-only issue has nothing to code: the prover takes it with no branch and no
+                // pull request, and its proof is then a worker's close like any other, below.
+                PROOF_ONLY: { target: 'ticket.work.proving', actions: ['runProver'] },
                 WORKER_VERDICT: [
                   { target: 'ticket.appraisal.confirmingClose', guard: 'verdictIsClose' },
                   {
@@ -892,10 +895,22 @@ export const MACHINE: StateNode = {
                     actions: ['countAttempt', 'labelDlq', 'commentReason', 'releaseClaim'],
                   },
                 ],
-                AGENT_FAILED: {
-                  target: 'ticket.deadLetters.work',
-                  actions: ['countAttempt', 'labelDlq', 'commentReason', 'releaseClaim'],
-                },
+                // A prover that fails is settled by the two facts every failed Work turn is: with no
+                // pull request open and attempts left, the card returns to Ready, and the next attempt
+                // starts from what the issue and the remote hold. A proof-only issue never has a pull
+                // request, so this is its whole failure path: nothing was coded, and the coder is
+                // asked again. A verdict the driver cannot read is settled the same way, by the phase.
+                AGENT_FAILED: [
+                  {
+                    target: 'ticket.ready.ready',
+                    guard: 'attemptsUnderCap and noOpenPr',
+                    actions: ['countAttempt', 'releaseClaim', 'removeWorktree'],
+                  },
+                  {
+                    target: 'ticket.deadLetters.work',
+                    actions: ['countAttempt', 'labelDlq', 'commentReason', 'releaseClaim'],
+                  },
+                ],
               },
             },
             drafted: {

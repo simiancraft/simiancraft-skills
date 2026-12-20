@@ -59,7 +59,7 @@ import {
   repairDurableState,
   reviewCount,
 } from '../fix-github-issue/lib/labels.ts';
-import { claimLock } from '../fix-github-issue/lib/lane.ts';
+import { claimLock, keepsOut } from '../fix-github-issue/lib/lane.ts';
 import {
   DELIBERATING_LABEL,
   deliberatingSince,
@@ -441,6 +441,8 @@ if (FLOOR_MODE !== undefined && !FLOOR_MODES.includes(FLOOR_MODE)) {
   console.error(`--floor expects one of ${FLOOR_MODES.join(', ')}, got '${FLOOR_MODE}'`);
   process.exit(1);
 }
+/** `--floor liveness` probes the deployed base and runs no agent but a callback prompt. */
+const LIVENESS_ONLY = FLOOR_MODE === 'liveness';
 // Another URL makes the floor a rehearsal that records nothing, which a real run could never drain.
 if (opt('base-url') !== undefined && FLOOR_MODE === undefined) {
   console.error('--base-url rehearses the floor alone; pair it with --floor');
@@ -530,6 +532,9 @@ configureStatus({ silent: SILENT });
  * with the role whose work it checks. The confirmer's spec seats two confirmations, each held to
  * its own author: the worker's closes and answers (`confirmer`) and, when closes are confirmed, the
  * appraiser's (`appraisalConfirmer`). A tier fills each separately; an explicit seat must suit both.
+ *
+ * A liveness probe seats the callback alone, so it starts wherever the callback's CLI is installed.
+ * Every other seat is then absent, and `main` returns from the probe before one is used.
  */
 const SEATING = (() => {
   try {
@@ -596,7 +601,7 @@ const SEATING = (() => {
               },
             ]
           : []),
-      ],
+      ].filter((role) => !LIVENESS_ONLY || role.role === 'callback'),
       roster,
     );
     return {
@@ -776,9 +781,9 @@ const ctx = createContext({
  * before it merges, so the fix that landed meanwhile is caught up like any other.
  */
 // A dry run walks only when asked to (`--floor`): it probes and classifies and writes nothing.
-// The walker is seated exactly when a floor is configured.
+// The walker is seated exactly when a floor is configured and the run is more than a liveness probe.
 const FLOOR: Floor | null =
-  FLOOR_CONFIG && SEATS.walker && (!DRY_RUN || FLOOR_MODE)
+  FLOOR_CONFIG && (SEATS.walker || LIVENESS_ONLY) && (!DRY_RUN || FLOOR_MODE)
     ? new Floor({
         ctx: { ...ctx, integrationQueue: Promise.resolve(), landingLine: [] },
         config: FLOOR_CONFIG,
@@ -814,8 +819,11 @@ const CARVE_KNOBS: CarveKnobs = {
   seats: { carver: SEATS.carver, confirmer: SEATS.carveConfirmer },
 };
 // The size callback runs the knife in its own process; it inherits the seats this run chose.
-process.env.LOOP_CARVER = seatToEnv(SEATS.carver);
-process.env.LOOP_CARVE_CONFIRMER = seatToEnv(SEATS.carveConfirmer);
+// A liveness probe chose neither and sizes nothing.
+if (!LIVENESS_ONLY) {
+  process.env.LOOP_CARVER = seatToEnv(SEATS.carver);
+  process.env.LOOP_CARVE_CONFIRMER = seatToEnv(SEATS.carveConfirmer);
+}
 
 const CARVING = new Carving({
   ctx,
@@ -1005,7 +1013,7 @@ async function placeBacklog(all: Issue[]): Promise<Placement> {
   >();
   if (BOARD) {
     try {
-      cards = BOARD.snapshot();
+      cards = await BOARD.snapshot();
     } catch (error) {
       log(
         `board: could not read the cards: ${(error as Error).message}; the placement is computed but not written`,
@@ -1146,6 +1154,14 @@ async function resumePull({
   const holder = claimHolder(ctx, issue.number, new Map());
   if (holder) {
     place(issue.number, issue.title, 'W3', holder.slice(0, 120));
+    return;
+  }
+  // Before the lane is judged: one git has locked, or cannot vouch is this repository's worktree,
+  // is not the loop's to read, and its issue is not parked for what a person keeps there.
+  if (keepsOut(ctx, resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue.number}`))) {
+    log(
+      `#${issue.number}  PR #${pull.number} not resumed: its lane is locked, or not verifiably this repository's worktree`,
+    );
     return;
   }
   const judgement = judgeLane(ctx, issue.number, () => {

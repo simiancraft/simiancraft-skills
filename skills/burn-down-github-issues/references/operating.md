@@ -231,8 +231,29 @@ A signal arriving during synchronous reads is heard before an agent turn starts.
 A catch-up hears it on entry and after its reads, before moving the card or merging. A signal
 heard after a conflicting merge leaves the lane stopped and kept, without settling the conflict
 as a failed attempt or a landing dead letter.
+A landing hears it on entry and after its reads: before it returns a rejected pull request to
+draft or marks it ready again, before it notes a boundary waiver or parks the pull request, before
+the smoke command starts, and before the merge begins. A merge or a push already running when the
+signal lands is not interrupted.
+A redrive hears it after reading whether its pull request is a draft, before it returns a ready one
+to draft. A read that throws under a signal nobody has heard yet settles as `stopped`, in a first
+attempt, a redrive, and a resumed pull request alike: the signal is heard before the throw is
+recorded, so nothing is counted or sent to a dead-letter queue, and the lane is kept. A signal that
+arrives later still, during the reads that recording a throw makes itself, is not heard.
 A signal arriving during another lane's synchronous work, however short, is heard the same way
 before a waiting stop gate lets its lane act.
+The review and landing loop (`reviewAndLand`) hears it on entry, when a catch-up comes back moved,
+after the review's reads, and after a landing that did not merge: before it counts a review round,
+returns a pull request to draft for a reproof, writes a review, work, or landing dead letter, or
+parks the issue and its pull request. A dead letter or a park the landing had already computed is
+dropped with it. Two things stay uncovered. A settlement already begun is not cut in half: a dead
+letter writes its comment and then its labels, with no gate between them. And a seat's own answer
+settling (the failure count after a worker's turn, and a terminal verdict) keeps the check it had:
+the seat's exit has made the stop flag current, so only a read just after it is exposed.
+The worker pool that refills as lanes settle (`refillingPool`) hears it before it admits each
+worker, whether the issue was queued at the start or returned by a refill, and before each time it
+asks the refill for more, the last idle check included. It then admits and asks for nothing further,
+waits for the workers in flight to settle, and ends quietly.
 No merge begins after the signal, including one that arrives during the reads just before a merge. A
 merge GitHub has already confirmed is the one exception to the stop: its record is finished (the
 issue closed, the driver told, the card moved), so nobody finds a merged pull request against an open
@@ -271,8 +292,8 @@ pipeline has already spent the issue's review budget, or when the objection is o
 answer.
 
 1. **Judge adequacy** against `prove-work-on-github`'s `references/judgement.md`: every
-   load-bearing claim receipted, pinned, resolvable **on the remote**, fresh, re-checkable, clean,
-   plus the deciding command CI runs actually covered.
+   load-bearing claim receipted, pinned, resolvable **on the remote**, fresh, re-checkable, on
+   point, discriminating, faithful, clean, plus the deciding command CI runs actually covered.
 2. **Check freshness** for each pull request:
    `git diff --name-only <capturedSha>...<remote>/<base>`. Use the SHA the proof names, not the
    current head; after a branch update the merge base is the base's own tip and the diff is
@@ -302,6 +323,14 @@ and any `issue-N-<scratch>` sibling whatever the outcome. Two things it does not
   worktree whose issue has an open pull request, and keeping a dirty pull-request-less worktree for
   inspection while it sends the issue to `loop/dlq: work`. A worktree whose issue another live run
   claims is left alone entirely; that run owns it.
+- A lane a run is working carries git's own lock, under the reason `loop <run id>`, from the moment
+  the run takes the lane until it retires it or lets it go; `git worktree list --porcelain` shows
+  it. Cleanup takes the same lock for as long as it reads, publishes from, or detaches a lane an
+  earlier run left. A `git worktree lock` of your own fails there and names the run. A lock under
+  any other reason keeps the loop out, so lock a lane before the loop takes it, or after it lets go.
+  A killed run leaves its lock behind, and the next run reclaims it once the pid the reason names is
+  gone. If that pid has since been reused by another process the lane stays kept out; clear it by
+  hand with `git worktree unlock <lane>`.
 - Local branches from lanes that never merged are left behind. They are cheap refs rather than
   checkouts, so they cost little, but they accumulate. Prune the ones whose upstream is gone:
 

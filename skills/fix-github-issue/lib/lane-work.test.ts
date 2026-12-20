@@ -49,6 +49,8 @@ const ctxFor = (lines: string[]) =>
   ({
     project: PROJECT,
     repoRoot: repo,
+    // Retirement and a redrive's replacement of a leftover lane lock the lane under the run's name.
+    runId: 'this-run',
     dryRun: false,
     log: (m: string) => lines.push(m),
   }) as unknown as Context;

@@ -29,6 +29,34 @@ describe('--only bounds every pass that can land work', () => {
   });
 });
 
+describe('a liveness-only floor probe', () => {
+  const seating = tokens.slice(
+    tokens.indexOf(flat('const SEATING = (() => {')),
+    tokens.indexOf(flat('const SEATS = SEATING.seats;')),
+  );
+
+  it('seats the callback alone, so only its CLI has to be installed', () => {
+    expect(tokens).toContain(flat("const LIVENESS_ONLY = FLOOR_MODE === 'liveness';"));
+    // One resolution, and the roles it is handed are cut to the callback before any is seated.
+    expect(seating.match(/resolveSeats\(/g)).toHaveLength(1);
+    expect(seating).toContain(
+      flat("].filter((role) => !LIVENESS_ONLY || role.role === 'callback'),"),
+    );
+    expect(seating).toContain(flat("role: 'callback',"));
+  });
+
+  it('still builds the floor without a walker, and hands the knife no seat it never chose', () => {
+    expect(tokens).toContain(
+      flat('FLOOR_CONFIG && (SEATS.walker || LIVENESS_ONLY) && (!DRY_RUN || FLOOR_MODE)'),
+    );
+    expect(tokens).toContain(
+      flat(
+        'if (!LIVENESS_ONLY) { process.env.LOOP_CARVER = seatToEnv(SEATS.carver); process.env.LOOP_CARVE_CONFIRMER = seatToEnv(SEATS.carveConfirmer); }',
+      ),
+    );
+  });
+});
+
 describe('an unreadable thread at startup', () => {
   it('costs one issue its pass in the loop, never the run', () => {
     expect(tokens).not.toContain(flat('readTree(ctx, issue.number, io)'));

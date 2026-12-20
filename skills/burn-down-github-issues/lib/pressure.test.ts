@@ -1,9 +1,9 @@
 import { lineFixture } from './line.fixture.ts';
 import '../../../test/no-real-gh.preload.ts';
-import { afterAll, describe, expect, it, spyOn } from 'bun:test';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { topLevelFunction } from '../../../test/source-shape.ts';
 import { allOpenIssues } from '../../appraise-github-issues/lib/appraise.ts';
 import { CARVE_DEFAULTS } from '../../carve-github-issue/lib/carve.ts';
@@ -11,9 +11,12 @@ import { claim } from '../../carve-github-issue/lib/claims.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { readTree } from '../../carve-github-issue/lib/tree.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
+import { keepsOut } from '../../fix-github-issue/lib/lane.ts';
 import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
 import { awaitGreenChecks } from '../../fix-github-issue/lib/pipeline.ts';
+import { judgeLane } from '../../fix-github-issue/lib/resume.ts';
 import { RunStopping } from '../../fix-github-issue/lib/shell.ts';
+import { staleStop } from '../../fix-github-issue/lib/stale-stop.fixture.ts';
 import { placeByFacts } from './board-writer.ts';
 import { Carving, type CarvingDeps } from './carving.ts';
 import { LANES } from './lanes.ts';
@@ -419,6 +422,8 @@ function loadFunctions(
     preserveLaneWork: () => true,
     retireLane: () => {},
     keepsOut: () => false,
+    lockLane: () => {},
+    unlockLane: () => {},
     isStopping: () => false,
     RunStopping: class extends Error {},
     leaseLost: () => false,
@@ -477,6 +482,30 @@ describe('private failure routing, loaded in memory', () => {
     release();
     await result;
     expect(returned).toBe(true);
+  });
+
+  it('backlog placement logs a board read that rejects, and still places', async () => {
+    const logged: string[] = [];
+    const api = loadFunctions('../loop.ts', ['placeBacklog'], {
+      BOARD: {
+        snapshot: () => Promise.reject(new Error('gh api graphql -f: no route')),
+        settled: async () => {},
+      },
+      CONFIG: { ageDays: 100 },
+      ONLY: null,
+      ctx: {},
+      sh: () => '[]',
+      mergedPullRequests: () => [],
+      log: (message: string) => logged.push(message),
+      DRY_RUN: false,
+    });
+    await api.placeBacklog([]);
+    expect(logged[0]).toBe(
+      'board: could not read the cards: gh api graphql -f: no route; the placement is computed but not written',
+    );
+    expect(logged).toContain(
+      'board: 0 card(s) placed by their facts, 0 already where the facts put them',
+    );
   });
 
   it('an unreadable objection is unknown, not evidence that nobody objected', () => {
@@ -772,6 +801,111 @@ describe('runtime moves and settlement', () => {
     );
     expect(reproofs).toEqual([true]);
     expect(result.outcome).toBe('merged');
+  });
+  describe('a reproof brief tells the prover what its template does: change no code', () => {
+    type Brief = { confidence: string; blocking: string[] };
+    const changesNoCode = (brief: Brief) => {
+      expect(brief.blocking).toHaveLength(1);
+      const text = brief.blocking[0] ?? '';
+      expect(text).toContain('Re-run the checks on the current head, confirm the fix still holds');
+      expect(text).toContain(
+        'Change no code: if the head needs a change, answer `unprovable` and say what failed, so the work goes back to a coder.',
+      );
+      expect(text).not.toMatch(/change code only/i);
+    };
+
+    it('when the base moved into what the proof covers', async () => {
+      const ctx = context(new FakeTracker(bot));
+      ctx.knobs.maxReviewRounds = 3;
+      const briefs: Brief[] = [];
+      let landings = 0;
+      const api = loadFunctions(pipeline, ['reviewAndLand', 'provedBeneath'], {
+        reviewCount: () => 0,
+        sh: () => 'h',
+        catchUp: () => null,
+        move: noop,
+        mutate: noop,
+        MAX_BASE_REFRESHES: 3,
+        review: async () => ({ review: { decision: 'merge', blocking: [] }, reviewedSha: 'h' }),
+        serializePullMaster: (
+          _ctx: unknown,
+          _issue: unknown,
+          _say: unknown,
+          action: () => unknown,
+        ) => action(),
+        land: async () =>
+          landings++ === 0
+            ? { reproof: { before: 'a', after: 'b', overlap: ['src/x.ts'], netChangeIntact: true } }
+            : 'merged',
+        runWorker: async (
+          _c: unknown,
+          _i: unknown,
+          _cwd: unknown,
+          _max: unknown,
+          feedback: Brief,
+        ) => {
+          briefs.push(feedback);
+          return { verdict: 'fixed', pr: 7, reason: 'proof reacquired' };
+        },
+        settleTerminalVerdict: async () => null,
+      });
+      await api.reviewAndLand(ctx, { number: 1, labels: [] }, '/fake', { pr: 7 }, 2, noop);
+      expect(briefs.map((brief) => brief.confidence)).toEqual(['freshness']);
+      expect(briefs[0]?.blocking[0]).toContain('or invalidate everything: src/x.ts. ');
+      changesNoCode(briefs[0] as Brief);
+    });
+
+    for (const landing of [false, true])
+      it(`when a pull request nobody objected to is ${landing ? 'cleared to land' : 'resumed'}`, async () => {
+        const briefs: Brief[] = [];
+        const api = loadFunctions(pipeline, ['redriveIssue'], {
+          DEFAULT_MAX_POINTS: 2,
+          ceilingFor: (_l: unknown, _p: unknown, c: number) => c,
+          labelPoints: () => null,
+          assertDistinctMakers: noop,
+          trackerIo: noop,
+          liveGate: () => ({ ok: true }),
+          claim: async () => ({ release: noop }),
+          keepClaimed: () => noop,
+          worktreeAtPullRequest: () => '/fake',
+          inFlight: new Map(),
+          isDraft: () => true,
+          sh: () => 'h',
+          catchUp: () => null,
+          runWorker: async (
+            _c: unknown,
+            _i: unknown,
+            _cwd: unknown,
+            _max: unknown,
+            feedback: Brief,
+          ) => {
+            briefs.push(feedback);
+            return { verdict: 'failed', reason: 'stop after recording the brief' };
+          },
+          countFailure: () => ({ outcome: 'dlq' }),
+          removeWorktree: noop,
+        });
+        await api.redriveIssue(
+          context(new FakeTracker(bot)),
+          { number: 1, title: 'issue' },
+          { number: 7, branch: 'fix-1' },
+          null,
+          { landing },
+        );
+        expect(briefs.map((brief) => brief.confidence)).toEqual(['resume']);
+        changesNoCode(briefs[0] as Brief);
+      });
+
+    it('and names a verdict that template offers', () => {
+      const template = readFileSync(
+        new URL('../../prove-github-issue/prompts/prove.md', import.meta.url),
+        'utf8',
+      );
+      expect(template.replace(/\s+/g, ' ')).toContain(
+        'You did not write this change, and you do not change it',
+      );
+      expect(template).toContain('"verdict": "proved | unprovable | ');
+    });
   });
   describe('the proved head a reviewer is given after a clean catch-up', () => {
     const clean = (before: string, after: string) => ({
@@ -2021,7 +2155,8 @@ describe('resume dispatch judges the lane before continuing', () => {
   function dispatch(kind: string, overrides: Record<string, unknown> = {}) {
     const calls: string[] = [];
     const api = loadFunctions('../loop.ts', ['resumePull'], {
-      ctx: {},
+      ctx: { repoRoot: '/repo', project: { worktreeRoot: '../lanes' } },
+      resolve,
       MAX_POINTS: 2,
       SEATS: { confirmer: 'confirmer' },
       holdForDispatch: async () => {
@@ -2031,6 +2166,11 @@ describe('resume dispatch judges the lane before continuing', () => {
       claimHolder: () => {
         calls.push('claim');
         return null;
+      },
+      keepsOut: (_ctx: unknown, dir: string) => {
+        calls.push('keeps-out');
+        expect(dir).toBe('/lanes/issue-92');
+        return false;
       },
       judgeLane: (_ctx: unknown, issue: number, readHead: () => string) => {
         calls.push('judge');
@@ -2080,7 +2220,7 @@ describe('resume dispatch judges the lane before continuing', () => {
             : {},
         );
         await d.run();
-        expect(d.calls.slice(0, 3)).toEqual(['wait', 'claim', 'judge']);
+        expect(d.calls.slice(0, 4)).toEqual(['wait', 'claim', 'keeps-out', 'judge']);
         expect(d.calls).not.toContain('objection');
         expect(d.calls).not.toContain('redrive');
         if (kind === 'unreadable') {
@@ -2093,7 +2233,7 @@ describe('resume dispatch judges the lane before continuing', () => {
     it(`${kind} continues with the objection`, async () => {
       const d = dispatch(kind);
       await d.run();
-      expect(d.calls).toEqual(['wait', 'claim', 'judge', 'objection', 'redrive']);
+      expect(d.calls).toEqual(['wait', 'claim', 'keeps-out', 'judge', 'objection', 'redrive']);
     });
   it('finish leaves the card untouched before inspection, objection, or redrive', async () => {
     const line = lineFixture(async () => {
@@ -2114,6 +2254,11 @@ describe('resume dispatch judges the lane before continuing', () => {
     await d.run();
     expect(d.calls).toEqual(['wait', 'place']);
   });
+  it('does not judge, park, or redrive a lane the loop is kept out of', async () => {
+    const d = dispatch('dirty', { keepsOut: () => true });
+    await d.run();
+    expect(d.calls).toEqual(['wait', 'claim', 'log']);
+  });
   for (const read of ['claimHolder', 'judgeLane'])
     it(`propagates a stop from ${read}`, async () => {
       const stop = new Error('stopping');
@@ -2126,6 +2271,103 @@ describe('resume dispatch judges the lane before continuing', () => {
       expect(d.calls).not.toContain('park');
       expect(d.calls).not.toContain('redrive');
     });
+});
+
+describe('resume dispatch over lanes git made', () => {
+  const dir = join(scratch, 'resume-lanes');
+  const repo = join(dir, 'repo');
+  const git = (cwd: string, ...args: string[]) => {
+    const run = Bun.spawnSync(
+      ['git', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args],
+      { cwd, stdout: 'pipe', stderr: 'pipe' },
+    );
+    if (run.exitCode !== 0) throw new Error(`git ${args.join(' ')}: ${run.stderr.toString()}`);
+    return run.stdout.toString().trim();
+  };
+  let head: string;
+  beforeAll(() => {
+    mkdirSync(dir, { recursive: true });
+    git(dir, 'init', '-q', '-b', 'main', repo);
+    git(repo, 'commit', '-q', '--allow-empty', '-m', 'base');
+    head = git(repo, 'rev-parse', 'HEAD');
+  });
+  /** A lane as the pipeline cuts one, at the pull request's head, then left with uncommitted work. */
+  function dirtyLane(issue: number): string {
+    const lane = join(repo, 'wt', `issue-${issue}`);
+    git(repo, 'worktree', 'add', '-q', '--detach', lane, head);
+    writeFileSync(join(lane, 'unfinished.txt'), 'work\n');
+    return lane;
+  }
+  /** `resumePull` as the loop runs it, with the lane rule and the lane judgement it ships with. */
+  async function resume(issue: number) {
+    const seen = { parked: [] as string[], redriven: 0, logs: [] as string[] };
+    const ctx = {
+      repoRoot: repo,
+      project: { worktreeRoot: 'wt', repo: 'o/r' },
+      log: (message: string) => seen.logs.push(message),
+    };
+    const api = loadFunctions('../loop.ts', ['resumePull'], {
+      ctx,
+      resolve,
+      MAX_POINTS: 2,
+      SEATS: { confirmer: 'confirmer' },
+      waitForGo: async () => {},
+      claimHolder: () => null,
+      keepsOut,
+      judgeLane,
+      sh: () => JSON.stringify({ headRefOid: head }),
+      parkForInspection: (_ctx: unknown, _issue: number, reason: string) => {
+        seen.parked.push(reason);
+      },
+      log: (message: string) => seen.logs.push(message),
+      place: noop,
+      lastObjection: () => null,
+      redriveIssue: async () => {
+        seen.redriven += 1;
+        return { outcome: 'merged' };
+      },
+    });
+    await api.resumePull({
+      issue: { number: issue, title: 'resume', labels: [] },
+      pull: { number: 100, branch: `fix/resume-${issue}` },
+    });
+    return seen;
+  }
+
+  it('parks the issue of its own lane that holds uncommitted work', async () => {
+    dirtyLane(301);
+    const seen = await resume(301);
+    expect(seen.parked).toEqual([expect.stringContaining('unfinished.txt')]);
+    expect(seen.redriven).toBe(0);
+  });
+  it('leaves a lane a person locked unjudged, and its issue as it is', async () => {
+    const lane = dirtyLane(302);
+    git(repo, 'worktree', 'lock', lane);
+    const seen = await resume(302);
+    expect(seen.parked).toEqual([]);
+    expect(seen.redriven).toBe(0);
+    expect(seen.logs).toEqual([
+      expect.stringContaining('git has it locked'),
+      expect.stringContaining('#302  PR #100 not resumed'),
+    ]);
+  });
+  it('leaves a directory git cannot vouch for unjudged, and its issue as it is', async () => {
+    mkdirSync(join(repo, 'wt', 'issue-303'), { recursive: true });
+    writeFileSync(join(repo, 'wt', 'issue-303', 'theirs.txt'), 'not a worktree\n');
+    const seen = await resume(303);
+    expect(seen.parked).toEqual([]);
+    expect(seen.redriven).toBe(0);
+    expect(seen.logs).toEqual([
+      expect.stringContaining("not verifiably this repository's worktree"),
+      expect.stringContaining('#303  PR #100 not resumed'),
+    ]);
+  });
+  it('resumes a pull request whose lane is gone', async () => {
+    const seen = await resume(304);
+    expect(seen.parked).toEqual([]);
+    expect(seen.redriven).toBe(1);
+    expect(seen.logs).toEqual([]);
+  });
 });
 
 it('claim and head read errors during a stop propagate even without RunStopping', () => {
@@ -2153,6 +2395,254 @@ it('claim and head read errors during a stop propagate even without RunStopping'
       throw stop;
     }),
   ).toThrow(stop);
+});
+
+describe('reviewAndLand hears a stop signal that arrived during a read', () => {
+  const pipeline = '../../fix-github-issue/lib/pipeline.ts';
+  const moved = { before: 'a', after: 'b', overlap: ['src/x.ts'], netChangeIntact: true };
+  type Scenario = {
+    /** The review rounds already on the issue, and the count the next one records. */
+    consumed?: number;
+    rounds?: number;
+    /** The worker result the lane arrives with. */
+    first?: { pr?: number; touches?: string[] };
+    /** What the stubbed catch-up returns, and the refresh cap it is counted against. */
+    caught?: typeof moved;
+    cap?: number;
+    decision?: 'merge' | 'block';
+    /** What the stubbed landing queue returns after its one read; absent, it runs the landing. */
+    landing?: unknown;
+    /** The pipeline's own functions run in place of their stubs. */
+    real?: Array<'review' | 'land'>;
+    draft?: boolean;
+    dirty?: string[];
+    mismatch?: string;
+    red?: string;
+    gate?: { ok: false; why: string };
+  };
+  /**
+   * Runs `reviewAndLand` with every stubbed read reported to `stop`. Answers with what it returned
+   * or threw, the number of reads taken before each act began, and the read the landing queue made.
+   */
+  const settleUnder = async (stop: ReturnType<typeof staleStop>, scenario: Scenario) => {
+    const readsBefore: Record<string, number> = {};
+    let queueReadAt = 0;
+    const act = (name: string) => {
+      readsBefore[name] ??= stop.reads;
+      stop.act(name);
+    };
+    const read =
+      <T>(value: T) =>
+      () => {
+        stop.read();
+        return value;
+      };
+    const ctx = context(new FakeTracker(bot));
+    ctx.knobs.maxReviewRounds = 3;
+    const api = loadFunctions(
+      pipeline,
+      ['reviewAndLand', 'provedBeneath', ...(scenario.real ?? [])],
+      {
+        DEFAULT_MAX_POINTS: 2,
+        MAX_BASE_REFRESHES: scenario.cap ?? 3,
+        isStopping: stop.isStopping,
+        yieldToStop: stop.yieldToStop,
+        RunStopping: stop.RunStopping,
+        reviewCount: () => scenario.consumed ?? 0,
+        sh: read('h'),
+        catchUp: read(scenario.caught ?? null),
+        // A card move reads the board before it writes, so a signal can arrive during one too.
+        move: read(undefined),
+        review: async () =>
+          read({
+            review: { decision: scenario.decision ?? 'merge', blocking: ['fix defect'] },
+            reviewedSha: 'h',
+          })(),
+        serializePullMaster: async (
+          _ctx: unknown,
+          _issue: unknown,
+          _say: unknown,
+          action: () => unknown,
+        ) => {
+          if (!('landing' in scenario)) return action();
+          stop.read();
+          queueReadAt = stop.reads;
+          return scenario.landing;
+        },
+        // What the real review reads before it answers.
+        isDraft: read(scenario.draft ?? false),
+        dirtyPaths: read(scenario.dirty ?? []),
+        // What the real landing reads before it answers.
+        effectiveTouches: read(['code']),
+        mergeAllowed: () => true,
+        boundaryWaived: () => false,
+        waiverNoted: new Set<number>(),
+        checksOn: read({ names: ['ci'], passed: ['ci'] }),
+        requiredStatusChecks: read(['ci']),
+        requiresUpToDate: read(false),
+        pullRequestMatchesReview: async () => read(scenario.mismatch ?? null)(),
+        awaitGreenChecks: async () => read(scenario.red ?? null)(),
+        fetchBase: read('A'),
+        behindBase: read([]),
+        behindBeyondNoise: read([]),
+        trackerIo: noop,
+        liveGate: read(scenario.gate ?? { ok: true }),
+        // The settlements: none may begin once a signal has arrived.
+        deadLetter: () => {
+          act('deadLetter');
+          return { outcome: 'dlq' };
+        },
+        recordReview: () => {
+          act('recordReview');
+          return scenario.rounds ?? 1;
+        },
+        parkIssue: () => act('parkIssue'),
+        mutate: () => act('mutate'),
+        runWorker: async () => {
+          act('runWorker');
+          return { verdict: 'failed', reason: 'the scenario ends here' };
+        },
+        countFailure: () => ({ outcome: 'failed' }),
+      },
+    );
+    const outcome: unknown = await api
+      .reviewAndLand(
+        ctx,
+        { number: 1, labels: [] },
+        '/fake',
+        scenario.first ?? { pr: 7, touches: ['code'] },
+        2,
+        noop,
+      )
+      .catch((error: unknown) => error);
+    return { outcome, readsBefore, queueReadAt };
+  };
+  const sweeps: Array<{ name: string; scenario: Scenario; acts: string[] }> = [
+    {
+      name: 'a rejection the landing sent back for revision',
+      scenario: { decision: 'block', landing: 'revise' },
+      acts: ['recordReview', 'runWorker'],
+    },
+    {
+      name: 'a rejection that spends the last round',
+      scenario: { decision: 'block', landing: 'revise', rounds: 3 },
+      acts: ['recordReview', 'deadLetter'],
+    },
+    {
+      name: 'a stale approval past the refresh cap',
+      scenario: { landing: 'stale', cap: 0 },
+      acts: ['deadLetter'],
+    },
+    {
+      name: 'a reproof the merge gate handed back',
+      scenario: { landing: { reproof: moved } },
+      acts: ['mutate', 'runWorker'],
+    },
+    {
+      name: 'a dead letter the landing computed',
+      scenario: { landing: { dlq: 'the checks are red' } },
+      acts: ['deadLetter'],
+    },
+    {
+      name: 'a park the landing computed for an approved change',
+      scenario: { landing: { park: 'the merge boundary' } },
+      acts: ['parkIssue', 'mutate'],
+    },
+    {
+      name: 'a park the landing computed for a rejected change',
+      scenario: { decision: 'block', landing: { park: 'the merge boundary' } },
+      acts: ['recordReview', 'parkIssue', 'mutate'],
+    },
+    {
+      name: 'a pull request the real landing finds does not match its review',
+      scenario: { real: ['land'], mismatch: 'head abc is not the reviewed commit' },
+      acts: ['deadLetter'],
+    },
+    {
+      name: 'red checks in the real landing',
+      scenario: { real: ['land'], red: 'ci failed' },
+      acts: ['deadLetter'],
+    },
+    {
+      name: 'a live gate the real landing finds refused',
+      scenario: { real: ['land'], gate: { ok: false, why: 'the issue is on hold' } },
+      acts: ['parkIssue', 'mutate'],
+    },
+    {
+      name: 'a pull request the real review finds in draft',
+      scenario: { real: ['review'], draft: true },
+      acts: ['deadLetter'],
+    },
+    {
+      name: 'a dirty tree the real review finds',
+      scenario: { real: ['review'], dirty: ['src/x.ts'] },
+      acts: ['deadLetter'],
+    },
+    {
+      name: 'a catch-up that came back moved, past the refresh cap',
+      scenario: { caught: moved, cap: 0 },
+      acts: ['deadLetter'],
+    },
+    {
+      name: 'a catch-up that came back moved',
+      scenario: { caught: moved },
+      acts: ['mutate', 'runWorker'],
+    },
+  ];
+  for (const { name, scenario, acts } of sweeps)
+    it(`${name} settles nothing after a signal during any read before it`, async () => {
+      // The control: with no signal the scenario reaches each settlement, and reads on the way.
+      const control = staleStop();
+      const reached = await settleUnder(control, scenario);
+      expect(control.acts).toEqual(acts);
+      const K = control.reads;
+      const beforeFirst = reached.readsBefore[acts[0] as string] as number;
+      expect(beforeFirst).toBeGreaterThan(0);
+      for (let n = 0; n <= K; n++) {
+        const stop = staleStop(n);
+        const { outcome } = await settleUnder(stop, scenario);
+        expect(stop.late).toEqual([]);
+        // A signal that arrived before the first settlement stops the lane; a later one, during a
+        // card move that follows the last, changes nothing.
+        if (n <= beforeFirst) expect(outcome).toBeInstanceOf(RunStopping);
+        else expect(outcome).toEqual(reached.outcome);
+      }
+    });
+  for (const [name, scenario] of [
+    ['a budget already spent', { consumed: 3 }],
+    ['a result naming no pull request', { first: {} }],
+  ] as Array<[string, Scenario]>)
+    it(`${name} writes no dead letter when the signal came before reviewAndLand was called`, async () => {
+      const control = staleStop();
+      expect((await settleUnder(control, scenario)).outcome).toEqual({ outcome: 'dlq' });
+      expect(control.acts).toEqual(['deadLetter']);
+      expect(control.reads).toBe(0);
+      const stop = staleStop(0);
+      expect((await settleUnder(stop, scenario)).outcome).toBeInstanceOf(RunStopping);
+      expect(stop.acts).toEqual([]);
+    });
+  it('a confirmed merge returns merged whenever the signal lands, and no merge begins after one', async () => {
+    const scenario: Scenario = { landing: 'merged' };
+    const merged = { outcome: 'merged', reason: 'merged pull request #7' };
+    const control = staleStop();
+    const reached = await settleUnder(control, scenario);
+    expect(reached.outcome).toEqual(merged);
+    const m = reached.queueReadAt;
+    const K = control.reads;
+    expect(m).toBeGreaterThan(1);
+    expect(K).toBeGreaterThanOrEqual(m);
+    for (let n = 0; n <= K; n++) {
+      const stop = staleStop(n);
+      const { outcome, queueReadAt } = await settleUnder(stop, scenario);
+      expect(stop.acts).toEqual([]);
+      if (n >= m) expect(outcome).toEqual(merged);
+      else {
+        // The landing queue is never entered, so no merge exists to confirm.
+        expect(outcome).toBeInstanceOf(RunStopping);
+        expect(queueReadAt).toBe(0);
+      }
+    }
+  });
 });
 
 describe('catch-up stop boundaries', () => {
@@ -2235,8 +2725,9 @@ describe('catch-up stop boundaries', () => {
         netChangeId: () => 'patch',
         move: noop,
         updateFromBase: () => false,
+        // Gate 1 is reviewAndLand's own, on entry; the conflict's is the catch-up's third.
         yieldToStop: async () => {
-          if (++gates === 3 && stopped) throw new RunStopping('stop');
+          if (++gates === 4 && stopped) throw new RunStopping('stop');
         },
         deadLetter: () => acts.push('deadLetter'),
         mutate: () => acts.push('ready'),
@@ -2260,8 +2751,9 @@ describe('catch-up stop boundaries', () => {
       netChangeId: () => 'patch',
       move: noop,
       updateFromBase: () => false,
+      // Gate 1 is land's own, on entry; the conflict's is the catch-up's third.
       yieldToStop: async () => {
-        if (++gates === 3) throw new RunStopping('stop');
+        if (++gates === 4) throw new RunStopping('stop');
       },
       mutate: (_ctx: unknown, _why: string, argv: string[]) =>
         acts.push(argv.includes('--undo') ? 'draft' : 'ready'),
@@ -2309,4 +2801,321 @@ describe('catch-up stop boundaries', () => {
     ).rejects.toBeInstanceOf(RunStopping);
     expect(acts).toEqual([]);
   });
+});
+
+describe('land hears a stop signal that arrived during a read', () => {
+  const pipeline = '../../fix-github-issue/lib/pipeline.ts';
+  type Scenario = {
+    decision: 'block' | 'merge';
+    /** What the stubbed catch-up returns. */
+    caught?: 'conflict';
+    /** Whether the merge boundary lets the loop merge, and whether a person waived it. */
+    allowed?: boolean;
+    waived?: boolean;
+    /** The lane's head as it is read; anything but the reviewed commit ends the landing as stale. */
+    head?: string;
+    smoke?: boolean;
+  };
+  const ACTS: Record<string, string> = {
+    ready: 'ready',
+    comment: 'note',
+    edit: 'park',
+    merge: 'merge',
+  };
+  /**
+   * Runs `land` with every stubbed read reported to `stop`. Answers with what `land` returned or
+   * threw, and with the number of reads taken before each act began.
+   */
+  const landUnder = async (stop: ReturnType<typeof staleStop>, scenario: Scenario) => {
+    const readsBefore: Record<string, number> = {};
+    const act = (name: string) => {
+      readsBefore[name] ??= stop.reads;
+      stop.act(name);
+    };
+    const read =
+      <T>(value: T) =>
+      () => {
+        stop.read();
+        return value;
+      };
+    const ctx = context(new FakeTracker(bot));
+    ctx.knobs.smokeTimeoutMinutes = 1;
+    if (scenario.smoke) ctx.project.smokeCommand = 'boot';
+    const api = loadFunctions(pipeline, ['land', 'landedOnUnseenBase'], {
+      DEFAULT_MAX_POINTS: 2,
+      MAX_BASE_REFRESHES: 2,
+      isStopping: stop.isStopping,
+      yieldToStop: stop.yieldToStop,
+      RunStopping: stop.RunStopping,
+      effectiveTouches: read(['code']),
+      mergeAllowed: () => scenario.allowed ?? true,
+      boundaryWaived: () => scenario.waived ?? false,
+      waiverNoted: new Set<number>(),
+      sh: (_ctx: unknown, argv: string[]) => {
+        stop.read();
+        if (argv[1] === 'rev-parse')
+          return argv.at(-1) === 'origin/main' ? 'A' : (scenario.head ?? 'h');
+        if (argv.includes('mergedAt')) return '2026-09-20T00:00:00Z';
+        if (argv.includes('mergeCommit')) return 'merge-sha';
+        if (argv.at(-1) === '.parents[0].sha') return 'A';
+        return '';
+      },
+      catchUp: read(scenario.caught ?? null),
+      pullRequestMatchesReview: async () => read(null)(),
+      behindBase: read([]),
+      behindBeyondNoise: read([]),
+      requiresUpToDate: read(false),
+      fetchBase: read('A'),
+      checksOn: read({ names: ['ci'], passed: ['ci'] }),
+      requiredStatusChecks: read(['ci']),
+      awaitGreenChecks: async () => read(null)(),
+      // A card move reads the board before it writes, so a signal can arrive during one too.
+      move: read(undefined),
+      liveGate: read({ ok: true }),
+      trackerIo: noop,
+      mutate: (_ctx: unknown, _why: string, argv: string[]) =>
+        act(argv.includes('--undo') ? 'draft' : ACTS[argv[2]]),
+      // The smoke command starts through the global, which a dependency of the same name shadows.
+      Bun: {
+        spawn: () => {
+          act('smoke');
+          return { stdout: null, stderr: null, exited: Promise.resolve(0), signalCode: null };
+        },
+      },
+      SETSID: null,
+      children: new Set(),
+      killAgent: noop,
+      followBase: noop,
+      removeWorktree: () => 0,
+      closeIssue: async () => {},
+    });
+    const outcome: unknown = await api
+      .land(
+        ctx,
+        { number: 1 },
+        7,
+        ['code'],
+        { review: { decision: scenario.decision }, reviewedSha: 'h' },
+        '/fake',
+        noop,
+      )
+      .catch((error: unknown) => error);
+    return { outcome, readsBefore };
+  };
+  const sweeps: Array<{ name: string; scenario: Scenario; acts: string[] }> = [
+    { name: 'a rejection', scenario: { decision: 'block' }, acts: ['draft'] },
+    {
+      name: 'a landing past the merge boundary',
+      scenario: { decision: 'merge', allowed: false },
+      acts: ['park'],
+    },
+    {
+      name: 'a landing a person waived past the boundary',
+      scenario: { decision: 'merge', allowed: false, waived: true, head: 'moved' },
+      acts: ['note'],
+    },
+    {
+      name: 'a landing the whole way to a merge with a smoke command',
+      scenario: { decision: 'merge', smoke: true },
+      acts: ['smoke', 'merge'],
+    },
+  ];
+  for (const { name, scenario, acts } of sweeps)
+    it(`${name} takes no act after a signal during any read before it`, async () => {
+      // The control: with no signal the scenario reaches each act, and reads on the way.
+      const control = staleStop();
+      const reached = await landUnder(control, scenario);
+      expect(control.acts.slice(0, acts.length)).toEqual(acts);
+      const last = acts.at(-1) as string;
+      const beforeLast = reached.readsBefore[last];
+      // K is every read of the run, or, on the way to a merge, every read before it began.
+      const K = last === 'merge' ? beforeLast : control.reads;
+      expect(K).toBeGreaterThan(0);
+      // Reads separate the acts, so the sweep lands a signal between them as well as before them.
+      for (let i = 1; i < acts.length; i++)
+        expect(reached.readsBefore[acts[i]]).toBeGreaterThan(reached.readsBefore[acts[i - 1]]);
+      for (let n = 0; n <= K; n++) {
+        const stop = staleStop(n);
+        const { outcome } = await landUnder(stop, scenario);
+        expect(stop.late).toEqual([]);
+        // A signal that arrived before the last act stops the landing; one after it changes nothing.
+        if (n <= beforeLast) expect(outcome).toBeInstanceOf(RunStopping);
+        else expect(outcome).toEqual(reached.outcome);
+      }
+    });
+  it('a rejection that would conflict flips nothing when the signal came before land was called', async () => {
+    const scenario: Scenario = { decision: 'block', caught: 'conflict' };
+    const control = staleStop();
+    expect((await landUnder(control, scenario)).outcome).toEqual({
+      dlq: 'the branch conflicts with main',
+    });
+    expect(control.acts).toEqual(['draft', 'ready']);
+    const stop = staleStop(0);
+    expect((await landUnder(stop, scenario)).outcome).toBeInstanceOf(RunStopping);
+    expect(stop.acts).toEqual([]);
+  });
+});
+
+describe('the frame around a lane hears a stop signal that arrived during a read', () => {
+  const pipeline = '../../fix-github-issue/lib/pipeline.ts';
+  const resume = '../../fix-github-issue/lib/resume.ts';
+  type Frame = 'fixIssue' | 'redriveIssue' | 'resumeStranded';
+  type Scenario = {
+    /** Whether the pull request a redrive continues is ready, so the redrive returns it to draft. */
+    ready?: boolean;
+    /** What the step inside the frame does after its read: throw as a failed read does, or meet a gate. */
+    step: 'throws' | 'gates';
+  };
+  /**
+   * Runs one frame over the real `recordThrow`, with every stubbed read reported to `stop`. The
+   * step the frame guards (`workIssue`, or `reviewAndLand`) puts the card in a landing lane, reads,
+   * and then throws or meets a gate. Answers with what the frame returned, the reads taken before
+   * the draft flip, and the reads taken through the step's own.
+   */
+  const frameUnder = async (
+    stop: ReturnType<typeof staleStop>,
+    frame: Frame,
+    scenario: Scenario,
+  ) => {
+    let beforeDraft: number | undefined;
+    let throughStep = 0;
+    const read =
+      <T>(value: T) =>
+      () => {
+        stop.read();
+        return value;
+      };
+    const ctx = context(new FakeTracker(bot));
+    const issue = { number: 1, title: 'issue', labels: [] };
+    const step = async () => {
+      api.move(ctx, issue, 'F3');
+      stop.read();
+      throughStep = stop.reads;
+      if (scenario.step === 'throws') throw new Error('the checks could not be read');
+      await stop.yieldToStop('settle a landing');
+      return { outcome: 'merged' };
+    };
+    const shared = {
+      trackerIo: noop,
+      liveGate: read({ ok: true }),
+      claim: async () => read({ release: noop })(),
+      keepClaimed: () => noop,
+      inFlight: new Map(),
+      isStopping: stop.isStopping,
+      yieldToStop: stop.yieldToStop,
+      RunStopping: stop.RunStopping,
+      reviewAndLand: step,
+      retireLane: () => stop.act('retireLane'),
+    };
+    const source = readFileSync(new URL(pipeline, import.meta.url), 'utf8');
+    const api = loadFunctions(
+      pipeline,
+      ['phaseOfLane', 'move', 'recordThrow', 'fixIssue', 'redriveIssue'],
+      {
+        ...shared,
+        DEFAULT_MAX_POINTS: 2,
+        ceilingFor: (_labels: unknown, _points: unknown, ceiling: number) => ceiling,
+        labelPoints: () => null,
+        assertDistinctMakers: noop,
+        worktreeFor: read('/fake'),
+        worktreeAtPullRequest: read('/fake'),
+        isDraft: read(!scenario.ready),
+        mutate: (_ctx: unknown, _why: string, argv: string[]) => {
+          if (!argv.includes('--undo')) throw new Error(`unexpected write: ${argv.join(' ')}`);
+          beforeDraft = stop.reads;
+          stop.act('draft');
+        },
+        sh: read('h'),
+        catchUp: read(null),
+        runWorker: async () => read({ verdict: 'fixed', reason: 'proved', pr: 7 })(),
+        settleTerminalVerdict: async () => null,
+        workIssue: step,
+        // Read only by `recordThrow`, after the catch block's yield: a signal there is not claimed.
+        openPullFor: read(7),
+        deadLetter: (_ctx: unknown, _issue: unknown, phase: string) => {
+          stop.act(`deadLetter:${phase}`);
+          return { outcome: 'dlq' };
+        },
+        countFailure: () => {
+          stop.act('countFailure');
+          return { outcome: 'failed' };
+        },
+      },
+      `const lastLane = new Map();\n${source.match(/^const laneKeyOf = [\s\S]*?;$/m)![0]}\n`,
+    );
+    let outcome: unknown;
+    if (frame === 'fixIssue') outcome = await api.fixIssue(ctx, issue);
+    else if (frame === 'redriveIssue')
+      outcome = await api.redriveIssue(ctx, issue, { number: 7, branch: 'fix-1' }, null);
+    else
+      await loadFunctions(resume, ['resumeStranded'], {
+        ...shared,
+        pool: async (items: unknown[], _width: number, work: (item: unknown) => Promise<void>) => {
+          for (const item of items) await work(item);
+        },
+        existsSync: read(true),
+        parkForInspection: noop,
+        recordThrow: api.recordThrow,
+      }).resumeStranded(ctx, [{ issue, cwd: '/fake', result: { pr: 7 } }], 1, 2);
+    return { outcome, beforeDraft, throughStep };
+  };
+
+  it('a redrive of a ready pull request flips nothing to draft after a signal during any read before the flip', async () => {
+    const scenario: Scenario = { ready: true, step: 'gates' };
+    // The control: with no signal the redrive reaches the flip, reads on the way, and lands.
+    const control = staleStop();
+    const reached = await frameUnder(control, 'redriveIssue', scenario);
+    expect(control.acts).toEqual(['draft', 'retireLane']);
+    expect(reached.outcome).toEqual({ outcome: 'merged' });
+    const beforeDraft = reached.beforeDraft as number;
+    expect(beforeDraft).toBeGreaterThan(0);
+    const K = control.reads;
+    expect(K).toBeGreaterThan(beforeDraft);
+    for (let n = 0; n <= K; n++) {
+      const stop = staleStop(n);
+      const { outcome } = await frameUnder(stop, 'redriveIssue', scenario);
+      expect(stop.late).toEqual([]);
+      // A signal during the `isDraft` read or an earlier one leaves the pull request ready; a later
+      // one finds it already draft, and the lane is stopped and kept either way.
+      expect(stop.acts).toEqual(n <= beforeDraft ? [] : ['draft']);
+      expect(outcome).toMatchObject({ outcome: 'stopped' });
+    }
+  });
+
+  for (const frame of ['fixIssue', 'redriveIssue', 'resumeStranded'] as const)
+    it(`${frame}: a read that throws under the signal settles as stopped, and the lane is kept`, async () => {
+      const scenario: Scenario = { step: 'throws' };
+      // The control: with no signal the same throw reaches the landing dead letter, and the lane goes.
+      const control = staleStop();
+      const reached = await frameUnder(control, frame, scenario);
+      expect(control.acts).toEqual(['deadLetter:landing', 'retireLane']);
+      if (frame !== 'resumeStranded') expect(reached.outcome).toEqual({ outcome: 'dlq' });
+      // K is every read through the one that throws; a later one is `recordThrow`'s own.
+      const K = reached.throughStep;
+      expect(K).toBeGreaterThan(0);
+      for (let n = 0; n <= K; n++) {
+        const stop = staleStop(n);
+        const { outcome } = await frameUnder(stop, frame, scenario);
+        // No dead letter, no counted attempt, and no retired lane.
+        expect(stop.acts).toEqual([]);
+        if (frame !== 'resumeStranded') expect(outcome).toMatchObject({ outcome: 'stopped' });
+      }
+    });
+
+  for (const frame of ['fixIssue', 'redriveIssue'] as const)
+    it(`${frame}: a gate that refuses settles as stopped, and the lane is kept`, async () => {
+      const scenario: Scenario = { step: 'gates' };
+      const control = staleStop();
+      const reached = await frameUnder(control, frame, scenario);
+      expect(reached.outcome).toEqual({ outcome: 'merged' });
+      expect(control.acts).toEqual(['retireLane']);
+      const K = reached.throughStep;
+      expect(K).toBeGreaterThan(0);
+      for (let n = 0; n <= K; n++) {
+        const stop = staleStop(n);
+        const { outcome } = await frameUnder(stop, frame, scenario);
+        expect(stop.acts).toEqual([]);
+        expect(outcome).toMatchObject({ outcome: 'stopped' });
+      }
+    });
 });

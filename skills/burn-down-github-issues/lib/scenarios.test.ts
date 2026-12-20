@@ -322,6 +322,44 @@ describe('each Work lane is its own seat', () => {
     b.send('CODED', b.facts()).send('PROOF_REFUSED', b.facts());
     expect(b.lane).toBe('Q3');
   });
+
+  it('a proof-only issue skips the push: Coding hands it to Proving, and its proof is a close to confirm', () => {
+    const b = new Work('B', new World(), []);
+    b.send('DISPATCHED', b.facts()).send('PROOF_ONLY', b.facts());
+    expect(b.lane).toBe('D2');
+    expect(b.actions).toContain('runProver');
+    expect(b.actions).not.toContain('announceCoded');
+    b.send('WORKER_VERDICT', b.facts(['verdictIsClose']));
+    expect(b.lanes.join(' ')).toBe('B1 D1 D2 A3');
+    // One the prover cannot run is a person's, like any hold a Work seat raises.
+    const held = new Work('H', new World(), []);
+    held.send('DISPATCHED', held.facts()).send('PROOF_ONLY', held.facts());
+    held.send('WORKER_VERDICT', held.facts(['verdictNeedsHuman']));
+    expect(held.lane).toBe('H2');
+  });
+
+  it('a proof-only issue whose prover fails, or leaves a verdict the driver cannot read, returns to Ready while attempts remain and dead-letters at the cap', () => {
+    // A failed turn is AGENT_FAILED; an unreadable verdict is a WORKER_VERDICT no guard recognises.
+    for (const event of ['AGENT_FAILED', 'WORKER_VERDICT']) {
+      const b = new Work('B', new World(), []);
+      b.send('DISPATCHED', b.facts()).send('PROOF_ONLY', b.facts());
+      b.attempts = 1;
+      const before = b.actions.length;
+      b.send(event, b.facts());
+      expect(b.lanes.join(' ')).toBe('B1 D1 D2 B1');
+      expect(b.actions.slice(before)).toEqual(
+        expect.arrayContaining(['countAttempt', 'releaseClaim', 'removeWorktree']),
+      );
+      expect(b.actions.slice(before)).not.toContain('labelDlq');
+      // Nothing durable says proof-only, so the next attempt asks the coder again.
+      b.send('DISPATCHED', b.facts()).send('PROOF_ONLY', b.facts());
+      b.attempts = 3;
+      const atCap = b.actions.length;
+      b.send(event, b.facts());
+      expect(b.lanes.join(' ')).toBe('B1 D1 D2 B1 D1 D2 Q3');
+      expect(b.actions.slice(atCap)).toEqual(expect.arrayContaining(['countAttempt', 'labelDlq']));
+    }
+  });
 });
 
 describe('single file at the end', () => {

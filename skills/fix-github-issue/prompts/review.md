@@ -74,7 +74,8 @@ Use whichever the claim calls for.
 Score two things separately, and do not let one stand in for the other: **adequacy** and
 **confidence**, exactly as that skill's `references/judgement.md` defines them. Apply its
 scorecard to every load-bearing claim (receipted, pinned, resolvable on the remote, fresh at the
-head under judgement, re-checkable by a stranger, leaking nothing), its two change-level checks
+head under judgement, re-checkable by a stranger, on point across the claim's whole extent, able
+to fail, faithful to the pinned artifact, leaking nothing), its two change-level checks
 (the command CI runs is covered; nothing load-bearing rests on narrative), its blind-spot register
 for confidence, and its action map with the tie-breakers in order. The criteria are not restated
 here; the skill is the rubric.

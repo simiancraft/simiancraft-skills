@@ -67,7 +67,14 @@ const PROJECT = {
 } as ProjectConfig;
 
 /** A floor of its own per case, with recording callbacks in its callbacks directory. */
-function floorFor(name: string, environment: Record<string, unknown> = {}) {
+function floorFor(
+  name: string,
+  environment: Record<string, unknown> = {},
+  seats: ConstructorParameters<typeof Floor>[0]['seats'] = {
+    walker: { engine: 'fixture' },
+    callback: { engine: 'fixture' },
+  },
+) {
   const root = join(scratch, name);
   const callbacksDir = join(root, 'callbacks');
   mkdirSync(callbacksDir, { recursive: true });
@@ -98,6 +105,7 @@ function floorFor(name: string, environment: Record<string, unknown> = {}) {
   });
   expect(faults).toEqual([]);
   const readouts: string[] = [];
+  const logs: string[] = [];
   const switchFile = join(root, 'line-switch');
   const floor = new Floor({
     ctx,
@@ -105,9 +113,9 @@ function floorFor(name: string, environment: Record<string, unknown> = {}) {
     dir: join(root, 'floor'),
     switchFile,
     callbacksDir,
-    seats: { walker: { engine: 'fixture' }, callback: { engine: 'fixture' } },
+    seats,
     maxPoints: 2,
-    log: () => {},
+    log: (message) => logs.push(message),
     print: (text) => readouts.push(text),
   });
   const calls = (slot: string) =>
@@ -117,7 +125,7 @@ function floorFor(name: string, environment: Record<string, unknown> = {}) {
           .split('\n').length
       : 0;
   const line = () => (existsSync(switchFile) ? readFileSync(switchFile, 'utf8') : 'go\n');
-  return { floor, readouts, switchFile, calls, line, dir: join(root, 'floor') };
+  return { floor, readouts, logs, switchFile, calls, line, dir: join(root, 'floor') };
 }
 
 describe('a walk that finds the environment down', () => {
@@ -162,6 +170,45 @@ describe('a walk that finds the environment down', () => {
     expect(f.line()).toBe('go\n');
     expect(f.calls('on-walk-fail')).toBe(0);
     expect(readLedger(f.dir).at(-1)?.verdict).toBe('down');
+  });
+});
+
+describe('a floor that seats only the callback', () => {
+  it('probes liveness, pauses and releases the line, and runs its callbacks', async () => {
+    const f = floorFor('callback-only', {}, { callback: { engine: 'fixture' } });
+    status = 503;
+    const down = await f.floor.walkOnce({ livenessOnly: true });
+    expect(down?.wrong).toBe(true);
+    expect(f.line()).toStartWith(`pause\n${FLOOR_PAUSE} liveness is down`);
+    expect(f.calls('on-walk-fail')).toBe(1);
+
+    status = 200;
+    const up = await f.floor.walkOnce({ livenessOnly: true });
+    expect(up?.wrong).toBe(false);
+    expect(f.line()).toBe('go\n');
+    expect(f.calls('on-walk')).toBe(2);
+    expect(f.logs.filter((message) => message.includes('walk threw'))).toEqual([]);
+  });
+
+  it('refuses a full walk at the step that needs a walker, and records no verdict for the item', async () => {
+    const deployed = git(scratch, 'rev-parse', 'HEAD');
+    const f = floorFor(
+      'callback-only-full',
+      { revisionCommand: `echo ${deployed}` },
+      { callback: { engine: 'fixture' } },
+    );
+    status = 200;
+    appendItem(f.dir, {
+      id: 'note:header',
+      addedAt: new Date().toISOString(),
+      source: 'person',
+      text: 'the header shows the new logo',
+    });
+    expect(await f.floor.walkOnce()).toBeNull();
+    expect(f.logs).toContain(
+      'floor: walk threw: this floor seats no walker, so it cannot run a step that needs one',
+    );
+    expect(readLedger(f.dir).filter((e) => e.itemId === 'note:header')).toEqual([]);
   });
 });
 
