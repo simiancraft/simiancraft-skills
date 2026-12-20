@@ -1,0 +1,104 @@
+# Two fresh runs of the one command, then what each left in its scratch directory.
+# Captured 2026-12-20T17:12Z at commit 0f5efeb17246ad298b17fb00302a0334fad57451, from the root of a checkout of that commit.
+# node v22.22.1, Python 3.14.4, bun 1.4.4, playwright 1.66.1 (Chromium 161.0.8219.4, revision 1260), Linux x86_64.
+# $I is the node_modules of an install made with: npm i playwright@1.66.1
+# Paths are rewritten: <checkout> is the checkout, <install> the directory of that install,
+# <probes> and <scripts> ($PROBES and $K) the two directories of 00269-2026-12-20-probe-cases-v2.tar on the evidence
+# branch, <empty> ($E) a scratch directory.
+
+python http.server processes serving a smoke fixture on this machine before: 0
+
+$ node skills/playwright-harness/smoke/run.mjs $I
+scratch: /tmp/pw-smoke-8U9SzQ
+link: /tmp/pw-smoke-8U9SzQ/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    playwright-harness/smoke/data-page (165 ms)
+      launch arg: navigator.userAgent is playwright-harness-smoke
+      context option: window.innerWidth is 320
+      root.png (160x80) pixel (80, 40) is rgb(200, 0, 100)
+      screenshot: /tmp/pw-smoke-8U9SzQ/playwright-harness/smoke/data-page/root.png
+ok    playwright-harness/smoke/static-loose (204 ms)
+      GET / -> 200
+      root.png (240x120) pixel (230, 110) is rgb(0, 90, 200)
+      screenshot: /tmp/pw-smoke-8U9SzQ/playwright-harness/smoke/static-loose/root.png
+ok    playwright-harness/smoke/static-sub-path (344 ms)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+      screenshot: /tmp/pw-smoke-8U9SzQ/playwright-harness/smoke/static-sub-path/root.png
+      screenshot: /tmp/pw-smoke-8U9SzQ/playwright-harness/smoke/static-sub-path/nested.png
+3 cases: 3 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit: 0 (1416 ms)
+
+$ node skills/playwright-harness/smoke/run.mjs $I
+scratch: /tmp/pw-smoke-67KLJ1
+link: /tmp/pw-smoke-67KLJ1/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    playwright-harness/smoke/data-page (169 ms)
+      launch arg: navigator.userAgent is playwright-harness-smoke
+      context option: window.innerWidth is 320
+      root.png (160x80) pixel (80, 40) is rgb(200, 0, 100)
+      screenshot: /tmp/pw-smoke-67KLJ1/playwright-harness/smoke/data-page/root.png
+ok    playwright-harness/smoke/static-loose (205 ms)
+      GET / -> 200
+      root.png (240x120) pixel (230, 110) is rgb(0, 90, 200)
+      screenshot: /tmp/pw-smoke-67KLJ1/playwright-harness/smoke/static-loose/root.png
+ok    playwright-harness/smoke/static-sub-path (344 ms)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+      screenshot: /tmp/pw-smoke-67KLJ1/playwright-harness/smoke/static-sub-path/root.png
+      screenshot: /tmp/pw-smoke-67KLJ1/playwright-harness/smoke/static-sub-path/nested.png
+3 cases: 3 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit: 0 (1428 ms)
+
+python http.server processes serving a smoke fixture on this machine after: 0
+
+$ cd $S && find . -mindepth 1 | sort
+./node_modules
+./playwright-harness
+./playwright-harness/smoke
+./playwright-harness/smoke/data-page
+./playwright-harness/smoke/data-page/root.png
+./playwright-harness/smoke/static-loose
+./playwright-harness/smoke/static-loose/root.png
+./playwright-harness/smoke/static-sub-path
+./playwright-harness/smoke/static-sub-path/nested.png
+./playwright-harness/smoke/static-sub-path/root.png
+./playwright-harness/smoke/static-sub-path/site
+./playwright-harness/smoke/static-sub-path/site/base-path
+./playwright.mjs
+exit: 0 (11 ms)
+
+$ cd $S && sha256sum $(find . -name "*.png" | sort)
+ed1633965b0b3462ac608cee1a1e3024b8ac6db5a137d0038369c4ccf90de1f4  ./playwright-harness/smoke/data-page/root.png
+68be4ce8bf5a1d8f6df6e869a27873a2c11e0c298f6a7796226cf09dc820b207  ./playwright-harness/smoke/static-loose/root.png
+bf8c4ed89c27f3b84bf2e71f2fa67018538c492e4d72a94575daace2b04f77df  ./playwright-harness/smoke/static-sub-path/nested.png
+95a1e4aa5fa548499e07814b4fde22afa79980043c6147809cf2b9cf31297ed0  ./playwright-harness/smoke/static-sub-path/root.png
+exit: 0 (11 ms)
+
+$ cd $S && find . -mindepth 1 | sort
+./node_modules
+./playwright-harness
+./playwright-harness/smoke
+./playwright-harness/smoke/data-page
+./playwright-harness/smoke/data-page/root.png
+./playwright-harness/smoke/static-loose
+./playwright-harness/smoke/static-loose/root.png
+./playwright-harness/smoke/static-sub-path
+./playwright-harness/smoke/static-sub-path/nested.png
+./playwright-harness/smoke/static-sub-path/root.png
+./playwright-harness/smoke/static-sub-path/site
+./playwright-harness/smoke/static-sub-path/site/base-path
+./playwright.mjs
+exit: 0 (8 ms)
+
+$ cd $S && sha256sum $(find . -name "*.png" | sort)
+ed1633965b0b3462ac608cee1a1e3024b8ac6db5a137d0038369c4ccf90de1f4  ./playwright-harness/smoke/data-page/root.png
+68be4ce8bf5a1d8f6df6e869a27873a2c11e0c298f6a7796226cf09dc820b207  ./playwright-harness/smoke/static-loose/root.png
+bf8c4ed89c27f3b84bf2e71f2fa67018538c492e4d72a94575daace2b04f77df  ./playwright-harness/smoke/static-sub-path/nested.png
+95a1e4aa5fa548499e07814b4fde22afa79980043c6147809cf2b9cf31297ed0  ./playwright-harness/smoke/static-sub-path/root.png
+exit: 0 (11 ms)
+

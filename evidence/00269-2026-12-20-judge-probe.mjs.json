@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/kit.mjs"
+  ],
+  "capture_commit": "0f5efeb17246ad298b17fb00302a0334fad57451",
+  "capture_method": "written by hand; node judge-probe.mjs from the root of a checkout",
+  "content_hash": "sha256:9cfdcc90125d9fa6af6f5130bea651d7c1794bc6d23a00c168b1081cd8c31781"
+}

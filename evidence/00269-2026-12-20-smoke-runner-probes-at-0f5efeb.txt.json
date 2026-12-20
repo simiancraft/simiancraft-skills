@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "cli",
+    "browser"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/run.mjs",
+    "skills/playwright-harness/smoke/kit.mjs",
+    "skills/playwright-harness/smoke/data-page.case.mjs",
+    "skills/playwright-harness/smoke/static-loose.case.mjs",
+    "skills/playwright-harness/smoke/static-sub-path.case.mjs",
+    "skills/playwright-harness/smoke/fixtures/"
+  ],
+  "capture_commit": "0f5efeb17246ad298b17fb00302a0334fad57451",
+  "capture_method": "node skills/playwright-harness/smoke/run.mjs <install>/node_modules with <probes>/run, one case file, a path with no case, PLAYWRIGHT_BROWSERS_PATH set to an empty directory, a copy of the skill beside a second skill, and SIGTERM during <probes>/interrupt",
+  "content_hash": "sha256:e4bb2775c3e01e8b56d3ad09543a0737901928dd1f0e144ca7d2b4a75161d09b"
+}

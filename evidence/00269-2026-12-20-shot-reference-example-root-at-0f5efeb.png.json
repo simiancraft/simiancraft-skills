@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "screenshot",
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/references/smoke-suite.md",
+    "skills/playwright-harness/smoke/fixtures/loose/",
+    "skills/playwright-harness/smoke/run.mjs"
+  ],
+  "capture_commit": "0f5efeb17246ad298b17fb00302a0334fad57451",
+  "capture_method": "the js code block of references/smoke-suite.md written to a scratch case file and run with node skills/playwright-harness/smoke/run.mjs; root.png of that run, bytes unchanged",
+  "content_hash": "sha256:cdd6d6eae7a93cb40357a0ac3f2462f36a89904140c1c1b779781fc1ed92a3ed"
+}

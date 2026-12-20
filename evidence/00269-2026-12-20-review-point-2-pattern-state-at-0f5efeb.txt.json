@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "cli",
+    "browser",
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/kit.mjs",
+    "skills/playwright-harness/smoke/run.mjs"
+  ],
+  "capture_commit": "0f5efeb17246ad298b17fb00302a0334fad57451",
+  "capture_method": "node <scripts>/judge-probe.mjs, then node skills/playwright-harness/smoke/run.mjs <install>/node_modules <probes>/pattern, each from a checkout of 9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41 and from a checkout of the head",
+  "content_hash": "sha256:c5200a217d8c6a37ec0521ddacb24f4d7e9996d60907dfa250c5a43255dac335"
+}

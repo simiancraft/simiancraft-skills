@@ -1,0 +1,262 @@
+# Review point 2: a declared pattern that carries state. One script and six probe cases at 9157e6a and at the head.
+# Captured 2026-12-20T17:13Z at commit 0f5efeb17246ad298b17fb00302a0334fad57451, from the root of a checkout of that commit.
+# node v22.22.1, Python 3.14.4, bun 1.4.4, playwright 1.66.1 (Chromium 161.0.8219.4, revision 1260), Linux x86_64.
+# $I is the node_modules of an install made with: npm i playwright@1.66.1
+# Paths are rewritten: <checkout> is the checkout, <install> the directory of that install,
+# <probes> and <scripts> ($PROBES and $K) the two directories of 00269-2026-12-20-probe-cases-v2.tar on the evidence
+# branch, <empty> ($E) a scratch directory.
+# $B is a checkout of 9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41, the commit the review read.
+# judge-probe.mjs imports skills/playwright-harness/smoke/kit.mjs from the checkout it is run in and prints one verdict per call.
+
+$ cat $K/judge-probe.mjs
+// judgeCase from the checkout this is run in, on declared patterns that carry state (global and
+// sticky) or flags. Prints one line per call, so the output of two commits can be compared.
+//   node judge-probe.mjs        (from the root of a checkout)
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const kit = resolve('skills/playwright-harness/smoke/kit.mjs');
+const { judgeCase } = await import(pathToFileURL(kit).href);
+
+const show = (value) => (value.length === 0 ? '[] (pass)' : JSON.stringify(value));
+function call(id, what, pattern, observed, before) {
+  if (before !== undefined) pattern.lastIndex = before;
+  let returned;
+  try {
+    returned = show(judgeCase({ observed, expected: [pattern], screenshots: 1 }));
+  } catch (error) {
+    returned = `THREW ${error.message}`;
+  }
+  const state = pattern instanceof RegExp ? `; lastIndex afterwards: ${pattern.lastIndex}` : '';
+  console.log(`${id}  ${what}\n     returned ${returned}${state}`);
+}
+
+const one = ['console: boom'];
+const two = ['console: boom', 'console: boom again'];
+
+call('j01', "the review's inputs: observed ['console: boom'], expected [/boom/g], one screenshot", /boom/g, one);
+const shared = /boom/g;
+call('j02', 'one /boom/g object, first verdict', shared, one);
+call('j03', 'the same object, second verdict', shared, one);
+call('j04', '/console: boom/y (sticky, the whole error)', /console: boom/y, one);
+call('j05', '/console: boom/gy (global and sticky)', /console: boom/gy, one);
+call('j06', '/boom/y (sticky, not at the start of the error)', /boom/y, one);
+call('j07', '/boom/g against two errors that both match', /boom/g, two);
+call('j08', '/console: boom/y against two errors that both match', /console: boom/y, two);
+call('j09', '/boom/g whose lastIndex is 5 when the verdict starts', /boom/g, one, 5);
+call('j10', '/console: boom/y whose lastIndex is 5 when the verdict starts', /console: boom/y, one, 5);
+call('j11', '/boom/ (no flags)', /boom/, one);
+call('j12', '/BOOM/i (case-insensitive)', /BOOM/i, one);
+call('j13', '/^boom$/m against an error with a line break', /^boom$/m, ['console: first line\nboom']);
+call('j14', '/first.boom/s against an error with a line break', /first.boom/s, ['console: first\nboom']);
+call('j15', '/BOOM/dgimsu (every flag but sticky)', /BOOM/dgimsu, one);
+call('j16', "the string 'boom'", 'boom', one);
+call('j17', '/boom/g that no error matches', /boom/g, ['console: something else']);
+call('j18', 'an object with its own test method, not a RegExp (outside the documented contract)', { test: (error) => error.includes('boom'), toString: () => '{ test }' }, one);
+exit: 0 (4 ms)
+
+## at 9157e6a
+$ cd $B && git rev-parse HEAD && node $K/judge-probe.mjs | tee $E/judge-9157e6a.txt
+9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41
+j01  the review's inputs: observed ['console: boom'], expected [/boom/g], one screenshot
+     returned ["expected error not observed: /boom/g"]; lastIndex afterwards: 0
+j02  one /boom/g object, first verdict
+     returned ["expected error not observed: /boom/g"]; lastIndex afterwards: 0
+j03  the same object, second verdict
+     returned ["expected error not observed: /boom/g"]; lastIndex afterwards: 0
+j04  /console: boom/y (sticky, the whole error)
+     returned ["expected error not observed: /console: boom/y"]; lastIndex afterwards: 0
+j05  /console: boom/gy (global and sticky)
+     returned ["expected error not observed: /console: boom/gy"]; lastIndex afterwards: 0
+j06  /boom/y (sticky, not at the start of the error)
+     returned ["unexpected error: console: boom","expected error not observed: /boom/y"]; lastIndex afterwards: 0
+j07  /boom/g against two errors that both match
+     returned ["unexpected error: console: boom again"]; lastIndex afterwards: 13
+j08  /console: boom/y against two errors that both match
+     returned ["unexpected error: console: boom again"]; lastIndex afterwards: 13
+j09  /boom/g whose lastIndex is 5 when the verdict starts
+     returned ["expected error not observed: /boom/g"]; lastIndex afterwards: 0
+j10  /console: boom/y whose lastIndex is 5 when the verdict starts
+     returned ["unexpected error: console: boom"]; lastIndex afterwards: 13
+j11  /boom/ (no flags)
+     returned [] (pass); lastIndex afterwards: 0
+j12  /BOOM/i (case-insensitive)
+     returned [] (pass); lastIndex afterwards: 0
+j13  /^boom$/m against an error with a line break
+     returned [] (pass); lastIndex afterwards: 0
+j14  /first.boom/s against an error with a line break
+     returned [] (pass); lastIndex afterwards: 0
+j15  /BOOM/dgimsu (every flag but sticky)
+     returned ["expected error not observed: /BOOM/dgimsu"]; lastIndex afterwards: 0
+j16  the string 'boom'
+     returned [] (pass)
+j17  /boom/g that no error matches
+     returned ["unexpected error: console: something else","expected error not observed: /boom/g"]; lastIndex afterwards: 0
+j18  an object with its own test method, not a RegExp (outside the documented contract)
+     returned [] (pass)
+exit: 0 (83 ms)
+
+## at the head
+$ git rev-parse HEAD && node $K/judge-probe.mjs | tee $E/judge-head.txt
+0f5efeb17246ad298b17fb00302a0334fad57451
+j01  the review's inputs: observed ['console: boom'], expected [/boom/g], one screenshot
+     returned [] (pass); lastIndex afterwards: 0
+j02  one /boom/g object, first verdict
+     returned [] (pass); lastIndex afterwards: 0
+j03  the same object, second verdict
+     returned [] (pass); lastIndex afterwards: 0
+j04  /console: boom/y (sticky, the whole error)
+     returned [] (pass); lastIndex afterwards: 0
+j05  /console: boom/gy (global and sticky)
+     returned [] (pass); lastIndex afterwards: 0
+j06  /boom/y (sticky, not at the start of the error)
+     returned ["unexpected error: console: boom","expected error not observed: /boom/y"]; lastIndex afterwards: 0
+j07  /boom/g against two errors that both match
+     returned [] (pass); lastIndex afterwards: 0
+j08  /console: boom/y against two errors that both match
+     returned [] (pass); lastIndex afterwards: 0
+j09  /boom/g whose lastIndex is 5 when the verdict starts
+     returned [] (pass); lastIndex afterwards: 5
+j10  /console: boom/y whose lastIndex is 5 when the verdict starts
+     returned [] (pass); lastIndex afterwards: 5
+j11  /boom/ (no flags)
+     returned [] (pass); lastIndex afterwards: 0
+j12  /BOOM/i (case-insensitive)
+     returned [] (pass); lastIndex afterwards: 0
+j13  /^boom$/m against an error with a line break
+     returned [] (pass); lastIndex afterwards: 0
+j14  /first.boom/s against an error with a line break
+     returned [] (pass); lastIndex afterwards: 0
+j15  /BOOM/dgimsu (every flag but sticky)
+     returned [] (pass); lastIndex afterwards: 0
+j16  the string 'boom'
+     returned [] (pass)
+j17  /boom/g that no error matches
+     returned ["unexpected error: console: something else","expected error not observed: /boom/g"]; lastIndex afterwards: 0
+j18  an object with its own test method, not a RegExp (outside the documented contract)
+     returned ["unexpected error: console: boom","expected error not observed: { test }"]
+exit: 0 (82 ms)
+
+## the calls whose answer differs (< is 9157e6a, > is the head)
+$ diff $E/judge-9157e6a.txt $E/judge-head.txt; echo "calls that differ: $(diff $E/judge-9157e6a.txt $E/judge-head.txt | grep -c "^>") of $(grep -c "^j" $E/judge-head.txt)"
+2c2
+<      returned ["expected error not observed: /boom/g"]; lastIndex afterwards: 0
+---
+>      returned [] (pass); lastIndex afterwards: 0
+4c4
+<      returned ["expected error not observed: /boom/g"]; lastIndex afterwards: 0
+---
+>      returned [] (pass); lastIndex afterwards: 0
+6c6
+<      returned ["expected error not observed: /boom/g"]; lastIndex afterwards: 0
+---
+>      returned [] (pass); lastIndex afterwards: 0
+8c8
+<      returned ["expected error not observed: /console: boom/y"]; lastIndex afterwards: 0
+---
+>      returned [] (pass); lastIndex afterwards: 0
+10c10
+<      returned ["expected error not observed: /console: boom/gy"]; lastIndex afterwards: 0
+---
+>      returned [] (pass); lastIndex afterwards: 0
+14c14
+<      returned ["unexpected error: console: boom again"]; lastIndex afterwards: 13
+---
+>      returned [] (pass); lastIndex afterwards: 0
+16c16
+<      returned ["unexpected error: console: boom again"]; lastIndex afterwards: 13
+---
+>      returned [] (pass); lastIndex afterwards: 0
+18c18
+<      returned ["expected error not observed: /boom/g"]; lastIndex afterwards: 0
+---
+>      returned [] (pass); lastIndex afterwards: 5
+20c20
+<      returned ["unexpected error: console: boom"]; lastIndex afterwards: 13
+---
+>      returned [] (pass); lastIndex afterwards: 5
+30c30
+<      returned ["expected error not observed: /BOOM/dgimsu"]; lastIndex afterwards: 0
+---
+>      returned [] (pass); lastIndex afterwards: 0
+36c36
+<      returned [] (pass)
+---
+>      returned ["unexpected error: console: boom","expected error not observed: { test }"]
+calls that differ: 11 of 18
+exit: 0 (6 ms)
+
+## the same through a real run: six probe cases, each a data: page that logs console errors
+$ head -1 $PROBES/pattern/*.case.mjs; grep -h "expectErrors\|console.error" $PROBES/pattern/p52*.mjs
+==> <probes>/pattern/p50-global-pattern.case.mjs <==
+// Probe: the page logs console.error('boom'); the case declares /boom/g (the review's inputs). Expected: ok.
+
+==> <probes>/pattern/p51-sticky-pattern-whole-error.case.mjs <==
+// Probe: the page logs console.error('boom'); the case declares /console: boom/y. Expected: ok.
+
+==> <probes>/pattern/p52-global-pattern-two-errors.case.mjs <==
+// Probe: the page logs two console errors; the case declares /boom/g, which matches both. Expected: ok.
+
+==> <probes>/pattern/p53-global-sticky-and-plain.case.mjs <==
+// Probe: the page logs two console errors; the case declares /console: boom/gy and /second/. Expected: ok.
+
+==> <probes>/pattern/p54-case-insensitive-pattern.case.mjs <==
+// Probe: the page logs console.error('boom'); the case declares /BOOM/i, so the pattern's flags have to be kept. Expected: ok.
+
+==> <probes>/pattern/p55-sticky-pattern-mid-error.case.mjs <==
+// Probe: the page logs console.error('boom'); the case declares /boom/y, which a sticky match from the start of 'console: boom' does not find. Expected: FAIL.
+// Probe: the page logs two console errors; the case declares /boom/g, which matches both. Expected: ok.
+  console.error('boom one');
+  console.error('boom two');
+  expectErrors: [/boom/g],
+exit: 0 (6 ms)
+
+## at 9157e6a
+$ cd $B && node skills/playwright-harness/smoke/run.mjs $I $PROBES/pattern | grep -v "^      screenshot:"; echo "the run exited ${PIPESTATUS[0]}"
+scratch: /tmp/pw-smoke-nWmu4X
+link: /tmp/pw-smoke-nWmu4X/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  <probes>/pattern/p50-global-pattern (167 ms)
+      expected error not observed: /boom/g
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+FAIL  <probes>/pattern/p51-sticky-pattern-whole-error (145 ms)
+      expected error not observed: /console: boom/y
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+FAIL  <probes>/pattern/p52-global-pattern-two-errors (150 ms)
+      unexpected error: console: boom two
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+ok    <probes>/pattern/p53-global-sticky-and-plain (150 ms)
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+ok    <probes>/pattern/p54-case-insensitive-pattern (148 ms)
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+FAIL  <probes>/pattern/p55-sticky-pattern-mid-error (152 ms)
+      unexpected error: console: boom
+      expected error not observed: /boom/y
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+6 cases: 2 passed, 4 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+the run exited 1
+exit: 0 (1608 ms)
+
+## at the head
+$ node skills/playwright-harness/smoke/run.mjs $I $PROBES/pattern | grep -v "^      screenshot:"; echo "the run exited ${PIPESTATUS[0]}"
+scratch: /tmp/pw-smoke-Bj7V3w
+link: /tmp/pw-smoke-Bj7V3w/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    <probes>/pattern/p50-global-pattern (173 ms)
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+ok    <probes>/pattern/p51-sticky-pattern-whole-error (147 ms)
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+ok    <probes>/pattern/p52-global-pattern-two-errors (148 ms)
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+ok    <probes>/pattern/p53-global-sticky-and-plain (147 ms)
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+ok    <probes>/pattern/p54-case-insensitive-pattern (151 ms)
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+FAIL  <probes>/pattern/p55-sticky-pattern-mid-error (150 ms)
+      unexpected error: console: boom
+      expected error not observed: /boom/y
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+6 cases: 5 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+the run exited 1
+exit: 0 (1613 ms)
+

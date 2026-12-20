@@ -1,0 +1,156 @@
+# The runner itself: timeout, forced headless, a case that cannot load, case selection, a missing browser, discovery across skills, and an interrupted run.
+# Captured 2026-12-20T17:15Z at commit 0f5efeb17246ad298b17fb00302a0334fad57451, from the root of a checkout of that commit.
+# node v22.22.1, Python 3.14.4, bun 1.4.4, playwright 1.66.1 (Chromium 161.0.8219.4, revision 1260), Linux x86_64.
+# $I is the node_modules of an install made with: npm i playwright@1.66.1
+# Paths are rewritten: <checkout> is the checkout, <install> the directory of that install,
+# <probes> and <scripts> ($PROBES and $K) the two directories of 00269-2026-12-20-probe-cases-v2.tar on the evidence
+# branch, <empty> ($E) a scratch directory.
+# $D is a new directory laid out as installed skills are: one directory per skill.
+
+## a case that never settles, a case asking for a headed browser, a case that cannot be imported, a case declaring substrings
+$ head -3 $PROBES/run/*.case.mjs
+==> <probes>/run/p10-hangs.case.mjs <==
+// Probe: a case that never settles, with timeoutMs: 1500. Expected: FAIL "timed out after
+// 1500 ms", and the run goes on to the next case.
+const PAGE = `data:text/html,${encodeURIComponent(`<!doctype html>
+
+==> <probes>/run/p11-headless-false-and-no-options.case.mjs <==
+// Probe: the case asks for a headed browser (launch.headless: false) and sets no launch argument
+// and no context option. Expected: ok; the browser is still headless, and the user agent and
+// viewport are Chromium's defaults, not the values the shipped data-page case sets.
+
+==> <probes>/run/p12-does-not-load.case.mjs <==
+// Probe: a case file that cannot be imported. Expected: FAIL for this case alone.
+import { nothing } from './no-such-module.mjs';
+
+
+==> <probes>/run/p13-declares-a-substring.case.mjs <==
+// Probe: the declared errors are substrings of the collected ones, not the whole text.
+// Expected: ok.
+const PAGE = `data:text/html,${encodeURIComponent(`<!doctype html>
+exit: 0 (5 ms)
+
+$ node skills/playwright-harness/smoke/run.mjs $I $PROBES/run
+scratch: /tmp/pw-smoke-Ft3O49
+link: /tmp/pw-smoke-Ft3O49/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  <probes>/run/p10-hangs (1579 ms)
+      threw: timed out after 1500 ms
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+      screenshot: /tmp/pw-smoke-Ft3O49<probes>/run/p10-hangs/root.png
+ok    <probes>/run/p11-headless-false-and-no-options (147 ms)
+      navigator.userAgent is Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36
+      window.innerWidth is 1280
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+      screenshot: /tmp/pw-smoke-Ft3O49<probes>/run/p11-headless-false-and-no-options/root.png
+FAIL  <probes>/run/p12-does-not-load (1 ms)
+      threw: Cannot find module '<probes>/run/no-such-module.mjs' imported from <probes>/run/p12-does-not-load.case.mjs
+ok    <probes>/run/p13-declares-a-substring (151 ms)
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+      screenshot: /tmp/pw-smoke-Ft3O49<probes>/run/p13-declares-a-substring/root.png
+4 cases: 2 passed, 2 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit: 1 (2573 ms)
+
+## selecting one case file; naming a path that holds no case
+$ node skills/playwright-harness/smoke/run.mjs $I skills/playwright-harness/smoke/static-loose.case.mjs
+scratch: /tmp/pw-smoke-5zMznq
+link: /tmp/pw-smoke-5zMznq/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    playwright-harness/smoke/static-loose (225 ms)
+      GET / -> 200
+      root.png (240x120) pixel (230, 110) is rgb(0, 90, 200)
+      screenshot: /tmp/pw-smoke-5zMznq/playwright-harness/smoke/static-loose/root.png
+1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit: 0 (926 ms)
+
+$ node skills/playwright-harness/smoke/run.mjs $I skills/playwright-harness/references
+FAIL  no .case.mjs case at skills/playwright-harness/references
+exit: 1 (82 ms)
+
+## an install whose Chromium is not downloaded
+$ PLAYWRIGHT_BROWSERS_PATH=$E/no-browsers node skills/playwright-harness/smoke/run.mjs $I skills/playwright-harness/smoke/data-page.case.mjs skills/playwright-harness/smoke/static-loose.case.mjs
+scratch: /tmp/pw-smoke-hP0BRq
+link: /tmp/pw-smoke-hP0BRq/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  playwright-harness/smoke/data-page (9 ms)
+      threw: browserType.launch: Executable doesn't exist at <empty>/no-browsers/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+FAIL  playwright-harness/smoke/static-loose (2 ms)
+      threw: browserType.launch: Executable doesn't exist at <empty>/no-browsers/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2 cases: 0 passed, 2 failed (playwright 1.66.1, headless chromium never launched)
+exit: 1 (710 ms)
+
+## discovery: the skill copied out of the checkout, beside a second skill with a case, a skill with none, and a plain file
+$ mkdir -p $D/aa-skill-without-smoke && cp -r skills/playwright-harness $D/ && cp -r $PROBES/sibling-skill $D/zz-sibling-skill && touch $D/README.md && cd $D && find . -name "*.case.mjs*" | sort
+./playwright-harness/smoke/broken/console-error.case.mjs
+./playwright-harness/smoke/broken/missing-expected-error.case.mjs
+./playwright-harness/smoke/broken/page-error.case.mjs
+./playwright-harness/smoke/broken/sub-path-extra-404.case.mjs
+./playwright-harness/smoke/broken/wrong-screenshot.case.mjs
+./playwright-harness/smoke/data-page.case.mjs
+./playwright-harness/smoke/static-loose.case.mjs
+./playwright-harness/smoke/static-sub-path.case.mjs
+./zz-sibling-skill/smoke/deeper/not-discovered.case.mjs
+./zz-sibling-skill/smoke/set-aside.case.mjs.bak
+./zz-sibling-skill/smoke/sibling.case.mjs
+exit: 0 (17 ms)
+
+$ node $D/playwright-harness/smoke/run.mjs $I
+scratch: /tmp/pw-smoke-ySP2VB
+link: /tmp/pw-smoke-ySP2VB/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    playwright-harness/smoke/data-page (164 ms)
+      launch arg: navigator.userAgent is playwright-harness-smoke
+      context option: window.innerWidth is 320
+      root.png (160x80) pixel (80, 40) is rgb(200, 0, 100)
+      screenshot: /tmp/pw-smoke-ySP2VB/playwright-harness/smoke/data-page/root.png
+ok    playwright-harness/smoke/static-loose (203 ms)
+      GET / -> 200
+      root.png (240x120) pixel (230, 110) is rgb(0, 90, 200)
+      screenshot: /tmp/pw-smoke-ySP2VB/playwright-harness/smoke/static-loose/root.png
+ok    playwright-harness/smoke/static-sub-path (345 ms)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+      screenshot: /tmp/pw-smoke-ySP2VB/playwright-harness/smoke/static-sub-path/root.png
+      screenshot: /tmp/pw-smoke-ySP2VB/playwright-harness/smoke/static-sub-path/nested.png
+ok    zz-sibling-skill/smoke/sibling (144 ms)
+      root.png (80x40) pixel (40, 20) is rgb(90, 0, 160)
+      screenshot: /tmp/pw-smoke-ySP2VB/zz-sibling-skill/smoke/sibling/root.png
+4 cases: 4 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit: 0 (1548 ms)
+
+## an interrupted run: SIGTERM while a case holds a fixture server and a browser open
+$ node skills/playwright-harness/smoke/run.mjs $I $PROBES/interrupt > $E/interrupt.log 2>&1 & pid=$!
+until grep -q "serving at" $E/interrupt.log; do sleep 0.2; done
+children=$(pgrep -P $pid | tr "\n" " "); echo "children of the run before SIGTERM:"; ps -o pid=,comm= -p $children | sed "s/^ *[0-9]* /  /"
+kill -TERM $pid; wait $pid; echo "the run exited $?"; sleep 1
+alive=0; for child in $children; do kill -0 $child 2>/dev/null && alive=$((alive + 1)); done; echo "children still alive one second later: $alive"
+cat $E/interrupt.log
+children of the run before SIGTERM:
+  chrome-headless
+  python3
+the run exited 1
+children still alive one second later: 0
+scratch: /tmp/pw-smoke-vGNiNw
+link: /tmp/pw-smoke-vGNiNw/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+      (probe) serving at http://127.0.0.1:36473; waiting
+exit: 0 (1966 ms)
+

@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "cli",
+    "browser"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/run.mjs",
+    "skills/playwright-harness/smoke/kit.mjs",
+    "skills/playwright-harness/smoke/data-page.case.mjs",
+    "skills/playwright-harness/smoke/static-loose.case.mjs",
+    "skills/playwright-harness/smoke/static-sub-path.case.mjs",
+    "skills/playwright-harness/smoke/fixtures/"
+  ],
+  "capture_commit": "0f5efeb17246ad298b17fb00302a0334fad57451",
+  "capture_method": "node skills/playwright-harness/smoke/run.mjs <install>/node_modules, twenty times; then the sub-path case alone twenty times under taskset -c 5 beside two busy loops on the same processor",
+  "content_hash": "sha256:a2b5cb4dab6cc987705e3259ff9ae54460358746793c70996ba5caa9ad5e2d70"
+}

@@ -1,0 +1,243 @@
+# Review point 1: the sub-path case and a 404 it does not declare. The same seven probe cases at 9157e6a and at the head.
+# Captured 2026-12-20T17:13Z at commit 0f5efeb17246ad298b17fb00302a0334fad57451, from the root of a checkout of that commit.
+# node v22.22.1, Python 3.14.4, bun 1.4.4, playwright 1.66.1 (Chromium 161.0.8219.4, revision 1260), Linux x86_64.
+# $I is the node_modules of an install made with: npm i playwright@1.66.1
+# Paths are rewritten: <checkout> is the checkout, <install> the directory of that install,
+# <probes> and <scripts> ($PROBES and $K) the two directories of 00269-2026-12-20-probe-cases-v2.tar on the evidence
+# branch, <empty> ($E) a scratch directory.
+# $B is a checkout of 9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41, the commit the review read.
+# Every probe loads skills/playwright-harness/smoke/static-sub-path.case.mjs from the checkout it is run in and adds one
+# request from the nested page; <probes>/exact/_shipped.mjs is the shared wrapper. The screenshot: lines are left out.
+
+$ cat $PROBES/exact/_shipped.mjs; head -3 $PROBES/exact/*.case.mjs
+// Shared by the probes in this directory: loads the sub-path case the checkout ships, and makes
+// one more request from the nested page, waiting for the console error it causes.
+// Run from the root of a checkout, so the same probes run unchanged at any commit.
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const file = resolve('skills/playwright-harness/smoke/static-sub-path.case.mjs');
+export const { default: subPath } = await import(pathToFileURL(file).href);
+
+/** Fetches `path` (or a whole URL) from the page and resolves once its console error arrived. */
+export async function extraRequest(page, note, path) {
+  const reported = page.waitForEvent('console', (message) => message.type() === 'error');
+  const status = await page.evaluate(
+    (url) => fetch(url, { mode: 'no-cors' }).then((response) => response.status),
+    path,
+  );
+  await reported;
+  note(`extra request: ${path} answered ${status}`);
+}
+
+/** The shipped case, with `before` run just ahead of its nested screenshot (so ahead of its own last check). */
+export const beforeNestedScreenshot = (before) => ({
+  ...subPath,
+  run: (given) =>
+    subPath.run({
+      ...given,
+      async screenshot(target, name) {
+        if (name === 'nested') await before(given);
+        return given.screenshot(target, name);
+      },
+    }),
+});
+
+/** The shipped case, with `after` run once its own run has returned. */
+export const afterRun = (after) => ({
+  ...subPath,
+  async run(given) {
+    await subPath.run(given);
+    await after(given);
+  },
+});
+==> <probes>/exact/p40-other-prefix-after-run.case.mjs <==
+// Probe: the shipped sub-path case, then fetch('/other/_app/app.js') from the nested page (the
+// review's reproduction). A third 404, for a path the case does not declare. Expected: FAIL.
+import { afterRun, extraRequest } from './_shipped.mjs';
+
+==> <probes>/exact/p41-other-prefix-style-after-run.case.mjs <==
+// Probe: the shipped sub-path case, then a 404 for /nested/static/style.css, which ends as the
+// declared stylesheet does. Expected: FAIL.
+import { afterRun, extraRequest } from './_shipped.mjs';
+
+==> <probes>/exact/p42-query-string-after-run.case.mjs <==
+// Probe: the shipped sub-path case, then a 404 for /_app/app.js?v=2: a declared path with a
+// query string. Expected: FAIL.
+import { afterRun, extraRequest } from './_shipped.mjs';
+
+==> <probes>/exact/p43-declared-url-again-after-run.case.mjs <==
+// Probe: the shipped sub-path case, then a second 404 for /_app/app.js itself, after the case's
+// own run has returned. The URL is a declared one; only the count is wrong.
+import { afterRun, extraRequest } from './_shipped.mjs';
+
+==> <probes>/exact/p44-declared-url-again-before-last-check.case.mjs <==
+// Probe: the shipped sub-path case, with a second 404 for /_app/app.js made before the case's
+// nested screenshot, so before the last statement of its run. Expected: FAIL.
+import { beforeNestedScreenshot, extraRequest } from './_shipped.mjs';
+
+==> <probes>/exact/p45-other-prefix-before-last-check.case.mjs <==
+// Probe: the shipped sub-path case, with a 404 for /other/_app/app.js made before the case's
+// nested screenshot, so before the last statement of its run. Expected: FAIL.
+import { beforeNestedScreenshot, extraRequest } from './_shipped.mjs';
+
+==> <probes>/exact/p46-same-path-other-server-after-run.case.mjs <==
+// Probe: the shipped sub-path case, then a 404 for /_app/app.js on a second fixture server (an
+// empty directory, so another port), after the case's own run has returned. The path is a
+// declared one; the port is not the nested mount's.
+exit: 0 (6 ms)
+
+## at 9157e6a
+$ cd $B && git rev-parse HEAD && node skills/playwright-harness/smoke/run.mjs $I $PROBES/exact | grep -v "^      screenshot:"; echo "the run exited ${PIPESTATUS[0]}"
+9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41
+scratch: /tmp/pw-smoke-hGgzho
+link: /tmp/pw-smoke-hGgzho/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    <probes>/exact/p40-other-prefix-after-run (404 ms)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+      extra request: /other/_app/app.js answered 404
+ok    <probes>/exact/p41-other-prefix-style-after-run (341 ms)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+      extra request: /nested/static/style.css answered 404
+FAIL  <probes>/exact/p42-query-string-after-run (331 ms)
+      unexpected error: console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:44131/_app/app.js?v=2)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+      extra request: /_app/app.js?v=2 answered 404
+ok    <probes>/exact/p43-declared-url-again-after-run (334 ms)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+      extra request: /_app/app.js answered 404
+ok    <probes>/exact/p44-declared-url-again-before-last-check (331 ms)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      extra request: /_app/app.js answered 404
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+ok    <probes>/exact/p45-other-prefix-before-last-check (331 ms)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /_app/app.js, 404 /static/style.css
+      extra request: /other/_app/app.js answered 404
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+ok    <probes>/exact/p46-same-path-other-server-after-run (380 ms)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+      extra request: http://127.0.0.1:37541/_app/app.js answered 0
+7 cases: 6 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+the run exited 1
+exit: 0 (3153 ms)
+
+## at the head
+$ git rev-parse HEAD && node skills/playwright-harness/smoke/run.mjs $I $PROBES/exact | grep -v "^      screenshot:"; echo "the run exited ${PIPESTATUS[0]}"
+0f5efeb17246ad298b17fb00302a0334fad57451
+scratch: /tmp/pw-smoke-E0ZMzE
+link: /tmp/pw-smoke-E0ZMzE/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  <probes>/exact/p40-other-prefix-after-run (404 ms)
+      unexpected error: console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:46315/other/_app/app.js)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+      extra request: /other/_app/app.js answered 404
+FAIL  <probes>/exact/p41-other-prefix-style-after-run (343 ms)
+      unexpected error: console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:34037/nested/static/style.css)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+      extra request: /nested/static/style.css answered 404
+FAIL  <probes>/exact/p42-query-string-after-run (347 ms)
+      unexpected error: console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:43675/_app/app.js?v=2)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+      extra request: /_app/app.js?v=2 answered 404
+ok    <probes>/exact/p43-declared-url-again-after-run (333 ms)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+      extra request: /_app/app.js answered 404
+FAIL  <probes>/exact/p44-declared-url-again-before-last-check (332 ms)
+      threw: the nested mount reported [console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:33097/static/style.css); console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:33097/_app/app.js); console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:33097/_app/app.js)]; expected exactly [console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:33097/_app/app.js); console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:33097/static/style.css)]
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      extra request: /_app/app.js answered 404
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+FAIL  <probes>/exact/p45-other-prefix-before-last-check (332 ms)
+      threw: the nested mount reported [console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:36213/static/style.css); console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:36213/_app/app.js); console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:36213/other/_app/app.js)]; expected exactly [console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:36213/_app/app.js); console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:36213/static/style.css)]
+      unexpected error: console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:36213/other/_app/app.js)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      extra request: /other/_app/app.js answered 404
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+ok    <probes>/exact/p46-same-path-other-server-after-run (376 ms)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+      extra request: http://127.0.0.1:42791/_app/app.js answered 0
+7 cases: 2 passed, 5 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+the run exited 1
+exit: 0 (3173 ms)
+
+## the regression the head ships, alone
+$ node skills/playwright-harness/smoke/run.mjs $I skills/playwright-harness/smoke/broken/sub-path-extra-404.case.mjs | grep -v "^      screenshot:"; echo "the run exited ${PIPESTATUS[0]}"
+scratch: /tmp/pw-smoke-j5OCVo
+link: /tmp/pw-smoke-j5OCVo/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  playwright-harness/smoke/broken/sub-path-extra-404 (398 ms)
+      unexpected error: console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:39571/other/_app/app.js)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+      extra: 404 /other/_app/app.js
+1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+the run exited 1
+exit: 0 (1101 ms)
+
+## the shipped case at both commits, alone
+$ cd $B && node skills/playwright-harness/smoke/run.mjs $I skills/playwright-harness/smoke/static-sub-path.case.mjs | grep -v "^      screenshot:"; echo "the run exited ${PIPESTATUS[0]}"
+scratch: /tmp/pw-smoke-ZpxXYa
+link: /tmp/pw-smoke-ZpxXYa/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    playwright-harness/smoke/static-sub-path (386 ms)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+the run exited 0
+exit: 0 (1075 ms)
+
+$ node skills/playwright-harness/smoke/run.mjs $I skills/playwright-harness/smoke/static-sub-path.case.mjs | grep -v "^      screenshot:"; echo "the run exited ${PIPESTATUS[0]}"
+scratch: /tmp/pw-smoke-TpAZvQ
+link: /tmp/pw-smoke-TpAZvQ/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    playwright-harness/smoke/static-sub-path (392 ms)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+the run exited 0
+exit: 0 (1098 ms)
+

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "screenshot"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/static-sub-path.case.mjs",
+    "skills/playwright-harness/smoke/fixtures/build/",
+    "skills/playwright-harness/smoke/run.mjs"
+  ],
+  "capture_commit": "0f5efeb17246ad298b17fb00302a0334fad57451",
+  "capture_method": "node skills/playwright-harness/smoke/run.mjs <install>/node_modules; <scratch>/playwright-harness/smoke/static-sub-path/root.png of that run, bytes unchanged",
+  "content_hash": "sha256:95a1e4aa5fa548499e07814b4fde22afa79980043c6147809cf2b9cf31297ed0"
+}

@@ -1,0 +1,50 @@
+# The one command many times over, and the sub-path case alone on one contended processor.
+# Captured 2026-12-20T17:13Z at commit 0f5efeb17246ad298b17fb00302a0334fad57451, from the root of a checkout of that commit.
+# node v22.22.1, Python 3.14.4, bun 1.4.4, playwright 1.66.1 (Chromium 161.0.8219.4, revision 1260), Linux x86_64.
+# $I is the node_modules of an install made with: npm i playwright@1.66.1
+# Paths are rewritten: <checkout> is the checkout, <install> the directory of that install,
+# <probes> and <scripts> ($PROBES and $K) the two directories of 00269-2026-12-20-probe-cases-v2.tar on the evidence
+# branch, <empty> ($E) a scratch directory.
+# The sub-path case's last statement compares the errors collected so far with the two it expects, so a console
+# error that arrived late would fail it. Part two pins the run, its Chromium, and its servers to processor 5
+# (taskset) beside two busy loops pinned to the same processor.
+
+## part one: twenty runs in a row; the summary line and exit code of each
+$ for n in $(seq 1 20); do node skills/playwright-harness/smoke/run.mjs $I | tail -1; echo "  exit ${PIPESTATUS[0]}"; done | sort | uniq -c
+     20 3 cases: 3 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+     20   exit 0
+exit: 0 (28364 ms)
+
+## part two: the sub-path case alone, unpinned, for its usual duration
+$ node skills/playwright-harness/smoke/run.mjs $I skills/playwright-harness/smoke/static-sub-path.case.mjs | grep -E "^(ok|FAIL|1 case)"
+ok    playwright-harness/smoke/static-sub-path (373 ms)
+1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit: 0 (1068 ms)
+
+## part two: twenty runs of it sharing processor 5 with two busy loops
+$ taskset -c 5 sh -c "while :; do :; done" & b1=$!; taskset -c 5 sh -c "while :; do :; done" & b2=$!
+for n in $(seq 1 20); do taskset -c 5 node skills/playwright-harness/smoke/run.mjs $I skills/playwright-harness/smoke/static-sub-path.case.mjs | grep -E "^(ok|FAIL|      (threw|unexpected|expected)|1 case)" | sed -E "s/pw-smoke-[A-Za-z0-9]+/pw-smoke-X/" | tr "\n" "|"; echo " exit ${PIPESTATUS[0]}"; done
+kill $b1 $b2; wait $b1 $b2 2>/dev/null; echo "busy loops stopped"
+ok    playwright-harness/smoke/static-sub-path (972 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+ok    playwright-harness/smoke/static-sub-path (979 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+ok    playwright-harness/smoke/static-sub-path (933 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+ok    playwright-harness/smoke/static-sub-path (980 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+ok    playwright-harness/smoke/static-sub-path (894 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+ok    playwright-harness/smoke/static-sub-path (948 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+ok    playwright-harness/smoke/static-sub-path (983 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+ok    playwright-harness/smoke/static-sub-path (957 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+ok    playwright-harness/smoke/static-sub-path (964 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+ok    playwright-harness/smoke/static-sub-path (970 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+ok    playwright-harness/smoke/static-sub-path (924 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+ok    playwright-harness/smoke/static-sub-path (966 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+ok    playwright-harness/smoke/static-sub-path (964 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+ok    playwright-harness/smoke/static-sub-path (926 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+ok    playwright-harness/smoke/static-sub-path (935 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+ok    playwright-harness/smoke/static-sub-path (929 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+ok    playwright-harness/smoke/static-sub-path (931 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+ok    playwright-harness/smoke/static-sub-path (981 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+ok    playwright-harness/smoke/static-sub-path (913 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+ok    playwright-harness/smoke/static-sub-path (955 ms)|1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)| exit 0
+busy loops stopped
+exit: 0 (54804 ms)
+

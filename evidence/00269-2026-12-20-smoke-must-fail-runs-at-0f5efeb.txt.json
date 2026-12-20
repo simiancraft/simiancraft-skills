@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "cli",
+    "browser"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/run.mjs",
+    "skills/playwright-harness/smoke/kit.mjs",
+    "skills/playwright-harness/smoke/broken/",
+    "skills/playwright-harness/smoke/static-sub-path.case.mjs"
+  ],
+  "capture_commit": "0f5efeb17246ad298b17fb00302a0334fad57451",
+  "capture_method": "node skills/playwright-harness/smoke/run.mjs <install>/node_modules skills/playwright-harness/smoke/broken; then the same with <probes>/gate",
+  "content_hash": "sha256:d7fc428628103e363d1ee08c9527f94d1e617ef976126b5991e30bbc0e746dad"
+}

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "tests",
+    "screenshot",
+    "browser"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/kit.mjs",
+    "skills/playwright-harness/smoke/kit.test.ts",
+    "skills/playwright-harness/smoke/static-sub-path.case.mjs"
+  ],
+  "capture_commit": "0f5efeb17246ad298b17fb00302a0334fad57451",
+  "capture_method": "python3 <scripts>/mutants-v2.py in a second checkout; then live reads of each surviving edit at the head",
+  "content_hash": "sha256:6bdae66b075b0be50ebd1656a6c7993137ad7d1549c65a959afeea78c9278f1d"
+}

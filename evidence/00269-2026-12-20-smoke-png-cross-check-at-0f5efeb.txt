@@ -1,0 +1,61 @@
+# Every screenshot of the two fresh runs and the smoke/broken run, read twice: by the kit's decoder and by Pillow 12.1.1.
+# Captured 2026-12-20T17:15Z at commit 0f5efeb17246ad298b17fb00302a0334fad57451, from the root of a checkout of that commit.
+# node v22.22.1, Python 3.14.4, bun 1.4.4, playwright 1.66.1 (Chromium 161.0.8219.4, revision 1260), Linux x86_64.
+# $I is the node_modules of an install made with: npm i playwright@1.66.1
+# Paths are rewritten: <checkout> is the checkout, <install> the directory of that install,
+# <probes> and <scripts> ($PROBES and $K) the two directories of 00269-2026-12-20-probe-cases-v2.tar on the evidence
+# branch, <empty> ($E) a scratch directory.
+# Each line is: case/file, size, SHA-256 of the decoded RGBA bytes. $S1, $S2, and $S3 are the three scratch directories.
+
+$ node $K/png-read-kit.mjs skills/playwright-harness/smoke/kit.mjs $(find $S1 $S2 $S3 -name "*.png" | sort) | tee $E/kit.txt
+data-page/root.png 160x80 14897e11356a922cae564c8d13d09255c04d947553aad9dff1190a5566ed90b2
+static-loose/root.png 240x120 f1b2464c57c0310209ecf43ae4095576debbbf076cde8b47952d6e19b17c4496
+static-sub-path/nested.png 1264x18 d3a3ec836c2fb74b3aebda158bc6bad37b285296b4e5774fafefe6473db76342
+static-sub-path/root.png 240x120 f5e1aa7ac833631ab33b7ee50ddbb2079e6f4f391d49c2d6b913fd343696750f
+data-page/root.png 160x80 14897e11356a922cae564c8d13d09255c04d947553aad9dff1190a5566ed90b2
+static-loose/root.png 240x120 f1b2464c57c0310209ecf43ae4095576debbbf076cde8b47952d6e19b17c4496
+static-sub-path/nested.png 1264x18 d3a3ec836c2fb74b3aebda158bc6bad37b285296b4e5774fafefe6473db76342
+static-sub-path/root.png 240x120 f5e1aa7ac833631ab33b7ee50ddbb2079e6f4f391d49c2d6b913fd343696750f
+console-error/root.png 80x40 9d5b68259dc2ad00da2694934839f779ff4e22b935e84dadb072867729c32ca1
+missing-expected-error/root.png 80x40 9d5b68259dc2ad00da2694934839f779ff4e22b935e84dadb072867729c32ca1
+page-error/root.png 80x40 9d5b68259dc2ad00da2694934839f779ff4e22b935e84dadb072867729c32ca1
+sub-path-extra-404/nested.png 1264x18 d3a3ec836c2fb74b3aebda158bc6bad37b285296b4e5774fafefe6473db76342
+sub-path-extra-404/root.png 240x120 f5e1aa7ac833631ab33b7ee50ddbb2079e6f4f391d49c2d6b913fd343696750f
+wrong-screenshot/root.png 80x40 8c2cccedbd3e3faea01cab5b5528c56f307115a10f75d5f17337243dd7695e6a
+exit: 0 (142 ms)
+
+$ python3 $K/png-read-pillow.py $(find $S1 $S2 $S3 -name "*.png" | sort) | tee $E/pillow.txt
+data-page/root.png 160x80 14897e11356a922cae564c8d13d09255c04d947553aad9dff1190a5566ed90b2
+static-loose/root.png 240x120 f1b2464c57c0310209ecf43ae4095576debbbf076cde8b47952d6e19b17c4496
+static-sub-path/nested.png 1264x18 d3a3ec836c2fb74b3aebda158bc6bad37b285296b4e5774fafefe6473db76342
+static-sub-path/root.png 240x120 f5e1aa7ac833631ab33b7ee50ddbb2079e6f4f391d49c2d6b913fd343696750f
+data-page/root.png 160x80 14897e11356a922cae564c8d13d09255c04d947553aad9dff1190a5566ed90b2
+static-loose/root.png 240x120 f1b2464c57c0310209ecf43ae4095576debbbf076cde8b47952d6e19b17c4496
+static-sub-path/nested.png 1264x18 d3a3ec836c2fb74b3aebda158bc6bad37b285296b4e5774fafefe6473db76342
+static-sub-path/root.png 240x120 f5e1aa7ac833631ab33b7ee50ddbb2079e6f4f391d49c2d6b913fd343696750f
+console-error/root.png 80x40 9d5b68259dc2ad00da2694934839f779ff4e22b935e84dadb072867729c32ca1
+missing-expected-error/root.png 80x40 9d5b68259dc2ad00da2694934839f779ff4e22b935e84dadb072867729c32ca1
+page-error/root.png 80x40 9d5b68259dc2ad00da2694934839f779ff4e22b935e84dadb072867729c32ca1
+sub-path-extra-404/nested.png 1264x18 d3a3ec836c2fb74b3aebda158bc6bad37b285296b4e5774fafefe6473db76342
+sub-path-extra-404/root.png 240x120 f5e1aa7ac833631ab33b7ee50ddbb2079e6f4f391d49c2d6b913fd343696750f
+wrong-screenshot/root.png 80x40 8c2cccedbd3e3faea01cab5b5528c56f307115a10f75d5f17337243dd7695e6a
+exit: 0 (67 ms)
+
+$ diff $E/kit.txt $E/pillow.txt && echo "identical: $(wc -l < $E/kit.txt) screenshots, every pixel"
+identical: 14 screenshots, every pixel
+exit: 0 (6 ms)
+
+## the pixels the cases assert, read by Pillow
+$ python3 -c "
+import sys
+from PIL import Image
+for file, x, y in [(\"data-page/root.png\", 80, 40), (\"static-loose/root.png\", 230, 110), (\"static-sub-path/root.png\", 230, 110), (\"static-sub-path/nested.png\", 1254, 16)]:
+    image = Image.open(sys.argv[1] + \"/playwright-harness/smoke/\" + file).convert(\"RGB\")
+    print(file, image.size, (x, y), image.getpixel((x, y)), \"colours in the whole image:\", len(image.getcolors(1 << 24)))
+" $S1
+data-page/root.png (160, 80) (80, 40) (200, 0, 100) colours in the whole image: 1
+static-loose/root.png (240, 120) (230, 110) (0, 90, 200) colours in the whole image: 255
+static-sub-path/root.png (240, 120) (230, 110) (0, 128, 0) colours in the whole image: 267
+static-sub-path/nested.png (1264, 18) (1254, 16) (255, 255, 255) colours in the whole image: 245
+exit: 0 (229 ms)
+

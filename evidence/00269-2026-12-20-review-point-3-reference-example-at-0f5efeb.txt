@@ -1,0 +1,117 @@
+# Review point 3: the example under 'Writing a case' in references/smoke-suite.md, taken out of the file and run as a case.
+# Captured 2026-12-20T17:13Z at commit 0f5efeb17246ad298b17fb00302a0334fad57451, from the root of a checkout of that commit.
+# node v22.22.1, Python 3.14.4, bun 1.4.4, playwright 1.66.1 (Chromium 161.0.8219.4, revision 1260), Linux x86_64.
+# $I is the node_modules of an install made with: npm i playwright@1.66.1
+# Paths are rewritten: <checkout> is the checkout, <install> the directory of that install,
+# <probes> and <scripts> ($PROBES and $K) the two directories of 00269-2026-12-20-probe-cases-v2.tar on the evidence
+# branch, <empty> ($E) a scratch directory.
+# $B is a checkout of 9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41, the commit the review read.
+# The example finds its fixture beside itself (./fixtures/loose), so each copy sits in a scratch directory with a link
+# named fixtures to that checkout's smoke/fixtures. The awk line prints what is inside the file's js code block.
+
+$ grep -c "^\`\`\`js\$" skills/playwright-harness/references/smoke-suite.md; git diff 9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41 HEAD --stat -- skills/playwright-harness/references/smoke-suite.md | tail -1; git diff -U0 9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41 HEAD -- skills/playwright-harness/references/smoke-suite.md | grep "^[-+][^-+]"
+1
+ 1 file changed, 6 insertions(+), 5 deletions(-)
+-  expectErrors: [/status of 404.*\/missing\.js\)$/], // substrings or patterns
++  expectErrors: [], // substrings or patterns the case must cause; this page causes none
+-    shot.expectPixel(10, 10, [0, 90, 200]); // throws unless each channel is within 8
++    shot.expectPixel(230, 110, [0, 90, 200]); // throws unless each channel is within 8
+-| `static-sub-path` | one build served at the root (every asset 200, page styled and hydrated) and under a sub-path (the `/_app/...` and `/static/...` requests 404, page unstyled and unhydrated); the two expected 404 errors must be observed |
++| `static-sub-path` | one build served at the root (every asset 200, page styled and hydrated) and under a sub-path (the `/_app/...` and `/static/...` requests 404, page unstyled and unhydrated); the collected errors must be exactly the 404s for those two URLs |
+-error, an undeclared console error, a screenshot whose pixels are wrong, and a declared error
+-that never happens. They are not discovered. Run them by path to see the gate fail a run:
++error, an undeclared console error, a screenshot whose pixels are wrong, a declared error that
++never happens, and one 404 more than `static-sub-path` declares. They are not discovered. Run
++them by path to see the gate fail a run:
+exit: 0 (8 ms)
+
+## at 9157e6a
+$ mkdir -p $E/doc-9157e6a && ln -sfn $B/skills/playwright-harness/smoke/fixtures $E/doc-9157e6a/fixtures && cd $B && awk "/^\`\`\`js\$/{on=1;next} /^\`\`\`\$/{on=0} on" skills/playwright-harness/references/smoke-suite.md > $E/doc-9157e6a/doc-example.case.mjs && cat $E/doc-9157e6a/doc-example.case.mjs
+import { fileURLToPath } from 'node:url';
+
+const FIXTURE = fileURLToPath(new URL('./fixtures/loose', import.meta.url));
+
+export default {
+  // All four are optional.
+  launch: { args: ['--use-gl=angle'] }, // chromium.launch options; headless is always on
+  context: { viewport: { width: 800, height: 600 } }, // options for the first context
+  expectErrors: [/status of 404.*\/missing\.js\)$/], // substrings or patterns
+  timeoutMs: 120_000, // the default
+
+  async run({ page, serve, screenshot, note }) {
+    const url = await serve(FIXTURE); // python3 -m http.server on a free loopback port
+    await page.goto(`${url}/`, { waitUntil: 'load' });
+    const shot = await screenshot(page.locator('#root'), 'root');
+    shot.expectPixel(10, 10, [0, 90, 200]); // throws unless each channel is within 8
+    note('anything worth showing in the run output');
+  },
+};
+exit: 0 (9 ms)
+
+$ cd $B && node skills/playwright-harness/smoke/run.mjs $I $E/doc-9157e6a/doc-example.case.mjs
+scratch: /tmp/pw-smoke-suByHq
+link: /tmp/pw-smoke-suByHq/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  <empty>/doc-9157e6a/doc-example (225 ms)
+      threw: root.png (240x120) pixel (10, 10) is rgb(148, 232, 255); expected rgb(0, 90, 200) within 8
+      screenshot: /tmp/pw-smoke-suByHq<empty>/doc-9157e6a/doc-example/root.png
+1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit: 1 (924 ms)
+
+## at the head
+$ mkdir -p $E/doc-head && ln -sfn $PWD/skills/playwright-harness/smoke/fixtures $E/doc-head/fixtures && awk "/^\`\`\`js\$/{on=1;next} /^\`\`\`\$/{on=0} on" skills/playwright-harness/references/smoke-suite.md > $E/doc-head/doc-example.case.mjs && cat $E/doc-head/doc-example.case.mjs
+import { fileURLToPath } from 'node:url';
+
+const FIXTURE = fileURLToPath(new URL('./fixtures/loose', import.meta.url));
+
+export default {
+  // All four are optional.
+  launch: { args: ['--use-gl=angle'] }, // chromium.launch options; headless is always on
+  context: { viewport: { width: 800, height: 600 } }, // options for the first context
+  expectErrors: [], // substrings or patterns the case must cause; this page causes none
+  timeoutMs: 120_000, // the default
+
+  async run({ page, serve, screenshot, note }) {
+    const url = await serve(FIXTURE); // python3 -m http.server on a free loopback port
+    await page.goto(`${url}/`, { waitUntil: 'load' });
+    const shot = await screenshot(page.locator('#root'), 'root');
+    shot.expectPixel(230, 110, [0, 90, 200]); // throws unless each channel is within 8
+    note('anything worth showing in the run output');
+  },
+};
+exit: 0 (9 ms)
+
+$ node skills/playwright-harness/smoke/run.mjs $I $E/doc-head/doc-example.case.mjs
+scratch: /tmp/pw-smoke-qRMat8
+link: /tmp/pw-smoke-qRMat8/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    <empty>/doc-head/doc-example (229 ms)
+      root.png (240x120) pixel (230, 110) is rgb(0, 90, 200)
+      anything worth showing in the run output
+      screenshot: /tmp/pw-smoke-qRMat8<empty>/doc-head/doc-example/root.png
+1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit: 0 (937 ms)
+
+## the example's screenshot, read by Pillow: the pixel it asserts, and the one the example of 9157e6a asserted
+$ python3 -c "
+import sys
+from PIL import Image
+image = Image.open(sys.argv[1]).convert(\"RGB\")
+print(image.size, \"(230, 110) is\", image.getpixel((230, 110)), \"; (10, 10) is\", image.getpixel((10, 10)))
+" $DOCSHOT
+(240, 120) (230, 110) is (0, 90, 200) ; (10, 10) is (148, 232, 255)
+exit: 0 (49 ms)
+
+## the example beside the shipped static-loose case, which reads the same fixture
+$ diff <(grep -n "expectPixel\|goto\|serve(" $E/doc-head/doc-example.case.mjs | sed "s/^[0-9]*: *//") <(grep -n "expectPixel\|goto\|serve(" skills/playwright-harness/smoke/static-loose.case.mjs | sed "s/^[0-9]*: *//"); grep -n "expectPixel" skills/playwright-harness/smoke/static-loose.case.mjs
+1,3c1,3
+< const url = await serve(FIXTURE); // python3 -m http.server on a free loopback port
+< await page.goto(`${url}/`, { waitUntil: 'load' });
+< shot.expectPixel(230, 110, [0, 90, 200]); // throws unless each channel is within 8
+---
+> const url = await serve(FIXTURE);
+> const response = await page.goto(`${url}/`, { waitUntil: 'load' });
+> shot.expectPixel(230, 110, [0, 90, 200]);
+18:    shot.expectPixel(230, 110, [0, 90, 200]);
+exit: 0 (6 ms)
+
