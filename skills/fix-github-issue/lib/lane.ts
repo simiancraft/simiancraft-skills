@@ -274,19 +274,25 @@ const heldLocks = new Map<string, Context>();
  * names the run, and a lock found here under any other reason means hands off: this throws, a lock
  * taken a moment ago included. A dead run's lock is reclaimed. Other runs are kept out before this,
  * by the issue's claim.
+ *
+ * Returns whether this call took the lock: false when the run already held it. A step that writes in
+ * a lane, or publishes from one, outside a span that holds it (a redrive settling a leftover lane,
+ * the retirement of an abandoned one) takes the lock for itself and releases it only when this says
+ * the lock is its own to release, so it never ends a lock the span around it still needs.
  */
-export function lockLane(ctx: Context, dir: string): void {
+export function lockLane(ctx: Context, dir: string): boolean {
   const path = canonicalPath(dir);
   const locked = worktreeEntries(ctx).filter((w) => w.dir === path && w.locked);
   const foreign = locked.find((w) => lockHolder(ctx, w) === 'foreign');
   if (foreign) throw new Error(`will not work in ${dir}: ${lockRefusal(foreign)}`);
-  if (locked.some((w) => lockHolder(ctx, w) === 'own')) return;
+  if (locked.some((w) => lockHolder(ctx, w) === 'own')) return false;
   if (locked.length > 0) {
     sh(ctx, ['git', 'worktree', 'unlock', path]);
     ctx.log(`  reclaimed ${dir} from the lock a dead run left on it (${locked[0].lockReason})`);
   }
   sh(ctx, ['git', 'worktree', 'lock', '--reason', lockReason(ctx), path]);
   heldLocks.set(path, ctx);
+  return true;
 }
 
 /**
@@ -547,7 +553,14 @@ export function releaseBranch(ctx: Context, issue: number, branch: string, here:
         `  #${issue}  removed the registration of ${holder.dir}, a lane whose directory is gone`,
       );
     } else {
-      sh(ctx, ['git', 'checkout', '--detach'], holder.dir);
+      // Under the run's lock: `entries` was read before the loop began, and a lock a person has
+      // taken on this lane since then is a throw here, before anything is checked out in it.
+      const taken = lockLane(ctx, holder.dir);
+      try {
+        sh(ctx, ['git', 'checkout', '--detach'], holder.dir);
+      } finally {
+        if (taken) unlockLane(ctx, holder.dir);
+      }
       ctx.log(`  #${issue}  detached ${holder.dir}, a dead lane holding ${branch}`);
     }
   }
@@ -633,45 +646,54 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
       throw new Error(
         `worktree for #${issue} cannot be redriven: ${refusal}; inspect or remove ${dir}`,
       );
-    if (dirtyPaths(ctx, dir).length > 0) {
-      throw new Error(
-        `worktree for #${issue} is dirty from an earlier run; inspect or remove ${dir}`,
-      );
-    }
-    // A run stopped mid-revision can leave commits here that never reached the remote; the reset
-    // below would orphan them. On the pull request's own branch they are pushed, and the review that
-    // follows reads them; anywhere else they get a ref of their own and the lane is left for a person.
-    if (Number(sh(ctx, ['git', 'rev-list', '--count', 'HEAD', '--not', '--remotes'], dir)) > 0) {
-      const head = sh(ctx, ['git', 'rev-parse', '--abbrev-ref', 'HEAD'], dir);
-      if (head !== branch) {
-        const sha = sh(ctx, ['git', 'rev-parse', 'HEAD'], dir);
-        const rescued = `refs/loop/rescued/issue-${issue}/${sha.slice(0, 12)}`;
-        sh(ctx, ['git', 'update-ref', rescued, sha], dir);
+    // The run's lock, from before the leftover lane is read until it is gone: what follows inspects
+    // it, pushes from it, and removes it, and a lock a person takes in the middle would otherwise be
+    // honored only from the next read. The lock is this step's own, released here on every way out
+    // (the removal releases it too); a lock that landed since the read above is a throw.
+    const taken = lockLane(ctx, dir);
+    try {
+      if (dirtyPaths(ctx, dir).length > 0) {
         throw new Error(
-          `worktree for #${issue} holds commits no remote has, on ${head} rather than ${branch}; saved as ${rescued}, inspect or remove ${dir}`,
+          `worktree for #${issue} is dirty from an earlier run; inspect or remove ${dir}`,
         );
       }
-      try {
-        sh(ctx, ['git', 'push', ctx.project.remote, `HEAD:refs/heads/${branch}`], dir);
-        ctx.log(
-          `#${issue}  pushed ${branch}: the lane held commits from an earlier run that were on no remote`,
-        );
-      } catch (error) {
-        throw new Error(
-          `worktree for #${issue} holds commits no remote has and ${branch} would not take them (${(error as Error).message.split('\n')[0]}); inspect or remove ${dir}`,
-        );
+      // A run stopped mid-revision can leave commits here that never reached the remote; the reset
+      // below would orphan them. On the pull request's own branch they are pushed, and the review that
+      // follows reads them; anywhere else they get a ref of their own and the lane is left for a person.
+      if (Number(sh(ctx, ['git', 'rev-list', '--count', 'HEAD', '--not', '--remotes'], dir)) > 0) {
+        const head = sh(ctx, ['git', 'rev-parse', '--abbrev-ref', 'HEAD'], dir);
+        if (head !== branch) {
+          const sha = sh(ctx, ['git', 'rev-parse', 'HEAD'], dir);
+          const rescued = `refs/loop/rescued/issue-${issue}/${sha.slice(0, 12)}`;
+          sh(ctx, ['git', 'update-ref', rescued, sha], dir);
+          throw new Error(
+            `worktree for #${issue} holds commits no remote has, on ${head} rather than ${branch}; saved as ${rescued}, inspect or remove ${dir}`,
+          );
+        }
+        try {
+          sh(ctx, ['git', 'push', ctx.project.remote, `HEAD:refs/heads/${branch}`], dir);
+          ctx.log(
+            `#${issue}  pushed ${branch}: the lane held commits from an earlier run that were on no remote`,
+          );
+        } catch (error) {
+          throw new Error(
+            `worktree for #${issue} holds commits no remote has and ${branch} would not take them (${(error as Error).message.split('\n')[0]}); inspect or remove ${dir}`,
+          );
+        }
+      } else {
+        // A detached HEAD some remote-tracking ref names is held by this lane alone once that ref is
+        // pruned, and the lane is removed below. A rescue that fails throws before the removal, and
+        // the caller's cleanup (`preserveLaneWork`) asks the same question before it removes anything.
+        keepDetachedTip(ctx, issue, dir);
       }
-    } else {
-      // A detached HEAD some remote-tracking ref names is held by this lane alone once that ref is
-      // pruned, and the lane is removed below. A rescue that fails throws before the removal, and
-      // the caller's cleanup (`preserveLaneWork`) asks the same question before it removes anything.
-      keepDetachedTip(ctx, issue, dir);
+      // A lane cleanup refused to remove is not gone: nothing below may treat its path as free.
+      if (!removeLane(ctx, issue, dir))
+        throw new Error(
+          `worktree for #${issue} at ${dir} is not one cleanup may remove, so no lane is cut there; inspect or remove it`,
+        );
+    } finally {
+      if (taken) unlockLane(ctx, dir);
     }
-    // A lane cleanup refused to remove is not gone: nothing below may treat its path as free.
-    if (!removeLane(ctx, issue, dir))
-      throw new Error(
-        `worktree for #${issue} at ${dir} is not one cleanup may remove, so no lane is cut there; inspect or remove it`,
-      );
     removeStrayWorktrees(ctx, issue);
   }
   forgetMissingLane(ctx, issue, dir);

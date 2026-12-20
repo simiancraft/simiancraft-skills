@@ -391,17 +391,21 @@ export async function resumeStranded(
       } catch (error) {
         keepLane = recordThrow(ctx, issue, error as Error, say, entry.result.pr).keepLane;
       } finally {
-        stopRenewing();
         try {
-          handle.release();
-        } catch (error) {
-          say(`could not release the claim: ${(error as Error).message}`);
+          stopRenewing();
+          try {
+            handle.release();
+          } catch (error) {
+            say(`could not release the claim: ${(error as Error).message}`);
+          }
+          inFlight.delete(issue.number);
+          // The same rule as any other exit: a revision that committed and died before its push has
+          // its only copy in this lane, and a resume must not be where that goes.
+          if (!ctx.dryRun && !keepLane) retireLane(ctx, issue.number, say);
+        } finally {
+          // On every exit, a retirement that threw included: the lane it left standing is let go.
+          if (!ctx.dryRun) unlockLane(ctx, entry.cwd);
         }
-        inFlight.delete(issue.number);
-        // The same rule as any other exit: a revision that committed and died before its push has
-        // its only copy in this lane, and a resume must not be where that goes.
-        if (!ctx.dryRun && !keepLane) retireLane(ctx, issue.number, say);
-        if (!ctx.dryRun) unlockLane(ctx, entry.cwd);
       }
     },
     (issue) => `#${issue.number}`,
