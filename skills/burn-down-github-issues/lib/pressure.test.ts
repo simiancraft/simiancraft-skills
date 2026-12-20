@@ -483,6 +483,30 @@ describe('private failure routing, loaded in memory', () => {
     expect(returned).toBe(true);
   });
 
+  it('backlog placement logs a board read that rejects, and still places', async () => {
+    const logged: string[] = [];
+    const api = loadFunctions('../loop.ts', ['placeBacklog'], {
+      BOARD: {
+        snapshot: () => Promise.reject(new Error('gh api graphql -f: no route')),
+        settled: async () => {},
+      },
+      CONFIG: { ageDays: 100 },
+      ONLY: null,
+      ctx: {},
+      sh: () => '[]',
+      mergedPullRequests: () => [],
+      log: (message: string) => logged.push(message),
+      DRY_RUN: false,
+    });
+    await api.placeBacklog([]);
+    expect(logged[0]).toBe(
+      'board: could not read the cards: gh api graphql -f: no route; the placement is computed but not written',
+    );
+    expect(logged).toContain(
+      'board: 0 card(s) placed by their facts, 0 already where the facts put them',
+    );
+  });
+
   it('an unreadable objection is unknown, not evidence that nobody objected', () => {
     const api = loadFunctions('../loop.ts', ['lastObjection'], {
       ctx: { botLogin: bot },

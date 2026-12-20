@@ -1052,7 +1052,7 @@ async function placeBacklog(all: Issue[]): Promise<Placement> {
   >();
   if (BOARD) {
     try {
-      cards = BOARD.snapshot();
+      cards = await BOARD.snapshot();
     } catch (error) {
       log(
         `board: could not read the cards: ${(error as Error).message}; the placement is computed but not written`,
