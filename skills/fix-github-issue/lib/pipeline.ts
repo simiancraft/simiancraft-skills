@@ -1428,6 +1428,42 @@ export async function catchUp(
 }
 
 /**
+ * The one commit of the base a lane head holds: its best common ancestor with the base's tip. Or
+ * the reason there is no such one.
+ *
+ * The base only moves forward, so each tip `updateFromBase` merges contains the one before, and the
+ * lane holds one. A lane that merged in two commits of the base apart, neither containing the
+ * other, has two best common ancestors with it. A three-dot diff measures from one of them, git
+ * picks which, and what the other brought in is then no part of the movement it shows.
+ */
+function heldBase(
+  ctx: Context,
+  cwd: string,
+  at: string,
+  baseTip: string,
+): string | { reprove: string } {
+  const [held, ...others] = (probeGit(cwd, ['merge-base', '--all', at, baseTip]) ?? '')
+    .split('\n')
+    .filter(Boolean);
+  if (!held)
+    return {
+      reprove: `the lane at ${at.slice(0, 12)} shares no history with ${ctx.project.baseBranch}`,
+    };
+  if (others.length > 0)
+    return {
+      reprove: `the lane at ${at.slice(0, 12)} holds ${others.length + 1} commits of ${ctx.project.baseBranch} with none containing another (${[
+        held,
+        ...others,
+      ]
+        .map((sha) => sha.slice(0, 12))
+        .sort()
+        .slice(0, 3)
+        .join(', ')}), so no one base says what was merged in beneath the proof`,
+    };
+  return held;
+}
+
+/**
  * The lane heads each catch-up since the proved head started from, oldest first, or the reason the
  * commits between the two are not catch-ups alone.
  *
@@ -1437,6 +1473,9 @@ export async function catchUp(
  * merge does, a merge can carry an edit of its own, and a patch id does not see spacing, so each
  * step down the lane's first-parent line is held to all three, and then to the patch id a live
  * catch-up compares across its merge.
+ *
+ * Each head a catch-up started from also has to hold one commit of the base (see `heldBase`): the
+ * patch id here and the movement `caughtUpSinceProof` judges are both measured from it.
  */
 function catchUpsSince(
   ctx: Context,
@@ -1463,6 +1502,8 @@ function catchUpsSince(
       return {
         reprove: `${name} merged in ${second.slice(0, 12)}, which ${ctx.project.remote}/${ctx.project.baseBranch} does not contain`,
       };
+    const startedFrom = heldBase(ctx, cwd, first, baseTip);
+    if (typeof startedFrom !== 'string') return startedFrom;
     // Git merges the two parents again, into a tree and nothing else: no index, no working tree.
     // A conflict exits non-zero, and a hand's resolution of one is an edit nobody proved.
     const merged = probeGit(cwd, ['merge-tree', '--write-tree', '--no-messages', first, second]);
@@ -1488,12 +1529,14 @@ function catchUpsSince(
  * commit since is a catch-up (see `catchUpsSince`) and none of them reached what the proof covers.
  * Otherwise the reason the proof has to be reacquired before any review: no head was recorded, git
  * cannot place it beneath this one, a commit since is not a merge of the base that git made by
- * itself, or a catch-up reached the work.
+ * itself, a lane head since holds no one commit of the base, or a catch-up reached the work.
  *
  * Each catch-up is judged, not the net movement across them: a base change to a covered path that a
  * later catch-up put back was still merged beneath the proof, and the net movement does not show
  * it. For each, the movement from the base its lane head held to the base the lane holds now is
- * judged; whichever catch-up last touched a path names it there.
+ * judged; whichever catch-up last touched a path names it there. That holds only while each of
+ * those is one commit (see `heldBase`), so the head and every head a catch-up started from are held
+ * to that first.
  *
  * A live catch-up intersects the incoming change with the closure of the tree before the merge as
  * well as the merged one. Only the last merged tree is on disk here, and it cannot place a path the
@@ -1517,8 +1560,8 @@ export function caughtUpSinceProof(
   // The base this lane already holds, however far the base has moved since: what is still to come
   // is the next catch-up's to judge.
   const baseTip = fetchBase(ctx, cwd);
-  const held = probeGit(cwd, ['merge-base', head, baseTip]);
-  if (!held) return { reprove: `the lane shares no history with ${ctx.project.baseBranch}` };
+  const held = heldBase(ctx, cwd, head, baseTip);
+  if (typeof held !== 'string') return held;
   const starts = catchUpsSince(ctx, cwd, provedSha, head, baseTip);
   if (!Array.isArray(starts)) return starts;
   for (const start of starts) {

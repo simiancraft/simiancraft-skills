@@ -316,8 +316,12 @@ cannot place it beneath the lane's head, a commit since is an ordinary commit or
 an edit, a catch-up reached the closure, or the branch's own change differs), the proof goes back to
 the prover to be reacquired first, which spends no review round. Each catch-up is judged, not the net
 movement across them: a base change to a covered path that a later catch-up put back still sends the
-proof back. Only the last merged tree is on disk at a resume, and it cannot place a path the base
-removed, so a catch-up that removed any file since the proved head is never judged clean.
+proof back. That judgement measures from the one commit of the base each lane head held, so the head
+and every head a catch-up started from must hold exactly one: a lane that merged in two commits of
+the base apart, neither containing the other, has two best common ancestors with it, git would
+measure from either, and the proof goes back. Only the last merged tree is on disk at a resume, and
+it cannot place a path the base removed, so a catch-up that removed any file since the proved head is
+never judged clean.
 
 Two windows remain unrecoverable, because no trusted verdict exists on disk during them: after the
 pull request opens and before the verdict file is written, and during a revision between clearing

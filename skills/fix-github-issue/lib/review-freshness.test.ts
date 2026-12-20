@@ -79,7 +79,9 @@ afterEach(() => {
 /**
  * A bare remote, a lane whose branch edits `src/feature.ts` (which imports `src/shared.ts`) and was
  * proved at `proved`, and a clone that lands upstream. `catchUp` is the dead run's: the base merged
- * into the lane on top of the proved head.
+ * into the lane on top of the proved head. `sibling` commits beside the base, from the commit the
+ * lane forked at, and `landSibling` merges that into the base; `mergeIn` brings one commit into the
+ * lane, as no catch-up of the pipeline's does.
  */
 function resumedLane() {
   const root = mkdtempSync(join(tmpdir(), 'resumed-proof-'));
@@ -108,6 +110,7 @@ function resumedLane() {
   git(lane, 'push', '-q', '-u', 'origin', 'main');
   git(root, 'clone', '-q', remote, other);
   identify(other);
+  const fork = git(lane, 'rev-parse', 'HEAD');
   git(lane, 'switch', '-q', '-c', 'fix/feature-12');
   writeFileSync(
     join(lane, 'src/feature.ts'),
@@ -131,12 +134,36 @@ function resumedLane() {
     ctx,
     lane,
     proved: git(lane, 'rev-parse', 'HEAD'),
-    land(file: string, body: string | null): void {
+    land(file: string, body: string | null): string {
       if (body === null) git(other, 'rm', '-q', file);
       else writeFileSync(join(other, file), body);
       if (body !== null) git(other, 'add', file);
       git(other, 'commit', '-q', '-m', `land ${file}`);
       git(other, 'push', '-q', 'origin', 'main');
+      return git(other, 'rev-parse', 'HEAD');
+    },
+    sibling(file: string, body: string): string {
+      git(other, 'switch', '-q', '-c', 'sibling', fork);
+      writeFileSync(join(other, file), body);
+      git(other, 'commit', '-q', '-am', `change ${file} beside the base`);
+      git(other, 'push', '-q', 'origin', 'sibling');
+      git(other, 'switch', '-q', 'main');
+      return git(other, 'rev-parse', 'sibling');
+    },
+    landSibling(): string {
+      // The sibling goes in as the merge's first parent: in that order git was seen to measure a
+      // three-dot diff against a lane holding both from the sibling, where the base changed nothing.
+      git(other, 'switch', '-q', 'sibling');
+      git(other, 'merge', '-q', '--no-edit', 'main');
+      git(other, 'switch', '-q', 'main');
+      git(other, 'merge', '-q', '--ff-only', 'sibling');
+      git(other, 'push', '-q', 'origin', 'main');
+      return git(other, 'rev-parse', 'HEAD');
+    },
+    mergeIn(sha: string): string {
+      git(lane, 'fetch', '-q', 'origin');
+      git(lane, 'merge', '-q', '--no-edit', sha);
+      return git(lane, 'rev-parse', 'HEAD');
     },
     catchUp(): string {
       git(lane, 'fetch', '-q', 'origin', 'main');
@@ -300,6 +327,56 @@ describe("what a resumed lane's recorded proof is worth at the head it holds", (
     expect(git(lane, 'diff', '--name-only', `${proved}...origin/main`)).toBe('');
     expect(caughtUpSinceProof(ctx, lane, proved)).toEqual({
       reprove: expect.stringContaining('reached what the proof covers (src/shared.ts)'),
+    });
+  });
+
+  it('is reacquired when the lane holds two commits of the base merged in apart, and the one git picks hides a covered change put back', () => {
+    const { ctx, lane, proved, land, catchUp, sibling, landSibling, mergeIn } = resumedLane();
+    land('src/shared.ts', 'export const shared = 2;\n');
+    catchUp();
+    const putBack = land('src/shared.ts', 'export const shared = 1;\n');
+    catchUp();
+    const beside = sibling('src/unrelated.ts', 'export const unrelated = 2;\n');
+    mergeIn(beside);
+    landSibling();
+    git(lane, 'fetch', '-q', 'origin', 'main');
+    // Neither contains the other, so the lane and the base have two best common ancestors. Measured
+    // from the sibling, every catch-up brought in only the unrelated file.
+    expect(git(lane, 'merge-base', '--all', 'HEAD', 'origin/main').split('\n').sort()).toEqual(
+      [putBack, beside].sort(),
+    );
+    for (const start of [proved, 'HEAD~2', 'HEAD~1'])
+      expect(git(lane, 'diff', '--name-only', `${start}...${beside}`)).toBe('src/unrelated.ts');
+    expect(caughtUpSinceProof(ctx, lane, proved)).toEqual({
+      reprove: expect.stringContaining(
+        `holds 2 commits of main with none containing another (${[putBack, beside]
+          .map((sha) => sha.slice(0, 12))
+          .sort()
+          .join(', ')})`,
+      ),
+    });
+  });
+
+  it('is reacquired when a head a catch-up started from held two commits of the base apart, though the lane holds one now', () => {
+    const { ctx, lane, proved, land, sibling, landSibling, mergeIn } = resumedLane();
+    const reached = land('src/shared.ts', 'export const shared = 2;\n');
+    const putBack = land('src/shared.ts', 'export const shared = 1;\n');
+    const beside = sibling('src/unrelated.ts', 'export const unrelated = 2;\n');
+    const joined = landSibling();
+    mergeIn(beside);
+    mergeIn(reached);
+    const apart = mergeIn(putBack);
+    mergeIn(joined);
+    expect(git(lane, 'merge-base', '--all', 'HEAD', 'origin/main')).toBe(joined);
+    expect(git(lane, 'merge-base', '--all', apart, 'origin/main').split('\n').sort()).toEqual(
+      [putBack, beside].sort(),
+    );
+    // Measured from the sibling, the base the lane holds now changed nothing at all.
+    expect(git(lane, 'diff', '--name-only', beside, joined)).toBe('');
+    expect(caughtUpSinceProof(ctx, lane, proved)).toEqual({
+      reprove: expect.stringContaining(
+        `the lane at ${apart.slice(0, 12)} holds 2 commits of main with none containing another`,
+      ),
     });
   });
 
