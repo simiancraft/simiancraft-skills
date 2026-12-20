@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "test",
+    "filesystem"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "b4c7ece9caac47657203c0a216879e6391131946",
+  "capture_method": "Hand-written probe script, the source of the two probe transcripts; run as: bun 00201-2026-12-20-root-bare-lane-probe.ts <checkout-root>. It is not part of the change.",
+  "content_hash": "sha256:55280640ef645a2b190b2254dddaa492f6a69d562aac5534482be47c619fbd2e"
+}

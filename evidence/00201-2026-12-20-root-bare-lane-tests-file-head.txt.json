@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "test",
+    "filesystem"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "b4c7ece9caac47657203c0a216879e6391131946",
+  "capture_method": "In a clean checkout of b4c7ece9caac47657203c0a216879e6391131946: bun test skills/fix-github-issue/lib/work-lanes.test.ts; bun 1.4.4. The local parent directory of the checkouts is replaced with <lanes>.",
+  "content_hash": "sha256:8361b9b0c4653700f4f9e9f2fc00e9ddea345641d842fa31f5c75d52117c5447"
+}

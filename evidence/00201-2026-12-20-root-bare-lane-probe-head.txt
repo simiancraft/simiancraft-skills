@@ -1,0 +1,55 @@
+lane code under probe: b4c7ece9caac47657203c0a216879e6391131946
+lane.ts blob         : 8e7c45d3d3f911af7bb8f22fb04908bda0c3d3b6
+git                  : git version 2.53.0
+
+CASE A: a bare repository initialized at the lane root, the linked .git file left in place
+  lane                        : <scratch>/repo/wt/issue-301
+  lane entries before         : .git HEAD a.txt config description hooks info objects refs
+  .git file unchanged by init : yes (sha256 b669ebdc70a1f0a1)
+  git toplevel from the lane  : <scratch>/repo/wt/issue-301
+  registered worktree before  : yes
+  commit held only by the bare: 648609a8974ce3a7b94539a506fbb1960e838edd (refs/heads/only-here)
+  that commit in the clone    : (exit 128) fatal: git cat-file: could not get object info
+  that commit in the remote   : (exit 128) fatal: git cat-file: could not get object info
+  nestedCheckout(lane)        : <scratch>/repo/wt/issue-301
+  removeWorktree(ctx, 301)    : 0 lane(s) removed
+  log                         : leaving <scratch>/repo/wt/issue-301: its own root is a git directory (a bare repository) or cannot be read, and what it holds would go with it
+  lane directory after        : present
+  lane entries after          : .git HEAD a.txt config description hooks info objects refs
+  registered worktree after   : yes
+  bare ref after              : 648609a8974ce3a7b94539a506fbb1960e838edd
+  bare commit object after    : commit
+  .git file after             : unchanged
+
+CASE B: an ordinary linked lane
+  lane                        : <scratch>/repo/wt/issue-302
+  lane entries before         : .git a.txt
+  registered worktree before  : yes
+  nestedCheckout(lane)        : null
+  removeWorktree(ctx, 302)    : 1 lane(s) removed
+  lane directory after        : GONE
+  lane entries after          : (the directory is gone)
+  registered worktree after   : no
+
+CASE C: a bare repository one directory below the lane root (the descendant scan)
+  lane                        : <scratch>/repo/wt/issue-303
+  lane entries before         : .git a.txt vendor
+  commit held only by the bare: ba52e17ba051a5638c18192c7215d34eedc3062b (refs/heads/only-below)
+  nestedCheckout(lane)        : <scratch>/repo/wt/issue-303/vendor/inner.git
+  removeWorktree(ctx, 303)    : 0 lane(s) removed
+  log                         : leaving <scratch>/repo/wt/issue-303: it holds the checkout <scratch>/repo/wt/issue-303/vendor/inner.git, which would go with it
+  lane directory after        : present
+  lane entries after          : .git a.txt vendor
+  registered worktree after   : yes
+  bare ref after              : ba52e17ba051a5638c18192c7215d34eedc3062b
+
+CASE D: a lane root that only looks like a git directory (a HEAD file, objects/, refs/; no repository)
+  lane                        : <scratch>/repo/wt/issue-304
+  lane entries before         : .git HEAD a.txt objects refs
+  nestedCheckout(lane)        : <scratch>/repo/wt/issue-304
+  removeWorktree(ctx, 304)    : 0 lane(s) removed
+  log                         : leaving <scratch>/repo/wt/issue-304: its own root is a git directory (a bare repository) or cannot be read, and what it holds would go with it
+  lane directory after        : present
+  lane entries after          : .git HEAD a.txt objects refs
+  registered worktree after   : yes
+

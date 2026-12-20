@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "test",
+    "filesystem"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "9cd78ed7d4cd404b352d43c3e43932a7b848f7fe",
+  "capture_method": "In a checkout of 9cd78ed7d4cd404b352d43c3e43932a7b848f7fe with only skills/fix-github-issue/lib/work-lanes.test.ts taken from b4c7ece9caac47657203c0a216879e6391131946 (git checkout b4c7ece9caac47657203c0a216879e6391131946 -- that file): bun test skills/fix-github-issue/lib/work-lanes.test.ts -t \"own root is a bare repository|ordinary linked lane|ignored\"; bun 1.4.4. Skipped-test lines are filtered out. The local parent directory of the checkouts is replaced with <lanes>.",
+  "content_hash": "sha256:69decc2dc2d09bb8bbbade0cef7e85d791f020bdd26e681d616c68df10bfb58b"
+}

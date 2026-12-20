@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "test",
+    "filesystem"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "9cd78ed7d4cd404b352d43c3e43932a7b848f7fe",
+  "capture_method": "bun 00201-2026-12-20-root-bare-lane-probe.ts <checkout of 9cd78ed7d4cd404b352d43c3e43932a7b848f7fe>; bun 1.4.4, git 2.53.0. The local parent directory of the checkouts is replaced with <lanes>.",
+  "content_hash": "sha256:4bc6097f98bf410127d4f9e2d95b37422096909cbd5336e79ff52ec5dc08e357"
+}

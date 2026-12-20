@@ -1,0 +1,24 @@
+$ git rev-parse HEAD
+b4c7ece9caac47657203c0a216879e6391131946
+$ git status --short
+$ git hash-object skills/fix-github-issue/lib/lane.ts skills/fix-github-issue/lib/work-lanes.test.ts
+8e7c45d3d3f911af7bb8f22fb04908bda0c3d3b6
+208c624ad1e6706a19ca883ea11ace8b4da3ccd1
+$ bun --version
+1.4.4
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "own root is a bare repository|ordinary linked lane|ignored"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) placement finds the work a dead coder left, and ignores what already landed > does not replace a lane for its pull request when the lane holds a locked worktree, ignored or not [17.19ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > removes no lane holding a bare repository below it, ignored or not [19.00ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > removes no lane holding another repository's worktree in an ignored directory [21.78ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > removes no lane whose own root is a bare repository, though its .git file still links it [26.89ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > removes an ordinary linked lane, registration and all [13.00ms]
+
+ 5 pass
+ 99 filtered out
+ 0 fail
+ 17 expect() calls
+Ran 5 tests across 1 file. [132.00ms]
+exit code: 0

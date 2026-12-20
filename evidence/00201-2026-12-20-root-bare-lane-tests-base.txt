@@ -1,0 +1,38 @@
+$ git rev-parse HEAD
+9cd78ed7d4cd404b352d43c3e43932a7b848f7fe
+$ git status --short
+M  skills/fix-github-issue/lib/work-lanes.test.ts
+$ git hash-object skills/fix-github-issue/lib/lane.ts skills/fix-github-issue/lib/work-lanes.test.ts
+8f4d2ee6ce22a0bcbd6d2969b411c08716d70349
+208c624ad1e6706a19ca883ea11ace8b4da3ccd1
+$ bun --version
+1.4.4
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "own root is a bare repository|ordinary linked lane|ignored"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) placement finds the work a dead coder left, and ignores what already landed > does not replace a lane for its pull request when the lane holds a locked worktree, ignored or not [16.40ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > removes no lane holding a bare repository below it, ignored or not [17.22ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > removes no lane holding another repository's worktree in an ignored directory [20.94ms]
+880 |     bare('fetch', '-q', join(scratch, 'origin.git'), 'main:refs/heads/kept-233');
+881 |     try {
+882 |       // Git still finds the linked worktree here, by the `.git` file, so the lane proves its own.
+883 |       expect(readFileSync(join(dir, '.git'), 'utf8')).toBe(link);
+884 |       expect(git(dir, 'rev-parse', '--path-format=absolute', '--show-toplevel')).toBe(dir);
+885 |       expect(removeLane(ctx, 233, dir)).toBe(false);
+                                              ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (<lanes>/issue-201-proof-base/skills/fix-github-issue/lib/work-lanes.test.ts:885:41)
+(fail) placement finds the work a dead coder left, and ignores what already landed > removes no lane whose own root is a bare repository, though its .git file still links it [23.50ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > removes an ordinary linked lane, registration and all [12.31ms]
+
+ 4 pass
+ 99 filtered out
+ 1 fail
+ 12 expect() calls
+Ran 5 tests across 1 file. [125.00ms]
+exit code: 1
