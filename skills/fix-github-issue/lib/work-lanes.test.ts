@@ -869,6 +869,43 @@ describe('placement finds the work a dead coder left, and ignores what already l
     }
   });
 
+  it('removes no lane whose own root is a bare repository, though its .git file still links it', () => {
+    const dir = lane(233);
+    const link = readFileSync(join(dir, '.git'), 'utf8');
+    const bare = (...args: string[]) => git(scratch, '--git-dir', dir, ...args);
+    const logged: string[] = [];
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(233)]), 'unused');
+    ctx.log = (line) => logged.push(line);
+    git(scratch, 'init', '-q', '--bare', dir);
+    bare('fetch', '-q', join(scratch, 'origin.git'), 'main:refs/heads/kept-233');
+    try {
+      // Git still finds the linked worktree here, by the `.git` file, so the lane proves its own.
+      expect(readFileSync(join(dir, '.git'), 'utf8')).toBe(link);
+      expect(git(dir, 'rev-parse', '--path-format=absolute', '--show-toplevel')).toBe(dir);
+      expect(removeLane(ctx, 233, dir)).toBe(false);
+      expect(logged.join('\n')).toContain('git directory');
+      expect(readFileSync(join(dir, '.git'), 'utf8')).toBe(link);
+      expect(bare('rev-parse', 'refs/heads/kept-233')).toBe(base);
+      expect(bare('cat-file', '-t', base)).toBe('commit');
+      expect(git(repo, 'worktree', 'list', '--porcelain').split('\n')).toContain(`worktree ${dir}`);
+    } finally {
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', dir], { cwd: repo });
+      rmSync(dir, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
+  it('removes an ordinary linked lane, registration and all', () => {
+    const dir = lane(234);
+    expect(removeLane(context(new FakeTracker(BOT, [fakeIssue(234)]), 'unused'), 234, dir)).toBe(
+      true,
+    );
+    expect(existsSync(dir)).toBe(false);
+    expect(git(repo, 'worktree', 'list', '--porcelain').split('\n')).not.toContain(
+      `worktree ${dir}`,
+    );
+  });
+
   it('drops neither of two registrations naming one missing scratch path, whose detached commits only they hold', () => {
     const first = join(repo, 'wt', 'issue-232-a');
     const second = join(repo, 'wt', 'issue-232-b');
