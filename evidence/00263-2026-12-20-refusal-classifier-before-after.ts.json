@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/actions-refusal.ts"
+  ],
+  "capture_commit": "630e7875aa77d8f097468a5dba2aaaa6e3b55768",
+  "capture_method": "written by hand; the script that produced 00263-2026-12-20-refusal-classifier-before-after-at-186aa44.txt and 00263-2026-12-20-refusal-classifier-before-after-at-630e787.txt",
+  "content_hash": "sha256:d5244c86c22daeeef0d7cb6f6fc49c4a278a840746cf1c59406c0361db4c5e93"
+}

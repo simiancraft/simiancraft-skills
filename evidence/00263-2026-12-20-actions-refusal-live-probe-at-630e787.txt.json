@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "live-read-only"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/actions-refusal.ts"
+  ],
+  "capture_commit": "630e7875aa77d8f097468a5dba2aaaa6e3b55768",
+  "capture_method": "bun run 00263-2026-12-20-actions-refusal-live-probe.ts, from the root of a checkout of the capture commit, with gh authenticated for reads",
+  "content_hash": "sha256:5d05b53e8c3ac0fc5a8aec472041c8a3cfc4a12544163fd8968bd4cae9ad9d08"
+}

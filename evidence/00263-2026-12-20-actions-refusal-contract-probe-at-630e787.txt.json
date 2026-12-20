@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests",
+    "contract"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/actions-refusal.ts"
+  ],
+  "capture_commit": "630e7875aa77d8f097468a5dba2aaaa6e3b55768",
+  "capture_method": "bun run 00263-2026-12-20-actions-refusal-contract-probe.ts, from the root of a checkout of the capture commit",
+  "content_hash": "sha256:5dde4a99a464ebb19b00dd96138cc4e13a88c39eedb8a9026f0d24a02c38b822"
+}

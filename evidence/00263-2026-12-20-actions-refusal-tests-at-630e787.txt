@@ -1,0 +1,160 @@
+# Focused tests of the account-refusal reader, the check-gate regression suite, and coverage
+# repository: simiancraft/simiancraft-skills
+# commit under test: 630e7875aa77d8f097468a5dba2aaaa6e3b55768 (git status --short prints nothing)
+# bun 1.4.4; captured 2026-12-20T14:41Z
+# The absolute path of the checkout is replaced by <checkout>.
+
+$ git diff --stat origin/main...HEAD
+ .../fix-github-issue/lib/actions-refusal.test.ts   | 425 +++++++++++++++++++++
+ skills/fix-github-issue/lib/actions-refusal.ts     | 186 +++++++++
+ 2 files changed, 611 insertions(+)
+[exit code: 0]
+
+$ git diff --stat 186aa440dc046dd693b7e93675c539d08fbcc2e1 HEAD
+ .../fix-github-issue/lib/actions-refusal.test.ts   | 89 ++++++++++++++++++++++
+ skills/fix-github-issue/lib/actions-refusal.ts     | 29 +++++--
+ 2 files changed, 110 insertions(+), 8 deletions(-)
+[exit code: 0]
+
+$ bun test skills/fix-github-issue/lib/actions-refusal.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/actions-refusal.test.ts:
+(pass) the account-refusal classifier > names both causes of the ambiguous billing message, and neither alone [0.18ms]
+(pass) the account-refusal classifier > names a locked account as its own cause [0.02ms]
+(pass) the account-refusal classifier > reads a message wrapped across lines [0.02ms]
+(pass) the account-refusal classifier > recognizes nothing in an ordinary failure, an empty message, or an unrelated one [0.02ms]
+(pass) the account-refusal classifier > reads a message with whitespace around it, and in another letter case [0.02ms]
+(pass) the account-refusal classifier > reads a cause that ends the message with no full stop
+(pass) the account-refusal classifier > requires the message to say the job never started
+(pass) the account-refusal classifier > recognizes nothing in a message that only quotes a complete refusal [0.03ms]
+(pass) the account-refusal classifier > recognizes nothing when the account cause is named to rule it out [0.01ms]
+(pass) the account-refusal classifier > recognizes nothing when the sentence runs on past the cause [0.01ms]
+(pass) the account-refusal reader > names GitHub Actions and the evidenced cause for the quoted billing refusal [0.55ms]
+(pass) the account-refusal reader > asks for the supplied repository and landing head, then for the failed run under the failed name [0.05ms]
+(pass) the account-refusal reader > recognizes nothing in an ordinary code failure [0.03ms]
+(pass) the account-refusal reader > recognizes nothing in a failure whose annotation quotes a complete refusal [0.18ms]
+(pass) the account-refusal reader > recognizes nothing in an unstarted job whose annotation rules the account cause out [0.05ms]
+(pass) the account-refusal reader > reads past a quoted refusal to a genuine one on the same run, and keeps the genuine message [0.09ms]
+(pass) the account-refusal reader > ignores a same-named check from another provider, and never reads its annotations [0.03ms]
+(pass) the account-refusal reader > ignores a refusal on another commit [0.05ms]
+(pass) the account-refusal reader > ignores a run the listing returns for a head that is not the landing head [0.15ms]
+(pass) the account-refusal reader > ignores a refused check nobody named as failed [0.21ms]
+(pass) the account-refusal reader > reads only runs that failed: not a passed, skipped, cancelled, or unfinished one [0.16ms]
+(pass) the account-refusal reader > recognizes nothing when the head carries no check run, as with a legacy status [0.02ms]
+(pass) the account-refusal reader > recognizes nothing when the failed run carries no annotation [0.06ms]
+(pass) the account-refusal reader > recognizes nothing when the check runs cannot be read [0.06ms]
+(pass) the account-refusal reader > recognizes nothing when the annotations cannot be read [0.06ms]
+(pass) the account-refusal reader > recognizes nothing in malformed check runs [0.12ms]
+(pass) the account-refusal reader > recognizes nothing in malformed annotations [0.16ms]
+(pass) the account-refusal reader > reads nothing at all without a repository, a head, or a failed check [0.05ms]
+(pass) the account-refusal reader > finds a refusal annotation beyond the first page of annotations [0.47ms]
+(pass) the account-refusal reader > finds the failed run beyond the first page of check runs [0.41ms]
+(pass) the account-refusal reader > keeps each refusal with its own check, and lists the failed checks it found no refusal for [0.10ms]
+(pass) the account-refusal reader > still answers for one check when the annotations of another cannot be read [0.11ms]
+
+ 32 pass
+ 0 fail
+ 83 expect() calls
+Ran 32 tests across 1 file. [7.00ms]
+[exit code: 0]
+
+$ bun test skills/fix-github-issue/lib/pipeline.checks.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/pipeline.checks.test.ts:
+(pass) the build gate > stops waiting within a second of a stop, so the lane can release its claim before the run exits [0.99ms]
+(pass) the build gate > never calls an empty list green, however long it stays empty [0.39ms]
+(pass) the build gate > refuses outright when nothing names the checks a landing must pass [0.05ms]
+(pass) the build gate > sees a check that registers late and fails [0.15ms]
+(pass) the build gate > waits for every expected check, so one fast green check cannot stand in for a slower one [0.15ms]
+(pass) the build gate > refuses a list that only the reviewed head names: a fast review sees a partial list too [0.04ms]
+(pass) the build gate > takes the expected checks from the config as well [0.07ms]
+(pass) the build gate > waits for a check suite that has a run in it [0.49ms]
+(pass) the build gate > waits out a suite with no run in it that nobody wrote down, and names the knob [0.46ms]
+(pass) the build gate > passes over a listed app whose suite has no run in it, and says so once per app [0.15ms]
+(pass) the build gate > holds for a listed app once its suite has a run, when that run registers while the gate still waits [0.28ms]
+(pass) the build gate > reads every page: a holding suite after thirty idle ones still holds [0.91ms]
+(pass) the build gate > asks the tracker for every page of suites [0.15ms]
+(pass) the build gate > waits on suite data it cannot read (not JSON), and never assumes it complete [0.32ms]
+(pass) the build gate > waits on suite data it cannot read (nothing at all), and never assumes it complete [0.14ms]
+(pass) the build gate > waits on suite data it cannot read (a suite with no run count), and never assumes it complete [0.17ms]
+(pass) the build gate > waits on suite data it cannot read (a suite with no app), and never assumes it complete [0.16ms]
+(pass) the build gate > waits on suite data it cannot read (fewer suites than GitHub counted), and never assumes it complete [0.17ms]
+(pass) the build gate > waits on suite data it cannot read (pages that disagree on the total), and never assumes it complete [0.14ms]
+(pass) the build gate > does not land on a required check that was only ever skipped: no check ran [0.17ms]
+(pass) the build gate > waits out a cancelled required check instead of refusing at once, and lands when its rerun passes [0.08ms]
+(pass) the build gate > refuses a cancelled required check that nothing reruns, and says cancelled [0.11ms]
+(pass) the build gate > lands on a required check that passed beside a skipped node of the same name [0.04ms]
+(pass) the build gate > lands past a job that is skipped on every pull request by design, though the reviewed head carried it [0.05ms]
+(pass) the build gate > waits on a check that passed for the reviewer and is only skipped on the head that would land [0.12ms]
+(pass) the build gate > still waits on a skipped check the config names, even beside one skipped by design [0.11ms]
+(pass) the build gate > lets a check nobody expects rest on skipped, but not on cancelled [0.15ms]
+(pass) the build gate > still refuses at once on a check that failed, whatever else its name carries [0.04ms]
+(pass) the build gate > lands a complete green list at once [0.04ms]
+(pass) the build gate > lands at once where the config says the repository runs no checks [0.03ms]
+(pass) the build gate > never waits past the configured timeout, to the millisecond [0.08ms]
+(pass) the build gate > waits for the pull request to show the landing head [0.10ms]
+(pass) the checks a landing expects from the reviewed head > does not expect a name that was only ever skipped, such as the unexpanded matrix job of a draft run [0.05ms]
+(pass) the checks a landing expects from the reviewed head > expects every name that ran, even when the draft run skipped it too [0.03ms]
+(pass) the checks a landing expects from the reviewed head > still expects a check that ran and failed at review
+
+ 35 pass
+ 0 fail
+ 57 expect() calls
+Ran 35 tests across 1 file. [19.00ms]
+[exit code: 0]
+
+$ bun test --coverage skills/fix-github-issue/lib/actions-refusal.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/actions-refusal.test.ts:
+(pass) the account-refusal classifier > names both causes of the ambiguous billing message, and neither alone [0.13ms]
+(pass) the account-refusal classifier > names a locked account as its own cause [0.02ms]
+(pass) the account-refusal classifier > reads a message wrapped across lines [0.02ms]
+(pass) the account-refusal classifier > recognizes nothing in an ordinary failure, an empty message, or an unrelated one [0.01ms]
+(pass) the account-refusal classifier > reads a message with whitespace around it, and in another letter case [0.02ms]
+(pass) the account-refusal classifier > reads a cause that ends the message with no full stop
+(pass) the account-refusal classifier > requires the message to say the job never started
+(pass) the account-refusal classifier > recognizes nothing in a message that only quotes a complete refusal [0.03ms]
+(pass) the account-refusal classifier > recognizes nothing when the account cause is named to rule it out [0.01ms]
+(pass) the account-refusal classifier > recognizes nothing when the sentence runs on past the cause
+(pass) the account-refusal reader > names GitHub Actions and the evidenced cause for the quoted billing refusal [0.46ms]
+(pass) the account-refusal reader > asks for the supplied repository and landing head, then for the failed run under the failed name [0.05ms]
+(pass) the account-refusal reader > recognizes nothing in an ordinary code failure [0.02ms]
+(pass) the account-refusal reader > recognizes nothing in a failure whose annotation quotes a complete refusal [0.21ms]
+(pass) the account-refusal reader > recognizes nothing in an unstarted job whose annotation rules the account cause out [0.06ms]
+(pass) the account-refusal reader > reads past a quoted refusal to a genuine one on the same run, and keeps the genuine message [0.06ms]
+(pass) the account-refusal reader > ignores a same-named check from another provider, and never reads its annotations [0.03ms]
+(pass) the account-refusal reader > ignores a refusal on another commit [0.02ms]
+(pass) the account-refusal reader > ignores a run the listing returns for a head that is not the landing head [0.02ms]
+(pass) the account-refusal reader > ignores a refused check nobody named as failed [0.01ms]
+(pass) the account-refusal reader > reads only runs that failed: not a passed, skipped, cancelled, or unfinished one [0.06ms]
+(pass) the account-refusal reader > recognizes nothing when the head carries no check run, as with a legacy status [0.02ms]
+(pass) the account-refusal reader > recognizes nothing when the failed run carries no annotation [0.04ms]
+(pass) the account-refusal reader > recognizes nothing when the check runs cannot be read [0.03ms]
+(pass) the account-refusal reader > recognizes nothing when the annotations cannot be read [0.03ms]
+(pass) the account-refusal reader > recognizes nothing in malformed check runs [0.09ms]
+(pass) the account-refusal reader > recognizes nothing in malformed annotations [0.15ms]
+(pass) the account-refusal reader > reads nothing at all without a repository, a head, or a failed check [0.03ms]
+(pass) the account-refusal reader > finds a refusal annotation beyond the first page of annotations [0.37ms]
+(pass) the account-refusal reader > finds the failed run beyond the first page of check runs [0.39ms]
+(pass) the account-refusal reader > keeps each refusal with its own check, and lists the failed checks it found no refusal for [0.09ms]
+(pass) the account-refusal reader > still answers for one check when the annotations of another cannot be read [0.10ms]
+------------------------------------------------|---------|---------|-------------------
+File                                            | % Funcs | % Lines | Uncovered Line #s
+------------------------------------------------|---------|---------|-------------------
+All files                                       |   50.00 |   65.38 |
+ skills/fix-github-issue/lib/actions-refusal.ts |  100.00 |  100.00 | 
+ test/no-real-gh.preload.ts                     |    0.00 |   30.77 | 5-9,12-13,16-17
+------------------------------------------------|---------|---------|-------------------
+
+ 32 pass
+ 0 fail
+ 83 expect() calls
+Ran 32 tests across 1 file. [6.00ms]
+[exit code: 0]
+
+$ grep -rn "actions-refusal" skills --include=*.ts -l
+skills/fix-github-issue/lib/actions-refusal.test.ts
+[exit code: 0]

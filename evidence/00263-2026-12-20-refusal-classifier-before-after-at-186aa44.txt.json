@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests",
+    "before"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/actions-refusal.ts"
+  ],
+  "capture_commit": "186aa440dc046dd693b7e93675c539d08fbcc2e1",
+  "capture_method": "bun run 00263-2026-12-20-refusal-classifier-before-after.ts, from the root of a checkout of the capture commit",
+  "content_hash": "sha256:54c5b5f1e419b5f948b7f89a0ada32693a40a6cc691c75fd6d8908810d73cd5e"
+}

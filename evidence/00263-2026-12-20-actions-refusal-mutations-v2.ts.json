@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/actions-refusal.ts",
+    "skills/fix-github-issue/lib/actions-refusal.test.ts"
+  ],
+  "capture_commit": "630e7875aa77d8f097468a5dba2aaaa6e3b55768",
+  "capture_method": "00263-2026-12-20-actions-refusal-mutations.ts with its classifier mutants rewritten for the classifier at the capture commit; the script that produced 00263-2026-12-20-actions-refusal-mutations-v2-at-630e787.txt",
+  "content_hash": "sha256:4042dda3734d2f6dd4b2655c335c27204fa0c4c159332c1ab565c3832a318faf"
+}

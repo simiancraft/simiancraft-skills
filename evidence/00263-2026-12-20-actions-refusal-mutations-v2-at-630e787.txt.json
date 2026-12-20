@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/actions-refusal.ts",
+    "skills/fix-github-issue/lib/actions-refusal.test.ts"
+  ],
+  "capture_commit": "630e7875aa77d8f097468a5dba2aaaa6e3b55768",
+  "capture_method": "bun run 00263-2026-12-20-actions-refusal-mutations-v2.ts, from the root of a throwaway checkout of the capture commit; then git status --short",
+  "content_hash": "sha256:a3514b36179d6059fa9d3847066c2d3e22ae7801a6ba2fa3cde9984e3a8f163a"
+}

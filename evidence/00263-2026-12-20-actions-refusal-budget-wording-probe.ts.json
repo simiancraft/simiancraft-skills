@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/actions-refusal.ts"
+  ],
+  "capture_commit": "630e7875aa77d8f097468a5dba2aaaa6e3b55768",
+  "capture_method": "00263-2026-12-20-actions-refusal-live-probe.ts with its cases replaced by two commits whose jobs were refused for an Actions budget; the script that produced 00263-2026-12-20-actions-refusal-budget-wording-probe-at-630e787.txt",
+  "content_hash": "sha256:c44f2117b859818453710758053835faca6032130e76df635c2deeac2ea6fd3b"
+}

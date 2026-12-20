@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/actions-refusal.ts",
+    "skills/fix-github-issue/lib/actions-refusal.test.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/pipeline.checks.test.ts"
+  ],
+  "capture_commit": "630e7875aa77d8f097468a5dba2aaaa6e3b55768",
+  "capture_method": "from the root of a checkout of the capture commit: git diff --stat origin/main...HEAD; git diff --stat 186aa440dc046dd693b7e93675c539d08fbcc2e1 HEAD; bun test skills/fix-github-issue/lib/actions-refusal.test.ts; bun test skills/fix-github-issue/lib/pipeline.checks.test.ts; bun test --coverage skills/fix-github-issue/lib/actions-refusal.test.ts; grep -rn \"actions-refusal\" skills --include=*.ts -l",
+  "content_hash": "sha256:5554b349817eb7f3dae9db8f16b769c6af0cbb18f875453263864fe649b9246b"
+}

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "live-read-only"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/actions-refusal.ts"
+  ],
+  "capture_commit": "630e7875aa77d8f097468a5dba2aaaa6e3b55768",
+  "capture_method": "bun run 00263-2026-12-20-actions-refusal-budget-wording-probe.ts, from the root of a checkout of the capture commit, with gh authenticated for reads; then the four gh search issues commands printed in the transcript",
+  "content_hash": "sha256:160d1d5d9541dec0ffb2722179d8df5285bfdd812252e42dcb6c2886622000a9"
+}
