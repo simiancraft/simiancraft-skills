@@ -12,7 +12,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { hostname, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
@@ -27,15 +27,20 @@ import {
   inFlight,
   keepsOut,
   laneOwner,
+  lockLane,
   nestedCheckout,
+  releaseBranch,
+  releaseLaneLocks,
   removeLane,
   removeStrayWorktrees,
   removeWorktree,
   resetLane,
+  unlockLane,
   worktreeAtPullRequest,
   worktreeFor,
 } from './lane.ts';
 import { confirmWorkerClose, fixIssue, placeWork, redriveIssue, retireLane } from './pipeline.ts';
+import { resumeStranded } from './resume.ts';
 import {
   codedComment,
   coderMakers,
@@ -1724,6 +1729,484 @@ describe("cleanup deletes a directory only once it is proven the issue's own wor
       Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
     }
   });
+});
+
+describe('the lock the loop holds on a lane it is working', () => {
+  /** The lock line git prints for a lane, or null when it has none. */
+  const lockOf = (dir: string) =>
+    git(repo, 'worktree', 'list', '--porcelain')
+      .split('\n\n')
+      .find((block) => block.split('\n')[0] === `worktree ${dir}`)
+      ?.split('\n')
+      .find((line) => line === 'locked' || line.startsWith('locked ')) ?? null;
+  const run = (n: number, runId?: string, lines: string[] = []) => {
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(n)]), 'unused');
+    if (runId) ctx.runId = runId;
+    ctx.log = (line: string) => lines.push(line);
+    return ctx;
+  };
+  /** A run of this host whose process is gone: it names the pid of a child that has exited. */
+  const deadRun = async () => {
+    const child = Bun.spawn(['true']);
+    await child.exited;
+    return `${hostname()}-${child.pid}-1`;
+  };
+
+  it('locks the lane under a reason naming the run, which keeps that run out of nothing and makes a second lock fail', () => {
+    const dir = lane(401);
+    const ctx = run(401);
+    lockLane(ctx, dir);
+    expect(lockOf(dir)).toBe(`locked loop ${ctx.runId}`);
+    expect(keepsOut(ctx, dir)).toBe(false);
+    writeFileSync(join(dir, 'scratch.txt'), 'a dead attempt left this\n');
+    resetLane(ctx, 401, dir);
+    expect(existsSync(join(dir, 'scratch.txt'))).toBe(false);
+    // What a person who locks the lane now is told: git refuses, and names the run holding it.
+    expect(() => git(repo, 'worktree', 'lock', dir)).toThrow(
+      `is already locked, reason: loop ${ctx.runId}`,
+    );
+    // Held already: no second lock is asked for, so nothing throws.
+    lockLane(ctx, dir);
+    unlockLane(ctx, dir);
+    expect(lockOf(dir)).toBeNull();
+  });
+
+  it("neither takes nor releases a person's lock, under any reason or none", () => {
+    const dir = lane(402);
+    const ctx = run(402);
+    for (const reason of [[], ['--reason', 'on a removable disk'], ['--reason', 'loop']]) {
+      git(repo, 'worktree', 'lock', ...reason, dir);
+      const held = lockOf(dir);
+      expect(() => lockLane(ctx, dir)).toThrow('git has it locked');
+      unlockLane(ctx, dir);
+      expect(lockOf(dir)).toBe(held);
+      expect(keepsOut(ctx, dir)).toBe(true);
+      expect(removeLane(ctx, 402, dir)).toBe(false);
+      git(repo, 'worktree', 'unlock', dir);
+    }
+  });
+
+  it('leaves a lane another run holds, one alive on this host or one on a host it cannot read', () => {
+    const dir = lane(403);
+    const lines: string[] = [];
+    const ctx = run(403, undefined, lines);
+    // Another run of this host whose process is alive: this one's pid, another start.
+    const other = run(403, `${hostname()}-${process.pid}-1`);
+    lockLane(other, dir);
+    expect(keepsOut(ctx, dir)).toBe(true);
+    expect(lines.join('\n')).toContain(`git has it locked for another run (${other.runId})`);
+    expect(() => lockLane(ctx, dir)).toThrow(`locked for another run (${other.runId})`);
+    unlockLane(ctx, dir);
+    expect(removeLane(ctx, 403, dir)).toBe(false);
+    expect(lockOf(dir)).toBe(`locked loop ${other.runId}`);
+    unlockLane(other, dir);
+    expect(lockOf(dir)).toBeNull();
+
+    git(repo, 'worktree', 'lock', '--reason', 'loop some-other-host-1-1', dir);
+    expect(keepsOut(ctx, dir)).toBe(true);
+    expect(() => lockLane(ctx, dir)).toThrow('locked for another run (some-other-host-1-1)');
+    git(repo, 'worktree', 'unlock', dir);
+  });
+
+  it('reclaims the lock a dead run of this host left on a lane', async () => {
+    const dir = lane(404);
+    const dead = await deadRun();
+    git(repo, 'worktree', 'lock', '--reason', `loop ${dead}`, dir);
+    const lines: string[] = [];
+    const ctx = run(404, undefined, lines);
+    expect(keepsOut(ctx, dir)).toBe(false);
+    lockLane(ctx, dir);
+    expect(lockOf(dir)).toBe(`locked loop ${ctx.runId}`);
+    expect(lines.join('\n')).toContain(`the lock a dead run left on it (loop ${dead})`);
+    unlockLane(ctx, dir);
+    expect(lockOf(dir)).toBeNull();
+  });
+
+  it("releases its own lock, or a dead run's, immediately before git removes the lane", async () => {
+    const own = lane(405);
+    const ctx = run(405);
+    lockLane(ctx, own);
+    const asked: string[] = [];
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (args[0] === 'git' && args[1] === 'worktree' && args[2] !== 'list') asked.push(args[2]);
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+    }) as typeof Bun.spawnSync);
+    try {
+      expect(removeLane(ctx, 405, own)).toBe(true);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(asked).toEqual(['unlock', 'remove']);
+    expect(existsSync(own)).toBe(false);
+
+    // What a crashed run leaves: its lane, still locked. The next run's cleanup retires it.
+    const orphan = lane(406);
+    git(repo, 'worktree', 'lock', '--reason', `loop ${await deadRun()}`, orphan);
+    expect(retireLane(run(406), 406, () => {})).toBe(1);
+    expect(existsSync(orphan)).toBe(false);
+    expect(git(repo, 'worktree', 'list', '--porcelain')).not.toContain(`worktree ${orphan}\n`);
+  });
+
+  it("cuts a lane again where a dead run's locked registration outlived its directory", async () => {
+    const dir = lane(407);
+    git(repo, 'worktree', 'lock', '--reason', `loop ${await deadRun()}`, dir);
+    rmSync(dir, { recursive: true, force: true });
+    expect(worktreeFor(run(407), 407)).toBe(dir);
+    expect(existsSync(join(dir, 'a.txt'))).toBe(true);
+    expect(lockOf(dir)).toBeNull();
+  });
+
+  it('releases every lock the process still holds, for a stop that exits before its lanes unwind', () => {
+    releaseLaneLocks();
+    const first = lane(408);
+    const second = lane(409);
+    const ctx = run(408);
+    lockLane(ctx, first);
+    lockLane(ctx, second);
+    expect(releaseLaneLocks()).toBe(2);
+    expect(lockOf(first)).toBeNull();
+    expect(lockOf(second)).toBeNull();
+    expect(releaseLaneLocks()).toBe(0);
+  });
+
+  it('holds the lock while an agent works the lane, and lets go of a lane it keeps', async () => {
+    const dir = lane(410);
+    // The coder's one turn reads the lock from inside the lane, tries to take it as a person would,
+    // and leaves an edit nobody committed, so the lane is kept when the attempt is settled.
+    const answer = answerFile('lock-410', { issue: 410, verdict: 'failed', reason: 'no fix' });
+    const seen = join(scratch, 'seen-410');
+    writeFileSync(
+      answer.replace(/\.json$/, '.coder.sh'),
+      [
+        `git worktree list --porcelain | grep '^locked' > '${seen}'`,
+        `git worktree lock . >> '${seen}' 2>&1 || echo "refused $?" >> '${seen}'`,
+        'echo "mid-edit" > uncommitted.txt',
+      ].join('\n'),
+    );
+    const lines: string[] = [];
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(410)]), answer);
+    ctx.log = (line: string) => lines.push(line);
+    // The one `gh` read on this route is the open pull request list, answered here as empty.
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) =>
+      args[0] === 'gh'
+        ? { exitCode: 0, stdout: Buffer.from('[]'), stderr: Buffer.from('') }
+        : original(args, opts as Parameters<typeof Bun.spawnSync>[1])) as typeof Bun.spawnSync);
+    let outcome: Awaited<ReturnType<typeof fixIssue>> | undefined;
+    try {
+      outcome = await fixIssue(ctx, issue(410));
+    } finally {
+      spy.mockRestore();
+    }
+    expect(outcome?.outcome).toBe('failed');
+    expect(readFileSync(seen, 'utf8').trim().split('\n')).toEqual([
+      `locked loop ${ctx.runId}`,
+      `fatal: '.' is already locked, reason: loop ${ctx.runId}`,
+      'refused 128',
+    ]);
+    expect(lines.join('\n')).toContain('keeping the lane: it holds uncommitted changes');
+    expect(existsSync(join(dir, 'uncommitted.txt'))).toBe(true);
+    expect(lockOf(dir)).toBeNull();
+  }, 30_000);
+
+  /**
+   * A person locking a lane in the middle of something the loop is doing there: `git worktree lock`
+   * is asked for once, immediately before the first command `when` picks, and what git answered is
+   * kept. Every command the loop asks for runs as it would have.
+   */
+  const personLocks = (dir: string, when: (args: string[], cwd?: string) => boolean) => {
+    const answers: string[] = [];
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((
+      args: string[],
+      opts?: { cwd?: string },
+    ) => {
+      if (answers.length === 0 && when(args, opts?.cwd)) {
+        const asked = original(
+          ['git', 'worktree', 'lock', '--reason', 'a person, mid-operation', dir],
+          { cwd: repo, stdout: 'pipe', stderr: 'pipe' },
+        );
+        answers.push(`exit ${asked.exitCode}: ${asked.stderr.toString().trim()}`);
+      }
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+    }) as typeof Bun.spawnSync);
+    return { answers, restore: () => spy.mockRestore() };
+  };
+  /** While the loop is pushing from a lane. */
+  const duringThePush = (args: string[]) => args[0] === 'git' && args[1] === 'push';
+  /**
+   * After the loop last read a lane's protection and before it reads or writes anything in the lane:
+   * at its own `git worktree lock`, or, were it to take none, at its first look at the lane's files.
+   */
+  const afterTheProtectionRead = (dir: string) => (args: string[], cwd?: string) =>
+    args[0] === 'git' &&
+    ((args[1] === 'worktree' && args[2] === 'lock') || (args[1] === 'status' && cwd === dir));
+  const onRemote = (branch: string) =>
+    git(repo, 'ls-remote', 'origin', `refs/heads/${branch}`).split('\t')[0];
+  /** A lane a stopped run left: its branch pushed, and one more commit that never was. */
+  const leftover = (n: number, branch: string) => {
+    const dir = lane(n);
+    const pushed = code(dir, branch);
+    writeFileSync(join(dir, 'revision.txt'), 'committed, and never pushed\n');
+    git(dir, 'add', '.');
+    git(dir, 'commit', '-q', '-m', 'fix: the revision');
+    return { dir, pushed, unpushed: git(dir, 'rev-parse', 'HEAD') };
+  };
+
+  it("holds the lock while a redrive publishes a leftover lane's commits, so a person's lock fails", () => {
+    const { dir, unpushed } = leftover(420, 'fix/x-420');
+    const ctx = run(420);
+    const person = personLocks(dir, duringThePush);
+    let out: string;
+    try {
+      out = worktreeAtPullRequest(ctx, 420, 'fix/x-420');
+    } finally {
+      person.restore();
+    }
+    expect(person.answers).toEqual([
+      `exit 128: fatal: '${dir}' is already locked, reason: loop ${ctx.runId}`,
+    ]);
+    expect(onRemote('fix/x-420')).toBe(unpushed);
+    // The lane cut in its place is handed back unlocked: the lock was that step's, and the caller takes its own.
+    expect(git(out, 'rev-parse', 'HEAD')).toBe(unpushed);
+    expect(lockOf(out)).toBeNull();
+  });
+
+  it("publishes nothing from a leftover lane a person locked after a redrive's protection read", () => {
+    const { dir, pushed, unpushed } = leftover(421, 'fix/x-421');
+    const person = personLocks(dir, afterTheProtectionRead(dir));
+    try {
+      expect(() => worktreeAtPullRequest(run(421), 421, 'fix/x-421')).toThrow(
+        'is already locked, reason: a person, mid-operation',
+      );
+    } finally {
+      person.restore();
+    }
+    expect(person.answers).toEqual(['exit 0: ']);
+    expect(onRemote('fix/x-421')).toBe(pushed);
+    expect(git(dir, 'rev-parse', 'HEAD')).toBe(unpushed);
+    expect(lockOf(dir)).toBe('locked a person, mid-operation');
+    git(repo, 'worktree', 'unlock', dir);
+  });
+
+  it("holds the lock while an abandoned lane's commits are published at its retirement, so a person's lock fails", () => {
+    const dir = lane(422);
+    const sha = code(dir, 'fix/y-422', false);
+    const ctx = run(422);
+    const person = personLocks(dir, duringThePush);
+    try {
+      expect(retireLane(ctx, 422, () => {})).toBe(1);
+    } finally {
+      person.restore();
+    }
+    expect(person.answers).toEqual([
+      `exit 128: fatal: '${dir}' is already locked, reason: loop ${ctx.runId}`,
+    ]);
+    expect(onRemote('fix/y-422')).toBe(sha);
+    expect(existsSync(dir)).toBe(false);
+  });
+
+  it("publishes nothing from an abandoned lane a person locked after its retirement's protection read", () => {
+    const dir = lane(423);
+    const sha = code(dir, 'fix/y-423', false);
+    const said: string[] = [];
+    const person = personLocks(dir, afterTheProtectionRead(dir));
+    try {
+      expect(retireLane(run(423), 423, (line) => said.push(line))).toBe(0);
+    } finally {
+      person.restore();
+    }
+    expect(person.answers).toEqual(['exit 0: ']);
+    expect(said.join('\n')).toContain('keeping the lane: it could not be locked for this run');
+    expect(said.join('\n')).toContain('is already locked, reason: a person, mid-operation');
+    expect(onRemote('fix/y-423')).toBe('');
+    expect(git(dir, 'rev-parse', 'HEAD')).toBe(sha);
+    expect(lockOf(dir)).toBe('locked a person, mid-operation');
+    git(repo, 'worktree', 'unlock', dir);
+  });
+
+  it('leaves a lock the span around a retirement holds to that span, and takes none of its own', () => {
+    const dir = lane(424);
+    const sha = code(dir, 'fix/y-424', false);
+    const ctx = run(424);
+    lockLane(ctx, dir);
+    // Kept by the uncommitted edit, so the retirement returns with the lane standing.
+    writeFileSync(join(dir, 'uncommitted.txt'), 'mid-edit\n');
+    expect(retireLane(ctx, 424, () => {})).toBe(0);
+    expect(lockOf(dir)).toBe(`locked loop ${ctx.runId}`);
+    expect(onRemote('fix/y-424')).toBe('');
+    expect(git(dir, 'rev-parse', 'HEAD')).toBe(sha);
+    unlockLane(ctx, dir);
+  });
+
+  it('lets go of a lane it locked for itself and then keeps, at a redrive and at a retirement', () => {
+    const dir = lane(426);
+    writeFileSync(join(dir, 'uncommitted.txt'), 'mid-edit\n');
+    const ctx = run(426);
+    const asked: string[] = [];
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (args[0] === 'git' && args[1] === 'worktree' && args[2] !== 'list') asked.push(args[2]);
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+    }) as typeof Bun.spawnSync);
+    try {
+      expect(() => worktreeAtPullRequest(ctx, 426, 'fix/x-426')).toThrow(
+        'dirty from an earlier run',
+      );
+      expect(lockOf(dir)).toBeNull();
+      expect(retireLane(ctx, 426, () => {})).toBe(0);
+      expect(lockOf(dir)).toBeNull();
+    } finally {
+      spy.mockRestore();
+    }
+    expect(asked).toEqual(['lock', 'unlock', 'lock', 'unlock']);
+    expect(existsSync(join(dir, 'uncommitted.txt'))).toBe(true);
+  });
+
+  it('holds the lock while it detaches a dead lane holding the branch, and detaches nothing a person locked first', () => {
+    const here = join(repo, 'wt', 'issue-425');
+    const held = join(repo, 'wt', 'issue-425-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', held, 'origin/main');
+    const sha = code(held, 'fix/x-425');
+    const ctx = run(425);
+    const first = personLocks(held, afterTheProtectionRead(held));
+    try {
+      expect(() => releaseBranch(ctx, 425, 'fix/x-425', here)).toThrow(
+        'is already locked, reason: a person, mid-operation',
+      );
+    } finally {
+      first.restore();
+    }
+    expect(first.answers).toEqual(['exit 0: ']);
+    expect(git(held, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/x-425');
+    git(repo, 'worktree', 'unlock', held);
+
+    const second = personLocks(held, (args) => args[1] === 'checkout');
+    try {
+      releaseBranch(ctx, 425, 'fix/x-425', here);
+    } finally {
+      second.restore();
+    }
+    expect(second.answers).toEqual([
+      `exit 128: fatal: '${held}' is already locked, reason: loop ${ctx.runId}`,
+    ]);
+    expect(git(held, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('HEAD');
+    expect(git(held, 'rev-parse', 'HEAD')).toBe(sha);
+    expect(lockOf(held)).toBeNull();
+  });
+
+  /**
+   * Makes `git worktree list --porcelain` fail once, the first time it is asked after the run has
+   * released its claim on the issue: the first read a retirement makes. A `gh` read is answered here,
+   * and the fake tracker holds issues alone, so a write to the pull request is taken here too.
+   */
+  const listFailsOnceAtRetirement = (io: FakeTracker, n: number, gh = '') => {
+    let armed = false;
+    let failures = 0;
+    const write = io.write.bind(io);
+    io.write = (op) => {
+      if (op.argv[1] !== 'pr') write(op);
+      if (op.description === `unlabel #${n} loop/working`) armed = true;
+    };
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (args[0] === 'gh')
+        return { exitCode: 0, stdout: Buffer.from(gh), stderr: Buffer.from('') };
+      if (armed && args.slice(0, 4).join(' ') === 'git worktree list --porcelain') {
+        armed = false;
+        failures += 1;
+        return {
+          exitCode: 128,
+          stdout: Buffer.from(''),
+          stderr: Buffer.from('fatal: the worktree list could not be read'),
+        };
+      }
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+    }) as typeof Bun.spawnSync);
+    return { failures: () => failures, restore: () => spy.mockRestore() };
+  };
+
+  it('lets go of the lane a fix leaves standing when its retirement throws', async () => {
+    const dir = lane(430);
+    const answer = answerFile('lock-430', { issue: 430, verdict: 'failed', reason: 'no fix' });
+    const io = new FakeTracker(BOT, [fakeIssue(430)]);
+    const ctx = context(io, answer);
+    // The one `gh` read on this route is the open pull request list, answered here as empty.
+    const fault = listFailsOnceAtRetirement(io, 430, '[]');
+    try {
+      await expect(fixIssue(ctx, issue(430))).rejects.toThrow('git worktree list --porcelain');
+    } finally {
+      fault.restore();
+    }
+    expect(fault.failures()).toBe(1);
+    expect(existsSync(dir)).toBe(true);
+    expect(lockOf(dir)).toBeNull();
+  }, 30_000);
+
+  it('lets go of the lane a redrive leaves standing when its retirement throws', async () => {
+    git(repo, 'push', '-q', 'origin', 'origin/main:refs/heads/fix/x-431');
+    const dir = join(repo, 'wt', 'issue-431');
+    const io = new FakeTracker(BOT, [fakeIssue(431)]);
+    const ctx = context(io, 'unused');
+    const seen: (string | null)[] = [];
+    const fault = listFailsOnceAtRetirement(io, 431);
+    // The redrive's first write, returning the pull request to draft, fails: the lane is cut and
+    // locked by then, and the throw is recorded, so the redrive goes on to retire the lane.
+    const write = io.write;
+    io.write = (op) => {
+      if (op.argv[1] === 'pr' && op.argv[2] === 'ready') {
+        seen.push(lockOf(dir));
+        throw new Error('the pull request could not be returned to draft');
+      }
+      write(op);
+    };
+    try {
+      await expect(
+        redriveIssue(ctx, issue(431), { number: 9431, branch: 'fix/x-431' }, 'the objection'),
+      ).rejects.toThrow('git worktree list --porcelain');
+    } finally {
+      fault.restore();
+    }
+    expect(seen).toEqual([`locked loop ${ctx.runId}`]);
+    expect(fault.failures()).toBe(1);
+    expect(existsSync(dir)).toBe(true);
+    expect(lockOf(dir)).toBeNull();
+  }, 30_000);
+
+  it('lets go of the lane a resume leaves standing when its retirement throws', async () => {
+    const dir = lane(432);
+    code(dir, 'fix/x-432');
+    const io = new FakeTracker(BOT, [fakeIssue(432)]);
+    const lines: string[] = [];
+    const ctx = context(io, 'unused');
+    ctx.log = (line: string) => lines.push(line);
+    const fault = listFailsOnceAtRetirement(io, 432);
+    // Its review budget is spent, so the resumed span ends at once, as a dead letter, and retires the lane.
+    const spent = { ...issue(432), labels: [{ name: 'loop/reviews: 3' }] };
+    const result = {
+      issue: 432,
+      verdict: 'fixed' as const,
+      reason: 'done',
+      pr: 9432,
+      branch: 'fix/x-432',
+    };
+    // The pool the resumes run in reports a lane's throw and goes on to the next, so this settles.
+    const reported = spyOn(console, 'error').mockImplementation(() => {});
+    let threw: string;
+    try {
+      await resumeStranded(ctx, [{ issue: spent, cwd: dir, result }], 1, 3);
+      threw = reported.mock.calls.flat().join('\n');
+    } finally {
+      reported.mockRestore();
+      fault.restore();
+    }
+    expect(threw).toContain('#432 threw: git worktree list --porcelain');
+    expect(lines.join('\n')).toContain('The review budget of 3 rounds was already spent');
+    expect(fault.failures()).toBe(1);
+    expect(existsSync(dir)).toBe(true);
+    expect(lockOf(dir)).toBeNull();
+  }, 30_000);
 });
 
 describe("a confirmer's scratch directory", () => {

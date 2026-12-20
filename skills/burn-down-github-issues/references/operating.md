@@ -287,6 +287,14 @@ and any `issue-N-<scratch>` sibling whatever the outcome. Two things it does not
   worktree whose issue has an open pull request, and keeping a dirty pull-request-less worktree for
   inspection while it sends the issue to `loop/dlq: work`. A worktree whose issue another live run
   claims is left alone entirely; that run owns it.
+- A lane a run is working carries git's own lock, under the reason `loop <run id>`, from the moment
+  the run takes the lane until it retires it or lets it go; `git worktree list --porcelain` shows
+  it. Cleanup takes the same lock for as long as it reads, publishes from, or detaches a lane an
+  earlier run left. A `git worktree lock` of your own fails there and names the run. A lock under
+  any other reason keeps the loop out, so lock a lane before the loop takes it, or after it lets go.
+  A killed run leaves its lock behind, and the next run reclaims it once the pid the reason names is
+  gone. If that pid has since been reused by another process the lane stays kept out; clear it by
+  hand with `git worktree unlock <lane>`.
 - Local branches from lanes that never merged are left behind. They are cheap refs rather than
   checkouts, so they cost little, but they accumulate. Prune the ones whose upstream is gone:
 
