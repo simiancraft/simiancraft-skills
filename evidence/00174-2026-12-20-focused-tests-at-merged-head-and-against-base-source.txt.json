@@ -1,0 +1,12 @@
+{
+  "scope_tags": ["tests", "before-after"],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/floor/floor.ts",
+    "skills/burn-down-github-issues/lib/floor/floor.test.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts"
+  ],
+  "capture_commit": "aacdee19c66b5d1db81e63fd72ab307e3bed32fb",
+  "capture_method": "bun test skills/burn-down-github-issues/lib/floor/floor.test.ts skills/burn-down-github-issues/loop.source.test.ts with CLAUDECODE unset, once at the head (full output) and once in a checkout of cde2f7bc8ef664eb0a9488c6d9ecf1a58ac4b2a4 holding only those two test files from the head (the loop.source.test.ts part filtered to per-test and error lines; the floor.test.ts part and summary whole); colour escape codes stripped and the base checkout path shortened to <base>",
+  "content_hash": "sha256:4e37ec185eae1f22f2d3d09b0b666bca0d63761350efc79630f655aa602dddd2"
+}

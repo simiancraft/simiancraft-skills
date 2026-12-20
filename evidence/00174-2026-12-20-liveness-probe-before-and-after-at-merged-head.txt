@@ -1,0 +1,394 @@
+Liveness-only floor probe: loop.ts --floor liveness, before and after the change.
+head checkout: <head> at aacdee19c66b5d1db81e63fd72ab307e3bed32fb; tracked files modified: 0
+base checkout: <base> at cde2f7bc8ef664eb0a9488c6d9ecf1a58ac4b2a4 (main as merged into the head); tracked files modified: 0
+bun 1.4.4; git version 2.53.0
+Paths are shortened in this file: <scratch> is a temporary directory, <head> and <base> are the two
+checkouts, and <bun-bin> is the directory holding bun. Colour escape codes are stripped. Nothing else is edited.
+Each root is a throwaway git repository (<root>/target, where loop.ts is started; its origin is a bare repository beside it)
+and its worktree root (<root>/wt). Scenarios 1 to 8 share the root <scratch>, so the ledger and the line switch carry from one to the next.
+config under test (<root>/target/burn-down-github-issues.config.ts):
+   // A throwaway target for exercising `loop.ts --floor liveness`. The repository named here does not
+   // exist, so nothing this run does can reach a real tracker. Roster and seats are the defaults:
+   // codex, claude, and agy in one tier, every seat `tier:default`.
+   export default {
+     floor: { environment: { kind: 'web', baseUrl: 'http://127.0.0.1:46174' } },
+     project: {
+       name: 'liveness-probe-target',
+       repo: 'example-owner/liveness-probe-target',
+       remote: 'origin',
+       baseBranch: 'main',
+       evidenceBranch: '__evidence_locker__',
+       checkCommand: 'true',
+       installCommand: 'true',
+       conventionDocs: [],
+       sizingScale: 'points',
+       sharedServices: [],
+       portBase: 46000,
+       portSpan: 1000,
+       pathAliases: [],
+       sourceExtensions: ['.ts'],
+       alwaysInvalidates: [],
+       touchPaths: { migration: [], ci: [] },
+       worktreeRoot: '../wt',
+     },
+   };
+stand-in agy (<scratch>/bin/agy):
+   #!/bin/sh
+   # Stand-in for the agy CLI: no model runs. It reports the role it was started in, the first line of
+   # the prompt it was handed, and the two knife variables it inherited from the loop.
+   first=$(printf '%s\n' "$2" | head -n 1)
+   echo "stand-in agy: role=${LOOP_ROLE-<unset>} prompt-first-line='${first}' LOOP_CARVER=${LOOP_CARVER-<unset>} LOOP_CARVE_CONFIRMER=${LOOP_CARVE_CONFIRMER-<unset>}"
+stand-in agy, codex, and claude for scenarios 9a and 9b (<scratch>/allbin/, one script under three names):
+   #!/bin/sh
+   # Stand-in for an agent CLI in scenarios 9a and 9b: no model runs. It reports the name it was
+   # started under, the role it was started in, and the two knife variables it inherited from the loop.
+   echo "stand-in $(basename "$0"): role=${LOOP_ROLE-<unset>} LOOP_CARVER=${LOOP_CARVER-<unset>} LOOP_CARVE_CONFIRMER=${LOOP_CARVE_CONFIRMER-<unset>}"
+callback files in <root>/wt/appraisal-callbacks:
+   on-walk-fail.md: An item on the floor turned wrong. Say which one in one line.
+   on-walk.md: The floor walk finished. Summarise this readout in one line:
+listening on 127.0.0.1:46174 before the runs: 0
+
+==================================================================================
+== 1. BEFORE: --floor liveness, only the callback's CLI (agy) installed
+== loop.ts at cde2f7bc8ef664eb0a9488c6d9ecf1a58ac4b2a4
+== PATH=<scratch>/bin:<bun-bin>:/usr/bin:/bin
+== of codex, claude, and agy, on that PATH: agy
+== extra environment: none
+== listening on 127.0.0.1:46174: 0
+== $ bun run skills/burn-down-github-issues/loop.ts --floor liveness --silent
+==================================================================================
+--confirmer: no agent in tier 'default' can take the confirmer seat; it checks worker agy (google), so it needs a maker other than google; not installed here: codex, claude
+-- exit code: 1
+-- line switch (<root>/wt/runs/line-switch):
+   (absent)
+-- floor ledger (<root>/wt/floor):
+   (absent)
+-- callback turn logs written this scenario: none
+
+==================================================================================
+== 2. AFTER: the same command and PATH, nothing listening on the base URL
+== loop.ts at aacdee19c66b5d1db81e63fd72ab307e3bed32fb
+== PATH=<scratch>/bin:<bun-bin>:/usr/bin:/bin
+== of codex, claude, and agy, on that PATH: agy
+== extra environment: none
+== listening on 127.0.0.1:46174: 0
+== $ bun run skills/burn-down-github-issues/loop.ts --floor liveness --silent
+==================================================================================
+
+liveness-probe-target burn-down-github-issues
+11:10:11  run pid 1914447 started 2026-12-20T11:10:11.931Z
+11:10:11  base main | last 30 days | up to 2 points | merge: code-only
+11:10:11  seats: callback agy (google, tier default)
+
+liveness-probe-target floor: liveness
+11:10:11  floor: liveness down; / no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms
+11:10:11  floor: line paused (liveness is down)
+11:10:11    running callback on #0 via agy (log: <scratch>/wt/runs/0-callback-1797765011943.log)
+11:10:11  floor: on-walk-fail.md finished without a recorded outcome
+
+05:10 CST · <1m in · floor walk
+
+- 🩺 down: / no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms; deployed revision unknown
+- ⚠️ liveness is down: / no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms
+- ⚠️ the merge line is paused until a walk finds the floor right again
+- 🟢 Nothing needs you.
+
+11:10:11    running callback on #0 via agy (log: <scratch>/wt/runs/0-callback-1797765011954.log)
+11:10:11  floor: on-walk.md finished without a recorded outcome
+-- exit code: 1
+-- line switch (<root>/wt/runs/line-switch):
+   pause
+   floor: liveness is down; see the ledger on the floor
+-- floor ledger (<root>/wt/floor):
+   ledger.jsonl:
+     {"itemId":"liveness","checkedAt":"2026-12-20T11:10:11.931Z","rung":"liveness","verdict":"down","reason":"/ no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms"}
+-- callback turn logs written this scenario (<root>/wt/runs/*-callback-*.log):
+   0-callback-1797765011943.log:
+     2026-12-20T11:10:11.944Z callback on #0 via agy
+     stand-in agy: role=callback prompt-first-line='An item on the floor turned wrong. Say which one in one line.' LOOP_CARVER=<unset> LOOP_CARVE_CONFIRMER=<unset>
+     
+     exit code: 0
+   0-callback-1797765011954.log:
+     2026-12-20T11:10:11.954Z callback on #0 via agy
+     stand-in agy: role=callback prompt-first-line='The floor walk finished. Summarise this readout in one line:' LOOP_CARVER=<unset> LOOP_CARVE_CONFIRMER=<unset>
+     
+     exit code: 0
+
+started a server on 127.0.0.1:46174; GET / answers 200
+
+==================================================================================
+== 3. AFTER: the same command and PATH, the base URL answering, knife variables set by the parent
+== loop.ts at aacdee19c66b5d1db81e63fd72ab307e3bed32fb
+== PATH=<scratch>/bin:<bun-bin>:/usr/bin:/bin
+== of codex, claude, and agy, on that PATH: agy
+== extra environment: LOOP_CARVER=set-by-the-parent LOOP_CARVE_CONFIRMER=set-by-the-parent
+== listening on 127.0.0.1:46174: 1
+== $ bun run skills/burn-down-github-issues/loop.ts --floor liveness --silent
+==================================================================================
+
+liveness-probe-target burn-down-github-issues
+11:10:12  run pid 1914675 started 2026-12-20T11:10:12.662Z
+11:10:12  base main | last 30 days | up to 2 points | merge: code-only
+11:10:12  seats: callback agy (google, tier default)
+
+liveness-probe-target floor: liveness
+11:10:12  floor: liveness intact; / 200 0ms
+11:10:12  floor: nothing on the floor is wrong; line released
+
+05:10 CST · <1m in · floor walk
+
+- 🩺 up: / 200 0ms; deployed revision unknown
+- 🟢 Nothing needs you.
+
+11:10:12    running callback on #0 via agy (log: <scratch>/wt/runs/0-callback-1797765012678.log)
+11:10:12  floor: on-walk.md finished without a recorded outcome
+-- exit code: 0
+-- line switch (<root>/wt/runs/line-switch):
+   go
+-- floor ledger (<root>/wt/floor):
+   ledger.jsonl:
+     {"itemId":"liveness","checkedAt":"2026-12-20T11:10:11.931Z","rung":"liveness","verdict":"down","reason":"/ no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms"}
+     {"itemId":"liveness","checkedAt":"2026-12-20T11:10:12.663Z","rung":"liveness","verdict":"intact","reason":"/ 200 0ms"}
+-- callback turn logs written this scenario (<root>/wt/runs/*-callback-*.log):
+   0-callback-1797765012678.log:
+     2026-12-20T11:10:12.678Z callback on #0 via agy
+     stand-in agy: role=callback prompt-first-line='The floor walk finished. Summarise this readout in one line:' LOOP_CARVER=set-by-the-parent LOOP_CARVE_CONFIRMER=set-by-the-parent
+     
+     exit code: 0
+
+==================================================================================
+== 4. AFTER: --floor once --dry-run, the same PATH (a mode that walks, so it seats every role)
+== loop.ts at aacdee19c66b5d1db81e63fd72ab307e3bed32fb
+== PATH=<scratch>/bin:<bun-bin>:/usr/bin:/bin
+== of codex, claude, and agy, on that PATH: agy
+== extra environment: none
+== listening on 127.0.0.1:46174: 1
+== $ bun run skills/burn-down-github-issues/loop.ts --floor once --dry-run --silent
+==================================================================================
+--confirmer: no agent in tier 'default' can take the confirmer seat; it checks worker agy (google), so it needs a maker other than google; not installed here: codex, claude
+-- exit code: 1
+-- line switch (<root>/wt/runs/line-switch):
+   go
+-- floor ledger (<root>/wt/floor):
+   ledger.jsonl:
+     {"itemId":"liveness","checkedAt":"2026-12-20T11:10:11.931Z","rung":"liveness","verdict":"down","reason":"/ no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms"}
+     {"itemId":"liveness","checkedAt":"2026-12-20T11:10:12.663Z","rung":"liveness","verdict":"intact","reason":"/ 200 0ms"}
+-- callback turn logs written this scenario: none
+
+==================================================================================
+== 5. AFTER: --dry-run with no floor mode, the same PATH (a full run's seating)
+== loop.ts at aacdee19c66b5d1db81e63fd72ab307e3bed32fb
+== PATH=<scratch>/bin:<bun-bin>:/usr/bin:/bin
+== of codex, claude, and agy, on that PATH: agy
+== extra environment: none
+== listening on 127.0.0.1:46174: 1
+== $ bun run skills/burn-down-github-issues/loop.ts --dry-run --silent
+==================================================================================
+--confirmer: no agent in tier 'default' can take the confirmer seat; it checks worker agy (google), so it needs a maker other than google; not installed here: codex, claude
+-- exit code: 1
+-- line switch (<root>/wt/runs/line-switch):
+   go
+-- floor ledger (<root>/wt/floor):
+   ledger.jsonl:
+     {"itemId":"liveness","checkedAt":"2026-12-20T11:10:11.931Z","rung":"liveness","verdict":"down","reason":"/ no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms"}
+     {"itemId":"liveness","checkedAt":"2026-12-20T11:10:12.663Z","rung":"liveness","verdict":"intact","reason":"/ 200 0ms"}
+-- callback turn logs written this scenario: none
+
+==================================================================================
+== 6. AFTER: --floor liveness with none of the three CLIs installed
+== loop.ts at aacdee19c66b5d1db81e63fd72ab307e3bed32fb
+== PATH=<scratch>/nobin:<bun-bin>:/usr/bin:/bin
+== of codex, claude, and agy, on that PATH: none
+== extra environment: none
+== listening on 127.0.0.1:46174: 1
+== $ bun run skills/burn-down-github-issues/loop.ts --floor liveness --silent
+==================================================================================
+--callback-seat: no agent in tier 'default' can take the callback seat; not installed here: codex, claude, agy
+-- exit code: 1
+-- line switch (<root>/wt/runs/line-switch):
+   go
+-- floor ledger (<root>/wt/floor):
+   ledger.jsonl:
+     {"itemId":"liveness","checkedAt":"2026-12-20T11:10:11.931Z","rung":"liveness","verdict":"down","reason":"/ no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms"}
+     {"itemId":"liveness","checkedAt":"2026-12-20T11:10:12.663Z","rung":"liveness","verdict":"intact","reason":"/ 200 0ms"}
+-- callback turn logs written this scenario: none
+
+stopped the server; listening on 127.0.0.1:46174 after: 0
+
+==================================================================================
+== 7a. BEFORE: --floor liveness --dry-run (a rehearsal), only agy installed, nothing listening
+== loop.ts at cde2f7bc8ef664eb0a9488c6d9ecf1a58ac4b2a4
+== PATH=<scratch>/bin:<bun-bin>:/usr/bin:/bin
+== of codex, claude, and agy, on that PATH: agy
+== extra environment: none
+== listening on 127.0.0.1:46174: 0
+== $ bun run skills/burn-down-github-issues/loop.ts --floor liveness --dry-run --silent
+==================================================================================
+--confirmer: no agent in tier 'default' can take the confirmer seat; it checks worker agy (google), so it needs a maker other than google; not installed here: codex, claude
+-- exit code: 1
+-- line switch (<root>/wt/runs/line-switch):
+   go
+-- floor ledger (<root>/wt/floor):
+   ledger.jsonl:
+     {"itemId":"liveness","checkedAt":"2026-12-20T11:10:11.931Z","rung":"liveness","verdict":"down","reason":"/ no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms"}
+     {"itemId":"liveness","checkedAt":"2026-12-20T11:10:12.663Z","rung":"liveness","verdict":"intact","reason":"/ 200 0ms"}
+-- callback turn logs written this scenario: none
+
+==================================================================================
+== 7b. AFTER: --floor liveness --dry-run (a rehearsal), only agy installed, nothing listening
+== loop.ts at aacdee19c66b5d1db81e63fd72ab307e3bed32fb
+== PATH=<scratch>/bin:<bun-bin>:/usr/bin:/bin
+== of codex, claude, and agy, on that PATH: agy
+== extra environment: none
+== listening on 127.0.0.1:46174: 0
+== $ bun run skills/burn-down-github-issues/loop.ts --floor liveness --dry-run --silent
+==================================================================================
+
+liveness-probe-target burn-down-github-issues
+11:10:13  run pid 1915515 started 2026-12-20T11:10:13.639Z
+11:10:13  base main | last 30 days | up to 2 points | merge: code-only
+11:10:13  seats: callback agy (google, tier default)
+11:10:13  DRY RUN: no GitHub mutation and no agent will run
+11:10:13  Preflight: example-owner/liveness-probe-target base main, checks: 'required'
+11:10:13  Required landing check names (requiredChecks + base protection): []
+11:10:13  WARNING: the required landing check list is empty. Configure requiredChecks or required status checks on base main before the first real run. Repositories intentionally running no checks can set checks: 'none'.
+
+liveness-probe-target floor: liveness
+11:10:13  floor: rehearsal  would record liveness: down by liveness
+11:10:13  floor: liveness down; / no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms
+
+05:10 CST · <1m in · floor walk
+
+- 🩺 down: / no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms; deployed revision unknown
+- ⚠️ liveness is down: / no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms
+- 🟢 Nothing needs you.
+
+-- exit code: 1
+-- line switch (<root>/wt/runs/line-switch):
+   go
+-- floor ledger (<root>/wt/floor):
+   ledger.jsonl:
+     {"itemId":"liveness","checkedAt":"2026-12-20T11:10:11.931Z","rung":"liveness","verdict":"down","reason":"/ no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms"}
+     {"itemId":"liveness","checkedAt":"2026-12-20T11:10:12.663Z","rung":"liveness","verdict":"intact","reason":"/ 200 0ms"}
+-- callback turn logs written this scenario: none
+
+==================================================================================
+== 8. AFTER: --floor liveness --dry-run (a rehearsal) with none of the three CLIs installed
+== loop.ts at aacdee19c66b5d1db81e63fd72ab307e3bed32fb
+== PATH=<scratch>/nobin:<bun-bin>:/usr/bin:/bin
+== of codex, claude, and agy, on that PATH: none
+== extra environment: none
+== listening on 127.0.0.1:46174: 0
+== $ bun run skills/burn-down-github-issues/loop.ts --floor liveness --dry-run --silent
+==================================================================================
+--callback-seat: no agent in tier 'default' can take the callback seat; not installed here: codex, claude, agy
+-- exit code: 1
+-- line switch (<root>/wt/runs/line-switch):
+   go
+-- floor ledger (<root>/wt/floor):
+   ledger.jsonl:
+     {"itemId":"liveness","checkedAt":"2026-12-20T11:10:11.931Z","rung":"liveness","verdict":"down","reason":"/ no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms"}
+     {"itemId":"liveness","checkedAt":"2026-12-20T11:10:12.663Z","rung":"liveness","verdict":"intact","reason":"/ 200 0ms"}
+-- callback turn logs written this scenario: none
+
+Scenarios 9a and 9b each start from a fresh root (no ledger, no line switch) with all three CLIs installed as stand-ins.
+
+==================================================================================
+== 9a. BEFORE: --floor liveness with codex, claude, and agy all installed, nothing listening, knife variables set by the parent (root: <scratch>/full-before)
+== loop.ts at cde2f7bc8ef664eb0a9488c6d9ecf1a58ac4b2a4
+== PATH=<scratch>/allbin:<bun-bin>:/usr/bin:/bin
+== of codex, claude, and agy, on that PATH: codex claude agy
+== extra environment: LOOP_CARVER=set-by-the-parent LOOP_CARVE_CONFIRMER=set-by-the-parent
+== listening on 127.0.0.1:46174: 0
+== $ bun run skills/burn-down-github-issues/loop.ts --floor liveness --silent
+==================================================================================
+
+liveness-probe-target burn-down-github-issues
+11:10:14  run pid 1915934 started 2026-12-20T11:10:14.481Z
+11:10:14  base main | last 30 days | up to 2 points | merge: code-only
+11:10:14  seats: appraiser codex (openai, tier default) | worker codex (openai, tier default) | carver codex (openai, tier default) | callback codex (openai, tier default) | confirmer claude (anthropic, tier default) | appraisalConfirmer claude (anthropic, tier default) | reviewer claude (anthropic, tier default) | carveConfirmer claude (anthropic, tier default) | walker claude (anthropic, tier default)
+
+liveness-probe-target floor: liveness
+11:10:14  floor: liveness down; / no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms
+11:10:14  floor: line paused (liveness is down)
+11:10:14    running callback on #0 via codex (log: <scratch>/full-before/wt/runs/0-callback-1797765014490.log)
+11:10:14  floor: on-walk-fail.md finished without a recorded outcome
+
+05:10 CST · <1m in · floor walk
+
+- 🩺 down: / no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms; deployed revision unknown
+- ⚠️ liveness is down: / no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms
+- ⚠️ the merge line is paused until a walk finds the floor right again
+- 🟢 Nothing needs you.
+
+11:10:14    running callback on #0 via codex (log: <scratch>/full-before/wt/runs/0-callback-1797765014499.log)
+11:10:14  floor: on-walk.md finished without a recorded outcome
+-- exit code: 1
+-- line switch (<root>/wt/runs/line-switch):
+   pause
+   floor: liveness is down; see the ledger on the floor
+-- floor ledger (<root>/wt/floor):
+   ledger.jsonl:
+     {"itemId":"liveness","checkedAt":"2026-12-20T11:10:14.482Z","rung":"liveness","verdict":"down","reason":"/ no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms"}
+-- callback turn logs written this scenario (<root>/wt/runs/*-callback-*.log):
+   0-callback-1797765014490.log:
+     2026-12-20T11:10:14.491Z callback on #0 via codex
+     stand-in codex: role=callback LOOP_CARVER={"engine":"codex","tier":"default"} LOOP_CARVE_CONFIRMER={"engine":"claude","tier":"default"}
+     
+     exit code: 0
+   0-callback-1797765014499.log:
+     2026-12-20T11:10:14.500Z callback on #0 via codex
+     stand-in codex: role=callback LOOP_CARVER={"engine":"codex","tier":"default"} LOOP_CARVE_CONFIRMER={"engine":"claude","tier":"default"}
+     
+     exit code: 0
+
+==================================================================================
+== 9b. AFTER: the same command, PATH, and environment (root: <scratch>/full-after)
+== loop.ts at aacdee19c66b5d1db81e63fd72ab307e3bed32fb
+== PATH=<scratch>/allbin:<bun-bin>:/usr/bin:/bin
+== of codex, claude, and agy, on that PATH: codex claude agy
+== extra environment: LOOP_CARVER=set-by-the-parent LOOP_CARVE_CONFIRMER=set-by-the-parent
+== listening on 127.0.0.1:46174: 0
+== $ bun run skills/burn-down-github-issues/loop.ts --floor liveness --silent
+==================================================================================
+
+liveness-probe-target burn-down-github-issues
+11:10:14  run pid 1916138 started 2026-12-20T11:10:14.982Z
+11:10:14  base main | last 30 days | up to 2 points | merge: code-only
+11:10:14  seats: callback codex (openai, tier default)
+
+liveness-probe-target floor: liveness
+11:10:14  floor: liveness down; / no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms
+11:10:14  floor: line paused (liveness is down)
+11:10:14    running callback on #0 via codex (log: <scratch>/full-after/wt/runs/0-callback-1797765014994.log)
+11:10:14  floor: on-walk-fail.md finished without a recorded outcome
+
+05:10 CST · <1m in · floor walk
+
+- 🩺 down: / no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms; deployed revision unknown
+- ⚠️ liveness is down: / no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms
+- ⚠️ the merge line is paused until a walk finds the floor right again
+- 🟢 Nothing needs you.
+
+11:10:15    running callback on #0 via codex (log: <scratch>/full-after/wt/runs/0-callback-1797765015005.log)
+11:10:15  floor: on-walk.md finished without a recorded outcome
+-- exit code: 1
+-- line switch (<root>/wt/runs/line-switch):
+   pause
+   floor: liveness is down; see the ledger on the floor
+-- floor ledger (<root>/wt/floor):
+   ledger.jsonl:
+     {"itemId":"liveness","checkedAt":"2026-12-20T11:10:14.982Z","rung":"liveness","verdict":"down","reason":"/ no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 1ms"}
+-- callback turn logs written this scenario (<root>/wt/runs/*-callback-*.log):
+   0-callback-1797765014994.log:
+     2026-12-20T11:10:14.995Z callback on #0 via codex
+     stand-in codex: role=callback LOOP_CARVER=set-by-the-parent LOOP_CARVE_CONFIRMER=set-by-the-parent
+     
+     exit code: 0
+   0-callback-1797765015005.log:
+     2026-12-20T11:10:15.005Z callback on #0 via codex
+     stand-in codex: role=callback LOOP_CARVER=set-by-the-parent LOOP_CARVE_CONFIRMER=set-by-the-parent
+     
+     exit code: 0
+
+listening on 127.0.0.1:46174 at the end: 0
