@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "cli",
+    "live",
+    "read-only"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/preflight.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "burn-down-github-issues.config.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "8dddb142eae6512752b2b3586d4fad19cb07a972",
+  "capture_method": "the gh invocations recorded by the wrapper during the three runs of 00261-2026-12-20-dry-run-live-main-and-head-at-8dddb14.txt",
+  "content_hash": "sha256:66d4a348950aea848a6f6254a6a922a178d58f84246f1770901865dcbfa921c7"
+}

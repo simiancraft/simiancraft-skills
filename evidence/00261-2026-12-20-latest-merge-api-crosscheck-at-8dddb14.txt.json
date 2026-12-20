@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "api",
+    "live"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/preflight.ts"
+  ],
+  "capture_commit": "8dddb142eae6512752b2b3586d4fad19cb07a972",
+  "capture_method": "gh pr list, gh api repos/<repo>/commits/<branch>, gh api repos/<repo>/commits/<branch>/pulls, and gh api repos/<repo>/commits/<sha>/check-suites against simiancraft/simiancraft-skills and vercel/next.js; each command is printed in the file",
+  "content_hash": "sha256:aca40c61bf42c09065b836b04c7dc2e5d2b9fe2898759f8425f20a2432cecfce"
+}

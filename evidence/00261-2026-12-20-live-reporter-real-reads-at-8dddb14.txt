@@ -1,0 +1,278 @@
+# reportPreflight at the head, called with real, read-only gh reads (probe: 00261-2026-12-20-live-reporter-probe-v2.ts)
+# code: 8dddb142eae6512752b2b3586d4fad19cb07a972; captured 2026-12-20, from 13:58:00 UTC; bun 1.4.4; gh version 2.108.0 (2026-12-16)
+# 'read' is the argv of a read the code made, followed by what it returned; 'say' is a line the reporter printed.
+# The probe's config lists only expo in idleCheckSuiteApps. Lines longer than 400 characters are cut and end with ' ...'.
+
+## A. This repository, with the check-suites page size rewritten to 2: three real pages
+$ bun 00261-2026-12-20-live-reporter-probe-v2.ts 2
+read  ["gh","api","repos/simiancraft/simiancraft-skills/branches/main/protection/required_status_checks","--jq","[.contexts[]?, .checks[]?.context] | unique"]
+      (exit 1) gh: Branch not protected (HTTP 404)
+say   Preflight: simiancraft/simiancraft-skills base main, checks: 'required'
+say   Required landing check names (requiredChecks + base protection): ["Lint, Typecheck, Test"]
+read  ["gh","pr","list","-R","simiancraft/simiancraft-skills","--state","merged","--search","sort:updated-desc","--limit","100","--json","number,headRefOid,mergedAt"]
+       0  {"headRefOid":"7b6e735c6d41f9637acc0bbb81503ae78061f013","mergedAt":"2026-12-20T13:19:43Z","number":260}
+       1  {"headRefOid":"213a00051e01cad93e8ea066cb77df50df2a00e6","mergedAt":"2026-12-20T12:48:02Z","number":258}
+       2  {"headRefOid":"5c45db9f795b73b04ad11207f0304c97b8a995bc","mergedAt":"2026-12-20T12:30:42Z","number":259}
+       3  {"headRefOid":"9fac61ad235fb3aa44f177cf4237c9aa57138ff8","mergedAt":"2026-12-20T12:05:49Z","number":257}
+       4  {"headRefOid":"e8e2d4da58a8d147264752437e5ba4f91278d284","mergedAt":"2026-12-20T11:46:46Z","number":256}
+       5  {"headRefOid":"3c6bec9ede62bf34a1a19d8d58ceac0996b8aeb9","mergedAt":"2026-12-20T11:27:56Z","number":255}
+       6  {"headRefOid":"aacdee19c66b5d1db81e63fd72ab307e3bed32fb","mergedAt":"2026-12-20T11:24:38Z","number":254}
+       7  {"headRefOid":"9d4f8b63bc507882e18b0bb92612aa4741da7ed1","mergedAt":"2026-12-20T11:03:18Z","number":252}
+       8  {"headRefOid":"9f3149082eafdffd69861295e28ecf7377cfe75a","mergedAt":"2026-12-20T10:45:13Z","number":253}
+       9  {"headRefOid":"ae4504d62dd5045da83c06ef2b5e1d7916a8d245","mergedAt":"2026-12-20T09:46:04Z","number":249}
+      10  {"headRefOid":"5bcd861cee0fd07c4c48e4a5605b970e41b41f73","mergedAt":"2026-12-20T08:33:54Z","number":250}
+      11  {"headRefOid":"5e8862887234aec79aace409b2cc88d486c087b4","mergedAt":"2026-12-20T08:20:20Z","number":248}
+      12  {"headRefOid":"8c061ea5355ed3dee5a4d9b2fd17f4539d6012f1","mergedAt":"2026-12-20T08:00:05Z","number":247}
+      13  {"headRefOid":"d2769cea165e4f490f28482b7d355e49c706f8b9","mergedAt":"2026-12-20T07:43:49Z","number":246}
+      14  {"headRefOid":"ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9","mergedAt":"2026-12-20T07:23:32Z","number":245}
+      15  {"headRefOid":"da58792b96a5810243ef5b37cc9474afe0459463","mergedAt":"2026-12-20T07:00:31Z","number":243}
+      16  {"headRefOid":"b4c7ece9caac47657203c0a216879e6391131946","mergedAt":"2026-12-20T06:38:12Z","number":244}
+      17  {"headRefOid":"312fea61161ae7b615a422f3d0f4dd44ed622f0c","mergedAt":"2026-12-20T06:16:14Z","number":242}
+      18  {"headRefOid":"2aa976152f7a2d7bde28ef5c79e78a4187e25674","mergedAt":"2026-12-20T01:36:58Z","number":196}
+      19  {"headRefOid":"605313b94f9c715d651a2cada342ec3122e22a9a","mergedAt":"2026-12-20T01:11:09Z","number":192}
+      20  {"headRefOid":"730fea397039b1e4ea327b1c870f9104c6b9705e","mergedAt":"2026-12-20T00:45:49Z","number":186}
+      21  {"headRefOid":"06acdd69e2d4c72c6a2f4e2e6e8777f5d7ad0b03","mergedAt":"2026-12-20T00:07:39Z","number":184}
+      22  {"headRefOid":"ef49e1ef12b31820a9a9314e141d9a26a02aea44","mergedAt":"2026-12-20T00:14:26Z","number":195}
+      23  {"headRefOid":"99bc80863fbe40e65a0e0f42ea95d7e4af7fb319","mergedAt":"2026-12-20T00:13:34Z","number":190}
+      24  {"headRefOid":"1f452da2dc0f23ca675d6ba05f739d995b8e7a7b","mergedAt":"2026-12-20T00:08:46Z","number":180}
+      25  {"headRefOid":"5204edff0d5cd4f066ddcf16f84a3f56e9c31f3d","mergedAt":"2026-12-19T02:44:43Z","number":176}
+      26  {"headRefOid":"394cb1b044320bb60e6175b2f68e68a64129592d","mergedAt":"2026-12-18T04:07:48Z","number":173}
+      27  {"headRefOid":"1ff923003bfca8f5a620433c634e351c85ac39a0","mergedAt":"2026-12-15T14:52:39Z","number":170}
+      28  {"headRefOid":"5baf129ec21605988dcdcf150db6f858e8a040f0","mergedAt":"2026-11-21T18:52:51Z","number":136}
+      29  {"headRefOid":"0ba89c72531fa6be040e5f54970d82b68656f2f5","mergedAt":"2026-11-12T04:19:21Z","number":135}
+      30  {"headRefOid":"35c8aa5c24b9a7d59a123e1da07e6054185aa2f0","mergedAt":"2026-11-12T04:18:22Z","number":128}
+      31  {"headRefOid":"7d51b9a0a82bfff6c0d04f1bae38da2d26d53788","mergedAt":"2026-11-08T00:58:49Z","number":130}
+      32  {"headRefOid":"20badfd95ad4a101277423172060b6e066708ed9","mergedAt":"2026-11-02T19:39:47Z","number":129}
+      33  {"headRefOid":"33409cc9834da116c627d811577df97b66333988","mergedAt":"2026-11-02T19:28:19Z","number":126}
+      34  {"headRefOid":"a04b9499cd4d1aae6992ccb466eca518ff0f5460","mergedAt":"2026-11-02T19:10:46Z","number":127}
+      35  {"headRefOid":"2547abff7f264b4659656989b75568647c306c38","mergedAt":"2026-11-02T18:55:17Z","number":125}
+      36  {"headRefOid":"70b62e9d663ce315811b4fb98fbfa7d52fc24c3e","mergedAt":"2026-11-02T18:36:52Z","number":122}
+      37  {"headRefOid":"408290016787b2137c81e5af886d08c564a1897c","mergedAt":"2026-11-02T18:28:38Z","number":121}
+      38  {"headRefOid":"53a82526d2bca5c31af5a52a46b03f7f1ee85590","mergedAt":"2026-11-02T18:04:27Z","number":117}
+      39  {"headRefOid":"0e696fce47d690c66740f411641d75c60a7bf96d","mergedAt":"2026-11-02T04:09:10Z","number":112}
+      40  {"headRefOid":"885d322ba99c350e42097cb4328cc17ec174aeff","mergedAt":"2026-11-02T04:02:21Z","number":111}
+      41  {"headRefOid":"62838032d29652d1665dd0a926fd412b853adcde","mergedAt":"2026-11-02T01:16:55Z","number":102}
+      42  {"headRefOid":"bb2858df325fdfd8b545a94c64b6762ef85819db","mergedAt":"2026-10-30T15:00:13Z","number":35}
+      43  {"headRefOid":"c5bcab9f3190c9fb922d2eeeff9c76a1797eb5d8","mergedAt":"2026-10-27T15:21:13Z","number":33}
+      44  {"headRefOid":"45307af773a95bdb414614e1ce28fba67bba0feb","mergedAt":"2026-10-20T00:22:30Z","number":28}
+      45  {"headRefOid":"6105369b4a5e531260b00845c64ceaf576bdd348","mergedAt":"2026-08-06T20:41:33Z","number":21}
+      46  {"headRefOid":"5916b84a2f698f4773c15955842033adf04250f7","mergedAt":"2026-08-06T20:41:07Z","number":20}
+      47  {"headRefOid":"e9d680d67366145d2fbbff50d43f7b199fc036bd","mergedAt":"2026-08-06T20:40:41Z","number":9}
+      48  {"headRefOid":"af4dfe79b5f16bdf14a36389c7ffd3f5ce6777bf","mergedAt":"2026-07-22T13:26:51Z","number":16}
+      49  {"headRefOid":"2de110cae9ac837e8050729c6809291e37929178","mergedAt":"2026-07-22T13:27:37Z","number":15}
+      50  {"headRefOid":"9cf6f362ad94ee5ca9003d1e31531eb653fb9c48","mergedAt":"2026-07-10T15:56:11Z","number":18}
+      51  {"headRefOid":"4beaadc956b1878f021e27ed0731971ca2002970","mergedAt":"2026-07-04T00:01:06Z","number":14}
+      52  {"headRefOid":"d492228c83bf576551c1d709fdfdbe36bf26b34e","mergedAt":"2026-07-03T15:34:01Z","number":13}
+      53  {"headRefOid":"f3ac3c9d01f55ea68b4e3d0438f79ed676fa0197","mergedAt":"2026-07-02T01:28:22Z","number":10}
+      54  {"headRefOid":"ceb8211a6be9161c667f0f4b9455d5b5eb05e1aa","mergedAt":"2026-07-02T00:14:46Z","number":8}
+      55  {"headRefOid":"90e5ebf8e3421a39d80d46908b51e3eb70f8d1d2","mergedAt":"2026-06-11T17:55:18Z","number":5}
+      56  {"headRefOid":"627710144deb329d43d4f84aae997c3cddbd38a1","mergedAt":"2026-06-03T03:35:54Z","number":4}
+      57  {"headRefOid":"f5dd6e1164c9e6be033ac2eb848a3bfbe2f4a234","mergedAt":"2026-06-02T22:09:44Z","number":3}
+read  ["gh","api","--paginate","repos/simiancraft/simiancraft-skills/commits/7b6e735c6d41f9637acc0bbb81503ae78061f013/check-suites?per_page=2","--jq","{total: .total_count, seen: (.check_suites | length)}, (.check_suites[] | {app: (.app.slug // \"unknown app\"), runs: .latest_check_runs_count})"]
+      {"seen":2,"total":6}
+      {"app":"expo","runs":0}
+      {"app":"simiancraft-banana-bot","runs":0}
+      {"seen":2,"total":6}
+      {"app":"codecov","runs":0}
+      {"app":"claude","runs":0}
+      {"seen":2,"total":6}
+      {"app":"github-actions","runs":1}
+      {"app":"github-actions","runs":1}
+say   Candidates for idleCheckSuiteApps (unlisted apps with a check suite holding no check run, on head 7b6e735c6d41f9637acc0bbb81503ae78061f013 of merged pull request #260): ["simiancraft-banana-bot","codecov","claude"]
+say   A candidate is advice from one commit, not proof: list an app in idleCheckSuiteApps only if it runs nothing in this repository. The config was not changed.
+exit code: 0
+
+## B. vercel/next.js, requests exactly as the code makes them: the latest merge is not the first row
+$ bun 00261-2026-12-20-live-reporter-probe-v2.ts 100 vercel/next.js
+read  ["gh","api","repos/vercel/next.js/branches/main/protection/required_status_checks","--jq","[.contexts[]?, .checks[]?.context] | unique"]
+      (exit 1) gh: Not Found (HTTP 404)
+say   Preflight: vercel/next.js base main, checks: 'required'
+say   Required landing check names (requiredChecks + base protection): ["Lint, Typecheck, Test"]
+read  ["gh","pr","list","-R","vercel/next.js","--state","merged","--search","sort:updated-desc","--limit","100","--json","number,headRefOid,mergedAt"]
+       0  {"headRefOid":"3e5ccad412e2109fcee1b90868702041495b07a5","mergedAt":"2026-12-06T09:28:31Z","number":102836}
+       1  {"headRefOid":"72e57f31f01440e4ef0452dba08c11239ce1fa19","mergedAt":"2026-12-20T00:59:20Z","number":103450}
+       2  {"headRefOid":"58561a468e931803714c6ab6a56ccfe12cda53c4","mergedAt":"2026-12-05T17:09:41Z","number":102878}
+       3  {"headRefOid":"0af450cb3989afc8834970852ec24fa6c4e1b49b","mergedAt":"2026-12-05T18:58:49Z","number":102900}
+       4  {"headRefOid":"fff9f5d45e44a3f20251df55ecec1b260d74c4db","mergedAt":"2026-12-05T19:46:33Z","number":102923}
+       5  {"headRefOid":"bab45e97cc694f474a2d17a1f2439297e8d18a13","mergedAt":"2026-12-05T21:41:21Z","number":102915}
+       6  {"headRefOid":"c3f27efaec69d432024324cae2c5054af1340c6e","mergedAt":"2026-12-19T21:12:06Z","number":103626}
+       7  {"headRefOid":"b95235e4035b4c50d6bd7bfa94a64a0007c43f08","mergedAt":"2026-12-19T21:00:54Z","number":103620}
+       8  {"headRefOid":"87ae2563d4403548c763dcad2ec8bfe51f7a55ec","mergedAt":"2026-12-19T20:58:04Z","number":103628}
+       9  {"headRefOid":"9f8a3f9051e15e21f717e496ba9d6a9b1faa4d4e","mergedAt":"2026-12-19T18:19:53Z","number":103623}
+      10  {"headRefOid":"4351351e2e6537d11e8840d73dc340fd5a4b62e9","mergedAt":"2026-12-19T18:09:01Z","number":103625}
+      11  {"headRefOid":"211a5e2e13af8eb46e8554487ccfd7c76eccbbd6","mergedAt":"2026-12-05T00:36:54Z","number":102872}
+      12  {"headRefOid":"7526e0b9d2fa80ecb40edebc5e6a212637438b48","mergedAt":"2026-12-05T00:41:01Z","number":102861}
+      13  {"headRefOid":"e09396d9c5fb7e40edda7b174d11ce97ef64e7d1","mergedAt":"2026-12-05T00:41:36Z","number":102876}
+      14  {"headRefOid":"c57dcb75ce2fba049fe108ba35043726f25ed6a7","mergedAt":"2026-12-05T00:46:34Z","number":102870}
+      15  {"headRefOid":"4dc113d9241c9e87af57dd846daeb103ef6bc1b1","mergedAt":"2026-12-05T00:59:13Z","number":102674}
+      16  {"headRefOid":"c99d5496dabd336be3b8bb6f57c4275a2cca81f4","mergedAt":"2026-12-05T07:34:47Z","number":102891}
+      17  {"headRefOid":"7d78e85e9b9e3345f77ee2747bee1c8feee5122e","mergedAt":"2026-12-05T09:12:45Z","number":102895}
+      18  {"headRefOid":"04ca7fd46d74bc91aab264f6b9605829ffda411b","mergedAt":"2026-12-19T06:06:39Z","number":103605}
+      19  {"headRefOid":"98f3ce6de6c24ad9941d34e9f970295386a3f1d3","mergedAt":"2026-12-19T05:59:07Z","number":103607}
+      20  {"headRefOid":"3b2d2d10d46d3c7058c96f782362ef4b924f38b6","mergedAt":"2026-12-19T04:41:02Z","number":103611}
+      21  {"headRefOid":"99d19167c24264345e0af44070828e22967734c6","mergedAt":"2026-12-19T04:19:56Z","number":103610}
+      22  {"headRefOid":"de2b2d900232e4af43692a5df1264a51880d98bd","mergedAt":"2026-12-19T03:18:42Z","number":103606}
+      23  {"headRefOid":"ac0dd818c5f219e872505ddf65a103e327353ef3","mergedAt":"2026-12-19T02:55:13Z","number":103604}
+      24  {"headRefOid":"95b2f7f46eac60f4ce68aa05a56b14c411ee8baf","mergedAt":"2026-12-19T02:31:57Z","number":103608}
+      25  {"headRefOid":"99530a9d686076c2e247be4d5d92b5fc16be87a1","mergedAt":"2026-12-19T00:58:50Z","number":103600}
+      26  {"headRefOid":"684d50419616c6ab9267032d529bfd590f34f960","mergedAt":"2026-12-19T01:18:02Z","number":103602}
+      27  {"headRefOid":"ae7418e5c476ede5688b04f29b99451493f49489","mergedAt":"2026-12-19T01:05:09Z","number":98898}
+      28  {"headRefOid":"93f59b79e82fd1b3136089b7be25e2e301760d96","mergedAt":"2026-12-19T01:05:08Z","number":98603}
+      29  {"headRefOid":"f3d6a29a11e670f86c17273f8a0dc3ed088d3b6c","mergedAt":"2026-12-04T12:21:59Z","number":102832}
+      30  {"headRefOid":"47ff81324182ddaef4e9d884b9060b17cb1bca96","mergedAt":"2026-12-04T12:48:29Z","number":102830}
+      31  {"headRefOid":"ef2cb70d37ef20692a5a2434fc5ce3bf76113fb3","mergedAt":"2026-12-04T14:27:05Z","number":102842}
+      32  {"headRefOid":"865d2e43948115d8c12a45bf1bc48053f1bf3e61","mergedAt":"2026-12-04T15:14:40Z","number":102677}
+      33  {"headRefOid":"afa1460b233e8b2fef2a28d14348ca99e44d2076","mergedAt":"2026-12-04T15:39:07Z","number":102844}
+      34  {"headRefOid":"a0e4495ec38c3f95be01ea83c0aca839206346f4","mergedAt":"2026-12-04T17:15:33Z","number":100560}
+      35  {"headRefOid":"9462fb4cfd09c8df06571a5213766891d5762f81","mergedAt":"2026-12-04T17:38:49Z","number":102369}
+      36  {"headRefOid":"ab42c756403ce63d9a4c243d6ae81fb20c49d15f","mergedAt":"2026-12-04T17:56:24Z","number":94215}
+      37  {"headRefOid":"e0b47cb1610228d0a33541851e0982680a5f7130","mergedAt":"2026-12-04T18:28:57Z","number":102847}
+      38  {"headRefOid":"0b0f1bbb8971cf52604c5d7cb286302b28a8bb7a","mergedAt":"2026-12-04T18:32:25Z","number":102859}
+      39  {"headRefOid":"fd56d9532a8ae278b908741bf7fb48af219d5e86","mergedAt":"2026-12-04T19:17:13Z","number":102837}
+      40  {"headRefOid":"850e063f54d44414fe5caa914f141a9a06441125","mergedAt":"2026-12-18T23:30:08Z","number":103547}
+      41  {"headRefOid":"476624e4e271bdcb8f27b81c0a9e4650f08953a4","mergedAt":"2026-12-18T23:30:07Z","number":103546}
+      42  {"headRefOid":"5d48fc4a9afa55634853df8751833eec06873dfb","mergedAt":"2026-12-18T23:30:06Z","number":103545}
+      43  {"headRefOid":"72810ac73766fd3a54cca71d7593d07950f63c91","mergedAt":"2026-12-18T23:30:05Z","number":103544}
+      44  {"headRefOid":"d6cec4f59fd0ff7b89a0693a9a2b5543a1386454","mergedAt":"2026-12-18T23:30:09Z","number":103596}
+      45  {"headRefOid":"9818c9b4a05fb5e95ded4c2cb41ef83f5bb5ebf0","mergedAt":"2026-12-18T22:54:55Z","number":103542}
+      46  {"headRefOid":"2407ee0050a5fc339705dd8f726966f6c8abf8fb","mergedAt":"2026-12-18T22:27:30Z","number":103595}
+      47  {"headRefOid":"c865e928088e46d3774c2b7e4a856cfc7ff827d0","mergedAt":"2026-12-18T21:47:25Z","number":103591}
+      48  {"headRefOid":"126645f7ac474ba2e30ed01446c811f12522911c","mergedAt":"2026-12-18T20:15:52Z","number":103593}
+      49  {"headRefOid":"78286ea204bb92b818c58a077aaa2ec11fd96914","mergedAt":"2026-12-18T18:57:22Z","number":103560}
+      50  {"headRefOid":"5f576c0769d8cae019078ff4e2b23ebe142a0248","mergedAt":"2026-12-18T18:32:17Z","number":103565}
+      51  {"headRefOid":"0bd1976f7def95d7fbebedc836ab16a1c2eb691c","mergedAt":"2026-12-18T17:57:31Z","number":103316}
+      52  {"headRefOid":"2aad42b0a4b996d8de6813f9bdecca410f64f15d","mergedAt":"2026-12-18T17:09:05Z","number":103533}
+      53  {"headRefOid":"9bf252dcf38e11ed0ad590c8c56ccd8f9af26ad5","mergedAt":"2026-12-18T16:57:38Z","number":103569}
+      54  {"headRefOid":"40207f31602d0078a5d9a7d9e4af60671ed85bdb","mergedAt":"2026-12-18T16:20:06Z","number":103573}
+      55  {"headRefOid":"f17a8127d9d86c475926d717b2cfcb84188b5e33","mergedAt":"2026-06-05T17:24:44Z","number":93979}
+      56  {"headRefOid":"644e577ee07660713f00b1e333389227990e2e6b","mergedAt":"2026-12-18T15:34:36Z","number":103570}
+      57  {"headRefOid":"51e95781e728ce4c2f64e37937688f89edd675eb","mergedAt":"2026-12-18T15:09:20Z","number":103575}
+      58  {"headRefOid":"96dd441c3f438f9cb66182d43bd5fa37ac1e01ec","mergedAt":"2026-12-18T14:14:22Z","number":103567}
+      59  {"headRefOid":"aef09cfa85f11d8f6ea49654f79109ad8e6160ac","mergedAt":"2026-12-18T14:12:10Z","number":103568}
+      60  {"headRefOid":"eac19096b75993da55ff5f1e394a21bbe7275772","mergedAt":"2026-12-18T13:48:23Z","number":103552}
+      61  {"headRefOid":"cab9d9226b84fe9bda659831d19f5a0e49de12e9","mergedAt":"2026-12-18T11:34:24Z","number":103433}
+      62  {"headRefOid":"7e7aa68a30c6dcda456b63d967aeb73b0ee0813f","mergedAt":"2026-12-03T12:23:25Z","number":102306}
+      63  {"headRefOid":"2eefad64ea5a7e525a59486c825f61ba5d61e491","mergedAt":"2026-12-03T13:00:46Z","number":102770}
+      64  {"headRefOid":"9a1350ad16e2cab9b0f03caefe033f325758f5bf","mergedAt":"2026-12-03T13:09:02Z","number":102635}
+      65  {"headRefOid":"ff8384fcee4758c5a36bcac7932268b2ca9c63b0","mergedAt":"2026-12-04T00:39:13Z","number":102810}
+      66  {"headRefOid":"e94553108950b6fd1d8a41bb730e2c4b77636429","mergedAt":"2026-12-04T01:41:32Z","number":102818}
+      67  {"headRefOid":"614a1467a3d1ed09ad760ee6a84589ea68e648c0","mergedAt":"2026-12-04T09:46:02Z","number":102808}
+      68  {"headRefOid":"d633d895a0f3962d160ebab360d7e5ca3bbcef98","mergedAt":"2026-12-04T10:12:27Z","number":102793}
+      69  {"headRefOid":"27a75c396421fa130e3c5fb26d73afb2bb881414","mergedAt":"2026-12-04T10:12:28Z","number":102794}
+      70  {"headRefOid":"dd7044609532d14f6321226e065af3d91beb03f8","mergedAt":"2026-12-04T10:29:09Z","number":102743}
+      71  {"headRefOid":"d0636e2c78ccf9a962bcb38e24d716f16dc0693e","mergedAt":"2026-12-04T10:29:10Z","number":102744}
+      72  {"headRefOid":"83c7109a105572d75d76a0031fd9f6306f2977db","mergedAt":"2026-12-04T10:29:12Z","number":102745}
+      73  {"headRefOid":"4ff40154e4b86f603475d7bf77297aea54496f93","mergedAt":"2026-12-04T11:04:46Z","number":102777}
+      74  {"headRefOid":"a3182d64165afeecff64af7d7c92a9e477264e78","mergedAt":"2026-12-04T11:04:47Z","number":102776}
+      75  {"headRefOid":"25e7977cf461097b87d2cd72accb4336b39205f3","mergedAt":"2026-12-04T11:22:51Z","number":102831}
+      76  {"headRefOid":"ac4af798f11de9c52978ec571321509495d2a151","mergedAt":"2026-12-04T11:32:51Z","number":102470}
+      77  {"headRefOid":"885b4159a5d4cae90bc3dade4755c62ce9425774","mergedAt":"2026-12-04T11:36:52Z","number":102833}
+      78  {"headRefOid":"b1ff7f08ce895f6c360ad55b817baf5e1824ab3a","mergedAt":"2026-12-18T09:44:48Z","number":103559}
+      79  {"headRefOid":"aaae8bfea0c57874c5a457089ecf3dd0389531b4","mergedAt":"2026-12-18T08:37:03Z","number":103524}
+      80  {"headRefOid":"ed15485dafb25c8f0879ce1fc4d6b94b5d1542da","mergedAt":"2026-12-18T03:03:05Z","number":103526}
+      81  {"headRefOid":"e862fd5070bce949acea4550690d396b61b8e2d6","mergedAt":"2026-12-18T01:27:43Z","number":103538}
+      82  {"headRefOid":"f255ce83c3da62318ab0d853340b22402ab235f0","mergedAt":"2026-12-18T01:23:44Z","number":103532}
+      83  {"headRefOid":"a6654e1622991908922474592ca547567b16a46f","mergedAt":"2026-12-18T00:22:04Z","number":103537}
+      84  {"headRefOid":"2380f340bdbfe8c585f19198d8504eeb21ba4e48","mergedAt":"2026-12-03T13:25:38Z","number":102603}
+      85  {"headRefOid":"99e61e96a6be275293a7612cdccaece9de00f096","mergedAt":"2026-12-03T14:02:20Z","number":101799}
+      86  {"headRefOid":"f63c0d88450ad4c8d629b1282ca8acafff72cb26","mergedAt":"2026-12-03T15:05:45Z","number":102780}
+      87  {"headRefOid":"3834a9fc75ef5691829465190ab14b63ae62c7d7","mergedAt":"2026-12-03T15:18:36Z","number":100541}
+      88  {"headRefOid":"f99d7766c3efa4a28aa42aadb8a3820d051bc406","mergedAt":"2026-12-03T15:33:02Z","number":102785}
+      89  {"headRefOid":"e5e6841a02fbd7fd19d935a1ffd4adb555cc2124","mergedAt":"2026-12-03T15:48:05Z","number":102741}
+      90  {"headRefOid":"aa1ff27d5c5a3d6a9f588dbc6cd83e1f148ec1ca","mergedAt":"2026-12-03T15:49:05Z","number":102509}
+      91  {"headRefOid":"df821e5901dc95295ba5191cdb49cd69f1d4de77","mergedAt":"2026-12-03T16:03:25Z","number":101159}
+      92  {"headRefOid":"ed70ca1e1086130728275e91dd1e175987a9b62e","mergedAt":"2026-12-03T16:08:31Z","number":100362}
+      93  {"headRefOid":"386bf155853212bd6db851958987be57e20269da","mergedAt":"2026-12-03T16:51:10Z","number":102602}
+      94  {"headRefOid":"763ff5054d547a1e2b4f6932c593cc2ba324f3ae","mergedAt":"2026-12-03T18:17:19Z","number":101522}
+      95  {"headRefOid":"1254b9d73f21353a0733f74405c51d77af5c4df5","mergedAt":"2026-12-03T19:12:21Z","number":102762}
+      96  {"headRefOid":"b12cade50d5a43c329fcd8aa39dac41ef78a1515","mergedAt":"2026-12-03T21:36:03Z","number":102806}
+      97  {"headRefOid":"4a86b70c3e81174855eb3c46cc1f6d9f5efb30ca","mergedAt":"2026-12-03T23:16:23Z","number":102779}
+      98  {"headRefOid":"acc8d137107d415b61fd880a5f258dde9fd0f4e4","mergedAt":"2026-12-03T23:26:38Z","number":102812}
+      99  {"headRefOid":"06a181b5e3c98f0f96c97a485207f189c9b06145","mergedAt":"2026-12-03T23:34:24Z","number":101366}
+read  ["gh","api","--paginate","repos/vercel/next.js/commits/72e57f31f01440e4ef0452dba08c11239ce1fa19/check-suites?per_page=100","--jq","{total: .total_count, seen: (.check_suites | length)}, (.check_suites[] | {app: (.app.slug // \"unknown app\"), runs: .latest_check_runs_count})"]
+      {"seen":27,"total":27}
+      {"app":"azure-pipelines","runs":0}
+      {"app":"sentry","runs":0}
+      {"app":"vercel","runs":4}
+      {"app":"graphite-app","runs":0}
+      {"app":"claude","runs":0}
+      {"app":"wiz-af7ed32ef9","runs":0}
+      {"app":"serval","runs":0}
+      {"app":"vercel-terraform-bot","runs":0}
+      {"app":"socket-security","runs":1}
+      {"app":"wiz-e4ec821ab9","runs":0}
+      {"app":"vercel-gh-bot-1","runs":0}
+      {"app":"datadog-official","runs":0}
+      {"app":"vercel-gh-bot-2","runs":0}
+      {"app":"vercel-gh-bot-3","runs":0}
+      {"app":"vercel-internal-security-reviewer","runs":0}
+      {"app":"roboeve","runs":0}
+      {"app":"vercel-gh-bot-5","runs":0}
+      {"app":"vercel-gh-bot-4","runs":0}
+      {"app":"vercel-kit","runs":0}
+      {"app":"napkin-diagrams","runs":0}
+      {"app":"vercel-v","runs":0}
+      {"app":"cli-rsi-agent","runs":0}
+      {"app":"vercel-gh-admin","runs":0}
+      {"app":"github-actions","runs":2}
+      {"app":"github-actions","runs":13}
+      {"app":"github-actions","runs":60}
+      {"app":"github-actions","runs":1}
+say   Candidates for idleCheckSuiteApps (unlisted apps with a check suite holding no check run, on head 72e57f31f01440e4ef0452dba08c11239ce1fa19 of merged pull request #103450): ["azure-pipelines","sentry","graphite-app","claude","wiz-af7ed32ef9","serval","vercel-terraform-bot","wiz-e4ec821ab9","vercel-gh-bot-1","datadog-official","vercel-gh-bot-2","vercel-gh-bot-3","vercel-internal-security-revie ...
+say   A candidate is advice from one commit, not proof: list an app in idleCheckSuiteApps only if it runs nothing in this repository. The config was not changed.
+exit code: 0
+
+## C. This repository with the network unreachable (proxy set to a closed local port): the read of merged pull requests fails
+$ HTTPS_PROXY=http://127.0.0.1:1 bun 00261-2026-12-20-live-reporter-probe-v2.ts 100
+read  ["gh","api","repos/simiancraft/simiancraft-skills/branches/main/protection/required_status_checks","--jq","[.contexts[]?, .checks[]?.context] | unique"]
+      (exit 1) Get "https://api.github.com/repos/simiancraft/simiancraft-skills/branches/main/protection/required_status_checks": proxyconnect tcp: dial tcp 127.0.0.1:1: connect: connection refused
+say   Preflight: simiancraft/simiancraft-skills base main, checks: 'required'
+say   Required landing check names (requiredChecks + base protection): ["Lint, Typecheck, Test"]
+read  ["gh","pr","list","-R","simiancraft/simiancraft-skills","--state","merged","--search","sort:updated-desc","--limit","100","--json","number,headRefOid,mergedAt"]
+      (exit 1) Post "https://api.github.com/graphql": proxyconnect tcp: dial tcp 127.0.0.1:1: connect: connection refused
+say   Candidates for idleCheckSuiteApps: unavailable; the merged pull requests of simiancraft/simiancraft-skills cannot be read. Nothing was scanned, so this is not a finding of no candidates.
+exit code: 0
+
+## D. torvalds/linux, which has no merged pull request: the read succeeds with an empty list
+$ bun 00261-2026-12-20-live-reporter-probe-v2.ts 100 torvalds/linux
+read  ["gh","api","repos/torvalds/linux/branches/main/protection/required_status_checks","--jq","[.contexts[]?, .checks[]?.context] | unique"]
+      (exit 1) gh: Not Found (HTTP 404)
+say   Preflight: torvalds/linux base main, checks: 'required'
+say   Required landing check names (requiredChecks + base protection): ["Lint, Typecheck, Test"]
+read  ["gh","pr","list","-R","torvalds/linux","--state","merged","--search","sort:updated-desc","--limit","100","--json","number,headRefOid,mergedAt"]
+      []
+say   Candidates for idleCheckSuiteApps: unavailable; torvalds/linux has no merged pull request to inspect. Nothing was scanned, so this is not a finding of no candidates.
+exit code: 0
+
+## E. A repository name that does not resolve: the read succeeds with an empty list, and the report says the repository has no merged pull request
+$ bun 00261-2026-12-20-live-reporter-probe-v2.ts 100 simiancraft/simiancraft-skills-no-such-repository
+read  ["gh","api","repos/simiancraft/simiancraft-skills-no-such-repository/branches/main/protection/required_status_checks","--jq","[.contexts[]?, .checks[]?.context] | unique"]
+      (exit 1) gh: Not Found (HTTP 404)
+say   Preflight: simiancraft/simiancraft-skills-no-such-repository base main, checks: 'required'
+say   Required landing check names (requiredChecks + base protection): ["Lint, Typecheck, Test"]
+read  ["gh","pr","list","-R","simiancraft/simiancraft-skills-no-such-repository","--state","merged","--search","sort:updated-desc","--limit","100","--json","number,headRefOid,mergedAt"]
+      []
+say   Candidates for idleCheckSuiteApps: unavailable; simiancraft/simiancraft-skills-no-such-repository has no merged pull request to inspect. Nothing was scanned, so this is not a finding of no candidates.
+exit code: 0
+
+## F. facebook/react, which has merged pull requests that the search behind this read does not return: same report as E
+$ bun 00261-2026-12-20-live-reporter-probe-v2.ts 100 facebook/react
+read  ["gh","api","repos/facebook/react/branches/main/protection/required_status_checks","--jq","[.contexts[]?, .checks[]?.context] | unique"]
+      (exit 1) gh: Not Found (HTTP 404)
+say   Preflight: facebook/react base main, checks: 'required'
+say   Required landing check names (requiredChecks + base protection): ["Lint, Typecheck, Test"]
+read  ["gh","pr","list","-R","facebook/react","--state","merged","--search","sort:updated-desc","--limit","100","--json","number,headRefOid,mergedAt"]
+      []
+say   Candidates for idleCheckSuiteApps: unavailable; facebook/react has no merged pull request to inspect. Nothing was scanned, so this is not a finding of no candidates.
+exit code: 0
+
+# The same list without the search order (the read as it was before the last commit) returns a row:
+$ gh pr list -R facebook/react --state merged --limit 1 --json number,headRefOid,mergedAt
+[{"headRefOid":"6ad30086d30732adb147bb86aece0270e6bf6f08","mergedAt":"2026-12-15T14:30:55Z","number":38769}]
+exit code: 0
+# Asked directly, the search API refuses the repository for the credential used here:
+$ gh api -X GET search/issues -f q='repo:facebook/react is:pr is:merged' -f per_page=1
+{"message":"Validation Failed","errors":[{"message":"The listed users and repositories cannot be searched either because the resources do not exist or you do not have permission to view them.","resource":"Search","field":"q","code":"invalid"}],"documentation_url":"https://docs.github.com/v3/search/","status":"422"}gh: Validation Failed (HTTP 422)
+
+exit code: 1
+# ended 13:58:10 UTC

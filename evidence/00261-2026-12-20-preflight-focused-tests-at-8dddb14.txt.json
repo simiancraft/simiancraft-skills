@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/preflight.ts",
+    "skills/burn-down-github-issues/lib/preflight.test.ts"
+  ],
+  "capture_commit": "8dddb142eae6512752b2b3586d4fad19cb07a972",
+  "capture_method": "bun test skills/burn-down-github-issues/lib/preflight.test.ts",
+  "content_hash": "sha256:a0dce1fe0becd8f73fb644a9b57d2578102920a474d610562ba7e3aa718647f1"
+}

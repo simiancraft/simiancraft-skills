@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "api",
+    "live",
+    "pagination",
+    "unavailable"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/preflight.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "8dddb142eae6512752b2b3586d4fad19cb07a972",
+  "capture_method": "bun 00261-2026-12-20-live-reporter-probe-v2.ts [page-size] [owner/repo] from a checkout of the head; six cases, each command printed in the file; case C sets HTTPS_PROXY to a closed local port",
+  "content_hash": "sha256:5be01a43a1eaed87471690cc13a5c751b3803add57d81e53da5cf71ea4560109"
+}

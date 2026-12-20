@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "before-and-after"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/preflight.ts",
+    "skills/burn-down-github-issues/lib/preflight.test.ts"
+  ],
+  "capture_commit": "8dddb142eae6512752b2b3586d4fad19cb07a972",
+  "capture_method": "git show <commit>:skills/burn-down-github-issues/lib/preflight.ts > skills/burn-down-github-issues/lib/preflight.ts for 9e4cb344984dc127a511aad056b114c5aa39cb5c and then c8d05a7a2877aec87a506e9857597eb1c2161996, each followed by bun test skills/burn-down-github-issues/lib/preflight.test.ts and git checkout -- skills/burn-down-github-issues/lib/preflight.ts",
+  "content_hash": "sha256:fe166dc39dbeb9730255e0267545d6bbce4e7c9a4b64177d8c37f5bb944bf221"
+}
