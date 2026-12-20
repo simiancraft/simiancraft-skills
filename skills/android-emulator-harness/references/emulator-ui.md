@@ -1,12 +1,12 @@
 ---
 title: Emulator UI lexicon
-summary: the emulator's host window (toolbar and Extended controls) versus the Android display, what -no-window removes, and the adb or console command that replaces each control, or the explicit limit where none does
+summary: the emulator's host window (toolbar and Extended controls) versus the Android display, what -no-window removes, and, for each toolbar button and Extended controls panel it lists, the adb or console command that stands in, or the explicit limit where none does; the Wear OS buttons are not traced
 status: complete
 sources:
   - "emulator -help, -help-no-window, -help-qt-hide-window, and -help-save-path (ship with the installed emulator)"
-  - "Emulator console help, read through adb: adb emu help, help-verbose, and help <command> for avd, rotate, screenrecord, power, gsm, sms, geo, sensor, finger, network, multidisplay, fold, and event"
+  - "Emulator console help, read through adb: adb emu help, help-verbose, and help <command> for avd, rotate, screenrecord, power, gsm, sms, geo, sensor, finger, network, multidisplay, fold, event, virtualscene-image, proxy, and resize-display"
   - "adb help (emu COMMAND, exec-out, bugreport) and the usage text adb shell input prints on a booted emulator"
-  - "Replies and readbacks on emulator 37.3.10 booted with -no-window (API 34 google_apis x86_64 image): avd windowtype, rotate, screenrecord, power, sensor, gsm, sms, finger, fold, and avd snapshot list, read back with dumpsys power, battery, window, telephony.registry, and notification"
+  - "Replies and readbacks on emulator 37.3.10 booted with -no-window (API 34 google_apis x86_64 image): avd windowtype, rotate, screenrecord, power, sensor, gsm, sms, finger, fold, network, virtualscene-image, proxy, resize-display, and avd snapshot list, read back with dumpsys power, battery, window, telephony.registry, and notification, and with a listener on the host for the proxy"
   - https://developer.android.com/studio/run/emulator (the toolbar table, the mouse gestures table, the panel in a separate window)
   - https://developer.android.com/studio/run/emulator-extended-controls (the Extended controls table; opened with More)
   - https://developer.android.com/studio/run/emulator-launch-separate-window (embedded in Android Studio by default)
@@ -24,8 +24,9 @@ Reference for **android-emulator-harness**. Every command uses `$ADB` and `$EMU`
 block in `prerequisites.md`; add `-s emulator-<port>` when more than one device is
 attached (`lifecycle.md`). The emulator is a host program around a virtual device. The
 harness boots it with `-no-window`, so none of its host UI exists in a run; this file
-names that UI, so a control you read about in the Android documentation can be traced
-to the command that replaces it, or to a plain statement that nothing does.
+names that UI and, for each toolbar button and Extended controls panel in its two
+tables, gives the command that stands in, or says plainly that nothing does. It does
+not trace the Wear OS toolbar buttons, or every control inside a panel.
 
 ## Host window versus Android display
 
@@ -99,8 +100,25 @@ Confirm a key press by its effect, not by the exit status:
 
 ```bash
 $ADB shell input keyevent KEYCODE_POWER
-$ADB shell dumpsys power | grep -m1 mWakefulness=    # Awake -> Asleep, and back on the next press
+$ADB shell dumpsys power | grep -m1 mWakefulness=    # Dozing at once, Asleep within a second
+$ADB shell input keyevent KEYCODE_POWER
+$ADB shell dumpsys power | grep -m1 mWakefulness=    # Awake
 ```
+
+The screen does not go straight to `Asleep`. On emulator 37.3.10 every read taken
+directly after the first press printed `mWakefulness=Dozing`, and `Asleep` followed
+within a second; the second press read `Awake` at once. A check that runs straight after
+the key event must accept either value as "screen off" (anything but `Awake`), or wait
+for the transition before it requires `Asleep`:
+
+```bash
+for i in $(seq 1 25); do
+  $ADB shell dumpsys power | grep -q mWakefulness=Asleep && break; sleep 0.2
+done
+```
+
+The loop gives up silently after five seconds, so read the value once more before
+going on.
 
 **Rotation.** `$ADB emu rotate` turns the device 90 degrees clockwise per call (the
 console help says so, and the accelerometer reading from `$ADB emu sensor get acceleration`
@@ -130,9 +148,9 @@ Screenshot save location setting; `-save-path` at launch overrides it.
 | Panel | Without the window |
 |---|---|
 | Displays | `$ADB emu multidisplay add <index> <width> <height> <dpi> <flag>`, `multidisplay del <index>` |
-| Cellular | `$ADB emu network speed`, `network delay`, `gsm signal`, `gsm data`, and `gsm voice`; `network status` reads it back |
-| Battery | `$ADB emu power capacity <0-100>`, `power ac on\|off`, `power status`, and `power health` |
-| Camera | `$ADB emu virtualscene-image` for the virtual scene; a camera feed is **android-emulator-mask-testing** |
+| Cellular | `$ADB emu network speed <speed>`, `network delay <latency>`, `gsm signal <rssi> [<ber>]`, `gsm data <state>`, and `gsm voice <state>`; `network status` reads back the speed and latency, and `gsm status` the voice and data registration |
+| Battery | `$ADB emu power capacity <0-100>`, `power ac on\|off`, `power status <status>`, and `power health <health>`; `power display` prints the console's view of the battery and charger |
+| Camera | `$ADB emu virtualscene-image <wall\|table> [<image-path>]` for the virtual scene; a camera feed is **android-emulator-mask-testing** |
 | Location | `$ADB emu geo fix <longitude> <latitude>` for a single point |
 | Phone | `$ADB emu gsm call <number>`, `gsm cancel <number>`, and `sms send <number> <text>` |
 | Directional Pad | `$ADB shell input keyevent KEYCODE_DPAD_UP` (and `_DOWN`, `_LEFT`, `_RIGHT`, `_CENTER`) |
@@ -143,7 +161,7 @@ Screenshot save location setting; `-save-path` at launch overrides it.
 | Record and Playback | `$ADB emu screenrecord start <file>.webm`, then `screenrecord stop`; or `$ADB shell screenrecord` on the device |
 | Snapshots | `$ADB emu avd snapshot list`, `save <name>`, `load <name>`, and `delete <name>` |
 | Google Play | none; the panel only displays a version |
-| Settings | the window theme, shortcut routing, and window frame have nothing to replace; a proxy is `-http-proxy` at launch |
+| Settings | the window theme, shortcut routing, and window frame have nothing to replace; a proxy is `-http-proxy <proxy>` at launch, or `$ADB emu proxy set <host>:<port>` on a running emulator (note below) |
 | Help | none for the shortcut list; About's values are `$ADB devices` and `"$EMU" -version` |
 
 Confirm a console change from inside Android, since `OK` only means the console
@@ -154,12 +172,46 @@ $ADB emu power capacity 42 && $ADB emu power ac off
 $ADB shell dumpsys battery | grep -E "level|AC powered"   # level: 42, AC powered: false
 ```
 
-What was exercised headless for this file: `power` (read back as above), `gsm call`
+A command sent without its value is refused: `$ADB emu network speed` answers
+`KO: missing <speed> argument, see 'help network speed'`. The values the placeholders
+take, from `$ADB emu help <command>` on emulator 37.3.10:
+
+| Command | Values | Example that replied `OK` |
+|---|---|---|
+| `network speed <speed>` | `gsm`, `hscsd`, `gprs`, `umts`, `edge`, `hsdpa`, `lte`, `evdo`, `5g`, `full`, a number of kilobits per second, or `<up>:<down>` | `$ADB emu network speed edge` |
+| `network delay <latency>` | `gprs`, `edge`, `umts`, `none`, a number of milliseconds, or `<min>:<max>` | `$ADB emu network delay edge` |
+| `gsm signal <rssi> [<ber>]` | rssi 0 to 31, ber 0 to 7; 99 is unknown for either | `$ADB emu gsm signal 10` |
+| `gsm data <state>`, `gsm voice <state>` | `unregistered`, `home`, `roaming`, `searching`, `denied`, `off`, `on` | `$ADB emu gsm data roaming` |
+| `power status <status>` | `unknown`, `charging`, `discharging`, `not-charging`, `full` | `$ADB emu power status discharging` |
+| `power health <health>` | `unknown`, `good`, `overheat`, `dead`, `overvoltage`, `failure` | `$ADB emu power health overheat` |
+| `virtualscene-image <wall\|table> [<image-path>]` | the surface to change; with no path it restores the default image | `$ADB emu virtualscene-image wall` |
+
+The installed help for `network delay` prints an empty value list; its names are the
+ones the Android documentation gives, and each was accepted. Read a named profile back
+instead of trusting the name: `network delay gprs` read back as 35 to 200 ms, the range
+the documentation gives for `umts`, not its 150 to 550.
+
+```bash
+$ADB emu network speed edge && $ADB emu network delay edge
+$ADB emu network status    # download speed: 473600 bits/s, latency 80 ms to 400 ms
+$ADB emu gsm data roaming && $ADB emu gsm voice roaming
+$ADB emu gsm status        # gsm voice state: roaming, gsm data state: roaming
+```
+
+`network status` reports only speed and latency; the registration that `gsm data` and
+`gsm voice` change shows in `gsm status`. Undo with `network speed full`,
+`network delay none`, `gsm data home`, and `gsm voice home`.
+
+What was exercised headless for this file: `power` (read back as above; `power status
+discharging` and `power health overheat` read back as `status: 3` and `health: 3` in
+`dumpsys battery`), `network speed` and `network delay` (read back with
+`network status`), `gsm data` and `gsm voice` (read back with `gsm status`), `gsm call`
 (`mCallState=1` in `dumpsys telephony.registry`), `sms send` (the text in
-`dumpsys notification --noredact`), `sensor status` and `sensor get`, `finger`, `network status`,
-`avd snapshot list`, and both recorders. The other rows come from the console help and
-the Android documentation and were not run here; check `$ADB emu help <command>` on your
-emulator before relying on one.
+`dumpsys notification --noredact`), `sensor status` and `sensor get`, `finger`,
+`avd snapshot list`, `proxy set` and `proxy clear`, and both recorders. `gsm signal` and
+`virtualscene-image` were sent and replied `OK`; no effect inside Android was read back.
+The other rows come from the console help and the Android documentation and were not
+run here; check `$ADB emu help <command>` on your emulator before relying on one.
 
 Notes on the rows that surprise:
 
@@ -174,6 +226,15 @@ Notes on the rows that surprise:
   minutes at most, and records no audio.
 - **Snapshots.** The harness boots with `-no-snapshot`, which neither loads nor saves
   one on its own.
+- **Proxy.** The Android documentation warns that "Proxy set operations fail in headless
+  execution environments". On emulator 37.3.10 under `-no-window` the command took
+  effect: a listener on the host's loopback saw 0 connections before
+  `$ADB emu proxy set 127.0.0.1:<port>`, 22 after it (the device's `GET` and `CONNECT`
+  requests), and 0 after `$ADB emu proxy clear`; a second run saw 0, 46, and 0. The
+  installed tool outranks the documentation, but this is one emulator version on one
+  host, and `OK` only means the console accepted the command, so confirm at the proxy
+  that traffic arrives. `-http-proxy <proxy>` at launch is the documented path, and the
+  fallback wherever the console command does nothing.
 
 ## Explicit limits when headless
 
@@ -189,11 +250,15 @@ Nothing replaces these under `-no-window`:
   are `fix`, `nmea`, and `gnss`; a route is successive fixes that you send yourself.
 - **Host keyboard shortcuts**, including Control+M. Send the key event instead.
 - **Drag-and-drop install.** Use `adb install` (`apk.md`).
-- **`resize-display` and `proxy set`.** Both are console commands, and the Android
-  documentation marks each as unsupported or failing in a headless run. Set the proxy
-  with `-http-proxy` at launch, and the display size in the AVD.
-- **The Google Play, Settings, and Help panels**, apart from the launch flags named in
-  the table.
+- **`resize-display`.** A console command that the Android documentation marks
+  unsupported in a headless run; on emulator 37.3.10 `$ADB emu resize-display 2`
+  answered `KO: Failed to resize display` and `wm size` did not change. Set the display
+  size in the AVD.
+- **The Google Play, Settings, and Help panels**, apart from the commands and launch
+  flags named in the table.
+
+`proxy set` is not in this list. The documentation says it fails headless, but it worked
+on emulator 37.3.10; see the Proxy note under "Extended controls".
 
 ## See also
 

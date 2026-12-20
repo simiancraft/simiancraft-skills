@@ -49,8 +49,9 @@ block has run in the current shell.
 
 **The emulator's own chrome** (`references/emulator-ui.md`): the toolbar and the Extended
 controls window belong to the host window, not to the Android display, and `-no-window`
-removes them. That file maps each control to the `adb` or console command that replaces
-it, and names the ones nothing replaces.
+removes them. For each toolbar button and Extended controls panel it lists, that file
+gives the `adb` or console command that stands in, or says that nothing does. It does not
+trace the Wear OS toolbar buttons, or every control inside a panel.
 
 ## 3. Acquire + launch the app
 
