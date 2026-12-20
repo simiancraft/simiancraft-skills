@@ -1,0 +1,60 @@
+eas-cli 28.5.0, node v22.22.1; 2026-12-20T18:01:00Z
+
+### 1. which emulator build:run would use (read only)
+$ "$ADB" devices | sed 1d | cut -f1,2 | tr "\t" " "
+emulator-5570 device
+emulator-5572 device
+emulator-5574 device
+
+[exit 0]
+$ node "$HERE/00271-2026-12-20-eas-run-probe.js" "$T/node_modules/eas-cli/build"
+getRunningEmulatorsAsync():       [{"pid":"emulator-5570","name":"p227_api34"},{"pid":"emulator-5572","name":"p227_api36"},{"pid":"emulator-5574","name":"p227_api30"}]
+getFirstRunningEmulatorAsync():   {"pid":"emulator-5570","name":"p227_api34"}
+[exit 0]
+
+### 2. eas-cli's install and start calls on emulator-5570, then the state they leave
+$ "$ADB" -s "$SERIAL" shell pm path com.example.apkwalk
+[exit 1]
+$ node "$HERE/00271-2026-12-20-eas-run-probe.js" "$T/node_modules/eas-cli/build" "$SERIAL" "$APK"
+getRunningEmulatorsAsync():       [{"pid":"emulator-5570","name":"p227_api34"},{"pid":"emulator-5572","name":"p227_api36"},{"pid":"emulator-5574","name":"p227_api30"}]
+getFirstRunningEmulatorAsync():   {"pid":"emulator-5570","name":"p227_api34"}
+installAppAsync({"pid":"emulator-5570","name":"p227_api34"}, <apk>)
+
+Installing your app...
+✔ Successfully installed your app!
+getAptParametersAsync(<apk>):     {"packageName":"com.example.apkwalk","activityName":"com.example.apkwalk.MainActivity"}
+
+Starting your app...
+✔ Successfully started your app!
+[exit 0]
+$ "$ADB" -s "$SERIAL" shell pm path com.example.apkwalk
+package:/data/app/~~Np63onYxeL3htppZQv4zTw==/com.example.apkwalk-tzX6IpiPiJFtkZhc7Uh2ig==/base.apk
+[exit 0]
+$ "$ADB" -s "$SERIAL" shell dumpsys package com.example.apkwalk | grep "granted="
+      android.permission.INTERNET: granted=true
+        android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.CAMERA: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.RECORD_AUDIO: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+[exit 0]
+$ "$ADB" -s "$SERIAL" shell dumpsys activity activities | grep ResumedActivity
+    topResumedActivity=ActivityRecord{91bb281 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t27}
+  ResumedActivity: ActivityRecord{91bb281 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t27}
+[exit 0]
+
+### 3. the route apk.md gives for a build that eas build:run installed: pm grant, then launch again
+$ "$ADB" -s "$SERIAL" shell am force-stop com.example.apkwalk
+[exit 0]
+$ "$ADB" -s "$SERIAL" shell pm grant com.example.apkwalk android.permission.CAMERA
+[exit 0]
+$ "$ADB" -s "$SERIAL" shell monkey -p com.example.apkwalk -c android.intent.category.LAUNCHER 1 2>&1 | tail -2 | head -1
+Events injected: 1
+[exit 0]
+$ "$ADB" -s "$SERIAL" shell dumpsys activity activities | grep ResumedActivity
+    topResumedActivity=ActivityRecord{1a988b1 u0 com.example.apkwalk/.MainActivity t28}
+  ResumedActivity: ActivityRecord{1a988b1 u0 com.example.apkwalk/.MainActivity t28}
+[exit 0]
+$ "$ADB" -s "$SERIAL" uninstall com.example.apkwalk
+Success
+[exit 0]
+
+### end

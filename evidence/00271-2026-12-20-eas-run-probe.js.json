@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "cli",
+    "emulator"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/apk.md"
+  ],
+  "capture_commit": "ef3df7bd46dfbd5abab26b7dc05727ba085fccc1",
+  "capture_method": "node script called by 00271-2026-12-20-eas-run-probe.sh; calls eas-cli run/android functions (emulator selection, install, start)",
+  "content_hash": "sha256:d3be7db58d887ee69f94794e0f65b96650aeabc8fccea70df268300688499b44"
+}

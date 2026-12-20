@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "cli",
+    "emulator"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/apk.md"
+  ],
+  "capture_commit": "ef3df7bd46dfbd5abab26b7dc05727ba085fccc1",
+  "capture_method": "the script that wrote 00271-2026-12-20-eas-run-probe.txt; installs eas-cli 28.5.0 and runs 00271-2026-12-20-eas-run-probe.js against one emulator",
+  "content_hash": "sha256:c903104dec148e2ddeec1309d021d33e0f8da0cbdecbe4b27ab8b657b491e00e"
+}

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "cli",
+    "emulator"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/apk.md"
+  ],
+  "capture_commit": "ef3df7bd46dfbd5abab26b7dc05727ba085fccc1",
+  "capture_method": "the script that wrote 00271-2026-12-20-gradle-path.txt; runs the fenced bash blocks of the files at a commit on the sample project and one emulator",
+  "content_hash": "sha256:3557edb0f7348a7f31e8c31e031aaa9a9c6c596177b85ddc6b227feb25303fa2"
+}

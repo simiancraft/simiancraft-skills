@@ -1,0 +1,279 @@
+commit under proof: ef3df7bd46dfbd5abab26b7dc05727ba085fccc1; 2026-12-20T17:59:53Z
+
+
+######## G1  'Run Gradle from the Android project root, the directory that holds the gradlew wrapper'; assembleDebug; the output directory; the debug key
+  apk.md:40:Run Gradle from the Android project root, the directory that holds the `gradlew` wrapper.
+  apk.md:49:- `assembleDebug` writes `<module>-debug.apk` under `<module>/build/outputs/apk/`. It is
+  apk.md:50:  already signed with the debug key, so it installs as is.
+GET https://developer.android.com/build/building-cmdline -> HTTP 200 (try 1, 2026-12-20T17:59:54Z)
+    > To build a debug APK, open a command line and navigate to the root of your
+    > project directory. To initiate a debug build, invoke the
+    > assembleDebug task:
+    > gradlew assembleDebug
+    > This creates an APK named module_name-debug.apk in
+    > project_name/module_name/build/outputs/apk/.
+    > The file is already signed with the debug key and aligned with
+    > zipalign, so you can
+    > immediately install it on a device.
+
+
+######## G2  'A release build must be signed with your own key before a device accepts it'
+  apk.md:52:  a flavor variant). A release build must be signed with your own key before a device
+  apk.md:54:  configures release signing.
+    > release build. The resulting output from each build must be signed with a
+    > certificate before you can deploy your app to a device. The debug build is
+    > automatically signed with a debug key provided by the SDK tools (it's insecure
+    > and you cannot publish with it to the Google Play Store), and the release build
+    > must be signed with your own private key.
+
+
+######## G3  './gradlew installDebug builds and installs on the running emulator in one step'; 'Debug in the task name is the build variant'
+  apk.md:51:- `Debug` in the task name is the build variant; swap it for another (`assembleRelease`, or
+  apk.md:55:- `./gradlew installDebug` builds and installs on the running emulator in one step. Use
+    > Or to build the APK and immediately install it on a running emulator or
+    > connected device, instead invoke installDebug:
+    > gradlew installDebug
+    > The "Debug" part in the task names is just a
+    > camel-case version of the
+    > build variant
+
+
+######## G4  'In an Expo or React Native project that is the android/ directory, not the repository root'
+  apk.md:41:In an Expo or React Native project that is the `android/` directory, not the repository
+GET https://docs.expo.dev/build-reference/android-builds/ -> HTTP 200 (try 1, 2026-12-20T17:59:54Z)
+    > Run ./gradlew COMMAND in the android directory inside your project.
+GET https://reactnative.dev/docs/signed-apk-android -> HTTP 200 (try 1, 2026-12-20T17:59:54Z)
+    > The last configuration step that needs to be done is to setup release builds to be signed using upload key. Edit the file android/app/build.gradle in your project folder, and add the signing config,
+    > The generated AAB can be found under android/app/build/outputs/bundle/release/app-release.aab, and is ready to be uploaded to Google Play.
+
+
+######## E1  'EAS builds an AAB for Android by default, and an AAB cannot be installed directly'; the four profile settings that produce an APK; eas build:run in the documentation
+  apk.md:15:  - https://docs.expo.dev/build-reference/apk/ (EAS builds an AAB by default; the profile settings that produce an APK; eas build:run)
+  apk.md:63:- **The build must be an APK.** EAS builds an AAB for Android by default, and an AAB
+  apk.md:65:  `developmentClient: true`, `distribution: "internal"`, `android.buildType: "apk"`, or an
+  apk.md:66:  `android.gradleCommand` that assembles an APK.
+GET https://docs.expo.dev/build-reference/apk/ -> HTTP 200 (try 1, 2026-12-20T17:59:55Z)
+    > The default file format used when building Android apps with Expo Build is an Android App Bundle (AAB/.aab). This format is optimized for distribution to the Google Play Store. However, AABs can't be installed directly on your device. To install a build directly to your Android device or emulator, you need to build an Android Pa
+    > developmentClient to true (default)
+    > distribution to internal
+    > android.buildType to apk
+    > android.gradleCommand to :app:assembleRelease, :app:assembleDebug, :app:assembleDebugOptimized (available for SDK 54 and later), or any other Gradle command that produces an .apk
+    > In case you have multiple builds, you can also run the eas build:run command at any time to download a specific build and automatically install it on the Android Emulator:
+    > Pass the --latest flag to the eas build:run command to download and install the latest build on the Android Emulator:
+
+
+######## E2  the eas-cli command surface the text names (eas-cli 28.5.0, command help)
+$ bunx eas-cli@28.5.0 --version
+    eas-cli/28.5.0 linux-x64 node-v22.22.1
+  apk.md:67:- **Find the build.** `eas build:list -p android --status finished --json --non-interactive`
+  apk.md:68:  prints the project's builds; `--git-commit-hash <sha>` and `--build-profile <name>`
+  apk.md:71:- **Download only.** `eas build:download --build-id <id>` fetches the application archive
+  apk.md:74:- **Download, install, and launch.** `eas build:run -p android --latest` (or `--id <id>`)
+  apk.md:96:  (`eas build:view <id> --json`, or the `build:list` entry) and compare its git commit
+-- eas build:list --help
+      -e, --build-profile=<value>      Filter only builds created with the specified
+      -p, --platform=<option>          <options: android|ios|all>
+          --git-commit-hash=<value>    Filter only builds created with the specified
+          --json                       Enable JSON output, non-JSON messages will be
+          --non-interactive            Run the command in non-interactive mode.
+          --status=<option>            Filter only builds with the specified status
+-- eas build:view --help
+    USAGE
+      $ eas build:view [BUILD_ID] [--json]
+      --json  Enable JSON output, non-JSON messages will be printed to stderr.
+-- eas build:download --help
+      -p, --platform=<option>    <options: ios|android>
+          --all-artifacts        Download all available build artifacts (build
+          --build-id=<value>     ID of the build to download. Mutually exclusive
+          --json                 Enable JSON output, non-JSON messages will be
+-- eas build:run --help
+    run simulator/emulator builds from eas-cli
+      -p, --platform=<option>     <options: android|ios>
+          --id=<value>            ID of the simulator/emulator build to run
+          --latest                Run the latest simulator/emulator build for
+          --path=<value>          Path to the simulator/emulator build archive or
+          --simulator=<value>     iOS simulator name or UDID to install and run the
+          --url=<value>           Simulator/Emulator build archive url
+      run simulator/emulator builds from eas-cli
+
+
+######## E3  the eas-cli package source: what build:download prints, and what build:run does to an emulator
+$ npm pack eas-cli@28.5.0; sha256sum eas-cli-28.5.0.tgz
+    961d49785e872f6a3328cfd9ee315ec9902209103f98a555fbb180711873154a  eas-cli-28.5.0.tgz
+$ npm view eas-cli@28.5.0 dist.shasum   (the registry's own SHA-1 for that tarball, against the file's)
+    1fcb1273a2cff4d30e92e1394ee5941ffe34f346  registry
+    1fcb1273a2cff4d30e92e1394ee5941ffe34f346  file
+-- 'prints Build downloaded to <path>; with --json it prints the path as {"path": "..."}'
+  apk.md:72:  and prints `Build downloaded to <path>`; with `--json` it prints the path as
+    commands/build/download.js:95:         }
+    commands/build/download.js:96:         if (jsonFlag) {
+    commands/build/download.js:97:             const jsonResults = {
+    commands/build/download.js:98:                 ...(buildArtifactPath != null && { path: buildArtifactPath }),
+    commands/build/download.js:99:                 ...extraArtifactPaths,
+    commands/build/download.js:100:             };
+    commands/build/download.js:101:             (0, json_1.printJsonOnlyOutput)(jsonResults);
+    commands/build/download.js:102:         }
+    commands/build/download.js:103:         else {
+    commands/build/download.js:104:             if (buildArtifactPath != null) {
+    commands/build/download.js:105:                 log_1.default.log(`Build downloaded to ${chalk_1.default.bold(buildArtifactPath)}`);
+    commands/build/download.js:106:             }
+-- 'it installs with adb install -r -d, so runtime permissions are not granted' and 'starts its launcher activity'
+  apk.md:75:  downloads the build, installs it on the running emulator, and starts its launcher
+  apk.md:77:  `adb install -r -d`, so runtime permissions are **not** granted; it uses the first
+    run/android/emulator.js:95: async function installAppAsync(emulator, apkFilePath) {
+    run/android/emulator.js:96:     log_1.default.newLine();
+    run/android/emulator.js:97:     log_1.default.log('Installing your app...');
+    run/android/emulator.js:98:     (0, assert_1.default)(emulator.pid);
+    run/android/emulator.js:99:     await (0, adb_1.adbAsync)('-s', emulator.pid, 'install', '-r', '-d', apkFilePath);
+    run/android/emulator.js:100:     log_1.default.succeed('Successfully installed your app!');
+    run/android/emulator.js:101: }
+    run/android/emulator.js:102: async function startAppAsync(emulator, packageName, activityName) {
+    run/android/emulator.js:103:     log_1.default.newLine();
+    run/android/emulator.js:104:     log_1.default.log('Starting your app...');
+    run/android/emulator.js:105:     (0, assert_1.default)(emulator.pid);
+    run/android/emulator.js:106:     await (0, adb_1.adbAsync)('-s', emulator.pid, 'shell', 'am', 'start', '-a', 'android.intent.action.MAIN', '-f', '0x20000000', // FLAG_ACTIVITY_SINGLE_TOP -- If set, the activity will not be launch
+    run/android/emulator.js:107:     '-n', `${packageName}/${activityName}`);
+    run/android/emulator.js:108:     log_1.default.succeed('Successfully started your app!');
+    run/android/emulator.js:109: }
+   (the activity it starts is the launchable-activity line of aapt dump badging:)
+    run/android/aapt.js:42:     const activityNameMatch = stdout.match(/launchable-activity: name='([^']+)'/);
+-- 'it uses the first running emulator adb reports, with no flag to choose another'
+  apk.md:77:  `adb install -r -d`, so runtime permissions are **not** granted; it uses the first
+  apk.md:78:  running emulator adb reports, with no flag to choose another (`--simulator` is iOS
+    run/android/adb.js:59: async function getRunningEmulatorsAsync() {
+    run/android/adb.js:60:     const { stdout } = await adbAsync('devices', '-l');
+    run/android/adb.js:61:     const splitItems = stdout.trim().split(os_1.default.EOL);
+    run/android/adb.js:83: async function getFirstRunningEmulatorAsync() {
+    run/android/adb.js:84:     const emulators = await getRunningEmulatorsAsync();
+    run/android/adb.js:85:     return emulators[0] ?? null;
+    run/android/adb.js:86: }
+-- '(--simulator is iOS only)'
+    commands/build/run.js:77:         if (simulator && selectedPlatform !== generated_1.AppPlatform.Ios) {
+    commands/build/run.js:78:             core_1.Errors.error('The --simulator flag can only be used with --platform ios.', { exit: 1 });
+    commands/build/run.js:79:         }
+-- 'with no emulator running it prompts for an AVD to boot'
+    run/android/emulator.js:69: async function selectEmulatorAsync() {
+    run/android/emulator.js:70:     const runningEmulator = await (0, adb_1.getFirstRunningEmulatorAsync)();
+    run/android/emulator.js:71:     if (runningEmulator) {
+    run/android/emulator.js:72:         log_1.default.newLine();
+    run/android/emulator.js:73:         log_1.default.log(`Using open emulator: ${chalk_1.default.bold(runningEmulator.name)}`);
+    run/android/emulator.js:74:         return runningEmulator;
+    run/android/emulator.js:75:     }
+    run/android/emulator.js:76:     const emulators = await getAvaliableAndroidEmulatorsAsync();
+    run/android/emulator.js:77:     log_1.default.newLine();
+    run/android/emulator.js:78:     const { selectedEmulator } = await (0, prompts_1.promptAsync)({
+    run/android/emulator.js:79:         type: 'select',
+    run/android/emulator.js:80:         message: `Select an emulator to run your app on`,
+    run/android/emulator.js:81:         name: 'selectedEmulator',
+    run/android/emulator.js:82:         choices: emulators.map(emulator => ({
+    run/android/emulator.js:83:             title: emulator.name,
+    run/android/emulator.js:84:             value: emulator,
+    run/android/emulator.js:85:         })),
+    run/android/emulator.js:86:     });
+    run/android/emulator.js:87:     return selectedEmulator;
+    run/android/emulator.js:88: }
+-- 'compare its git commit hash': the build record carries the field
+  apk.md:96:  (`eas build:view <id> --json`, or the `build:list` entry) and compare its git commit
+  apk.md:97:  hash with the commit you mean to test. For a local build, the commit is the tree you
+    graphql/types/Build.js:60:     gitCommitHash
+    build/utils/formatBuild.js:110:             label: 'Commit',
+    build/utils/formatBuild.js:111:             value: build.gitCommitHash,
+-- every one of these four commands needs a signed-in account and a project (none was run here):
+    commands/build/list.js:71:  ...this.ContextOptions.ProjectId, ...this.ContextOptions.LoggedIn, ...this.ContextOptions.Vcs, 
+    commands/build/view.js:21:  ...this.ContextOptions.ProjectId, ...this.ContextOptions.LoggedIn, ...this.ContextOptions.Vcs, 
+    commands/build/download.js:48:  ...this.ContextOptions.LoggedIn, ...this.ContextOptions.ProjectId, }; 
+    commands/build/run.js:54:  ...this.ContextOptions.LoggedIn, ...this.ContextOptions.ProjectId, ...this.ContextOptions.Vcs, 
+
+
+######## E4  'A host with the Expo MCP server can list builds with its build_list tool'
+  apk.md:19:  - https://docs.expo.dev/mcp/ (the build_list and build_info tools)
+  apk.md:69:  narrow the list. A host with the Expo MCP server can list builds with its `build_list`
+GET https://docs.expo.dev/mcp/ -> HTTP 200 (try 1, 2026-12-20T17:59:57Z)
+    > build_list
+    > Lists builds for a project, newest first. Provide either appId (from app.json "extra.eas.projectId") OR appFullName (e.g., "@owner/my-app"). Use this to see recent builds, their status, and available artifacts.
+    > build_info
+    > Fetches the status and detailed information about a specific build by ID. Use this to check build status, errors, artifacts, and other details.
+
+
+######## A1  adb: install -r and -g, pm path, list packages, grant, revoke, am start -W -n, force-stop, and -s
+  apk.md:119:`"$ADB" shell pm list packages <text>` prints every installed package whose name contains
+  apk.md:129:- `-r` replaces an installed copy of the app.
+  apk.md:130:- `-g` grants all runtime permissions at install time (next section).
+  apk.md:131:- `pm path` is the confirmation: it prints the installed APK's path and exits 0, or
+GET https://developer.android.com/tools/adb -> HTTP 200 (try 1, 2026-12-20T17:59:57Z)
+    > install [options] path
+    > -r: Reinstall an existing app, keeping its data.
+    > -g: Grant all permissions listed in the app manifest.
+    > path package
+    > Print the path to the APK of the given package.
+    > list packages [options] filter
+    > Print all packages, optionally only
+    > grant package_name permission
+    > Grant a permission to an app. On devices running Android 6.0 (API level 23)
+    > and higher, the permission can be any permission declared in the app manifest. On devices
+    > revoke package_name permission
+    > Revoke a permission from an app. On devices running Android 6.0 (API level
+    > 23) and higher, the permission can be any permission declared in the app manifest. On devices
+    > start [options] intent
+    > Start an Activity specified by
+    > -W: Wait for launch to complete.
+    > -n component
+    > Specify the component name with package name prefix to create an explicit intent, such
+    > force-stop package
+    > Force-stop everything associated with package.
+    > adb [-d | -e | -s serial_number] command
+
+
+######## A2  aapt2 dump: badging, packagename, permissions
+  apk.md:89:"$AAPT2" dump badging app.apk | grep -E "^(package|launchable-activity):"
+  apk.md:114:PKG="$("$AAPT2" dump packagename app.apk)"
+  apk.md:135:  none of the ABIs on the APK's `native-code:` line (`"$AAPT2" dump badging app.apk`) is
+  apk.md:155:- **What the manifest declares:** `"$AAPT2" dump permissions app.apk`.
+GET https://developer.android.com/tools/aapt2 -> HTTP 200 (try 1, 2026-12-20T17:59:58Z)
+    > badging
+    > Prints information extracted from the APK's manifest.
+    > packagename
+    > Prints the APK's package name.
+    > Prints the permissions extracted from the APK's manifest.
+
+
+######## A3  the Monkey: -p confines it to the package, -c to a category
+  apk.md:175:`-p` confines the Monkey to the package and `-c` to activities in the LAUNCHER category;
+GET https://developer.android.com/studio/test/other-testing-tools/monkey -> HTTP 200 (try 1, 2026-12-20T17:59:58Z)
+    > -p <allowed-package-name>
+    > If you specify one or more packages this way, the Monkey will only allow the system
+    > to visit activities within those packages. If your application requires access to activities in
+    > -c <main-category>
+    > If you specify one or more categories this way, the Monkey will only allow the
+    > system to visit activities that are listed with one of the specified categories.
+    > If you don't specify any categories, the Monkey will select activities listed with the category
+    > Intent.CATEGORY_LAUNCHER or Intent.CATEGORY_MONKEY. To specify multiple categories, use the -c
+
+
+######## A4  'A runtime permission ... raises a system prompt when the app requests it'
+  apk.md:140:A runtime permission (camera, microphone, location, and the like) raises a system prompt
+GET https://developer.android.com/guide/topics/permissions/overview -> HTTP 200 (try 1, 2026-12-20T17:59:59Z)
+    > Figure 3. The system permission prompt that appears when
+    > your app requests a runtime permission.
+    > Runtime permissions, also known as dangerous permissions, give your app
+    > additional access to restricted data or let your app perform
+    > restricted actions that more substantially affect the system and other apps.
+    > Therefore, you need to request runtime
+    > permissions in your app before you can access
+    > the restricted data or perform restricted actions. Don't assume
+
+
+######## R1  every URL in the file's sources list answers
+  HTTP 200  https://developer.android.com/build/building-cmdline
+  HTTP 200  https://developer.android.com/tools/adb
+  HTTP 200  https://developer.android.com/tools/aapt2
+  HTTP 200  https://developer.android.com/studio/test/other-testing-tools/monkey
+  HTTP 200  https://docs.expo.dev/build-reference/apk/
+  HTTP 200  https://developer.android.com/guide/topics/permissions/overview
+  HTTP 200  https://docs.expo.dev/build-reference/android-builds/
+  HTTP 200  https://reactnative.dev/docs/signed-apk-android
+  HTTP 200  https://docs.expo.dev/mcp/
+URLs anywhere else in the file: 0
+
+
+######## end

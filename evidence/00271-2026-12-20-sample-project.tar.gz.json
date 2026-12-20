@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "fixture"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/apk.md"
+  ],
+  "capture_commit": "ef3df7bd46dfbd5abab26b7dc05727ba085fccc1",
+  "capture_method": "tar of the sample Android project the Gradle transcript builds (package com.example.apkwalk; Gradle wrapper 9.4.1 included); made with tar --owner=0 --group=0 --numeric-owner --sort=name --mtime",
+  "content_hash": "sha256:18bf8cdc26d80442f882cb1ef09ef79e8782672b372ebcb9c51e815a4363b14a"
+}
