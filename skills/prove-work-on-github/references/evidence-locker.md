@@ -51,9 +51,11 @@ PR/issue comment by a URL that pins an immutable commit.
 ## Writing to the locker
 
 Write with the git-data API, so nothing is checked out and the working tree is never touched. Each
-write is four calls: blob, tree, commit, then move the ref. The **first** write is a root commit
-(no parents) that creates the orphan branch; **every later** write parents onto the current tip and
-carries the existing artifacts forward with `base_tree`.
+write makes four writing calls: blob, tree, commit, then the ref. The **first** write is a root
+commit (no parents) that creates the orphan branch, and those four calls are all it makes.
+**Every later** write parents onto the current tip and carries the existing artifacts forward with
+`base_tree`, so it makes two reads before it writes, the branch tip and the tree that tip carries:
+six calls in all, of which four write.
 
 ```bash
 repo=repos/{owner}/{repo}
@@ -88,8 +90,10 @@ gh api "$repo/git/refs" -f ref="refs/heads/__evidence_locker__" -f sha="$commit"
 **Every later artifact (append onto the tip):**
 
 ```bash
+# Two reads: the branch tip, and the tree it carries.
 tip=$(gh api "$repo/branches/__evidence_locker__" -q .commit.sha)
 base_tree=$(gh api "$repo/git/commits/$tip" -q .tree.sha)
+# Three writes, after the blob above: tree, commit, then the ref.
 tree=$(gh api "$repo/git/trees" -q .sha --input - <<JSON
 { "base_tree": "$base_tree", "tree": [ { "path": "$artifact_path", "mode": "100644", "type": "blob", "sha": "$blob" } ] }
 JSON
@@ -296,18 +300,56 @@ artifact cannot be brought under GitHub's per-file limit, or a team wants eviden
 route that artifact to an S3-style bucket.
 
 > **Written but unverified.** This adapter is specified but not yet run against a live object store;
-> verification is deferred to a later phase. Adapter 1 above is the run-verified default.
+> verification is deferred to a later phase. Adapter 1 above is the run-verified default. The
+> storage behaviour stated below is taken from the Amazon S3 documentation
+> ([Object Lock](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html),
+> [delete markers](https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeleteMarker.html),
+> [presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html),
+> and [GetObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html)), not from
+> a run.
 
 To meet the contract:
 
-- **Content-address the key** (`evidence/<sha256>/<filename>`) so the URL is immutable by
-  construction and each hash is written once.
-- **Enforce write-once with Object Lock** (versioning plus a retention period or legal hold on the
-  `evidence/` prefix): the WORM analog of the branch's deletion and non-fast-forward protection, so
-  a key cannot be repointed and a version cannot be deleted.
-- **Never expire it.** No lifecycle rule that deletes or transitions `evidence/` out of reach.
-- **Match read access to the repo.** Public-read for a public repo so an outside reviewer can open
-  the link; a bucket policy or a long-lived signed URL for a private one.
+- **Content-address the key** (`evidence/<sha256>/<filename>`) so the path names the bytes and a
+  repeated put of the same artifact is harmless. The key alone is not the reference. On a
+  versioned bucket a later put to the same key adds a newer version, and a delete that names no
+  version adds a delete marker, so a key-only URL can come to serve different bytes, or a 404.
+- **Pin the object version.** `put` returns a version ID, and the reference carries it:
+
+  ```
+  https://<bucket>.s3.<region>.amazonaws.com/evidence/<sha256>/<filename>?versionId=<version-id>
+  ```
+
+  This is the bucket's form of "pin the commit, not the branch". A read that names the version
+  returns that version, whatever has since been written or marked deleted at the key.
+- **Protect that version with Object Lock.** The bucket is versioned, and each evidence version
+  carries a legal hold or a retention period, set as the version is written or, for retention, as
+  the bucket's default. While the hold or the retention stands, a delete that names the version
+  is refused; this is the analog of the branch's deletion protection. (Retention in governance
+  mode still lets a principal holding the bypass permission delete; compliance mode lets nobody.)
+  Object Lock protects only the version it is placed on. It does not stop a newer version or a
+  delete marker at the same key, which is why the reference pins the version and never the bare
+  key. A legal hold has no end date; a retention period has one, and once it lapses the version
+  can be deleted, so use a legal hold, or extend the retention before it ends.
+- **Never expire it.** No lifecycle rule that deletes or transitions `evidence/` out of reach,
+  noncurrent versions included: a pinned version becomes noncurrent as soon as a newer one lands
+  at its key.
+- **Match read access to the repo, with a reference that does not expire.** A read that names a
+  version needs `s3:GetObjectVersion`, not `s3:GetObject`. For a public repo, a bucket policy
+  grants that action to everyone, so an outside reviewer can open the link. For a private repo,
+  a bucket policy grants it to the readers' own identities; the reference is the same versioned
+  URL, and each reader fetches it with their own credentials:
+
+  ```bash
+  aws s3api get-object --bucket <bucket> --key "evidence/<sha256>/<filename>" \
+    --version-id <version-id> <filename>
+  ```
+
+  A presigned URL is never the reference. It expires (after seven days at most, and sooner when
+  the credentials that signed it do), which breaks the durable guarantee. A reader may mint one
+  for their own viewing; do not put one in a comment. It follows that a private object does not
+  render inline, because an image fetch carries no AWS credentials: link it, and let the manifest's
+  `content_hash` confirm what the reader fetched.
 
 The manifest records `content_hash` either way, and the inline URL's host tells a reader which
 backend served it, so a mixed locker (most artifacts on the branch, a few oversized ones in the

@@ -86,8 +86,10 @@ Weight comes from:
   the change breaks a caller it never mentions.
 
 Weight does not come from the author's emphasis, the claim's position in the comment, or how much
-evidence is attached to it. A live end-to-end run can look like the only real proof and still be
-decorative, when the claim is about decision points that a stubbed run already exercises.
+evidence is attached to it. A live end-to-end run can look like the only real proof, and the claim
+that one was made can still be decorative, when the issue is about decision points that a stubbed
+run already exercises; leaving the run out is then a blind spot for the register, not a failed
+row. A live run that was made and failed is different: it is a result, and it weighs as one.
 
 `catalog.md` carries worked examples in both directions; add to it when a claim's weight surprises
 you.
