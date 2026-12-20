@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/fix-github-issue/lib/stopping.test.ts",
+    "skills/fix-github-issue/lib/stop.test.ts",
+    "skills/fix-github-issue/lib/stale-stop.fixture.ts"
+  ],
+  "capture_commit": "213a00051e01cad93e8ea066cb77df50df2a00e6",
+  "capture_method": "in a clean detached checkout of 213a00051e01cad93e8ea066cb77df50df2a00e6: bun test skills/burn-down-github-issues/lib/pressure.test.ts skills/fix-github-issue/lib/stopping.test.ts skills/fix-github-issue/lib/stop.test.ts; bun 1.4.4. Per-case timings are removed and the checkout path is replaced with <checkout>.",
+  "content_hash": "sha256:16fde3784299d5722044d6bb26eda1aa509c46a50c2aaaebccc0d4513d04a8df"
+}

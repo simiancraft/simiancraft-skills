@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests",
+    "lint",
+    "types",
+    "deciding-command"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "213a00051e01cad93e8ea066cb77df50df2a00e6",
+  "capture_method": "in a clean detached checkout of 213a00051e01cad93e8ea066cb77df50df2a00e6: bun install --frozen-lockfile, then bun run gate (biome ci --error-on-warnings . && tsc --noEmit -p . && bun test); bun 1.4.4 on Linux. Colour codes are removed and the checkout path is replaced with <checkout>.",
+  "content_hash": "sha256:8992ed6441772569f38ebe9fe3f657cf32c6f361ed59a255789541b85b447175"
+}

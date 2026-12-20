@@ -1,0 +1,59 @@
+mutation check: each stop gate in reviewAndLand removed in turn
+tree: 213a00051e01cad93e8ea066cb77df50df2a00e6, a clean detached checkout; bun 1.4.4
+command per run: bun test skills/burn-down-github-issues/lib/pressure.test.ts skills/fix-github-issue/lib/stopping.test.ts skills/fix-github-issue/lib/stop.test.ts
+shown per run: the failing cases (once each), the totals, and the exit code
+
+=== unmutated
+ 201 pass
+ 0 fail
+Ran 201 tests across 3 files.
+exit 0
+
+=== removed pipeline.ts:2425   await yieldToStop(`review and land #${issue.number}`);
+diff against 213a000: 0 added, 1 removed
+(fail) reviewAndLand hears a stop signal that arrived during a read > a budget already spent writes no dead letter when the signal came before reviewAndLand was called
+(fail) reviewAndLand hears a stop signal that arrived during a read > a result naming no pull request writes no dead letter when the signal came before reviewAndLand was called
+(fail) catch-up stop boundaries > a review conflict stops before the dead letter
+ 198 pass
+ 3 fail
+Ran 201 tests across 3 files.
+exit 1
+
+=== removed pipeline.ts:2474       await yieldToStop(`settle the moved base on PR #${pr}`);
+diff against 213a000: 0 added, 1 removed
+(fail) reviewAndLand hears a stop signal that arrived during a read > a reproof the merge gate handed back settles nothing after a signal during any read before it
+(fail) reviewAndLand hears a stop signal that arrived during a read > a catch-up that came back moved, past the refresh cap settles nothing after a signal during any read before it
+(fail) reviewAndLand hears a stop signal that arrived during a read > a catch-up that came back moved settles nothing after a signal during any read before it
+ 198 pass
+ 3 fail
+Ran 201 tests across 3 files.
+exit 1
+
+=== removed pipeline.ts:2539     await yieldToStop(`settle the review of PR #${pr}`);
+diff against 213a000: 0 added, 1 removed
+(fail) reviewAndLand hears a stop signal that arrived during a read > a pull request the real review finds in draft settles nothing after a signal during any read before it
+(fail) reviewAndLand hears a stop signal that arrived during a read > a dirty tree the real review finds settles nothing after a signal during any read before it
+(fail) reviewAndLand hears a stop signal that arrived during a read > a confirmed merge returns merged whenever the signal lands, and no merge begins after one
+ 198 pass
+ 3 fail
+Ran 201 tests across 3 files.
+exit 1
+
+=== removed pipeline.ts:2560     await yieldToStop(`settle the landing of PR #${pr}`);
+diff against 213a000: 0 added, 1 removed
+(fail) reviewAndLand hears a stop signal that arrived during a read > a rejection the landing sent back for revision settles nothing after a signal during any read before it
+(fail) reviewAndLand hears a stop signal that arrived during a read > a rejection that spends the last round settles nothing after a signal during any read before it
+(fail) reviewAndLand hears a stop signal that arrived during a read > a stale approval past the refresh cap settles nothing after a signal during any read before it
+(fail) reviewAndLand hears a stop signal that arrived during a read > a dead letter the landing computed settles nothing after a signal during any read before it
+(fail) reviewAndLand hears a stop signal that arrived during a read > a park the landing computed for an approved change settles nothing after a signal during any read before it
+(fail) reviewAndLand hears a stop signal that arrived during a read > a park the landing computed for a rejected change settles nothing after a signal during any read before it
+(fail) reviewAndLand hears a stop signal that arrived during a read > a pull request the real landing finds does not match its review settles nothing after a signal during any read before it
+(fail) reviewAndLand hears a stop signal that arrived during a read > red checks in the real landing settles nothing after a signal during any read before it
+(fail) reviewAndLand hears a stop signal that arrived during a read > a live gate the real landing finds refused settles nothing after a signal during any read before it
+ 192 pass
+ 9 fail
+Ran 201 tests across 3 files.
+exit 1
+
+=== restored
+files differing from 213a000 after restore: 0

@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/fix-github-issue/lib/stopping.test.ts",
+    "skills/fix-github-issue/lib/stop.test.ts",
+    "skills/fix-github-issue/lib/stale-stop.fixture.ts"
+  ],
+  "capture_commit": "213a00051e01cad93e8ea066cb77df50df2a00e6",
+  "capture_method": "in a clean detached checkout of 213a00051e01cad93e8ea066cb77df50df2a00e6, delete one line of skills/fix-github-issue/lib/pipeline.ts at a time (2425, 2474, 2539, 2560; each an await yieldToStop in reviewAndLand), run: bun test skills/burn-down-github-issues/lib/pressure.test.ts skills/fix-github-issue/lib/stopping.test.ts skills/fix-github-issue/lib/stop.test.ts, and restore the file. Failing cases are listed once each; bun 1.4.4.",
+  "content_hash": "sha256:b20bb4bb13cca48408ac499d5df75b93fa32d3ffc1cda5b419aebef77c7f82f8"
+}

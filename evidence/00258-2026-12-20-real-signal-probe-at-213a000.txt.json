@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "behavior",
+    "before-after",
+    "stop-signal"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/stop.ts",
+    "skills/carve-github-issue/lib/claims.ts",
+    "skills/carve-github-issue/lib/fake-tracker.ts",
+    "test/source-shape.ts"
+  ],
+  "capture_commit": "213a00051e01cad93e8ea066cb77df50df2a00e6",
+  "capture_method": "for each of 11 scenarios: bun 00258-2026-12-20-real-signal-probe.ts <repo-root> <pipeline.ts> <scenario> <quiet|signal>, with the probe stored unchanged at locker commit 712201de24257df804c1e2db01f3b1db240f8938, against pipeline.ts at 7229a9877f300313dced442b8c4a04c5437d5b24 (base, main; git show 7229a98:skills/fix-github-issue/lib/pipeline.ts) and at 213a00051e01cad93e8ea066cb77df50df2a00e6 (head); the other modules load from a clean detached checkout of the head; bun 1.4.4 on Linux.",
+  "content_hash": "sha256:150ba1fc9ca4b39f99db800d45e73451fcbf46d39a89378f83be204cce893549"
+}
