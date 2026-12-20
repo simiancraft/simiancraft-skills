@@ -1201,6 +1201,137 @@ describe('placement finds the work a dead coder left, and ignores what already l
   });
 });
 
+describe('a detached commit only a stale remote-tracking ref still names', () => {
+  /**
+   * A commit on no branch, pushed from the lane and then deleted upstream by a second clone: the
+   * lane's HEAD and a remote-tracking ref nothing upstream backs are all that name it.
+   */
+  function staleTip(dir: string, name: string): string {
+    writeFileSync(join(dir, 'detached.txt'), `${name}\n`);
+    git(dir, 'add', '.');
+    git(dir, 'commit', '-q', '-m', 'detached');
+    const sha = git(dir, 'rev-parse', 'HEAD');
+    git(dir, 'push', '-q', 'origin', `HEAD:refs/heads/${name}`);
+    const second = join(scratch, `second-${name}`);
+    git(scratch, 'clone', '-q', join(scratch, 'origin.git'), second);
+    git(second, 'push', '-q', 'origin', '--delete', name);
+    rmSync(second, { recursive: true, force: true });
+    expect(git(repo, 'rev-parse', `refs/remotes/origin/${name}`)).toBe(sha);
+    expect(git(dir, 'rev-list', '--count', 'HEAD', '--not', '--remotes')).toBe('0');
+    return sha;
+  }
+  /** Drops the tracking refs nothing upstream backs, then names every ref still containing a commit. */
+  function holdersAfterPrune(sha: string): string[] {
+    git(repo, 'remote', 'prune', 'origin');
+    return git(repo, 'for-each-ref', '--contains', sha, '--format=%(refname)')
+      .split('\n')
+      .filter(Boolean);
+  }
+  const rescued = (n: number, sha: string) => `refs/loop/rescued/issue-${n}/${sha.slice(0, 12)}`;
+  const rescues = (n: number) => git(repo, 'for-each-ref', `refs/loop/rescued/issue-${n}/`);
+  const pullRequestBranch = (branch: string) =>
+    git(repo, 'push', '-q', 'origin', `origin/main:refs/heads/${branch}`);
+  /** Makes every write of a rescue ref fail the way a refused ref update does, while `run` runs. */
+  function withRescueRefused(run: () => void): void {
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (
+        args[0] === 'git' &&
+        args[1] === 'update-ref' &&
+        args[2]?.startsWith('refs/loop/rescued/')
+      )
+        return {
+          exitCode: 128,
+          stdout: Buffer.from(''),
+          stderr: Buffer.from('fatal: update_ref failed'),
+        };
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+    }) as typeof Bun.spawnSync);
+    try {
+      run();
+    } finally {
+      spy.mockRestore();
+    }
+  }
+
+  it('is kept under a rescue ref before a redrive replaces the lane, and outlives the prune', () => {
+    const dir = lane(301);
+    const sha = staleTip(dir, 'gone-301');
+    pullRequestBranch('fix/x-301');
+    const out = worktreeAtPullRequest(
+      context(new FakeTracker(BOT, [fakeIssue(301)]), 'unused'),
+      301,
+      'fix/x-301',
+    );
+    expect(git(out, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/x-301');
+    expect(git(out, 'rev-parse', 'HEAD')).toBe(git(repo, 'rev-parse', 'origin/fix/x-301'));
+    expect(holdersAfterPrune(sha)).toEqual([rescued(301, sha)]);
+    expect(git(repo, 'rev-parse', rescued(301, sha))).toBe(sha);
+  });
+
+  it('is kept under a rescue ref before a retry resets the lane, and outlives the prune', () => {
+    const dir = lane(302);
+    const sha = staleTip(dir, 'gone-302');
+    resetLane(context(new FakeTracker(BOT, [fakeIssue(302)]), 'unused'), 302, dir);
+    expect(git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('HEAD');
+    expect(git(dir, 'rev-parse', 'HEAD')).toBe(git(repo, 'rev-parse', 'origin/main'));
+    expect(holdersAfterPrune(sha)).toEqual([rescued(302, sha)]);
+    expect(git(repo, 'rev-parse', rescued(302, sha))).toBe(sha);
+  });
+
+  it('stops the redrive, leaving the lane on the commit, when the rescue ref cannot be written', () => {
+    const dir = lane(303);
+    const sha = staleTip(dir, 'gone-303');
+    pullRequestBranch('fix/x-303');
+    withRescueRefused(() =>
+      expect(() =>
+        worktreeAtPullRequest(
+          context(new FakeTracker(BOT, [fakeIssue(303)]), 'unused'),
+          303,
+          'fix/x-303',
+        ),
+      ).toThrow('update_ref failed'),
+    );
+    expect(holdersAfterPrune(sha)).toEqual([]);
+    expect(git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('HEAD');
+    expect(git(dir, 'rev-parse', 'HEAD')).toBe(sha);
+    expect(git(repo, 'worktree', 'list', '--porcelain')).toContain(`HEAD ${sha}`);
+  });
+
+  it('leaves the lane unreset, on the commit, when the rescue ref cannot be written', () => {
+    const dir = lane(304);
+    const sha = staleTip(dir, 'gone-304');
+    const lines: string[] = [];
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(304)]), 'unused');
+    ctx.log = (line: string) => lines.push(line);
+    withRescueRefused(() => resetLane(ctx, 304, dir));
+    expect(lines.join('\n')).toContain('could not reset the lane');
+    expect(holdersAfterPrune(sha)).toEqual([]);
+    expect(git(dir, 'rev-parse', 'HEAD')).toBe(sha);
+    expect(existsSync(join(dir, 'detached.txt'))).toBe(true);
+  });
+
+  it('rescues nothing for a lane detached at the base: an ordinary redrive and an ordinary retry go on as before', () => {
+    lane(305);
+    pullRequestBranch('fix/x-305');
+    const out = worktreeAtPullRequest(
+      context(new FakeTracker(BOT, [fakeIssue(305)]), 'unused'),
+      305,
+      'fix/x-305',
+    );
+    expect(git(out, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/x-305');
+    expect(git(out, 'rev-parse', 'HEAD')).toBe(git(repo, 'rev-parse', 'origin/fix/x-305'));
+    expect(rescues(305)).toBe('');
+
+    const dir = lane(306);
+    writeFileSync(join(dir, 'scratch.txt'), 'a dead attempt left this\n');
+    resetLane(context(new FakeTracker(BOT, [fakeIssue(306)]), 'unused'), 306, dir);
+    expect(existsSync(join(dir, 'scratch.txt'))).toBe(false);
+    expect(git(dir, 'rev-parse', 'HEAD')).toBe(git(repo, 'rev-parse', 'origin/main'));
+    expect(rescues(306)).toBe('');
+  });
+});
+
 describe("cleanup deletes a directory only once it is proven the issue's own worktree", () => {
   it('never deletes the main checkout when a worktree root of .. makes it the lane path', () => {
     const main = join(scratch, 'parent-18', 'issue-18');
