@@ -1,0 +1,68 @@
+Probes of readDeployEvidence beyond the committed tests, at 9b59dab7637487ff70ee3b47a66512e8003da038, in a second checkout of that commit.
+The probe file is deploy-signal.probe.test.ts (stored beside this transcript); it is not part of the change.
+Checkout path redacted as <checkout>. bun 1.4.4.
+
+## The probes against the commit as pushed
+$ bun test skills/burn-down-github-issues/lib/floor/deploy-signal.probe.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/floor/deploy-signal.probe.test.ts:
+(pass) probe 01: two rows that started in the same second are ordered by attempt > lets attempt 2 decide when it is listed after attempt 1 [0.66ms]
+(pass) probe 01: two rows that started in the same second are ordered by attempt > lets attempt 2 decide when it is listed before attempt 1 [0.04ms]
+(pass) probe 01: two rows that started in the same second are ordered by attempt > lets a successful attempt 2 decide over a failed attempt 1, in either order [0.03ms]
+(pass) probe 02: the selector a config resolves is the selector the reader takes > reads through a workflow selector and a check selector taken from a resolved floor block [0.29ms]
+(pass) probe 03: no evidence short of an explicit success reads success > reads success from exactly one of every status and conclusion pairing [1.31ms]
+
+ 5 pass
+ 0 fail
+ 10 expect() calls
+Ran 5 tests across 1 file. [6.00ms]
+exit code: 0
+
+## Probe 01 against the one-line change the committed tests do not catch (R08: rank: [started, attempt, id] -> rank: [started, 0, id])
+$ sed -i 's/rank: \[started, attempt, id\]/rank: [started, 0, id]/' skills/burn-down-github-issues/lib/floor/deploy-signal.ts && git diff --stat -- skills/burn-down-github-issues/lib/floor/deploy-signal.ts
+ skills/burn-down-github-issues/lib/floor/deploy-signal.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ bun test skills/burn-down-github-issues/lib/floor/deploy-signal.probe.test.ts -t "probe 01"
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/floor/deploy-signal.probe.test.ts:
+(pass) probe 01: two rows that started in the same second are ordered by attempt > lets attempt 2 decide when it is listed after attempt 1 [0.59ms]
+20 |   const secondFailed = workflowRun({ id: 1, run_attempt: 2, conclusion: 'failure' });
+21 |   it('lets attempt 2 decide when it is listed after attempt 1', () => {
+22 |     expect(fromRuns(first, secondFailed)).toBe('unsuccessful');
+23 |   });
+24 |   it('lets attempt 2 decide when it is listed before attempt 1', () => {
+25 |     expect(fromRuns(secondFailed, first)).toBe('unsuccessful');
+                                               ^
+error: expect(received).toBe(expected)
+
+Expected: "unsuccessful"
+Received: "success"
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/floor/deploy-signal.probe.test.ts:25:43)
+(fail) probe 01: two rows that started in the same second are ordered by attempt > lets attempt 2 decide when it is listed before attempt 1 [0.19ms]
+26 |   });
+27 |   it('lets a successful attempt 2 decide over a failed attempt 1, in either order', () => {
+28 |     const firstFailed = workflowRun({ id: 1, run_attempt: 1, conclusion: 'failure' });
+29 |     const second = workflowRun({ id: 1, run_attempt: 2 });
+30 |     expect(fromRuns(firstFailed, second)).toBe('success');
+31 |     expect(fromRuns(second, firstFailed)).toBe('success');
+                                               ^
+error: expect(received).toBe(expected)
+
+Expected: "success"
+Received: "unsuccessful"
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/floor/deploy-signal.probe.test.ts:31:43)
+(fail) probe 01: two rows that started in the same second are ordered by attempt > lets a successful attempt 2 decide over a failed attempt 1, in either order [0.05ms]
+
+ 1 pass
+ 2 filtered out
+ 2 fail
+ 4 expect() calls
+Ran 3 tests across 1 file. [3.00ms]
+exit code: 1
+
+$ git checkout -- skills/burn-down-github-issues/lib/floor/deploy-signal.ts && git status --short
+?? skills/burn-down-github-issues/lib/floor/deploy-signal.probe.test.ts

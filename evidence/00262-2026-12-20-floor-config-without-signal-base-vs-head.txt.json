@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "before-after",
+    "config"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/floor/config.ts"
+  ],
+  "capture_commit": "9b59dab7637487ff70ee3b47a66512e8003da038",
+  "capture_method": "second checkout moved to the base and then the capture commit; bun floor-config-compat.ts (00262-2026-12-20-floor-config-compat.ts) at each; diff",
+  "content_hash": "sha256:eeae87cf6203ea5c90656c981a2c87352dc3797748d3f397eb69212ee7ddf084"
+}

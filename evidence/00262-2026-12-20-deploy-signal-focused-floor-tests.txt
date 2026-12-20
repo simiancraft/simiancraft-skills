@@ -1,0 +1,68 @@
+Focused tests of the floor's config and deploy-signal reader, at 9b59dab7637487ff70ee3b47a66512e8003da038.
+Checkout path redacted as <checkout>. bun 1.4.4.
+
+$ git status --short -- skills/ && git rev-parse HEAD
+9b59dab7637487ff70ee3b47a66512e8003da038
+
+$ bun test skills/burn-down-github-issues/lib/floor/
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/floor/config.test.ts:
+(pass) standing-walk paths > accept a prefix and a bare suffix [0.15ms]
+(pass) standing-walk paths > refuse a glob, which the matcher would never match [0.02ms]
+(pass) the deploy signal setting > is optional: a floor block without it resolves as before, with no signal [0.21ms]
+(pass) the deploy signal setting > accepts a workflow file name, kept as written [0.13ms]
+(pass) the deploy signal setting > accepts a check name, kept as written [0.02ms]
+(pass) the deploy signal setting > refuses a workflow that is not a bare file name under .github/workflows/ [0.02ms]
+(pass) the deploy signal setting > refuses a check that is not a name [0.02ms]
+(pass) the deploy signal setting > refuses a selector that names both signals, neither, or something else [0.03ms]
+(pass) the deploy signal setting > reports a malformed selector as a fault of the floor block [0.02ms]
+
+skills/burn-down-github-issues/lib/floor/floor.test.ts:
+(pass) a walk that finds the environment down > pauses the line, runs on-walk-fail once per transition, and releases its own pause when up again [26.67ms]
+(pass) a walk that finds the environment down > leaves a pause a person set alone, going in and coming out [12.98ms]
+(pass) a walk that finds the environment down > is expected inside a quiet window: recorded, nothing paused or run [3.95ms]
+(pass) a floor that seats only the callback > probes liveness, pauses and releases the line, and runs its callbacks [12.94ms]
+(pass) a floor that seats only the callback > refuses a full walk at the step that needs a walker, and records no verdict for the item [9.80ms]
+(pass) a walk against another URL > is a rehearsal: it reports, and writes neither the ledger nor the line [0.61ms]
+(pass) an outage that began inside a quiet window > pauses the line on the first walk after the window closes [11.22ms]
+(pass) an outage that runs into a quiet window > keeps the pause it already holds [3.77ms]
+(pass) merge-up and classification > puts a merge on the floor with its issue, and records not-yet-deployed only when it changes [13.59ms]
+(pass) the cadence > is a number or a function of the floor state, and falls back when the function misbehaves [0.15ms]
+(pass) the cadence > refuses a floor block without a base URL or with a bad cadence [0.07ms]
+(pass) a merge the forge listed before the loop recorded it > takes the issue from the loop record, so the card can still move [0.12ms]
+
+skills/burn-down-github-issues/lib/floor/deploy-signal.test.ts:
+(pass) a workflow deploy signal > asks for that workflow on the base branch at the merge commit, and reads a success [0.41ms]
+(pass) a workflow deploy signal > reads missing when no run exists, as when the forge refused to start one [0.03ms]
+(pass) a workflow deploy signal > reads pending for a run that has not completed, whatever it is waiting on [0.09ms]
+(pass) a workflow deploy signal > reads unsuccessful for every completed conclusion but success [0.15ms]
+(pass) a workflow deploy signal > does not take a success on another commit, branch, or workflow [0.05ms]
+(pass) a workflow deploy signal > judges the merge by its own run among unrelated ones [0.02ms]
+(pass) a workflow deploy signal > lets the newest run decide, in whatever order the forge lists them [0.13ms]
+(pass) a workflow deploy signal > counts a rerun of an older run as newer than a run that started before the rerun [0.04ms]
+(pass) a workflow deploy signal > breaks a tie in start time by attempt, then by run id [0.04ms]
+(pass) a workflow deploy signal > orders by the creation time when a run carries no start time [0.05ms]
+(pass) a check deploy signal > asks for that check on the merge commit, and reads a success [0.12ms]
+(pass) a check deploy signal > reads missing, pending, and unsuccessful as a workflow signal does [0.12ms]
+(pass) a check deploy signal > does not take a success from another check or another commit [0.03ms]
+(pass) a check deploy signal > lets the newest check run decide, so a rerun hides the success before it [0.03ms]
+(pass) a check deploy signal > never reads the workflow list, and a workflow signal never reads the check list [0.04ms]
+(pass) a deploy signal whose results span pages > reads every page before judging, so a later page can overturn an earlier one [0.07ms]
+(pass) a deploy signal whose results span pages > finds the one matching check run on the last page [0.35ms]
+(pass) a deploy signal whose results span pages > reads unreadable, never a verdict, from a list that stops short of its total [0.06ms]
+(pass) a deploy signal whose results span pages > reads unreadable from a list longer than it will page through [0.09ms]
+(pass) deploy evidence that cannot be read > reads unreadable, with the error, when a read throws [0.04ms]
+(pass) deploy evidence that cannot be read > reads unreadable from a body that is not the list it asked for [0.10ms]
+(pass) deploy evidence that cannot be read > reads unreadable when any result is not shaped like one, even beside a success [0.11ms]
+(pass) deploy evidence that cannot be read > refuses a query it cannot ask exactly, without reading anything [0.07ms]
+(pass) deploy evidence that cannot be read > matches a commit whatever the case of its SHA [0.03ms]
+(pass) the gh reads > get a workflow's runs for the branch and commit [0.13ms]
+(pass) the gh reads > get every attempt of a named check on the commit [0.07ms]
+(pass) the gh reads > read unreadable when gh fails or prints something that is not JSON [0.06ms]
+
+ 48 pass
+ 0 fail
+ 211 expect() calls
+Ran 48 tests across 3 files. [119.00ms]
+exit code: 0

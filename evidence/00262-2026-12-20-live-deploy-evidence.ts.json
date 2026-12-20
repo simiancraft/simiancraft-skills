@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/floor/deploy-signal.ts"
+  ],
+  "capture_commit": "9b59dab7637487ff70ee3b47a66512e8003da038",
+  "capture_method": "the script the live transcripts ran",
+  "content_hash": "sha256:eb31122e807cefe09d13a274d030578b16bfee96888713d12d5f9f8388b9695c"
+}

@@ -1,0 +1,176 @@
+Floor blocks with no deploySignal, resolved at the base (9e4cb344984dc127a511aad056b114c5aa39cb5c) and at the head (9b59dab7637487ff70ee3b47a66512e8003da038).
+Script: floor-config-compat.ts (stored beside this transcript), run from the root of a second checkout moved to each commit.
+base.out and head.out are written outside the checkout. bun 1.4.4.
+
+$ git checkout -q --detach 9e4cb344984dc127a511aad056b114c5aa39cb5c && git rev-parse HEAD && bun floor-config-compat.ts > base.out
+9e4cb344984dc127a511aad056b114c5aa39cb5c
+exit code: 0
+$ git checkout -q --detach 9b59dab7637487ff70ee3b47a66512e8003da038 && git rev-parse HEAD && bun floor-config-compat.ts > head.out
+9b59dab7637487ff70ee3b47a66512e8003da038
+exit code: 0
+$ sha256sum base.out head.out
+00c3fc6d8d387a7b6015318b3c1c37299035485d3eb481fc06dccd8162dbb083  base.out
+00c3fc6d8d387a7b6015318b3c1c37299035485d3eb481fc06dccd8162dbb083  head.out
+$ diff base.out head.out
+exit code: 0
+
+$ cat head.out
+## the smallest block
+{
+  "floor": {
+    "every": 10,
+    "drainMinutes": 60,
+    "environment": {
+      "probeTimeoutMs": 10000,
+      "healthPaths": [],
+      "safeEndpoints": [],
+      "graceMinutes": 15,
+      "quietWindows": [],
+      "kind": "web",
+      "baseUrl": "https://staging.example.com"
+    },
+    "walks": [],
+    "forge": true
+  },
+  "faults": [],
+  "environmentKeys": [
+    "probeTimeoutMs",
+    "healthPaths",
+    "safeEndpoints",
+    "graceMinutes",
+    "quietWindows",
+    "kind",
+    "baseUrl"
+  ]
+}
+## the block references/floor.md documents on main
+{
+  "floor": {
+    "every": 5,
+    "drainMinutes": 60,
+    "environment": {
+      "probeTimeoutMs": 10000,
+      "healthPaths": [
+        "/",
+        {
+          "path": "/graphql",
+          "method": "POST",
+          "body": "{\"query\":\"{__typename}\"}",
+          "headers": {
+            "content-type": "application/json"
+          }
+        }
+      ],
+      "safeEndpoints": [],
+      "graceMinutes": 15,
+      "quietWindows": [
+        {
+          "start": "02:00",
+          "end": "02:30"
+        }
+      ],
+      "kind": "web",
+      "baseUrl": "https://staging.example.com",
+      "revisionCommand": "curl -s https://staging.example.com/version",
+      "logsCommand": "your-host logs --tail 200",
+      "login": {
+        "url": "https://staging.example.com/login",
+        "userEnv": "FLOOR_USER",
+        "passwordEnv": "FLOOR_PASSWORD"
+      }
+    },
+    "walks": [
+      {
+        "name": "search returns records",
+        "paths": [
+          "src/search/"
+        ],
+        "steps": "Sign in, search for a term you know has results, and confirm a record renders."
+      }
+    ],
+    "forge": true
+  },
+  "faults": [],
+  "environmentKeys": [
+    "probeTimeoutMs",
+    "healthPaths",
+    "safeEndpoints",
+    "graceMinutes",
+    "quietWindows",
+    "kind",
+    "baseUrl",
+    "revisionCommand",
+    "logsCommand",
+    "login"
+  ]
+}
+## an ios block with a driver skill
+{
+  "floor": {
+    "every": 10,
+    "drainMinutes": 60,
+    "environment": {
+      "probeTimeoutMs": 10000,
+      "healthPaths": [],
+      "safeEndpoints": [],
+      "graceMinutes": 15,
+      "quietWindows": [],
+      "kind": "ios",
+      "baseUrl": "https://staging.example.com",
+      "driverSkill": "expo-ios-simulator"
+    },
+    "walks": [],
+    "forge": true
+  },
+  "faults": [],
+  "environmentKeys": [
+    "probeTimeoutMs",
+    "healthPaths",
+    "safeEndpoints",
+    "graceMinutes",
+    "quietWindows",
+    "kind",
+    "baseUrl",
+    "driverSkill"
+  ]
+}
+## a block with faults: no base URL, a bad cadence, a glob walk path
+{
+  "floor": {
+    "every": -1,
+    "drainMinutes": 60,
+    "environment": {
+      "probeTimeoutMs": 10000,
+      "healthPaths": [],
+      "safeEndpoints": [],
+      "graceMinutes": 15,
+      "quietWindows": [],
+      "kind": "web",
+      "baseUrl": ""
+    },
+    "walks": [
+      {
+        "name": "ui",
+        "paths": [
+          "src/**/*.tsx"
+        ],
+        "steps": "Look."
+      }
+    ],
+    "forge": true
+  },
+  "faults": [
+    "floor.every must be minutes as a positive integer, or a function of the floor state that returns them",
+    "floor.environment.baseUrl must be an http(s) URL",
+    "floor.walks 'ui': path 'src/**/*.tsx' is not a prefix or suffix; use one such as 'src/search/' or '.schema.ts', not a glob"
+  ],
+  "environmentKeys": [
+    "probeTimeoutMs",
+    "healthPaths",
+    "safeEndpoints",
+    "graceMinutes",
+    "quietWindows",
+    "kind",
+    "baseUrl"
+  ]
+}

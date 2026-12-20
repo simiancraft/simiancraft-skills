@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/floor/config.ts",
+    "skills/burn-down-github-issues/lib/floor/deploy-signal.ts",
+    "skills/burn-down-github-issues/lib/floor/config.test.ts",
+    "skills/burn-down-github-issues/lib/floor/deploy-signal.test.ts"
+  ],
+  "capture_commit": "9b59dab7637487ff70ee3b47a66512e8003da038",
+  "capture_method": "second checkout of the capture commit; bun mutate.ts (00262-2026-12-20-deploy-signal-mutate.ts)",
+  "content_hash": "sha256:537e11010308a58a7bd5856ea7aa7a2497cc550cba5c929d2585c373beac97f6"
+}

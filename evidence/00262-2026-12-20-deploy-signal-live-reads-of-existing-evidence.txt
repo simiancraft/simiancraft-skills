@@ -1,0 +1,101 @@
+Live, read-only reads of evidence already on GitHub, through readDeployEvidence at 9b59dab7637487ff70ee3b47a66512e8003da038 with its default gh reads.
+This repository has no deploy workflow, so its CI workflow (ci.yml) and that workflow's check run stand in for a deploy signal.
+Captured 2026-12-20T13:40:53Z. Script: live-deploy-evidence.ts (stored beside this transcript); it refuses any gh call that is not 'api -X GET'.
+Cases: 1-2 a merge on main, by workflow and by check; 3 a check name nothing carries; 4 a workflow file that does not exist;
+5 the right commit on another branch name; 6 the right branch with a commit that is not on it; 7-8 a commit whose run failed;
+9-10 a commit with an older skipped run and a newer successful one; 11 a short SHA, refused before any read.
+
+## Case 1
+$ bun live-deploy-evidence.ts read '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}'
+query {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=main -f head_sha=9e4cb344984dc127a511aad056b114c5aa39cb5c -f per_page=100 -f page=1
+    total_count 1
+    run 50630398694 attempt 1 event push branch main head 9e4cb344984d completed/success started 2026-12-20T13:19:46Z path .github/workflows/ci.yml
+  => {"state":"success","reason":"run 50630398694 (attempt 1) of workflow ci.yml for 9e4cb344984d succeeded"}
+exit code: 0
+
+## Case 2
+$ bun live-deploy-evidence.ts read '{"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}'
+query {"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/commits/9e4cb344984dc127a511aad056b114c5aa39cb5c/check-runs -f check_name=Lint, Typecheck, Test -f filter=all -f per_page=100 -f page=1
+    total_count 1
+    check run 156227662473 'Lint, Typecheck, Test' head 9e4cb344984d completed/success
+  => {"state":"success","reason":"check run 156227662473 of 'Lint, Typecheck, Test' for 9e4cb344984d succeeded"}
+exit code: 0
+
+## Case 3
+$ bun live-deploy-evidence.ts read '{"signal":{"check":"Deploy to staging"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}'
+query {"signal":{"check":"Deploy to staging"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/commits/9e4cb344984dc127a511aad056b114c5aa39cb5c/check-runs -f check_name=Deploy to staging -f filter=all -f per_page=100 -f page=1
+    total_count 0
+  => {"state":"missing","reason":"GitHub lists no check 'Deploy to staging' on 9e4cb344984d"}
+exit code: 0
+
+## Case 4
+$ bun live-deploy-evidence.ts read '{"signal":{"workflow":"no-such.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}'
+query {"signal":{"workflow":"no-such.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/no-such.yml/runs -f branch=main -f head_sha=9e4cb344984dc127a511aad056b114c5aa39cb5c -f per_page=100 -f page=1
+    gh failed: gh: Not Found (HTTP 404)
+  => {"state":"unreadable","reason":"could not read workflow no-such.yml on main for 9e4cb344984d: gh: Not Found (HTTP 404)"}
+exit code: 0
+
+## Case 5
+$ bun live-deploy-evidence.ts read '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"not-main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}'
+query {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"not-main","sha":"9e4cb344984dc127a511aad056b114c5aa39cb5c"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=not-main -f head_sha=9e4cb344984dc127a511aad056b114c5aa39cb5c -f per_page=100 -f page=1
+    total_count 0
+  => {"state":"missing","reason":"GitHub lists no workflow ci.yml on not-main for 9e4cb344984d"}
+exit code: 0
+
+## Case 6
+$ bun live-deploy-evidence.ts read '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}'
+query {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=main -f head_sha=9b59dab7637487ff70ee3b47a66512e8003da038 -f per_page=100 -f page=1
+    total_count 0
+  => {"state":"missing","reason":"GitHub lists no workflow ci.yml on main for 9b59dab76374"}
+exit code: 0
+
+## Case 7
+$ bun live-deploy-evidence.ts read '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"chore/biome","sha":"eb8022aaa5fb3a2badcdf8680469ea12ce37786a"}'
+query {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"chore/biome","sha":"eb8022aaa5fb3a2badcdf8680469ea12ce37786a"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=chore/biome -f head_sha=eb8022aaa5fb3a2badcdf8680469ea12ce37786a -f per_page=100 -f page=1
+    total_count 1
+    run 50547935094 attempt 1 event pull_request branch chore/biome head eb8022aaa5fb completed/failure started 2026-12-19T22:28:26Z path .github/workflows/ci.yml
+  => {"state":"unsuccessful","reason":"run 50547935094 (attempt 1) of workflow ci.yml for eb8022aaa5fb completed with conclusion failure"}
+exit code: 0
+
+## Case 8
+$ bun live-deploy-evidence.ts read '{"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"chore/biome","sha":"eb8022aaa5fb3a2badcdf8680469ea12ce37786a"}'
+query {"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"chore/biome","sha":"eb8022aaa5fb3a2badcdf8680469ea12ce37786a"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/commits/eb8022aaa5fb3a2badcdf8680469ea12ce37786a/check-runs -f check_name=Lint, Typecheck, Test -f filter=all -f per_page=100 -f page=1
+    total_count 1
+    check run 155970282856 'Lint, Typecheck, Test' head eb8022aaa5fb completed/failure
+  => {"state":"unsuccessful","reason":"check run 155970282856 of 'Lint, Typecheck, Test' for eb8022aaa5fb completed with conclusion failure"}
+exit code: 0
+
+## Case 9
+$ bun live-deploy-evidence.ts read '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/refuse-proved-without-gate-run-77","sha":"7b6e735c6d41f9637acc0bbb81503ae78061f013"}'
+query {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/refuse-proved-without-gate-run-77","sha":"7b6e735c6d41f9637acc0bbb81503ae78061f013"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=fix/refuse-proved-without-gate-run-77 -f head_sha=7b6e735c6d41f9637acc0bbb81503ae78061f013 -f per_page=100 -f page=1
+    total_count 2
+    run 50629969277 attempt 1 event pull_request branch fix/refuse-proved-without-gate-run-77 head 7b6e735c6d41 completed/success started 2026-12-20T13:15:35Z path .github/workflows/ci.yml
+    run 50629156560 attempt 1 event pull_request branch fix/refuse-proved-without-gate-run-77 head 7b6e735c6d41 completed/skipped started 2026-12-20T13:07:43Z path .github/workflows/ci.yml
+  => {"state":"success","reason":"run 50629969277 (attempt 1) of workflow ci.yml for 7b6e735c6d41 succeeded"}
+exit code: 0
+
+## Case 10
+$ bun live-deploy-evidence.ts read '{"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/refuse-proved-without-gate-run-77","sha":"7b6e735c6d41f9637acc0bbb81503ae78061f013"}'
+query {"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/refuse-proved-without-gate-run-77","sha":"7b6e735c6d41f9637acc0bbb81503ae78061f013"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/commits/7b6e735c6d41f9637acc0bbb81503ae78061f013/check-runs -f check_name=Lint, Typecheck, Test -f filter=all -f per_page=100 -f page=1
+    total_count 2
+    check run 156226302853 'Lint, Typecheck, Test' head 7b6e735c6d41 completed/success
+    check run 156223780763 'Lint, Typecheck, Test' head 7b6e735c6d41 completed/skipped
+  => {"state":"success","reason":"check run 156226302853 of 'Lint, Typecheck, Test' for 7b6e735c6d41 succeeded"}
+exit code: 0
+
+## Case 11
+$ bun live-deploy-evidence.ts read '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984d"}'
+query {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"main","sha":"9e4cb344984d"}
+  => {"state":"unreadable","reason":"'9e4cb344984d' is not a full commit SHA"}
+exit code: 0
+

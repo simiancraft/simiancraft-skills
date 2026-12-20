@@ -1,0 +1,32 @@
+What the change touches and what reads the new code, at 9b59dab7637487ff70ee3b47a66512e8003da038 against its base 9e4cb344984dc127a511aad056b114c5aa39cb5c.
+
+$ git diff --stat 9e4cb344984dc127a511aad056b114c5aa39cb5c 9b59dab7637487ff70ee3b47a66512e8003da038
+ .../lib/floor/config.test.ts                       |  76 +++-
+ skills/burn-down-github-issues/lib/floor/config.ts |  40 ++
+ .../lib/floor/deploy-signal.fixture.ts             |  84 ++++
+ .../lib/floor/deploy-signal.test.ts                | 462 +++++++++++++++++++++
+ .../lib/floor/deploy-signal.ts                     | 256 ++++++++++++
+ skills/burn-down-github-issues/references/floor.md |  40 ++
+ 6 files changed, 957 insertions(+), 1 deletion(-)
+
+$ git diff --quiet 9e4cb344984dc127a511aad056b114c5aa39cb5c 9b59dab7637487ff70ee3b47a66512e8003da038 -- skills/burn-down-github-issues/lib/floor/floor.ts skills/burn-down-github-issues/lib/floor/probe.ts skills/burn-down-github-issues/lib/floor/ledger.ts skills/burn-down-github-issues/lib/floor/incident.ts skills/burn-down-github-issues/lib/floor/floor.test.ts skills/burn-down-github-issues/loop.ts
+exit code: 0  (0 means none of these files differ)
+
+$ git grep -n -E "deploy-signal|readDeployEvidence|ghDeployReads|deploySignal" 9b59dab7637487ff70ee3b47a66512e8003da038 -- . ':!skills/burn-down-github-issues/lib/floor/deploy-signal.ts' ':!skills/burn-down-github-issues/lib/floor/deploy-signal.test.ts' ':!skills/burn-down-github-issues/lib/floor/deploy-signal.fixture.ts' ':!skills/burn-down-github-issues/lib/floor/config.test.ts' | cut -c42-190
+skills/burn-down-github-issues/lib/floor/config.ts:33: * `check`, the name of a check run on the merge commit. Read by `readDeployEvidence`.
+skills/burn-down-github-issues/lib/floor/config.ts:50:  deploySignal?: DeploySignal;
+skills/burn-down-github-issues/lib/floor/config.ts:160:export function deploySignalFaults(signal: unknown): string[] {
+skills/burn-down-github-issues/lib/floor/config.ts:161:  const at = 'floor.environment.deploySignal';
+skills/burn-down-github-issues/lib/floor/config.ts:230:  if (environment.deploySignal !== undefined)
+skills/burn-down-github-issues/lib/floor/config.ts:231:    faults.push(...deploySignalFaults(environment.deploySignal));
+skills/burn-down-github-issues/references/floor.md:46:    deploySignal: { workflow: 'deploy.yml' }, // optional; or { check: 'Deploy to staging' }; s
+skills/burn-down-github-issues/references/floor.md:72:`floor.environment.deploySignal` names where GitHub records that the deploy for a merge ran. It
+skills/burn-down-github-issues/references/floor.md:82:`deploySignal` loads as it always has. A check here is a check run: a commit status, the older
+skills/burn-down-github-issues/references/floor.md:85:`readDeployEvidence({ signal, repo, baseBranch, sha }, reads?)` in `lib/floor/deploy-signal.ts`
+skills/burn-down-github-issues/references/floor.md:88:`lib/floor/deploy-signal.fixture.ts` has the rows and a stand-in.
+(every line above is in lib/floor/config.ts or references/floor.md; nothing in the walk imports the reader)
+
+$ git diff 9e4cb344984dc127a511aad056b114c5aa39cb5c 9b59dab7637487ff70ee3b47a66512e8003da038 -- skills/burn-down-github-issues/lib/floor/config.test.ts | grep -c '^-[^-]'   # lines removed from the existing config tests
+1
+$ git diff 9e4cb344984dc127a511aad056b114c5aa39cb5c 9b59dab7637487ff70ee3b47a66512e8003da038 -- skills/burn-down-github-issues/lib/floor/config.test.ts | grep '^-[^-]'
+-import { walkPathFaults } from './config.ts';

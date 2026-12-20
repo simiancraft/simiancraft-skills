@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/floor/config.ts",
+    "skills/burn-down-github-issues/lib/floor/deploy-signal.ts",
+    "skills/burn-down-github-issues/lib/floor/deploy-signal.fixture.ts"
+  ],
+  "capture_commit": "9b59dab7637487ff70ee3b47a66512e8003da038",
+  "capture_method": "second checkout of the capture commit with 00262-2026-12-20-deploy-signal.probe.test.ts saved as skills/burn-down-github-issues/lib/floor/deploy-signal.probe.test.ts; bun test skills/burn-down-github-issues/lib/floor/deploy-signal.probe.test.ts",
+  "content_hash": "sha256:436e9a4189e76002e92f3292bc0a5a1e3125f136812ba809de8e926d6c093772"
+}

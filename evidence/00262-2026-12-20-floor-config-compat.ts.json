@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/floor/config.ts"
+  ],
+  "capture_commit": "9b59dab7637487ff70ee3b47a66512e8003da038",
+  "capture_method": "the script the config comparison ran",
+  "content_hash": "sha256:448407ef30bea3cc92dde27526cb9ed693bab2cea7b34800a700ddf9a8821318"
+}
