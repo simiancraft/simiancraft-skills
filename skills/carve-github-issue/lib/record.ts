@@ -8,7 +8,8 @@
 import type { Comment, Fingerprint, OrderRung, Relation, Seam, Tree } from './tree.ts';
 
 export type CriterionStatus = 'open' | 'completed' | 'deferred' | 'withdrawn' | 'orphaned';
-export type ChildStatus = 'open' | 'closed-completed' | 'closed-not-planned' | 'superseded' | 'deleted';
+export type ChildStatus =
+  'open' | 'closed-completed' | 'closed-not-planned' | 'superseded' | 'deleted';
 
 export type Ledger = Array<{
   id: string;
@@ -82,7 +83,8 @@ export type Record = {
   note?: 'hold-observed';
 };
 
-export const RECORD_MARKER = /<!--\s*carve-record\s+gen=(\d+)\s+epoch=(\d+)\s+state=(applying|live|released)\s*-->/;
+export const RECORD_MARKER =
+  /<!--\s*carve-record\s+gen=(\d+)\s+epoch=(\d+)\s+state=(applying|live|released)\s*-->/;
 
 export function recordMarker(r: Pick<Record, 'generation' | 'epoch' | 'state'>): string {
   return `<!-- carve-record gen=${r.generation} epoch=${r.epoch} state=${r.state} -->`;
@@ -94,7 +96,10 @@ export function renderRecord(r: Record): string {
     (c) =>
       `| ${c.order} | ${c.number === null ? '(pending)' : `#${c.number}`} | ${c.title} | ${c.kind} | ${c.role} | ${c.points ?? '?'} | ${c.dependsOn.length ? c.dependsOn.map((d) => `piece ${d}`).join(', ') : ''} | ${c.status}${c.paused ? ', paused' : ''} |`,
   );
-  const ledger = r.ledger.map((l) => `| ${l.id} | ${l.text} | ${l.owner === null ? '' : `piece ${l.owner}`} | ${l.status}${l.cite ? ` (${l.cite})` : ''} |`);
+  const ledger = r.ledger.map(
+    (l) =>
+      `| ${l.id} | ${l.text} | ${l.owner === null ? '' : `piece ${l.owner}`} | ${l.status}${l.cite ? ` (${l.cite})` : ''} |`,
+  );
   return [
     recordMarker(r),
     '```json',
@@ -102,7 +107,9 @@ export function renderRecord(r: Record): string {
     '```',
     `**Carving record**, generation ${r.generation}, epoch ${r.epoch}, ${r.state}: ${r.verdict}. ${r.reason}`,
     '',
-    r.cut ? `Seam: ${r.cut.seam}; relation: ${r.cut.relation}; cut ${r.cut.state}.` : 'No cut in this record.',
+    r.cut
+      ? `Seam: ${r.cut.seam}; relation: ${r.cut.relation}; cut ${r.cut.state}.`
+      : 'No cut in this record.',
     '',
     '| Order | Issue | Title | Kind | Role | Points | Depends on | Status |',
     '|---|---|---|---|---|---|---|---|',
@@ -117,7 +124,11 @@ export function renderRecord(r: Record): string {
 }
 
 /** Marker, author, and JSON must all check; anything else on the thread is not a record. */
-export function parseRecord(comment: Comment, botLogin: string, log: (m: string) => void = () => {}): Record | null {
+export function parseRecord(
+  comment: Comment,
+  botLogin: string,
+  log: (m: string) => void = () => {},
+): Record | null {
   if (comment.author !== botLogin) return null;
   const marker = RECORD_MARKER.exec(comment.body);
   if (!marker) return null;
@@ -149,7 +160,11 @@ export function parseRecord(comment: Comment, botLogin: string, log: (m: string)
     log(`record comment ${comment.databaseId} is not a record shape; ignored`);
     return null;
   }
-  if (Number(marker[1]) !== r.generation || Number(marker[2]) !== r.epoch || marker[3] !== r.state) {
+  if (
+    Number(marker[1]) !== r.generation ||
+    Number(marker[2]) !== r.epoch ||
+    marker[3] !== r.state
+  ) {
     log(`record comment ${comment.databaseId} marker disagrees with its json; ignored`);
     return null;
   }
@@ -171,7 +186,12 @@ export function childMarker(trunk: number, generation: number, index: number): s
 }
 
 /** An authored child's body: the marker, a pointer at the trunk's record, then the piece's own body. */
-export function renderChildBody(trunk: number, generation: number, index: number, piece: Piece): string {
+export function renderChildBody(
+  trunk: number,
+  generation: number,
+  index: number,
+  piece: Piece,
+): string {
   return [
     childMarker(trunk, generation, index),
     `Part of #${trunk}. Read the newest carving record on #${trunk} (and on every ancestor) before starting: it says where this piece sits, what it may assume has landed, and what it must not touch.`,
@@ -182,7 +202,12 @@ export function renderChildBody(trunk: number, generation: number, index: number
 
 /** Whitespace-insensitive equality for body adoption checks. */
 export function sameBody(a: string, b: string): boolean {
-  const norm = (s: string) => s.replace(/\r\n/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  const norm = (s: string) =>
+    s
+      .replace(/\r\n/g, '\n')
+      .replace(/[ \t]+/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
   return norm(a) === norm(b);
 }
 
@@ -207,7 +232,11 @@ function levenshtein(a: string, b: string): number {
   for (let i = 1; i < rows; i++) {
     for (let j = 1; j < cols; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      d[i * cols + j] = Math.min(d[(i - 1) * cols + j] + 1, d[i * cols + j - 1] + 1, d[(i - 1) * cols + j - 1] + cost);
+      d[i * cols + j] = Math.min(
+        d[(i - 1) * cols + j] + 1,
+        d[i * cols + j - 1] + 1,
+        d[(i - 1) * cols + j - 1] + cost,
+      );
     }
   }
   return d[rows * cols - 1];
@@ -239,7 +268,10 @@ function nextId(taken: Set<string>): string {
  * reused when the normalized texts are equal or within the edit-distance threshold, ties broken by
  * the earliest old id; every other criterion gets a fresh id.
  */
-export function carryIds(previous: Ledger, criteria: Array<{ text: string }>): Array<{ id: string; text: string }> {
+export function carryIds(
+  previous: Ledger,
+  criteria: Array<{ text: string }>,
+): Array<{ id: string; text: string }> {
   const candidates: Array<{ oldIndex: number; newIndex: number; score: number }> = [];
   previous.forEach((old, oldIndex) => {
     criteria.forEach((fresh, newIndex) => {
@@ -247,7 +279,9 @@ export function carryIds(previous: Ledger, criteria: Array<{ text: string }>): A
       if (score <= CARRY_THRESHOLD) candidates.push({ oldIndex, newIndex, score });
     });
   });
-  candidates.sort((a, b) => a.score - b.score || a.oldIndex - b.oldIndex || a.newIndex - b.newIndex);
+  candidates.sort(
+    (a, b) => a.score - b.score || a.oldIndex - b.oldIndex || a.newIndex - b.newIndex,
+  );
   const usedOld = new Set<number>();
   const assigned = new Map<number, string>();
   for (const c of candidates) {
@@ -265,13 +299,21 @@ export function carryIds(previous: Ledger, criteria: Array<{ text: string }>): A
  * NOT_PLANNED or deleted orphans, reopened returns to open, a spike closed makes its deferred
  * criteria open and unowned, and a withdrawal stands only while its cited comment is unchanged.
  */
-export function buildLedger(previous: Ledger | null, criteria: Array<{ id: string; text: string }>, record: Record | null, tree: Tree): Ledger {
+export function buildLedger(
+  previous: Ledger | null,
+  criteria: Array<{ id: string; text: string }>,
+  record: Record | null,
+  tree: Tree,
+): Ledger {
   const byId = new Map((previous ?? []).map((row) => [row.id, row]));
   const childOf = (piece: number | null | undefined) => {
     if (piece === null || piece === undefined || !record) return null;
     const rc = record.children.find((c) => c.piece === piece);
     if (!rc || rc.number === null) return null;
-    return { rc, node: [...tree.children, ...tree.blockers].find((n) => n.number === rc.number) ?? null };
+    return {
+      rc,
+      node: [...tree.children, ...tree.blockers].find((n) => n.number === rc.number) ?? null,
+    };
   };
   const commentHashes = new Map(tree.issue.comments.map((c) => [c.id, c.body]));
   return criteria.map(({ id, text }) => {
@@ -291,11 +333,13 @@ export function buildLedger(previous: Ledger | null, criteria: Array<{ id: strin
       if (state === 'DELETED') return { ...row, status: 'orphaned' };
       if (state === 'CLOSED') {
         if (node?.stateReason === 'NOT_PLANNED') return { ...row, status: 'orphaned' };
-        if (rc.role === 'spike' && prior.status !== 'completed') return { ...row, status: 'completed' };
+        if (rc.role === 'spike' && prior.status !== 'completed')
+          return { ...row, status: 'completed' };
         return { ...row, status: 'completed' };
       }
       // open again, or still open
-      if (prior.status === 'completed' || prior.status === 'orphaned') return { ...row, status: 'open' };
+      if (prior.status === 'completed' || prior.status === 'orphaned')
+        return { ...row, status: 'open' };
     }
     if (prior.status === 'deferred' && prior.waitsOn !== undefined) {
       const spike = childOf(prior.waitsOn);
@@ -311,7 +355,11 @@ export function buildLedger(previous: Ledger | null, criteria: Array<{ id: strin
  * along recorded edges transitively, and every descendant of each. A blocker-linked reference is
  * never paused; it is not the trunk's to pause.
  */
-export function pauseSet(record: Record, affected: string[], descendantsOf: (n: number) => number[]): number[] {
+export function pauseSet(
+  record: Record,
+  affected: string[],
+  descendantsOf: (n: number) => number[],
+): number[] {
   const affectedIds = new Set(affected);
   const pieces = new Set<number>();
   for (const row of record.ledger) {

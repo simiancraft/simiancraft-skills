@@ -28,6 +28,13 @@ parts they must.
   `kvm` group: `sudo gpasswd -a $USER kvm` (needs a real terminal for the password).
   No relogin if you launch under `sg kvm -c "..."`. Symptom if missing:
   `x86_64 emulation currently requires hardware acceleration!`.
+- **`sg` may not be installed.** Ubuntu 22.04 ships `sg` and `newgrp` in the always-present
+  `login` package; newer releases (observed on 26.04) moved them to the optional
+  `util-linux-extra`, so the boot line fails with `sg: command not found` and no emulator
+  starts. Check `command -v sg` first. If it is absent, pick one: drop the wrapper when
+  `id -nG` already lists `kvm` (any login after the group was added); install
+  `util-linux-extra`; or replace `sg kvm -c "<cmd>"` with `sudo -u "$USER" -g kvm <cmd>`,
+  passing `ANDROID_HOME` and `ANDROID_AVD_HOME` through `env`, since sudo resets the environment.
 - **JDK 17 must be the *active* `java`** for `sdkmanager`/`avdmanager`/Maestro. Maestro
   2.x aborts on Java 8 with `ERROR: Java 17 or higher is required`; it reads the
   `java` on PATH, so exporting `JAVA_HOME` alone is not enough; prepend it to PATH.

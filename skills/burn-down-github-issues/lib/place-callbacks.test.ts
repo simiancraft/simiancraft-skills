@@ -1,10 +1,21 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { OWNERSHIP_MARKER, placeSizeCallbacks } from './place-callbacks.ts';
 
-const TEMPLATE = readFileSync(join(import.meta.dir, '..', 'callbacks', 'on-size-over-ceiling'), 'utf8');
+const TEMPLATE = readFileSync(
+  join(import.meta.dir, '..', 'callbacks', 'on-size-over-ceiling'),
+  'utf8',
+);
 let dir: string;
 beforeAll(() => {
   dir = mkdtempSync(join(tmpdir(), 'callbacks-'));
@@ -12,7 +23,11 @@ beforeAll(() => {
 afterAll(() => {
   rmSync(dir, { recursive: true, force: true });
 });
-const vars = { repoRoot: "/tmp/it's here", carveDir: '/tmp/skills/carve-github-issue', maxPoints: 2 };
+const vars = {
+  repoRoot: "/tmp/it's here",
+  carveDir: '/tmp/skills/carve-github-issue',
+  maxPoints: 2,
+};
 
 describe('placeSizeCallbacks', () => {
   test('renders an executable with the marker on line 2 and the paths quoted', () => {
@@ -22,7 +37,7 @@ describe('placeSizeCallbacks', () => {
     const body = readFileSync(join(dir, 'on-size-over-2'), 'utf8');
     expect(body.split('\n')[1]).toBe(OWNERSHIP_MARKER);
     expect(body).toContain("cd '/tmp/it'\\''s here'");
-    expect(body).toContain("--issue \"$issue\" --ceiling 2");
+    expect(body).toContain('--issue "$issue" --ceiling 2');
     expect(statSync(join(dir, 'on-size-over-2')).mode & 0o111).not.toBe(0);
   });
   test('re-renders on a ceiling change, removing the marked file and keeping an unmarked one', () => {

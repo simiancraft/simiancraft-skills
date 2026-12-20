@@ -6,15 +6,30 @@
  */
 
 import { join } from 'node:path';
-import { agentCapMs, logTail, readResult, renderPrompt, runAgent, runAgentOnce } from '../../fix-github-issue/lib/agent.ts';
-import type { Context } from '../../fix-github-issue/lib/context.ts';
+import {
+  agentCapMs,
+  logTail,
+  readResult,
+  renderPrompt,
+  runAgent,
+  runAgentOnce,
+} from '../../fix-github-issue/lib/agent.ts';
+import { type Context, pipelineSeat } from '../../fix-github-issue/lib/context.ts';
 import { CODE_FILE } from '../../fix-github-issue/lib/control-files.ts';
 import { sh } from '../../fix-github-issue/lib/shell.ts';
 import type { Touch } from '../../fix-github-issue/lib/work-markers.ts';
 
 const PROMPTS = join(import.meta.dir, '..', 'prompts');
 
-export type CodeVerdict = 'coded' | 'already-fixed' | 'obsolete' | 'needs-decision' | 'needs-human' | 'out-of-band' | 'answered' | 'failed';
+export type CodeVerdict =
+  | 'coded'
+  | 'already-fixed'
+  | 'obsolete'
+  | 'needs-decision'
+  | 'needs-human'
+  | 'out-of-band'
+  | 'answered'
+  | 'failed';
 
 export type CodeResult = {
   issue: number;
@@ -45,7 +60,16 @@ export type CodeBrief =
   | { kind: 'unproved'; branch: string; text: string }
   | { kind: 'conflict'; branch: string; base: string; paths: string[]; text: string };
 
-const KNOWN: CodeVerdict[] = ['coded', 'already-fixed', 'obsolete', 'needs-decision', 'needs-human', 'out-of-band', 'answered', 'failed'];
+const KNOWN: CodeVerdict[] = [
+  'coded',
+  'already-fixed',
+  'obsolete',
+  'needs-decision',
+  'needs-human',
+  'out-of-band',
+  'answered',
+  'failed',
+];
 const TOUCHES: Touch[] = ['code', 'data', 'migration', 'stored-string', 'ci'];
 
 function briefText(brief: CodeBrief): string {
@@ -84,11 +108,18 @@ export async function runCode(
     MAX_POINTS: String(maxPoints),
     BRIEF: briefText(brief),
   });
-  const role = brief.kind === 'conflict' ? 'coder-conflict' : brief.kind === 'first' ? 'coder' : 'coder-revise';
-  const { logPath, exitCode, notRun, timedOut } = brief.kind === 'conflict'
-    ? await runAgentOnce(ctx, role, issue.number, cwd, ctx.seats.worker, prompt)
-    : await runAgent(ctx, role, issue.number, cwd, ctx.seats.worker, prompt, onRetry);
-  if (notRun) return { issue: issue.number, verdict: 'not-run', reason: 'dry run: the coder was not run' };
+  const role =
+    brief.kind === 'conflict'
+      ? 'coder-conflict'
+      : brief.kind === 'first'
+        ? 'coder'
+        : 'coder-revise';
+  const { logPath, exitCode, notRun, timedOut } =
+    brief.kind === 'conflict'
+      ? await runAgentOnce(ctx, role, issue.number, cwd, pipelineSeat(ctx, 'worker'), prompt)
+      : await runAgent(ctx, role, issue.number, cwd, pipelineSeat(ctx, 'worker'), prompt, onRetry);
+  if (notRun)
+    return { issue: issue.number, verdict: 'not-run', reason: 'dry run: the coder was not run' };
   if (exitCode !== 0) {
     return fail(
       issue.number,
@@ -100,23 +131,40 @@ export async function runCode(
 
   const result = readResult<CodeResult>(cwd, CODE_FILE);
   if (!result || !KNOWN.includes(result.verdict as CodeVerdict)) {
-    return fail(issue.number, result ? `coder verdict '${result.verdict}' is not one the driver knows; log ends: ${logTail(logPath)}` : `no verdict from the coder; log ends: ${logTail(logPath)}`);
+    return fail(
+      issue.number,
+      result
+        ? `coder verdict '${result.verdict}' is not one the driver knows; log ends: ${logTail(logPath)}`
+        : `no verdict from the coder; log ends: ${logTail(logPath)}`,
+    );
   }
   if (Number(result.issue) !== issue.number || typeof result.reason !== 'string') {
-    return fail(issue.number, `coder verdict names issue ${JSON.stringify(result.issue)} or has no reason; log ends: ${logTail(logPath)}`);
+    return fail(
+      issue.number,
+      `coder verdict names issue ${JSON.stringify(result.issue)} or has no reason; log ends: ${logTail(logPath)}`,
+    );
   }
   // A malformed classification must read as no classification, which fails closed at the merge.
-  result.touches = Array.isArray(result.touches) ? result.touches.filter((t) => TOUCHES.includes(t)) : undefined;
+  result.touches = Array.isArray(result.touches)
+    ? result.touches.filter((t) => TOUCHES.includes(t))
+    : undefined;
   if (result.verdict === 'out-of-band') {
     const points = Number(result.points);
     if (!ctx.knobs.pointScale.includes(points) || points <= maxPoints) {
-      return fail(issue.number, `out-of-band with points ${result.points ?? 'unstated'}, which is not on the scale above ${maxPoints}; log ends: ${logTail(logPath)}`);
+      return fail(
+        issue.number,
+        `out-of-band with points ${result.points ?? 'unstated'}, which is not on the scale above ${maxPoints}; log ends: ${logTail(logPath)}`,
+      );
     }
   }
-  if (result.verdict === 'answered' && typeof result.answer !== 'string') return fail(issue.number, `answered without an answer; log ends: ${logTail(logPath)}`);
+  if (result.verdict === 'answered' && typeof result.answer !== 'string')
+    return fail(issue.number, `answered without an answer; log ends: ${logTail(logPath)}`);
   // A dry run's fixture seat writes an answer and pushes nothing; there is no remote fact to check.
   if (result.verdict === 'coded' && !ctx.dryRun) {
-    const why = brief.kind === 'conflict' ? unbelievableConflict(ctx, cwd, result, brief.branch) : unbelievableCoded(ctx, cwd, result);
+    const why =
+      brief.kind === 'conflict'
+        ? unbelievableConflict(ctx, cwd, result, brief.branch)
+        : unbelievableCoded(ctx, cwd, result);
     if (why) return fail(issue.number, `${why}; log ends: ${logTail(logPath)}`);
   }
   return result;
@@ -125,26 +173,47 @@ export async function runCode(
 /** Why a `coded` answer cannot be believed, or null: the named commit must be this lane's head and on the remote. */
 function unbelievableCoded(ctx: Context, cwd: string, result: CodeResult): string | null {
   const { branch, sha, gated, handoff } = result;
-  if (typeof branch !== 'string' || typeof sha !== 'string' || typeof gated !== 'string' || typeof handoff !== 'string' || handoff.trim() === '') {
+  if (
+    typeof branch !== 'string' ||
+    typeof sha !== 'string' ||
+    typeof gated !== 'string' ||
+    typeof handoff !== 'string' ||
+    handoff.trim() === ''
+  ) {
     return 'coded without a branch, a pushed sha, a gated sha, and a hand-off';
   }
-  if (branch === ctx.project.baseBranch) return `coded onto the base branch ${branch}, which no change may push to`;
+  if (branch === ctx.project.baseBranch)
+    return `coded onto the base branch ${branch}, which no change may push to`;
   const head = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
-  if (head !== sha) return `coded at ${sha.slice(0, 12)}, but the lane's head is ${head.slice(0, 12)}`;
+  if (head !== sha)
+    return `coded at ${sha.slice(0, 12)}, but the lane's head is ${head.slice(0, 12)}`;
   // Two argument-array processes, no shell: a branch name is data and must never be read as syntax.
-  const remote = Bun.spawnSync(['git', 'ls-remote', '--heads', ctx.project.remote, `refs/heads/${branch}`], { cwd, stdout: 'pipe', stderr: 'pipe' });
+  const remote = Bun.spawnSync(
+    ['git', 'ls-remote', '--heads', ctx.project.remote, `refs/heads/${branch}`],
+    { cwd, stdout: 'pipe', stderr: 'pipe' },
+  );
   const onRemote = remote.stdout.toString().trim().split(/\s+/)[0] ?? '';
-  if (remote.exitCode !== 0) return `could not read ${ctx.project.remote}/${branch}: ${remote.stderr.toString().trim()}`;
-  if (onRemote !== sha) return `coded at ${sha.slice(0, 12)}, but ${ctx.project.remote}/${branch} is ${onRemote ? onRemote.slice(0, 12) : 'not there'}; the push is the fact, and it did not happen`;
+  if (remote.exitCode !== 0)
+    return `could not read ${ctx.project.remote}/${branch}: ${remote.stderr.toString().trim()}`;
+  if (onRemote !== sha)
+    return `coded at ${sha.slice(0, 12)}, but ${ctx.project.remote}/${branch} is ${onRemote ? onRemote.slice(0, 12) : 'not there'}; the push is the fact, and it did not happen`;
   return null;
 }
 
 /** A conflict turn reports a local head; the driver verifies the merge before publishing it. */
-function unbelievableConflict(ctx: Context, cwd: string, result: CodeResult, branch: string): string | null {
-  if (result.branch !== branch) return `coded on ${result.branch}, but the conflict brief names ${branch}`;
+function unbelievableConflict(
+  ctx: Context,
+  cwd: string,
+  result: CodeResult,
+  branch: string,
+): string | null {
+  if (result.branch !== branch)
+    return `coded on ${result.branch}, but the conflict brief names ${branch}`;
   const head = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
   if (result.sha !== head) return `coded at ${result.sha}, but the lane's head is ${head}`;
-  if (result.gated !== head) return `coded with gated ${result.gated}, but the lane's head is ${head}`;
-  if (typeof result.handoff !== 'string' || result.handoff.trim() === '') return 'coded without a hand-off';
+  if (result.gated !== head)
+    return `coded with gated ${result.gated}, but the lane's head is ${head}`;
+  if (typeof result.handoff !== 'string' || result.handoff.trim() === '')
+    return 'coded without a hand-off';
   return null;
 }

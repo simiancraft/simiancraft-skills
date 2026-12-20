@@ -41,7 +41,10 @@ function executable(path: string): boolean {
 
 /** True when either form of the slot exists. */
 export function hasCallback(dir: string, name: string): boolean {
-  return (existsSync(join(dir, name)) && executable(join(dir, name))) || existsSync(join(dir, `${name}.md`));
+  return (
+    (existsSync(join(dir, name)) && executable(join(dir, name))) ||
+    existsSync(join(dir, `${name}.md`))
+  );
 }
 
 async function drain(stream: ReadableStream<Uint8Array> | null): Promise<string> {
@@ -89,8 +92,14 @@ export async function runCallback(
       children.delete(proc);
       // The last line, not the first: a callback that is itself a driver opens with a banner and
       // ends with what it did.
-      const tail = (text: string) => text.split('\n').filter((line) => line.trim() !== '').at(-1) ?? '';
-      log(`${name} exited ${exitCode}${out ? `: ${tail(out)}` : ''}${err ? ` (stderr: ${tail(err)})` : ''}`);
+      const tail = (text: string) =>
+        text
+          .split('\n')
+          .filter((line) => line.trim() !== '')
+          .at(-1) ?? '';
+      log(
+        `${name} exited ${exitCode}${out ? `: ${tail(out)}` : ''}${err ? ` (stderr: ${tail(err)})` : ''}`,
+      );
       result.ran = true;
       result.exitCode = exitCode;
     } catch (error) {
@@ -126,7 +135,10 @@ export async function runCallbackPrompt(
     const prompt = renderTemplate(ctx, template, { ...vars, CALLBACK_FILE });
     const run = await runAgent(ctx, 'callback', key, cwd, seat, prompt);
     const answer = run.exitCode === 0 ? readResult<CallbackVerdict>(cwd, CALLBACK_FILE) : null;
-    const verdict = answer && typeof answer.outcome === 'string' && typeof answer.reason === 'string' ? answer : null;
+    const verdict =
+      answer && typeof answer.outcome === 'string' && typeof answer.reason === 'string'
+        ? answer
+        : null;
     if (verdict) say(`${name}.md: ${verdict.outcome}; ${verdict.reason}`);
     else if (run.exitCode !== 0) say(`${name}.md exited ${run.exitCode}`);
     else say(`${name}.md finished without a recorded outcome`);

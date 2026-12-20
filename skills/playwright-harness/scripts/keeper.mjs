@@ -15,11 +15,7 @@ const context = await chromium.launchPersistentContext(
   {
     headless: false,
     viewport: null, // let the window size the page naturally
-    args: [
-      `--remote-debugging-port=${CDP_PORT}`,
-      '--no-first-run',
-      '--no-default-browser-check',
-    ],
+    args: [`--remote-debugging-port=${CDP_PORT}`, '--no-first-run', '--no-default-browser-check'],
   },
 );
 
