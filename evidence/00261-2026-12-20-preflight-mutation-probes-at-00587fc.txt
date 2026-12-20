@@ -1,0 +1,182 @@
+# Mutation probes: one behaviour of preflight.ts altered at a time, then the focused tests run
+# code: 00587fc4b211dec457db5760032f6c313cf28dd5; each edit is reverted before the next; a non-zero exit means the tests caught it
+# captured 2026-12-20, 14:14:32 UTC; bun 1.4.4
+$ bun test skills/burn-down-github-issues/lib/preflight.test.ts   (after each edit shown)
+
+## m0: no edit (the head as committed)
+ 16 pass  0 fail | exit code: 0
+
+## m1: skip completed suites in the jq
+-      '{total: .total_count, seen: (.check_suites | length)}, (.check_suites[] | {app: (.app.slug // "unknown app"), runs: .latest_check_runs_count})',
++      '{total: .total_count, seen: (.check_suites | length)}, (.check_suites[] | select(.status != "completed") | {app: (.app.slug // "unknown app"), runs: .latest_check_runs_count})',
+(fail) idle check-suite app candidates > names each unlisted app with a zero-run suite on the merged head, across every page
+(fail) idle check-suite app candidates > scans the latest merge, not the newest created or the first listed pull request
+(fail) idle check-suite app candidates > reports a scan that found none as an empty list, with no advice
+(fail) idle check-suite app candidates > scans in none mode too, after the disabled-gate line
+(fail) the command reports before selection, including an empty backlog, without mutations or seats
+ 11 pass  5 fail | exit code: 1
+
+## m2: read the merge commit when the row carries one
+-  const { number: pr, headRefOid: sha } = merged.reduce((latest, row) =>
++  const latest = merged.reduce((latest, row) =>
++  const pr = latest.number;
++  const sha = (latest as { mergeCommit?: { oid: string } }).mergeCommit?.oid ?? latest.headRefOid;
+(fail) idle check-suite app candidates > names each unlisted app with a zero-run suite on the merged head, across every page
+ 15 pass  1 fail | exit code: 1
+
+## m3: do not deduplicate apps
+-      return { pr, sha, candidates: [...new Set(idle)].filter((app) => !listed.has(app)) };
++      return { pr, sha, candidates: idle.filter((app) => !listed.has(app)) };
+(fail) idle check-suite app candidates > names each unlisted app with a zero-run suite on the merged head, across every page
+ 15 pass  1 fail | exit code: 1
+
+## m4: do not exclude apps already listed
+-      return { pr, sha, candidates: [...new Set(idle)].filter((app) => !listed.has(app)) };
++      return { pr, sha, candidates: [...new Set(idle)] };
+(fail) idle check-suite app candidates > names each unlisted app with a zero-run suite on the merged head, across every page
+(fail) idle check-suite app candidates > reports a scan that found none as an empty list, with no advice
+ 14 pass  2 fail | exit code: 1
+
+## m5: suggest apps whose suites have runs
+-      const idle = suites.filter((suite) => suite.runs === 0).map((suite) => suite.app as string);
++      const idle = suites.map((suite) => suite.app as string);
+(fail) idle check-suite app candidates > names each unlisted app with a zero-run suite on the merged head, across every page
+(fail) idle check-suite app candidates > reports a scan that found none as an empty list, with no advice
+ 14 pass  2 fail | exit code: 1
+
+## m6: accept a read that does not add up to the total
+-    if (whole) {
++    if (whole || true) {
+(fail) idle check-suite app candidates > reports a suite read that stops short of the total as unavailable, not as a scan with no candidates
+(fail) idle check-suite app candidates > reports a suite read with no page tally as unavailable, not as a scan with no candidates
+ 14 pass  2 fail | exit code: 1
+
+## m7: report no merged pull request as a clean scan
+-  if (merged.length === 0) return { unavailable: `${repo} has no merged pull request to inspect` };
++  if (merged.length === 0) return { pr: 0, sha: '', candidates: [] };
+(fail) landing preflight > protection only
+(fail) landing preflight > config only
+(fail) landing preflight > overlapping union
+(fail) idle check-suite app candidates > reports no merged pull request as unavailable, not as a scan with no candidates
+ 12 pass  4 fail | exit code: 1
+
+## m8: report an unreadable suite list as a clean scan
+-  return {
+-    unavailable: `the check suites on head ${sha} of merged pull request #${pr} cannot be read in full`,
+-  };
++  return { pr, sha, candidates: [] };
+(fail) idle check-suite app candidates > reports a failed suite read as unavailable, not as a scan with no candidates
+(fail) idle check-suite app candidates > reports a suite read that stops short of the total as unavailable, not as a scan with no candidates
+(fail) idle check-suite app candidates > reports a suite read with no page tally as unavailable, not as a scan with no candidates
+ 13 pass  3 fail | exit code: 1
+
+## m9: read only the first page
+-      '--paginate',
+(fail) idle check-suite app candidates > names each unlisted app with a zero-run suite on the merged head, across every page
+(fail) idle check-suite app candidates > scans the latest merge, not the newest created or the first listed pull request
+(fail) idle check-suite app candidates > reports a scan that found none as an empty list, with no advice
+(fail) idle check-suite app candidates > scans in none mode too, after the disabled-gate line
+(fail) the command reports before selection, including an empty backlog, without mutations or seats
+ 11 pass  5 fail | exit code: 1
+
+## m10: drop the required-check line
+-  io.say(
+-    `Required landing check names (requiredChecks + base protection): ${JSON.stringify(required)}`,
+-  );
+(fail) landing preflight > protection only
+(fail) landing preflight > config only
+(fail) landing preflight > overlapping union
+(fail) landing preflight > names the empty list and both remedies in required mode
+(fail) landing preflight > uses the landing fallback when protection is unavailable
+(fail) landing preflight > reports none mode without the required-mode warning
+(fail) idle check-suite app candidates > names each unlisted app with a zero-run suite on the merged head, across every page
+(fail) idle check-suite app candidates > scans the latest merge, not the newest created or the first listed pull request
+(fail) idle check-suite app candidates > reports a scan that found none as an empty list, with no advice
+(fail) idle check-suite app candidates > scans in none mode too, after the disabled-gate line
+(fail) idle check-suite app candidates > reports no merged pull request as unavailable, not as a scan with no candidates
+(fail) idle check-suite app candidates > reports a failed pull request read as unavailable, not as a scan with no candidates
+(fail) idle check-suite app candidates > reports a failed suite read as unavailable, not as a scan with no candidates
+(fail) idle check-suite app candidates > reports a suite read that stops short of the total as unavailable, not as a scan with no candidates
+(fail) idle check-suite app candidates > reports a suite read with no page tally as unavailable, not as a scan with no candidates
+(fail) the command reports before selection, including an empty backlog, without mutations or seats
+ 0 pass  16 fail | exit code: 1
+
+## m11: report a failed read of the merged pull requests as a clean scan
+-    return { unavailable: `the merged pull requests of ${repo} cannot be read` };
++    return { pr: 0, sha: '', candidates: [] };
+(fail) idle check-suite app candidates > reports a failed pull request read as unavailable, not as a scan with no candidates
+ 15 pass  1 fail | exit code: 1
+
+## m12: scan the first listed pull request, as at c8d05a7
+-  const { number: pr, headRefOid: sha } = merged.reduce((latest, row) =>
+-    row.mergedAt > latest.mergedAt ? row : latest,
+-  );
++  const { number: pr, headRefOid: sha } = merged[0];
+(fail) idle check-suite app candidates > scans the latest merge, not the newest created or the first listed pull request
+ 15 pass  1 fail | exit code: 1
+
+## m13: scan the pull request with the greatest number (the newest created)
+-    row.mergedAt > latest.mergedAt ? row : latest,
++    row.number > latest.number ? row : latest,
+(fail) idle check-suite app candidates > scans the latest merge, not the newest created or the first listed pull request
+ 15 pass  1 fail | exit code: 1
+
+## m14: scan the earliest merge in the list
+-    row.mergedAt > latest.mergedAt ? row : latest,
++    row.mergedAt < latest.mergedAt ? row : latest,
+(fail) idle check-suite app candidates > scans the latest merge, not the newest created or the first listed pull request
+ 15 pass  1 fail | exit code: 1
+
+## m15: scan the last listed pull request
+-  const { number: pr, headRefOid: sha } = merged.reduce((latest, row) =>
+-    row.mergedAt > latest.mergedAt ? row : latest,
+-  );
++  const { number: pr, headRefOid: sha } = merged[merged.length - 1];
+(fail) idle check-suite app candidates > scans the latest merge, not the newest created or the first listed pull request
+ 15 pass  1 fail | exit code: 1
+
+## m16: ask for the list without the search order
+-        '--search',
+-        'sort:updated-desc',
+(fail) idle check-suite app candidates > names each unlisted app with a zero-run suite on the merged head, across every page
+(fail) idle check-suite app candidates > scans the latest merge, not the newest created or the first listed pull request
+(fail) idle check-suite app candidates > reports a scan that found none as an empty list, with no advice
+(fail) idle check-suite app candidates > scans in none mode too, after the disabled-gate line
+(fail) idle check-suite app candidates > reports no merged pull request as unavailable, not as a scan with no candidates
+(fail) idle check-suite app candidates > reports a failed suite read as unavailable, not as a scan with no candidates
+(fail) idle check-suite app candidates > reports a suite read that stops short of the total as unavailable, not as a scan with no candidates
+(fail) idle check-suite app candidates > reports a suite read with no page tally as unavailable, not as a scan with no candidates
+(fail) the command reports before selection, including an empty backlog, without mutations or seats
+ 7 pass  9 fail | exit code: 1
+
+## m17: ask for one row only
+-        '100',
++        '1',
+(fail) idle check-suite app candidates > names each unlisted app with a zero-run suite on the merged head, across every page
+(fail) idle check-suite app candidates > scans the latest merge, not the newest created or the first listed pull request
+(fail) idle check-suite app candidates > reports a scan that found none as an empty list, with no advice
+(fail) idle check-suite app candidates > scans in none mode too, after the disabled-gate line
+(fail) idle check-suite app candidates > reports no merged pull request as unavailable, not as a scan with no candidates
+(fail) idle check-suite app candidates > reports a failed suite read as unavailable, not as a scan with no candidates
+(fail) idle check-suite app candidates > reports a suite read that stops short of the total as unavailable, not as a scan with no candidates
+(fail) idle check-suite app candidates > reports a suite read with no page tally as unavailable, not as a scan with no candidates
+(fail) the command reports before selection, including an empty backlog, without mutations or seats
+ 7 pass  9 fail | exit code: 1
+
+## m18: ask for the rows without mergedAt
+-        'number,headRefOid,mergedAt',
++        'number,headRefOid',
+(fail) idle check-suite app candidates > names each unlisted app with a zero-run suite on the merged head, across every page
+(fail) idle check-suite app candidates > scans the latest merge, not the newest created or the first listed pull request
+(fail) idle check-suite app candidates > reports a scan that found none as an empty list, with no advice
+(fail) idle check-suite app candidates > scans in none mode too, after the disabled-gate line
+(fail) idle check-suite app candidates > reports no merged pull request as unavailable, not as a scan with no candidates
+(fail) idle check-suite app candidates > reports a failed suite read as unavailable, not as a scan with no candidates
+(fail) idle check-suite app candidates > reports a suite read that stops short of the total as unavailable, not as a scan with no candidates
+(fail) idle check-suite app candidates > reports a suite read with no page tally as unavailable, not as a scan with no candidates
+(fail) the command reports before selection, including an empty backlog, without mutations or seats
+ 7 pass  9 fail | exit code: 1
+
+## after the last probe: git status --short in the checkout
+(clean)
+# edits not caught: 0

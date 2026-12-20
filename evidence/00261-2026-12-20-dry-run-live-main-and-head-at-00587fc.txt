@@ -1,0 +1,168 @@
+# loop.ts --dry-run against the live tracker of simiancraft/simiancraft-skills: main, then the head
+# captured 2026-12-20, 14:16:14 to 14:16:43 UTC; bun 1.4.4; gh version 2.108.0 (2026-12-16); absolute paths replaced with <checkout>, <gh>, and <home>
+#
+# Each run is a detached checkout of the named commit. gh, git, and the agent command-line tools installed here that
+# the loop can start (claude, codex, and gemini) were wrapped so that every invocation is recorded, passed through only
+# when it is a read, and otherwise refused (exit 97, recorded as 'refuse'). The wrapper sources are at the end of this
+# file; every gh invocation of all three runs is in 00261-2026-12-20-dry-run-live-gh-calls-at-00587fc.txt.
+# In each checkout the config's worktreeRoot was pointed inside the checkout, so the run's lock and driver.log were not
+# written beside a run already in progress on the same machine. Nothing else differs from the commit except where a
+# section says so.
+# Every run was stopped during the backlog sweep that follows the preflight; none reached selection. The stop is
+# abrupt, so a run leaves its lock behind; run 3 reuses run 2's checkout and says it cleared that lock.
+# Runs 1 and 2 ran at the same time, from separate checkouts; run 3 ran after both had ended.
+
+## Run 1: main, before this change
+# commit: 0fdddde3da62be72c48d3b139b87d5a290cae2f6 (main, the head's second parent)
+# config in this checkout: as committed: idleCheckSuiteApps ['expo', 'simiancraft-banana-bot', 'codecov', 'claude']
+$ timeout -k 6 8 bun run skills/burn-down-github-issues/loop.ts --dry-run --limit 2 --no-appraise
+# started 14:16:14 UTC; console output, from the first line to the start of the backlog sweep:
+simiancraft-skills burn-down-github-issues
+14:16:15  run pid 3195958 started 2026-12-20T14:16:15.477Z
+14:16:15  base main | last 3650 days | up to 3 points | merge: code-only
+14:16:15  seats: appraiser codex:gpt-6-astra (openai, tier workhorse) | worker codex:gpt-6.3-astra (openai, tier premium) | carver codex:gpt-6.3-astra (openai, tier premium) | callback codex:gpt-6-astra (openai, tier workhorse) | confirmer claude:claude-opus-5-5 (anthropic, tier workhorse) | appraisalConfirmer claude:claude-opus-5-5 (anthropic, tier workhorse) | reviewer claude:claude-fable-5-2 (anthropic, tier premium) | carveConfirmer claude:claude-fable-5-2 (anthropic, tier premium)
+14:16:15  DRY RUN: no GitHub mutation and no agent will run
+14:16:15  Preflight: simiancraft/simiancraft-skills base main, checks: 'required'
+14:16:15  Required landing check names (requiredChecks + base protection): ["Lint, Typecheck, Test"]
+14:16:15  operator board: a line per issue on every change, the whole board every 5 minute(s); --silent turns it off
+# gh invocations, in order, up to the first read of the backlog (verdict, then argv):
+read	["api","user","--jq",".login"]
+read	["api","repos/simiancraft/simiancraft-skills/branches/main/protection/required_status_checks","--jq","[.contexts[]?, .checks[]?.context] | unique"]
+read	["label","list","--limit","200","--json","name","--jq",".[].name","-R","simiancraft/simiancraft-skills"]
+# every gh invocation of the run, by verdict: 29 read 
+# every git invocation of the run, by verdict: 2 read 
+# agent command-line invocations: 0
+# sha256 of burn-down-github-issues.config.ts in this checkout: before the run d15852256512d40dbd0b2d9c9d87ecdec00e12191829fbb0e6e0b311be469516, after the run d15852256512d40dbd0b2d9c9d87ecdec00e12191829fbb0e6e0b311be469516
+# exit status of timeout: 137 (137: SIGTERM was sent 8 seconds in, SIGKILL 6 seconds later); ended 14:16:28 UTC
+
+## Run 2: the head, config list as committed
+# commit: 00587fc4b211dec457db5760032f6c313cf28dd5
+# config in this checkout: as committed: idleCheckSuiteApps ['expo', 'simiancraft-banana-bot', 'codecov', 'claude']
+$ timeout -k 6 8 bun run skills/burn-down-github-issues/loop.ts --dry-run --limit 2 --no-appraise
+# started 14:16:14 UTC; console output, from the first line to the start of the backlog sweep:
+simiancraft-skills burn-down-github-issues
+14:16:15  run pid 3195957 started 2026-12-20T14:16:15.457Z
+14:16:15  base main | last 3650 days | up to 3 points | merge: code-only
+14:16:15  seats: appraiser codex:gpt-6-astra (openai, tier workhorse) | worker codex:gpt-6.3-astra (openai, tier premium) | carver codex:gpt-6.3-astra (openai, tier premium) | callback codex:gpt-6-astra (openai, tier workhorse) | confirmer claude:claude-opus-5-5 (anthropic, tier workhorse) | appraisalConfirmer claude:claude-opus-5-5 (anthropic, tier workhorse) | reviewer claude:claude-fable-5-2 (anthropic, tier premium) | carveConfirmer claude:claude-fable-5-2 (anthropic, tier premium)
+14:16:15  DRY RUN: no GitHub mutation and no agent will run
+14:16:15  Preflight: simiancraft/simiancraft-skills base main, checks: 'required'
+14:16:15  Required landing check names (requiredChecks + base protection): ["Lint, Typecheck, Test"]
+14:16:17  Candidates for idleCheckSuiteApps (unlisted apps with a check suite holding no check run, on head 361aafc6449763295fcaf2ae4dfb3f07305022a4 of merged pull request #262): []
+14:16:17  operator board: a line per issue on every change, the whole board every 5 minute(s); --silent turns it off
+# gh invocations, in order, up to the first read of the backlog (verdict, then argv):
+read	["api","user","--jq",".login"]
+read	["api","repos/simiancraft/simiancraft-skills/branches/main/protection/required_status_checks","--jq","[.contexts[]?, .checks[]?.context] | unique"]
+read	["pr","list","-R","simiancraft/simiancraft-skills","--state","merged","--search","sort:updated-desc","--limit","100","--json","number,headRefOid,mergedAt"]
+read	["api","--paginate","repos/simiancraft/simiancraft-skills/commits/361aafc6449763295fcaf2ae4dfb3f07305022a4/check-suites?per_page=100","--jq","{total: .total_count, seen: (.check_suites | length)}, (.check_suites[] | {app: (.app.slug // \"unknown app\"), runs: .latest_check_runs_count})"]
+read	["label","list","--limit","200","--json","name","--jq",".[].name","-R","simiancraft/simiancraft-skills"]
+# every gh invocation of the run, by verdict: 27 read 
+# every git invocation of the run, by verdict: 2 read 
+# agent command-line invocations: 0
+# sha256 of burn-down-github-issues.config.ts in this checkout: before the run 91902945d03f78522239a7de4fb426b96c703b0636d9e9b5c5f4d26d8916d8d1, after the run 91902945d03f78522239a7de4fb426b96c703b0636d9e9b5c5f4d26d8916d8d1
+# exit status of timeout: 137 (137: SIGTERM was sent 8 seconds in, SIGKILL 6 seconds later); ended 14:16:28 UTC
+
+## Run 3: the head, with only expo listed
+# commit: 00587fc4b211dec457db5760032f6c313cf28dd5
+# config in this checkout: idleCheckSuiteApps edited to ['expo'] in the checkout before the run
+$ timeout -k 6 8 bun run skills/burn-down-github-issues/loop.ts --dry-run --limit 2 --no-appraise
+# started 14:16:28 UTC; console output, from the first line to the start of the backlog sweep:
+simiancraft-skills burn-down-github-issues
+14:16:29  run pid 3199093 started 2026-12-20T14:16:29.471Z
+14:16:29  base main | last 3650 days | up to 3 points | merge: code-only
+14:16:29  seats: appraiser codex:gpt-6-astra (openai, tier workhorse) | worker codex:gpt-6.3-astra (openai, tier premium) | carver codex:gpt-6.3-astra (openai, tier premium) | callback codex:gpt-6-astra (openai, tier workhorse) | confirmer claude:claude-opus-5-5 (anthropic, tier workhorse) | appraisalConfirmer claude:claude-opus-5-5 (anthropic, tier workhorse) | reviewer claude:claude-fable-5-2 (anthropic, tier premium) | carveConfirmer claude:claude-fable-5-2 (anthropic, tier premium)
+14:16:29  DRY RUN: no GitHub mutation and no agent will run
+14:16:29  Preflight: simiancraft/simiancraft-skills base main, checks: 'required'
+14:16:29  Required landing check names (requiredChecks + base protection): ["Lint, Typecheck, Test"]
+14:16:31  Candidates for idleCheckSuiteApps (unlisted apps with a check suite holding no check run, on head 361aafc6449763295fcaf2ae4dfb3f07305022a4 of merged pull request #262): ["simiancraft-banana-bot","codecov","claude"]
+14:16:31  A candidate is advice from one commit, not proof: list an app in idleCheckSuiteApps only if it runs nothing in this repository. The config was not changed.
+14:16:31  clearing a stale lock from a dead process
+14:16:31  operator board: a line per issue on every change, the whole board every 5 minute(s); --silent turns it off
+# gh invocations, in order, up to the first read of the backlog (verdict, then argv):
+read	["api","user","--jq",".login"]
+read	["api","repos/simiancraft/simiancraft-skills/branches/main/protection/required_status_checks","--jq","[.contexts[]?, .checks[]?.context] | unique"]
+read	["pr","list","-R","simiancraft/simiancraft-skills","--state","merged","--search","sort:updated-desc","--limit","100","--json","number,headRefOid,mergedAt"]
+read	["api","--paginate","repos/simiancraft/simiancraft-skills/commits/361aafc6449763295fcaf2ae4dfb3f07305022a4/check-suites?per_page=100","--jq","{total: .total_count, seen: (.check_suites | length)}, (.check_suites[] | {app: (.app.slug // \"unknown app\"), runs: .latest_check_runs_count})"]
+read	["label","list","--limit","200","--json","name","--jq",".[].name","-R","simiancraft/simiancraft-skills"]
+# every gh invocation of the run, by verdict: 27 read 
+# every git invocation of the run, by verdict: 2 read 
+# agent command-line invocations: 0
+# sha256 of burn-down-github-issues.config.ts in this checkout: before the run 74cc7a424aa3fc01bcd28b0130c0f0434920d7856a2d996fc7b66cf452b26c2c, after the run 74cc7a424aa3fc01bcd28b0130c0f0434920d7856a2d996fc7b66cf452b26c2c
+# exit status of timeout: 137 (137: SIGTERM was sent 8 seconds in, SIGKILL 6 seconds later); ended 14:16:43 UTC
+
+## After run 3: the checkout's files (the two edits made for the capture, the run's own directory, and nothing else)
+$ git status --short && git diff -U0 | grep '^[-+] '
+ M burn-down-github-issues.config.ts
+?? .probe-root/
+-  idleCheckSuiteApps: ['expo', 'simiancraft-banana-bot', 'codecov', 'claude'],
++  idleCheckSuiteApps: ['expo'],
+-    worktreeRoot: '../.simiancraft-skills-loop',
++    worktreeRoot: '../.simiancraft-skills-loop/issue-50-proof-head/.probe-root',
+
+## Wrapper sources
+
+### gh
+#!/usr/bin/env bash
+# Records every gh invocation, then passes it through only when it is a read.
+log="${PROBE_LOG:?}"
+verdict=refuse
+a1="${1:-}"; a2="${2:-}"
+case "$a1" in
+  api)
+    method=""; fields=0; mutation=0; graphql=0
+    [ "$a2" = graphql ] && graphql=1
+    prev=""
+    for arg in "$@"; do
+      case "$prev" in -X|--method) method="$arg";; esac
+      case "$arg" in
+        -X?*) method="${arg#-X}";;
+        --method=*) method="${arg#--method=}";;
+        -f|-F|--field|--raw-field|--input|-f?*|-F?*|--field=*|--raw-field=*|--input=*) fields=1;;
+      esac
+      case "$arg" in *mutation*) mutation=1;; esac
+      prev="$arg"
+    done
+    if [ -n "$method" ] && [ "$method" != GET ]; then verdict=refuse
+    elif [ "$method" = GET ]; then verdict=read
+    elif [ $graphql = 1 ] && [ $mutation = 0 ]; then verdict=read
+    elif [ $fields = 0 ]; then verdict=read
+    fi;;
+  issue|pr|label|repo|run|release|workflow|ruleset|search)
+    case "$a2" in list|view|status|checks|diff|issues|prs) verdict=read;; esac;;
+  auth) case "$a2" in status|token) verdict=read;; esac;;
+  --version|version) verdict=read;;
+esac
+printf '%s\t%s\n' "$verdict" "$(jq -cn '$ARGS.positional' --args -- "$@")" >> "$log"
+if [ "$verdict" = refuse ]; then echo "recording wrapper: refused a gh call that is not a read" >&2; exit 97; fi
+exec "<gh>" "$@"
+
+### git
+#!/usr/bin/env bash
+# Records every git invocation, then passes it through only when it is a read.
+log="${PROBE_GIT_LOG:?}"
+args=("$@"); i=0
+while [ $i -lt ${#args[@]} ]; do
+  case "${args[$i]}" in
+    -C|-c) i=$((i+2));;
+    --no-pager|--no-optional-locks|--git-dir=*|--work-tree=*) i=$((i+1));;
+    *) break;;
+  esac
+done
+sub="${args[$i]:-}"; next="${args[$((i+1))]:-}"
+verdict=refuse
+case "$sub" in
+  rev-parse|log|show|diff|status|ls-files|ls-remote|merge-base|cat-file|for-each-ref|rev-list|ls-tree|show-ref|check-ignore|name-rev|describe|diff-tree|grep|blame|var|version|--version) verdict=read;;
+  worktree) [ "$next" = list ] && verdict=read;;
+  remote) case "$next" in ""|-v|get-url|show) verdict=read;; esac;;
+  config) case "$next" in --get|--get-all|get|--list|-l) verdict=read;; esac;;
+  branch) case "$next" in ""|--list|--show-current|-a|-r|--contains|--format=*|-l) verdict=read;; esac;;
+  symbolic-ref) [ $((${#args[@]} - i)) -le 3 ] && case "$next" in -q|--short|HEAD|refs/*) verdict=read;; esac;;
+esac
+printf '%s\t%s\n' "$verdict" "$(jq -cn '$ARGS.positional' --args -- "$@")" >> "$log"
+if [ "$verdict" = refuse ]; then echo "recording wrapper: refused a git call that is not a read" >&2; exit 97; fi
+exec "/usr/bin/git" "$@"
+
+### claude (codex and gemini are the same with the name changed)
+#!/usr/bin/env bash
+# An agent command-line tool must not be started during a dry run; record and refuse.
+printf 'refuse\t%s\n' "$(jq -cn '$ARGS.positional' --args -- claude "$@")" >> "${PROBE_AGENT_LOG:?}"
+echo "recording wrapper: refused to start claude" >&2; exit 97

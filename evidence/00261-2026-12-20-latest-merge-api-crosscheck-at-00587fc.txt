@@ -1,0 +1,69 @@
+# Which merged pull request is the latest merge, read three ways, and the check suites on its head
+# captured 2026-12-20, from 14:14:51 UTC; gh version 2.108.0 (2026-12-16); every command is a read
+
+## 1. simiancraft/simiancraft-skills
+# gh's default order of merged pull requests is newest created first:
+$ gh pr list -R simiancraft/simiancraft-skills --state merged --limit 5 --json number,createdAt,mergedAt --jq '.[] | "#\(.number) created \(.createdAt) merged \(.mergedAt)"'
+#262 created 2026-12-20T13:40:03Z merged 2026-12-20T14:08:03Z
+#260 created 2026-12-20T12:48:19Z merged 2026-12-20T13:19:43Z
+#259 created 2026-12-20T12:26:31Z merged 2026-12-20T12:30:42Z
+#258 created 2026-12-20T12:09:10Z merged 2026-12-20T12:48:02Z
+#257 created 2026-12-20T11:43:13Z merged 2026-12-20T12:05:49Z
+
+# The read the head makes: row count, rows without a mergedAt, the first four rows in list order, and the row with the greatest mergedAt:
+$ gh pr list -R simiancraft/simiancraft-skills --state merged --search sort:updated-desc --limit 100 --json number,headRefOid,mergedAt --jq '"rows \(length), rows with no mergedAt \([.[] | select(.mergedAt == null)] | length)", (.[:4][] | "#\(.number) merged \(.mergedAt) head \(.headRefOid)"), (max_by(.mergedAt) | "greatest mergedAt: #\(.number) merged \(.mergedAt) head \(.headRefOid)")'
+rows 59, rows with no mergedAt 0
+#262 merged 2026-12-20T14:08:03Z head 361aafc6449763295fcaf2ae4dfb3f07305022a4
+#260 merged 2026-12-20T13:19:43Z head 7b6e735c6d41f9637acc0bbb81503ae78061f013
+#258 merged 2026-12-20T12:48:02Z head 213a00051e01cad93e8ea066cb77df50df2a00e6
+#259 merged 2026-12-20T12:30:42Z head 5c45db9f795b73b04ad11207f0304c97b8a995bc
+greatest mergedAt: #262 merged 2026-12-20T14:08:03Z head 361aafc6449763295fcaf2ae4dfb3f07305022a4
+
+# Independently of that list: the tip of main and the pull request that put it there:
+$ gh api repos/simiancraft/simiancraft-skills/commits/main --jq '"main is at \(.sha), committed \(.commit.committer.date)"'
+main is at 0fdddde3da62be72c48d3b139b87d5a290cae2f6, committed 2026-12-20T14:08:03Z
+
+$ gh api repos/simiancraft/simiancraft-skills/commits/main/pulls --jq '.[] | "#\(.number) merged \(.merged_at) head \(.head.sha) merge commit \(.merge_commit_sha)"'
+#262 merged 2026-12-20T14:08:03Z head 361aafc6449763295fcaf2ae4dfb3f07305022a4 merge commit 0fdddde3da62be72c48d3b139b87d5a290cae2f6
+
+# Check suites on the head of #262, the commit the reporter reads:
+$ gh api 'repos/simiancraft/simiancraft-skills/commits/361aafc6449763295fcaf2ae4dfb3f07305022a4/check-suites?per_page=100' --jq '"total_count \(.total_count)", (.check_suites[] | "app=\(.app.slug) status=\(.status) conclusion=\(.conclusion) latest_check_runs_count=\(.latest_check_runs_count)")'
+total_count 6
+app=expo status=queued conclusion=null latest_check_runs_count=0
+app=simiancraft-banana-bot status=queued conclusion=null latest_check_runs_count=0
+app=codecov status=queued conclusion=null latest_check_runs_count=0
+app=claude status=queued conclusion=null latest_check_runs_count=0
+app=github-actions status=completed conclusion=skipped latest_check_runs_count=1
+app=github-actions status=completed conclusion=success latest_check_runs_count=1
+
+# Check suites on the merge commit of #262 (the tip of main), which the reporter does not read:
+$ gh api 'repos/simiancraft/simiancraft-skills/commits/0fdddde3da62be72c48d3b139b87d5a290cae2f6/check-suites?per_page=100' --jq '"total_count \(.total_count)", (.check_suites[] | "app=\(.app.slug) status=\(.status) conclusion=\(.conclusion) latest_check_runs_count=\(.latest_check_runs_count)")'
+total_count 5
+app=expo status=queued conclusion=null latest_check_runs_count=0
+app=simiancraft-banana-bot status=queued conclusion=null latest_check_runs_count=0
+app=codecov status=queued conclusion=null latest_check_runs_count=0
+app=claude status=queued conclusion=null latest_check_runs_count=0
+app=github-actions status=completed conclusion=success latest_check_runs_count=1
+
+## 2. vercel/next.js: a repository where list order, creation order, and merge order can all differ
+# Newest created merged pull request (first row of gh's default order):
+$ gh pr list -R vercel/next.js --state merged --limit 1 --json number,createdAt,mergedAt --jq '.[] | "#\(.number) created \(.createdAt) merged \(.mergedAt)"'
+#103628 created 2026-12-19T13:12:38Z merged 2026-12-19T20:58:04Z
+
+# The read the head makes, with two more fields: row count, the first row in list order, and the row with the greatest mergedAt, with its position:
+$ gh pr list -R vercel/next.js --state merged --search sort:updated-desc --limit 100 --json number,headRefOid,mergedAt,createdAt,updatedAt --jq '"rows \(length), rows with no mergedAt \([.[] | select(.mergedAt == null)] | length)", (.[0] | "first listed: #\(.number) created \(.createdAt) merged \(.mergedAt) updated \(.updatedAt)"), (to_entries | max_by(.value.mergedAt) | "greatest mergedAt: row \(.key), #\(.value.number) created \(.value.createdAt) merged \(.value.mergedAt) head \(.value.headRefOid)")'
+rows 100, rows with no mergedAt 0
+first listed: #102836 created 2026-12-04T13:05:10Z merged 2026-12-06T09:28:31Z updated 2026-12-20T12:06:48Z
+greatest mergedAt: row 1, #103450 created 2026-12-16T18:23:14Z merged 2026-12-20T00:59:20Z head 72e57f31f01440e4ef0452dba08c11239ce1fa19
+
+# Independently of that list: the tip of the default branch and the pull request that put it there:
+$ gh api repos/vercel/next.js --jq '"default branch: \(.default_branch)"'
+default branch: canary
+
+$ gh api repos/vercel/next.js/commits/canary --jq '"canary is at \(.sha), committed \(.commit.committer.date)"'
+canary is at b1679ee0ad739f501a3624fdbfa9fe0a5a7c7b9d, committed 2026-12-20T00:59:19Z
+
+$ gh api repos/vercel/next.js/commits/canary/pulls --jq '.[] | "#\(.number) merged \(.merged_at) head \(.head.sha)"'
+#103450 merged 2026-12-20T00:59:20Z head 72e57f31f01440e4ef0452dba08c11239ce1fa19
+
+# ended 14:14:58 UTC

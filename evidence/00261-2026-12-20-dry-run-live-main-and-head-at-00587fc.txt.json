@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "cli",
+    "live",
+    "before-and-after",
+    "read-only"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/preflight.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "burn-down-github-issues.config.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "00587fc4b211dec457db5760032f6c313cf28dd5",
+  "capture_method": "bun run skills/burn-down-github-issues/loop.ts --dry-run --limit 2 --no-appraise against the live tracker, at 0fdddde3da62be72c48d3b139b87d5a290cae2f6 and at the head, with gh, git, and the installed agent command-line tools wrapped to record every call and refuse writes; worktreeRoot relocated in each checkout; each run stopped during the backlog sweep by timeout -k 6 8",
+  "content_hash": "sha256:95d4fb80a440e07526056aeb9723bfb500a9986825543367efe1803adcdf0b6a"
+}

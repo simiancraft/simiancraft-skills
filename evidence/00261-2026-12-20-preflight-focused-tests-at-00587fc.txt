@@ -1,0 +1,28 @@
+# Focused tests of the preflight at the head
+# code: 00587fc4b211dec457db5760032f6c313cf28dd5; captured 2026-12-20, 14:14:32 UTC; bun 1.4.4; the checkout path is replaced with <checkout>
+$ bun test skills/burn-down-github-issues/lib/preflight.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/preflight.test.ts:
+(pass) landing preflight > protection only [0.24ms]
+(pass) landing preflight > config only [0.02ms]
+(pass) landing preflight > overlapping union [0.01ms]
+(pass) landing preflight > names the empty list and both remedies in required mode [0.03ms]
+(pass) landing preflight > uses the landing fallback when protection is unavailable [0.02ms]
+(pass) landing preflight > reports none mode without the required-mode warning [0.01ms]
+(pass) idle check-suite app candidates > names each unlisted app with a zero-run suite on the merged head, across every page [0.20ms]
+(pass) idle check-suite app candidates > scans the latest merge, not the newest created or the first listed pull request [0.08ms]
+(pass) idle check-suite app candidates > reports a scan that found none as an empty list, with no advice [0.03ms]
+(pass) idle check-suite app candidates > scans in none mode too, after the disabled-gate line [0.05ms]
+(pass) idle check-suite app candidates > reports no merged pull request as unavailable, not as a scan with no candidates [0.04ms]
+(pass) idle check-suite app candidates > reports a failed pull request read as unavailable, not as a scan with no candidates [0.01ms]
+(pass) idle check-suite app candidates > reports a failed suite read as unavailable, not as a scan with no candidates
+(pass) idle check-suite app candidates > reports a suite read that stops short of the total as unavailable, not as a scan with no candidates [0.01ms]
+(pass) idle check-suite app candidates > reports a suite read with no page tally as unavailable, not as a scan with no candidates [0.09ms]
+(pass) the command reports before selection, including an empty backlog, without mutations or seats [2.13ms]
+
+ 16 pass
+ 0 fail
+ 126 expect() calls
+Ran 16 tests across 1 file. [16.00ms]
+exit code: 0
