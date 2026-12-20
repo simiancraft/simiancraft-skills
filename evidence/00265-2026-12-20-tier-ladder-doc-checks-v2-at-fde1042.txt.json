@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/zone-composer/SKILL.md",
+    "skills/zone-composer/references/key-patterns.md"
+  ],
+  "capture_commit": "fde10425777b1aae470e14ef7c593827a6f7ed92",
+  "capture_method": "bash 00265-2026-12-20-tier-ladder-doc-checks-v2.sh, run in a clone that has the three commits",
+  "content_hash": "sha256:df81a54e43aa2394388ec76cc2c9ffab9c16ed4d74f993e1103f1f1eebe33db9"
+}

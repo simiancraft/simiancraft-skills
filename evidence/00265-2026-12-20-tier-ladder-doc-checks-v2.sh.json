@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/zone-composer/SKILL.md",
+    "skills/zone-composer/references/key-patterns.md"
+  ],
+  "capture_commit": "fde10425777b1aae470e14ef7c593827a6f7ed92",
+  "capture_method": "written by hand; reads commits 4c14595, 7e6ca97, and fde1042 with git show, and renders Markdown through gh api markdown",
+  "content_hash": "sha256:2b97feeae4b45f2a5388921fdf865b86fe49e47513a9d624d961f4cee9911a35"
+}
