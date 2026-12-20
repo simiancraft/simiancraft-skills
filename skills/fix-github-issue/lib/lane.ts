@@ -320,11 +320,13 @@ export function checkoutAt(dir: string): { top: string; common: string; gitDir: 
 }
 
 /**
- * The admin directories (`<common>/worktrees/<name>`) whose registration names a path, read from
- * each one's `gitdir` file, which git's porcelain list does not print. Read from the registration's
- * side, not from the checkout's own `.git` file: that file is the claim being checked.
+ * The registrations (`<common>/worktrees/<name>`) whose `gitdir` file names a path once resolved,
+ * each with the path as git stored it: resolved against the admin directory only, never through a
+ * link. Git's porcelain list does not print the admin directory, and with relative paths configured
+ * it prints the stored path with its links resolved. Read from the registration's side, not from the
+ * checkout's own `.git` file: that file is the claim being checked.
  */
-function adminDirsNaming(common: string, path: string): string[] {
+function registrationsNaming(common: string, path: string): { admin: string; stored: string }[] {
   const root = join(common, 'worktrees');
   let names: string[];
   try {
@@ -332,16 +334,15 @@ function adminDirsNaming(common: string, path: string): string[] {
   } catch {
     return [];
   }
-  return names
-    .map((name) => join(root, name))
-    .filter((admin) => {
-      try {
-        const gitdir = readFileSync(join(admin, 'gitdir'), 'utf8').trim();
-        return canonicalPath(dirname(resolve(admin, gitdir))) === path;
-      } catch {
-        return false;
-      }
-    });
+  return names.flatMap((name) => {
+    const admin = join(root, name);
+    try {
+      const stored = dirname(resolve(admin, readFileSync(join(admin, 'gitdir'), 'utf8').trim()));
+      return canonicalPath(stored) === path ? [{ admin, stored }] : [];
+    } catch {
+      return [];
+    }
+  });
 }
 
 /*
@@ -611,9 +612,12 @@ function keepReason(ctx: Context, issue: number | null, path: string, entries: W
   if (registered.some((w) => w.locked)) return 'git has it locked';
   // Git records a worktree by the real path it cut, so a registration that now resolves elsewhere was
   // moved by hand and a link left at its path: the directory it leads to is not the one git cut there,
-  // and its name may give it to another issue.
-  const relinked = registered.find((w) => w.listed !== path);
-  if (relinked) return `git registered it at ${relinked.listed}, which leads here through a link`;
+  // and its name may give it to another issue. Both readings: the porcelain path, and the path git
+  // stored, which the porcelain list prints resolved when relative paths are configured.
+  const ours = checkoutAt(ctx.repoRoot)?.common;
+  const stored = ours ? registrationsNaming(ours, path) : [];
+  const relinked = registered.find((w) => w.listed !== path)?.listed ?? stored.find((r) => r.stored !== path)?.stored;
+  if (relinked) return `git registered it at ${relinked}, which leads here through a link`;
   const entry = registered[0];
   if ([...inFlight.entries()].some(([other, lane]) => other !== issue && canonicalPath(lane.dir) === path)) return "another issue's lane is working in it";
   const at = lookAt(path);
@@ -626,12 +630,12 @@ function keepReason(ctx: Context, issue: number | null, path: string, entries: W
   if (!entry) return unproven('git has none registered there');
   const there = checkoutAt(path);
   if (!there) return unproven('git sees no checkout there');
-  if (there.common !== checkoutAt(ctx.repoRoot)?.common) return unproven('it holds another repository');
+  if (there.common !== ours) return unproven('it holds another repository');
   if (mainCheckouts(ctx).has(there.top)) return unproven('it lies inside the main checkout');
   if (there.top !== path) return unproven(`it lies inside ${there.top}, not a worktree of its own`);
   // A worktree moved into another registration's directory passes everything above. Git's own
   // removal refuses it as not pointing back, and nothing may treat it as that registration's lane.
-  const admins = adminDirsNaming(there.common, path);
+  const admins = stored.map((r) => r.admin);
   if (admins.length > 1) return `${admins.length} registrations name it, so whose it is is ambiguous`;
   if (admins.length !== 1 || canonicalPath(admins[0]) !== there.gitDir) return unproven(`its git directory ${there.gitDir} is not the one its registration names, so it is another worktree moved here`);
   return null;

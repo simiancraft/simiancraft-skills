@@ -379,6 +379,59 @@ describe('reconcile at a loop start', () => {
     }
   });
 
+  it('retires no lane moved by hand and linked from its old path when git stores relative paths, which it lists resolved', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(126), fakeIssue(127)]);
+    git(repo, 'config', 'worktree.useRelativePaths', 'true');
+    const registered = join(repo, 'wt', 'issue-126');
+    const moved = join(repo, 'wt', 'issue-127');
+    try {
+      lane(126, false);
+      writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'draft-126.txt\n', { flag: 'a' });
+      writeFileSync(join(registered, 'draft-126.txt'), 'ignored, and only here\n');
+      renameSync(registered, moved);
+      symlinkSync(moved, registered);
+      reconcile(ctxWith(io, `${hostname()}-${process.pid}-15`), new Set([126]));
+      expect(existsSync(join(moved, 'draft-126.txt'))).toBe(true);
+    } finally {
+      Bun.spawnSync(['git', 'config', '--unset', 'worktree.useRelativePaths'], { cwd: repo });
+      rmSync(registered, { force: true });
+      if (existsSync(moved)) renameSync(moved, registered);
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', registered], { cwd: repo });
+      rmSync(registered, { recursive: true, force: true });
+      rmSync(moved, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
+  it('retires no such lane under a worktree root reached through a link, either', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(128), fakeIssue(129)]);
+    const real = join(scratch, 'real-lanes-128');
+    const linked = join(scratch, 'linked-lanes-128');
+    const registered = join(real, 'issue-128');
+    const moved = join(real, 'issue-129');
+    git(repo, 'config', 'worktree.useRelativePaths', 'true');
+    try {
+      mkdirSync(real, { recursive: true });
+      symlinkSync(real, linked);
+      git(repo, 'worktree', 'add', '-q', '--detach', join(linked, 'issue-128'), 'origin/main');
+      writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'draft-128.txt\n', { flag: 'a' });
+      writeFileSync(join(registered, 'draft-128.txt'), 'ignored, and only here\n');
+      renameSync(registered, moved);
+      symlinkSync(moved, registered);
+      const ctx = { ...ctxWith(io, `${hostname()}-${process.pid}-16`), project: { ...PROJECT, repo: 'o/r', worktreeRoot: '../linked-lanes-128' } } as unknown as Context;
+      reconcile(ctx, new Set([128]));
+      expect(existsSync(join(moved, 'draft-128.txt'))).toBe(true);
+    } finally {
+      Bun.spawnSync(['git', 'config', '--unset', 'worktree.useRelativePaths'], { cwd: repo });
+      rmSync(registered, { force: true });
+      if (existsSync(moved)) renameSync(moved, registered);
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', registered], { cwd: repo });
+      rmSync(linked, { force: true });
+      rmSync(real, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
   it("retires an issue's primary lane without sweeping a lane reconcile does not take for the issue's", () => {
     const io = new FakeTracker('loop-bot', [fakeIssue(123)]);
     const primary = lane(123, false);
