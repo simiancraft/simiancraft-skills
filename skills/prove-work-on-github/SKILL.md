@@ -86,7 +86,7 @@ Judgement reads the three and returns an action: merge, gather more, or block.
 | Compose and render proof inline in the comment | `references/render.md` |
 | The per-artifact metadata that ties it together | `references/artifact-manifest.md` |
 | When proof has gone stale and what to reacquire | `references/freshness-and-reproof.md` |
-| Worked examples of strong and fake proof | `references/catalog.md` |
+| Worked examples of strong and fake proof, and of load-bearing versus decorative claims | `references/catalog.md` |
 
 ## Extending this skill
 
@@ -104,7 +104,7 @@ A living document; the categories grow as you find new ways to prove. Every new 
 | an attribute of an artifact | `references/artifact-manifest.md` |
 | a staleness or reproof rule | `references/freshness-and-reproof.md` |
 | a cross-cutting non-negotiable | this `SKILL.md` |
-| a worked example of strong or fake proof | `references/catalog.md` |
+| a worked example of strong or fake proof, or of a claim's weight | `references/catalog.md` |
 
 When the signal is genuinely new, extend the rubric (in your copy, or propose it upstream); see
 "Proof is asymptotic."
