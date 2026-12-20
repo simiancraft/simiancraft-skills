@@ -1285,13 +1285,17 @@ async function land(
     removeWorktree(ctx, issue.number);
     // The base as it stands after the merge, so the merged commits read as published: a lane kept
     // above is then never taken for unpublished work and pushed back to the branch deleted below.
-    // Without that read the merged branch stays on the remote, which loses nothing.
+    // Fetched into its remote-tracking ref by an explicit refspec, since `git fetch <remote> <base>`
+    // updates that ref only when the configured refspec maps it, and read to hold the commit that
+    // merged. Without that read the merged branch stays on the remote, which loses nothing.
+    const baseRef = `refs/remotes/${ctx.project.remote}/${ctx.project.baseBranch}`;
     let baseRead = true;
     try {
-      sh(ctx, ['git', 'fetch', ctx.project.remote, ctx.project.baseBranch]);
+      sh(ctx, ['git', 'fetch', ctx.project.remote, `+refs/heads/${ctx.project.baseBranch}:${baseRef}`]);
+      sh(ctx, ['git', 'merge-base', '--is-ancestor', landingSha, baseRef]);
     } catch {
       baseRead = false;
-      say(`could not fetch ${ctx.project.baseBranch} after the merge; leaving the merged branch on the remote`);
+      say(`could not read ${landingSha.slice(0, 10)} in ${ctx.project.baseBranch} after the merge; leaving the merged branch on the remote`);
     }
     // The remote branch deleted is the pull request's own head, and only while it still holds the
     // commit that merged: never a name read from a checkout, and never work pushed after the merge.

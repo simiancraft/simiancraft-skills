@@ -739,7 +739,7 @@ describe('runtime moves and settlement', () => {
     const run = Bun.spawnSync(['jq', '-r', jq], { stdin: Buffer.from(JSON.stringify(view)), stdout: 'pipe' });
     return run.stdout.toString().trim();
   };
-  const landAfterMerge = async (view: object | null, fetchFails = false) => {
+  const landAfterMerge = async (view: object | null, fetchFails = false, baseLacksMerge = false) => {
     const pushed: string[][] = [];
     let closed = 0;
     const sh = (_ctx: unknown, argv: string[]) => {
@@ -756,6 +756,7 @@ describe('runtime moves and settlement', () => {
         return viewed(view)(argv);
       }
       if (argv.at(-1) === '.parents[0].sha') return 'A';
+      if (argv[1] === 'merge-base' && baseLacksMerge) throw new Error('exit 1');
       if (argv[1] === 'push') pushed.push(argv);
       return '';
     };
@@ -775,7 +776,7 @@ describe('runtime moves and settlement', () => {
     const calls = await landAfterMerge({ headRefName: 'fix/x-1', isCrossRepository: false });
     expect(calls.at(-1)).toEqual(['git', 'push', '--force-with-lease=refs/heads/fix/x-1:h', 'origin', '--delete', 'refs/heads/fix/x-1']);
     // The base is read after the merge first, so a lane kept by the cleanup reads its commits as published.
-    expect(calls.at(-2)).toEqual(['git', 'fetch', 'origin', 'main']);
+    expect(calls.at(-2)).toEqual(['git', 'fetch', 'origin', '+refs/heads/main:refs/remotes/origin/main']);
   });
   it("deletes nothing after merging a fork's pull request: a same-named branch here is not its head", async () => {
     expect((await landAfterMerge({ headRefName: 'fix/x-1', isCrossRepository: true })).filter((a) => a[1] === 'push')).toEqual([]);
@@ -785,6 +786,60 @@ describe('runtime moves and settlement', () => {
   });
   it('keeps the merged branch on the remote when the base cannot be read after the merge', async () => {
     expect((await landAfterMerge({ headRefName: 'fix/x-1', isCrossRepository: false }, true)).filter((a) => a[1] === 'push')).toEqual([]);
+  });
+  it('keeps the merged branch on the remote when the base read after the merge does not hold the merged commit', async () => {
+    expect((await landAfterMerge({ headRefName: 'fix/x-1', isCrossRepository: false }, false, true)).filter((a) => a[1] === 'push')).toEqual([]);
+  });
+  it('reads the base into its own ref after a merge, so a fetch refspec that leaves the base out cannot leave the merged commit unpublished', async () => {
+    const dir = join(scratch, 'land-base');
+    const git = (cwd: string, ...args: string[]) => {
+      const run = Bun.spawnSync(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
+      if (run.exitCode !== 0) throw new Error(`git ${args.join(' ')}: ${run.stderr.toString()}`);
+      return run.stdout.toString().trim();
+    };
+    try {
+      const origin = join(dir, 'origin.git');
+      const upstream = join(dir, 'upstream');
+      const repo = join(dir, 'repo');
+      git(scratch, 'init', '-q', '--bare', '-b', 'main', origin);
+      git(scratch, 'clone', '-q', origin, upstream);
+      git(upstream, 'commit', '-q', '--allow-empty', '-m', 'base');
+      git(upstream, 'push', '-q', 'origin', 'HEAD:refs/heads/main');
+      git(scratch, 'clone', '-q', origin, repo);
+      // This checkout fetches another branch by default, so `git fetch origin main` leaves origin/main where it was.
+      git(repo, 'config', 'remote.origin.fetch', '+refs/heads/keep:refs/remotes/origin/keep');
+      git(upstream, 'switch', '-q', '-c', 'fix/x-1');
+      git(upstream, 'commit', '-q', '--allow-empty', '-m', 'the fix');
+      const landed = git(upstream, 'rev-parse', 'HEAD');
+      git(upstream, 'push', '-q', 'origin', 'HEAD:refs/heads/fix/x-1');
+      // The merge, as the forge makes it.
+      git(upstream, 'switch', '-q', 'main');
+      git(upstream, 'merge', '-q', '--no-ff', '-m', 'Merge pull request #7', 'fix/x-1');
+      git(upstream, 'push', '-q', 'origin', 'HEAD:refs/heads/main');
+      const sh = (_ctx: unknown, argv: string[]) => {
+        if (argv[0] === 'git' && ['fetch', 'merge-base', 'push'].includes(argv[1])) return git(repo, ...argv.slice(1));
+        if (argv[1] === 'rev-parse') return argv.includes('--abbrev-ref') ? 'release' : argv.at(-1) === 'origin/main' ? 'A' : landed;
+        if (argv.includes('mergedAt')) return '2026-09-20T00:00:00Z';
+        if (argv.includes('mergeCommit')) return 'merge-sha';
+        if (argv[0] === 'gh' && argv.some((a) => a.includes('headRefName'))) return viewed({ headRefName: 'fix/x-1', isCrossRepository: false })(argv);
+        if (argv.at(-1) === '.parents[0].sha') return 'A';
+        return '';
+      };
+      const api = loadFunctions(pipeline, ['land', 'landedOnUnseenBase'], {
+        DEFAULT_MAX_POINTS: 2, MAX_BASE_REFRESHES: 2, effectiveTouches: () => ['code'], mergeAllowed: () => true, boundaryWaived: () => false,
+        sh, catchUp: () => null, pullRequestMatchesReview: async () => null,
+        behindBase: () => [], behindBeyondNoise: () => [], requiresUpToDate: () => false,
+        fetchBase: () => 'A', checksOn: () => ({ names: ['ci'], passed: ['ci'] }), requiredStatusChecks: () => ['ci'],
+        awaitGreenChecks: async () => null, move: noop, liveGate: () => ({ ok: true }), trackerIo: noop,
+        mutate: noop, followBase: noop, removeWorktree: () => 0, closeIssue: async () => {},
+      });
+      expect(await api.land(context(new FakeTracker(bot)), { number: 1 }, 7, ['code'], { review: { decision: 'merge' }, reviewedSha: landed }, '/fake', noop)).toBe('merged');
+      expect(git(origin, 'for-each-ref', 'refs/heads/fix/x-1')).toBe('');
+      // A lane kept by the cleanup holds this commit; were it unpublished, retiring the lane would push the merged branch back.
+      expect(git(repo, 'rev-list', '--count', landed, '--not', '--remotes')).toBe('0');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
