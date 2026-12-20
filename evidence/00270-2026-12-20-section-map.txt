@@ -1,0 +1,245 @@
+# Section map of android-emulator-harness: SKILL.md at the base against the three files at the head.
+# base 09249455142f571a8657befc40f79826b231e898 (main, the first parent of the change)
+# head 214f5e47e1d2b914845022cc62811823ea2a9bac
+# Produced by: python3 00270-2026-12-20-section-map.py 09249455142f571a8657befc40f79826b231e898 214f5e47e1d2b914845022cc62811823ea2a9bac
+# The script is stored beside this file and reads both commits with git show. Output is unedited.
+# "NOT AT THE HEAD" marks text of the base that no file at the head carries.
+
+base 09249455142f571a8657befc40f79826b231e898
+head 214f5e47e1d2b914845022cc62811823ea2a9bac
+
+== 1. files the change touches (git diff --name-status base head)
+M	skills/android-emulator-harness/SKILL.md
+A	skills/android-emulator-harness/references/lifecycle.md
+A	skills/android-emulator-harness/references/prerequisites.md
+
+== 2. SKILL.md heading outline
+-- base (231 lines)
+    25  ## Environment gotchas (verify once per machine)
+    65  ## 1. Create an AVD (one-time)
+    77  ## 2. Boot headless under KVM
+    96  ## 3. Acquire + launch the app
+   134  ## 4. Drive the UI with Maestro (preferred)
+   194  ## 5. Assert
+   203  ## What the emulator CAN and CANNOT validate
+   211  ## Teardown
+   217  ## Specializations that layer on this base
+   226  ## Source-of-truth priority
+-- head (184 lines)
+    28  ## Before anything
+    37  ## The loop
+    50  ## 3. Acquire + launch the app
+    88  ## 4. Drive the UI with Maestro (preferred)
+   148  ## 5. Assert
+   157  ## What the emulator CAN and CANNOT validate
+   165  ## Specializations that layer on this base
+   174  ## Source-of-truth priority
+-- head prerequisites.md (96 lines)
+    25  ## Resolve the binaries
+    44  ## The checks
+    72  ## KVM access
+-- head lifecycle.md (106 lines)
+    25  ## Choose an image
+    31  ## Create an AVD (one-time)
+    41  ## Boot headless under KVM
+    69  ## Wait for readiness
+    90  ## Teardown
+   100  ## See also
+
+== 3. sections present on both sides: SHA-256 (first 16 hex) of the section text
+  REMOVED    d03194ad544207a6  ----------------  ## Environment gotchas (verify once per machine)
+  REMOVED    3b4e8a4c0291f5a6  ----------------  ## 1. Create an AVD (one-time)
+  REMOVED    15d241d85be07ac9  ----------------  ## 2. Boot headless under KVM
+  IDENTICAL  61c1b119ea0ee83c  61c1b119ea0ee83c  ## 3. Acquire + launch the app
+  IDENTICAL  6ddc1f9d3c2afd65  6ddc1f9d3c2afd65  ## 4. Drive the UI with Maestro (preferred)
+  IDENTICAL  139f12b2ecad478d  139f12b2ecad478d  ## 5. Assert
+  IDENTICAL  4435c62be23182f4  4435c62be23182f4  ## What the emulator CAN and CANNOT validate
+  REMOVED    832bb5b55f0d5b5e  ----------------  ## Teardown
+  CHANGED    3977e2551687b25e  a1be7886abe9233c  ## Specializations that layer on this base
+  CHANGED    97bf177bb9a0f55d  5be0a97ce09ea99a  ## Source-of-truth priority
+  ADDED      ----------------  b61f213961d90853  ## Before anything
+  ADDED      ----------------  40ba9b6a221e0690  ## The loop
+
+== 4. command lines of the fenced blocks in the removed sections -> exact line at the head
+-- base ## Environment gotchas (verify once per machine)
+  base:51   # ANDROID_HOME varies by OS: Linux (Android Studio default) $HOME/Android/Sdk,
+            -> NOT AT THE HEAD
+  base:52   export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
+            -> prerequisites.md:32 [Resolve the binaries]
+  base:53   # JDK 17 home is OS/distro-specific; point this at wherever your JDK 17 lives.
+            -> NOT AT THE HEAD
+  base:54   #   Debian/Ubuntu: /usr/lib/jvm/java-17-openjdk-amd64   macOS: $(/usr/libexec/
+            -> prerequisites.md:34 [Resolve the binaries]
+  base:55   export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
+            -> prerequisites.md:35 [Resolve the binaries]
+  base:56   export PATH="$JAVA_HOME/bin:$PATH"          # so Maestro's wrapper sees Java 1
+            -> NOT AT THE HEAD
+  base:57   SDK="$ANDROID_HOME"; EMU="$SDK/emulator/emulator"; ADB="$SDK/platform-tools/ad
+            -> prerequisites.md:37 [Resolve the binaries]
+  base:58   # modern SDKs install to cmdline-tools/latest/bin; older/hand-installed to cmd
+            -> prerequisites.md:38 [Resolve the binaries]
+  base:59   CLT="$(ls -d "$SDK"/cmdline-tools/latest/bin 2>/dev/null || ls -d "$SDK"/cmdli
+            -> prerequisites.md:39 [Resolve the binaries]
+  base:60   SDKMGR="$CLT/sdkmanager"; AVDMGR="$CLT/avdmanager"
+            -> prerequisites.md:40 [Resolve the binaries]
+  base:61   MAESTRO="$HOME/.maestro/bin/maestro"
+            -> prerequisites.md:41 [Resolve the binaries]
+  base:62   # preflight: java -version → 17; $ADB version; $MAESTRO --version → 2.x
+            -> NOT AT THE HEAD
+-- base ## 1. Create an AVD (one-time)
+  base:72   yes | "$SDKMGR" "system-images;android-34;google_apis;x86_64" "platforms;andro
+            -> lifecycle.md:34 [Create an AVD (one-time)]
+  base:73   # device profile must exist in this SDK's catalog; pixel_3 is safe on older SD
+            -> NOT AT THE HEAD
+  base:74   echo no | "$AVDMGR" create avd -n harness -k "system-images;android-34;google_
+            -> lifecycle.md:36 [Create an AVD (one-time)]
+-- base ## 2. Boot headless under KVM
+  base:80   sg kvm -c "nohup $EMU -avd harness \
+            -> lifecycle.md:44 [Boot headless under KVM]
+  base:81   -no-window -no-audio -no-boot-anim -no-snapshot \
+            -> lifecycle.md:45 [Boot headless under KVM]
+  base:82   -gpu swiftshader_indirect \
+            -> lifecycle.md:46 [Boot headless under KVM]
+  base:83   -accel on -port 5554 > /tmp/emulator.log 2>&1 &"
+            -> lifecycle.md:47 [Boot headless under KVM]
+  base:84   $ADB wait-for-device
+            -> lifecycle.md:75 [Wait for readiness]
+  base:85   for i in $(seq 1 48); do
+            -> lifecycle.md:76 [Wait for readiness]
+  base:86   [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] 
+            -> lifecycle.md:77 [Wait for readiness]
+  base:87   done
+            -> lifecycle.md:78 [Wait for readiness]
+  base:88   $ADB shell settings put global window_animation_scale 0   # determinism: kill 
+            -> lifecycle.md:79 [Wait for readiness]
+  base:89   $ADB shell settings put global transition_animation_scale 0
+            -> lifecycle.md:80 [Wait for readiness]
+  base:90   $ADB shell settings put global animator_duration_scale 0
+            -> lifecycle.md:81 [Wait for readiness]
+-- base ## Teardown
+  base:214  $ADB -s emulator-5554 emu kill
+            -> lifecycle.md:93 [Teardown]
+
+== 5. named facts of the removed prose -> where each is at the head
+-- Environment gotchas: KVM group
+  base  'sudo gpasswd -a $USER kvm'
+            -> prerequisites.md:79 [KVM access]
+  base  'needs a real terminal for the password'
+            -> prerequisites.md:79 [KVM access]
+  base  'sg kvm -c "..."'
+            -> prerequisites.md:80 [KVM access]
+  base  'emulation currently requires hardware acceleration!'
+            -> prerequisites.md:82 [KVM access]
+-- Environment gotchas: sg may not be installed
+  base  '`sg` may not be installed'
+            -> prerequisites.md:83 [KVM access]
+  base  'Ubuntu 22.04 ships `sg` and `newgrp`'
+            -> prerequisites.md:83 [KVM access]
+  base  '`login`'
+            -> prerequisites.md:83 [KVM access]
+  base  'util-linux-extra'
+            -> prerequisites.md:84 [KVM access]; prerequisites.md:85 [KVM access]; prerequisites.md:89 [KVM access]
+  base  'sg: command not found'
+            -> prerequisites.md:86 [KVM access]
+  base  'command -v sg'
+            -> prerequisites.md:9 [(before the first heading)]; prerequisites.md:84 [KVM access]; prerequisites.md:87 [KVM access]
+  base  'drop the wrapper when'
+            -> prerequisites.md:88 [KVM access]
+  base  'sudo -u "$USER" -g kvm <cmd>'
+            -> prerequisites.md:90 [KVM access]
+  base  '`ANDROID_AVD_HOME` through `env`'
+            -> prerequisites.md:91 [KVM access]
+-- Environment gotchas: JDK 17
+  base  'ERROR: Java 17 or higher is required'
+            -> prerequisites.md:62 [The checks]
+  base  'reads the `java` on PATH'
+            -> NOT AT THE HEAD
+  base  'exporting `JAVA_HOME` alone is not enough'
+            -> NOT AT THE HEAD
+  base  'JAVA_HOME'
+            -> prerequisites.md:35 [Resolve the binaries]; prerequisites.md:35 [Resolve the binaries]; prerequisites.md:36 [Resolve the binaries]; prerequisites.md:60 [The checks]; prerequisites.md:60 [The checks]; prerequisites.md:63 [The checks]
+-- Environment gotchas: EAS
+  base  'install `eas-cli`'
+            -> prerequisites.md:68 [The checks]
+  base  'mcp__expo-mcp__*'
+            -> prerequisites.md:69 [The checks]
+-- Environment gotchas: GPU
+  base  'Under WSL there is usually no GPU passthrough'
+            -> NOT AT THE HEAD
+  base  '/dev/dri'
+            -> NOT AT THE HEAD
+  base  'software GLES'
+            -> SKILL.md:161 [What the emulator CAN and CANNOT validate]
+  new   'software renderer'
+            -> lifecycle.md:59 [Boot headless under KVM]
+  base  'MediaPipe'
+            -> SKILL.md:168 [Specializations that layer on this base]; lifecycle.md:66 [Boot headless under KVM]
+  base  '`swangle` override'
+            -> lifecycle.md:66 [Boot headless under KVM]
+-- Environment gotchas: resolve binaries
+  base  "don't trust a stale PATH"
+            -> NOT AT THE HEAD
+  new   'do not trust a stale PATH'
+            -> prerequisites.md:27 [Resolve the binaries]
+  base  'java -version'
+            -> prerequisites.md:49 [The checks]; prerequisites.md:64 [The checks]
+  base  '$MAESTRO --version'
+            -> NOT AT THE HEAD
+  new   '"$MAESTRO" --version'
+            -> prerequisites.md:52 [The checks]; prerequisites.md:65 [The checks]
+  new   '"$ADB" version'
+            -> prerequisites.md:50 [The checks]
+-- 1. Create an AVD
+  base  'Default to **x86_64**'
+            -> lifecycle.md:27 [Choose an image]
+  base  'faster under KVM, widest native-lib coverage'
+            -> NOT AT THE HEAD
+  base  'ONLY when a required native lib lacks an x86_64 variant'
+            -> lifecycle.md:28 [Choose an image]
+  base  'pixel_3 is safe on older SDKs'
+            -> NOT AT THE HEAD
+  base  'must exist in this SDK'
+            -> lifecycle.md:35 [Create an AVD (one-time)]
+-- 2. Boot headless under KVM
+  base  'Snapshot the warmed device once for fast restarts'
+            -> lifecycle.md:87 [Wait for readiness]
+  base  'future runs reuse the snapshot'
+            -> lifecycle.md:88 [Wait for readiness]
+
+== 6. what the mask specialization says about the base -> where the base holds it at the head
+-- mask skill: "Use a 32-bit `x86` system image, NOT the base's `x86_64`"  (SKILL.md:29 [The three camera-specific overrides (each cost real debugging time)])
+     base holds 'Default to **x86_64**'
+            -> lifecycle.md:27 [Choose an image]
+     base holds 'system-images;android-34;google_apis;x86_64" -d pixel_6'
+            -> lifecycle.md:36 [Create an AVD (one-time)]
+-- mask skill: "Boot with `-gpu swangle_indirect`, NOT the base's `swiftshader_indirect`"  (SKILL.md:40 [The three camera-specific overrides (each cost real debugging time)])
+     base holds '-gpu swiftshader_indirect \\'
+            -> lifecycle.md:46 [Boot headless under KVM]
+-- mask skill: 'Full launch (base boot + the three overrides)'  (SKILL.md:70 [Full launch (base boot + the three overrides)])
+     base holds 'sg kvm -c "nohup $EMU -avd harness \\'
+            -> lifecycle.md:44 [Boot headless under KVM]
+-- mask skill: 'then base boot-wait'  (SKILL.md:78 [Full launch (base boot + the three overrides)])
+     base holds '$ADB wait-for-device'
+            -> lifecycle.md:75 [Wait for readiness]
+     base holds 'sys.boot_completed 2>/dev/null'
+            -> lifecycle.md:77 [Wait for readiness]
+-- mask skill: "Add these to the base's HARD logcat gate"  (SKILL.md:86 [Asserting the mask (beyond the base's logcat gate)])
+     base holds '**HARD (gate the run), logcat:**'
+            -> SKILL.md:150 [5. Assert]
+-- mask skill: 'and teardown'  (SKILL.md:19 [(before the first heading)])
+     base holds '$ADB -s emulator-5554 emu kill'
+            -> lifecycle.md:93 [Teardown]
+-- mask skill file at base and head: IDENTICAL
+
+== 7. file paths and skill names the three changed files mention
+  resolves  SKILL.md:30  `references/prerequisites.md` -> skills/android-emulator-harness/references/prerequisites.md
+  resolves  SKILL.md:39  `references/lifecycle.md` -> skills/android-emulator-harness/references/lifecycle.md
+  resolves  SKILL.md:81  **expo-developer-tools** -> skills/expo-developer-tools/SKILL.md
+  resolves  SKILL.md:167  **android-emulator-mask-testing** -> skills/android-emulator-mask-testing/SKILL.md
+  resolves  prerequisites.md:21  **android-emulator-harness** -> skills/android-emulator-harness/SKILL.md
+  resolves  prerequisites.md:22  `lifecycle.md` -> skills/android-emulator-harness/references/lifecycle.md
+  resolves  lifecycle.md:19  **android-emulator-harness** -> skills/android-emulator-harness/SKILL.md
+  resolves  lifecycle.md:20  `prerequisites.md` -> skills/android-emulator-harness/references/prerequisites.md
+  resolves  lifecycle.md:29  **android-emulator-mask-testing** -> skills/android-emulator-mask-testing/SKILL.md
+
+dangling references: 0

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "cli",
+    "emulator"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/prerequisites.md",
+    "skills/android-emulator-harness/references/lifecycle.md"
+  ],
+  "capture_commit": "214f5e47e1d2b914845022cc62811823ea2a9bac",
+  "capture_method": "capture script for 00270-2026-12-20-fresh-shell-walk.txt; runs the fenced bash blocks of the two reference files as read from the commit",
+  "content_hash": "sha256:e36cfaf00d1f6428e8bddd7dc6726cdbed4b27af307e611ecbb972e6310f76f1"
+}
