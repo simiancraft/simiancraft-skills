@@ -135,26 +135,33 @@ function forgetMissingLane(ctx: Context, issue: number, dir: string): void {
     throw new Error(
       `worktree for #${issue} is registered and locked at ${dir}, whose directory is gone; unlock or prune it`,
     );
-  // A detached HEAD is referenced by the registration alone; dropping it would leave the commit
-  // unreachable. It is safe only inside a local ref or the base branch: a remote-tracking ref for a
-  // branch since deleted upstream goes with the next prune.
+  rescueLoneHead(ctx, issue, stale.head, dir);
+  sh(ctx, ['git', 'worktree', 'remove', '--force', stale.dir]);
+  ctx.log(`  #${issue}  dropped the registration of ${dir}, a lane whose directory is gone`);
+}
+
+/**
+ * Before the registration of a lane whose directory is gone is dropped, keeps the HEAD it recorded.
+ * A detached HEAD is referenced by the registration alone; dropping it would leave the commit
+ * unreachable. It is safe only inside a local ref or the base branch: a remote-tracking ref for a
+ * branch since deleted upstream goes with the next prune. Throws when the ref cannot be written.
+ */
+function rescueLoneHead(ctx: Context, issue: number, head: string | null, dir: string): void {
   if (
-    stale.head &&
+    head &&
     !probeGit(ctx.repoRoot, [
       'for-each-ref',
       '--count=1',
       '--contains',
-      stale.head,
+      head,
       'refs/heads/',
       'refs/tags/',
       'refs/loop/',
     ]) &&
-    !inFreshBase(ctx, stale.head)
+    !inFreshBase(ctx, head)
   ) {
-    rescue(ctx, issue, stale.head, `the HEAD of ${dir}, whose directory is gone`);
+    rescue(ctx, issue, head, `the HEAD of ${dir}, whose directory is gone`);
   }
-  sh(ctx, ['git', 'worktree', 'remove', '--force', stale.dir]);
-  ctx.log(`  #${issue}  dropped the registration of ${dir}, a lane whose directory is gone`);
 }
 
 /**
@@ -627,6 +634,19 @@ export function removeLane(ctx: Context, issue: number, dir: string, what?: stri
     return false;
   }
   if (what) ctx.log(`  removing ${what}: ${path}`);
+  // A directory that is gone leaves one unlocked registration (`keepReason`), and with it the only
+  // reference to a detached HEAD: the commit is kept under a ref first, or the registration stays.
+  if (lookAt(path) === null) {
+    const stale = worktreeEntries(ctx).find((w) => w.dir === path);
+    try {
+      if (stale) rescueLoneHead(ctx, issue, stale.head, path);
+    } catch (error) {
+      ctx.log(
+        `  leaving ${path}: its HEAD could not be kept under a ref (${(error as Error).message.split('\n').slice(-1)[0]})`,
+      );
+      return false;
+    }
+  }
   try {
     sh(ctx, ['git', 'worktree', 'remove', '--force', path]);
     return true;
