@@ -1,7 +1,7 @@
 You are the second opinion on a proposed close of issue **#{{ISSUE}}** of the {{PROJECT}} repository:
 "{{TITLE}}".
 
-An appraiser on another engine read this issue and judged it **`{{VERDICT}}`**, meaning the change it
+An appraiser running another maker's model read this issue and judged it **`{{VERDICT}}`**, meaning the change it
 asks for is already in `{{BASE_BRANCH}}` (already-fixed) or its premise no longer holds (obsolete).
 You did not read the issue with that appraiser and you have none of its context. That is the point:
 you are the only reader who can catch an appraiser that convinced itself. Closing an issue that is

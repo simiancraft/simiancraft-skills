@@ -8,14 +8,19 @@
  * inside the grace window, and "walk it" otherwise.
  */
 
-export type HealthPath = string | { path: string; method?: string; body?: string; headers?: Record<string, string> };
+export type HealthPath =
+  string | { path: string; method?: string; body?: string; headers?: Record<string, string> };
 
 export type ProbeResult = {
   up: boolean;
   results: Array<{ path: string; status: number | null; ms: number; error?: string }>;
 };
 
-export async function probe(baseUrl: string, healthPaths: HealthPath[], timeoutMs = 10_000): Promise<ProbeResult> {
+export async function probe(
+  baseUrl: string,
+  healthPaths: HealthPath[],
+  timeoutMs = 10_000,
+): Promise<ProbeResult> {
   const results: ProbeResult['results'] = [];
   const paths: HealthPath[] = healthPaths.length > 0 ? healthPaths : ['/'];
   for (const entry of paths) {
@@ -32,7 +37,12 @@ export async function probe(baseUrl: string, healthPaths: HealthPath[], timeoutM
       });
       results.push({ path: spec.path, status: response.status, ms: Date.now() - started });
     } catch (error) {
-      results.push({ path: spec.path, status: null, ms: Date.now() - started, error: (error as Error).message });
+      results.push({
+        path: spec.path,
+        status: null,
+        ms: Date.now() - started,
+        error: (error as Error).message,
+      });
     }
   }
   const up = results.every((r) => r.status !== null && r.status >= 200 && r.status < 400);
@@ -61,7 +71,10 @@ export function deployedRevision(command: string | undefined, cwd: string): stri
 
 /** True when `sha` is an ancestor of (or equal to) `deployed` in the repository at `repoRoot`. */
 export function includesCommit(repoRoot: string, deployed: string, sha: string): boolean {
-  const proc = Bun.spawnSync(['git', 'merge-base', '--is-ancestor', sha, deployed], { cwd: repoRoot, stderr: 'pipe' });
+  const proc = Bun.spawnSync(['git', 'merge-base', '--is-ancestor', sha, deployed], {
+    cwd: repoRoot,
+    stderr: 'pipe',
+  });
   return proc.exitCode === 0;
 }
 

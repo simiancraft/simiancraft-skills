@@ -21,7 +21,9 @@ const NODES = new Map<string, StateNode>(walk(MACHINE));
 export function holds(guard: string | undefined, facts: Facts): boolean {
   if (!guard) return true;
   const truth = typeof facts === 'function' ? facts : (name: string) => facts.has(name);
-  return guard.split(' or ').some((clause) => clause.split(' and ').every((name) => truth(name.trim())));
+  return guard
+    .split(' or ')
+    .some((clause) => clause.split(' and ').every((name) => truth(name.trim())));
 }
 
 /** The atomic guard names an expression mentions. */
@@ -34,7 +36,12 @@ export type Settled = { state: string; actions: string[]; via: string[] };
 export class Leak extends Error {}
 
 /** Follows a target to a resting state: into initial children, and through transient `always` lists. */
-export function settle(target: string, facts: Facts, actions: string[] = [], via: string[] = []): Settled {
+export function settle(
+  target: string,
+  facts: Facts,
+  actions: string[] = [],
+  via: string[] = [],
+): Settled {
   const node = NODES.get(target);
   if (!node) throw new Leak(`transition target ${target} is not a state`);
   via.push(target);
@@ -42,7 +49,8 @@ export function settle(target: string, facts: Facts, actions: string[] = [], via
   actions.push(...(node.entry ?? []));
   if (node.always) {
     const taken = node.always.find((t) => holds(t.guard, facts));
-    if (!taken) throw new Leak(`${target} is transient and no always-transition holds under these facts`);
+    if (!taken)
+      throw new Leak(`${target} is transient and no always-transition holds under these facts`);
     actions.push(...(taken.actions ?? []));
     return settle(taken.target, facts, actions, via);
   }
@@ -100,7 +108,10 @@ export const laneState = (key: string): string => {
  * each handler taken in turn, its target settled under every way its transient states can resolve.
  * This is "is X to Y a legal move", which is what a recorded trace is checked against.
  */
-export function successors(from: string, options: { ownEventsOnly?: boolean } = {}): Map<string, string[]> {
+export function successors(
+  from: string,
+  options: { ownEventsOnly?: boolean } = {},
+): Map<string, string[]> {
   const out = new Map<string, string[]>();
   const add = (state: string, event: string) => out.set(state, [...(out.get(state) ?? []), event]);
   const parts = from.split('.');
@@ -112,7 +123,8 @@ export function successors(from: string, options: { ownEventsOnly?: boolean } = 
   for (let depth = parts.length; depth >= floor; depth--) {
     const node = NODES.get(parts.slice(0, depth).join('.'));
     for (const [event, raw] of Object.entries(node?.on ?? {})) {
-      for (const t of Array.isArray(raw) ? raw : [raw]) for (const rest of restingStates(t.target)) add(rest, event);
+      for (const t of Array.isArray(raw) ? raw : [raw])
+        for (const rest of restingStates(t.target)) add(rest, event);
     }
   }
   return out;
@@ -142,7 +154,10 @@ export class Card {
   /** Fires an event; throws a Leak when nothing answers it, since a scenario only sends events it expects to matter. */
   send(event: string, facts: Facts = new Set()): this {
     const result = fire(this.state, event, facts);
-    if (!result) throw new Leak(`${this.name} in ${laneKey(this.state)} dropped ${event}: no transition is enabled`);
+    if (!result)
+      throw new Leak(
+        `${this.name} in ${laneKey(this.state)} dropped ${event}: no transition is enabled`,
+      );
     this.state = result.state;
     this.actions.push(...result.actions);
     this.lanes.push(laneKey(result.state));

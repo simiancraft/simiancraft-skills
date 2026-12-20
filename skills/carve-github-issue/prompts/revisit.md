@@ -2,7 +2,7 @@ You are revisiting the carving of issue **#{{ISSUE}}** of the {{PROJECT}} reposi
 
 This issue is a trunk: it was carved into sub-issues, generation {{GENERATION}}, and something on
 the tracker changed since the newest carving record was written ({{TRIGGER}}). You answer one
-question: **is this carving still good?** A second engine checks your answer before anything is
+question: **is this carving still good?** Another maker's model checks your answer before anything is
 written.
 
 You are running headless. Nobody will answer a question, so a question is a verdict, not a pause.
@@ -82,3 +82,25 @@ Write `{{CARVING_FILE}}` in your working directory:
 
 `cuts`, `chosen`, and `supersedes` only with `amend`; `affected` only with a hand-off. Be accurate
 rather than generous: a `still-good` that is not costs a leaf its premise.
+
+For every hand-off (`small-enough`, `indivisible`, `nothing-left`, or `too-uncertain`,
+where allowed by the mode), include `"affected": ["A1"]` with the criterion ids the question
+touches, or `"affected": []` when it touches none. This field is required even for `indivisible`.
+
+Every cut below `domain`, including unchosen cuts, needs one `higherRungs` entry per higher
+seam. For example, a tier cut includes:
+
+```json
+{ "seam": "tier", "higherRungs": [{ "seam": "domain", "why": "One domain object spans persistence and API; there are no independent domain outcomes." }] }
+```
+
+A file cut needs entries for `domain`, `tier`, `route`, and `area`, each with its own `why`.
+A partial cut uses criterion ids in `deferred`, and zero-based spike piece indexes in `waitsOn`:
+
+```json
+{ "state": "partial", "deferred": [{ "criterion": "A2", "waitsOn": 0 }] }
+```
+
+Here piece 0 must have `"role": "spike"`, and the matching ledger row is
+`{ "id": "A2", "text": "...", "owner": null, "status": "deferred", "waitsOn": 0 }`.
+These fragments illustrate fields within the full answer; they are not standalone answers.

@@ -35,12 +35,20 @@ function node(n: StateNode): Record<string, unknown> {
   if (n.always) out.always = n.always.map(transition);
   if (n.on) {
     out.on = Object.fromEntries(
-      Object.entries(n.on).map(([event, list]) => [event, Array.isArray(list) ? list.map(transition) : transition(list)]),
+      Object.entries(n.on).map(([event, list]) => [
+        event,
+        Array.isArray(list) ? list.map(transition) : transition(list),
+      ]),
     );
   }
-  if (n.states) out.states = Object.fromEntries(Object.entries(n.states).map(([name, child]) => [name, node(child)]));
+  if (n.states)
+    out.states = Object.fromEntries(
+      Object.entries(n.states).map(([name, child]) => [name, node(child)]),
+    );
   return out;
 }
 
 const machine = { id: ID, ...node(MACHINE) };
-console.log(`import { createMachine } from 'xstate';\n\nexport const burndown = createMachine(${JSON.stringify(machine, null, 2)});`);
+console.log(
+  `import { createMachine } from 'xstate';\n\nexport const burndown = createMachine(${JSON.stringify(machine, null, 2)});`,
+);

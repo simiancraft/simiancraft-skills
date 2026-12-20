@@ -14,4 +14,5 @@ refused with a log line, and is left alone. The rendering happens in `lib/place-
 which is tested against a temporary directory.
 
 The knife runs with the seats the loop chose (`--carver`, `--carve-confirmer`, or the config's),
-passed through the environment as `LOOP_CARVER` and `LOOP_CARVE_CONFIRMER`.
+passed through the environment as `LOOP_CARVER` and `LOOP_CARVE_CONFIRMER`, each the resolved seat
+whole (engine, model, effort, and maker), so the knife seats exactly the agents the loop did.

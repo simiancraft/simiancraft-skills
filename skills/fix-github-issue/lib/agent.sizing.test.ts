@@ -11,17 +11,28 @@ const ctx = {
     join(import.meta.dir, '../../carve-github-issue/prompts'),
   ],
   project: {
-    name: 'Test', repo: 'o/r', remote: 'origin', baseBranch: 'main',
-    evidenceBranch: 'evidence', checkCommand: 'true', installCommand: 'true',
-    conventionDocs: [], sharedServices: [], sizingScale: 'docs/custom-sizing.md',
-    portBase: 47088, portSpan: 1,
+    name: 'Test',
+    repo: 'o/r',
+    remote: 'origin',
+    baseBranch: 'main',
+    evidenceBranch: 'evidence',
+    checkCommand: 'true',
+    installCommand: 'true',
+    conventionDocs: [],
+    sharedServices: [],
+    sizingScale: 'docs/custom-sizing.md',
+    portBase: 47088,
+    portSpan: 1,
   },
 } as unknown as Context;
 
 const vars = { ISSUE: '88', TITLE: '{{SIZING_RUBRIC}}', CEILING: '2', SCALE: '1, 2, 3, 5' };
 
 describe('the shared sizing rubric', () => {
-  const rubric = readFileSync(new URL('../references/sizing.md', import.meta.url), 'utf8').trimEnd();
+  const rubric = readFileSync(
+    new URL('../references/sizing.md', import.meta.url),
+    'utf8',
+  ).trimEnd();
   for (const file of ['appraise.md', 'carve.md', 'revisit.md', 'confirm-carve.md']) {
     it(`${file} renders the same rubric with the repository scale`, () => {
       const prompt = renderPrompt(ctx, file, vars);

@@ -98,7 +98,7 @@ mirrored to Number fields on the card.
 |---|---|---|
 | A1 Inbox | move card | `APPRAISER_DISPATCHED` [lineActive] to A2 |
 | A2 Appraising | run appraiser | `APPRAISED`: close verdict to A3; needs-decision to P1 when a panel can sit, else H1; needs-human to H2; over ceiling to C1 (size label, size callback); within to B1 (size label). `AGENT_FAILED`: under cap back to A1 (count); else Q1 |
-| A3 Confirming close | run confirmer | `CONFIRMED` to T2 (both receipts, close); `DISPUTED` to H2 (both opinions); `AGENT_FAILED` to Q1 |
+| A3 Confirming close | run confirmer | `CONFIRMED` to T2 (both receipts, close); `DISPUTED` (the issue is not provably dead, so it stands): an appraiser's first disputed close to A1 (C7 for a released trunk) with both opinions on the thread, marked so the next is known (`firstDisputedClose`); a second dispute, or a worker's, to H2; `AGENT_FAILED` to Q1 |
 
 ### Ready
 
@@ -112,10 +112,10 @@ mirrored to Number fields on the card.
 |---|---|---|
 | C1 To carve | move card | `KNIFE_DISPATCHED` [lineActive] to C2 (carving claim) |
 | C2 Carving | run carver | `CUT_PROPOSED` to C3; `KNIFE_VERDICT`: too-uncertain to P1 when a panel can sit, else H1, indivisible (small-enough, nothing-left, depth cap) to H2; `AGENT_FAILED`: under cap to C1, else Q2 |
-| C3 Confirming cut | run carve confirmer | `CUT_CONFIRMED` to C4; `OPINION_CONFIRMED` (the carver's opinion confirmed): too-uncertain to P1 when a panel can sit, else H1, anything else to H2; `CUT_DISPUTED`: under the round cap to C2, else Q2; `AGENT_FAILED` to Q2 |
+| C3 Confirming cut | run carve confirmer | `CUT_CONFIRMED` to C4; `OPINION_CONFIRMED` (the carver's opinion confirmed): on a first carving (`firstCarving`: no open child, no live record), small-enough or indivisible to B1 with `loop/work-whole` (worked whole at its own size) and nothing-left to C7 for the release appraisal; too-uncertain to P1 when a panel can sit, else H1; anything else to H2; `CUT_DISPUTED`: under the round cap to C2, else Q2; `AGENT_FAILED` to Q2 |
 | C4 Spawning children | post `applying` record, create children in delivery order, add edges, adopt references, post `live` record, label trunk | `SPAWN_COMPLETE` to C5 (release claim, admit children to the board); `AGENT_FAILED` to Q2 |
 | C5 Epic: children in flight | move card | `FINGERPRINT_CHANGED`, `ALL_CHILDREN_CLOSED` [lineActive] to C6 |
-| C6 Revisiting | run carver, run carve confirmer | `REVISITED`: still-good to C5; amend to C4 (new generation); exhausted to C7; a question to P1 when a panel can sit, else H1 (pause the touched leaves); anything else to Q2. `CAP_REACHED` to Q2; `AGENT_FAILED`: under cap to C5, else Q2 |
+| C6 Revisiting | run carver, run carve confirmer | `REVISITED`: a live record with no child (a first carving's hand-off, its hold lifted) is settled with no agent: a confirmed one-piece verdict on a thread untouched since is worked whole to B1 (`loop/work-whole`, trunk labels off), anything else is released to C7; still-good to C5; amend to C4 (new generation); exhausted to C7; a question to P1 when a panel can sit, else H1 (pause the touched leaves); anything else to Q2. `CAP_REACHED` to Q2; `AGENT_FAILED`: under cap to C5, else Q2 |
 | C7 Rolling up | roll-up comment, `released` record, trunk labels off, `loop/released` on | `ROLLED_UP`: nothing remains to T2; else to A2 (size label off; the release appraisal sizes the remainder) |
 
 A trunk never enters B, D, E, or F. Its children are cards of their own, entering at A1, B1, C1,
@@ -128,7 +128,7 @@ so any run can finish a spawn another run started.
 | Lane | Entry | Leaves on |
 |---|---|---|
 | D4 Sent back | PR to draft, run a code revision with the reviewer's objection as the brief | `CODED` to D2 (announce the pushed commit, run the prover); `WORKER_VERDICT` as D1 (with the PR parked on a hold); `AGENT_FAILED` to Q3 (a failed revision is a work dead letter at once; the attempt counts) |
-| D1 Coding | run the coder | `CODED` to D2: the coder pushed, and the driver announces the pushed commit on the issue (`loop-step coded`) and runs the prover; `WORKER_VERDICT`: already-fixed, obsolete, answered to A3 (a close is confirmed by the second engine whoever proposes it); needs-decision P1 when a panel can sit, else H1; needs-human H2; out-of-band over ceiling C1; `AGENT_FAILED`: under cap to B1 (count, release, remove worktree), else Q3 |
+| D1 Coding | run the coder | `CODED` to D2: the coder pushed, and the driver announces the pushed commit on the issue (`loop-step coded`) and runs the prover; `WORKER_VERDICT`: already-fixed, obsolete, answered to A3 (a close is confirmed by another maker's model whoever proposes it); needs-decision P1 when a panel can sit, else H1; needs-human H2; out-of-band over ceiling C1; `AGENT_FAILED`: under cap to B1 (count, release, remove worktree), else Q3 |
 | D2 Proving | move card; the transition that enters it runs the prover | `PROVED` to E1 (a ready pull request whose head is the proven commit); `PROOF_REFUSED`: under the attempt cap to D1 (count an attempt; the driver announces `loop-step unproved` with what could not be shown, which is the coder's brief), else Q3; `AGENT_FAILED` to Q3 |
 | D3 Drafted | move card | `PR_READY` to E1; `RUN_DIED` to Q3 (finished work never declared); `RESUMED` as E1 (the draft is carried on from Proving) |
 
@@ -167,7 +167,7 @@ the queue, and F5 re-checks freshness on re-entry.
 
 | Lane | Entry | Leaves on |
 |---|---|---|
-| W1 Blocked by sibling | move card | `BLOCKER_CLOSED`: completed to B1; not completed with an open parent to reconcile (revisit the parent); else H2 |
+| W1 Blocked by sibling | move card | `BLOCKER_CLOSED`: completed to reconcile, which puts it by its facts (Ready, Inbox, To carve, or W1 again on another open blocker), seen by the work phase's refill in the same run; not completed with an open parent to reconcile (revisit the parent); else H2 |
 | W2 Paused by epic | move card | `PAUSE_LIFTED` to reconcile |
 | W3 Claimed elsewhere | move card | `CLAIM_RELEASED`, `CLAIM_EXPIRED` to reconcile |
 
@@ -193,8 +193,8 @@ phase, never Ready.
 
 Before an agent-raised question parks a card, the seat that raised it sits on a panel with two
 other frontier models, as different from it and from each other as the adopter can reach (other
-engines first), each at the panel's reasoning effort. "A panel can sit" is
-`panelAvailable and panelsUnderCap`: three distinct models on at least two engines are reachable,
+makers first), each at the panel's reasoning effort. "A panel can sit" is
+`panelAvailable and panelsUnderCap`: three distinct models from at least two makers are reachable,
 and the issue has convened fewer than `panel.maxPanels`. A question a person labelled is never
 weighed (`HOLD_ADDED_BY_PERSON` goes straight to the human lane).
 
@@ -360,15 +360,15 @@ The dispatcher this implies is a pull over the board, not a push over a selectio
    concurrency in the config), and the line switch at the three seams.
 3. Take the claim. The claim is the lock: two seats never take the same card, on one machine
    or across machines, and a second operator's board shows the card as Claimed elsewhere.
-4. Run the lane's prompt on an engine of the class the lane names (below), write the verdict,
+4. Run the lane's prompt on an agent of the class the lane names (below), write the verdict,
    raise the lane event, release the claim.
 
 Three rules carry over from the per-issue loop and must survive the change:
 
-- **Engine per seat still matters.** The prompt is polymorphic, but the reviewer and confirmer
-  lanes must run on a different engine than the worker and carver lanes, or the merge gate
-  inherits the author's blind spots. A pool slot has an engine; a lane names the engine class it
-  wants (author or judge); the dispatcher matches them.
+- **Maker per seat still matters.** The prompt is polymorphic, but the reviewer and confirmer
+  lanes must run a different maker's model than the worker and carver lanes, or the merge gate
+  inherits the author's blind spots. A pool slot has an agent; a lane names the class it wants
+  (author or judge, and a tier); the dispatcher matches them.
 - **Claims are the lock.** The thirty-minute lease with five-minute renewal on the issue
   thread, posted then re-read, tie broken by comment id. `claim-race.ts` proves it on the real
   tracker: N contenders at one instant, one winner per round, every loser posting and
@@ -384,9 +384,10 @@ holds: the driver at the appraisal verdicts, the knife at its outcomes, and the 
 every seam from Coding to Merged, including the one between the coder and the prover; no agent
 moves its own card. A first attempt places itself in Work from the issue's newest `loop-step`
 marker (`placeWork` in the fix pipeline), so a run that died while proving resumes at Proving. What is not yet built is the split past the driver's seams: a Ready
-card still runs from Coding to Merged inside one process, so a dispatcher cannot hand Evidence
-under review to a different seat than the one that coded, and the per-phase WIP limit is the
-single `concurrency` knob. That split is the pipeline's functions cut at the lane events they
+card still runs from Coding to Merged inside one process. The reviewer is already its own seat, a
+separate agent from another maker than the coder; what a dispatcher cannot do is schedule Evidence
+under review apart from the process that coded it, and the per-phase WIP limit is the single
+`concurrency` knob. That split is the pipeline's functions cut at the lane events they
 already raise, and until it lands the per-issue pipeline at concurrency N is the pool, and it
 exercises the same locks.
 
@@ -402,9 +403,12 @@ than to this file:
   (`loop/redrives: N`) but not enforced, since only a person redrives today;
 - the running loop does not hold the knife's sweep on a paused line, though the machine guards
   the knife's dispatch and revisit with `lineActive` (`operating.md`, "When the line is paused");
-- the pipeline runs Coding through Merged in one process, so the Review and Landing phases
-  cannot be staffed by a different seat than Work, and there is one WIP limit rather than one
-  per phase;
+- the pipeline runs Coding through Merged in one process, so the Review and Landing phases,
+  though staffed by their own seats, cannot be scheduled apart from Work, and there is one WIP
+  limit rather than one per phase;
+- `BLOCKER_CLOSED`'s not-completed branch (a blocker closed not planned): the dependent stays in
+  W1 and the run logs it once (`lib/admission.ts`); nothing revisits the parent or holds it for a
+  person yet;
 - a hand move on the board is not read back: the next run's placement overrides it with the
   facts, with a log line saying so, which is right for a forward move and loses a deliberate
   backward one;

@@ -16,11 +16,15 @@
  * and the announce-then-reread protocol is only as good as the window between two runs' writes.
  */
 
-import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { claim, trackerIo } from '../carve-github-issue/lib/claims.ts';
 import { readTree } from '../carve-github-issue/lib/tree.ts';
-import { invokeRootFrom, loadProjectConfig, PIPELINE_DEFAULTS, repoRootFrom } from '../fix-github-issue/lib/config.ts';
+import {
+  invokeRootFrom,
+  loadProjectConfig,
+  PIPELINE_DEFAULTS,
+  repoRootFrom,
+} from '../fix-github-issue/lib/config.ts';
 import { createContext } from '../fix-github-issue/lib/context.ts';
 import { parseSeat } from '../fix-github-issue/lib/engines.ts';
 import { ensureLabels } from '../fix-github-issue/lib/labels.ts';
@@ -74,7 +78,13 @@ const ctx = createContext({
   step: () => {},
 });
 
-type Report = { runId: string; result: 'won' | 'busy'; commentId: number | null; claimedAt: number; error?: string };
+type Report = {
+  runId: string;
+  result: 'won' | 'busy';
+  commentId: number | null;
+  claimedAt: number;
+  error?: string;
+};
 
 // The parent creates the loop's labels once, before any contender starts, so a repository that has
 // never seen the loop races on the claim and not on a missing label, and the creation is not timed.
@@ -97,7 +107,13 @@ if (CONTEND) {
       handle.release();
     }
   } catch (error) {
-    report = { runId: ctx.runId, result: 'busy', commentId: null, claimedAt: Date.now(), error: (error as Error).message };
+    report = {
+      runId: ctx.runId,
+      result: 'busy',
+      commentId: null,
+      claimedAt: Date.now(),
+      error: (error as Error).message,
+    };
   }
   console.log(JSON.stringify(report));
   process.exit(0);
@@ -107,24 +123,41 @@ const CONTENDERS = num('contenders', 2);
 const ROUNDS = num('rounds', 1);
 let failures = 0;
 
-console.log(`claim race on #${ISSUE}: ${CONTENDERS} contender(s), ${ROUNDS} round(s), repo ${CONFIG.project.repo}`);
+console.log(
+  `claim race on #${ISSUE}: ${CONTENDERS} contender(s), ${ROUNDS} round(s), repo ${CONFIG.project.repo}`,
+);
 for (let round = 1; round <= ROUNDS; round++) {
   const start = Date.now() + 4000;
   const children = Array.from({ length: CONTENDERS }, () =>
-    Bun.spawn(['bun', 'run', HERE, '--issue', String(ISSUE), '--contend', '--start', String(start)], {
-      cwd: process.cwd(),
-      stdout: 'pipe',
-      stderr: 'pipe',
-    }),
+    Bun.spawn(
+      ['bun', 'run', HERE, '--issue', String(ISSUE), '--contend', '--start', String(start)],
+      {
+        cwd: process.cwd(),
+        stdout: 'pipe',
+        stderr: 'pipe',
+      },
+    ),
   );
-  const outputs = await Promise.all(children.map(async (child) => ({ out: await new Response(child.stdout).text(), err: await new Response(child.stderr).text(), code: await child.exited })));
+  const outputs = await Promise.all(
+    children.map(async (child) => ({
+      out: await new Response(child.stdout).text(),
+      err: await new Response(child.stderr).text(),
+      code: await child.exited,
+    })),
+  );
   const reports: Report[] = [];
   for (const { out, err, code } of outputs) {
     const line = out.trim().split('\n').filter(Boolean).pop();
     try {
       reports.push(JSON.parse(line ?? '') as Report);
     } catch {
-      reports.push({ runId: '?', result: 'busy', commentId: null, claimedAt: 0, error: `no report (exit ${code}): ${err.trim().split('\n').pop() ?? ''}` });
+      reports.push({
+        runId: '?',
+        result: 'busy',
+        commentId: null,
+        claimedAt: 0,
+        error: `no report (exit ${code}): ${err.trim().split('\n').pop() ?? ''}`,
+      });
     }
   }
   const winners = reports.filter((r) => r.result === 'won');
@@ -134,10 +167,14 @@ for (let round = 1; round <= ROUNDS; round++) {
   const unreleased = tree.claims.filter((c) => !c.released && Date.parse(c.expires) > Date.now());
   const ok = winners.length === 1 && errors.length === 0 && unreleased.length === 0;
   if (!ok) failures++;
-  console.log(`round ${round}: ${ok ? 'PASS' : 'FAIL'}  winners ${winners.length}/${CONTENDERS}  errors ${errors.length}  unreleased claims after ${unreleased.length}`);
+  console.log(
+    `round ${round}: ${ok ? 'PASS' : 'FAIL'}  winners ${winners.length}/${CONTENDERS}  errors ${errors.length}  unreleased claims after ${unreleased.length}`,
+  );
   for (const r of reports.sort((a, b) => a.claimedAt - b.claimedAt)) {
     const offset = r.claimedAt ? `+${r.claimedAt - start}ms` : '';
-    console.log(`  ${r.result.padEnd(4)} ${r.runId} ${offset}${r.commentId ? ` comment ${r.commentId}` : ''}${r.error ? `  ${r.error}` : ''}`);
+    console.log(
+      `  ${r.result.padEnd(4)} ${r.runId} ${offset}${r.commentId ? ` comment ${r.commentId}` : ''}${r.error ? `  ${r.error}` : ''}`,
+    );
   }
 }
 console.log(failures === 0 ? `all ${ROUNDS} round(s) passed` : `${failures} round(s) FAILED`);
