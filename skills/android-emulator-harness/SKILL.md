@@ -42,8 +42,12 @@ block has run in the current shell.
    `emulator -no-window`, then gate on `sys.boot_completed`, never on a fixed sleep.
 3. **Acquire, install, and launch the app** (section 3 below): a Gradle or EAS APK,
    `adb install`, then the launch-type fork.
-4. **Drive the UI with Maestro** (section 4 below): select by `testID` or text, wait, assert.
-5. **Assert** (section 5 below): the logcat hard gate, then a screenshot you read.
+4. **Drive the UI with Maestro** (`references/driving.md`): read the hierarchy, select by
+   `testID` or text, wait, assert; log in from secrets kept outside the repo. See
+   **mobile-accessibility** for what makes an app addressable. The Expo Go caveat is in
+   section 4 below.
+5. **Assert** (`references/capture.md`): the logcat hard gate, then a screenshot you read,
+   kept as one bundle per check.
 6. **Tear down** (`references/lifecycle.md`): `adb -s <serial> emu kill`, targeted at one
    emulator.
 
@@ -80,79 +84,16 @@ $ADB shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
 element inspector, and Open DevTools. The menu and React Native DevTools are identical to iOS; see
 **expo-developer-tools** for what each item and panel does and how to read it.
 
-**Auth/login.** Many apps gate the first screen behind login. The first flow must
-authenticate from env or an out-of-repo secrets file (NEVER hardcode). Pass secrets to
-Maestro with `--env KEY=VALUE` (or an env file) and read them in the flow as `${KEY}`;
-drive the login like any other screen and keep creds outside the repo.
+## 4. Drive the UI with Maestro
 
-## 4. Drive the UI with Maestro (preferred)
-
-Maestro (`$MAESTRO`, i.e. `~/.maestro/bin/maestro`) is the resilient driver: selects
-by text/id, waits for elements, retries, screenshots; it is app-agnostic and tests the
-final bundled binary (no Detox/Appium npm shim inside the app). Install once:
-`curl -Ls "https://get.maestro.mobile.dev" | bash`.
-
-**Selector best practice for React Native: `testID`.** A `testID` prop on a component
-is what Maestro matches via `id:`, and it's stable across copy changes, localization,
-and re-layout, unlike visible text. Add `testID="preview"` in the app, select with
-`{ id: "preview" }`. Visible-text taps (`tapOn: "Dark Office"`) are fine for quick
-smoke flows but brittle as a contract. If you can edit the app, prefer `testID`.
-
-A flow is YAML (`appId` header, then steps):
-
-```yaml
-# flows/smoke.yaml
-appId: com.example.app
----
-- launchApp
-- assertVisible: "Sign in"          # or your first screen
-- tapOn: { id: "preview-toggle" }    # by testID, stable
-- tapOn: "Dark Office"               # by visible label, quick but brittle
-- assertVisible: { id: "preview" }   # waits, retries
-- takeScreenshot: dark-office
-```
-
-Run it (Maestro auto-targets the connected adb device):
-
-```bash
-$MAESTRO test flows/smoke.yaml --format junit --output /tmp/maestro-report.xml
-ls ~/.maestro/tests/*/   # screenshots land here
-```
-
-**Finding selectors:** `$MAESTRO hierarchy` prints the live view tree (text + resolved
-ids); use it to discover what to tap before writing the flow. `$MAESTRO studio` is the
-interactive picker. Both beat guessing.
-
-**Driving a slider (Android `SeekBar`).** RN sliders back onto a native
-`android.widget.SeekBar`, which `tapOn` selects but can't set a value. Three steps:
-
-1. **Find the track.** Parse the SeekBar's own `"bounds"` from `$MAESTRO hierarchy`
-   (the `"bounds"` that immediately precedes `"class" : "android.widget.SeekBar"`).
-   Tapping the slider's label y can miss the track and just scroll the parent; use the
-   widget's own bounds, not the label's.
-2. **Drive the track-center y.** `adb shell input swipe <x_from> <y> <x_to> <y> 500`
-   (or `input tap <x> <y>`), with `x = x0 + value*(x1-x0)` across the track bounds.
-3. **Verify.** Read the value text back and confirm it changed; **re-fetch y after any
-   scroll** (it drifts). If a long vertical swipe lands as a tap on a selectable
-   control, re-check that earlier selections survived.
+Driving lives in `references/driving.md`: finding selectors with `maestro hierarchy`, the
+flow YAML, waits and assertions, running a flow, login, and the coordinate exceptions (a
+slider, a surface the hierarchy cannot see into).
 
 **Expo Go caveat:** you cannot `launchApp` a custom `appId` in Expo Go; use
 `openLink: exp://10.0.2.2:8081` instead (the host-loopback alias from inside the
 emulator; `127.0.0.1` only reaches host Metro after `adb reverse tcp:8081 tcp:8081`).
 A preview/standalone or dev build takes plain `launchApp`.
-
-Last-resort fallback when Maestro genuinely can't see a custom-rendered (e.g. GL)
-element: `uiautomator dump` + parse bounds + `adb shell input tap <cx> <cy>`.
-Brittle; use only when `hierarchy` shows nothing tappable.
-
-## 5. Assert
-
-- **HARD (gate the run), logcat:** clear before the action (`adb logcat -c`), act,
-  then `adb logcat -d | grep -iE "FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink|<your app's error tags>"`
-  must be empty. Also assert expected init lines ARE present.
-- **SOFT (agent eyeballs), screenshot:** `adb exec-out screencap -p > shot.png`, then
-  Read it. Don't pixel-diff animated/GPU content; judge structurally + by eye.
-- Keep a per-check artifact bundle (screenshot + logcat slice + pass/fail).
 
 ## What the emulator CAN and CANNOT validate
 
