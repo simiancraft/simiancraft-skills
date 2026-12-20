@@ -14,6 +14,7 @@ sources:
   - https://developer.android.com/tools/aapt2 (the dump subcommands)
   - https://developer.android.com/studio/test/other-testing-tools/monkey (the -p and -c constraints)
   - https://docs.expo.dev/build-reference/apk/ (EAS builds an AAB by default; the profile settings that produce an APK; eas build:run downloads a build and installs it on the emulator)
+  - https://docs.expo.dev/build-reference/project-upload/ (by default the project archive includes uncommitted and untracked files, except those the ignore files exclude)
   - https://developer.android.com/guide/topics/permissions/overview (runtime permissions and the system prompt)
   - https://docs.expo.dev/build-reference/android-builds/ (the Gradle project sits in the android directory of an Expo project)
   - https://reactnative.dev/docs/signed-apk-android (the android directory of a React Native project)
@@ -104,14 +105,19 @@ AAPT2="$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)"   # new
 sha256sum app.apk                      # pin the exact file in your notes
 ```
 
-- **The source commit.** For an EAS build, ask by commit:
+- **The source commit.** For an EAS build, filter by the commit recorded with the build:
   `eas build:list -p android --git-commit-hash <sha> --json --non-interactive` returns
-  only builds created with that git commit hash, so a build it returns was made from
-  that commit. The list is paged (`--limit` defaults to 10 and is capped at 50;
-  `--offset` moves the start), so page through before concluding a build is not there.
-  Pass the full hash; the help does not say whether a short one matches. For a local
-  build, the commit is the tree you built from; note it, and note whether the tree was
-  dirty.
+  only builds created with that git commit hash. A match says which commit hash the
+  build was created with; it does not show that the build's source was that commit's
+  tree. Under Expo's default upload you need not commit before a build, and the project
+  archive "includes uncommitted and untracked files, except the files that your ignore
+  files exclude" (https://docs.expo.dev/build-reference/project-upload/), so a build
+  made from a working directory with uncommitted changes can match the hash and still
+  hold source the commit does not. The list is paged (`--limit` defaults to 10 and is
+  capped at 50; `--offset` moves the start), so page through before concluding a build
+  is not there. Pass the full hash; the help does not say whether a short one matches.
+  For a local build, the commit is the tree you built from; note it, and note whether
+  the tree was dirty.
 - **The file.** The `package:` line carries the package name, `versionCode`, and
   `versionName`.
 - **What is installed.** After the install, the device reports the same fields plus when
