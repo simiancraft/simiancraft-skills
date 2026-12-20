@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md"
+  ],
+  "capture_commit": "8f4c98f197596e5a51c2469fa95c8a9faf39e3f9",
+  "capture_method": "bash 00281-2026-12-20-proxy-probe-v2.sh 8f4c98f197596e5a51c2469fa95c8a9faf39e3f9 5582 46230 (emulator 37.3.10, API 34 google_apis x86_64, pixel_6, -no-window)",
+  "content_hash": "sha256:db7a7e2d84426bc177a6e9c193afd77c82309f52a77c3a35a6cfaa0cd4875b6e"
+}

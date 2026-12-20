@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md"
+  ],
+  "capture_commit": "8f4c98f197596e5a51c2469fa95c8a9faf39e3f9",
+  "capture_method": "bash 00281-2026-12-20-power-block-gaps.sh 8f4c98f197596e5a51c2469fa95c8a9faf39e3f9 5592 (emulator 37.3.10, API 34 google_apis x86_64, pixel_6, -no-window)",
+  "content_hash": "sha256:ba8c807de904223b87ef98b03ad17e4505df4963d62642eb75bdc45c7daa8fcd"
+}

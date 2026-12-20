@@ -1,0 +1,64 @@
+
+### 0. what this runs against
+commit under proof: 8f4c98f197596e5a51c2469fa95c8a9faf39e3f9
+host: Ubuntu 26.04.1 LTS, x86_64; 2026-12-20T22:27:23Z
+the block and the sentences about it:
+  emulator-ui.md:84:| Power | `$ADB shell input keyevent KEYCODE_POWER` |
+  emulator-ui.md:85-| Volume up, Volume down | `$ADB shell input keyevent KEYCODE_VOLUME_UP` (or `KEYCODE_VOLUME_DOWN`) |
+  emulator-ui.md:86-| Rotate left, Rotate right | `$ADB emu rotate`, one direction only (below) |
+  emulator-ui.md:87-| Take screenshot | `$ADB exec-out screencap -p > shot.png` |
+  emulator-ui.md:108:The screen does not go straight to `Asleep`. On emulator 37.3.10 every read taken
+  emulator-ui.md:110:within a second; the second press read `Awake` at once. A check that runs straight after
+
+### 1. the harness variable block, then create and boot by references/lifecycle.md (AVD name, port, and log path swapped)
+$ "$EMU" -version | head -1
+Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[exit 0]
+DEPARTURE: ANDROID_AVD_HOME=<work>/avd and ANDROID_SERIAL=emulator-5596, so the AVD is disposable and every
+           adb call addresses this one emulator. DISPLAY and WAYLAND_DISPLAY are unset.
+$ "$ADB" shell getprop sys.boot_completed
+1
+[exit 0]
+$ "$ADB" emu avd windowtype
+windowtype=headless
+OK
+[exit 0]
+emulators attached to this host's adb server while this ran (count): 3
+
+### 2. the block's two presses with a pause between them (not in the file): ten runs at each pause
+| $ADB shell input keyevent KEYCODE_POWER
+| $ADB shell dumpsys power | grep -m1 mWakefulness=    # Dozing at once, Asleep within a second
+| $ADB shell input keyevent KEYCODE_POWER
+| $ADB shell dumpsys power | grep -m1 mWakefulness=    # Awake
+each run: make the device Awake if it is not (KEYCODE_WAKEUP), leave it five seconds, send the block's first line,
+wait the pause, read, send the block's third line, and read at once and again three seconds later.
+'taken' means the second press woke the device (the read three seconds later is Awake).
+    pause 0 s: second press taken in 10 of 10
+        read before the second press > read at once after it > three seconds later (when the second press was sent, after the first returned):
+        Dozing>Awake>Awake(+109ms) Dozing>Awake>Awake(+50ms) Dozing>Awake>Awake(+37ms) Dozing>Awake>Awake(+35ms) Dozing>Awake>Awake(+36ms) Dozing>Awake>Awake(+44ms) Dozing>Awake>Awake(+36ms) Dozing>Awake>Awake(+35ms) Dozing>Awake>Awake(+49ms) Dozing>Awake>Awake(+36ms)
+    pause 0.1 s: second press taken in 0 of 10
+        read before the second press > read at once after it > three seconds later (when the second press was sent, after the first returned):
+        Asleep>Asleep>Asleep(+140ms) Asleep>Asleep>Asleep(+132ms) Asleep>Asleep>Asleep(+140ms) Asleep>Asleep>Asleep(+137ms) Asleep>Asleep>Asleep(+133ms) Asleep>Asleep>Asleep(+147ms) Asleep>Asleep>Asleep(+144ms) Asleep>Asleep>Asleep(+134ms) Asleep>Asleep>Asleep(+148ms) Asleep>Asleep>Asleep(+146ms)
+    pause 0.2 s: second press taken in 0 of 10
+        read before the second press > read at once after it > three seconds later (when the second press was sent, after the first returned):
+        Asleep>Asleep>Asleep(+232ms) Asleep>Asleep>Asleep(+233ms) Asleep>Asleep>Asleep(+232ms) Asleep>Asleep>Asleep(+232ms) Asleep>Asleep>Asleep(+234ms) Asleep>Asleep>Asleep(+233ms) Asleep>Asleep>Asleep(+233ms) Asleep>Asleep>Asleep(+234ms) Asleep>Asleep>Asleep(+232ms) Asleep>Asleep>Asleep(+232ms)
+    pause 0.3 s: second press taken in 10 of 10
+        read before the second press > read at once after it > three seconds later (when the second press was sent, after the first returned):
+        Asleep>Awake>Awake(+334ms) Asleep>Awake>Awake(+335ms) Asleep>Awake>Awake(+334ms) Asleep>Awake>Awake(+334ms) Asleep>Awake>Awake(+335ms) Asleep>Awake>Awake(+332ms) Asleep>Awake>Awake(+333ms) Asleep>Awake>Awake(+334ms) Asleep>Awake>Awake(+333ms) Asleep>Awake>Awake(+332ms)
+    pause 0.4 s: second press taken in 10 of 10
+        read before the second press > read at once after it > three seconds later (when the second press was sent, after the first returned):
+        Asleep>Awake>Awake(+435ms) Asleep>Awake>Awake(+432ms) Asleep>Awake>Awake(+433ms) Asleep>Awake>Awake(+432ms) Asleep>Awake>Awake(+433ms) Asleep>Awake>Awake(+432ms) Asleep>Awake>Awake(+433ms) Asleep>Awake>Awake(+432ms) Asleep>Awake>Awake(+432ms) Asleep>Awake>Awake(+432ms)
+    pause 0.5 s: second press taken in 10 of 10
+        read before the second press > read at once after it > three seconds later (when the second press was sent, after the first returned):
+        Asleep>Awake>Awake(+534ms) Asleep>Awake>Awake(+533ms) Asleep>Awake>Awake(+531ms) Asleep>Awake>Awake(+535ms) Asleep>Awake>Awake(+533ms) Asleep>Awake>Awake(+532ms) Asleep>Awake>Awake(+532ms) Asleep>Awake>Awake(+531ms) Asleep>Awake>Awake(+531ms) Asleep>Awake>Awake(+532ms)
+    pause 0.75 s: second press taken in 10 of 10
+        read before the second press > read at once after it > three seconds later (when the second press was sent, after the first returned):
+        Asleep>Awake>Awake(+783ms) Asleep>Awake>Awake(+784ms) Asleep>Awake>Awake(+781ms) Asleep>Awake>Awake(+784ms) Asleep>Awake>Awake(+783ms) Asleep>Awake>Awake(+779ms) Asleep>Awake>Awake(+780ms) Asleep>Awake>Awake(+781ms) Asleep>Awake>Awake(+779ms) Asleep>Awake>Awake(+782ms)
+
+### 5. teardown by this run's serial
+$ "$ADB" -s emulator-5596 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]
+this run's serial in adb devices afterwards (count): 0
+temporary directory removed: yes

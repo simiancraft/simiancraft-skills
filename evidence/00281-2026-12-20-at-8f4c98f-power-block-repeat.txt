@@ -1,0 +1,88 @@
+
+### 0. what this runs against
+commit under proof: 8f4c98f197596e5a51c2469fa95c8a9faf39e3f9
+host: Ubuntu 26.04.1 LTS, x86_64; 2026-12-20T22:20:15Z
+the block and the sentences about it:
+  emulator-ui.md:84:| Power | `$ADB shell input keyevent KEYCODE_POWER` |
+  emulator-ui.md:85-| Volume up, Volume down | `$ADB shell input keyevent KEYCODE_VOLUME_UP` (or `KEYCODE_VOLUME_DOWN`) |
+  emulator-ui.md:86-| Rotate left, Rotate right | `$ADB emu rotate`, one direction only (below) |
+  emulator-ui.md:87-| Take screenshot | `$ADB exec-out screencap -p > shot.png` |
+  emulator-ui.md:108:The screen does not go straight to `Asleep`. On emulator 37.3.10 every read taken
+  emulator-ui.md:110:within a second; the second press read `Awake` at once. A check that runs straight after
+
+### 1. the harness variable block, then create and boot by references/lifecycle.md (AVD name, port, and log path swapped)
+$ "$EMU" -version | head -1
+Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[exit 0]
+DEPARTURE: ANDROID_AVD_HOME=<work>/avd and ANDROID_SERIAL=emulator-5590, so the AVD is disposable and every
+           adb call addresses this one emulator. DISPLAY and WAYLAND_DISPLAY are unset.
+$ "$ADB" shell getprop sys.boot_completed
+1
+[exit 0]
+$ "$ADB" emu avd windowtype
+windowtype=headless
+OK
+[exit 0]
+emulators attached to this host's adb server while this ran (count): 2
+
+### 2. the block as written, whole: twelve runs, each from Awake after eight idle seconds (run 1 is the first Power press of this boot)
+| $ADB shell input keyevent KEYCODE_POWER
+| $ADB shell dumpsys power | grep -m1 mWakefulness=    # Dozing at once, Asleep within a second
+| $ADB shell input keyevent KEYCODE_POWER
+| $ADB shell dumpsys power | grep -m1 mWakefulness=    # Awake
+    run 1: before Awake; the block printed Dozing, then Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 2: before Awake; the block printed Dozing, then Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 3: before Awake; the block printed Dozing, then Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 4: before Awake; the block printed Dozing, then Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 5: before Awake; the block printed Dozing, then Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 6: before Awake; the block printed Dozing, then Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 7: before Awake; the block printed Dozing, then Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 8: before Awake; the block printed Dozing, then Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 9: before Awake; the block printed Dozing, then Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 10: before Awake; the block printed Dozing, then Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 11: before Awake; the block printed Dozing, then Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 12: before Awake; the block printed Dozing, then Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    runs that printed what the comments say: 12 of 12
+
+### 3. the same four lines, one at a time, with the time each took: twelve runs
+    run 1: press 21 ms, read 56 ms -> Dozing; press 20 ms (it returned 76 ms after the first press returned), read 28 ms -> Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 2: press 20 ms, read 31 ms -> Dozing; press 25 ms (it returned 56 ms after the first press returned), read 41 ms -> Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 3: press 20 ms, read 31 ms -> Dozing; press 19 ms (it returned 50 ms after the first press returned), read 32 ms -> Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 4: press 19 ms, read 39 ms -> Dozing; press 19 ms (it returned 59 ms after the first press returned), read 33 ms -> Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 5: press 18 ms, read 33 ms -> Dozing; press 17 ms (it returned 51 ms after the first press returned), read 28 ms -> Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 6: press 19 ms, read 56 ms -> Dozing; press 18 ms (it returned 75 ms after the first press returned), read 27 ms -> Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 7: press 20 ms, read 35 ms -> Dozing; press 23 ms (it returned 58 ms after the first press returned), read 31 ms -> Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 8: press 19 ms, read 54 ms -> Dozing; press 20 ms (it returned 75 ms after the first press returned), read 37 ms -> Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 9: press 18 ms, read 36 ms -> Dozing; press 19 ms (it returned 55 ms after the first press returned), read 32 ms -> Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 10: press 18 ms, read 50 ms -> Dozing; press 21 ms (it returned 72 ms after the first press returned), read 34 ms -> Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 11: press 16 ms, read 39 ms -> Dozing; press 21 ms (it returned 61 ms after the first press returned), read 30 ms -> Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    run 12: press 18 ms, read 34 ms -> Dozing; press 22 ms (it returned 57 ms after the first press returned), read 33 ms -> Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    runs that printed what the comments say: 12 of 12
+
+### 4. the same four lines with a pause before the second press (not in the file): eight runs at each pause
+    pause 1 s, run 1: first read Dozing; after the pause Asleep; second read Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    pause 1 s, run 2: first read Dozing; after the pause Asleep; second read Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    pause 1 s, run 3: first read Dozing; after the pause Asleep; second read Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    pause 1 s, run 4: first read Dozing; after the pause Asleep; second read Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    pause 1 s, run 5: first read Dozing; after the pause Asleep; second read Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    pause 1 s, run 6: first read Dozing; after the pause Asleep; second read Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    pause 1 s, run 7: first read Dozing; after the pause Asleep; second read Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    pause 1 s, run 8: first read Dozing; after the pause Asleep; second read Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    pause 1 s: runs that printed what the comments say: 8 of 8
+    pause 2 s, run 1: first read Dozing; after the pause Asleep; second read Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    pause 2 s, run 2: first read Dozing; after the pause Asleep; second read Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    pause 2 s, run 3: first read Dozing; after the pause Asleep; second read Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    pause 2 s, run 4: first read Dozing; after the pause Asleep; second read Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    pause 2 s, run 5: first read Dozing; after the pause Asleep; second read Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    pause 2 s, run 6: first read Dozing; after the pause Asleep; second read Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    pause 2 s, run 7: first read Dozing; after the pause Asleep; second read Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    pause 2 s, run 8: first read Dozing; after the pause Asleep; second read Awake; three seconds later Awake (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity): as the comments say
+    pause 2 s: runs that printed what the comments say: 8 of 8
+
+### 5. teardown by this run's serial
+$ "$ADB" -s emulator-5590 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]
+this run's serial in adb devices afterwards (count): 0
+temporary directory removed: yes

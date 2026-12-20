@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md",
+    "skills/android-emulator-harness/SKILL.md"
+  ],
+  "capture_commit": "8f4c98f197596e5a51c2469fa95c8a9faf39e3f9",
+  "capture_method": "bash 00281-2026-12-20-headless-walk-v2.sh 8f4c98f197596e5a51c2469fa95c8a9faf39e3f9 5586 (emulator 37.3.10, API 34 google_apis x86_64, pixel_6, -no-window); five emulators were attached to the host while it ran",
+  "content_hash": "sha256:c85bc5407e1b00e7fbaa500c26e966a5c1fa3513f6f9112484b1bc9562c28d6b"
+}

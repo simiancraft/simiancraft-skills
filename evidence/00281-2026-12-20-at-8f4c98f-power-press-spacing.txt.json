@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md"
+  ],
+  "capture_commit": "8f4c98f197596e5a51c2469fa95c8a9faf39e3f9",
+  "capture_method": "bash 00281-2026-12-20-power-press-spacing.sh 8f4c98f197596e5a51c2469fa95c8a9faf39e3f9 5596 (emulator 37.3.10, API 34 google_apis x86_64, pixel_6, -no-window)",
+  "content_hash": "sha256:c5d709cd337930204c23b25fc1623bf43d3aad73e8c585f02d93321ef2a75add"
+}

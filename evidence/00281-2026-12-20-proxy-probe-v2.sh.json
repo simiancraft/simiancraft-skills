@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md",
+    "skills/android-emulator-harness/references/prerequisites.md",
+    "skills/android-emulator-harness/references/lifecycle.md"
+  ],
+  "capture_commit": "8f4c98f197596e5a51c2469fa95c8a9faf39e3f9",
+  "capture_method": "the script that produced 00281-2026-12-20-at-8f4c98f-proxy-probe-v2-run-1.txt and -run-2.txt",
+  "content_hash": "sha256:62c6ea003c223b71a1a0e5d3608b01f608d46d59aed2bb726c295b9924dc64ec"
+}

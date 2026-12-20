@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md",
+    "skills/android-emulator-harness/references/prerequisites.md",
+    "skills/android-emulator-harness/references/lifecycle.md"
+  ],
+  "capture_commit": "8f4c98f197596e5a51c2469fa95c8a9faf39e3f9",
+  "capture_method": "the script that produced 00281-2026-12-20-at-8f4c98f-power-block-repeat.txt",
+  "content_hash": "sha256:0e04f44eceda542d3b1c0c6c1a51979caa894cbda6b8a7beed9bf72a076c83ea"
+}

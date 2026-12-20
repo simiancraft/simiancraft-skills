@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md",
+    "skills/android-emulator-harness/references/prerequisites.md",
+    "skills/android-emulator-harness/references/lifecycle.md"
+  ],
+  "capture_commit": "8f4c98f197596e5a51c2469fa95c8a9faf39e3f9",
+  "capture_method": "the script that produced 00281-2026-12-20-at-8f4c98f-review-points-probe-v2.txt",
+  "content_hash": "sha256:930defb9b1acf1ce252788f17f2ed502055f5161590db617dee81eeb2e0606c6"
+}

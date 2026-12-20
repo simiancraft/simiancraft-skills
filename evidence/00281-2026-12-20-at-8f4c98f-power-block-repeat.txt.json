@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md"
+  ],
+  "capture_commit": "8f4c98f197596e5a51c2469fa95c8a9faf39e3f9",
+  "capture_method": "bash 00281-2026-12-20-power-block-repeat.sh 8f4c98f197596e5a51c2469fa95c8a9faf39e3f9 5590 (emulator 37.3.10, API 34 google_apis x86_64, pixel_6, -no-window)",
+  "content_hash": "sha256:a857af949d2146e5ac8b956ac0c68aad6888d60ed9f8c94a57f33d38743273b3"
+}

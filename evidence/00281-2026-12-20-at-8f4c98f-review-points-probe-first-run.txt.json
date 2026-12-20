@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md"
+  ],
+  "capture_commit": "8f4c98f197596e5a51c2469fa95c8a9faf39e3f9",
+  "capture_method": "bash 00281-2026-12-20-review-points-probe.sh 8f4c98f197596e5a51c2469fa95c8a9faf39e3f9 5588 (emulator 37.3.10, API 34 google_apis x86_64, pixel_6, -no-window); steps 3 and 4 of this first version started from the wrong state after one wake press was not taken, see the v2 script header",
+  "content_hash": "sha256:f94c83d80628848bb12e7ddaced5fbbe168a6cad671ab6000c1002c6df6284ba"
+}

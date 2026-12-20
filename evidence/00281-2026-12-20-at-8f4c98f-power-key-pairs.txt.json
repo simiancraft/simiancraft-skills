@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md"
+  ],
+  "capture_commit": "8f4c98f197596e5a51c2469fa95c8a9faf39e3f9",
+  "capture_method": "bash 00281-2026-12-20-power-key-pairs.sh 8f4c98f197596e5a51c2469fa95c8a9faf39e3f9 5598 (emulator 37.3.10, API 34 google_apis x86_64, pixel_6, -no-window)",
+  "content_hash": "sha256:00bc1185f82a43ea0473cfe84c26756049e90206e452a3e71601ebe114db9f94"
+}

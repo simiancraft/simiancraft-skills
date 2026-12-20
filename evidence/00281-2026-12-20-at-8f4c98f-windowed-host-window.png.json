@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md",
+    "skills/android-emulator-harness/SKILL.md"
+  ],
+  "capture_commit": "8f4c98f197596e5a51c2469fa95c8a9faf39e3f9",
+  "capture_method": "written by bash 00281-2026-12-20-windowed-run.sh 8f4c98f197596e5a51c2469fa95c8a9faf39e3f9 <out-dir> 5580 230; see 00281-2026-12-20-at-8f4c98f-windowed-run.txt",
+  "content_hash": "sha256:9569d5b6e81b54ce1e08726111a01ab59753d5fef6babe830dd45b4f8b7a44dd"
+}

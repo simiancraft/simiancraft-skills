@@ -1,0 +1,50 @@
+
+### 0. what this runs against
+commit under proof: 8f4c98f197596e5a51c2469fa95c8a9faf39e3f9
+host: Ubuntu 26.04.1 LTS, x86_64; 2026-12-20T22:37:05Z
+the block and the sentences about it:
+  emulator-ui.md:84:| Power | `$ADB shell input keyevent KEYCODE_POWER` |
+  emulator-ui.md:85-| Volume up, Volume down | `$ADB shell input keyevent KEYCODE_VOLUME_UP` (or `KEYCODE_VOLUME_DOWN`) |
+  emulator-ui.md:86-| Rotate left, Rotate right | `$ADB emu rotate`, one direction only (below) |
+  emulator-ui.md:87-| Take screenshot | `$ADB exec-out screencap -p > shot.png` |
+  emulator-ui.md:108:The screen does not go straight to `Asleep`. On emulator 37.3.10 every read taken
+  emulator-ui.md:110:within a second; the second press read `Awake` at once. A check that runs straight after
+
+### 1. the harness variable block, then create and boot by references/lifecycle.md (AVD name, port, and log path swapped)
+$ "$EMU" -version | head -1
+Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[exit 0]
+DEPARTURE: ANDROID_AVD_HOME=<work>/avd and ANDROID_SERIAL=emulator-5598, so the AVD is disposable and every
+           adb call addresses this one emulator. DISPLAY and WAYLAND_DISPLAY are unset.
+$ "$ADB" shell getprop sys.boot_completed
+1
+[exit 0]
+$ "$ADB" emu avd windowtype
+windowtype=headless
+OK
+[exit 0]
+emulators attached to this host's adb server while this ran (count): 3
+
+### 2. two key events 0.15 seconds apart, ten runs for each pair (a second AVD; the pairs are not in the file)
+each run: make the device Awake if it is not (KEYCODE_WAKEUP), leave it five seconds, send the first key event,
+wait 0.15 seconds, read, send the second key event, and read at once and again three seconds later.
+    KEYCODE_POWER, then KEYCODE_POWER: the device was Awake three seconds later in 1 of 10
+        read before the second key event > read at once after it > three seconds later (when the second was sent, after the first returned):
+        Dozing>Awake>Awake(+271ms) Asleep>Asleep>Asleep(+207ms) Asleep>Asleep>Asleep(+178ms) Asleep>Asleep>Asleep(+179ms) Asleep>Asleep>Asleep(+179ms) Asleep>Asleep>Asleep(+178ms) Asleep>Asleep>Asleep(+178ms) Asleep>Asleep>Asleep(+179ms) Asleep>Asleep>Asleep(+180ms) Asleep>Asleep>Asleep(+179ms)
+    KEYCODE_SLEEP, then KEYCODE_WAKEUP: the device was Awake three seconds later in 10 of 10
+        read before the second key event > read at once after it > three seconds later (when the second was sent, after the first returned):
+        Asleep>Awake>Awake(+180ms) Asleep>Awake>Awake(+180ms) Asleep>Awake>Awake(+181ms) Asleep>Awake>Awake(+181ms) Asleep>Awake>Awake(+180ms) Asleep>Awake>Awake(+182ms) Asleep>Awake>Awake(+181ms) Asleep>Awake>Awake(+182ms) Asleep>Awake>Awake(+181ms) Asleep>Awake>Awake(+180ms)
+    KEYCODE_POWER, then KEYCODE_WAKEUP: the device was Awake three seconds later in 10 of 10
+        read before the second key event > read at once after it > three seconds later (when the second was sent, after the first returned):
+        Asleep>Awake>Awake(+183ms) Asleep>Awake>Awake(+181ms) Asleep>Awake>Awake(+183ms) Asleep>Awake>Awake(+182ms) Asleep>Awake>Awake(+181ms) Asleep>Awake>Awake(+184ms) Asleep>Awake>Awake(+184ms) Asleep>Awake>Awake(+182ms) Asleep>Awake>Awake(+183ms) Asleep>Awake>Awake(+184ms)
+    KEYCODE_POWER, then KEYCODE_POWER: the device was Awake three seconds later in 0 of 10
+        read before the second key event > read at once after it > three seconds later (when the second was sent, after the first returned):
+        Asleep>Asleep>Asleep(+183ms) Asleep>Asleep>Asleep(+184ms) Asleep>Asleep>Asleep(+182ms) Asleep>Asleep>Asleep(+183ms) Asleep>Asleep>Asleep(+183ms) Asleep>Asleep>Asleep(+184ms) Asleep>Asleep>Asleep(+187ms) Asleep>Asleep>Asleep(+182ms) Asleep>Asleep>Asleep(+182ms) Asleep>Asleep>Asleep(+184ms)
+
+### 5. teardown by this run's serial
+$ "$ADB" -s emulator-5598 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]
+this run's serial in adb devices afterwards (count): 0
+temporary directory removed: yes

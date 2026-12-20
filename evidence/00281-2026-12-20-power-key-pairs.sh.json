@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md",
+    "skills/android-emulator-harness/references/prerequisites.md",
+    "skills/android-emulator-harness/references/lifecycle.md"
+  ],
+  "capture_commit": "8f4c98f197596e5a51c2469fa95c8a9faf39e3f9",
+  "capture_method": "the script that produced 00281-2026-12-20-at-8f4c98f-power-key-pairs.txt",
+  "content_hash": "sha256:89ea4a096d5320001a0dc774398f7b7e0ede217324bd4fb2927280be51fa078a"
+}
