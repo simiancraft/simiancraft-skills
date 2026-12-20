@@ -2411,6 +2411,9 @@ export async function reviewAndLand(
   // Why the work stopped, carried to the park comment so the reason lives on the issue rather
   // than only in this run's log. Only a person's call parks; a machine's failure is a dead letter.
   let parkReason = 'the loop worked this issue and could not finish the call';
+  // The reads that led here are synchronous, so a signal that arrived during them has not been
+  // heard yet. Heard now, before either dead letter below settles anything on the issue.
+  await yieldToStop(`review and land #${issue.number}`);
   // A budget already spent when the work arrives here (a resume, a redrive nobody reset) is the
   // review queue's, as it is when the last round is spent below: a machine's limit, not a person's call.
   if (consumed >= ctx.knobs.maxReviewRounds && !ctx.dryRun) {
@@ -2457,6 +2460,9 @@ export async function reviewAndLand(
         pr,
       );
     if (current && (current.overlap.length > 0 || !current.netChangeIntact)) {
+      // The head was read since the last gate, and a catch-up the merge gate made arrives here
+      // without one: a signal is heard before the refresh is counted, dead-lettered, or sent back.
+      await yieldToStop(`settle the moved base on PR #${pr}`);
       refreshes += 1;
       if (refreshes > MAX_BASE_REFRESHES) {
         return deadLetter(
@@ -2519,6 +2525,9 @@ export async function reviewAndLand(
       consumed + 1,
       provedBeneath(current, provedAt),
     );
+    // The review reads the pull request and the tree before it answers; a signal that arrived
+    // during those reads is heard before its dead letter settles, and before the landing begins.
+    await yieldToStop(`settle the review of PR #${pr}`);
     if ('dlq' in reviewed) return deadLetter(ctx, issue, reviewed.dlq, reviewed.reason, say, pr);
 
     // Merging happens there, one branch at a time, because the base branch is shared.
@@ -2536,6 +2545,10 @@ export async function reviewAndLand(
       ),
     );
     if (outcome === 'merged') return { outcome: 'merged', reason: `merged pull request #${pr}` };
+    // A landing that did not merge read on its way to its answer. One gate ahead of every
+    // settlement below: a signal drops the dead letter or park the landing computed, with the
+    // round count. A confirmed merge has already returned above, whatever the signal did.
+    await yieldToStop(`settle the landing of PR #${pr}`);
 
     // The base reached this work while the review was running. That is upstream churn, not a defect
     // in the change, so it costs a fresh review but not a round of the issue's budget. Bounded:

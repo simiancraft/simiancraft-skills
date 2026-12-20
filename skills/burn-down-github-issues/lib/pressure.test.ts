@@ -15,6 +15,7 @@ import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
 import { awaitGreenChecks } from '../../fix-github-issue/lib/pipeline.ts';
 import { judgeLane } from '../../fix-github-issue/lib/resume.ts';
 import { RunStopping } from '../../fix-github-issue/lib/shell.ts';
+import { staleStop } from '../../fix-github-issue/lib/stale-stop.fixture.ts';
 import { placeByFacts } from './board-writer.ts';
 import { Carving, type CarvingDeps } from './carving.ts';
 import { LANES } from './lanes.ts';
@@ -2380,6 +2381,254 @@ it('claim and head read errors during a stop propagate even without RunStopping'
   ).toThrow(stop);
 });
 
+describe('reviewAndLand hears a stop signal that arrived during a read', () => {
+  const pipeline = '../../fix-github-issue/lib/pipeline.ts';
+  const moved = { before: 'a', after: 'b', overlap: ['src/x.ts'], netChangeIntact: true };
+  type Scenario = {
+    /** The review rounds already on the issue, and the count the next one records. */
+    consumed?: number;
+    rounds?: number;
+    /** The worker result the lane arrives with. */
+    first?: { pr?: number; touches?: string[] };
+    /** What the stubbed catch-up returns, and the refresh cap it is counted against. */
+    caught?: typeof moved;
+    cap?: number;
+    decision?: 'merge' | 'block';
+    /** What the stubbed landing queue returns after its one read; absent, it runs the landing. */
+    landing?: unknown;
+    /** The pipeline's own functions run in place of their stubs. */
+    real?: Array<'review' | 'land'>;
+    draft?: boolean;
+    dirty?: string[];
+    mismatch?: string;
+    red?: string;
+    gate?: { ok: false; why: string };
+  };
+  /**
+   * Runs `reviewAndLand` with every stubbed read reported to `stop`. Answers with what it returned
+   * or threw, the number of reads taken before each act began, and the read the landing queue made.
+   */
+  const settleUnder = async (stop: ReturnType<typeof staleStop>, scenario: Scenario) => {
+    const readsBefore: Record<string, number> = {};
+    let queueReadAt = 0;
+    const act = (name: string) => {
+      readsBefore[name] ??= stop.reads;
+      stop.act(name);
+    };
+    const read =
+      <T>(value: T) =>
+      () => {
+        stop.read();
+        return value;
+      };
+    const ctx = context(new FakeTracker(bot));
+    ctx.knobs.maxReviewRounds = 3;
+    const api = loadFunctions(
+      pipeline,
+      ['reviewAndLand', 'provedBeneath', ...(scenario.real ?? [])],
+      {
+        DEFAULT_MAX_POINTS: 2,
+        MAX_BASE_REFRESHES: scenario.cap ?? 3,
+        isStopping: stop.isStopping,
+        yieldToStop: stop.yieldToStop,
+        RunStopping: stop.RunStopping,
+        reviewCount: () => scenario.consumed ?? 0,
+        sh: read('h'),
+        catchUp: read(scenario.caught ?? null),
+        // A card move reads the board before it writes, so a signal can arrive during one too.
+        move: read(undefined),
+        review: async () =>
+          read({
+            review: { decision: scenario.decision ?? 'merge', blocking: ['fix defect'] },
+            reviewedSha: 'h',
+          })(),
+        serializePullMaster: async (
+          _ctx: unknown,
+          _issue: unknown,
+          _say: unknown,
+          action: () => unknown,
+        ) => {
+          if (!('landing' in scenario)) return action();
+          stop.read();
+          queueReadAt = stop.reads;
+          return scenario.landing;
+        },
+        // What the real review reads before it answers.
+        isDraft: read(scenario.draft ?? false),
+        dirtyPaths: read(scenario.dirty ?? []),
+        // What the real landing reads before it answers.
+        effectiveTouches: read(['code']),
+        mergeAllowed: () => true,
+        boundaryWaived: () => false,
+        waiverNoted: new Set<number>(),
+        checksOn: read({ names: ['ci'], passed: ['ci'] }),
+        requiredStatusChecks: read(['ci']),
+        requiresUpToDate: read(false),
+        pullRequestMatchesReview: async () => read(scenario.mismatch ?? null)(),
+        awaitGreenChecks: async () => read(scenario.red ?? null)(),
+        fetchBase: read('A'),
+        behindBase: read([]),
+        behindBeyondNoise: read([]),
+        trackerIo: noop,
+        liveGate: read(scenario.gate ?? { ok: true }),
+        // The settlements: none may begin once a signal has arrived.
+        deadLetter: () => {
+          act('deadLetter');
+          return { outcome: 'dlq' };
+        },
+        recordReview: () => {
+          act('recordReview');
+          return scenario.rounds ?? 1;
+        },
+        parkIssue: () => act('parkIssue'),
+        mutate: () => act('mutate'),
+        runWorker: async () => {
+          act('runWorker');
+          return { verdict: 'failed', reason: 'the scenario ends here' };
+        },
+        countFailure: () => ({ outcome: 'failed' }),
+      },
+    );
+    const outcome: unknown = await api
+      .reviewAndLand(
+        ctx,
+        { number: 1, labels: [] },
+        '/fake',
+        scenario.first ?? { pr: 7, touches: ['code'] },
+        2,
+        noop,
+      )
+      .catch((error: unknown) => error);
+    return { outcome, readsBefore, queueReadAt };
+  };
+  const sweeps: Array<{ name: string; scenario: Scenario; acts: string[] }> = [
+    {
+      name: 'a rejection the landing sent back for revision',
+      scenario: { decision: 'block', landing: 'revise' },
+      acts: ['recordReview', 'runWorker'],
+    },
+    {
+      name: 'a rejection that spends the last round',
+      scenario: { decision: 'block', landing: 'revise', rounds: 3 },
+      acts: ['recordReview', 'deadLetter'],
+    },
+    {
+      name: 'a stale approval past the refresh cap',
+      scenario: { landing: 'stale', cap: 0 },
+      acts: ['deadLetter'],
+    },
+    {
+      name: 'a reproof the merge gate handed back',
+      scenario: { landing: { reproof: moved } },
+      acts: ['mutate', 'runWorker'],
+    },
+    {
+      name: 'a dead letter the landing computed',
+      scenario: { landing: { dlq: 'the checks are red' } },
+      acts: ['deadLetter'],
+    },
+    {
+      name: 'a park the landing computed for an approved change',
+      scenario: { landing: { park: 'the merge boundary' } },
+      acts: ['parkIssue', 'mutate'],
+    },
+    {
+      name: 'a park the landing computed for a rejected change',
+      scenario: { decision: 'block', landing: { park: 'the merge boundary' } },
+      acts: ['recordReview', 'parkIssue', 'mutate'],
+    },
+    {
+      name: 'a pull request the real landing finds does not match its review',
+      scenario: { real: ['land'], mismatch: 'head abc is not the reviewed commit' },
+      acts: ['deadLetter'],
+    },
+    {
+      name: 'red checks in the real landing',
+      scenario: { real: ['land'], red: 'ci failed' },
+      acts: ['deadLetter'],
+    },
+    {
+      name: 'a live gate the real landing finds refused',
+      scenario: { real: ['land'], gate: { ok: false, why: 'the issue is on hold' } },
+      acts: ['parkIssue', 'mutate'],
+    },
+    {
+      name: 'a pull request the real review finds in draft',
+      scenario: { real: ['review'], draft: true },
+      acts: ['deadLetter'],
+    },
+    {
+      name: 'a dirty tree the real review finds',
+      scenario: { real: ['review'], dirty: ['src/x.ts'] },
+      acts: ['deadLetter'],
+    },
+    {
+      name: 'a catch-up that came back moved, past the refresh cap',
+      scenario: { caught: moved, cap: 0 },
+      acts: ['deadLetter'],
+    },
+    {
+      name: 'a catch-up that came back moved',
+      scenario: { caught: moved },
+      acts: ['mutate', 'runWorker'],
+    },
+  ];
+  for (const { name, scenario, acts } of sweeps)
+    it(`${name} settles nothing after a signal during any read before it`, async () => {
+      // The control: with no signal the scenario reaches each settlement, and reads on the way.
+      const control = staleStop();
+      const reached = await settleUnder(control, scenario);
+      expect(control.acts).toEqual(acts);
+      const K = control.reads;
+      const beforeFirst = reached.readsBefore[acts[0] as string] as number;
+      expect(beforeFirst).toBeGreaterThan(0);
+      for (let n = 0; n <= K; n++) {
+        const stop = staleStop(n);
+        const { outcome } = await settleUnder(stop, scenario);
+        expect(stop.late).toEqual([]);
+        // A signal that arrived before the first settlement stops the lane; a later one, during a
+        // card move that follows the last, changes nothing.
+        if (n <= beforeFirst) expect(outcome).toBeInstanceOf(RunStopping);
+        else expect(outcome).toEqual(reached.outcome);
+      }
+    });
+  for (const [name, scenario] of [
+    ['a budget already spent', { consumed: 3 }],
+    ['a result naming no pull request', { first: {} }],
+  ] as Array<[string, Scenario]>)
+    it(`${name} writes no dead letter when the signal came before reviewAndLand was called`, async () => {
+      const control = staleStop();
+      expect((await settleUnder(control, scenario)).outcome).toEqual({ outcome: 'dlq' });
+      expect(control.acts).toEqual(['deadLetter']);
+      expect(control.reads).toBe(0);
+      const stop = staleStop(0);
+      expect((await settleUnder(stop, scenario)).outcome).toBeInstanceOf(RunStopping);
+      expect(stop.acts).toEqual([]);
+    });
+  it('a confirmed merge returns merged whenever the signal lands, and no merge begins after one', async () => {
+    const scenario: Scenario = { landing: 'merged' };
+    const merged = { outcome: 'merged', reason: 'merged pull request #7' };
+    const control = staleStop();
+    const reached = await settleUnder(control, scenario);
+    expect(reached.outcome).toEqual(merged);
+    const m = reached.queueReadAt;
+    const K = control.reads;
+    expect(m).toBeGreaterThan(1);
+    expect(K).toBeGreaterThanOrEqual(m);
+    for (let n = 0; n <= K; n++) {
+      const stop = staleStop(n);
+      const { outcome, queueReadAt } = await settleUnder(stop, scenario);
+      expect(stop.acts).toEqual([]);
+      if (n >= m) expect(outcome).toEqual(merged);
+      else {
+        // The landing queue is never entered, so no merge exists to confirm.
+        expect(outcome).toBeInstanceOf(RunStopping);
+        expect(queueReadAt).toBe(0);
+      }
+    }
+  });
+});
+
 describe('catch-up stop boundaries', () => {
   const pipeline = '../../fix-github-issue/lib/pipeline.ts';
   for (const name of ['catchUp', 'seamCatchUp']) {
@@ -2460,8 +2709,9 @@ describe('catch-up stop boundaries', () => {
         netChangeId: () => 'patch',
         move: noop,
         updateFromBase: () => false,
+        // Gate 1 is reviewAndLand's own, on entry; the conflict's is the catch-up's third.
         yieldToStop: async () => {
-          if (++gates === 3 && stopped) throw new RunStopping('stop');
+          if (++gates === 4 && stopped) throw new RunStopping('stop');
         },
         deadLetter: () => acts.push('deadLetter'),
         mutate: () => acts.push('ready'),
