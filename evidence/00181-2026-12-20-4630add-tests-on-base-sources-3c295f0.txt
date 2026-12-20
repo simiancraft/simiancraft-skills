@@ -1,0 +1,353 @@
+# paths under the checkout the command ran in are shown as <checkout>
+checkout HEAD: 3c295f037c964ac3e3028623ea4aea361da65888
+files taken from 4630addefc322ce800b0c6657cce5fb0454d457f: M  skills/burn-down-github-issues/lib/pressure.test.ts M  skills/fix-github-issue/lib/resume.test.ts M  skills/fix-github-issue/lib/review-freshness.test.ts 
+$ bun test skills/fix-github-issue/lib/review-freshness.test.ts skills/fix-github-issue/lib/resume.test.ts skills/burn-down-github-issues/lib/pressure.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+(pass) placement of a work-whole issue > is Ready at any size once the knife judged it one piece [0.20ms]
+(pass) interpreter combinations > E1: resume conflicts into landing DLQ [0.28ms]
+(pass) interpreter combinations > E1: resumed proof reports close [0.04ms]
+(pass) interpreter combinations > E1: resumed proof reports needs-human [0.02ms]
+(pass) interpreter combinations > E1: resumed proof reports needs-decision
+(pass) interpreter combinations > E1: resumed proof reports out-of-band
+(pass) interpreter combinations > D3: resume conflicts into landing DLQ
+(pass) interpreter combinations > D3: resumed proof reports close
+(pass) interpreter combinations > D3: resumed proof reports needs-human [0.02ms]
+(pass) interpreter combinations > D3: resumed proof reports needs-decision [0.10ms]
+(pass) interpreter combinations > D3: resumed proof reports out-of-band [0.06ms]
+(pass) interpreter combinations > H3: a human redrive with spent refresh budget and none PR [0.08ms]
+(pass) interpreter combinations > H3: a human redrive with spent refresh budget and ready PR [0.02ms]
+(pass) interpreter combinations > H3: a human redrive with spent refresh budget and draft PR [0.02ms]
+(pass) interpreter combinations > Q3: a human redrive with spent refresh budget and none PR [0.08ms]
+(pass) interpreter combinations > Q3: a human redrive with spent refresh budget and ready PR [0.02ms]
+(pass) interpreter combinations > Q3: a human redrive with spent refresh budget and draft PR [0.01ms]
+(pass) interpreter combinations > Q4: a human redrive with spent refresh budget and none PR [0.02ms]
+(pass) interpreter combinations > Q4: a human redrive with spent refresh budget and ready PR [0.01ms]
+(pass) interpreter combinations > Q4: a human redrive with spent refresh budget and draft PR
+(pass) interpreter combinations > Q5: a human redrive with spent refresh budget and none PR [0.03ms]
+(pass) interpreter combinations > Q5: a human redrive with spent refresh budget and ready PR [0.03ms]
+(pass) interpreter combinations > Q5: a human redrive with spent refresh budget and draft PR [0.01ms]
+(pass) interpreter combinations > A revokes B approval while B is in Smoke [0.11ms]
+(pass) interpreter combinations > a human hold in F2 makes the later catch-up completion inert [0.04ms]
+(pass) interpreter combinations > worker close confirmer failure, PR=none, attempts=1 [0.02ms]
+(pass) interpreter combinations > worker close confirmer failure, PR=none, attempts=3
+(pass) interpreter combinations > worker close confirmer failure, PR=ready, attempts=1
+(pass) interpreter combinations > worker close confirmer failure, PR=ready, attempts=3
+(pass) interpreter combinations > a failed triage stays stopped, including its entry actions [0.12ms]
+(pass) interpreter combinations > Q4 automatic retry cannot start a stale revision [0.03ms]
+(pass) interpreter combinations > the original unrestricted stale-Merging predicate still finds no entry in this chart [0.24ms]
+late CI: result=nothing names the checks this landing must pass: the config lists no requiredChecks and main requires no status checks (a repository that runs no checks says so with checks: 'none'), elapsed=0
+(pass) tracker and checks pressure > checks registering after the grace period still must be observed [0.51ms]
+(pass) tracker and checks pressure > one fast green check cannot conceal a second scheduled check [0.07ms]
+(pass) tracker and checks pressure > auto registration wait respects the configured timeout [0.05ms]
+(pass) tracker and checks pressure > legacy foreign claims block acquisition; renewals preserve the acquisition token [1.79ms]
+(pass) tracker and checks pressure > an interrupted carve DLQ returns to Q2 on the board [3.32ms]
+(pass) tracker and checks pressure > an interrupted carve DLQ preserves its announced pause set [0.47ms]
+(pass) tracker and checks pressure > a released trunk appraisal throw is counted and settled at the cap [3.41ms]
+(pass) private failure routing, loaded in memory > backlog placement waits for every board write before returning [1.66ms]
+(pass) private failure routing, loaded in memory > an unreadable objection is unknown, not evidence that nobody objected [0.43ms]
+(pass) private failure routing, loaded in memory > placement from tracker honors a live foreign claim [0.58ms]
+(pass) private failure routing, loaded in memory > lastLane cannot mix the same issue number across repository contexts [0.94ms]
+(pass) private failure routing, loaded in memory > a worker that crashes after opening a PR cannot be returned to Ready [0.54ms]
+(pass) private failure routing, loaded in memory > dirty ready-for-review work has an enabled chart route to its runtime DLQ [0.72ms]
+(pass) incomplete observations are not permission > does not outrun the integration job when suites are unreadable [0.08ms]
+(pass) incomplete observations are not permission > does not outrun the integration job when suites are zero-runs
+(pass) incomplete observations are not permission > does not outrun the integration job when suites are late-suite
+(pass) incomplete observations are not permission > does not exceed a fractional timeout by rounding the final wait up [0.06ms]
+(pass) incomplete observations are not permission > keeps a card in place when its PR list cannot be read [0.61ms]
+(pass) runtime moves and settlement > a resumed E1 card with a historical objection has a chart route to its revision [1.25ms]
+(pass) runtime moves and settlement > a resumed D3 card with a historical objection has a chart route to its revision [0.45ms]
+(pass) runtime moves and settlement > a stale rejection at the last review round has a legal DLQ edge [1.21ms]
+(pass) runtime moves and settlement > a base that moved into the work at the merge gate sends the proof back to be reacquired [3.32ms]
+(pass) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is the head the prover finished on, with the merge made on top of it [1.33ms]
+(pass) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is none when no proved head came with the work [0.92ms]
+917 |       return { acts, handed, briefs, judged, outcome: result.outcome };
+918 |     };
+919 | 
+920 |     it('is the head a resumed lane recorded, when the dead run left only a clean catch-up on it', async () => {
+921 |       const { acts, handed, outcome } = await resume(clean('p', 'm'));
+922 |       expect(handed).toEqual([{ provedAt: 'p', head: 'm' }]);
+                           ^
+error: expect(received).toEqual(expected)
+
+  [
+-   {
+-     "head": "m",
+-     "provedAt": "p",
+-   },
++   undefined,
+  ]
+
+- Expected  - 4
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:922:22)
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is the head a resumed lane recorded, when the dead run left only a clean catch-up on it [1.60ms]
+924 |       expect(outcome).toBe('merged');
+925 |     });
+926 | 
+927 |     it('is still the recorded head when this run catches the resumed lane up cleanly once more', async () => {
+928 |       const { handed } = await resume(clean('p', 'm'), { catchUps: [clean('m', 'n')] });
+929 |       expect(handed).toEqual([{ provedAt: 'p', head: 'n' }]);
+                           ^
+error: expect(received).toEqual(expected)
+
+  [
+-   {
+-     "head": "n",
+-     "provedAt": "p",
+-   },
++   undefined,
+  ]
+
+- Expected  - 4
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:929:22)
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is still the recorded head when this run catches the resumed lane up cleanly once more [0.64ms]
+(pass) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is the current head for a resumed lane that still sits where it was proved [0.94ms]
+940 |       const { acts, handed, briefs, judged, outcome } = await resume(
+941 |         { reprove: 'its lane records no head the proof was captured at' },
+942 |         { spent: 2 },
+943 |       );
+944 |       // No catch-up of this run's comes first: the prover's seam makes it, on a draft.
+945 |       expect(acts).toEqual(['judge p', 'prove', 'catch-up', 'E1', 'review']);
+                         ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "judge p",
+-   "prove",
+    "catch-up",
+    "E1",
+    "review",
+  ]
+
+- Expected  - 2
++ Received  + 0
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:945:20)
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is reacquired before any review, at no round, when a resumed lane cannot carry its proof [0.70ms]
+957 |       expect(outcome).toBe('merged');
+958 |     });
+959 | 
+960 |     it('sends a resumed lane on its last round to the reviewer with the proved head, not to the dead-letter queue for a recapture', async () => {
+961 |       const kept = await resume(clean('p', 'm'), { spent: 2 });
+962 |       expect(kept.handed).toEqual([{ provedAt: 'p', head: 'm' }]);
+                                ^
+error: expect(received).toEqual(expected)
+
+  [
+-   {
+-     "head": "m",
+-     "provedAt": "p",
+-   },
++   undefined,
+  ]
+
+- Expected  - 4
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:962:27)
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > sends a resumed lane on its last round to the reviewer with the proved head, not to the dead-letter queue for a recapture [0.90ms]
+966 | 
+967 |     it('goes back to be reacquired as stale when this run catches a resumed lane up into its work', async () => {
+968 |       const { acts, briefs, handed } = await resume(clean('p', 'm'), {
+969 |         catchUps: [{ before: 'm', after: 'n', overlap: ['src/x.ts'], netChangeIntact: true }],
+970 |       });
+971 |       expect(acts.slice(0, 3)).toEqual(['judge p', 'catch-up', 'prove']);
+                                     ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "judge p",
+    "catch-up",
+    "prove",
++   "catch-up",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:971:32)
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > goes back to be reacquired as stale when this run catches a resumed lane up into its work [0.69ms]
+979 |       expect(handed).toEqual([undefined]);
+980 |     });
+981 | 
+982 |     it('judges a resumed lane once: a later pass trusts only what this run watched', async () => {
+983 |       const { judged, acts } = await resume(clean('p', 'm'), { decision: 'block' });
+984 |       expect(judged).toBe(1);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:984:22)
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > judges a resumed lane once: a later pass trusts only what this run watched [0.70ms]
+1018 |           },
+1019 |         ],
+1020 |         1,
+1021 |         2,
+1022 |       );
+1023 |       expect(calls).toEqual([['p', true]]);
+                           ^
+error: expect(received).toEqual(expected)
+
+  [
+-   [
+-     "p",
+-     true,
+-   ],
++   [],
+  ]
+
+- Expected  - 4
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:1023:21)
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > hands a resumed lane to the review pipeline with the head its proof recorded, marked as resumed [0.82ms]
+(pass) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is none when the lane moved past what was proved, and is the verified head once a prover proves again [0.67ms]
+(pass) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > comes from the head the prover was verified to have proved, not from a later read of the lane [1.04ms]
+(pass) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is none when only the merged tree reaches what the base changed [2.08ms]
+(pass) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > reaches the reviewer when the head under review is the merge it vouches for [0.70ms]
+(pass) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is withheld when the lane moved after the catch-up, so the reviewer judges its own head [0.24ms]
+(pass) runtime moves and settlement > an exhausted review budget is a machine DLQ even on re-entry [0.84ms]
+(pass) runtime moves and settlement > the first worker passes its existing PR to terminal settlement [0.41ms]
+(pass) runtime moves and settlement > a first worker close with no PR in its verdict still discovers a PR before failed-confirmation settlement [0.37ms]
+(pass) runtime moves and settlement > a card says where its brief came from, so a redrive does not claim a review that never happened [0.96ms]
+(pass) runtime moves and settlement > a reviewer asking for evidence reaches the prover alone, and an objection to the code the coder first [0.36ms]
+(pass) runtime moves and settlement > a first attempt placed at Proving by an earlier announcement runs the prover alone [0.81ms]
+(pass) runtime moves and settlement > a refused proof spends one attempt and codes again with what could not be shown, then proves afresh [0.84ms]
+(pass) runtime moves and settlement > a catch-up at the seam announces the head it pushed, so a prover killed after it is proved again [0.79ms]
+(pass) runtime moves and settlement > records the worker seat's maker before its first coding or proving turn, and never clears an earlier record [0.80ms]
+(pass) runtime moves and settlement > a catch-up on work an earlier run coded keeps that coder's maker, not this run's worker's [0.72ms]
+(pass) runtime moves and settlement > a refused proof on the last attempt is left for the caller to count, never counted twice [0.34ms]
+(pass) runtime moves and settlement > a disputed worker close reports the human lane [0.27ms]
+(pass) runtime moves and settlement > a revision is proved like a first attempt, by a seat that never moves its own card [0.14ms]
+(pass) runtime moves and settlement > work DLQ retry with an existing stale ready PR never starts a first worker [0.07ms]
+(pass) runtime moves and settlement > a resumed card reported in E1 keeps its phase when the first fetch throws [0.72ms]
+(pass) runtime moves and settlement > a tracker exception after a confirmed merge cannot return the card to Ready [2.12ms]
+(pass) runtime moves and settlement > the post-merge diagnostic uses the base actually checked, not a later shared-ref value [2.01ms]
+(pass) runtime moves and settlement > a base that moved only by release noise lands without a catch-up, unless protection wants an up-to-date branch [2.24ms]
+(pass) runtime moves and settlement > deletes only the pull request's own head branch after a merge, leased to the merged commit, never the lane's [2.43ms]
+(pass) runtime moves and settlement > deletes nothing after merging a fork's pull request: a same-named branch here is not its head [2.70ms]
+(pass) runtime moves and settlement > still closes the issue, and keeps the merged branch, when the pull request's head cannot be read after the merge [0.59ms]
+(pass) runtime moves and settlement > keeps the merged branch on the remote when the base cannot be read after the merge [0.51ms]
+(pass) runtime moves and settlement > keeps the merged branch on the remote when the base read after the merge does not hold the merged commit [0.55ms]
+(pass) runtime moves and settlement > reads the base into its own ref after a merge, so a fetch refspec that leaves the base out cannot leave the merged commit unpublished [66.13ms]
+(pass) safety pressure > an objection thread read failure still propagates after the PR creation time was read [0.57ms]
+(pass) safety pressure > a fast review cannot turn its partially registered check list into the complete expected set [2.08ms]
+(pass) safety pressure > actually waits on unreadable suite data with a nonempty expected set [0.96ms]
+(pass) safety pressure > actually waits on zero-runs suite data with a nonempty expected set [0.39ms]
+(pass) safety pressure > terminal first-worker settlement cannot close a foreign PR selected only by numeric suffix [1.48ms]
+(pass) safety pressure > failed renewals cannot leave an active worker running after another run acquires its expired claim [0.53ms]
+(pass) blocker close reasons > enriches gh blockers before placement and the COMPLETED sweep [1.55ms]
+(pass) blocker close reasons > enriches gh blockers before placement and the NOT_PLANNED sweep [0.15ms]
+(pass) blocker close reasons > enriches gh blockers before placement and the DUPLICATE sweep [0.07ms]
+(pass) blocker close reasons > does not hand off an unknown close reason (undefined) [0.08ms]
+(pass) blocker close reasons > does not hand off an unknown close reason (null) [0.02ms]
+(pass) an unreadable thread during the sweep > costs that issue this sweep and lets the sweep reach the rest [0.16ms]
+(pass) pauses left by a closed trunk > releases only the closed trunk's marker, and keeps the label while another trunk's pause stands [3.12ms]
+(pass) pauses left by a closed trunk > finishes on the next sweep a release whose write failed partway [1.80ms]
+(pass) resume dispatch judges the lane before continuing > dirty never continues, including a failed dead-letter write (false) [0.90ms]
+(pass) resume dispatch judges the lane before continuing > dirty never continues, including a failed dead-letter write (true) [0.34ms]
+(pass) resume dispatch judges the lane before continuing > off-head never continues, including a failed dead-letter write (false) [0.31ms]
+(pass) resume dispatch judges the lane before continuing > off-head never continues, including a failed dead-letter write (true) [0.28ms]
+(pass) resume dispatch judges the lane before continuing > unreadable never continues, including a failed dead-letter write (false) [0.21ms]
+(pass) resume dispatch judges the lane before continuing > unreadable never continues, including a failed dead-letter write (true) [0.19ms]
+(pass) resume dispatch judges the lane before continuing > no-lane continues with the objection [0.35ms]
+(pass) resume dispatch judges the lane before continuing > clean-at-head continues with the objection [0.25ms]
+(pass) resume dispatch judges the lane before continuing > does not judge or park a held lane [0.26ms]
+(pass) resume dispatch judges the lane before continuing > does not judge, park, or redrive a lane the loop is kept out of [0.25ms]
+(pass) resume dispatch judges the lane before continuing > propagates a stop from claimHolder [0.35ms]
+(pass) resume dispatch judges the lane before continuing > propagates a stop from judgeLane [0.19ms]
+(pass) resume dispatch over lanes git made > parks the issue of its own lane that holds uncommitted work [14.38ms]
+(pass) resume dispatch over lanes git made > leaves a lane a person locked unjudged, and its issue as it is [7.00ms]
+(pass) resume dispatch over lanes git made > leaves a directory git cannot vouch for unjudged, and its issue as it is [8.55ms]
+(pass) resume dispatch over lanes git made > resumes a pull request whose lane is gone [4.82ms]
+(pass) claim and head read errors during a stop propagate even without RunStopping [0.78ms]
+(pass) catch-up stop boundaries > catchUp refuses at gate 1, or preserves a conflict without a stop [0.62ms]
+(pass) catch-up stop boundaries > catchUp refuses at gate 2, or preserves a conflict without a stop [0.26ms]
+(pass) catch-up stop boundaries > catchUp refuses at gate 3, or preserves a conflict without a stop [0.20ms]
+(pass) catch-up stop boundaries > catchUp refuses at gate 0, or preserves a conflict without a stop [0.16ms]
+(pass) catch-up stop boundaries > catchUp preserves current results without a trailing yield [0.31ms]
+(pass) catch-up stop boundaries > catchUp preserves pushed results without a trailing yield [0.18ms]
+(pass) catch-up stop boundaries > seamCatchUp refuses at gate 1, or preserves a conflict without a stop [0.28ms]
+(pass) catch-up stop boundaries > seamCatchUp refuses at gate 2, or preserves a conflict without a stop [0.16ms]
+(pass) catch-up stop boundaries > seamCatchUp refuses at gate 3, or preserves a conflict without a stop [0.14ms]
+(pass) catch-up stop boundaries > seamCatchUp refuses at gate 0, or preserves a conflict without a stop [0.13ms]
+(pass) catch-up stop boundaries > seamCatchUp preserves current results without a trailing yield [0.12ms]
+(pass) catch-up stop boundaries > seamCatchUp preserves pushed results without a trailing yield [0.12ms]
+(pass) catch-up stop boundaries > a review conflict stops before the dead letter [1.26ms]
+(pass) catch-up stop boundaries > a review conflict reaches the dead letter [0.45ms]
+(pass) catch-up stop boundaries > a conflict stop unwinds a rejected landing before the ready flip [1.50ms]
+(pass) catch-up stop boundaries > a seam conflict stop returns no worker failure and counts no attempt [1.22ms]
+
+skills/fix-github-issue/lib/resume.test.ts:
+(pass) judgeLane > does not read a head for a missing or dirty lane [6.34ms]
+(pass) judgeLane > recognizes the head and leaves an unpushed revision unpublished [27.64ms]
+(pass) judgeLane > leaves a failed tracker read pending and tries again next time [10.86ms]
+(pass) judgeLane > names a failed local git read and never reads the tracker [5.42ms]
+(pass) judgeLane > names a failed HEAD read [5.62ms]
+(pass) claimHolder fails closed on a failed read and propagates a stop [0.19ms]
+(pass) records dirty and off-head reasons in the work dead letter [4.33ms]
+(pass) findStranded > leaves a lane without a verdict to the live run that claims it [50.99ms]
+(pass) findStranded > still parks an unclaimed lane without a verdict for a person [59.56ms]
+(pass) findStranded > parks a lane listed twice once: two registrations resolving to one directory are one lane [66.97ms]
+(pass) findStranded > neither resumes nor parks a lane whose directory is gone [68.83ms]
+294 |         return findStranded(strandedContext(io), [issueOf(issue)], []).map((s) => s.result);
+295 |       } finally {
+296 |         spy.mockRestore();
+297 |       }
+298 |     };
+299 |     expect(strandedWith(30, head)).toEqual([
+                                         ^
+error: expect(received).toEqual(expected)
+
+  [
+    {
+      "branch": "b",
+      "issue": 30,
+      "pr": 5,
+-     "provedSha": "0274a5bf241b445fbca5c70e022db3951b9be785",
+      "reason": "ok",
++     "touches": undefined,
+      "verdict": "fixed",
+    },
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:299:36)
+(fail) findStranded > keeps the head a stranded lane's proof was captured at, and nothing that is not a recorded head [77.82ms]
+(pass) findStranded > reads protection again when it comes to resume a lane, and claims nothing for one locked since [10.57ms]
+(pass) findStranded > claims nothing to resume a lane whose directory has gone since discovery [4.77ms]
+(pass) findStranded > neither resumes nor parks a lane git has locked: a person holds it [92.77ms]
+
+skills/fix-github-issue/lib/review-freshness.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'caughtUpSinceProof' not found in module '<checkout>/skills/fix-github-issue/lib/pipeline.ts'.
+-------------------------------
+
+
+9 tests failed:
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is the head a resumed lane recorded, when the dead run left only a clean catch-up on it [1.60ms]
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is still the recorded head when this run catches the resumed lane up cleanly once more [0.64ms]
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is reacquired before any review, at no round, when a resumed lane cannot carry its proof [0.70ms]
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > sends a resumed lane on its last round to the reviewer with the proved head, not to the dead-letter queue for a recapture [0.90ms]
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > goes back to be reacquired as stale when this run catches a resumed lane up into its work [0.69ms]
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > judges a resumed lane once: a later pass trusts only what this run watched [0.70ms]
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > hands a resumed lane to the review pipeline with the head its proof recorded, marked as resumed [0.82ms]
+(fail) findStranded > keeps the head a stranded lane's proof was captured at, and nothing that is not a recorded head [77.82ms]
+
+ 147 pass
+ 9 fail
+ 1 error
+ 396 expect() calls
+Ran 156 tests across 3 files. [726.00ms]
+exit code: 1

@@ -1,0 +1,227 @@
+checkout HEAD: 4630addefc322ce800b0c6657cce5fb0454d457f
+command per mutation: CLAUDECODE= bun test skills/fix-github-issue/lib/review-freshness.test.ts skills/fix-github-issue/lib/resume.test.ts skills/burn-down-github-issues/lib/pressure.test.ts
+
+## 0. unmodified
+exit code: 0; 183 pass; 0 fail
+
+## 1. resumed lanes are never judged before the review
+@@ -2545 +2545 @@ export async function reviewAndLand(
+-    const since = unjudged ? caughtUpSinceProof(ctx, cwd, provedAt) : null;
++    const since = null as CaughtUp | { reprove: string } | null;
+exit code: 1; 177 pass; 6 fail
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > goes back to be reacquired as stale when this run catches a resumed lane up into its work [0.62ms]
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is reacquired before any review, at no round, when a resumed lane cannot carry its proof [0.54ms]
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is still the recorded head when this run catches the resumed lane up cleanly once more [0.65ms]
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is the head a resumed lane recorded, when the dead run left only a clean catch-up on it [1.42ms]
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > judges a resumed lane once: a later pass trusts only what this run watched [0.62ms]
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > sends a resumed lane on its last round to the reviewer with the proved head, not to the dead-letter queue for a recapture [0.68ms]
+
+## 2. strandedVerdict drops the recorded head
+@@ -299 +298,0 @@ function strandedVerdict(dir: string): WorkerResult | null {
+-          provedSha: typeof proof.sha === 'string' ? proof.sha : undefined,
+exit code: 1; 182 pass; 1 fail
+(fail) findStranded > keeps the head a stranded lane's proof was captured at, and nothing that is not a recorded head [80.41ms]
+
+## 3. resumeStranded hands over no recorded head
+@@ -400 +400 @@ export async function resumeStranded(
+-          entry.result.provedSha,
++          undefined,
+exit code: 1; 182 pass; 1 fail
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > hands a resumed lane to the review pipeline with the head its proof recorded, marked as resumed [0.90ms]
+
+## 4. resumeStranded does not mark the lane as resumed
+@@ -401 +400,0 @@ export async function resumeStranded(
+-          true,
+exit code: 1; 182 pass; 1 fail
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > hands a resumed lane to the review pipeline with the head its proof recorded, marked as resumed [0.89ms]
+
+## 5. any non-empty string is accepted as a recorded head
+@@ -1552 +1552 @@ export function caughtUpSinceProof(
+-  if (typeof provedSha !== 'string' || !/^[0-9a-f]{40,64}$/.test(provedSha))
++  if (typeof provedSha !== 'string' || provedSha === '')
+exit code: 1; 182 pass; 1 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when no head was recorded, and never hands git anything but a full object name [44.19ms]
+
+## 6. a lane at the recorded head is judged like any other
+@@ -1555 +1554,0 @@ export function caughtUpSinceProof(
+-  if (provedSha === head) return null;
+exit code: 1; 182 pass; 1 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is untouched when the lane still sits at the proved head [43.91ms]
+
+## 7. the recorded head need not be beneath the lane's head
+@@ -1556 +1556 @@ export function caughtUpSinceProof(
+-  if (probeGit(cwd, ['merge-base', '--is-ancestor', provedSha, head]) === null)
++  if (false)
+exit code: 1; 182 pass; 1 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when the recorded head is not beneath the head the lane holds [45.77ms]
+
+## 8. the whole fetched base is judged, not only the base the lane holds
+@@ -1563 +1563 @@ export function caughtUpSinceProof(
+-  const held = heldBase(ctx, cwd, head, baseTip);
++  const held: string | { reprove: string } = baseTip;
+exit code: 1; 181 pass; 2 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when the lane holds two commits of the base merged in apart, and the one git picks hides a covered change put back [196.19ms]
+(fail) what a resumed lane's recorded proof is worth at the head it holds > judges only the base the lane already holds: what has landed since is the next catch-up to judge [111.84ms]
+
+## 9. a commit with more than two parents can be a catch-up
+@@ -1493 +1493 @@ function catchUpsSince(
+-    if (!first || !second || more.length > 0)
++    if (!first || !second)
+exit code: 0; 183 pass; 0 fail
+NO TEST FAILED
+
+## 10. a commit with one parent is not turned away as an ordinary commit
+@@ -1493 +1493 @@ function catchUpsSince(
+-    if (!first || !second || more.length > 0)
++    if (!first || more.length > 0)
+exit code: 1; 181 pass; 2 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when a commit since the proved head is not a merge at all [48.14ms]
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when an ordinary commit changed only the spacing inside a string, which a patch id cannot see [53.09ms]
+
+## 11. the proved head need not be beneath the merge's first parent
+@@ -1497 +1497 @@ function catchUpsSince(
+-    if (probeGit(cwd, ['merge-base', '--is-ancestor', provedSha, first]) === null)
++    if (false)
+exit code: 1; 182 pass; 1 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when the proved head was merged in from the side, not built on [47.87ms]
+
+## 12. what was merged in need not be a commit of the base
+@@ -1501 +1501 @@ function catchUpsSince(
+-    if (probeGit(cwd, ['merge-base', '--is-ancestor', second, baseTip]) === null)
++    if (false)
+exit code: 1; 182 pass; 1 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when what was merged in is not the base [64.07ms]
+
+## 13. a merge may carry edits of its own, so long as git can merge its parents
+@@ -1510 +1510 @@ function catchUpsSince(
+-    if (merged === null || merged !== probeGit(cwd, ['rev-parse', `${at}^{tree}`]))
++    if (merged === null)
+exit code: 1; 182 pass; 1 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when a merge of the base carries an edit of its own [80.50ms]
+
+## 14. a merge git cannot make by itself (a conflict) is not turned away for that
+@@ -1510 +1510 @@ function catchUpsSince(
+-    if (merged === null || merged !== probeGit(cwd, ['rev-parse', `${at}^{tree}`]))
++    if (merged !== null && merged !== probeGit(cwd, ['rev-parse', `${at}^{tree}`]))
+exit code: 0; 183 pass; 0 fail
+NO TEST FAILED
+
+## 15. the branch's patch id is not compared across a catch-up
+@@ -1515 +1515 @@ function catchUpsSince(
+-    if (contributed === '' || contributed !== netChangeId(cwd, second, at))
++    if (contributed === '')
+exit code: 1; 182 pass; 1 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when a clean merge of the base changed the branch's own patch id [81.40ms]
+
+## 16. only the first catch-up's movement is judged: the net movement since the proved head
+@@ -1567 +1567 @@ export function caughtUpSinceProof(
+-  for (const start of starts) {
++  for (const start of starts.slice(0, 1)) {
+exit code: 1; 181 pass; 2 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when one catch-up added a file and a later one removed it [117.31ms]
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when one catch-up reached a module the change imports and a later one put it back [116.90ms]
+
+## 17. only the last catch-up's movement is judged
+@@ -1567 +1567 @@ export function caughtUpSinceProof(
+-  for (const start of starts) {
++  for (const start of starts.slice(-1)) {
+exit code: 0; 183 pass; 0 fail
+NO TEST FAILED
+
+## 18. a catch-up that removed a file can still be judged clean
+@@ -1573 +1573 @@ export function caughtUpSinceProof(
+-    if (removed)
++    if (false && removed)
+exit code: 1; 181 pass; 2 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when one catch-up added a file and a later one removed it [122.35ms]
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when the merged base removed a file, which the merged tree cannot place [82.19ms]
+
+## 19. overlap with the import closure does not ask for a reproof
+@@ -1578 +1578 @@ export function caughtUpSinceProof(
+-    if (overlap.length > 0)
++    if (false && overlap.length > 0)
+exit code: 1; 180 pass; 3 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when one catch-up reached a module the change imports and a later one put it back [122.55ms]
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when the merged base moved a global invalidator [82.02ms]
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when the merged base reached a module the change imports [85.04ms]
+
+## 20. a resumed lane is judged again on every pass
+@@ -2546 +2545,0 @@ export async function reviewAndLand(
+-    unjudged = false;
+exit code: None; 
+the run did not finish and was stopped after 15 s (unmodified, it takes about 2 s)
+
+## 21. this run catches up before a reproof it already owes
+@@ -2551,4 +2551 @@ export async function reviewAndLand(
+-      lost !== null
+-        ? null
+-        : (caughtAtLanding ??
+-          (await catchUp(ctx, issue, cwd, proofHead, say, 'before the review')));
++      caughtAtLanding ?? (await catchUp(ctx, issue, cwd, proofHead, say, 'before the review'));
+exit code: 1; 182 pass; 1 fail
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is reacquired before any review, at no round, when a resumed lane cannot carry its proof [0.74ms]
+
+## 22. the dead run's clean catch-up is not chained with this run's
+@@ -2567 +2567 @@ export async function reviewAndLand(
+-      kept && fresh ? { ...fresh, before: kept.before } : (fresh ?? kept);
++      fresh ?? kept;
+exit code: 1; 182 pass; 1 fail
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is still the recorded head when this run catches the resumed lane up cleanly once more [0.74ms]
+
+## 23. a resumed lane's reproof is sent as a base-movement reproof
+@@ -2621 +2621 @@ export async function reviewAndLand(
+-        stale !== null,
++        true,
+exit code: 1; 182 pass; 1 fail
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is reacquired before any review, at no round, when a resumed lane cannot carry its proof [0.84ms]
+
+## 24. a resumed lane's reproof counts against the base-refresh cap
+@@ -2572 +2572 @@ export async function reviewAndLand(
+-      if (stale) refreshes += 1;
++      refreshes += 1;
+exit code: 0; 183 pass; 0 fail
+NO TEST FAILED
+
+## 25. a reacquired proof does not move the card back to review
+@@ -2633 +2632,0 @@ export async function reviewAndLand(
+-      if (lost !== null) reacquired = true;
+exit code: 0; 183 pass; 0 fail
+NO TEST FAILED
+
+## 26. a lane head may hold several commits of the base: the first one git names is measured from, at the head and at every head a catch-up started from
+@@ -1452 +1452 @@ function heldBase(
+-  if (others.length > 0)
++  if (false && others.length > 0)
+exit code: 1; 181 pass; 2 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when a head a catch-up started from held two commits of the base apart, though the lane holds one now [165.54ms]
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when the lane holds two commits of the base merged in apart, and the one git picks hides a covered change put back [197.14ms]
+
+## 27. the lane's head may hold several commits of the base (as before this commit); the heads catch-ups started from are still held to one
+@@ -1563,2 +1563 @@ export function caughtUpSinceProof(
+-  const held = heldBase(ctx, cwd, head, baseTip);
+-  if (typeof held !== 'string') return held;
++  const held = probeGit(cwd, ['merge-base', head, baseTip]) ?? '';
+exit code: 1; 182 pass; 1 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when the lane holds two commits of the base merged in apart, and the one git picks hides a covered change put back [194.07ms]
+
+## 28. a head a catch-up started from may hold several commits of the base; only the lane's head is held to one
+@@ -1505,2 +1504,0 @@ function catchUpsSince(
+-    const startedFrom = heldBase(ctx, cwd, first, baseTip);
+-    if (typeof startedFrom !== 'string') return startedFrom;
+exit code: 1; 182 pass; 1 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when a head a catch-up started from held two commits of the base apart, though the lane holds one now [159.88ms]
+
+## 29. a lane head that shares no history with the base is not turned away for that
+@@ -1448 +1448 @@ function heldBase(
+-  if (!held)
++  if (false && !held)
+exit code: 0; 183 pass; 0 fail
+NO TEST FAILED
+
+mutations: 29; noticed by a test: 23; not noticed: 6
+  9. a commit with more than two parents can be a catch-up
+  14. a merge git cannot make by itself (a conflict) is not turned away for that
+  17. only the last catch-up's movement is judged
+  24. a resumed lane's reproof counts against the base-refresh cap
+  25. a reacquired proof does not move the card back to review
+  29. a lane head that shares no history with the base is not turned away for that

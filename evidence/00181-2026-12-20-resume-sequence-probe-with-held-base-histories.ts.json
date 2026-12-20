@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "4630addefc322ce800b0c6657cce5fb0454d457f",
+  "capture_method": "authored for this proof, from 00181-2026-12-20-resume-sequence-probe-with-lane-histories.ts with scenarios L to P added, this run's catch-up made the checkout's own `catchUp`, and every fixture commit given its own commit time; run as `bun 00181-2026-12-20-resume-sequence-probe-with-held-base-histories.ts <checkout>`",
+  "content_hash": "sha256:7a669f18276482a42f25116a65a94875fa75f71efb8d94bfa7d25485da2fe57e"
+}

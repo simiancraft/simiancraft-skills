@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "facbe2eee1b554932ff848d6adcd7dd4a03f762e",
+  "capture_method": "`bun 00181-2026-12-20-held-base-probe-against-per-merge-record.ts <clean checkout of facbe2e> 181 600`; stdout and stderr",
+  "content_hash": "sha256:33ca7b5be9ee85e3fcd4f10261cfc0509c826a1a44c810e5c4f5e106436d8e08"
+}

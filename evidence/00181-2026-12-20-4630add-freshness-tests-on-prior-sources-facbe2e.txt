@@ -1,0 +1,85 @@
+# paths under the checkout the command ran in are shown as <checkout>
+checkout HEAD: facbe2eee1b554932ff848d6adcd7dd4a03f762e
+pipeline.ts blob: 5af8513bb8aeed6951303fda1c99392a2fdf9efb (that of facbe2e: 5af8513bb8aeed6951303fda1c99392a2fdf9efb)
+files taken from 4630addefc322ce800b0c6657cce5fb0454d457f: M  skills/fix-github-issue/lib/review-freshness.test.ts 
+$ bun test skills/fix-github-issue/lib/review-freshness.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/review-freshness.test.ts:
+(pass) what freshness means to the reviewer > is the current head when no catch-up came before the review [0.04ms]
+(pass) what freshness means to the reviewer > is the proved head when a clean catch-up merged the base on top of it [0.04ms]
+(pass) what freshness means to the reviewer > reaches the prompt through one placeholder, which replaced the fixed rule [0.08ms]
+(pass) which head a review may judge receipts against > is the proved head when a clean catch-up started from the head this run watched a prover finish on [0.03ms]
+(pass) which head a review may judge receipts against > is only the current head when no catch-up came first
+(pass) which head a review may judge receipts against > is only the current head when no proved head came with the work
+(pass) which head a review may judge receipts against > is only the current head when the lane moved past what was proved before the catch-up
+(pass) which head a review may judge receipts against > keeps nothing when the catch-up reached what the proof covers
+(pass) which head a review may judge receipts against > keeps nothing when the catch-up changed the branch's own patch id
+(pass) what a resumed lane's recorded proof is worth at the head it holds > is untouched when the lane still sits at the proved head [35.95ms]
+(pass) what a resumed lane's recorded proof is worth at the head it holds > stands at the proved head when the dead run only merged in a base that reached nothing it covers [84.21ms]
+(pass) what a resumed lane's recorded proof is worth at the head it holds > stands across two clean catch-ups in a row [118.76ms]
+(pass) what a resumed lane's recorded proof is worth at the head it holds > judges only the base the lane already holds: what has landed since is the next catch-up to judge [114.61ms]
+(pass) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when the merged base reached a module the change imports [82.74ms]
+(pass) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when the merged base moved a global invalidator [78.77ms]
+(pass) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when the merged base removed a file, which the merged tree cannot place [78.85ms]
+(pass) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when a commit since the proved head is not a merge at all [46.47ms]
+(pass) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when an ordinary commit changed only the spacing inside a string, which a patch id cannot see [49.88ms]
+(pass) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when a merge of the base carries an edit of its own [75.54ms]
+(pass) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when what was merged in is not the base [55.50ms]
+(pass) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when the proved head was merged in from the side, not built on [49.97ms]
+(pass) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when a clean merge of the base changed the branch's own patch id [77.37ms]
+(pass) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when one catch-up reached a module the change imports and a later one put it back [121.70ms]
+345 |     expect(git(lane, 'merge-base', '--all', 'HEAD', 'origin/main').split('\n').sort()).toEqual(
+346 |       [putBack, beside].sort(),
+347 |     );
+348 |     for (const start of [proved, 'HEAD~2', 'HEAD~1'])
+349 |       expect(git(lane, 'diff', '--name-only', `${start}...${beside}`)).toBe('src/unrelated.ts');
+350 |     expect(caughtUpSinceProof(ctx, lane, proved)).toEqual({
+                                                        ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "reprove": StringContaining "holds 2 commits of main with none containing another (77534aeda55a, ba77e1f80f20)",
++   "after": "af56f9cbcace6f13ac37bba46199f8f7654c3eb5",
++   "before": "7a36304437374bd2ac413fb294b7d0086e44268b",
++   "netChangeIntact": true,
++   "overlap": [],
+  }
+
+- Expected  - 1
++ Received  + 4
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/review-freshness.test.ts:350:51)
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when the lane holds two commits of the base merged in apart, and the one git picks hides a covered change put back [192.41ms]
+371 |     expect(git(lane, 'merge-base', '--all', apart, 'origin/main').split('\n').sort()).toEqual(
+372 |       [putBack, beside].sort(),
+373 |     );
+374 |     // Measured from the sibling, the base the lane holds now changed nothing at all.
+375 |     expect(git(lane, 'diff', '--name-only', beside, joined)).toBe('');
+376 |     expect(caughtUpSinceProof(ctx, lane, proved)).toEqual({
+                                                        ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "reprove": StringContaining "the lane at 437725585d11 holds 2 commits of main with none containing another",
++   "reprove": "the catch-up 9c3c147f233b changed what the branch contributes",
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/review-freshness.test.ts:376:51)
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when a head a catch-up started from held two commits of the base apart, though the lane holds one now [162.15ms]
+(pass) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when one catch-up added a file and a later one removed it [115.33ms]
+(pass) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when the recorded head is not beneath the head the lane holds [39.17ms]
+(pass) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when no head was recorded, and never hands git anything but a full object name [33.18ms]
+
+2 tests failed:
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when the lane holds two commits of the base merged in apart, and the one git picks hides a covered change put back [192.41ms]
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when a head a catch-up started from held two commits of the base apart, though the lane holds one now [162.15ms]
+
+ 26 pass
+ 2 fail
+ 49 expect() calls
+Ran 28 tests across 1 file. [1.63s]
+exit code: 1

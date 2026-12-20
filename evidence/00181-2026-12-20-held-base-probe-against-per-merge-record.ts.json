@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "4630addefc322ce800b0c6657cce5fb0454d457f",
+  "capture_method": "authored for this proof; run as `bun 00181-2026-12-20-held-base-probe-against-per-merge-record.ts <checkout> [seed] [count]`",
+  "content_hash": "sha256:f5b509005abc840b06a42ad5d9e13177e00011eef28cb02e50c1af0f6a3a780f"
+}

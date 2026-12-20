@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "4630addefc322ce800b0c6657cce5fb0454d457f",
+  "capture_method": "`bun 00181-2026-12-20-live-versus-resume-probe-per-commit.ts <clean checkout of 4630add> 181 500`, the probe as stored at evidence commit 6e38bb451559a118980ab8b11a274afed34a2b5f (sha256:2938c34ef5b7b2645846cb63667c8ee83d3bb1aaad2950a0ef7c443d6260be87); stdout and stderr",
+  "content_hash": "sha256:d069335f10b4c18735119c4ed2d4781255e8cf31062cb4574914d9175db333c6"
+}

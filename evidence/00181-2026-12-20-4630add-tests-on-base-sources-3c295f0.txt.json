@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/review-freshness.test.ts",
+    "skills/fix-github-issue/lib/resume.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "3c295f037c964ac3e3028623ea4aea361da65888",
+  "capture_method": "a checkout of 3c295f0 with the three changed test files taken from 4630add, then `bun test` over them; local paths shown as <checkout>",
+  "content_hash": "sha256:b9ab655b0d8c875ef688ab082e669fc56bfa93a05bae55a4578521992b9ca488"
+}

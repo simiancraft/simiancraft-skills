@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "4630addefc322ce800b0c6657cce5fb0454d457f",
+  "capture_method": "`python3 00181-2026-12-20-probes-under-held-base-mutations.py <clean checkout of 4630add> <directory holding the three probes>`; stdout and stderr",
+  "content_hash": "sha256:767a28a6a59a65a612faccfd7d2c7c56f5d42badb6f5fd6e3c1208da6a210c54"
+}

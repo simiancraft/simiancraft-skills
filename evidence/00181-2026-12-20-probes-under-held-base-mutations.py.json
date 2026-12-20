@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "4630addefc322ce800b0c6657cce5fb0454d457f",
+  "capture_method": "authored for this proof, from 00181-2026-12-20-probes-under-unnoticed-mutations.py with mutations 26 to 29 and the held-base probe added; run as `python3 00181-2026-12-20-probes-under-held-base-mutations.py <clean checkout> <directory holding the three probes>`",
+  "content_hash": "sha256:28280ea9070eeb7e3fd808a1b4404d027d54855d8ea4b21cb5be5efcc447a149"
+}

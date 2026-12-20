@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/review-freshness.test.ts"
+  ],
+  "capture_commit": "facbe2eee1b554932ff848d6adcd7dd4a03f762e",
+  "capture_method": "a checkout of facbe2e with review-freshness.test.ts taken from 4630add, then `bun test skills/fix-github-issue/lib/review-freshness.test.ts`; local paths shown as <checkout>",
+  "content_hash": "sha256:0340e9d55cd24ebca8f0aa0277cb1ca5d679af6eb1f5ee0c55e8937478db2da4"
+}
