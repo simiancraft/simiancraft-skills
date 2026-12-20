@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'bun:test';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { afterEach, describe, expect, it } from 'bun:test';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { followBase } from './follow-base.ts';
@@ -10,9 +10,15 @@ function git(cwd: string, ...args: string[]): string {
   return run.stdout.toString().trim();
 }
 
+const roots: string[] = [];
+afterEach(() => {
+  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+});
+
 /** A bare remote, a main checkout on `development`, and a second clone that pushes a merge past it. */
 function repository() {
   const root = mkdtempSync(join(tmpdir(), 'follow-base-'));
+  roots.push(root);
   const remote = join(root, 'remote.git');
   const main = join(root, 'main');
   const other = join(root, 'other');
