@@ -36,6 +36,11 @@ export function dirtyPaths(ctx: Context, cwd: string): string[] {
  * A worker that dies partway has usually already cut its branch and may have committed to it, so
  * retrying in place would fail at `git switch -c` and cascade into a second, confusing failure.
  * The discarded work is the work whose answer the driver already refuses to trust.
+ *
+ * A reset that fails is logged and the retry goes on in the lane as it stands, with one exception:
+ * a detached HEAD that no local ref or base holds, and whose rescue ref could not be written, is
+ * held by this checkout alone, and the next attempt's first checkout would leave it held by
+ * nothing. That failure is thrown, so the caller starts no attempt and the lane stays on the commit.
  */
 export function resetLane(ctx: Context, issue: number, cwd: string): void {
   // The reset below detaches, cleans ignored files, and deletes the branch: done anywhere but this
@@ -44,17 +49,26 @@ export function resetLane(ctx: Context, issue: number, cwd: string): void {
   if (refusal) throw new Error(`refusing to reset the lane for #${issue} at ${cwd}: ${refusal}`);
   const remote = ctx.project.remote;
   const base = ctx.project.baseBranch;
+  // A detached commit nothing else holds, while its rescue ref is being written; null otherwise.
+  let unsaved: string | null = null;
   try {
     const branch = sh(ctx, ['git', 'rev-parse', '--abbrev-ref', 'HEAD'], cwd);
+    const sha = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
     // A lane kept from an earlier, stopped run can hold commits that run never pushed; the reset
-    // below discards this attempt's work, never theirs, so they keep a ref of their own.
-    if (Number(sh(ctx, ['git', 'rev-list', '--count', 'HEAD', '--not', '--remotes'], cwd)) > 0) {
-      const sha = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
+    // below discards this attempt's work, never theirs, so they keep a ref of their own. A detached
+    // HEAD is held by this checkout alone, so a remote-tracking ref naming it does not excuse it.
+    const lone = branch === 'HEAD' && !outlivesItsLane(ctx, sha);
+    if (
+      lone ||
+      Number(sh(ctx, ['git', 'rev-list', '--count', 'HEAD', '--not', '--remotes'], cwd)) > 0
+    ) {
+      if (lone) unsaved = sha;
       sh(
         ctx,
         ['git', 'update-ref', `refs/loop/rescued/issue-${issue}/${sha.slice(0, 12)}`, sha],
         cwd,
       );
+      unsaved = null;
     }
     sh(ctx, ['git', 'fetch', remote, base]);
     sh(ctx, ['git', 'checkout', '--detach', `${remote}/${base}`], cwd);
@@ -71,6 +85,10 @@ export function resetLane(ctx: Context, issue: number, cwd: string): void {
     }
   } catch (error) {
     ctx.log(`  #${issue}  could not reset the lane before retrying: ${error}`);
+    if (unsaved)
+      throw new Error(
+        `the lane for #${issue} at ${cwd} is detached on ${unsaved.slice(0, 12)}, which no local ref or base holds and which could not be saved under a ref, so no retry starts in it: ${(error as Error).message}`,
+      );
   }
 }
 
@@ -346,6 +364,36 @@ function rescue(ctx: Context, issue: number, sha: string, what: string): void {
 }
 
 /**
+ * Whether a detached HEAD's commit stays reachable once the lane holding it is reset or removed: a
+ * local ref contains it, or the base branch, fetched now, does. A remote-tracking ref proves
+ * nothing: one for a branch since deleted upstream goes with the next prune.
+ */
+function outlivesItsLane(ctx: Context, sha: string): boolean {
+  const held = probeGit(ctx.repoRoot, [
+    'for-each-ref',
+    '--count=1',
+    '--contains',
+    sha,
+    'refs/heads/',
+    'refs/tags/',
+    'refs/loop/',
+  ]);
+  return Boolean(held) || inFreshBase(ctx, sha);
+}
+
+/**
+ * Before a lane is replaced or removed: a detached HEAD that would not outlive it gets a rescue ref.
+ * A lane on a branch is left to its caller. Throws when the ref cannot be written; the caller then
+ * keeps the lane, which is all that still holds the commit.
+ */
+export function keepDetachedTip(ctx: Context, issue: number, dir: string): void {
+  if (sh(ctx, ['git', 'rev-parse', '--abbrev-ref', 'HEAD'], dir) !== 'HEAD') return;
+  const sha = sh(ctx, ['git', 'rev-parse', 'HEAD'], dir);
+  if (!outlivesItsLane(ctx, sha))
+    rescue(ctx, issue, sha, `the detached HEAD of ${dir}, which no local ref or base holds`);
+}
+
+/**
  * Before a lane resets a local branch to its remote head (`checkout -B`, `worktree add -B`), keeps
  * a local tip the freshly fetched remote head does not contain. Another remote-tracking ref naming
  * it proves nothing: it can be stale.
@@ -515,6 +563,11 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
           `worktree for #${issue} holds commits no remote has and ${branch} would not take them (${(error as Error).message.split('\n')[0]}); inspect or remove ${dir}`,
         );
       }
+    } else {
+      // A detached HEAD some remote-tracking ref names is held by this lane alone once that ref is
+      // pruned, and the lane is removed below. A rescue that fails throws before the removal, and
+      // the caller's cleanup (`preserveLaneWork`) asks the same question before it removes anything.
+      keepDetachedTip(ctx, issue, dir);
     }
     // A lane cleanup refused to remove is not gone: nothing below may treat its path as free.
     if (!removeLane(ctx, issue, dir))
