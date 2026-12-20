@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "device"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "3d155409c8513fe2682343bf98aaa848b63756fe",
+  "capture_method": "tally.py over the per-AVD data file and the readings file stored beside it; counts of what the status bar trials and follow-up runs printed and drew. Replaces the file stored without the -02 suffix; only the header note differs",
+  "content_hash": "sha256:662946e24051968bd09ef3064646eaa0b671bbf3b8fb79e807dc16504f37e904"
+}

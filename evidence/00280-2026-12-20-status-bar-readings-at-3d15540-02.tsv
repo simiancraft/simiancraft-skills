@@ -1,0 +1,293 @@
+# AVD	boot	strip	clock	wifi icons	mobile icons	battery	notification icons
+p30a	1	remedy-45s	9:41	1	LTE	full, no bolt	0
+p30a	1	clock-1200	12:00	1	LTE	full, no bolt	0
+p30a	1	after-exit	3:54 (system)	not recorded	not recorded	not recorded	1
+p30a	1	block-again	9:41	1	LTE	full, no bolt	0
+p30a	2	block-45s	9:41	1	LTE	full, no bolt	0
+p30a	2	after-exit	3:56 (system)	not recorded	not recorded	not recorded	1
+p30b	1	remedy-45s	3:41	1	LTE	full, no bolt	0
+p30b	1	clock-1200	6:00	1	LTE	full, no bolt	0
+p30b	1	after-exit	3:54 (system)	not recorded	not recorded	not recorded	1
+p30b	1	block-again	3:41	1	LTE	full, no bolt	0
+p30b	2	block-45s	9:41	1	LTE	full, no bolt	0
+p30b	2	after-exit	3:56 (system)	not recorded	not recorded	not recorded	1
+p30c	1	early-05s	3:57 (system)	1	LTE	full, no bolt	0
+p30c	1	early-11s	3:57 (system)	1	LTE	full, no bolt	0
+p30c	1	early-23s	3:57 (system)	1	LTE	full, no bolt	0
+p30c	1	resend-30s	9:41	1	LTE	full, no bolt	0
+p30c	1	exit-resend-38s	9:41	1	LTE	full, no bolt	0
+p30c	1	remedy-45s	9:41	1	LTE	full, no bolt	0
+p30c	1	clock-1200	12:00	1	LTE	full, no bolt	0
+p30c	1	after-exit	3:58 (system)	not recorded	not recorded	not recorded	1
+p30c	1	block-again	9:41	1	LTE	full, no bolt	0
+p30c	2	block-45s	9:41	1	LTE	full, no bolt	0
+p30c	2	after-exit	4:00 (system)	not recorded	not recorded	not recorded	1
+p30c	3	early-06s	9:41	1	LTE	full, no bolt	0
+p30c	3	early-11s	9:41	1	LTE	full, no bolt	0
+p30c	3	early-20s	9:41	1	LTE	full, no bolt	0
+p30c	3	exit-block	9:41	1	LTE	full, no bolt	0
+p30d	1	early-05s	3:41	1 crossed out	LTE	full, no bolt	0
+p30d	1	early-11s	3:41	1 crossed out	LTE	full, no bolt	0
+p30d	1	early-23s	3:41	1 crossed out	LTE	full, no bolt	0
+p30d	1	resend-30s	3:41	1	LTE	full, no bolt	0
+p30d	1	exit-resend-38s	3:41	1	LTE	full, no bolt	0
+p30d	1	remedy-45s	3:41	1	LTE	full, no bolt	0
+p30d	1	clock-1200	6:00	1	LTE	full, no bolt	0
+p30d	1	after-exit	3:58 (system)	not recorded	not recorded	not recorded	1
+p30d	1	block-again	3:41	1	LTE	full, no bolt	0
+p30d	2	block-45s	9:41	1	LTE	full, no bolt	0
+p30d	2	after-exit	4:00 (system)	not recorded	not recorded	not recorded	1
+p30d	3	early-06s	9:41	1	LTE	full, no bolt	0
+p30d	3	early-11s	9:41	1	LTE	full, no bolt	0
+p30d	3	early-20s	9:41	1	LTE	full, no bolt	0
+p30d	3	exit-block	9:41	1	LTE	full, no bolt	0
+p30e	1	before-setting	4:02 (system)	1	no label	bolt	1
+p30e	1	block-45s	3:41	1	LTE	full, no bolt	0
+p30e	1	clock-1200	6:00	1	LTE	full, no bolt	0
+p30e	1	after-exit	4:02 (system)	not recorded	not recorded	not recorded	1
+p30e	1	block-again	3:41	1	LTE	full, no bolt	0
+p30e	2	block-45s	9:41	1	LTE	full, no bolt	0
+p30e	2	after-exit	4:04 (system)	not recorded	not recorded	not recorded	1
+p30f	1	before-setting	4:02 (system)	0	LTE	bolt	1
+p30f	1	block-45s	9:41	1	LTE	full, no bolt	0
+p30f	1	clock-1200	12:00	1	LTE	full, no bolt	0
+p30f	1	after-exit	4:02 (system)	not recorded	not recorded	not recorded	1
+p30f	1	block-again	9:41	1	LTE	full, no bolt	0
+p30f	2	block-45s	9:41	1	LTE	full, no bolt	0
+p30f	2	after-exit	4:05 (system)	not recorded	not recorded	not recorded	1
+p34a	1	remedy-45s	9:41	1	LTE	full, no bolt	0
+p34a	2	block-45s	9:41	2	LTE	full, no bolt	0
+p34a	2	after-exit	3:56 (system)	not recorded	not recorded	not recorded	1
+p34b	1	remedy-45s	9:41	1	LTE	full, no bolt	0
+p34b	2	block-45s	9:41	1	LTE	full, no bolt	0
+p34b	2	after-exit	3:56 (system)	not recorded	not recorded	not recorded	1
+p34c	1	early-05s	9:41	2	LTE	full, no bolt	0
+p34c	1	early-11s	3:57 (system)	1	LTE	full, no bolt	1
+p34c	1	early-23s	3:57 (system)	1	LTE	full, no bolt	1
+p34c	1	resend-30s	3:57 (system)	1	LTE	full, no bolt	1
+p34c	1	exit-resend-38s	3:57 (system)	1	LTE	full, no bolt	1
+p34c	1	remedy-45s	9:41	1	LTE	full, no bolt	0
+p34c	2	block-45s	9:41	1	LTE	full, no bolt	0
+p34c	2	after-exit	4:00 (system)	not recorded	not recorded	not recorded	1
+p34c	3	early-06s	no status bar drawn	-	-	-	-
+p34c	3	early-11s	no status bar drawn	-	-	-	-
+p34c	3	early-20s	no status bar drawn	-	-	-	-
+p34c	3	exit-block	no status bar drawn	-	-	-	-
+p34d	1	early-05s	9:41	2	LTE	full, no bolt	0
+p34d	1	early-11s	3:57 (system)	1	LTE	full, no bolt	1
+p34d	1	early-23s	3:57 (system)	1	LTE	full, no bolt	1
+p34d	1	resend-30s	3:57 (system)	1	LTE	full, no bolt	1
+p34d	1	exit-resend-38s	3:57 (system)	1	LTE	full, no bolt	1
+p34d	1	remedy-45s	9:41	1	LTE	full, no bolt	0
+p34d	2	block-45s	9:41	1	LTE	full, no bolt	0
+p34d	2	after-exit	4:00 (system)	not recorded	not recorded	not recorded	1
+p34d	3	early-06s	4:00 (system)	1	LTE	full, no bolt	1
+p34d	3	early-11s	4:00 (system)	1	LTE	full, no bolt	1
+p34d	3	early-20s	4:00 (system)	1	LTE	full, no bolt	1
+p34d	3	exit-block	9:41	1	LTE	full, no bolt	0
+p34e	1	before-setting	4:02 (system)	0	3G	bolt	1
+p34e	1	block-45s	9:41	2	LTE	full, no bolt	0
+p34e	2	block-45s	9:41	1	LTE	full, no bolt	0
+p34e	2	after-exit	4:04 (system)	not recorded	not recorded	not recorded	1
+p34f	1	before-setting	4:02 (system)	0	3G	bolt	1
+p34f	1	block-45s	9:41	2	LTE	full, no bolt	0
+p34f	2	block-45s	9:41	1	LTE	full, no bolt	0
+p34f	2	after-exit	4:04 (system)	not recorded	not recorded	not recorded	1
+p36a	1	remedy-45s	clipped; unreadable	-	-	-	-
+p36a	1	after-density	9:41	0	3G x3	full, no bolt	0
+p36a	1	after-density-exit-block	9:41	1	0	full, no bolt	0
+p36a	2	block-45s	9:41	1	3G	full, no bolt	0
+p36a	2	after-exit	3:56 (system)	not recorded	not recorded	not recorded	1
+p36b	1	remedy-45s	9:41	1	3G	full, no bolt	0
+p36b	2	block-45s	9:41	1	3G	full, no bolt	0
+p36b	2	after-exit	3:56 (system)	not recorded	not recorded	not recorded	1
+p36c	1	early-05s	9:41	0	0	full, no bolt	0
+p36c	1	early-11s	3:57 (system)	1	3G	full, no bolt	1
+p36c	1	early-23s	3:57 (system)	1	3G	full, no bolt	1
+p36c	1	resend-30s	3:57 (system)	1	3G	full, no bolt	1
+p36c	1	exit-resend-38s	3:57 (system)	1	3G	full, no bolt	1
+p36c	1	remedy-45s	9:41	1	3G	full, no bolt	0
+p36c	1	after-density	9:41	0	3G x3	full, no bolt	0
+p36c	1	after-density-exit-block	9:41	1	3G	full, no bolt	0
+p36c	2	block-45s	9:41	1	3G	full, no bolt	0
+p36c	2	after-exit	4:00 (system)	not recorded	not recorded	not recorded	1
+p36c	3	early-06s	4:00 (system)	1	hidden by a battery chip	100% chip with bolt	1
+p36c	3	early-11s	4:00 (system)	1	3G	full, no bolt	1
+p36c	3	early-20s	4:00 (system)	1	3G	full, no bolt	1
+p36c	3	exit-block	9:41	1	3G	full, no bolt	0
+p36d	1	early-05s	9:41	2	no label	full, no bolt	0
+p36d	1	early-11s	3:57 (system)	1	3G	full, no bolt	1
+p36d	1	early-23s	3:57 (system)	1	3G	full, no bolt	1
+p36d	1	resend-30s	3:57 (system)	1	3G	full, no bolt	1
+p36d	1	exit-resend-38s	3:57 (system)	1	3G	full, no bolt	1
+p36d	1	remedy-45s	9:41	1	3G	full, no bolt	0
+p36d	2	block-45s	9:41	1	3G	full, no bolt	0
+p36d	2	after-exit	4:00 (system)	not recorded	not recorded	not recorded	1
+p36d	3	early-06s	4:00 (system)	1	hidden by a battery chip	100% chip with bolt	1
+p36d	3	early-11s	4:00 (system)	1	3G	full, no bolt	1
+p36d	3	early-20s	4:00 (system)	1	3G	full, no bolt	1
+p36d	3	exit-block	9:41	1	3G	full, no bolt	0
+p36e	1	before-setting	clipped; unreadable	-	-	-	-
+p36e	1	block-45s	clipped; unreadable	-	-	-	-
+p36e	1	after-density	9:41	0	3G x3	full, no bolt	0
+p36e	1	after-density-exit-block	9:41	1	3G	full, no bolt	0
+p36e	2	block-45s	9:41	1	3G	full, no bolt	0
+p36e	2	after-exit	4:05 (system)	not recorded	not recorded	not recorded	1
+p36f	1	before-setting	clipped; unreadable	-	-	-	-
+p36f	1	block-45s	clipped; unreadable	-	-	-	-
+p36f	2	block-45s	9:41	1	3G	full, no bolt	0
+p36f	2	after-exit	4:04 (system)	not recorded	not recorded	not recorded	1
+q30a	1	remedy-45s	9:41	1	LTE	full, no bolt	0
+q30a	1	clock-1200	12:00	1	LTE	full, no bolt	0
+q30a	1	after-exit	4:06 (system)	not recorded	not recorded	not recorded	1
+q30a	1	block-again	9:41	1	LTE	full, no bolt	0
+q30a	2	block-45s	9:41	1	LTE	full, no bolt	0
+q30a	2	after-exit	4:08 (system)	not recorded	not recorded	not recorded	1
+q30b	1	remedy-45s	9:41	1	LTE	full, no bolt	0
+q30b	1	clock-1200	12:00	1	LTE	full, no bolt	0
+q30b	1	after-exit	4:06 (system)	not recorded	not recorded	not recorded	1
+q30b	1	block-again	9:41	1	LTE	full, no bolt	0
+q30b	2	block-45s	9:41	1	LTE	full, no bolt	0
+q30b	2	after-exit	4:08 (system)	not recorded	not recorded	not recorded	1
+q34a	1	remedy-45s	9:41	2	LTE	full, no bolt	0
+q34a	2	block-45s	9:41	1	LTE	full, no bolt	0
+q34a	2	after-exit	4:08 (system)	not recorded	not recorded	not recorded	1
+q34b	1	remedy-45s	9:41	2	LTE	full, no bolt	0
+q34b	2	block-45s	9:41	1	LTE	full, no bolt	0
+q34b	2	after-exit	4:08 (system)	not recorded	not recorded	not recorded	1
+q36a	1	remedy-45s	clipped; unreadable	-	-	-	-
+q36a	1	after-density	9:41	0	3G x3	full, no bolt	0
+q36a	1	after-density-exit-block	9:41	1	3G	full, no bolt	0
+q36a	2	block-45s	9:41	1	3G	full, no bolt	0
+q36a	2	after-exit	4:08 (system)	not recorded	not recorded	not recorded	1
+q36b	1	remedy-45s	9:41	1	3G	full, no bolt	0
+q36b	2	block-45s	9:41	1	3G	full, no bolt	0
+q36b	2	after-exit	4:08 (system)	not recorded	not recorded	not recorded	1
+g30a	1	g1-never-written	system clock	not recorded	not recorded	bolt	1
+g30a	1	g2-block	9:41	1	LTE	full, no bolt	0
+g30a	1	g3-after-put-0	9:41	1	LTE	full, no bolt	0
+g30a	1	g4-clock-1200-while-0	12:00	1	LTE	full, no bolt	0
+g30a	1	g5-clock-0730-while-null	7:30	1	LTE	full, no bolt	0
+g30a	1	g6-exit-while-null	system clock	not recorded	not recorded	full, no bolt	1
+g30a	1	g7-enter-0815-while-null	8:15	0	0	full, no bolt	1
+g30a	1	g8-remedy	9:41	1	LTE	full, no bolt	0
+g30a	2	g9-broadcasts-while-null	system clock	not recorded	not recorded	bolt	1
+g30a	2	g10-block	9:41	1	LTE	full, no bolt	0
+g30a	2	g11-datatype-4g	9:41	1	4G	full, no bolt	0
+g30a	2	g11-datatype-none	9:41	1	no label	full, no bolt	0
+g30a	2	g11-datatype-3g	9:41	1	3G	full, no bolt	0
+g30a	2	g12-wifi-without-fully	9:41	0	LTE	full, no bolt	0
+g30a	2	g13-wifi-with-fully	9:41	1	LTE	full, no bolt	0
+g30a	2	g14-after-exit	system clock	not recorded	not recorded	full, no bolt	1
+g30b	1	g1-never-written	system clock	not recorded	not recorded	bolt	1
+g30b	1	g2-block	9:41	1	LTE	full, no bolt	0
+g30b	1	g3-after-put-0	9:41	1	LTE	full, no bolt	0
+g30b	1	g4-clock-1200-while-0	12:00	1	LTE	full, no bolt	0
+g30b	1	g5-clock-0730-while-null	7:30	1	LTE	full, no bolt	0
+g30b	1	g6-exit-while-null	system clock	not recorded	not recorded	full, no bolt	1
+g30b	1	g7-enter-0815-while-null	8:15	1	0	full, no bolt	1
+g30b	1	g8-remedy	9:41	1	LTE	full, no bolt	0
+g30b	2	g9-broadcasts-while-null	system clock	not recorded	not recorded	bolt	1
+g30b	2	g10-block	9:41	1	LTE	full, no bolt	0
+g30b	2	g11-datatype-4g	9:41	1	4G	full, no bolt	0
+g30b	2	g11-datatype-none	9:41	1	no label	full, no bolt	0
+g30b	2	g11-datatype-3g	9:41	1	3G	full, no bolt	0
+g30b	2	g12-wifi-without-fully	9:41	1	LTE	full, no bolt	0
+g30b	2	g13-wifi-with-fully	9:41	1	LTE	full, no bolt	0
+g30b	2	g14-after-exit	system clock	not recorded	not recorded	full, no bolt	1
+g34a	1	g1-never-written	system clock	not recorded	not recorded	bolt	1
+g34a	1	g2-block	9:41	1	LTE	full, no bolt	0
+g34a	1	g3-after-put-0	9:41	1	LTE	full, no bolt	0
+g34a	1	g4-clock-1200-while-0	9:41	1	LTE	full, no bolt	0
+g34a	1	g5-clock-0730-while-null	9:41	1	LTE	full, no bolt	0
+g34a	1	g6-exit-while-null	9:41	1	LTE	full, no bolt	0
+g34a	1	g7-enter-0815-while-null	9:41	1	LTE	full, no bolt	0
+g34a	1	g8-remedy	9:41	1	LTE	full, no bolt	0
+g34a	2	g9-broadcasts-while-null	system clock	not recorded	not recorded	bolt	1
+g34a	2	g10-block	9:41	1	LTE	full, no bolt	0
+g34a	2	g11-datatype-4g	9:41	1	4G	full, no bolt	0
+g34a	2	g11-datatype-none	9:41	1	no label	full, no bolt	0
+g34a	2	g11-datatype-3g	9:41	1	3G	full, no bolt	0
+g34a	2	g12-wifi-without-fully	9:41	1 with a ! badge	LTE	full, no bolt	0
+g34a	2	g13-wifi-with-fully	9:41	1	LTE	full, no bolt	0
+g34a	2	g14-after-exit	system clock	not recorded	not recorded	full, no bolt	1
+g36a	1	g1-never-written	system clock	not recorded	not recorded	bolt	1
+g36a	1	g2-block	9:41	1	3G	full, no bolt	0
+g36a	1	g3-after-put-0	9:41	1	3G	full, no bolt	0
+g36a	1	g4-clock-1200-while-0	9:41	1	3G	full, no bolt	0
+g36a	1	g5-clock-0730-while-null	9:41	1	3G	full, no bolt	0
+g36a	1	g6-exit-while-null	9:41	1	3G	full, no bolt	0
+g36a	1	g7-enter-0815-while-null	9:41	1	3G	full, no bolt	0
+g36a	1	g8-remedy	9:41	1	3G	full, no bolt	0
+g36a	2	g9-broadcasts-while-null	system clock	not recorded	not recorded	bolt	1
+g36a	2	g10-block	9:41	1	3G	full, no bolt	0
+g36a	2	g11-datatype-4g	9:41	1	3G	full, no bolt	0
+g36a	2	g11-datatype-none	9:41	1	3G	full, no bolt	0
+g36a	2	g11-datatype-3g	9:41	1	3G	full, no bolt	0
+g36a	2	g12-wifi-without-fully	9:41	1 with a ! badge	3G	full, no bolt	0
+g36a	2	g13-wifi-with-fully	9:41	1	3G	full, no bolt	0
+g36a	2	g14-after-exit	system clock	not recorded	not recorded	full, no bolt	1
+t34a	1	t1-block-45s	9:41	1	LTE	full, no bolt	0
+t34a	2	t-early-06s	system clock	1	LTE	full, no bolt	1
+t34a	2	t-early-11s	system clock	1	LTE	full, no bolt	1
+t34a	2	t-early-20s	system clock	1	LTE	full, no bolt	1
+t34a	2	t-exit-block	9:41	1	LTE	full, no bolt	0
+t34a	3	t-early-06s	system clock	1	LTE	full, no bolt	1
+t34a	3	t-early-11s	system clock	1	LTE	full, no bolt	1
+t34a	3	t-early-20s	system clock	1	LTE	full, no bolt	1
+t34a	3	t-exit-block	9:41	1	LTE	full, no bolt	0
+t34b	1	t1-block-45s	9:41	1	LTE	full, no bolt	0
+t34b	2	t-early-06s	system clock	1	LTE	full, no bolt	1
+t34b	2	t-early-11s	system clock	1	LTE	full, no bolt	1
+t34b	2	t-early-20s	system clock	1	LTE	full, no bolt	1
+t34b	2	t-exit-block	9:41	1	LTE	full, no bolt	0
+t34b	3	t-early-06s	system clock	1	LTE	full, no bolt	1
+t34b	3	t-early-11s	system clock	1	LTE	full, no bolt	1
+t34b	3	t-early-20s	system clock	1	LTE	full, no bolt	1
+t34b	3	t-exit-block	9:41	1	LTE	full, no bolt	0
+t36a	1	t1-block-45s	9:41	1	3G	full, no bolt	0
+t36a	2	t-early-06s	system clock	not recorded	hidden by a battery chip	100% chip with bolt	0
+t36a	2	t-early-11s	system clock	1	3G	full, no bolt	0
+t36a	2	t-early-20s	system clock	1	3G	full, no bolt	0
+t36a	2	t-exit-block	9:41	1	3G	full, no bolt	0
+t36a	3	t-early-06s	system clock	not recorded	hidden by a battery chip	100% chip with bolt	1
+t36a	3	t-early-11s	system clock	1	3G	full, no bolt	1
+t36a	3	t-early-20s	system clock	1	3G	full, no bolt	1
+t36a	3	t-exit-block	9:41	1	3G	full, no bolt	0
+t30a	1	t1-block-45s	3:41	1	LTE	full, no bolt	0
+t30a	2	t-early-06s	9:41	1	LTE	full, no bolt	0
+t30a	2	t-early-11s	9:41	1	LTE	full, no bolt	0
+t30a	2	t-early-20s	9:41	1	LTE	full, no bolt	0
+t30a	2	t-exit-block	9:41	1	LTE	full, no bolt	0
+t30a	3	t-early-06s	9:41	1	LTE	full, no bolt	0
+t30a	3	t-early-11s	9:41	1	LTE	full, no bolt	0
+t30a	3	t-early-20s	9:41	1	LTE	full, no bolt	0
+t30a	3	t-exit-block	9:41	1	LTE	full, no bolt	0
+d36a	1	d1-block-45s	9:41	1	3G	full, no bolt	0
+d36a	1	d2-after-density	9:41	0	3G x3	full, no bolt	0
+d36a	1	d3-exit-block-02s	9:41	1	3G	full, no bolt	0
+d36a	1	d4-exit-block-05s	9:41	1	3G	full, no bolt	0
+d36a	1	d5-exit-block-10s	9:41	1	3G	full, no bolt	0
+d36a	1	d6-exit-block-again	9:41	1	3G	full, no bolt	0
+d36a	1	d7-exit-block-again-10s	9:41	1	3G	full, no bolt	0
+d36b	1	d1-block-45s	clipped; unreadable	-	-	-	-
+d36b	1	d2-after-density	9:41	0	3G x3	full, no bolt	0
+d36b	1	d3-exit-block-02s	9:41	1	3G	full, no bolt	0
+d36b	1	d4-exit-block-05s	9:41	1	3G	full, no bolt	0
+d36b	1	d5-exit-block-10s	9:41	1	3G	full, no bolt	0
+d36b	1	d6-exit-block-again	9:41	1	3G	full, no bolt	0
+d36b	1	d7-exit-block-again-10s	9:41	1	3G	full, no bolt	0
+d36c	1	d1-block-45s	clipped; unreadable	-	-	-	-
+d36c	1	d2-after-density	9:41	0	3G x3	full, no bolt	0
+d36c	1	d3-exit-block-02s	9:41	1	3G	full, no bolt	0
+d36c	1	d4-exit-block-05s	9:41	1	3G	full, no bolt	0
+d36c	1	d5-exit-block-10s	9:41	1	3G	full, no bolt	0
+d36c	1	d6-exit-block-again	9:41	1	3G	full, no bolt	0
+d36c	1	d7-exit-block-again-10s	9:41	1	3G	full, no bolt	0
+d36d	1	d1-block-45s	9:41	1	3G	full, no bolt	0
+d36d	1	d2-after-density	9:41	0	3G x3	full, no bolt	0
+d36d	1	d3-exit-block-02s	9:41	1	3G	full, no bolt	0
+d36d	1	d4-exit-block-05s	9:41	1	3G	full, no bolt	0
+d36d	1	d5-exit-block-10s	9:41	1	3G	full, no bolt	0
+d36d	1	d6-exit-block-again	9:41	1	3G	full, no bolt	0
+d36d	1	d7-exit-block-again-10s	9:41	1	3G	full, no bolt	0
