@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "9d4f8b63bc507882e18b0bb92612aa4741da7ed1",
+  "capture_method": "nine probes appended to the test file; not part of the change; byte-identical to 00178-2026-12-20-proof-only-r2-probes.patch, which applies unchanged to the capture commit",
+  "content_hash": "sha256:74b4fbe1d3b6b1155be3152408c5dad98fa39a0420c6728a12c8aee2a2067251"
+}

@@ -1,0 +1,41 @@
+(the absolute path of the checkout is replaced with <checkout> and terminal colour codes are removed; nothing else is edited)
+commit under proof: 9d4f8b63bc507882e18b0bb92612aa4741da7ed1
+tracked files modified: 0
+bun 1.4.4
+
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "proof-only issue"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > skips coding, proves, and closes the issue with the proof once another maker confirms it [103.85ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person, with both opinions, a proof another maker does not accept [90.47ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person, with the reason, a verification the prover cannot run [73.67ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person a verification that ran and failed: there is no coder to send it back to [69.46ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > keeps the issue open when the coder changed its lane and then said nothing needs changing [166.49ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > keeps the issue open when the prover proved another commit, or left the lane changed [126.36ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > returns to Ready a prover turn that failed or left no readable verdict, while attempts remain [142.41ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > dead-letters a prover turn that failed or left no readable verdict on the last attempt [139.09ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > believes the mark only from a first attempt that says what must be shown [56.26ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > gives the prover its own prompt, and believes proved only when it carries the proof to post [30.21ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > renders the proof confirmer's prompt with the proof and no placeholder left [10.61ms]
+
+ 11 pass
+ 132 filtered out
+ 0 fail
+ 108 expect() calls
+Ran 11 tests across 1 file. [1048.00ms]
+exit code: 0
+
+$ bun test skills/burn-down-github-issues/lib/scenarios.test.ts -t proof-only
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/scenarios.test.ts:
+(pass) each Work lane is its own seat > a proof-only issue skips the push: Coding hands it to Proving, and its proof is a close to confirm [0.44ms]
+(pass) each Work lane is its own seat > a proof-only issue whose prover fails, or leaves a verdict the driver cannot read, returns to Ready while attempts remain and dead-letters at the cap [0.20ms]
+
+ 2 pass
+ 22 filtered out
+ 0 fail
+ 15 expect() calls
+Ran 2 tests across 1 file. [5.00ms]
+exit code: 0

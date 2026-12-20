@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "before",
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/code-github-issue/lib/code.ts",
+    "skills/burn-down-github-issues/lib/machine.ts",
+    "skills/fix-github-issue/prompts/confirm-proof.md",
+    "skills/prove-github-issue/prompts/prove-only.md",
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/burn-down-github-issues/lib/scenarios.test.ts"
+  ],
+  "capture_commit": "9d4f8b63bc507882e18b0bb92612aa4741da7ed1",
+  "capture_method": "the same two commands with the library at b0919129df900257943a403e602cc7e5724f6b59 (the first of the two commits in the pull request) and the two test files taken from the capture commit",
+  "content_hash": "sha256:933918cf355397e1f48c65101193c925642275a36551f31282df49889186ea50"
+}

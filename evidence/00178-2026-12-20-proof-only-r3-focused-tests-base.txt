@@ -1,0 +1,230 @@
+(the absolute path of the checkout is replaced with <checkout> and terminal colour codes are removed; nothing else is edited)
+library commit: abfc0ef8f743a1e1fa4b705de2b0724009df10eb (the base this pull request merges into)
+the two test files taken from: 9d4f8b63bc507882e18b0bb92612aa4741da7ed1 (git checkout 9d4f8b63bc507882e18b0bb92612aa4741da7ed1 -- skills/fix-github-issue/lib/work-lanes.test.ts skills/burn-down-github-issues/lib/scenarios.test.ts); those two are the only modified tracked files
+tracked files modified: 2
+bun 1.4.4
+
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "proof-only issue"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+2843 |     const { outcome, io, lanes, pullWrites, said } = await fix(
+2844 |       501,
+2845 |       { issue: 501, ...PROVED, closeComment: PROOF },
+2846 |       true,
+2847 |     );
+2848 |     expect(outcome).toEqual({ outcome: 'closed', reason: 'the live pass held' });
+                           ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "outcome": "closed",
+-   "reason": "the live pass held",
++   "outcome": "failed",
++   "reason": "coder verdict 'proof-only' is not one the driver knows; log ends: 2026-12-20T10:50:10.297Z coder on #501 via fixture:/tmp/work-lanes-qUhUln/proof-only-501.json | fixture coder: /tmp/work-lanes-qUhUln/proof-only-501.coder.json -> loop-code.json | exit code: 0",
+  }
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2848:21)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > skips coding, proves, and closes the issue with the proof once another maker confirms it [61.64ms]
+2862 |     expect(git(repo, 'ls-remote', '--heads', 'origin', 'refs/heads/fix/*-501')).toBe('');
+2863 |   }, 30_000);
+2864 | 
+2865 |   it('holds for a person, with both opinions, a proof another maker does not accept', async () => {
+2866 |     const { outcome, io } = await fix(502, { issue: 502, ...PROVED, closeComment: PROOF }, false);
+2867 |     expect(outcome.outcome).toBe('handed-off');
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: "handed-off"
+Received: "failed"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2867:29)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person, with both opinions, a proof another maker does not accept [52.63ms]
+2883 |     const { outcome, io, lanes } = await fix(
+2884 |       503,
+2885 |       { issue: 503, verdict: 'needs-human', reason },
+2886 |       true,
+2887 |     );
+2888 |     expect(outcome).toEqual({ outcome: 'handed-off', reason });
+                           ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "outcome": "handed-off",
+-   "reason": "no account the conventions name for live passes has credentials on this machine",
++   "outcome": "failed",
++   "reason": "coder verdict 'proof-only' is not one the driver knows; log ends: 2026-12-20T10:50:10.406Z coder on #503 via fixture:/tmp/work-lanes-qUhUln/proof-only-503.json | fixture coder: /tmp/work-lanes-qUhUln/proof-only-503.coder.json -> loop-code.json | exit code: 0",
+  }
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2888:21)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person, with the reason, a verification the prover cannot run [55.71ms]
+2902 |         reason: 'the pass failed',
+2903 |         brief: 'replace_image returned 400 on the object insert_inline_image created',
+2904 |       },
+2905 |       true,
+2906 |     );
+2907 |     expect(outcome.outcome).toBe('handed-off');
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: "handed-off"
+Received: "failed"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2907:29)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person a verification that ran and failed: there is no coder to send it back to [53.95ms]
+2940 |         { issue: n, ...PROVED, closeComment: PROOF },
+2941 |         true,
+2942 |         { coder },
+2943 |       );
+2944 |       expect(outcome.outcome).toBe('failed');
+2945 |       expect(outcome.reason).toMatch(why);
+                                    ^
+error: expect(received).toMatch(expected)
+
+Expected substring or pattern: /is no longer the base it was handed: it is at [0-9a-f]{12}, not at [0-9a-f]{12}$/
+Received: "coder verdict 'proof-only' is not one the driver knows; log ends: 2026-12-20T10:50:10.515Z coder on #505 via fixture:/tmp/work-lanes-qUhUln/proof-only-505.json | fixture coder: /tmp/work-lanes-qUhUln/proof-only-505.coder.json -> loop-code.json | exit code: 0"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2945:30)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > keeps the issue open when the coder changed its lane and then said nothing needs changing [67.71ms]
+2958 |       508,
+2959 |       { issue: 508, ...PROVED, sha: 'c'.repeat(40), closeComment: PROOF },
+2960 |       true,
+2961 |     );
+2962 |     expect(other.outcome.outcome).toBe('failed');
+2963 |     expect(other.outcome.reason).toContain(
+                                        ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "proved cccccccccccc, but the base this proof-only issue was handed is 84256ac5376e"
+Received: "coder verdict 'proof-only' is not one the driver knows; log ends: 2026-12-20T10:50:10.583Z coder on #508 via fixture:/tmp/work-lanes-qUhUln/proof-only-508.json | fixture coder: /tmp/work-lanes-qUhUln/proof-only-508.coder.json -> loop-code.json | exit code: 0"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2963:34)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > keeps the issue open when the prover proved another commit, or left the lane changed [53.56ms]
+2988 |       ],
+2989 |       [521, null, 'no verdict from the prover'],
+2990 |     ] as const) {
+2991 |       const { outcome, io, lanes, said } = await fix(n, prover, true);
+2992 |       expect(outcome.outcome).toBe('failed');
+2993 |       expect(outcome.reason).toContain(why);
+                                    ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "the pass crashed midway"
+Received: "coder verdict 'proof-only' is not one the driver knows; log ends: 2026-12-20T10:50:10.638Z coder on #520 via fixture:/tmp/work-lanes-qUhUln/proof-only-520.json | fixture coder: /tmp/work-lanes-qUhUln/proof-only-520.coder.json -> loop-code.json | exit code: 0"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2993:30)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > returns to Ready a prover turn that failed or left no readable verdict, while attempts remain [56.59ms]
+3005 |       [523, null],
+3006 |     ] as const) {
+3007 |       const { outcome, io, lanes } = await fix(n, prover, true, { attempts: 2 });
+3008 |       expect(outcome.outcome).toBe('dlq');
+3009 |       expect(outcome.reason).toContain('work dead letter: The worker failed 3 times on this issue');
+3010 |       expect(lanes).toEqual(['D1', 'D2', 'Q3']);
+                           ^
+error: expect(received).toEqual(expected)
+
+  [
+    "D1",
+-   "D2",
+    "Q3",
+  ]
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:3010:21)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > dead-letters a prover turn that failed or left no readable verdict on the last attempt [53.48ms]
+3026 |       issue(510),
+3027 |       lane(510),
+3028 |       2,
+3029 |       { kind: 'first' },
+3030 |     );
+3031 |     expect(first).toMatchObject({ verdict: 'proof-only', handoff: 'run the live pass' });
+                         ^
+error: expect(received).toMatchObject(expected)
+
+  {
+-   "handoff": "run the live pass",
+-   "verdict": "proof-only",
++   "issue": 510,
++   "reason": "coder verdict 'proof-only' is not one the driver knows; log ends: 2026-12-20T10:50:10.736Z coder on #510 via fixture:/tmp/work-lanes-qUhUln/mark-510.json | fixture coder: /tmp/work-lanes-qUhUln/mark-510.json -> loop-code.json | exit code: 0",
++   "verdict": "failed",
+  }
+
+- Expected  - 2
++ Received  + 3
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:3031:19)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > believes the mark only from a first attempt that says what must be shown [14.81ms]
+233 |     PORT_SPAN: String(ctx.project.portSpan),
+234 |     ...vars,
+235 |   };
+236 |   // Inserted values are data. A value carrying `{{...}}` (an issue title, say) must not be
+237 |   // re-expanded by a later placeholder pass, so the braces are broken apart on the way in.
+238 |   const inert = (value: string) => value.replaceAll('{{', '{ {').replaceAll('}}', '} }');
+                                         ^
+TypeError: undefined is not an object (evaluating 'value.replaceAll')
+      at inert (<checkout>/skills/fix-github-issue/lib/agent.ts:238:36)
+      at renderTemplate (<checkout>/skills/fix-github-issue/lib/agent.ts:240:42)
+      at runProve (<checkout>/skills/prove-github-issue/lib/prove.ts:109:18)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:3075:28)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > gives the prover its own prompt, and believes proved only when it carries the proof to post [6.43ms]
+204 |  * prompt gets the project vocabulary, so a prompt never names a repository directly and porting the
+205 |  * pipeline does not mean rewriting prose in three files.
+206 |  */
+207 | export function renderPrompt(ctx: Context, file: string, vars: Record<string, string>): string {
+208 |   const found = ctx.promptsDirs.map((dir) => join(dir, file)).find((path) => existsSync(path));
+209 |   if (!found) throw new Error(`no prompt ${file} in ${ctx.promptsDirs.join(', ')}`);
+                              ^
+error: no prompt confirm-close.md in <checkout>/skills/fix-github-issue/prompts
+      at renderPrompt (<checkout>/skills/fix-github-issue/lib/agent.ts:209:25)
+      at confirmClose (<checkout>/skills/appraise-github-issues/lib/appraise.ts:393:18)
+      at confirmWorkerClose (<checkout>/skills/fix-github-issue/lib/pipeline.ts:652:12)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:3118:31)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > renders the proof confirmer's prompt with the proof and no placeholder left [0.50ms]
+
+ 0 pass
+ 132 filtered out
+ 11 fail
+ 14 expect() calls
+Ran 11 tests across 1 file. [511.00ms]
+exit code: 1
+
+$ bun test skills/burn-down-github-issues/lib/scenarios.test.ts -t proof-only
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/scenarios.test.ts:
+155 |   send(event: string, facts: Facts = new Set()): this {
+156 |     const result = fire(this.state, event, facts);
+157 |     if (!result)
+158 |       throw new Leak(
+159 |         `${this.name} in ${laneKey(this.state)} dropped ${event}: no transition is enabled`,
+160 |       );
+            ^
+error: B in D1 dropped PROOF_ONLY: no transition is enabled
+      at send (<checkout>/skills/burn-down-github-issues/lib/simulate.ts:160:7)
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/scenarios.test.ts:328:37)
+(fail) each Work lane is its own seat > a proof-only issue skips the push: Coding hands it to Proving, and its proof is a close to confirm [0.52ms]
+155 |   send(event: string, facts: Facts = new Set()): this {
+156 |     const result = fire(this.state, event, facts);
+157 |     if (!result)
+158 |       throw new Leak(
+159 |         `${this.name} in ${laneKey(this.state)} dropped ${event}: no transition is enabled`,
+160 |       );
+            ^
+error: B in D1 dropped PROOF_ONLY: no transition is enabled
+      at send (<checkout>/skills/burn-down-github-issues/lib/simulate.ts:160:7)
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/scenarios.test.ts:345:39)
+(fail) each Work lane is its own seat > a proof-only issue whose prover fails, or leaves a verdict the driver cannot read, returns to Ready while attempts remain and dead-letters at the cap [0.08ms]
+
+ 0 pass
+ 22 filtered out
+ 2 fail
+Ran 2 tests across 1 file. [5.00ms]
+exit code: 1

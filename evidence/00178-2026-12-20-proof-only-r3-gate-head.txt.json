@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests",
+    "ci-command"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "9d4f8b63bc507882e18b0bb92612aa4741da7ed1",
+  "capture_method": "bun run gate (the command .github/workflows/ci.yml runs), in a clean checkout of the capture commit after bun install --frozen-lockfile",
+  "content_hash": "sha256:89f2f4d49360ea9ddf7b45dacc25551b2381ac1d74ccd429f358ef4d92060a02"
+}
