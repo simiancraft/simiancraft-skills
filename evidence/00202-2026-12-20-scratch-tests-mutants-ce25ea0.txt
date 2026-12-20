@@ -1,0 +1,664 @@
+================================================================================
+variant : knife-at-base
+checkout: ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9, changed as follows
+  these files taken from the base f14bb282a3bbe710e98947d9b598b89f90fb6788 (git checkout f14bb282a3bbe710e98947d9b598b89f90fb6788 -- <file>):
+    skills/carve-github-issue/lib/knife.ts
+
+$ bun test skills/fix-github-issue/lib/callbacks.test.ts skills/fix-github-issue/lib/panel.test.ts skills/carve-github-issue/lib/knife.test.ts -t "scratch directory"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+2254 |       );
+2255 |       return carveIssue(ctxFor(io), issue10, k, io);
+2256 |     };
+2257 |     const settled = [...(await recordTurns(carve)), ...(await recordTurns(carve))];
+2258 |     expect(settled).toHaveLength(4);
+2259 |     expect(scratchUse(settled)).toEqual({
+                                       ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "distinct": true,
++   "distinct": false,
+    "left": [],
+    "names": [
+      "carve-10",
+      "confirm-carve-10",
+    ],
+    "parents": [
+      "<tmp>/runs",
+    ],
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<lanes>/issue-202-proof-variants/skills/carve-github-issue/lib/knife.test.ts:2259:33)
+(fail) a seat's scratch directory > is made fresh for every carver and carve confirmer turn, and removed however the turn ends [65.20ms]
+(pass) a seat's scratch directory > is made fresh for every appraiser turn, and removed however the turn ends, an unusable answer included [61.86ms]
+
+skills/fix-github-issue/lib/callbacks.test.ts:
+(pass) a callback prompt's scratch directory > is made fresh for every turn, and removed however the turn ends [3.83ms]
+
+skills/fix-github-issue/lib/panel.test.ts:
+(pass) a panel seat's scratch directory > is made fresh for every turn, and removed however the turn ends [94.79ms]
+
+ 3 pass
+ 91 filtered out
+ 1 fail
+ 33 expect() calls
+Ran 4 tests across 3 files. [244.00ms]
+
+exit code: 1
+
+================================================================================
+variant : panel-at-base
+checkout: ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9, changed as follows
+  these files taken from the base f14bb282a3bbe710e98947d9b598b89f90fb6788 (git checkout f14bb282a3bbe710e98947d9b598b89f90fb6788 -- <file>):
+    skills/fix-github-issue/lib/panel.ts
+
+$ bun test skills/fix-github-issue/lib/callbacks.test.ts skills/fix-github-issue/lib/panel.test.ts skills/carve-github-issue/lib/knife.test.ts -t "scratch directory"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+(pass) a seat's scratch directory > is made fresh for every carver and carve confirmer turn, and removed however the turn ends [95.60ms]
+(pass) a seat's scratch directory > is made fresh for every appraiser turn, and removed however the turn ends, an unusable answer included [52.02ms]
+
+skills/fix-github-issue/lib/callbacks.test.ts:
+(pass) a callback prompt's scratch directory > is made fresh for every turn, and removed however the turn ends [3.51ms]
+
+skills/fix-github-issue/lib/panel.test.ts:
+340 | 
+341 |     // One framing turn, three reviews, and one judgment, each in a directory of its own.
+342 |     const settled = [...(await recordTurns(weigh)), ...(await recordTurns(weigh))];
+343 |     expect(kinds).toEqual(['proceed', 'proceed']);
+344 |     expect(settled).toHaveLength(10);
+345 |     expect(scratchUse(settled)).toEqual({ distinct: true, parents: [runs], names, left: [] });
+                                      ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "distinct": true,
++   "distinct": false,
+    "left": [],
+    "names": [
+      "panel-7-frame",
+      "panel-7-judge",
+      "panel-7-seat1",
+      "panel-7-seat2",
+      "panel-7-seat3",
+    ],
+    "parents": [
+      "<tmp>/runs",
+    ],
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<lanes>/issue-202-proof-variants/skills/fix-github-issue/lib/panel.test.ts:345:33)
+(fail) a panel seat's scratch directory > is made fresh for every turn, and removed however the turn ends [90.55ms]
+
+ 3 pass
+ 91 filtered out
+ 1 fail
+ 25 expect() calls
+Ran 4 tests across 3 files. [257.00ms]
+
+exit code: 1
+
+================================================================================
+variant : callbacks-at-base
+checkout: ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9, changed as follows
+  these files taken from the base f14bb282a3bbe710e98947d9b598b89f90fb6788 (git checkout f14bb282a3bbe710e98947d9b598b89f90fb6788 -- <file>):
+    skills/fix-github-issue/lib/callbacks.ts
+
+$ bun test skills/fix-github-issue/lib/callbacks.test.ts skills/fix-github-issue/lib/panel.test.ts skills/carve-github-issue/lib/knife.test.ts -t "scratch directory"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+(pass) a seat's scratch directory > is made fresh for every carver and carve confirmer turn, and removed however the turn ends [95.66ms]
+(pass) a seat's scratch directory > is made fresh for every appraiser turn, and removed however the turn ends, an unusable answer included [50.28ms]
+
+skills/fix-github-issue/lib/callbacks.test.ts:
+94 |       { exitCode: -1, verdict: null },
+95 |     ]);
+96 | 
+97 |     const all = [...settled, ...crashed, ...thrown];
+98 |     expect(all).toHaveLength(4);
+99 |     expect(scratchUse(all)).toEqual({
+                                 ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "distinct": true,
++   "distinct": false,
+    "left": [],
+    "names": [
+      "callback-after-merge-7",
+    ],
+    "parents": [
+      "<tmp>/runs",
+    ],
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<lanes>/issue-202-proof-variants/skills/fix-github-issue/lib/callbacks.test.ts:99:29)
+(fail) a callback prompt's scratch directory > is made fresh for every turn, and removed however the turn ends [4.00ms]
+
+skills/fix-github-issue/lib/panel.test.ts:
+(pass) a panel seat's scratch directory > is made fresh for every turn, and removed however the turn ends [91.00ms]
+
+ 3 pass
+ 91 filtered out
+ 1 fail
+ 37 expect() calls
+Ran 4 tests across 3 files. [257.00ms]
+
+exit code: 1
+
+================================================================================
+variant : appraise-at-base
+checkout: ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9, changed as follows
+  these files taken from the base f14bb282a3bbe710e98947d9b598b89f90fb6788 (git checkout f14bb282a3bbe710e98947d9b598b89f90fb6788 -- <file>):
+    skills/appraise-github-issues/lib/appraise.ts
+
+$ bun test skills/fix-github-issue/lib/callbacks.test.ts skills/fix-github-issue/lib/panel.test.ts skills/carve-github-issue/lib/knife.test.ts -t "scratch directory"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+(pass) a seat's scratch directory > is made fresh for every carver and carve confirmer turn, and removed however the turn ends [95.90ms]
+2329 |     expect(outcomes).toEqual(['valid', 'valid', 'failed', 'failed', 'failed']);
+2330 |     expect(invalid).toHaveLength(2);
+2331 | 
+2332 |     const turns = [...settled, ...crashed, ...thrown, ...invalid];
+2333 |     expect(turns).toHaveLength(6);
+2334 |     expect(scratchUse(turns)).toEqual({
+                                     ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "distinct": true,
+-   "left": [],
++   "distinct": false,
++   "left": [
++     "<tmp>/runs/appraise-31-2626302",
++     "<tmp>/runs/appraise-31-2626302",
++     "<tmp>/runs/appraise-31-2626302",
++     "<tmp>/runs/appraise-31-2626302",
++     "<tmp>/runs/appraise-31-2626302",
++     "<tmp>/runs/appraise-31-2626302",
++   ],
+    "names": [
+      "appraise-31",
+    ],
+    "parents": [
+      "<tmp>/runs",
+    ],
+  }
+
+- Expected  - 2
++ Received  + 9
+
+      at <anonymous> (<lanes>/issue-202-proof-variants/skills/carve-github-issue/lib/knife.test.ts:2334:31)
+(fail) a seat's scratch directory > is made fresh for every appraiser turn, and removed however the turn ends, an unusable answer included [52.43ms]
+
+skills/fix-github-issue/lib/callbacks.test.ts:
+(pass) a callback prompt's scratch directory > is made fresh for every turn, and removed however the turn ends [3.77ms]
+
+skills/fix-github-issue/lib/panel.test.ts:
+(pass) a panel seat's scratch directory > is made fresh for every turn, and removed however the turn ends [90.20ms]
+
+ 3 pass
+ 91 filtered out
+ 1 fail
+ 37 expect() calls
+Ran 4 tests across 3 files. [259.00ms]
+
+exit code: 1
+
+================================================================================
+variant : carver-pid-path
+checkout: ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9, changed as follows
+  these files edited; where the base's file is the starting point, the difference shown is from the base:
+    skills/carve-github-issue/lib/knife.ts
+    | diff --git a/skills/carve-github-issue/lib/knife.ts b/skills/carve-github-issue/lib/knife.ts
+    | index d481406..26b6cac 100644
+    | --- a/skills/carve-github-issue/lib/knife.ts
+    | +++ b/skills/carve-github-issue/lib/knife.ts
+    | @@ -1250,7 +1250,9 @@ async function runCarver(
+    |  ): Promise<
+    |    { ok: true; carving: Carving } | { ok: false; why: string; logPath: string | null; notRun?: true }
+    |  > {
+    | -  const cwd = freshScratch(k.ctx, `carve-${k.trunk}`);
+    | +  const cwd = join(k.ctx.runDir, `carve-${k.trunk}-${process.pid}`);
+    | +  rmSync(cwd, { recursive: true, force: true });
+    | +  mkdirSync(cwd, { recursive: true });
+    |    try {
+    |      const vars = {
+    |        ISSUE: String(k.trunk),
+
+$ bun test skills/fix-github-issue/lib/callbacks.test.ts skills/fix-github-issue/lib/panel.test.ts skills/carve-github-issue/lib/knife.test.ts -t "scratch directory"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+2254 |       );
+2255 |       return carveIssue(ctxFor(io), issue10, k, io);
+2256 |     };
+2257 |     const settled = [...(await recordTurns(carve)), ...(await recordTurns(carve))];
+2258 |     expect(settled).toHaveLength(4);
+2259 |     expect(scratchUse(settled)).toEqual({
+                                       ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "distinct": true,
++   "distinct": false,
+    "left": [],
+    "names": [
+      "carve-10",
+      "confirm-carve-10",
+    ],
+    "parents": [
+      "<tmp>/runs",
+    ],
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<lanes>/issue-202-proof-variants/skills/carve-github-issue/lib/knife.test.ts:2259:33)
+(fail) a seat's scratch directory > is made fresh for every carver and carve confirmer turn, and removed however the turn ends [61.36ms]
+(pass) a seat's scratch directory > is made fresh for every appraiser turn, and removed however the turn ends, an unusable answer included [54.98ms]
+
+skills/fix-github-issue/lib/callbacks.test.ts:
+(pass) a callback prompt's scratch directory > is made fresh for every turn, and removed however the turn ends [3.57ms]
+
+skills/fix-github-issue/lib/panel.test.ts:
+(pass) a panel seat's scratch directory > is made fresh for every turn, and removed however the turn ends [95.34ms]
+
+ 3 pass
+ 91 filtered out
+ 1 fail
+ 33 expect() calls
+Ran 4 tests across 3 files. [231.00ms]
+
+exit code: 1
+
+================================================================================
+variant : carve-confirmer-pid-path
+checkout: ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9, changed as follows
+  these files edited; where the base's file is the starting point, the difference shown is from the base:
+    skills/carve-github-issue/lib/knife.ts
+    | diff --git a/skills/carve-github-issue/lib/knife.ts b/skills/carve-github-issue/lib/knife.ts
+    | index d481406..c77b34e 100644
+    | --- a/skills/carve-github-issue/lib/knife.ts
+    | +++ b/skills/carve-github-issue/lib/knife.ts
+    | @@ -1323,7 +1323,9 @@ async function runConfirmer(
+    |    | { ok: true; confirmation: Confirmation }
+    |    | { ok: false; why: string; logPath: string | null; notRun?: true }
+    |  > {
+    | -  const cwd = freshScratch(k.ctx, `confirm-carve-${k.trunk}`);
+    | +  const cwd = join(k.ctx.runDir, `confirm-carve-${k.trunk}-${process.pid}`);
+    | +  rmSync(cwd, { recursive: true, force: true });
+    | +  mkdirSync(cwd, { recursive: true });
+    |    try {
+    |      const chosen =
+    |        carving.cuts && carving.chosen !== undefined
+
+$ bun test skills/fix-github-issue/lib/callbacks.test.ts skills/fix-github-issue/lib/panel.test.ts skills/carve-github-issue/lib/knife.test.ts -t "scratch directory"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+2254 |       );
+2255 |       return carveIssue(ctxFor(io), issue10, k, io);
+2256 |     };
+2257 |     const settled = [...(await recordTurns(carve)), ...(await recordTurns(carve))];
+2258 |     expect(settled).toHaveLength(4);
+2259 |     expect(scratchUse(settled)).toEqual({
+                                       ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "distinct": true,
++   "distinct": false,
+    "left": [],
+    "names": [
+      "carve-10",
+      "confirm-carve-10",
+    ],
+    "parents": [
+      "<tmp>/runs",
+    ],
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<lanes>/issue-202-proof-variants/skills/carve-github-issue/lib/knife.test.ts:2259:33)
+(fail) a seat's scratch directory > is made fresh for every carver and carve confirmer turn, and removed however the turn ends [65.04ms]
+(pass) a seat's scratch directory > is made fresh for every appraiser turn, and removed however the turn ends, an unusable answer included [53.02ms]
+
+skills/fix-github-issue/lib/callbacks.test.ts:
+(pass) a callback prompt's scratch directory > is made fresh for every turn, and removed however the turn ends [3.64ms]
+
+skills/fix-github-issue/lib/panel.test.ts:
+(pass) a panel seat's scratch directory > is made fresh for every turn, and removed however the turn ends [93.36ms]
+
+ 3 pass
+ 91 filtered out
+ 1 fail
+ 33 expect() calls
+Ran 4 tests across 3 files. [231.00ms]
+
+exit code: 1
+
+================================================================================
+variant : appraise-keeps-unusable
+checkout: ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9, changed as follows
+  these files taken from 36a192863bfd82e9e6c223601ad4f0344fcf9d8a, the commit before the head on this branch (git checkout 36a192863bfd82e9e6c223601ad4f0344fcf9d8a -- <file>); the difference from the head:
+    skills/appraise-github-issues/lib/appraise.ts
+    | diff --git a/skills/appraise-github-issues/lib/appraise.ts b/skills/appraise-github-issues/lib/appraise.ts
+    | index e47603b..27ff5ce 100644
+    | --- a/skills/appraise-github-issues/lib/appraise.ts
+    | +++ b/skills/appraise-github-issues/lib/appraise.ts
+    | @@ -572,9 +572,9 @@ export async function appraiseIssue(
+    |    }
+    |    const base = readBase(ctx, say);
+    |  
+    | -  const cwd = freshScratch(ctx, `appraise-${issue.number}`);
+    | +  const scratch = { cwd: freshScratch(ctx, `appraise-${issue.number}`), keep: false };
+    |    try {
+    | -    return await appraiseIn(cwd, ctx, issue, options, {
+    | +    return await appraiseIn(scratch, ctx, issue, options, {
+    |        say,
+    |        cap,
+    |        confirmer,
+    | @@ -583,17 +583,18 @@ export async function appraiseIssue(
+    |        base,
+    |      });
+    |    } finally {
+    | -    rmSync(cwd, { recursive: true, force: true });
+    | +    if (!scratch.keep) rmSync(scratch.cwd, { recursive: true, force: true });
+    |    }
+    |  }
+    |  
+    |  /**
+    |   * The appraiser's turn and everything applied from it, in the scratch directory `appraiseIssue`
+    | - * made for this call. Some returns below still remove it themselves; the caller's `finally` removes
+    | - * it however this ends, a throw and an unusable answer included.
+    | + * made for this call. The returns below still remove it themselves; the caller's `finally` is what
+    | + * covers a throw, and `keep` is how the one return that leaves an unusable answer to be read
+    | + * tells it so.
+    |   */
+    |  async function appraiseIn(
+    | -  cwd: string,
+    | +  scratch: { cwd: string; keep: boolean },
+    |    ctx: Context,
+    |    issue: Issue,
+    |    options: Parameters<typeof appraiseIssue>[2],
+    | @@ -607,6 +608,7 @@ async function appraiseIn(
+    |    },
+    |  ): Promise<AppraisalOutcome> {
+    |    const { say, cap, confirmer, io, before, base } = read;
+    | +  const { cwd } = scratch;
+    |  
+    |    const prompt = renderPrompt(ctx, 'appraise.md', {
+    |      ISSUE: String(issue.number),
+    | @@ -632,7 +634,8 @@ async function appraiseIn(
+    |    }
+    |    const checked = validateAppraisal(readResult<unknown>(cwd, APPRAISAL_FILE), issue.number);
+    |    if (!checked.ok) {
+    | -    say(`appraiser's answer is unusable (${checked.why})`);
+    | +    say(`appraiser's answer is unusable (${checked.why}); scratch kept at ${cwd}`);
+    | +    scratch.keep = true;
+    |      return countFailedAppraisal(
+    |        ctx,
+    |        issue,
+
+$ bun test skills/fix-github-issue/lib/callbacks.test.ts skills/fix-github-issue/lib/panel.test.ts skills/carve-github-issue/lib/knife.test.ts -t "scratch directory"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+(pass) a seat's scratch directory > is made fresh for every carver and carve confirmer turn, and removed however the turn ends [88.26ms]
+2329 |     expect(outcomes).toEqual(['valid', 'valid', 'failed', 'failed', 'failed']);
+2330 |     expect(invalid).toHaveLength(2);
+2331 | 
+2332 |     const turns = [...settled, ...crashed, ...thrown, ...invalid];
+2333 |     expect(turns).toHaveLength(6);
+2334 |     expect(scratchUse(turns)).toEqual({
+                                     ^
+error: expect(received).toEqual(expected)
+
+  {
+    "distinct": true,
+-   "left": [],
++   "left": [
++     "<tmp>/runs/appraise-31-SMn1hn",
++     "<tmp>/runs/appraise-31-TGQTHq",
++   ],
+    "names": [
+      "appraise-31",
+    ],
+    "parents": [
+      "<tmp>/runs",
+    ],
+  }
+
+- Expected  - 1
++ Received  + 4
+
+      at <anonymous> (<lanes>/issue-202-proof-variants/skills/carve-github-issue/lib/knife.test.ts:2334:31)
+(fail) a seat's scratch directory > is made fresh for every appraiser turn, and removed however the turn ends, an unusable answer included [54.29ms]
+
+skills/fix-github-issue/lib/callbacks.test.ts:
+(pass) a callback prompt's scratch directory > is made fresh for every turn, and removed however the turn ends [3.81ms]
+
+skills/fix-github-issue/lib/panel.test.ts:
+(pass) a panel seat's scratch directory > is made fresh for every turn, and removed however the turn ends [92.76ms]
+
+ 3 pass
+ 91 filtered out
+ 1 fail
+ 37 expect() calls
+Ran 4 tests across 3 files. [255.00ms]
+
+exit code: 1
+
+================================================================================
+variant : fresh-path-old-cleanup
+checkout: ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9, changed as follows
+  these files edited; where the base's file is the starting point, the difference shown is from the base:
+    skills/appraise-github-issues/lib/appraise.ts (base's file, then:)
+    | diff --git a/skills/appraise-github-issues/lib/appraise.ts b/skills/appraise-github-issues/lib/appraise.ts
+    | index 13274e1..9e470a4 100644
+    | --- a/skills/appraise-github-issues/lib/appraise.ts
+    | +++ b/skills/appraise-github-issues/lib/appraise.ts
+    | @@ -572,9 +572,7 @@ export async function appraiseIssue(
+    |    }
+    |    const base = readBase(ctx, say);
+    |  
+    | -  const cwd = join(ctx.runDir, `appraise-${issue.number}-${process.pid}`);
+    | -  rmSync(cwd, { recursive: true, force: true });
+    | -  mkdirSync(cwd, { recursive: true });
+    | +  const cwd = freshScratch(ctx, `appraise-${issue.number}`);
+    |  
+    |    const prompt = renderPrompt(ctx, 'appraise.md', {
+    |      ISSUE: String(issue.number),
+    skills/carve-github-issue/lib/knife.ts (base's file, then:)
+    | diff --git a/skills/carve-github-issue/lib/knife.ts b/skills/carve-github-issue/lib/knife.ts
+    | index 412ef2c..fc7da7c 100644
+    | --- a/skills/carve-github-issue/lib/knife.ts
+    | +++ b/skills/carve-github-issue/lib/knife.ts
+    | @@ -26,7 +26,7 @@ import {
+    |    gitFilesSince,
+    |  } from '../../appraise-github-issues/lib/freshness.ts';
+    |  import { stampingSince, wroteStampHere } from '../../appraise-github-issues/lib/stamp.ts';
+    | -import { logTail, readResult, renderPrompt, runAgent } from '../../fix-github-issue/lib/agent.ts';
+    | +import { freshScratch, logTail, readResult, renderPrompt, runAgent } from '../../fix-github-issue/lib/agent.ts';
+    |  import type { Context } from '../../fix-github-issue/lib/context.ts';
+    |  import {
+    |    CARVING_FILE,
+    | @@ -1244,9 +1244,7 @@ async function runCarver(
+    |  ): Promise<
+    |    { ok: true; carving: Carving } | { ok: false; why: string; logPath: string | null; notRun?: true }
+    |  > {
+    | -  const cwd = join(k.ctx.runDir, `carve-${k.trunk}-${process.pid}`);
+    | -  rmSync(cwd, { recursive: true, force: true });
+    | -  mkdirSync(cwd, { recursive: true });
+    | +  const cwd = freshScratch(k.ctx, `carve-${k.trunk}`);
+    |    const vars = {
+    |      ISSUE: String(k.trunk),
+    |      TITLE: tree.issue.title,
+    | @@ -1316,9 +1314,7 @@ async function runConfirmer(
+    |    | { ok: true; confirmation: Confirmation }
+    |    | { ok: false; why: string; logPath: string | null; notRun?: true }
+    |  > {
+    | -  const cwd = join(k.ctx.runDir, `confirm-carve-${k.trunk}-${process.pid}`);
+    | -  rmSync(cwd, { recursive: true, force: true });
+    | -  mkdirSync(cwd, { recursive: true });
+    | +  const cwd = freshScratch(k.ctx, `confirm-carve-${k.trunk}`);
+    |    const chosen =
+    |      carving.cuts && carving.chosen !== undefined
+    |        ? { ...carving, cuts: [carving.cuts[carving.chosen]], chosen: 0 }
+    skills/fix-github-issue/lib/panel.ts (base's file, then:)
+    | diff --git a/skills/fix-github-issue/lib/panel.ts b/skills/fix-github-issue/lib/panel.ts
+    | index 5370561..1adf923 100644
+    | --- a/skills/fix-github-issue/lib/panel.ts
+    | +++ b/skills/fix-github-issue/lib/panel.ts
+    | @@ -17,7 +17,7 @@
+    |  import { mkdirSync, rmSync } from 'node:fs';
+    |  import { join } from 'node:path';
+    |  import { LeaseLostError, trackerIo } from '../../carve-github-issue/lib/claims.ts';
+    | -import { readResult, renderPrompt, runAgent } from './agent.ts';
+    | +import { freshScratch, readResult, renderPrompt, runAgent } from './agent.ts';
+    |  import type { Context } from './context.ts';
+    |  import { PANEL_JUDGMENT_FILE, PANEL_QUESTIONS_FILE, PANEL_REVIEW_FILE } from './control-files.ts';
+    |  import { isFixture, isInstalled, type Seat, sameModel, seatLabel, seatMaker } from './engines.ts';
+    | @@ -418,10 +418,7 @@ function comment(ctx: Context, issue: number, what: string, body: string): void
+    |  }
+    |  
+    |  function scratch(ctx: Context, issue: number, role: string): string {
+    | -  const cwd = join(ctx.runDir, `panel-${issue}-${role}-${process.pid}`);
+    | -  rmSync(cwd, { recursive: true, force: true });
+    | -  mkdirSync(cwd, { recursive: true });
+    | -  return cwd;
+    | +  return freshScratch(ctx, `panel-${issue}-${role}`);
+    |  }
+    |  
+    |  /** Runs one panel turn in its own scratch directory and returns what it wrote, or null. */
+
+$ bun test skills/fix-github-issue/lib/callbacks.test.ts skills/fix-github-issue/lib/panel.test.ts skills/carve-github-issue/lib/knife.test.ts -t "scratch directory"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+2274 |             (engine) => (engine === seat ? failure() : undefined),
+2275 |           )),
+2276 |         );
+2277 |     // The carver's failures end at its turn; the confirmer's come after a carver turn that worked.
+2278 |     expect(failed).toHaveLength(6);
+2279 |     expect(scratchUse(failed)).toEqual({
+                                      ^
+error: expect(received).toEqual(expected)
+
+  {
+    "distinct": true,
+-   "left": [],
++   "left": [
++     "<tmp>/runs/carve-10-ETrq78",
++     "<tmp>/runs/carve-10-SnGuwF",
++     "<tmp>/runs/confirm-carve-10-yLioAt",
++     "<tmp>/runs/confirm-carve-10-s2ilHP",
++   ],
+    "names": [
+      "carve-10",
+      "confirm-carve-10",
+    ],
+    "parents": [
+      "<tmp>/runs",
+    ],
+  }
+
+- Expected  - 1
++ Received  + 6
+
+      at <anonymous> (<lanes>/issue-202-proof-variants/skills/carve-github-issue/lib/knife.test.ts:2279:32)
+(fail) a seat's scratch directory > is made fresh for every carver and carve confirmer turn, and removed however the turn ends [95.68ms]
+2329 |     expect(outcomes).toEqual(['valid', 'valid', 'failed', 'failed', 'failed']);
+2330 |     expect(invalid).toHaveLength(2);
+2331 | 
+2332 |     const turns = [...settled, ...crashed, ...thrown, ...invalid];
+2333 |     expect(turns).toHaveLength(6);
+2334 |     expect(scratchUse(turns)).toEqual({
+                                     ^
+error: expect(received).toEqual(expected)
+
+  {
+    "distinct": true,
+-   "left": [],
++   "left": [
++     "<tmp>/runs/appraise-31-tLW8Af",
++     "<tmp>/runs/appraise-31-J3kfmO",
++     "<tmp>/runs/appraise-31-f234T1",
++   ],
+    "names": [
+      "appraise-31",
+    ],
+    "parents": [
+      "<tmp>/runs",
+    ],
+  }
+
+- Expected  - 1
++ Received  + 5
+
+      at <anonymous> (<lanes>/issue-202-proof-variants/skills/carve-github-issue/lib/knife.test.ts:2334:31)
+(fail) a seat's scratch directory > is made fresh for every appraiser turn, and removed however the turn ends, an unusable answer included [47.61ms]
+
+skills/fix-github-issue/lib/callbacks.test.ts:
+(pass) a callback prompt's scratch directory > is made fresh for every turn, and removed however the turn ends [3.91ms]
+
+skills/fix-github-issue/lib/panel.test.ts:
+351 |     });
+352 |     expect(kinds).toEqual(['proceed', 'proceed', 'hold', 'hold']);
+353 |     expect(crashed.length).toBeGreaterThan(0);
+354 |     expect(thrown.length).toBeGreaterThan(0);
+355 |     const all = [...settled, ...crashed, ...thrown];
+356 |     expect(scratchUse(all)).toMatchObject({ distinct: true, parents: [runs], left: [] });
+                                  ^
+error: expect(received).toMatchObject(expected)
+
+  {
+    "distinct": true,
+-   "left": [],
++   "left": [
++     "<tmp>/runs/panel-7-frame-8xiiuJ",
++   ],
++   "names": [
++     "panel-7-frame",
++     "panel-7-judge",
++     "panel-7-seat1",
++     "panel-7-seat2",
++     "panel-7-seat3",
++   ],
+    "parents": [
+      "<tmp>/runs",
+    ],
+  }
+
+- Expected  - 1
++ Received  + 10
+
+      at <anonymous> (<lanes>/issue-202-proof-variants/skills/fix-github-issue/lib/panel.test.ts:356:29)
+(fail) a panel seat's scratch directory > is made fresh for every turn, and removed however the turn ends [98.71ms]
+
+ 1 pass
+ 91 filtered out
+ 3 fail
+ 23 expect() calls
+Ran 4 tests across 3 files. [262.00ms]
+
+exit code: 1
+

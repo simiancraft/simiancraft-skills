@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/appraise-github-issues/lib/appraise.ts",
+    "skills/carve-github-issue/lib/knife.ts",
+    "skills/fix-github-issue/lib/callbacks.ts",
+    "skills/fix-github-issue/lib/panel.ts",
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9",
+  "capture_method": "script written for this proof; run inside a second checkout as: python3 00202-2026-12-20-scratch-test-variants-ce25ea0.py <variant>; it differs from 00202-2026-12-20-scratch-test-variants-36a1928.py in the head constant and in one added variant, appraise-keeps-unusable",
+  "content_hash": "sha256:46564ad6b7c4f7b79438f095d431d34e64770e1b3cd1ccd09e6448e1bf18beca"
+}

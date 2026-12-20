@@ -1,0 +1,23 @@
+checkout: ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9 (clean: 0 changed files)
+
+$ bun test skills/fix-github-issue/lib/callbacks.test.ts skills/fix-github-issue/lib/panel.test.ts skills/carve-github-issue/lib/knife.test.ts -t "scratch directory"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+(pass) a seat's scratch directory > is made fresh for every carver and carve confirmer turn, and removed however the turn ends [93.88ms]
+(pass) a seat's scratch directory > is made fresh for every appraiser turn, and removed however the turn ends, an unusable answer included [56.88ms]
+
+skills/fix-github-issue/lib/callbacks.test.ts:
+(pass) a callback prompt's scratch directory > is made fresh for every turn, and removed however the turn ends [3.26ms]
+
+skills/fix-github-issue/lib/panel.test.ts:
+(pass) a panel seat's scratch directory > is made fresh for every turn, and removed however the turn ends [95.82ms]
+
+ 4 pass
+ 91 filtered out
+ 0 fail
+ 39 expect() calls
+Ran 4 tests across 3 files. [266.00ms]
+
+exit code: 0
+

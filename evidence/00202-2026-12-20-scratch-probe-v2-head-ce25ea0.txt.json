@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "filesystem"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/callbacks.ts",
+    "skills/appraise-github-issues/lib/appraise.ts",
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/labels.ts"
+  ],
+  "capture_commit": "ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9",
+  "capture_method": "bun 00202-2026-12-20-scratch-probe-v2.ts <checkout of ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9> ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9 (the probe stored beside this file, sha256 3ad9710966d30474a67f5946c3b9b5ba6bcd6eac111f89ef6b6494e8ddcf466b); bun 1.4.4, Linux; a stand-in gh was first on PATH to record any call, and none was made; the temporary directory shown as <scratch>, the process id as <pid>, and the millisecond time in a log file's name as <time>",
+  "content_hash": "sha256:e6e53f5f6e665825ed480d659f06c36450eefb1a3d7020554bb35838bbcc64e2"
+}

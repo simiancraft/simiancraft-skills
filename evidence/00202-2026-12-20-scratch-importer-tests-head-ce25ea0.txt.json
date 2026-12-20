@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/appraise-github-issues/lib/appraise.ts",
+    "skills/carve-github-issue/lib/knife.ts",
+    "skills/fix-github-issue/lib/callbacks.ts",
+    "skills/fix-github-issue/lib/panel.ts",
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/carve-github-issue/lib/knife.test.ts",
+    "skills/fix-github-issue/lib/callbacks.test.ts",
+    "skills/fix-github-issue/lib/panel.test.ts",
+    "test/agent-scratch.ts"
+  ],
+  "capture_commit": "ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9",
+  "capture_method": "bun test over 34 files (the command is on the transcript's second line): the 33 test files whose static import closure reaches appraise.ts, knife.ts, callbacks.ts, or panel.ts, plus cli.drivers.test.ts, which starts the driver scripts as subprocesses; at a clean checkout of ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9; bun 1.4.4, Linux; colour off; a stand-in gh was first on PATH to record any call, and none was made; local paths shown as <lanes> and <tmp>",
+  "content_hash": "sha256:553e672d2cd7687eb3538bb9419ac27c129ada4a3498fa479f1096f170f6230c"
+}

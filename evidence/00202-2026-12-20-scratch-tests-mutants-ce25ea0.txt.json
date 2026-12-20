@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/appraise-github-issues/lib/appraise.ts",
+    "skills/carve-github-issue/lib/knife.ts",
+    "skills/fix-github-issue/lib/callbacks.ts",
+    "skills/fix-github-issue/lib/panel.ts",
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/carve-github-issue/lib/knife.test.ts",
+    "skills/fix-github-issue/lib/callbacks.test.ts",
+    "skills/fix-github-issue/lib/panel.test.ts",
+    "test/agent-scratch.ts"
+  ],
+  "capture_commit": "ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9",
+  "capture_method": "bun test skills/fix-github-issue/lib/callbacks.test.ts skills/fix-github-issue/lib/panel.test.ts skills/carve-github-issue/lib/knife.test.ts -t \"scratch directory\"; eight runs, each at ce25ea01f75dd97d1ce2b60a580bf6421fbaaca9 with one change built by 00202-2026-12-20-scratch-test-variants-ce25ea0.py and shown at the top of its section; bun 1.4.4, Linux; colour off; a stand-in gh was first on PATH to record any call, and none was made; local paths shown as <lanes> and <tmp>",
+  "content_hash": "sha256:50c44c2efc829593963aceaa6bafa5f22717549207ff5d622de63aac653b28a0"
+}
