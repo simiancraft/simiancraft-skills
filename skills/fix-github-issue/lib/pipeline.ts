@@ -1624,6 +1624,9 @@ async function land(
   revisionFollows = true,
 ): Promise<Landing> {
   const { review: verdict, reviewedSha } = reviewed;
+  // The reads that led here are synchronous, so a signal that arrived during them has not been
+  // heard yet. Heard now, before the draft flip below and before any read of this landing's own.
+  await yieldToStop(`land PR #${pr}`);
 
   // Rejections are judged before freshness, because staleness invalidates an approval and not a
   // rejection. A proof is pinned to the commit it was captured at, so movement into that commit can
@@ -1672,6 +1675,9 @@ async function land(
   // caught-up one, and the checks below are waited on for that head, not the reviewed one.
   // The boundary is a fact about the change itself, so it is asked once, before anything waits.
   const effective = effectiveTouches(ctx, touches, verdict.touches, cwd);
+  // That read diffs the lane, synchronously: a signal that arrived during it is heard before the
+  // waiver note or the park below.
+  await yieldToStop(`settle the merge boundary on PR #${pr}`);
   const touched = effective?.join(', ') ?? 'unstated';
   if (
     !mergeAllowed(ctx, effective) &&
@@ -1821,6 +1827,9 @@ async function land(
     if (ctx.project.smokeCommand) {
       say(`running the smoke command: ${ctx.project.smokeCommand}`);
       move(ctx, issue, 'F4');
+      // The look upstream and the card move are synchronous; a signal that arrived during them is
+      // heard before the command starts.
+      await yieldToStop(`run the smoke command on PR #${pr}`);
       // Awaited, never spawnSync: a synchronous wait of minutes holds the event loop, so a signal
       // could not even begin the stop until the command ended. Registered with the agents, under
       // its own process group, so a stop takes it down with them.
