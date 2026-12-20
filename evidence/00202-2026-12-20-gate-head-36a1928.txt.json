@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "test",
+    "ci"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "36a192863bfd82e9e6c223601ad4f0344fcf9d8a",
+  "capture_method": "bun run gate (biome ci --error-on-warnings . && tsc --noEmit -p . && bun test), at a checkout of 36a192863bfd82e9e6c223601ad4f0344fcf9d8a with no tracked file changed; bun 1.4.4, Linux; colour codes stripped; one untracked JSON file was present, so Biome counts 273 files where a clean checkout has 272",
+  "content_hash": "sha256:d65cd6a9553152139d0c765c6d2aee34ab8b65f0361491fa232338595b062b70"
+}

@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/appraise-github-issues/lib/appraise.ts",
+    "skills/carve-github-issue/lib/knife.ts",
+    "skills/fix-github-issue/lib/callbacks.ts",
+    "skills/fix-github-issue/lib/panel.ts",
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "36a192863bfd82e9e6c223601ad4f0344fcf9d8a",
+  "capture_method": "script written for this proof; run inside a second checkout as: python3 00202-2026-12-20-scratch-test-variants-36a1928.py <variant>; it differs from 00202-2026-12-20-scratch-test-variants.py only in the two commit constants",
+  "content_hash": "sha256:2f0b72aefd658bdc0b7b893901a3501c096968253f06b179fcc988822377b3e2"
+}

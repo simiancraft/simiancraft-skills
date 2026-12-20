@@ -1,0 +1,139 @@
+variant : sources-at-base
+checkout: 36a192863bfd82e9e6c223601ad4f0344fcf9d8a, changed as follows
+  these files taken from the base f14bb282a3bbe710e98947d9b598b89f90fb6788 (git checkout f14bb282a3bbe710e98947d9b598b89f90fb6788 -- <file>):
+    skills/appraise-github-issues/lib/appraise.ts
+    skills/carve-github-issue/lib/knife.ts
+    skills/fix-github-issue/lib/callbacks.ts
+    skills/fix-github-issue/lib/panel.ts
+
+$ bun test skills/fix-github-issue/lib/callbacks.test.ts skills/fix-github-issue/lib/panel.test.ts skills/carve-github-issue/lib/knife.test.ts -t "scratch directory"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+2254 |       );
+2255 |       return carveIssue(ctxFor(io), issue10, k, io);
+2256 |     };
+2257 |     const settled = [...(await recordTurns(carve)), ...(await recordTurns(carve))];
+2258 |     expect(settled).toHaveLength(4);
+2259 |     expect(scratchUse(settled)).toEqual({
+                                       ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "distinct": true,
++   "distinct": false,
+    "left": [],
+    "names": [
+      "carve-10",
+      "confirm-carve-10",
+    ],
+    "parents": [
+      "<tmp>/runs",
+    ],
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<lanes>/issue-202-proof-variants/skills/carve-github-issue/lib/knife.test.ts:2259:33)
+(fail) a seat's scratch directory > is made fresh for every carver and carve confirmer turn, and removed however the turn ends [68.39ms]
+2321 |       () => expect(appraise(valid)).rejects.toThrow('engine unavailable'),
+2322 |       unavailable,
+2323 |     );
+2324 |     const removed = [...settled, ...crashed, ...thrown];
+2325 |     expect(removed).toHaveLength(4);
+2326 |     expect(scratchUse(removed)).toEqual({
+                                       ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "distinct": true,
+-   "left": [],
++   "distinct": false,
++   "left": [
++     "<tmp>/runs/appraise-31-2535535",
++     "<tmp>/runs/appraise-31-2535535",
++     "<tmp>/runs/appraise-31-2535535",
++     "<tmp>/runs/appraise-31-2535535",
++   ],
+    "names": [
+      "appraise-31",
+    ],
+    "parents": [
+      "<tmp>/runs",
+    ],
+  }
+
+- Expected  - 2
++ Received  + 7
+
+      at <anonymous> (<lanes>/issue-202-proof-variants/skills/carve-github-issue/lib/knife.test.ts:2326:33)
+(fail) a seat's scratch directory > is made fresh for every appraiser turn, removed however the turn ends, and kept only for an unusable answer [32.73ms]
+
+skills/fix-github-issue/lib/callbacks.test.ts:
+94 |       { exitCode: -1, verdict: null },
+95 |     ]);
+96 | 
+97 |     const all = [...settled, ...crashed, ...thrown];
+98 |     expect(all).toHaveLength(4);
+99 |     expect(scratchUse(all)).toEqual({
+                                 ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "distinct": true,
++   "distinct": false,
+    "left": [],
+    "names": [
+      "callback-after-merge-7",
+    ],
+    "parents": [
+      "<tmp>/runs",
+    ],
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<lanes>/issue-202-proof-variants/skills/fix-github-issue/lib/callbacks.test.ts:99:29)
+(fail) a callback prompt's scratch directory > is made fresh for every turn, and removed however the turn ends [4.95ms]
+
+skills/fix-github-issue/lib/panel.test.ts:
+340 | 
+341 |     // One framing turn, three reviews, and one judgment, each in a directory of its own.
+342 |     const settled = [...(await recordTurns(weigh)), ...(await recordTurns(weigh))];
+343 |     expect(kinds).toEqual(['proceed', 'proceed']);
+344 |     expect(settled).toHaveLength(10);
+345 |     expect(scratchUse(settled)).toEqual({ distinct: true, parents: [runs], names, left: [] });
+                                      ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "distinct": true,
++   "distinct": false,
+    "left": [],
+    "names": [
+      "panel-7-frame",
+      "panel-7-judge",
+      "panel-7-seat1",
+      "panel-7-seat2",
+      "panel-7-seat3",
+    ],
+    "parents": [
+      "<tmp>/runs",
+    ],
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<lanes>/issue-202-proof-variants/skills/fix-github-issue/lib/panel.test.ts:345:33)
+(fail) a panel seat's scratch directory > is made fresh for every turn, and removed however the turn ends [92.48ms]
+
+ 0 pass
+ 91 filtered out
+ 4 fail
+ 13 expect() calls
+Ran 4 tests across 3 files. [215.00ms]
+
+exit code: 1

@@ -1,0 +1,41 @@
+checkout: base f14bb282a3bbe710e98947d9b598b89f90fb6788
+caller  : runCallbackPrompt(ctx, seat, "after-merge", template, {}, 7, say), identical inputs every call
+
+CASE A: two calls one after the other, a directory planted at the pid-named path
+  planted directory                 : <scratch>/a/runs/callback-after-merge-7-<pid>
+  planted file after call 1         : GONE
+  call 1                            : returned {"exitCode":0,"verdict":{"outcome":"recorded","reason":"first"}}
+  call 2                            : returned {"exitCode":0,"verdict":{"outcome":"recorded","reason":"second"}}
+  call 1 ran in                     : callback-after-merge-7-<pid>
+  call 2 ran in                     : callback-after-merge-7-<pid>
+  the two calls shared a directory  : yes
+  a call ran in the planted one     : yes
+  planted file after both           : GONE
+  directories under runs after      : (none)
+
+CASE B: two calls overlapping in one process (the first answers after 0.2 s, the second after 0.6 s)
+  call 1                            : returned {"exitCode":0,"verdict":{"outcome":"recorded","reason":"first"}}
+  call 2                            : returned {"exitCode":2,"verdict":null}
+  call 1 ran in                     : callback-after-merge-7-<pid>
+  call 2 ran in                     : callback-after-merge-7-<pid>
+  the two calls shared a directory  : yes
+  directories under runs after      : (none)
+
+CASE C: turns that fail, a directory planted at the pid-named path
+  seat exits 3                      : returned {"exitCode":3,"verdict":null}
+  directories under runs after      : (none)
+  engine cannot be started (throw)  : returned {"exitCode":-1,"verdict":null}
+  directories under runs after      : (none)
+  a stop (RunStopping thrown)       : threw RunStopping: stopping
+  directories under runs after      : (none)
+  turns ran in                      : callback-after-merge-7-<pid> callback-after-merge-7-<pid> callback-after-merge-7-<pid>
+  a call ran in the planted one     : yes
+  planted file after all three      : GONE
+
+CASE D: appraiseIssue, the appraiser answering with something unusable ({}), twice for the same issue
+  call 1 verdict                    : failed
+  directories under runs after 1    : appraise-31-<pid>
+  call 2 verdict                    : failed
+  directories under runs after 2    : appraise-31-<pid>
+  logged                            : #31  appraiser's answer is unusable (names issue undefined, not #31); scratch kept at <scratch>/d/runs/appraise-31-<pid>
+  logged                            : #31  appraiser's answer is unusable (names issue undefined, not #31); scratch kept at <scratch>/d/runs/appraise-31-<pid>

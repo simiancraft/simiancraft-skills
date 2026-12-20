@@ -1,0 +1,25 @@
+checkout: 36a192863bfd82e9e6c223601ad4f0344fcf9d8a (clean: 0 changed tracked files)
+$ bun run gate
+$ biome ci --error-on-warnings . && tsc --noEmit -p . && bun test
+Checked 273 files in 46ms. No fixes applied.
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+late CI: result=nothing names the checks this landing must pass: the config lists no requiredChecks and main requires no status checks (a repository that runs no checks says so with checks: 'none'), elapsed=0
+
+skills/burn-down-github-issues/lib/world-sweep.test.ts:
+world sweep: 43400 cases, 255 disabled events, stale Merging entries: 
+reconcile: 1117 world pairs
+
+skills/fix-github-issue/lib/pool.test.ts:
+
+refill threw: tracker unreachable
+
+refill threw: tracker unreachable
+
+ 862 pass
+ 0 fail
+ 48184 expect() calls
+Ran 862 tests across 51 files. [30.86s]
+
+exit code: 0
