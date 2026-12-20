@@ -78,16 +78,34 @@ export type ProjectConfig = {
 };
 
 /** The seats an agent cap can be set for, and `default` for the rest. A worker's revision and reproof turns are the worker's. */
-export const AGENT_SEATS = ['default', 'worker', 'reviewer', 'confirmer', 'appraiser', 'carver', 'callback', 'walker', 'diagnose', 'panel'];
+export const AGENT_SEATS = [
+  'default',
+  'worker',
+  'reviewer',
+  'confirmer',
+  'appraiser',
+  'carver',
+  'callback',
+  'walker',
+  'diagnose',
+  'panel',
+];
 /** The longest cap a timer can hold: past this the runtime clamps the delay to a millisecond, and a generous cap would kill at once. */
 export const MAX_AGENT_TIMEOUT_MINUTES = Math.floor(2_147_483_647 / 60_000);
 
 /** What is wrong with an `agentTimeoutMinutes`, or null: a positive integer, or a map of them by seat. */
 export function agentCapFault(cap: unknown): string | null {
-  const positive = (value: unknown) => Number.isInteger(value) && (value as number) > 0 && (value as number) <= MAX_AGENT_TIMEOUT_MINUTES;
+  const positive = (value: unknown) =>
+    Number.isInteger(value) &&
+    (value as number) > 0 &&
+    (value as number) <= MAX_AGENT_TIMEOUT_MINUTES;
   if (cap === undefined || positive(cap)) return null;
   const mapped = typeof cap === 'object' && cap !== null && !Array.isArray(cap);
-  if (mapped && Object.entries(cap).every(([seat, minutes]) => AGENT_SEATS.includes(seat) && positive(minutes))) return null;
+  if (
+    mapped &&
+    Object.entries(cap).every(([seat, minutes]) => AGENT_SEATS.includes(seat) && positive(minutes))
+  )
+    return null;
   return `agentTimeoutMinutes must be a positive integer no greater than ${MAX_AGENT_TIMEOUT_MINUTES}, or a map of such integers keyed by ${AGENT_SEATS.join(', ')}`;
 }
 
@@ -143,7 +161,13 @@ export type PipelineKnobs = {
    * close; `carver` and `carveConfirmer` are the knife's, resolved after the merge as
    * `carver ?? worker` and `carveConfirmer ?? confirmer ?? reviewer`.
    */
-  seats: { worker: string; reviewer: string; confirmer?: string; carver?: string; carveConfirmer?: string };
+  seats: {
+    worker: string;
+    reviewer: string;
+    confirmer?: string;
+    carver?: string;
+    carveConfirmer?: string;
+  };
 };
 
 export const PIPELINE_DEFAULTS: PipelineKnobs = {
@@ -200,9 +224,14 @@ export const PIPELINE_DEFAULTS: PipelineKnobs = {
  * repository, so this answers with the main checkout wherever it is invoked from.
  */
 export function repoRootFrom(cwd: string): string {
-  const commonDir = Bun.spawnSync(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd });
+  const commonDir = Bun.spawnSync(
+    ['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+    { cwd },
+  );
   if (commonDir.exitCode !== 0) {
-    console.error('run this from inside the repository the loop should work on; the current directory is not a git repository');
+    console.error(
+      'run this from inside the repository the loop should work on; the current directory is not a git repository',
+    );
     process.exit(1);
   }
   return dirname(commonDir.stdout.toString().trim());
@@ -285,10 +314,14 @@ export async function loadProjectConfig<K extends Knobs>(options: {
     console.error([`no config at ${configFile}`, ...options.help].join('\n'));
     process.exit(1);
   }
-  const loaded = (await import(configFile)).default as (Partial<K> & { project?: ProjectConfig }) | undefined;
+  const loaded = (await import(configFile)).default as
+    | (Partial<K> & { project?: ProjectConfig })
+    | undefined;
   const missing = REQUIRED_PROJECT_FIELDS.filter((field) => loaded?.project?.[field] === undefined);
   if (!loaded?.project || missing.length > 0) {
-    console.error(`config ${configFile} is missing project field(s): ${missing.join(', ') || 'project'}`);
+    console.error(
+      `config ${configFile} is missing project field(s): ${missing.join(', ') || 'project'}`,
+    );
     process.exit(1);
   }
   const { project, ...overrides } = loaded as Partial<K> & { project: ProjectConfig };
@@ -306,7 +339,9 @@ export async function loadProjectConfig<K extends Knobs>(options: {
   }
   const knobAt = (key: string): unknown => {
     const [block, sub] = key.split('.');
-    return sub ? ((merged as Record<string, unknown>)[block] as Record<string, unknown> | undefined)?.[sub] : merged[key];
+    return sub
+      ? ((merged as Record<string, unknown>)[block] as Record<string, unknown> | undefined)?.[sub]
+      : merged[key];
   };
 
   // Presence is not validity. A shallow undefined check let null enums, empty strings, partial
@@ -327,15 +362,18 @@ export async function loadProjectConfig<K extends Knobs>(options: {
     }
   }
   for (const key of ['portBase', 'portSpan'] as const) {
-    if (!Number.isInteger(project[key]) || project[key] <= 0) faults.push(`project.${key} must be a positive integer`);
+    if (!Number.isInteger(project[key]) || project[key] <= 0)
+      faults.push(`project.${key} must be a positive integer`);
   }
   for (const key of options.positiveIntegers) {
     const value = knobAt(key);
-    if (!Number.isInteger(value) || (value as number) <= 0) faults.push(`${key} must be a positive integer`);
+    if (!Number.isInteger(value) || (value as number) <= 0)
+      faults.push(`${key} must be a positive integer`);
   }
   for (const key of options.nonNegativeIntegers ?? []) {
     const value = knobAt(key);
-    if (!Number.isInteger(value) || (value as number) < 0) faults.push(`${key} must be a non-negative integer`);
+    if (!Number.isInteger(value) || (value as number) < 0)
+      faults.push(`${key} must be a non-negative integer`);
   }
   const scale = (merged as Knobs).pointScale;
   if (scale !== undefined) {
@@ -349,20 +387,37 @@ export async function loadProjectConfig<K extends Knobs>(options: {
     faults.push(`autoMerge must be 'always', 'code-only', or 'never'`);
   }
   const requiredChecks = (merged as Knobs).requiredChecks;
-  if (requiredChecks !== undefined && !(Array.isArray(requiredChecks) && requiredChecks.every((name) => typeof name === 'string' && name.length > 0))) {
+  if (
+    requiredChecks !== undefined &&
+    !(
+      Array.isArray(requiredChecks) &&
+      requiredChecks.every((name) => typeof name === 'string' && name.length > 0)
+    )
+  ) {
     faults.push('requiredChecks must be an array of check names');
   }
   const capFault = agentCapFault((merged as Knobs).agentTimeoutMinutes);
   if (capFault) faults.push(capFault);
   const idleCheckSuiteApps = (merged as Knobs).idleCheckSuiteApps;
-  if (idleCheckSuiteApps !== undefined && !(Array.isArray(idleCheckSuiteApps) && idleCheckSuiteApps.every((slug) => typeof slug === 'string' && slug.length > 0))) {
+  if (
+    idleCheckSuiteApps !== undefined &&
+    !(
+      Array.isArray(idleCheckSuiteApps) &&
+      idleCheckSuiteApps.every((slug) => typeof slug === 'string' && slug.length > 0)
+    )
+  ) {
     faults.push('idleCheckSuiteApps must be an array of GitHub App slugs');
   }
   const checks = (merged as Knobs).checks;
   if (checks !== undefined && !['required', 'none'].includes(checks as string)) {
     faults.push(`checks must be 'required' or 'none'`);
   }
-  for (const key of ['conventionDocs', 'sharedServices', 'sourceExtensions', 'alwaysInvalidates'] as const) {
+  for (const key of [
+    'conventionDocs',
+    'sharedServices',
+    'sourceExtensions',
+    'alwaysInvalidates',
+  ] as const) {
     if (!Array.isArray(project[key])) faults.push(`project.${key} must be an array`);
   }
   if (project.releaseArtifacts !== undefined && !Array.isArray(project.releaseArtifacts)) {
@@ -375,20 +430,28 @@ export async function loadProjectConfig<K extends Knobs>(options: {
   }
   if (
     !Array.isArray(project.pathAliases) ||
-    project.pathAliases.some((alias) => typeof alias?.prefix !== 'string' || typeof alias?.dir !== 'string')
+    project.pathAliases.some(
+      (alias) => typeof alias?.prefix !== 'string' || typeof alias?.dir !== 'string',
+    )
   ) {
     faults.push('project.pathAliases must be an array of { prefix, dir }');
   }
   if (!Array.isArray(project.touchPaths?.migration) || !Array.isArray(project.touchPaths?.ci)) {
-    faults.push('project.touchPaths must carry migration and ci arrays; an absent one silently removes a merge boundary');
+    faults.push(
+      'project.touchPaths must carry migration and ci arrays; an absent one silently removes a merge boundary',
+    );
   }
   const worktreeRootAbs =
-    typeof project.worktreeRoot === 'string' ? resolve(options.repoRoot, project.worktreeRoot) : options.repoRoot;
+    typeof project.worktreeRoot === 'string'
+      ? resolve(options.repoRoot, project.worktreeRoot)
+      : options.repoRoot;
   if (worktreeRootAbs === options.repoRoot || worktreeRootAbs.startsWith(`${options.repoRoot}/`)) {
     faults.push('project.worktreeRoot must resolve outside the repository root');
   }
   if (faults.length > 0) {
-    console.error([`config ${configFile} is invalid:`, ...faults.map((fault) => `  - ${fault}`)].join('\n'));
+    console.error(
+      [`config ${configFile} is invalid:`, ...faults.map((fault) => `  - ${fault}`)].join('\n'),
+    );
     process.exit(1);
   }
   return merged;

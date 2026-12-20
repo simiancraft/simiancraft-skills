@@ -26,7 +26,14 @@
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  createBoardWriter,
+  placeByFacts,
+  readBoardPointer,
+  waitForBoard,
+} from '../burn-down-github-issues/lib/board-writer.ts';
 import { enrichBlockers } from './lib/blockers.ts';
+import { guardCli } from './lib/cli.ts';
 import {
   invokeRootFrom,
   loadProjectConfig,
@@ -36,13 +43,18 @@ import {
 } from './lib/config.ts';
 import { createContext } from './lib/context.ts';
 import type { Seat } from './lib/engines.ts';
-import { parseRoster, resolveSeats } from './lib/roster.ts';
-import { waitForBoard, createBoardWriter, placeByFacts, readBoardPointer } from '../burn-down-github-issues/lib/board-writer.ts';
-import { clearCount, ensureLabels, isDlqLabel, liftDlq, recordRedrive, redriveCount } from './lib/labels.ts';
+import {
+  clearCount,
+  ensureLabels,
+  isDlqLabel,
+  liftDlq,
+  recordRedrive,
+  redriveCount,
+} from './lib/labels.ts';
 import { landBlocker } from './lib/land.ts';
 import { noteText } from './lib/note.ts';
 import { fixIssue, type Issue, redriveIssue } from './lib/pipeline.ts';
-import { guardCli } from './lib/cli.ts';
+import { parseRoster, resolveSeats } from './lib/roster.ts';
 import { log, mutate, sh, step } from './lib/shell.ts';
 import { installStopHandler } from './lib/stop.ts';
 
@@ -79,7 +91,10 @@ export const USAGE = `fix-github-issue: fix one known issue end to end, headless
 Ctrl+C stops the run: its agent is killed, nothing is settled from it, and its claim is released.`;
 
 /** Every flag this command reads, for the guard: an argument it does not know must never fall through to a real run. */
-export const CLI = { flags: ['dry-run', 'redrive', 'land'], options: ['issue', 'max-points', 'worker', 'reviewer', 'confirmer', 'resume-pr'] } as const;
+export const CLI = {
+  flags: ['dry-run', 'redrive', 'land'],
+  options: ['issue', 'max-points', 'worker', 'reviewer', 'confirmer', 'resume-pr'],
+} as const;
 guardCli(args, CLI, USAGE);
 
 const DRY_RUN = flag('dry-run');
@@ -108,8 +123,8 @@ const INVOKE_ROOT = invokeRootFrom(process.cwd(), REPO_ROOT);
  * Its own config when the repository has one, the burndown's otherwise, reading only the fields it
  * needs. An adopter of the burndown gets this command without writing a second file.
  */
-const CONFIG_FILE = ['fix-github-issue.config.ts', 'burn-down-github-issues.config.ts'].find((name) =>
-  existsSync(join(INVOKE_ROOT, name)),
+const CONFIG_FILE = ['fix-github-issue.config.ts', 'burn-down-github-issues.config.ts'].find(
+  (name) => existsSync(join(INVOKE_ROOT, name)),
 );
 
 type FixKnobs = PipelineKnobs & { maxPoints: number };
@@ -122,7 +137,13 @@ const CONFIG = await loadProjectConfig<FixKnobs>({
   repoRoot: REPO_ROOT,
   fileName: CONFIG_FILE ?? 'fix-github-issue.config.ts',
   defaults: FIX_DEFAULTS,
-  positiveIntegers: ['maxReviewRounds', 'maxPoints', 'checksTimeoutMinutes', 'smokeTimeoutMinutes', 'maxWorkerAttempts'],
+  positiveIntegers: [
+    'maxReviewRounds',
+    'maxPoints',
+    'checksTimeoutMinutes',
+    'smokeTimeoutMinutes',
+    'maxWorkerAttempts',
+  ],
   help: [
     'This pipeline is shared across repositories; everything true of a repository lives in that file.',
     'Copy the template from references/adopting.md in the burn-down-github-issues skill and fill it in.',
@@ -135,8 +156,18 @@ const SEATING = (() => {
     const { seats, picks } = resolveSeats(
       [
         { role: 'worker', spec: opt('worker') ?? CONFIG.seats.worker, source: '--worker' },
-        { role: 'reviewer', spec: opt('reviewer') ?? CONFIG.seats.reviewer, source: '--reviewer', checks: ['worker'] },
-        { role: 'confirmer', spec: opt('confirmer') ?? CONFIG.seats.confirmer ?? CONFIG.seats.reviewer, source: '--confirmer', checks: ['worker'] },
+        {
+          role: 'reviewer',
+          spec: opt('reviewer') ?? CONFIG.seats.reviewer,
+          source: '--reviewer',
+          checks: ['worker'],
+        },
+        {
+          role: 'confirmer',
+          spec: opt('confirmer') ?? CONFIG.seats.confirmer ?? CONFIG.seats.reviewer,
+          source: '--confirmer',
+          checks: ['worker'],
+        },
       ],
       parseRoster(CONFIG.roster, 'roster'),
     );
@@ -186,24 +217,65 @@ step(`${ctx.project.name} fix-github-issue`);
 log(`base ${ctx.project.baseBranch} | merge: ${ctx.knobs.autoMerge} | config ${CONFIG_FILE}`);
 log(`seats: ${SEATING.picks.join(' | ')}`);
 if (DRY_RUN) log('DRY RUN: no GitHub mutation and no agent will run');
-log(BOARD ? `board #${BOARD.board.number} ${BOARD.board.url}` : 'no board pointer; cards will not move');
+log(
+  BOARD
+    ? `board #${BOARD.board.number} ${BOARD.board.url}`
+    : 'no board pointer; cards will not move',
+);
 
 const issue: Issue & { state: 'OPEN' | 'CLOSED' } = JSON.parse(
-  sh(ctx, ['gh', 'issue', 'view', String(ISSUE_NUMBER), '--json', 'number,title,createdAt,labels,parent,subIssuesSummary,blockedBy,state']),
+  sh(ctx, [
+    'gh',
+    'issue',
+    'view',
+    String(ISSUE_NUMBER),
+    '--json',
+    'number,title,createdAt,labels,parent,subIssuesSummary,blockedBy,state',
+  ]),
 );
 
 enrichBlockers(ctx, [issue]);
 
 /** The pull requests that reference this issue, newest first; the head branch is what a redrive checks out. */
-const PULLS: Array<{ number: number; isDraft: boolean; merged: boolean; headRefName: string; state: string }> = (() => {
-  const raw = sh(ctx, ['gh', 'pr', 'list', '--state', 'all', '--limit', '200', '--json', 'number,isDraft,mergedAt,headRefName,body,title,state']);
-  const all = JSON.parse(raw) as Array<{ number: number; isDraft: boolean; mergedAt: string | null; headRefName: string; body: string; title: string; state: string }>;
+const PULLS: Array<{
+  number: number;
+  isDraft: boolean;
+  merged: boolean;
+  headRefName: string;
+  state: string;
+}> = (() => {
+  const raw = sh(ctx, [
+    'gh',
+    'pr',
+    'list',
+    '--state',
+    'all',
+    '--limit',
+    '200',
+    '--json',
+    'number,isDraft,mergedAt,headRefName,body,title,state',
+  ]);
+  const all = JSON.parse(raw) as Array<{
+    number: number;
+    isDraft: boolean;
+    mergedAt: string | null;
+    headRefName: string;
+    body: string;
+    title: string;
+    state: string;
+  }>;
   // A pull request is this issue's when the loop's branch convention names it or its body
   // references it with a keyword; a passing mention in another change's body is not a claim.
   const refers = new RegExp(`\\b(fixes|closes|resolves|refs?)\\s+#${ISSUE_NUMBER}(?![0-9])`, 'i');
   return all
     .filter((pr) => pr.headRefName.endsWith(`-${ISSUE_NUMBER}`) || refers.test(pr.body ?? ''))
-    .map((pr) => ({ number: pr.number, isDraft: pr.isDraft, merged: pr.mergedAt !== null, headRefName: pr.headRefName, state: pr.state }));
+    .map((pr) => ({
+      number: pr.number,
+      isDraft: pr.isDraft,
+      merged: pr.mergedAt !== null,
+      headRefName: pr.headRefName,
+      state: pr.state,
+    }));
 })();
 
 // An open pull request to continue: named, or the newest open one that references the issue.
@@ -216,7 +288,7 @@ const RESUME_PR = (() => {
       process.exit(1);
     }
     const found = PULLS.find((pr) => pr.number === n);
-    if (!found || found.state !== 'OPEN') {
+    if (found?.state !== 'OPEN') {
       console.error(`--resume-pr ${n}: not an open pull request that references #${ISSUE_NUMBER}`);
       process.exit(1);
     }
@@ -230,21 +302,60 @@ const RESUME_PR = (() => {
 // boundary wrote. Then only the park comes off, on the issue and that pull request.
 if (LAND) {
   if (!RESUME_PR) {
-    console.error(`--land needs an open pull request that references #${ISSUE_NUMBER}; there is none`);
+    console.error(
+      `--land needs an open pull request that references #${ISSUE_NUMBER}; there is none`,
+    );
     process.exit(1);
   }
-  const comments = JSON.parse(sh(ctx, ['gh', 'issue', 'view', String(ISSUE_NUMBER), '--json', 'comments', '--jq', '[.comments[] | { body, createdAt }]'])) as Array<{ body: string; createdAt: string }>;
-  const parkedAt = sh(ctx, ['gh', 'api', `repos/${ctx.project.repo}/issues/${ISSUE_NUMBER}/events`, '--paginate', '--jq', '.[] | select(.event == "labeled" and .label.name == "loop/parked") | .created_at'])
-    .split('\n')
-    .filter(Boolean)
-    .at(-1) ?? null;
-  const blocker = landBlocker(issue.labels.map((l) => l.name), comments, parkedAt);
+  const comments = JSON.parse(
+    sh(ctx, [
+      'gh',
+      'issue',
+      'view',
+      String(ISSUE_NUMBER),
+      '--json',
+      'comments',
+      '--jq',
+      '[.comments[] | { body, createdAt }]',
+    ]),
+  ) as Array<{ body: string; createdAt: string }>;
+  const parkedAt =
+    sh(ctx, [
+      'gh',
+      'api',
+      `repos/${ctx.project.repo}/issues/${ISSUE_NUMBER}/events`,
+      '--paginate',
+      '--jq',
+      '.[] | select(.event == "labeled" and .label.name == "loop/parked") | .created_at',
+    ])
+      .split('\n')
+      .filter(Boolean)
+      .at(-1) ?? null;
+  const blocker = landBlocker(
+    issue.labels.map((l) => l.name),
+    comments,
+    parkedAt,
+  );
   if (blocker) {
     console.error(`--land refuses #${ISSUE_NUMBER}: ${blocker}`);
     process.exit(1);
   }
-  mutate(ctx, `lift loop/parked on #${ISSUE_NUMBER} (land)`, ['gh', 'issue', 'edit', String(ISSUE_NUMBER), '--remove-label', 'loop/parked']);
-  mutate(ctx, `lift loop/parked on PR #${RESUME_PR.number} (land)`, ['gh', 'pr', 'edit', String(RESUME_PR.number), '--remove-label', 'loop/parked']);
+  mutate(ctx, `lift loop/parked on #${ISSUE_NUMBER} (land)`, [
+    'gh',
+    'issue',
+    'edit',
+    String(ISSUE_NUMBER),
+    '--remove-label',
+    'loop/parked',
+  ]);
+  mutate(ctx, `lift loop/parked on PR #${RESUME_PR.number} (land)`, [
+    'gh',
+    'pr',
+    'edit',
+    String(RESUME_PR.number),
+    '--remove-label',
+    'loop/parked',
+  ]);
   issue.labels = issue.labels.filter((l) => l.name !== 'loop/parked');
 }
 
@@ -276,7 +387,8 @@ const placed = placeByFacts({
   ceiling: MAX_POINTS,
 });
 log(`facts place #${ISSUE_NUMBER} in ${placed.lane} (${placed.why})`);
-if (BOARD && !DRY_RUN) BOARD.onLane({ issue: issue.number, title: issue.title, lane: placed.lane, note: placed.why });
+if (BOARD && !DRY_RUN)
+  BOARD.onLane({ issue: issue.number, title: issue.title, lane: placed.lane, note: placed.why });
 
 // A redrive is a person's act: lifting the hold is what makes the live gate let the issue through,
 // and the count labels come off with it so the fresh budget is real. The redrive itself is
@@ -284,34 +396,78 @@ if (BOARD && !DRY_RUN) BOARD.onLane({ issue: issue.number, title: issue.title, l
 if (REDRIVE) {
   const lifted = liftDlq(ctx, ISSUE_NUMBER, issue.labels);
   if (issue.labels.some((l) => l.name === 'loop/parked')) {
-    mutate(ctx, `lift loop/parked on #${ISSUE_NUMBER} (redrive)`, ['gh', 'issue', 'edit', String(ISSUE_NUMBER), '--remove-label', 'loop/parked']);
+    mutate(ctx, `lift loop/parked on #${ISSUE_NUMBER} (redrive)`, [
+      'gh',
+      'issue',
+      'edit',
+      String(ISSUE_NUMBER),
+      '--remove-label',
+      'loop/parked',
+    ]);
     lifted.push('loop/parked');
   }
   if (lifted.length > 0) recordRedrive(ctx, ISSUE_NUMBER, redriveCount(issue.labels));
   clearCount(ctx, 'reviews', ISSUE_NUMBER);
   clearCount(ctx, 'attempts', ISSUE_NUMBER);
-  issue.labels = issue.labels.filter((l) => !isDlqLabel(l.name) && l.name !== 'loop/parked' && !/^loop\/(reviews|attempts):/.test(l.name));
+  issue.labels = issue.labels.filter(
+    (l) =>
+      !isDlqLabel(l.name) && l.name !== 'loop/parked' && !/^loop\/(reviews|attempts):/.test(l.name),
+  );
 }
 
 // The pull request carries the same hold its issue did; a redrive lifts both, or a merged pull
 // request keeps saying parked.
 if (REDRIVE && RESUME_PR && !DRY_RUN) {
-  const held = sh(ctx, ['gh', 'pr', 'view', String(RESUME_PR.number), '--json', 'labels', '--jq', '.labels[].name'])
+  const held = sh(ctx, [
+    'gh',
+    'pr',
+    'view',
+    String(RESUME_PR.number),
+    '--json',
+    'labels',
+    '--jq',
+    '.labels[].name',
+  ])
     .split('\n')
     .filter((name) => name === 'loop/parked' || isDlqLabel(name));
-  for (const name of held) mutate(ctx, `lift ${name} on PR #${RESUME_PR.number} (redrive)`, ['gh', 'pr', 'edit', String(RESUME_PR.number), '--remove-label', name]);
+  for (const name of held)
+    mutate(ctx, `lift ${name} on PR #${RESUME_PR.number} (redrive)`, [
+      'gh',
+      'pr',
+      'edit',
+      String(RESUME_PR.number),
+      '--remove-label',
+      name,
+    ]);
 }
 
 /** The objection that stopped the work last time: the newest dead-letter or park comment on the thread. */
 const OBJECTION = (() => {
-  const raw = sh(ctx, ['gh', 'issue', 'view', String(ISSUE_NUMBER), '--json', 'comments', '--jq', '[.comments[] | select(.body | test("dead-letter queue|parked|Parked"))] | last | .body // ""']);
-  return noteText(raw) || 'The pull request was stopped before it could land; finish it and re-prove it.';
+  const raw = sh(ctx, [
+    'gh',
+    'issue',
+    'view',
+    String(ISSUE_NUMBER),
+    '--json',
+    'comments',
+    '--jq',
+    '[.comments[] | select(.body | test("dead-letter queue|parked|Parked"))] | last | .body // ""',
+  ]);
+  return (
+    noteText(raw) || 'The pull request was stopped before it could land; finish it and re-prove it.'
+  );
 })();
 
 // A landing has no objection to answer: the work was approved and only the boundary stopped it,
 // so the pull request goes to Proving and review, not back to a coder.
 const result = RESUME_PR
-  ? await redriveIssue(ctx, issue, { number: RESUME_PR.number, branch: RESUME_PR.headRefName }, LAND ? null : OBJECTION, { maxPoints: MAX_POINTS, landing: LAND })
+  ? await redriveIssue(
+      ctx,
+      issue,
+      { number: RESUME_PR.number, branch: RESUME_PR.headRefName },
+      LAND ? null : OBJECTION,
+      { maxPoints: MAX_POINTS, landing: LAND },
+    )
   : await fixIssue(ctx, issue, { maxPoints: MAX_POINTS });
 step(`${result.outcome}`);
 log(result.reason);

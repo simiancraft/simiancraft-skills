@@ -8,7 +8,8 @@ import { closeSync, mkdirSync, openSync, writeSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { Context } from './context.ts';
 
-export const log = (msg: string) => console.log(`${new Date().toISOString().slice(11, 19)}  ${msg}`);
+export const log = (msg: string) =>
+  console.log(`${new Date().toISOString().slice(11, 19)}  ${msg}`);
 export const step = (msg: string) => console.log(`\n\x1b[1m${msg}\x1b[0m`);
 
 /**
@@ -25,7 +26,9 @@ export function teeConsole(file: string): void {
     console.error(`not teeing console to ${file}: ${(error as Error).message}`);
     return;
   }
-  const plain = (args: unknown[]) => `${args.map(String).join(' ')}\n`.replace(/\x1b\[[0-9;]*m/g, '');
+  const plain = (args: unknown[]) =>
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: matches the ANSI colour escapes this file prints.
+    `${args.map(String).join(' ')}\n`.replace(/\x1b\[[0-9;]*m/g, '');
   // A full disk or a vanished file must not turn logging into a driver crash after a GitHub
   // write: the first failure disables the tee and the console keeps working.
   let broken = false;
@@ -87,7 +90,9 @@ export function shUntrimmed(ctx: Context, cmd: string[], cwd = ctx.repoRoot, att
     if (proc.exitCode === 0) return proc.stdout.toString();
 
     lastError = proc.stderr.toString().trim();
-    const contended = CONTENTION.some((needle) => lastError.toLowerCase().includes(needle.toLowerCase()));
+    const contended = CONTENTION.some((needle) =>
+      lastError.toLowerCase().includes(needle.toLowerCase()),
+    );
     if (!contended || attempt === attempts) break;
 
     // Backoff rather than a tight retry: git holds a lock for the length of another lane's write,
@@ -127,7 +132,10 @@ export const isStopping = (): boolean => stopping;
  * A wait a stop can end. Slept a second at a time, so a lane that is only waiting unwinds, and
  * releases its claim, well inside the time the signal handler gives it.
  */
-export async function stoppableSleep(ms: number, sleep: (ms: number) => Promise<void> = (span) => Bun.sleep(span)): Promise<void> {
+export async function stoppableSleep(
+  ms: number,
+  sleep: (ms: number) => Promise<void> = (span) => Bun.sleep(span),
+): Promise<void> {
   for (let slept = 0; slept < ms; slept += 1000) {
     if (stopping) throw new RunStopping('the run is stopping; no longer waiting');
     await sleep(Math.min(1000, ms - slept));
@@ -157,7 +165,8 @@ const finishing = new AsyncLocalStorage<true>();
  * than left for a person to find a merged pull request against an open issue. Only the calls made
  * inside `record` pass the stop; every other lane is refused as before.
  */
-export const finishDespiteStop = <T>(record: () => Promise<T>): Promise<T> => finishing.run(true, record);
+export const finishDespiteStop = <T>(record: () => Promise<T>): Promise<T> =>
+  finishing.run(true, record);
 export const isFinishing = (): boolean => finishing.getStore() === true;
 
 /** For tests only: a stop ends with the process, never before. */
@@ -170,8 +179,14 @@ export function resetStop(): void {
  * and so a stopping run cannot settle the agents it killed as failures: only a write that releases
  * what the run holds (`whileStopping`) passes once the stop has begun.
  */
-export function mutate(ctx: Context, description: string, cmd: string[], options: { whileStopping?: boolean } = {}): void {
-  if (stopping && !options.whileStopping && !isFinishing()) throw new RunStopping(`the run is stopping; not written: ${description}`);
+export function mutate(
+  ctx: Context,
+  description: string,
+  cmd: string[],
+  options: { whileStopping?: boolean } = {},
+): void {
+  if (stopping && !options.whileStopping && !isFinishing())
+    throw new RunStopping(`the run is stopping; not written: ${description}`);
   if (ctx.dryRun) {
     ctx.dryRunLog.push(description);
     ctx.log(`  DRY RUN  ${description}`);

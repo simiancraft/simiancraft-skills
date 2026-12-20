@@ -57,7 +57,8 @@ export async function refillingPool<T>(
       try {
         await work(item);
       } catch (error) {
-        if (!(error instanceof RunStopping)) console.error(`\n${label(item)} threw: ${(error as Error).message}`);
+        if (!(error instanceof RunStopping))
+          console.error(`\n${label(item)} threw: ${(error as Error).message}`);
       }
       return token;
     })();
@@ -68,7 +69,8 @@ export async function refillingPool<T>(
     try {
       return await refill();
     } catch (error) {
-      if (!(error instanceof RunStopping)) console.error(`\nrefill threw: ${(error as Error).message}`);
+      if (!(error instanceof RunStopping))
+        console.error(`\nrefill threw: ${(error as Error).message}`);
       return [];
     }
   };

@@ -31,7 +31,11 @@ export type Stamp = {
 /** The thread by part: the title, the body, and each person's comment as `author:digest`, in order. */
 export type ThreadParts = { title: string; body: string; comments: string[] };
 
-type Thread = { title: string; body?: string | null; comments: Array<{ author: string; body: string }> };
+type Thread = {
+  title: string;
+  body?: string | null;
+  comments: Array<{ author: string; body: string }>;
+};
 
 /**
  * The digest of what people wrote on the issue; the loop's own comments do not move it. A loop
@@ -78,42 +82,79 @@ export function threadChanges(then: ThreadParts, now: ThreadParts): string[] {
     if (at >= 0) remaining.splice(at, 1);
     else added.push(c.slice(0, c.lastIndexOf(':')));
   }
-  if (added.length) changes.push(`${added.length} comment${added.length === 1 ? '' : 's'} added or edited (by ${[...new Set(added)].join(', ')})`);
-  if (remaining.length > added.length) changes.push(`${remaining.length - added.length} comment${remaining.length - added.length === 1 ? '' : 's'} removed`);
+  if (added.length)
+    changes.push(
+      `${added.length} comment${added.length === 1 ? '' : 's'} added or edited (by ${[...new Set(added)].join(', ')})`,
+    );
+  if (remaining.length > added.length)
+    changes.push(
+      `${remaining.length - added.length} comment${remaining.length - added.length === 1 ? '' : 's'} removed`,
+    );
   return changes;
 }
 
 export function renderStamp(stamp: Stamp): string {
   const base = stamp.base ? `\`${stamp.base.slice(0, 12)}\`` : 'an unreadable base';
-  const touches = stamp.touches === null ? 'paths not known' : stamp.touches.length ? stamp.touches.map((t) => `\`${t}\``).join(', ') : 'no repository paths';
+  const touches =
+    stamp.touches === null
+      ? 'paths not known'
+      : stamp.touches.length
+        ? stamp.touches.map((t) => `\`${t}\``).join(', ')
+        : 'no repository paths';
   return [
     `${STAMP_MARKER} base=${stamp.base ?? 'none'} thread=${stamp.thread} points=${stamp.points} at=${stamp.at} -->`,
     '```json',
-    JSON.stringify(stamp.parts ? { touches: stamp.touches, parts: stamp.parts } : { touches: stamp.touches }),
+    JSON.stringify(
+      stamp.parts ? { touches: stamp.touches, parts: stamp.parts } : { touches: stamp.touches },
+    ),
     '```',
     `Appraised at ${stamp.points} points against ${base}; touches ${touches}.`,
   ].join('\n');
 }
 
 /** The newest stamp the loop wrote on the thread, or null when it wrote none. */
-export function latestStamp(comments: Array<{ author: string; body: string }>, botLogin: string): Stamp | null {
+export function latestStamp(
+  comments: Array<{ author: string; body: string }>,
+  botLogin: string,
+): Stamp | null {
   for (let i = comments.length - 1; i >= 0; i--) {
     const c = comments[i] as { author: string; body: string };
     if (c.author !== botLogin || !c.body.startsWith(STAMP_MARKER)) continue;
-    const head = /^<!-- appraise-stamp base=(\S+) thread=(\S+) points=(\d+) at=(\S+) -->/.exec(c.body);
+    const head = /^<!-- appraise-stamp base=(\S+) thread=(\S+) points=(\d+) at=(\S+) -->/.exec(
+      c.body,
+    );
     if (!head) continue;
     let touches: string[] | null = null;
     let parts: ThreadParts | undefined;
     const json = /```json\n([\s\S]*?)\n```/.exec(c.body);
     try {
-      const parsed = json ? (JSON.parse(json[1] as string) as { touches?: unknown; parts?: unknown }) : {};
-      if (Array.isArray(parsed.touches)) touches = parsed.touches.filter((t): t is string => typeof t === 'string');
+      const parsed = json
+        ? (JSON.parse(json[1] as string) as { touches?: unknown; parts?: unknown })
+        : {};
+      if (Array.isArray(parsed.touches))
+        touches = parsed.touches.filter((t): t is string => typeof t === 'string');
       const p = parsed.parts as Partial<ThreadParts> | undefined;
-      if (p && typeof p.title === 'string' && typeof p.body === 'string' && Array.isArray(p.comments)) parts = { title: p.title, body: p.body, comments: p.comments.filter((x): x is string => typeof x === 'string') };
+      if (
+        p &&
+        typeof p.title === 'string' &&
+        typeof p.body === 'string' &&
+        Array.isArray(p.comments)
+      )
+        parts = {
+          title: p.title,
+          body: p.body,
+          comments: p.comments.filter((x): x is string => typeof x === 'string'),
+        };
     } catch {
       touches = null;
     }
-    const stamp: Stamp = { base: head[1] === 'none' ? null : (head[1] as string), thread: head[2] as string, points: Number(head[3]), at: head[4] as string, touches };
+    const stamp: Stamp = {
+      base: head[1] === 'none' ? null : (head[1] as string),
+      thread: head[2] as string,
+      points: Number(head[3]),
+      at: head[4] as string,
+      touches,
+    };
     if (parts) stamp.parts = parts;
     return stamp;
   }

@@ -7,7 +7,15 @@
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import { ceilingFor, HOLD_LABELS } from '../../fix-github-issue/lib/labels.ts';
 import { api, isStopping, mutate, RunStopping } from '../../fix-github-issue/lib/shell.ts';
-import { type Claim, ghIo, liveClaim, pointsOf, readTree, type TrackerIo, type Tree } from './tree.ts';
+import {
+  type Claim,
+  ghIo,
+  liveClaim,
+  pointsOf,
+  readTree,
+  type TrackerIo,
+  type Tree,
+} from './tree.ts';
 
 export const CLAIM_TTL_MS = 30 * 60 * 1000;
 export const CLAIM_RENEW_MS = 5 * 60 * 1000;
@@ -17,10 +25,18 @@ export const CLAIM_READBACK = { tries: 3, waitMs: 2_000 };
 /** The tracker this context reads: the fake a test supplied, or GitHub. */
 export function trackerIo(ctx: Context): TrackerIo {
   const io = ctx.io as Partial<TrackerIo> | undefined;
-  return io && typeof io.view === 'function' && typeof io.search === 'function' ? (io as TrackerIo) : ghIo(ctx);
+  return io && typeof io.view === 'function' && typeof io.search === 'function'
+    ? (io as TrackerIo)
+    : ghIo(ctx);
 }
 
-export function claimMarker(kind: Claim['kind'], runId: string, at: string, expires: string, token: string): string {
+export function claimMarker(
+  kind: Claim['kind'],
+  runId: string,
+  at: string,
+  expires: string,
+  token: string,
+): string {
   return `<!-- carve-claim kind=${kind} run=${runId} at=${at} expires=${expires} token=${token} -->`;
 }
 
@@ -28,7 +44,16 @@ export function claimMarker(kind: Claim['kind'], runId: string, at: string, expi
  * `renew` throws when the lease could not be extended; `expires` is the last expiry the tracker
  * is known to hold, which is the moment another run may take the issue.
  */
-export type ClaimHandle = { kind: Claim['kind']; commentId: number | null; label: string; issue: number; key: string; expires: () => number; renew: () => void; release: (options?: { keepLabel?: boolean }) => void };
+export type ClaimHandle = {
+  kind: Claim['kind'];
+  commentId: number | null;
+  label: string;
+  issue: number;
+  key: string;
+  expires: () => number;
+  renew: () => void;
+  release: (options?: { keepLabel?: boolean }) => void;
+};
 
 /** Issues whose lease this process could not keep, by repository and issue. The live gate refuses them. */
 const lostLeases = new Set<string>();
@@ -40,13 +65,17 @@ const heldClaims = new Set<string>();
  * and release its claim, so none outlives the process that took it. Bounded; the claims still
  * held when the time is up are returned by name, since the exit abandons them.
  */
-export async function awaitReleases(graceMs = 30_000, sleep: (ms: number) => Promise<void> = (ms) => Bun.sleep(ms)): Promise<string[]> {
+export async function awaitReleases(
+  graceMs = 30_000,
+  sleep: (ms: number) => Promise<void> = (ms) => Bun.sleep(ms),
+): Promise<string[]> {
   const deadline = Date.now() + graceMs;
   while (heldClaims.size > 0 && Date.now() < deadline) await sleep(100);
   return [...heldClaims];
 }
 const leaseKey = (ctx: Context, issue: number) => `${ctx.project?.repo ?? ''}#${issue}`;
-export const leaseLost = (ctx: Context, issue: number): boolean => lostLeases.has(leaseKey(ctx, issue));
+export const leaseLost = (ctx: Context, issue: number): boolean =>
+  lostLeases.has(leaseKey(ctx, issue));
 /** Thrown where a run would have written to, or settled, an issue whose lease it has lost. */
 export class LeaseLostError extends Error {}
 
@@ -57,9 +86,24 @@ export class LeaseLostError extends Error {}
  *
  * A dry run takes no claim and returns a handle whose writes are no-ops.
  */
-export async function claim(ctx: Context, io: TrackerIo, issue: number, kind: Claim['kind']): Promise<ClaimHandle | 'busy'> {
+export async function claim(
+  ctx: Context,
+  io: TrackerIo,
+  issue: number,
+  kind: Claim['kind'],
+): Promise<ClaimHandle | 'busy'> {
   const label = kind === 'carving' ? 'loop/carving' : 'loop/working';
-  if (ctx.dryRun) return { kind, commentId: null, label, issue, key: leaseKey(ctx, issue), expires: () => Number.POSITIVE_INFINITY, renew: () => {}, release: () => {} };
+  if (ctx.dryRun)
+    return {
+      kind,
+      commentId: null,
+      label,
+      issue,
+      key: leaseKey(ctx, issue),
+      expires: () => Number.POSITIVE_INFINITY,
+      renew: () => {},
+      release: () => {},
+    };
 
   const before = readTree(ctx, issue, io);
   const standing = liveClaim(before, new Date().toISOString(), ctx.runId);
@@ -75,10 +119,27 @@ export async function claim(ctx: Context, io: TrackerIo, issue: number, kind: Cl
   // between must still wait for it, or report it.
   heldClaims.add(leaseKey(ctx, issue));
   let after: Tree;
-  const own = () => after.claims.find((c) => c.runId === ctx.runId && c.kind === kind && !c.released && c.token === token) ?? null;
+  const own = () =>
+    after.claims.find(
+      (c) => c.runId === ctx.runId && c.kind === kind && !c.released && c.token === token,
+    ) ?? null;
   try {
-    mutate(ctx, `claim #${issue} (${kind})`, ['gh', 'issue', 'comment', String(issue), '--body', claimMarker(kind, ctx.runId, at.toISOString(), expires.toISOString(), token)]);
-    mutate(ctx, `label #${issue} ${label}`, ['gh', 'issue', 'edit', String(issue), '--add-label', label]);
+    mutate(ctx, `claim #${issue} (${kind})`, [
+      'gh',
+      'issue',
+      'comment',
+      String(issue),
+      '--body',
+      claimMarker(kind, ctx.runId, at.toISOString(), expires.toISOString(), token),
+    ]);
+    mutate(ctx, `label #${issue} ${label}`, [
+      'gh',
+      'issue',
+      'edit',
+      String(issue),
+      '--add-label',
+      label,
+    ]);
 
     // The re-read must show this run's own claim: a claim nobody can see, its owner included, is
     // not a lock, and its lease could never be renewed. The thread can trail the write by a moment,
@@ -95,20 +156,55 @@ export async function claim(ctx: Context, io: TrackerIo, issue: number, kind: Cl
     // Anything that throws between posting the claim and handing back its handle (a stop, a label
     // write, a read) would leave a claim on the issue that nobody holds and nobody renews.
     try {
-      mutate(ctx, `unclaim #${issue} (${kind}), the claim could not be completed`, ['gh', 'issue', 'comment', String(issue), '--body', `<!-- carve-unclaim kind=${kind} run=${ctx.runId} -->`], { whileStopping: true });
+      mutate(
+        ctx,
+        `unclaim #${issue} (${kind}), the claim could not be completed`,
+        [
+          'gh',
+          'issue',
+          'comment',
+          String(issue),
+          '--body',
+          `<!-- carve-unclaim kind=${kind} run=${ctx.runId} -->`,
+        ],
+        { whileStopping: true },
+      );
       heldClaims.delete(leaseKey(ctx, issue));
     } catch (second) {
-      ctx.log(`  #${issue}  could not withdraw an incomplete claim: ${(second as Error).message.split('\n')[0]}`);
+      ctx.log(
+        `  #${issue}  could not withdraw an incomplete claim: ${(second as Error).message.split('\n')[0]}`,
+      );
     }
     throw error;
   }
   const mine = own();
   const winner = liveClaim(after, new Date().toISOString(), ctx.runId);
   if (mine === null || (winner && winner.commentId < mine.commentId)) {
-    const why = mine === null ? 'this run could not see its own claim on the thread' : `${winner?.runId} was first`;
+    const why =
+      mine === null
+        ? 'this run could not see its own claim on the thread'
+        : `${winner?.runId} was first`;
     // A release like any other, so a stopping run still makes it.
-    mutate(ctx, `unclaim #${issue} (${kind}), ${why}`, ['gh', 'issue', 'comment', String(issue), '--body', `<!-- carve-unclaim kind=${kind} run=${ctx.runId} -->`], { whileStopping: true });
-    if (mine === null && !winner) mutate(ctx, `unlabel #${issue} ${label}`, ['gh', 'issue', 'edit', String(issue), '--remove-label', label], { whileStopping: true });
+    mutate(
+      ctx,
+      `unclaim #${issue} (${kind}), ${why}`,
+      [
+        'gh',
+        'issue',
+        'comment',
+        String(issue),
+        '--body',
+        `<!-- carve-unclaim kind=${kind} run=${ctx.runId} -->`,
+      ],
+      { whileStopping: true },
+    );
+    if (mine === null && !winner)
+      mutate(
+        ctx,
+        `unlabel #${issue} ${label}`,
+        ['gh', 'issue', 'edit', String(issue), '--remove-label', label],
+        { whileStopping: true },
+      );
     heldClaims.delete(leaseKey(ctx, issue));
     return 'busy';
   }
@@ -127,9 +223,23 @@ export async function claim(ctx: Context, io: TrackerIo, issue: number, kind: Cl
     renew: () => {
       const now = new Date();
       const until = now.getTime() + CLAIM_TTL_MS;
-      const body = claimMarker(kind, ctx.runId, now.toISOString(), new Date(until).toISOString(), token);
+      const body = claimMarker(
+        kind,
+        ctx.runId,
+        now.toISOString(),
+        new Date(until).toISOString(),
+        token,
+      );
       try {
-        mutate(ctx, `renew claim on #${issue}`, ['gh', 'api', '-X', 'PATCH', `repos/${ctx.project.repo}/issues/comments/${commentId}`, '-f', `body=${body}`]);
+        mutate(ctx, `renew claim on #${issue}`, [
+          'gh',
+          'api',
+          '-X',
+          'PATCH',
+          `repos/${ctx.project.repo}/issues/comments/${commentId}`,
+          '-f',
+          `body=${body}`,
+        ]);
       } catch (error) {
         ctx.log(`  #${issue}  could not renew the claim: ${(error as Error).message}`);
         throw error;
@@ -138,15 +248,39 @@ export async function claim(ctx: Context, io: TrackerIo, issue: number, kind: Cl
     },
     release: (options = {}) => {
       // Releasing is the one write a stopping run still makes, or its claims would outlive it.
-      mutate(ctx, `unclaim #${issue} (${kind})`, ['gh', 'issue', 'comment', String(issue), '--body', `<!-- carve-unclaim kind=${kind} run=${ctx.runId} -->`], { whileStopping: true });
+      mutate(
+        ctx,
+        `unclaim #${issue} (${kind})`,
+        [
+          'gh',
+          'issue',
+          'comment',
+          String(issue),
+          '--body',
+          `<!-- carve-unclaim kind=${kind} run=${ctx.runId} -->`,
+        ],
+        { whileStopping: true },
+      );
       // Held until the unclaim is written: a release that throws leaves a live claim, and the stop
       // must still name it.
       heldClaims.delete(leaseKey(ctx, issue));
       if (options.keepLabel) return;
       // The label comes off only when no other unreleased claim comment of this kind stands.
       const now = readTree(ctx, issue, io);
-      const other = now.claims.some((c) => c.kind === kind && !c.released && c.runId !== ctx.runId && Date.parse(c.expires) > Date.now());
-      if (!other) mutate(ctx, `unlabel #${issue} ${label}`, ['gh', 'issue', 'edit', String(issue), '--remove-label', label], { whileStopping: true });
+      const other = now.claims.some(
+        (c) =>
+          c.kind === kind &&
+          !c.released &&
+          c.runId !== ctx.runId &&
+          Date.parse(c.expires) > Date.now(),
+      );
+      if (!other)
+        mutate(
+          ctx,
+          `unlabel #${issue} ${label}`,
+          ['gh', 'issue', 'edit', String(issue), '--remove-label', label],
+          { whileStopping: true },
+        );
     },
   };
 }
@@ -171,7 +305,12 @@ const timeoutSchedule: Schedule = (fn, ms) => {
  * has running. The mark lasts until the returned stop is called. `clock` and `schedule` are injected so a
  * test can drive the ticks by hand.
  */
-export function keepClaimed(handle: ClaimHandle, onLost?: () => void, clock: () => number = () => Date.now(), schedule: Schedule = timeoutSchedule): () => void {
+export function keepClaimed(
+  handle: ClaimHandle,
+  onLost?: () => void,
+  clock: () => number = () => Date.now(),
+  schedule: Schedule = timeoutSchedule,
+): () => void {
   let cancel: (() => void) | null = null;
   let stopped = false;
   const tick = () => {
@@ -204,7 +343,9 @@ export function keepClaimed(handle: ClaimHandle, onLost?: () => void, clock: () 
 // The live gate
 // ---------------------------------------------------------------------------
 
-export type Gate = { ok: true; tree: Tree } | { ok: false; why: string; outcome: 'left-alone' | 'busy'; tree: Tree | null };
+export type Gate =
+  | { ok: true; tree: Tree }
+  | { ok: false; why: string; outcome: 'left-alone' | 'busy'; tree: Tree | null };
 
 /**
  * A trunk by the state table: an unreleased record, an open child, or `loop/released`.
@@ -214,7 +355,9 @@ export type Gate = { ok: true; tree: Tree } | { ok: false; why: string; outcome:
  * It owns no work, so it is no trunk; the knife settles it when it next visits.
  */
 export function childlessRecord(tree: Tree): boolean {
-  return tree.record?.state === 'live' && tree.record.children.length === 0 && tree.children.length === 0;
+  return (
+    tree.record?.state === 'live' && tree.record.children.length === 0 && tree.children.length === 0
+  );
 }
 
 export function isTrunk(tree: Tree): boolean {
@@ -235,7 +378,8 @@ export function refusal(tree: Tree, ceiling: number): string | null {
   if (pausedAncestor) return `its ancestor #${pausedAncestor.number} is paused`;
   if (isTrunk(tree)) return 'it is a trunk: it has open children or an unreleased carving record';
   const points = pointsOf(issue.labels);
-  if (points !== null && points > ceilingFor(labels, points, ceiling)) return `it is sized ${points}, over the ceiling of ${ceiling}`;
+  if (points !== null && points > ceilingFor(labels, points, ceiling))
+    return `it is sized ${points}, over the ceiling of ${ceiling}`;
   for (const blocker of tree.blockers) {
     if (blocker.state === 'CLOSED' && blocker.stateReason === 'COMPLETED') continue;
     return `it is blocked by #${blocker.number}, which is ${blocker.state === 'CLOSED' ? 'closed not planned' : blocker.state.toLowerCase()}`;
@@ -254,12 +398,24 @@ export function refusal(tree: Tree, ceiling: number): string | null {
  */
 export function liveGate(ctx: Context, io: TrackerIo, issue: number, ceiling: number): Gate {
   // A lease this process could not keep is no lease: another run may hold the issue by now.
-  if (leaseLost(ctx, issue)) return { ok: false, why: 'this run lost its lease on the issue: its renewals failed until the claim ran out', outcome: 'busy', tree: null };
+  if (leaseLost(ctx, issue))
+    return {
+      ok: false,
+      why: 'this run lost its lease on the issue: its renewals failed until the claim ran out',
+      outcome: 'busy',
+      tree: null,
+    };
   const tree = readTree(ctx, issue, io);
   const why = refusal(tree, ceiling);
   if (why) return { ok: false, why, outcome: 'left-alone', tree };
   const standing = liveClaim(tree, new Date().toISOString(), ctx.runId);
-  if (standing) return { ok: false, why: `${standing.kind} claim by ${standing.runId} stands`, outcome: 'busy', tree };
+  if (standing)
+    return {
+      ok: false,
+      why: `${standing.kind} claim by ${standing.runId} stands`,
+      outcome: 'busy',
+      tree,
+    };
   return { ok: true, tree };
 }
 

@@ -6,7 +6,18 @@
 
 import { copyFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { APPRAISAL_FILE, CARVING_FILE, CODE_FILE, CONFIRMATION_FILE, PANEL_JUDGMENT_FILE, PANEL_QUESTIONS_FILE, PANEL_REVIEW_FILE, PROOF_FILE, REVIEW_FILE, VERDICT_FILE } from './control-files.ts';
+import {
+  APPRAISAL_FILE,
+  CARVING_FILE,
+  CODE_FILE,
+  CONFIRMATION_FILE,
+  PANEL_JUDGMENT_FILE,
+  PANEL_QUESTIONS_FILE,
+  PANEL_REVIEW_FILE,
+  PROOF_FILE,
+  REVIEW_FILE,
+  VERDICT_FILE,
+} from './control-files.ts';
 
 const FILE_BY_ROLE: Record<string, string> = {
   appraiser: APPRAISAL_FILE,
@@ -29,7 +40,9 @@ const [cwd, answer] = process.argv.slice(2);
 const role = process.env.LOOP_ROLE ?? '';
 const target = FILE_BY_ROLE[role];
 if (!cwd || !answer || !target) {
-  console.error(`fixture-runner: usage <cwd> <answer-file> with LOOP_ROLE set to one of ${Object.keys(FILE_BY_ROLE).join(', ')} (got '${role}')`);
+  console.error(
+    `fixture-runner: usage <cwd> <answer-file> with LOOP_ROLE set to one of ${Object.keys(FILE_BY_ROLE).join(', ')} (got '${role}')`,
+  );
   process.exit(2);
 }
 // One seat can fill two roles in one flow (the worker seat codes, then proves), so a role may have an

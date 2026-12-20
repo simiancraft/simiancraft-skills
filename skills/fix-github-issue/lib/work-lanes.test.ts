@@ -1,17 +1,47 @@
 import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
+import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
 import { decidingCommand, gateText, runProve } from '../../prove-github-issue/lib/prove.ts';
 import { agentCapMs } from './agent.ts';
-import { ENGINES } from './engines.ts';
 import { ciCommandFault, type ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
-import { canonicalPath, checkoutAt, inFlight, keepsOut, laneOwner, nestedCheckout, removeStrayWorktrees, removeWorktree, resetLane, worktreeAtPullRequest, worktreeFor } from './lane.ts';
+import { ENGINES } from './engines.ts';
+import {
+  canonicalPath,
+  checkoutAt,
+  inFlight,
+  keepsOut,
+  laneOwner,
+  nestedCheckout,
+  removeStrayWorktrees,
+  removeWorktree,
+  resetLane,
+  worktreeAtPullRequest,
+  worktreeFor,
+} from './lane.ts';
 import { confirmWorkerClose, placeWork } from './pipeline.ts';
-import { codedComment, coderMakers, latestStep, provenanceRefusal, unprovedComment } from './work-markers.ts';
+import {
+  codedComment,
+  coderMakers,
+  latestStep,
+  provenanceRefusal,
+  unprovedComment,
+} from './work-markers.ts';
 
 /** A real remote and real lanes: whether a push happened is only a fact on disk. */
 let scratch: string;
@@ -19,7 +49,10 @@ let repo: string;
 let base: string;
 const BOT = 'loop-bot';
 const git = (cwd: string, ...args: string[]) => {
-  const run = Bun.spawnSync(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
+  const run = Bun.spawnSync(
+    ['git', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args],
+    { cwd, stdout: 'pipe', stderr: 'pipe' },
+  );
   if (run.exitCode !== 0) throw new Error(`git ${args.join(' ')}: ${run.stderr.toString()}`);
   return run.stdout.toString().trim();
 };
@@ -37,12 +70,35 @@ beforeAll(() => {
 });
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 
-const PROJECT = { name: 'Test', repo: 'o/lanes', remote: 'origin', baseBranch: 'main', evidenceBranch: 'evidence', checkCommand: 'true', installCommand: 'true', conventionDocs: [], sizingScale: 'fib', sharedServices: [], portBase: 9000, portSpan: 10, pathAliases: [], sourceExtensions: ['.ts'], alwaysInvalidates: [], touchPaths: { migration: [], ci: [] }, worktreeRoot: 'wt' } as ProjectConfig;
+const PROJECT = {
+  name: 'Test',
+  repo: 'o/lanes',
+  remote: 'origin',
+  baseBranch: 'main',
+  evidenceBranch: 'evidence',
+  checkCommand: 'true',
+  installCommand: 'true',
+  conventionDocs: [],
+  sizingScale: 'fib',
+  sharedServices: [],
+  portBase: 9000,
+  portSpan: 10,
+  pathAliases: [],
+  sourceExtensions: ['.ts'],
+  alwaysInvalidates: [],
+  touchPaths: { migration: [], ci: [] },
+  worktreeRoot: 'wt',
+} as ProjectConfig;
 
 function context(io: FakeTracker, answer: string): Context {
   return createContext({
     project: PROJECT,
-    knobs: { autoMerge: 'never', maxReviewRounds: 3, checksTimeoutMinutes: 1, smokeTimeoutMinutes: 1 },
+    knobs: {
+      autoMerge: 'never',
+      maxReviewRounds: 3,
+      checksTimeoutMinutes: 1,
+      smokeTimeoutMinutes: 1,
+    },
     seats: { worker: { engine: 'fixture', model: answer }, reviewer: { engine: 'fixture2' } },
     repoRoot: repo,
     invokeRoot: repo,
@@ -80,24 +136,80 @@ const answerFile = (name: string, body: object) => {
   writeFileSync(path, JSON.stringify(body));
   return path;
 };
-const issue = (n: number) => ({ number: n, title: 't', createdAt: '2026-10-27T00:00:00Z', labels: [{ name: 'size: 1' }] });
+const issue = (n: number) => ({
+  number: n,
+  title: 't',
+  createdAt: '2026-10-27T00:00:00Z',
+  labels: [{ name: 'size: 1' }],
+});
 
 describe('the Work markers', () => {
   it('round-trip a coded push and its hand-off, and the newest of two is the standing fact', () => {
-    const coded = codedComment('run-1', { branch: 'fix/x-1', sha: 'a'.repeat(40), gated: 'b'.repeat(40), touches: ['code', 'ci'], maker: 'openai' }, 'changed x; run the x test');
+    const coded = codedComment(
+      'run-1',
+      {
+        branch: 'fix/x-1',
+        sha: 'a'.repeat(40),
+        gated: 'b'.repeat(40),
+        touches: ['code', 'ci'],
+        maker: 'openai',
+      },
+      'changed x; run the x test',
+    );
     const step = latestStep([{ author: BOT, body: coded }], BOT);
-    expect(step).toEqual({ kind: 'coded', sha: 'a'.repeat(40), branch: 'fix/x-1', gated: 'b'.repeat(40), touches: ['code', 'ci'], handoff: 'changed x; run the x test', maker: 'openai' });
-    const refused = unprovedComment('run-1', 'fix/x-1', 'a'.repeat(40), 'the x test still fails on an empty list');
-    expect(latestStep([{ author: BOT, body: coded }, { author: BOT, body: refused }], BOT)).toEqual({ kind: 'unproved', sha: 'a'.repeat(40), branch: 'fix/x-1', brief: 'the x test still fails on an empty list' });
+    expect(step).toEqual({
+      kind: 'coded',
+      sha: 'a'.repeat(40),
+      branch: 'fix/x-1',
+      gated: 'b'.repeat(40),
+      touches: ['code', 'ci'],
+      handoff: 'changed x; run the x test',
+      maker: 'openai',
+    });
+    const refused = unprovedComment(
+      'run-1',
+      'fix/x-1',
+      'a'.repeat(40),
+      'the x test still fails on an empty list',
+    );
+    expect(
+      latestStep(
+        [
+          { author: BOT, body: coded },
+          { author: BOT, body: refused },
+        ],
+        BOT,
+      ),
+    ).toEqual({
+      kind: 'unproved',
+      sha: 'a'.repeat(40),
+      branch: 'fix/x-1',
+      brief: 'the x test still fails on an empty list',
+    });
   });
 
   it("trusts only the bot's markers: a person pasting one moves nothing", () => {
-    const coded = codedComment('run-1', { branch: 'fix/x-1', sha: 'a'.repeat(40), gated: 'a'.repeat(40), touches: [], maker: 'openai' }, 'h');
+    const coded = codedComment(
+      'run-1',
+      {
+        branch: 'fix/x-1',
+        sha: 'a'.repeat(40),
+        gated: 'a'.repeat(40),
+        touches: [],
+        maker: 'openai',
+      },
+      'h',
+    );
     expect(latestStep([{ author: 'someone', body: coded }], BOT)).toBeNull();
   });
 
   it("names every maker that coded a branch, across runs, from the bot's markers only", () => {
-    const by = (run: string, branch: string, maker: string) => codedComment(run, { branch, sha: 'a'.repeat(40), gated: 'a'.repeat(40), touches: [], maker }, 'h');
+    const by = (run: string, branch: string, maker: string) =>
+      codedComment(
+        run,
+        { branch, sha: 'a'.repeat(40), gated: 'a'.repeat(40), touches: [], maker },
+        'h',
+      );
     // Written before makers were recorded: its coder is unknown, so it names no maker.
     const older = `<!-- loop-step coded run=run-0 branch=fix/x-1 sha=${'a'.repeat(40)} gated=${'a'.repeat(40)} touches=code -->\nCoded.\n\nh`;
     const comments = [
@@ -112,37 +224,96 @@ describe('the Work markers', () => {
   });
 
   it('writes no maker for a catch-up whose coder is unknown, and refuses a review it cannot clear', () => {
-    const unknown = codedComment('run-4', { branch: 'fix/x-1', sha: 'b'.repeat(40), gated: 'b'.repeat(40), touches: [] }, 'h');
+    const unknown = codedComment(
+      'run-4',
+      { branch: 'fix/x-1', sha: 'b'.repeat(40), gated: 'b'.repeat(40), touches: [] },
+      'h',
+    );
     expect(unknown).not.toContain('maker=');
     const step = latestStep([{ author: BOT, body: unknown }], BOT);
     expect(step?.kind).toBe('coded');
     expect(step?.kind === 'coded' && step.maker).toBeUndefined();
-    const thread = { comments: [{ author: BOT, body: codedComment('run-1', { branch: 'fix/x-1', sha: 'a'.repeat(40), gated: 'a'.repeat(40), touches: [], maker: 'anthropic' }, 'h') }] };
-    expect(provenanceRefusal(thread, BOT, 'fix/x-1', 'anthropic')).toBe('it holds work coded by a model from anthropic (its loop-step markers record it)');
+    const thread = {
+      comments: [
+        {
+          author: BOT,
+          body: codedComment(
+            'run-1',
+            {
+              branch: 'fix/x-1',
+              sha: 'a'.repeat(40),
+              gated: 'a'.repeat(40),
+              touches: [],
+              maker: 'anthropic',
+            },
+            'h',
+          ),
+        },
+      ],
+    };
+    expect(provenanceRefusal(thread, BOT, 'fix/x-1', 'anthropic')).toBe(
+      'it holds work coded by a model from anthropic (its loop-step markers record it)',
+    );
     expect(provenanceRefusal(thread, BOT, 'fix/x-1', 'openai')).toBeNull();
     // Only markers on the head branch count; the caller passes the pull request's, as GitHub names it.
     expect(provenanceRefusal(thread, BOT, 'fix/other-1', 'anthropic')).toBeNull();
-    expect(provenanceRefusal(null, BOT, 'fix/x-1', 'openai')).toBe('its issue cannot be read, so who coded it is unknown');
+    expect(provenanceRefusal(null, BOT, 'fix/x-1', 'openai')).toBe(
+      'its issue cannot be read, so who coded it is unknown',
+    );
   });
 
   it('refuses a reviewer whose maker coded work never announced, or announced in a comment the REST listing lags on', () => {
     // A coder that pushed and died before announcing left only the label written before its turn.
-    const unannounced = { labels: [{ name: 'loop/coded-by: anthropic' }, { name: 'loop/coded-by: openai' }], comments: [] };
-    expect(provenanceRefusal(unannounced, BOT, 'fix/x-1', 'anthropic')).toBe("a model from anthropic took a coding turn on it (its issue's loop/coded-by labels record it)");
+    const unannounced = {
+      labels: [{ name: 'loop/coded-by: anthropic' }, { name: 'loop/coded-by: openai' }],
+      comments: [],
+    };
+    expect(provenanceRefusal(unannounced, BOT, 'fix/x-1', 'anthropic')).toBe(
+      "a model from anthropic took a coding turn on it (its issue's loop/coded-by labels record it)",
+    );
     expect(provenanceRefusal(unannounced, BOT, 'fix/x-1', 'google')).toBeNull();
-    const lagging = { comments: [], unreconciled: [{ author: BOT, body: codedComment('run-1', { branch: 'fix/x-1', sha: 'a'.repeat(40), gated: 'a'.repeat(40), touches: [], maker: 'anthropic' }, 'h') }] };
-    expect(provenanceRefusal(lagging, BOT, 'fix/x-1', 'anthropic')).toBe('it holds work coded by a model from anthropic (its loop-step markers record it)');
+    const lagging = {
+      comments: [],
+      unreconciled: [
+        {
+          author: BOT,
+          body: codedComment(
+            'run-1',
+            {
+              branch: 'fix/x-1',
+              sha: 'a'.repeat(40),
+              gated: 'a'.repeat(40),
+              touches: [],
+              maker: 'anthropic',
+            },
+            'h',
+          ),
+        },
+      ],
+    };
+    expect(provenanceRefusal(lagging, BOT, 'fix/x-1', 'anthropic')).toBe(
+      'it holds work coded by a model from anthropic (its loop-step markers record it)',
+    );
   });
 
   it('refuses a field that would break the marker apart', () => {
-    expect(() => codedComment('run-1', { branch: 'fix/x 1', sha: 'a', gated: 'a', touches: [], maker: 'openai' }, 'h')).toThrow(/one token/);
+    expect(() =>
+      codedComment(
+        'run-1',
+        { branch: 'fix/x 1', sha: 'a', gated: 'a', touches: [], maker: 'openai' },
+        'h',
+      ),
+    ).toThrow(/one token/);
   });
 });
 
 describe('where a first attempt starts, read from the remote and the tracker', () => {
   it('starts from the base when the issue carries no announcement', () => {
     const io = new FakeTracker(BOT, [fakeIssue(10)]);
-    expect(placeWork(context(io, 'unused'), issue(10), lane(10), () => {})).toEqual({ kind: 'code', brief: { kind: 'first' } });
+    expect(placeWork(context(io, 'unused'), issue(10), lane(10), () => {})).toEqual({
+      kind: 'code',
+      brief: { kind: 'first' },
+    });
   });
 
   it('proves, never codes again, a commit announced coded that is still the head of its branch: a kill during Proving costs only Proving', () => {
@@ -150,9 +321,22 @@ describe('where a first attempt starts, read from the remote and the tracker', (
     const sha = code(dir, 'fix/eleven-11');
     const fresh = lane(110);
     const io = new FakeTracker(BOT, [fakeIssue(11)]);
-    io.comment(11, BOT, codedComment('run-1', { branch: 'fix/eleven-11', sha, gated: sha, touches: ['code'], maker: 'openai' }, 'changed eleven'));
+    io.comment(
+      11,
+      BOT,
+      codedComment(
+        'run-1',
+        { branch: 'fix/eleven-11', sha, gated: sha, touches: ['code'], maker: 'openai' },
+        'changed eleven',
+      ),
+    );
     const placed = placeWork(context(io, 'unused'), issue(11), fresh, () => {});
-    expect(placed).toEqual({ kind: 'prove', sha, handoff: 'changed eleven', coded: { branch: 'fix/eleven-11', gated: sha, touches: ['code'], maker: 'openai' } });
+    expect(placed).toEqual({
+      kind: 'prove',
+      sha,
+      handoff: 'changed eleven',
+      coded: { branch: 'fix/eleven-11', gated: sha, touches: ['code'], maker: 'openai' },
+    });
     // The lane is switched onto the announced branch, at the announced commit.
     expect(git(fresh, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/eleven-11');
     expect(git(fresh, 'rev-parse', 'HEAD')).toBe(sha);
@@ -162,10 +346,25 @@ describe('where a first attempt starts, read from the remote and the tracker', (
     const dir = lane(12);
     const sha = code(dir, 'fix/twelve-12');
     const io = new FakeTracker(BOT, [fakeIssue(12)]);
-    io.comment(12, BOT, codedComment('run-1', { branch: 'fix/twelve-12', sha, gated: sha, touches: [], maker: 'openai' }, 'h'));
-    io.comment(12, BOT, unprovedComment('run-1', 'fix/twelve-12', sha, 'an empty list still throws'));
+    io.comment(
+      12,
+      BOT,
+      codedComment(
+        'run-1',
+        { branch: 'fix/twelve-12', sha, gated: sha, touches: [], maker: 'openai' },
+        'h',
+      ),
+    );
+    io.comment(
+      12,
+      BOT,
+      unprovedComment('run-1', 'fix/twelve-12', sha, 'an empty list still throws'),
+    );
     const placed = placeWork(context(io, 'unused'), issue(12), lane(120), () => {});
-    expect(placed).toEqual({ kind: 'code', brief: { kind: 'unproved', branch: 'fix/twelve-12', text: 'an empty list still throws' } });
+    expect(placed).toEqual({
+      kind: 'code',
+      brief: { kind: 'unproved', branch: 'fix/twelve-12', text: 'an empty list still throws' },
+    });
   });
 
   it('continues with a coder a branch that moved past its announcement: nobody declared that work finished', () => {
@@ -176,7 +375,21 @@ describe('where a first attempt starts, read from the remote and the tracker', (
     git(dir, 'commit', '-q', '-m', 'wip');
     git(dir, 'push', '-q', 'origin', 'HEAD:refs/heads/fix/thirteen-13');
     const io = new FakeTracker(BOT, [fakeIssue(13)]);
-    io.comment(13, BOT, codedComment('run-1', { branch: 'fix/thirteen-13', sha: announced, gated: announced, touches: [], maker: 'openai' }, 'h'));
+    io.comment(
+      13,
+      BOT,
+      codedComment(
+        'run-1',
+        {
+          branch: 'fix/thirteen-13',
+          sha: announced,
+          gated: announced,
+          touches: [],
+          maker: 'openai',
+        },
+        'h',
+      ),
+    );
     const placed = placeWork(context(io, 'unused'), issue(13), lane(130), () => {});
     expect(placed.kind).toBe('code');
     expect(placed.kind === 'code' && placed.brief.kind).toBe('continue');
@@ -184,8 +397,19 @@ describe('where a first attempt starts, read from the remote and the tracker', (
 
   it('starts from the base when the announced branch is gone from the remote', () => {
     const io = new FakeTracker(BOT, [fakeIssue(14)]);
-    io.comment(14, BOT, codedComment('run-1', { branch: 'fix/never-pushed-14', sha: base, gated: base, touches: [], maker: 'openai' }, 'h'));
-    expect(placeWork(context(io, 'unused'), issue(14), lane(14), () => {})).toEqual({ kind: 'code', brief: { kind: 'first' } });
+    io.comment(
+      14,
+      BOT,
+      codedComment(
+        'run-1',
+        { branch: 'fix/never-pushed-14', sha: base, gated: base, touches: [], maker: 'openai' },
+        'h',
+      ),
+    );
+    expect(placeWork(context(io, 'unused'), issue(14), lane(14), () => {})).toEqual({
+      kind: 'code',
+      brief: { kind: 'first' },
+    });
   });
 });
 
@@ -194,8 +418,16 @@ describe('placement finds the work a dead coder left, and ignores what already l
     const dir = lane(15);
     code(dir, 'fix/fifteen-15');
     const fresh = lane(150);
-    const placed = placeWork(context(new FakeTracker(BOT, [fakeIssue(15)]), 'unused'), issue(15), fresh, () => {});
-    expect(placed.kind === 'code' && placed.brief).toMatchObject({ kind: 'continue', branch: 'fix/fifteen-15' });
+    const placed = placeWork(
+      context(new FakeTracker(BOT, [fakeIssue(15)]), 'unused'),
+      issue(15),
+      fresh,
+      () => {},
+    );
+    expect(placed.kind === 'code' && placed.brief).toMatchObject({
+      kind: 'continue',
+      branch: 'fix/fifteen-15',
+    });
     expect(git(fresh, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/fifteen-15');
   });
 
@@ -220,7 +452,14 @@ describe('placement finds the work a dead coder left, and ignores what already l
     git(repo, 'worktree', 'lock', locked);
     renameSync(locked, before);
     try {
-      expect(() => placeWork(context(new FakeTracker(BOT, [fakeIssue(106)]), 'unused'), issue(106), lane(1060), () => {})).toThrow('not an abandoned lane');
+      expect(() =>
+        placeWork(
+          context(new FakeTracker(BOT, [fakeIssue(106)]), 'unused'),
+          issue(106),
+          lane(1060),
+          () => {},
+        ),
+      ).toThrow('not an abandoned lane');
       expect(git(before, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/x-106');
     } finally {
       renameSync(before, locked);
@@ -233,7 +472,14 @@ describe('placement finds the work a dead coder left, and ignores what already l
     mkdirSync(dirname(nested), { recursive: true });
     git(repo, 'worktree', 'add', '-q', '--detach', nested, 'origin/main');
     code(nested, 'fix/x-108');
-    expect(() => placeWork(context(new FakeTracker(BOT, [fakeIssue(108)]), 'unused'), issue(108), lane(1080), () => {})).toThrow('not an abandoned lane');
+    expect(() =>
+      placeWork(
+        context(new FakeTracker(BOT, [fakeIssue(108)]), 'unused'),
+        issue(108),
+        lane(1080),
+        () => {},
+      ),
+    ).toThrow('not an abandoned lane');
     expect(git(nested, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/x-108');
   });
 
@@ -244,8 +490,15 @@ describe('placement finds the work a dead coder left, and ignores what already l
     git(dir, 'add', '.');
     git(dir, 'commit', '-q', '-m', 'unpushed');
     const unpushed = git(dir, 'rev-parse', 'HEAD');
-    placeWork(context(new FakeTracker(BOT, [fakeIssue(61)]), 'unused'), issue(61), lane(610), () => {});
-    expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-61/${unpushed.slice(0, 12)}`)).toBe(unpushed);
+    placeWork(
+      context(new FakeTracker(BOT, [fakeIssue(61)]), 'unused'),
+      issue(61),
+      lane(610),
+      () => {},
+    );
+    expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-61/${unpushed.slice(0, 12)}`)).toBe(
+      unpushed,
+    );
   });
 
   it('removes the registration of a dead scratch lane whose directory is gone', () => {
@@ -257,7 +510,9 @@ describe('placement finds the work a dead coder left, and ignores what already l
     const fresh = worktreeFor(ctx, 62);
     placeWork(ctx, issue(62), fresh, () => {});
     expect(git(fresh, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/sixtytwo-62');
-    expect(git(repo, 'worktree', 'list', '--porcelain').split('\n')).not.toContain(`worktree ${dir}`);
+    expect(git(repo, 'worktree', 'list', '--porcelain').split('\n')).not.toContain(
+      `worktree ${dir}`,
+    );
   });
 
   it('cuts the primary lane again when its directory is gone but git still has it registered', () => {
@@ -291,8 +546,14 @@ describe('placement finds the work a dead coder left, and ignores what already l
     git(dir, 'commit', '-q', '-m', 'revision');
     const revision = git(dir, 'rev-parse', 'HEAD');
     rmSync(dir, { recursive: true, force: true });
-    worktreeAtPullRequest(context(new FakeTracker(BOT, [fakeIssue(69)]), 'unused'), 69, 'fix/sixtynine-69');
-    expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-69/${revision.slice(0, 12)}`)).toBe(revision);
+    worktreeAtPullRequest(
+      context(new FakeTracker(BOT, [fakeIssue(69)]), 'unused'),
+      69,
+      'fix/sixtynine-69',
+    );
+    expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-69/${revision.slice(0, 12)}`)).toBe(
+      revision,
+    );
   });
 
   it('releases an abandoned scratch lane holding the branch when a redrive cuts the absent primary lane, keeping its unpushed commit', () => {
@@ -303,12 +564,18 @@ describe('placement finds the work a dead coder left, and ignores what already l
     git(sibling, 'add', '.');
     git(sibling, 'commit', '-q', '-m', 'unpushed');
     const unpushed = git(sibling, 'rev-parse', 'HEAD');
-    const dir = worktreeAtPullRequest(context(new FakeTracker(BOT, [fakeIssue(210)]), 'unused'), 210, 'fix/seventyeight-210');
+    const dir = worktreeAtPullRequest(
+      context(new FakeTracker(BOT, [fakeIssue(210)]), 'unused'),
+      210,
+      'fix/seventyeight-210',
+    );
     expect(git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/seventyeight-210');
     expect(git(dir, 'rev-parse', 'HEAD')).toBe(pushed);
     expect(git(sibling, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('HEAD');
     expect(git(sibling, 'rev-parse', 'HEAD')).toBe(unpushed);
-    expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-210/${unpushed.slice(0, 12)}`)).toBe(unpushed);
+    expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-210/${unpushed.slice(0, 12)}`)).toBe(
+      unpushed,
+    );
   });
 
   it("refuses a redrive whose lane path is a symlink to another issue's worktree, and drops no registration for it", () => {
@@ -316,9 +583,17 @@ describe('placement finds the work a dead coder left, and ignores what already l
     const link = join(repo, 'wt', 'issue-211');
     symlinkSync(other, link);
     try {
-      expect(() => worktreeAtPullRequest(context(new FakeTracker(BOT, [fakeIssue(211)]), 'unused'), 211, 'fix/ninetyfour-211')).toThrow();
+      expect(() =>
+        worktreeAtPullRequest(
+          context(new FakeTracker(BOT, [fakeIssue(211)]), 'unused'),
+          211,
+          'fix/ninetyfour-211',
+        ),
+      ).toThrow();
       expect(existsSync(join(other, 'a.txt'))).toBe(true);
-      expect(git(repo, 'worktree', 'list', '--porcelain').split('\n')).toContain(`worktree ${other}`);
+      expect(git(repo, 'worktree', 'list', '--porcelain').split('\n')).toContain(
+        `worktree ${other}`,
+      );
     } finally {
       rmSync(link, { force: true });
       Bun.spawnSync(['git', 'worktree', 'remove', '--force', other], { cwd: repo });
@@ -367,7 +642,9 @@ describe('placement finds the work a dead coder left, and ignores what already l
     const detached = git(dir, 'rev-parse', 'HEAD');
     rmSync(dir, { recursive: true, force: true });
     worktreeFor(context(new FakeTracker(BOT, [fakeIssue(70)]), 'unused'), 70);
-    expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-70/${detached.slice(0, 12)}`)).toBe(detached);
+    expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-70/${detached.slice(0, 12)}`)).toBe(
+      detached,
+    );
   });
 
   it('keeps a detached commit whose only other reference is a remote-tracking ref for a branch deleted upstream', () => {
@@ -381,7 +658,9 @@ describe('placement finds the work a dead coder left, and ignores what already l
     rmSync(dir, { recursive: true, force: true });
     worktreeFor(context(new FakeTracker(BOT, [fakeIssue(73)]), 'unused'), 73);
     git(repo, 'fetch', '-q', '--prune', 'origin');
-    expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-73/${detached.slice(0, 12)}`)).toBe(detached);
+    expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-73/${detached.slice(0, 12)}`)).toBe(
+      detached,
+    );
   });
 
   it('keeps a detached commit the cached base still names after the base was rewritten upstream', () => {
@@ -398,7 +677,9 @@ describe('placement finds the work a dead coder left, and ignores what already l
     try {
       rmSync(dir, { recursive: true, force: true });
       worktreeFor(context(new FakeTracker(BOT, [fakeIssue(74)]), 'unused'), 74);
-      expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-74/${detached.slice(0, 12)}`)).toBe(detached);
+      expect(git(repo, 'rev-parse', `refs/loop/rescued/issue-74/${detached.slice(0, 12)}`)).toBe(
+        detached,
+      );
     } finally {
       git(repo, 'fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main');
     }
@@ -408,8 +689,16 @@ describe('placement finds the work a dead coder left, and ignores what already l
     const dir = lane(75);
     git(repo, 'worktree', 'lock', dir);
     try {
-      expect(() => worktreeFor(context(new FakeTracker(BOT, [fakeIssue(75)]), 'unused'), 75)).toThrow('locked');
-      expect(() => worktreeAtPullRequest(context(new FakeTracker(BOT, [fakeIssue(75)]), 'unused'), 75, 'fix/x-75')).toThrow('locked');
+      expect(() =>
+        worktreeFor(context(new FakeTracker(BOT, [fakeIssue(75)]), 'unused'), 75),
+      ).toThrow('locked');
+      expect(() =>
+        worktreeAtPullRequest(
+          context(new FakeTracker(BOT, [fakeIssue(75)]), 'unused'),
+          75,
+          'fix/x-75',
+        ),
+      ).toThrow('locked');
       expect(existsSync(dir)).toBe(true);
     } finally {
       git(repo, 'worktree', 'unlock', dir);
@@ -420,7 +709,9 @@ describe('placement finds the work a dead coder left, and ignores what already l
     const dir = lane(87);
     const at = canonicalPath(dir);
     const entry = (locked: boolean) => ({ dir: at, listed: at, head: null, branch: null, locked });
-    expect(keepsOut(context(new FakeTracker(BOT), 'unused'), dir, [entry(false), entry(true)])).toBe(true);
+    expect(
+      keepsOut(context(new FakeTracker(BOT), 'unused'), dir, [entry(false), entry(true)]),
+    ).toBe(true);
     expect(keepsOut(context(new FakeTracker(BOT), 'unused'), dir, [entry(false)])).toBe(false);
   });
 
@@ -429,7 +720,9 @@ describe('placement finds the work a dead coder left, and ignores what already l
     git(repo, 'worktree', 'lock', dir);
     const link = join(repo, 'wt-link');
     if (!existsSync(link)) symlinkSync(join(repo, 'wt'), link);
-    const linked = Object.assign(context(new FakeTracker(BOT, [fakeIssue(77)]), 'unused'), { project: { ...PROJECT, worktreeRoot: 'wt-link' } });
+    const linked = Object.assign(context(new FakeTracker(BOT, [fakeIssue(77)]), 'unused'), {
+      project: { ...PROJECT, worktreeRoot: 'wt-link' },
+    });
     try {
       expect(() => worktreeFor(linked, 77)).toThrow('locked');
       expect(() => worktreeAtPullRequest(linked, 77, 'fix/x-77')).toThrow('locked');
@@ -482,7 +775,11 @@ describe('placement finds the work a dead coder left, and ignores what already l
     const dir = lane(101);
     const inner = join(dir, 'held-101');
     // Ignored, so the lane reads clean and reaches the replacement.
-    writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'held-101/\n', { flag: 'a' });
+    writeFileSync(
+      join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'),
+      'held-101/\n',
+      { flag: 'a' },
+    );
     git(repo, 'worktree', 'add', '-q', '--detach', inner, 'origin/main');
     git(repo, 'worktree', 'lock', inner);
     try {
@@ -513,7 +810,11 @@ describe('placement finds the work a dead coder left, and ignores what already l
   it("removes no worktree nested inside a lane, where a person's uncommitted work may be", () => {
     const dir = lane(103);
     const inner = join(dir, 'personal-103');
-    writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'personal-103/\n', { flag: 'a' });
+    writeFileSync(
+      join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'),
+      'personal-103/\n',
+      { flag: 'a' },
+    );
     git(repo, 'worktree', 'add', '-q', '--detach', inner, 'origin/main');
     writeFileSync(join(inner, 'draft.txt'), 'not committed\n');
     removeWorktree(context(new FakeTracker(BOT, [fakeIssue(103)]), 'unused'), 103);
@@ -523,10 +824,16 @@ describe('placement finds the work a dead coder left, and ignores what already l
   it('removes no lane holding a bare repository below it, ignored or not', () => {
     const dir = lane(230);
     const backup = join(dir, 'backup.git');
-    writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'backup.git/\n', { flag: 'a' });
+    writeFileSync(
+      join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'),
+      'backup.git/\n',
+      { flag: 'a' },
+    );
     git(scratch, 'init', '-q', '--bare', backup);
     try {
-      expect(removeWorktree(context(new FakeTracker(BOT, [fakeIssue(230)]), 'unused'), 230)).toBe(0);
+      expect(removeWorktree(context(new FakeTracker(BOT, [fakeIssue(230)]), 'unused'), 230)).toBe(
+        0,
+      );
       expect(existsSync(join(backup, 'HEAD'))).toBe(true);
     } finally {
       Bun.spawnSync(['git', 'worktree', 'remove', '--force', dir], { cwd: repo });
@@ -539,13 +846,19 @@ describe('placement finds the work a dead coder left, and ignores what already l
     const dir = lane(231);
     const other = join(scratch, 'other-231');
     const inner = join(dir, 'vendor-231', 'other');
-    writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'vendor-231/\n', { flag: 'a' });
+    writeFileSync(
+      join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'),
+      'vendor-231/\n',
+      { flag: 'a' },
+    );
     git(scratch, 'init', '-q', '-b', 'main', other);
     git(other, 'commit', '-q', '--allow-empty', '-m', 'another repository');
     git(other, 'worktree', 'add', '-q', '--detach', inner);
     writeFileSync(join(inner, 'draft.txt'), 'not committed\n');
     try {
-      expect(removeWorktree(context(new FakeTracker(BOT, [fakeIssue(231)]), 'unused'), 231)).toBe(0);
+      expect(removeWorktree(context(new FakeTracker(BOT, [fakeIssue(231)]), 'unused'), 231)).toBe(
+        0,
+      );
       expect(existsSync(join(inner, 'draft.txt'))).toBe(true);
     } finally {
       Bun.spawnSync(['git', 'worktree', 'remove', '--force', dir], { cwd: repo });
@@ -571,7 +884,11 @@ describe('placement finds the work a dead coder left, and ignores what already l
       renameSync(second, first);
       // Its exit code also reports other tests' lanes; what matters is that both registrations now name the path.
       Bun.spawnSync(['git', 'worktree', 'repair', first], { cwd: repo });
-      expect(git(repo, 'worktree', 'list', '--porcelain').split('\n').filter((line) => line === `worktree ${first}`)).toHaveLength(2);
+      expect(
+        git(repo, 'worktree', 'list', '--porcelain')
+          .split('\n')
+          .filter((line) => line === `worktree ${first}`),
+      ).toHaveLength(2);
       renameSync(first, away[1]);
       removeStrayWorktrees(context(new FakeTracker(BOT, [fakeIssue(232)]), 'unused'), 232);
       const unreachable = git(repo, 'fsck', '--unreachable', '--no-reflogs');
@@ -591,7 +908,10 @@ describe('placement finds the work a dead coder left, and ignores what already l
       mkdirSync(dirname(join(dir, file)), { recursive: true });
       writeFileSync(join(dir, file), readFileSync(join(repo, file)));
     }
-    writeFileSync(join(dir, '.git'), `gitdir: ${git(repo, 'rev-parse', '--path-format=absolute', '--git-dir')}\n`);
+    writeFileSync(
+      join(dir, '.git'),
+      `gitdir: ${git(repo, 'rev-parse', '--path-format=absolute', '--git-dir')}\n`,
+    );
     const ctx = context(new FakeTracker(BOT, [fakeIssue(104)]), 'unused');
     try {
       expect(() => worktreeFor(ctx, 104)).toThrow('not verifiably');
@@ -604,7 +924,11 @@ describe('placement finds the work a dead coder left, and ignores what already l
     const dir = lane(107);
     const from = join(repo, 'wt', 'personal-107');
     const into = join(dir, 'hidden-107', 'personal');
-    writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'hidden-107/\n', { flag: 'a' });
+    writeFileSync(
+      join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'),
+      'hidden-107/\n',
+      { flag: 'a' },
+    );
     git(repo, 'worktree', 'add', '-q', '--detach', from, 'origin/main');
     git(repo, 'worktree', 'lock', from);
     writeFileSync(join(from, 'draft.txt'), 'not committed\n');
@@ -622,7 +946,11 @@ describe('placement finds the work a dead coder left, and ignores what already l
   it('does not remove a lane holding a locked worktree registered inside it, even with its .git file lost', () => {
     const dir = lane(109);
     const inner = join(dir, 'held-109');
-    writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'held-109/\n', { flag: 'a' });
+    writeFileSync(
+      join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'),
+      'held-109/\n',
+      { flag: 'a' },
+    );
     git(repo, 'worktree', 'add', '-q', '--detach', inner, 'origin/main');
     git(repo, 'worktree', 'lock', inner);
     const link = readFileSync(join(inner, '.git'));
@@ -682,8 +1010,13 @@ describe('placement finds the work a dead coder left, and ignores what already l
     git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
     const original = Bun.spawnSync;
     const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
-      if (args[0] === 'git' && args[1] === 'worktree' && args[2] === 'remove') return { exitCode: 128, stdout: Buffer.from(''), stderr: Buffer.from('fatal: cannot remove a locked working tree') };
-      return original(args, opts as any);
+      if (args[0] === 'git' && args[1] === 'worktree' && args[2] === 'remove')
+        return {
+          exitCode: 128,
+          stdout: Buffer.from(''),
+          stderr: Buffer.from('fatal: cannot remove a locked working tree'),
+        };
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
     }) as typeof Bun.spawnSync);
     try {
       removeStrayWorktrees(context(new FakeTracker(BOT, [fakeIssue(78)]), 'unused'), 78);
@@ -705,7 +1038,7 @@ describe('placement finds the work a dead coder left, and ignores what already l
     }
   });
 
-  it("gives a lane one owner: an issue- prefix first, else its one number, else nobody", () => {
+  it('gives a lane one owner: an issue- prefix first, else its one number, else nobody', () => {
     const ctx = context(new FakeTracker(BOT), 'unused');
     const at = (name: string) => laneOwner(ctx, join(repo, 'wt', name));
     expect(at('issue-71-before-72')).toBe(71);
@@ -716,7 +1049,10 @@ describe('placement finds the work a dead coder left, and ignores what already l
     expect(at('issue-072')).toBeNull();
     expect(laneOwner(ctx, join(repo, 'elsewhere-72'))).toBeNull();
     // A worktree root of '..' with a numbered repository name: the main checkout is still nobody's lane.
-    const sibling = { repoRoot: '/src/app-18', project: { ...PROJECT, worktreeRoot: '..' } } as Context;
+    const sibling = {
+      repoRoot: '/src/app-18',
+      project: { ...PROJECT, worktreeRoot: '..' },
+    } as Context;
     expect(laneOwner(sibling, '/src/app-18')).toBeNull();
     expect(laneOwner(sibling, '/src/issue-18')).toBe(18);
   });
@@ -747,11 +1083,18 @@ describe('placement finds the work a dead coder left, and ignores what already l
     expect(existsSync(join(dir, '.git'))).toBe(true);
   });
 
-  it('refuses a holder git has locked, one in flight in this run, and one under the root that is not this issue\'s', () => {
+  it("refuses a holder git has locked, one in flight in this run, and one under the root that is not this issue's", () => {
     const locked = lane(63);
     code(locked, 'fix/sixtythree-63');
     git(repo, 'worktree', 'lock', locked);
-    expect(() => placeWork(context(new FakeTracker(BOT, [fakeIssue(63)]), 'unused'), issue(63), lane(630), () => {})).toThrow(locked);
+    expect(() =>
+      placeWork(
+        context(new FakeTracker(BOT, [fakeIssue(63)]), 'unused'),
+        issue(63),
+        lane(630),
+        () => {},
+      ),
+    ).toThrow(locked);
     expect(git(locked, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/sixtythree-63');
     // Retiring the issue's lanes passes over the locked one, rather than deleting what git would not remove.
     removeWorktree(context(new FakeTracker(BOT, [fakeIssue(63)]), 'unused'), 63);
@@ -762,7 +1105,14 @@ describe('placement finds the work a dead coder left, and ignores what already l
     code(busy, 'fix/sixtyfour-64');
     inFlight.set(99, { dir: busy, busy: true });
     try {
-      expect(() => placeWork(context(new FakeTracker(BOT, [fakeIssue(64)]), 'unused'), issue(64), lane(640), () => {})).toThrow(busy);
+      expect(() =>
+        placeWork(
+          context(new FakeTracker(BOT, [fakeIssue(64)]), 'unused'),
+          issue(64),
+          lane(640),
+          () => {},
+        ),
+      ).toThrow(busy);
       expect(git(busy, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/sixtyfour-64');
     } finally {
       inFlight.delete(99);
@@ -771,7 +1121,14 @@ describe('placement finds the work a dead coder left, and ignores what already l
     const personal = join(repo, 'wt', 'personal');
     git(repo, 'worktree', 'add', '-q', '--detach', personal, 'origin/main');
     code(personal, 'fix/sixtyfive-65');
-    expect(() => placeWork(context(new FakeTracker(BOT, [fakeIssue(65)]), 'unused'), issue(65), lane(650), () => {})).toThrow(personal);
+    expect(() =>
+      placeWork(
+        context(new FakeTracker(BOT, [fakeIssue(65)]), 'unused'),
+        issue(65),
+        lane(650),
+        () => {},
+      ),
+    ).toThrow(personal);
     expect(git(personal, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/sixtyfive-65');
   });
 
@@ -779,7 +1136,14 @@ describe('placement finds the work a dead coder left, and ignores what already l
     const mine = join(scratch, 'my-checkout-19');
     git(repo, 'worktree', 'add', '-q', '--detach', mine, 'origin/main');
     code(mine, 'fix/nineteen-19');
-    expect(() => placeWork(context(new FakeTracker(BOT, [fakeIssue(19)]), 'unused'), issue(19), lane(190), () => {})).toThrow(mine);
+    expect(() =>
+      placeWork(
+        context(new FakeTracker(BOT, [fakeIssue(19)]), 'unused'),
+        issue(19),
+        lane(190),
+        () => {},
+      ),
+    ).toThrow(mine);
     expect(git(mine, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/nineteen-19');
   });
 
@@ -788,8 +1152,19 @@ describe('placement finds the work a dead coder left, and ignores what already l
     const sha = code(dir, 'fix/sixteen-16');
     git(dir, 'push', '-q', 'origin', 'HEAD:refs/heads/main');
     const io = new FakeTracker(BOT, [fakeIssue(16)]);
-    io.comment(16, BOT, codedComment('run-1', { branch: 'fix/sixteen-16', sha, gated: sha, touches: [], maker: 'openai' }, 'h'));
-    expect(placeWork(context(io, 'unused'), issue(16), lane(160), () => {})).toEqual({ kind: 'code', brief: { kind: 'first' } });
+    io.comment(
+      16,
+      BOT,
+      codedComment(
+        'run-1',
+        { branch: 'fix/sixteen-16', sha, gated: sha, touches: [], maker: 'openai' },
+        'h',
+      ),
+    );
+    expect(placeWork(context(io, 'unused'), issue(16), lane(160), () => {})).toEqual({
+      kind: 'code',
+      brief: { kind: 'first' },
+    });
   });
 
   it('proves, after a seam catch-up, the head the catch-up announced', () => {
@@ -800,9 +1175,29 @@ describe('placement finds the work a dead coder left, and ignores what already l
     git(dir, 'push', '-q', 'origin', 'HEAD:refs/heads/fix/seventeen-17');
     const merged = git(dir, 'rev-parse', 'HEAD');
     const io = new FakeTracker(BOT, [fakeIssue(17)]);
-    io.comment(17, BOT, codedComment('run-1', { branch: 'fix/seventeen-17', sha: coded, gated: coded, touches: [], maker: 'openai' }, 'h'));
-    io.comment(17, BOT, codedComment('run-1', { branch: 'fix/seventeen-17', sha: merged, gated: coded, touches: [], maker: 'openai' }, 'h'));
-    expect(placeWork(context(io, 'unused'), issue(17), lane(170), () => {})).toMatchObject({ kind: 'prove', sha: merged, coded: { gated: coded } });
+    io.comment(
+      17,
+      BOT,
+      codedComment(
+        'run-1',
+        { branch: 'fix/seventeen-17', sha: coded, gated: coded, touches: [], maker: 'openai' },
+        'h',
+      ),
+    );
+    io.comment(
+      17,
+      BOT,
+      codedComment(
+        'run-1',
+        { branch: 'fix/seventeen-17', sha: merged, gated: coded, touches: [], maker: 'openai' },
+        'h',
+      ),
+    );
+    expect(placeWork(context(io, 'unused'), issue(17), lane(170), () => {})).toMatchObject({
+      kind: 'prove',
+      sha: merged,
+      coded: { gated: coded },
+    });
   });
 });
 
@@ -906,7 +1301,13 @@ describe("cleanup deletes a directory only once it is proven the issue's own wor
     git(repo, 'worktree', 'lock', moved);
     renameSync(moved, stale);
     try {
-      expect(() => worktreeAtPullRequest(context(new FakeTracker(BOT, [fakeIssue(222)]), 'unused'), 222, 'fix/onehundredsix-222')).toThrow();
+      expect(() =>
+        worktreeAtPullRequest(
+          context(new FakeTracker(BOT, [fakeIssue(222)]), 'unused'),
+          222,
+          'fix/onehundredsix-222',
+        ),
+      ).toThrow();
       expect(existsSync(join(stale, 'a.txt'))).toBe(true);
     } finally {
       if (existsSync(stale) && !existsSync(moved)) renameSync(stale, moved);
@@ -924,22 +1325,33 @@ describe("a confirmer's scratch directory", () => {
     const runs = join(scratch, 'runs');
     const theirs = join(runs, `confirm-224-${process.pid}`);
     mkdirSync(theirs, { recursive: true });
-    writeFileSync(join(theirs, 'theirs.txt'), 'not the confirmer\'s\n');
+    writeFileSync(join(theirs, 'theirs.txt'), "not the confirmer's\n");
     const before = new Set(readdirSync(runs));
     const answer = answerFile('confirm-224', { issue: 224, agree: true, reason: 'checked' });
     try {
       const ctx = context(new FakeTracker(BOT, [fakeIssue(224)]), 'unused');
       ctx.seats.confirmer = { engine: 'fixture2', model: answer };
-      ctx.promptsDirs = [...ctx.promptsDirs, join(import.meta.dir, '..', '..', 'appraise-github-issues', 'prompts')];
+      ctx.promptsDirs = [
+        ...ctx.promptsDirs,
+        join(import.meta.dir, '..', '..', 'appraise-github-issues', 'prompts'),
+      ];
       for (const verdict of ['answered', 'obsolete'] as const) {
-        const confirmed = await confirmWorkerClose(ctx, issue(224), { issue: 224, verdict, reason: 'r', answer: 'a', closeComment: 'c' }, () => {});
+        const confirmed = await confirmWorkerClose(
+          ctx,
+          issue(224),
+          { issue: 224, verdict, reason: 'r', answer: 'a', closeComment: 'c' },
+          () => {},
+        );
         expect(confirmed).toMatchObject({ agree: true, reason: 'checked' });
         expect(existsSync(join(theirs, 'theirs.txt'))).toBe(true);
       }
       // Each confirmation removed the directory it made, and only that.
-      expect(readdirSync(runs).filter((name) => name.startsWith('confirm-224-') && !before.has(name))).toEqual([]);
+      expect(
+        readdirSync(runs).filter((name) => name.startsWith('confirm-224-') && !before.has(name)),
+      ).toEqual([]);
     } finally {
-      for (const name of readdirSync(runs)) if (!before.has(name)) rmSync(join(runs, name), { recursive: true, force: true });
+      for (const name of readdirSync(runs))
+        if (!before.has(name)) rmSync(join(runs, name), { recursive: true, force: true });
       rmSync(theirs, { recursive: true, force: true });
       rmSync(answer, { force: true });
     }
@@ -950,8 +1362,19 @@ describe("the coder's answer is believed only as far as the remote bears it out"
   it('believes a coded push that is the lane head and on the remote', async () => {
     const dir = lane(20);
     const sha = code(dir, 'fix/twenty-20');
-    const answer = answerFile('coded-20', { issue: 20, verdict: 'coded', reason: 'done', branch: 'fix/twenty-20', sha, gated: sha, handoff: 'changed twenty', touches: ['code', 'nonsense'] });
-    const result = await runCode(context(new FakeTracker(BOT), answer), issue(20), dir, 2, { kind: 'first' });
+    const answer = answerFile('coded-20', {
+      issue: 20,
+      verdict: 'coded',
+      reason: 'done',
+      branch: 'fix/twenty-20',
+      sha,
+      gated: sha,
+      handoff: 'changed twenty',
+      touches: ['code', 'nonsense'],
+    });
+    const result = await runCode(context(new FakeTracker(BOT), answer), issue(20), dir, 2, {
+      kind: 'first',
+    });
     expect(result.verdict).toBe('coded');
     expect(result.touches).toEqual(['code']);
   });
@@ -959,16 +1382,36 @@ describe("the coder's answer is believed only as far as the remote bears it out"
   it('refuses a coded answer whose commit never reached the remote: the push is the fact', async () => {
     const dir = lane(21);
     const sha = code(dir, 'fix/twentyone-21', false);
-    const answer = answerFile('coded-21', { issue: 21, verdict: 'coded', reason: 'done', branch: 'fix/twentyone-21', sha, gated: sha, handoff: 'h' });
-    const result = await runCode(context(new FakeTracker(BOT), answer), issue(21), dir, 2, { kind: 'first' });
+    const answer = answerFile('coded-21', {
+      issue: 21,
+      verdict: 'coded',
+      reason: 'done',
+      branch: 'fix/twentyone-21',
+      sha,
+      gated: sha,
+      handoff: 'h',
+    });
+    const result = await runCode(context(new FakeTracker(BOT), answer), issue(21), dir, 2, {
+      kind: 'first',
+    });
     expect(result.verdict).toBe('failed');
     expect(result.reason).toContain('the push is the fact, and it did not happen');
   });
 
   it('refuses a coded answer pushed onto the base branch', async () => {
     const dir = lane(22);
-    const answer = answerFile('coded-22', { issue: 22, verdict: 'coded', reason: 'done', branch: 'main', sha: base, gated: base, handoff: 'h' });
-    const result = await runCode(context(new FakeTracker(BOT), answer), issue(22), dir, 2, { kind: 'first' });
+    const answer = answerFile('coded-22', {
+      issue: 22,
+      verdict: 'coded',
+      reason: 'done',
+      branch: 'main',
+      sha: base,
+      gated: base,
+      handoff: 'h',
+    });
+    const result = await runCode(context(new FakeTracker(BOT), answer), issue(22), dir, 2, {
+      kind: 'first',
+    });
     expect(result.verdict).toBe('failed');
     expect(result.reason).toContain('onto the base branch');
   });
@@ -976,30 +1419,64 @@ describe("the coder's answer is believed only as far as the remote bears it out"
   it('refuses a coded answer with no hand-off for the prover', async () => {
     const dir = lane(23);
     const sha = code(dir, 'fix/twentythree-23');
-    const answer = answerFile('coded-23', { issue: 23, verdict: 'coded', reason: 'done', branch: 'fix/twentythree-23', sha, gated: sha, handoff: ' ' });
-    const result = await runCode(context(new FakeTracker(BOT), answer), issue(23), dir, 2, { kind: 'first' });
+    const answer = answerFile('coded-23', {
+      issue: 23,
+      verdict: 'coded',
+      reason: 'done',
+      branch: 'fix/twentythree-23',
+      sha,
+      gated: sha,
+      handoff: ' ',
+    });
+    const result = await runCode(context(new FakeTracker(BOT), answer), issue(23), dir, 2, {
+      kind: 'first',
+    });
     expect(result.verdict).toBe('failed');
   });
 
   it("removes an earlier proof when it starts: a revision's old proof must never be resumed into review", async () => {
     const dir = lane(25);
-    writeFileSync(join(dir, 'loop-proof.json'), JSON.stringify({ issue: 25, verdict: 'proved', reason: 'old', pr: 1, sha: base }));
-    const answer = answerFile('escape-25', { issue: 25, verdict: 'needs-human', reason: 'stopped' });
-    await runCode(context(new FakeTracker(BOT), answer), issue(25), dir, 2, { kind: 'revision', branch: 'fix/x-25', text: 'blocked' });
+    writeFileSync(
+      join(dir, 'loop-proof.json'),
+      JSON.stringify({ issue: 25, verdict: 'proved', reason: 'old', pr: 1, sha: base }),
+    );
+    const answer = answerFile('escape-25', {
+      issue: 25,
+      verdict: 'needs-human',
+      reason: 'stopped',
+    });
+    await runCode(context(new FakeTracker(BOT), answer), issue(25), dir, 2, {
+      kind: 'revision',
+      branch: 'fix/x-25',
+      text: 'blocked',
+    });
     expect(existsSync(join(dir, 'loop-proof.json'))).toBe(false);
   });
 
   it('passes an escape through untouched', async () => {
     const dir = lane(24);
-    const answer = answerFile('escape-24', { issue: 24, verdict: 'needs-decision', reason: 'which currency?' });
-    const result = await runCode(context(new FakeTracker(BOT), answer), issue(24), dir, 2, { kind: 'first' });
+    const answer = answerFile('escape-24', {
+      issue: 24,
+      verdict: 'needs-decision',
+      reason: 'which currency?',
+    });
+    const result = await runCode(context(new FakeTracker(BOT), answer), issue(24), dir, 2, {
+      kind: 'first',
+    });
     expect(result).toMatchObject({ verdict: 'needs-decision', reason: 'which currency?' });
   });
 });
 
 describe('the conflict coder leaves publication to the driver', () => {
-  const brief = (n: number): CodeBrief => ({ kind: 'conflict', branch: `fix/conflict-${n}`, base, paths: ['a.txt'], text: 'resolve the landing conflict' });
-  const script = (answer: string, text: string) => writeFileSync(answer.replace(/(\.json)?$/, '.coder-conflict.sh'), `set -eu\n${text}\n`);
+  const brief = (n: number): CodeBrief => ({
+    kind: 'conflict',
+    branch: `fix/conflict-${n}`,
+    base,
+    paths: ['a.txt'],
+    text: 'resolve the landing conflict',
+  });
+  const script = (answer: string, text: string) =>
+    writeFileSync(answer.replace(/(\.json)?$/, '.coder-conflict.sh'), `set -eu\n${text}\n`);
 
   it('concludes a detached merge locally, clears the old proof, and receives the pinned brief', async () => {
     const dir = lane(40);
@@ -1015,38 +1492,86 @@ describe('the conflict coder leaves publication to the driver', () => {
     git(dir, 'commit', '-q', '-m', 'fix: base intent');
     const pinned = git(dir, 'rev-parse', 'HEAD');
     git(dir, 'checkout', '-q', '--detach', start);
-    const merge = Bun.spawnSync(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', 'merge', '--no-edit', pinned], { cwd: dir, stdout: 'pipe', stderr: 'pipe' });
+    const merge = Bun.spawnSync(
+      ['git', '-c', 'user.name=t', '-c', 'user.email=t@t', 'merge', '--no-edit', pinned],
+      { cwd: dir, stdout: 'pipe', stderr: 'pipe' },
+    );
     expect(merge.exitCode).toBe(1);
     writeFileSync(join(dir, 'loop-proof.json'), '{}');
-    const answer = answerFile('conflict-40', { issue: 40, verdict: 'coded', reason: 'resolved', branch: 'fix/conflict-40', handoff: 'kept both intents' });
-    script(answer, `test ! -e loop-proof.json
+    const answer = answerFile('conflict-40', {
+      issue: 40,
+      verdict: 'coded',
+      reason: 'resolved',
+      branch: 'fix/conflict-40',
+      handoff: 'kept both intents',
+    });
+    script(
+      answer,
+      `test ! -e loop-proof.json
 printf 'branch intent\\nbase intent\\n' > a.txt
 git add a.txt
 git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q --no-edit
-bun -e 'const fs = require("node:fs"); const a = JSON.parse(fs.readFileSync("loop-code.json", "utf8")); a.sha = a.gated = Bun.spawnSync(["git", "rev-parse", "HEAD"]).stdout.toString().trim(); fs.writeFileSync("loop-code.json", JSON.stringify(a));'`);
+bun -e 'const fs = require("node:fs"); const a = JSON.parse(fs.readFileSync("loop-code.json", "utf8")); a.sha = a.gated = Bun.spawnSync(["git", "rev-parse", "HEAD"]).stdout.toString().trim(); fs.writeFileSync("loop-code.json", JSON.stringify(a));'`,
+    );
     const original = ENGINES.fixture.command;
     let prompt = '';
-    ENGINES.fixture.command = (cwd, text, model) => { prompt = text; return original(cwd, text, model); };
+    ENGINES.fixture.command = (cwd, text, model) => {
+      prompt = text;
+      return original(cwd, text, model);
+    };
     try {
-      const result = await runCode(context(new FakeTracker(BOT), answer), issue(40), dir, 2, { ...brief(40), base: pinned } as CodeBrief);
+      const result = await runCode(context(new FakeTracker(BOT), answer), issue(40), dir, 2, {
+        ...brief(40),
+        base: pinned,
+      } as CodeBrief);
       const head = git(dir, 'rev-parse', 'HEAD');
       expect(result).toMatchObject({ verdict: 'coded', sha: head, gated: head });
-      expect(git(dir, 'rev-list', '--parents', '-n', '1', 'HEAD')).toBe(`${head} ${start} ${pinned}`);
+      expect(git(dir, 'rev-list', '--parents', '-n', '1', 'HEAD')).toBe(
+        `${head} ${start} ${pinned}`,
+      );
       expect(git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('HEAD');
-      expect(git(dir, 'ls-remote', 'origin', 'refs/heads/fix/conflict-40').split(/\s/)[0]).toBe(start);
-      for (const text of ['fix/conflict-40', pinned, 'a.txt', 'detached on purpose', 'conclude this merge', 'Do not push', 'resolve the landing conflict']) expect(prompt).toContain(text);
+      expect(git(dir, 'ls-remote', 'origin', 'refs/heads/fix/conflict-40').split(/\s/)[0]).toBe(
+        start,
+      );
+      for (const text of [
+        'fix/conflict-40',
+        pinned,
+        'a.txt',
+        'detached on purpose',
+        'conclude this merge',
+        'Do not push',
+        'resolve the landing conflict',
+      ])
+        expect(prompt).toContain(text);
     } finally {
       ENGINES.fixture.command = original;
     }
   });
 
-  for (const [index, bad] of [{ branch: 'fix/other' }, { sha: 'a'.repeat(40) }, { gated: 'b'.repeat(40) }, { handoff: ' ' }, { handoff: undefined }].entries()) {
+  for (const [index, bad] of [
+    { branch: 'fix/other' },
+    { sha: 'a'.repeat(40) },
+    { gated: 'b'.repeat(40) },
+    { handoff: ' ' },
+    { handoff: undefined },
+  ].entries()) {
     it(`rejects an invalid conflict answer ${JSON.stringify(bad)}`, async () => {
       const n = 41 + index;
       const dir = lane(n);
       const head = git(dir, 'rev-parse', 'HEAD');
-      const answer = answerFile(`conflict-${n}`, { issue: n, verdict: 'coded', reason: 'done', branch: `fix/conflict-${n}`, sha: head, gated: head, handoff: 'h', ...bad });
-      expect((await runCode(context(new FakeTracker(BOT), answer), issue(n), dir, 2, brief(n))).verdict).toBe('failed');
+      const answer = answerFile(`conflict-${n}`, {
+        issue: n,
+        verdict: 'coded',
+        reason: 'done',
+        branch: `fix/conflict-${n}`,
+        sha: head,
+        gated: head,
+        handoff: 'h',
+        ...bad,
+      });
+      expect(
+        (await runCode(context(new FakeTracker(BOT), answer), issue(n), dir, 2, brief(n))).verdict,
+      ).toBe('failed');
     });
   }
 
@@ -1056,8 +1581,20 @@ bun -e 'const fs = require("node:fs"); const a = JSON.parse(fs.readFileSync("loo
       const dir = lane(n);
       const branch = `fix/unpushed-${n}`;
       const sha = code(dir, branch, false);
-      const answer = answerFile(`unpushed-${n}`, { issue: n, verdict: 'coded', reason: 'done', branch, sha, gated: sha, handoff: 'h' });
-      const result = await runCode(context(new FakeTracker(BOT), answer), issue(n), dir, 2, { kind, branch, text: 'continue' });
+      const answer = answerFile(`unpushed-${n}`, {
+        issue: n,
+        verdict: 'coded',
+        reason: 'done',
+        branch,
+        sha,
+        gated: sha,
+        handoff: 'h',
+      });
+      const result = await runCode(context(new FakeTracker(BOT), answer), issue(n), dir, 2, {
+        kind,
+        branch,
+        text: 'continue',
+      });
       expect(result.verdict).toBe('failed');
       expect(result.reason).toContain('the push is the fact');
     });
@@ -1066,13 +1603,23 @@ bun -e 'const fs = require("node:fs"); const a = JSON.parse(fs.readFileSync("loo
   it('fails an upstream refusal once, without retrying or backing off', async () => {
     const dir = lane(46);
     const head = git(dir, 'rev-parse', 'HEAD');
-    const answer = answerFile('conflict-46', { issue: 46, verdict: 'coded', reason: 'done', branch: 'fix/conflict-46', sha: head, gated: head, handoff: 'h' });
+    const answer = answerFile('conflict-46', {
+      issue: 46,
+      verdict: 'coded',
+      reason: 'done',
+      branch: 'fix/conflict-46',
+      sha: head,
+      gated: head,
+      handoff: 'h',
+    });
     script(answer, 'echo "service unavailable"\nexit 1');
     const ctx = context(new FakeTracker(BOT), answer);
     const lines: string[] = [];
     ctx.log = (line) => lines.push(line);
     let retries = 0;
-    const result = await runCode(ctx, issue(46), dir, 2, brief(46), () => { retries++; });
+    const result = await runCode(ctx, issue(46), dir, 2, brief(46), () => {
+      retries++;
+    });
     expect(result.verdict).toBe('failed');
     expect(result.reason).toContain('service unavailable');
     expect(lines.filter((line) => line.includes('running coder-conflict'))).toHaveLength(1);
@@ -1083,7 +1630,15 @@ bun -e 'const fs = require("node:fs"); const a = JSON.parse(fs.readFileSync("loo
   it('uses the worker cap and distrusts the answer already copied before the kill', async () => {
     const dir = lane(47);
     const head = git(dir, 'rev-parse', 'HEAD');
-    const answer = answerFile('conflict-47', { issue: 47, verdict: 'coded', reason: 'done', branch: 'fix/conflict-47', sha: head, gated: head, handoff: 'h' });
+    const answer = answerFile('conflict-47', {
+      issue: 47,
+      verdict: 'coded',
+      reason: 'done',
+      branch: 'fix/conflict-47',
+      sha: head,
+      gated: head,
+      handoff: 'h',
+    });
     script(answer, 'echo "answer copied"\nsleep 60');
     const ctx = context(new FakeTracker(BOT), answer);
     ctx.knobs.agentTimeoutMinutes = { worker: 0.01, default: 10 };
@@ -1110,7 +1665,12 @@ describe('the deciding command and its gate instructions', () => {
     [undefined, head, null],
   ] as const) {
     it(`selects and renders ci=${ciCommand}, gated=${gated || 'unknown'}`, () => {
-      const project = { ...PROJECT, ciCommand, checkCommand: 'bun run check', installCommand: 'bun install --frozen-lockfile' };
+      const project = {
+        ...PROJECT,
+        ciCommand,
+        checkCommand: 'bun run check',
+        installCommand: 'bun install --frozen-lockfile',
+      };
       expect(decidingCommand(project, head, gated)).toBe(expected);
       const text = gateText(project, head, gated);
       expect(text).not.toContain('{{');
@@ -1123,11 +1683,20 @@ describe('the deciding command and its gate instructions', () => {
         expect(text).toContain(`deciding command \`${expected}\``);
         expect(text.indexOf(project.installCommand)).toBeLessThan(text.indexOf(expected));
         if (ciCommand && gated !== head) {
-          expect(text.indexOf(project.checkCommand)).toBeGreaterThan(text.indexOf(project.installCommand));
+          expect(text.indexOf(project.checkCommand)).toBeGreaterThan(
+            text.indexOf(project.installCommand),
+          );
           expect(text.indexOf(project.checkCommand)).toBeLessThan(text.indexOf(ciCommand));
         }
         if (ciCommand && gated === head) expect(text).not.toContain(project.checkCommand);
-        for (const required of ['unprovable', 'gateRun', 'exactly as given', 'full SHA', 'numeric exitCode']) expect(text).toContain(required);
+        for (const required of [
+          'unprovable',
+          'gateRun',
+          'exactly as given',
+          'full SHA',
+          'numeric exitCode',
+        ])
+          expect(text).toContain(required);
       }
     });
   }
@@ -1139,7 +1708,8 @@ describe('the deciding command and its gate instructions', () => {
   it('allows an omitted command and rejects unusable supplied values', () => {
     expect(ciCommandFault(undefined)).toBeNull();
     expect(ciCommandFault(' bun run ci ')).toBeNull();
-    for (const value of ['', '  ', null, 0, false, [], {}]) expect(ciCommandFault(value)).toContain('project.ciCommand');
+    for (const value of ['', '  ', null, 0, false, [], {}])
+      expect(ciCommandFault(value)).toContain('project.ciCommand');
   });
 });
 
@@ -1147,8 +1717,20 @@ describe("the prover's answer is believed only on the head it was given", () => 
   it('believes a proof pinned to the lane head, naming its pull request', async () => {
     const dir = lane(30);
     const sha = code(dir, 'fix/thirty-30');
-    const answer = answerFile('proved-30', { issue: 30, verdict: 'proved', reason: 'proved', pr: 300, sha });
-    const result = await runProve(context(new FakeTracker(BOT), answer), issue(30), dir, { branch: 'fix/thirty-30', gated: sha }, { kind: 'handoff', text: 'h' });
+    const answer = answerFile('proved-30', {
+      issue: 30,
+      verdict: 'proved',
+      reason: 'proved',
+      pr: 300,
+      sha,
+    });
+    const result = await runProve(
+      context(new FakeTracker(BOT), answer),
+      issue(30),
+      dir,
+      { branch: 'fix/thirty-30', gated: sha },
+      { kind: 'handoff', text: 'h' },
+    );
     expect(result).toMatchObject({ verdict: 'proved', pr: 300, branch: 'fix/thirty-30' });
   });
 
@@ -1159,14 +1741,30 @@ describe("the prover's answer is believed only on the head it was given", () => 
       const branch = `fix/record-${n}`;
       const sha = code(dir, branch);
       const gateRun = { command: ciCommand ?? PROJECT.checkCommand, sha, exitCode: 0 };
-      const answer = answerFile(`proved-${n}`, { issue: n, verdict: 'proved', reason: 'proved', pr: n, sha, gateRun });
+      const answer = answerFile(`proved-${n}`, {
+        issue: n,
+        verdict: 'proved',
+        reason: 'proved',
+        pr: n,
+        sha,
+        gateRun,
+      });
       const ctx = context(new FakeTracker(BOT), answer);
       ctx.project = { ...PROJECT, ciCommand };
       const original = ENGINES.fixture.command;
       let prompt = '';
-      ENGINES.fixture.command = (cwd, text, model) => { prompt = text; return original(cwd, text, model); };
+      ENGINES.fixture.command = (cwd, text, model) => {
+        prompt = text;
+        return original(cwd, text, model);
+      };
       try {
-        const result = await runProve(ctx, issue(n), dir, { branch, gated: '' }, { kind: 'handoff', text: 'h' });
+        const result = await runProve(
+          ctx,
+          issue(n),
+          dir,
+          { branch, gated: '' },
+          { kind: 'handoff', text: 'h' },
+        );
         expect(result.verdict).toBe('proved');
         expect(result.gateRun).toEqual(gateRun);
         expect(prompt).toContain(gateText(ctx.project, sha, ''));
@@ -1184,16 +1782,40 @@ describe("the prover's answer is believed only on the head it was given", () => 
   it('refuses a proof pinned to any other head: it describes a tree nobody will review', async () => {
     const dir = lane(31);
     code(dir, 'fix/thirtyone-31');
-    const answer = answerFile('proved-31', { issue: 31, verdict: 'proved', reason: 'proved', pr: 310, sha: base });
-    const result = await runProve(context(new FakeTracker(BOT), answer), issue(31), dir, { branch: 'fix/thirtyone-31', gated: base }, { kind: 'handoff', text: 'h' });
+    const answer = answerFile('proved-31', {
+      issue: 31,
+      verdict: 'proved',
+      reason: 'proved',
+      pr: 310,
+      sha: base,
+    });
+    const result = await runProve(
+      context(new FakeTracker(BOT), answer),
+      issue(31),
+      dir,
+      { branch: 'fix/thirtyone-31', gated: base },
+      { kind: 'handoff', text: 'h' },
+    );
     expect(result.verdict).toBe('failed');
   });
 
   it('refuses a proof of a head the remote does not hold', async () => {
     const dir = lane(33);
     const sha = code(dir, 'fix/thirtythree-33', false);
-    const answer = answerFile('proved-33', { issue: 33, verdict: 'proved', reason: 'proved', pr: 330, sha });
-    const result = await runProve(context(new FakeTracker(BOT), answer), issue(33), dir, { branch: 'fix/thirtythree-33', gated: sha }, { kind: 'handoff', text: 'h' });
+    const answer = answerFile('proved-33', {
+      issue: 33,
+      verdict: 'proved',
+      reason: 'proved',
+      pr: 330,
+      sha,
+    });
+    const result = await runProve(
+      context(new FakeTracker(BOT), answer),
+      issue(33),
+      dir,
+      { branch: 'fix/thirtythree-33', gated: sha },
+      { kind: 'handoff', text: 'h' },
+    );
     expect(result.verdict).toBe('failed');
     expect(result.reason).toContain('is not there');
   });
@@ -1202,15 +1824,27 @@ describe("the prover's answer is believed only on the head it was given", () => 
     const dir = lane(32);
     const sha = code(dir, 'fix/thirtytwo-32');
     const answer = answerFile('unprovable-32', { issue: 32, verdict: 'unprovable', reason: 'no' });
-    const result = await runProve(context(new FakeTracker(BOT), answer), issue(32), dir, { branch: 'fix/thirtytwo-32', gated: sha }, { kind: 'handoff', text: 'h' });
+    const result = await runProve(
+      context(new FakeTracker(BOT), answer),
+      issue(32),
+      dir,
+      { branch: 'fix/thirtytwo-32', gated: sha },
+      { kind: 'handoff', text: 'h' },
+    );
     expect(result.verdict).toBe('failed');
   });
 });
 
 describe('the lane prompts', () => {
   const prompts = {
-    code: readFileSync(join(import.meta.dir, '..', '..', 'code-github-issue', 'prompts', 'code.md'), 'utf8'),
-    prove: readFileSync(join(import.meta.dir, '..', '..', 'prove-github-issue', 'prompts', 'prove.md'), 'utf8'),
+    code: readFileSync(
+      join(import.meta.dir, '..', '..', 'code-github-issue', 'prompts', 'code.md'),
+      'utf8',
+    ),
+    prove: readFileSync(
+      join(import.meta.dir, '..', '..', 'prove-github-issue', 'prompts', 'prove.md'),
+      'utf8',
+    ),
   };
   for (const [name, text] of Object.entries(prompts)) {
     it(`${name}.md tells its seat never to chase the base: staying current is the driver's, at the seams`, () => {
@@ -1222,9 +1856,14 @@ describe('the lane prompts', () => {
   it('prove.md requires the deciding run record and evidence in addition to it', () => {
     expect(prompts.prove).toContain('{{GATE}}');
     expect(prompts.prove).toContain('{{CI_COVERAGE}}');
-    for (const field of ['"gateRun"', '"command"', '"sha"', '"exitCode"']) expect(prompts.prove).toContain(field);
-    expect(prompts.prove).toContain('`gateRun` is required whenever the gate section names a deciding command');
-    expect(prompts.prove).toContain("Focused evidence comes in addition to the deciding command's run, never instead of it.");
+    for (const field of ['"gateRun"', '"command"', '"sha"', '"exitCode"'])
+      expect(prompts.prove).toContain(field);
+    expect(prompts.prove).toContain(
+      '`gateRun` is required whenever the gate section names a deciding command',
+    );
+    expect(prompts.prove).toContain(
+      "Focused evidence comes in addition to the deciding command's run, never instead of it.",
+    );
   });
   it('code.md never asks its seat to prove or open a pull request, and prove.md never to push to the branch', () => {
     expect(prompts.code).not.toContain('gh pr create');

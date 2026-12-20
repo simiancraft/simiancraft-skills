@@ -10,12 +10,20 @@ export function reportPreflight(
     say: ctx.log,
   },
 ): void {
-  const required = [...new Set([...(ctx.knobs.requiredChecks ?? []), ...requiredStatusChecks(ctx, io.read)])];
-  io.say(`Preflight: ${ctx.project.repo} base ${ctx.project.baseBranch}, checks: '${ctx.knobs.checks}'`);
-  io.say(`Required landing check names (requiredChecks + base protection): ${JSON.stringify(required)}`);
+  const required = [
+    ...new Set([...(ctx.knobs.requiredChecks ?? []), ...requiredStatusChecks(ctx, io.read)]),
+  ];
+  io.say(
+    `Preflight: ${ctx.project.repo} base ${ctx.project.baseBranch}, checks: '${ctx.knobs.checks}'`,
+  );
+  io.say(
+    `Required landing check names (requiredChecks + base protection): ${JSON.stringify(required)}`,
+  );
   if (ctx.knobs.checks === 'none') {
     io.say("checks: 'none': the landing check gate is disabled.");
   } else if (required.length === 0) {
-    io.say(`WARNING: the required landing check list is empty. Configure requiredChecks or required status checks on base ${ctx.project.baseBranch} before the first real run. Repositories intentionally running no checks can set checks: 'none'.`);
+    io.say(
+      `WARNING: the required landing check list is empty. Configure requiredChecks or required status checks on base ${ctx.project.baseBranch} before the first real run. Repositories intentionally running no checks can set checks: 'none'.`,
+    );
   }
 }

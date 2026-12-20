@@ -8,7 +8,17 @@
  * always could. Either way a role that checks another role's work never shares its maker.
  */
 
-import { assertDistinctMakers, assertKnownMaker, ENGINES, isInstalled, normalizeMaker, parseSeat, type Seat, seatLabel, seatMaker } from './engines.ts';
+import {
+  assertDistinctMakers,
+  assertKnownMaker,
+  ENGINES,
+  isInstalled,
+  normalizeMaker,
+  parseSeat,
+  type Seat,
+  seatLabel,
+  seatMaker,
+} from './engines.ts';
 
 /** One agent as config writes it: its seat spec, its tier, and, when its model's family does not say, its maker. */
 export type RosterEntry = { seat: string; tier: string; effort?: string; maker?: string };
@@ -37,7 +47,12 @@ function explicitSeat(spec: string, source: string, roster: readonly Agent[]): S
   if (spec.startsWith('{')) {
     const raw = JSON.parse(spec) as Partial<Seat>;
     seat = parseSeat(raw.engine ?? '', source);
-    seat = { ...seat, ...(raw.model ? { model: raw.model } : {}), ...(raw.effort ? { effort: raw.effort } : {}), ...(raw.maker ? { maker: normalizeMaker(raw.maker, source) } : {}) };
+    seat = {
+      ...seat,
+      ...(raw.model ? { model: raw.model } : {}),
+      ...(raw.effort ? { effort: raw.effort } : {}),
+      ...(raw.maker ? { maker: normalizeMaker(raw.maker, source) } : {}),
+    };
   } else {
     seat = parseSeat(spec, source);
   }
@@ -48,9 +63,16 @@ function explicitSeat(spec: string, source: string, roster: readonly Agent[]): S
   const entries = roster.filter((agent) => seatLabel(agent.seat) === seatLabel(seat));
   const declared = entries.find((agent) => agent.seat.maker)?.seat.maker;
   const listed = declared ?? (entries[0] ? seatMaker(entries[0].seat) : undefined);
-  if (listed && seat.maker && listed !== seat.maker) throw new Error(`${source}: ${seatLabel(seat)} is listed in the roster as made by ${listed}, but this seat says ${seat.maker}`);
+  if (listed && seat.maker && listed !== seat.maker)
+    throw new Error(
+      `${source}: ${seatLabel(seat)} is listed in the roster as made by ${listed}, but this seat says ${seat.maker}`,
+    );
   const effort = spec.startsWith('{') ? undefined : entries[0]?.seat.effort;
-  seat = { ...seat, ...(declared && !seat.maker ? { maker: declared } : {}), ...(effort && !seat.effort ? { effort } : {}) };
+  seat = {
+    ...seat,
+    ...(declared && !seat.maker ? { maker: declared } : {}),
+    ...(effort && !seat.effort ? { effort } : {}),
+  };
   assertKnownMaker(seat, source);
   return seat;
 }
@@ -86,13 +108,24 @@ export function parseRoster(entries: readonly RosterEntry[], source: string): Ag
     const where = `${source}[${i}]`;
     if (!entry.tier) throw new Error(`${where}: every roster agent names its tier`);
     const parsed = parseSeat(entry.seat, where);
-    const seat = { ...parsed, ...(entry.effort ? { effort: entry.effort } : {}), ...(entry.maker ? { maker: normalizeMaker(entry.maker, where) } : {}) };
+    const seat = {
+      ...parsed,
+      ...(entry.effort ? { effort: entry.effort } : {}),
+      ...(entry.maker ? { maker: normalizeMaker(entry.maker, where) } : {}),
+    };
     assertKnownMaker(seat, where);
     return { seat, tier: entry.tier };
   });
   for (const agent of agents) {
-    const conflict = agents.find((other) => seatLabel(other.seat) === seatLabel(agent.seat) && seatMaker(other.seat) !== seatMaker(agent.seat));
-    if (conflict) throw new Error(`${source}: ${seatLabel(agent.seat)} is listed as made by both ${seatMaker(agent.seat)} and ${seatMaker(conflict.seat)}`);
+    const conflict = agents.find(
+      (other) =>
+        seatLabel(other.seat) === seatLabel(agent.seat) &&
+        seatMaker(other.seat) !== seatMaker(agent.seat),
+    );
+    if (conflict)
+      throw new Error(
+        `${source}: ${seatLabel(agent.seat)} is listed as made by both ${seatMaker(agent.seat)} and ${seatMaker(conflict.seat)}`,
+      );
   }
   return agents;
 }
@@ -102,7 +135,9 @@ function agentsIn(tier: string, roster: readonly Agent[], source: string): Agent
   const inTier = roster.filter((agent) => agent.tier === tier);
   if (inTier.length === 0) {
     const tiers = [...new Set(roster.map((agent) => agent.tier))];
-    throw new Error(`${source}: no roster agent is in tier '${tier}'; the roster's tiers are ${tiers.length > 0 ? tiers.join(', ') : 'none (it is empty)'}`);
+    throw new Error(
+      `${source}: no roster agent is in tier '${tier}'; the roster's tiers are ${tiers.length > 0 ? tiers.join(', ') : 'none (it is empty)'}`,
+    );
   }
   return inTier;
 }
@@ -110,7 +145,9 @@ function agentsIn(tier: string, roster: readonly Agent[], source: string): Agent
 /** Every seat a spec can stand for, in preference order: a tier's agents, or the one explicit seat. */
 export function expandSpec(spec: string, roster: readonly Agent[], source: string): Seat[] {
   const tier = tierOf(spec);
-  return tier === undefined ? [explicitSeat(spec, source, roster)] : agentsIn(tier, roster, source).map((agent) => ({ ...agent.seat, tier }));
+  return tier === undefined
+    ? [explicitSeat(spec, source, roster)]
+    : agentsIn(tier, roster, source).map((agent) => ({ ...agent.seat, tier }));
 }
 
 function describe(seat: Seat, tier?: string): string {
@@ -142,19 +179,31 @@ export function resolveSeats(
     let seat: Seat;
     if (tier === undefined) {
       seat = explicitSeat(spec, source, roster);
-      if (!installed(seat)) throw new Error(`${source}: the ${role} seat ${seatLabel(seat)} cannot run here; '${ENGINES[seat.engine].command('.', '', seat.model)[0]}' is not installed`);
-      for (const author of authors) assertDistinctMakers(author.seat, seat, `${author.name} and ${role}`);
+      if (!installed(seat))
+        throw new Error(
+          `${source}: the ${role} seat ${seatLabel(seat)} cannot run here; '${ENGINES[seat.engine].command('.', '', seat.model)[0]}' is not installed`,
+        );
+      for (const author of authors)
+        assertDistinctMakers(author.seat, seat, `${author.name} and ${role}`);
     } else {
       const inTier = agentsIn(tier, roster, source);
       const excluded = new Set(authors.map((author) => seatMaker(author.seat)));
-      const pick = inTier.find((agent) => installed(agent.seat) && !excluded.has(seatMaker(agent.seat)));
+      const pick = inTier.find(
+        (agent) => installed(agent.seat) && !excluded.has(seatMaker(agent.seat)),
+      );
       if (!pick) {
-        const notInstalled = inTier.filter((agent) => !installed(agent.seat)).map((agent) => seatLabel(agent.seat));
-        const checked = authors.map((author) => `${author.name} ${describe(author.seat)}`).join(' and ');
+        const notInstalled = inTier
+          .filter((agent) => !installed(agent.seat))
+          .map((agent) => seatLabel(agent.seat));
+        const checked = authors
+          .map((author) => `${author.name} ${describe(author.seat)}`)
+          .join(' and ');
         throw new Error(
           [
             `${source}: no agent in tier '${tier}' can take the ${role} seat`,
-            excluded.size > 0 ? `; it checks ${checked}, so it needs a maker other than ${[...excluded].join(' and ')}` : '',
+            excluded.size > 0
+              ? `; it checks ${checked}, so it needs a maker other than ${[...excluded].join(' and ')}`
+              : '',
             notInstalled.length > 0 ? `; not installed here: ${notInstalled.join(', ')}` : '',
           ].join(''),
         );

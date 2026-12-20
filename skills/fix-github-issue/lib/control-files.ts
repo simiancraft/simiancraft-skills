@@ -27,4 +27,16 @@ export const PANEL_JUDGMENT_FILE = 'loop-panel-judgment.json';
  * must look through these: they exist in every worktree the moment an agent finishes, so a bare
  * `git status --porcelain` would call every tree dirty and park every issue.
  */
-export const CONTROL_FILES = new Set([LAST_MESSAGE_FILE, VERDICT_FILE, CODE_FILE, PROOF_FILE, APPRAISAL_FILE, CONFIRMATION_FILE, REVIEW_FILE, CARVING_FILE, PANEL_QUESTIONS_FILE, PANEL_REVIEW_FILE, PANEL_JUDGMENT_FILE]);
+export const CONTROL_FILES = new Set([
+  LAST_MESSAGE_FILE,
+  VERDICT_FILE,
+  CODE_FILE,
+  PROOF_FILE,
+  APPRAISAL_FILE,
+  CONFIRMATION_FILE,
+  REVIEW_FILE,
+  CARVING_FILE,
+  PANEL_QUESTIONS_FILE,
+  PANEL_REVIEW_FILE,
+  PANEL_JUDGMENT_FILE,
+]);

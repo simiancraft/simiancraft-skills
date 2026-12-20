@@ -15,7 +15,15 @@ import { codedByMakers } from './labels.ts';
 
 export type Touch = 'code' | 'data' | 'migration' | 'stored-string' | 'ci';
 
-export type CodedStep = { kind: 'coded'; sha: string; branch: string; gated: string; touches: Touch[]; handoff: string; maker?: string };
+export type CodedStep = {
+  kind: 'coded';
+  sha: string;
+  branch: string;
+  gated: string;
+  touches: Touch[];
+  handoff: string;
+  maker?: string;
+};
 export type UnprovedStep = { kind: 'unproved'; sha: string; branch: string; brief: string };
 export type WorkStep = CodedStep | UnprovedStep;
 
@@ -23,7 +31,8 @@ const TOUCHES: Touch[] = ['code', 'data', 'migration', 'stored-string', 'ci'];
 
 /** A marker field is one whitespace-free token; a branch name already is, and anything else is refused. */
 function token(value: string, what: string): string {
-  if (!/^[^\s>]+$/.test(value)) throw new Error(`a ${what} for a loop-step marker must be one token: ${JSON.stringify(value)}`);
+  if (!/^[^\s>]+$/.test(value))
+    throw new Error(`a ${what} for a loop-step marker must be one token: ${JSON.stringify(value)}`);
   return value;
 }
 
@@ -31,7 +40,11 @@ function token(value: string, what: string): string {
  * `maker` is the maker of the model whose coding turn produced the work; a merge of the base onto
  * work an earlier run coded keeps that work's maker, and names none when that is unknown.
  */
-export function codedComment(runId: string, coded: { branch: string; sha: string; gated: string; touches: Touch[]; maker?: string }, handoff: string): string {
+export function codedComment(
+  runId: string,
+  coded: { branch: string; sha: string; gated: string; touches: Touch[]; maker?: string },
+  handoff: string,
+): string {
   const { branch, sha, gated, touches, maker } = coded;
   const kinds = touches.length > 0 ? touches.join(',') : 'code';
   return [
@@ -61,18 +74,27 @@ function carried(body: string): string {
  * run. A marker written before makers were recorded names none, so its coder is unknown here and
  * the work is judged as it was before: against the current run's worker.
  */
-export function coderMakers(comments: Array<{ author: string; body: string }>, botLogin: string, branch: string): string[] {
+export function coderMakers(
+  comments: Array<{ author: string; body: string }>,
+  botLogin: string,
+  branch: string,
+): string[] {
   const makers = new Set<string>();
   for (const comment of comments) {
     if (comment.author !== botLogin) continue;
     const marker = parseMarker(comment.body);
-    if (marker?.name !== 'loop-step' || marker.fields.branch !== branch || !marker.fields.maker) continue;
+    if (marker?.name !== 'loop-step' || marker.fields.branch !== branch || !marker.fields.maker)
+      continue;
     makers.add(marker.fields.maker);
   }
   return [...makers];
 }
 
-type ProvenanceNode = { labels?: Array<{ name: string }>; comments?: Array<{ author: string; body: string }>; unreconciled?: Array<{ author: string; body: string }> };
+type ProvenanceNode = {
+  labels?: Array<{ name: string }>;
+  comments?: Array<{ author: string; body: string }>;
+  unreconciled?: Array<{ author: string; body: string }>;
+};
 
 /**
  * Why a reviewer from `reviewerMaker` may not review the pull request whose head is `headBranch`,
@@ -81,16 +103,26 @@ type ProvenanceNode = { labels?: Array<{ name: string }>; comments?: Array<{ aut
  * on the head branch, unreconciled comments included. An issue that cannot be read is refused,
  * never taken as clean.
  */
-export function provenanceRefusal(node: ProvenanceNode | null, botLogin: string, headBranch: string, reviewerMaker: string): string | null {
+export function provenanceRefusal(
+  node: ProvenanceNode | null,
+  botLogin: string,
+  headBranch: string,
+  reviewerMaker: string,
+): string | null {
   if (!node) return 'its issue cannot be read, so who coded it is unknown';
-  if (codedByMakers(node.labels ?? []).includes(reviewerMaker)) return `a model from ${reviewerMaker} took a coding turn on it (its issue's loop/coded-by labels record it)`;
+  if (codedByMakers(node.labels ?? []).includes(reviewerMaker))
+    return `a model from ${reviewerMaker} took a coding turn on it (its issue's loop/coded-by labels record it)`;
   const thread = [...(node.comments ?? []), ...(node.unreconciled ?? [])];
-  if (coderMakers(thread, botLogin, headBranch).includes(reviewerMaker)) return `it holds work coded by a model from ${reviewerMaker} (its loop-step markers record it)`;
+  if (coderMakers(thread, botLogin, headBranch).includes(reviewerMaker))
+    return `it holds work coded by a model from ${reviewerMaker} (its loop-step markers record it)`;
   return null;
 }
 
 /** The standing Work fact on an issue: the newest `loop-step` marker the bot wrote, or null. */
-export function latestStep(comments: Array<{ author: string; body: string }>, botLogin: string): WorkStep | null {
+export function latestStep(
+  comments: Array<{ author: string; body: string }>,
+  botLogin: string,
+): WorkStep | null {
   for (let i = comments.length - 1; i >= 0; i--) {
     const comment = comments[i];
     if (comment.author !== botLogin) continue;
@@ -98,10 +130,23 @@ export function latestStep(comments: Array<{ author: string; body: string }>, bo
     if (marker?.name !== 'loop-step') continue;
     const { sha, branch } = marker.fields;
     if (!sha || !branch) continue;
-    const kind = comment.body.slice(comment.body.indexOf('loop-step') + 'loop-step'.length).trim().split(/\s+/)[0];
+    const kind = comment.body
+      .slice(comment.body.indexOf('loop-step') + 'loop-step'.length)
+      .trim()
+      .split(/\s+/)[0];
     if (kind === 'coded') {
-      const touches = (marker.fields.touches ?? 'code').split(',').filter((t): t is Touch => (TOUCHES as string[]).includes(t));
-      return { kind, sha, branch, gated: marker.fields.gated ?? '', touches, handoff: carried(comment.body), ...(marker.fields.maker ? { maker: marker.fields.maker } : {}) };
+      const touches = (marker.fields.touches ?? 'code')
+        .split(',')
+        .filter((t): t is Touch => (TOUCHES as string[]).includes(t));
+      return {
+        kind,
+        sha,
+        branch,
+        gated: marker.fields.gated ?? '',
+        touches,
+        handoff: carried(comment.body),
+        ...(marker.fields.maker ? { maker: marker.fields.maker } : {}),
+      };
     }
     if (kind === 'unproved') return { kind, sha, branch, brief: carried(comment.body) };
   }

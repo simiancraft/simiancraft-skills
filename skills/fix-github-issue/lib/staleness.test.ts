@@ -3,11 +3,19 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Context } from './context.ts';
-import { behindBase, behindBeyondNoise, fetchBase, importClosure, resolveSpecifier, staleAgainstBase } from './staleness.ts';
+import {
+  behindBase,
+  behindBeyondNoise,
+  fetchBase,
+  importClosure,
+  resolveSpecifier,
+  staleAgainstBase,
+} from './staleness.ts';
 
 function git(cwd: string, ...args: string[]): string {
   const run = Bun.spawnSync(['git', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
-  if (run.exitCode !== 0) throw new Error(`git ${args.join(' ')} in ${cwd}: ${run.stderr.toString()}`);
+  if (run.exitCode !== 0)
+    throw new Error(`git ${args.join(' ')} in ${cwd}: ${run.stderr.toString()}`);
   return run.stdout.toString().trim();
 }
 
@@ -36,7 +44,10 @@ function repository() {
   }
   mkdirSync(join(lane, 'src'));
   writeFileSync(join(lane, 'src/shared.ts'), 'export const shared = 1;\n');
-  writeFileSync(join(lane, 'src/feature.ts'), "import { shared } from './shared';\nexport const feature = shared;\n");
+  writeFileSync(
+    join(lane, 'src/feature.ts'),
+    "import { shared } from './shared';\nexport const feature = shared;\n",
+  );
   writeFileSync(join(lane, 'src/unrelated.ts'), 'export const unrelated = 1;\n');
   writeFileSync(join(lane, 'bun.lock'), 'lock 1\n');
   git(lane, 'add', '.');
@@ -46,7 +57,10 @@ function repository() {
   git(other, 'config', 'user.email', 'test@example.com');
   git(other, 'config', 'user.name', 'test');
   git(lane, 'switch', '-q', '-c', 'fix/feature-12');
-  writeFileSync(join(lane, 'src/feature.ts'), "import { shared } from './shared';\nexport const feature = shared + 1;\n");
+  writeFileSync(
+    join(lane, 'src/feature.ts'),
+    "import { shared } from './shared';\nexport const feature = shared + 1;\n",
+  );
   git(lane, 'commit', '-q', '-am', 'fix the feature');
   const ctx = {
     repoRoot: lane,
@@ -129,7 +143,10 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
     landUpstream(other, 'src/version.ts', "export const version = '1.0.0';\n");
     git(lane, 'fetch', '-q', 'origin');
     git(lane, 'merge', '-q', '--no-edit', 'origin/development');
-    writeFileSync(join(lane, 'src/feature.ts'), "import { version } from './version';\nexport const feature = version;\n");
+    writeFileSync(
+      join(lane, 'src/feature.ts'),
+      "import { version } from './version';\nexport const feature = version;\n",
+    );
     git(lane, 'commit', '-q', '-am', 'read the version');
     const proofHead = git(lane, 'rev-parse', 'HEAD');
     landUpstream(other, 'src/version.ts', "export const version = '1.0.1';\n");
@@ -152,7 +169,10 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
     landUpstream(other, 'src/config/index.ts', 'export const config = 1;\n');
     git(lane, 'fetch', '-q', 'origin');
     git(lane, 'merge', '-q', '--no-edit', 'origin/development');
-    writeFileSync(join(lane, 'src/feature.ts'), "import { config } from './config';\nexport const feature = config;\n");
+    writeFileSync(
+      join(lane, 'src/feature.ts'),
+      "import { config } from './config';\nexport const feature = config;\n",
+    );
     git(lane, 'commit', '-q', '-am', 'read the config');
     const proofHead = git(lane, 'rev-parse', 'HEAD');
     landUpstream(other, 'src/config.ts', 'export const config = 2;\n');
@@ -167,7 +187,10 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
     landUpstream(other, 'src/café.ts', 'export const cafe = 1;\n');
     git(lane, 'fetch', '-q', 'origin');
     git(lane, 'merge', '-q', '--no-edit', 'origin/development');
-    writeFileSync(join(lane, 'src/feature.ts'), "import { cafe } from './café';\nexport const feature = cafe;\n");
+    writeFileSync(
+      join(lane, 'src/feature.ts'),
+      "import { cafe } from './café';\nexport const feature = cafe;\n",
+    );
     git(lane, 'commit', '-q', '-am', 'read the cafe');
     const proofHead = git(lane, 'rev-parse', 'HEAD');
     landUpstream(other, 'src/café.ts', 'export const cafe = 2;\n');
@@ -179,7 +202,10 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
     landUpstream(other, ' shared.ts', 'export const spaced = 1;\n');
     git(lane, 'fetch', '-q', 'origin');
     git(lane, 'merge', '-q', '--no-edit', 'origin/development');
-    writeFileSync(join(lane, 'src/feature.ts'), "import { spaced } from '../ shared';\nexport const feature = spaced;\n");
+    writeFileSync(
+      join(lane, 'src/feature.ts'),
+      "import { spaced } from '../ shared';\nexport const feature = spaced;\n",
+    );
     git(lane, 'commit', '-q', '-am', 'read the spaced module');
     const proofHead = git(lane, 'rev-parse', 'HEAD');
     landUpstream(other, ' shared.ts', 'export const spaced = 2;\n');
@@ -188,12 +214,23 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
 
   it('judges a manifest by its parsed fields: a version bump alone is noise, a field changed on its line is not', () => {
     const { ctx, lane, other } = repository();
-    (ctx.project as { alwaysInvalidates: string[] }).alwaysInvalidates = ['bun.lock', 'package.json'];
-    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.0", "type": "commonjs" }\n');
+    (ctx.project as { alwaysInvalidates: string[] }).alwaysInvalidates = [
+      'bun.lock',
+      'package.json',
+    ];
+    landUpstream(
+      other,
+      'package.json',
+      '{ "name": "x", "version": "1.0.0", "type": "commonjs" }\n',
+    );
     git(lane, 'fetch', '-q', 'origin');
     git(lane, 'merge', '-q', '--no-edit', 'origin/development');
     const proofHead = git(lane, 'rev-parse', 'HEAD');
-    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.1", "type": "commonjs" }\n');
+    landUpstream(
+      other,
+      'package.json',
+      '{ "name": "x", "version": "1.0.1", "type": "commonjs" }\n',
+    );
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
     landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.2", "type": "module" }\n');
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['package.json']);
@@ -201,8 +238,15 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
 
   it('judges a manifest that loses its version, or takes one that is not a version, as changed', () => {
     const { ctx, lane, other } = repository();
-    (ctx.project as { alwaysInvalidates: string[] }).alwaysInvalidates = ['bun.lock', 'package.json'];
-    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.0", "type": "commonjs" }\n');
+    (ctx.project as { alwaysInvalidates: string[] }).alwaysInvalidates = [
+      'bun.lock',
+      'package.json',
+    ];
+    landUpstream(
+      other,
+      'package.json',
+      '{ "name": "x", "version": "1.0.0", "type": "commonjs" }\n',
+    );
     git(lane, 'fetch', '-q', 'origin');
     git(lane, 'merge', '-q', '--no-edit', 'origin/development');
     const proofHead = git(lane, 'rev-parse', 'HEAD');
@@ -214,14 +258,29 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
 
   it('reads a numeric pre-release identifier with a leading zero as not a version, and build metadata as part of one', () => {
     const { ctx, lane, other } = repository();
-    (ctx.project as { alwaysInvalidates: string[] }).alwaysInvalidates = ['bun.lock', 'package.json'];
-    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.0", "type": "commonjs" }\n');
+    (ctx.project as { alwaysInvalidates: string[] }).alwaysInvalidates = [
+      'bun.lock',
+      'package.json',
+    ];
+    landUpstream(
+      other,
+      'package.json',
+      '{ "name": "x", "version": "1.0.0", "type": "commonjs" }\n',
+    );
     git(lane, 'fetch', '-q', 'origin');
     git(lane, 'merge', '-q', '--no-edit', 'origin/development');
     const proofHead = git(lane, 'rev-parse', 'HEAD');
-    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.1-rc.1+rc.01", "type": "commonjs" }\n');
+    landUpstream(
+      other,
+      'package.json',
+      '{ "name": "x", "version": "1.0.1-rc.1+rc.01", "type": "commonjs" }\n',
+    );
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
-    landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.1-rc.01", "type": "commonjs" }\n');
+    landUpstream(
+      other,
+      'package.json',
+      '{ "name": "x", "version": "1.0.1-rc.01", "type": "commonjs" }\n',
+    );
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['package.json']);
   });
 });
@@ -246,7 +305,9 @@ describe('behindBeyondNoise: what a landing must catch up on', () => {
     mkdirSync(join(other, 'changelog'), { recursive: true });
     landUpstream(other, 'changelog/1.0.1.md', '# 1.0.1\n');
     landUpstream(other, 'src/unrelated.ts', 'export const unrelated = 2;\n');
-    expect(behindBeyondNoise(withArtifacts(ctx), lane, fetchBase(ctx, lane))).toEqual(['src/unrelated.ts']);
+    expect(behindBeyondNoise(withArtifacts(ctx), lane, fetchBase(ctx, lane))).toEqual([
+      'src/unrelated.ts',
+    ]);
   });
 
   it('treats no changelog as noise when no release artifacts are configured', () => {
@@ -265,7 +326,9 @@ describe('behindBeyondNoise: what a landing must catch up on', () => {
     git(lane, 'fetch', '-q', 'origin');
     git(lane, 'merge', '-q', '--no-edit', 'origin/development');
     landUpstream(other, 'package.json', '{ "name": "x", "version": "1.0.1" }\n');
-    expect(behindBeyondNoise(withArtifacts(ctx), lane, fetchBase(ctx, lane))).toEqual(['package.json']);
+    expect(behindBeyondNoise(withArtifacts(ctx), lane, fetchBase(ctx, lane))).toEqual([
+      'package.json',
+    ]);
   });
 
   it('keeps a release artifact the work imports: the change has to be checked with its new contents', () => {
@@ -276,7 +339,10 @@ describe('behindBeyondNoise: what a landing must catch up on', () => {
     git(other, 'push', '-q', 'origin', 'development');
     git(lane, 'fetch', '-q', 'origin');
     git(lane, 'merge', '-q', '--no-edit', 'origin/development');
-    writeFileSync(join(lane, 'src/feature.ts'), "import { version } from './version';\nexport const feature = version;\n");
+    writeFileSync(
+      join(lane, 'src/feature.ts'),
+      "import { version } from './version';\nexport const feature = version;\n",
+    );
     git(lane, 'commit', '-q', '-am', 'read the version');
     landUpstream(other, 'src/version.ts', "export const version = '1.0.1';\n");
     (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = ['src/version.ts'];
@@ -289,7 +355,9 @@ describe('behindBeyondNoise: what a landing must catch up on', () => {
     git(other, 'mv', 'src/shared.ts', 'changelog/shared.ts');
     git(other, 'commit', '-q', '-m', 'move shared');
     git(other, 'push', '-q', 'origin', 'development');
-    expect(behindBeyondNoise(withArtifacts(ctx), lane, fetchBase(ctx, lane))).toEqual(['src/shared.ts']);
+    expect(behindBeyondNoise(withArtifacts(ctx), lane, fetchBase(ctx, lane))).toEqual([
+      'src/shared.ts',
+    ]);
   });
 
   it('keeps a release artifact the base added that an import of the work would resolve to after the merge', () => {
@@ -298,7 +366,10 @@ describe('behindBeyondNoise: what a landing must catch up on', () => {
     landUpstream(other, 'src/config/index.ts', 'export const config = 1;\n');
     git(lane, 'fetch', '-q', 'origin');
     git(lane, 'merge', '-q', '--no-edit', 'origin/development');
-    writeFileSync(join(lane, 'src/feature.ts'), "import { config } from './config';\nexport const feature = config;\n");
+    writeFileSync(
+      join(lane, 'src/feature.ts'),
+      "import { config } from './config';\nexport const feature = config;\n",
+    );
     git(lane, 'commit', '-q', '-am', 'read the config');
     landUpstream(other, 'src/config.ts', 'export const config = 2;\n');
     (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = ['src/config.ts'];
@@ -321,13 +392,24 @@ describe('importClosure: TypeScript import specifiers', () => {
   function nodeNextTree() {
     const root = scratch('closure-');
     mkdirSync(join(root, 'src/palettes'), { recursive: true });
-    writeFileSync(join(root, 'src/index.ts'), "export { web } from './palettes/web.js';\nexport { Swatch } from './swatch.jsx';\n");
-    writeFileSync(join(root, 'src/palettes/web.ts'), "import { normalize } from './normalize.js';\nexport const web = normalize;\n");
+    writeFileSync(
+      join(root, 'src/index.ts'),
+      "export { web } from './palettes/web.js';\nexport { Swatch } from './swatch.jsx';\n",
+    );
+    writeFileSync(
+      join(root, 'src/palettes/web.ts'),
+      "import { normalize } from './normalize.js';\nexport const web = normalize;\n",
+    );
     writeFileSync(join(root, 'src/palettes/normalize.ts'), 'export const normalize = 1;\n');
     writeFileSync(join(root, 'src/swatch.tsx'), 'export const Swatch = 1;\n');
     writeFileSync(join(root, 'src/vendored.js'), 'export const vendored = 1;\n');
-    writeFileSync(join(root, 'src/vendored.ts'), "import { vendored } from './vendored.js';\nexport const wrapped = vendored;\n");
-    const ctx = { project: { pathAliases: [], sourceExtensions: ['.ts', '.tsx', '.js', '.jsx'] } } as unknown as Context;
+    writeFileSync(
+      join(root, 'src/vendored.ts'),
+      "import { vendored } from './vendored.js';\nexport const wrapped = vendored;\n",
+    );
+    const ctx = {
+      project: { pathAliases: [], sourceExtensions: ['.ts', '.tsx', '.js', '.jsx'] },
+    } as unknown as Context;
     return { ctx, root };
   }
 

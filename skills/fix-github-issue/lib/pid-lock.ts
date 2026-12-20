@@ -36,7 +36,11 @@ function holderOf(path: string): number | null {
   }
 }
 
-export function acquirePidLock(path: string, messages: PidLockMessages, log: (m: string) => void = () => {}): () => void {
+export function acquirePidLock(
+  path: string,
+  messages: PidLockMessages,
+  log: (m: string) => void = () => {},
+): () => void {
   const mine = String(process.pid);
   try {
     writeFileSync(path, mine, { flag: 'wx' });
@@ -46,7 +50,8 @@ export function acquirePidLock(path: string, messages: PidLockMessages, log: (m:
       mkdirSync(guard);
     } catch {
       try {
-        if (Date.now() - statSync(guard).mtimeMs > STALE_GUARD_MS) rmSync(guard, { recursive: true, force: true });
+        if (Date.now() - statSync(guard).mtimeMs > STALE_GUARD_MS)
+          rmSync(guard, { recursive: true, force: true });
       } catch {
         // gone already
       }

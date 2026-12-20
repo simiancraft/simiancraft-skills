@@ -20,7 +20,7 @@ import { LeaseLostError, trackerIo } from '../../carve-github-issue/lib/claims.t
 import { readResult, renderPrompt, runAgent } from './agent.ts';
 import type { Context } from './context.ts';
 import { PANEL_JUDGMENT_FILE, PANEL_QUESTIONS_FILE, PANEL_REVIEW_FILE } from './control-files.ts';
-import { isFixture, isInstalled, sameModel, type Seat, seatLabel, seatMaker } from './engines.ts';
+import { isFixture, isInstalled, type Seat, sameModel, seatLabel, seatMaker } from './engines.ts';
 import { countOf, ensureLabel, recordCount } from './labels.ts';
 import { mutate, RunStopping } from './shell.ts';
 
@@ -64,7 +64,12 @@ export type PanelAnswer = {
 };
 
 /** One seat's turn, after validation; null answers mean the seat produced nothing usable. */
-export type SeatReview = { seat: Seat; number: number; answers: PanelAnswer[] | null; review: string | null };
+export type SeatReview = {
+  seat: Seat;
+  number: number;
+  answers: PanelAnswer[] | null;
+  review: string | null;
+};
 
 export type QuestionOutcome = {
   question: PanelQuestion;
@@ -108,8 +113,13 @@ export type HoldRequest = { issue: number; title: string; question: string; rais
  * seat three distinct models from at least two makers, which is when the hold goes to a person as
  * it always did.
  */
-export function panelSeats(setup: PanelSetup, raiser: Seat, reachable: (seat: Seat) => boolean = isInstalled): { ok: true; seats: Seat[] } | { ok: false; why: string } {
-  if (!reachable(raiser)) return { ok: false, why: `the raising seat ${seatLabel(raiser)} cannot be run here` };
+export function panelSeats(
+  setup: PanelSetup,
+  raiser: Seat,
+  reachable: (seat: Seat) => boolean = isInstalled,
+): { ok: true; seats: Seat[] } | { ok: false; why: string } {
+  if (!reachable(raiser))
+    return { ok: false, why: `the raising seat ${seatLabel(raiser)} cannot be run here` };
   const pool = setup.seats.filter((seat) => reachable(seat) && !sameModel(raiser, seat));
   const inTier = (seat: Seat) => Number(raiser.tier !== undefined && seat.tier === raiser.tier);
   let best: { pair: Seat[]; rank: number[] } | undefined;
@@ -123,12 +133,19 @@ export function panelSeats(setup: PanelSetup, raiser: Seat, reachable: (seat: Se
       // Higher wins at the first position that differs; earlier in the adopter's order is higher.
       const rank = [makers, inTier(a) + inTier(b), -i, -j];
       const k = best ? rank.findIndex((value, n) => value !== best?.rank[n]) : 0;
-      if (!best || (k >= 0 && (rank[k] as number) > (best.rank[k] as number))) best = { pair: [a, b], rank };
+      if (!best || (k >= 0 && (rank[k] as number) > (best.rank[k] as number)))
+        best = { pair: [a, b], rank };
     }
   }
   if (!best) {
     const reachableModels = distinctPair ? PANEL_SIZE : Math.min(pool.length, 1) + 1;
-    return { ok: false, why: reachableModels < PANEL_SIZE ? `only ${reachableModels} distinct models are reachable for a panel of ${PANEL_SIZE}` : 'every reachable panel seat comes from one maker' };
+    return {
+      ok: false,
+      why:
+        reachableModels < PANEL_SIZE
+          ? `only ${reachableModels} distinct models are reachable for a panel of ${PANEL_SIZE}`
+          : 'every reachable panel seat comes from one maker',
+    };
   }
   // Another maker's seat sits beside the raiser first; otherwise the adopter's order.
   const differs = (seat: Seat) => Number(seatMaker(seat) !== seatMaker(raiser));
@@ -140,12 +157,19 @@ export function panelSeats(setup: PanelSetup, raiser: Seat, reachable: (seat: Se
 // Validation: anything malformed reads as no answer
 // ---------------------------------------------------------------------------
 
-const text = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
+const text = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim().length > 0;
 
 export function validateQuestions(raw: unknown, issue: number): PanelQuestion[] | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
-  if (r.issue !== issue || !Array.isArray(r.questions) || r.questions.length === 0 || r.questions.length > 8) return null;
+  if (
+    r.issue !== issue ||
+    !Array.isArray(r.questions) ||
+    r.questions.length === 0 ||
+    r.questions.length > 8
+  )
+    return null;
   const questions: PanelQuestion[] = [];
   for (const q of r.questions as Array<Record<string, unknown>>) {
     if (!q || !text(q.id) || !text(q.text) || questions.some((p) => p.id === q.id)) return null;
@@ -154,13 +178,18 @@ export function validateQuestions(raw: unknown, issue: number): PanelQuestion[] 
   return questions;
 }
 
-export function validateReview(raw: unknown, issue: number, questions: PanelQuestion[]): { answers: PanelAnswer[]; review: string } | null {
+export function validateReview(
+  raw: unknown,
+  issue: number,
+  questions: PanelQuestion[],
+): { answers: PanelAnswer[]; review: string } | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
   if (r.issue !== issue || !text(r.review) || !Array.isArray(r.answers)) return null;
   const answers: PanelAnswer[] = [];
   for (const a of r.answers as Array<Record<string, unknown>>) {
-    if (!a || !questions.some((q) => q.id === a.id) || answers.some((b) => b.id === a.id)) return null;
+    if (!a || !questions.some((q) => q.id === a.id) || answers.some((b) => b.id === a.id))
+      return null;
     if (a.kind !== 'decide' && a.kind !== 'owner') return null;
     if (!text(a.answer) || !text(a.reasoning)) return null;
     // An owner answer must name the fact only a person has; one that cannot is a decide it would not make.
@@ -183,7 +212,14 @@ export function validateReview(raw: unknown, issue: number, questions: PanelQues
   return { answers, review: r.review.trim() };
 }
 
-type Judgment = { id: string; agreed: boolean; decision?: string; wordingRule?: string; reasoning?: string; positions: Array<{ text: string; reviewers: number[] }> };
+type Judgment = {
+  id: string;
+  agreed: boolean;
+  decision?: string;
+  wordingRule?: string;
+  reasoning?: string;
+  positions: Array<{ text: string; reviewers: number[] }>;
+};
 
 export function validateJudgment(raw: unknown, issue: number, ids: string[]): Judgment[] | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -195,11 +231,26 @@ export function validateJudgment(raw: unknown, issue: number, ids: string[]): Ju
     // Agreement without the answer it agrees on is not a decision.
     if (j.agreed && (!text(j.decision) || !text(j.reasoning))) return null;
     const positions: Judgment['positions'] = [];
-    for (const p of (Array.isArray(j.positions) ? j.positions : []) as Array<Record<string, unknown>>) {
-      if (!p || !text(p.text) || !Array.isArray(p.reviewers) || !p.reviewers.every((n) => Number.isInteger(n) && n >= 1 && n <= PANEL_SIZE)) return null;
+    for (const p of (Array.isArray(j.positions) ? j.positions : []) as Array<
+      Record<string, unknown>
+    >) {
+      if (
+        !p ||
+        !text(p.text) ||
+        !Array.isArray(p.reviewers) ||
+        !p.reviewers.every((n) => Number.isInteger(n) && n >= 1 && n <= PANEL_SIZE)
+      )
+        return null;
       positions.push({ text: p.text.trim(), reviewers: p.reviewers as number[] });
     }
-    out.push({ id: j.id as string, agreed: j.agreed, decision: text(j.decision) ? j.decision.trim() : undefined, wordingRule: text(j.wordingRule) ? j.wordingRule.trim() : undefined, reasoning: text(j.reasoning) ? j.reasoning.trim() : undefined, positions });
+    out.push({
+      id: j.id as string,
+      agreed: j.agreed,
+      decision: text(j.decision) ? j.decision.trim() : undefined,
+      wordingRule: text(j.wordingRule) ? j.wordingRule.trim() : undefined,
+      reasoning: text(j.reasoning) ? j.reasoning.trim() : undefined,
+      positions,
+    });
   }
   // A judgment that skips a question it was asked about leaves that question open, never decided.
   return out;
@@ -210,14 +261,21 @@ export function validateJudgment(raw: unknown, issue: number, ids: string[]): Ju
 // ---------------------------------------------------------------------------
 
 function defaultReadAtBase(ctx: Context, path: string): string | null {
-  const proc = Bun.spawnSync(['git', '-C', ctx.repoRoot, 'show', `${ctx.project.remote}/${ctx.project.baseBranch}:${path}`], { stdout: 'pipe', stderr: 'pipe' });
+  const proc = Bun.spawnSync(
+    ['git', '-C', ctx.repoRoot, 'show', `${ctx.project.remote}/${ctx.project.baseBranch}:${path}`],
+    { stdout: 'pipe', stderr: 'pipe' },
+  );
   return proc.exitCode === 0 ? proc.stdout.toString() : null;
 }
 
 const squash = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 /** The cited facts that are not in the base as quoted, by path; empty when every one holds. */
-export function unverified(ctx: Context, facts: PanelFact[], readAtBase: NonNullable<PanelDeps['readAtBase']>): string[] {
+export function unverified(
+  ctx: Context,
+  facts: PanelFact[],
+  readAtBase: NonNullable<PanelDeps['readAtBase']>,
+): string[] {
   const failed: string[] = [];
   for (const fact of facts) {
     const body = readAtBase(ctx, fact.path);
@@ -240,37 +298,91 @@ function positionsFrom(reviews: SeatReview[], id: string): QuestionOutcome['posi
 }
 
 /** Settles every question from the seats' answers, the judgment, and the facts at the base. */
-export function settle(ctx: Context, questions: PanelQuestion[], reviews: SeatReview[], judgments: Judgment[] | null, readAtBase: NonNullable<PanelDeps['readAtBase']>): QuestionOutcome[] {
+export function settle(
+  ctx: Context,
+  questions: PanelQuestion[],
+  reviews: SeatReview[],
+  judgments: Judgment[] | null,
+  readAtBase: NonNullable<PanelDeps['readAtBase']>,
+): QuestionOutcome[] {
   return questions.map((question) => {
     const answers = reviews.map((r) => r.answers?.find((a) => a.id === question.id) ?? null);
     const owners = reviews.flatMap((r) => {
       const a = r.answers?.find((x) => x.id === question.id);
-      return a?.kind === 'owner' ? [{ reviewer: r.number, missingFact: a.missingFact ?? '', offeredDefault: a.offeredDefault }] : [];
+      return a?.kind === 'owner'
+        ? [
+            {
+              reviewer: r.number,
+              missingFact: a.missingFact ?? '',
+              offeredDefault: a.offeredDefault,
+            },
+          ]
+        : [];
     });
-    const open = (why: string, positions = positionsFrom(reviews, question.id)): QuestionOutcome => ({ question, status: 'open', why, positions, owners });
-    if (answers.some((a) => a === null)) return open(`${answers.filter((a) => a !== null).length} of ${PANEL_SIZE} reviewers answered`);
-    if (owners.length > 0) return open(owners.length === PANEL_SIZE ? 'every reviewer says only a person can answer this' : 'a reviewer says only a person can answer this');
+    const open = (
+      why: string,
+      positions = positionsFrom(reviews, question.id),
+    ): QuestionOutcome => ({ question, status: 'open', why, positions, owners });
+    if (answers.some((a) => a === null))
+      return open(
+        `${answers.filter((a) => a !== null).length} of ${PANEL_SIZE} reviewers answered`,
+      );
+    if (owners.length > 0)
+      return open(
+        owners.length === PANEL_SIZE
+          ? 'every reviewer says only a person can answer this'
+          : 'a reviewer says only a person can answer this',
+      );
     const judged = judgments?.find((j) => j.id === question.id);
     if (!judged) return open('agreement could not be judged');
-    if (!judged.agreed) return open('the reviewers disagree', judged.positions.length > 0 ? judged.positions : positionsFrom(reviews, question.id));
-    const failed = unverified(ctx, answers.flatMap((a) => a?.facts ?? []), readAtBase);
-    if (failed.length > 0) return open(`a fact the answer cites is not in \`${ctx.project.baseBranch}\` as quoted (${failed.map((p) => `\`${p}\``).join(', ')})`);
-    return { question, status: 'decided', decision: judged.decision, reasoning: judged.reasoning, wordingRule: judged.wordingRule, positions: [], owners: [] };
+    if (!judged.agreed)
+      return open(
+        'the reviewers disagree',
+        judged.positions.length > 0 ? judged.positions : positionsFrom(reviews, question.id),
+      );
+    const failed = unverified(
+      ctx,
+      answers.flatMap((a) => a?.facts ?? []),
+      readAtBase,
+    );
+    if (failed.length > 0)
+      return open(
+        `a fact the answer cites is not in \`${ctx.project.baseBranch}\` as quoted (${failed.map((p) => `\`${p}\``).join(', ')})`,
+      );
+    return {
+      question,
+      status: 'decided',
+      decision: judged.decision,
+      reasoning: judged.reasoning,
+      wordingRule: judged.wordingRule,
+      positions: [],
+      owners: [],
+    };
   });
 }
 
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
-const reviewers = (ns: number[]) => (ns.length === 1 ? `reviewer ${ns[0]}` : `reviewers ${ns.slice(0, -1).join(', ')} and ${ns[ns.length - 1]}`);
+const reviewers = (ns: number[]) =>
+  ns.length === 1
+    ? `reviewer ${ns[0]}`
+    : `reviewers ${ns.slice(0, -1).join(', ')} and ${ns[ns.length - 1]}`;
 
 /** The decision comment: what was decided, then what is still open, with lettered options. */
 export function renderReceipt(outcomes: QuestionOutcome[], marker: string): string {
   const decided = outcomes.filter((o) => o.status === 'decided');
   const open = outcomes.filter((o) => o.status === 'open');
-  const lines = [marker, `**Decision review.** ${PANEL_SIZE} independent reviews of the open question${outcomes.length === 1 ? '' : 's'} are on this thread.`, ''];
+  const lines = [
+    marker,
+    `**Decision review.** ${PANEL_SIZE} independent reviews of the open question${outcomes.length === 1 ? '' : 's'} are on this thread.`,
+    '',
+  ];
   if (decided.length > 0) {
     lines.push('**Decided:**', '');
     for (const o of decided) {
-      lines.push(`- **${o.question.id}.** ${o.question.text}`, `  ${o.decision} (${o.reasoning})${o.wordingRule ? ` Wording: ${o.wordingRule}.` : ''}`);
+      lines.push(
+        `- **${o.question.id}.** ${o.question.text}`,
+        `  ${o.decision} (${o.reasoning})${o.wordingRule ? ` Wording: ${o.wordingRule}.` : ''}`,
+      );
     }
     lines.push('');
   }
@@ -278,9 +390,13 @@ export function renderReceipt(outcomes: QuestionOutcome[], marker: string): stri
     lines.push('**Still open:**', '');
     for (const o of open) {
       lines.push(`- **${o.question.id}.** ${o.question.text} _(${o.why})_`);
-      o.positions.forEach((p, i) => lines.push(`  - (${LETTERS[i]}) ${p.text} (${reviewers(p.reviewers)})`));
+      o.positions.forEach((p, i) => {
+        lines.push(`  - (${LETTERS[i]}) ${p.text} (${reviewers(p.reviewers)})`);
+      });
       for (const owner of o.owners) {
-        lines.push(`  - Needs from a person: ${owner.missingFact}${owner.offeredDefault ? `; offered default: ${owner.offeredDefault}` : ''} (reviewer ${owner.reviewer})`);
+        lines.push(
+          `  - Needs from a person: ${owner.missingFact}${owner.offeredDefault ? `; offered default: ${owner.offeredDefault}` : ''} (reviewer ${owner.reviewer})`,
+        );
       }
     }
     lines.push('');
@@ -309,16 +425,29 @@ function scratch(ctx: Context, issue: number, role: string): string {
 }
 
 /** Runs one panel turn in its own scratch directory and returns what it wrote, or null. */
-async function turn<T>(ctx: Context, request: HoldRequest, role: string, tag: string, seat: Seat, file: string, vars: Record<string, string>): Promise<T | null> {
+async function turn<T>(
+  ctx: Context,
+  request: HoldRequest,
+  role: string,
+  tag: string,
+  seat: Seat,
+  file: string,
+  vars: Record<string, string>,
+): Promise<T | null> {
   const cwd = scratch(ctx, request.issue, tag);
-  const prompt = renderPrompt({ ...ctx, promptsDirs: [...ctx.promptsDirs, PROMPTS] }, `${role}.md`, { ISSUE: String(request.issue), TITLE: request.title, PANEL_SIZE: String(PANEL_SIZE), ...vars });
+  const prompt = renderPrompt(
+    { ...ctx, promptsDirs: [...ctx.promptsDirs, PROMPTS] },
+    `${role}.md`,
+    { ISSUE: String(request.issue), TITLE: request.title, PANEL_SIZE: String(PANEL_SIZE), ...vars },
+  );
   const run = await runAgent(ctx, role, request.issue, cwd, seat, prompt);
   const answer = run.exitCode === 0 && !run.notRun ? readResult<T>(cwd, file) : null;
   rmSync(cwd, { recursive: true, force: true });
   return answer;
 }
 
-const listQuestions = (questions: PanelQuestion[]) => questions.map((q) => `- **${q.id}.** ${q.text}`).join('\n');
+const listQuestions = (questions: PanelQuestion[]) =>
+  questions.map((q) => `- **${q.id}.** ${q.text}`).join('\n');
 
 /** The issue's labels as the tracker holds them now. */
 function labelsNow(ctx: Context, issue: number): Array<{ name: string }> {
@@ -335,14 +464,19 @@ function labelsNow(ctx: Context, issue: number): Array<{ name: string }> {
  * The caller has already put the question on the thread. On `hold` it applies the hold label; on
  * `proceed` it sends the issue back to be appraised. `loop/deliberating` is off either way.
  */
-export async function weighHold(ctx: Context, request: HoldRequest, deps: PanelDeps = {}): Promise<PanelOutcome> {
+export async function weighHold(
+  ctx: Context,
+  request: HoldRequest,
+  deps: PanelDeps = {},
+): Promise<PanelOutcome> {
   const say = (message: string) => ctx.log(`#${request.issue}  ${message}`);
   const setup = ctx.panel;
   if (!setup) return { kind: 'unavailable', why: 'no decision panel is configured' };
   const seating = panelSeats(setup, request.raiser, deps.reachable);
   if (!seating.ok) return { kind: 'unavailable', why: seating.why };
   const spent = countOf('panels', labelsNow(ctx, request.issue));
-  if (spent >= setup.maxPanels) return { kind: 'unavailable', why: `${spent} panels already convened on this issue` };
+  if (spent >= setup.maxPanels)
+    return { kind: 'unavailable', why: `${spent} panels already convened on this issue` };
   const seats = seating.seats;
   if (ctx.dryRun && !seats.every(isFixture)) {
     say(`DRY RUN  would weigh the question on a panel of ${seats.map(seatLabel).join(', ')}`);
@@ -351,12 +485,29 @@ export async function weighHold(ctx: Context, request: HoldRequest, deps: PanelD
 
   say(`weighing the question on a panel of ${seats.map(seatLabel).join(', ')}`);
   try {
-    ctx.onLane?.({ issue: request.issue, title: request.title, lane: 'P1', note: 'three frontier models weigh the question' });
+    ctx.onLane?.({
+      issue: request.issue,
+      title: request.title,
+      lane: 'P1',
+      note: 'three frontier models weigh the question',
+    });
   } catch (error) {
     say(`board: ${(error as Error).message}`);
   }
-  ensureLabel(ctx, DELIBERATING_LABEL, 'fbca04', 'A panel of frontier models is weighing whether a person must decide');
-  mutate(ctx, `label #${request.issue} ${DELIBERATING_LABEL}`, ['gh', 'issue', 'edit', String(request.issue), '--add-label', DELIBERATING_LABEL]);
+  ensureLabel(
+    ctx,
+    DELIBERATING_LABEL,
+    'fbca04',
+    'A panel of frontier models is weighing whether a person must decide',
+  );
+  mutate(ctx, `label #${request.issue} ${DELIBERATING_LABEL}`, [
+    'gh',
+    'issue',
+    'edit',
+    String(request.issue),
+    '--add-label',
+    DELIBERATING_LABEL,
+  ]);
   const round = recordCount(ctx, 'panels', request.issue, spent);
   const marker = (kind: string, extra = '') => `<!-- panel-${kind} round=${round}${extra} -->`;
 
@@ -367,12 +518,20 @@ export async function weighHold(ctx: Context, request: HoldRequest, deps: PanelD
     // A stopping run and a lost lease are not this panel's to settle: the label comes off, and the
     // issue is left for whichever run holds it next, with the question still on the thread.
     if (error instanceof RunStopping || error instanceof LeaseLostError) {
-      mutate(ctx, `unlabel #${request.issue} ${DELIBERATING_LABEL}`, ['gh', 'issue', 'edit', String(request.issue), '--remove-label', DELIBERATING_LABEL], { whileStopping: true });
+      mutate(
+        ctx,
+        `unlabel #${request.issue} ${DELIBERATING_LABEL}`,
+        ['gh', 'issue', 'edit', String(request.issue), '--remove-label', DELIBERATING_LABEL],
+        { whileStopping: true },
+      );
       throw error;
     }
     // Whatever else broke, the raising seat's hold stands; the reviews already posted are the research.
     say(`the panel could not finish: ${(error as Error).message.split('\n')[0]}`);
-    const receipt = [marker('receipt', ' outcome=hold'), '**Decision review.** The review was interrupted before it finished; the reviews above are what it gathered, and a person decides.'].join('\n');
+    const receipt = [
+      marker('receipt', ' outcome=hold'),
+      '**Decision review.** The review was interrupted before it finished; the reviews above are what it gathered, and a person decides.',
+    ].join('\n');
     try {
       comment(ctx, request.issue, 'post the interrupted decision review', receipt);
     } catch (second) {
@@ -380,14 +539,31 @@ export async function weighHold(ctx: Context, request: HoldRequest, deps: PanelD
     }
     outcome = { kind: 'hold', questions: [], receipt };
   }
-  mutate(ctx, `unlabel #${request.issue} ${DELIBERATING_LABEL}`, ['gh', 'issue', 'edit', String(request.issue), '--remove-label', DELIBERATING_LABEL], { whileStopping: true });
+  mutate(
+    ctx,
+    `unlabel #${request.issue} ${DELIBERATING_LABEL}`,
+    ['gh', 'issue', 'edit', String(request.issue), '--remove-label', DELIBERATING_LABEL],
+    { whileStopping: true },
+  );
   return outcome;
 }
 
-async function convene(ctx: Context, request: HoldRequest, seats: Seat[], marker: (kind: string, extra?: string) => string, deps: PanelDeps, say: (m: string) => void): Promise<PanelOutcome> {
+async function convene(
+  ctx: Context,
+  request: HoldRequest,
+  seats: Seat[],
+  marker: (kind: string, extra?: string) => string,
+  deps: PanelDeps,
+  say: (m: string) => void,
+): Promise<PanelOutcome> {
   const raiser = seats[0];
   // Framing: the raising seat splits its question into the decisions it is made of, linked ones together.
-  const framed = validateQuestions(await turn<unknown>(ctx, request, 'panel-framer', 'frame', raiser, PANEL_QUESTIONS_FILE, { QUESTION: request.question }), request.issue);
+  const framed = validateQuestions(
+    await turn<unknown>(ctx, request, 'panel-framer', 'frame', raiser, PANEL_QUESTIONS_FILE, {
+      QUESTION: request.question,
+    }),
+    request.issue,
+  );
   const questions = framed ?? [{ id: 'Q1', text: request.question }];
   if (!framed) say('the question could not be framed; the panel answers it whole');
 
@@ -395,12 +571,20 @@ async function convene(ctx: Context, request: HoldRequest, seats: Seat[], marker
   const reviews: SeatReview[] = await Promise.all(
     seats.map(async (seat, index): Promise<SeatReview> => {
       const number = index + 1;
-      const raw = await turn<unknown>(ctx, request, 'panelist', `seat${number}`, seat, PANEL_REVIEW_FILE, {
-        QUESTION: request.question,
-        QUESTIONS: listQuestions(questions),
-        REVIEWER: String(number),
-        PANEL_SIZE: String(PANEL_SIZE),
-      });
+      const raw = await turn<unknown>(
+        ctx,
+        request,
+        'panelist',
+        `seat${number}`,
+        seat,
+        PANEL_REVIEW_FILE,
+        {
+          QUESTION: request.question,
+          QUESTIONS: listQuestions(questions),
+          REVIEWER: String(number),
+          PANEL_SIZE: String(PANEL_SIZE),
+        },
+      );
       const checked = validateReview(raw, request.issue, questions);
       if (!checked) {
         say(`reviewer ${number} (${seatLabel(seat)}) produced no usable review`);
@@ -426,16 +610,24 @@ async function convene(ctx: Context, request: HoldRequest, seats: Seat[], marker
   );
 
   // Agreement is judged only where every seat decided; an owner answer or a missing one is open already.
-  const contested = questions.filter((q) => reviews.every((r) => r.answers?.find((a) => a.id === q.id)?.kind === 'decide'));
+  const contested = questions.filter((q) =>
+    reviews.every((r) => r.answers?.find((a) => a.id === q.id)?.kind === 'decide'),
+  );
   let judgments: Judgment[] | null = [];
   if (contested.length > 0) {
     const answersFor = (q: PanelQuestion) =>
-      [`### ${q.id}. ${q.text}`, ...reviews.map((r) => {
-        const a = r.answers?.find((x) => x.id === q.id) as PanelAnswer;
-        return `Reviewer ${r.number}: ${a.answer}\nReasoning: ${a.reasoning}`;
-      })].join('\n\n');
+      [
+        `### ${q.id}. ${q.text}`,
+        ...reviews.map((r) => {
+          const a = r.answers?.find((x) => x.id === q.id) as PanelAnswer;
+          return `Reviewer ${r.number}: ${a.answer}\nReasoning: ${a.reasoning}`;
+        }),
+      ].join('\n\n');
     judgments = validateJudgment(
-      await turn<unknown>(ctx, request, 'panel-judge', 'judge', raiser, PANEL_JUDGMENT_FILE, { ANSWERS: contested.map(answersFor).join('\n\n'), QUESTION_IDS: contested.map((q) => q.id).join(', ') }),
+      await turn<unknown>(ctx, request, 'panel-judge', 'judge', raiser, PANEL_JUDGMENT_FILE, {
+        ANSWERS: contested.map(answersFor).join('\n\n'),
+        QUESTION_IDS: contested.map((q) => q.id).join(', '),
+      }),
       request.issue,
       contested.map((q) => q.id),
     );
@@ -446,7 +638,9 @@ async function convene(ctx: Context, request: HoldRequest, seats: Seat[], marker
   const kind = outcomes.every((o) => o.status === 'decided') ? 'proceed' : 'hold';
   const receipt = renderReceipt(outcomes, marker('receipt', ` outcome=${kind}`));
   comment(ctx, request.issue, 'post the decision review', receipt);
-  say(`panel: ${outcomes.filter((o) => o.status === 'decided').length} of ${outcomes.length} decided; ${kind}`);
+  say(
+    `panel: ${outcomes.filter((o) => o.status === 'decided').length} of ${outcomes.length} decided; ${kind}`,
+  );
   return { kind, questions: outcomes, receipt };
 }
 
@@ -457,7 +651,15 @@ async function convene(ctx: Context, request: HoldRequest, seats: Seat[], marker
  */
 export function clearSizeLabels(ctx: Context, issue: number): void {
   for (const { name } of labelsNow(ctx, issue)) {
-    if (/^size:\s*\d+$/.test(name)) mutate(ctx, `unlabel #${issue} ${name}`, ['gh', 'issue', 'edit', String(issue), '--remove-label', name]);
+    if (/^size:\s*\d+$/.test(name))
+      mutate(ctx, `unlabel #${issue} ${name}`, [
+        'gh',
+        'issue',
+        'edit',
+        String(issue),
+        '--remove-label',
+        name,
+      ]);
   }
 }
 
@@ -472,7 +674,14 @@ export function clearSizeLabels(ctx: Context, issue: number): void {
  */
 export function deliberatingSince(ctx: Context, issue: number): number | null {
   const proc = Bun.spawnSync(
-    ['gh', 'api', `repos/${ctx.project.repo}/issues/${issue}/events`, '--paginate', '--jq', `[.[] | select(.event == "labeled" and .label.name == "${DELIBERATING_LABEL}") | .created_at] | last`],
+    [
+      'gh',
+      'api',
+      `repos/${ctx.project.repo}/issues/${issue}/events`,
+      '--paginate',
+      '--jq',
+      `[.[] | select(.event == "labeled" and .label.name == "${DELIBERATING_LABEL}") | .created_at] | last`,
+    ],
     { stdout: 'pipe', stderr: 'pipe' },
   );
   const at = Date.parse(proc.stdout.toString().trim());
@@ -484,10 +693,29 @@ export function deliberatingSince(ctx: Context, issue: number): number | null {
  * research, the hold the raising seat asked for is applied, and the label comes off.
  */
 export function holdInterruptedPanel(ctx: Context, issue: number): void {
-  comment(ctx, issue, 'note the interrupted decision review', [
-    '<!-- panel-receipt outcome=hold interrupted=true -->',
-    '**Decision review.** The review was interrupted before it finished; any reviews above are what it gathered, and a person decides.',
-  ].join('\n'));
-  mutate(ctx, `label #${issue} needs-decision`, ['gh', 'issue', 'edit', String(issue), '--add-label', 'needs-decision']);
-  mutate(ctx, `unlabel #${issue} ${DELIBERATING_LABEL}`, ['gh', 'issue', 'edit', String(issue), '--remove-label', DELIBERATING_LABEL]);
+  comment(
+    ctx,
+    issue,
+    'note the interrupted decision review',
+    [
+      '<!-- panel-receipt outcome=hold interrupted=true -->',
+      '**Decision review.** The review was interrupted before it finished; any reviews above are what it gathered, and a person decides.',
+    ].join('\n'),
+  );
+  mutate(ctx, `label #${issue} needs-decision`, [
+    'gh',
+    'issue',
+    'edit',
+    String(issue),
+    '--add-label',
+    'needs-decision',
+  ]);
+  mutate(ctx, `unlabel #${issue} ${DELIBERATING_LABEL}`, [
+    'gh',
+    'issue',
+    'edit',
+    String(issue),
+    '--remove-label',
+    DELIBERATING_LABEL,
+  ]);
 }

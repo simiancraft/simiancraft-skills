@@ -19,23 +19,50 @@
 
 import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { enrichBlockers } from '../../fix-github-issue/lib/blockers.ts';
 import { isTrunk, leaseLost, trackerIo } from '../../carve-github-issue/lib/claims.ts';
 import { liveClaim, readTree, type Tree } from '../../carve-github-issue/lib/tree.ts';
-import { freshScratch, logTail, readResult, renderPrompt, runAgent } from '../../fix-github-issue/lib/agent.ts';
+import {
+  freshScratch,
+  logTail,
+  readResult,
+  renderPrompt,
+  runAgent,
+} from '../../fix-github-issue/lib/agent.ts';
+import { enrichBlockers } from '../../fix-github-issue/lib/blockers.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import { APPRAISAL_FILE, CONFIRMATION_FILE } from '../../fix-github-issue/lib/control-files.ts';
 import { assertDistinctMakers, type Seat } from '../../fix-github-issue/lib/engines.ts';
-import { DEFAULT_SEAT } from '../../fix-github-issue/lib/roster.ts';
-import { appraisalCount, clearAppraisals, closeIssue, ensureLabel, recordAppraisal, sendToDlq, WORK_WHOLE } from '../../fix-github-issue/lib/labels.ts';
-import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
+import {
+  appraisalCount,
+  clearAppraisals,
+  closeIssue,
+  ensureLabel,
+  recordAppraisal,
+  sendToDlq,
+  WORK_WHOLE,
+} from '../../fix-github-issue/lib/labels.ts';
+import { loopNote } from '../../fix-github-issue/lib/note.ts';
 import { clearSizeLabels, weighHold } from '../../fix-github-issue/lib/panel.ts';
+import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
+import { DEFAULT_SEAT } from '../../fix-github-issue/lib/roster.ts';
 import { isStopping, mutate, RunStopping, sh } from '../../fix-github-issue/lib/shell.ts';
 import { runSizeCallback, type SizeCallbackResult } from './callbacks.ts';
-import { noteStampedHere, noteStampingSince, renderStamp, threadDigest, threadParts } from './stamp.ts';
-import { loopNote } from '../../fix-github-issue/lib/note.ts';
+import {
+  noteStampedHere,
+  noteStampingSince,
+  renderStamp,
+  threadDigest,
+  threadParts,
+} from './stamp.ts';
 
-export const APPRAISAL_VERDICTS = ['valid', 'already-fixed', 'obsolete', 'needs-decision', 'needs-human', 'failed'] as const;
+export const APPRAISAL_VERDICTS = [
+  'valid',
+  'already-fixed',
+  'obsolete',
+  'needs-decision',
+  'needs-human',
+  'failed',
+] as const;
 export type AppraisalVerdict = (typeof APPRAISAL_VERDICTS)[number];
 
 /** What the appraiser writes to `loop-appraisal.json`, after validation. */
@@ -127,7 +154,9 @@ export function resolveCallbacksDir(ctx: Context, configured: string): string {
  */
 export function assertConfirmCloses(value: unknown, fileName: string): void {
   if (typeof value !== 'boolean') {
-    console.error(`config ${fileName} is invalid:\n  - confirmCloses must be true or false, got ${JSON.stringify(value)}`);
+    console.error(
+      `config ${fileName} is invalid:\n  - confirmCloses must be true or false, got ${JSON.stringify(value)}`,
+    );
     process.exit(1);
   }
 }
@@ -155,7 +184,22 @@ function sizeLabels(labels: Array<{ name: string }>): string[] {
 export const ISSUE_LIST_FIELDS = 'number,title,createdAt,labels,parent,subIssuesSummary,blockedBy';
 
 export function allOpenIssues(ctx: Context): Issue[] {
-  return enrichBlockers(ctx, JSON.parse(sh(ctx, ['gh', 'issue', 'list', '--state', 'open', '--limit', '5000', '--json', ISSUE_LIST_FIELDS])) as Issue[]);
+  return enrichBlockers(
+    ctx,
+    JSON.parse(
+      sh(ctx, [
+        'gh',
+        'issue',
+        'list',
+        '--state',
+        'open',
+        '--limit',
+        '5000',
+        '--json',
+        ISSUE_LIST_FIELDS,
+      ]),
+    ) as Issue[],
+  );
 }
 
 /** The labels that mark a trunk or a claimed issue without reading its thread. */
@@ -163,7 +207,10 @@ const TRUNK_LABELS = ['loop/carved', 'loop/released', 'loop/carving', 'loop/work
 
 /** True when the listing alone says the issue is a trunk or claimed: a trunk label, or an open child. */
 export function looksLikeTrunk(issue: Issue): boolean {
-  if (issue.labels.some((l) => TRUNK_LABELS.includes(l.name) || l.name.startsWith('loop/carve-gen'))) return true;
+  if (
+    issue.labels.some((l) => TRUNK_LABELS.includes(l.name) || l.name.startsWith('loop/carve-gen'))
+  )
+    return true;
   const summary = issue.subIssuesSummary;
   return summary !== undefined && summary.total > summary.completed;
 }
@@ -189,7 +236,9 @@ export function selectForAppraisal(
 
 /** True when a person's label holds the issue out of the loop's reach. */
 export function isHeld(labels: Array<{ name: string }>, skipLabels: string[]): boolean {
-  return labels.some((l) => skipLabels.includes(l.name) || l.name === 'loop/dlq' || l.name.startsWith('loop/dlq:'));
+  return labels.some(
+    (l) => skipLabels.includes(l.name) || l.name === 'loop/dlq' || l.name.startsWith('loop/dlq:'),
+  );
 }
 
 /**
@@ -200,9 +249,18 @@ export function isHeld(labels: Array<{ name: string }>, skipLabels: string[]): b
  */
 function readBase(ctx: Context, say: (message: string) => void): string | null {
   try {
-    return sh(ctx, ['git', 'rev-parse', `${ctx.project.remote}/${ctx.project.baseBranch}`], ctx.repoRoot, 1).trim() || null;
+    return (
+      sh(
+        ctx,
+        ['git', 'rev-parse', `${ctx.project.remote}/${ctx.project.baseBranch}`],
+        ctx.repoRoot,
+        1,
+      ).trim() || null
+    );
   } catch (error) {
-    say(`the base could not be read for the appraisal stamp (${(error as Error).message.split('\n')[0]}); it will be stamped without one`);
+    say(
+      `the base could not be read for the appraisal stamp (${(error as Error).message.split('\n')[0]}); it will be stamped without one`,
+    );
     return null;
   }
 }
@@ -212,10 +270,31 @@ function readBase(ctx: Context, say: (message: string) => void): string | null {
  * people wrote it), so the knife's dispatch can tell whether the appraisal still describes the issue.
  * The thread is the one read before the appraiser ran, so an edit during its turn reads as a move. A base that could not be read is recorded as none, which a reader treats as unknowable.
  */
-function postStamp(ctx: Context, node: Parameters<typeof threadDigest>[0], issue: number, base: string | null, points: number, touches: string[] | null): void {
+function postStamp(
+  ctx: Context,
+  node: Parameters<typeof threadDigest>[0],
+  issue: number,
+  base: string | null,
+  points: number,
+  touches: string[] | null,
+): void {
   const at = new Date().toISOString();
-  const stamp = { base, touches, thread: threadDigest(node, ctx.botLogin), parts: threadParts(node, ctx.botLogin), points, at };
-  mutate(ctx, `stamp the appraisal of #${issue}`, ['gh', 'issue', 'comment', String(issue), '--body', renderStamp(stamp)]);
+  const stamp = {
+    base,
+    touches,
+    thread: threadDigest(node, ctx.botLogin),
+    parts: threadParts(node, ctx.botLogin),
+    points,
+    at,
+  };
+  mutate(ctx, `stamp the appraisal of #${issue}`, [
+    'gh',
+    'issue',
+    'comment',
+    String(issue),
+    '--body',
+    renderStamp(stamp),
+  ]);
   if (ctx.dryRun) return;
   noteStampedHere(ctx.project.repo, issue, at);
   try {
@@ -229,27 +308,43 @@ function postStamp(ctx: Context, node: Parameters<typeof threadDigest>[0], issue
 // Validation: an agent's answer is data, and malformed data is no answer.
 // ---------------------------------------------------------------------------
 
-const nonEmptyString = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
+const nonEmptyString = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim() !== '';
 
-export function validateAppraisal(raw: unknown, issue: number): { ok: true; result: AppraisalResult } | { ok: false; why: string } {
+export function validateAppraisal(
+  raw: unknown,
+  issue: number,
+): { ok: true; result: AppraisalResult } | { ok: false; why: string } {
   if (!raw || typeof raw !== 'object') return { ok: false, why: 'not an object' };
   const r = raw as Record<string, unknown>;
-  if (r.issue !== issue) return { ok: false, why: `names issue ${JSON.stringify(r.issue)}, not #${issue}` };
-  if (!APPRAISAL_VERDICTS.includes(r.verdict as AppraisalVerdict)) return { ok: false, why: `unknown verdict ${JSON.stringify(r.verdict)}` };
+  if (r.issue !== issue)
+    return { ok: false, why: `names issue ${JSON.stringify(r.issue)}, not #${issue}` };
+  if (!APPRAISAL_VERDICTS.includes(r.verdict as AppraisalVerdict))
+    return { ok: false, why: `unknown verdict ${JSON.stringify(r.verdict)}` };
   if (!nonEmptyString(r.reason)) return { ok: false, why: 'no reason' };
   // A size only means something for work to do. A verdict that closes or hands the issue off may
   // carry the scale's zero ("nothing to estimate"), which reads as no size rather than a bad answer.
   if (r.verdict !== 'valid' && r.points === 0) r.points = undefined;
-  if (r.points !== undefined && r.points !== null && (!Number.isInteger(r.points) || (r.points as number) <= 0)) {
+  if (
+    r.points !== undefined &&
+    r.points !== null &&
+    (!Number.isInteger(r.points) || (r.points as number) <= 0)
+  ) {
     return { ok: false, why: `points must be a positive integer, got ${JSON.stringify(r.points)}` };
   }
-  if (r.closeComment !== undefined && r.closeComment !== null && typeof r.closeComment !== 'string') {
+  if (
+    r.closeComment !== undefined &&
+    r.closeComment !== null &&
+    typeof r.closeComment !== 'string'
+  ) {
     return { ok: false, why: 'closeComment must be a string' };
   }
   // `touches` is optional and advisory: a stamp without it is still a stamp, so a malformed list is
   // dropped rather than costing the appraisal. Dropped reads as not known (null), never as "changes
   // nothing" ([]): only the appraiser's own empty list says that.
-  const touches = Array.isArray(r.touches) ? r.touches.filter(nonEmptyString).map((t) => t.trim()) : null;
+  const touches = Array.isArray(r.touches)
+    ? r.touches.filter(nonEmptyString).map((t) => t.trim())
+    : null;
   return {
     ok: true,
     result: {
@@ -263,11 +358,16 @@ export function validateAppraisal(raw: unknown, issue: number): { ok: true; resu
   };
 }
 
-export function validateConfirmation(raw: unknown, issue: number): { ok: true; result: Confirmation } | { ok: false; why: string } {
+export function validateConfirmation(
+  raw: unknown,
+  issue: number,
+): { ok: true; result: Confirmation } | { ok: false; why: string } {
   if (!raw || typeof raw !== 'object') return { ok: false, why: 'not an object' };
   const r = raw as Record<string, unknown>;
-  if (r.issue !== issue) return { ok: false, why: `names issue ${JSON.stringify(r.issue)}, not #${issue}` };
-  if (typeof r.agree !== 'boolean') return { ok: false, why: `agree must be true or false, got ${JSON.stringify(r.agree)}` };
+  if (r.issue !== issue)
+    return { ok: false, why: `names issue ${JSON.stringify(r.issue)}, not #${issue}` };
+  if (typeof r.agree !== 'boolean')
+    return { ok: false, why: `agree must be true or false, got ${JSON.stringify(r.agree)}` };
   if (!nonEmptyString(r.reason)) return { ok: false, why: 'no reason' };
   return { ok: true, result: { issue, agree: r.agree, reason: r.reason.trim() } };
 }
@@ -317,19 +417,44 @@ const ANNOUNCEMENT_FRESH_MS = 30 * 60 * 1000;
 function recentAnnouncement(ctx: Context, issue: number, marker: string): boolean {
   if (ctx.dryRun) return false;
   const node = trackerIo(ctx).view(issue);
-  if (!node || node.state !== 'OPEN') return false;
-  return node.comments.some((c) => c.author === ctx.botLogin && c.body.startsWith(marker) && Date.now() - Date.parse(c.createdAt) < ANNOUNCEMENT_FRESH_MS);
+  if (node?.state !== 'OPEN') return false;
+  return node.comments.some(
+    (c) =>
+      c.author === ctx.botLogin &&
+      c.body.startsWith(marker) &&
+      Date.now() - Date.parse(c.createdAt) < ANNOUNCEMENT_FRESH_MS,
+  );
 }
 
 /** The hand-off intent: the announcement with its payload, then the hold label unless `announceOnly`. */
-function handOff(ctx: Context, issue: number, verdict: 'needs-decision' | 'needs-human', reason: string, extra: Record<string, unknown> = {}, announceOnly = false): void {
+function handOff(
+  ctx: Context,
+  issue: number,
+  verdict: 'needs-decision' | 'needs-human',
+  reason: string,
+  extra: Record<string, unknown> = {},
+  announceOnly = false,
+): void {
   const marker = `<!-- appraise-handoff verdict=${verdict} -->`;
   if (!recentAnnouncement(ctx, issue, marker)) {
-    const body = [marker, '```json', JSON.stringify({ verdict, reason, ...extra }), '```', reason].join('\n');
+    const body = [
+      marker,
+      '```json',
+      JSON.stringify({ verdict, reason, ...extra }),
+      '```',
+      reason,
+    ].join('\n');
     mutate(ctx, `comment on #${issue}`, ['gh', 'issue', 'comment', String(issue), '--body', body]);
   }
   if (announceOnly) return;
-  mutate(ctx, `label #${issue} ${verdict}`, ['gh', 'issue', 'edit', String(issue), '--add-label', verdict]);
+  mutate(ctx, `label #${issue} ${verdict}`, [
+    'gh',
+    'issue',
+    'edit',
+    String(issue),
+    '--add-label',
+    verdict,
+  ]);
 }
 
 /**
@@ -337,8 +462,21 @@ function handOff(ctx: Context, issue: number, verdict: 'needs-decision' | 'needs
  * appraisal like any other: counted, and at the cap a dead letter, or the issue would be asked
  * again on every run with nothing accumulating against it.
  */
-export function recordAppraisalThrow(ctx: Context, issue: Issue, cap: number | undefined, error: Error, say: (m: string) => void): AppraisalOutcome {
-  return countFailedAppraisal(ctx, issue, cap ?? APPRAISE_DEFAULTS.maxAppraiseAttempts, `the appraisal threw: ${error.message.split('\n')[0]}`, null, say);
+export function recordAppraisalThrow(
+  ctx: Context,
+  issue: Issue,
+  cap: number | undefined,
+  error: Error,
+  say: (m: string) => void,
+): AppraisalOutcome {
+  return countFailedAppraisal(
+    ctx,
+    issue,
+    cap ?? APPRAISE_DEFAULTS.maxAppraiseAttempts,
+    `the appraisal threw: ${error.message.split('\n')[0]}`,
+    null,
+    say,
+  );
 }
 
 /**
@@ -352,7 +490,14 @@ export function refusedAsTrunk(tree: Tree, release: boolean | undefined): boolea
 }
 
 /** One more failed appraisal; at the cap the issue goes to the appraisal dead-letter queue with the log tail. */
-function countFailedAppraisal(ctx: Context, issue: Issue, cap: number, reason: string, logPath: string | null, say: (m: string) => void): AppraisalOutcome {
+function countFailedAppraisal(
+  ctx: Context,
+  issue: Issue,
+  cap: number,
+  reason: string,
+  logPath: string | null,
+  say: (m: string) => void,
+): AppraisalOutcome {
   if (ctx.dryRun) return { verdict: 'failed', reason, retry: true };
   // A stop is the operator's, not the appraiser's: the turn is not a failed one, and nothing about
   // it is settled, the card included, so it unwinds the same way the agent's own stop does.
@@ -368,8 +513,18 @@ function countFailedAppraisal(ctx: Context, issue: Issue, cap: number, reason: s
   const tail = logPath ? logTail(logPath) : 'no log';
   // A machine gave up, which is a dead letter and not a person's question: nothing about the
   // issue needs deciding, the appraiser needs another seat, a changed thread, or a cooling period.
-  sendToDlq(ctx, issue.number, 'appraisal', `The appraiser or its confirmer failed ${attempts} times on this issue and stops trying. Last failure: ${reason}. Log tail: ${tail}`);
-  return { verdict: 'failed', reason: `appraisal dead letter after ${attempts} failures: ${reason}`, retry: false, deadLetter: true };
+  sendToDlq(
+    ctx,
+    issue.number,
+    'appraisal',
+    `The appraiser or its confirmer failed ${attempts} times on this issue and stops trying. Last failure: ${reason}. Log tail: ${tail}`,
+  );
+  return {
+    verdict: 'failed',
+    reason: `appraisal dead letter after ${attempts} failures: ${reason}`,
+    retry: false,
+    deadLetter: true,
+  };
 }
 
 /**
@@ -430,7 +585,14 @@ export async function appraiseIssue(
   if (run.exitCode !== 0) {
     say(`appraiser exited ${run.exitCode}; its verdict is not trusted`);
     rmSync(cwd, { recursive: true, force: true });
-    return countFailedAppraisal(ctx, issue, cap, `appraiser exited ${run.exitCode}`, run.logPath, say);
+    return countFailedAppraisal(
+      ctx,
+      issue,
+      cap,
+      `appraiser exited ${run.exitCode}`,
+      run.logPath,
+      say,
+    );
   }
   if (ctx.dryRun) {
     rmSync(cwd, { recursive: true, force: true });
@@ -439,12 +601,32 @@ export async function appraiseIssue(
   const checked = validateAppraisal(readResult<unknown>(cwd, APPRAISAL_FILE), issue.number);
   if (!checked.ok) {
     say(`appraiser's answer is unusable (${checked.why}); scratch kept at ${cwd}`);
-    return countFailedAppraisal(ctx, issue, cap, `no usable appraisal: ${checked.why}`, run.logPath, say);
+    return countFailedAppraisal(
+      ctx,
+      issue,
+      cap,
+      `no usable appraisal: ${checked.why}`,
+      run.logPath,
+      say,
+    );
   }
   const result = checked.result;
-  if (result.verdict === 'valid' && result.points !== undefined && !ctx.knobs.pointScale.includes(result.points)) {
-    say(`appraiser sized it ${result.points}, which is not on the scale ${ctx.knobs.pointScale.join(', ')}`);
-    return countFailedAppraisal(ctx, issue, cap, `size ${result.points} is not on the scale`, run.logPath, say);
+  if (
+    result.verdict === 'valid' &&
+    result.points !== undefined &&
+    !ctx.knobs.pointScale.includes(result.points)
+  ) {
+    say(
+      `appraiser sized it ${result.points}, which is not on the scale ${ctx.knobs.pointScale.join(', ')}`,
+    );
+    return countFailedAppraisal(
+      ctx,
+      issue,
+      cap,
+      `size ${result.points} is not on the scale`,
+      run.logPath,
+      say,
+    );
   }
   // A valid issue with no size is half a verdict, and half a verdict is a failed turn: counted,
   // or an appraiser that never sizes this issue would be asked again on every run, for ever.
@@ -452,8 +634,14 @@ export async function appraiseIssue(
     say('appraiser called it valid but gave no size');
     return countFailedAppraisal(ctx, issue, cap, 'valid, with no size', run.logPath, say);
   }
-  say(`appraisal: ${result.verdict}${result.points ? ` at ${result.points} points` : ''}; ${result.reason}`);
-  const outcome: AppraisalOutcome = { verdict: result.verdict, points: result.points, reason: result.reason };
+  say(
+    `appraisal: ${result.verdict}${result.points ? ` at ${result.points} points` : ''}; ${result.reason}`,
+  );
+  const outcome: AppraisalOutcome = {
+    verdict: result.verdict,
+    points: result.points,
+    reason: result.reason,
+  };
   options.onVerdict?.(outcome);
 
   // The selection was a snapshot; a person, another driver, or a merge may have moved the issue
@@ -463,47 +651,85 @@ export async function appraiseIssue(
   if (live.state !== 'OPEN') {
     say(`closed while being appraised; nothing applied`);
     rmSync(cwd, { recursive: true, force: true });
-    return { ...outcome, verdict: 'failed', reason: 'issue closed while being appraised', changed: true };
+    return {
+      ...outcome,
+      verdict: 'failed',
+      reason: 'issue closed while being appraised',
+      changed: true,
+    };
   }
   if (isHeld(live.labels, options.skipLabels)) {
     say(`a hold label landed while it was being appraised; nothing applied`);
     rmSync(cwd, { recursive: true, force: true });
-    return { ...outcome, verdict: 'failed', reason: 'issue held while being appraised', changed: true };
+    return {
+      ...outcome,
+      verdict: 'failed',
+      reason: 'issue held while being appraised',
+      changed: true,
+    };
   }
   if (refusedAsTrunk(now, options.release)) {
     say('became a trunk while being appraised; nothing applied');
     rmSync(cwd, { recursive: true, force: true });
-    return { ...outcome, verdict: 'failed', reason: 'issue became a trunk while being appraised', retry: false, changed: true };
+    return {
+      ...outcome,
+      verdict: 'failed',
+      reason: 'issue became a trunk while being appraised',
+      retry: false,
+      changed: true,
+    };
   }
   const foreign = liveClaim(now, new Date().toISOString(), options.ownClaim ?? ctx.runId);
   if (foreign) {
     say(`claimed by ${foreign.runId} while being appraised; nothing applied`);
     rmSync(cwd, { recursive: true, force: true });
-    return { ...outcome, verdict: 'failed', reason: `issue claimed by ${foreign.runId} while being appraised`, retry: true, changed: true };
+    return {
+      ...outcome,
+      verdict: 'failed',
+      reason: `issue claimed by ${foreign.runId} while being appraised`,
+      retry: true,
+      changed: true,
+    };
   }
   // A lost lease may be another run's by now, whether or not its claim is visible yet.
   if (leaseLost(ctx, issue.number)) {
     say('this run lost its lease while it was being appraised; nothing applied');
     rmSync(cwd, { recursive: true, force: true });
-    return { ...outcome, verdict: 'failed', reason: 'this run lost its lease on the issue while it was being appraised', retry: true, changed: true };
+    return {
+      ...outcome,
+      verdict: 'failed',
+      reason: 'this run lost its lease on the issue while it was being appraised',
+      retry: true,
+      changed: true,
+    };
   }
   const priorSizes = sizeLabels(live.labels);
   const priorPoints = pointsFromLabels(live.labels);
   // A verdict that lands clears the failure count; the next failure starts a fresh budget.
-  if (result.verdict !== 'failed' && appraisalCount(live.labels) > 0) clearAppraisals(ctx, issue.number);
+  if (result.verdict !== 'failed' && appraisalCount(live.labels) > 0)
+    clearAppraisals(ctx, issue.number);
 
   switch (result.verdict) {
     case 'already-fixed':
     case 'obsolete': {
       const closeComment = result.closeComment ?? result.reason;
       if (!confirmer) {
-        await closeIssue(ctx, issue.number, closeComment, { kind: 'closed', reason: result.verdict, by: 'appraiser' });
+        await closeIssue(ctx, issue.number, closeComment, {
+          kind: 'closed',
+          reason: result.verdict,
+          by: 'appraiser',
+        });
         outcome.close = 'skipped';
         break;
       }
       // The appraiser is the seat here, so it moves the card; a board write never fails an appraisal.
       try {
-        ctx.onLane?.({ issue: issue.number, title: issue.title, lane: 'A3', note: `another maker's model re-checks the ${result.verdict}` });
+        ctx.onLane?.({
+          issue: issue.number,
+          title: issue.title,
+          lane: 'A3',
+          note: `another maker's model re-checks the ${result.verdict}`,
+        });
       } catch (error) {
         say(`board: ${(error as Error).message}`);
       }
@@ -511,7 +737,14 @@ export async function appraiseIssue(
       if (!confirmation) {
         say('no usable confirmation; the close is not made and the issue stays unsized');
         // Counted like any failed appraisal, or a confirmer that always fails would retry forever.
-        const counted = countFailedAppraisal(ctx, issue, cap, 'the close confirmer produced no usable answer', null, say);
+        const counted = countFailedAppraisal(
+          ctx,
+          issue,
+          cap,
+          'the close confirmer produced no usable answer',
+          null,
+          say,
+        );
         outcome.close = 'unconfirmed';
         outcome.retry = counted.retry;
         outcome.deadLetter = counted.deadLetter;
@@ -549,14 +782,21 @@ export async function appraiseIssue(
           break;
         }
         say(`confirmer agrees: ${confirmation.reason}`);
-        await closeIssue(ctx, issue.number, `${closeComment}\n\nIndependently re-checked: ${confirmation.reason}`, { kind: 'closed', reason: result.verdict, by: 'appraiser' });
+        await closeIssue(
+          ctx,
+          issue.number,
+          `${closeComment}\n\nIndependently re-checked: ${confirmation.reason}`,
+          { kind: 'closed', reason: result.verdict, by: 'appraiser' },
+        );
         outcome.close = 'confirmed';
       } else {
         say(`confirmer disagrees: ${confirmation.reason}`);
         // A disputed close means the issue is not provably dead, so the first dispute leaves it
         // standing: no hold, and the next appraisal reads the objection on the thread. A second
         // dispute of a close is a person's. The marker is how the second one is known.
-        const disputedBefore = readTree(ctx, issue.number, io).issue.comments.some((c) => c.author === ctx.botLogin && c.body.startsWith(CLOSE_DISPUTED_MARKER));
+        const disputedBefore = readTree(ctx, issue.number, io).issue.comments.some(
+          (c) => c.author === ctx.botLogin && c.body.startsWith(CLOSE_DISPUTED_MARKER),
+        );
         // Comment first, then the label that hides the issue from selection, so a crash between
         // the two leaves an issue that is still selectable rather than one held without a reason.
         mutate(ctx, `comment on #${issue.number}`, [
@@ -577,7 +817,14 @@ export async function appraiseIssue(
           ].join('\n'),
         ]);
         if (disputedBefore) {
-          mutate(ctx, `label #${issue.number} needs-human`, ['gh', 'issue', 'edit', String(issue.number), '--add-label', 'needs-human']);
+          mutate(ctx, `label #${issue.number} needs-human`, [
+            'gh',
+            'issue',
+            'edit',
+            String(issue.number),
+            '--add-label',
+            'needs-human',
+          ]);
           outcome.close = 'disputed';
         } else {
           outcome.close = 'stood';
@@ -591,8 +838,14 @@ export async function appraiseIssue(
       // The question goes on the thread first; a decision panel, when one can sit, weighs it there
       // before the hold is applied, and an issue it settles goes back to be appraised instead.
       handOff(ctx, issue.number, result.verdict, result.reason, {}, true);
-      const weighed = await weighHold(ctx, { issue: issue.number, title: issue.title, question: result.reason, raiser: options.seats.appraiser });
-      if (weighed.kind === 'unavailable') say(`no decision panel (${weighed.why}); held for a person`);
+      const weighed = await weighHold(ctx, {
+        issue: issue.number,
+        title: issue.title,
+        question: result.reason,
+        raiser: options.seats.appraiser,
+      });
+      if (weighed.kind === 'unavailable')
+        say(`no decision panel (${weighed.why}); held for a person`);
       else outcome.panel = weighed.kind;
       if (weighed.kind === 'proceed') {
         clearSizeLabels(ctx, issue.number);
@@ -605,7 +858,14 @@ export async function appraiseIssue(
         outcome.changed = true;
         break;
       }
-      mutate(ctx, `label #${issue.number} needs-decision`, ['gh', 'issue', 'edit', String(issue.number), '--add-label', 'needs-decision']);
+      mutate(ctx, `label #${issue.number} needs-decision`, [
+        'gh',
+        'issue',
+        'edit',
+        String(issue.number),
+        '--add-label',
+        'needs-decision',
+      ]);
       break;
     }
     case 'needs-human':
@@ -621,8 +881,20 @@ export async function appraiseIssue(
         // because a person put it there, and `pointsFromLabels` reads the larger of the two.
         // A repository that has never been appraised has no size labels, and a label the
         // repository lacks cannot be put on an issue.
-        ensureLabel(ctx, `size: ${result.points}`, 'c5def5', `Sized at ${result.points} by an appraisal`);
-        mutate(ctx, `size #${issue.number} at ${result.points}`, ['gh', 'issue', 'edit', String(issue.number), '--add-label', `size: ${result.points}`]);
+        ensureLabel(
+          ctx,
+          `size: ${result.points}`,
+          'c5def5',
+          `Sized at ${result.points} by an appraisal`,
+        );
+        mutate(ctx, `size #${issue.number} at ${result.points}`, [
+          'gh',
+          'issue',
+          'edit',
+          String(issue.number),
+          '--add-label',
+          `size: ${result.points}`,
+        ]);
         if (priorSizes.length > 0) {
           mutate(ctx, `note the sizing disagreement on #${issue.number}`, [
             'gh',
@@ -630,12 +902,21 @@ export async function appraiseIssue(
             'comment',
             String(issue.number),
             '--body',
-            loopNote(`Re-sized at ${result.points} points, previously \`${priorSizes.join('`, `')}\`. ${result.reason}`),
+            loopNote(
+              `Re-sized at ${result.points} points, previously \`${priorSizes.join('`, `')}\`. ${result.reason}`,
+            ),
           ]);
         }
         // Worked whole was the knife's judgment of the issue at its old size; a new size asks again.
         if (issue.labels.some((l) => l.name === WORK_WHOLE)) {
-          mutate(ctx, `unlabel #${issue.number} ${WORK_WHOLE} (re-sized)`, ['gh', 'issue', 'edit', String(issue.number), '--remove-label', WORK_WHOLE]);
+          mutate(ctx, `unlabel #${issue.number} ${WORK_WHOLE} (re-sized)`, [
+            'gh',
+            'issue',
+            'edit',
+            String(issue.number),
+            '--remove-label',
+            WORK_WHOLE,
+          ]);
         }
       }
       // The stamp is a record for the knife's guard; a stamp that cannot be written costs that
@@ -644,7 +925,9 @@ export async function appraiseIssue(
         postStamp(ctx, before.issue, issue.number, base, result.points, result.touches ?? null);
       } catch (error) {
         if (error instanceof RunStopping || isStopping()) throw error;
-        say(`the appraisal stamp could not be written (${(error as Error).message.split('\n')[0]}); the guard will read this issue as stamp-missing`);
+        say(
+          `the appraisal stamp could not be written (${(error as Error).message.split('\n')[0]}); the guard will read this issue as stamp-missing`,
+        );
       }
       // The size is on the issue; what happens next for an issue of this size is the producer's.
       // A released trunk fires no callback: the burndown that asked for the release appraisal
@@ -652,7 +935,9 @@ export async function appraiseIssue(
       if (options.callbacks && !options.release) {
         // A callback can be another driver, and a long one: say what is running before it starts,
         // so the log does not go silent while a carve happens somewhere else.
-        say(`handing #${issue.number} to the ${result.points}-point size callback in ${options.callbacks.dir}; its own log is where that callback writes one`);
+        say(
+          `handing #${issue.number} to the ${result.points}-point size callback in ${options.callbacks.dir}; its own log is where that callback writes one`,
+        );
         outcome.callback = await runSizeCallback(
           ctx,
           options.callbacks.dir,
@@ -670,7 +955,11 @@ export async function appraiseIssue(
             repoRoot: ctx.repoRoot,
           },
           say,
-          { timeoutMs: (options.sizeCallbackTimeoutMinutes ?? APPRAISE_DEFAULTS.sizeCallbackTimeoutMinutes) * 60_000 },
+          {
+            timeoutMs:
+              (options.sizeCallbackTimeoutMinutes ?? APPRAISE_DEFAULTS.sizeCallbackTimeoutMinutes) *
+              60_000,
+          },
         );
       }
       break;

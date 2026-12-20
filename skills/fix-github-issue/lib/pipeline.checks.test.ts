@@ -1,22 +1,45 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import type { Context } from './context.ts';
 import { awaitGreenChecks, reviewedChecks } from './pipeline.ts';
-import { beginStop, resetStop, RunStopping } from './shell.ts';
+import { beginStop, RunStopping, resetStop } from './shell.ts';
 
 type Check = { name: string; conclusion: string };
 
 type Suite = { app: string; runs: number };
 
 /** A pull request whose checks appear on a schedule, on a clock the test owns. `openSuites` answers the check-suite read with the suites still open. */
-function world(checks: 'required' | 'none', schedule: (clock: number) => Check[], options: { timeoutMinutes?: number; openSuites?: (clock: number) => Suite[] | string; idleApps?: string[] } = {}) {
+function world(
+  checks: 'required' | 'none',
+  schedule: (clock: number) => Check[],
+  options: {
+    timeoutMinutes?: number;
+    openSuites?: (clock: number) => Suite[] | string;
+    idleApps?: string[];
+  } = {},
+) {
   let clock = 0;
-  const ctx = { project: { repo: 'o/r' }, knobs: { checksTimeoutMinutes: options.timeoutMinutes ?? 10, checks, idleCheckSuiteApps: options.idleApps } } as unknown as Context;
+  const ctx = {
+    project: { repo: 'o/r' },
+    knobs: {
+      checksTimeoutMinutes: options.timeoutMinutes ?? 10,
+      checks,
+      idleCheckSuiteApps: options.idleApps,
+    },
+  } as unknown as Context;
   const io = {
     now: () => clock,
     sleep: async (ms: number) => {
       clock += ms;
     },
-    read: (argv: string[]) => (argv[1] === 'api' ? ((raw) => (typeof raw === 'string' ? raw : [{ total: raw.length, seen: raw.length }, ...raw].map((row) => JSON.stringify(row)).join('\n')))(options.openSuites?.(clock) ?? []) : JSON.stringify({ headRefOid: 'landing', statusCheckRollup: schedule(clock) })),
+    read: (argv: string[]) =>
+      argv[1] === 'api'
+        ? ((raw) =>
+            typeof raw === 'string'
+              ? raw
+              : [{ total: raw.length, seen: raw.length }, ...raw]
+                  .map((row) => JSON.stringify(row))
+                  .join('\n'))(options.openSuites?.(clock) ?? [])
+        : JSON.stringify({ headRefOid: 'landing', statusCheckRollup: schedule(clock) }),
   };
   return { ctx, io, waited: () => clock };
 }
@@ -41,40 +64,66 @@ describe('the build gate', () => {
 
   it('never calls an empty list green, however long it stays empty', async () => {
     const w = world('required', () => []);
-    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain('have not registered');
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain(
+      'have not registered',
+    );
     expect(w.waited()).toBe(10 * 60_000);
   });
 
   it('refuses outright when nothing names the checks a landing must pass', async () => {
     const w = world('required', () => [GREEN]);
-    expect(await awaitGreenChecks(w.ctx, 1, () => {}, { sha: 'landing' }, w.io)).toContain('nothing names the checks');
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, { sha: 'landing' }, w.io)).toContain(
+      'nothing names the checks',
+    );
     expect(w.waited()).toBe(0);
   });
 
   it('sees a check that registers late and fails', async () => {
-    const w = world('required', (clock) => (clock >= 120_000 ? [{ name: 'build', conclusion: 'FAILURE' }] : []));
-    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain('checks failed: build');
+    const w = world('required', (clock) =>
+      clock >= 120_000 ? [{ name: 'build', conclusion: 'FAILURE' }] : [],
+    );
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain(
+      'checks failed: build',
+    );
   });
 
   it('waits for every expected check, so one fast green check cannot stand in for a slower one', async () => {
-    const w = world('required', (clock) => (clock >= 60_000 ? [GREEN, { name: 'integration', conclusion: 'FAILURE' }] : [GREEN]));
-    expect(await awaitGreenChecks(w.ctx, 1, () => {}, { sha: 'landing', required: ['build'], names: ['build', 'integration'] }, w.io)).toContain('checks failed: integration');
+    const w = world('required', (clock) =>
+      clock >= 60_000 ? [GREEN, { name: 'integration', conclusion: 'FAILURE' }] : [GREEN],
+    );
+    expect(
+      await awaitGreenChecks(
+        w.ctx,
+        1,
+        () => {},
+        { sha: 'landing', required: ['build'], names: ['build', 'integration'] },
+        w.io,
+      ),
+    ).toContain('checks failed: integration');
   });
 
   it('refuses a list that only the reviewed head names: a fast review sees a partial list too', async () => {
     const w = world('required', () => [GREEN]);
-    expect(await awaitGreenChecks(w.ctx, 1, () => {}, { sha: 'landing', names: ['build'] }, w.io)).toContain('nothing names the checks');
+    expect(
+      await awaitGreenChecks(w.ctx, 1, () => {}, { sha: 'landing', names: ['build'] }, w.io),
+    ).toContain('nothing names the checks');
   });
 
   it('takes the expected checks from the config as well', async () => {
-    const w = world('required', (clock) => (clock >= 60_000 ? [GREEN, { name: 'integration', conclusion: 'FAILURE' }] : [GREEN]));
+    const w = world('required', (clock) =>
+      clock >= 60_000 ? [GREEN, { name: 'integration', conclusion: 'FAILURE' }] : [GREEN],
+    );
     (w.ctx.knobs as { requiredChecks?: string[] }).requiredChecks = ['integration'];
-    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain('checks failed: integration');
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain(
+      'checks failed: integration',
+    );
   });
 
   it('waits for a check suite that has a run in it', async () => {
     const said: string[] = [];
-    const w = world('required', () => [GREEN], { openSuites: (clock) => (clock < 300_000 ? [suite('github-actions', 1)] : []) });
+    const w = world('required', () => [GREEN], {
+      openSuites: (clock) => (clock < 300_000 ? [suite('github-actions', 1)] : []),
+    });
     expect(await awaitGreenChecks(w.ctx, 1, (m) => said.push(m), EXPECT, w.io)).toBeNull();
     expect(w.waited()).toBeGreaterThanOrEqual(300_000);
     expect(said[0]).toContain('have not finished: github-actions;');
@@ -83,13 +132,18 @@ describe('the build gate', () => {
   it('waits out a suite with no run in it that nobody wrote down, and names the knob', async () => {
     const w = world('required', () => [GREEN], { openSuites: () => [suite('netlify', 0)] });
     const refusal = await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io);
-    expect(refusal).toContain('netlify (no run in it; an app that runs nothing here belongs in idleCheckSuiteApps)');
+    expect(refusal).toContain(
+      'netlify (no run in it; an app that runs nothing here belongs in idleCheckSuiteApps)',
+    );
     expect(refusal).toContain('after 10 minutes');
   });
 
   it('passes over a listed app whose suite has no run in it, and says so once per app', async () => {
     const said: string[] = [];
-    const w = world('required', () => [GREEN], { openSuites: () => [suite('netlify', 0), suite('codecov', 0)], idleApps: ['netlify', 'codecov'] });
+    const w = world('required', () => [GREEN], {
+      openSuites: () => [suite('netlify', 0), suite('codecov', 0)],
+      idleApps: ['netlify', 'codecov'],
+    });
     expect(await awaitGreenChecks(w.ctx, 1, (m) => said.push(m), EXPECT, w.io)).toBeNull();
     expect(w.waited()).toBe(0);
     expect(said.map((m) => /^the (\S+) check suite/.exec(m)?.[1])).toEqual(['netlify', 'codecov']);
@@ -100,7 +154,12 @@ describe('the build gate', () => {
     // gate was still waiting on the other suite; a first run after the gate has passed is not detected.
     const w = world('required', () => [GREEN], {
       idleApps: ['slow-ci'],
-      openSuites: (clock) => (clock < 360_000 ? [suite('slow-ci', 0), suite('github-actions', 1)] : clock < 480_000 ? [suite('slow-ci', 1)] : []),
+      openSuites: (clock) =>
+        clock < 360_000
+          ? [suite('slow-ci', 0), suite('github-actions', 1)]
+          : clock < 480_000
+            ? [suite('slow-ci', 1)]
+            : [],
     });
     expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toBeNull();
     expect(w.waited()).toBeGreaterThanOrEqual(480_000);
@@ -108,15 +167,23 @@ describe('the build gate', () => {
 
   it('reads every page: a holding suite after thirty idle ones still holds', async () => {
     const idle = Array.from({ length: 30 }, (_, i) => suite(`idle-${i}`, 0));
-    const w = world('required', () => [GREEN], { idleApps: idle.map((s) => s.app), openSuites: () => [...idle, suite('page-two-ci', 1)] });
-    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain('have not finished: page-two-ci,');
+    const w = world('required', () => [GREEN], {
+      idleApps: idle.map((s) => s.app),
+      openSuites: () => [...idle, suite('page-two-ci', 1)],
+    });
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain(
+      'have not finished: page-two-ci,',
+    );
   });
 
   it('asks the tracker for every page of suites', async () => {
     const w = world('required', () => [GREEN]);
     const asked: string[][] = [];
     const read = w.io.read;
-    w.io.read = (argv) => (asked.push(argv), read(argv));
+    w.io.read = (argv) => {
+      asked.push(argv);
+      return read(argv);
+    };
     await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io);
     const suites = asked.find((argv) => argv.some((a) => a.includes('/check-suites')));
     expect(suites).toContain('--paginate');
@@ -151,7 +218,11 @@ describe('the build gate', () => {
   it('waits out a cancelled required check instead of refusing at once, and lands when its rerun passes', async () => {
     // The live case: the repository cancelled the ready-for-review run, and the draft-time run is all skipped.
     const said: string[] = [];
-    const w = world('required', (clock) => (clock < 120_000 ? [node('build', 'CANCELLED'), node('build', 'SKIPPED')] : [node('build', 'CANCELLED'), node('build', 'SKIPPED'), node('build', 'SUCCESS')]));
+    const w = world('required', (clock) =>
+      clock < 120_000
+        ? [node('build', 'CANCELLED'), node('build', 'SKIPPED')]
+        : [node('build', 'CANCELLED'), node('build', 'SKIPPED'), node('build', 'SUCCESS')],
+    );
     expect(await awaitGreenChecks(w.ctx, 1, (m) => said.push(m), EXPECT, w.io)).toBeNull();
     expect(w.waited()).toBeGreaterThanOrEqual(120_000);
     expect(said[0]).toContain('build (cancelled and skipped)');
@@ -159,7 +230,9 @@ describe('the build gate', () => {
 
   it('refuses a cancelled required check that nothing reruns, and says cancelled', async () => {
     const w = world('required', () => [node('build', 'CANCELLED')]);
-    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain('build (cancelled), after 10 minutes');
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain(
+      'build (cancelled), after 10 minutes',
+    );
   });
 
   it('lands on a required check that passed beside a skipped node of the same name', async () => {
@@ -171,23 +244,61 @@ describe('the build gate', () => {
   it('lands past a job that is skipped on every pull request by design, though the reviewed head carried it', async () => {
     // A release or a deploy job: `if: push to main`. It is on the reviewed head, skipped there too,
     // so it arrives in `names`; only the written list says which checks must have passed.
-    const w = world('required', () => [GREEN, node('Release', 'SKIPPED'), node('Deploy to GitHub Pages', 'SKIPPED')]);
-    expect(await awaitGreenChecks(w.ctx, 1, () => {}, { sha: 'landing', required: ['build'], names: ['build', 'Release', 'Deploy to GitHub Pages'], passedAtReview: ['build'] }, w.io)).toBeNull();
+    const w = world('required', () => [
+      GREEN,
+      node('Release', 'SKIPPED'),
+      node('Deploy to GitHub Pages', 'SKIPPED'),
+    ]);
+    expect(
+      await awaitGreenChecks(
+        w.ctx,
+        1,
+        () => {},
+        {
+          sha: 'landing',
+          required: ['build'],
+          names: ['build', 'Release', 'Deploy to GitHub Pages'],
+          passedAtReview: ['build'],
+        },
+        w.io,
+      ),
+    ).toBeNull();
     expect(w.waited()).toBe(0);
   });
 
   it('waits on a check that passed for the reviewer and is only skipped on the head that would land', async () => {
     // Nobody wrote `integration` down, but the approval counted on it: it ran and passed at review.
     // Skipped now, it has stopped running, which a job skipped by design never did.
-    const w = world('required', () => [GREEN, node('integration', 'SKIPPED'), node('Release', 'SKIPPED')]);
-    const refusal = await awaitGreenChecks(w.ctx, 1, () => {}, { sha: 'landing', required: ['build'], names: ['build', 'integration', 'Release'], passedAtReview: ['build', 'integration'] }, w.io);
+    const w = world('required', () => [
+      GREEN,
+      node('integration', 'SKIPPED'),
+      node('Release', 'SKIPPED'),
+    ]);
+    const refusal = await awaitGreenChecks(
+      w.ctx,
+      1,
+      () => {},
+      {
+        sha: 'landing',
+        required: ['build'],
+        names: ['build', 'integration', 'Release'],
+        passedAtReview: ['build', 'integration'],
+      },
+      w.io,
+    );
     expect(refusal).toContain('no check has reached a verdict under: integration (skipped)');
     expect(refusal).not.toContain('Release');
   });
 
   it('still waits on a skipped check the config names, even beside one skipped by design', async () => {
     const w = world('required', () => [node('build', 'SKIPPED'), node('Release', 'SKIPPED')]);
-    const refusal = await awaitGreenChecks(w.ctx, 1, () => {}, { sha: 'landing', required: ['build'], names: ['build', 'Release'] }, w.io);
+    const refusal = await awaitGreenChecks(
+      w.ctx,
+      1,
+      () => {},
+      { sha: 'landing', required: ['build'], names: ['build', 'Release'] },
+      w.io,
+    );
     expect(refusal).toContain('no check has reached a verdict under: build (skipped)');
     expect(refusal).not.toContain('Release');
   });
@@ -196,12 +307,16 @@ describe('the build gate', () => {
     const skipped = world('required', () => [GREEN, node('optional-lint', 'SKIPPED')]);
     expect(await awaitGreenChecks(skipped.ctx, 1, () => {}, EXPECT, skipped.io)).toBeNull();
     const cancelled = world('required', () => [GREEN, node('optional-lint', 'CANCELLED')]);
-    expect(await awaitGreenChecks(cancelled.ctx, 1, () => {}, EXPECT, cancelled.io)).toContain('optional-lint (cancelled)');
+    expect(await awaitGreenChecks(cancelled.ctx, 1, () => {}, EXPECT, cancelled.io)).toContain(
+      'optional-lint (cancelled)',
+    );
   });
 
   it('still refuses at once on a check that failed, whatever else its name carries', async () => {
     const w = world('required', () => [node('build', 'SUCCESS'), node('build', 'FAILURE')]);
-    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain('checks failed: build (FAILURE)');
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain(
+      'checks failed: build (FAILURE)',
+    );
     expect(w.waited()).toBe(0);
   });
 
@@ -225,7 +340,9 @@ describe('the build gate', () => {
 
   it('waits for the pull request to show the landing head', async () => {
     const w = world('required', () => [GREEN]);
-    expect(await awaitGreenChecks(w.ctx, 1, () => {}, { sha: 'another', required: ['build'] }, w.io)).toContain('does not show the landing head');
+    expect(
+      await awaitGreenChecks(w.ctx, 1, () => {}, { sha: 'another', required: ['build'] }, w.io),
+    ).toContain('does not show the landing head');
   });
 });
 
@@ -236,6 +353,7 @@ describe('the checks a landing expects from the reviewed head', () => {
   const reviewed = [
     { name: 'Install, Codegen', verdict: 'skipped' },
     { name: 'Install, Codegen', verdict: 'success' },
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: a GitHub Actions expression, as GitHub names an unexpanded matrix job.
     { name: 'Tests (${{ matrix.shard }}/3)', verdict: 'skipped' },
     { name: 'Tests (1/3)', verdict: 'success' },
     { name: 'Tests (2/3)', verdict: 'success' },
@@ -246,6 +364,7 @@ describe('the checks a landing expects from the reviewed head', () => {
 
   it('does not expect a name that was only ever skipped, such as the unexpanded matrix job of a draft run', () => {
     const { names } = reviewedChecks(reviewed);
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: the same unexpanded GitHub Actions job name.
     expect(names).not.toContain('Tests (${{ matrix.shard }}/3)');
     expect(names).not.toContain('Story Tests');
   });

@@ -19,16 +19,27 @@ const NOTE_AFTER_LABEL_MS = 10 * 60 * 1000;
  * at or before that moment; it has to be the boundary's. A boundary note within ten minutes after
  * the label is also read as its reason, since the label has been seen to land first.
  */
-export function landBlocker(labels: string[], comments: Array<{ body: string; createdAt: string }>, parkedAt: string | null): string | null {
+export function landBlocker(
+  labels: string[],
+  comments: Array<{ body: string; createdAt: string }>,
+  parkedAt: string | null,
+): string | null {
   const dlq = labels.find((name) => name === 'loop/dlq' || name.startsWith('loop/dlq:'));
-  if (dlq) return `it is a dead letter (${dlq}); --land waives only the merge boundary, so use --redrive`;
+  if (dlq)
+    return `it is a dead letter (${dlq}); --land waives only the merge boundary, so use --redrive`;
   if (!labels.includes('loop/parked')) return 'it is not parked; there is no boundary to land past';
-  if (!parkedAt) return 'no record of when it was parked; --land cannot tell whether the boundary parked it';
+  if (!parkedAt)
+    return 'no record of when it was parked; --land cannot tell whether the boundary parked it';
   const parked = Date.parse(parkedAt);
   const before = comments.filter((c) => Date.parse(c.createdAt) <= parked).at(-1);
   // The label has been seen to land minutes before its note, so a boundary note written just after
   // the label is the same park's reason; only the boundary's own words are taken from that window.
-  const after = comments.find((c) => Date.parse(c.createdAt) > parked && Date.parse(c.createdAt) - parked <= NOTE_AFTER_LABEL_MS && BOUNDARY_PARK.test(noteText(c.body)));
+  const after = comments.find(
+    (c) =>
+      Date.parse(c.createdAt) > parked &&
+      Date.parse(c.createdAt) - parked <= NOTE_AFTER_LABEL_MS &&
+      BOUNDARY_PARK.test(noteText(c.body)),
+  );
   const reason = before && BOUNDARY_PARK.test(noteText(before.body)) ? before : (after ?? before);
   if (!reason || !BOUNDARY_PARK.test(noteText(reason.body))) {
     return 'its newest park was not the merge boundary; --land waives only that boundary, so use --redrive';
@@ -44,6 +55,10 @@ export function landBlocker(labels: string[], comments: Array<{ body: string; cr
  * Whether a person's `--land` waives the boundary for this landing: only for the issue named, and
  * only when both agents classified the change. A missing classification still fails closed.
  */
-export function boundaryWaived(landPastBoundary: number | undefined, issue: number, touches: readonly string[] | null | undefined): boolean {
+export function boundaryWaived(
+  landPastBoundary: number | undefined,
+  issue: number,
+  touches: readonly string[] | null | undefined,
+): boolean {
   return landPastBoundary === issue && touches != null && touches.length > 0;
 }

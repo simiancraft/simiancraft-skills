@@ -23,7 +23,10 @@ describe('the machine and the lane table agree', () => {
       expect(byLane.get(lane.key) ?? [], `lane ${lane.key} ${lane.name}`).toHaveLength(1);
     }
     for (const [lane, paths] of byLane) {
-      expect(LANES.some((l) => l.key === lane), `state ${paths.join(', ')} names unknown lane ${lane}`).toBe(true);
+      expect(
+        LANES.some((l) => l.key === lane),
+        `state ${paths.join(', ')} names unknown lane ${lane}`,
+      ).toBe(true);
     }
   });
 
@@ -39,14 +42,20 @@ describe('the machine and the lane table agree', () => {
 
   it('every transition target resolves to a state', () => {
     for (const { from, event, transition } of transitions()) {
-      expect(states.has(transition.target), `${from} on ${event} targets ${transition.target}`).toBe(true);
+      expect(
+        states.has(transition.target),
+        `${from} on ${event} targets ${transition.target}`,
+      ).toBe(true);
     }
   });
 
   it('every lane state has a way out', () => {
     for (const [path, node] of states) {
       if (!node.lane) continue;
-      expect(Object.keys(node.on ?? {}).length, `${path} has no transitions of its own`).toBeGreaterThan(0);
+      expect(
+        Object.keys(node.on ?? {}).length,
+        `${path} has no transitions of its own`,
+      ).toBeGreaterThan(0);
     }
   });
 
@@ -67,7 +76,14 @@ describe('the machine and the lane table agree', () => {
     // pipeline already rejects outside of.
     for (const [path, node] of states) {
       for (const [event, list] of Object.entries(node.on ?? {})) {
-        if (!Array.isArray(list) || event === 'APPRAISED' || event === 'KNIFE_VERDICT' || event === 'WORKER_VERDICT' || event === 'HOLD_ADDED_BY_PERSON') continue;
+        if (
+          !Array.isArray(list) ||
+          event === 'APPRAISED' ||
+          event === 'KNIFE_VERDICT' ||
+          event === 'WORKER_VERDICT' ||
+          event === 'HOLD_ADDED_BY_PERSON'
+        )
+          continue;
         expect(list[list.length - 1].guard, `${path} on ${event} can fall through`).toBeUndefined();
       }
     }
@@ -83,7 +99,8 @@ describe('the machine and the lane table agree', () => {
       if (from === 'ticket') continue;
       edges.set(from, (edges.get(from) ?? new Set()).add(transition.target));
     }
-    const isEnd = (path: string) => path.startsWith('ticket.terminal.') || path.startsWith('ticket.human.');
+    const isEnd = (path: string) =>
+      path.startsWith('ticket.terminal.') || path.startsWith('ticket.human.');
     const onlyHuman: string[] = [];
     for (const [path, node] of states) {
       if (!node.lane || isEnd(path)) continue;
@@ -104,13 +121,20 @@ describe('the machine and the lane table agree', () => {
     }
     // Known: the waits and dead letters can only leave through reconcile or a human lane; anything
     // else appearing here is a new dead end.
-    expect(onlyHuman.filter((p) => !p.startsWith('ticket.waits.') && !p.startsWith('ticket.deadLetters.'))).toEqual([]);
+    expect(
+      onlyHuman.filter(
+        (p) => !p.startsWith('ticket.waits.') && !p.startsWith('ticket.deadLetters.'),
+      ),
+    ).toEqual([]);
   });
 
   it('no two transitions in one list share a guard', () => {
     // crucible's dead transition: the second of two identical guards can never be taken.
     for (const [path, node] of states) {
-      const lists = [...Object.entries(node.on ?? {}).map(([e, l]) => [e, Array.isArray(l) ? l : [l]] as const), ['always', node.always ?? []] as const];
+      const lists = [
+        ...Object.entries(node.on ?? {}).map(([e, l]) => [e, Array.isArray(l) ? l : [l]] as const),
+        ['always', node.always ?? []] as const,
+      ];
       for (const [event, list] of lists) {
         const guards = list.map((t) => t.guard ?? '(none)');
         expect(new Set(guards).size, `${path} on ${event} repeats a guard`).toBe(guards.length);
@@ -128,9 +152,17 @@ describe('the machine and the lane table agree', () => {
           if (!t.guard?.includes('UnderCap')) continue;
           // A list that falls through to its phase's has one more way to be bounded: the same guard
           // without the cap, which is where the card goes once the cap is spent (the panel's is H1).
-          const uncapped = t.guard.split(' and ').filter((atom) => !atom.endsWith('UnderCap') && atom !== 'panelAvailable').join(' and ');
-          const fallback = list.find((o) => o.guard === undefined) ?? (uncapped ? list.find((o) => o.guard === uncapped) : undefined);
-          expect(fallback, `${path} on ${event}: ${t.guard} has no unguarded sibling`).toBeDefined();
+          const uncapped = t.guard
+            .split(' and ')
+            .filter((atom) => !atom.endsWith('UnderCap') && atom !== 'panelAvailable')
+            .join(' and ');
+          const fallback =
+            list.find((o) => o.guard === undefined) ??
+            (uncapped ? list.find((o) => o.guard === uncapped) : undefined);
+          expect(
+            fallback,
+            `${path} on ${event}: ${t.guard} has no unguarded sibling`,
+          ).toBeDefined();
           const target = fallback?.target ?? '';
           expect(
             target.startsWith('ticket.deadLetters.') || target.startsWith('ticket.human.'),
@@ -146,21 +178,45 @@ describe('the machine and the lane table agree', () => {
     // asks it of every lane in the phase and not only of the states whose entry starts an agent.
     const answers = (path: string): boolean => {
       const parts = path.split('.');
-      return parts.some((_, depth) => depth >= 1 && Object.keys(states.get(parts.slice(0, depth + 1).join('.'))?.on ?? {}).includes('AGENT_FAILED'));
+      return parts.some(
+        (_, depth) =>
+          depth >= 1 &&
+          Object.keys(states.get(parts.slice(0, depth + 1).join('.'))?.on ?? {}).includes(
+            'AGENT_FAILED',
+          ),
+      );
     };
-    const machinePhases = ['ticket.appraisal.', 'ticket.carving.', 'ticket.work.', 'ticket.review.', 'ticket.landing.', 'ticket.deadLetters.'];
-    const silent = LANES.map((l) => l.state).filter((path) => machinePhases.some((phase) => path.startsWith(phase)) && !answers(path));
+    const machinePhases = [
+      'ticket.appraisal.',
+      'ticket.carving.',
+      'ticket.work.',
+      'ticket.review.',
+      'ticket.landing.',
+      'ticket.deadLetters.',
+    ];
+    const silent = LANES.map((l) => l.state).filter(
+      (path) => machinePhases.some((phase) => path.startsWith(phase)) && !answers(path),
+    );
     expect(silent).toEqual([]);
   });
 
   it('no agent failure anywhere sends a card to a human lane', () => {
-    const parked = transitions().filter(({ event, transition }) => event === 'AGENT_FAILED' && transition.target.startsWith('ticket.human.'));
+    const parked = transitions().filter(
+      ({ event, transition }) =>
+        event === 'AGENT_FAILED' && transition.target.startsWith('ticket.human.'),
+    );
     expect(parked.map(({ from }) => from)).toEqual([]);
   });
 
   it('dead-letter lanes exit only to their own phase, a human lane, or carving on re-classification', () => {
     // SQS redrive allow policy by queue: a dead letter goes back to its source or to a person.
-    const own: Record<string, string> = { appraisal: 'ticket.appraisal.', carve: 'ticket.carving.', work: 'ticket.work.', review: 'ticket.review.', landing: 'ticket.landing.' };
+    const own: Record<string, string> = {
+      appraisal: 'ticket.appraisal.',
+      carve: 'ticket.carving.',
+      work: 'ticket.work.',
+      review: 'ticket.review.',
+      landing: 'ticket.landing.',
+    };
     for (const { from, event, transition } of transitions()) {
       if (!from.startsWith('ticket.deadLetters.')) continue;
       const phase = from.split('.')[2];
@@ -173,31 +229,47 @@ describe('the machine and the lane table agree', () => {
         transition.target === 'ticket.panel.reviewing' ||
         // A person's redrive continues the pull request: catch up first, then the revision, or
         // re-derive from facts when there is no pull request to continue.
-        (event === 'REDRIVEN' && ['ticket.landing.catchingUp', 'ticket.work.sentBack', 'ticket.reconcile'].includes(transition.target)) ||
+        (event === 'REDRIVEN' &&
+          ['ticket.landing.catchingUp', 'ticket.work.sentBack', 'ticket.reconcile'].includes(
+            transition.target,
+          )) ||
         // Work with a pull request is carried on from the catch-up, never started over.
-        (from === 'ticket.deadLetters.work' && ['ticket.carving.toCarve', 'ticket.landing.catchingUp'].includes(transition.target)) ||
+        (from === 'ticket.deadLetters.work' &&
+          ['ticket.carving.toCarve', 'ticket.landing.catchingUp'].includes(transition.target)) ||
         // A retried rejection is a revision, reached through the catch-up when the lane is behind.
-        (from === 'ticket.deadLetters.review' && ['ticket.work.sentBack', 'ticket.landing.catchingUp'].includes(transition.target));
+        (from === 'ticket.deadLetters.review' &&
+          ['ticket.work.sentBack', 'ticket.landing.catchingUp'].includes(transition.target));
       expect(ok, `${from} on ${event} exits to ${transition.target}`).toBe(true);
     }
   });
 
   it('has no history states', () => {
     // Re-entering a state runs its entry actions, and most entry actions here start an agent.
-    for (const [path, node] of states) expect(node.type, `${path} is a history state`).not.toBe('history');
+    for (const [path, node] of states)
+      expect(node.type, `${path} is a history state`).not.toBe('history');
   });
 
   it('only the three seams are guarded on the line', () => {
     const seams = transitions().filter((t) => t.transition.guard?.includes('lineActive'));
     const events = new Set(seams.map((t) => t.event));
-    expect([...events].sort()).toEqual(['APPRAISER_DISPATCHED', 'DISPATCHED', 'FINGERPRINT_CHANGED', 'ALL_CHILDREN_CLOSED', 'KNIFE_DISPATCHED'].sort());
+    expect([...events].sort()).toEqual(
+      [
+        'APPRAISER_DISPATCHED',
+        'DISPATCHED',
+        'FINGERPRINT_CHANGED',
+        'ALL_CHILDREN_CLOSED',
+        'KNIFE_DISPATCHED',
+      ].sort(),
+    );
     expect(MACHINE.states?.line?.states?.paused).toBeDefined();
   });
 });
 
 describe('a blocker that closes', () => {
   it('sends a completed close through reconcile, never straight to Ready, since the freed card may be unsized, oversized, or still blocked', () => {
-    const closed = transitions().filter(({ from, event }) => from.endsWith('blockedBySibling') && event === 'BLOCKER_CLOSED');
+    const closed = transitions().filter(
+      ({ from, event }) => from.endsWith('blockedBySibling') && event === 'BLOCKER_CLOSED',
+    );
     const completed = closed.find(({ transition }) => transition.guard === 'blockerCompleted');
     expect(completed?.transition.target).toBe('ticket.reconcile');
     expect(closed.some(({ transition }) => transition.target === 'ticket.ready.ready')).toBe(false);

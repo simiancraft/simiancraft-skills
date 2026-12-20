@@ -68,13 +68,30 @@ export const ENGINES = {
   },
   fixture: {
     maker: 'fixture',
-    command: (cwd: string, _prompt: string, model?: string) => ['bun', FIXTURE_RUNNER, cwd, model ?? ''],
+    command: (cwd: string, _prompt: string, model?: string) => [
+      'bun',
+      FIXTURE_RUNNER,
+      cwd,
+      model ?? '',
+    ],
   },
   fixture2: {
     maker: 'fixture2',
-    command: (cwd: string, _prompt: string, model?: string) => ['bun', FIXTURE_RUNNER, cwd, model ?? ''],
+    command: (cwd: string, _prompt: string, model?: string) => [
+      'bun',
+      FIXTURE_RUNNER,
+      cwd,
+      model ?? '',
+    ],
   },
-} satisfies Record<string, { maker: string; multiMaker?: boolean; command: (cwd: string, prompt: string, model?: string, effort?: string) => string[] }>;
+} satisfies Record<
+  string,
+  {
+    maker: string;
+    multiMaker?: boolean;
+    command: (cwd: string, prompt: string, model?: string, effort?: string) => string[];
+  }
+>;
 
 /**
  * `effort` is the engine's reasoning level for this seat's turns; unset leaves the engine's own
@@ -82,13 +99,21 @@ export const ENGINES = {
  * `tier` is the roster tier the seat was filled from, when it was; the decision panel prefers
  * candidates in its raiser's tier.
  */
-export type Seat = { engine: keyof typeof ENGINES; model?: string; effort?: string; maker?: string; tier?: string };
+export type Seat = {
+  engine: keyof typeof ENGINES;
+  model?: string;
+  effort?: string;
+  maker?: string;
+  tier?: string;
+};
 
 /** Parses `engine` or `engine:model`, refusing an engine the registry does not know. */
 export function parseSeat(spec: string, source: string): Seat {
   const [engine, ...rest] = spec.split(':');
   if (!(engine in ENGINES)) {
-    throw new Error(`${source}: unknown engine '${engine}'; known engines: ${Object.keys(ENGINES).join(', ')}`);
+    throw new Error(
+      `${source}: unknown engine '${engine}'; known engines: ${Object.keys(ENGINES).join(', ')}`,
+    );
   }
   return { engine: engine as keyof typeof ENGINES, model: rest.join(':') || undefined };
 }
@@ -115,7 +140,10 @@ const MODEL_FAMILIES: ReadonlyArray<readonly [RegExp, string]> = [
 /** A declared maker in one spelling, so `Anthropic` and `anthropic` are one maker; refuses anything but one word. */
 export function normalizeMaker(maker: string, source: string): string {
   const normal = maker.trim().toLowerCase();
-  if (!/^[a-z0-9][a-z0-9._-]*$/.test(normal)) throw new Error(`${source}: a maker is one word, such as anthropic or google; got ${JSON.stringify(maker)}`);
+  if (!/^[a-z0-9][a-z0-9._-]*$/.test(normal))
+    throw new Error(
+      `${source}: a maker is one word, such as anthropic or google; got ${JSON.stringify(maker)}`,
+    );
   return normal;
 }
 
@@ -136,8 +164,16 @@ export function seatMaker(seat: Seat): string {
  * there could seat a model to check its own maker's work.
  */
 export function assertKnownMaker(seat: Seat, source: string): void {
-  if (seat.maker || !seat.model || !('multiMaker' in ENGINES[seat.engine]) || familyMaker(seat.model)) return;
-  throw new Error(`${source}: ${seatLabel(seat)} runs through ${seat.engine}, which runs several makers' models, and '${seat.model}' names no model family this registry knows; give it a roster entry that declares its maker`);
+  if (
+    seat.maker ||
+    !seat.model ||
+    !('multiMaker' in ENGINES[seat.engine]) ||
+    familyMaker(seat.model)
+  )
+    return;
+  throw new Error(
+    `${source}: ${seatLabel(seat)} runs through ${seat.engine}, which runs several makers' models, and '${seat.model}' names no model family this registry knows; give it a roster entry that declares its maker`,
+  );
 }
 
 /**
@@ -164,9 +200,12 @@ export function isInstalled(seat: Seat): boolean {
  * whose work it checks; `what` names the two roles in the error.
  */
 export function assertDistinctMakers(author: Seat, checker: Seat, what: string): void {
-  if (seatLabel(author) === seatLabel(checker)) throw new Error(`${what} must come from different makers; both are ${seatLabel(author)}`);
+  if (seatLabel(author) === seatLabel(checker))
+    throw new Error(`${what} must come from different makers; both are ${seatLabel(author)}`);
   const maker = seatMaker(author);
   if (maker === seatMaker(checker)) {
-    throw new Error(`${what} must come from different makers; ${seatLabel(author)} and ${seatLabel(checker)} are both ${maker}`);
+    throw new Error(
+      `${what} must come from different makers; ${seatLabel(author)} and ${seatLabel(checker)} are both ${maker}`,
+    );
   }
 }

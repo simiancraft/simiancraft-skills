@@ -6,7 +6,16 @@
  * it. The main checkout is never one.
  */
 
-import { type Dirent, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, type Stats } from 'node:fs';
+import {
+  type Dirent,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  type Stats,
+} from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import type { Context } from './context.ts';
 import { CONTROL_FILES } from './control-files.ts';
@@ -41,7 +50,11 @@ export function resetLane(ctx: Context, issue: number, cwd: string): void {
     // below discards this attempt's work, never theirs, so they keep a ref of their own.
     if (Number(sh(ctx, ['git', 'rev-list', '--count', 'HEAD', '--not', '--remotes'], cwd)) > 0) {
       const sha = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
-      sh(ctx, ['git', 'update-ref', `refs/loop/rescued/issue-${issue}/${sha.slice(0, 12)}`, sha], cwd);
+      sh(
+        ctx,
+        ['git', 'update-ref', `refs/loop/rescued/issue-${issue}/${sha.slice(0, 12)}`, sha],
+        cwd,
+      );
     }
     sh(ctx, ['git', 'fetch', remote, base]);
     sh(ctx, ['git', 'checkout', '--detach', `${remote}/${base}`], cwd);
@@ -70,11 +83,16 @@ export function worktreeFor(ctx: Context, issue: number): string {
   const dir = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
   if (present(dir)) {
     const refusal = reuseRefusal(ctx, issue, dir);
-    if (refusal) throw new Error(`worktree for #${issue} cannot be reused: ${refusal}; inspect or remove ${dir}`);
+    if (refusal)
+      throw new Error(
+        `worktree for #${issue} cannot be reused: ${refusal}; inspect or remove ${dir}`,
+      );
     // Reconcile leaves a dirty no-PR worktree in place for inspection; handing it to a fresh
     // worker would make the new fix inherit another run's uncommitted state.
     if (dirtyPaths(ctx, dir).length > 0) {
-      throw new Error(`worktree for #${issue} is dirty from an earlier run; inspect or remove ${dir}`);
+      throw new Error(
+        `worktree for #${issue} is dirty from an earlier run; inspect or remove ${dir}`,
+      );
     }
     return dir;
   }
@@ -82,7 +100,14 @@ export function worktreeFor(ctx: Context, issue: number): string {
   forgetMissingLane(ctx, issue, dir);
   mkdirSync(dirname(dir), { recursive: true });
   sh(ctx, ['git', 'fetch', ctx.project.remote, ctx.project.baseBranch]);
-  sh(ctx, ['git', 'worktree', 'add', '--detach', dir, `${ctx.project.remote}/${ctx.project.baseBranch}`]);
+  sh(ctx, [
+    'git',
+    'worktree',
+    'add',
+    '--detach',
+    dir,
+    `${ctx.project.remote}/${ctx.project.baseBranch}`,
+  ]);
   return dir;
 }
 
@@ -96,14 +121,32 @@ export function worktreeFor(ctx: Context, issue: number): string {
 function forgetMissingLane(ctx: Context, issue: number, dir: string): void {
   if (present(dir)) return;
   const matching = worktreeEntries(ctx).filter((w) => w.dir === canonicalPath(dir));
-  if (matching.length > 1) throw new Error(`worktree for #${issue}: ${matching.length} registrations resolve to ${dir}; prune them by hand`);
+  if (matching.length > 1)
+    throw new Error(
+      `worktree for #${issue}: ${matching.length} registrations resolve to ${dir}; prune them by hand`,
+    );
   const stale = matching[0];
   if (!stale) return;
-  if (stale.locked) throw new Error(`worktree for #${issue} is registered and locked at ${dir}, whose directory is gone; unlock or prune it`);
+  if (stale.locked)
+    throw new Error(
+      `worktree for #${issue} is registered and locked at ${dir}, whose directory is gone; unlock or prune it`,
+    );
   // A detached HEAD is referenced by the registration alone; dropping it would leave the commit
   // unreachable. It is safe only inside a local ref or the base branch: a remote-tracking ref for a
   // branch since deleted upstream goes with the next prune.
-  if (stale.head && !probeGit(ctx.repoRoot, ['for-each-ref', '--count=1', '--contains', stale.head, 'refs/heads/', 'refs/tags/', 'refs/loop/']) && !inFreshBase(ctx, stale.head)) {
+  if (
+    stale.head &&
+    !probeGit(ctx.repoRoot, [
+      'for-each-ref',
+      '--count=1',
+      '--contains',
+      stale.head,
+      'refs/heads/',
+      'refs/tags/',
+      'refs/loop/',
+    ]) &&
+    !inFreshBase(ctx, stale.head)
+  ) {
     rescue(ctx, issue, stale.head, `the HEAD of ${dir}, whose directory is gone`);
   }
   sh(ctx, ['git', 'worktree', 'remove', '--force', stale.dir]);
@@ -116,7 +159,12 @@ function forgetMissingLane(ctx: Context, issue: number, dir: string): void {
  * uses (`keepReason`). The path itself must be the directory git cut, not a link to one: a link,
  * dangling or not, would name another issue's checkout, or a person's, under this issue's number.
  */
-function reuseRefusal(ctx: Context, issue: number | null, dir: string, entries?: WorktreeEntry[]): string | null {
+function reuseRefusal(
+  ctx: Context,
+  issue: number | null,
+  dir: string,
+  entries?: WorktreeEntry[],
+): string | null {
   const at = lookAt(dir);
   if (typeof at === 'string') return at;
   if (at?.isSymbolicLink()) return 'the lane path is a link, not a worktree git made there';
@@ -175,8 +223,17 @@ function present(path: string): boolean {
 /** Whether the base branch, fetched now, contains a commit. A cached base can predate a rewrite; a failed fetch proves nothing. */
 function inFreshBase(ctx: Context, sha: string): boolean {
   const { remote, baseBranch } = ctx.project;
-  const fetched = probeGit(ctx.repoRoot, ['fetch', '--quiet', remote, `+refs/heads/${baseBranch}:refs/remotes/${remote}/${baseBranch}`]) !== null;
-  return fetched && probeGit(ctx.repoRoot, ['merge-base', '--is-ancestor', sha, `${remote}/${baseBranch}`]) !== null;
+  const fetched =
+    probeGit(ctx.repoRoot, [
+      'fetch',
+      '--quiet',
+      remote,
+      `+refs/heads/${baseBranch}:refs/remotes/${remote}/${baseBranch}`,
+    ]) !== null;
+  return (
+    fetched &&
+    probeGit(ctx.repoRoot, ['merge-base', '--is-ancestor', sha, `${remote}/${baseBranch}`]) !== null
+  );
 }
 
 /**
@@ -202,18 +259,40 @@ export function canonicalPath(path: string, real: (path: string) => string = rea
   }
 }
 /** A registration: `dir` canonical, for comparing; `listed` as git printed it, the path git cut it at. */
-export type WorktreeEntry = { dir: string; listed: string; head: string | null; branch: string | null; locked: boolean };
+export type WorktreeEntry = {
+  dir: string;
+  listed: string;
+  head: string | null;
+  branch: string | null;
+  locked: boolean;
+};
 
 /** Every worktree git has registered, from `git worktree list --porcelain`, each by its physical path. */
 export function worktreeEntries(ctx: Context, cwd = ctx.repoRoot): WorktreeEntry[] {
   const entries: WorktreeEntry[] = [];
   for (const entry of sh(ctx, ['git', 'worktree', 'list', '--porcelain'], cwd).split('\n\n')) {
     const lines = entry.split('\n');
-    const dir = lines.find((line) => line.startsWith('worktree '))?.slice('worktree '.length).trim();
+    const dir = lines
+      .find((line) => line.startsWith('worktree '))
+      ?.slice('worktree '.length)
+      .trim();
     if (!dir) continue;
-    const branch = lines.find((line) => line.startsWith('branch refs/heads/'))?.slice('branch refs/heads/'.length) ?? null;
-    const head = lines.find((line) => line.startsWith('HEAD '))?.slice('HEAD '.length).trim() ?? null;
-    entries.push({ dir: canonicalPath(dir), listed: resolve(dir), head, branch, locked: lines.some((line) => line === 'locked' || line.startsWith('locked ')) });
+    const branch =
+      lines
+        .find((line) => line.startsWith('branch refs/heads/'))
+        ?.slice('branch refs/heads/'.length) ?? null;
+    const head =
+      lines
+        .find((line) => line.startsWith('HEAD '))
+        ?.slice('HEAD '.length)
+        .trim() ?? null;
+    entries.push({
+      dir: canonicalPath(dir),
+      listed: resolve(dir),
+      head,
+      branch,
+      locked: lines.some((line) => line === 'locked' || line.startsWith('locked ')),
+    });
   }
   return entries;
 }
@@ -264,9 +343,15 @@ function rescue(ctx: Context, issue: number, sha: string, what: string): void {
  * a local tip the freshly fetched remote head does not contain. Another remote-tracking ref naming
  * it proves nothing: it can be stale.
  */
-export function keepUnfetchedTip(ctx: Context, issue: number, branch: string, target: string): void {
+export function keepUnfetchedTip(
+  ctx: Context,
+  issue: number,
+  branch: string,
+  target: string,
+): void {
   const tip = probeGit(ctx.repoRoot, ['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`]);
-  if (tip && probeGit(ctx.repoRoot, ['merge-base', '--is-ancestor', tip, target]) === null) rescue(ctx, issue, tip, `which ${target} does not contain`);
+  if (tip && probeGit(ctx.repoRoot, ['merge-base', '--is-ancestor', tip, target]) === null)
+    rescue(ctx, issue, tip, `which ${target} does not contain`);
 }
 
 /**
@@ -290,12 +375,24 @@ export function releaseBranch(ctx: Context, issue: number, branch: string, here:
     if (holder.branch !== branch || holder.dir === lane) continue;
     const gone = !existsSync(holder.dir);
     const there = checkoutAt(holder.dir);
-    const intact = there?.top === holder.dir && there.common === ours && probeGit(holder.dir, ['symbolic-ref', '-q', 'HEAD']) === `refs/heads/${branch}`;
-    const abandoned = isLaneOf(ctx, holder.dir, issue) && !keepsOut(ctx, holder.dir, entries) && !busy.has(holder.dir) && (gone || intact);
-    if (!abandoned) throw new Error(`${branch} is checked out at ${holder.dir}, which is not an abandoned lane of #${issue}; inspect or remove it`);
+    const intact =
+      there?.top === holder.dir &&
+      there.common === ours &&
+      probeGit(holder.dir, ['symbolic-ref', '-q', 'HEAD']) === `refs/heads/${branch}`;
+    const abandoned =
+      isLaneOf(ctx, holder.dir, issue) &&
+      !keepsOut(ctx, holder.dir, entries) &&
+      !busy.has(holder.dir) &&
+      (gone || intact);
+    if (!abandoned)
+      throw new Error(
+        `${branch} is checked out at ${holder.dir}, which is not an abandoned lane of #${issue}; inspect or remove it`,
+      );
     if (gone) {
       sh(ctx, ['git', 'worktree', 'remove', '--force', holder.dir]);
-      ctx.log(`  #${issue}  removed the registration of ${holder.dir}, a lane whose directory is gone`);
+      ctx.log(
+        `  #${issue}  removed the registration of ${holder.dir}, a lane whose directory is gone`,
+      );
     } else {
       sh(ctx, ['git', 'checkout', '--detach'], holder.dir);
       ctx.log(`  #${issue}  detached ${holder.dir}, a dead lane holding ${branch}`);
@@ -309,14 +406,26 @@ export function checkoutAt(dir: string): { top: string; common: string; gitDir: 
   let out: string;
   try {
     // A directory removed after it was seen, or a file in its place, is one git finds no checkout in.
-    const proc = Bun.spawnSync(['git', 'rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir', '--git-dir'], { cwd: dir, stdout: 'pipe', stderr: 'pipe' });
+    const proc = Bun.spawnSync(
+      [
+        'git',
+        'rev-parse',
+        '--path-format=absolute',
+        '--show-toplevel',
+        '--git-common-dir',
+        '--git-dir',
+      ],
+      { cwd: dir, stdout: 'pipe', stderr: 'pipe' },
+    );
     if (proc.exitCode !== 0) return null;
     out = proc.stdout.toString();
   } catch {
     return null;
   }
   const [top, common, gitDir] = out.trim().split('\n');
-  return top && common && gitDir ? { top: canonicalPath(top), common: canonicalPath(common), gitDir: canonicalPath(gitDir) } : null;
+  return top && common && gitDir
+    ? { top: canonicalPath(top), common: canonicalPath(common), gitDir: canonicalPath(gitDir) }
+    : null;
 }
 
 /**
@@ -367,9 +476,14 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
   if (present(dir)) {
     // Everything below runs git in this directory, a push included: it must be the issue's own worktree.
     const refusal = reuseRefusal(ctx, issue, dir);
-    if (refusal) throw new Error(`worktree for #${issue} cannot be redriven: ${refusal}; inspect or remove ${dir}`);
+    if (refusal)
+      throw new Error(
+        `worktree for #${issue} cannot be redriven: ${refusal}; inspect or remove ${dir}`,
+      );
     if (dirtyPaths(ctx, dir).length > 0) {
-      throw new Error(`worktree for #${issue} is dirty from an earlier run; inspect or remove ${dir}`);
+      throw new Error(
+        `worktree for #${issue} is dirty from an earlier run; inspect or remove ${dir}`,
+      );
     }
     // A run stopped mid-revision can leave commits here that never reached the remote; the reset
     // below would orphan them. On the pull request's own branch they are pushed, and the review that
@@ -380,22 +494,36 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
         const sha = sh(ctx, ['git', 'rev-parse', 'HEAD'], dir);
         const rescued = `refs/loop/rescued/issue-${issue}/${sha.slice(0, 12)}`;
         sh(ctx, ['git', 'update-ref', rescued, sha], dir);
-        throw new Error(`worktree for #${issue} holds commits no remote has, on ${head} rather than ${branch}; saved as ${rescued}, inspect or remove ${dir}`);
+        throw new Error(
+          `worktree for #${issue} holds commits no remote has, on ${head} rather than ${branch}; saved as ${rescued}, inspect or remove ${dir}`,
+        );
       }
       try {
         sh(ctx, ['git', 'push', ctx.project.remote, `HEAD:refs/heads/${branch}`], dir);
-        ctx.log(`#${issue}  pushed ${branch}: the lane held commits from an earlier run that were on no remote`);
+        ctx.log(
+          `#${issue}  pushed ${branch}: the lane held commits from an earlier run that were on no remote`,
+        );
       } catch (error) {
-        throw new Error(`worktree for #${issue} holds commits no remote has and ${branch} would not take them (${(error as Error).message.split('\n')[0]}); inspect or remove ${dir}`);
+        throw new Error(
+          `worktree for #${issue} holds commits no remote has and ${branch} would not take them (${(error as Error).message.split('\n')[0]}); inspect or remove ${dir}`,
+        );
       }
     }
     // A lane cleanup refused to remove is not gone: nothing below may treat its path as free.
-    if (!removeLane(ctx, issue, dir)) throw new Error(`worktree for #${issue} at ${dir} is not one cleanup may remove, so no lane is cut there; inspect or remove it`);
+    if (!removeLane(ctx, issue, dir))
+      throw new Error(
+        `worktree for #${issue} at ${dir} is not one cleanup may remove, so no lane is cut there; inspect or remove it`,
+      );
     removeStrayWorktrees(ctx, issue);
   }
   forgetMissingLane(ctx, issue, dir);
   mkdirSync(dirname(dir), { recursive: true });
-  sh(ctx, ['git', 'fetch', ctx.project.remote, `${branch}:refs/remotes/${ctx.project.remote}/${branch}`]);
+  sh(ctx, [
+    'git',
+    'fetch',
+    ctx.project.remote,
+    `${branch}:refs/remotes/${ctx.project.remote}/${branch}`,
+  ]);
   keepUnfetchedTip(ctx, issue, branch, `${ctx.project.remote}/${branch}`);
   // An abandoned scratch lane of this issue can still hold the branch, and git refuses to add a
   // worktree on a branch another one has checked out.
@@ -464,7 +592,9 @@ export function removeLane(ctx: Context, issue: number, dir: string, what?: stri
     sh(ctx, ['git', 'worktree', 'remove', '--force', path]);
     return true;
   } catch (error) {
-    ctx.log(`  leaving ${path}: git would not remove it (${(error as Error).message.split('\n').slice(-1)[0]})`);
+    ctx.log(
+      `  leaving ${path}: git would not remove it (${(error as Error).message.split('\n').slice(-1)[0]})`,
+    );
     return false;
   }
 }
@@ -492,7 +622,8 @@ export function nestedCheckout(dir: string): string | null {
     // Only a directory that is not there holds nothing; one that cannot be read cannot be vouched for.
     return (error as NodeJS.ErrnoException).code === 'ENOENT' ? null : dir;
   }
-  for (const entry of top) if (entry.isDirectory() && entry.name !== '.git') pending.push(join(dir, entry.name));
+  for (const entry of top)
+    if (entry.isDirectory() && entry.name !== '.git') pending.push(join(dir, entry.name));
   while (pending.length > 0) {
     const here = pending.pop() as string;
     let entries: Dirent[];
@@ -514,12 +645,17 @@ export function nestedCheckout(dir: string): string | null {
 function isGitDirectory(entries: Dirent[]): boolean {
   const named = (name: string) => entries.find((entry) => entry.name === name);
   const head = named('HEAD');
-  const tree = (entry: Dirent | undefined) => Boolean(entry && (entry.isDirectory() || entry.isSymbolicLink()));
+  const tree = (entry: Dirent | undefined) =>
+    Boolean(entry && (entry.isDirectory() || entry.isSymbolicLink()));
   return Boolean(head && !head.isDirectory()) && tree(named('objects')) && tree(named('refs'));
 }
 /** The main checkout, by every path git or the driver knows it by. */
 function mainCheckouts(ctx: Context): Set<string> {
-  const paths = [canonicalPath(ctx.repoRoot), checkoutAt(ctx.repoRoot)?.top, worktreeEntries(ctx)[0]?.dir];
+  const paths = [
+    canonicalPath(ctx.repoRoot),
+    checkoutAt(ctx.repoRoot)?.top,
+    worktreeEntries(ctx)[0]?.dir,
+  ];
   return new Set(paths.filter((path): path is string => Boolean(path)));
 }
 
@@ -562,7 +698,11 @@ export function updateFromBase(ctx: Context, cwd: string, baseSha?: string): boo
   // again here could bring in a newer tip than the one the overlap was computed for.
   if (!baseSha) sh(ctx, ['git', 'fetch', ctx.project.remote, ctx.project.baseBranch], cwd);
   try {
-    sh(ctx, ['git', 'merge', '--no-edit', baseSha ?? `${ctx.project.remote}/${ctx.project.baseBranch}`], cwd);
+    sh(
+      ctx,
+      ['git', 'merge', '--no-edit', baseSha ?? `${ctx.project.remote}/${ctx.project.baseBranch}`],
+      cwd,
+    );
   } catch {
     try {
       sh(ctx, ['git', 'merge', '--abort'], cwd);
@@ -581,7 +721,9 @@ export function updateFromBase(ctx: Context, cwd: string, baseSha?: string): boo
  */
 export function assertNotMainCheckout(ctx: Context, cwd: string, role: string): void {
   if (resolve(cwd) === resolve(ctx.repoRoot)) {
-    throw new Error(`refusing to run ${role} in the main checkout (${ctx.repoRoot}); it must run in a worktree`);
+    throw new Error(
+      `refusing to run ${role} in the main checkout (${ctx.repoRoot}); it must run in a worktree`,
+    );
   }
 }
 
@@ -604,7 +746,12 @@ export function assertNotMainCheckout(ctx: Context, cwd: string, role: string): 
  * the common directory would share the main checkout's HEAD and index). Where git sees no checkout
  * at all (a bare repository, a plain directory) nothing is proven, so it is kept.
  */
-function keepReason(ctx: Context, issue: number | null, path: string, entries: WorktreeEntry[] = worktreeEntries(ctx)): string | null {
+function keepReason(
+  ctx: Context,
+  issue: number | null,
+  path: string,
+  entries: WorktreeEntry[] = worktreeEntries(ctx),
+): string | null {
   if (mainCheckouts(ctx).has(path)) return 'it is the main checkout';
   if (issue === null) return "it is no issue's lane";
   if (laneOwner(ctx, path) !== issue) return `it is not a lane of #${issue}`;
@@ -617,20 +764,33 @@ function keepReason(ctx: Context, issue: number | null, path: string, entries: W
   // stored, which the porcelain list prints resolved when relative paths are configured.
   const ours = checkoutAt(ctx.repoRoot)?.common;
   const stored = ours ? registrationsNaming(ours, path) : [];
-  const relinked = registered.find((w) => w.listed !== path)?.listed ?? stored.find((r) => r.stored !== path)?.stored;
+  const relinked =
+    registered.find((w) => w.listed !== path)?.listed ??
+    stored.find((r) => r.stored !== path)?.stored;
   if (relinked) return `git registered it at ${relinked}, which leads here through a link`;
   // Before a missing directory is accepted: dropping the registrations of a path two of them name
   // drops every commit only their detached HEADs hold. Each registration has its own admin directory,
   // so those are counted, and the porcelain paths too; one block printed twice is one registration.
-  const registrations = Math.max(new Set(registered.map((w) => w.listed)).size, ours ? stored.length : registered.length);
-  if (registrations > 1) return `${registrations} registrations resolve to it, so whose it is is ambiguous`;
+  const registrations = Math.max(
+    new Set(registered.map((w) => w.listed)).size,
+    ours ? stored.length : registered.length,
+  );
+  if (registrations > 1)
+    return `${registrations} registrations resolve to it, so whose it is is ambiguous`;
   const entry = registered[0];
-  if ([...inFlight.entries()].some(([other, lane]) => other !== issue && canonicalPath(lane.dir) === path)) return "another issue's lane is working in it";
+  if (
+    [...inFlight.entries()].some(
+      ([other, lane]) => other !== issue && canonicalPath(lane.dir) === path,
+    )
+  )
+    return "another issue's lane is working in it";
   const at = lookAt(path);
   if (typeof at === 'string') return at;
   if (at === null) return null;
   // Removing a directory removes everything under it, git's own `worktree remove --force` included.
-  const inside = [...entries.map((w) => w.dir), ...mainCheckouts(ctx)].find((other) => other.startsWith(`${path}/`));
+  const inside = [...entries.map((w) => w.dir), ...mainCheckouts(ctx)].find((other) =>
+    other.startsWith(`${path}/`),
+  );
   if (inside) return `${inside} lies inside it, and would go with it`;
   const unproven = (why: string) => `it is not verifiably this repository's worktree: ${why}`;
   if (!entry) return unproven('git has none registered there');
@@ -642,6 +802,9 @@ function keepReason(ctx: Context, issue: number | null, path: string, entries: W
   // A worktree moved into another registration's directory passes everything above. Git's own
   // removal refuses it as not pointing back, and nothing may treat it as that registration's lane.
   const admins = stored.map((r) => r.admin);
-  if (admins.length !== 1 || canonicalPath(admins[0]) !== there.gitDir) return unproven(`its git directory ${there.gitDir} is not the one its registration names, so it is another worktree moved here`);
+  if (admins.length !== 1 || canonicalPath(admins[0]) !== there.gitDir)
+    return unproven(
+      `its git directory ${there.gitDir} is not the one its registration names, so it is another worktree moved here`,
+    );
   return null;
 }

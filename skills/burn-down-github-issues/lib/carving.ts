@@ -6,18 +6,31 @@
  * to call it and what to do with the answer.
  */
 
-import { placeByFacts } from './board-writer.ts';
-import { appraiseIssue, recordAppraisalThrow, type AppraiseKnobs, isHeld } from '../../appraise-github-issues/lib/appraise.ts';
-import type { Seat } from '../../fix-github-issue/lib/engines.ts';
+import {
+  type AppraiseKnobs,
+  appraiseIssue,
+  isHeld,
+  recordAppraisalThrow,
+} from '../../appraise-github-issues/lib/appraise.ts';
 import type { CarveKnobs } from '../../carve-github-issue/lib/carve.ts';
 import { claim, keepClaimed, leaseLost, trackerIo } from '../../carve-github-issue/lib/claims.ts';
 import { carveIssue, unreleasedPauseMarkers } from '../../carve-github-issue/lib/knife.ts';
-import { fingerprint, liveClaim, needsRevisit, parseMarker, pointsOf, readTree, type Tree } from '../../carve-github-issue/lib/tree.ts';
+import {
+  fingerprint,
+  liveClaim,
+  needsRevisit,
+  parseMarker,
+  pointsOf,
+  readTree,
+  type Tree,
+} from '../../carve-github-issue/lib/tree.ts';
 import type { CloseEvent, Context } from '../../fix-github-issue/lib/context.ts';
+import type { Seat } from '../../fix-github-issue/lib/engines.ts';
 import { ceilingFor, HOLD_LABELS } from '../../fix-github-issue/lib/labels.ts';
+import { loopNote } from '../../fix-github-issue/lib/note.ts';
 import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
 import { isStopping, mutate, RunStopping } from '../../fix-github-issue/lib/shell.ts';
-import { loopNote } from '../../fix-github-issue/lib/note.ts';
+import { placeByFacts } from './board-writer.ts';
 
 export type CarvingDeps = {
   ctx: Context;
@@ -38,7 +51,14 @@ export type CarvingDeps = {
   log: (message: string) => void;
 };
 
-const SWEEP_LABELS = ['loop/carved', 'loop/released', 'loop/handed-off', 'loop/carving', 'loop/working', 'loop/paused'];
+const SWEEP_LABELS = [
+  'loop/carved',
+  'loop/released',
+  'loop/handed-off',
+  'loop/carving',
+  'loop/working',
+  'loop/paused',
+];
 
 /**
  * The lane a knife outcome leaves the trunk in. `atRest` is where the card sat before the knife
@@ -57,7 +77,8 @@ function laneOf(outcome: string): string | null {
   // A first carving the knife judged one piece is worked whole; `nothing-left` released the issue
   // to the appraiser as `exhausted`. Only a revisit's opinions still take `needs-human`.
   if (outcome === 'work-whole') return 'B1';
-  if (outcome === 'indivisible' || outcome === 'nothing-left' || outcome === 'small-enough') return 'H2';
+  if (outcome === 'indivisible' || outcome === 'nothing-left' || outcome === 'small-enough')
+    return 'H2';
   if (outcome === 'dlq') return 'Q2';
   return null;
 }
@@ -65,7 +86,9 @@ function laneOf(outcome: string): string | null {
 /** Where a trunk's card rests by the tracker's own facts, its carving record included. */
 function restingLane(tree: Tree, ceiling: number, runId: string): { lane: string; why: string } {
   const now = Date.now();
-  const foreign = tree.claims.find((c) => !c.released && Date.parse(c.expires) > now && c.runId !== runId);
+  const foreign = tree.claims.find(
+    (c) => !c.released && Date.parse(c.expires) > now && c.runId !== runId,
+  );
   const placed = placeByFacts({
     state: tree.issue.state === 'OPEN' ? 'OPEN' : 'CLOSED',
     labels: tree.issue.labels.map((l) => l.name),
@@ -84,7 +107,15 @@ function restingLane(tree: Tree, ceiling: number, runId: string): { lane: string
 }
 
 function issueOf(tree: Tree): Issue {
-  return { number: tree.issue.number, title: tree.issue.title, createdAt: tree.issue.createdAt, labels: tree.issue.labels, parent: tree.issue.parent, subIssuesSummary: tree.issue.subIssuesSummary, blockedBy: tree.issue.blockedBy };
+  return {
+    number: tree.issue.number,
+    title: tree.issue.title,
+    createdAt: tree.issue.createdAt,
+    labels: tree.issue.labels,
+    parent: tree.issue.parent,
+    subIssuesSummary: tree.issue.subIssuesSummary,
+    blockedBy: tree.issue.blockedBy,
+  };
 }
 
 /** How many times one trunk is revisited in one run, however often its tree moves. */
@@ -126,14 +157,26 @@ export class Carving {
     const parent = closed?.parent?.number ?? null;
     if (parent === null) return;
     const trunk = io.view(parent);
-    if (!trunk || trunk.state !== 'OPEN') {
+    if (trunk?.state !== 'OPEN') {
       log(`#${event.issue} closed under #${parent}, which is not open; nothing to roll up`);
       return;
     }
     const marker = `<!-- carve-rollup child=${event.issue} event=${event.kind} at=${event.closedAt} -->`;
     if (!trunk.comments.some((c) => c.author === ctx.botLogin && c.body.startsWith(marker))) {
-      const how = event.kind === 'merged' ? `merged in #${event.pr}` : event.kind === 'answered' ? 'answered on its thread' : `closed: ${event.reason}`;
-      mutate(ctx, `roll up #${event.issue} on #${parent}`, ['gh', 'issue', 'comment', String(parent), '--body', `${marker}\nLeaf #${event.issue} (${closed?.title ?? ''}) ${how} at ${event.closedAt}.`]);
+      const how =
+        event.kind === 'merged'
+          ? `merged in #${event.pr}`
+          : event.kind === 'answered'
+            ? 'answered on its thread'
+            : `closed: ${event.reason}`;
+      mutate(ctx, `roll up #${event.issue} on #${parent}`, [
+        'gh',
+        'issue',
+        'comment',
+        String(parent),
+        '--body',
+        `${marker}\nLeaf #${event.issue} (${closed?.title ?? ''}) ${how} at ${event.closedAt}.`,
+      ]);
     }
     await this.revisit(parent, `#${event.issue} closed`);
   }
@@ -148,7 +191,9 @@ export class Carving {
       await visit();
     } catch (error) {
       if (error instanceof RunStopping || isStopping()) throw error;
-      this.deps.log(`  #${number}  sweep: ${(error as Error).message.split('\n')[0]}; on to the next trunk`);
+      this.deps.log(
+        `  #${number}  sweep: ${(error as Error).message.split('\n')[0]}; on to the next trunk`,
+      );
     }
   }
 
@@ -160,7 +205,9 @@ export class Carving {
   async revisit(number: number, why: string): Promise<void> {
     if (this.active.has(number)) {
       this.pending.set(number, why);
-      this.deps.log(`#${number} asked for again while it is being visited (${why}); one more pass follows the visit`);
+      this.deps.log(
+        `#${number} asked for again while it is being visited (${why}); one more pass follows the visit`,
+      );
       return;
     }
     this.active.add(number);
@@ -189,7 +236,7 @@ export class Carving {
   }
 
   private async revisitOnce(number: number, why: string): Promise<void> {
-    const { ctx, knobs, mark, log } = this.deps;
+    const { ctx, log } = this.deps;
     const io = trackerIo(ctx);
     const tree = readTree(ctx, number, io);
     const facts = JSON.stringify(fingerprint(tree, ctx.botLogin));
@@ -200,7 +247,9 @@ export class Carving {
     const count = (this.visits.get(number) ?? 0) + 1;
     const childrenOpen = tree.children.some((child) => child.state === 'OPEN');
     if (count > MAX_REVISITS_PER_RUN && childrenOpen) {
-      log(`#${number} revisited ${MAX_REVISITS_PER_RUN} times this run (${why}); the next sweep sees the rest`);
+      log(
+        `#${number} revisited ${MAX_REVISITS_PER_RUN} times this run (${why}); the next sweep sees the rest`,
+      );
       return;
     }
     this.visits.set(number, count);
@@ -224,7 +273,12 @@ export class Carving {
     // in Spawning children, a trunk that already has a record or children is visited in
     // Revisiting, and anything else is a first carving. The knife moves the card as it works.
     const visiting = tree.record?.state === 'live' || tree.children.some((c) => c.state === 'OPEN');
-    mark(number, issue.title, tree.record?.state === 'applying' ? 'C4' : visiting ? 'C6' : 'C2', why);
+    mark(
+      number,
+      issue.title,
+      tree.record?.state === 'applying' ? 'C4' : visiting ? 'C6' : 'C2',
+      why,
+    );
     let outcome: Awaited<ReturnType<typeof carveIssue>>;
     try {
       outcome = await carveIssue(ctx, issue, knobs, io);
@@ -237,7 +291,11 @@ export class Carving {
   }
 
   /** The card follows the outcome where it names a lane, and the tracker where it does not. */
-  private settle(number: number, title: string, outcome: { outcome: string; reason: string }): void {
+  private settle(
+    number: number,
+    title: string,
+    outcome: { outcome: string; reason: string },
+  ): void {
     // Without the lease the card is another run's to place, from the tracker's facts or otherwise.
     if (outcome.outcome === 'lease-lost') {
       this.deps.log(`#${number}  card left alone: ${outcome.reason}`);
@@ -255,7 +313,9 @@ export class Carving {
       const placed = restingLane(readTree(ctx, number, trackerIo(ctx)), knobs.ceiling, ctx.runId);
       mark(number, title, placed.lane, `${note}; ${placed.why}`.slice(0, 80));
     } catch (error) {
-      log(`#${number} could not be placed from the tracker: ${(error as Error).message.split('\n')[0]}`);
+      log(
+        `#${number} could not be placed from the tracker: ${(error as Error).message.split('\n')[0]}`,
+      );
     }
   }
 
@@ -290,19 +350,51 @@ export class Carving {
           mark(number, issue.title, 'A2', 'release appraisal of the remainder');
           let outcome: Awaited<ReturnType<typeof appraiseIssue>>;
           try {
-            outcome = await appraiseIssue(ctx, issue, { ...appraisal, ageDays: null, release: true, ownClaim: ctx.runId, onVerdict: undefined });
+            outcome = await appraiseIssue(ctx, issue, {
+              ...appraisal,
+              ageDays: null,
+              release: true,
+              ownClaim: ctx.runId,
+              onVerdict: undefined,
+            });
           } catch (error) {
             // Settled like any appraisal that threw: counted, a dead letter at the cap, and the card
             // says which. Below the cap the trunk is still rolling up and the next sweep tries again.
-            const counted = recordAppraisalThrow(ctx, issue, appraisal.maxAppraiseAttempts, error as Error, (m) => log(`#${number}  ${m}`));
-            mark(number, issue.title, counted.deadLetter ? 'Q1' : 'C7', `release appraisal: ${counted.reason}`.slice(0, 80));
+            const counted = recordAppraisalThrow(
+              ctx,
+              issue,
+              appraisal.maxAppraiseAttempts,
+              error as Error,
+              (m) => log(`#${number}  ${m}`),
+            );
+            mark(
+              number,
+              issue.title,
+              counted.deadLetter ? 'Q1' : 'C7',
+              `release appraisal: ${counted.reason}`.slice(0, 80),
+            );
             throw error;
           }
           // An appraisal that stopped because the trunk changed under it (a hold, a claim, a close)
           // names no lane, and one that must be tried again leaves the trunk rolling up.
-          if (outcome.changed) this.rest(number, issue.title, `release appraisal: ${outcome.reason}`);
+          if (outcome.changed)
+            this.rest(number, issue.title, `release appraisal: ${outcome.reason}`);
           else {
-            const lane = outcome.deadLetter ? 'Q1' : outcome.retry ? 'C7' : outcome.verdict === 'valid' ? ((outcome.points ?? 0) > knobs.ceiling ? 'C1' : 'B1') : outcome.verdict === 'needs-decision' ? 'H1' : outcome.verdict === 'needs-human' || outcome.close === 'disputed' ? 'H2' : outcome.close === 'confirmed' || outcome.close === 'skipped' ? 'T2' : 'C7';
+            const lane = outcome.deadLetter
+              ? 'Q1'
+              : outcome.retry
+                ? 'C7'
+                : outcome.verdict === 'valid'
+                  ? (outcome.points ?? 0) > knobs.ceiling
+                    ? 'C1'
+                    : 'B1'
+                  : outcome.verdict === 'needs-decision'
+                    ? 'H1'
+                    : outcome.verdict === 'needs-human' || outcome.close === 'disputed'
+                      ? 'H2'
+                      : outcome.close === 'confirmed' || outcome.close === 'skipped'
+                        ? 'T2'
+                        : 'C7';
             mark(number, issue.title, lane, `release appraisal: ${outcome.reason}`.slice(0, 80));
           }
           if (outcome.verdict !== 'valid') return;
@@ -316,7 +408,12 @@ export class Carving {
           // Released here, so the finally below has nothing of its own to release if the knife throws.
           handle = 'busy';
           // The remainder is oversized, so it is To carve before the knife takes it.
-          mark(number, issue.title, 'C1', `released at ${points}, over the ceiling of ${knobs.ceiling}`);
+          mark(
+            number,
+            issue.title,
+            'C1',
+            `released at ${points}, over the ceiling of ${knobs.ceiling}`,
+          );
           let outcome: Awaited<ReturnType<typeof carveIssue>>;
           try {
             outcome = await carveIssue(ctx, issue, knobs, io);
@@ -328,7 +425,14 @@ export class Carving {
           // A remainder the knife judged one piece is worked whole whatever its size: its release is
           // settled, and a released label left on it would send every sweep back to the knife.
           if (outcome.outcome === 'work-whole') {
-            mutate(ctx, `unlabel #${number} loop/released`, ['gh', 'issue', 'edit', String(number), '--remove-label', 'loop/released']);
+            mutate(ctx, `unlabel #${number} loop/released`, [
+              'gh',
+              'issue',
+              'edit',
+              String(number),
+              '--remove-label',
+              'loop/released',
+            ]);
             return;
           }
           if (outcome.outcome !== 'carve' && outcome.outcome !== 'resumed') return;
@@ -338,10 +442,19 @@ export class Carving {
           continue;
         }
         if (leaseLost(ctx, number)) {
-          log(`#${number} release appraisal: this run lost its lease; leaving loop/released for the next sweep`);
+          log(
+            `#${number} release appraisal: this run lost its lease; leaving loop/released for the next sweep`,
+          );
           return;
         }
-        mutate(ctx, `unlabel #${number} loop/released`, ['gh', 'issue', 'edit', String(number), '--remove-label', 'loop/released']);
+        mutate(ctx, `unlabel #${number} loop/released`, [
+          'gh',
+          'issue',
+          'edit',
+          String(number),
+          '--remove-label',
+          'loop/released',
+        ]);
         mark(number, issue.title, points > knobs.ceiling ? 'C5' : 'B1', `released at ${points}`);
         return;
       }
@@ -368,7 +481,8 @@ export class Carving {
       try {
         if (!inScope(issue)) continue;
         const labels = issue.labels.map((l) => l.name);
-        if (!labels.some((l) => SWEEP_LABELS.includes(l) || l.startsWith('loop/carve-gen'))) continue;
+        if (!labels.some((l) => SWEEP_LABELS.includes(l) || l.startsWith('loop/carve-gen')))
+          continue;
         first.add(issue.number);
         const tree = readTree(ctx, issue.number, io);
         const now = new Date().toISOString();
@@ -377,15 +491,37 @@ export class Carving {
         for (const kind of ['carving', 'working'] as const) {
           const label = kind === 'carving' ? 'loop/carving' : 'loop/working';
           if (!labels.includes(label)) continue;
-          const live = tree.claims.some((c) => c.kind === kind && !c.released && Date.parse(c.expires) > Date.parse(now));
-          const pending = tree.intents.some((i) => !i.finished && (i.kind === 'applying' || i.kind === 'released' || i.kind === 'carve-handoff'));
+          const live = tree.claims.some(
+            (c) => c.kind === kind && !c.released && Date.parse(c.expires) > Date.parse(now),
+          );
+          const pending = tree.intents.some(
+            (i) =>
+              !i.finished &&
+              (i.kind === 'applying' || i.kind === 'released' || i.kind === 'carve-handoff'),
+          );
           if (live || pending) continue;
           if (ctx.dryRun) {
             log(`DRY RUN  would clear the stale ${label} on #${issue.number}`);
             continue;
           }
-          mutate(ctx, `clear stale ${label} on #${issue.number}`, ['gh', 'issue', 'comment', String(issue.number), '--body', loopNote(`The ${label} label had no live claim behind it (the run died, or was killed); cleared by the sweep.`)]);
-          mutate(ctx, `unlabel #${issue.number} ${label}`, ['gh', 'issue', 'edit', String(issue.number), '--remove-label', label]);
+          mutate(ctx, `clear stale ${label} on #${issue.number}`, [
+            'gh',
+            'issue',
+            'comment',
+            String(issue.number),
+            '--body',
+            loopNote(
+              `The ${label} label had no live claim behind it (the run died, or was killed); cleared by the sweep.`,
+            ),
+          ]);
+          mutate(ctx, `unlabel #${issue.number} ${label}`, [
+            'gh',
+            'issue',
+            'edit',
+            String(issue.number),
+            '--remove-label',
+            label,
+          ]);
         }
         // A torn loop/paused: no unreleased marker from any trunk.
         if (labels.includes('loop/paused')) {
@@ -400,27 +536,56 @@ export class Carving {
           if (!anyLive) {
             if (ctx.dryRun) log(`DRY RUN  would remove the torn loop/paused on #${issue.number}`);
             else {
-              mutate(ctx, `comment on #${issue.number}`, ['gh', 'issue', 'comment', String(issue.number), '--body', loopNote('loop/paused with no trunk pausing it; removed by the sweep. A person who wants this held uses loop/skip or a needs-* label.')]);
-              mutate(ctx, `unlabel #${issue.number} loop/paused`, ['gh', 'issue', 'edit', String(issue.number), '--remove-label', 'loop/paused']);
+              mutate(ctx, `comment on #${issue.number}`, [
+                'gh',
+                'issue',
+                'comment',
+                String(issue.number),
+                '--body',
+                loopNote(
+                  'loop/paused with no trunk pausing it; removed by the sweep. A person who wants this held uses loop/skip or a needs-* label.',
+                ),
+              ]);
+              mutate(ctx, `unlabel #${issue.number} loop/paused`, [
+                'gh',
+                'issue',
+                'edit',
+                String(issue.number),
+                '--remove-label',
+                'loop/paused',
+              ]);
             }
           }
         }
-        const isTrunkish = labels.includes('loop/carved') || labels.includes('loop/released') || labels.includes('loop/handed-off') || labels.some((l) => l.startsWith('loop/carve-gen')) || tree.record !== null || tree.children.length > 0;
+        const isTrunkish =
+          labels.includes('loop/carved') ||
+          labels.includes('loop/released') ||
+          labels.includes('loop/handed-off') ||
+          labels.some((l) => l.startsWith('loop/carve-gen')) ||
+          tree.record !== null ||
+          tree.children.length > 0;
         if (!isTrunkish) continue;
         const held = labels.some((l) => HOLD_LABELS.includes(l) && l !== 'loop/paused');
-        const pending = tree.intents.some((i) => !i.finished && (i.kind === 'applying' || i.kind === 'released' || i.kind === 'carve-handoff'));
+        const pending = tree.intents.some(
+          (i) =>
+            !i.finished &&
+            (i.kind === 'applying' || i.kind === 'released' || i.kind === 'carve-handoff'),
+        );
         if (pending) {
-          await this.guard(issue.number, () => this.revisit(issue.number, 'an unfinished announcement'));
+          await this.guard(issue.number, () =>
+            this.revisit(issue.number, 'an unfinished announcement'),
+          );
           continue;
         }
         if (labels.includes('loop/released')) {
           if (!held) await this.guard(issue.number, () => this.releaseAppraisal(issue.number));
           continue;
         }
-        const redrive = Boolean(tree.record && tree.record.seen.holds.some((h) => !labels.includes(h)));
+        const redrive = Boolean(tree.record?.seen.holds.some((h) => !labels.includes(h)));
         if (held) {
           // The knife snapshots a hold it has not recorded, then leaves the trunk to its person.
-          if (tree.record && !tree.record.seen.holds.some((h) => labels.includes(h))) await this.guard(issue.number, () => this.revisit(issue.number, 'a hold to snapshot'));
+          if (tree.record && !tree.record.seen.holds.some((h) => labels.includes(h)))
+            await this.guard(issue.number, () => this.revisit(issue.number, 'a hold to snapshot'));
           continue;
         }
         if (redrive) {
@@ -428,12 +593,17 @@ export class Carving {
           continue;
         }
         const why = needsRevisit(tree.record, tree, ctx.botLogin);
-        if (why) await this.guard(issue.number, () => this.revisit(issue.number, why === 'no-record' ? 'no record' : `${why} changed`));
+        if (why)
+          await this.guard(issue.number, () =>
+            this.revisit(issue.number, why === 'no-record' ? 'no record' : `${why} changed`),
+          );
       } catch (error) {
         // One unreadable thread costs that issue this sweep, never the run: a rate limit on one read
         // would otherwise end every run at startup until the API recovered.
         if (error instanceof RunStopping || isStopping()) throw error;
-        log(`  #${issue.number}  sweep: ${(error as Error).message.split('\n')[0]}; skipped this sweep, the next one retries`);
+        log(
+          `  #${issue.number}  sweep: ${(error as Error).message.split('\n')[0]}; skipped this sweep, the next one retries`,
+        );
       }
     }
 
@@ -446,14 +616,24 @@ export class Carving {
         const points = pointsOf(issue.labels);
         const summary = issue.subIssuesSummary;
         const openChild = summary !== undefined && summary.total > summary.completed;
-        const oversized = points !== null && points > ceilingFor(labels, points, knobs.ceiling) && (only !== null || issue.parent || Date.parse(issue.createdAt) >= cutoff);
+        const oversized =
+          points !== null &&
+          points > ceilingFor(labels, points, knobs.ceiling) &&
+          (only !== null || issue.parent || Date.parse(issue.createdAt) >= cutoff);
         if (!openChild && !oversized) continue;
         const tree = readTree(ctx, issue.number, io);
         if (liveClaim(tree, new Date().toISOString(), ctx.runId)) continue;
-        await this.guard(issue.number, () => this.revisit(issue.number, openChild ? 'an open child with no record' : `sized ${points}, over the ceiling`));
+        await this.guard(issue.number, () =>
+          this.revisit(
+            issue.number,
+            openChild ? 'an open child with no record' : `sized ${points}, over the ceiling`,
+          ),
+        );
       } catch (error) {
         if (error instanceof RunStopping || isStopping()) throw error;
-        log(`  #${issue.number}  sweep: ${(error as Error).message.split('\n')[0]}; skipped this sweep, the next one retries`);
+        log(
+          `  #${issue.number}  sweep: ${(error as Error).message.split('\n')[0]}; skipped this sweep, the next one retries`,
+        );
       }
     }
 
@@ -462,17 +642,41 @@ export class Carving {
       try {
         if (!inScope(issue)) continue;
         const blockers = issue.blockedBy?.nodes ?? [];
-        const invalid = blockers.find((b) => b.state === 'DELETED' || (b.state === 'CLOSED' && (b.stateReason === 'NOT_PLANNED' || b.stateReason === 'DUPLICATE')));
+        const invalid = blockers.find(
+          (b) =>
+            b.state === 'DELETED' ||
+            (b.state === 'CLOSED' &&
+              (b.stateReason === 'NOT_PLANNED' || b.stateReason === 'DUPLICATE')),
+        );
         if (invalid) {
           const parent = issue.parent?.number ?? null;
           const parentNode = parent === null ? null : io.view(parent);
           if (parent !== null && parentNode && parentNode.state === 'OPEN') {
-            await this.guard(parent, () => this.revisit(parent, `#${issue.number} has an invalid blocker #${invalid.number}`));
+            await this.guard(parent, () =>
+              this.revisit(parent, `#${issue.number} has an invalid blocker #${invalid.number}`),
+            );
           } else if (!issue.labels.some((l) => l.name === 'needs-human')) {
-            if (ctx.dryRun) log(`DRY RUN  would hand #${issue.number} to a person for its invalid blocker #${invalid.number}`);
+            if (ctx.dryRun)
+              log(
+                `DRY RUN  would hand #${issue.number} to a person for its invalid blocker #${invalid.number}`,
+              );
             else {
-              mutate(ctx, `comment on #${issue.number}`, ['gh', 'issue', 'comment', String(issue.number), '--body', `<!-- appraise-handoff verdict=needs-human -->\nBlocked by #${invalid.number}, which is ${invalid.state === 'DELETED' ? 'deleted' : 'closed not planned'}, and no open parent owns the dependency. A person decides whether this still waits on anything.`]);
-              mutate(ctx, `label #${issue.number} needs-human`, ['gh', 'issue', 'edit', String(issue.number), '--add-label', 'needs-human']);
+              mutate(ctx, `comment on #${issue.number}`, [
+                'gh',
+                'issue',
+                'comment',
+                String(issue.number),
+                '--body',
+                `<!-- appraise-handoff verdict=needs-human -->\nBlocked by #${invalid.number}, which is ${invalid.state === 'DELETED' ? 'deleted' : 'closed not planned'}, and no open parent owns the dependency. A person decides whether this still waits on anything.`,
+              ]);
+              mutate(ctx, `label #${issue.number} needs-human`, [
+                'gh',
+                'issue',
+                'edit',
+                String(issue.number),
+                '--add-label',
+                'needs-human',
+              ]);
             }
           }
         }
@@ -482,24 +686,45 @@ export class Carving {
         // having finished, so a write that failed partway is finished by the next sweep.
         if (issue.labels.some((l) => l.name === 'loop/paused')) {
           const node = io.view(issue.number);
-          const held = [...unreleasedPauseMarkers(node?.comments ?? [], ctx.botLogin)].filter(([, paused]) => paused).map(([trunk]) => trunk);
+          const held = [...unreleasedPauseMarkers(node?.comments ?? [], ctx.botLogin)]
+            .filter(([, paused]) => paused)
+            .map(([trunk]) => trunk);
           const closed = held.filter((trunk) => io.view(trunk)?.state !== 'OPEN');
           for (const trunk of closed) {
-            if (ctx.dryRun) log(`DRY RUN  would release the pause #${trunk} left on #${issue.number}`);
-            else mutate(ctx, `unpause #${issue.number} for closed #${trunk}`, ['gh', 'issue', 'comment', String(issue.number), '--body', `<!-- carve-unpause by=${trunk} -->\n#${trunk} is closed; its pause is released.`]);
+            if (ctx.dryRun)
+              log(`DRY RUN  would release the pause #${trunk} left on #${issue.number}`);
+            else
+              mutate(ctx, `unpause #${issue.number} for closed #${trunk}`, [
+                'gh',
+                'issue',
+                'comment',
+                String(issue.number),
+                '--body',
+                `<!-- carve-unpause by=${trunk} -->\n#${trunk} is closed; its pause is released.`,
+              ]);
           }
           if (closed.length > 0 && closed.length === held.length) {
             if (ctx.dryRun) log(`DRY RUN  would unlabel #${issue.number} loop/paused`);
-            else mutate(ctx, `unlabel #${issue.number} loop/paused`, ['gh', 'issue', 'edit', String(issue.number), '--remove-label', 'loop/paused']);
+            else
+              mutate(ctx, `unlabel #${issue.number} loop/paused`, [
+                'gh',
+                'issue',
+                'edit',
+                String(issue.number),
+                '--remove-label',
+                'loop/paused',
+              ]);
           }
         }
       } catch (error) {
         if (error instanceof RunStopping || isStopping()) throw error;
-        log(`  #${issue.number}  sweep: ${(error as Error).message.split('\n')[0]}; skipped this sweep, the next one retries`);
+        log(
+          `  #${issue.number}  sweep: ${(error as Error).message.split('\n')[0]}; skipped this sweep, the next one retries`,
+        );
       }
     }
   }
 }
 
-export { isHeld };
 export type { AppraiseKnobs };
+export { isHeld };

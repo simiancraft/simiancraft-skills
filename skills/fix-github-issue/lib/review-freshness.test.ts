@@ -11,14 +11,18 @@ const clean: CaughtUp = { before: P, after: M, overlap: [], netChangeIntact: tru
 
 describe('what freshness means to the reviewer', () => {
   it('is the current head when no catch-up came before the review', () => {
-    expect(reviewFreshness()).toBe("freshness, for you, means the proof was captured at the pull request's current head.");
+    expect(reviewFreshness()).toBe(
+      "freshness, for you, means the proof was captured at the pull request's current head.",
+    );
   });
 
   it('is the proved head when a clean catch-up merged the base on top of it', () => {
     const text = reviewFreshness({ provedAt: P, head: M });
     expect(text).toContain(`captured at \`${P}\`, the head the author proved`);
     expect(text).toContain(`current head \`${M}\``);
-    expect(text).toContain('version-only package.json bump count only where the change imports them');
+    expect(text).toContain(
+      'version-only package.json bump count only where the change imports them',
+    );
     expect(text).toContain('Do not ask for them to be recaptured at the merged head');
     expect(text).not.toContain("captured at the pull request's current head");
   });
@@ -43,7 +47,9 @@ describe('which head a review may judge receipts against', () => {
   });
 
   it('is only the current head when the lane moved past what was proved before the catch-up', () => {
-    expect(provedBeneath({ ...clean, before: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' }, P)).toBeUndefined();
+    expect(
+      provedBeneath({ ...clean, before: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' }, P),
+    ).toBeUndefined();
   });
 
   it('keeps nothing when the catch-up reached what the proof covers', () => {

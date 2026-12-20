@@ -4,7 +4,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { AGENT_TIMEOUT_MS, agentCapMs, agentTimeout, runAgent, TIMED_OUT_EXIT } from './agent.ts';
-import { AGENT_SEATS, agentCapFault, MAX_AGENT_TIMEOUT_MINUTES, type ProjectConfig } from './config.ts';
+import {
+  AGENT_SEATS,
+  agentCapFault,
+  MAX_AGENT_TIMEOUT_MINUTES,
+  type ProjectConfig,
+} from './config.ts';
 import { createContext } from './context.ts';
 import { VERDICT_FILE } from './control-files.ts';
 import { fixIssue } from './pipeline.ts';
@@ -24,13 +29,39 @@ afterAll(() => {
   rmSync(scratch, { recursive: true, force: true });
 });
 
-const PROJECT = { name: 'Test', repo: 'o/cap', remote: 'origin', baseBranch: 'main', evidenceBranch: 'evidence', checkCommand: 'true', installCommand: 'true', conventionDocs: [], sizingScale: 'fib', sharedServices: [], portBase: 9000, portSpan: 10, pathAliases: [], sourceExtensions: ['.ts'], alwaysInvalidates: [], touchPaths: { migration: [], ci: [] }, worktreeRoot: 'wt' } as ProjectConfig;
+const PROJECT = {
+  name: 'Test',
+  repo: 'o/cap',
+  remote: 'origin',
+  baseBranch: 'main',
+  evidenceBranch: 'evidence',
+  checkCommand: 'true',
+  installCommand: 'true',
+  conventionDocs: [],
+  sizingScale: 'fib',
+  sharedServices: [],
+  portBase: 9000,
+  portSpan: 10,
+  pathAliases: [],
+  sourceExtensions: ['.ts'],
+  alwaysInvalidates: [],
+  touchPaths: { migration: [], ci: [] },
+  worktreeRoot: 'wt',
+} as ProjectConfig;
 
 function context(lines: string[], dryRun: boolean) {
   return createContext({
     project: PROJECT,
-    knobs: { autoMerge: 'never', maxReviewRounds: 3, checksTimeoutMinutes: 1, smokeTimeoutMinutes: 1 },
-    seats: { worker: { engine: 'fixture', model: join(scratch, 'verdict.json') }, reviewer: { engine: 'fixture2' } },
+    knobs: {
+      autoMerge: 'never',
+      maxReviewRounds: 3,
+      checksTimeoutMinutes: 1,
+      smokeTimeoutMinutes: 1,
+    },
+    seats: {
+      worker: { engine: 'fixture', model: join(scratch, 'verdict.json') },
+      reviewer: { engine: 'fixture2' },
+    },
     repoRoot: scratch,
     invokeRoot: scratch,
     promptsDirs: [join(HERE, '..', 'prompts')],
@@ -45,11 +76,21 @@ function context(lines: string[], dryRun: boolean) {
 
 describe('an agent killed at the cap', () => {
   it('is marked timed out and never given exit 0, though the engine exited 0 with an answer on disk', async () => {
-    writeFileSync(join(scratch, 'verdict.json'), JSON.stringify({ issue: 7, verdict: 'fixed', reason: 'done', pr: 1, branch: 'fix/x' }));
+    writeFileSync(
+      join(scratch, 'verdict.json'),
+      JSON.stringify({ issue: 7, verdict: 'fixed', reason: 'done', pr: 1, branch: 'fix/x' }),
+    );
     const cwd = join(scratch, 'wt', 'issue-7');
     mkdirSync(cwd, { recursive: true });
     const lines: string[] = [];
-    const run = await runAgent(context(lines, false), 'worker', 7, cwd, { engine: 'fixture', model: join(scratch, 'verdict.json') }, 'prompt');
+    const run = await runAgent(
+      context(lines, false),
+      'worker',
+      7,
+      cwd,
+      { engine: 'fixture', model: join(scratch, 'verdict.json') },
+      'prompt',
+    );
     expect(run.timedOut).toBe(true);
     expect(run.exitCode).toBe(TIMED_OUT_EXIT);
     // The hazard itself: the engine said 0, and the fixture's log line shows it wrote its answer
@@ -61,19 +102,36 @@ describe('an agent killed at the cap', () => {
   }, 20_000);
 
   it('removes what a timed-out reproof worker left too, a role the clearing table does not name', async () => {
-    writeFileSync(join(scratch, 'verdict.json'), JSON.stringify({ issue: 7, verdict: 'fixed', reason: 'done', pr: 1, branch: 'fix/x' }));
+    writeFileSync(
+      join(scratch, 'verdict.json'),
+      JSON.stringify({ issue: 7, verdict: 'fixed', reason: 'done', pr: 1, branch: 'fix/x' }),
+    );
     const cwd = join(scratch, 'wt', 'issue-9');
     mkdirSync(cwd, { recursive: true });
-    const run = await runAgent(context([], false), 'worker-reprove', 9, cwd, { engine: 'fixture', model: join(scratch, 'verdict.json') }, 'prompt');
+    const run = await runAgent(
+      context([], false),
+      'worker-reprove',
+      9,
+      cwd,
+      { engine: 'fixture', model: join(scratch, 'verdict.json') },
+      'prompt',
+    );
     expect(run.timedOut).toBe(true);
     expect(existsSync(join(cwd, VERDICT_FILE))).toBe(false);
   }, 20_000);
 
   it('settles as a failed attempt that says it timed out, not as the fixed verdict it left behind', async () => {
-    writeFileSync(join(scratch, 'verdict.json'), JSON.stringify({ issue: 7, verdict: 'fixed', reason: 'done', pr: 1, branch: 'fix/x' }));
+    writeFileSync(
+      join(scratch, 'verdict.json'),
+      JSON.stringify({ issue: 7, verdict: 'fixed', reason: 'done', pr: 1, branch: 'fix/x' }),
+    );
     const lines: string[] = [];
     const ctx = context(lines, true);
-    const outcome = await fixIssue(ctx, { number: 7, title: 't', createdAt: '2026-09-01T00:00:00Z', labels: [{ name: 'size: 1' }] }, { maxPoints: 2 });
+    const outcome = await fixIssue(
+      ctx,
+      { number: 7, title: 't', createdAt: '2026-09-01T00:00:00Z', labels: [{ name: 'size: 1' }] },
+      { maxPoints: 2 },
+    );
     expect(outcome.outcome).toBe('failed');
     expect(outcome.reason).toContain('coder timed out at');
     expect(outcome.reason).toContain('nothing it left in its lane is trusted');
@@ -83,15 +141,28 @@ describe('an agent killed at the cap', () => {
 
   it('keeps the answer of an agent that exited in time, though something it started held its output past the cap', async () => {
     const script = join(scratch, 'leaves-a-child.ts');
-    writeFileSync(script, "Bun.spawn(['sleep', '5'], { stdout: 'inherit', stderr: 'inherit' }).unref(); process.exit(0);");
-    const engines = (await import('./engines.ts')).ENGINES as Record<string, { command: (cwd: string, prompt: string, model?: string) => string[] }>;
+    writeFileSync(
+      script,
+      "Bun.spawn(['sleep', '5'], { stdout: 'inherit', stderr: 'inherit' }).unref(); process.exit(0);",
+    );
+    const engines = (await import('./engines.ts')).ENGINES as Record<
+      string,
+      { command: (cwd: string, prompt: string, model?: string) => string[] }
+    >;
     const original = engines.fixture.command;
     engines.fixture.command = () => ['bun', script];
     try {
       const cwd = join(scratch, 'wt', 'issue-8');
       mkdirSync(cwd, { recursive: true });
       const lines: string[] = [];
-      const run = await runAgent(context(lines, false), 'worker', 8, cwd, { engine: 'fixture', model: 'unused' }, 'prompt');
+      const run = await runAgent(
+        context(lines, false),
+        'worker',
+        8,
+        cwd,
+        { engine: 'fixture', model: 'unused' },
+        'prompt',
+      );
       expect(run.exitCode).toBe(0);
       expect(run.timedOut).toBeUndefined();
       expect(lines.some((l) => /left a process holding its output/.test(l))).toBe(true);
@@ -106,7 +177,8 @@ describe('an agent killed at the cap', () => {
 });
 
 describe('the cap a config sets', () => {
-  const capFor = (knob: unknown, role: string) => agentCapMs({ knobs: { agentTimeoutMinutes: knob } } as never, role) / 60_000;
+  const capFor = (knob: unknown, role: string) =>
+    agentCapMs({ knobs: { agentTimeoutMinutes: knob } } as never, role) / 60_000;
 
   it('is one number for every seat, or a map by seat with a default, else the shipped cap', () => {
     const shipped = agentTimeout.ms / 60_000;
@@ -124,18 +196,37 @@ describe('the cap a config sets', () => {
   });
 
   it('is refused unless it is a positive integer or a map of them by a seat the driver knows', () => {
-    for (const good of [undefined, 1, 90, { worker: 120 }, { default: 30, reviewer: 20 }]) expect(agentCapFault(good)).toBeNull();
-    for (const bad of [0, -5, 1.5, '90', null, [90], { worker: 0 }, { worker: '90' }, { wroker: 90 }]) expect(agentCapFault(bad)).toContain('agentTimeoutMinutes must be');
+    for (const good of [undefined, 1, 90, { worker: 120 }, { default: 30, reviewer: 20 }])
+      expect(agentCapFault(good)).toBeNull();
+    for (const bad of [
+      0,
+      -5,
+      1.5,
+      '90',
+      null,
+      [90],
+      { worker: 0 },
+      { worker: '90' },
+      { wroker: 90 },
+    ])
+      expect(agentCapFault(bad)).toContain('agentTimeoutMinutes must be');
   });
 
   it('can be set for every role a driver actually runs an agent as', () => {
     // Read from the source, so a new runAgent role cannot arrive without a seat to cap it by.
-    const roots = [join(HERE, '..'), join(HERE, '..', '..', 'appraise-github-issues'), join(HERE, '..', '..', 'carve-github-issue'), join(HERE, '..', '..', 'burn-down-github-issues')];
+    const roots = [
+      join(HERE, '..'),
+      join(HERE, '..', '..', 'appraise-github-issues'),
+      join(HERE, '..', '..', 'carve-github-issue'),
+      join(HERE, '..', '..', 'burn-down-github-issues'),
+    ];
     const roles = new Set<string>();
     for (const root of roots) {
       for (const file of new Bun.Glob('**/*.ts').scanSync({ cwd: root })) {
         if (file.endsWith('.test.ts')) continue;
-        for (const m of readFileSync(join(root, file), 'utf8').matchAll(/runAgent\(\s*[\w.]+,\s*([^,]+),/g)) {
+        for (const m of readFileSync(join(root, file), 'utf8').matchAll(
+          /runAgent\(\s*[\w.]+,\s*([^,]+),/g,
+        )) {
           for (const literal of m[1].matchAll(/'([a-z-]+)'/g)) roles.add(literal[1]);
         }
       }
@@ -162,8 +253,18 @@ describe('the cap a config sets', () => {
       mkdirSync(cwd, { recursive: true });
       const lines: string[] = [];
       const ctx = context(lines, false);
-      (ctx.knobs as { agentTimeoutMinutes?: unknown }).agentTimeoutMinutes = { worker: 0.005, default: 10 };
-      const run = await runAgent(ctx, 'worker', 10, cwd, { engine: 'fixture', model: join(scratch, 'verdict.json') }, 'prompt');
+      (ctx.knobs as { agentTimeoutMinutes?: unknown }).agentTimeoutMinutes = {
+        worker: 0.005,
+        default: 10,
+      };
+      const run = await runAgent(
+        ctx,
+        'worker',
+        10,
+        cwd,
+        { engine: 'fixture', model: join(scratch, 'verdict.json') },
+        'prompt',
+      );
       expect(run.timedOut).toBe(true);
       expect(lines.some((l) => l.includes('timed out at 0.005 minutes'))).toBe(true);
     } finally {
@@ -171,4 +272,3 @@ describe('the cap a config sets', () => {
     }
   }, 20_000);
 });
-
