@@ -43,6 +43,7 @@ floor: {
     healthPaths: ['/', { path: '/graphql', method: 'POST', body: '{"query":"{__typename}"}', headers: { 'content-type': 'application/json' } }],
     probeTimeoutMs: 10000,
     revisionCommand: 'curl -s https://staging.example.com/version', // optional; prints the running SHA
+    deploySignal: { workflow: 'deploy.yml' }, // optional; or { check: 'Deploy to staging' }; see "The deploy signal"
     logsCommand: 'your-host logs --tail 200', // optional; read when a walk fails
     login: { url: 'https://staging.example.com/login', userEnv: 'FLOOR_USER', passwordEnv: 'FLOOR_PASSWORD' },
     safeEndpoints: [], // paths the walker may POST to; default none
@@ -65,6 +66,47 @@ like a value, and the values live only in the shell that starts the loop.
 | `web` | `playwright-harness` | navigate, read, click, screenshot in headless Chromium |
 | `ios` | `ios-simulator` | boot the simulator, launch the app, drive by accessibility |
 | `android` | `android-emulator-harness` | boot the emulator, install the build, drive with Maestro |
+
+## The deploy signal
+
+`floor.environment.deploySignal` names where GitHub records that the deploy for a merge ran. It is
+optional, and takes exactly one of two forms:
+
+| Selector | Names | Evidence that counts |
+|---|---|---|
+| `{ workflow: 'deploy.yml' }` | a workflow, by its file name under `.github/workflows/`, with no directory | runs of that workflow on the base branch whose head is the merge commit |
+| `{ check: 'Deploy to staging' }` | a check run, by its name exactly as GitHub shows it on the commit | check runs of that name on the merge commit |
+
+The loader refuses a selector with both keys, with neither, or with any other key; a workflow that
+is not a bare `.yml` or `.yaml` file name; and a check name that is empty. A config with no
+`deploySignal` loads as it always has. A check here is a check run: a commit status, the older
+mechanism some deploy hosts report through, is not read.
+
+`readDeployEvidence({ signal, repo, baseBranch, sha }, reads?)` in `lib/floor/deploy-signal.ts`
+reads the signal for one merge commit, given as its full SHA, and returns `{ state, reason }`. It
+only reads, and it never throws. `reads` stands in for its two `gh api` requests in a test;
+`lib/floor/deploy-signal.fixture.ts` has the rows and a stand-in.
+
+| State | Meaning |
+|---|---|
+| `success` | the newest attempt completed, and its conclusion is `success` |
+| `pending` | the newest attempt has not completed: queued, waiting, or running |
+| `missing` | GitHub was read in full and lists nothing for this commit and signal; a deploy the forge refused to start can look like this |
+| `unsuccessful` | the newest attempt completed with any other conclusion (`failure`, `cancelled`, `timed_out`, `skipped`, `startup_failure`, one never seen before) or with none |
+| `unreadable` | nothing is known: the read failed, the list could not be had in full, a result was not shaped like one, or the query could not be asked (a short SHA, a malformed selector) |
+
+Only `success` is a success; no other state becomes one by waiting, by default, or by a failed
+read. Evidence is matched to the merge commit exactly: a run on another branch, on another commit
+(a descendant that carries the merge included), or of another workflow or check never counts. When
+a commit has several attempts the newest alone decides, so a success that was rerun does not
+outlive the rerun. Workflow runs are ordered by start time (a rerun restarts its run's clock), then
+by attempt, then by run id; check runs by id, since a rerun is a new check run. Every page is read
+before anything is judged, and the rows must add up to exactly the total GitHub reports: a list
+that ends short of its total, holds more rows than it, reports a total that is not a whole count of
+zero or more, changes its total between pages, or runs past ten pages of a hundred reads
+`unreadable`.
+
+Setting it changes no verdict yet: Classify, below, does not read the signal.
 
 ## One walk, in order
 
