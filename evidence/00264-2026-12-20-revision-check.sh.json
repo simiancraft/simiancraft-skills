@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "revision",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/prove-work-on-github/references/evidence-locker.md",
+    "skills/prove-work-on-github/references/catalog.md",
+    "skills/prove-work-on-github/references/judgement.md"
+  ],
+  "capture_commit": "52a0eb822ce4732b02a4848332bbabfdc73de9ba",
+  "capture_method": "written by hand; the script that produced 00264-2026-12-20-revision-check-at-52a0eb8.txt",
+  "content_hash": "sha256:ee910ebec9b6e0ee2e061abe3e33b4b78e5a3cb1f17de3c1bf9db1e441ed722a"
+}

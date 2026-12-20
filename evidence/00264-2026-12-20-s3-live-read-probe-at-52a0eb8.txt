@@ -1,0 +1,43 @@
+Receipt: versioned reads against a public Amazon S3 bucket, anonymous and read-only.
+Command:
+  bash 00264-2026-12-20-s3-live-read-probe.sh aws-codedeploy-us-east-1 us-east-1 latest/VERSION latest/codedeploy-agent-1.0-0.msi amazon-eks.s3.us-west-2.amazonaws.com/cloudformation/2020-10-29/amazon-eks-nodegroup.yaml
+Exit code of this run: 0. aws-cli 2.44.0. The statements under test are those of evidence-locker.md at 52a0eb822ce4732b02a4848332bbabfdc73de9ba.
+Neither bucket is this project's. Nothing here exercises Object Lock, a private bucket, or a presigned URL.
+
+read    2026-12-20T15:10:32Z
+bucket  aws-codedeploy-us-east-1 (us-east-1), anonymous
+
+A. one key, many versions: latest/VERSION
+   versions listed for the key: 72; distinct ETags among them: 41
+   current   aE1eSRviLnMkHcK9.XHes514vjtt4gh4  written 2026-02-02T09:51:38.000Z  ETag 7c4b56d94bf95e7a58753b147e064f3c
+   earlier   jWxC7c1w9QzgaDckYeCMlZFmf48DPvQr  written 2019-07-24T19:26:03.000Z  ETag 8e34252ebf8e7d022d4e5685f8909943
+   GET https://aws-codedeploy-us-east-1.s3.us-east-1.amazonaws.com/latest/VERSION
+     HTTP 200; x-amz-version-id: aE1eSRviLnMkHcK9.XHes514vjtt4gh4; sha256 227b6b6834e2fc40
+   GET https://aws-codedeploy-us-east-1.s3.us-east-1.amazonaws.com/latest/VERSION?versionId=aE1eSRviLnMkHcK9.XHes514vjtt4gh4
+     HTTP 200; sha256 227b6b6834e2fc40
+   GET https://aws-codedeploy-us-east-1.s3.us-east-1.amazonaws.com/latest/VERSION?versionId=jWxC7c1w9QzgaDckYeCMlZFmf48DPvQr   (twice)
+     HTTP 200; sha256 434a3f351ba77fef
+     HTTP 200; sha256 434a3f351ba77fef
+   the bare key serves the current version's bytes; the earlier version's URL serves other bytes, the same on both reads
+
+B. a key whose current version is a delete marker: latest/codedeploy-agent-1.0-0.msi
+   delete marker (current): jcZXK_hHQg6GZNz18F8mdk1xU6WuKJgp
+   a data version under it:  e8WiISAh6iWRdp8w09w7IaKUM1WFkUly
+   HEAD https://aws-codedeploy-us-east-1.s3.us-east-1.amazonaws.com/latest/codedeploy-agent-1.0-0.msi
+     HTTP 404; x-amz-delete-marker: true
+   HEAD https://aws-codedeploy-us-east-1.s3.us-east-1.amazonaws.com/latest/codedeploy-agent-1.0-0.msi?versionId=e8WiISAh6iWRdp8w09w7IaKUM1WFkUly
+     HTTP 200; content-length: 5685248
+   HEAD https://aws-codedeploy-us-east-1.s3.us-east-1.amazonaws.com/latest/codedeploy-agent-1.0-0.msi?versionId=jcZXK_hHQg6GZNz18F8mdk1xU6WuKJgp
+     HTTP 405
+
+C. the command form the reference gives, unsigned
+   aws s3api get-object --no-sign-request --region us-east-1 --bucket aws-codedeploy-us-east-1 --key "latest/VERSION" --version-id jWxC7c1w9QzgaDckYeCMlZFmf48DPvQr <outfile>
+     {    "VersionId": "jWxC7c1w9QzgaDckYeCMlZFmf48DPvQr",    "ContentLength": 160,    "ETag": "\"8e34252ebf8e7d022d4e5685f8909943\""}
+     exit 0; sha256 of the file written 434a3f351ba77fef
+
+D. another public object: its bare key answers anonymously; its version does not
+   GET https://amazon-eks.s3.us-west-2.amazonaws.com/cloudformation/2020-10-29/amazon-eks-nodegroup.yaml
+     HTTP 200; x-amz-version-id: S7T9.VlisvkH2HPESzWv69maW9wMZb8P
+   GET https://amazon-eks.s3.us-west-2.amazonaws.com/cloudformation/2020-10-29/amazon-eks-nodegroup.yaml?versionId=S7T9.VlisvkH2HPESzWv69maW9wMZb8P
+     HTTP 403
+   (the bucket's policy cannot be read from here; the pair of answers is what a grant of s3:GetObject without s3:GetObjectVersion would give)

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "citations"
+  ],
+  "covered_paths": [
+    "skills/prove-work-on-github/references/catalog.md",
+    "skills/prove-work-on-github/references/judgement.md"
+  ],
+  "capture_commit": "52a0eb822ce4732b02a4848332bbabfdc73de9ba",
+  "capture_method": "written by hand: 00264-2026-12-20-citations.json with rows 16, 20, and 21 relabelled and rows 48 to 60 added; each quote copied from the cited review, issue, or description",
+  "content_hash": "sha256:8078c101aa9def3fa53416ccfbdd0c511a5414064b02e75f6c8e8082ccdddffe"
+}

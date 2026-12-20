@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "docs",
+    "gate"
+  ],
+  "covered_paths": [
+    "skills/prove-work-on-github/references/catalog.md",
+    "skills/prove-work-on-github/references/judgement.md",
+    "skills/prove-work-on-github/references/physical.md",
+    "skills/prove-work-on-github/references/evidence-locker.md",
+    "skills/prove-work-on-github/references/render.md",
+    "skills/prove-work-on-github/SKILL.md",
+    "skills/fix-github-issue/prompts/review.md",
+    "skills/burn-down-github-issues/references/operating.md"
+  ],
+  "capture_commit": "52a0eb822ce4732b02a4848332bbabfdc73de9ba",
+  "capture_method": "bun run gate",
+  "content_hash": "sha256:80744f3c6d268d2c8d007627a2c8981db5d035fe94d12a02a1dc3db7f8b9cd7b"
+}

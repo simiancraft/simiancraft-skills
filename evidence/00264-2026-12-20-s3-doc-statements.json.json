@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "object-store"
+  ],
+  "covered_paths": [
+    "skills/prove-work-on-github/references/evidence-locker.md"
+  ],
+  "capture_commit": "52a0eb822ce4732b02a4848332bbabfdc73de9ba",
+  "capture_method": "written by hand; each quote copied from the Amazon S3 documentation page named beside it",
+  "content_hash": "sha256:170d1a9fa1b52c2d28ccbd630cc56abd48b2853026b5eb70c382c2caaf7502a0"
+}

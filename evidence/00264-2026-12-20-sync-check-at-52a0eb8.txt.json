@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "sync"
+  ],
+  "covered_paths": [
+    "skills/prove-work-on-github/references/evidence-locker.md",
+    "skills/prove-work-on-github/references/render.md"
+  ],
+  "capture_commit": "52a0eb822ce4732b02a4848332bbabfdc73de9ba",
+  "capture_method": "bash 00264-2026-12-20-sync-check-v2.sh . <installed> <base> <head> <sync commit>",
+  "content_hash": "sha256:d4a65e286456d8db2bb54c45afa6f5d89dda2d835739afd2a761349e45f854b5"
+}

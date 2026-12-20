@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "object-store",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/prove-work-on-github/references/evidence-locker.md"
+  ],
+  "capture_commit": "52a0eb822ce4732b02a4848332bbabfdc73de9ba",
+  "capture_method": "written by hand; the script that produced 00264-2026-12-20-s3-live-read-probe-at-52a0eb8.txt",
+  "content_hash": "sha256:eaf194aed9b44a60f5b97b37ba5db28a7e330eb2eda9ee8b4a441ac2b93b5bb7"
+}

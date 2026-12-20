@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/prompts/review.md"
+  ],
+  "capture_commit": "52a0eb822ce4732b02a4848332bbabfdc73de9ba",
+  "capture_method": "bun test skills/fix-github-issue/lib/review-freshness.test.ts",
+  "content_hash": "sha256:8c9a4a66e8919d90a3c16f1ac44d8a70a867e2bd964da0bc8fafe12981a7923f"
+}

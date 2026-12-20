@@ -1,0 +1,25 @@
+Receipt: statements in references/evidence-locker.md about GitHub's URL forms and blob bodies that can be tested by reading.
+Command:
+  bash 00264-2026-12-20-url-form-spot-check.sh simiancraft/simiancraft-skills a5a62b31ab00db4cf7421a3014b3fd0f2bfa1062 evidence/00264-2026-12-20-structure-check.sh <a private owner/repo you can read> <commit sha> <file path>
+Exit code of this run: 0. Captured with the head at 52a0eb822ce4732b02a4848332bbabfdc73de9ba; the statements tested are in that commit's evidence-locker.md.
+
+A. public repository (simiancraft/simiancraft-skills), one stored artifact at commit a5a62b31ab00db4cf7421a3014b3fd0f2bfa1062
+   path: evidence/00264-2026-12-20-structure-check.sh
+   github.com/.../raw/<sha>/<path>, no credentials, no redirect followed: HTTP 302; Location host: raw.githubusercontent.com
+   sha256 via the /raw/ form, redirect followed:        78b1b6bd7519698f2f577d9da8c5c6c04c66a8bc52ad7f6dff198ff050d4affd
+   sha256 via bare raw.githubusercontent.com:           78b1b6bd7519698f2f577d9da8c5c6c04c66a8bc52ad7f6dff198ff050d4affd
+   sha256 via the contents API (raw media type, ?ref=): 78b1b6bd7519698f2f577d9da8c5c6c04c66a8bc52ad7f6dff198ff050d4affd
+   all three agree
+
+B. a private repository this credential can read (<private-owner>/<private-repo>), one file at a full commit SHA
+   visibility reported by the API: private
+   bare raw.githubusercontent.com, no credentials:               HTTP 404
+   bare raw.githubusercontent.com, Authorization: token header:  HTTP 200
+   github.com/.../raw/ form, no credentials and no session:      HTTP 404
+   token-header bytes and contents-API bytes: same sha256
+
+C. a base64 body from a file of about 100 KB as one command argument
+   90 kB file -> 120000 base64 bytes: exit 0 
+   100 kB file -> 133336 base64 bytes: exit 126 Argument list too long
+   110 kB file -> 146668 base64 bytes: exit 126 Argument list too long
+   getconf ARG_MAX: 2097152; the Linux limit for one argument is 131072 bytes

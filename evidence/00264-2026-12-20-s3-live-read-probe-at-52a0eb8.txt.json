@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "object-store",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "skills/prove-work-on-github/references/evidence-locker.md"
+  ],
+  "capture_commit": "52a0eb822ce4732b02a4848332bbabfdc73de9ba",
+  "capture_method": "bash 00264-2026-12-20-s3-live-read-probe.sh <bucket> <region> <key> <deleted key> <second object>; anonymous GET and HEAD only",
+  "content_hash": "sha256:b71fbf5064e1ac8b25e73b4c85b52a929cd51471c46c824a959566014067b9b2"
+}

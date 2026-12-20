@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "citations",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/prove-work-on-github/references/catalog.md",
+    "skills/prove-work-on-github/references/judgement.md"
+  ],
+  "capture_commit": "52a0eb822ce4732b02a4848332bbabfdc73de9ba",
+  "capture_method": "00264-2026-12-20-citation-check.sh with issue and description sources added; the script that produced 00264-2026-12-20-citation-check-at-52a0eb8.txt",
+  "content_hash": "sha256:c6e58367b78052d9db6bb8b4a61dbf6c55a05890a32b8931b544f0a195d24c0a"
+}

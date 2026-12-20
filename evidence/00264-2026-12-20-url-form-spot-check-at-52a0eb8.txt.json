@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "skills/prove-work-on-github/references/evidence-locker.md"
+  ],
+  "capture_commit": "52a0eb822ce4732b02a4848332bbabfdc73de9ba",
+  "capture_method": "bash 00264-2026-12-20-url-form-spot-check.sh <public repo> <commit> <path> <private repo> <commit> <path>; GET only",
+  "content_hash": "sha256:b13e243439aac6e8f0a0769de93e9e31ca2baeafaff2e5252baf23d8e0e17a67"
+}

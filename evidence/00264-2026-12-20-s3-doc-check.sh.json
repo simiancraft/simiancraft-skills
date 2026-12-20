@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "object-store",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/prove-work-on-github/references/evidence-locker.md"
+  ],
+  "capture_commit": "52a0eb822ce4732b02a4848332bbabfdc73de9ba",
+  "capture_method": "written by hand; the script that produced 00264-2026-12-20-s3-doc-check-at-52a0eb8.txt",
+  "content_hash": "sha256:324620adfeae7741d9054e084bfadb1e26105b13f89176f1bbabdf5bebac53f0"
+}

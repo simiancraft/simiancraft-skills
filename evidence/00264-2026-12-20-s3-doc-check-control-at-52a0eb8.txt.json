@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "object-store",
+    "control"
+  ],
+  "covered_paths": [
+    "skills/prove-work-on-github/references/evidence-locker.md"
+  ],
+  "capture_commit": "52a0eb822ce4732b02a4848332bbabfdc73de9ba",
+  "capture_method": "bash 00264-2026-12-20-s3-doc-check.sh 00264-2026-12-20-s3-doc-control.json",
+  "content_hash": "sha256:251001e4ad8a69422c3bc2ace3842d1adab93bafc6c91c56b9adf730d92fa8e0"
+}

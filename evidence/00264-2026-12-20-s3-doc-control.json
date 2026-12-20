@@ -1,0 +1,5 @@
+[
+ {"says":"control: a true sentence, unaltered","page":"userguide/object-lock.html","quote":"A legal hold provides the same protection as a retention period, but it has no expiration date."},
+ {"says":"control: the same sentence with one word changed (no to an)","page":"userguide/object-lock.html","quote":"A legal hold provides the same protection as a retention period, but it has an expiration date."},
+ {"says":"control: the true sentence looked for on the wrong page","page":"userguide/using-presigned-url.html","quote":"A legal hold provides the same protection as a retention period, but it has no expiration date."}
+]

@@ -1,0 +1,22 @@
+Receipt: the test file that reads skills/fix-github-issue/prompts/review.md, at the head.
+
+commit 52a0eb822ce4732b02a4848332bbabfdc73de9ba; bun 1.4.4
+$ bun test skills/fix-github-issue/lib/review-freshness.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/review-freshness.test.ts:
+(pass) what freshness means to the reviewer > is the current head when no catch-up came before the review [0.02ms]
+(pass) what freshness means to the reviewer > is the proved head when a clean catch-up merged the base on top of it [0.05ms]
+(pass) what freshness means to the reviewer > reaches the prompt through one placeholder, which replaced the fixed rule [0.08ms]
+(pass) which head a review may judge receipts against > is the proved head when a clean catch-up started from the head this run watched a prover finish on [0.03ms]
+(pass) which head a review may judge receipts against > is only the current head when no catch-up came first
+(pass) which head a review may judge receipts against > is only the current head for a lane resumed after a crash, whose proved head nobody watched
+(pass) which head a review may judge receipts against > is only the current head when the lane moved past what was proved before the catch-up
+(pass) which head a review may judge receipts against > keeps nothing when the catch-up reached what the proof covers
+(pass) which head a review may judge receipts against > keeps nothing when the catch-up changed the branch's own patch id
+
+ 9 pass
+ 0 fail
+ 14 expect() calls
+Ran 9 tests across 1 file. [13.00ms]
+exit code: 0

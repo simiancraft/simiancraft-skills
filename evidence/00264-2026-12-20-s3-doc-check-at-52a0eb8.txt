@@ -1,0 +1,89 @@
+Receipt: each statement the object-store adapter in references/evidence-locker.md makes about Amazon S3, beside a sentence
+from the documentation page it rests on.
+Command:
+  bash 00264-2026-12-20-s3-doc-check.sh 00264-2026-12-20-s3-doc-statements.json
+Exit code of this run: 0. The statements are those of evidence-locker.md at 52a0eb822ce4732b02a4848332bbabfdc73de9ba.
+This shows the documentation says it. It is not a run against a bucket.
+
+read  2026-12-20T15:10:04Z
+
+[01] the reference says: a later put to the same key adds a newer version
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html (HTTP 200): found
+     "If you put an object into a bucket that already contains an existing protected object with the same object key name, Amazon S3 creates a new version of that object."
+[02] the reference says: a delete that names no version adds a delete marker
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html (HTTP 200): found
+     "Amazon S3 returns a 200 OK response and inserts a delete marker in the bucket, and that marker becomes the current version of the object with a new ID."
+[03] the reference says: so a key-only URL can come to serve a 404
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeleteMarker.html (HTTP 200): found
+     "When you get an object without specifying a versionId in your request, if its current version is a delete marker, Amazon S3 responds with the following: A 404 (Not Found) error"
+[04] the reference says: put returns a version ID
+     https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObject.html (HTTP 200): found
+     "If you enable versioning for a bucket, Amazon S3 automatically generates a unique version ID for the object being stored. Amazon S3 returns this ID in the response."
+[05] the reference says: the reference carries it: ...?versionId=<version-id>
+     https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html (HTTP 200): found
+     "&versionId=VersionId HTTP/1.1"
+[06] the reference says: a read that names the version returns that version
+     https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html (HTTP 200): found
+     "By default, the GetObject operation returns the current version of an object. To return a different version, use the versionId subresource."
+[07] the reference says: whatever has since been written or marked deleted at the key (not one of the four linked pages)
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/versioning-workflows.html (HTTP 200): found
+     "However, you can GET a noncurrent version of an object by specifying its version ID."
+[08] the reference says: the bucket is versioned
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html (HTTP 200): found
+     "Object Lock works only in buckets that have S3 Versioning enabled."
+[09] the reference says: each evidence version carries a legal hold or a retention period
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html (HTTP 200): found
+     "An object version can have a retention period, a legal hold, or both."
+[10] the reference says: set as the version is written or, for retention, as the bucket's default
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html (HTTP 200): found
+     "You can place a retention period explicitly on an individual object version or on a bucket's properties so that it applies to all objects in the bucket automatically."
+[11] the reference says: (a legal hold has no bucket default)
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html (HTTP 200): found
+     "Legal holds are independent from retention periods and are placed on individual object versions."
+[12] the reference says: while the hold or the retention stands, a delete that names the version is refused
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html (HTTP 200): found
+     "If you issued a permanent DELETE request (a request that specifies a version ID), Amazon S3 returns an Access Denied (403 Forbidden) error when you try to delete the object."
+[13] the reference says: retention in governance mode still lets a principal holding the bypass permission delete
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html (HTTP 200): found
+     "If you try to delete objects protected by governance mode and have the s3:BypassGovernanceRetention permission, the operation will succeed."
+[14] the reference says: compliance mode lets nobody
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html (HTTP 200): found
+     "In compliance mode, a protected object version can't be overwritten or deleted by any user, including the root user in your AWS account."
+[15] the reference says: compliance mode lets nobody (the page's one exception, which the reference does not mention)
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html (HTTP 200): found
+     "The only way to delete an object under the compliance mode before its retention date expires is to delete the associated AWS account."
+[16] the reference says: Object Lock protects only the version it is placed on; it does not stop a newer version or a delete marker at the same key
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html (HTTP 200): found
+     "Placing a retention period or a legal hold on an object protects only the version that's specified in the request. Retention periods and legal holds don't prevent new versions of the object from being created, or delete markers to be added on top of the object."
+[17] the reference says: a legal hold has no end date
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html (HTTP 200): found
+     "A legal hold provides the same protection as a retention period, but it has no expiration date."
+[18] the reference says: a retention period has one, and once it lapses the version can be deleted
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html (HTTP 200): found
+     "After the retention period expires, the object version can be overwritten or deleted."
+[19] the reference says: a pinned version becomes noncurrent as soon as a newer one lands at its key (not one of the four linked pages)
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/versioning-workflows.html (HTTP 200): found
+     "If you overwrite an object, Amazon S3 adds a new object version in the bucket. The previous version remains in the bucket and becomes a noncurrent version."
+[20] the reference says: no lifecycle rule that deletes evidence, noncurrent versions included (not one of the four linked pages)
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html (HTTP 200): found
+     "Use this action to direct Amazon S3 to permanently delete noncurrent versions of objects."
+[21] the reference says: a read that names a version needs s3:GetObjectVersion, not s3:GetObject
+     https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html (HTTP 200): found
+     "If you include a versionId in your request header, you must have the s3:GetObjectVersion permission to access a specific version of an object. The s3:GetObject permission is not required in this scenario."
+[22] the reference says: for a public repo, a bucket policy grants that action to everyone
+     https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html (HTTP 200): found
+     "If you grant READ access to the anonymous user, the GetObject operation returns the object without using an authorization header."
+[23] the reference says: aws s3api get-object ... --version-id <version-id> <filename> (the command reference, not one of the four linked pages)
+     https://docs.aws.amazon.com/cli/latest/reference/s3api/get-object.html (HTTP 200): found
+     "--version-id (string) Version ID used to reference a specific version of the object."
+[24] the reference says: aws s3api get-object ... <filename> as the last, unnamed argument
+     https://docs.aws.amazon.com/cli/latest/reference/s3api/get-object.html (HTTP 200): found
+     "outfile (string) [required] Filename where the content will be saved"
+[25] the reference says: a presigned URL expires after seven days at most
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html (HTTP 200): found
+     "If you use the AWS CLI or AWS SDKs, the expiration time can be set as high as 7 days."
+[26] the reference says: and sooner when the credentials that signed it do
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html (HTTP 200): found
+     "If you created a presigned URL by using a temporary token, then the URL expires when the token expires."
+
+sentences found on the page named: 26 of 26; missing: 0

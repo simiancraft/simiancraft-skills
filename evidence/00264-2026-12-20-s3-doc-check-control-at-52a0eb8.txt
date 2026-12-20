@@ -1,0 +1,18 @@
+Receipt: control for the documentation check; three rows through the same script.
+Command:
+  bash 00264-2026-12-20-s3-doc-check.sh 00264-2026-12-20-s3-doc-control.json
+Exit code of this run: 2 (two rows missing, as intended).
+
+read  2026-12-20T15:10:05Z
+
+[01] the reference says: control: a true sentence, unaltered
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html (HTTP 200): found
+     "A legal hold provides the same protection as a retention period, but it has no expiration date."
+[02] the reference says: control: the same sentence with one word changed (no to an)
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html (HTTP 200): MISSING
+     "A legal hold provides the same protection as a retention period, but it has an expiration date."
+[03] the reference says: control: the true sentence looked for on the wrong page
+     https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html (HTTP 200): MISSING
+     "A legal hold provides the same protection as a retention period, but it has no expiration date."
+
+sentences found on the page named: 1 of 3; missing: 2

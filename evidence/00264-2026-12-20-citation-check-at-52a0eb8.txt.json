@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "citations"
+  ],
+  "covered_paths": [
+    "skills/prove-work-on-github/references/catalog.md",
+    "skills/prove-work-on-github/references/judgement.md"
+  ],
+  "capture_commit": "52a0eb822ce4732b02a4848332bbabfdc73de9ba",
+  "capture_method": "bash 00264-2026-12-20-citation-check-v2.sh simiancraft/simiancraft-skills 00264-2026-12-20-citations-v2.json . <base> <head>",
+  "content_hash": "sha256:c85ac55b690bb762562b8294a34eba0f8ea284bf931ab9a315b18caf26edd97b"
+}

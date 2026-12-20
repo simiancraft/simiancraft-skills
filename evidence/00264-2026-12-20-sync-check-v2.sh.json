@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "sync",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/prove-work-on-github/references/evidence-locker.md",
+    "skills/prove-work-on-github/references/render.md"
+  ],
+  "capture_commit": "52a0eb822ce4732b02a4848332bbabfdc73de9ba",
+  "capture_method": "00264-2026-12-20-sync-check.sh with a section added for the commit that made the sync; the script that produced 00264-2026-12-20-sync-check-at-52a0eb8.txt",
+  "content_hash": "sha256:c6138c36c714601149a4d35533ae21b64c4df619ec47066dc53d6ce7892b8476"
+}

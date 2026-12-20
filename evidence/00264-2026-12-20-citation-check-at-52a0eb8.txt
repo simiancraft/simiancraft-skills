@@ -1,0 +1,199 @@
+Receipt: every pull request the change cites as a field source, checked against that pull request's reviews; and, for the rows
+the revision rewrote, against the cited issue and the two pull request descriptions.
+Command, from a checkout of simiancraft/simiancraft-skills:
+  bash 00264-2026-12-20-citation-check-v2.sh simiancraft/simiancraft-skills 00264-2026-12-20-citations-v2.json . 4c14595ac5f2e96b586d222110226d8324583b2e 52a0eb822ce4732b02a4848332bbabfdc73de9ba
+Exit code of this run: 0. Rows 1 to 47 are the earlier table's rows (16, 20, and 21 relabelled for the rewritten entries);
+rows 48 to 60 are new.
+
+repository  simiancraft/simiancraft-skills
+documents   skills/prove-work-on-github/references/{catalog,judgement}.md at 52a0eb822ce4732b02a4848332bbabfdc73de9ba
+read        2026-12-20T15:08:43Z
+
+[01] catalog.md | fake proof: the receipt that refutes its claim
+     #245 (MERGED): found in the review of 2026-12-20T07:09:59Z
+     "case D proves that failed appraisals violate the cleanup requirement in #202"
+[02] catalog.md | fake proof: the receipt that refutes its claim
+     #249 (MERGED): found in the review of 2026-12-20T08:57:28Z
+     "receipt 6 shows two pushes under a person's lock"
+[03] catalog.md | fake proof: the receipt that refutes its claim
+     #261 (MERGED): found in the review of 2026-12-20T13:46:44Z
+     "receipt 2 shows creation order can diverge from merge order"
+[04] catalog.md | fake proof: the proof of the easy case (a pool of one lane)
+     #114 (CLOSED): found in the review of 2026-11-02T04:27:59Z
+     "The new pool case cannot see this, because it uses a size-1 pool."
+[05] catalog.md | fake proof: the proof of the easy case (a linear history)
+     #251 (OPEN): found in the review of 2026-12-20T09:29:10Z
+     "verify the earlier regressions and zero-round recovery on linear base histories, but the claim that every covered merge triggers reproof fails with two merge bases"
+[06] catalog.md | fake proof: the proof of the easy case (each half separately)
+     #260 (MERGED): found in the review of 2026-12-20T12:59:58Z
+     "The receipts cover each reader separately."
+[07] catalog.md | fake proof: the test that cannot fail
+     #119 (OPEN): found in the review of 2026-11-02T18:08:09Z
+     "I changed `if (holder)` at `resume.ts:199` to `if (false && holder)` and all 33 focused tests still passed."
+[08] catalog.md | fake proof: the test that cannot fail (another path gives the same result)
+     #119 (OPEN): found in the review of 2026-11-02T18:08:09Z
+     "The lane is clean and the read fails, so the test sees the same result with or without the check."
+[09] catalog.md | fake proof: the drifted excerpt (identifiers differ)
+     #242 (MERGED): found in the review of 2026-12-20T06:10:18Z
+     "its fixture IDs c93c1abde78d and 3fd2b670ea62 differ from cd07fd8299c3 and 9b0b3a31d66f in the linked probe-after.log"
+[10] catalog.md | fake proof: the drifted excerpt (abbreviation not marked)
+     #246 (MERGED): found in the review of 2026-12-20T07:37:44Z
+     "mark the excerpts as abbreviated"
+[11] catalog.md | fake proof: the inherited green
+     #119 (OPEN): found in the review of 2026-11-02T18:08:09Z
+     "The proof runs `bun test` but not the gate command, so the `tsc --noEmit -p .` half rests on a statement."
+[12] catalog.md | fake proof: the inherited green
+     #120 (OPEN): found in the review of 2026-11-02T18:16:47Z
+     "replace the "accepted gate handoff" and "inherited as authorized" wording in the description with that result"
+[13] catalog.md | fake proof: the re-check only the author can run
+     #247 (MERGED): found in the review of 2026-12-20T07:44:44Z
+     "remove the clause about unsetting `CLAUDECODE`. The focused Bun command reproduces the counts on its own."
+[14] catalog.md | fake proof: the re-check only the author can run
+     #257 (MERGED): found in the review of 2026-12-20T11:47:00Z
+     "remove the environment override before `bun test`"
+[15] catalog.md | looks decorative, is load-bearing: a sentence the change adds to a reference
+     #114 (CLOSED): found in the review of 2026-11-02T04:27:59Z
+     "three statements are false: A2 ("the pool takes no further item"), this pull request's claim line, and the new sentence at `skills/burn-down-github-issues/references/operating.md:198`"
+[16] catalog.md | looks decorative, is load-bearing: the unstated half of the focused tests pass (the verdict, and that one acceptance proof does not carry its claim)
+     #119 (OPEN): found in the review of 2026-11-02T18:08:09Z
+     "**Verdict: gather more.** The change looks right against #93. One acceptance proof does not carry its claim"
+[17] catalog.md | looks decorative, is load-bearing: an aside about untouched code
+     #254 (MERGED): found in the review of 2026-12-20T11:03:28Z
+     "Replace both claims that nothing reads absent seats with the narrower fact that only the callback is resolved and required. Panel setup reads and filters undefined seats"
+[18] catalog.md | looks decorative, is load-bearing: the word every (every exit)
+     #249 (MERGED): found in the review of 2026-12-20T08:57:28Z
+     "cleanup exceptions defeat the every-exit guarantee of #187"
+[19] catalog.md | looks decorative, is load-bearing: the word every (every covered merge)
+     #251 (OPEN): found in the review of 2026-12-20T09:29:10Z
+     "the claim that every covered merge triggers reproof fails with two merge bases"
+[20] catalog.md | looks load-bearing, is decorative: a live run (constructed; the review names the live check it did not make and says the decision stands without it)
+     #252 (MERGED): found in the review of 2026-12-20T11:03:06Z
+     "Live account selection and private receipt access remain untested. Neither is required to verify the routing change in #178."
+[21] catalog.md | looks load-bearing, is decorative: a live run (constructed; the review names the live check it did not make and says the decision stands without it)
+     #257 (MERGED): found in the review of 2026-12-20T12:05:24Z
+     "I skipped a live landing because it would change a real pull request. The tests exercise the decision points required by #82 with GitHub writes stubbed."
+[22] catalog.md | looks load-bearing, is decorative: which platform variant the bundler prefers
+     #248 (MERGED): found in the review of 2026-12-20T08:20:04Z
+     "Exact Metro precedence remains untested, but the change deliberately includes every configured variant, so precedence does not affect the coverage claim."
+[23] catalog.md | looks load-bearing, is decorative: the mechanism offered for a reproduced failure
+     #114 (CLOSED): found in the review of 2026-11-02T04:27:59Z
+     "The likely mechanism, inferred from these runs and not traced in Bun"
+[24] judgement.md | row On point (a run at one lane; the default concurrency)
+     #114 (CLOSED): found in the review of 2026-11-02T04:27:59Z
+     "The defaults are `concurrency: 2` and `appraiserConcurrency: 3`"
+[25] judgement.md | row On point (a receipt that contradicts its claim)
+     #245 (MERGED): found in the review of 2026-12-20T07:09:59Z
+     "case D proves that failed appraisals violate the cleanup requirement in #202"
+[26] judgement.md | row On point (a receipt that contradicts its claim)
+     #249 (MERGED): found in the review of 2026-12-20T08:57:28Z
+     "receipt 6 shows two pushes under a person's lock"
+[27] judgement.md | row On point (a linear history does not carry every merge)
+     #251 (OPEN): found in the review of 2026-12-20T09:29:10Z
+     "the claim that every covered merge triggers reproof fails with two merge bases"
+[28] judgement.md | row On point (halves receipted separately)
+     #260 (MERGED): found in the review of 2026-12-20T12:59:58Z
+     "The receipts cover each reader separately."
+[29] judgement.md | row On point (a receipt that contradicts its claim)
+     #261 (MERGED): found in the review of 2026-12-20T13:46:44Z
+     "receipt 2 shows creation order can diverge from merge order"
+[30] judgement.md | row Discriminating
+     #119 (OPEN): found in the review of 2026-11-02T18:08:09Z
+     "**Make the A13 tests able to fail.**"
+[31] judgement.md | row Faithful (identifiers differ from the linked file)
+     #242 (MERGED): found in the review of 2026-12-20T06:10:18Z
+     "differ from cd07fd8299c3 and 9b0b3a31d66f in the linked probe-after.log"
+[32] judgement.md | row Faithful (abbreviation not marked)
+     #246 (MERGED): found in the review of 2026-12-20T07:37:44Z
+     "mark the excerpts as abbreviated"
+[33] judgement.md | row Re-checkable, environment clause
+     #247 (MERGED): found in the review of 2026-12-20T07:44:44Z
+     "The focused Bun command reproduces the counts on its own."
+[34] judgement.md | row Re-checkable, environment clause
+     #257 (MERGED): found in the review of 2026-12-20T11:47:00Z
+     "It exposes a local tool setting unrelated to the repository. I ran the following command directly and all five cases passed."
+[35] judgement.md | tie-breaker 5: narrow an overreaching claim
+     #254 (MERGED): found in the review of 2026-12-20T11:03:28Z
+     "Replace both claims that nothing reads absent seats with the narrower fact"
+[36] judgement.md | tie-breaker 6: a rejection that is only a comment edit
+     #242 (MERGED): found in the review of 2026-12-20T06:10:18Z
+     "No code change is needed."
+[37] judgement.md | tie-breaker 6: a rejection that is only a comment edit
+     #246 (MERGED): found in the review of 2026-12-20T07:37:44Z
+     "**Block pending a PR description edit only**"
+[38] judgement.md | tie-breaker 6: a rejection that is only a comment edit
+     #247 (MERGED): found in the review of 2026-12-20T07:44:44Z
+     "No source or evidence changes are needed."
+[39] judgement.md | tie-breaker 6: a rejection that is only a comment edit
+     #254 (MERGED): found in the review of 2026-12-20T11:03:28Z
+     "**Block pending a PR description edit only**"
+[40] judgement.md | tie-breaker 6: a rejection that is only a comment edit
+     #257 (MERGED): found in the review of 2026-12-20T11:47:00Z
+     "**Block pending one PR description edit.**"
+[41] judgement.md | register, fourth field and worked entry 1 (a live landing)
+     #257 (MERGED): found in the review of 2026-12-20T11:47:00Z
+     "I did not exercise a live landing because it would mutate a real pull request. The controls and signal tests cover the requested decision points."
+[42] judgement.md | register, worked entry 2 (live account selection; not in the Provenance list)
+     #252 (MERGED): found in the review of 2026-12-20T10:42:07Z
+     "Live account selection and private receipt access remain unverified because the tests use prepared responses and public evidence."
+[43] judgement.md | depth table: before-and-after controls
+     #247 (MERGED): found in the review of 2026-12-20T07:44:44Z
+     "reproduced all 12 before-and-after outcomes"
+[44] judgement.md | depth table: before-and-after controls
+     #250 (MERGED): found in the review of 2026-12-20T08:33:40Z
+     "both new tests failing when I restored the previous require pattern"
+[45] judgement.md | depth table: before-and-after controls
+     #257 (MERGED): found in the review of 2026-12-20T11:47:00Z
+     "The pinned mutation results isolate each new stop check"
+[46] judgement.md | depth table: per-boundary receipts (each exit)
+     #249 (MERGED): found in the review of 2026-12-20T08:57:28Z
+     "put unlockLane in an outer finally that runs even if retireLane throws. Test a one-time failure of git worktree list --porcelain during retirement"
+[47] judgement.md | depth table: per-boundary receipts (each history shape)
+     #251 (OPEN): found in the review of 2026-12-20T09:29:10Z
+     "Add a regression in review-freshness.test.ts using the history I reproduced."
+[48] catalog.md | #119 row: with the guard disabled, all 33 still passed
+     #119 (OPEN): found in the review of 2026-11-02T18:08:09Z
+     "I changed `if (holder)` at `resume.ts:199` to `if (false && holder)` and all 33 focused tests still passed."
+[49] catalog.md | #119 row: another path gave the same observable result
+     #119 (OPEN): found in the review of 2026-11-02T18:08:09Z
+     "`judgeLane` catches that throw and answers `unreadable` (`resume.ts:143`), which also writes nothing and returns nothing."
+[50] catalog.md | #119 row: the tests in question are the A13 tests
+     #119 (OPEN): found in the review of 2026-11-02T18:08:09Z
+     "**Make the A13 tests able to fail.**"
+[51] catalog.md | #119 row: they were the proof's only check for A13 (the nearest the review comes; it does not say only)
+     #119 (OPEN): found in the review of 2026-11-02T18:08:09Z
+     "21 source changes to `findStranded`; 20 fail the focused tests, and the survivor is item 1"
+[52] catalog.md | #119 row: the reviewer's own temporary tests found the guard sound
+     #119 (OPEN): found in the review of 2026-11-02T18:08:09Z
+     "They pass at this head and fail with the claim answer ignored, so the code is sound and only the test is short."
+[53] catalog.md | #119 row: acceptance item A13, as the issue words it
+     issue #93 (OPEN): found in the description of the issue
+     "A13: a lane under another run's live claim, or under a claim that cannot be read, is not judged and gets no dead letter from the walk."
+[54] catalog.md | live-run row: runs with the responses prepared exercised the decision points
+     #252 (MERGED): found in the review of 2026-12-20T11:03:06Z
+     "The prepared responses and public receipts establish routing, confirmation, retries, and holds."
+[55] catalog.md | live-run row: the review merged
+     #252 (MERGED): found in the review of 2026-12-20T11:03:06Z
+     "**Merge** at 9d4f8b63bc507882e18b0bb92612aa4741da7ed1."
+[56] catalog.md | live-run row: the review merged
+     #257 (MERGED): found in the review of 2026-12-20T12:05:24Z
+     "**Merge at `9fac61a`.**"
+[57] catalog.md | live-run row: the proof claimed no live run (the description itself says none was made)
+     #252 (MERGED): found in the description of the pull request
+     "No verification ran against a live account"
+[58] catalog.md | live-run row: the proof claimed no live run (the description itself says none was made)
+     #257 (MERGED): found in the description of the pull request
+     "A landing against a real pull request.** Not run"
+[59] judgement.md | calibrating: an omitted live run is a blind spot for the register, not a failed row
+     #252 (MERGED): found in the review of 2026-12-20T11:03:06Z
+     "Neither is required to verify the routing change in #178."
+[60] judgement.md | calibrating: an omitted live run is a blind spot for the register, not a failed row
+     #257 (MERGED): found in the review of 2026-12-20T11:47:00Z
+     "The controls and signal tests cover the requested decision points. No code changes are needed."
+
+quotes found verbatim: 60 of 60; missing: 0
+
+coverage: every pull request number on a line the change adds, against the table above
+  catalog.md cites:      114 119 120 242 245 246 247 248 249 251 252 254 257 260 261 
+  catalog.md table has:  114 119 120 242 245 246 247 248 249 251 252 254 257 260 261
+  judgement.md cites:      114 119 242 245 246 247 249 250 251 254 257 260 261 
+  judgement.md table has:  114 119 242 245 246 247 249 250 251 252 254 257 260 261
