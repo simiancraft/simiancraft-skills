@@ -1,0 +1,49 @@
+# Probe tests added in a scratch checkout of 003aa3e9c7c14cbf278839ab6866d6379140b54b; the change itself is untouched.
+# The patch that adds them is 00134-2026-12-20-staging-probe.patch (apply with git apply at that commit).
+# <tmp> stands for the test file's temporary directory.
+$ git rev-parse HEAD
+003aa3e9c7c14cbf278839ab6866d6379140b54b
+$ git status --porcelain
+ M skills/fix-github-issue/lib/work-lanes.test.ts
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t 'PROBE'
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+PROBE dry-run verdict=not-run staging=<tmp>/runs/prove-41-IpQ7bt exists-after=false
+(pass) the prover's answer is believed only on the head it was given > PROBE dry run: no prover runs, and the staging directory is still removed [21.03ms]
+PROBE throw staging=<tmp>/runs/prove-42-4DWmD6 existed-during=true exists-after=false
+(pass) the prover's answer is believed only on the head it was given > PROBE throw: the turn rejects before any prover answers, and the staging directory is still removed [20.62ms]
+PROBE staged-in-lane verdict=proved dirtyPaths=["?? .proof-43/"]
+PROBE staged-in-staging verdict=proved staging=<tmp>/runs/prove-44-AXIQdY lane=<tmp>/repo/wt/issue-44 dirtyPaths=[]
+(pass) the prover's answer is believed only on the head it was given > PROBE guard: a seat that stages in the lane anyway is still what the dirty-tree guard reads; one that stages where told is not [78.54ms]
+PROBE prove.md, as rendered for issue 45 (lane <tmp>/repo/wt/issue-45):
+**Stage outside this worktree.** `<tmp>/runs/prove-45-TffQtT` is an empty directory outside every checkout, yours
+for this turn. Every file you make that is not your verdict goes there: receipts and their manifests
+on the way to the evidence branch, copies of CI logs, captured command output, notes. Never stage in
+this worktree, under any name (a `.proof-45/` directory, say): the driver dead-letters a lane
+that holds an untracked or changed path, since a review there would judge files the pull request
+does not hold. The driver deletes the staging directory when your turn ends, so whatever must
+outlive the turn goes to the evidence branch, and a second checkout never goes in it. Before you
+write the verdict, run `git status --porcelain` here. Apart from the driver's own `loop-*` files in
+the root, which you leave alone, it must list nothing: move to the staging directory, or delete,
+whatever of yours it lists.
+
+PROBE prove-only.md, as rendered for issue 46 (lane <tmp>/repo/wt/issue-46):
+**Stage outside this worktree.** `<tmp>/runs/prove-46-xQ32Q8` is an empty directory outside every checkout, yours
+for this turn. Every file you make that is not your verdict goes there: receipts and their manifests
+on the way to the evidence branch, copies of logs, captured command output, notes. Never stage in
+this worktree, under any name (a `.proof-46/` directory, say): an untracked path left in a
+lane reads as work nobody committed. The driver deletes the staging directory when your turn ends,
+so whatever must outlive the turn goes to the evidence branch, and a second checkout never goes in
+it. Before you write the verdict, run `git status --porcelain` here. Apart from the driver's own
+`loop-*` files in the root, which you leave alone, it must list nothing: move to the staging
+directory, or delete, whatever of yours it lists.
+
+(pass) the prover's answer is believed only on the head it was given > PROBE prompt: what each rendered prompt tells the seat about staging [66.61ms]
+
+ 4 pass
+ 146 filtered out
+ 0 fail
+ 15 expect() calls
+Ran 4 tests across 1 file. [225.00ms]
+exit: 0

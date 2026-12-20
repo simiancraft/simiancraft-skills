@@ -1,0 +1,103 @@
+diff --git a/skills/fix-github-issue/lib/work-lanes.test.ts b/skills/fix-github-issue/lib/work-lanes.test.ts
+index e299d43..b9d52a9 100644
+--- a/skills/fix-github-issue/lib/work-lanes.test.ts
++++ b/skills/fix-github-issue/lib/work-lanes.test.ts
+@@ -2734,6 +2734,98 @@ describe("the prover's answer is believed only on the head it was given", () =>
+     expect(existsSync(proofOnly.staging)).toBe(false);
+   });
+ 
++  // ---- probe: cases the committed tests do not drive (not part of the change under proof) ----
++  it('PROBE dry run: no prover runs, and the staging directory is still removed', async () => {
++    const dir = lane(41);
++    const sha = code(dir, 'fix/probe-41');
++    const ctx = context(new FakeTracker(BOT), answerFile('probe-41', {}));
++    ctx.dryRun = true;
++    ctx.seats = { ...ctx.seats, worker: { engine: 'claude' } };
++    const result = await runProve(
++      ctx,
++      issue(41),
++      dir,
++      { branch: 'fix/probe-41', gated: sha },
++      { kind: 'handoff', text: 'h' },
++    );
++    const log = readdirSync(ctx.runDir).filter((f) => f.startsWith('41-prover-'));
++    const prompt = readFileSync(join(ctx.runDir, log[log.length - 1] ?? ''), 'utf8');
++    const staging = /`([^`]*prove-41-[^`]*)` is an empty directory/.exec(prompt)?.[1] ?? '';
++    console.log(`PROBE dry-run verdict=${result.verdict} staging=${staging.replace(scratch, '<tmp>')} exists-after=${existsSync(staging)}`);
++    expect(result.verdict).toBe('not-run');
++    expect(dirname(staging)).toBe(ctx.runDir);
++    expect(existsSync(staging)).toBe(false);
++    expect(readdirSync(ctx.runDir).filter((f) => f.startsWith('prove-41-'))).toEqual([]);
++  });
++
++  it('PROBE throw: the turn rejects before any prover answers, and the staging directory is still removed', async () => {
++    const dir = lane(42);
++    const sha = code(dir, 'fix/probe-42');
++    const ctx = context(new FakeTracker(BOT), answerFile('probe-42', {}));
++    const original = ENGINES.fixture.command;
++    let staging = '';
++    let existedDuring = false;
++    ENGINES.fixture.command = (_cwd, text) => {
++      staging = /`([^`]*prove-42-[^`]*)` is an empty directory/.exec(text)?.[1] ?? '';
++      existedDuring = existsSync(staging);
++      throw new Error('probe: the run is stopping');
++    };
++    try {
++      await expect(
++        runProve(ctx, issue(42), dir, { branch: 'fix/probe-42', gated: sha }, { kind: 'handoff', text: 'h' }),
++      ).rejects.toThrow('probe: the run is stopping');
++    } finally {
++      ENGINES.fixture.command = original;
++    }
++    console.log(`PROBE throw staging=${staging.replace(scratch, '<tmp>')} existed-during=${existedDuring} exists-after=${existsSync(staging)}`);
++    expect(existedDuring).toBe(true);
++    expect(existsSync(staging)).toBe(false);
++  });
++
++  it('PROBE guard: a seat that stages in the lane anyway is still what the dirty-tree guard reads; one that stages where told is not', async () => {
++    // The reported behaviour: receipts staged in `.proof-<n>/` inside the lane.
++    const inLane = lane(43);
++    const shaA = code(inLane, 'fix/probe-43');
++    const ctxA = context(
++      new FakeTracker(BOT),
++      answerFile('probe-43', { issue: 43, verdict: 'proved', reason: 'r', pr: 430, sha: shaA }),
++    );
++    const original = ENGINES.fixture.command;
++    ENGINES.fixture.command = (cwd, text, model) => {
++      mkdirSync(join(cwd, '.proof-43'));
++      writeFileSync(join(cwd, '.proof-43', 'receipt.txt'), 'gate output\n');
++      return original(cwd, text, model);
++    };
++    let a: Awaited<ReturnType<typeof runProve>>;
++    try {
++      a = await runProve(ctxA, issue(43), inLane, { branch: 'fix/probe-43', gated: shaA }, { kind: 'handoff', text: 'h' });
++    } finally {
++      ENGINES.fixture.command = original;
++    }
++    console.log(`PROBE staged-in-lane verdict=${a.verdict} dirtyPaths=${JSON.stringify(dirtyPaths(ctxA, inLane))}`);
++    expect(a.verdict).toBe('proved');
++    expect(dirtyPaths(ctxA, inLane)).toEqual(['?? .proof-43/']);
++
++    // The same seat, staging where the prompt names.
++    const b = await stagedTurn(44, { kind: 'handoff', text: 'h' }, { verdict: 'proved', pr: 440 });
++    console.log(`PROBE staged-in-staging verdict=${b.result.verdict} staging=${b.staging.replace(scratch, '<tmp>')} lane=${b.dir.replace(scratch, '<tmp>')} dirtyPaths=${JSON.stringify(dirtyPaths(b.ctx, b.dir))}`);
++    expect(b.result.verdict).toBe('proved');
++    expect(dirtyPaths(b.ctx, b.dir)).toEqual([]);
++  });
++
++  it('PROBE prompt: what each rendered prompt tells the seat about staging', async () => {
++    const para = (text: string) =>
++      (/\*\*Stage outside this worktree\.\*\*[\s\S]*?\n\n/.exec(text)?.[0] ?? '').replaceAll(scratch, '<tmp>').trimEnd();
++    const handoff = await stagedTurn(45, { kind: 'handoff', text: 'h' }, { verdict: 'proved', pr: 450 });
++    const proofOnly = await stagedTurn(46, { kind: 'proof-only', text: 'h', base }, { verdict: 'needs-human', reason: 'r' });
++    console.log(`PROBE prove.md, as rendered for issue 45 (lane ${handoff.dir.replace(scratch, '<tmp>')}):\n${para(handoff.prompt)}\n`);
++    console.log(`PROBE prove-only.md, as rendered for issue 46 (lane ${proofOnly.dir.replace(scratch, '<tmp>')}):\n${para(proofOnly.prompt)}\n`);
++    for (const turn of [handoff, proofOnly]) {
++      expect(para(turn.prompt)).toContain(turn.staging.replace(scratch, '<tmp>'));
++      expect(turn.staging.startsWith(turn.dir)).toBe(false);
++    }
++  });
++
+   it('refuses a proof pinned to any other head: it describes a tree nobody will review', async () => {
+     const dir = lane(31);
+     code(dir, 'fix/thirtyone-31');

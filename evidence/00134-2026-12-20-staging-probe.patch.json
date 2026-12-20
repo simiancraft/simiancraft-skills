@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "003aa3e9c7c14cbf278839ab6866d6379140b54b",
+  "capture_method": "git diff of four probe tests added to work-lanes.test.ts in a scratch checkout of the capture commit; local path prefixes do not occur in it",
+  "content_hash": "sha256:d6c4cf1104a9963406624d4190f0684c6c610d88b7d7a0769d4c75550e054d80"
+}

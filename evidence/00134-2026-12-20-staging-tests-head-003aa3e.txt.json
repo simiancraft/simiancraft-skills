@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/prove-github-issue/prompts/prove.md",
+    "skills/prove-github-issue/prompts/prove-only.md",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "003aa3e9c7c14cbf278839ab6866d6379140b54b",
+  "capture_method": "bun 1.4.4: bun test skills/fix-github-issue/lib/work-lanes.test.ts -t 'staging directory', then the whole file, on a clean checkout of the capture commit",
+  "content_hash": "sha256:d4e0b3c8cf18bcb31115441ca326e6a57afa8d4c45c2225a9fcb5a6f08b643b6"
+}

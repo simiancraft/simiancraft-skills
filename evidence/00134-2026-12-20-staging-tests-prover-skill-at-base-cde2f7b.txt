@@ -1,0 +1,61 @@
+# Before state: skills/prove-github-issue as on the base cde2f7bc8ef664eb0a9488c6d9ecf1a58ac4b2a4; tests as committed at 003aa3e9c7c14cbf278839ab6866d6379140b54b.
+$ git rev-parse HEAD
+003aa3e9c7c14cbf278839ab6866d6379140b54b
+$ git checkout cde2f7bc8ef664eb0a9488c6d9ecf1a58ac4b2a4 -- skills/prove-github-issue && git status --porcelain
+M  skills/prove-github-issue/SKILL.md
+M  skills/prove-github-issue/lib/prove.ts
+M  skills/prove-github-issue/prompts/prove-only.md
+M  skills/prove-github-issue/prompts/prove.md
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t 'staging directory'
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+2705 |       36,
+2706 |       { kind: 'handoff', text: 'h' },
+2707 |       { verdict: 'proved', pr: 360 },
+2708 |     );
+2709 |     expect(result.verdict).toBe('proved');
+2710 |     expect(there).toBe(true);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2710:19)
+(fail) the prover's answer is believed only on the head it was given > hands the prover an empty staging directory outside the lane, and removes it with the turn [39.32ms]
+2717 |   });
+2718 | 
+2719 |   it('removes the staging directory when the prover crashes, and on a proof-only turn', async () => {
+2720 |     const crashed = await stagedTurn(37, { kind: 'handoff', text: 'h' }, null);
+2721 |     expect(crashed.result.verdict).toBe('failed');
+2722 |     expect(crashed.there).toBe(true);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2722:27)
+(fail) the prover's answer is believed only on the head it was given > removes the staging directory when the prover crashes, and on a proof-only turn [20.38ms]
+2824 |     const proveOnly = readFileSync(
+2825 |       join(import.meta.dir, '..', '..', 'prove-github-issue', 'prompts', 'prove-only.md'),
+2826 |       'utf8',
+2827 |     );
+2828 |     for (const text of [prompts.prove, proveOnly]) {
+2829 |       expect(text).toContain('`{{STAGING}}` is an empty directory outside every checkout');
+                          ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "`{{STAGING}}` is an empty directory outside every checkout"
+Received: "You are the prover for issue **#{{ISSUE}}** of the {{PROJECT}} repository: \"{{TITLE}}\".\n\nYou are running headless. Nobody will answer a question, so a question is a verdict, not a pause.\nYour working directory is a git worktree on branch `{{BRANCH}}`, whose head `{{HEAD}}` a coder\npushed. You did not write this change, and you do not change it: your one job is to prove it and\nhand it to review as a ready pull request. If the change cannot be proved because it does not do\nwhat the issue asks, say so; that sends it back to the coder with your words.\n\n**Stay inside this worktree.** Never `cd` to the main checkout or edit a file outside it. If you\nneed a second checkout (to capture a before state, or to write to the evidence branch), create it as\na sibling of this directory and `git worktree remove --force` it before you finish.\n\n## The base is the driver's job, not yours\n\nThe driver caught this lane up with `{{REMOTE}}/{{BASE_BRANCH}}` before starting you. Do not fetch\nand merge the base, and do not chase it if you notice it moved: prove the head you were given.\nNever rebase and never force-push.\n\n## You are not alone\n\n- **The evidence branch is shared.** `{{EVIDENCE_BRANCH}}` takes writes from every agent at once.\n  Do not force-push it, and never reset it to a tip you read earlier. If a push is rejected,\n  re-read the current tip, re-parent your commit onto it, and try again.\n- **{{SHARED_SERVICES}} are shared.** Do not seed, migrate, reset, or delete records in them. If\n  the change cannot be proved without mutating shared data, that is `needs-human`.\n- **Ports are shared.** Bind any server you start to `{{PORT_BASE}} + (issue % {{PORT_SPAN}})`,\n  incrementing until one is free, and stop it before you finish.\n- **Dependencies are yours, inside this worktree.** `{{INSTALL_COMMAND}}` installs them.\n- **gh needs the repository named.** Pass `-R {{REPO}}` on every `gh` command you run.\n\n## Your brief\n\n{{BRIEF}}\n\n## The gate\n\n{{GATE}}\n\n## Prove it\n\nLoad the `prove-work-on-github` skill; it ships alongside this one in the\n[simiancraft-skills](https://github.com/simiancraft/simiancraft-skills) collection. Follow its\nlifecycle: size the change, name what it must prove, acquire the receipts it owes, store them, and\nrender them inline. That skill is the definition of proof; this section adds only what is specific\nto the loop:\n\n- Store artifacts on the `{{EVIDENCE_BRANCH}}` branch and reference them **pinned to a commit SHA**\n  in the `https://github.com/{{REPO}}/raw/<sha>/evidence/<file>` form. Bare\n  `raw.githubusercontent.com` links render as 404 on a private repository.\n- **Cover the command CI runs.** {{CI_COVERAGE}}\n  Focused evidence comes in addition to the deciding command's run, never instead of it.\n- **Cite only SHAs that exist on the remote.** Verify each with `git fetch {{REMOTE}} <branch>` then\n  `git merge-base --is-ancestor <sha> {{REMOTE}}/<branch>`, and fetch the evidence branch before\n  citing an artifact link.\n\n## Hand it to review\n\n**Every push to an open pull request spends CI minutes.** You push nothing to `{{BRANCH}}`.\n\n1. If no pull request exists for `{{BRANCH}}`, open one as a draft:\n   `gh pr create -R {{REPO}} --draft --base {{BASE_BRANCH}} --head {{BRANCH}}`. Otherwise use the one\n   there is; the driver has put it back in draft.\n2. Title in Conventional Commits form. The body describes what changed in the code and renders the\n   proof inline. Where the coder's hand-off says it followed a written convention instead of the\n   remedy the issue proposed, the body says so too: what the issue asked for, what was done instead,\n   and which line of which convention decided it. Do not mention the loop, agents, prompts, or any\n   local tooling. Reference the issue\n   as `Refs #{{ISSUE}}`, never a closing keyword. No em dashes; semicolons and the Oxford comma.\n3. Mark it ready only when the proof is attached and covers the claim:\n   `gh pr ready <number> -R {{REPO}}`. That flip is your statement that the work is proved.\n\n## The verdict file\n\nWrite `loop-proof.json` in the root of this worktree. It is the only thing the driver reads, so\nwrite it even when you failed.\n\n```json\n{\n  \"issue\": {{ISSUE}},\n  \"verdict\": \"proved | unprovable | needs-decision | needs-human | failed\",\n  \"reason\": \"one or two sentences; for needs-decision the exact question a human must answer\",\n  \"pr\": 1234,\n  \"branch\": \"{{BRANCH}}\",\n  \"sha\": \"the full SHA of the head you proved\",\n  \"gateRun\": { \"command\": \"the deciding command exactly as given\", \"sha\": \"the full SHA it ran at\", \"exitCode\": 0 },\n  \"brief\": \"only for unprovable: what the change does not yet do, or what could not be shown and why, written for the coder who fixes it\",\n  \"touches\": [\"code\"]\n}\n```\n\n`gateRun` is required whenever the gate section names a deciding command. Record its command\nexactly as given, the full SHA it ran at, and its numeric exit code, including a non-zero exit\ncode when that run fails.\n\n`pr` and `sha` are required for `proved`, and `sha` must be `{{HEAD}}` or the head after the\ndriver's catch-up; you pushed nothing, so it is the lane's head. `brief` is required for\n`unprovable`. Add to `touches` anything the coder missed: `code`, `ci`, `data`, `migration`,\n`stored-string`.\n\nBe accurate rather than generous. A proof that flatters the change is the defect review exists to\ncatch, and a review that catches it costs a round.\n"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2829:20)
+(fail) the lane prompts > both prover prompts name the staging directory, and tell the seat never to stage in the lane [0.18ms]
+
+ 0 pass
+ 143 filtered out
+ 3 fail
+ 5 expect() calls
+Ran 3 tests across 1 file. [95.00ms]
+exit: 1

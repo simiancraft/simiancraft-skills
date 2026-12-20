@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/prove-github-issue/prompts/prove.md",
+    "skills/prove-github-issue/prompts/prove-only.md",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "003aa3e9c7c14cbf278839ab6866d6379140b54b",
+  "capture_method": "bun 1.4.4: git apply 00134-2026-12-20-staging-probe.patch on a scratch checkout of the capture commit, then bun test skills/fix-github-issue/lib/work-lanes.test.ts -t 'PROBE'",
+  "content_hash": "sha256:2153526181b4fc7f8edefce58e2b62fbde6e2830d3069638e07e8d53548e6899"
+}

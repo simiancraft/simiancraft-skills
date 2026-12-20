@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/prove-github-issue/prompts/prove.md",
+    "skills/prove-github-issue/prompts/prove-only.md",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "003aa3e9c7c14cbf278839ab6866d6379140b54b",
+  "capture_method": "bun 1.4.4: the same focused tests on a scratch checkout of the capture commit after git checkout cde2f7bc8ef664eb0a9488c6d9ecf1a58ac4b2a4 -- skills/prove-github-issue",
+  "content_hash": "sha256:fb9bd61306f2f96730206e82060f04f44fc529bdb7a9aa72139cfb02125efcd5"
+}

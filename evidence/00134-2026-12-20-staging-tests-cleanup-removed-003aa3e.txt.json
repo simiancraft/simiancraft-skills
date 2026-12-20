@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "003aa3e9c7c14cbf278839ab6866d6379140b54b",
+  "capture_method": "bun 1.4.4: the same focused tests on a scratch checkout of the capture commit with the .finally() cleanup removed from runProve; the transcript carries the git diff",
+  "content_hash": "sha256:f61b7a312a640ab96d537258126327892f6719b2bfb763a0c55231fe3703e164"
+}

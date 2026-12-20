@@ -1,0 +1,57 @@
+# Mutation: the cleanup removed from runProve; tests as committed at 003aa3e9c7c14cbf278839ab6866d6379140b54b.
+$ git rev-parse HEAD
+003aa3e9c7c14cbf278839ab6866d6379140b54b
+$ git diff
+diff --git a/skills/prove-github-issue/lib/prove.ts b/skills/prove-github-issue/lib/prove.ts
+index e36afa1..7e16c3f 100644
+--- a/skills/prove-github-issue/lib/prove.ts
++++ b/skills/prove-github-issue/lib/prove.ts
+@@ -172,7 +172,7 @@ export async function runProve(
+     cwd,
+     pipelineSeat(ctx, 'worker'),
+     prompt,
+-  ).finally(() => rmSync(staging, { recursive: true, force: true }));
++  );
+   if (notRun)
+     return { issue: issue.number, verdict: 'not-run', reason: 'dry run: the prover was not run' };
+   if (exitCode !== 0) {
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t 'staging directory'
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+2710 |     expect(there).toBe(true);
+2711 |     expect(dirname(staging)).toBe(ctx.runDir);
+2712 |     expect(staging.startsWith(dir)).toBe(false);
+2713 |     expect(prompt).not.toMatch(/\{\{[A-Z_]+\}\}/);
+2714 |     // The receipt staged there is gone with the directory, and the lane holds nothing a review refuses.
+2715 |     expect(existsSync(staging)).toBe(false);
+                                       ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2715:33)
+(fail) the prover's answer is believed only on the head it was given > hands the prover an empty staging directory outside the lane, and removes it with the turn [38.69ms]
+2718 | 
+2719 |   it('removes the staging directory when the prover crashes, and on a proof-only turn', async () => {
+2720 |     const crashed = await stagedTurn(37, { kind: 'handoff', text: 'h' }, null);
+2721 |     expect(crashed.result.verdict).toBe('failed');
+2722 |     expect(crashed.there).toBe(true);
+2723 |     expect(existsSync(crashed.staging)).toBe(false);
+                                               ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2723:41)
+(fail) the prover's answer is believed only on the head it was given > removes the staging directory when the prover crashes, and on a proof-only turn [19.75ms]
+(pass) the lane prompts > both prover prompts name the staging directory, and tell the seat never to stage in the lane [0.06ms]
+
+ 1 pass
+ 143 filtered out
+ 2 fail
+ 15 expect() calls
+Ran 3 tests across 1 file. [92.00ms]
+exit: 1
