@@ -6,7 +6,7 @@
  * it. The main checkout is never one.
  */
 
-import { type Dirent, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { type Dirent, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, type Stats } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import type { Context } from './context.ts';
 import { CONTROL_FILES } from './control-files.ts';
@@ -117,8 +117,23 @@ function forgetMissingLane(ctx: Context, issue: number, dir: string): void {
  * dangling or not, would name another issue's checkout, or a person's, under this issue's number.
  */
 function reuseRefusal(ctx: Context, issue: number | null, dir: string, entries?: WorktreeEntry[]): string | null {
-  if (lstatSync(dir, { throwIfNoEntry: false })?.isSymbolicLink()) return 'the lane path is a link, not a worktree git made there';
+  const at = lookAt(dir);
+  if (typeof at === 'string') return at;
+  if (at?.isSymbolicLink()) return 'the lane path is a link, not a worktree git made there';
   return keepReason(ctx, issue, canonicalPath(dir), entries);
+}
+
+/**
+ * What is at a path, read without following it: its stat, null when nothing is there (ENOENT alone
+ * is absence), or why it could not be read (a directory above it that cannot be searched). A path
+ * that cannot be inspected is kept, and the pass reading it goes on to the next.
+ */
+function lookAt(path: string): Stats | null | string {
+  try {
+    return lstatSync(path, { throwIfNoEntry: false }) ?? null;
+  } catch (error) {
+    return `it cannot be inspected (${(error as NodeJS.ErrnoException).code ?? String(error)})`;
+  }
 }
 
 /**
@@ -468,13 +483,13 @@ function nestedRefusal(path: string): string | null {
  * reads in well under a second.
  */
 export function nestedCheckout(dir: string): string | null {
-  if (!existsSync(dir)) return null;
   const pending: string[] = [];
   let top: Dirent[];
   try {
     top = readdirSync(dir, { withFileTypes: true });
-  } catch {
-    return dir;
+  } catch (error) {
+    // Only a directory that is not there holds nothing; one that cannot be read cannot be vouched for.
+    return (error as NodeJS.ErrnoException).code === 'ENOENT' ? null : dir;
   }
   for (const entry of top) if (entry.isDirectory() && entry.name !== '.git') pending.push(join(dir, entry.name));
   while (pending.length > 0) {
@@ -601,7 +616,9 @@ function keepReason(ctx: Context, issue: number | null, path: string, entries: W
   if (relinked) return `git registered it at ${relinked.listed}, which leads here through a link`;
   const entry = registered[0];
   if ([...inFlight.entries()].some(([other, lane]) => other !== issue && canonicalPath(lane.dir) === path)) return "another issue's lane is working in it";
-  if (!existsSync(path)) return null;
+  const at = lookAt(path);
+  if (typeof at === 'string') return at;
+  if (at === null) return null;
   // Removing a directory removes everything under it, git's own `worktree remove --force` included.
   const inside = [...entries.map((w) => w.dir), ...mainCheckouts(ctx)].find((other) => other.startsWith(`${path}/`));
   if (inside) return `${inside} lies inside it, and would go with it`;

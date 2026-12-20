@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
-import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { hostname, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ProjectConfig } from './config.ts';
@@ -392,6 +392,29 @@ describe('reconcile at a loop start', () => {
     } finally {
       for (const dir of [primary, odd]) Bun.spawnSync(['git', 'worktree', 'remove', '--force', dir], { cwd: repo });
       rmSync(odd, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
+  it('keeps every lane it cannot inspect, and finishes the pass, when the worktree root cannot be read', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(124), fakeIssue(125)]);
+    const lanes = [lane(124, false), lane(125, false)];
+    const root = join(repo, 'wt');
+    const logs: string[] = [];
+    chmodSync(root, 0o000);
+    try {
+      expect(() => reconcile({ ...ctxWith(io, `${hostname()}-${process.pid}-14`), log: (m: string) => logs.push(m) } as Context, new Set())).not.toThrow();
+    } finally {
+      chmodSync(root, 0o755);
+    }
+    try {
+      for (const dir of lanes) {
+        expect(existsSync(join(dir, 'a.txt'))).toBe(true);
+        expect(logs.some((line) => line.includes(dir) && line.includes('cannot be inspected'))).toBe(true);
+      }
+    } finally {
+      for (const dir of lanes) Bun.spawnSync(['git', 'worktree', 'remove', '--force', dir], { cwd: repo });
+      for (const dir of lanes) rmSync(dir, { recursive: true, force: true });
       Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
     }
   });
