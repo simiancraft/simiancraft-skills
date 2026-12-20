@@ -54,7 +54,8 @@ async function drain(stream: ReadableStream<Uint8Array> | null): Promise<string>
 
 /**
  * Runs the executable form of `name` with `payload` on stdin, and returns the prompt form's text
- * when it exists. Throws only for a stop: a callback that fails is logged and the caller continues.
+ * when it exists. A callback that fails is logged and the caller continues; a stop throws, and so
+ * does a prompt form that cannot be read.
  *
  * The executable leads its own process group where setsid exists and is registered with the
  * agent children, so a timeout or the driver's shutdown takes down whatever it started (a callback
