@@ -54,8 +54,8 @@ with empty captures.
 | a TypeScript runner | runs `analyze.ts` and `report.ts` | `RUNNER`, default `bun` |
 | GNU `timeout` (coreutils) | bounds every hung adb or Maestro call | `TIMEOUT` |
 
-The two TypeScript files use only `node:fs`, `node:path`, and `node:url`, with no
-runtime-specific globals, so `bun`, `npx tsx`, `pnpm dlx tsx`, or a compiled build
+The two TypeScript files use only `node:` built-ins (`fs`, `path`, `url`, and
+`crypto`), with no runtime-specific globals, so `bun`, `npx tsx`, `pnpm dlx tsx`, or a compiled build
 all work: `RUNNER="npx tsx" ./scripts/sweep.sh ...`. There are no npm
 dependencies and no package.json; the scripts are standalone.
 
@@ -73,9 +73,10 @@ This skill provisions none of these. Get them from `android-emulator-harness`:
 - **already signed in and past any onboarding gate**
 
 That last one is not a footnote. An onboarding or auth gate redirects every deep
-link to itself, so the sweep will happily audit the same gate screen N times and
-report it as N clean routes. Confirm you can deep-link to a route and land on it
-before sweeping anything.
+link to itself. The sweep refuses a capture identical to the previous route's, so
+a gate shows up as every route after the first marked never inspected, not as N
+clean routes. Confirm you can deep-link to a route and land on it before sweeping
+anything.
 
 ## Workflow
 
@@ -117,6 +118,20 @@ deep-linked into. Set `BUNDLER_PORT` if your bundler is not on 8081, or
 
 Per route: a hierarchy dump, a screenshot, and a JSON report. On a 440dpi AVD,
 budget roughly 15 to 20 seconds per route.
+
+A route is inspected only when its capture passes three checks, each retried up to
+three times (`RETRY_SECONDS` apart, default 6). Otherwise it goes to
+`failed.txt` and the sweep prints the reason:
+
+- the deep link opened (`am start` reports no error);
+- the dump holds at least `MIN_TEXT_NODES` text nodes, so it is not mid-mount;
+- the screen differs from the previous inspected route's. Set
+  `ALLOW_SAME_SCREEN=1` for a route list that legitimately repeats a screen.
+
+When Maestro loses the device (`No running emulator found`), `ADB_FLUSH=1` lets
+the sweep restart the adb server and retry. It is off by default because
+`adb kill-server` is host-wide: it drops every other adb session and reverse
+tunnel on the machine, and the sweep restores only its own bundler reverse.
 
 Get the density right or every geometry finding is wrong by that factor:
 
@@ -214,7 +229,8 @@ it is.
 - **A stale `offline` device entry blinds Maestro.** With a dead entry listed
   beside a live one, Maestro reports `No running emulator found` while
   `adb devices` looks healthy. This took out 31 of 34 routes on one run.
-  `sweep.sh` flushes the adb server in-loop when it sees that message. If
+  With `ADB_FLUSH=1`, `sweep.sh` flushes the adb server in-loop when it sees that
+  message; without it, the route fails and the sweep names the switch. If
   something keeps re-registering the dead entry, suspect a second emulator or a
   parallel session.
 - **Maestro sometimes prints `Running on <device>` to stdout** ahead of the JSON,
@@ -245,4 +261,8 @@ with nothing wrong. Anything consuming a sweep has to tell those apart.
 | `scripts/report.ts` | Aggregates a sweep directory into totals and worst offenders |
 
 `analyze.ts` exports `analyze(root, label, density)` if you want to consume it
-directly rather than through the sweep.
+directly rather than through the sweep, and `captureStats(root)`, the text-node
+count and screen fingerprint the sweep checks each capture with.
+`scripts/analyze.test.ts` and `scripts/sweep.test.ts` run under the repository's
+`bun test`; the sweep test drives `sweep.sh` against stub `adb` and Maestro
+commands, so no device is needed.
