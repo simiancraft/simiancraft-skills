@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "3322feba53f135594b2dac5607d3e40e535823d3",
+  "capture_method": "the resume sequence probe run against a checkout of 3322feb with one line of pipeline.ts changed, diffed against the unmodified run; the change is printed in each section",
+  "content_hash": "sha256:03906e9246625bd3b48e0226e2886a9a7459b4c42b7699e084a5d094496cb863"
+}

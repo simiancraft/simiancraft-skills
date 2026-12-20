@@ -1,0 +1,93 @@
+checkout HEAD: 3c295f037c964ac3e3028623ea4aea361da65888
+working tree changes under skills/: none
+pipeline.ts blob: a9025c8efcc05be0b7d5ed337be486e3c378ce12
+resume.ts blob: 056007ee0e1244ea24c9e60a0519029ba62a3a5b
+caughtUpSinceProof exported: false
+
+## A. The issue's sequence, on the last round: a clean catch-up sits on the proved head
+rounds spent before the crash: 2; the base landed src/unrelated.ts; the proof file records proved head; lane head: M, a merge of the base onto P
+strandedVerdict: {"issue":12,"verdict":"fixed","reason":"proved at the head","pr":7,"branch":"fix/feature-12"}
+  - resumeStranded calls reviewAndLand with 7 arguments; from the eighth on: []
+  - this run looks for a catch-up: the lane holds the base, nothing to merge
+  - card to E1 (PR #7 back for review)
+  - review: receipts are at P, freshness is judged at M: gather-more
+  - review round 3 of 3 is spent
+  - dead letter (review): The review budget of 3 rounds is spent without a merge.
+  - outcome: dlq
+  reviewer was told: freshness, for you, means the proof was captured at the pull request's current head.
+  => review rounds spent by this resume: 1; prover turns: 0
+
+## B. The issue's sequence with no round spent yet
+rounds spent before the crash: 0; the base landed src/unrelated.ts; the proof file records proved head; lane head: M, a merge of the base onto P
+strandedVerdict: {"issue":12,"verdict":"fixed","reason":"proved at the head","pr":7,"branch":"fix/feature-12"}
+  - resumeStranded calls reviewAndLand with 7 arguments; from the eighth on: []
+  - this run looks for a catch-up: the lane holds the base, nothing to merge
+  - review: receipts are at P, freshness is judged at M: gather-more
+  - review round 1 of 3 is spent
+  - prover turn (confidence: freshness, reproof: false): receipts are not at the head freshness names
+  - this run looks for a catch-up: the lane holds the base, nothing to merge
+  - card to E1 (PR #7 back for review)
+  - review: receipts are at M, freshness is judged at M: merge
+  - outcome: merged
+  reviewer was told: freshness, for you, means the proof was captured at the pull request's current head.
+  reviewer was told: freshness, for you, means the proof was captured at the pull request's current head.
+  => review rounds spent by this resume: 1; prover turns: 1
+
+## C. The base the dead run merged in reached a module the change imports, on the last round
+rounds spent before the crash: 2; the base landed src/shared.ts; the proof file records proved head; lane head: M, a merge of the base onto P
+strandedVerdict: {"issue":12,"verdict":"fixed","reason":"proved at the head","pr":7,"branch":"fix/feature-12"}
+  - resumeStranded calls reviewAndLand with 7 arguments; from the eighth on: []
+  - this run looks for a catch-up: the lane holds the base, nothing to merge
+  - card to E1 (PR #7 back for review)
+  - review: receipts are at P, freshness is judged at M: gather-more
+  - review round 3 of 3 is spent
+  - dead letter (review): The review budget of 3 rounds is spent without a merge.
+  - outcome: dlq
+  reviewer was told: freshness, for you, means the proof was captured at the pull request's current head.
+  => review rounds spent by this resume: 1; prover turns: 0
+
+## D. Scenario C with the base-refresh cap at zero
+rounds spent before the crash: 2; the base landed src/shared.ts; the proof file records proved head; lane head: M, a merge of the base onto P; base-refresh cap: 0
+strandedVerdict: {"issue":12,"verdict":"fixed","reason":"proved at the head","pr":7,"branch":"fix/feature-12"}
+  - resumeStranded calls reviewAndLand with 7 arguments; from the eighth on: []
+  - this run looks for a catch-up: the lane holds the base, nothing to merge
+  - card to E1 (PR #7 back for review)
+  - review: receipts are at P, freshness is judged at M: gather-more
+  - review round 3 of 3 is spent
+  - dead letter (review): The review budget of 3 rounds is spent without a merge.
+  - outcome: dlq
+  reviewer was told: freshness, for you, means the proof was captured at the pull request's current head.
+  => review rounds spent by this resume: 1; prover turns: 0
+
+## E. The lane still sits at the proved head
+rounds spent before the crash: 0; the base landed nothing; the proof file records proved head; lane head: P
+strandedVerdict: {"issue":12,"verdict":"fixed","reason":"proved at the head","pr":7,"branch":"fix/feature-12"}
+  - resumeStranded calls reviewAndLand with 7 arguments; from the eighth on: []
+  - this run looks for a catch-up: the lane holds the base, nothing to merge
+  - review: receipts are at P, freshness is judged at P: merge
+  - outcome: merged
+  reviewer was told: freshness, for you, means the proof was captured at the pull request's current head.
+  => review rounds spent by this resume: 0; prover turns: 0
+
+## F. The proof file records no head, and the lane has not moved since the proof
+rounds spent before the crash: 0; the base landed nothing; the proof file records nothing; lane head: P
+strandedVerdict: {"issue":12,"verdict":"fixed","reason":"proved at the head","pr":7,"branch":"fix/feature-12"}
+  - resumeStranded calls reviewAndLand with 7 arguments; from the eighth on: []
+  - this run looks for a catch-up: the lane holds the base, nothing to merge
+  - review: receipts are at P, freshness is judged at P: merge
+  - outcome: merged
+  reviewer was told: freshness, for you, means the proof was captured at the pull request's current head.
+  => review rounds spent by this resume: 0; prover turns: 0
+
+## G. The proof file records no head, and a clean catch-up sits on the proved head
+rounds spent before the crash: 2; the base landed src/unrelated.ts; the proof file records nothing; lane head: M, a merge of the base onto P
+strandedVerdict: {"issue":12,"verdict":"fixed","reason":"proved at the head","pr":7,"branch":"fix/feature-12"}
+  - resumeStranded calls reviewAndLand with 7 arguments; from the eighth on: []
+  - this run looks for a catch-up: the lane holds the base, nothing to merge
+  - card to E1 (PR #7 back for review)
+  - review: receipts are at P, freshness is judged at M: gather-more
+  - review round 3 of 3 is spent
+  - dead letter (review): The review budget of 3 rounds is spent without a merge.
+  - outcome: dlq
+  reviewer was told: freshness, for you, means the proof was captured at the pull request's current head.
+  => review rounds spent by this resume: 1; prover turns: 0

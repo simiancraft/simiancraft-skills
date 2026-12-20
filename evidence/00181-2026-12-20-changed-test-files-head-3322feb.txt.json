@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/review-freshness.test.ts",
+    "skills/fix-github-issue/lib/resume.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "3322feba53f135594b2dac5607d3e40e535823d3",
+  "capture_method": "CLAUDECODE= bun test skills/fix-github-issue/lib/review-freshness.test.ts skills/fix-github-issue/lib/resume.test.ts skills/burn-down-github-issues/lib/pressure.test.ts",
+  "content_hash": "sha256:271a55e692681bf3e8a8b51ff00464cc77154eda3842dc94b09cbe71d88256d1"
+}

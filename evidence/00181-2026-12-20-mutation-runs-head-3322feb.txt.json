@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/review-freshness.test.ts",
+    "skills/fix-github-issue/lib/resume.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "3322feba53f135594b2dac5607d3e40e535823d3",
+  "capture_method": "python3 00181-2026-12-20-mutation-runs.py <checkout at 3322feb>",
+  "content_hash": "sha256:fb7293ef6186e7aa83349564a287330330c5d76979785205c2211c2ae8e836bd"
+}

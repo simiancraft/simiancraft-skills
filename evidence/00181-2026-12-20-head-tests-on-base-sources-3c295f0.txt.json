@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/review-freshness.test.ts",
+    "skills/fix-github-issue/lib/resume.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "3c295f037c964ac3e3028623ea4aea361da65888",
+  "capture_method": "checkout of 3c295f0 with the three test files taken from 3322feb; CLAUDECODE= bun test skills/fix-github-issue/lib/review-freshness.test.ts skills/fix-github-issue/lib/resume.test.ts skills/burn-down-github-issues/lib/pressure.test.ts; local checkout paths written as <checkout>",
+  "content_hash": "sha256:c509e56048d56765a868e0c42b1e09e3c8c744d604bdf7fdac12c78995b768b1"
+}

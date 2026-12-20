@@ -1,0 +1,132 @@
+checkout HEAD: 3322feba53f135594b2dac5607d3e40e535823d3
+command per mutation: CLAUDECODE= bun test skills/fix-github-issue/lib/review-freshness.test.ts skills/fix-github-issue/lib/resume.test.ts skills/burn-down-github-issues/lib/pressure.test.ts
+
+## 0. unmodified
+exit code: 0; 174 pass; 0 fail
+
+## 1. resumed lanes are never judged before the review
+@@ -2444 +2444 @@ export async function reviewAndLand(
+-    const since = unjudged ? caughtUpSinceProof(ctx, cwd, provedAt) : null;
++    const since = null as CaughtUp | { reprove: string } | null;
+exit code: 1; 168 pass; 6 fail
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > goes back to be reacquired as stale when this run catches a resumed lane up into its work [0.62ms]
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is reacquired before any review, at no round, when a resumed lane cannot carry its proof [0.57ms]
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is still the recorded head when this run catches the resumed lane up cleanly once more [0.60ms]
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is the head a resumed lane recorded, when the dead run left only a clean catch-up on it [1.48ms]
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > judges a resumed lane once: a later pass trusts only what this run watched [0.61ms]
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > sends a resumed lane on its last round to the reviewer with the proved head, not to the dead-letter queue for a recapture [0.53ms]
+
+## 2. strandedVerdict drops the recorded head
+@@ -299 +298,0 @@ function strandedVerdict(dir: string): WorkerResult | null {
+-          provedSha: typeof proof.sha === 'string' ? proof.sha : undefined,
+exit code: 1; 173 pass; 1 fail
+(fail) findStranded > keeps the head a stranded lane's proof was captured at, and nothing that is not a recorded head [77.53ms]
+
+## 3. resumeStranded hands over no recorded head
+@@ -400 +400 @@ export async function resumeStranded(
+-          entry.result.provedSha,
++          undefined,
+exit code: 1; 173 pass; 1 fail
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > hands a resumed lane to the review pipeline with the head its proof recorded, marked as resumed [0.84ms]
+
+## 4. resumeStranded does not mark the lane as resumed
+@@ -401 +400,0 @@ export async function resumeStranded(
+-          true,
+exit code: 1; 173 pass; 1 fail
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > hands a resumed lane to the review pipeline with the head its proof recorded, marked as resumed [0.98ms]
+
+## 5. any non-empty string is accepted as a recorded head
+@@ -1451 +1451 @@ export function caughtUpSinceProof(
+-  if (typeof provedSha !== 'string' || !/^[0-9a-f]{40,64}$/.test(provedSha))
++  if (typeof provedSha !== 'string' || provedSha === '')
+exit code: 1; 173 pass; 1 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when no head was recorded, and never hands git anything but a full object name [48.50ms]
+
+## 6. a lane at the recorded head is judged like any other
+@@ -1454 +1453,0 @@ export function caughtUpSinceProof(
+-  if (provedSha === head) return null;
+exit code: 1; 173 pass; 1 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is untouched when the lane still sits at the proved head [48.53ms]
+
+## 7. the recorded head need not be beneath the lane's head
+@@ -1455 +1455 @@ export function caughtUpSinceProof(
+-  if (probeGit(cwd, ['merge-base', '--is-ancestor', provedSha, head]) === null)
++  if (false)
+exit code: 1; 173 pass; 1 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when the recorded head is not beneath the head the lane holds [47.76ms]
+
+## 8. the whole fetched base is judged, not only the base the lane holds
+@@ -1461 +1461 @@ export function caughtUpSinceProof(
+-  const held = probeGit(cwd, ['merge-base', head, fetchBase(ctx, cwd)]);
++  const held = fetchBase(ctx, cwd);
+exit code: 1; 173 pass; 1 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > judges only the base the lane already holds: what has landed since is the next catch-up to judge [96.17ms]
+
+## 9. a base that removed a file can still be judged clean
+@@ -1468 +1468 @@ export function caughtUpSinceProof(
+-  if (removed)
++  if (false && removed)
+exit code: 1; 173 pass; 1 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when the merged base removed a file, which the merged tree cannot place [76.43ms]
+
+## 10. overlap with the import closure does not ask for a reproof
+@@ -1473 +1473 @@ export function caughtUpSinceProof(
+-  if (overlap.length > 0)
++  if (false && overlap.length > 0)
+exit code: 1; 172 pass; 2 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when the merged base moved a global invalidator [71.66ms]
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when the merged base reached a module the change imports [73.76ms]
+
+## 11. the branch's patch id is not compared
+@@ -1478 +1478 @@ export function caughtUpSinceProof(
+-  if (proved === '' || proved !== netChangeId(cwd, held, head))
++  if (proved === '')
+exit code: 1; 173 pass; 1 fail
+(fail) what a resumed lane's recorded proof is worth at the head it holds > is reacquired when a commit since the proved head changed the branch's own contribution [46.53ms]
+
+## 12. a resumed lane is judged again on every pass
+@@ -2445 +2444,0 @@ export async function reviewAndLand(
+-    unjudged = false;
+exit code: None; 
+the run did not finish and was stopped after 15 s (unmodified, it takes about 2 s)
+
+## 13. this run catches up before a reproof it already owes
+@@ -2450,4 +2450 @@ export async function reviewAndLand(
+-      lost !== null
+-        ? null
+-        : (caughtAtLanding ??
+-          (await catchUp(ctx, issue, cwd, proofHead, say, 'before the review')));
++      caughtAtLanding ?? (await catchUp(ctx, issue, cwd, proofHead, say, 'before the review'));
+exit code: 1; 173 pass; 1 fail
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is reacquired before any review, at no round, when a resumed lane cannot carry its proof [0.75ms]
+
+## 14. the dead run's clean catch-up is not chained with this run's
+@@ -2466 +2466 @@ export async function reviewAndLand(
+-      kept && fresh ? { ...fresh, before: kept.before } : (fresh ?? kept);
++      fresh ?? kept;
+exit code: 1; 173 pass; 1 fail
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is still the recorded head when this run catches the resumed lane up cleanly once more [0.75ms]
+
+## 15. a resumed lane's reproof is sent as a base-movement reproof
+@@ -2520 +2520 @@ export async function reviewAndLand(
+-        stale !== null,
++        true,
+exit code: 1; 173 pass; 1 fail
+(fail) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is reacquired before any review, at no round, when a resumed lane cannot carry its proof [0.82ms]
+
+## 16. a resumed lane's reproof counts against the base-refresh cap
+@@ -2471 +2471 @@ export async function reviewAndLand(
+-      if (stale) refreshes += 1;
++      refreshes += 1;
+exit code: 0; 174 pass; 0 fail
+NO TEST FAILED
+
+## 17. a reacquired proof does not move the card back to review
+@@ -2532 +2531,0 @@ export async function reviewAndLand(
+-      if (lost !== null) reacquired = true;
+exit code: 0; 174 pass; 0 fail
+NO TEST FAILED
+
+mutations: 17; noticed by a test: 15; not noticed: 2
+  16. a resumed lane's reproof counts against the base-refresh cap
+  17. a reacquired proof does not move the card back to review

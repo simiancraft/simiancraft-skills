@@ -1,0 +1,89 @@
+checkout HEAD: 3322feba53f135594b2dac5607d3e40e535823d3
+working tree changes under skills/: none
+pipeline.ts blob: 242312f922ebe658ccf8d49240917f38a9036583
+resume.ts blob: 8e67e46f25f2d31ff646d70ef9b24d58d236a5b9
+caughtUpSinceProof exported: true
+
+## A. The issue's sequence, on the last round: a clean catch-up sits on the proved head
+rounds spent before the crash: 2; the base landed src/unrelated.ts; the proof file records proved head; lane head: M, a merge of the base onto P
+strandedVerdict: {"issue":12,"verdict":"fixed","reason":"proved at the head","pr":7,"branch":"fix/feature-12","provedSha":"P"}
+  - resumeStranded calls reviewAndLand with 9 arguments; from the eighth on: ["P",true]
+  - this run looks for a catch-up: the lane holds the base, nothing to merge
+  - card to E1 (PR #7 back for review)
+  - review: receipts are at P, freshness is judged at P: merge
+  - outcome: merged
+  reviewer was told: freshness, for you, means the proof was captured at `P`, the head the author proved.
+  => review rounds spent by this resume: 0; prover turns: 0
+
+## B. The issue's sequence with no round spent yet
+rounds spent before the crash: 0; the base landed src/unrelated.ts; the proof file records proved head; lane head: M, a merge of the base onto P
+strandedVerdict: {"issue":12,"verdict":"fixed","reason":"proved at the head","pr":7,"branch":"fix/feature-12","provedSha":"P"}
+  - resumeStranded calls reviewAndLand with 9 arguments; from the eighth on: ["P",true]
+  - this run looks for a catch-up: the lane holds the base, nothing to merge
+  - card to E1 (PR #7 back for review)
+  - review: receipts are at P, freshness is judged at P: merge
+  - outcome: merged
+  reviewer was told: freshness, for you, means the proof was captured at `P`, the head the author proved.
+  => review rounds spent by this resume: 0; prover turns: 0
+
+## C. The base the dead run merged in reached a module the change imports, on the last round
+rounds spent before the crash: 2; the base landed src/shared.ts; the proof file records proved head; lane head: M, a merge of the base onto P
+strandedVerdict: {"issue":12,"verdict":"fixed","reason":"proved at the head","pr":7,"branch":"fix/feature-12","provedSha":"P"}
+  - resumeStranded calls reviewAndLand with 9 arguments; from the eighth on: ["P",true]
+  - gh: return PR #7 to draft for the reproof
+  - prover turn (confidence: resume, reproof: false): This pull request lost its driver before its review finished, and its proof cannot be shown to describe the head it now holds: the base merged in since the proved head reached what the proof covers (src/shared.ts). Nobody has objected to the change; its proof has to be current before a review can start.
+  - this run looks for a catch-up: the lane holds the base, nothing to merge
+  - card to E1 (PR #7 back for review)
+  - review: receipts are at M, freshness is judged at M: merge
+  - outcome: merged
+  reviewer was told: freshness, for you, means the proof was captured at the pull request's current head.
+  => review rounds spent by this resume: 0; prover turns: 1
+
+## D. Scenario C with the base-refresh cap at zero
+rounds spent before the crash: 2; the base landed src/shared.ts; the proof file records proved head; lane head: M, a merge of the base onto P; base-refresh cap: 0
+strandedVerdict: {"issue":12,"verdict":"fixed","reason":"proved at the head","pr":7,"branch":"fix/feature-12","provedSha":"P"}
+  - resumeStranded calls reviewAndLand with 9 arguments; from the eighth on: ["P",true]
+  - gh: return PR #7 to draft for the reproof
+  - prover turn (confidence: resume, reproof: false): This pull request lost its driver before its review finished, and its proof cannot be shown to describe the head it now holds: the base merged in since the proved head reached what the proof covers (src/shared.ts). Nobody has objected to the change; its proof has to be current before a review can start.
+  - this run looks for a catch-up: the lane holds the base, nothing to merge
+  - card to E1 (PR #7 back for review)
+  - review: receipts are at M, freshness is judged at M: merge
+  - outcome: merged
+  reviewer was told: freshness, for you, means the proof was captured at the pull request's current head.
+  => review rounds spent by this resume: 0; prover turns: 1
+
+## E. The lane still sits at the proved head
+rounds spent before the crash: 0; the base landed nothing; the proof file records proved head; lane head: P
+strandedVerdict: {"issue":12,"verdict":"fixed","reason":"proved at the head","pr":7,"branch":"fix/feature-12","provedSha":"P"}
+  - resumeStranded calls reviewAndLand with 9 arguments; from the eighth on: ["P",true]
+  - this run looks for a catch-up: the lane holds the base, nothing to merge
+  - review: receipts are at P, freshness is judged at P: merge
+  - outcome: merged
+  reviewer was told: freshness, for you, means the proof was captured at the pull request's current head.
+  => review rounds spent by this resume: 0; prover turns: 0
+
+## F. The proof file records no head, and the lane has not moved since the proof
+rounds spent before the crash: 0; the base landed nothing; the proof file records nothing; lane head: P
+strandedVerdict: {"issue":12,"verdict":"fixed","reason":"proved at the head","pr":7,"branch":"fix/feature-12"}
+  - resumeStranded calls reviewAndLand with 9 arguments; from the eighth on: [null,true]
+  - gh: return PR #7 to draft for the reproof
+  - prover turn (confidence: resume, reproof: false): This pull request lost its driver before its review finished, and its proof cannot be shown to describe the head it now holds: its lane records no head the proof was captured at. Nobody has objected to the change; its proof has to be current before a review can start.
+  - this run looks for a catch-up: the lane holds the base, nothing to merge
+  - card to E1 (PR #7 back for review)
+  - review: receipts are at P, freshness is judged at P: merge
+  - outcome: merged
+  reviewer was told: freshness, for you, means the proof was captured at the pull request's current head.
+  => review rounds spent by this resume: 0; prover turns: 1
+
+## G. The proof file records no head, and a clean catch-up sits on the proved head
+rounds spent before the crash: 2; the base landed src/unrelated.ts; the proof file records nothing; lane head: M, a merge of the base onto P
+strandedVerdict: {"issue":12,"verdict":"fixed","reason":"proved at the head","pr":7,"branch":"fix/feature-12"}
+  - resumeStranded calls reviewAndLand with 9 arguments; from the eighth on: [null,true]
+  - gh: return PR #7 to draft for the reproof
+  - prover turn (confidence: resume, reproof: false): This pull request lost its driver before its review finished, and its proof cannot be shown to describe the head it now holds: its lane records no head the proof was captured at. Nobody has objected to the change; its proof has to be current before a review can start.
+  - this run looks for a catch-up: the lane holds the base, nothing to merge
+  - card to E1 (PR #7 back for review)
+  - review: receipts are at M, freshness is judged at M: merge
+  - outcome: merged
+  reviewer was told: freshness, for you, means the proof was captured at the pull request's current head.
+  => review rounds spent by this resume: 0; prover turns: 1

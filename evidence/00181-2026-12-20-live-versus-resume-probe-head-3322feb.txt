@@ -1,0 +1,125 @@
+checkout HEAD: 3322feba53f135594b2dac5607d3e40e535823d3
+working tree changes under skills/: none
+pipeline.ts blob: 242312f922ebe658ccf8d49240917f38a9036583
+staleness.ts blob: cbfc26e104cdef1bd382ab98abfe444e878b0aad
+
+## 1. The base moves, and the run that later dies catches up
+live = what `catchUp` returned at each merge; resume = what `caughtUpSinceProof` returns afterwards.
+
+1. the base: edits a file the change does not reach
+   live:   clean
+   resume: clean (before: P, after: lane head)
+   => both keep the proof
+2. the base: adds a file the change does not reach
+   live:   clean
+   resume: clean (before: P, after: lane head)
+   => both keep the proof
+3. the base: edits a release artifact (CHANGELOG.md)
+   live:   clean
+   resume: clean (before: P, after: lane head)
+   => both keep the proof
+4. the base: bumps only the version in package.json
+   live:   clean
+   resume: clean (before: P, after: lane head)
+   => both keep the proof
+5. the base: two catch-ups, each of a file the change does not reach
+   live:   clean; then clean
+   resume: clean (before: P, after: lane head)
+   => both keep the proof
+6. the base: edits a module the change imports
+   live:   stale (src/shared.ts)
+   resume: reprove: the base merged in since the proved head reached what the proof covers (src/shared.ts)
+   => both send the proof back
+7. the base: edits a module two imports deep
+   live:   stale (src/deep.ts)
+   resume: reprove: the base merged in since the proved head reached what the proof covers (src/deep.ts)
+   => both send the proof back
+8. the base: edits a module reached through a path alias
+   live:   stale (src/lib/util.ts)
+   resume: reprove: the base merged in since the proved head reached what the proof covers (src/lib/util.ts)
+   => both send the proof back
+9. the base: edits the lockfile, a global invalidator
+   live:   stale (bun.lock)
+   resume: reprove: the base merged in since the proved head reached what the proof covers (bun.lock)
+   => both send the proof back
+10. the base: changes a dependency in package.json
+   live:   stale (package.json)
+   resume: reprove: the base merged in since the proved head reached what the proof covers (package.json)
+   => both send the proof back
+11. the base: edits another hunk of the file the change edits (merges without conflict)
+   live:   stale (src/feature.ts)
+   resume: reprove: the base merged in since the proved head reached what the proof covers (src/feature.ts)
+   => both send the proof back
+12. the base: adds src/config.ts, which takes over the import that reached src/config/index.ts
+   live:   stale (src/config.ts)
+   resume: reprove: the base merged in since the proved head reached what the proof covers (src/config.ts)
+   => both send the proof back
+13. the base: adds a platform variant, src/button.ios.ts
+   live:   stale (src/button.ios.ts)
+   resume: reprove: the base merged in since the proved head reached what the proof covers (src/button.ios.ts)
+   => both send the proof back
+14. the base: adds src/config.ts and edits src/config/values.ts, which only the tree before the merge reaches
+   live:   stale (src/config/values.ts, src/config.ts)
+   resume: reprove: the base merged in since the proved head reached what the proof covers (src/config.ts)
+   => both send the proof back
+15. the base: stops src/middle.ts importing src/deep.ts and edits src/deep.ts
+   live:   stale (src/deep.ts, src/middle.ts)
+   resume: reprove: the base merged in since the proved head reached what the proof covers (src/middle.ts)
+   => both send the proof back
+16. the base: two catch-ups: an unreached file, then a module the change imports
+   live:   clean; then stale (src/shared.ts)
+   resume: reprove: the base merged in since the proved head reached what the proof covers (src/shared.ts)
+   => both send the proof back
+17. the base: deletes a module the change imports
+   live:   stale (src/shared.ts)
+   resume: reprove: the base merged in since the proved head removed files (src/shared.ts), and only the tree the proof was captured on could say whether it covered them
+   => both send the proof back
+18. the base: renames a module the change imports
+   live:   stale (src/shared.ts)
+   resume: reprove: the base merged in since the proved head removed files (src/shared.ts), and only the tree the proof was captured on could say whether it covered them
+   => both send the proof back
+19. the base: deletes a module two imports deep
+   live:   stale (src/deep.ts)
+   resume: reprove: the base merged in since the proved head removed files (src/deep.ts), and only the tree the proof was captured on could say whether it covered them
+   => both send the proof back
+20. the base: deletes a file the change does not reach
+   live:   clean
+   resume: reprove: the base merged in since the proved head removed files (src/unrelated.ts), and only the tree the proof was captured on could say whether it covered them
+   => resume is stricter
+21. the base: renames a file the change does not reach
+   live:   clean
+   resume: reprove: the base merged in since the proved head removed files (src/unrelated.ts), and only the tree the proof was captured on could say whether it covered them
+   => resume is stricter
+22. the base: two catch-ups: adds src/config.ts, then deletes it again
+   live:   stale (src/config.ts); then stale (src/config.ts)
+   resume: clean (before: P, after: lane head)
+   => LIVE STALE, RESUME KEEPS
+
+rows where a live merge found the proof stale and the resume keeps it: 1
+  22. two catch-ups: adds src/config.ts, then deletes it again
+
+## 2. Recorded heads and lane histories that are not catch-ups
+1. a later commit on the lane edits a file the change does not otherwise touch
+   resume: reprove: the commits since the proved head (P) changed what the branch contributes
+2. the catch-up merge commit itself carries an extra edit (an evil merge)
+   resume: reprove: the commits since the proved head (P) changed what the branch contributes
+3. the lane merged a branch that is not the base
+   resume: reprove: the commits since the proved head (P) changed what the branch contributes
+4. a commit after the proved head is reverted by the next (the tree is the proved one again)
+   resume: clean (before: P, after: lane head)
+5. a later commit changes only the spacing inside the line the change wrote (`util + 1` to `util+1`)
+   resume: clean (before: P, after: lane head)
+6. a later commit changes only the spacing of a line elsewhere in the file the change edits
+   resume: reprove: the commits since the proved head (P) changed what the branch contributes
+7. the file records the base commit the branch was cut from, which is beneath the lane's head
+   resume: reprove: the commits since the proved head (37a676b19462) changed what the branch contributes
+8. the file records an earlier commit of the branch, with a later commit of the change on top
+   resume: reprove: the commits since the proved head (P) changed what the branch contributes
+9. the file records the proved head in upper case
+   resume: reprove: its lane records no head the proof was captured at
+10. the file records the id of a tree, not a commit
+   resume: reprove: the head its proof records (6473525f4785) is not beneath the head the lane holds (P)
+11. the file records a branch name that resolves (fix/feature-12)
+   resume: reprove: its lane records no head the proof was captured at
+12. the file records the proved head with a revision suffix (<sha>~0)
+   resume: reprove: its lane records no head the proof was captured at
