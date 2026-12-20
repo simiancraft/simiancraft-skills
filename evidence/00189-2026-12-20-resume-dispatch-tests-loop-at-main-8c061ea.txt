@@ -1,0 +1,252 @@
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+2084 |                 },
+2085 |               }
+2086 |             : {},
+2087 |         );
+2088 |         await d.run();
+2089 |         expect(d.calls.slice(0, 4)).toEqual(['wait', 'claim', 'keeps-out', 'judge']);
+                                           ^
+error: expect(received).toEqual(expected)
+
+  [
+    "wait",
+    "claim",
+-   "keeps-out",
+    "judge",
++   "park",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2089:37)
+(fail) resume dispatch judges the lane before continuing > dirty never continues, including a failed dead-letter write (false) [1.31ms]
+2084 |                 },
+2085 |               }
+2086 |             : {},
+2087 |         );
+2088 |         await d.run();
+2089 |         expect(d.calls.slice(0, 4)).toEqual(['wait', 'claim', 'keeps-out', 'judge']);
+                                           ^
+error: expect(received).toEqual(expected)
+
+  [
+    "wait",
+    "claim",
+-   "keeps-out",
+    "judge",
++   "log",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2089:37)
+(fail) resume dispatch judges the lane before continuing > dirty never continues, including a failed dead-letter write (true) [0.37ms]
+2084 |                 },
+2085 |               }
+2086 |             : {},
+2087 |         );
+2088 |         await d.run();
+2089 |         expect(d.calls.slice(0, 4)).toEqual(['wait', 'claim', 'keeps-out', 'judge']);
+                                           ^
+error: expect(received).toEqual(expected)
+
+  [
+    "wait",
+    "claim",
+-   "keeps-out",
+    "judge",
++   "park",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2089:37)
+(fail) resume dispatch judges the lane before continuing > off-head never continues, including a failed dead-letter write (false) [0.58ms]
+2084 |                 },
+2085 |               }
+2086 |             : {},
+2087 |         );
+2088 |         await d.run();
+2089 |         expect(d.calls.slice(0, 4)).toEqual(['wait', 'claim', 'keeps-out', 'judge']);
+                                           ^
+error: expect(received).toEqual(expected)
+
+  [
+    "wait",
+    "claim",
+-   "keeps-out",
+    "judge",
++   "log",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2089:37)
+(fail) resume dispatch judges the lane before continuing > off-head never continues, including a failed dead-letter write (true) [0.25ms]
+2084 |                 },
+2085 |               }
+2086 |             : {},
+2087 |         );
+2088 |         await d.run();
+2089 |         expect(d.calls.slice(0, 4)).toEqual(['wait', 'claim', 'keeps-out', 'judge']);
+                                           ^
+error: expect(received).toEqual(expected)
+
+  [
+    "wait",
+    "claim",
+-   "keeps-out",
+    "judge",
++   "log",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2089:37)
+(fail) resume dispatch judges the lane before continuing > unreadable never continues, including a failed dead-letter write (false) [0.25ms]
+2084 |                 },
+2085 |               }
+2086 |             : {},
+2087 |         );
+2088 |         await d.run();
+2089 |         expect(d.calls.slice(0, 4)).toEqual(['wait', 'claim', 'keeps-out', 'judge']);
+                                           ^
+error: expect(received).toEqual(expected)
+
+  [
+    "wait",
+    "claim",
+-   "keeps-out",
+    "judge",
++   "log",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2089:37)
+(fail) resume dispatch judges the lane before continuing > unreadable never continues, including a failed dead-letter write (true) [0.21ms]
+2097 |   }
+2098 |   for (const kind of ['no-lane', 'clean-at-head'])
+2099 |     it(`${kind} continues with the objection`, async () => {
+2100 |       const d = dispatch(kind);
+2101 |       await d.run();
+2102 |       expect(d.calls).toEqual(['wait', 'claim', 'keeps-out', 'judge', 'objection', 'redrive']);
+                             ^
+error: expect(received).toEqual(expected)
+
+  [
+    "wait",
+    "claim",
+-   "keeps-out",
+    "judge",
+    "objection",
+    "redrive",
+  ]
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2102:23)
+(fail) resume dispatch judges the lane before continuing > no-lane continues with the objection [0.33ms]
+2097 |   }
+2098 |   for (const kind of ['no-lane', 'clean-at-head'])
+2099 |     it(`${kind} continues with the objection`, async () => {
+2100 |       const d = dispatch(kind);
+2101 |       await d.run();
+2102 |       expect(d.calls).toEqual(['wait', 'claim', 'keeps-out', 'judge', 'objection', 'redrive']);
+                             ^
+error: expect(received).toEqual(expected)
+
+  [
+    "wait",
+    "claim",
+-   "keeps-out",
+    "judge",
+    "objection",
+    "redrive",
+  ]
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2102:23)
+(fail) resume dispatch judges the lane before continuing > clean-at-head continues with the objection [0.23ms]
+(pass) resume dispatch judges the lane before continuing > does not judge or park a held lane [0.24ms]
+2107 |     expect(d.calls).toEqual(['wait', 'place']);
+2108 |   });
+2109 |   it('does not judge, park, or redrive a lane the loop is kept out of', async () => {
+2110 |     const d = dispatch('dirty', { keepsOut: () => true });
+2111 |     await d.run();
+2112 |     expect(d.calls).toEqual(['wait', 'claim', 'log']);
+                           ^
+error: expect(received).toEqual(expected)
+
+  [
+    "wait",
+    "claim",
+-   "log",
++   "judge",
++   "park",
+  ]
+
+- Expected  - 1
++ Received  + 2
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2112:21)
+(fail) resume dispatch judges the lane before continuing > does not judge, park, or redrive a lane the loop is kept out of [0.28ms]
+(pass) resume dispatch judges the lane before continuing > propagates a stop from claimHolder [0.28ms]
+(pass) resume dispatch judges the lane before continuing > propagates a stop from judgeLane [0.18ms]
+(pass) resume dispatch over lanes git made > parks the issue of its own lane that holds uncommitted work [5.07ms]
+2194 |   });
+2195 |   it('leaves a lane a person locked unjudged, and its issue as it is', async () => {
+2196 |     const lane = dirtyLane(302);
+2197 |     git(repo, 'worktree', 'lock', lane);
+2198 |     const seen = await resume(302);
+2199 |     expect(seen.parked).toEqual([]);
+                               ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "Lane /tmp/pressure-HCFSVx/resume-lanes/repo/wt/issue-302 holds uncommitted work: ?? unfinished.txt",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2199:25)
+(fail) resume dispatch over lanes git made > leaves a lane a person locked unjudged, and its issue as it is [5.11ms]
+2205 |   });
+2206 |   it('leaves a directory git cannot vouch for unjudged, and its issue as it is', async () => {
+2207 |     mkdirSync(join(repo, 'wt', 'issue-303'), { recursive: true });
+2208 |     writeFileSync(join(repo, 'wt', 'issue-303', 'theirs.txt'), 'not a worktree\n');
+2209 |     const seen = await resume(303);
+2210 |     expect(seen.parked).toEqual([]);
+                               ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "Lane /tmp/pressure-HCFSVx/resume-lanes/repo/wt/issue-303 holds uncommitted work: ?? wt/",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2210:25)
+(fail) resume dispatch over lanes git made > leaves a directory git cannot vouch for unjudged, and its issue as it is [1.72ms]
+(pass) resume dispatch over lanes git made > resumes a pull request whose lane is gone [0.51ms]
+
+ 5 pass
+ 116 filtered out
+ 11 fail
+ 61 expect() calls
+Ran 16 tests across 1 file. [39.00ms]

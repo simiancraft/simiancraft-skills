@@ -1,0 +1,78 @@
+checkout HEAD:        8c061ea5355ed3dee5a4d9b2fd17f4539d6012f1
+loop.ts blob on disk: ebb17cfbc62df68769257e905a78aa6034355807
+resumePull calls keepsOut: true
+
+#401  its own lane, clean, at the pull request head
+  at the path: directory
+  outcome: REDRIVEN
+
+#402  its own lane, holding uncommitted work
+  at the path: directory
+  outcome: PARKED (dead-lettered)
+  parked with: Lane <tmp>/lanes/issue-402 holds uncommitted work: ?? unfinished.txt
+
+#403  holding uncommitted work, under `git worktree lock`
+  at the path: directory
+  outcome: LEFT AS IT IS
+  log:   leaving <tmp>/lanes/issue-403: git has it locked
+  log: #403  PR #100 not resumed: its lane is locked, or not verifiably this repository's worktree
+
+#404  clean but off the pull request head, under `git worktree lock`
+  at the path: directory
+  outcome: LEFT AS IT IS
+  log:   leaving <tmp>/lanes/issue-404: git has it locked
+  log: #404  PR #100 not resumed: its lane is locked, or not verifiably this repository's worktree
+
+#405  clean at the pull request head, under `git worktree lock`
+  at the path: directory
+  outcome: LEFT AS IT IS
+  log:   leaving <tmp>/lanes/issue-405: git has it locked
+  log: #405  PR #100 not resumed: its lane is locked, or not verifiably this repository's worktree
+
+#406  another repository's checkout put at the lane path
+  at the path: directory
+  outcome: LEFT AS IT IS
+  log:   leaving <tmp>/lanes/issue-406: it is not verifiably this repository's worktree: git has none registered there
+  log: #406  PR #100 not resumed: its lane is locked, or not verifiably this repository's worktree
+
+#407  a plain directory at the lane path, no checkout
+  at the path: directory
+  outcome: LEFT AS IT IS
+  log:   leaving <tmp>/lanes/issue-407: it is not verifiably this repository's worktree: git has none registered there
+  log: #407  PR #100 not resumed: its lane is locked, or not verifiably this repository's worktree
+
+#408  a link at the lane path to another issue's lane (#402, dirty)
+  at the path: link
+  outcome: LEFT AS IT IS
+  log:   leaving <tmp>/lanes/issue-408: the lane path is a link, not a worktree git made there
+  log: #408  PR #100 not resumed: its lane is locked, or not verifiably this repository's worktree
+
+#409  a dangling link at the lane path
+  at the path: link
+  outcome: LEFT AS IT IS
+  log:   leaving <tmp>/lanes/issue-409: the lane path is a link, not a worktree git made there
+  log: #409  PR #100 not resumed: its lane is locked, or not verifiably this repository's worktree
+
+#410  directory gone, its registration under `git worktree lock`
+  at the path: nothing
+  outcome: LEFT AS IT IS
+  log:   leaving <tmp>/lanes/issue-410: git has it locked
+  log: #410  PR #100 not resumed: its lane is locked, or not verifiably this repository's worktree
+
+#411  directory gone, its registration left unlocked
+  at the path: nothing
+  outcome: REDRIVEN
+
+#412  nothing at the lane path, nothing registered
+  at the path: nothing
+  outcome: REDRIVEN
+
+git worktree list, after every case (nothing was removed or unlocked by the probe's subject):
+<tmp>/repo            [main]
+<tmp>/lanes/issue-401 (detached HEAD)
+<tmp>/lanes/issue-402 (detached HEAD)
+<tmp>/lanes/issue-403 (detached HEAD) locked
+<tmp>/lanes/issue-404 (detached HEAD) locked
+<tmp>/lanes/issue-405 (detached HEAD) locked
+<tmp>/lanes/issue-410 (detached HEAD) locked
+<tmp>/lanes/issue-411 (detached HEAD) prunable

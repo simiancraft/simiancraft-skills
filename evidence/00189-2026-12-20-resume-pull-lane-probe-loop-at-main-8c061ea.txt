@@ -1,0 +1,69 @@
+checkout HEAD:        8c061ea5355ed3dee5a4d9b2fd17f4539d6012f1
+loop.ts blob on disk: c1e6afe26c6ba71b24f9364425c8959159d8ea0b
+resumePull calls keepsOut: false
+
+#401  its own lane, clean, at the pull request head
+  at the path: directory
+  outcome: REDRIVEN
+
+#402  its own lane, holding uncommitted work
+  at the path: directory
+  outcome: PARKED (dead-lettered)
+  parked with: Lane <tmp>/lanes/issue-402 holds uncommitted work: ?? unfinished.txt
+
+#403  holding uncommitted work, under `git worktree lock`
+  at the path: directory
+  outcome: PARKED (dead-lettered)
+  parked with: Lane <tmp>/lanes/issue-403 holds uncommitted work: ?? unfinished.txt
+
+#404  clean but off the pull request head, under `git worktree lock`
+  at the path: directory
+  outcome: PARKED (dead-lettered)
+  parked with: Lane <tmp>/lanes/issue-404 HEAD <other-commit> differs from pull request head <pr-head>. A person inspects the lane before continuing.
+
+#405  clean at the pull request head, under `git worktree lock`
+  at the path: directory
+  outcome: REDRIVEN
+
+#406  another repository's checkout put at the lane path
+  at the path: directory
+  outcome: PARKED (dead-lettered)
+  parked with: Lane <tmp>/lanes/issue-406 HEAD 98c0c8da407701e41e492a55ca46bbf089dc1030 differs from pull request head <pr-head>. A person inspects the lane before continuing.
+
+#407  a plain directory at the lane path, no checkout
+  at the path: directory
+  outcome: PARKED (dead-lettered)
+  parked with: Lane <tmp>/lanes/issue-407 could not be shown clean: git status --porcelain failed (git status --porcelain
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).)
+
+#408  a link at the lane path to another issue's lane (#402, dirty)
+  at the path: link
+  outcome: PARKED (dead-lettered)
+  parked with: Lane <tmp>/lanes/issue-408 holds uncommitted work: ?? unfinished.txt
+
+#409  a dangling link at the lane path
+  at the path: link
+  outcome: REDRIVEN
+
+#410  directory gone, its registration under `git worktree lock`
+  at the path: nothing
+  outcome: REDRIVEN
+
+#411  directory gone, its registration left unlocked
+  at the path: nothing
+  outcome: REDRIVEN
+
+#412  nothing at the lane path, nothing registered
+  at the path: nothing
+  outcome: REDRIVEN
+
+git worktree list, after every case (nothing was removed or unlocked by the probe's subject):
+<tmp>/repo            [main]
+<tmp>/lanes/issue-401 (detached HEAD)
+<tmp>/lanes/issue-402 (detached HEAD)
+<tmp>/lanes/issue-403 (detached HEAD) locked
+<tmp>/lanes/issue-404 (detached HEAD) locked
+<tmp>/lanes/issue-405 (detached HEAD) locked
+<tmp>/lanes/issue-410 (detached HEAD) locked
+<tmp>/lanes/issue-411 (detached HEAD) prunable

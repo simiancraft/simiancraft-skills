@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "test/source-shape.ts"
+  ],
+  "capture_commit": "8c061ea5355ed3dee5a4d9b2fd17f4539d6012f1",
+  "capture_method": "bun 00189-2026-12-20-resume-pull-lane-probe.ts <checkout>; probe bytes sha256:50d796f208222fbe22a0fadbc18452fb99096d6e52199760f1c1de091c93286a (evidence/00189-2026-12-20-resume-pull-lane-probe.ts); at a checkout of 8c061ea5355ed3dee5a4d9b2fd17f4539d6012f1 with no tracked file modified; environment reduced to PATH and HOME (env -i); bun 1.4.4, Linux",
+  "content_hash": "sha256:e59c3d49ce866c62dfbd44baf56ac7343d907b9fb460281ffc135620383487ee"
+}
