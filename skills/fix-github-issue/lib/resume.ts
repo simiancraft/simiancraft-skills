@@ -399,6 +399,7 @@ export function parkForInspection(ctx: Context, issue: number, reason: string): 
       return;
     sendToDlq(ctx, issue, 'work', reason);
   } catch (error) {
+    if (error instanceof RunStopping || isStopping()) throw error;
     ctx.log(`#${issue}  could not record the dead letter: ${(error as Error).message}`);
   }
 }

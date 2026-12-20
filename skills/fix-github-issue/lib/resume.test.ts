@@ -615,6 +615,7 @@ describe('findStranded', () => {
   it('keeps the old park for no PR and leaves a listed lane whose directory is gone alone', () => {
     for (const missing of [false, true]) {
       const s = setup();
+      let calls = 0;
       if (missing) rmSync(s.dir, { recursive: true });
       reads(
         () => {
@@ -623,12 +624,48 @@ describe('findStranded', () => {
           else parked(s, 'left no usable verdict');
         },
         () => {
+          calls++;
           if (missing) throw new Error('must not read');
           return [];
         },
       );
+      expect(calls).toBe(missing ? 0 : 1);
     }
   });
+
+  for (const offHead of [false, true]) {
+    it(`propagates a stop during the park's issue read and writes no dead letter, offHead=${offHead}`, () => {
+      const s = setup();
+      if (offHead) {
+        writeFileSync(join(s.dir, 'revision.txt'), 'revision');
+        git(s.dir, 'add', 'revision.txt');
+        git(s.dir, 'commit', '-q', '-m', 'revision');
+      } else writeFileSync(join(s.dir, 'unfinished.txt'), 'work');
+      const stop = new RunStopping('stop');
+      let parkReads = 0;
+      const original = Bun.spawnSync;
+      const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+        if (args[0] !== 'gh') return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+        if (args[1] === 'issue' && args.includes('state,labels')) {
+          parkReads++;
+          throw stop;
+        }
+        const value = args[1] === 'issue' ? 'OPEN' : [pull(s.number)];
+        return {
+          exitCode: 0,
+          stdout: Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)),
+          stderr: Buffer.from(''),
+        };
+      }) as typeof Bun.spawnSync);
+      try {
+        expect(() => findStranded(s.context, [s.issue], [])).toThrow(stop);
+      } finally {
+        spy.mockRestore();
+      }
+      expect(parkReads).toBe(1);
+      expect(s.io.writes).toEqual([]);
+    });
+  }
 
   it('leaves a mismatched verdict and a closed PR alone', () => {
     const s = setup(true);
