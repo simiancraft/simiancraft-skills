@@ -273,8 +273,8 @@ pipeline has already spent the issue's review budget, or when the objection is o
 answer.
 
 1. **Judge adequacy** against `prove-work-on-github`'s `references/judgement.md`: every
-   load-bearing claim receipted, pinned, resolvable **on the remote**, fresh, re-checkable, clean,
-   plus the deciding command CI runs actually covered.
+   load-bearing claim receipted, pinned, resolvable **on the remote**, fresh, re-checkable, on
+   point, discriminating, faithful, clean, plus the deciding command CI runs actually covered.
 2. **Check freshness** for each pull request:
    `git diff --name-only <capturedSha>...<remote>/<base>`. Use the SHA the proof names, not the
    current head; after a branch update the merge base is the base's own tip and the diff is
