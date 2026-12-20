@@ -70,16 +70,21 @@ export default {
     pathAliases: [],
     sourceExtensions: ['.ts'],
     /**
-     * What every proof depends on that no import reaches: the manifest and lockfile, type, lint, and
-     * test-runner config (bunfig.toml preloads the guard that keeps tests off the real gh), CI, and
-     * each skill's prompts, which the code reads by constructed path.
+     * What every proof depends on that no import reaches: this file, which the skills import at
+     * runtime; the manifest and lockfile; type, lint, and test-runner config (bunfig.toml preloads
+     * the guard that keeps tests off the real gh, and Biome reads .gitignore); CI; and what the code
+     * or a test reads by constructed path: each skill's prompts, the size callbacks, the knife's
+     * seams reference, and the adopting reference the roster test reads. Tests that scan every
+     * source file are not covered here; CI reruns them on the landing head.
      */
     alwaysInvalidates: [
+      'burn-down-github-issues.config.ts',
       'package.json',
       'bun.lock',
       'bunfig.toml',
       'tsconfig.json',
       'biome.jsonc',
+      '.gitignore',
       'test/no-real-gh.preload.ts',
       '.github/workflows/',
       'skills/appraise-github-issues/prompts/',
@@ -88,6 +93,9 @@ export default {
       'skills/code-github-issue/prompts/',
       'skills/fix-github-issue/prompts/',
       'skills/prove-github-issue/prompts/',
+      'skills/burn-down-github-issues/callbacks/',
+      'skills/burn-down-github-issues/references/adopting.md',
+      'skills/carve-github-issue/references/seams.md',
     ],
     touchPaths: {
       migration: [],
