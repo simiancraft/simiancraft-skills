@@ -1,0 +1,172 @@
+# 5c45db9 with pipeline.ts and resume.ts put back to the base, cf627bf
+checkout HEAD: 5c45db9f795b73b04ad11207f0304c97b8a995bc
+checkout status:  M skills/fix-github-issue/lib/pipeline.ts
+ M skills/fix-github-issue/lib/resume.ts
+bun 1.4.4
+(the absolute path of the checkout is written as <checkout>)
+
+$ git diff HEAD
+diff --git a/skills/fix-github-issue/lib/pipeline.ts b/skills/fix-github-issue/lib/pipeline.ts
+index 5900222..4a56b2c 100644
+--- a/skills/fix-github-issue/lib/pipeline.ts
++++ b/skills/fix-github-issue/lib/pipeline.ts
+@@ -2718,9 +2718,6 @@ export async function fixIssue(
+     // guards is still going.
+     return await workIssue(ctx, issue, cwd, maxPoints, ceiling, say);
+   } catch (error) {
+-    // A read can throw under a signal nobody has heard yet. Hear it before the throw is judged, so
+-    // it settles as a stop; swallowed, because a throw out of here would skip keeping the lane.
+-    await yieldToStop('record a throw').catch(() => {});
+     const recorded = recordThrow(ctx, issue, error as Error, say);
+     keepLane = recorded.keepLane;
+     return recorded.outcome;
+@@ -3051,9 +3048,7 @@ export async function redriveIssue(
+     // The pull request goes back to draft first, so the catch-up and the revision's pushes spend
+     // no CI run. Then the base: a redriven pull request has usually sat, and no revision begins on
+     // a stale lane.
+-    if (!isDraft(ctx, pull.number)) {
+-      // The read above is synchronous: a signal that arrived during it is heard before the flip.
+-      await yieldToStop(`return PR #${pull.number} to draft for the redrive`);
++    if (!isDraft(ctx, pull.number))
+       mutate(ctx, `return PR #${pull.number} to draft for the redrive`, [
+         'gh',
+         'pr',
+@@ -3061,7 +3056,6 @@ export async function redriveIssue(
+         String(pull.number),
+         '--undo',
+       ]);
+-    }
+     const head = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
+     if ((await catchUp(ctx, issue, cwd, head, say, 'before the redrive')) === 'conflict') {
+       return deadLetter(
+@@ -3116,8 +3110,6 @@ export async function redriveIssue(
+     // started, so two live redrives reviewed and merged with no claim and no lease.
+     return await reviewAndLand(ctx, issue, cwd, result, maxPoints, say, ceiling, result.provedSha);
+   } catch (error) {
+-    // As in fixIssue: hear a signal that arrived during the read that threw, without throwing.
+-    await yieldToStop('record a throw').catch(() => {});
+     const recorded = recordThrow(ctx, issue, error as Error, say, pull.number);
+     keepLane = recorded.keepLane;
+     return recorded.outcome;
+diff --git a/skills/fix-github-issue/lib/resume.ts b/skills/fix-github-issue/lib/resume.ts
+index bdcb7d1..b91fd92 100644
+--- a/skills/fix-github-issue/lib/resume.ts
++++ b/skills/fix-github-issue/lib/resume.ts
+@@ -32,7 +32,7 @@ import {
+   type WorkerResult,
+ } from './pipeline.ts';
+ import { pool } from './pool.ts';
+-import { isStopping, RunStopping, sh, yieldToStop } from './shell.ts';
++import { isStopping, RunStopping, sh } from './shell.ts';
+ 
+ /** A pull request a dead run left behind, with the worktree and verdict to resume it from. */
+ export type Stranded = { issue: Issue; cwd: string; result: WorkerResult };
+@@ -389,10 +389,6 @@ export async function resumeStranded(
+         if (!ctx.dryRun) lockLane(ctx, entry.cwd);
+         await reviewAndLand(ctx, issue, entry.cwd, entry.result, maxPoints, say, ceiling);
+       } catch (error) {
+-        // A read can throw under a signal nobody has heard yet. Hear it before the throw is
+-        // judged, so it settles as a stop; swallowed, because a throw out of here would skip
+-        // keeping the lane.
+-        await yieldToStop('record a throw').catch(() => {});
+         keepLane = recordThrow(ctx, issue, error as Error, say, entry.result.pr).keepLane;
+       } finally {
+         try {
+
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts
+(lines beginning '(pass)' are left out of this transcript; everything else is as printed)
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+late CI: result=nothing names the checks this landing must pass: the config lists no requiredChecks and main requires no status checks (a repository that runs no checks says so with checks: 'none'), elapsed=0
+2807 |     const K = control.reads;
+2808 |     expect(K).toBeGreaterThan(beforeDraft);
+2809 |     for (let n = 0; n <= K; n++) {
+2810 |       const stop = staleStop(n);
+2811 |       const { outcome } = await frameUnder(stop, 'redriveIssue', scenario);
+2812 |       expect(stop.late).toEqual([]);
+                               ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "draft",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2812:25)
+(fail) the frame around a lane hears a stop signal that arrived during a read > a redrive of a ready pull request flips nothing to draft after a signal during any read before the flip [2.77ms]
+2830 |       expect(K).toBeGreaterThan(0);
+2831 |       for (let n = 0; n <= K; n++) {
+2832 |         const stop = staleStop(n);
+2833 |         const { outcome } = await frameUnder(stop, frame, scenario);
+2834 |         // No dead letter, no counted attempt, and no retired lane.
+2835 |         expect(stop.acts).toEqual([]);
+                                 ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "deadLetter:landing",
++   "retireLane",
++ ]
+
+- Expected  - 1
++ Received  + 4
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2835:27)
+(fail) the frame around a lane hears a stop signal that arrived during a read > fixIssue: a read that throws under the signal settles as stopped, and the lane is kept [2.82ms]
+2830 |       expect(K).toBeGreaterThan(0);
+2831 |       for (let n = 0; n <= K; n++) {
+2832 |         const stop = staleStop(n);
+2833 |         const { outcome } = await frameUnder(stop, frame, scenario);
+2834 |         // No dead letter, no counted attempt, and no retired lane.
+2835 |         expect(stop.acts).toEqual([]);
+                                 ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "deadLetter:landing",
++   "retireLane",
++ ]
+
+- Expected  - 1
++ Received  + 4
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2835:27)
+(fail) the frame around a lane hears a stop signal that arrived during a read > redriveIssue: a read that throws under the signal settles as stopped, and the lane is kept [1.40ms]
+2830 |       expect(K).toBeGreaterThan(0);
+2831 |       for (let n = 0; n <= K; n++) {
+2832 |         const stop = staleStop(n);
+2833 |         const { outcome } = await frameUnder(stop, frame, scenario);
+2834 |         // No dead letter, no counted attempt, and no retired lane.
+2835 |         expect(stop.acts).toEqual([]);
+                                 ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "deadLetter:landing",
++   "retireLane",
++ ]
+
+- Expected  - 1
++ Received  + 4
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2835:27)
+(fail) the frame around a lane hears a stop signal that arrived during a read > resumeStranded: a read that throws under the signal settles as stopped, and the lane is kept [3.03ms]
+
+4 tests failed:
+(fail) the frame around a lane hears a stop signal that arrived during a read > a redrive of a ready pull request flips nothing to draft after a signal during any read before the flip [2.77ms]
+(fail) the frame around a lane hears a stop signal that arrived during a read > fixIssue: a read that throws under the signal settles as stopped, and the lane is kept [2.82ms]
+(fail) the frame around a lane hears a stop signal that arrived during a read > redriveIssue: a read that throws under the signal settles as stopped, and the lane is kept [1.40ms]
+(fail) the frame around a lane hears a stop signal that arrived during a read > resumeStranded: a read that throws under the signal settles as stopped, and the lane is kept [3.03ms]
+
+ 144 pass
+ 4 fail
+ 487 expect() calls
+Ran 148 tests across 1 file. [244.00ms]
+exit code: 1

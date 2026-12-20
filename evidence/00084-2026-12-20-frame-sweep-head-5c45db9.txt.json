@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/fix-github-issue/lib/stale-stop.fixture.ts"
+  ],
+  "capture_commit": "5c45db9f795b73b04ad11207f0304c97b8a995bc",
+  "capture_method": "bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'the frame around a lane', in a clean checkout of the capture commit",
+  "content_hash": "sha256:64cd37cf8f175a7d564f002422e09364b84371d57817ea4366fe71f24751f934"
+}

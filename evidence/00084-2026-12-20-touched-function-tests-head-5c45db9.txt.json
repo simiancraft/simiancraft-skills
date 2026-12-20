@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/fix-github-issue/lib/stale-stop.fixture.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/stop.ts"
+  ],
+  "capture_commit": "5c45db9f795b73b04ad11207f0304c97b8a995bc",
+  "capture_method": "bun test over the nine test files that name fixIssue, redriveIssue, resumeStranded, or recordThrow (the command line is in the transcript), in a clean checkout of the capture commit",
+  "content_hash": "sha256:6cf62daaa2d719b215a7b53e008ad2772de9a95547d461420e89323e241d0452"
+}

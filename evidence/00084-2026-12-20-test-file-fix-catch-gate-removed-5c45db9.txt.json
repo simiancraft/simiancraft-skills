@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/fix-github-issue/lib/stale-stop.fixture.ts"
+  ],
+  "capture_commit": "5c45db9f795b73b04ad11207f0304c97b8a995bc",
+  "capture_method": "delete the one line shown in the transcript's diff; then bun test skills/burn-down-github-issues/lib/pressure.test.ts; lines beginning (pass) left out",
+  "content_hash": "sha256:9b22ecd6c2e787c83b8ca5415c2002b60b2658599d864db9e3e93a522a44b479"
+}

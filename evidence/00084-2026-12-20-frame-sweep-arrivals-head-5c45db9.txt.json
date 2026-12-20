@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/fix-github-issue/lib/stale-stop.fixture.ts"
+  ],
+  "capture_commit": "5c45db9f795b73b04ad11207f0304c97b8a995bc",
+  "capture_method": "add the console.log lines shown in the transcript's diff to skills/burn-down-github-issues/lib/pressure.test.ts; then bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'the frame around a lane'",
+  "content_hash": "sha256:19f9b5848aac64d512562757b55fd4749a2e2c8b5de9941ab378481a09d5f60a"
+}

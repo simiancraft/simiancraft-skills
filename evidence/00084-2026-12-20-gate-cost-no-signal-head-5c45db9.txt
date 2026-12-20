@@ -1,0 +1,16 @@
+# What the gate costs when no signal has arrived, at the head, 5c45db9, clean checkout
+checkout HEAD: 5c45db9f795b73b04ad11207f0304c97b8a995bc
+checkout status: (clean)
+bun 1.4.4
+(the absolute path of the checkout is written as <checkout>)
+
+$ cat time.ts
+const { yieldToStop } = await import(`${process.argv[2]}/skills/fix-github-issue/lib/shell.ts`);
+const N = 200; const t = performance.now();
+for (let i = 0; i < N; i++) await yieldToStop('record a throw').catch(() => {});
+console.log(`${N} sequential yieldToStop calls with no signal: ${((performance.now() - t) / N).toFixed(3)} ms each`);
+
+$ bun time.ts <checkout>   (three times)
+200 sequential yieldToStop calls with no signal: 0.004 ms each
+200 sequential yieldToStop calls with no signal: 0.004 ms each
+200 sequential yieldToStop calls with no signal: 0.004 ms each

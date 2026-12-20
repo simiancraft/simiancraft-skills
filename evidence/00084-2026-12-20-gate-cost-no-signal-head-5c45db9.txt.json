@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/resume.ts"
+  ],
+  "capture_commit": "5c45db9f795b73b04ad11207f0304c97b8a995bc",
+  "capture_method": "the four-line script printed in the transcript, run three times against a clean checkout of the capture commit",
+  "content_hash": "sha256:99670c0bbda7549ec241292261a8d2d2f47ae087b4bf391e5418d0b627b4c2d2"
+}

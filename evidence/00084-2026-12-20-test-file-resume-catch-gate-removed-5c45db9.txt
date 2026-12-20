@@ -1,0 +1,55 @@
+# 5c45db9 with the gate in resumeStranded's catch block deleted
+checkout HEAD: 5c45db9f795b73b04ad11207f0304c97b8a995bc
+checkout status:  M skills/fix-github-issue/lib/resume.ts
+bun 1.4.4
+(the absolute path of the checkout is written as <checkout>)
+
+$ git diff HEAD
+diff --git a/skills/fix-github-issue/lib/resume.ts b/skills/fix-github-issue/lib/resume.ts
+index bdcb7d1..7b107d3 100644
+--- a/skills/fix-github-issue/lib/resume.ts
++++ b/skills/fix-github-issue/lib/resume.ts
+@@ -392,7 +392,6 @@ export async function resumeStranded(
+         // A read can throw under a signal nobody has heard yet. Hear it before the throw is
+         // judged, so it settles as a stop; swallowed, because a throw out of here would skip
+         // keeping the lane.
+-        await yieldToStop('record a throw').catch(() => {});
+         keepLane = recordThrow(ctx, issue, error as Error, say, entry.result.pr).keepLane;
+       } finally {
+         try {
+
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts
+(lines beginning '(pass)' are left out of this transcript; everything else is as printed)
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+late CI: result=nothing names the checks this landing must pass: the config lists no requiredChecks and main requires no status checks (a repository that runs no checks says so with checks: 'none'), elapsed=0
+2830 |       expect(K).toBeGreaterThan(0);
+2831 |       for (let n = 0; n <= K; n++) {
+2832 |         const stop = staleStop(n);
+2833 |         const { outcome } = await frameUnder(stop, frame, scenario);
+2834 |         // No dead letter, no counted attempt, and no retired lane.
+2835 |         expect(stop.acts).toEqual([]);
+                                 ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "deadLetter:landing",
++   "retireLane",
++ ]
+
+- Expected  - 1
++ Received  + 4
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2835:27)
+(fail) the frame around a lane hears a stop signal that arrived during a read > resumeStranded: a read that throws under the signal settles as stopped, and the lane is kept [3.09ms]
+
+1 tests failed:
+(fail) the frame around a lane hears a stop signal that arrived during a read > resumeStranded: a read that throws under the signal settles as stopped, and the lane is kept [3.09ms]
+
+ 147 pass
+ 1 fail
+ 539 expect() calls
+Ran 148 tests across 1 file. [262.00ms]
+exit code: 1

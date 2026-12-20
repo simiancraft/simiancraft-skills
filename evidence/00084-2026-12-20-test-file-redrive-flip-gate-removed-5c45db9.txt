@@ -1,0 +1,54 @@
+# 5c45db9 with the gate before redriveIssue's draft flip deleted
+checkout HEAD: 5c45db9f795b73b04ad11207f0304c97b8a995bc
+checkout status:  M skills/fix-github-issue/lib/pipeline.ts
+bun 1.4.4
+(the absolute path of the checkout is written as <checkout>)
+
+$ git diff HEAD
+diff --git a/skills/fix-github-issue/lib/pipeline.ts b/skills/fix-github-issue/lib/pipeline.ts
+index 5900222..7209e58 100644
+--- a/skills/fix-github-issue/lib/pipeline.ts
++++ b/skills/fix-github-issue/lib/pipeline.ts
+@@ -3053,7 +3053,6 @@ export async function redriveIssue(
+     // a stale lane.
+     if (!isDraft(ctx, pull.number)) {
+       // The read above is synchronous: a signal that arrived during it is heard before the flip.
+-      await yieldToStop(`return PR #${pull.number} to draft for the redrive`);
+       mutate(ctx, `return PR #${pull.number} to draft for the redrive`, [
+         'gh',
+         'pr',
+
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts
+(lines beginning '(pass)' are left out of this transcript; everything else is as printed)
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+late CI: result=nothing names the checks this landing must pass: the config lists no requiredChecks and main requires no status checks (a repository that runs no checks says so with checks: 'none'), elapsed=0
+2807 |     const K = control.reads;
+2808 |     expect(K).toBeGreaterThan(beforeDraft);
+2809 |     for (let n = 0; n <= K; n++) {
+2810 |       const stop = staleStop(n);
+2811 |       const { outcome } = await frameUnder(stop, 'redriveIssue', scenario);
+2812 |       expect(stop.late).toEqual([]);
+                               ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "draft",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2812:25)
+(fail) the frame around a lane hears a stop signal that arrived during a read > a redrive of a ready pull request flips nothing to draft after a signal during any read before the flip [2.88ms]
+
+1 tests failed:
+(fail) the frame around a lane hears a stop signal that arrived during a read > a redrive of a ready pull request flips nothing to draft after a signal during any read before the flip [2.88ms]
+
+ 147 pass
+ 1 fail
+ 517 expect() calls
+Ran 148 tests across 1 file. [264.00ms]
+exit code: 1

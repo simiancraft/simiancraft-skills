@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/stop.ts"
+  ],
+  "capture_commit": "5c45db9f795b73b04ad11207f0304c97b8a995bc",
+  "capture_method": "probe source, written for this proof; run as: bun 00084-2026-12-20-real-signal-probe.ts <checkout>",
+  "content_hash": "sha256:5aeb593f4f5d8bd86cea4eed5f8f500f3219e00f6e33c3fccdafb3d93d3ff21a"
+}

@@ -1,0 +1,149 @@
+# What each arrival ends in, at the head, 5c45db9: the six new cases with console.log lines added to the test (the diff below); pipeline.ts and resume.ts are the head's
+checkout HEAD: 5c45db9f795b73b04ad11207f0304c97b8a995bc
+checkout status:  M skills/burn-down-github-issues/lib/pressure.test.ts
+bun 1.4.4
+(the absolute path of the checkout is written as <checkout>)
+
+$ git diff HEAD
+diff --git a/skills/burn-down-github-issues/lib/pressure.test.ts b/skills/burn-down-github-issues/lib/pressure.test.ts
+index 71c0c3d..d332d07 100644
+--- a/skills/burn-down-github-issues/lib/pressure.test.ts
++++ b/skills/burn-down-github-issues/lib/pressure.test.ts
+@@ -2714,6 +2714,7 @@ describe('the frame around a lane hears a stop signal that arrived during a read
+   ) => {
+     let beforeDraft: number | undefined;
+     let throughStep = 0;
++    let draftRead: number | undefined;
+     const read =
+       <T>(value: T) =>
+       () => {
+@@ -2754,7 +2755,11 @@ describe('the frame around a lane hears a stop signal that arrived during a read
+         assertDistinctMakers: noop,
+         worktreeFor: read('/fake'),
+         worktreeAtPullRequest: read('/fake'),
+-        isDraft: read(!scenario.ready),
++        isDraft: () => {
++          stop.read();
++          draftRead = stop.reads;
++          return !scenario.ready;
++        },
+         mutate: (_ctx: unknown, _why: string, argv: string[]) => {
+           if (!argv.includes('--undo')) throw new Error(`unexpected write: ${argv.join(' ')}`);
+           beforeDraft = stop.reads;
+@@ -2792,7 +2797,7 @@ describe('the frame around a lane hears a stop signal that arrived during a read
+         parkForInspection: noop,
+         recordThrow: api.recordThrow,
+       }).resumeStranded(ctx, [{ issue, cwd: '/fake', result: { pr: 7 } }], 1, 2);
+-    return { outcome, beforeDraft, throughStep };
++    return { outcome, beforeDraft, throughStep, draftRead };
+   };
+ 
+   it('a redrive of a ready pull request flips nothing to draft after a signal during any read before the flip', async () => {
+@@ -2806,9 +2811,11 @@ describe('the frame around a lane hears a stop signal that arrived during a read
+     expect(beforeDraft).toBeGreaterThan(0);
+     const K = control.reads;
+     expect(K).toBeGreaterThan(beforeDraft);
++    console.log(`SWEEP redriveIssue, ready pull request, step meets a gate\n  control: acts=${JSON.stringify(control.acts)} outcome=${JSON.stringify(reached.outcome)} reads=${K} isDraft is read ${reached.draftRead}; reads before the draft flip=${beforeDraft}`);
+     for (let n = 0; n <= K; n++) {
+       const stop = staleStop(n);
+       const { outcome } = await frameUnder(stop, 'redriveIssue', scenario);
++      console.log(`  n=${n}: acts=${JSON.stringify(stop.acts)} late=${JSON.stringify(stop.late)} outcome=${JSON.stringify(outcome)}`);
+       expect(stop.late).toEqual([]);
+       // A signal during the `isDraft` read or an earlier one leaves the pull request ready; a later
+       // one finds it already draft, and the lane is stopped and kept either way.
+@@ -2828,9 +2835,11 @@ describe('the frame around a lane hears a stop signal that arrived during a read
+       // K is every read through the one that throws; a later one is `recordThrow`'s own.
+       const K = reached.throughStep;
+       expect(K).toBeGreaterThan(0);
++      console.log(`SWEEP ${frame}, step ${scenario.step}\n  control: acts=${JSON.stringify(control.acts)} outcome=${JSON.stringify(reached.outcome)} reads through the step's own=${K} reads in all=${control.reads}`);
+       for (let n = 0; n <= K; n++) {
+         const stop = staleStop(n);
+         const { outcome } = await frameUnder(stop, frame, scenario);
++        console.log(`  n=${n}: acts=${JSON.stringify(stop.acts)} late=${JSON.stringify(stop.late)} outcome=${JSON.stringify(outcome)}`);
+         // No dead letter, no counted attempt, and no retired lane.
+         expect(stop.acts).toEqual([]);
+         if (frame !== 'resumeStranded') expect(outcome).toMatchObject({ outcome: 'stopped' });
+@@ -2846,9 +2855,11 @@ describe('the frame around a lane hears a stop signal that arrived during a read
+       expect(control.acts).toEqual(['retireLane']);
+       const K = reached.throughStep;
+       expect(K).toBeGreaterThan(0);
++      console.log(`SWEEP ${frame}, step ${scenario.step}\n  control: acts=${JSON.stringify(control.acts)} outcome=${JSON.stringify(reached.outcome)} reads through the step's own=${K} reads in all=${control.reads}`);
+       for (let n = 0; n <= K; n++) {
+         const stop = staleStop(n);
+         const { outcome } = await frameUnder(stop, frame, scenario);
++        console.log(`  n=${n}: acts=${JSON.stringify(stop.acts)} late=${JSON.stringify(stop.late)} outcome=${JSON.stringify(outcome)}`);
+         expect(stop.acts).toEqual([]);
+         expect(outcome).toMatchObject({ outcome: 'stopped' });
+       }
+
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'the frame around a lane'
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+SWEEP redriveIssue, ready pull request, step meets a gate
+  control: acts=["draft","retireLane"] outcome={"outcome":"merged"} reads=8 isDraft is read 4; reads before the draft flip=4
+  n=0: acts=[] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: return PR #7 to draft for the redrive"}
+  n=1: acts=[] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: return PR #7 to draft for the redrive"}
+  n=2: acts=[] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: return PR #7 to draft for the redrive"}
+  n=3: acts=[] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: return PR #7 to draft for the redrive"}
+  n=4: acts=[] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: return PR #7 to draft for the redrive"}
+  n=5: acts=["draft"] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+  n=6: acts=["draft"] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+  n=7: acts=["draft"] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+  n=8: acts=["draft"] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+(pass) the frame around a lane hears a stop signal that arrived during a read > a redrive of a ready pull request flips nothing to draft after a signal during any read before the flip [13.91ms]
+SWEEP fixIssue, step throws
+  control: acts=["deadLetter:landing","retireLane"] outcome={"outcome":"dlq"} reads through the step's own=4 reads in all=5
+  n=0: acts=[] late=[] outcome={"outcome":"stopped","reason":"the checks could not be read"}
+  n=1: acts=[] late=[] outcome={"outcome":"stopped","reason":"the checks could not be read"}
+  n=2: acts=[] late=[] outcome={"outcome":"stopped","reason":"the checks could not be read"}
+  n=3: acts=[] late=[] outcome={"outcome":"stopped","reason":"the checks could not be read"}
+  n=4: acts=[] late=[] outcome={"outcome":"stopped","reason":"the checks could not be read"}
+(pass) the frame around a lane hears a stop signal that arrived during a read > fixIssue: a read that throws under the signal settles as stopped, and the lane is kept [5.31ms]
+SWEEP redriveIssue, step throws
+  control: acts=["deadLetter:landing","retireLane"] outcome={"outcome":"dlq"} reads through the step's own=8 reads in all=8
+  n=0: acts=[] late=[] outcome={"outcome":"stopped","reason":"the checks could not be read"}
+  n=1: acts=[] late=[] outcome={"outcome":"stopped","reason":"the checks could not be read"}
+  n=2: acts=[] late=[] outcome={"outcome":"stopped","reason":"the checks could not be read"}
+  n=3: acts=[] late=[] outcome={"outcome":"stopped","reason":"the checks could not be read"}
+  n=4: acts=[] late=[] outcome={"outcome":"stopped","reason":"the checks could not be read"}
+  n=5: acts=[] late=[] outcome={"outcome":"stopped","reason":"the checks could not be read"}
+  n=6: acts=[] late=[] outcome={"outcome":"stopped","reason":"the checks could not be read"}
+  n=7: acts=[] late=[] outcome={"outcome":"stopped","reason":"the checks could not be read"}
+  n=8: acts=[] late=[] outcome={"outcome":"stopped","reason":"the checks could not be read"}
+(pass) the frame around a lane hears a stop signal that arrived during a read > redriveIssue: a read that throws under the signal settles as stopped, and the lane is kept [9.19ms]
+SWEEP resumeStranded, step throws
+  control: acts=["deadLetter:landing","retireLane"] outcome=undefined reads through the step's own=4 reads in all=4
+  n=0: acts=[] late=[] outcome=undefined
+  n=1: acts=[] late=[] outcome=undefined
+  n=2: acts=[] late=[] outcome=undefined
+  n=3: acts=[] late=[] outcome=undefined
+  n=4: acts=[] late=[] outcome=undefined
+(pass) the frame around a lane hears a stop signal that arrived during a read > resumeStranded: a read that throws under the signal settles as stopped, and the lane is kept [6.12ms]
+SWEEP fixIssue, step gates
+  control: acts=["retireLane"] outcome={"outcome":"merged"} reads through the step's own=4 reads in all=4
+  n=0: acts=[] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+  n=1: acts=[] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+  n=2: acts=[] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+  n=3: acts=[] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+  n=4: acts=[] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+(pass) the frame around a lane hears a stop signal that arrived during a read > fixIssue: a gate that refuses settles as stopped, and the lane is kept [5.01ms]
+SWEEP redriveIssue, step gates
+  control: acts=["retireLane"] outcome={"outcome":"merged"} reads through the step's own=8 reads in all=8
+  n=0: acts=[] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+  n=1: acts=[] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+  n=2: acts=[] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+  n=3: acts=[] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+  n=4: acts=[] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+  n=5: acts=[] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+  n=6: acts=[] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+  n=7: acts=[] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+  n=8: acts=[] late=[] outcome={"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+(pass) the frame around a lane hears a stop signal that arrived during a read > redriveIssue: a gate that refuses settles as stopped, and the lane is kept [7.76ms]
+
+ 6 pass
+ 142 filtered out
+ 0 fail
+ 106 expect() calls
+Ran 6 tests across 1 file. [68.00ms]
+exit code: 0

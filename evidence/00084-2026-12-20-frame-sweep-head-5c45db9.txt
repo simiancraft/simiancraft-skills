@@ -1,0 +1,23 @@
+# The six new cases at the head, 5c45db9, clean checkout
+checkout HEAD: 5c45db9f795b73b04ad11207f0304c97b8a995bc
+checkout status: (clean)
+bun 1.4.4
+(the absolute path of the checkout is written as <checkout>)
+
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts -t 'the frame around a lane'
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+(pass) the frame around a lane hears a stop signal that arrived during a read > a redrive of a ready pull request flips nothing to draft after a signal during any read before the flip [13.46ms]
+(pass) the frame around a lane hears a stop signal that arrived during a read > fixIssue: a read that throws under the signal settles as stopped, and the lane is kept [5.44ms]
+(pass) the frame around a lane hears a stop signal that arrived during a read > redriveIssue: a read that throws under the signal settles as stopped, and the lane is kept [8.42ms]
+(pass) the frame around a lane hears a stop signal that arrived during a read > resumeStranded: a read that throws under the signal settles as stopped, and the lane is kept [6.49ms]
+(pass) the frame around a lane hears a stop signal that arrived during a read > fixIssue: a gate that refuses settles as stopped, and the lane is kept [5.74ms]
+(pass) the frame around a lane hears a stop signal that arrived during a read > redriveIssue: a gate that refuses settles as stopped, and the lane is kept [9.09ms]
+
+ 6 pass
+ 142 filtered out
+ 0 fail
+ 106 expect() calls
+Ran 6 tests across 1 file. [66.00ms]
+exit code: 0

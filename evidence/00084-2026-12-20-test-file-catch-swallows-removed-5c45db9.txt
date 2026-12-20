@@ -1,0 +1,144 @@
+# 5c45db9 with the three catch-block gates left to throw (.catch(() => {}) deleted from each)
+checkout HEAD: 5c45db9f795b73b04ad11207f0304c97b8a995bc
+checkout status:  M skills/fix-github-issue/lib/pipeline.ts
+ M skills/fix-github-issue/lib/resume.ts
+bun 1.4.4
+(the absolute path of the checkout is written as <checkout>)
+
+$ git diff HEAD
+diff --git a/skills/fix-github-issue/lib/pipeline.ts b/skills/fix-github-issue/lib/pipeline.ts
+index 5900222..9ead8da 100644
+--- a/skills/fix-github-issue/lib/pipeline.ts
++++ b/skills/fix-github-issue/lib/pipeline.ts
+@@ -2720,7 +2720,7 @@ export async function fixIssue(
+   } catch (error) {
+     // A read can throw under a signal nobody has heard yet. Hear it before the throw is judged, so
+     // it settles as a stop; swallowed, because a throw out of here would skip keeping the lane.
+-    await yieldToStop('record a throw').catch(() => {});
++    await yieldToStop('record a throw');
+     const recorded = recordThrow(ctx, issue, error as Error, say);
+     keepLane = recorded.keepLane;
+     return recorded.outcome;
+@@ -3117,7 +3117,7 @@ export async function redriveIssue(
+     return await reviewAndLand(ctx, issue, cwd, result, maxPoints, say, ceiling, result.provedSha);
+   } catch (error) {
+     // As in fixIssue: hear a signal that arrived during the read that threw, without throwing.
+-    await yieldToStop('record a throw').catch(() => {});
++    await yieldToStop('record a throw');
+     const recorded = recordThrow(ctx, issue, error as Error, say, pull.number);
+     keepLane = recorded.keepLane;
+     return recorded.outcome;
+diff --git a/skills/fix-github-issue/lib/resume.ts b/skills/fix-github-issue/lib/resume.ts
+index bdcb7d1..e8d85ad 100644
+--- a/skills/fix-github-issue/lib/resume.ts
++++ b/skills/fix-github-issue/lib/resume.ts
+@@ -392,7 +392,7 @@ export async function resumeStranded(
+         // A read can throw under a signal nobody has heard yet. Hear it before the throw is
+         // judged, so it settles as a stop; swallowed, because a throw out of here would skip
+         // keeping the lane.
+-        await yieldToStop('record a throw').catch(() => {});
++        await yieldToStop('record a throw');
+         keepLane = recordThrow(ctx, issue, error as Error, say, entry.result.pr).keepLane;
+       } finally {
+         try {
+
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts
+(lines beginning '(pass)' are left out of this transcript; everything else is as printed)
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+late CI: result=nothing names the checks this landing must pass: the config lists no requiredChecks and main requires no status checks (a repository that runs no checks says so with checks: 'none'), elapsed=0
+17 |     },
+18 |     isStopping: () => stopping,
+19 |     async yieldToStop(before: string): Promise<void> {
+20 |       if (!arrived) return;
+21 |       stopping = true;
+22 |       throw new RunStopping(`the run is stopping; not begun: ${before}`);
+                 ^
+error: the run is stopping; not begun: record a throw
+      at yieldToStop (<checkout>/skills/fix-github-issue/lib/stale-stop.fixture.ts:22:13)
+      at redriveIssue (file://<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:194:22)
+      at async <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2784:27)
+      at async <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2811:33)
+(fail) the frame around a lane hears a stop signal that arrived during a read > a redrive of a ready pull request flips nothing to draft after a signal during any read before the flip [2.59ms]
+17 |     },
+18 |     isStopping: () => stopping,
+19 |     async yieldToStop(before: string): Promise<void> {
+20 |       if (!arrived) return;
+21 |       stopping = true;
+22 |       throw new RunStopping(`the run is stopping; not begun: ${before}`);
+                 ^
+error: the run is stopping; not begun: record a throw
+      at yieldToStop (<checkout>/skills/fix-github-issue/lib/stale-stop.fixture.ts:22:13)
+      at fixIssue (file://<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:98:22)
+      at async <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2782:51)
+      at async <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2833:35)
+(fail) the frame around a lane hears a stop signal that arrived during a read > fixIssue: a read that throws under the signal settles as stopped, and the lane is kept [2.84ms]
+17 |     },
+18 |     isStopping: () => stopping,
+19 |     async yieldToStop(before: string): Promise<void> {
+20 |       if (!arrived) return;
+21 |       stopping = true;
+22 |       throw new RunStopping(`the run is stopping; not begun: ${before}`);
+                 ^
+error: the run is stopping; not begun: record a throw
+      at yieldToStop (<checkout>/skills/fix-github-issue/lib/stale-stop.fixture.ts:22:13)
+      at redriveIssue (file://<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:194:22)
+      at async <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2784:27)
+      at async <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2833:35)
+(fail) the frame around a lane hears a stop signal that arrived during a read > redriveIssue: a read that throws under the signal settles as stopped, and the lane is kept [1.37ms]
+17 |     },
+18 |     isStopping: () => stopping,
+19 |     async yieldToStop(before: string): Promise<void> {
+20 |       if (!arrived) return;
+21 |       stopping = true;
+22 |       throw new RunStopping(`the run is stopping; not begun: ${before}`);
+                 ^
+error: the run is stopping; not begun: record a throw
+      at yieldToStop (<checkout>/skills/fix-github-issue/lib/stale-stop.fixture.ts:22:13)
+      at <anonymous> (file://<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:41:24)
+      at async <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2789:43)
+      at async resumeStranded (file://<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:8:13)
+      at async <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2794:10)
+      at async <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2833:35)
+(fail) the frame around a lane hears a stop signal that arrived during a read > resumeStranded: a read that throws under the signal settles as stopped, and the lane is kept [3.01ms]
+17 |     },
+18 |     isStopping: () => stopping,
+19 |     async yieldToStop(before: string): Promise<void> {
+20 |       if (!arrived) return;
+21 |       stopping = true;
+22 |       throw new RunStopping(`the run is stopping; not begun: ${before}`);
+                 ^
+error: the run is stopping; not begun: record a throw
+      at yieldToStop (<checkout>/skills/fix-github-issue/lib/stale-stop.fixture.ts:22:13)
+      at fixIssue (file://<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:98:22)
+      at async <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2782:51)
+      at async <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2851:35)
+(fail) the frame around a lane hears a stop signal that arrived during a read > fixIssue: a gate that refuses settles as stopped, and the lane is kept [2.14ms]
+17 |     },
+18 |     isStopping: () => stopping,
+19 |     async yieldToStop(before: string): Promise<void> {
+20 |       if (!arrived) return;
+21 |       stopping = true;
+22 |       throw new RunStopping(`the run is stopping; not begun: ${before}`);
+                 ^
+error: the run is stopping; not begun: record a throw
+      at yieldToStop (<checkout>/skills/fix-github-issue/lib/stale-stop.fixture.ts:22:13)
+      at redriveIssue (file://<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:194:22)
+      at async <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2784:27)
+      at async <anonymous> (<checkout>/skills/burn-down-github-issues/lib/pressure.test.ts:2851:35)
+(fail) the frame around a lane hears a stop signal that arrived during a read > redriveIssue: a gate that refuses settles as stopped, and the lane is kept [1.30ms]
+
+6 tests failed:
+(fail) the frame around a lane hears a stop signal that arrived during a read > a redrive of a ready pull request flips nothing to draft after a signal during any read before the flip [2.59ms]
+(fail) the frame around a lane hears a stop signal that arrived during a read > fixIssue: a read that throws under the signal settles as stopped, and the lane is kept [2.84ms]
+(fail) the frame around a lane hears a stop signal that arrived during a read > redriveIssue: a read that throws under the signal settles as stopped, and the lane is kept [1.37ms]
+(fail) the frame around a lane hears a stop signal that arrived during a read > resumeStranded: a read that throws under the signal settles as stopped, and the lane is kept [3.01ms]
+(fail) the frame around a lane hears a stop signal that arrived during a read > fixIssue: a gate that refuses settles as stopped, and the lane is kept [2.14ms]
+(fail) the frame around a lane hears a stop signal that arrived during a read > redriveIssue: a gate that refuses settles as stopped, and the lane is kept [1.30ms]
+
+ 142 pass
+ 6 fail
+ 455 expect() calls
+Ran 148 tests across 1 file. [236.00ms]
+exit code: 1

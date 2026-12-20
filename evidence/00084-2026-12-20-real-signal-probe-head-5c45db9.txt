@@ -1,0 +1,120 @@
+# A real SIGINT during a synchronous read, at the head, 5c45db9, clean checkout
+(the probe source is evidence/00084-2026-12-20-real-signal-probe.ts, sha256 5aeb593f4f5d8bd86cea4eed5f8f500f3219e00f6e33c3fccdafb3d93d3ff21a; the absolute path of the checkout is written as <checkout>)
+
+$ bun 00084-2026-12-20-real-signal-probe.ts <checkout>
+checkout HEAD: 5c45db9f795b73b04ad11207f0304c97b8a995bc
+checkout status: (clean)
+bun 1.4.4
+
+=== redriveIssue, a ready pull request: control, no signal
+  READING isDraft
+  READ RETURNED isStopping=false
+  ACT draft flip
+  LOG #1  verdict: fixed; proved
+  ACT retire the lane
+  OUTCOME returned {"outcome":"merged"}
+  exit code 0
+
+=== redriveIssue, a ready pull request: SIGINT during the read
+  READING isDraft
+  READ RETURNED isStopping=false
+  HANDLER received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+  LOG #1  stopped with the run; nothing is written on the issue, the lane is kept, and anything already pushed survives
+  OUTCOME returned {"outcome":"stopped","reason":"the run is stopping; not begun: return PR #7 to draft for the redrive"}
+  exit code 130
+  => acts after the signalled read: none
+
+=== fixIssue, a read that throws: control, no signal
+  READING the step's read
+  READ RETURNED isStopping=false
+  LOG #1  The pipeline threw in F3: the checks could not be read
+  ACT dead letter: landing
+  ACT retire the lane
+  OUTCOME returned {"outcome":"dlq"}
+  exit code 0
+
+=== fixIssue, a read that throws: SIGINT during the read
+  READING the step's read
+  READ RETURNED isStopping=false
+  HANDLER received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+  LOG #1  stopped with the run; nothing is written on the issue, the lane is kept, and anything already pushed survives
+  OUTCOME returned {"outcome":"stopped","reason":"the checks could not be read"}
+  exit code 130
+  => acts after the signalled read: none
+
+=== redriveIssue, a read that throws: control, no signal
+  LOG #1  verdict: fixed; proved
+  READING the step's read
+  READ RETURNED isStopping=false
+  LOG #1  The pipeline threw in F3: the checks could not be read
+  ACT dead letter: landing
+  ACT retire the lane
+  OUTCOME returned {"outcome":"dlq"}
+  exit code 0
+
+=== redriveIssue, a read that throws: SIGINT during the read
+  LOG #1  verdict: fixed; proved
+  READING the step's read
+  READ RETURNED isStopping=false
+  HANDLER received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+  LOG #1  stopped with the run; nothing is written on the issue, the lane is kept, and anything already pushed survives
+  OUTCOME returned {"outcome":"stopped","reason":"the checks could not be read"}
+  exit code 130
+  => acts after the signalled read: none
+
+=== resumeStranded, a read that throws: control, no signal
+  LOG #1 (PR #7)
+  READING the step's read
+  READ RETURNED isStopping=false
+  LOG #1  The pipeline threw in F3: the checks could not be read
+  ACT dead letter: landing
+  ACT retire the lane
+  OUTCOME returned undefined
+  exit code 0
+
+=== resumeStranded, a read that throws: SIGINT during the read
+  LOG #1 (PR #7)
+  READING the step's read
+  READ RETURNED isStopping=false
+  HANDLER received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+  LOG #1  stopped with the run; nothing is written on the issue, the lane is kept, and anything already pushed survives
+  OUTCOME returned undefined
+  exit code 130
+  => acts after the signalled read: none
+
+=== fixIssue, a gate that refuses: control, no signal
+  READING the step's read
+  READ RETURNED isStopping=false
+  ACT retire the lane
+  OUTCOME returned {"outcome":"merged"}
+  exit code 0
+
+=== fixIssue, a gate that refuses: SIGINT during the read
+  READING the step's read
+  READ RETURNED isStopping=false
+  HANDLER received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+  LOG #1  stopped with the run; nothing is written on the issue, the lane is kept, and anything already pushed survives
+  OUTCOME returned {"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+  exit code 130
+  => acts after the signalled read: none
+
+=== redriveIssue, a gate that refuses: control, no signal
+  LOG #1  verdict: fixed; proved
+  READING the step's read
+  READ RETURNED isStopping=false
+  ACT retire the lane
+  OUTCOME returned {"outcome":"merged"}
+  exit code 0
+
+=== redriveIssue, a gate that refuses: SIGINT during the read
+  LOG #1  verdict: fixed; proved
+  READING the step's read
+  READ RETURNED isStopping=false
+  HANDLER received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+  LOG #1  stopped with the run; nothing is written on the issue, the lane is kept, and anything already pushed survives
+  OUTCOME returned {"outcome":"stopped","reason":"the run is stopping; not begun: settle a landing"}
+  exit code 130
+  => acts after the signalled read: none
+
+scenarios in which an act followed a signalled read, or no signal could be sent: 0
+exit code: 0
