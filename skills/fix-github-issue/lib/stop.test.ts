@@ -415,6 +415,32 @@ describe('the stop handler, in a process of its own', () => {
     );
     expect(run.lines.some((l) => l.startsWith('RELEASED'))).toBe(false);
   }, 20_000);
+
+  it('releases the git lock on a lane that will not unwind before a second signal exits', async () => {
+    const root = mkdtempSync(join(scratch, 'held-'));
+    const dir = join(root, 'wt', 'issue-1');
+    const git = (...args: string[]) =>
+      Bun.spawnSync(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], {
+        cwd: root,
+      }).stdout.toString();
+    git('init', '-q', '-b', 'main');
+    git('commit', '-q', '--allow-empty', '-m', 'one');
+    git('worktree', 'add', '-q', '--detach', dir);
+    // Synchronous up to the wait, so neither signal is heard before the lock is held.
+    const run = await drive(
+      `
+      const { lockLane } = require(${JSON.stringify(join(HERE, 'lane.ts'))});
+      lockLane({ ...ctx, repoRoot: ${JSON.stringify(root)} }, ${JSON.stringify(dir)});
+      console.log(Bun.spawnSync(['git', 'worktree', 'list', '--porcelain'], { cwd: ${JSON.stringify(root)} }).stdout.toString().split('\\n').find((l) => l.startsWith('locked')));
+      await Bun.sleep(600_000);
+    `,
+      2,
+    );
+    expect(run.code).toBe(130);
+    expect(run.lines).toContain('locked loop host-1-1');
+    expect(git('worktree', 'list', '--porcelain')).toContain(`worktree ${dir}`);
+    expect(git('worktree', 'list', '--porcelain')).not.toContain('\nlocked');
+  }, 20_000);
 });
 
 describe('refillingPool under a signal, in a process of its own', () => {

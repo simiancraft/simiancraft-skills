@@ -57,11 +57,13 @@ import {
   keepDetachedTip,
   keepsOut,
   keepUnfetchedTip,
+  lockLane,
   probeGit,
   releaseBranch,
   removePrimaryLane,
   removeWorktree,
   resetLane,
+  unlockLane,
   updateFromBase,
   worktreeAtPullRequest,
   worktreeFor,
@@ -2834,6 +2836,8 @@ export async function fixIssue(
     const cwd = ctx.dryRun
       ? resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue.number}`)
       : worktreeFor(ctx, issue.number);
+    // Git's lock, under this run's name, from here until the lane is retired or let go below.
+    if (!ctx.dryRun) lockLane(ctx, cwd);
     inFlight.set(issue.number, { dir: cwd, busy: false });
     // Awaited, not returned: a returned promise would run the cleanup below while the work it
     // guards is still going.
@@ -2843,24 +2847,31 @@ export async function fixIssue(
     keepLane = recorded.keepLane;
     return recorded.outcome;
   } finally {
-    stopRenewing();
+    const lane = inFlight.get(issue.number)?.dir;
     try {
-      handle.release();
-    } catch (error) {
-      say(`could not release the claim: ${(error as Error).message}`);
-    }
-    inFlight.delete(issue.number);
+      stopRenewing();
+      try {
+        handle.release();
+      } catch (error) {
+        say(`could not release the claim: ${(error as Error).message}`);
+      }
+      inFlight.delete(issue.number);
 
-    // Whatever the outcome, this lane is finished with the directory, so it goes here rather than
-    // at each of the eight exits that used to leak one. Nothing in-process reads it again, and
-    // the resume path resumes only a `fixed` verdict whose pull request is open at the same head on
-    // an unlabelled issue; every outcome that reaches this line (failed, parked, DLQed, budget
-    // exhausted, terminal verdict, merged) is one it already refuses. Removing the worktree also
-    // sweeps the `issue-N-<scratch>` siblings agents make for evidence capture, which nothing else
-    // reclaims. A crash never runs this block, which is exactly when resume should get its chance,
-    // so reconcile still owns that case on the next start. A throw that could not be recorded on
-    // the issue keeps its lane too: the worktree is then the only record of what happened.
-    if (!ctx.dryRun && !keepLane) retireLane(ctx, issue.number, say);
+      // Whatever the outcome, this lane is finished with the directory, so it goes here rather than
+      // at each of the eight exits that used to leak one. Nothing in-process reads it again, and
+      // the resume path resumes only a `fixed` verdict whose pull request is open at the same head on
+      // an unlabelled issue; every outcome that reaches this line (failed, parked, DLQed, budget
+      // exhausted, terminal verdict, merged) is one it already refuses. Removing the worktree also
+      // sweeps the `issue-N-<scratch>` siblings agents make for evidence capture, which nothing else
+      // reclaims. A crash never runs this block, which is exactly when resume should get its chance,
+      // so reconcile still owns that case on the next start. A throw that could not be recorded on
+      // the issue keeps its lane too: the worktree is then the only record of what happened.
+      if (!ctx.dryRun && !keepLane) retireLane(ctx, issue.number, say);
+    } finally {
+      // A lane that is kept is a person's from here: the run's lock on it goes on every exit, a
+      // retirement that threw included, since that lane survives too.
+      if (lane && !ctx.dryRun) unlockLane(ctx, lane);
+    }
   }
 }
 
@@ -2937,6 +2948,20 @@ export function preserveLaneWork(
   // A lane git has locked, or one git cannot vouch is this repository's worktree, is neither
   // published from nor removed, whichever path reached here: a refused acquisition, or reconcile.
   if (keepsOut(ctx, cwd)) return false;
+  // The run's lock, from before the lane is read until what it holds is settled: a lock a person
+  // takes while the commits are counted or pushed would otherwise be honored only from the next
+  // read. A lane the run cannot lock (a lock landed since the read above) is kept, and nothing is
+  // published from it. A lock taken here is released here; one a fix, a redrive, or a resume
+  // already holds is left to that span, and to the removal that follows.
+  let taken: boolean;
+  try {
+    taken = lockLane(ctx, cwd);
+  } catch (error) {
+    say(
+      `keeping the lane: it could not be locked for this run (${(error as Error).message.split('\n').slice(-1)[0]})`,
+    );
+    return false;
+  }
   try {
     // Edits nobody committed live only in this directory, and a forced removal deletes them; a lane
     // a review refused for its dirty tree is exactly where they are. It is kept for a person.
@@ -3002,6 +3027,8 @@ export function preserveLaneWork(
       `keeping the lane: it holds commits that are on no remote and could not be pushed (${(error as Error).message.split('\n')[0]})`,
     );
     return false;
+  } finally {
+    if (taken) unlockLane(ctx, cwd);
   }
 }
 
@@ -3135,6 +3162,7 @@ export async function redriveIssue(
     const cwd = ctx.dryRun
       ? resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue.number}`)
       : worktreeAtPullRequest(ctx, issue.number, pull.branch);
+    if (!ctx.dryRun) lockLane(ctx, cwd);
     inFlight.set(issue.number, { dir: cwd, busy: false });
     if (ctx.dryRun) {
       say(
@@ -3211,13 +3239,19 @@ export async function redriveIssue(
     keepLane = recorded.keepLane;
     return recorded.outcome;
   } finally {
-    stopRenewing();
+    const lane = inFlight.get(issue.number)?.dir;
     try {
-      handle.release();
-    } catch (error) {
-      say(`could not release the claim: ${(error as Error).message}`);
+      stopRenewing();
+      try {
+        handle.release();
+      } catch (error) {
+        say(`could not release the claim: ${(error as Error).message}`);
+      }
+      inFlight.delete(issue.number);
+      if (!ctx.dryRun && !keepLane) retireLane(ctx, issue.number, say);
+    } finally {
+      // On every exit, a retirement that threw included: the lane it left standing is let go.
+      if (lane && !ctx.dryRun) unlockLane(ctx, lane);
     }
-    inFlight.delete(issue.number);
-    if (!ctx.dryRun && !keepLane) retireLane(ctx, issue.number, say);
   }
 }
