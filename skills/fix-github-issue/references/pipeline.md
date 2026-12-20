@@ -303,6 +303,17 @@ sits in, the pull request must still be open, and the lane must sit at that pull
 head, or the resume would review a tree that is not what would merge. The safety labels that gate
 selection gate resumption too.
 
+The proof is corroborated the same way. The dead run may have merged the base in on top of the head
+its prover proved, and whatever it judged of that merge died with it. The resume keeps the head the
+proof file records and judges the commits since it again, before any review: when every one is a
+catch-up that reached nothing the proof covers and left the branch's own patch id as it was, the
+reviewer is told the receipts were captured at the proved head, exactly as after a catch-up a live
+run made. When that cannot be shown (no head was recorded, git cannot place it beneath the lane's
+head, the merged base reached the closure, or the branch's own change differs), the proof goes back
+to the prover to be reacquired first, which spends no review round. Only the merged tree is on disk
+at a resume, and it cannot place a path the base removed, so a base that removed any file since the
+proved head is never judged clean.
+
 Two windows remain unrecoverable, because no trusted verdict exists on disk during them: after the
 pull request opens and before the verdict file is written, and during a revision between clearing
 the old verdict and landing the new one. Both are reported rather than resumed.

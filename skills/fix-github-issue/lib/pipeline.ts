@@ -57,6 +57,7 @@ import {
   keepDetachedTip,
   keepsOut,
   keepUnfetchedTip,
+  probeGit,
   releaseBranch,
   removePrimaryLane,
   removeWorktree,
@@ -159,7 +160,11 @@ export type WorkerResult = {
   branch?: string;
   /** What the change touches, which decides whether autoMerge: 'code-only' will merge it. */
   touches?: Array<'code' | 'data' | 'migration' | 'stored-string' | 'ci'>;
-  /** The driver's, never an agent's: the head the prover was given and was verified to have proved. */
+  /**
+   * The driver's, never an agent's: the head the prover was given and was verified to have proved.
+   * A lane resumed after a crash carries the head its proof file records instead, which is believed
+   * only as far as `caughtUpSinceProof` can corroborate it.
+   */
   provedSha?: string;
 };
 
@@ -716,8 +721,9 @@ export type ProvedBeneath = { provedAt: string; head: string };
  * The proved head a review may judge receipts against, or undefined when the current head is the
  * only one it may. Only a catch-up that reached nothing the proof covers, and left the change's own
  * patch id as it was, keeps the proof; and only when the head it started from is the one this run
- * watched a prover finish on. A lane resumed after a crash, or moved past what was proved, has no
- * such head, so its reviewer judges the current head as before.
+ * watched a prover finish on, or the one a resumed lane's proof records with every commit since
+ * judged a clean catch-up. A lane moved past what was proved has no such head, so its reviewer
+ * judges the current head as before.
  */
 export function provedBeneath(
   current: CaughtUp | null,
@@ -1419,6 +1425,61 @@ export async function catchUp(
   const idAfter = netChangeId(cwd, baseSha, after);
   const overlap = [...new Set([...overlapBefore, ...staleAgainstBase(ctx, cwd, since, baseSha)])];
   return { before, after, overlap, netChangeIntact: idBefore !== '' && idBefore === idAfter };
+}
+
+/**
+ * What a resumed lane's recorded proof is worth at the head the lane now holds. A dead run may have
+ * merged the base in on top of the head its prover proved, and the judgement it made of that merge
+ * died with it, so it is made again here from what git holds.
+ *
+ * Null when the lane still sits at the proved head. A `CaughtUp`, always a clean one, when every
+ * commit since is a catch-up that reached nothing the proof covers and left the branch's own patch
+ * id as it was. Otherwise the reason the proof has to be reacquired before any review: no head was
+ * recorded, git cannot place it beneath this one, or the commits since reached the work.
+ *
+ * A live catch-up intersects the incoming change with the closure of the tree before the merge as
+ * well as the merged one. Only the merged tree is on disk here, and it cannot place a path the base
+ * removed, so a removal since the proved head is never judged clean.
+ */
+export function caughtUpSinceProof(
+  ctx: Context,
+  cwd: string,
+  provedSha: string | undefined,
+): CaughtUp | { reprove: string } | null {
+  // The recorded head is an agent's word until git vouches for it, and it is data: only a full
+  // object name ever reaches git's arguments.
+  if (typeof provedSha !== 'string' || !/^[0-9a-f]{40,64}$/.test(provedSha))
+    return { reprove: 'its lane records no head the proof was captured at' };
+  const head = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
+  if (provedSha === head) return null;
+  if (probeGit(cwd, ['merge-base', '--is-ancestor', provedSha, head]) === null)
+    return {
+      reprove: `the head its proof records (${provedSha.slice(0, 12)}) is not beneath the head the lane holds (${head.slice(0, 12)})`,
+    };
+  // The base this lane already holds, however far the base has moved since: what is still to come
+  // is the next catch-up's to judge.
+  const held = probeGit(cwd, ['merge-base', head, fetchBase(ctx, cwd)]);
+  if (!held) return { reprove: `the lane shares no history with ${ctx.project.baseBranch}` };
+  const removed = sh(
+    ctx,
+    ['git', 'diff', '--no-renames', '--diff-filter=D', '--name-only', `${provedSha}...${held}`],
+    cwd,
+  );
+  if (removed)
+    return {
+      reprove: `the base merged in since the proved head removed files (${removed.split('\n').slice(0, 3).join(', ')}), and only the tree the proof was captured on could say whether it covered them`,
+    };
+  const overlap = staleAgainstBase(ctx, cwd, provedSha, held);
+  if (overlap.length > 0)
+    return {
+      reprove: `the base merged in since the proved head reached what the proof covers (${overlap.slice(0, 3).join(', ')})`,
+    };
+  const proved = netChangeId(cwd, held, provedSha);
+  if (proved === '' || proved !== netChangeId(cwd, held, head))
+    return {
+      reprove: `the commits since the proved head (${provedSha.slice(0, 12)}) changed what the branch contributes`,
+    };
+  return { before: provedSha, after: head, overlap, netChangeIntact: true };
 }
 
 export type Reviewed = { review: ReviewResult; reviewedSha: string };
@@ -2327,11 +2388,17 @@ export async function reviewAndLand(
   maxPoints: number,
   say: (message: string) => void,
   ceiling: number = maxPoints,
-  /** The head the caller's prover turn was verified to have proved; a resumed lane has none. */
+  /** The head the caller's prover turn was verified to have proved; for a resumed lane, the head its proof file records. */
   provedHead?: string,
+  /** True for a lane resumed after a crash: nobody watched its proof, so the commits since `provedHead` are judged before any review. */
+  resumed = false,
 ): Promise<FixOutcome> {
   let result = first;
   let provedAt = provedHead;
+  /** A resumed lane answers once, before its first review, for the commits a dead run left on its proof. */
+  let unjudged = resumed;
+  /** The proof a resumed lane could not carry was reacquired, so its card goes back to review. */
+  let reacquired = false;
   let consumed = reviewCount(issue.labels);
   let refreshes = 0;
   // Why the work stopped, carried to the park comment so the reason lives on the issue rather
@@ -2370,10 +2437,22 @@ export async function reviewAndLand(
     // that reached the paths the proof covers means the world moved beneath the proof: the work
     // goes back to its author to reacquire it, which is upstream churn and spends no round.
     const proofHead = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
-    const current =
-      caughtAtLanding ?? (await catchUp(ctx, issue, cwd, proofHead, say, 'before the review'));
+    // A resumed lane's proof was watched by a run that died, and the head may already be a catch-up
+    // that run made on top of it. The commits since the recorded head are judged first: clean ones
+    // keep the proof at the head it was captured at, and anything else reacquires it below, before
+    // a reviewer is asked and at no cost to the review budget.
+    const since = unjudged ? caughtUpSinceProof(ctx, cwd, provedAt) : null;
+    unjudged = false;
+    const lost = since && 'reprove' in since ? since.reprove : null;
+    const kept = since && !('reprove' in since) ? since : null;
+    // Proof that is going back anyway is caught up at the prover's seam, on a draft.
+    const fresh =
+      lost !== null
+        ? null
+        : (caughtAtLanding ??
+          (await catchUp(ctx, issue, cwd, proofHead, say, 'before the review')));
     caughtAtLanding = null;
-    if (current === 'conflict')
+    if (fresh === 'conflict')
       return deadLetter(
         ctx,
         issue,
@@ -2382,8 +2461,14 @@ export async function reviewAndLand(
         say,
         pr,
       );
-    if (current && (current.overlap.length > 0 || !current.netChangeIntact)) {
-      refreshes += 1;
+    // The dead run's clean catch-ups and this one are one movement since the proved head.
+    const current: CaughtUp | null =
+      kept && fresh ? { ...fresh, before: kept.before } : (fresh ?? kept);
+    const stale =
+      current && (current.overlap.length > 0 || !current.netChangeIntact) ? current : null;
+    if (lost !== null || stale) {
+      // Only the base moving into the work counts against the refresh cap.
+      if (stale) refreshes += 1;
       if (refreshes > MAX_BASE_REFRESHES) {
         return deadLetter(
           ctx,
@@ -2395,7 +2480,9 @@ export async function reviewAndLand(
         );
       }
       say(
-        `base moved into what the proof covers (${current.overlap.join(', ') || "the branch's own change"}); the proof is stale and goes back to be reacquired`,
+        stale
+          ? `base moved into what the proof covers (${stale.overlap.join(', ') || "the branch's own change"}); the proof is stale and goes back to be reacquired`
+          : `resumed with proof that cannot be carried to this head (${lost}); it goes back to be reacquired before any review`,
       );
       mutate(ctx, `return PR #${pr} to draft for the reproof`, [
         'gh',
@@ -2409,22 +2496,40 @@ export async function reviewAndLand(
         issue,
         cwd,
         maxPoints,
-        {
-          pr,
-          decision: 'gather-more',
-          adequacy:
-            'The base branch moved into the paths this proof covers after it was captured, so the receipts describe a tree that no longer exists.',
-          confidence: 'freshness',
-          blocking: [
-            `The branch has been caught up with ${ctx.project.baseBranch}. These incoming files are inside the import closure of your change, or invalidate everything: ${current.overlap.join(', ') || 'the merge altered your own change'}. Re-run the checks on the current head, confirm the fix still holds, reacquire every receipt whose covered paths they reach, and update the proof. Change code only if the base's movement requires it.`,
-          ],
-        },
-        true,
+        stale
+          ? {
+              pr,
+              decision: 'gather-more',
+              adequacy:
+                'The base branch moved into the paths this proof covers after it was captured, so the receipts describe a tree that no longer exists.',
+              confidence: 'freshness',
+              blocking: [
+                `The branch has been caught up with ${ctx.project.baseBranch}. These incoming files are inside the import closure of your change, or invalidate everything: ${stale.overlap.join(', ') || 'the merge altered your own change'}. Re-run the checks on the current head, confirm the fix still holds, reacquire every receipt whose covered paths they reach, and update the proof. Change code only if the base's movement requires it.`,
+              ],
+            }
+          : {
+              pr,
+              decision: 'gather-more',
+              adequacy: `This pull request lost its driver before its review finished, and its proof cannot be shown to describe the head it now holds: ${lost}. Nobody has objected to the change; its proof has to be current before a review can start.`,
+              confidence: 'resume',
+              blocking: [
+                `The branch has been caught up with ${ctx.project.baseBranch}. Re-run the checks on the current head, confirm the fix still holds, reacquire any receipt that no longer describes this head, and update the proof. Change code only if something fails.`,
+              ],
+            },
+        // A lost driver is the prover's turn by its brief; only the base's movement is a reproof by name.
+        stale !== null,
       );
       say(`verdict: ${result.verdict}; ${result.reason}`);
       if (result.verdict === 'failed')
-        return countFailure(ctx, issue, `while reacquiring stale proof: ${result.reason}`, say, pr);
+        return countFailure(
+          ctx,
+          issue,
+          `while reacquiring ${stale ? 'stale proof' : "a resumed lane's proof"}: ${result.reason}`,
+          say,
+          pr,
+        );
       provedAt = result.provedSha;
+      if (lost !== null) reacquired = true;
       const resettled = await settleTerminalVerdict(ctx, issue, result, ceiling, say, pr);
       if (resettled)
         return resettled.outcome === 'failed'
@@ -2434,7 +2539,7 @@ export async function reviewAndLand(
     }
 
     // Reviewing happens here, outside the queue, so lanes review at the same time.
-    if (consumed > 0 || refreshes > 0 || current)
+    if (consumed > 0 || refreshes > 0 || reacquired || current)
       move(ctx, issue, 'E1', `PR #${pr} back for review`);
     const reviewed = await review(
       ctx,

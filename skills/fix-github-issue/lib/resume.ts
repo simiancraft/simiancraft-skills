@@ -282,6 +282,7 @@ function strandedVerdict(dir: string): WorkerResult | null {
     reason: string;
     pr?: number;
     branch?: string;
+    sha?: string;
     touches?: WorkerResult['touches'];
   }>(join(dir, PROOF_FILE));
   if (proof) {
@@ -293,6 +294,9 @@ function strandedVerdict(dir: string): WorkerResult | null {
           pr: proof.pr,
           branch: proof.branch,
           touches: proof.touches,
+          // The head the prover says it proved. Nobody alive watched that turn, so the resume
+          // believes it only as far as git corroborates it (see caughtUpSinceProof).
+          provedSha: typeof proof.sha === 'string' ? proof.sha : undefined,
         }
       : null;
   }
@@ -383,7 +387,19 @@ export async function resumeStranded(
       // happened in, and the lane is removed whatever the outcome, unless nothing could be recorded.
       let keepLane = false;
       try {
-        await reviewAndLand(ctx, issue, entry.cwd, entry.result, maxPoints, say, ceiling);
+        // Resumed, not watched: the commits since the recorded proved head are judged before any
+        // review, and proof that cannot be carried to this head is reacquired first.
+        await reviewAndLand(
+          ctx,
+          issue,
+          entry.cwd,
+          entry.result,
+          maxPoints,
+          say,
+          ceiling,
+          entry.result.provedSha,
+          true,
+        );
       } catch (error) {
         keepLane = recordThrow(ctx, issue, error as Error, say, entry.result.pr).keepLane;
       } finally {

@@ -274,6 +274,35 @@ describe('findStranded', () => {
     expect(io.view(27)?.labels.map((l) => l.name) ?? []).not.toContain('loop/dlq: work');
   });
 
+  it("keeps the head a stranded lane's proof was captured at, and nothing that is not a recorded head", () => {
+    const open = (args: string[]) =>
+      args[0] === 'gh' && args[1] === 'pr'
+        ? {
+            exitCode: 0,
+            stdout: Buffer.from(JSON.stringify({ state: 'OPEN', headRefOid: head })),
+            stderr: Buffer.from(''),
+          }
+        : null;
+    const strandedWith = (issue: number, sha: unknown) => {
+      const io = new FakeTracker('bot', [fakeIssue(issue)]);
+      writeFileSync(
+        join(lane(issue), 'loop-proof.json'),
+        JSON.stringify({ issue, verdict: 'proved', reason: 'ok', pr: 5, branch: 'b', sha }),
+      );
+      const spy = ghOpen(open);
+      try {
+        return findStranded(strandedContext(io), [issueOf(issue)], []).map((s) => s.result);
+      } finally {
+        spy.mockRestore();
+      }
+    };
+    expect(strandedWith(30, head)).toEqual([
+      { issue: 30, verdict: 'fixed', reason: 'ok', pr: 5, branch: 'b', provedSha: head },
+    ]);
+    expect(strandedWith(31, undefined)[0]?.provedSha).toBeUndefined();
+    expect(strandedWith(32, 12)[0]?.provedSha).toBeUndefined();
+  });
+
   it('reads protection again when it comes to resume a lane, and claims nothing for one locked since', async () => {
     const io = new FakeTracker('bot', [fakeIssue(28)]);
     const dir = lane(28);
