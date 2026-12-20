@@ -1,0 +1,213 @@
+tree: 24f94e50d1d0a2699c18cc64ed7d3d2133bb8f51, a clean detached checkout; bun 1.4.4
+command: bun test skills/burn-down-github-issues/lib/pressure.test.ts skills/fix-github-issue/lib/stopping.test.ts skills/fix-github-issue/lib/stop.test.ts
+the checkout path is replaced with <checkout>; per-case timings are removed
+
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+(pass) placement of a work-whole issue > is Ready at any size once the knife judged it one piece
+(pass) interpreter combinations > E1: resume conflicts into landing DLQ
+(pass) interpreter combinations > E1: resumed proof reports close
+(pass) interpreter combinations > E1: resumed proof reports needs-human
+(pass) interpreter combinations > E1: resumed proof reports needs-decision
+(pass) interpreter combinations > E1: resumed proof reports out-of-band
+(pass) interpreter combinations > D3: resume conflicts into landing DLQ
+(pass) interpreter combinations > D3: resumed proof reports close
+(pass) interpreter combinations > D3: resumed proof reports needs-human
+(pass) interpreter combinations > D3: resumed proof reports needs-decision
+(pass) interpreter combinations > D3: resumed proof reports out-of-band
+(pass) interpreter combinations > H3: a human redrive with spent refresh budget and none PR
+(pass) interpreter combinations > H3: a human redrive with spent refresh budget and ready PR
+(pass) interpreter combinations > H3: a human redrive with spent refresh budget and draft PR
+(pass) interpreter combinations > Q3: a human redrive with spent refresh budget and none PR
+(pass) interpreter combinations > Q3: a human redrive with spent refresh budget and ready PR
+(pass) interpreter combinations > Q3: a human redrive with spent refresh budget and draft PR
+(pass) interpreter combinations > Q4: a human redrive with spent refresh budget and none PR
+(pass) interpreter combinations > Q4: a human redrive with spent refresh budget and ready PR
+(pass) interpreter combinations > Q4: a human redrive with spent refresh budget and draft PR
+(pass) interpreter combinations > Q5: a human redrive with spent refresh budget and none PR
+(pass) interpreter combinations > Q5: a human redrive with spent refresh budget and ready PR
+(pass) interpreter combinations > Q5: a human redrive with spent refresh budget and draft PR
+(pass) interpreter combinations > A revokes B approval while B is in Smoke
+(pass) interpreter combinations > a human hold in F2 makes the later catch-up completion inert
+(pass) interpreter combinations > worker close confirmer failure, PR=none, attempts=1
+(pass) interpreter combinations > worker close confirmer failure, PR=none, attempts=3
+(pass) interpreter combinations > worker close confirmer failure, PR=ready, attempts=1
+(pass) interpreter combinations > worker close confirmer failure, PR=ready, attempts=3
+(pass) interpreter combinations > a failed triage stays stopped, including its entry actions
+(pass) interpreter combinations > Q4 automatic retry cannot start a stale revision
+(pass) interpreter combinations > the original unrestricted stale-Merging predicate still finds no entry in this chart
+late CI: result=nothing names the checks this landing must pass: the config lists no requiredChecks and main requires no status checks (a repository that runs no checks says so with checks: 'none'), elapsed=0
+(pass) tracker and checks pressure > checks registering after the grace period still must be observed
+(pass) tracker and checks pressure > one fast green check cannot conceal a second scheduled check
+(pass) tracker and checks pressure > auto registration wait respects the configured timeout
+(pass) tracker and checks pressure > legacy foreign claims block acquisition; renewals preserve the acquisition token
+(pass) tracker and checks pressure > an interrupted carve DLQ returns to Q2 on the board
+(pass) tracker and checks pressure > an interrupted carve DLQ preserves its announced pause set
+(pass) tracker and checks pressure > a released trunk appraisal throw is counted and settled at the cap
+(pass) private failure routing, loaded in memory > backlog placement waits for every board write before returning
+(pass) private failure routing, loaded in memory > backlog placement logs a board read that rejects, and still places
+(pass) private failure routing, loaded in memory > an unreadable objection is unknown, not evidence that nobody objected
+(pass) private failure routing, loaded in memory > placement from tracker honors a live foreign claim
+(pass) private failure routing, loaded in memory > lastLane cannot mix the same issue number across repository contexts
+(pass) private failure routing, loaded in memory > a worker that crashes after opening a PR cannot be returned to Ready
+(pass) private failure routing, loaded in memory > dirty ready-for-review work has an enabled chart route to its runtime DLQ
+(pass) incomplete observations are not permission > does not outrun the integration job when suites are unreadable
+(pass) incomplete observations are not permission > does not outrun the integration job when suites are zero-runs
+(pass) incomplete observations are not permission > does not outrun the integration job when suites are late-suite
+(pass) incomplete observations are not permission > does not exceed a fractional timeout by rounding the final wait up
+(pass) incomplete observations are not permission > keeps a card in place when its PR list cannot be read
+(pass) runtime moves and settlement > a resumed E1 card with a historical objection has a chart route to its revision
+(pass) runtime moves and settlement > a resumed D3 card with a historical objection has a chart route to its revision
+(pass) runtime moves and settlement > a stale rejection at the last review round has a legal DLQ edge
+(pass) runtime moves and settlement > a base that moved into the work at the merge gate sends the proof back to be reacquired
+(pass) runtime moves and settlement > a reproof brief tells the prover what its template does: change no code > when the base moved into what the proof covers
+(pass) runtime moves and settlement > a reproof brief tells the prover what its template does: change no code > when a pull request nobody objected to is resumed
+(pass) runtime moves and settlement > a reproof brief tells the prover what its template does: change no code > when a pull request nobody objected to is cleared to land
+(pass) runtime moves and settlement > a reproof brief tells the prover what its template does: change no code > and names a verdict that template offers
+(pass) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is the head the prover finished on, with the merge made on top of it
+(pass) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is none for a lane resumed after a crash, whose proved head nobody watched
+(pass) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is none when the lane moved past what was proved, and is the verified head once a prover proves again
+(pass) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > comes from the head the prover was verified to have proved, not from a later read of the lane
+(pass) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is none when only the merged tree reaches what the base changed
+(pass) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > reaches the reviewer when the head under review is the merge it vouches for
+(pass) runtime moves and settlement > the proved head a reviewer is given after a clean catch-up > is withheld when the lane moved after the catch-up, so the reviewer judges its own head
+(pass) runtime moves and settlement > an exhausted review budget is a machine DLQ even on re-entry
+(pass) runtime moves and settlement > the first worker passes its existing PR to terminal settlement
+(pass) runtime moves and settlement > a first worker close with no PR in its verdict still discovers a PR before failed-confirmation settlement
+(pass) runtime moves and settlement > a card says where its brief came from, so a redrive does not claim a review that never happened
+(pass) runtime moves and settlement > a reviewer asking for evidence reaches the prover alone, and an objection to the code the coder first
+(pass) runtime moves and settlement > a first attempt placed at Proving by an earlier announcement runs the prover alone
+(pass) runtime moves and settlement > a refused proof spends one attempt and codes again with what could not be shown, then proves afresh
+(pass) runtime moves and settlement > a catch-up at the seam announces the head it pushed, so a prover killed after it is proved again
+(pass) runtime moves and settlement > records the worker seat's maker before its first coding or proving turn, and never clears an earlier record
+(pass) runtime moves and settlement > a catch-up on work an earlier run coded keeps that coder's maker, not this run's worker's
+(pass) runtime moves and settlement > a refused proof on the last attempt is left for the caller to count, never counted twice
+(pass) runtime moves and settlement > a disputed worker close reports the human lane
+(pass) runtime moves and settlement > a revision is proved like a first attempt, by a seat that never moves its own card
+(pass) runtime moves and settlement > work DLQ retry with an existing stale ready PR never starts a first worker
+(pass) runtime moves and settlement > a resumed card reported in E1 keeps its phase when the first fetch throws
+(pass) runtime moves and settlement > a tracker exception after a confirmed merge cannot return the card to Ready
+(pass) runtime moves and settlement > the post-merge diagnostic uses the base actually checked, not a later shared-ref value
+(pass) runtime moves and settlement > a base that moved only by release noise lands without a catch-up, unless protection wants an up-to-date branch
+(pass) runtime moves and settlement > deletes only the pull request's own head branch after a merge, leased to the merged commit, never the lane's
+(pass) runtime moves and settlement > deletes nothing after merging a fork's pull request: a same-named branch here is not its head
+(pass) runtime moves and settlement > still closes the issue, and keeps the merged branch, when the pull request's head cannot be read after the merge
+(pass) runtime moves and settlement > keeps the merged branch on the remote when the base cannot be read after the merge
+(pass) runtime moves and settlement > keeps the merged branch on the remote when the base read after the merge does not hold the merged commit
+(pass) runtime moves and settlement > reads the base into its own ref after a merge, so a fetch refspec that leaves the base out cannot leave the merged commit unpublished
+(pass) safety pressure > an objection thread read failure still propagates after the PR creation time was read
+(pass) safety pressure > a fast review cannot turn its partially registered check list into the complete expected set
+(pass) safety pressure > actually waits on unreadable suite data with a nonempty expected set
+(pass) safety pressure > actually waits on zero-runs suite data with a nonempty expected set
+(pass) safety pressure > terminal first-worker settlement cannot close a foreign PR selected only by numeric suffix
+(pass) safety pressure > failed renewals cannot leave an active worker running after another run acquires its expired claim
+(pass) blocker close reasons > enriches gh blockers before placement and the COMPLETED sweep
+(pass) blocker close reasons > enriches gh blockers before placement and the NOT_PLANNED sweep
+(pass) blocker close reasons > enriches gh blockers before placement and the DUPLICATE sweep
+(pass) blocker close reasons > does not hand off an unknown close reason (undefined)
+(pass) blocker close reasons > does not hand off an unknown close reason (null)
+(pass) an unreadable thread during the sweep > costs that issue this sweep and lets the sweep reach the rest
+(pass) pauses left by a closed trunk > releases only the closed trunk's marker, and keeps the label while another trunk's pause stands
+(pass) pauses left by a closed trunk > finishes on the next sweep a release whose write failed partway
+(pass) resume dispatch judges the lane before continuing > dirty never continues, including a failed dead-letter write (false)
+(pass) resume dispatch judges the lane before continuing > dirty never continues, including a failed dead-letter write (true)
+(pass) resume dispatch judges the lane before continuing > off-head never continues, including a failed dead-letter write (false)
+(pass) resume dispatch judges the lane before continuing > off-head never continues, including a failed dead-letter write (true)
+(pass) resume dispatch judges the lane before continuing > unreadable never continues, including a failed dead-letter write (false)
+(pass) resume dispatch judges the lane before continuing > unreadable never continues, including a failed dead-letter write (true)
+(pass) resume dispatch judges the lane before continuing > no-lane continues with the objection
+(pass) resume dispatch judges the lane before continuing > clean-at-head continues with the objection
+(pass) resume dispatch judges the lane before continuing > does not judge or park a held lane
+(pass) resume dispatch judges the lane before continuing > does not judge, park, or redrive a lane the loop is kept out of
+(pass) resume dispatch judges the lane before continuing > propagates a stop from claimHolder
+(pass) resume dispatch judges the lane before continuing > propagates a stop from judgeLane
+(pass) resume dispatch over lanes git made > parks the issue of its own lane that holds uncommitted work
+(pass) resume dispatch over lanes git made > leaves a lane a person locked unjudged, and its issue as it is
+(pass) resume dispatch over lanes git made > leaves a directory git cannot vouch for unjudged, and its issue as it is
+(pass) resume dispatch over lanes git made > resumes a pull request whose lane is gone
+(pass) claim and head read errors during a stop propagate even without RunStopping
+(pass) reviewAndLand hears a stop signal that arrived during a read > a rejection the landing sent back for revision settles nothing after a signal during any read before it
+(pass) reviewAndLand hears a stop signal that arrived during a read > a rejection that spends the last round settles nothing after a signal during any read before it
+(pass) reviewAndLand hears a stop signal that arrived during a read > a stale approval past the refresh cap settles nothing after a signal during any read before it
+(pass) reviewAndLand hears a stop signal that arrived during a read > a reproof the merge gate handed back settles nothing after a signal during any read before it
+(pass) reviewAndLand hears a stop signal that arrived during a read > a dead letter the landing computed settles nothing after a signal during any read before it
+(pass) reviewAndLand hears a stop signal that arrived during a read > a park the landing computed for an approved change settles nothing after a signal during any read before it
+(pass) reviewAndLand hears a stop signal that arrived during a read > a park the landing computed for a rejected change settles nothing after a signal during any read before it
+(pass) reviewAndLand hears a stop signal that arrived during a read > a pull request the real landing finds does not match its review settles nothing after a signal during any read before it
+(pass) reviewAndLand hears a stop signal that arrived during a read > red checks in the real landing settles nothing after a signal during any read before it
+(pass) reviewAndLand hears a stop signal that arrived during a read > a live gate the real landing finds refused settles nothing after a signal during any read before it
+(pass) reviewAndLand hears a stop signal that arrived during a read > a pull request the real review finds in draft settles nothing after a signal during any read before it
+(pass) reviewAndLand hears a stop signal that arrived during a read > a dirty tree the real review finds settles nothing after a signal during any read before it
+(pass) reviewAndLand hears a stop signal that arrived during a read > a catch-up that came back moved, past the refresh cap settles nothing after a signal during any read before it
+(pass) reviewAndLand hears a stop signal that arrived during a read > a catch-up that came back moved settles nothing after a signal during any read before it
+(pass) reviewAndLand hears a stop signal that arrived during a read > a budget already spent writes no dead letter when the signal came before reviewAndLand was called
+(pass) reviewAndLand hears a stop signal that arrived during a read > a result naming no pull request writes no dead letter when the signal came before reviewAndLand was called
+(pass) reviewAndLand hears a stop signal that arrived during a read > a confirmed merge returns merged whenever the signal lands, and no merge begins after one
+(pass) catch-up stop boundaries > catchUp refuses at gate 1, or preserves a conflict without a stop
+(pass) catch-up stop boundaries > catchUp refuses at gate 2, or preserves a conflict without a stop
+(pass) catch-up stop boundaries > catchUp refuses at gate 3, or preserves a conflict without a stop
+(pass) catch-up stop boundaries > catchUp refuses at gate 0, or preserves a conflict without a stop
+(pass) catch-up stop boundaries > catchUp preserves current results without a trailing yield
+(pass) catch-up stop boundaries > catchUp preserves pushed results without a trailing yield
+(pass) catch-up stop boundaries > seamCatchUp refuses at gate 1, or preserves a conflict without a stop
+(pass) catch-up stop boundaries > seamCatchUp refuses at gate 2, or preserves a conflict without a stop
+(pass) catch-up stop boundaries > seamCatchUp refuses at gate 3, or preserves a conflict without a stop
+(pass) catch-up stop boundaries > seamCatchUp refuses at gate 0, or preserves a conflict without a stop
+(pass) catch-up stop boundaries > seamCatchUp preserves current results without a trailing yield
+(pass) catch-up stop boundaries > seamCatchUp preserves pushed results without a trailing yield
+(pass) catch-up stop boundaries > a review conflict stops before the dead letter
+(pass) catch-up stop boundaries > a review conflict reaches the dead letter
+(pass) catch-up stop boundaries > a conflict stop unwinds a rejected landing before the ready flip
+(pass) catch-up stop boundaries > a seam conflict stop returns no worker failure and counts no attempt
+(pass) land hears a stop signal that arrived during a read > a rejection takes no act after a signal during any read before it
+(pass) land hears a stop signal that arrived during a read > a landing past the merge boundary takes no act after a signal during any read before it
+(pass) land hears a stop signal that arrived during a read > a landing a person waived past the boundary takes no act after a signal during any read before it
+(pass) land hears a stop signal that arrived during a read > a landing the whole way to a merge with a smoke command takes no act after a signal during any read before it
+(pass) land hears a stop signal that arrived during a read > a rejection that would conflict flips nothing when the signal came before land was called
+
+skills/fix-github-issue/lib/stop.test.ts:
+(pass) the stop handler, in a process of its own > hears a signal during a synchronous read only after an event loop turn
+(pass) the stop handler, in a process of its own > unwinds a waiting lane through its finally, so the claim is released before the exit
+(pass) the stop handler, in a process of its own > hears a signal that arrived during synchronous reads before it begins a merge
+(pass) the stop handler, in a process of its own > hears a signal during reads before a real conflicting catch-up
+(pass) the stop handler, in a process of its own > hears a signal during reads before starting an agent turn
+(pass) the stop handler, in a process of its own > hears a sibling signal before a gate checks after no read
+(pass) the stop handler, in a process of its own > hears a sibling signal before a gate checks after short read
+(pass) the stop handler, in a process of its own > hears a sibling signal before a gate checks after long read
+(pass) the stop handler, in a process of its own > does not start an agent behind a sibling signal and short read
+(pass) the stop handler, in a process of its own > gives simultaneous gates separate turns to hear a signal after the first gate
+(pass) the stop handler, in a process of its own > hears a signal across seeded lane orderings with timer and I/O waits
+(pass) the stop handler, in a process of its own > keeps a refused lane stopped without counting an attempt or writing a dead letter
+(pass) the stop handler, in a process of its own > exits at once on a second signal, naming the claim a lane that will not unwind still holds
+(pass) the stop handler, in a process of its own > releases the git lock on a lane that will not unwind before a second signal exits
+(pass) refillingPool under a signal, in a process of its own > hears a signal before the first item is taken
+(pass) refillingPool under a signal, in a process of its own > hears a signal inside the first worker's read, before the second start
+(pass) refillingPool under a signal, in a process of its own > hears a signal just before the only worker settles, before the refill that follows
+(pass) refillingPool under a signal, in a process of its own > hears a signal before an empty pool makes its idle ask
+(pass) refillingPool under a signal, in a process of its own > hears a signal inside a refill, before the item it returned starts
+(pass) staleStop > keeps an arrival before entry unheard until the yield, then stays stopped
+(pass) staleStop > records acts after the selected read as late even before the stop is heard
+(pass) staleStop > counts every read without stopping in the control run
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stopping run > begins its stop before shutdownAgents awaits anything
+(pass) a stopping run > writes nothing to the tracker but a release
+(pass) a stopping run > lets the lane whose merge is confirmed finish its record, and no other lane beside it
+(pass) a stopping run > refuses a dry-run rehearsal of a write too, so a stop reads the same in both modes
+(pass) a stopping run > ends a wait within a second, however long the wait was to be
+(pass) a stopping run > dispatches nothing new from the pool once the stop has begun
+(pass) a stopping run > does not report an item the stop unwound as an error
+(pass) a stopping run > starts no agent: the seat is never run, not run and then discarded
+(pass) a stopping run > settles a lane whose worker ended under the stop as stopped: no failure, no attempt, no Ready card
+(pass) a lane that lost its lease > starts no agent and moves no card: a retry after a backoff would otherwise run unowned
+(pass) a lane that lost its lease > settles nothing from the worker its lost lease killed: no attempt counted, no Ready card, and an outcome no driver places a card for
+(pass) a stop and a child that is itself a driver > waits for it well past an agent's grace, so its own claims are released
+(pass) a stop and a child that is itself a driver > escalates to SIGKILL on the grace it was given, not on a fixed ten seconds
+(pass) a stop and a child that is itself a driver > still takes an agent down at the agent's pace, which is the shorter one
+
+ 195 pass
+ 0 fail
+ 1004 expect() calls
+Ran 195 tests across 3 files.
+exit 0
