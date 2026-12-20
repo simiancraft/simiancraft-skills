@@ -1,0 +1,96 @@
+Mutation checks: one edit at a time to a scratch checkout of e8e2d4da58a8d147264752437e5ba4f91278d284, the focused tests run, the edit reverted.
+Script: evidence/00256-2026-12-20-mutation-checks.sh (stored beside this file), run from the root of a clean checkout of that commit with bun 1.4.4.
+A mutation is caught when bun test exits 1; the (fail) lines name the cases that caught it. Two were not caught; see the probe transcript 00256-2026-12-20-settled-and-exemption-probe.txt.
+
+=== UNMUTATED at e8e2d4da58a8d147264752437e5ba4f91278d284
+bun test exit code: 0
+ 151 pass
+ 0 fail
+=== MUTATION: settled() resolves at once
+ 1 file changed, 1 insertion(+), 8 deletions(-)
+bun test exit code: 1
+(fail) the board writer queues its card writes > lands D4 then D2 on one issue in order, and settles after the last write [10.08ms]
+(fail) the board writer queues its card writes > finishes the Phase write of a Status write a SIGTERM lands in, and refuses the card behind it [27.12ms]
+ 12 pass
+ 2 fail
+=== MUTATION: settled() waits once, not again for a card placed during the wait
+ 1 file changed, 2 insertions(+), 4 deletions(-)
+bun test exit code: 0
+ 14 pass
+ 0 fail
+=== MUTATION: stop check removed from the queued write
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+bun test exit code: 1
+(fail) the board writer queues its card writes > writes a card placed inside finishDespiteStop once the stop has begun, and none beside it [30.30ms]
+(fail) the board writer queues its card writes > finishes the Phase write of a Status write a SIGTERM lands in, and refuses the card behind it [848.58ms]
+ 12 pass
+ 2 fail
+=== MUTATION: exemption ignored (every card refused once stopping)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+bun test exit code: 1
+(fail) the board writer queues its card writes > writes a card placed inside finishDespiteStop once the stop has begun, and none beside it [8.16ms]
+ 13 pass
+ 1 fail
+=== MUTATION: exemption read when the write runs, not when the card is placed
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+bun test exit code: 0
+ 14 pass
+ 0 fail
+=== MUTATION: queue bypassed (each write starts at once)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+bun test exit code: 1
+(fail) the board writer queues its card writes > lands D4 then D2 on one issue in order, and settles after the last write [20.84ms]
+(fail) the board writer queues its card writes > logs a failed gh, resolves false, and still runs the next queued card [25.75ms]
+(fail) the board writer queues its card writes > finishes the Phase write of a Status write a SIGTERM lands in, and refuses the card behind it [435.34ms]
+ 11 pass
+ 3 fail
+=== MUTATION: stop check added between the Status and Phase writes
+ 1 file changed, 1 insertion(+)
+bun test exit code: 1
+(fail) the board writer queues its card writes > finishes the Phase write of a Status write a SIGTERM lands in, and refuses the card behind it [429.82ms]
+ 13 pass
+ 1 fail
+=== MUTATION: Status and Phase writes swapped
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+bun test exit code: 1
+(fail) the board writer queues its card writes > lands D4 then D2 on one issue in order, and settles after the last write [28.39ms]
+(fail) the board writer queues its card writes > logs a failed gh, resolves false, and still runs the next queued card [31.70ms]
+(fail) the board writer queues its card writes > writes a card placed inside finishDespiteStop once the stop has begun, and none beside it [19.77ms]
+(fail) the board writer queues its card writes > finishes the Phase write of a Status write a SIGTERM lands in, and refuses the card behind it [431.80ms]
+(fail) card.ts waits for the board writer > exits 0 from --lane with both writes recorded [434.18ms]
+ 9 pass
+ 5 fail
+=== MUTATION: gh spawned synchronously again
+ 1 file changed, 2 insertions(+), 6 deletions(-)
+bun test exit code: 1
+(fail) the board writer queues its card writes > finishes the Phase write of a Status write a SIGTERM lands in, and refuses the card behind it [849.47ms]
+(fail) the board writer queues its card writes > spawns nothing synchronously [0.38ms]
+ 12 pass
+ 2 fail
+=== MUTATION: a failed write rejects instead of resolving false
+ 1 file changed, 1 insertion(+)
+bun test exit code: 1
+(fail) the board writer queues its card writes > logs a failed gh, resolves false, and still runs the next queued card [19.08ms]
+(fail) card.ts waits for the board writer > exits 1 from --lane when a write fails [31.80ms]
+ 12 pass
+ 2 fail
+=== MUTATION: card.ts --lane does not await onLane
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+bun test exit code: 1
+(fail) card.ts waits for the board writer > exits 0 from --lane with both writes recorded [16.31ms]
+(fail) card.ts waits for the board writer > exits 1 from --lane when a write fails [13.98ms]
+ 12 pass
+ 2 fail
+=== MUTATION: card.ts --show does not await laneOf
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+bun test exit code: 1
+(fail) card.ts waits for the board writer > prints the lane the board reports from --show [9.24ms]
+ 13 pass
+ 1 fail
+=== MUTATION: loop.ts placeBacklog does not await snapshot
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+bun test exit code: 1
+(fail) private failure routing, loaded in memory > backlog placement logs a board read that rejects, and still places [0.65ms]
+(fail) private failure routing, loaded in memory > backlog placement logs a board read that rejects, and still places [0.65ms]
+ 136 pass
+ 1 fail

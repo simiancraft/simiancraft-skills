@@ -1,0 +1,44 @@
+Two behaviours of the head (e8e2d4da58a8d147264752437e5ba4f91278d284) that no committed test case pins down, probed directly.
+Script: evidence/00256-2026-12-20-settled-and-exemption-probe.ts (stored beside this file). <head> is a checkout of e8e2d4da58a8d147264752437e5ba4f91278d284. gh is a recording stand-in; the child exits 70 unless it is.
+
+### settle: a card placed while settled() is already waiting
+
+$ bun 00256-2026-12-20-settled-and-exemption-probe.ts <head> settle
+exit code: 0
+  card 8 placed with 3 call(s) recorded
+  LOG #7  board: D4 Sent back
+  LOG #8  board: D2 Proving
+  settled() resolved with 7 call(s) recorded (7 = both cards landed; 4 = only card 7)
+
+### the same probe against a scratch copy of the head with this one edit to skills/burn-down-github-issues/lib/board-writer.ts, to show the probe can tell the difference:
+diff --git a/skills/burn-down-github-issues/lib/board-writer.ts b/skills/burn-down-github-issues/lib/board-writer.ts
+index a410aab..07797ce 100644
+--- a/skills/burn-down-github-issues/lib/board-writer.ts
++++ b/skills/burn-down-github-issues/lib/board-writer.ts
+@@ -192,10 +192,8 @@ export function createBoardWriter(
+   const settled = async (): Promise<void> => {
+     let tail: Promise<unknown> | undefined;
+     // A card placed during the wait joins the queue, so wait again until none has.
+-    while (tail !== queue) {
+-      tail = queue;
+-      await tail;
+-    }
++    tail = queue;
++    await tail;
+   };
+ 
+   const laneOf = async (issue: number): Promise<Lane | undefined> => {
+
+$ bun 00256-2026-12-20-settled-and-exemption-probe.ts <scratch copy with the edit above> settle
+exit code: 0
+  card 8 placed with 3 call(s) recorded
+  LOG #7  board: D4 Sent back
+  settled() resolved with 4 call(s) recorded (7 = both cards landed; 4 = only card 7)
+  LOG #8  board: D2 Proving
+
+### scope: does the stop exemption follow a continuation registered inside finishDespiteStop?
+
+$ bun 00256-2026-12-20-settled-and-exemption-probe.ts <head> scope
+exit code: 0
+  isFinishing() in a continuation registered inside finishDespiteStop, run after it returned: true
+  isFinishing() outside: false

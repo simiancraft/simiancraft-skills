@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "determinism"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/board-writer.test.ts",
+    "skills/burn-down-github-issues/lib/board-writer.ts"
+  ],
+  "capture_commit": "e8e2d4da58a8d147264752437e5ba4f91278d284",
+  "capture_method": "bun test skills/burn-down-github-issues/lib/board-writer.test.ts at e8e2d4da58a8d147264752437e5ba4f91278d284, 20 times in sequence and then 3 rounds of 6 concurrent copies, with bun 1.4.4; CLAUDECODE, CLAUDE_CODE_ENTRYPOINT, AGENT, and REPL_ID unset and NO_COLOR=1 so bun prints one line per test",
+  "content_hash": "sha256:6a4ed0015a8830527686ed3466165bd8b489213c4f6adf9f7f849896437a59ab"
+}

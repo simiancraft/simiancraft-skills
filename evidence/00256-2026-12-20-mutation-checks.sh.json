@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "code",
+    "test",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/board-writer.ts",
+    "skills/burn-down-github-issues/card.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/board-writer.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "e8e2d4da58a8d147264752437e5ba4f91278d284",
+  "capture_method": "the mutation script as run; paths are relative to the checkout root",
+  "content_hash": "sha256:6b702fcdcb81931015610e602a18ac368c1c5de81a8e8e5c9096d9663f885e84"
+}

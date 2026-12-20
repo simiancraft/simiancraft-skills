@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/board-writer.ts",
+    "skills/burn-down-github-issues/card.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/board-writer.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "e8e2d4da58a8d147264752437e5ba4f91278d284",
+  "capture_method": "bun test skills/burn-down-github-issues/lib/board-writer.test.ts skills/burn-down-github-issues/lib/pressure.test.ts at e8e2d4da58a8d147264752437e5ba4f91278d284 with bun 1.4.4; CLAUDECODE, CLAUDE_CODE_ENTRYPOINT, AGENT, and REPL_ID unset and NO_COLOR=1 so bun prints one line per test",
+  "content_hash": "sha256:04fa504a02b9782ddc963a55448c6f57f1926514d64bea685070f4f228a51e8e"
+}

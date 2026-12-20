@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "before-after"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/board-writer.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/stop.ts",
+    "skills/burn-down-github-issues/lib/lanes.ts"
+  ],
+  "capture_commit": "e8e2d4da58a8d147264752437e5ba4f91278d284",
+  "capture_method": "bun 00256-2026-12-20-before-after-probe.ts <checkout> order|signal, against a checkout of 2bed22c8538bf80dfc07e72f019111aa08e4ddb9 (origin/main, the merge base) and one of e8e2d4da58a8d147264752437e5ba4f91278d284; gh is a recording stand-in first on PATH; local checkout paths shown as <base> and <head>",
+  "content_hash": "sha256:0de359c9d3691f4214d5ba5b445ebfbe560d6550495b22a640661dd63c02df11"
+}

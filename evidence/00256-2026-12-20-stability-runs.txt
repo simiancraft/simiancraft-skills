@@ -1,0 +1,45 @@
+Repeat runs of the board writer test file, which holds a timing-based signal case (0.4 s sleep, 5 ms poll, 4 s watchdog).
+Each run: env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT -u AGENT -u REPL_ID NO_COLOR=1 bun test skills/burn-down-github-issues/lib/board-writer.test.ts
+Machine: 128 logical CPUs, Linux x86_64, bun 1.4.4.
+
+## 20 sequential runs of skills/burn-down-github-issues/lib/board-writer.test.ts at e8e2d4da58a8d147264752437e5ba4f91278d284
+run 1: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1490.00ms]
+run 2: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1479.00ms]
+run 3: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1477.00ms]
+run 4: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1463.00ms]
+run 5: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1476.00ms]
+run 6: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1469.00ms]
+run 7: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1473.00ms]
+run 8: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1476.00ms]
+run 9: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1479.00ms]
+run 10: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1472.00ms]
+run 11: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1470.00ms]
+run 12: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1473.00ms]
+run 13: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1462.00ms]
+run 14: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1477.00ms]
+run 15: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1477.00ms]
+run 16: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1472.00ms]
+run 17: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1469.00ms]
+run 18: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1473.00ms]
+run 19: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1467.00ms]
+run 20: exit 0;  14 pass  0 fail Ran 14 tests across 1 file. [1463.00ms]
+
+## 3 rounds of 6 concurrent runs of skills/burn-down-github-issues/lib/board-writer.test.ts
+round 1 copy 5: exit 0;  14 pass  0 fail
+round 1 copy 4: exit 0;  14 pass  0 fail
+round 1 copy 3: exit 0;  14 pass  0 fail
+round 1 copy 1: exit 0;  14 pass  0 fail
+round 1 copy 6: exit 0;  14 pass  0 fail
+round 1 copy 2: exit 0;  14 pass  0 fail
+round 2 copy 3: exit 0;  14 pass  0 fail
+round 2 copy 5: exit 0;  14 pass  0 fail
+round 2 copy 2: exit 0;  14 pass  0 fail
+round 2 copy 1: exit 0;  14 pass  0 fail
+round 2 copy 4: exit 0;  14 pass  0 fail
+round 2 copy 6: exit 0;  14 pass  0 fail
+round 3 copy 2: exit 0;  14 pass  0 fail
+round 3 copy 6: exit 0;  14 pass  0 fail
+round 3 copy 5: exit 0;  14 pass  0 fail
+round 3 copy 1: exit 0;  14 pass  0 fail
+round 3 copy 4: exit 0;  14 pass  0 fail
+round 3 copy 3: exit 0;  14 pass  0 fail

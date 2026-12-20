@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "code",
+    "test",
+    "ci"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/board-writer.ts",
+    "skills/burn-down-github-issues/card.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/board-writer.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "package.json",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "e8e2d4da58a8d147264752437e5ba4f91278d284",
+  "capture_method": "bun install --frozen-lockfile, then bun run gate (the command .github/workflows/ci.yml runs), at e8e2d4da58a8d147264752437e5ba4f91278d284 with bun 1.4.4; run once as given (exit 0, colour codes stripped) and once with CLAUDECODE, CLAUDE_CODE_ENTRYPOINT, AGENT, and REPL_ID unset and NO_COLOR=1 so bun prints one line per test (exit 0)",
+  "content_hash": "sha256:f3b357f3ac09d7fd9ba300d56024949b72b9535be4941e66b7ff1aec066834ce"
+}

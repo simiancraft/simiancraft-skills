@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/board-writer.ts",
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "e8e2d4da58a8d147264752437e5ba4f91278d284",
+  "capture_method": "bun 00256-2026-12-20-settled-and-exemption-probe.ts <checkout> settle|scope against a checkout of e8e2d4da58a8d147264752437e5ba4f91278d284, and settle again against a scratch copy carrying the one edit shown in the transcript; gh is a recording stand-in first on PATH",
+  "content_hash": "sha256:11ecb95fa3384631e89e329a56b8fc69d28dd5582b4c4830aaceefeba53d18a1"
+}

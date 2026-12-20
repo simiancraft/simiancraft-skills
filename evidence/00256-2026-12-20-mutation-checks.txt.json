@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "code",
+    "test",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/board-writer.ts",
+    "skills/burn-down-github-issues/card.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/board-writer.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "e8e2d4da58a8d147264752437e5ba4f91278d284",
+  "capture_method": "bash 00256-2026-12-20-mutation-checks.sh from the root of a scratch checkout of e8e2d4da58a8d147264752437e5ba4f91278d284 with bun 1.4.4; each edit is reverted with git checkout before the next",
+  "content_hash": "sha256:90816ddb8cfe8e5639473225a3665a2d8ec44bdb73841987acdba604857f8531"
+}

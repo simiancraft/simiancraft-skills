@@ -1,0 +1,67 @@
+Before and after: the real board writer of each commit, in a child process whose gh is a recording stand-in.
+Script: evidence/00256-2026-12-20-before-after-probe.ts (stored beside this file). <base> is a checkout of 2bed22c8538bf80dfc07e72f019111aa08e4ddb9 (origin/main, the merge base); <head> is a checkout of e8e2d4da58a8d147264752437e5ba4f91278d284.
+No real gh is run: the child exits 70 unless Bun.which('gh') is the stand-in.
+
+### order: card #7 to D4, then card #7 to D2, no signal
+
+$ bun 00256-2026-12-20-before-after-probe.ts <base> order
+exit code: 0
+stdout:
+  LOG #7  board: D4 Sent back
+  LOG #7  board: D2 Proving
+  FIRST true
+  SECOND true
+gh calls recorded, in order:
+  fields
+  item-add 7
+  item-edit item-7 STATUS S-D4
+  item-edit item-7 PHASE P-work
+  item-edit item-7 STATUS S-D2
+  item-edit item-7 PHASE P-work
+
+$ bun 00256-2026-12-20-before-after-probe.ts <head> order
+exit code: 0
+stdout:
+  LOG #7  board: D4 Sent back
+  FIRST true
+  LOG #7  board: D2 Proving
+  SECOND true
+gh calls recorded, in order:
+  fields
+  item-add 7
+  item-edit item-7 STATUS S-D4
+  item-edit item-7 PHASE P-work
+  item-edit item-7 STATUS S-D2
+  item-edit item-7 PHASE P-work
+
+### signal: card #7 to D4, card #8 to D2 placed behind it; SIGTERM is sent while the stand-in sleeps 0.4 s in card #7's Status write
+
+$ bun 00256-2026-12-20-before-after-probe.ts <base> signal
+exit code: 143
+stdout:
+  LOG #7  board: D4 Sent back
+  LOG #8  board: D2 Proving
+  FIRST true
+  SECOND true
+  received SIGTERM; the run is stopping: agents are killed, nothing further is written but the release of its claims
+gh calls recorded, in order:
+  fields
+  item-add 7
+  item-edit item-7 STATUS S-D4
+  item-edit item-7 PHASE P-work
+  item-add 8
+  item-edit item-8 STATUS S-D2
+  item-edit item-8 PHASE P-work
+
+$ bun 00256-2026-12-20-before-after-probe.ts <head> signal
+exit code: 143
+stdout:
+  received SIGTERM; the run is stopping: agents are killed, nothing further is written but the release of its claims
+  LOG #7  board: D4 Sent back
+  FIRST true
+  SECOND false
+gh calls recorded, in order:
+  fields
+  item-add 7
+  item-edit item-7 STATUS S-D4
+  item-edit item-7 PHASE P-work

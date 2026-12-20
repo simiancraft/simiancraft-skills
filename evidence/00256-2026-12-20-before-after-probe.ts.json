@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "probe-source"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/board-writer.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/stop.ts",
+    "skills/burn-down-github-issues/lib/lanes.ts"
+  ],
+  "capture_commit": "e8e2d4da58a8d147264752437e5ba4f91278d284",
+  "capture_method": "the probe script as run; it takes a checkout root and a mode, and embeds no local path",
+  "content_hash": "sha256:9f4d40c5c25a7ddfbd61e574eaa7768f2d52501bc5d355d5bb7be8afde6e5366"
+}
