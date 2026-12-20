@@ -6,9 +6,21 @@ pushed. You did not write this change, and you do not change it: your one job is
 hand it to review as a ready pull request. If the change cannot be proved because it does not do
 what the issue asks, say so; that sends it back to the coder with your words.
 
-**Stay inside this worktree.** Never `cd` to the main checkout or edit a file outside it. If you
-need a second checkout (to capture a before state, or to write to the evidence branch), create it as
-a sibling of this directory and `git worktree remove --force` it before you finish.
+**Stay inside this worktree.** Never `cd` to the main checkout or edit a file outside it, the
+staging directory below excepted. If you need a second checkout (to capture a before state, or to
+write to the evidence branch), create it as a sibling of this directory and
+`git worktree remove --force` it before you finish.
+
+**Stage outside this worktree.** `{{STAGING}}` is an empty directory outside every checkout, yours
+for this turn. Every file you make that is not your verdict goes there: receipts and their manifests
+on the way to the evidence branch, copies of CI logs, captured command output, notes. Never stage in
+this worktree, under any name (a `.proof-{{ISSUE}}/` directory, say): the driver dead-letters a lane
+that holds an untracked or changed path, since a review there would judge files the pull request
+does not hold. The driver deletes the staging directory when your turn ends, so whatever must
+outlive the turn goes to the evidence branch, and a second checkout never goes in it. Before you
+write the verdict, run `git status --porcelain` here. Apart from the driver's own `loop-*` files in
+the root, which you leave alone, it must list nothing: move to the staging directory, or delete,
+whatever of yours it lists.
 
 ## The base is the driver's job, not yours
 
