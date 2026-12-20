@@ -2311,7 +2311,7 @@ describe('resume dispatch over lanes git made', () => {
       resolve,
       MAX_POINTS: 2,
       SEATS: { confirmer: 'confirmer' },
-      waitForGo: async () => {},
+      holdForDispatch: async () => true,
       claimHolder: () => null,
       keepsOut,
       judgeLane,
