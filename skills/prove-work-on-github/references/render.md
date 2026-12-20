@@ -15,9 +15,15 @@ context, not chase links.
 
 ## Inline from the locker
 
-Embed each artifact by its commit-SHA-pinned raw URL (see `evidence-locker.md`); the embedded
-commit SHA fixes the bytes, so the reference cannot silently change. The inline image or GIF
-renders in the comment.
+Embed each artifact by its commit-SHA-pinned URL in the
+`github.com/{owner}/{repo}/raw/<sha>/<path>` form (see the URL-form rule in
+`evidence-locker.md`); the embedded commit SHA fixes the bytes, so the reference cannot
+silently change. The inline image or GIF renders in the comment.
+
+Do not embed bare `raw.githubusercontent.com` URLs: on a private repo they 404 in the reader's
+browser (that domain gets no session cookie and no token), while the `github.com/.../raw/...`
+form rides the reader's session and redirects to a tokened raw URL. On public repos both work;
+the `/raw/` form is correct everywhere, so use it unconditionally.
 
 ## Where proof goes
 
@@ -47,11 +53,11 @@ link from the locker.
 **Captured at:** `<capture-commit>` (the code state this proof is about)
 
 ### <what this artifact shows>
-![<alt text>](https://raw.githubusercontent.com/<owner>/<repo>/<locker-sha>/evidence/00128-2026-06-29-login-flow-walkthrough.gif)
+![<alt text>](https://github.com/<owner>/<repo>/raw/<locker-sha>/evidence/00128-2026-06-29-login-flow-walkthrough.gif)
 Covers `src/auth/login.tsx`, `src/auth/session.ts`. Re-check: `bun run flows/login.spec.ts`.
 
 ### <what the next artifact shows>
-![<alt text>](https://raw.githubusercontent.com/<owner>/<repo>/<locker-sha>/evidence/00128-2026-06-29-db-after.png)
+![<alt text>](https://github.com/<owner>/<repo>/raw/<locker-sha>/evidence/00128-2026-06-29-db-after.png)
 Covers `db/schema.sql`. Re-check: open the pinned URL and diff against the migration.
 
 **Not covered here (device-only):** push delivery, real camera.
