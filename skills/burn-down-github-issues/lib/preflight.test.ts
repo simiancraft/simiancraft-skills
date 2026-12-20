@@ -8,6 +8,7 @@ import { reportPreflight } from './preflight.ts';
 
 const HEAD = '1111111111111111111111111111111111111111';
 const MERGE = '2222222222222222222222222222222222222222';
+const STALE = '3333333333333333333333333333333333333333';
 const SUITES_JQ =
   '{total: .total_count, seen: (.check_suites | length)}, (.check_suites[] | {app: (.app.slug // "unknown app"), runs: .latest_check_runs_count})';
 
@@ -51,10 +52,12 @@ function fixture(
           'fixture/project',
           '--state',
           'merged',
+          '--search',
+          'sort:updated-desc',
           '--limit',
-          '1',
+          '100',
           '--json',
-          'number,headRefOid',
+          'number,headRefOid,mergedAt',
         ]);
         if (idle.merged instanceof Error) throw idle.merged;
         return JSON.stringify(idle.merged ?? []);
@@ -166,6 +169,38 @@ describe('idle check-suite app candidates', () => {
     expect(f.reads).toHaveLength(3);
     expect(f.reads.flat().join(' ')).not.toContain(MERGE);
     expect(f.ctx.knobs.idleCheckSuiteApps).toEqual(['expo']);
+  });
+
+  it('scans the latest merge, not the newest created or the first listed pull request', () => {
+    // #7 was opened first and merged last. #12 and #9 were opened after it and merged months ago.
+    const f = fixture(['build'], [], 'required', {
+      merged: [
+        {
+          number: 12,
+          headRefOid: STALE,
+          createdAt: '2026-09-01T10:00:00Z',
+          mergedAt: '2026-09-02T10:00:00Z',
+        },
+        {
+          number: 7,
+          headRefOid: HEAD,
+          createdAt: '2026-03-01T10:00:00Z',
+          mergedAt: '2026-12-20T10:00:00Z',
+        },
+        {
+          number: 9,
+          headRefOid: STALE,
+          createdAt: '2026-06-01T10:00:00Z',
+          mergedAt: '2026-06-03T10:00:00Z',
+        },
+      ],
+      suites: suitePages([[{ app: 'codecov', runs: 0, status: 'queued' }]]),
+    });
+    reportPreflight(f.ctx, f.io);
+    expect(f.reads).toHaveLength(3);
+    expect(f.reads[2][3]).toBe(`repos/fixture/project/commits/${HEAD}/check-suites?per_page=100`);
+    expect(f.reads.flat().join(' ')).not.toContain(STALE);
+    expect(f.messages[2]).toEndWith(`on head ${HEAD} of merged pull request #7): ["codecov"]`);
   });
 
   it('reports a scan that found none as an empty list, with no advice', () => {

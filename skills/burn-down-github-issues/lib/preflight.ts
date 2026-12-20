@@ -6,15 +6,17 @@ import { sh } from '../../fix-github-issue/lib/shell.ts';
 type IdleSuiteScan = { pr: number; sha: string; candidates: string[] } | { unavailable: string };
 
 /**
- * Apps that left a check suite with no check run in it on the head commit of the newest merged
- * pull request, and that idleCheckSuiteApps does not list. The head, not the merge commit or the
- * base tip: a landing waits on the suites of a pull request's head. A suite counts whatever its
- * status, since an app that runs nothing here may leave its suite queued or close it empty.
+ * Apps that left a check suite with no check run in it on the head commit of the most recently
+ * merged pull request, and that idleCheckSuiteApps does not list. The head, not the merge commit
+ * or the base tip: a landing waits on the suites of a pull request's head. A suite counts whatever
+ * its status, since an app that runs nothing here may leave its suite queued or close it empty.
  */
 function scanIdleSuiteApps(ctx: Context, read: (argv: string[]) => string): IdleSuiteScan {
   const repo = ctx.project.repo;
-  let merged: Array<{ number: number; headRefOid: string }>;
+  let merged: Array<{ number: number; headRefOid: string; mergedAt: string }>;
   try {
+    // gh lists merged pull requests newest created first and has no order by merge time. A merge
+    // updates its pull request, so the latest merge is among the most recently updated ones.
     merged = JSON.parse(
       read([
         'gh',
@@ -24,17 +26,22 @@ function scanIdleSuiteApps(ctx: Context, read: (argv: string[]) => string): Idle
         repo,
         '--state',
         'merged',
+        '--search',
+        'sort:updated-desc',
         '--limit',
-        '1',
+        '100',
         '--json',
-        'number,headRefOid',
+        'number,headRefOid,mergedAt',
       ]),
     );
   } catch {
     return { unavailable: `the merged pull requests of ${repo} cannot be read` };
   }
   if (merged.length === 0) return { unavailable: `${repo} has no merged pull request to inspect` };
-  const { number: pr, headRefOid: sha } = merged[0];
+  // The latest merge, wherever it sits in the list; mergedAt is ISO 8601 in UTC, so it sorts as text.
+  const { number: pr, headRefOid: sha } = merged.reduce((latest, row) =>
+    row.mergedAt > latest.mergedAt ? row : latest,
+  );
   try {
     // Every page, one object to a line: first the page's own tally, then each of its suites. The
     // suites read have to add up to the total GitHub reports, or a short read would pass for a
