@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/code-github-issue/lib/code.ts",
+    "skills/burn-down-github-issues/lib/machine.ts",
+    "skills/fix-github-issue/prompts/confirm-proof.md",
+    "skills/prove-github-issue/prompts/prove-only.md",
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/burn-down-github-issues/lib/scenarios.test.ts"
+  ],
+  "capture_commit": "c8c7bf7e989237d92f1988845a3ad6defbd72f59",
+  "capture_method": "the script that produced the mutation-check transcript",
+  "content_hash": "sha256:d5ea02ca6e9978580946a214a208301578a7599ffdf345507be8d355a19f4426"
+}

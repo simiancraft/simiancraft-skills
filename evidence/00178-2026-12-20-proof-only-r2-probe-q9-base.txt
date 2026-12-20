@@ -1,0 +1,18 @@
+(the absolute path of the checkout is replaced with <checkout>; nothing else is edited)
+library commit: 8ba59d0b990626c7241b5a70a7ad7b04650a4893
+test file taken from: c8c7bf7e989237d92f1988845a3ad6defbd72f59, with 00178-2026-12-20-proof-only-r2-probes.patch applied
+bun 1.4.4
+
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "Q9 on an issue"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+Q9: {"outcome":{"outcome":"failed","reason":"the proof crashed midway"},"lanes":["D1","D2","B1"],"labels":["loop/coded-by: fixture","loop/attempts: 1"],"state":"OPEN","announcedCoded":true,"pullWrites":[]}
+(pass) probe: proof-only paths the suite does not drive > Q9 on an issue with a change, a prover turn that fails before any pull request exists returns to Ready while attempts remain [110.55ms]
+
+ 1 pass
+ 151 filtered out
+ 0 fail
+ 6 expect() calls
+Ran 1 test across 1 file. [147.00ms]
+exit code: 0

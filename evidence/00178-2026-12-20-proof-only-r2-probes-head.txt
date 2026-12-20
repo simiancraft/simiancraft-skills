@@ -1,0 +1,40 @@
+(the absolute path of the checkout is replaced with <checkout>; nothing else is edited)
+commit under proof: c8c7bf7e989237d92f1988845a3ad6defbd72f59
+applied on top, not part of the change: 00178-2026-12-20-proof-only-r2-probes.patch
+files that differ from the commit:
+   M skills/fix-github-issue/lib/work-lanes.test.ts
+bun 1.4.4
+
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "probe: proof-only"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+Q1 first attempt: {"outcome":{"outcome":"failed","reason":"the pass crashed midway"},"lanes":["D1","D2","B1"],"labels":["loop/coded-by: fixture","loop/attempts: 1"],"state":"OPEN"}
+Q1 second attempt: {"outcome":{"outcome":"closed","reason":"the live pass held"},"lanes":["D1","D2","A3","T2"],"labels":["loop/coded-by: fixture","loop/attempts: 1"],"state":"CLOSED","coderTurns":1,"proverTurns":1}
+(pass) probe: proof-only paths the suite does not drive > Q1 after a failed prover turn, the next attempt asks the coder again, then proves and closes [171.83ms]
+Q2: {"outcome":{"outcome":"handed-off","reason":"Does a pass on a shared drive count as a pass for row A28?"},"lanes":["D1","D2","H1"],"labels":["loop/coded-by: fixture","needs-decision"],"state":"OPEN"}
+(pass) probe: proof-only paths the suite does not drive > Q2 a prover needs-decision is a hold that carries its question [79.14ms]
+Q3: {"outcome":{"outcome":"failed","reason":"no usable confirmation of the close"},"lanes":["D1","D2","A3","B1"],"labels":["loop/coded-by: fixture","loop/attempts: 1"],"state":"OPEN"}
+(pass) probe: proof-only paths the suite does not drive > Q3 a confirmation that cannot be read closes nothing and costs one attempt [88.26ms]
+Q4: {"outcome":{"outcome":"closed","reason":"the live pass held"},"lanes":["D1","D2","A3","T2"],"state":"OPEN","rehearsed":["mark #604 loop/coded-by: fixture","comment on #604","close #604"],"proverToldBase":""}
+(pass) probe: proof-only paths the suite does not drive > Q4 a dry run rehearses the close and writes nothing [41.58ms]
+Q5: {"outcome":{"outcome":"failed","reason":"the coder answered proof-only, which says nothing was changed, but its lane is no longer the base it was handed: it holds changes to tracked files (a.txt)"},"lanes":["D1","B1"],"labels":["loop/coded-by: fixture","loop/attempts: 1"],"state":"OPEN","proverTurns":0}
+(pass) probe: proof-only paths the suite does not drive > Q5 a change the coder staged and did not commit is refused like an unstaged one [43.95ms]
+Q6 untracked file left by the coder: {"outcome":{"outcome":"closed","reason":"the live pass held"},"lanes":["D1","D2","A3","T2"],"state":"CLOSED"}
+Q6 untracked file left by the prover: {"outcome":{"outcome":"closed","reason":"the live pass held"},"lanes":["D1","D2","A3","T2"],"state":"CLOSED"}
+(pass) probe: proof-only paths the suite does not drive > Q6 a file git does not track, left by the coder or the prover, does not refuse the proof [159.85ms]
+Q7 first attempt: {"outcome":"failed","reason":"the coder answered proof-only, which says nothing was changed, but its lane is no longer the base it was handed: it is at 7321fca611f7, not at 98ff7a4c48a2","lanes":["D1","B1"],"labels":["loop/coded-by: fixture","loop/attempts: 1"],"state":"OPEN","coderTurns":1,"proverTurns":0,"remoteBranch":"refs/heads/fix/stray-608","said":["#608  pushed fix/stray-608: this lane held commits that were on no remote, and the lane is about to go"]}
+Q7 second attempt: {"outcome":"failed","reason":"proof-only on branch fix/stray-608, which already holds a change","lanes":["D1","B1"],"labels":["loop/coded-by: fixture","loop/attempts: 2"],"state":"OPEN","coderTurns":1,"proverTurns":0,"remoteBranch":"refs/heads/fix/stray-608","said":["#608  fix/stray-608 holds pushed work for this issue that was never announced; a coder continues it"]}
+Q7 third attempt: {"outcome":"dlq","reason":"work dead letter: The worker failed 3 times on this issue and the loop stops trying. Last failure: proof-only on branch fix/stray-608, which already holds a change","lanes":["D1","Q3"],"labels":["loop/coded-by: fixture","loop/dlq: work"],"state":"OPEN","coderTurns":1,"proverTurns":0,"remoteBranch":"refs/heads/fix/stray-608","said":["#608  fix/stray-608 holds pushed work for this issue that was never announced; a coder continues it"]}
+(pass) probe: proof-only paths the suite does not drive > Q7 after a coder committed on a branch for the issue and then marked it proof-only, later attempts continue that branch and refuse the mark [208.78ms]
+Q8: {"outcome":{"outcome":"closed","reason":"the live pass held"},"lanes":["D1","D2","A3","T2"],"state":"CLOSED","seconds":60,"coderTurns":2,"baseWhenTheLaneWasCut":"98ff7a4c48a24d073a464bdd2c91c732f56df7a2","baseAfterTheFirstRun":"9a1df6fe94f13f02828ca46061696d50d635c2ec","proverToldBase":"9a1df6fe94f13f02828ca46061696d50d635c2ec","said":["#609  coder hit an upstream refusal (\"rate limit\"); retrying once in 60s"]}
+(pass) probe: proof-only paths the suite does not drive > Q8 a coder turn retried after an upstream refusal is pinned to the base the lane was reset to [60240.74ms]
+Q9: {"outcome":{"outcome":"failed","reason":"the proof crashed midway"},"lanes":["D1","D2","B1"],"labels":["loop/coded-by: fixture","loop/attempts: 1"],"state":"OPEN","announcedCoded":true,"pullWrites":[]}
+(pass) probe: proof-only paths the suite does not drive > Q9 on an issue with a change, a prover turn that fails before any pull request exists returns to Ready while attempts remain [104.06ms]
+
+ 9 pass
+ 143 filtered out
+ 0 fail
+ 50 expect() calls
+Ran 9 tests across 1 file. [61.18s]
+exit code: 0

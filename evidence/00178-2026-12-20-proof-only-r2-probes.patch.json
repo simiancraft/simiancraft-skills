@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "c8c7bf7e989237d92f1988845a3ad6defbd72f59",
+  "capture_method": "git diff of a checkout of the capture commit after nine probes were appended to the test file; not part of the change",
+  "content_hash": "sha256:74b4fbe1d3b6b1155be3152408c5dad98fa39a0420c6728a12c8aee2a2067251"
+}

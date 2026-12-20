@@ -1,0 +1,382 @@
+diff --git a/skills/fix-github-issue/lib/work-lanes.test.ts b/skills/fix-github-issue/lib/work-lanes.test.ts
+index b2b2bde..d003c05 100644
+--- a/skills/fix-github-issue/lib/work-lanes.test.ts
++++ b/skills/fix-github-issue/lib/work-lanes.test.ts
+@@ -3136,3 +3136,377 @@ describe('a proof-only issue: nothing to code, so the prover takes it with no br
+     expect(prompt).not.toMatch(/\{\{[A-Z_]+\}\}/);
+   });
+ });
++
++describe('probe: proof-only paths the suite does not drive', () => {
++  const PROOF =
++    'Row A28 passed live.\n\nReceipt: https://github.com/o/lanes/raw/abc/evidence/a28.txt';
++  const MARK = {
++    verdict: 'proof-only',
++    reason: 'the issue asks for a live pass and no change',
++    handoff: 'run the live pass for row A28 on a disposable document',
++  };
++  const NAME_THE_LANE = 'sed -i "s/@LANE@/$(git rev-parse HEAD)/" loop-proof.json';
++  const proved = (n: number) => ({
++    issue: n,
++    verdict: 'proved',
++    reason: 'the live pass held',
++    sha: '@LANE@',
++    closeComment: PROOF,
++  });
++  const agreed = (n: number) => ({ issue: n, agree: true, reason: 'read the receipt' });
++
++  /** One attempt of the whole pipeline on issue `n` against a tracker that outlives the attempt. */
++  async function attempt(
++    io: FakeTracker,
++    n: number,
++    tag: string,
++    prover: object | null,
++    confirm: object | null,
++    opts: { coder?: string; prover?: string; dryRun?: boolean; coderAnswer?: object } = {},
++  ) {
++    const answer = answerFile(`probe-${n}-${tag}`, {
++      issue: n,
++      verdict: 'failed',
++      reason: 'unused',
++    });
++    // The same mark whichever brief the coder is given: a first attempt, or a branch to continue.
++    for (const role of ['coder', 'coder-revise'])
++      writeFileSync(
++        answer.replace(/\.json$/, `.${role}.json`),
++        JSON.stringify(opts.coderAnswer ?? { issue: n, ...MARK }),
++      );
++    if (opts.coder) writeFileSync(answer.replace(/\.json$/, '.coder.sh'), opts.coder);
++    // A prover with no answer of its own gets a file that is not JSON: an answer the driver cannot read.
++    writeFileSync(
++      answer.replace(/\.json$/, '.prover.json'),
++      prover ? JSON.stringify(prover) : 'not json',
++    );
++    if (!opts.dryRun)
++      writeFileSync(
++        answer.replace(/\.json$/, '.prover.sh'),
++        [NAME_THE_LANE, opts.prover ?? ''].join('\n'),
++      );
++    const write = io.write.bind(io);
++    const pullWrites: string[] = [];
++    io.write = (op) => (op.argv[1] === 'pr' ? void pullWrites.push(op.description) : write(op));
++    const ctx = context(io, answer);
++    if (opts.dryRun) (ctx as { dryRun: boolean }).dryRun = true;
++    const confirmPath = join(scratch, `probe-confirm-${n}-${tag}.json`);
++    writeFileSync(confirmPath, confirm ? JSON.stringify(confirm) : 'not json');
++    ctx.seats.confirmer = { engine: 'fixture2', model: confirmPath };
++    const lanes: string[] = [];
++    const lines: string[] = [];
++    const prompts: Record<string, string> = {};
++    ctx.onLane = (event) => void lanes.push(event.lane);
++    ctx.log = (line: string) => lines.push(line);
++    const original = Bun.spawnSync;
++    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], o: unknown) =>
++      args[0] === 'gh'
++        ? { exitCode: 0, stdout: Buffer.from('[]'), stderr: Buffer.from('') }
++        : original(args, o as Parameters<typeof Bun.spawnSync>[1])) as typeof Bun.spawnSync);
++    const command = ENGINES.fixture.command;
++    ENGINES.fixture.command = (cwd, text, model) => {
++      prompts[text.startsWith('You are the prover') ? 'prover' : 'coder'] = text;
++      return command(cwd, text, model);
++    };
++    try {
++      // Each attempt reads the labels the tracker holds, as the next run of the driver would.
++      const held = io.view(n)?.labels ?? [];
++      const outcome = await fixIssue(ctx, { ...issue(n), labels: [...issue(n).labels, ...held] });
++      return {
++        outcome,
++        lanes,
++        pullWrites,
++        prompts,
++        said: lines.join('\n'),
++        rehearsed: ctx.dryRunLog,
++      };
++    } finally {
++      ENGINES.fixture.command = command;
++      spy.mockRestore();
++      io.write = write;
++    }
++  }
++  const labels = (io: FakeTracker, n: number) => io.view(n)?.labels.map((l) => l.name) ?? [];
++  const count = (said: string, seat: string, n: number) =>
++    (said.match(new RegExp(`running ${seat} on #${n}`, 'g')) ?? []).length;
++  const toldBase = (prompt?: string) => /detached at `([^`]*)`/.exec(prompt ?? '')?.[1];
++  const show = (name: string, facts: object) => console.log(`${name}: ${JSON.stringify(facts)}`);
++
++  it('Q1 after a failed prover turn, the next attempt asks the coder again, then proves and closes', async () => {
++    const io = new FakeTracker(BOT, [fakeIssue(601)]);
++    const first = await attempt(
++      io,
++      601,
++      'a',
++      { issue: 601, verdict: 'failed', reason: 'the pass crashed midway' },
++      agreed(601),
++    );
++    show('Q1 first attempt', {
++      outcome: first.outcome,
++      lanes: first.lanes,
++      labels: labels(io, 601),
++      state: io.view(601)?.state,
++    });
++    expect(first.outcome).toEqual({ outcome: 'failed', reason: 'the pass crashed midway' });
++    expect(first.lanes).toEqual(['D1', 'D2', 'B1']);
++    const second = await attempt(io, 601, 'b', proved(601), agreed(601));
++    show('Q1 second attempt', {
++      outcome: second.outcome,
++      lanes: second.lanes,
++      labels: labels(io, 601),
++      state: io.view(601)?.state,
++      coderTurns: count(second.said, 'coder', 601),
++      proverTurns: count(second.said, 'prover', 601),
++    });
++    expect(count(second.said, 'coder', 601)).toBe(1);
++    expect(count(second.said, 'prover', 601)).toBe(1);
++    expect(second.said.indexOf('running coder on #601')).toBeLessThan(
++      second.said.indexOf('running prover on #601'),
++    );
++    expect(second.outcome).toEqual({ outcome: 'closed', reason: 'the live pass held' });
++    expect(second.lanes).toEqual(['D1', 'D2', 'A3', 'T2']);
++    expect(io.view(601)?.state).toBe('CLOSED');
++  }, 60_000);
++
++  it('Q2 a prover needs-decision is a hold that carries its question', async () => {
++    const io = new FakeTracker(BOT, [fakeIssue(602)]);
++    const question = 'Does a pass on a shared drive count as a pass for row A28?';
++    const run = await attempt(
++      io,
++      602,
++      'a',
++      { issue: 602, verdict: 'needs-decision', reason: question },
++      agreed(602),
++    );
++    show('Q2', {
++      outcome: run.outcome,
++      lanes: run.lanes,
++      labels: labels(io, 602),
++      state: io.view(602)?.state,
++    });
++    expect(run.outcome).toEqual({ outcome: 'handed-off', reason: question });
++    expect(run.lanes).toEqual(['D1', 'D2', 'H1']);
++    expect(labels(io, 602)).toContain('needs-decision');
++    expect(io.view(602)?.state).toBe('OPEN');
++    expect(io.view(602)?.comments.some((c) => c.body.includes(question))).toBe(true);
++  }, 60_000);
++
++  it('Q3 a confirmation that cannot be read closes nothing and costs one attempt', async () => {
++    const io = new FakeTracker(BOT, [fakeIssue(603)]);
++    const run = await attempt(io, 603, 'a', proved(603), null);
++    show('Q3', {
++      outcome: run.outcome,
++      lanes: run.lanes,
++      labels: labels(io, 603),
++      state: io.view(603)?.state,
++    });
++    expect(run.outcome).toEqual({
++      outcome: 'failed',
++      reason: 'no usable confirmation of the close',
++    });
++    expect(run.lanes).toEqual(['D1', 'D2', 'A3', 'B1']);
++    expect(io.view(603)?.state).toBe('OPEN');
++    expect(labels(io, 603)).toContain('loop/attempts: 1');
++    expect(io.view(603)?.comments.some((c) => c.body.includes('loop-close'))).toBe(false);
++  }, 60_000);
++
++  it('Q4 a dry run rehearses the close and writes nothing', async () => {
++    const io = new FakeTracker(BOT, [fakeIssue(604)]);
++    const run = await attempt(io, 604, 'a', { ...proved(604), sha: undefined }, agreed(604), {
++      dryRun: true,
++    });
++    show('Q4', {
++      outcome: run.outcome,
++      lanes: run.lanes,
++      state: io.view(604)?.state,
++      rehearsed: run.rehearsed,
++      proverToldBase: toldBase(run.prompts.prover),
++    });
++    expect(run.outcome).toEqual({ outcome: 'closed', reason: 'the live pass held' });
++    expect(run.lanes).toEqual(['D1', 'D2', 'A3', 'T2']);
++    expect(io.view(604)?.state).toBe('OPEN');
++    expect(io.view(604)?.comments).toEqual([]);
++    expect(io.view(604)?.labels).toEqual([]);
++    // The rehearsal has no lane, so the prompt it renders for the prover names no commit.
++    expect(toldBase(run.prompts.prover)).toBe('');
++  }, 60_000);
++
++  it('Q5 a change the coder staged and did not commit is refused like an unstaged one', async () => {
++    const io = new FakeTracker(BOT, [fakeIssue(605)]);
++    const run = await attempt(io, 605, 'a', proved(605), agreed(605), {
++      coder: 'echo staged >> a.txt\ngit add a.txt',
++    });
++    show('Q5', {
++      outcome: run.outcome,
++      lanes: run.lanes,
++      labels: labels(io, 605),
++      state: io.view(605)?.state,
++      proverTurns: count(run.said, 'prover', 605),
++    });
++    expect(run.outcome.outcome).toBe('failed');
++    expect(run.outcome.reason).toMatch(/it holds changes to tracked files \(a\.txt\)$/);
++    expect(run.lanes).toEqual(['D1', 'B1']);
++    expect(count(run.said, 'prover', 605)).toBe(0);
++    expect(io.view(605)?.state).toBe('OPEN');
++  }, 60_000);
++
++  it('Q6 a file git does not track, left by the coder or the prover, does not refuse the proof', async () => {
++    const io = new FakeTracker(BOT, [fakeIssue(606), fakeIssue(607)]);
++    const byCoder = await attempt(io, 606, 'a', proved(606), agreed(606), {
++      coder: 'echo scratch > left-by-the-coder.txt',
++    });
++    const byProver = await attempt(io, 607, 'a', proved(607), agreed(607), {
++      prover: 'echo scratch > left-by-the-prover.txt',
++    });
++    show('Q6 untracked file left by the coder', {
++      outcome: byCoder.outcome,
++      lanes: byCoder.lanes,
++      state: io.view(606)?.state,
++    });
++    show('Q6 untracked file left by the prover', {
++      outcome: byProver.outcome,
++      lanes: byProver.lanes,
++      state: io.view(607)?.state,
++    });
++    // Recorded as observed at the commit under proof: the change documents this as intended.
++    expect(byCoder.outcome).toEqual({ outcome: 'closed', reason: 'the live pass held' });
++    expect(byProver.outcome).toEqual({ outcome: 'closed', reason: 'the live pass held' });
++  }, 60_000);
++
++  it('Q7 after a coder committed on a branch for the issue and then marked it proof-only, later attempts continue that branch and refuse the mark', async () => {
++    const io = new FakeTracker(BOT, [fakeIssue(608)]);
++    const stray = [
++      'git switch -q -c fix/stray-608',
++      'echo stray > stray.txt',
++      'git add stray.txt',
++      'git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q -m "fix: stray"',
++    ].join('\n');
++    const facts = (run: Awaited<ReturnType<typeof attempt>>) => ({
++      outcome: run.outcome.outcome,
++      reason: run.outcome.reason.split('; log ends')[0],
++      lanes: run.lanes,
++      labels: labels(io, 608),
++      state: io.view(608)?.state,
++      coderTurns:
++        count(run.said, 'coder', 608) +
++        count(run.said, 'coder-revise', 608) +
++        count(run.said, 'coder-conflict', 608),
++      proverTurns: count(run.said, 'prover', 608),
++      remoteBranch: git(repo, 'ls-remote', '--heads', 'origin', 'refs/heads/fix/stray-608').split(
++        /\s+/,
++      )[1],
++      said: run.said
++        .split('\n')
++        .filter((l) => /pushed|never announced|keeping/.test(l))
++        .map((l) => l.trim()),
++    });
++    const first = await attempt(io, 608, 'a', proved(608), agreed(608), { coder: stray });
++    show('Q7 first attempt', facts(first));
++    expect(first.outcome.outcome).toBe('failed');
++    expect(io.view(608)?.state).toBe('OPEN');
++    // The later attempts answer proof-only again and change nothing in the lane.
++    const second = await attempt(io, 608, 'b', proved(608), agreed(608));
++    show('Q7 second attempt', facts(second));
++    const third = await attempt(io, 608, 'c', proved(608), agreed(608));
++    show('Q7 third attempt', facts(third));
++    expect(second.outcome.outcome).toBe('failed');
++    expect(second.outcome.reason).toContain(
++      'proof-only on branch fix/stray-608, which already holds a change',
++    );
++    expect(count(second.said, 'prover', 608) + count(third.said, 'prover', 608)).toBe(0);
++    expect(third.outcome.outcome).toBe('dlq');
++    expect(io.view(608)?.state).toBe('OPEN');
++    expect(io.view(608)?.comments.some((c) => c.body.includes('loop-close'))).toBe(false);
++  }, 90_000);
++
++  it('Q8 a coder turn retried after an upstream refusal is pinned to the base the lane was reset to', async () => {
++    const io = new FakeTracker(BOT, [fakeIssue(609)]);
++    const handed = git(repo, 'rev-parse', 'origin/main');
++    const marker = join(scratch, 'q8-first-run-done');
++    // First run: the base moves on the remote, the lane is left edited, and the engine is refused.
++    // Second run: the coder answers proof-only and touches nothing.
++    const coder = [
++      `if [ ! -e ${marker} ]; then`,
++      `  : > ${marker}`,
++      '  echo moved > moved.txt',
++      '  git add moved.txt',
++      '  git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q -m "chore: the base moves"',
++      '  git push -q origin HEAD:refs/heads/main',
++      '  echo half-written >> a.txt',
++      '  echo "upstream says: rate limit reached"',
++      '  exit 1',
++      'fi',
++    ].join('\n');
++    const started = Date.now();
++    const run = await attempt(io, 609, 'a', proved(609), agreed(609), { coder });
++    const moved = git(repo, 'ls-remote', 'origin', 'refs/heads/main').split(/\s+/)[0];
++    show('Q8', {
++      outcome: run.outcome,
++      lanes: run.lanes,
++      state: io.view(609)?.state,
++      seconds: Math.round((Date.now() - started) / 1000),
++      coderTurns: count(run.said, 'coder', 609),
++      baseWhenTheLaneWasCut: handed,
++      baseAfterTheFirstRun: moved,
++      proverToldBase: toldBase(run.prompts.prover),
++      said: run.said
++        .split('\n')
++        .filter((l) => /retrying/.test(l))
++        .map((l) => l.trim()),
++    });
++    expect(moved).not.toBe(handed);
++    expect(count(run.said, 'coder', 609)).toBe(2);
++    expect(toldBase(run.prompts.prover)).toBe(moved);
++    expect(run.outcome).toEqual({ outcome: 'closed', reason: 'the live pass held' });
++    expect(io.view(609)?.state).toBe('CLOSED');
++  }, 150_000);
++
++  it('Q9 on an issue with a change, a prover turn that fails before any pull request exists returns to Ready while attempts remain', async () => {
++    const io = new FakeTracker(BOT, [fakeIssue(610)]);
++    // The coder commits on its branch, pushes it, and names the pushed commit in its answer.
++    const coder = [
++      'git switch -q -c fix/x-610',
++      'echo change > x-610.txt',
++      'git add x-610.txt',
++      'git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q -m "fix: x"',
++      'git push -q origin HEAD:refs/heads/fix/x-610',
++      'sed -i "s/@LANE@/$(git rev-parse HEAD)/g" loop-code.json',
++    ].join('\n');
++    const run = await attempt(
++      io,
++      610,
++      'a',
++      { issue: 610, verdict: 'failed', reason: 'the proof crashed midway' },
++      agreed(610),
++      {
++        coder,
++        coderAnswer: {
++          issue: 610,
++          verdict: 'coded',
++          points: 1,
++          reason: 'changed x',
++          branch: 'fix/x-610',
++          sha: '@LANE@',
++          gated: '@LANE@',
++          handoff: 'changed x; run the x test',
++          touches: ['code'],
++        },
++      },
++    );
++    show('Q9', {
++      outcome: run.outcome,
++      lanes: run.lanes,
++      labels: labels(io, 610),
++      state: io.view(610)?.state,
++      announcedCoded: io.view(610)?.comments.some((c) => c.body.includes('loop-step coded')),
++      pullWrites: run.pullWrites,
++    });
++    expect(run.outcome).toEqual({ outcome: 'failed', reason: 'the proof crashed midway' });
++    expect(run.lanes).toEqual(['D1', 'D2', 'B1']);
++    expect(labels(io, 610)).toContain('loop/attempts: 1');
++    expect(labels(io, 610).some((l) => l.startsWith('loop/dlq'))).toBe(false);
++    expect(io.view(610)?.comments.some((c) => c.body.includes('loop-step coded'))).toBe(true);
++    expect(run.pullWrites).toEqual([]);
++  }, 60_000);
++});

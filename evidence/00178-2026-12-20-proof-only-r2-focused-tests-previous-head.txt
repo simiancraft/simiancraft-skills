@@ -1,0 +1,96 @@
+(the absolute path of the checkout is replaced with <checkout>; nothing else is edited)
+library commit: b0919129df900257943a403e602cc7e5724f6b59
+test files taken from: c8c7bf7e989237d92f1988845a3ad6defbd72f59
+files that differ from the library commit:
+  M  skills/burn-down-github-issues/lib/scenarios.test.ts
+  M  skills/fix-github-issue/lib/work-lanes.test.ts
+bun 1.4.4
+
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "proof-only issue"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > skips coding, proves, and closes the issue with the proof once another maker confirms it [90.10ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person, with both opinions, a proof another maker does not accept [82.70ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person, with the reason, a verification the prover cannot run [71.22ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person a verification that ran and failed: there is no coder to send it back to [72.46ms]
+2939 |         n,
+2940 |         { issue: n, ...PROVED, closeComment: PROOF },
+2941 |         true,
+2942 |         { coder },
+2943 |       );
+2944 |       expect(outcome.outcome).toBe('failed');
+                                     ^
+error: expect(received).toBe(expected)
+
+Expected: "failed"
+Received: "closed"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2944:31)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > keeps the issue open when the coder changed its lane and then said nothing needs changing [92.77ms]
+2957 |     const other = await fix(
+2958 |       508,
+2959 |       { issue: 508, ...PROVED, sha: 'c'.repeat(40), closeComment: PROOF },
+2960 |       true,
+2961 |     );
+2962 |     expect(other.outcome.outcome).toBe('failed');
+                                         ^
+error: expect(received).toBe(expected)
+
+Expected: "failed"
+Received: "closed"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2962:35)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > keeps the issue open when the prover proved another commit, or left the lane changed [80.38ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > returns to Ready a prover turn that failed or left no readable verdict, while attempts remain [138.70ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > dead-letters a prover turn that failed or left no readable verdict on the last attempt [138.35ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > believes the mark only from a first attempt that says what must be shown [59.56ms]
+(pass) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > gives the prover its own prompt, and believes proved only when it carries the proof to post [30.90ms]
+3127 |     }
+3128 |     expect(prompt).toContain('This issue is proof-only');
+3129 |     expect(prompt).toContain(PROOF);
+3130 |     expect(prompt).toContain('Do not run the verification\nagain');
+3131 |     // `gh api` takes no -R: a receipt is read from the repository-qualified contents endpoint, raw.
+3132 |     expect(prompt).toContain(
+                          ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "`gh api \"repos/o/lanes/contents/<path>?ref=<sha>\" -H \"Accept: application/vnd.github.raw+json\"`"
+Received: "You are the second opinion on a proposed proof of issue **#514** of the Test repository:\n\"t\".\n\nThis issue is proof-only: it asks for no change, only for something `main` already holds\nto be verified and shown. A worker running another maker's model ran that verification and proposes\nto close the issue with the proof below. You did not run it and you have none of the worker's\ncontext. That is the point: nothing else reviews this proof, since there is no pull request, and an\nissue closed on a proof that does not show what it claims records a verification nobody made.\n\nYou are running headless. Nobody will answer a question, so a question is a verdict, not a pause.\n\nThis is a read-only job. Your working directory is an empty scratch directory, not a checkout, and\nit carries no repository context: address GitHub explicitly with `gh -R o/lanes`. The repository's\nmain checkout is at `/tmp/work-lanes-pB6Sk9/repo`; read code from it freely, but write nothing there, switch\nno branches, and run nothing in it that creates files. Do not edit a file anywhere, do not open a\npull request, and do not run the test suite or install dependencies. **Do not run the verification\nagain**: it may touch a live account, and your job is to read the receipts, not to repeat the pass.\n\n## What must be shown\n\n`gh -R o/lanes issue view 514 --comments`. Read the whole thread, and the parent's when the\nissue has one; between them and the repository's convention documents () they\nsay what must be shown and the format the proof takes.\n\n## The proposed proof\n\nReason: held\n\n> Row A28 passed live.\n\nReceipt: https://github.com/o/lanes/raw/abc/evidence/a28.txt\n\n## What you do\n\n1. List everything the issue asks to be shown. For each, find the part of the proof that shows it.\n   An item with no such part is unproved, and the proof is not accepted.\n2. **Open every receipt the proof cites.** A receipt on the `evidence` branch is read\n   with `gh api -R o/lanes` or `git -C /tmp/work-lanes-pB6Sk9/repo show <sha>:<path>` after confirming the\n   SHA is on `origin/evidence`. A receipt you cannot open is no receipt.\n3. Check that each receipt shows what the proof says it shows: the observed effect, not only the\n   call that was made; a rejection is a rejection, never a success; and the cleanup the issue asks\n   for is itself shown.\n4. Where the issue or the conventions prescribe a proof format, check the proof follows it.\n5. Judge nothing else. `agree` means you would close this issue yourself on these receipts. When in\n   doubt, disagree and say precisely what is not shown.\n\n## Your answer\n\nWrite `loop-confirmation.json` in your working directory:\n\n```json\n{ \"issue\": 514, \"agree\": true, \"reason\": \"one or two sentences: what is shown and by which receipts, or what is not and why\" }\n```\n\n`agree: false` keeps the issue open and hands it to a person with both opinions on the thread.\n"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:3132:20)
+(fail) a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > renders the proof confirmer's prompt with the proof and no placeholder left [11.92ms]
+
+ 8 pass
+ 132 filtered out
+ 3 fail
+ 72 expect() calls
+Ran 11 tests across 1 file. [905.00ms]
+exit code: 1
+
+$ bun test skills/burn-down-github-issues/lib/scenarios.test.ts -t "proof-only"
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/scenarios.test.ts:
+(pass) each Work lane is its own seat > a proof-only issue skips the push: Coding hands it to Proving, and its proof is a close to confirm [0.43ms]
+344 |       const b = new Work('B', new World(), []);
+345 |       b.send('DISPATCHED', b.facts()).send('PROOF_ONLY', b.facts());
+346 |       b.attempts = 1;
+347 |       const before = b.actions.length;
+348 |       b.send(event, b.facts());
+349 |       expect(b.lanes.join(' ')).toBe('B1 D1 D2 B1');
+                                      ^
+error: expect(received).toBe(expected)
+
+Expected: "B1 D1 D2 B1"
+Received: "B1 D1 D2 Q3"
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/scenarios.test.ts:349:33)
+(fail) each Work lane is its own seat > a proof-only issue whose prover fails, or leaves a verdict the driver cannot read, returns to Ready while attempts remain and dead-letters at the cap [0.27ms]
+
+ 1 pass
+ 22 filtered out
+ 1 fail
+ 6 expect() calls
+Ran 2 tests across 1 file. [5.00ms]
+exit code: 1

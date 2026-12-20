@@ -1,0 +1,136 @@
+commit under proof: c8c7bf7e989237d92f1988845a3ad6defbd72f59
+unmutated, the committed tests: 13 pass, 0 fail
+
+== Each mutant against the committed tests ==
+
+KILLED   M01 the coder's proof-only is not routed to the prover  [skills/fix-github-issue/lib/pipeline.ts]
+  5 pass, 8 fail
+  failed: skips coding, proves, and closes the issue with the proof once another maker confirms it
+  failed: holds for a person, with both opinions, a proof another maker does not accept
+  failed: holds for a person, with the reason, a verification the prover cannot run
+  failed: holds for a person a verification that ran and failed: there is no coder to send it back to
+  failed: keeps the issue open when the coder changed its lane and then said nothing needs changing
+  failed: keeps the issue open when the prover proved another commit, or left the lane changed
+  failed: returns to Ready a prover turn that failed or left no readable verdict, while attempts remain
+  failed: dead-letters a prover turn that failed or left no readable verdict on the last attempt
+
+KILLED   M02 `proved` is not settled as a close  [skills/fix-github-issue/lib/pipeline.ts]
+  11 pass, 2 fail
+  failed: skips coding, proves, and closes the issue with the proof once another maker confirms it
+  failed: holds for a person, with both opinions, a proof another maker does not accept
+
+KILLED   M03 `unprovable` is passed through instead of held as needs-human  [skills/fix-github-issue/lib/pipeline.ts]
+  12 pass, 1 fail
+  failed: holds for a person a verification that ran and failed: there is no coder to send it back to
+
+KILLED   M04 the proof is confirmed with the spike-answer prompt  [skills/fix-github-issue/lib/pipeline.ts]
+  12 pass, 1 fail
+  failed: renders the proof confirmer's prompt with the proof and no placeholder left
+
+KILLED   M05 the prover's proof is dropped before the close  [skills/fix-github-issue/lib/pipeline.ts]
+  12 pass, 1 fail
+  failed: skips coding, proves, and closes the issue with the proof once another maker confirms it
+
+KILLED   M06 the card is not moved to Proving  [skills/fix-github-issue/lib/pipeline.ts]
+  8 pass, 5 fail
+  failed: skips coding, proves, and closes the issue with the proof once another maker confirms it
+  failed: holds for a person, with the reason, a verification the prover cannot run
+  failed: keeps the issue open when the prover proved another commit, or left the lane changed
+  failed: returns to Ready a prover turn that failed or left no readable verdict, while attempts remain
+  failed: dead-letters a prover turn that failed or left no readable verdict on the last attempt
+
+KILLED   M07 the prover's hold loses its reason  [skills/fix-github-issue/lib/pipeline.ts]
+  10 pass, 3 fail
+  failed: holds for a person, with the reason, a verification the prover cannot run
+  failed: keeps the issue open when the prover proved another commit, or left the lane changed
+  failed: returns to Ready a prover turn that failed or left no readable verdict, while attempts remain
+
+KILLED   M08 proof-only is believed on a brief that continues a branch  [skills/code-github-issue/lib/code.ts]
+  12 pass, 1 fail
+  failed: believes the mark only from a first attempt that says what must be shown
+
+KILLED   M09 proof-only is believed without a hand-off  [skills/code-github-issue/lib/code.ts]
+  12 pass, 1 fail
+  failed: believes the mark only from a first attempt that says what must be shown
+
+KILLED   M10 `proved` is believed without the proof to post  [skills/prove-github-issue/lib/prove.ts]
+  12 pass, 1 fail
+  failed: gives the prover its own prompt, and believes proved only when it carries the proof to post
+
+KILLED   M11 a pull request and branch the prover names are kept  [skills/prove-github-issue/lib/prove.ts]
+  12 pass, 1 fail
+  failed: gives the prover its own prompt, and believes proved only when it carries the proof to post
+
+KILLED   M12 the proof-only brief gets the ordinary prover prompt and checks  [skills/prove-github-issue/lib/prove.ts]
+  9 pass, 4 fail
+  failed: skips coding, proves, and closes the issue with the proof once another maker confirms it
+  failed: holds for a person, with both opinions, a proof another maker does not accept
+  failed: keeps the issue open when the prover proved another commit, or left the lane changed
+  failed: gives the prover its own prompt, and believes proved only when it carries the proof to post
+
+KILLED   M13 the machine has no PROOF_ONLY event on Coding  [skills/burn-down-github-issues/lib/machine.ts]
+  11 pass, 2 fail
+  failed: a proof-only issue skips the push: Coding hands it to Proving, and its proof is a close to confirm
+  failed: a proof-only issue whose prover fails, or leaves a verdict the driver cannot read, returns to Ready while attempts remain and dead-letters at the cap
+
+KILLED   M14 PROOF_ONLY announces a coded push  [skills/burn-down-github-issues/lib/machine.ts]
+  12 pass, 1 fail
+  failed: a proof-only issue skips the push: Coding hands it to Proving, and its proof is a close to confirm
+
+KILLED   M15 the lane is not checked before the prover is started  [skills/fix-github-issue/lib/pipeline.ts]
+  12 pass, 1 fail
+  failed: keeps the issue open when the coder changed its lane and then said nothing needs changing
+
+KILLED   M16 `proved` is believed whatever commit it names  [skills/prove-github-issue/lib/prove.ts]
+  12 pass, 1 fail
+  failed: keeps the issue open when the prover proved another commit, or left the lane changed
+
+KILLED   M17 the lane is not checked after the prover's turn  [skills/prove-github-issue/lib/prove.ts]
+  12 pass, 1 fail
+  failed: keeps the issue open when the prover proved another commit, or left the lane changed
+
+KILLED   M18 a lane at another commit counts as unchanged  [skills/prove-github-issue/lib/prove.ts]
+  12 pass, 1 fail
+  failed: keeps the issue open when the coder changed its lane and then said nothing needs changing
+
+KILLED   M19 a lane on a branch counts as unchanged  [skills/prove-github-issue/lib/prove.ts]
+  12 pass, 1 fail
+  failed: keeps the issue open when the coder changed its lane and then said nothing needs changing
+
+KILLED   M20 a lane with tracked files changed counts as unchanged  [skills/prove-github-issue/lib/prove.ts]
+  11 pass, 2 fail
+  failed: keeps the issue open when the coder changed its lane and then said nothing needs changing
+  failed: keeps the issue open when the prover proved another commit, or left the lane changed
+
+KILLED   M21 the commit is pinned after the coder's turn, not before it  [skills/fix-github-issue/lib/pipeline.ts]
+  12 pass, 1 fail
+  failed: keeps the issue open when the coder changed its lane and then said nothing needs changing
+
+SURVIVED M22 a staged change to a tracked file is not seen (only unstaged ones are)  [skills/prove-github-issue/lib/prove.ts]
+  13 pass, 0 fail
+
+SURVIVED M23 a retried coder turn keeps the pin taken before the lane was reset  [skills/fix-github-issue/lib/pipeline.ts]
+  13 pass, 0 fail
+
+KILLED   M24 the machine sends a failed prover turn straight to the dead-letter queue  [skills/burn-down-github-issues/lib/machine.ts]
+  12 pass, 1 fail
+  failed: a proof-only issue whose prover fails, or leaves a verdict the driver cannot read, returns to Ready while attempts remain and dead-letters at the cap
+
+KILLED   M25 the confirmer is told to read receipts with `gh api -R`  [skills/fix-github-issue/prompts/confirm-proof.md]
+  12 pass, 1 fail
+  failed: renders the proof confirmer's prompt with the proof and no placeholder left
+
+23 of 25 mutants killed by the committed tests; 2 survived
+
+== Each survivor against the probes (the probes patch applied; not part of the change) ==
+unmutated, the probes: 9 pass, 0 fail
+
+KILLED   M22 a staged change to a tracked file is not seen (only unstaged ones are)  [skills/prove-github-issue/lib/prove.ts]
+  8 pass, 1 fail
+  failed: Q5 a change the coder staged and did not commit is refused like an unstaged one
+
+KILLED   M23 a retried coder turn keeps the pin taken before the lane was reset  [skills/fix-github-issue/lib/pipeline.ts]
+  8 pass, 1 fail
+  failed: Q8 a coder turn retried after an upstream refusal is pinned to the base the lane was reset to
+
+2 of 2 survivors killed by the probes; 0 survived both

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "probe",
+    "before"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/burn-down-github-issues/lib/machine.ts"
+  ],
+  "capture_commit": "c8c7bf7e989237d92f1988845a3ad6defbd72f59",
+  "capture_method": "probe Q9 with the library at 8ba59d0b990626c7241b5a70a7ad7b04650a4893, the test file from the capture commit, and the probes patch applied",
+  "content_hash": "sha256:e7954f08f0f6f01fd7e4d0c6c7d52e6ea5ebb5cc3770d4c50ccad53a05851bb5"
+}

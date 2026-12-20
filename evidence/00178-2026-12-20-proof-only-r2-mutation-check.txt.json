@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "mutation",
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/code-github-issue/lib/code.ts",
+    "skills/burn-down-github-issues/lib/machine.ts",
+    "skills/fix-github-issue/prompts/confirm-proof.md",
+    "skills/prove-github-issue/prompts/prove-only.md",
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/burn-down-github-issues/lib/scenarios.test.ts"
+  ],
+  "capture_commit": "c8c7bf7e989237d92f1988845a3ad6defbd72f59",
+  "capture_method": "python3 -I 00178-2026-12-20-proof-only-r2-mutation-check.py 00178-2026-12-20-proof-only-r2-probes.patch, from a clean checkout of the capture commit",
+  "content_hash": "sha256:03794954dff52a88afe20a99ecacac19071bf69df32389fbc96ca9ac5432d8d3"
+}

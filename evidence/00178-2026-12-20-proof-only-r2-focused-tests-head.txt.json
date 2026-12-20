@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "behavior",
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/code-github-issue/lib/code.ts",
+    "skills/burn-down-github-issues/lib/machine.ts",
+    "skills/fix-github-issue/prompts/confirm-proof.md",
+    "skills/prove-github-issue/prompts/prove-only.md",
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/burn-down-github-issues/lib/scenarios.test.ts"
+  ],
+  "capture_commit": "c8c7bf7e989237d92f1988845a3ad6defbd72f59",
+  "capture_method": "bun test skills/fix-github-issue/lib/work-lanes.test.ts -t \"proof-only issue\"; bun test skills/burn-down-github-issues/lib/scenarios.test.ts -t \"proof-only\"; both in a clean checkout of the capture commit",
+  "content_hash": "sha256:26c5b68ac6f27ecddc9d0d687b4b58fa215cb628f51d769b95c60c26b2d72a5d"
+}
