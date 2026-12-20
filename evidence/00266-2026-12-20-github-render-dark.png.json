@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "frontend"
+  ],
+  "covered_paths": [
+    "README.md",
+    "assets/receipt-camera-mask.gif"
+  ],
+  "capture_commit": "d494b62f74fec128aa2292fe2955dcf7f09947c9",
+  "capture_method": "prove/06-page.mjs (scripts in 00266-2026-12-20-proof-kit.tar.gz): github.com file view of README.md at the commit, signed out, dark colour scheme, 1100 px window; PNG re-saved losslessly",
+  "content_hash": "sha256:ded1af2c54ddd7214b3f253af2b75aae3d3267a2b86a7ed0f5b83433684f7fc6"
+}

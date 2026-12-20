@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "asset",
+    "flow"
+  ],
+  "covered_paths": [
+    "assets/receipt-camera-mask.gif",
+    "skills/playwright-camera-mask-testing/fixtures/person-web.png"
+  ],
+  "capture_commit": "d494b62f74fec128aa2292fe2955dcf7f09947c9",
+  "capture_method": "the end-to-end pipeline script of the change (make.sh), copied unchanged; sha256 printed in the rerun transcript",
+  "content_hash": "sha256:53fbd928d8512e89468c129ad91ae7581d22cc96d3347eab5d01508aa7575af6"
+}

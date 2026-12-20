@@ -1,0 +1,17 @@
+$ GIF_URL=http://127.0.0.1:46019/measure/committed.gif OUT=<scratch>/playback node 05-playback.mjs
+browser 161.0.8219.4
+ImageDecoder: animated=true frameCount=60 repetitionCount=Infinity frame durations (ms: count)={"50":60}
+<img> natural size 840x238
+285 screenshots in 9.48 s; median screenshot took 33.3 ms
+exit code: 0
+
+$ python3 05-playback.py <scratch>/measure/committed.gif <scratch>/playback
+screenshots: 285; every one matched a GIF frame with mean error at most 0.000 of 255 (0 is an exact match)
+distinct GIF frames seen: 60 of 60
+loop wraps seen (frame 60 back to frame 1): 3
+frame index never goes backwards within a loop: True; largest advance between two screenshots: 1 frames
+least-squares fit of frame index against wall-clock time: 20.002 frames per second (declared: 20.000)
+residual about the fit: largest 0.35 frames
+one loop of 60 frames at the fitted rate: 3.000 s (declared: 3.000 s)
+first 24 matched frames (1-based): [1, 2, 3, 3, 4, 5, 5, 6, 7, 7, 8, 9, 9, 10, 11, 11, 12, 13, 13, 14, 15, 15, 16, 17]
+exit code: 0

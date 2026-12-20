@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "asset"
+  ],
+  "covered_paths": [
+    "assets/receipt-camera-mask.gif"
+  ],
+  "capture_commit": "d494b62f74fec128aa2292fe2955dcf7f09947c9",
+  "capture_method": "prove/04-measure.sh and prove/04-measure.py (scripts in 00266-2026-12-20-proof-kit.tar.gz): gifsicle --info, ffmpeg ssim and psnr against the captured frames, decoded-frame hashes before and after gifsicle -O3, colour counts, loop seam, four ffmpeg palette encodes and gifski quality 90; paths replaced with <checkout> and <scratch>",
+  "content_hash": "sha256:58d98e95b858203b3ad8eeaeea7add924898822639308aaafaacc8bdd59b6431"
+}

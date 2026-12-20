@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "asset",
+    "flow"
+  ],
+  "covered_paths": [
+    "assets/receipt-camera-mask.gif"
+  ],
+  "capture_commit": "d494b62f74fec128aa2292fe2955dcf7f09947c9",
+  "capture_method": "the Playwright capture script of the change (run.mjs), copied unchanged; sha256 printed in the rerun transcript",
+  "content_hash": "sha256:c534d083066eef6773a41dad51aef48e32cdbc9a3caea003ca4692a0d1678864"
+}

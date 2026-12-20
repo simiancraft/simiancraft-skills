@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "docs",
+    "asset",
+    "flow",
+    "frontend"
+  ],
+  "covered_paths": [
+    "README.md",
+    "assets/receipt-camera-mask.gif",
+    "skills/playwright-camera-mask-testing/fixtures/person-web.png",
+    "skills/playwright-camera-mask-testing/fixtures/office-empty.png"
+  ],
+  "capture_commit": "d494b62f74fec128aa2292fe2955dcf7f09947c9",
+  "capture_method": "tar of capture/ (index.html, run.mjs, make.sh, package.json, package-lock.json as the change left them), prove/ (the scripts behind every transcript), and RECHECK.md; owner and time normalised",
+  "content_hash": "sha256:b4dc4a56fb76d4a13af865f01e4a2382693128f5f9ee5ffad7af90e11692e971"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "asset",
+    "flow"
+  ],
+  "covered_paths": [
+    "assets/receipt-camera-mask.gif"
+  ],
+  "capture_commit": "d494b62f74fec128aa2292fe2955dcf7f09947c9",
+  "capture_method": "the scratch page the change was captured from (index.html), copied unchanged from the scratch directory of the change; sha256 printed in the rerun transcript",
+  "content_hash": "sha256:d8c5f14cb3cfb101f4230c9b9753e2c409ce97d75b1d087a028a775887c8280d"
+}

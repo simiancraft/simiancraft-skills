@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "asset"
+  ],
+  "covered_paths": [
+    "assets/receipt-camera-mask.gif"
+  ],
+  "capture_commit": "d494b62f74fec128aa2292fe2955dcf7f09947c9",
+  "capture_method": "prove/05-playback.mjs and prove/05-playback.py (scripts in 00266-2026-12-20-proof-kit.tar.gz): ImageDecoder read and 285 timed screenshots of the committed GIF playing in headless Chromium 161.0.8219.4; paths replaced with <scratch>",
+  "content_hash": "sha256:ddf91820d3d3ece47dc7cc49b84497740032f831ddb6797d5964664bbb12a0e3"
+}

@@ -1,0 +1,73 @@
+head: d494b62f74fec128aa2292fe2955dcf7f09947c9
+1e546ad462ab0cb9290261854bc239af34ba5561ed047a5be51a0c695012e3ae  skills/playwright-camera-mask-testing/fixtures/office-empty.png
+
+$ TARGET_URL=http://127.0.0.1:46019/index.html Y4M=<scratch>/control/office-empty.y4m OUT=<scratch>/control/frames node run.mjs
+browser 161.0.8219.4 | feed <scratch>/control/office-empty.y4m | 60 frames at 20 fps
+f0000 t=0.0000s cameraFrames=11 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0001 t=0.0500s cameraFrames=13 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0002 t=0.1000s cameraFrames=14 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0003 t=0.1500s cameraFrames=16 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0004 t=0.2000s cameraFrames=18 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0005 t=0.2500s cameraFrames=19 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0006 t=0.3000s cameraFrames=21 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0007 t=0.3500s cameraFrames=23 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0008 t=0.4000s cameraFrames=24 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0009 t=0.4500s cameraFrames=26 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0010 t=0.5000s cameraFrames=28 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0011 t=0.5500s cameraFrames=29 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0012 t=0.6000s cameraFrames=31 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0013 t=0.6500s cameraFrames=33 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0014 t=0.7000s cameraFrames=34 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0015 t=0.7500s cameraFrames=36 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0016 t=0.8000s cameraFrames=38 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0017 t=0.8500s cameraFrames=39 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0018 t=0.9000s cameraFrames=41 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0019 t=0.9500s cameraFrames=43 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0020 t=1.0000s cameraFrames=44 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0021 t=1.0500s cameraFrames=46 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0022 t=1.1000s cameraFrames=48 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0023 t=1.1500s cameraFrames=49 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0024 t=1.2000s cameraFrames=51 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0025 t=1.2500s cameraFrames=53 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0026 t=1.3000s cameraFrames=54 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0027 t=1.3500s cameraFrames=56 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0028 t=1.4000s cameraFrames=58 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0029 t=1.4500s cameraFrames=59 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0030 t=1.5000s cameraFrames=61 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0031 t=1.5500s cameraFrames=63 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0032 t=1.6000s cameraFrames=64 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0033 t=1.6500s cameraFrames=66 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0034 t=1.7000s cameraFrames=68 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0035 t=1.7500s cameraFrames=69 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0036 t=1.8000s cameraFrames=71 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0037 t=1.8500s cameraFrames=73 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0038 t=1.9000s cameraFrames=74 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0039 t=1.9500s cameraFrames=76 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0040 t=2.0000s cameraFrames=78 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0041 t=2.0500s cameraFrames=79 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0042 t=2.1000s cameraFrames=81 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0043 t=2.1500s cameraFrames=83 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0044 t=2.2000s cameraFrames=84 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0045 t=2.2500s cameraFrames=86 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0046 t=2.3000s cameraFrames=88 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0047 t=2.3500s cameraFrames=89 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0048 t=2.4000s cameraFrames=91 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0049 t=2.4500s cameraFrames=93 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0050 t=2.5000s cameraFrames=94 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0051 t=2.5500s cameraFrames=96 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0052 t=2.6000s cameraFrames=98 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0053 t=2.6500s cameraFrames=99 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0054 t=2.7000s cameraFrames=101 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0055 t=2.7500s cameraFrames=103 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0056 t=2.8000s cameraFrames=104 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0057 t=2.8500s cameraFrames=106 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0058 t=2.9000s cameraFrames=108 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+f0059 t=2.9500s cameraFrames=110 mask=640x480 masks=1 labels=["selfie"] personCoverage=0.00%
+wrote 60 frames to <scratch>/control/frames
+no page errors
+run.mjs exit code: 0
+
+personCoverage values over the control's captured steps (count, value):
+     60 personCoverage=0.00%
+personCoverage values over receipt 1's captured steps (count, value):
+     60 personCoverage=10.51%

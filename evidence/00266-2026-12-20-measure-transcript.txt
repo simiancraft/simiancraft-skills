@@ -1,0 +1,45 @@
+head: d494b62f74fec128aa2292fe2955dcf7f09947c9
+
+== A. shape of the committed GIF (gifsicle --info) ==
+* <scratch>/measure/committed.gif 60 images
+  logical screen 840x238
+  global color table [256]
+  loop forever
+     60 delay 0.05s
+bytes: 291246
+
+== B. fidelity to the 60 captured PNG frames, frame by frame (ffmpeg ssim and psnr) ==
+SSIM R:0.999356 (31.909341) G:0.999657 (34.653359) B:0.998849 (29.389352) All:0.999287 (31.471660)
+PSNR r:50.008807 g:52.437199 b:48.025939 average:49.796440 min:49.708239 max:49.896400
+frames compared: 60; lowest per-frame SSIM: 0.999214
+
+== C. the shrink pass is lossless: decoded frames before and after gifsicle -O3 ==
+ffmpeg encode, before the pass: 304762 bytes; sha256 over 60 decoded-frame md5s: daf35e0e68109ef9d993134a27109b87fb882805d476b15ca0dca79e7b355f1f
+committed, after the pass:      291246 bytes; sha256 over 60 decoded-frame md5s: daf35e0e68109ef9d993134a27109b87fb882805d476b15ca0dca79e7b355f1f
+decoded frames: identical
+a second gifsicle -O3 over the committed file: 291246 bytes (nothing further to take)
+
+== D. colour and loop seam (04-measure.py) ==
+distinct colours per captured PNG frame: min 6389, max 6469
+distinct colours per decoded GIF frame:  min 253, max 254 (one 256-entry global table)
+per-channel error against the captured frames: mean 0.151 of 255, largest 51 of 255; 90.92% of pixels exact
+  header and label text    mean error 0.116, largest 9
+  panel 1, camera feed     mean error 0.178, largest 20
+  panel 2, mask            mean error 0.043, largest 10
+  panel 3, composite       mean error 0.247, largest 51
+frame-to-frame mean absolute difference, frames 1->2 ... 59->60: min 0.455, max 0.490
+frame-to-frame mean absolute difference at the wrap, 60->1:        0.476
+largest jump anywhere in the cycle is at step 19 of 60
+decoded frames whose panels 1 and 2 differ from frame 1: 0 of 59
+
+== E. the same 60 frames through the other encodes, each followed by gifsicle -O3 ==
+gifsicle: warning: too many colors, using local colormaps
+  (You may want to try ‘--colors 256’.)
+encode                                  bytes       SSIM
+diff-bayer5                            347536   0.997285
+full-bayer5                            310270   0.996883
+full-none                              291246   0.999287
+diff-none                              312625   0.999041
+gifski-q90                             381490   0.998564
+full-none is the shipped setting: fcb34a35a12e24c964c06bf55e0be84c9438882668358c2c58af1012895891f0
+committed:                        fcb34a35a12e24c964c06bf55e0be84c9438882668358c2c58af1012895891f0

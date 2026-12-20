@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "asset",
+    "flow"
+  ],
+  "covered_paths": [
+    "assets/receipt-camera-mask.gif",
+    "skills/playwright-camera-mask-testing/fixtures/person-web.png"
+  ],
+  "capture_commit": "d494b62f74fec128aa2292fe2955dcf7f09947c9",
+  "capture_method": "prove/01-rerun.sh (scripts in 00266-2026-12-20-proof-kit.tar.gz): npm ci, then capture/make.sh end to end (headless Chromium 161.0.8219.4 via Playwright 1.66.1, MediaPipe tasks-vision 1.5.0, ffmpeg 8.0.1, gifsicle 1.92); sha256 of the output against the committed blob; checkout and scratch paths replaced with <checkout> and <scratch>",
+  "content_hash": "sha256:5d72f4275f930355415db457df65c5c00a6774e022773afdac78cbb230ebffa8"
+}

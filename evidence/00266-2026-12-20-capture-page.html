@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>camera mask receipt</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #0f1115;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="canvas" width="840" height="238"></canvas>
+    <video id="cam" autoplay playsinline muted style="display: none"></video>
+    <script type="module">
+      // Scratch page for the README receipt GIF (issue 19). Three panels from one camera frame:
+      // the getUserMedia feed, the confidence mask MediaPipe returned for it, and the person
+      // composited over a replaced background. `window.__renderAtTime(t)` is the capture hook
+      // playwright-gif-capture asks for: it segments the frame the camera is showing right now,
+      // then draws all three panels with the background at clock time `t`.
+      import {
+        FilesetResolver,
+        ImageSegmenter,
+      } from '/node_modules/@mediapipe/tasks-vision/vision_bundle.mjs';
+
+      const PANEL_W = 280;
+      const PANEL_H = 210;
+      const HEADER_H = 28;
+      const LOOP_SECONDS = 3;
+      const RAY_PAIRS = 12;
+      const LABELS = ['1  camera feed', '2  segmentation mask', '3  composite'];
+
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d');
+      const video = document.getElementById('cam');
+
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: 640, height: 480 },
+        audio: false,
+      });
+      video.srcObject = stream;
+      await video.play();
+
+      let cameraFrames = 0;
+      const countFrame = () => {
+        cameraFrames += 1;
+        video.requestVideoFrameCallback(countFrame);
+      };
+      video.requestVideoFrameCallback(countFrame);
+
+      const fileset = await FilesetResolver.forVisionTasks(
+        '/node_modules/@mediapipe/tasks-vision/wasm',
+      );
+      const segmenter = await ImageSegmenter.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath: '/selfie_segmenter.tflite', delegate: 'CPU' },
+        runningMode: 'VIDEO',
+        outputCategoryMask: false,
+        outputConfidenceMasks: true,
+      });
+
+      const maskCanvas = document.createElement('canvas'); // grayscale confidence, as returned
+      const alphaCanvas = document.createElement('canvas'); // the same mask as an alpha stencil
+      const personCanvas = document.createElement('canvas'); // camera frame cut out by the stencil
+
+      const smoothstep = (lo, hi, x) => {
+        const u = Math.min(1, Math.max(0, (x - lo) / (hi - lo)));
+        return u * u * (3 - 2 * u);
+      };
+
+      function segment() {
+        let stats = null;
+        segmenter.segmentForVideo(video, performance.now(), (result) => {
+          const masks = result.confidenceMasks;
+          const mask = masks[masks.length - 1]; // person channel; see the labels in the run log
+          const { width, height } = mask;
+          const conf = mask.getAsFloat32Array();
+          for (const c of [maskCanvas, alphaCanvas, personCanvas]) {
+            c.width = width;
+            c.height = height;
+          }
+          const gray = new ImageData(width, height);
+          const alpha = new ImageData(width, height);
+          let inside = 0;
+          for (let i = 0; i < conf.length; i++) {
+            const v = conf[i];
+            if (v > 0.5) inside += 1;
+            const g = Math.round(v * 255);
+            gray.data[i * 4] = g;
+            gray.data[i * 4 + 1] = g;
+            gray.data[i * 4 + 2] = g;
+            gray.data[i * 4 + 3] = 255;
+            alpha.data[i * 4 + 3] = Math.round(smoothstep(0.35, 0.65, v) * 255);
+          }
+          maskCanvas.getContext('2d').putImageData(gray, 0, 0);
+          alphaCanvas.getContext('2d').putImageData(alpha, 0, 0);
+          const pctx = personCanvas.getContext('2d');
+          pctx.globalCompositeOperation = 'source-over';
+          pctx.drawImage(video, 0, 0, width, height);
+          pctx.globalCompositeOperation = 'destination-in';
+          pctx.drawImage(alphaCanvas, 0, 0);
+          stats = {
+            maskCount: masks.length,
+            maskWidth: width,
+            maskHeight: height,
+            personCoverage: inside / conf.length,
+          };
+        });
+        return stats;
+      }
+
+      function drawBackground(x, y, t) {
+        const cx = x + PANEL_W / 2;
+        const cy = y + PANEL_H * 0.45;
+        const wedge = Math.PI / RAY_PAIRS;
+        const spin = (t / LOOP_SECONDS) * 2 * wedge; // one ray pair per loop, so the wrap is seamless
+        const radius = Math.hypot(PANEL_W, PANEL_H);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, PANEL_W, PANEL_H);
+        ctx.clip();
+        ctx.fillStyle = '#ffd166';
+        ctx.fillRect(x, y, PANEL_W, PANEL_H);
+        ctx.fillStyle = '#ef476f';
+        for (let i = 0; i < RAY_PAIRS; i++) {
+          const a = spin + i * 2 * wedge;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radius, a, a + wedge);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function draw(t) {
+        ctx.fillStyle = '#0f1115';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.font = '600 15px "DejaVu Sans", "Helvetica Neue", Arial, sans-serif';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#f2f4f8';
+        LABELS.forEach((label, i) => ctx.fillText(label, i * PANEL_W + 10, HEADER_H / 2 + 1));
+        ctx.drawImage(video, 0, HEADER_H, PANEL_W, PANEL_H);
+        ctx.drawImage(maskCanvas, PANEL_W, HEADER_H, PANEL_W, PANEL_H);
+        drawBackground(2 * PANEL_W, HEADER_H, t);
+        ctx.drawImage(personCanvas, 2 * PANEL_W, HEADER_H, PANEL_W, PANEL_H);
+        ctx.fillStyle = '#0f1115'; // 2 px gutters between panels
+        ctx.fillRect(PANEL_W - 1, HEADER_H, 2, PANEL_H);
+        ctx.fillRect(2 * PANEL_W - 1, HEADER_H, 2, PANEL_H);
+      }
+
+      window.__renderAtTime = (t) => {
+        const stats = segment();
+        draw(t);
+        return { t, cameraFrames, labels: segmenter.getLabels(), ...stats };
+      };
+      window.__ready = true;
+    </script>
+  </body>
+</html>

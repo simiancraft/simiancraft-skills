@@ -1,0 +1,91 @@
+head: d494b62f74fec128aa2292fe2955dcf7f09947c9
+tools: node v22.22.1; ffmpeg version 8.0.1-3ubuntu2; LCDF Gifsicle 1.92
+inputs (sha256):
+d8c5f14cb3cfb101f4230c9b9753e2c409ce97d75b1d087a028a775887c8280d  index.html
+c534d083066eef6773a41dad51aef48e32cdbc9a3caea003ca4692a0d1678864  run.mjs
+53fbd928d8512e89468c129ad91ae7581d22cc96d3347eab5d01508aa7575af6  make.sh
+9a927bfd7a1e63921af127c954fa53a692040451d348c6b8ab455483c652602e  package-lock.json
+191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b  selfie_segmenter.tflite
+873d7566c59926527910c24d70086785274550c1acb4f7ed75652edb4c7b6697  skills/playwright-camera-mask-testing/fixtures/person-web.png
+
+$ REPO=<checkout> PORT=46019 WORK=<scratch>/run1 ./make.sh
+browser 161.0.8219.4 | feed <scratch>/run1/person-web.y4m | 60 frames at 20 fps
+f0000 t=0.0000s cameraFrames=10 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0001 t=0.0500s cameraFrames=12 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0002 t=0.1000s cameraFrames=14 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0003 t=0.1500s cameraFrames=16 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0004 t=0.2000s cameraFrames=17 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0005 t=0.2500s cameraFrames=19 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0006 t=0.3000s cameraFrames=21 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0007 t=0.3500s cameraFrames=22 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0008 t=0.4000s cameraFrames=24 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0009 t=0.4500s cameraFrames=26 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0010 t=0.5000s cameraFrames=27 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0011 t=0.5500s cameraFrames=29 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0012 t=0.6000s cameraFrames=31 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0013 t=0.6500s cameraFrames=32 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0014 t=0.7000s cameraFrames=34 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0015 t=0.7500s cameraFrames=36 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0016 t=0.8000s cameraFrames=37 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0017 t=0.8500s cameraFrames=39 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0018 t=0.9000s cameraFrames=41 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0019 t=0.9500s cameraFrames=42 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0020 t=1.0000s cameraFrames=44 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0021 t=1.0500s cameraFrames=46 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0022 t=1.1000s cameraFrames=47 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0023 t=1.1500s cameraFrames=49 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0024 t=1.2000s cameraFrames=51 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0025 t=1.2500s cameraFrames=52 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0026 t=1.3000s cameraFrames=54 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0027 t=1.3500s cameraFrames=56 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0028 t=1.4000s cameraFrames=57 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0029 t=1.4500s cameraFrames=59 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0030 t=1.5000s cameraFrames=61 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0031 t=1.5500s cameraFrames=62 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0032 t=1.6000s cameraFrames=64 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0033 t=1.6500s cameraFrames=66 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0034 t=1.7000s cameraFrames=67 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0035 t=1.7500s cameraFrames=69 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0036 t=1.8000s cameraFrames=71 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0037 t=1.8500s cameraFrames=72 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0038 t=1.9000s cameraFrames=74 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0039 t=1.9500s cameraFrames=76 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0040 t=2.0000s cameraFrames=78 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0041 t=2.0500s cameraFrames=79 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0042 t=2.1000s cameraFrames=81 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0043 t=2.1500s cameraFrames=83 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0044 t=2.2000s cameraFrames=85 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0045 t=2.2500s cameraFrames=86 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0046 t=2.3000s cameraFrames=88 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0047 t=2.3500s cameraFrames=90 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0048 t=2.4000s cameraFrames=92 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0049 t=2.4500s cameraFrames=93 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0050 t=2.5000s cameraFrames=95 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0051 t=2.5500s cameraFrames=97 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0052 t=2.6000s cameraFrames=98 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0053 t=2.6500s cameraFrames=100 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0054 t=2.7000s cameraFrames=102 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0055 t=2.7500s cameraFrames=104 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0056 t=2.8000s cameraFrames=105 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0057 t=2.8500s cameraFrames=107 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0058 t=2.9000s cameraFrames=109 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+f0059 t=2.9500s cameraFrames=111 mask=640x480 masks=1 labels=["selfie"] personCoverage=10.51%
+wrote 60 frames to <scratch>/run1/frames
+no page errors
+before=304762 after=291246
+* <scratch>/run1/receipt.gif 60 images
+  logical screen 840x238
+  global color table [256]
+  background 113
+     60 delay 0.05s
+fcb34a35a12e24c964c06bf55e0be84c9438882668358c2c58af1012895891f0  <scratch>/run1/receipt.gif
+make.sh exit code: 0
+
+frame PNGs written: 60
+distinct frame PNG hashes: 60
+sha256 over the 60 frame hashes, in order: 54be026f51f09161b16f9d73673e24b00d47bfa2b8fa2d991a612410764fd152
+
+committed blob at the head versus this run's output:
+  HEAD:assets/receipt-camera-mask.gif  fcb34a35a12e24c964c06bf55e0be84c9438882668358c2c58af1012895891f0  291246 bytes
+  run1/receipt.gif                     fcb34a35a12e24c964c06bf55e0be84c9438882668358c2c58af1012895891f0  291246 bytes
+RESULT: byte-identical

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "asset"
+  ],
+  "covered_paths": [
+    "assets/receipt-camera-mask.gif"
+  ],
+  "capture_commit": "d494b62f74fec128aa2292fe2955dcf7f09947c9",
+  "capture_method": "prove/03-sheets.py (scripts in 00266-2026-12-20-proof-kit.tar.gz): 100x190 crop of the person in panel 3 of frame 1 of the committed GIF, enlarged 4x nearest-neighbour",
+  "content_hash": "sha256:e0db15a43d351d73ba705971e387bd24a5102c0c7cf09d6b4a57b5ef5836cf7d"
+}
