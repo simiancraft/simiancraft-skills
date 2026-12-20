@@ -6,6 +6,7 @@ sources:
   - "maestro --help, maestro test --help, maestro hierarchy --help, and maestro studio --help (Maestro 2.14.0: the subcommands, --device, -e/--env, --format, --output, --test-output-dir, --compact)"
   - "Observed, reproducible (Maestro 2.14.0 against the stock Settings app of an API 34 google_apis emulator): the hierarchy JSON attributes, id and text matching, how long assertVisible, assertNotVisible, and tapOn wait before they fail, the exit codes, where the run's artifacts land, and that they record typed text"
   - "adb shell input (usage text: tap, swipe), adb shell uiautomator help (dump), and adb shell cmd media_session volume --get (reading a stock SeekBar's effect back)"
+  - "Observed, reproducible (bash 5.3 and jq 1.8.1): the slider block's jq filter prints nothing for a hierarchy with no SeekBar (the Settings home screen) and null for a SeekBar node with no bounds attribute (a hand-written JSON file); in both cases, and for bounds of [0,0][0,0] (hand-written), the block sends no input"
   - https://docs.maestro.dev/reference/selectors/core-selectors (text and id are regular expressions; id maps to the Android resource ID; text includes contentDescription; point)
   - https://docs.maestro.dev/get-started/supported-platform/react-native (a testID is what the id selector matches)
   - https://docs.maestro.dev/reference/commands-available/tapon (point takes percentages or absolute pixels)
@@ -89,9 +90,12 @@ Work down; drop a rung only when the one above cannot do the job.
 
 1. **`id`**: the handle. `{ id: "preview-toggle" }` selects the element a React Native
    app marks with `testID="preview-toggle"`. It does not change with copy, locale, or
-   layout. Absent from the hierarchy means the app never set a `testID`; that is a source
-   gap (**mobile-accessibility**), and if you can edit the app, closing it beats dropping
-   a rung.
+   layout. An `id` missing from the dump does not show that the app never set a `testID`:
+   the dump holds only what the current screen exposes. Check the screen state first (the
+   right screen, finished loading, the element actually rendered), then read the component
+   that should carry the `testID`. Only when the component sets none is it a source gap
+   (**mobile-accessibility**); then, if you can edit the app, closing it beats dropping a
+   rung.
 2. **Text**: the name. `tapOn: "Sign in"` is shorthand for `{ text: "Sign in" }`, and
    matches visible text or the content description. Fine for a quick smoke flow, brittle
    as a contract: it drifts with copy and locale.
@@ -230,12 +234,24 @@ node with its own bounds, and a gesture computed from it lands off the track.
 ```bash
 B=$("$MAESTRO" hierarchy | jq -r 'first(.. | objects
   | select(.attributes?.class? == "android.widget.SeekBar") | .attributes.bounds)')
-read -r x0 y0 x1 y1 < <(echo "$B" | tr -c '0-9' ' ')   # "[189,711][1038,837]" -> 189 711 1038 837
-y=$(( (y0 + y1) / 2 ))                                 # the center line of the track
-x() { echo $(( x0 + (x1 - x0) * $1 / 100 )); }         # a percentage along the track
-"$ADB" shell input swipe "$(x 10)" "$y" "$(x 90)" "$y" 500   # drag from 10% to 90% in 500 ms
-"$ADB" shell input tap "$(x 40)" "$y"                        # or jump straight to 40%
+re='^\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]$'       # "[189,711][1038,837]" -> 189 711 1038 837
+if [[ $B =~ $re ]] && (( BASH_REMATCH[3] > BASH_REMATCH[1] && BASH_REMATCH[4] > BASH_REMATCH[2] )); then
+  x0=${BASH_REMATCH[1]} y0=${BASH_REMATCH[2]} x1=${BASH_REMATCH[3]} y1=${BASH_REMATCH[4]}
+  y=$(( (y0 + y1) / 2 ))                                 # the center line of the track
+  x() { echo $(( x0 + (x1 - x0) * $1 / 100 )); }         # a percentage along the track
+  "$ADB" shell input swipe "$(x 10)" "$y" "$(x 90)" "$y" 500   # drag from 10% to 90% in 500 ms
+  "$ADB" shell input tap "$(x 40)" "$y"                        # or jump straight to 40%
+else
+  echo "no usable SeekBar bounds (read '$B'); no input sent" >&2; false
+fi
 ```
+
+The gestures sit inside the check on purpose: validate the bounds, then act. Anything
+that is not four numbers in that form enclosing an area sends nothing; the block prints
+the message and ends with a non-zero status. That covers no `SeekBar` on the screen (jq
+prints nothing), a node with no `bounds` attribute (jq prints `null`), and `[0,0][0,0]`
+(observed). Skip the check and the shell computes with empty values as 0, so the swipe
+and the tap both land on `0 0`, the top-left corner of the screen (observed).
 
 With more than one slider on screen, select the node by its `resource-id` or position
 instead of taking the first. On the stock media-volume slider, the swipe to 90% set
