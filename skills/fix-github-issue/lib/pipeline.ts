@@ -54,6 +54,7 @@ import { boundaryWaived } from './land.ts';
 import {
   dirtyPaths,
   inFlight,
+  keepDetachedTip,
   keepsOut,
   keepUnfetchedTip,
   releaseBranch,
@@ -2744,8 +2745,20 @@ export function preserveLaneWork(
       return false;
     }
     // Nothing here that no remote has: the lane holds no work of its own, whatever it is on.
-    if (Number(sh(ctx, ['git', 'rev-list', '--count', 'HEAD', '--not', '--remotes'], cwd)) === 0)
+    if (Number(sh(ctx, ['git', 'rev-list', '--count', 'HEAD', '--not', '--remotes'], cwd)) === 0) {
+      // Except that a remote-tracking ref can be stale: one for a branch since deleted upstream goes
+      // with the next prune, and a detached HEAD it alone names would go with this lane. That commit
+      // gets a ref of its own first, and a ref that cannot be written keeps the lane.
+      try {
+        keepDetachedTip(ctx, issue, cwd);
+      } catch (error) {
+        say(
+          `keeping the lane: its detached HEAD is in no local ref and not in ${ctx.project.baseBranch}, and could not be saved under a ref (${(error as Error).message.split('\n').slice(-1)[0]})`,
+        );
+        return false;
+      }
       return true;
+    }
     const branch = sh(ctx, ['git', 'rev-parse', '--abbrev-ref', 'HEAD'], cwd);
     // A lane starts detached, so a worker that committed before it made its branch has its only
     // copy here, reachable by nothing but this worktree's HEAD. There is no branch to push it to;

@@ -361,6 +361,18 @@ function outlivesItsLane(ctx: Context, sha: string): boolean {
 }
 
 /**
+ * Before a lane is replaced or removed: a detached HEAD that would not outlive it gets a rescue ref.
+ * A lane on a branch is left to its caller. Throws when the ref cannot be written; the caller then
+ * keeps the lane, which is all that still holds the commit.
+ */
+export function keepDetachedTip(ctx: Context, issue: number, dir: string): void {
+  if (sh(ctx, ['git', 'rev-parse', '--abbrev-ref', 'HEAD'], dir) !== 'HEAD') return;
+  const sha = sh(ctx, ['git', 'rev-parse', 'HEAD'], dir);
+  if (!outlivesItsLane(ctx, sha))
+    rescue(ctx, issue, sha, `the detached HEAD of ${dir}, which no local ref or base holds`);
+}
+
+/**
  * Before a lane resets a local branch to its remote head (`checkout -B`, `worktree add -B`), keeps
  * a local tip the freshly fetched remote head does not contain. Another remote-tracking ref naming
  * it proves nothing: it can be stale.
@@ -530,12 +542,11 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
           `worktree for #${issue} holds commits no remote has and ${branch} would not take them (${(error as Error).message.split('\n')[0]}); inspect or remove ${dir}`,
         );
       }
-    } else if (sh(ctx, ['git', 'rev-parse', '--abbrev-ref', 'HEAD'], dir) === 'HEAD') {
+    } else {
       // A detached HEAD some remote-tracking ref names is held by this lane alone once that ref is
-      // pruned, and the lane is removed below. A rescue that fails throws, and the lane stays.
-      const sha = sh(ctx, ['git', 'rev-parse', 'HEAD'], dir);
-      if (!outlivesItsLane(ctx, sha))
-        rescue(ctx, issue, sha, `the detached HEAD of ${dir}, which no local ref or base holds`);
+      // pruned, and the lane is removed below. A rescue that fails throws before the removal, and
+      // the caller's cleanup (`preserveLaneWork`) asks the same question before it removes anything.
+      keepDetachedTip(ctx, issue, dir);
     }
     // A lane cleanup refused to remove is not gone: nothing below may treat its path as free.
     if (!removeLane(ctx, issue, dir))
