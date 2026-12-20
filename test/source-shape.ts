@@ -24,7 +24,10 @@ export function flat(text: string): string {
 export function topLevelFunction(source: string, declaration: string): string {
   const start = `\n${source}`.indexOf(`\n${declaration}`);
   if (start < 0) throw new Error(`no top-level ${declaration}`);
-  const end = `${source}\n`.indexOf('\n}\n', start);
-  if (end < 0) throw new Error(`no closing brace at column 0 after ${declaration}`);
-  return source.slice(start, end + 2);
+  // Line endings may be CRLF in a checkout made on Windows.
+  const closing = /\r?\n\}(?=\r?\n)/g;
+  closing.lastIndex = start;
+  const end = closing.exec(`${source}\n`);
+  if (!end) throw new Error(`no closing brace at column 0 after ${declaration}`);
+  return source.slice(start, end.index + end[0].length);
 }
