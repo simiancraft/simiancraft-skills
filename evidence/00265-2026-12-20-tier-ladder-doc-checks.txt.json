@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/zone-composer/SKILL.md",
+    "skills/zone-composer/references/key-patterns.md"
+  ],
+  "capture_commit": "7e6ca9787d2224d34a4cf04d0b8995e8f3b0b1f2",
+  "capture_method": "bash 00265-2026-12-20-tier-ladder-doc-checks.sh",
+  "content_hash": "sha256:e786afbd8a4da26ffe17392a66211973c1fd0b14de197906b05c69ae51f5a88a"
+}

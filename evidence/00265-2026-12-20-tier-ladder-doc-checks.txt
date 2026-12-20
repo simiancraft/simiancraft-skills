@@ -1,0 +1,73 @@
+Transcript of the structural checks for pull request 265, captured 2026-12-20 in a checkout of simiancraft/simiancraft-skills.
+Nothing is cut or redacted; the script prints no local path.
+
+$ bash 00265-2026-12-20-tier-ladder-doc-checks.sh
+base 4c14595ac5f2e96b586d222110226d8324583b2e
+head 7e6ca9787d2224d34a4cf04d0b8995e8f3b0b1f2
+
+== 1. extent of the change ==
+24	0	skills/zone-composer/SKILL.md
+2	0	skills/zone-composer/references/key-patterns.md
+ok    files changed: skills/zone-composer/SKILL.md skills/zone-composer/references/key-patterns.md 
+ok    lines added, lines removed: 26, 0
+
+== 2. house punctuation on the added lines ==
+ok    em dashes on added lines: 0
+ok    en dashes on added lines: 0
+
+== 3. every cross-reference on the added lines names a real passage at the head ==
+reference: Component folder organization
+reference: Parts promotion rule
+reference: The route-shell layer
+reference: The suffix decides the tier
+reference: The tier ladder
+ok    distinct cross-references: 5
+ok    targets for "Component folder organization": 1
+        -> skills/zone-composer/SKILL.md:294:## Component folder organization
+ok    targets for "Parts promotion rule": 1
+        -> skills/zone-composer/SKILL.md:144:**Parts promotion rule** (prevents `parts/` from becoming a junk drawer):
+ok    targets for "The route-shell layer": 1
+        -> skills/zone-composer/references/key-patterns.md:284:### The route-shell layer (keep it thin)
+ok    targets for "The suffix decides the tier": 1
+        -> skills/zone-composer/SKILL.md:140:**The suffix decides the tier, not the importer.** `Screen` and `Panel` differ in comp
+ok    targets for "The tier ladder": 1
+        -> skills/zone-composer/SKILL.md:316:### The tier ladder (imports flow one way)
+ok    file exists at head: skills/zone-composer/SKILL.md: yes
+ok    file exists at head: skills/zone-composer/references/key-patterns.md: yes
+ok    SKILL.md names references/key-patterns.md on an added line: 1
+ok    key-patterns.md names SKILL.md on an added line: 1
+
+== 4. added table rows keep the two-column shape of their tables ==
+rows: 7, cells per row: 2
+ok    added table rows (header, separator, 4 tiers, 1 smell): 7
+ok    distinct cell counts among them: 2 
+
+== 5. what else in the repository names the skill ==
+README.md:29
+README.md:52
+ok    TypeScript or JSON files that name the skill: 0
+ok    files outside the skill that name it: README.md 
+
+== 6. GitHub's own Markdown renderer, base against head ==
+skills/zone-composer/SKILL.md  tables 6 -> 7, table rows 63 -> 69, code blocks 2 -> 3, level-3 headings 4 -> 5
+ok    tables added: 1
+ok    table rows added (5 in the tier table, 1 smell row): 6
+ok    code blocks added (the ladder): 1
+ok    level-3 headings added: 1
+ok    paragraphs added: 5
+the tier table as rendered:
+        Tier What sits there 
+        Screen The full-route chassis a route-shell file renders ( &lt;Entity&gt;Screen ). The tier is a composition role decided by the suffix, not a
+        Domain Everything else under components/&lt;domain&gt;/ : features, panels, and simple domain components. App-specific. 
+        UI components/ui/ : shadcn-style primitives. Portable; could live in any project. 
+        Primitives components/primitives/ : low-level, portable but platform-divergent interop infrastructure, where a project has that layer. 
+        
+skills/zone-composer/references/key-patterns.md  tables 1 -> 1, table rows 8 -> 8, code blocks 10 -> 10, level-3 headings 9 -> 9
+ok    tables added: 0
+ok    table rows added: 0
+ok    code blocks added: 0
+ok    paragraphs added: 1
+
+RESULT: every check passed
+
+exit code: 0
