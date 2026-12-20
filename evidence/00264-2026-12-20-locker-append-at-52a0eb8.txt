@@ -1,0 +1,118 @@
+Receipt: two appends to the evidence branch made with the calls in references/evidence-locker.md, 'Writing to the locker',
+'Every later artifact (append onto the tip)', each call's method and status logged.
+Command:
+  bash 00264-2026-12-20-locker-append-v2.sh simiancraft/simiancraft-skills <directory of files> <label>
+Exit code of each run: 0. The reference at 52a0eb822ce4732b02a4848332bbabfdc73de9ba says an append of one artifact makes six calls, of which
+four write. The first append below is of one file. The second carries 39 files in one commit, so it makes one blob call per
+file and the same five further calls. Another writer's commit landed on the branch between the two; the second append read
+that tip and parented onto it.
+
+=== append 1: one file ===
+blob    829205d4531e3de06c278948a0d4b842d54435e3  evidence/00264-2026-12-20-gate-at-52a0eb8.txt
+tip     a5a62b31ab00db4cf7421a3014b3fd0f2bfa1062 (attempt 1)
+base    073dca17f9954be7b00dd5a672d92325aabbd9bc
+tree    fbdda85e6dd83b955ad0e3e67b939496fcbea97f
+commit  3aaae90849b44bda2966cfad8944235373b8ecc9
+ref     refs/heads/__evidence_locker__ -> 3aaae90849b44bda2966cfad8944235373b8ecc9 (force=false)
+
+calls made, in order (method, path, status):
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  GET /repos/simiancraft/simiancraft-skills/branches/__evidence_locker__ -> 200
+  GET /repos/simiancraft/simiancraft-skills/git/commits/a5a62b31ab00db4cf7421a3014b3fd0f2bfa1062 -> 200
+  POST /repos/simiancraft/simiancraft-skills/git/trees -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/commits -> 201
+  PATCH /repos/simiancraft/simiancraft-skills/git/refs/heads/__evidence_locker__ -> 200
+calls: 6; reads (GET): 2; writes (POST or PATCH): 4; files: 1
+
+=== append 2: 39 files ===
+blob    be6139bad236ed328a46553a8693cafe692d472c  evidence/00264-2026-12-20-citation-check-at-52a0eb8.txt
+blob    72ce66a24ed4cefad19d4bb8b6e87ad41ac52904  evidence/00264-2026-12-20-citation-check-at-52a0eb8.txt.json
+blob    d2de7190f13a4fbcd58dcf441c5ead12cc58f9b8  evidence/00264-2026-12-20-citation-check-control-at-52a0eb8.txt
+blob    a11acf516739f0d457af2c89a5481e5de3a5a062  evidence/00264-2026-12-20-citation-check-control-at-52a0eb8.txt.json
+blob    9d5e9886b3e23c976117427fff4cec34732bc23f  evidence/00264-2026-12-20-citation-check-v2.sh
+blob    10109d7cd7761706dce05f63c9235eb77b2d3a6a  evidence/00264-2026-12-20-citation-check-v2.sh.json
+blob    6922eb817b252cc78772edffaf5f910db884f6f2  evidence/00264-2026-12-20-citations-v2.json
+blob    842f6d8a10ea3de1b79377262cb7b15d27d72d1f  evidence/00264-2026-12-20-citations-v2.json.json
+blob    491f598260310b9ac7a82cf13fa6133cdf1624ff  evidence/00264-2026-12-20-gate-at-52a0eb8.txt.json
+blob    461dfd96e54a0c2eb20b4fd643176312cceef245  evidence/00264-2026-12-20-locker-append-v2.sh
+blob    e751d6648a3788d772334793b73c413d118cf941  evidence/00264-2026-12-20-locker-append-v2.sh.json
+blob    8d8e3dcc291d737bd8e8ee59452db6eefd1a97cd  evidence/00264-2026-12-20-review-prompt-test-at-52a0eb8.txt
+blob    ec52b34ed53c4e08062285c4ae149a58612e460a  evidence/00264-2026-12-20-review-prompt-test-at-52a0eb8.txt.json
+blob    a2521c2e73caa8f21da59299fe483dc74c4793c8  evidence/00264-2026-12-20-revision-check-at-52a0eb8.txt
+blob    be67d52bd77a94ac5f23e6afde725d2d9ebade02  evidence/00264-2026-12-20-revision-check-at-52a0eb8.txt.json
+blob    f5016758c394251d6c630ea2ec6536e281687ddb  evidence/00264-2026-12-20-revision-check.sh
+blob    63d4891445ba90880e6bb7c26fc657d68d7d8edd  evidence/00264-2026-12-20-revision-check.sh.json
+blob    feb2bdbc09126426da7286ee1938196ed4af6059  evidence/00264-2026-12-20-s3-doc-check-at-52a0eb8.txt
+blob    ad0cd658b1aeee0122bff8a7f7f76f17261dc292  evidence/00264-2026-12-20-s3-doc-check-at-52a0eb8.txt.json
+blob    da29103694d5ea5a7506a32797c97b263a5ce112  evidence/00264-2026-12-20-s3-doc-check-control-at-52a0eb8.txt
+blob    2bb81ab49ffe651be0fd64f0c48d87ad221270ad  evidence/00264-2026-12-20-s3-doc-check-control-at-52a0eb8.txt.json
+blob    fd9e00adb198ad8d15259ceef81312f29a85c288  evidence/00264-2026-12-20-s3-doc-check.sh
+blob    1da2ee108e5d69e2cac6eed1e15fe6bd0072d6a8  evidence/00264-2026-12-20-s3-doc-check.sh.json
+blob    dcf708608a2c6cccd808c17978826588c7d4f8bf  evidence/00264-2026-12-20-s3-doc-control.json
+blob    515f1d13928b140a4b95e7bfd0672e18cc5b94ab  evidence/00264-2026-12-20-s3-doc-control.json.json
+blob    d2e0b9a6b4aa246fcaeaaea22c3b4da0bbeaf2e5  evidence/00264-2026-12-20-s3-doc-statements.json
+blob    f5280572cb9e949ec3b60d6a76b1c318e4c0b52c  evidence/00264-2026-12-20-s3-doc-statements.json.json
+blob    8c4c850d91525e3b9be27165212ea5f6d0a8d8ac  evidence/00264-2026-12-20-s3-live-read-probe-at-52a0eb8.txt
+blob    d910cbcdeb7cdf83e9450ed7a73e69156cd97e18  evidence/00264-2026-12-20-s3-live-read-probe-at-52a0eb8.txt.json
+blob    ae8c679c6ae0c0f9577a1e1aa3fa40e94f96ec61  evidence/00264-2026-12-20-s3-live-read-probe.sh
+blob    84132b1bb14aa0a8254896d3cf219a294e555533  evidence/00264-2026-12-20-s3-live-read-probe.sh.json
+blob    d2e9f37d037a069c8b21001de57340f0b2e4b757  evidence/00264-2026-12-20-structure-check-at-52a0eb8.txt
+blob    00bc1d6f3ecca4982080aa9d292842686f0f13f8  evidence/00264-2026-12-20-structure-check-at-52a0eb8.txt.json
+blob    21ff6acc5c97ffad9b4011efdc6c484cdb36869b  evidence/00264-2026-12-20-sync-check-at-52a0eb8.txt
+blob    7ff09d353c468e823601b874e7b42df27702903a  evidence/00264-2026-12-20-sync-check-at-52a0eb8.txt.json
+blob    4006e10a827451e5ca4d3bb8ea240fdd2d99cb28  evidence/00264-2026-12-20-sync-check-v2.sh
+blob    efc350f70b9c0952255d1cd92343593555f785b3  evidence/00264-2026-12-20-sync-check-v2.sh.json
+blob    f71af685b2851069f9ea6dc3b0ec92bde9245fb3  evidence/00264-2026-12-20-url-form-spot-check-at-52a0eb8.txt
+blob    45a71b57032a1651683425fe546e539f5331b18e  evidence/00264-2026-12-20-url-form-spot-check-at-52a0eb8.txt.json
+tip     1f5d301a487c523f51aff4f81934b839a5c4a283 (attempt 1)
+base    3a5fc656bf366f37d4e7a7855030cdf70f4ef697
+tree    80c2bb8b53784bf3f340df4612c9556dd36921bb
+commit  e022524d1602076e87633a9585a8d3ba3b8b8193
+ref     refs/heads/__evidence_locker__ -> e022524d1602076e87633a9585a8d3ba3b8b8193 (force=false)
+
+calls made, in order (method, path, status):
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/blobs -> 201
+  GET /repos/simiancraft/simiancraft-skills/branches/__evidence_locker__ -> 200
+  GET /repos/simiancraft/simiancraft-skills/git/commits/1f5d301a487c523f51aff4f81934b839a5c4a283 -> 200
+  POST /repos/simiancraft/simiancraft-skills/git/trees -> 201
+  POST /repos/simiancraft/simiancraft-skills/git/commits -> 201
+  PATCH /repos/simiancraft/simiancraft-skills/git/refs/heads/__evidence_locker__ -> 200
+calls: 44; reads (GET): 2; writes (POST or PATCH): 42; files: 39

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "locker"
+  ],
+  "covered_paths": [
+    "skills/prove-work-on-github/references/evidence-locker.md"
+  ],
+  "capture_commit": "52a0eb822ce4732b02a4848332bbabfdc73de9ba",
+  "capture_method": "bash 00264-2026-12-20-locker-append-v2.sh simiancraft/simiancraft-skills <directory> <label>, twice",
+  "content_hash": "sha256:e60b875989b413d5e6c92be3472687ca7c1aa9833112694c7890571f1c79e625"
+}
