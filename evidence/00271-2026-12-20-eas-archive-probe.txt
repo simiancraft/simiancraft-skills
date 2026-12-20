@@ -1,0 +1,95 @@
+eas-cli 28.5.0, node v22.22.1, git version 2.53.0; 2026-12-20T19:24:14Z
+
+### 1. a repository with one commit
+$ git rev-parse HEAD
+8e655b265eef1df30b16819c15a7c32b90421182
+[exit 0]
+$ git ls-tree -r --name-only HEAD
+.gitignore
+App.js
+package.json
+[exit 0]
+$ git status --porcelain
+[exit 0]
+
+### 2. the default workflow on the clean tree: the hash, the dirty flag, and the copy eas-cli would archive
+  vcs client: GitClient, requireCommit=false
+  getCommitHashAsync()          -> 8e655b265eef1df30b16819c15a7c32b90421182
+  hasUncommittedChangesAsync()  -> false
+  makeShallowCopyAsync()        -> returned
+  files in the copy (SHA-256 of each, first 12 hex digits; .git left out):
+    b7477b647f58  ./App.js
+    ed8ca30944c6  ./.gitignore
+    7c8a5ed3dae5  ./package.json
+  the same listing of the commit's own tree (git archive HEAD):
+    b7477b647f58  ./App.js
+    ed8ca30944c6  ./.gitignore
+    7c8a5ed3dae5  ./package.json
+
+### 3. change the working directory without committing: one tracked file edited, one file added, one ignored file added
+$ git status --porcelain --ignored
+ M App.js
+?? Untracked.js
+!! ignored.log
+[exit 0]
+$ git rev-parse HEAD
+8e655b265eef1df30b16819c15a7c32b90421182
+[exit 0]
+
+### 4. the default workflow on that tree
+  vcs client: GitClient, requireCommit=false
+  getCommitHashAsync()          -> 8e655b265eef1df30b16819c15a7c32b90421182
+  hasUncommittedChangesAsync()  -> true
+  makeShallowCopyAsync()        -> returned
+  files in the copy:
+    37f5768e127e  ./App.js
+    ed8ca30944c6  ./.gitignore
+    7c8a5ed3dae5  ./package.json
+    7735a7af7223  ./Untracked.js
+$ diff -r -q -x .git '<tmp>/tree' '<tmp>/copy-dirty'
+Files <tmp>/tree/App.js and <tmp>/copy-dirty/App.js differ
+Only in <tmp>/copy-dirty: Untracked.js
+[exit 1]
+$ cat '<tmp>/copy-dirty/App.js'
+export const screen = "NOT COMMITTED";
+[exit 0]
+$ git -C '<tmp>/copy-dirty' rev-parse HEAD
+8e655b265eef1df30b16819c15a7c32b90421182
+[exit 0]
+$ git -C '<tmp>/copy-dirty' status --porcelain
+D  .gitignore
+D  App.js
+D  package.json
+?? .gitignore
+?? App.js
+?? Untracked.js
+?? package.json
+[exit 0]
+
+### 5. the same tree with requireCommit (the full Git workflow)
+  vcs client: GitClient, requireCommit=true
+  getCommitHashAsync()          -> 8e655b265eef1df30b16819c15a7c32b90421182
+  hasUncommittedChangesAsync()  -> true
+  makeShallowCopyAsync()        -> THREW You have some uncommitted changes in your repository.
+
+### 6. what eas-cli sends as build metadata, and what its build query asks for (package text, eas-cli 28.5.0)
+    build/metadata.js:48:        gitCommitHash: await ctx.vcsClient.getCommitHashAsync(),
+    build/metadata.js:49:        gitCommitMessage: truncateGitCommitMessage((await ctx.vcsClient.getLastCommitMessageAsync()) ?? undefined),
+    build/metadata.js:50:        isGitWorkingTreeDirty: ctx.localBuildOptions.localBuildMode === local_1.LocalBuildMode.INTERNAL
+    build/metadata.js:51:            ? false
+    build/metadata.js:52:            : await ctx.vcsClient.hasUncommittedChangesAsync(),
+  fields named 'git...' in the build fragment eas-cli's build queries ask for (graphql/types/Build.js), and the query build:list runs:
+    graphql/types/Build.js:60:    gitCommitHash
+    graphql/types/Build.js:61:    gitCommitMessage
+  lines of that file that contain 'Dirty': 0
+    graphql/queries/BuildQuery.js:17:                  ...BuildFragment
+    graphql/queries/BuildQuery.js:73:    async viewBuildsOnAppAsync(graphqlClient, { appId, limit, offset, filter }) {
+    graphql/queries/BuildQuery.js:89:                    ...BuildFragment
+    build/queries.js:19:        const builds = await BuildQuery_1.BuildQuery.viewBuildsOnAppAsync(graphqlClient, {
+    build/queries.js:31:            queryToPerform: (limit, offset) => BuildQuery_1.BuildQuery.viewBuildsOnAppAsync(graphqlClient, {
+    build/queries.js:48:        const builds = await BuildQuery_1.BuildQuery.viewBuildsOnAppAsync(graphqlClient, {
+    build/queries.js:66:            queryToPerform: (limit, offset) => BuildQuery_1.BuildQuery.viewBuildsOnAppAsync(graphqlClient, {
+    build/queries.js:114:    const builds = await BuildQuery_1.BuildQuery.viewBuildsOnAppAsync(graphqlClient, {
+    build/queries.js:127:        (0, json_1.printJsonOnlyOutput)(builds);
+
+### end

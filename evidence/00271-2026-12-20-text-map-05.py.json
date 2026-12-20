@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "structure"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/apk.md",
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/prerequisites.md"
+  ],
+  "capture_commit": "7e005b80e210ae6397fca35aa70c34c4868d7d7b",
+  "capture_method": "the script that wrote 00271-2026-12-20-text-map-05.txt; fifth version, with part 14 for the revision since 529b295ce4ee",
+  "content_hash": "sha256:781085da96e9f7edde2826fdf964cce3925646338ccf2d0ee571ee382e52aded"
+}

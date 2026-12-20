@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "cli",
+    "sources"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/apk.md"
+  ],
+  "capture_commit": "7e005b80e210ae6397fca35aa70c34c4868d7d7b",
+  "capture_method": "called by 00271-2026-12-20-eas-archive-probe.sh: eas-cli vcs client getCommitHashAsync, hasUncommittedChangesAsync, and makeShallowCopyAsync",
+  "content_hash": "sha256:2fc921da517035616767c7385a24ecafc963f47c3bbd30964e31c46a158ffe05"
+}

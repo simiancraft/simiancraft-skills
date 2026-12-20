@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "cli",
+    "emulator"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/apk.md",
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/prerequisites.md"
+  ],
+  "capture_commit": "7e005b80e210ae6397fca35aa70c34c4868d7d7b",
+  "capture_method": "bash 00271-2026-12-20-apk-walk-03.sh 7e005b80e210ae6397fca35aa70c34c4868d7d7b emulator-5564 <apk-dir>, the stored third version of the script run unchanged; system-images;android-34;google_apis;x86_64",
+  "content_hash": "sha256:c2e916da9d7ee7f8597818d9f5d2cb45d973a618b9b39dc49c053016be9d0128"
+}

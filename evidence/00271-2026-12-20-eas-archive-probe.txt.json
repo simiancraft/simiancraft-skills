@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "cli",
+    "sources"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/apk.md"
+  ],
+  "capture_commit": "7e005b80e210ae6397fca35aa70c34c4868d7d7b",
+  "capture_method": "bash 00271-2026-12-20-eas-archive-probe.sh, with 00271-2026-12-20-eas-archive-probe.js beside it; eas-cli 28.5.0 installed with --ignore-scripts, no account used, nothing uploaded",
+  "content_hash": "sha256:11d03a792e91c30eb83f373a010392437b7128d33e2f936ab3d3d1ddf7ffcf24"
+}

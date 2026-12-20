@@ -1,0 +1,198 @@
+
+### 0. what this runs against
+commit under proof: 7e005b80e210ae6397fca35aa70c34c4868d7d7b
+host: Ubuntu 26.04.1 LTS, x86_64; 2026-12-20T19:23:13Z
+ANDROID_SERIAL=emulator-5564 is exported, so every adb call below addresses one emulator.
+the image: API 34, ro.product.cpu.abilist=x86_64,arm64-v8a, 4 processors
+versions: platform-tools 37.0.3, emulator 37.3.10
+27e7fcd393405404ecd3d3be5a719fce4e926c20afa728cb7d92a502799d60f0  app.apk
+the text's read of one permission (apk.md block 7, first line):
+  "$ADB" shell dumpsys package "$PKG" | grep "android.permission.CAMERA: granted="
+the text's install line (apk.md block 5, first line, without its comment):
+  "$ADB" install -r -g app.apk
+
+### A. a first install without -g, 10 times: the named read as the next command, then back to back
+(each trial: uninstall, "$ADB" install app.apk, then the read of CAMERA repeated with no sleep until it
+ prints granted=false; each entry is the time the read was begun, in ms after the install returned)
+  A1: install exit 0; reads begun at 4ms=[granted=false]; then 1034ms=[granted=false] 2058ms=[granted=false] 3081ms=[granted=false]
+  A1: last read without "granted=false" begun at (none) ms; first read with it begun at 4 ms
+  A2: install exit 0; reads begun at 5ms=[granted=false]; then 1058ms=[granted=false] 2082ms=[granted=false] 3106ms=[granted=false]
+  A2: last read without "granted=false" begun at (none) ms; first read with it begun at 5 ms
+  A3: install exit 0; reads begun at 4ms=[granted=false]; then 1035ms=[granted=false] 2058ms=[granted=false] 3082ms=[granted=false]
+  A3: last read without "granted=false" begun at (none) ms; first read with it begun at 4 ms
+  A4: install exit 0; reads begun at 5ms=[granted=false]; then 1031ms=[granted=false] 2055ms=[granted=false] 3077ms=[granted=false]
+  A4: last read without "granted=false" begun at (none) ms; first read with it begun at 5 ms
+  A5: install exit 0; reads begun at 4ms=[granted=false]; then 1035ms=[granted=false] 2097ms=[granted=false] 3122ms=[granted=false]
+  A5: last read without "granted=false" begun at (none) ms; first read with it begun at 4 ms
+  A6: install exit 0; reads begun at 4ms=[granted=false]; then 1036ms=[granted=false] 2059ms=[granted=false] 3083ms=[granted=false]
+  A6: last read without "granted=false" begun at (none) ms; first read with it begun at 4 ms
+  A7: install exit 0; reads begun at 4ms=[granted=false]; then 1030ms=[granted=false] 2055ms=[granted=false] 3080ms=[granted=false]
+  A7: last read without "granted=false" begun at (none) ms; first read with it begun at 4 ms
+  A8: install exit 0; reads begun at 4ms=[granted=false (no flags)]; then 1033ms=[granted=false] 2057ms=[granted=false] 3080ms=[granted=false]
+  A8: last read without "granted=false" begun at (none) ms; first read with it begun at 4 ms
+  A9: install exit 0; reads begun at 5ms=[granted=false]; then 1028ms=[granted=false] 2052ms=[granted=false] 3075ms=[granted=false]
+  A9: last read without "granted=false" begun at (none) ms; first read with it begun at 5 ms
+  A10: install exit 0; reads begun at 4ms=[granted=false]; then 1033ms=[granted=false] 2055ms=[granted=false] 3078ms=[granted=false]
+  A10: last read without "granted=false" begun at (none) ms; first read with it begun at 4 ms
+
+### B. the same with 8 busy shells running inside the emulator
+(each is: adb shell 'timeout 90 sh -c "while :; do :; done"'; they end by themselves)
+load average inside the emulator once they run: 1.00 0.59 0.42 10/2829 7728
+  B1: install exit 0; reads begun at 4ms=[granted=false]; then 1245ms=[granted=false] 2306ms=[granted=false] 3368ms=[granted=false]
+  B1: last read without "granted=false" begun at (none) ms; first read with it begun at 4 ms
+  B2: install exit 0; reads begun at 5ms=[granted=false]; then 1095ms=[granted=false] 2156ms=[granted=false] 3210ms=[granted=false]
+  B2: last read without "granted=false" begun at (none) ms; first read with it begun at 5 ms
+  B3: install exit 0; reads begun at 4ms=[granted=false (no flags)]; then 1089ms=[granted=false] 2150ms=[granted=false] 3214ms=[granted=false]
+  B3: last read without "granted=false" begun at (none) ms; first read with it begun at 4 ms
+  B4: install exit 0; reads begun at 4ms=[granted=false (no flags)]; then 1123ms=[granted=false] 2185ms=[granted=false] 3240ms=[granted=false]
+  B4: last read without "granted=false" begun at (none) ms; first read with it begun at 4 ms
+  B5: install exit 0; reads begun at 4ms=[granted=false (no flags)]; then 1134ms=[granted=false] 2207ms=[granted=false] 3257ms=[granted=false]
+  B5: last read without "granted=false" begun at (none) ms; first read with it begun at 4 ms
+  B6: install exit 0; reads begun at 4ms=[granted=false (no flags)]; then 1057ms=[granted=false] 2115ms=[granted=false] 3160ms=[granted=false]
+  B6: last read without "granted=false" begun at (none) ms; first read with it begun at 4 ms
+  B7: install exit 0; reads begun at 4ms=[granted=false]; then 1101ms=[granted=false] 2163ms=[granted=false] 3230ms=[granted=false]
+  B7: last read without "granted=false" begun at (none) ms; first read with it begun at 4 ms
+  B8: install exit 0; reads begun at 4ms=[granted=false]; then 1071ms=[granted=false] 2123ms=[granted=false] 3181ms=[granted=false]
+  B8: last read without "granted=false" begun at (none) ms; first read with it begun at 4 ms
+  B9: install exit 0; reads begun at 4ms=[granted=false (no flags)]; then 1106ms=[granted=false] 2163ms=[granted=false] 3218ms=[granted=false]
+  B9: last read without "granted=false" begun at (none) ms; first read with it begun at 4 ms
+  B10: install exit 0; reads begun at 4ms=[granted=false]; then 1090ms=[granted=false] 2154ms=[granted=false] 3214ms=[granted=false]
+  B10: last read without "granted=false" begun at (none) ms; first read with it begun at 4 ms
+load average at the end of part B: 6.75 2.10 0.93 10/2893 8188
+busy shells still running after their timeout: 0
+
+### C. a first install with the text's own install line (-r -g), 10 times, same reads
+(each trial: uninstall, the install line above, then the read of CAMERA repeated with no sleep until it
+ prints granted=true)
+  C1: install exit 0; reads begun at 4ms=[granted=true (no flags)]; then 1032ms=[granted=true] 2055ms=[granted=true] 3079ms=[granted=true]
+  C1: last read without "granted=true" begun at (none) ms; first read with it begun at 4 ms
+  C2: install exit 0; reads begun at 5ms=[granted=true]; then 1034ms=[granted=true] 2059ms=[granted=true] 3084ms=[granted=true]
+  C2: last read without "granted=true" begun at (none) ms; first read with it begun at 5 ms
+  C3: install exit 0; reads begun at 5ms=[granted=true]; then 1028ms=[granted=true] 2053ms=[granted=true] 3078ms=[granted=true]
+  C3: last read without "granted=true" begun at (none) ms; first read with it begun at 5 ms
+  C4: install exit 0; reads begun at 6ms=[granted=true]; then 1037ms=[granted=true] 2062ms=[granted=true] 3086ms=[granted=true]
+  C4: last read without "granted=true" begun at (none) ms; first read with it begun at 6 ms
+  C5: install exit 0; reads begun at 5ms=[granted=true]; then 1041ms=[granted=true] 2066ms=[granted=true] 3090ms=[granted=true]
+  C5: last read without "granted=true" begun at (none) ms; first read with it begun at 5 ms
+  C6: install exit 0; reads begun at 4ms=[granted=true]; then 1033ms=[granted=true] 2056ms=[granted=true] 3079ms=[granted=true]
+  C6: last read without "granted=true" begun at (none) ms; first read with it begun at 4 ms
+  C7: install exit 0; reads begun at 4ms=[granted=true]; then 1027ms=[granted=true] 2050ms=[granted=true] 3075ms=[granted=true]
+  C7: last read without "granted=true" begun at (none) ms; first read with it begun at 4 ms
+  C8: install exit 0; reads begun at 4ms=[granted=true]; then 1031ms=[granted=true] 2096ms=[granted=true] 3122ms=[granted=true]
+  C8: last read without "granted=true" begun at (none) ms; first read with it begun at 4 ms
+  C9: install exit 0; reads begun at 5ms=[granted=true]; then 1035ms=[granted=true] 2060ms=[granted=true] 3083ms=[granted=true]
+  C9: last read without "granted=true" begun at (none) ms; first read with it begun at 5 ms
+  C10: install exit 0; reads begun at 5ms=[granted=true]; then 1032ms=[granted=true] 2055ms=[granted=true] 3079ms=[granted=true]
+  C10: last read without "granted=true" begun at (none) ms; first read with it begun at 5 ms
+
+### D. POST_NOTIFICATIONS on this image
+-- does the image define the permission at all?
+$ "$ADB" shell pm list permissions -g -d 2>/dev/null | grep -c "android.permission.POST_NOTIFICATIONS"
+1
+[exit 0]
+$ "$ADB" shell pm list permissions -g -d 2>/dev/null | grep -c "android.permission.CAMERA"
+1
+[exit 0]
+-- the manifest declares it:
+$ "$AAPT2" dump permissions app.apk | grep "POST_NOTIFICATIONS"
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+[exit 0]
+-- after a first install without -g, read five seconds later:
+$ "$ADB" shell dumpsys package "$PKG" | grep "android.permission.POST_NOTIFICATIONS: granted="
+        android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+[exit 0]
+-- after the text's install line (-r -g) over that copy, read five seconds later:
+$ "$ADB" shell dumpsys package "$PKG" | grep "android.permission.POST_NOTIFICATIONS: granted="
+        android.permission.POST_NOTIFICATIONS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+[exit 0]
+$ "$ADB" shell dumpsys package "$PKG" | grep "android.permission.CAMERA: granted="
+        android.permission.CAMERA: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+[exit 0]
+-- a pm grant of it by name, then the read:
+$ "$ADB" shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS 2>&1 | grep -v -E "^[[:space:]]+at |^[[:space:]]*$" | head -3
+[exit 0]
+$ "$ADB" shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+[exit 0]
+$ "$ADB" shell dumpsys package "$PKG" | grep "android.permission.POST_NOTIFICATIONS: granted="
+        android.permission.POST_NOTIFICATIONS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+[exit 0]
+
+### E. the closing rule: 'A check that passes when it finds no granted=false also passes on a missing line'
+(a first install without -g, five seconds ago; nothing is granted)
+-- CAMERA: the read, then the two checks
+$ "$ADB" shell dumpsys package "$PKG" | grep "android.permission.CAMERA: granted="
+        android.permission.CAMERA: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+[exit 0]
+$ ! "$ADB" shell dumpsys package "$PKG" | grep -q "android.permission.CAMERA: granted=false"   # passes (exit 0) when it finds no granted=false
+[exit 1]
+$ "$ADB" shell dumpsys package "$PKG" | grep -q "android.permission.CAMERA: granted=true"      # passes (exit 0) when it finds granted=true
+[exit 1]
+-- POST_NOTIFICATIONS: the read, then the two checks
+$ "$ADB" shell dumpsys package "$PKG" | grep "android.permission.POST_NOTIFICATIONS: granted="
+        android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+[exit 0]
+$ ! "$ADB" shell dumpsys package "$PKG" | grep -q "android.permission.POST_NOTIFICATIONS: granted=false"   # passes (exit 0) when it finds no granted=false
+[exit 1]
+$ "$ADB" shell dumpsys package "$PKG" | grep -q "android.permission.POST_NOTIFICATIONS: granted=true"      # passes (exit 0) when it finds granted=true
+[exit 1]
+-- 'the number of lines differs by image': the count of granted= lines here, and the list
+$ "$ADB" shell dumpsys package "$PKG" | grep -c "granted="
+4
+[exit 0]
+$ "$ADB" shell dumpsys package "$PKG" | grep "granted="
+      android.permission.INTERNET: granted=true
+        android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.CAMERA: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.RECORD_AUDIO: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+[exit 0]
+
+### F. the GrantPermissionsActivity case: the foreground read after every step of the text's remedy
+(still the install without -g from part E; the app asks for the camera on start)
+$ "$ADB" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 2>&1 | grep -E 'Events injected|aborted'
+Events injected: 1
+[exit 0]
+the read, once the dialog is up (try 2 of 20, half a second apart):
+    topResumedActivity=ActivityRecord{9ab1c90 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t14}
+    ResumedActivity: ActivityRecord{9ab1c90 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t14}
+-- step 1 of the remedy: am force-stop the app; the read straight after, and again after 2 and 5 seconds
+$ "$ADB" shell am force-stop "$PKG"
+[exit 0]
+    topResumedActivity=ActivityRecord{9ab1c90 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t14}
+    ResumedActivity: ActivityRecord{9ab1c90 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t14}
+  (2 s)
+    topResumedActivity=ActivityRecord{9ab1c90 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t14}
+    ResumedActivity: ActivityRecord{9ab1c90 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t14}
+  (5 s)
+    topResumedActivity=ActivityRecord{9ab1c90 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t14}
+    ResumedActivity: ActivityRecord{9ab1c90 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t14}
+-- step 2: pm grant the permission; the named read, and the foreground read straight after and after 2 and 5 seconds
+$ "$ADB" shell pm grant "$PKG" android.permission.CAMERA
+[exit 0]
+$ "$ADB" shell dumpsys package "$PKG" | grep "android.permission.CAMERA: granted="
+        android.permission.CAMERA: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+[exit 0]
+    topResumedActivity=ActivityRecord{9cb0a72 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+    ResumedActivity: ActivityRecord{9cb0a72 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  (2 s)
+    topResumedActivity=ActivityRecord{9cb0a72 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+    ResumedActivity: ActivityRecord{9cb0a72 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  (5 s)
+    topResumedActivity=ActivityRecord{9cb0a72 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+    ResumedActivity: ActivityRecord{9cb0a72 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+-- step 3: launch again; the text's poll loop and read (block 10), as written
+$ "$ADB" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 2>&1 | grep -E 'Events injected|aborted'
+Events injected: 1
+[exit 0]
+  ResumedActivity: ActivityRecord{8e9421a u0 com.example.apkwalk/.MainActivity t15}
+the loop ended after 0 seconds with i=1
+
+### G. leave the emulator as it was found
+$ "$ADB" shell am force-stop "$PKG"
+[exit 0]
+$ "$ADB" uninstall "$PKG"
+Success
+[exit 0]
+$ "$ADB" shell pm path "$PKG"
+[exit 1]
+
+### end

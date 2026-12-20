@@ -1,0 +1,304 @@
+
+### 0. what this runs against
+commit under proof: 7e005b80e210ae6397fca35aa70c34c4868d7d7b
+host: Ubuntu 26.04.1 LTS, x86_64; 2026-12-20T19:20:06Z
+
+### 1. the harness variable block (references/prerequisites.md, first bash block), run as written
+SKILL.md at this commit routes to it ("## Before anything"):
+  SKILL.md:30:Resolve the binaries and run the checks: `references/prerequisites.md`. In short, a
+  SKILL.md:31-Linux/WSL host where `emulator -accel-check` reports KVM usable, the Android SDK
+  SKILL.md:32-(`emulator`, `adb`, `sdkmanager`, `avdmanager`), a JDK 17 or newer that the launchers
+  SKILL.md:33-resolve, and Maestro. Its shell block defines `$SDK`, `$EMU`, `$ADB`, `$SDKMGR`,
+  SKILL.md:34-`$AVDMGR`, and `$MAESTRO`; every command in this skill and its references assumes that
+  SKILL.md:35-block has run in the current shell.
+| # ANDROID_HOME is the SDK root (it holds platform-tools/ and emulator/).
+| # Examples: $HOME/Android/Sdk (the Linux host this was verified on; the fallback below),
+| #   ~/Library/Android/sdk (macOS; the example in Android's variables documentation).
+| export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
+| # JDK home is OS/distro-specific; point this at wherever your JDK 17 lives.
+| #   Debian/Ubuntu: /usr/lib/jvm/java-17-openjdk-amd64   macOS: $(/usr/libexec/java_home -v 17)
+| export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
+| export PATH="$JAVA_HOME/bin:$PATH"          # so a bare `java` is the same JDK the launchers pick
+| SDK="$ANDROID_HOME"; EMU="$SDK/emulator/emulator"; ADB="$SDK/platform-tools/adb"
+| # modern SDKs install to cmdline-tools/latest/bin; older/hand-installed to cmdline-tools/tools/bin
+| CLT="$(ls -d "$SDK"/cmdline-tools/latest/bin 2>/dev/null || ls -d "$SDK"/cmdline-tools/*/bin 2>/dev/null | head -1)"
+| SDKMGR="$CLT/sdkmanager"; AVDMGR="$CLT/avdmanager"
+| MAESTRO="$HOME/.maestro/bin/maestro"
+SDK=<home>/Android/Sdk
+ADB=<home>/Android/Sdk/platform-tools/adb
+JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+DEPARTURE: ANDROID_SERIAL=emulator-5564 is exported, so every adb call and Gradle's install task
+           address one emulator. The text names the target with -s <serial> on each command.
+DEPARTURE: GRADLE_USER_HOME is set by the caller, so Gradle's downloads stay out of the default ~/.gradle.
+$ "$ADB" devices
+List of devices attached
+emulator-5564	device
+emulator-5566	device
+emulator-5568	device
+
+[exit 0]
+$ "$ADB" shell getprop ro.build.version.sdk
+34
+[exit 0]
+
+### 2. where the wrapper is: the android directory, not the project root
+$ ls
+android
+[exit 0]
+$ ls gradlew
+ls: cannot access 'gradlew': No such file or directory
+[exit 2]
+$ ls android/gradlew
+android/gradlew
+[exit 0]
+project files (the whole sample, apart from the wrapper):
+$ find . -type f -not -path "./.gradle/*" -not -path "*/build/*" -not -name "gradlew*" -not -path "./gradle/*" | sort
+./app/build.gradle
+./app/nativelibs/x86_64/libplaceholder.so
+./app/src/main/AndroidManifest.xml
+./app/src/main/java/com/example/apkwalk/MainActivity.java
+./app/src/main/res/values/strings.xml
+./build.gradle
+./gradle.properties
+./settings.gradle
+[exit 0]
+$ grep -E "com.android.application|distributionUrl" build.gradle gradle/wrapper/gradle-wrapper.properties
+build.gradle:    id 'com.android.application' version '9.2.1' apply false
+gradle/wrapper/gradle-wrapper.properties:distributionUrl=https\://services.gradle.org/distributions/gradle-9.4.1-bin.zip
+[exit 0]
+DEPARTURE: ./gradlew clean first, so the build below starts with no outputs. The text has no such line.
+$ find . -path '*/build/outputs/apk/*' -name '*.apk' | wc -l
+0
+[exit 0]
+
+### 3. apk.md, block 1 (A local Gradle build), run as written from the android directory
+| ./gradlew assembleDebug                                    # build the debug variant
+| find . -path '*/build/outputs/apk/*' -name '*.apk'         # where the APKs landed
+
+Welcome to Gradle 9.4.1!
+
+Here are the highlights of this release:
+ - Java 26 support
+ - Non-class-based JVM tests
+ - Enhanced console progress bar
+
+For more details see https://docs.gradle.org/9.4.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:processDebugNavigationResources
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:javaPreCompileDebug
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:parseDebugLocalResources
+> Task :app:generateDebugGlobalSynthetics
+> Task :app:generateDebugRFile
+> Task :app:checkDebugDuplicateClasses
+> Task :app:compileDebugKotlin NO-SOURCE
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes NO-SOURCE
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeDebugJavaResource
+> Task :app:checkDebugAarMetadata
+> Task :app:mergeLibDexDebug
+> Task :app:mapDebugSourceSetPaths
+> Task :app:compileDebugNavigationResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:mergeExtDexDebug
+> Task :app:processDebugMainManifest
+> Task :app:mergeDebugResources
+> Task :app:processDebugManifest
+> Task :app:mergeDebugJniLibFolders
+> Task :app:mergeDebugNativeLibs NO-SOURCE
+> Task :app:stripDebugDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugResources
+> Task :app:dexBuilderDebug
+> Task :app:mergeProjectDexDebug
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+
+[Incubating] Problems report is available at: file://<sample-project>/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 14s
+33 actionable tasks: 33 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.4.1/userguide/configuration_cache_enabling.html
+./app/build/outputs/apk/debug/app-debug.apk
+the debug APK: ./app/build/outputs/apk/debug/app-debug.apk
+
+### 4. 'It is already signed with the debug key, so it installs as is'
+$ "$APKSIGNER" verify --print-certs "$DEBUG_APK" | grep -E "certificate DN"
+V2 Signer: certificate DN: C=US, O=Android, CN=Android Debug
+[exit 0]
+$ "$ADB" shell pm path com.example.apkwalk
+[exit 1]
+$ "$ADB" install "$DEBUG_APK"
+Performing Streamed Install
+Success
+[exit 0]
+$ "$ADB" shell pm path com.example.apkwalk
+package:/data/app/~~nNzwmaz6-bh5JHuBqAyzcA==/com.example.apkwalk-UdhxmYpQxBOWd1oN_PJiDg==/base.apk
+[exit 0]
+$ "$ADB" uninstall com.example.apkwalk
+Success
+[exit 0]
+
+### 5. 'swap it for another (assembleRelease ...)': the task names Gradle lists for this project
+$ ./gradlew :app:tasks --all 2>/dev/null | grep -E "^(assemble|install|uninstall)[A-Za-z]* - "
+assemble - Assemble main outputs for all the variants.
+assembleAndroidTest - Assembles all the Test applications.
+assembleUnitTest - Assembles all the unit test applications.
+installDebug - Installs the Debug build.
+installDebugAndroidTest - Installs the android (on device) tests for the Debug build.
+uninstallAll - Uninstall all applications.
+uninstallDebug - Uninstalls the Debug build.
+uninstallDebugAndroidTest - Uninstalls the android (on device) tests for the Debug build.
+uninstallRelease - Uninstalls the Release build.
+assembleDebug - Assembles main output for variant debug
+assembleDebugAndroidTest - Assembles main output for variant debugAndroidTest
+assembleDebugUnitTest - Assembles main output for variant debugUnitTest
+assembleRelease - Assembles main output for variant release
+[exit 0]
+
+### 6. assembleRelease with no release signing configured: built, unsigned, and refused by the device
+$ ./gradlew assembleRelease 2>&1 | grep -E "BUILD|actionable"
+BUILD SUCCESSFUL in 16s
+43 actionable tasks: 43 executed
+[exit 0]
+$ find . -path '*/build/outputs/apk/*' -name '*.apk'
+./app/build/outputs/apk/release/app-release-unsigned.apk
+./app/build/outputs/apk/debug/app-debug.apk
+[exit 0]
+$ "$APKSIGNER" verify "$RELEASE_APK" 2>&1 | head -3
+DOES NOT VERIFY
+ERROR: Missing META-INF/MANIFEST.MF
+[exit 0]
+$ "$ADB" install -r -g "$RELEASE_APK"
+Performing Streamed Install
+adb: failed to install ./app/build/outputs/apk/release/app-release-unsigned.apk: Failure [INSTALL_PARSE_FAILED_NO_CERTIFICATES: Failed to collect certificates from /data/app/vmdl1686583448.tmp/base.apk: Attempt to get length of null array]
+
+[exit 1]
+$ "$ADB" shell pm path com.example.apkwalk
+[exit 1]
+
+### 7. ./gradlew installDebug: builds and installs in one step
+$ ./gradlew installDebug 2>&1 | grep -E "Installing|Installed|BUILD|actionable"
+Installing APK 'app-debug.apk' on 'p227e_api34(AVD) - 14' for :app:debug
+Installed on 1 device.
+BUILD SUCCESSFUL in 6s
+34 actionable tasks: 1 executed, 33 up-to-date
+[exit 0]
+$ "$ADB" shell pm path com.example.apkwalk
+package:/data/app/~~xGeockS-Mm0gcKoTngVArA==/com.example.apkwalk-weg9G25W4k87uOWpPTeNRA==/base.apk
+[exit 0]
+'then pick up at Find the package': with no APK file at hand, ask the device
+$ "$ADB" shell pm list packages apkwalk
+package:com.example.apkwalk
+[exit 0]
+what installDebug granted ('./gradlew installDebug granted no runtime permission to the sample walked'):
+-- the read the text gives under 'What is granted now' (apk.md, block 7, first line), with PKG set:
+$ "$ADB" shell dumpsys package "$PKG" | grep "android.permission.CAMERA: granted="
+        android.permission.CAMERA: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+[exit 0]
+$ "$ADB" shell dumpsys package "$PKG" | grep "granted="
+      android.permission.INTERNET: granted=true
+        android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.CAMERA: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.RECORD_AUDIO: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+[exit 0]
+$ "$ADB" uninstall com.example.apkwalk
+Success
+[exit 0]
+-- the same task and the same reads on emulator-5566 (API 36):
+$ ./gradlew installDebug 2>&1 | grep -E "Installing|Installed|BUILD|actionable"
+Installing APK 'app-debug.apk' on 'p227e_api36(AVD) - 16' for :app:debug
+Installed on 1 device.
+BUILD SUCCESSFUL in 6s
+34 actionable tasks: 1 executed, 33 up-to-date
+[exit 0]
+$ "$ADB" shell pm path com.example.apkwalk | cut -c1-30
+package:/data/app/~~Gnr0yIR6eZ
+[exit 0]
+$ "$ADB" shell dumpsys package "$PKG" | grep "android.permission.CAMERA: granted="
+        android.permission.CAMERA: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+[exit 0]
+$ "$ADB" shell dumpsys package "$PKG" | grep "granted="
+      android.permission.INTERNET: granted=true
+        android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.CAMERA: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.RECORD_AUDIO: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+[exit 0]
+$ "$ADB" uninstall com.example.apkwalk
+Success
+[exit 0]
+-- the same task and the same reads on emulator-5568 (API 30):
+$ ./gradlew installDebug 2>&1 | grep -E "Installing|Installed|BUILD|actionable"
+Installing APK 'app-debug.apk' on 'p227e_api30(AVD) - 11' for :app:debug
+Installed on 1 device.
+BUILD SUCCESSFUL in 6s
+34 actionable tasks: 1 executed, 33 up-to-date
+[exit 0]
+$ "$ADB" shell pm path com.example.apkwalk | cut -c1-30
+package:/data/app/~~GXbTt2kI9e
+[exit 0]
+$ "$ADB" shell dumpsys package "$PKG" | grep "android.permission.CAMERA: granted="
+        android.permission.CAMERA: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+[exit 0]
+$ "$ADB" shell dumpsys package "$PKG" | grep "granted="
+      android.permission.INTERNET: granted=true
+        android.permission.CAMERA: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.RECORD_AUDIO: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+[exit 0]
+$ "$ADB" uninstall com.example.apkwalk
+Success
+[exit 0]
+
+### 8. three more builds of the same project, kept for the on-device walk
+-- the same app with versionCode 2:
+$ ./gradlew assembleDebug -PappVersionCode=2 2>&1 | grep -E "BUILD"
+BUILD SUCCESSFUL in 5s
+[exit 0]
+-- the same app (versionCode 1) carrying one placeholder file under lib/x86_64/, so it declares exactly one ABI:
+$ ./gradlew assembleDebug -PwithNativeDir 2>&1 | grep -E "BUILD"
+BUILD SUCCESSFUL in 5s
+[exit 0]
+-- the plain debug build again, so the project's output is the versionCode 1 build:
+$ ./gradlew assembleDebug 2>&1 | grep -E "BUILD"
+BUILD SUCCESSFUL in 5s
+[exit 0]
+app.apk: name='com.example.apkwalk' versionCode='1' versionName='1.0'  native-code: (none)
+app-v2.apk: name='com.example.apkwalk' versionCode='2' versionName='2.0'  native-code: (none)
+app-x86_64-only.apk: name='com.example.apkwalk' versionCode='1' versionName='1.0'  native-code: 'x86_64'
+app-release-unsigned.apk: name='com.example.apkwalk' versionCode='1' versionName='1.0'  native-code: (none)
+27e7fcd393405404ecd3d3be5a719fce4e926c20afa728cb7d92a502799d60f0  app.apk
+d6bb53846946940770899b78088f1544ae3a3ea974c926b747732bad7446a02a  app-v2.apk
+1843e61794eca0dc38619529b2eb66fa741ba3493b5446aea2e1d1d80d6c54d5  app-x86_64-only.apk
+318360b93547ea0329c03dac9d992966768e5ca80f8df8edb5c5d8f5948a0de0  app-release-unsigned.apk
+
+### 9. versions
+$ ./gradlew --version 2>/dev/null | grep -E "^(Gradle|Launcher JVM|Daemon JVM)"
+Gradle 9.4.1
+Launcher JVM:  17.0.21.1 (Ubuntu 17.0.21.1+2-1-26.04.1-Ubuntu)
+Daemon JVM:    /usr/lib/jvm/java-17-openjdk-amd64 (no Daemon JVM specified, using current Java home)
+[exit 0]
+Android Gradle plugin: 9.2.1
+build-tools: 37.0.0; platform-tools: 37.0.3
+
+### end

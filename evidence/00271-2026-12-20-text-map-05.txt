@@ -1,0 +1,524 @@
+base 2d63a3bd35cddb03d33fad2f02443b1730b0a02e
+head 7e005b80e210ae6397fca35aa70c34c4868d7d7b
+
+1. files that differ between base and head
+M	skills/android-emulator-harness/SKILL.md
+A	skills/android-emulator-harness/references/apk.md
+6	13	skills/android-emulator-harness/SKILL.md
+299	0	skills/android-emulator-harness/references/apk.md
+  ok    exactly SKILL.md and references/apk.md of android-emulator-harness differ
+  ok    skills/android-emulator-harness/references/prerequisites.md: same git object at base and head
+  ok    skills/android-emulator-harness/references/lifecycle.md: same git object at base and head
+  ok    skills/android-emulator-mask-testing: same git object at base and head
+  ok    skills/ios-simulator: same git object at base and head
+  ok    skills/ios-simulator-flow-evidence: same git object at base and head
+  ok    skills/ios-simulator-triage: same git object at base and head
+  ok    skills/expo-ios-simulator: same git object at base and head
+  ok    agents: same git object at base and head
+  ok    README.md: same git object at base and head
+
+2. SKILL.md, section by section (SHA-256 of the text, first 16 hex digits)
+  IDENTICAL  0768caf361e2015a  0768caf361e2015a  (front matter and preamble)
+  IDENTICAL  93aa11d01254fd94  93aa11d01254fd94  ## Before anything
+  IDENTICAL  4fc4919c5460d030  4fc4919c5460d030  ## The loop
+  CHANGED    8c96f3ad91ca51b1  326ff69ceb97cc63  ## 3. Acquire + launch the app
+  IDENTICAL  d014c99718ddb406  d014c99718ddb406  ## 4. Drive the UI with Maestro (preferred)
+  IDENTICAL  f8f49594ab70534d  f8f49594ab70534d  ## 5. Assert
+  IDENTICAL  f1eab161f6c2aca1  f1eab161f6c2aca1  ## What the emulator CAN and CANNOT validate
+  IDENTICAL  c24f3f0c12cf50f2  c24f3f0c12cf50f2  ## Specializations that layer on this base
+  IDENTICAL  10468595f38ed13d  10468595f38ed13d  ## Source-of-truth priority
+  inside section 3, split at the line '**Launch-type fork (check the landing activity):**':
+    before it  base b562cc344f212e55  head 6a172be2e92243b8  (16 lines at base, 9 at head)
+    from it on base d837bc62d5e452b9  head d837bc62d5e452b9  (22 lines)
+  ok    section 3 from the launch-type fork on (fork, dev menu, auth/login) is byte-identical
+  ok    section 3 is the only section of SKILL.md that differs
+  ok    section 3 routes to `references/apk.md` (SKILL.md line [52])
+  section 3 before the fork, as it stands at the head:
+    | Get an APK, install it, and bring it to the foreground: `references/apk.md`. In short,
+    | the APK comes from a local Gradle build (`./gradlew assembleDebug`) or an EAS artifact
+    | (`eas build:download` to fetch, `eas build:run` to fetch and install); pin down which
+    | build it is BEFORE diagnosing, since a stale binary vs fresh JS is a common false bug;
+    | then read the package name with `aapt2`, `adb install -r -g` it (`-g` grants runtime
+    | permissions up front), dispatch the launcher intent, and read the landing activity.
+    | 
+
+3. the text that left section 3, and where it sits at the head
+  the removed opening, as it stood at the base:
+    | APKs come from: a local `./android/gradlew assembleDebug|Release`, or an EAS
+    | artifact (`eas build:run -p android --latest` downloads AND installs to the running
+    | emulator; `eas build:download --build-id <id>` fetches only; the Expo MCP
+    | `mcp__expo-mcp__build_list` works too). Inspect a build's git commit
+    | (`eas build:list --json`) BEFORE diagnosing; a stale binary vs fresh JS is a common
+    | false bug.
+    | 
+    | ```bash
+    | AAPT2="$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)"   # newest installed build-tools
+    | PKG=$("$AAPT2" dump badging app.apk | sed -n "s/package: name='\([^']*\)'.*/\1/p")
+    | $ADB install -r -g app.apk            # -g grants runtime perms (CAMERA, etc.) up front
+    | $ADB shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
+    | ```
+    | 
+  ok    local Gradle build: `gradlew assembleDebug` was in the removed text; apk.md lines [47]
+  ok    the Release variant: `assembleDebug|Release` was in the removed text; `assembleRelease` is on apk.md lines [11, 53, 55, 171]
+  ok    EAS: download and install: `eas build:run -p android --latest` was in the removed text; apk.md lines [79]
+  ok    EAS: download only: `eas build:download --build-id <id>` was in the removed text; apk.md lines [73]
+  ok    the Expo MCP tool: `build_list` was in the removed text; apk.md lines [21, 71]
+  ok    inspect the build list: `eas build:list` was in the removed text; apk.md lines [10, 69, 109]
+  ok    JSON output: `--json` was in the removed text; apk.md lines [69, 74, 109]
+  ok    the stale-binary warning: `stale binary` was in the removed text; apk.md lines [97]
+  ok    newest aapt2: `AAPT2="$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | sort -V` was in the removed text; apk.md lines [101]
+  ok    aapt2 dump badging: `dump badging app.apk` was in the removed text; apk.md lines [102, 165]
+  ok    install with grants: `install -r -g app.apk` was in the removed text; apk.md lines [147]
+  ok    launcher dispatch: `shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1` was in the removed text; apk.md lines [232]
+  forms the change dropped on purpose (count at base in SKILL.md section 3, count at head in apk.md):
+    `./android/gradlew`: 1 -> 0;  now `./gradlew assembleDebug` at apk.md lines [47]
+    `mcp__expo-mcp__build_list`: 1 -> 0;  now ``build_list`` at apk.md lines [71]
+    `sed -n "s/package: name=`: 1 -> 0;  now `dump packagename` at apk.md lines [136]
+
+4. the issue's acceptance list against the headings of apk.md
+      24  # APK acquisition and first launch
+      36  ## Get an APK
+      40  ### A local Gradle build
+      60  ### An EAS artifact
+      95  ## Know which build you have
+     131  ## Find the package
+     144  ## Install
+     174  ## Permission grants
+     226  ## Launch
+     250  ## Hand off at the landing activity
+     294  ## See also
+  ok    local Gradle: heading '### A local Gradle build'
+  ok    EAS artifacts: heading '### An EAS artifact'
+  ok    build identity: heading '## Know which build you have'
+  ok    package discovery: heading '## Find the package'
+  ok    installation: heading '## Install'
+  ok    permission grants: heading '## Permission grants'
+  ok    launcher dispatch: heading '## Launch'
+  ok    hand off at the landing activity: heading '## Hand off at the landing activity'
+
+5. no Metro instructions in apk.md (case-insensitive line counts)
+  ok    'metro': 0 lines
+  ok    'adb reverse': 0 lines
+  ok    'expo-development-client': 0 lines
+  ok    '8081': 0 lines
+  ok    'expo start': 0 lines
+  ok    'devlauncher': 0 lines
+  ok    '10.0.2.2': 0 lines
+  the hand-off: apk.md lines [276, 296] name the launch-type fork; SKILL.md line [59] holds it
+
+6. project-agnostic examples: every package-like and scope-like token in apk.md
+    reverse-DNS tokens: ['com.android.permissioncontroller.permission.ui.GrantPermissionsActivity', 'com.example.app', 'com.example.app.MainActivity', 'com.google.android.permissioncontroller']
+  ok    the only app package named is the placeholder com.example.app
+    the other tokens are the Android permission dialog's component, quoted on apk.md line [279]: ['com.android.permissioncontroller.permission.ui.GrantPermissionsActivity', 'com.google.android.permissioncontroller']
+    @scope/ tokens: []
+
+7. sources: tool output or official documentation, and no prior-art citation
+    16 entries: 10 URLs, 6 tool-output descriptions
+    hosts: ['developer.android.com', 'docs.expo.dev', 'reactnative.dev']
+  ok    every URL host is the documentation site of the tool's maker
+  ok    'github.com' does not appear in apk.md
+  ok    'stackoverflow' does not appear in apk.md
+  ok    'medium.com' does not appear in apk.md
+  ok    'blog' does not appear in apk.md
+  ok    no issue or pull request number in apk.md
+    URLs in the body, below the frontmatter (line, URL): [(114, 'https://docs.expo.dev/build-reference/project-upload/')]
+  ok    every URL in the body (1) is also an entry of the sources list
+
+8. the frontmatter convention (keys of every skills/ios-simulator/references/*.md at the head, then apk.md)
+    capture.md: ['title', 'summary', 'status', 'sources']
+    device-state.md: ['title', 'summary', 'status', 'sources']
+    driving.md: ['title', 'summary', 'status', 'sources']
+    lifecycle.md: ['title', 'summary', 'status', 'sources']
+    permissions.md: ['title', 'summary', 'status', 'sources']
+    simulator-ui.md: ['title', 'summary', 'status', 'sources']
+    apk.md: ['title', 'summary', 'status', 'sources']
+  ok    apk.md carries the same keys in the same order
+
+9. every reference in the new text resolves at the head
+  ok    SKILL.md names `references/apk.md`: skills/android-emulator-harness/references/apk.md exists
+  ok    apk.md names the harness `SKILL.md` (lines [296]): it exists
+  ok    apk.md names **android-emulator-mask-testing** (line [298]): its SKILL.md exists
+  ok    apk.md names **android-emulator-harness** (line [26]): its SKILL.md exists
+  ok    'launch-type fork' (apk.md lines [276, 296]) -> '**Launch-type fork' at SKILL.md line [59]
+  ok    'developer menu' (apk.md lines [296]) -> '**The dev menu.**' at SKILL.md line [71]
+  ok    'login' (apk.md lines [296]) -> '**Auth/login.**' at SKILL.md line [76]
+  ok    'logcat gate' (apk.md lines [291]) -> '**HARD (gate the run), logcat:**' at SKILL.md line [143]
+  ok    'unzip -l app.apk | grep mediapipe' (apk.md lines [299]) -> 'unzip -l app.apk | grep mediapipe' at android-emulator-mask-testing/SKILL.md line [33]
+  ok    '"Find the package"' (apk.md lines [58]) -> '## Find the package' at apk.md line [131]
+  ok    section named in quotes: "Find the package" (apk.md lines [58]) -> heading on line [131]
+  ok    section named in quotes: "Hand off at the landing activity" (apk.md lines [92]) -> heading on line [250]
+  ok    section named in quotes: "Permission grants" (apk.md lines [87, 283]) -> heading on line [174]
+  ok    '(see the hand-off below)' on apk.md line [237] precedes the hand-off heading
+  ok    '(next section)' on apk.md line [152] is followed by the heading '## Permission grants'
+    the 'environment block' pointer, followed from apk.md:
+      apk.md lines 28 to 29: app's launcher activity in the foreground of a booted emulator. Every command uses `$SDK` and `$ADB` from the harness's environment block (the one that resolves the binaries); run that block first. The tools' own help is the authority (`"$ADB" help`,
+      assignments of ADB= in SKILL.md at the head: lines []
+  ok    SKILL.md at the head holds no variable block of its own (no SDK= or ADB= assignment)
+  ok    SKILL.md '## Before anything' (line [28]) routes to `references/prerequisites.md` (line [30])
+      SKILL.md:30: Resolve the binaries and run the checks: `references/prerequisites.md`. In short, a
+      SKILL.md:31: Linux/WSL host where `emulator -accel-check` reports KVM usable, the Android SDK
+      SKILL.md:32: (`emulator`, `adb`, `sdkmanager`, `avdmanager`), a JDK 17 or newer that the launchers
+      SKILL.md:33: resolve, and Maestro. Its shell block defines `$SDK`, `$EMU`, `$ADB`, `$SDKMGR`,
+      SKILL.md:34: `$AVDMGR`, and `$MAESTRO`; every command in this skill and its references assumes that
+      SKILL.md:35: block has run in the current shell.
+  ok    references/prerequisites.md exists and holds '## Resolve the binaries' (line [25])
+  ok    $SDK, which apk.md uses, is assigned inside the first fenced block of references/prerequisites.md (line [38])
+  ok    $ADB, which apk.md uses, is assigned inside the first fenced block of references/prerequisites.md (line [38])
+  ok    apk.md itself does not name prerequisites.md; its pointer reaches the block through SKILL.md, not directly
+    shell variables apk.md uses: ['AAPT2', 'ADB', 'PKG', 'SDK']; it assigns ['AAPT2', 'PKG'] itself
+
+10. punctuation of the added lines
+  ok    no em dash or en dash on the 305 added lines
+
+11. the revision: from the reviewed commit ef623210c34c938c265dd0948c3fdeaeabb11a96 to the head
+    commits on the branch after the reviewed commit, oldest first, first-parent line (commit, then its parents):
+      bc2be2610cb60fba2875b0d9e1ca56d5e5ca4653 docs(android-emulator-harness): match the APK reference to device and CLI output   parents: ['ef623210c34c']
+      529b295ce4eef55db27d3b979257b870c0fdee86 docs(android-emulator-harness): correct the permission read-back account in the APK reference   parents: ['bc2be2610cb6']
+      17ca7654cf79aed8b50b186735e23539227db584 Merge commit '2d63a3bd35cddb03d33fad2f02443b1730b0a02e' into fix/extract-android-apk-acquisition-first-launch-227   parents: ['529b295ce4ee', '2d63a3bd35cd']
+      7e005b80e210ae6397fca35aa70c34c4868d7d7b docs(android-emulator-harness): describe --git-commit-hash as a filter, not source identity   parents: ['17ca7654cf79']
+    4 commits, 1 of them a merge
+    git diff --numstat, skills/android-emulator-harness only: 122	44	skills/android-emulator-harness/references/apk.md
+  ok    references/apk.md is the only file under skills/android-emulator-harness that differs from the reviewed commit
+    files outside it that differ: 7; files the merge commits brought in: 7
+  ok    every other file that differs came in with a merge of the base branch
+  ok    SKILL.md is the same git object at the reviewed commit and at the head
+    apk.md: 221 lines at the reviewed commit, 299 at the head
+    hunks (git diff -U0), old range -> new range:
+      -9,2 +9,3
+      -15 +16,2
+      -71,10 +73,21
+      -95,4 +108,13
+      -125 +147
+      -131,6 +153,20
+      -150,5 +186,12
+      -156 +199
+      -158 +201
+      -160,0 +204,17
+      -176,2 +236,3
+      -191,2 +252,4
+      -205,7 +268,20
+      -213,2 +289,4
+    apk.md section by section (SHA-256 of the text, first 16 hex digits; lines at the reviewed commit, lines at the head):
+      CHANGED    d8c81f65f56ac9ff  127ef0a63be50b4e   33  35  (front matter and preamble)
+      CHANGED    a8ba6a573e25b54e  fa65538190813aee   48  59  ## Get an APK
+      CHANGED    ad0b1099bb0637bc  faab4022a909df04   27  36  ## Know which build you have
+      IDENTICAL  ec5645e757b833d1  ec5645e757b833d1   13  13  ## Find the package
+      CHANGED    bf9dc0feeb13e497  d9eb13a5f1535915   16  30  ## Install
+      CHANGED    dbde814241a32520  0d0beeee45eb6989   28  52  ## Permission grants
+      CHANGED    7f5727795b19fccb  13fb1e4e04d9fc1a   23  24  ## Launch
+      CHANGED    579fb995121de324  9f8fa9cc0eef8b4c   27  44  ## Hand off at the landing activity
+      IDENTICAL  f0926bd030398f0e  f0926bd030398f0e    6   6  ## See also
+  ok    the same headings in the same order at both commits
+    fenced bash blocks: 10 at the reviewed commit, 10 at the head
+      block  1: identical
+      block  2: identical
+      block  3: identical
+      block  4: identical
+      block  5: CHANGED
+          - "$ADB" install -r -g app.apk        # prints Success and exits 0
+          + "$ADB" install -r -g app.apk        # must print Success and exit 0; stop on anything else
+      block  6: identical
+      block  7: CHANGED
+          - "$ADB" shell dumpsys package "$PKG" | grep "granted="
+          + "$ADB" shell dumpsys package "$PKG" | grep "android.permission.CAMERA: granted="
+      block  8: identical
+      block  9: identical
+      block 10: identical
+  ok    ten fenced bash blocks at both commits
+
+12. the review's four points, phrase by phrase (lines at the reviewed commit -> lines at the head)
+  point 1, permissions:
+    [151] -> []  `fails with a `SecurityException``
+  ok    removed: `fails with a `SecurityException``
+    [] -> [186]  `A clean exit does`
+  ok    new at the head: `A clean exit does`
+    [] -> [192]  `On API 36 the same`
+  ok    new at the head: `On API 36 the same`
+    [] -> [201]  `grep "android.permission.CAMERA: granted="`
+  ok    new at the head: `grep "android.permission.CAMERA: granted="`
+    [] -> [204]  `Only `granted=true` on that permission's own line is a grant`
+  ok    new at the head: `Only `granted=true` on that permission's own line is a grant`
+    [] -> [205]  `is not one. A declared runtime permission that is not granted reads`
+  ok    new at the head: `is not one. A declared runtime permission that is not granted reads`
+    [] -> [208]  `**A read made straight after the install.**`
+  ok    new at the head: `**A read made straight after the install.**`
+    [] -> [214]  `**`POST_NOTIFICATIONS` on API 30.**`
+  ok    new at the head: `**`POST_NOTIFICATIONS` on API 30.**`
+    [] -> [217]  `So gate on finding `granted=true` for the permission you need.`
+  ok    new at the head: `So gate on finding `granted=true` for the permission you need.`
+    [] -> []  `which permissions get a line varies by image`
+  ok    not in apk.md at the head: `which permissions get a line varies by image`
+    [154] -> []  ``eas build:run` installed.`
+  ok    removed: ``eas build:run` installed.`
+    [] -> [196]  `granted no runtime permission to the sample walked`
+  ok    new at the head: `granted no runtime permission to the sample walked`
+  point 2, install:
+    [133] -> []  `INSTALL_FAILED_<REASON>`
+  ok    removed: `INSTALL_FAILED_<REASON>`
+    [] -> [154]  `Failure [<CODE>]`
+  ok    new at the head: `Failure [<CODE>]`
+    [] -> [153]  `The install's own result is the confirmation`
+  ok    new at the head: `The install's own result is the confirmation`
+    [] -> [157]  ``pm path` counts only after a `Success``
+  ok    new at the head: ``pm path` counts only after a `Success``
+    [] -> [162]  `The codes come in more than one family`
+  ok    new at the head: `The codes come in more than one family`
+    [134] -> [164]  `INSTALL_FAILED_NO_MATCHING_ABIS`
+    [] -> [168]  `INSTALL_FAILED_VERSION_DOWNGRADE`
+  ok    new at the head: `INSTALL_FAILED_VERSION_DOWNGRADE`
+    [] -> [171]  `INSTALL_PARSE_FAILED_NO_CERTIFICATES`
+  ok    new at the head: `INSTALL_PARSE_FAILED_NO_CERTIFICATES`
+  point 3, launch and hand-off:
+    [176] -> []  `Success ends with `Events injected: 1``
+  ok    removed: `Success ends with `Events injected: 1``
+    [] -> [237]  `that is the Monkey's result, not the app's`
+  ok    new at the head: `that is the Monkey's result, not the app's`
+    [191] -> []  `before the app finishes starting`
+  ok    removed: `before the app finishes starting`
+    [] -> [252]  `It does not say the app`
+  ok    new at the head: `It does not say the app`
+    [] -> [278, 279]  `GrantPermissionsActivity`
+  ok    new at the head: `GrantPermissionsActivity`
+    [] -> [286]  `Rule this`
+  ok    new at the head: `Rule this`
+    [] -> [289]  `That is what is visible now`
+  ok    new at the head: `That is what is visible now`
+  point 4, sources and the EAS text:
+    [10] -> []  `emulator.js`
+  ok    not in apk.md at the head: `emulator.js`
+    [] -> []  `download.js`
+  ok    not in apk.md at the head: `download.js`
+    [72] -> []  `Build downloaded to`
+  ok    not in apk.md at the head: `Build downloaded to`
+    [77] -> []  `adb install -r -d`
+  ok    not in apk.md at the head: `adb install -r -d`
+    [] -> []  `first running emulator`
+  ok    not in apk.md at the head: `first running emulator`
+    [] -> []  `starts its launcher activity`
+  ok    not in apk.md at the head: `starts its launcher activity`
+    [] -> []  `which AVD`
+  ok    not in apk.md at the head: `which AVD`
+    [] -> [10]  `no eas command was run against an account`
+  ok    new at the head: `no eas command was run against an account`
+    [] -> [76]  `The help does not say where the file is written`
+  ok    new at the head: `The help does not say where the file is written`
+    [] -> [88]  `There is no `--non-interactive` flag`
+  ok    new at the head: `There is no `--non-interactive` flag`
+    [] -> [11]  `./gradlew assembleRelease and installDebug output on one sample project`
+  ok    new at the head: `./gradlew assembleRelease and installDebug output on one sample project`
+  ok    no line of apk.md at the head contains 'source code'
+  ok    no line of apk.md at the head contains 'implementation'
+  ok    no line of apk.md at the head contains 'eas-cli/build'
+  ok    no line of apk.md at the head contains '.js'
+  the sources list at the head:
+     1  "adb help (install and its -r and -g flags, -s SERIAL) and adb install output on a booted emulator"
+     2  "aapt2 dump (the badging, packagename, and permissions subcommands) and their output on a built APK"
+     3  "adb shell pm help (path, list packages, grant, revoke, resolve-activity) and adb shell am help (start -W, -n, force-stop), read on a booted emulator"
+     4  "adb install, pm grant, pm revoke, monkey, dumpsys package, and dumpsys activity activities output on booted google_apis emulators (API 30 x86, API 34
+     5  "eas build:list, build:download, and build:run --help (eas-cli 28.5.0); no eas command was run against an account"
+     6  "./gradlew assembleRelease and installDebug output on one sample project (the unsigned release APK and its refusal; what installDebug grants)"
+     7  https://developer.android.com/build/building-cmdline (assembleDebug, installDebug, the output directory, debug and release signing)
+     8  https://developer.android.com/tools/adb (install, the package manager and activity manager commands)
+     9  https://developer.android.com/tools/aapt2 (the dump subcommands)
+    10  https://developer.android.com/studio/test/other-testing-tools/monkey (the -p and -c constraints)
+    11  https://docs.expo.dev/build-reference/apk/ (EAS builds an AAB by default; the profile settings that produce an APK; eas build:run downloads a build an
+    12  https://docs.expo.dev/build-reference/project-upload/ (by default the project archive includes uncommitted and untracked files, except those the ignor
+    13  https://developer.android.com/guide/topics/permissions/overview (runtime permissions and the system prompt)
+    14  https://docs.expo.dev/build-reference/android-builds/ (the Gradle project sits in the android directory of an Expo project)
+    15  https://reactnative.dev/docs/signed-apk-android (the android directory of a React Native project)
+    16  https://docs.expo.dev/mcp/ (the build_list and build_info tools)
+  entries only at the reviewed commit: ['"adb shell monkey, dumpsys package, and dumpsys activity activities output on booted emula', '"eas build:list, build:view, build:download, and build:run --help (eas-cli 28.5.0), and th', 'https://docs.expo.dev/build-reference/apk/ (EAS builds an AAB by default; the profile sett']
+  entries only at the head:            ['"adb install, pm grant, pm revoke, monkey, dumpsys package, and dumpsys activity activitie', '"eas build:list, build:download, and build:run --help (eas-cli 28.5.0); no eas command was', '"./gradlew assembleRelease and installDebug output on one sample project (the unsigned rel', 'https://docs.expo.dev/build-reference/apk/ (EAS builds an AAB by default; the profile sett', 'https://docs.expo.dev/build-reference/project-upload/ (by default the project archive incl']
+
+13. the second revision alone: from bc2be2610cb60fba2875b0d9e1ca56d5e5ca4653 to 529b295ce4eef55db27d3b979257b870c0fdee86
+    parents of 529b295ce4ee: ['bc2be2610cb60fba2875b0d9e1ca56d5e5ca4653']
+  ok    it is one commit on top of the first revision
+    529b295ce4eef55db27d3b979257b870c0fdee86 docs(android-emulator-harness): correct the permission read-back account in the APK reference
+    git diff --numstat: 30	14	skills/android-emulator-harness/references/apk.md
+  ok    references/apk.md is the only file it touches
+  ok    SKILL.md is the same git object at both commits
+    apk.md: 277 lines before, 293 after
+    hunks (git diff -U0), old range -> new range:
+      -10 +10
+      -107,4 +107,8
+      -194,7 +198,17
+      -264,2 +278,4
+    apk.md section by section (SHA-256 of the text, first 16 hex digits; lines before, lines after):
+      CHANGED    e836dbe3393117f9  8490e7ae728c9067   34  34  (front matter and preamble)
+      IDENTICAL  fa65538190813aee  fa65538190813aee   59  59  ## Get an APK
+      CHANGED    ad0b1099bb0637bc  11f524fc06a5f7f7   27  31  ## Know which build you have
+      IDENTICAL  ec5645e757b833d1  ec5645e757b833d1   13  13  ## Find the package
+      IDENTICAL  d9eb13a5f1535915  d9eb13a5f1535915   30  30  ## Install
+      CHANGED    b6e07748062fccc3  0d0beeee45eb6989   42  52  ## Permission grants
+      IDENTICAL  13fb1e4e04d9fc1a  13fb1e4e04d9fc1a   24  24  ## Launch
+      CHANGED    f3a1fb87d569e18e  9f8fa9cc0eef8b4c   42  44  ## Hand off at the landing activity
+      IDENTICAL  f0926bd030398f0e  f0926bd030398f0e    6   6  ## See also
+    fenced bash blocks: 10 before, 10 after it
+      block  1: identical  5b30c9403285d563  5b30c9403285d563
+      block  2: identical  ff7ec12664b11347  ff7ec12664b11347
+      block  3: identical  ecd15dacff6a12d0  ecd15dacff6a12d0
+      block  4: identical  19cf3ba31bbf472d  19cf3ba31bbf472d
+      block  5: identical  bfbbcad1bd5a1440  bfbbcad1bd5a1440
+      block  6: identical  7414ca2405f4f246  7414ca2405f4f246
+      block  7: identical  dabcfbbb9cdf60fe  dabcfbbb9cdf60fe
+      block  8: identical  4d7a5cf6542f85e0  4d7a5cf6542f85e0
+      block  9: identical  cee75565359c0028  cee75565359c0028
+      block 10: identical  30fb45b041f8e855  30fb45b041f8e855
+  ok    ten fenced bash blocks, each byte-identical at both commits
+  ok    no em dash or en dash on the 30 lines it adds
+  the permission read-back ('What is granted now'):
+    [195] -> []  `which permissions get a line varies by image`
+  ok    removed by the second revision: `which permissions get a line varies by image`
+    [197] -> []  `API 30 and API 36 listed none of them`
+  ok    removed by the second revision: `API 30 and API 36 listed none of them`
+    [197] -> []  `there a permission's line appeared once`
+  ok    removed by the second revision: `there a permission's line appeared once`
+    [199] -> []  `So do not count lines or grep for`
+  ok    removed by the second revision: `So do not count lines or grep for`
+    [194] -> [198]  `Only `granted=true` on that permission's own line is a grant`
+    [] -> [199]  `is not one. A declared runtime permission that is not granted reads`
+  ok    added by the second revision: `is not one. A declared runtime permission that is not granted reads`
+    [] -> [201]  `it back, on all three images. A declared permission had no line at all in two cases:`
+  ok    added by the second revision: `it back, on all three images. A declared permission had no line at all in two cases:`
+    [] -> [202]  `**A read made straight after the install.**`
+  ok    added by the second revision: `**A read made straight after the install.**`
+    [] -> [203]  `above, run as the next command, found no line on API 30 and API 36 (exit 1)`
+  ok    added by the second revision: `above, run as the next command, found no line on API 30 and API 36 (exit 1)`
+    [] -> [204]  `about a quarter of a second of the install returning`
+  ok    added by the second revision: `about a quarter of a second of the install returning`
+    [] -> [206]  `listing them. API 34 listed them on the first read.`
+  ok    added by the second revision: `listing them. API 34 listed them on the first read.`
+    [] -> [207]  `install is a reason to read again, not a finding.`
+  ok    added by the second revision: `install is a reason to read again, not a finding.`
+    [] -> [208]  `**`POST_NOTIFICATIONS` on API 30.**`
+  ok    added by the second revision: `**`POST_NOTIFICATIONS` on API 30.**`
+    [] -> [209]  `any point there, even after `-g`; API 34 and API 36 listed it with the others.`
+  ok    added by the second revision: `any point there, even after `-g`; API 34 and API 36 listed it with the others.`
+    [] -> [211]  `So gate on finding `granted=true` for the permission you need.`
+  ok    added by the second revision: `So gate on finding `granted=true` for the permission you need.`
+    [] -> [212]  `when it finds no `granted=false` also passes on a missing line`
+  ok    added by the second revision: `when it finds no `granted=false` also passes on a missing line`
+    [] -> [213]  `lines differs by image, so do not count them.`
+  ok    added by the second revision: `lines differs by image, so do not count them.`
+  the source commit ('Know which build you have'):
+    [108] -> []  `eas build:view`
+  ok    removed by the second revision: `eas build:view`
+    [108] -> []  `and compare its git commit`
+  ok    removed by the second revision: `and compare its git commit`
+    [] -> [108]  ``eas build:list -p android --git-commit-hash <sha> --json --non-interactive` returns`
+  ok    added by the second revision: ``eas build:list -p android --git-commit-hash <sha> --json --non-interactive` returns`
+    [] -> [109]  `only builds created with that git commit hash, so a build it returns was made from`
+  ok    added by the second revision: `only builds created with that git commit hash, so a build it returns was made from`
+    [] -> [110]  ``--limit` defaults to 10 and is capped at 50`
+  ok    added by the second revision: ``--limit` defaults to 10 and is capped at 50`
+    [] -> [111]  ``--offset` moves the start`
+  ok    added by the second revision: ``--offset` moves the start`
+    [] -> [112]  `Pass the full hash; the help does not say whether a short one matches.`
+  ok    added by the second revision: `Pass the full hash; the help does not say whether a short one matches.`
+  the GrantPermissionsActivity case:
+    [] -> [279]  `force-stop alone left the dialog in front on every image walked`
+  ok    added by the second revision: `force-stop alone left the dialog in front on every image walked`
+    [] -> [280]  `app only after the launch that followed the grant.`
+  ok    added by the second revision: `app only after the launch that followed the grant.`
+    [264] -> [278]  `launch again; or, when the prompt is itself under test, drive the dialog.`
+  the sources list:
+    entries only before:      ['"eas build:list, build:view, build:download, and build:run --help (eas-cli 28.5.0); no eas command was run aga']
+    entries only after it: ['"eas build:list, build:download, and build:run --help (eas-cli 28.5.0); no eas command was run against an acco']
+  ok    the same number of entries (15) at both commits
+
+14. the third revision: from the last reviewed commit 529b295ce4eef55db27d3b979257b870c0fdee86 to the head 7e005b80e210ae6397fca35aa70c34c4868d7d7b
+    commits on the branch after the reviewed commit, oldest first (first-parent line):
+      17ca7654cf79aed8b50b186735e23539227db584 Merge commit '2d63a3bd35cddb03d33fad2f02443b1730b0a02e' into fix/extract-android-apk-acquisition-first-launch-227   parents: ['529b295ce4ee', '2d63a3bd35cd']
+      7e005b80e210ae6397fca35aa70c34c4868d7d7b docs(android-emulator-harness): describe --git-commit-hash as a filter, not source identity   parents: ['17ca7654cf79']
+  ok    they are two: a merge whose first parent is the reviewed commit, and one commit on top of it, which is the head
+  ok    the merge's second parent is the base given to this script (2d63a3bd35cd)
+    the merge brought 7 files; under skills/android-emulator-harness: []
+  ok    the merge changed no file under skills/android-emulator-harness
+    references/apk.md: blob b264ec9608ec at the reviewed commit, b264ec9608ec at the merge, 1930247b8c45 at the head
+  ok    apk.md is the same git object at the reviewed commit and at the merge, and differs at the head
+    SKILL.md: blob 4280812eca1e at the reviewed commit, 4280812eca1e at the merge, 4280812eca1e at the head
+  ok    SKILL.md is the same git object at all three
+    references/prerequisites.md: blob d5072a73a61e at the reviewed commit, d5072a73a61e at the merge, d5072a73a61e at the head
+  ok    references/prerequisites.md is the same git object at all three
+    references/lifecycle.md: blob 152411ec6ef2 at the reviewed commit, 152411ec6ef2 at the merge, 152411ec6ef2 at the head
+  ok    references/lifecycle.md is the same git object at all three
+    git diff --numstat 17ca7654cf79 7e005b80e210: 13	7	skills/android-emulator-harness/references/apk.md
+  ok    references/apk.md is the only file the commit touches
+  ok    and the only file under skills/android-emulator-harness that differs from the reviewed commit
+    apk.md: 293 lines at the reviewed commit, 299 at the head
+    hunks (git diff -U0), old range -> new range:
+      -16,0 +17
+      -107 +108
+      -109,6 +110,11
+    apk.md section by section (SHA-256 of the text, first 16 hex digits; lines at the reviewed commit, lines at the head):
+      CHANGED    8490e7ae728c9067  127ef0a63be50b4e   34  35  (front matter and preamble)
+      IDENTICAL  fa65538190813aee  fa65538190813aee   59  59  ## Get an APK
+      CHANGED    11f524fc06a5f7f7  faab4022a909df04   31  36  ## Know which build you have
+      IDENTICAL  ec5645e757b833d1  ec5645e757b833d1   13  13  ## Find the package
+      IDENTICAL  d9eb13a5f1535915  d9eb13a5f1535915   30  30  ## Install
+      IDENTICAL  0d0beeee45eb6989  0d0beeee45eb6989   52  52  ## Permission grants
+      IDENTICAL  13fb1e4e04d9fc1a  13fb1e4e04d9fc1a   24  24  ## Launch
+      IDENTICAL  9f8fa9cc0eef8b4c  9f8fa9cc0eef8b4c   44  44  ## Hand off at the landing activity
+      IDENTICAL  f0926bd030398f0e  f0926bd030398f0e    6   6  ## See also
+  ok    two sections differ: the front matter (the sources list) and 'Know which build you have'
+    fenced bash blocks: 10 at the reviewed commit, 10 at the head
+      block  1: identical  5b30c9403285d563  5b30c9403285d563
+      block  2: identical  ff7ec12664b11347  ff7ec12664b11347
+      block  3: identical  ecd15dacff6a12d0  ecd15dacff6a12d0
+      block  4: identical  19cf3ba31bbf472d  19cf3ba31bbf472d
+      block  5: identical  bfbbcad1bd5a1440  bfbbcad1bd5a1440
+      block  6: identical  7414ca2405f4f246  7414ca2405f4f246
+      block  7: identical  dabcfbbb9cdf60fe  dabcfbbb9cdf60fe
+      block  8: identical  4d7a5cf6542f85e0  4d7a5cf6542f85e0
+      block  9: identical  cee75565359c0028  cee75565359c0028
+      block 10: identical  30fb45b041f8e855  30fb45b041f8e855
+  ok    ten fenced bash blocks, each byte-identical at both commits
+    lines added: 13; lines removed: 7
+  ok    no em dash or en dash on the 13 lines it adds
+  the bullet: lines 107 to 114 at the reviewed commit, lines 108 to 120 at the head
+    at the reviewed commit, joined into one line:
+      - **The source commit.** For an EAS build, ask by commit: `eas build:list -p android --git-commit-hash <sha> --json --non-interactive` returns only builds created with that git commit hash, so a build it returns was made from that commit. The list is paged (`--limit` defaults to 10 and is capped at 50; `--offset` moves the start), so page through before concluding a build is not there. Pass the full hash; the help does not say whether a short one matches. For a local build, the commit is the tree you built from; note it, and note whether the tree was dirty.
+    at the head, joined into one line:
+      - **The source commit.** For an EAS build, filter by the commit recorded with the build: `eas build:list -p android --git-commit-hash <sha> --json --non-interactive` returns only builds created with that git commit hash. A match says which commit hash the build was created with; it does not show that the build's source was that commit's tree. Under Expo's default upload you need not commit before a build, and the project archive "includes uncommitted and untracked files, except the files that your ignore files exclude" (https://docs.expo.dev/build-reference/project-upload/), so a build made from a working directory with uncommitted changes can match the hash and still hold source the commit does not. The list is paged (`--limit` defaults to 10 and is capped at 50; `--offset` moves the start), so page through before concluding a build is not there. Pass the full hash; the help does not say whether a short one matches. For a local build, the commit is the tree you built from; note it, and note whether the tree was dirty.
+  the review's point, part by part (in the joined bullet: at the reviewed commit -> at the head):
+   'describe --git-commit-hash as filtering by recorded commit':
+    True  -> False  `ask by commit:`
+  ok    removed: `ask by commit:`
+    False -> True   `filter by the commit recorded with the build:`
+  ok    added: `filter by the commit recorded with the build:`
+    True  -> True   ``eas build:list -p android --git-commit-hash <sha> --json --non-interactive` returns only builds created with that git commit hash`
+  ok    the same words at both commits: ``eas build:list -p android --git-commit-hash <sha> --json --non-intera`
+   'remove the guarantee of exact source identity':
+    True  -> False  `so a build it returns was made from that commit`
+  ok    removed: `so a build it returns was made from that commit`
+    False -> True   `A match says which commit hash the build was created with; it does not show that the build's source was that commit's tree.`
+  ok    added: `A match says which commit hash the build was created with; it does not`
+   'cite ... project-upload ... for the default inclusion of uncommitted and untracked files unless ignored':
+    False -> True   `Under Expo's default upload you need not commit before a build`
+  ok    added: `Under Expo's default upload you need not commit before a build`
+    False -> True   `"includes uncommitted and untracked files, except the files that your ignore files exclude"`
+  ok    added: `"includes uncommitted and untracked files, except the files that your `
+    False -> True   `(https://docs.expo.dev/build-reference/project-upload/)`
+  ok    added: `(https://docs.expo.dev/build-reference/project-upload/)`
+    False -> True   `so a build made from a working directory with uncommitted changes can match the hash and still hold source the commit does not.`
+  ok    added: `so a build made from a working directory with uncommitted changes can `
+   sentences the revision rewrapped and did not reword:
+    True  -> True   `The list is paged (`--limit` defaults to 10 and is capped at 50; `--offset` moves the start), so page through before concluding a build is not there.`
+  ok    the same words at both commits: `The list is paged (`--limit` defaults to 10 and is capped at 50; `--of`
+    True  -> True   `Pass the full hash; the help does not say whether a short one matches.`
+  ok    the same words at both commits: `Pass the full hash; the help does not say whether a short one matches.`
+    True  -> True   `For a local build, the commit is the tree you built from; note it, and note whether the tree was dirty.`
+  ok    the same words at both commits: `For a local build, the commit is the tree you built from; note it, and`
+  the sources list:
+    at the reviewed commit: 15 entries: 6 tool-output descriptions and 9 URLs
+    at the head:            16 entries: 6 tool-output descriptions and 10 URLs
+    entries only at the reviewed commit: []
+    entries only at the head (line [17]):
+      https://docs.expo.dev/build-reference/project-upload/ (by default the project archive includes uncommitted and untracked files, except those the ignore files exclude)
+  ok    one entry added and none removed: 16 at the head
+  ok    the added entry is the project-upload page
+  every other line of apk.md, the reviewed commit against the head, with the two hunks cut out:
+  ok    identical: 285 lines at the reviewed commit and 285 at the head outside the bullet and the new sources entry
+  line numbers: the new sources entry is line 17, so a line from there to the bullet moved down by 1; a line below the bullet moved down by 6
+
+ALL CHECKS PASS

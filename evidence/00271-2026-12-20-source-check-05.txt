@@ -1,0 +1,473 @@
+commit under proof: 7e005b80e210ae6397fca35aa70c34c4868d7d7b; 2026-12-20T19:21:14Z
+
+
+######## G1  'Run Gradle from the Android project root, the directory that holds the gradlew wrapper'; assembleDebug; the output directory; the debug key
+  apk.md:42:Run Gradle from the Android project root, the directory that holds the `gradlew` wrapper.
+  apk.md:51:- `assembleDebug` writes `<module>-debug.apk` under `<module>/build/outputs/apk/`. It is
+  apk.md:52:  already signed with the debug key, so it installs as is.
+GET https://developer.android.com/build/building-cmdline -> HTTP 200 (try 1, 2026-12-20T19:21:15Z)
+    > To build a debug APK, open a command line and navigate to the root of your
+    > project directory. To initiate a debug build, invoke the
+    > assembleDebug task:
+    > gradlew assembleDebug
+    > This creates an APK named module_name-debug.apk in
+    > project_name/module_name/build/outputs/apk/.
+    > The file is already signed with the debug key and aligned with
+    > zipalign, so you can
+    > immediately install it on a device.
+
+
+######## G2  'A release build must be signed with your own key before a device accepts it'
+  apk.md:54:  a flavor variant). A release build must be signed with your own key before a device
+  apk.md:56:  configures release signing.
+    > release build. The resulting output from each build must be signed with a
+    > certificate before you can deploy your app to a device. The debug build is
+    > automatically signed with a debug key provided by the SDK tools (it's insecure
+    > and you cannot publish with it to the Google Play Store), and the release build
+    > must be signed with your own private key.
+
+
+######## G3  './gradlew installDebug builds and installs on the running emulator in one step'; 'Debug in the task name is the build variant'
+  apk.md:53:- `Debug` in the task name is the build variant; swap it for another (`assembleRelease`, or
+  apk.md:57:- `./gradlew installDebug` builds and installs on the running emulator in one step. Use
+    > Or to build the APK and immediately install it on a running emulator or
+    > connected device, instead invoke installDebug:
+    > gradlew installDebug
+    > The "Debug" part in the task names is just a
+    > camel-case version of the
+    > build variant
+
+
+######## G4  'In an Expo or React Native project that is the android/ directory, not the repository root'
+  apk.md:43:In an Expo or React Native project that is the `android/` directory, not the repository
+GET https://docs.expo.dev/build-reference/android-builds/ -> HTTP 200 (try 1, 2026-12-20T19:21:15Z)
+    > Run ./gradlew COMMAND in the android directory inside your project.
+GET https://reactnative.dev/docs/signed-apk-android -> HTTP 200 (try 1, 2026-12-20T19:21:15Z)
+    > The last configuration step that needs to be done is to setup release builds to be signed using upload key. Edit the file android/app/build.gradle in your project folder, and add the signing config,
+    > The generated AAB can be found under android/app/build/outputs/bundle/release/app-release.aab, and is ready to be uploaded to Google Play.
+
+
+######## E1  'EAS builds an AAB for Android by default, and an AAB cannot be installed directly'; the four profile settings that produce an APK; eas build:run in the documentation
+  apk.md:16:  - https://docs.expo.dev/build-reference/apk/ (EAS builds an AAB by default; the profile settings that produce an APK; eas build:run downloads a build and installs it on the emulator)
+  apk.md:65:- **The build must be an APK.** EAS builds an AAB for Android by default, and an AAB
+  apk.md:67:  `developmentClient: true`, `distribution: "internal"`, `android.buildType: "apk"`, or an
+  apk.md:68:  `android.gradleCommand` that assembles an APK.
+GET https://docs.expo.dev/build-reference/apk/ -> HTTP 200 (try 1, 2026-12-20T19:21:16Z)
+    > The default file format used when building Android apps with Expo Build is an Android App Bundle (AAB/.aab). This format is optimized for distribution to the Google Play Store. However, AABs can't be installed directly on your device. To install a build directly to your Android device or emulator, you need to build an Android Pa
+    > developmentClient to true (default)
+    > distribution to internal
+    > android.buildType to apk
+    > android.gradleCommand to :app:assembleRelease, :app:assembleDebug, :app:assembleDebugOptimized (available for SDK 54 and later), or any other Gradle command that produces an .apk
+    > In case you have multiple builds, you can also run the eas build:run command at any time to download a specific build and automatically install it on the Android Emulator:
+    > The command also shows a list of available builds of your project. You can select the build to install on the emulator from this list. Each build in the list has a build ID, the time elapsed since the build creation, the build number, the version number, and the git commit information. The list also displays invalid builds if a 
+    > When the build's installation is complete, it will appear on the home screen. If it's a development build, open a terminal window and start the development server by running the command npx expo start.
+    > Pass the --latest flag to the eas build:run command to download and install the latest build on the Android Emulator:
+
+
+######## E2  the three eas commands' help, whole (eas-cli 28.5.0)
+$ bunx eas-cli@28.5.0 --version
+    eas-cli/28.5.0 linux-x64 node-v22.22.1
+$ bunx eas-cli@28.5.0 build:list --help
+    | list all builds for your project
+    | 
+    | USAGE
+    |   $ eas build:list [-p android|ios|all] [--status
+    |     new|in-queue|in-progress|pending-cancel|errored|finished|canceled]
+    |     [--distribution store|internal|simulator] [--channel <value>] [--app-version
+    |     <value>] [--app-build-version <value>] [--sdk-version <value>]
+    |     [--runtime-version <value>] [--app-identifier <value>] [-e <value>]
+    |     [--git-commit-hash <value>] [--fingerprint-hash <value>] [--offset <value>]
+    |     [--limit <value>] [--json] [--non-interactive] [--simulator]
+    | 
+    | FLAGS
+    |   -e, --build-profile=<value>      Filter only builds created with the specified
+    |                                    build profile
+    |   -p, --platform=<option>          <options: android|ios|all>
+    |       --app-build-version=<value>  Filter only builds created with the specified
+    |                                    app build version
+    |       --app-identifier=<value>     Filter only builds created with the specified
+    |                                    app identifier
+    |       --app-version=<value>        Filter only builds created with the specified
+    |                                    main app version
+    |   --channel=<value>
+    |       --distribution=<option>      Filter only builds with the specified
+    |                                    distribution type
+    |                                    <options: store|internal|simulator>
+    |       --fingerprint-hash=<value>   Filter only builds with the specified
+    |                                    fingerprint hash
+    |       --git-commit-hash=<value>    Filter only builds created with the specified
+    |                                    git commit hash
+    |       --json                       Enable JSON output, non-JSON messages will be
+    |                                    printed to stderr. Implies --non-interactive.
+    |       --limit=<value>              The number of items to fetch each query.
+    |                                    Defaults to 10 and is capped at 50.
+    |       --non-interactive            Run the command in non-interactive mode.
+    |       --offset=<value>             Start queries from specified index. Use for
+    |                                    paginating results. Defaults to 0.
+    |       --runtime-version=<value>    Filter only builds created with the specified
+    |                                    runtime version
+    |       --sdk-version=<value>        Filter only builds created with the specified
+    |                                    Expo SDK version
+    |       --simulator                  Filter only iOS simulator builds. Can only be
+    |                                    used with --platform flag set to "ios"
+    |       --status=<option>            Filter only builds with the specified status
+    |                                    <options: new|in-queue|in-progress|pending-ca
+    |                                    ncel|errored|finished|canceled>
+    | 
+    | DESCRIPTION
+    |   list all builds for your project
+    | 
+$ bunx eas-cli@28.5.0 build:download --help
+    | download a simulator/emulator build by build ID or fingerprint hash
+    | 
+    | USAGE
+    |   $ eas build:download [--build-id <value> | --fingerprint <value> | -p
+    |     ios|android | --dev-client] [--all-artifacts] [--json] [--non-interactive]
+    | 
+    | FLAGS
+    |   -p, --platform=<option>    <options: ios|android>
+    |       --all-artifacts        Download all available build artifacts (build
+    |                              artifacts archive, Xcode logs, etc.) in addition to
+    |                              the application archive. Without this flag, only
+    |                              the application archive is downloaded and the
+    |                              command errors if it is missing.
+    |       --build-id=<value>     ID of the build to download. Mutually exclusive
+    |                              with --fingerprint, --platform, and --dev-client;
+    |                              the platform is derived from the build itself.
+    |       --[no-]dev-client      Filter only dev-client builds.
+    |       --fingerprint=<value>  Fingerprint hash of the build to download
+    |       --json                 Enable JSON output, non-JSON messages will be
+    |                              printed to stderr. Implies --non-interactive.
+    |       --non-interactive      Run the command in non-interactive mode.
+    | 
+    | DESCRIPTION
+    |   download a simulator/emulator build by build ID or fingerprint hash
+    | 
+$ bunx eas-cli@28.5.0 build:run --help
+    | run simulator/emulator builds from eas-cli
+    | 
+    | USAGE
+    |   $ eas build:run [--latest | --id <value> | --path <value> | --url
+    |     <value>] [-p android|ios] [-e PROFILE_NAME] [--simulator <value>] [--offset
+    |     <value>] [--limit <value>]
+    | 
+    | FLAGS
+    |   -e, --profile=PROFILE_NAME  Name of the build profile used to create the build
+    |                               to run. When specified, only builds created with
+    |                               the specified build profile will be queried.
+    |   -p, --platform=<option>     <options: android|ios>
+    |       --id=<value>            ID of the simulator/emulator build to run
+    |       --latest                Run the latest simulator/emulator build for
+    |                               specified platform
+    |       --limit=<value>         The number of items to fetch each query. Defaults
+    |                               to 50 and is capped at 100.
+    |       --offset=<value>        Start queries from specified index. Use for
+    |                               paginating results. Defaults to 0.
+    |       --path=<value>          Path to the simulator/emulator build archive or
+    |                               app
+    |       --simulator=<value>     iOS simulator name or UDID to install and run the
+    |                               build on. If no value is provided, you will be
+    |                               prompted to select a simulator.
+    |       --url=<value>           Simulator/Emulator build archive url
+    | 
+    | DESCRIPTION
+    |   run simulator/emulator builds from eas-cli
+    | 
+
+
+######## E3  the EAS text, statement by statement, against that help and Expo's page
+the section as it stands at the commit (apk.md lines 60 to 94):
+  apk.md:60: ### An EAS artifact
+  apk.md:61: 
+  apk.md:62: `eas` is the EAS CLI (the `eas-cli` package); when it is not on PATH, run it through your
+  apk.md:63: package runner (`bunx eas-cli build:list ...`).
+  apk.md:64: 
+  apk.md:65: - **The build must be an APK.** EAS builds an AAB for Android by default, and an AAB
+  apk.md:66:   cannot be installed directly. A build profile produces an APK when it sets
+  apk.md:67:   `developmentClient: true`, `distribution: "internal"`, `android.buildType: "apk"`, or an
+  apk.md:68:   `android.gradleCommand` that assembles an APK.
+  apk.md:69: - **Find the build.** `eas build:list -p android --status finished --json --non-interactive`
+  apk.md:70:   prints the project's builds; `--git-commit-hash <sha>` and `--build-profile <name>`
+  apk.md:71:   narrow the list. A host with the Expo MCP server can list builds with its `build_list`
+  apk.md:72:   tool instead.
+  apk.md:73: - **Download only.** `eas build:download --build-id <id>` downloads the build's
+  apk.md:74:   application archive. `--non-interactive` runs it in non-interactive mode, and `--json`
+  apk.md:75:   switches it to JSON output (other messages go to stderr) and implies
+  apk.md:76:   `--non-interactive`. The help does not say where the file is written; take the
+  apk.md:77:   location from what the command prints on your run. Install that file yourself, as
+  apk.md:78:   below.
+  apk.md:79: - **Download and install.** `eas build:run -p android --latest` (or `--id <id>`)
+  apk.md:80:   downloads the build and installs it on the Android Emulator. With no build named, it
+  apk.md:81:   shows a list of the project's builds to select from, which is a prompt. Its help sets
+  apk.md:82:   three limits for an unattended run:
+  apk.md:83:   - No option names the Android device. `--simulator` takes an iOS simulator name or
+  apk.md:84:     UDID, and nothing else in the list selects a target, so with more than one emulator
+  apk.md:85:     up you cannot say which one receives the build. Afterward, ask each serial
+  apk.md:86:     (`"$ADB" -s <serial> shell pm path <package>`).
+  apk.md:87:   - No option grants permissions. Read what is granted afterward ("Permission grants").
+  apk.md:88:   - There is no `--non-interactive` flag, unlike `build:list` and `build:download`.
+  apk.md:89: 
+  apk.md:90:   The help calls this running the build, and Expo's page says only that the installed
+  apk.md:91:   build appears on the home screen; neither settles what is in the foreground when the
+  apk.md:92:   command returns, so read it yourself ("Hand off at the landing activity"). When any of
+  apk.md:93:   this matters, download and install yourself.
+  apk.md:94: 
+
+-- 'Find the build': eas build:list -p android --status finished --json --non-interactive; --git-commit-hash; --build-profile
+    help build:list:15:  -p, --platform=<option>          <options: android|ios|all>
+    help build:list:5:    new|in-queue|in-progress|pending-cancel|errored|finished|canceled]
+    help build:list:45:                                   ncel|errored|finished|canceled>
+    help build:list:30:      --json                       Enable JSON output, non-JSON messages will be
+    help build:list:34:      --non-interactive            Run the command in non-interactive mode.
+    help build:list:28:      --git-commit-hash=<value>    Filter only builds created with the specified
+    help build:list:13:  -e, --build-profile=<value>      Filter only builds created with the specified
+-- 'Download only': --build-id; 'downloads the build's application archive'; --non-interactive; --json
+    help build:download:14:      --build-id=<value>     ID of the build to download. Mutually exclusive
+    help build:download:12:                             the application archive is downloaded and the
+    help build:download:21:      --non-interactive      Run the command in non-interactive mode.
+    help build:download:19:      --json                 Enable JSON output, non-JSON messages will be
+    help build:download:20:                             printed to stderr. Implies --non-interactive.
+-- 'The help does not say where the file is written':
+    help build:download: no line contains 'path'
+    help build:download: no line contains 'director'
+    help build:download: no line contains 'saved'
+    help build:download: no line contains 'written'
+    help build:download:19:      --json                 Enable JSON output, non-JSON messages will be
+    help build:download: no line contains 'location'
+    help build:download: no line contains 'cache'
+-- 'Download and install': -p android --latest, or --id <id>
+    help build:run:12:  -p, --platform=<option>     <options: android|ios>
+    help build:run:14:      --latest                Run the latest simulator/emulator build for
+    help build:run:13:      --id=<value>            ID of the simulator/emulator build to run
+-- 'downloads the build and installs it on the Android Emulator'; 'it shows a list of the project's builds to select from' (Expo's page, quoted under E1)
+-- 'No option names the Android device. --simulator takes an iOS simulator name or UDID, and nothing else in the list selects a target'
+    help build:run:22:      --simulator=<value>     iOS simulator name or UDID to install and run the
+    every flag build:run --help lists:
+      -e, --profile; -p, --platform; --id; --latest; --limit; --offset; --path; --simulator; --url;
+    help build:run: no line contains 'emulator name'
+    help build:run: no line contains 'serial'
+    help build:run: no line contains 'device'
+    help build:run: no line contains 'avd'
+    help build:run: no line contains 'AVD'
+-- 'No option grants permissions'
+    help build:run: no line contains 'permission'
+    help build:run: no line contains 'grant'
+-- 'There is no --non-interactive flag, unlike build:list and build:download'
+    help build:run: no line contains 'non-interactive'
+    help build:list:34:      --non-interactive            Run the command in non-interactive mode.
+    help build:download:21:      --non-interactive      Run the command in non-interactive mode.
+-- 'The help calls this running the build'
+    help build:run:1:run simulator/emulator builds from eas-cli
+    help build:run:28:  run simulator/emulator builds from eas-cli
+-- 'neither settles what is in the foreground when the command returns'
+    help build:run: no line contains 'foreground'
+    help build:run: no line contains 'launch'
+    help build:run: no line contains 'start'
+    help build:run: no line contains 'open'
+    Expo's page, every line that holds 'launch', 'foreground', or 'opens' (count: 0)
+-- 'Know which build you have', the source commit: the sentence as it stands, then the help lines it rests on
+   (apk.md lines 108 to 120)
+  apk.md:108: - **The source commit.** For an EAS build, filter by the commit recorded with the build:
+  apk.md:109:   `eas build:list -p android --git-commit-hash <sha> --json --non-interactive` returns
+  apk.md:110:   only builds created with that git commit hash. A match says which commit hash the
+  apk.md:111:   build was created with; it does not show that the build's source was that commit's
+  apk.md:112:   tree. Under Expo's default upload you need not commit before a build, and the project
+  apk.md:113:   archive "includes uncommitted and untracked files, except the files that your ignore
+  apk.md:114:   files exclude" (https://docs.expo.dev/build-reference/project-upload/), so a build
+  apk.md:115:   made from a working directory with uncommitted changes can match the hash and still
+  apk.md:116:   hold source the commit does not. The list is paged (`--limit` defaults to 10 and is
+  apk.md:117:   capped at 50; `--offset` moves the start), so page through before concluding a build
+  apk.md:118:   is not there. Pass the full hash; the help does not say whether a short one matches.
+  apk.md:119:   For a local build, the commit is the tree you built from; note it, and note whether
+  apk.md:120:   the tree was dirty.
+   'eas build:list -p android --git-commit-hash <sha> --json --non-interactive':
+    help build:list:15:  -p, --platform=<option>          <options: android|ios|all>
+    help build:list:28:      --git-commit-hash=<value>    Filter only builds created with the specified
+    help build:list:30:      --json                       Enable JSON output, non-JSON messages will be
+    help build:list:34:      --non-interactive            Run the command in non-interactive mode.
+   'filter by the commit recorded with the build' and 'returns only builds created with that git commit hash' (the filter's description, which the help wraps over two lines):
+    help build:list:28:      --git-commit-hash=<value>    Filter only builds created with the specified
+    help build:list:29-                                   git commit hash
+   'The list is paged (--limit defaults to 10 and is capped at 50; --offset moves the start)':
+    help build:list:32:      --limit=<value>              The number of items to fetch each query.
+    help build:list:33-                                   Defaults to 10 and is capped at 50.
+    help build:list:35:      --offset=<value>             Start queries from specified index. Use for
+    help build:list:36-                                   paginating results. Defaults to 0.
+   'the help does not say whether a short one matches':
+    help build:list: no line contains 'short'
+    help build:list: no line contains 'prefix'
+    help build:list: no line contains 'abbrev'
+    help build:list: no line contains 'full'
+    help build:list: no line contains 'partial'
+    help build:list: no line contains 'exact'
+   build:view, which an earlier text named, is not in the file at this commit: 0 lines contain 'build:view'
+   'so a build it returns was made from that commit', which the last reviewed text said: 0 matches in the file at this commit
+   the sources entry for the eas help:
+  apk.md:10:  - "eas build:list, build:download, and build:run --help (eas-cli 28.5.0); no eas command was run against an account"
+
+
+######## E6  the source commit: 'Under Expo's default upload you need not commit before a build, and the project archive "includes uncommitted and untracked files, except the files that your ignore files exclude"'
+  apk.md:17:  - https://docs.expo.dev/build-reference/project-upload/ (by default the project archive includes uncommitted and untracked files, except those the ignore files exclude)
+  apk.md:114:  files exclude" (https://docs.expo.dev/build-reference/project-upload/), so a build
+-- the page, HTML form:
+GET https://docs.expo.dev/build-reference/project-upload/ -> HTTP 200 (try 1, 2026-12-20T19:21:17Z)
+    title: How EAS CLI uploads your project - Expo documentation
+    > EAS CLI uses Git to find the root of your repository and to read metadata, such as the current branch and the commit hash. You do not need to commit your changes before a build.
+    > EAS CLI creates a shallow Git clone of your repository. Then it copies your working directory into the clone. The project archive includes uncommitted and untracked files, except the files that your ignore files exclude.
+-- the page, Markdown form, from 'Version control workflows' to the end of 'Full Git workflow' (the page's own line numbers):
+GET https://docs.expo.dev/build-reference/project-upload.md -> HTTP 200 (2026-12-20T19:21:17Z); modificationDate: December 11, 2026
+    upload.md:68: ## Version control workflows
+    upload.md:70: EAS CLI supports three version control system (VCS) workflows:
+    upload.md:72: | Workflow | How to use it | Requires a commit | What EAS CLI uploads |
+    upload.md:73: | --- | --- | --- | --- |
+    upload.md:74: | Default | No setting | ✗ | A shallow Git clone with your working directory copied into it |
+    upload.md:75: | Full Git | Set `cli.requireCommit` to `true` in **eas.json** | ✓ | A shallow Git clone of your last commit |
+    upload.md:76: | No VCS | Set the `EAS_NO_VCS` environment variable to `1` | ✗ | A copy of your project directory, without Git |
+    upload.md:78: ### Default workflow
+    upload.md:80: EAS CLI uses Git to find the root of your repository and to read metadata, such as the current branch and the commit hash. You do not need to commit your changes before a build.
+    upload.md:82: EAS CLI creates a shallow Git clone of your repository. Then it copies your working directory into the clone. The project archive includes uncommitted and untracked files, except the files that your ignore files exclude.
+    upload.md:84: This workflow requires a Git repository. If your project does not have one, EAS CLI offers to run `git init` and create an initial commit.
+    upload.md:86: ### Full Git workflow
+    upload.md:88: To require a commit before each build, set `cli.requireCommit` to `true` in **eas.json**:
+    upload.md:90: ```json eas.json
+    upload.md:91: {
+    upload.md:92:   "cli": {
+    upload.md:93:     "requireCommit": true
+    upload.md:94:   }
+    upload.md:95: }
+    upload.md:96: ```
+    upload.md:98: Before a build, EAS CLI checks for uncommitted changes. If it finds any, EAS CLI asks whether to commit them. In non-interactive mode, the build stops instead.
+    upload.md:100: The project archive is a shallow Git clone of your last commit. EAS CLI still applies **.easignore** in this workflow, so the project archive can differ from the commit. For details, see [How EAS CLI applies .easignore](https://docs.expo.dev/build-reference/easignore.md#how-eas-cli-applies-easignore).
+-- are the words the bullet puts in quotation marks on the page word for word? (white space collapsed on both sides)
+    quotations in the bullet: 1
+    "includes uncommitted and untracked files, except the files that your ignore files exclude"
+      in the HTML form: True; in the Markdown form: True
+      control, the same words with "committed and tracked" put in: False; False
+-- what the same page says that the bullet does not carry:
+    > Set cli.requireCommit to true in eas.json
+    > The project archive is a shallow Git clone of your last commit. EAS CLI still applies .easignore in this workflow, so the project archive can differ from the commit. For details, see How EAS CLI applies .easignore.
+    > In the default and No VCS workflows, EAS CLI excludes the files that your .gitignore files list, including files that Git tracks. If a .easignore file exists, EAS CLI uses it instead of all .gitignore files. For more information, see Ignore files via .easignore.
+    > Set the EAS_NO_VCS environment variable to 1
+-- 'the commit recorded with the build': where the page and the help speak of the hash
+    > EAS CLI uses Git to find the root of your repository and to read metadata, such as the current branch and the commit hash. You do not need to commit your changes before a build.
+    help build:list:29:                                   git commit hash
+
+
+######## E5  what in the EAS text the help and the pages do not back
+  - 'the commit recorded with the build' and 'which commit hash the build was created with': the help says
+    builds are 'created with' a git commit hash, and the page says EAS CLI reads 'the commit hash' as metadata.
+    Neither says in so many words that the hash kept with a build is the checkout's HEAD when the build was
+    started, or that the filter matches against that same value.
+  - 'so a build made from a working directory with uncommitted changes can match the hash and still hold source
+    the commit does not' joins the page's two sentences to the help's filter. No build was made from a changed
+    working directory and then listed.
+  - The help does not say how the hash is matched (whole or by prefix).
+  - 'so page through before concluding a build is not there' follows from --limit and --offset; that a filtered
+    list is paged the same way is the help's general wording for both flags, not an observation.
+  - No eas command was run against an account here, so nothing above is an observation of a list, a download,
+    or an install.
+    eas whoami on this host, output not shown: exit 1
+
+
+######## E4  'A host with the Expo MCP server can list builds with its build_list tool'
+  apk.md:21:  - https://docs.expo.dev/mcp/ (the build_list and build_info tools)
+  apk.md:71:  narrow the list. A host with the Expo MCP server can list builds with its `build_list`
+GET https://docs.expo.dev/mcp/ -> HTTP 200 (try 1, 2026-12-20T19:21:18Z)
+    > build_list
+    > Lists builds for a project, newest first. Provide either appId (from app.json "extra.eas.projectId") OR appFullName (e.g., "@owner/my-app"). Use this to see recent builds, their status, and available artifacts.
+    > build_info
+    > Fetches the status and detailed information about a specific build by ID. Use this to check build status, errors, artifacts, and other details.
+
+
+######## A1  adb: install -r and -g, pm path, list packages, grant, revoke, am start -W -n, force-stop, and -s
+  apk.md:141:`"$ADB" shell pm list packages <text>` prints every installed package whose name contains
+  apk.md:151:- `-r` replaces an installed copy of the app.
+  apk.md:152:- `-g` grants all runtime permissions at install time (next section).
+  apk.md:157:- **`pm path` counts only after a `Success`.** It prints the installed APK's path and
+  apk.md:169:    installed one. `"$ADB" help` lists `-d` for this ("allow version code downgrade
+GET https://developer.android.com/tools/adb -> HTTP 200 (try 1, 2026-12-20T19:21:18Z)
+    > install [options] path
+    > -r: Reinstall an existing app, keeping its data.
+    > -g: Grant all permissions listed in the app manifest.
+    > path package
+    > Print the path to the APK of the given package.
+    > list packages [options] filter
+    > Print all packages, optionally only
+    > grant package_name permission
+    > Grant a permission to an app. On devices running Android 6.0 (API level 23)
+    > and higher, the permission can be any permission declared in the app manifest. On devices
+    > revoke package_name permission
+    > Revoke a permission from an app. On devices running Android 6.0 (API level
+    > 23) and higher, the permission can be any permission declared in the app manifest. On devices
+    > start [options] intent
+    > Start an Activity specified by
+    > -W: Wait for launch to complete.
+    > -n component
+    > Specify the component name with package name prefix to create an explicit intent, such
+    > force-stop package
+    > Force-stop everything associated with package.
+    > adb [-d | -e | -s serial_number] command
+-- the installed adb's own help for install (the text quotes the -d line):
+    adb help: install [-lrtsdg] [--instant] PACKAGE
+    adb help:     -r: replace existing application
+    adb help:     -d: allow version code downgrade (debuggable packages only)
+    adb help:     -g: grant all runtime permissions
+    Android Debug Bridge version 1.0.41
+    Version 37.0.3-16887417
+
+
+######## A2  aapt2 dump: badging, packagename, permissions
+  apk.md:102:"$AAPT2" dump badging app.apk | grep -E "^(package|launchable-activity):"
+  apk.md:136:PKG="$("$AAPT2" dump packagename app.apk)"
+  apk.md:165:    (`"$AAPT2" dump badging app.apk`) is in the device's
+  apk.md:198:- **What the manifest declares:** `"$AAPT2" dump permissions app.apk`.
+GET https://developer.android.com/tools/aapt2 -> HTTP 200 (try 1, 2026-12-20T19:21:19Z)
+    > badging
+    > Prints information extracted from the APK's manifest.
+    > packagename
+    > Prints the APK's package name.
+    > Prints the permissions extracted from the APK's manifest.
+
+
+######## A3  the Monkey: -p confines it to the package, -c to a category
+  apk.md:235:`-p` confines the Monkey to the package and `-c` to activities in the LAUNCHER category;
+GET https://developer.android.com/studio/test/other-testing-tools/monkey -> HTTP 200 (try 1, 2026-12-20T19:21:19Z)
+    > -p <allowed-package-name>
+    > If you specify one or more packages this way, the Monkey will only allow the system
+    > to visit activities within those packages. If your application requires access to activities in
+    > -c <main-category>
+    > If you specify one or more categories this way, the Monkey will only allow the
+    > system to visit activities that are listed with one of the specified categories.
+    > If you don't specify any categories, the Monkey will select activities listed with the category
+    > Intent.CATEGORY_LAUNCHER or Intent.CATEGORY_MONKEY. To specify multiple categories, use the -c
+
+
+######## A4  'A runtime permission ... raises a system prompt when the app requests it'
+  apk.md:176:A runtime permission (camera, microphone, location, and the like) raises a system prompt
+GET https://developer.android.com/guide/topics/permissions/overview -> HTTP 200 (try 1, 2026-12-20T19:21:20Z)
+    > Figure 3. The system permission prompt that appears when
+    > your app requests a runtime permission.
+    > Runtime permissions, also known as dangerous permissions, give your app
+    > additional access to restricted data or let your app perform
+    > restricted actions that more substantially affect the system and other apps.
+    > Therefore, you need to request runtime
+    > permissions in your app before you can access
+    > the restricted data or perform restricted actions. Don't assume
+
+
+######## R1  every URL in the file's sources list answers
+  HTTP 200  https://developer.android.com/build/building-cmdline
+  HTTP 200  https://developer.android.com/tools/adb
+  HTTP 200  https://developer.android.com/tools/aapt2
+  HTTP 200  https://developer.android.com/studio/test/other-testing-tools/monkey
+  HTTP 200  https://docs.expo.dev/build-reference/apk/
+  HTTP 200  https://docs.expo.dev/build-reference/project-upload/
+  HTTP 200  https://developer.android.com/guide/topics/permissions/overview
+  HTTP 200  https://docs.expo.dev/build-reference/android-builds/
+  HTTP 200  https://reactnative.dev/docs/signed-apk-android
+  HTTP 200  https://docs.expo.dev/mcp/
+URLs below the frontmatter (line: URL), each of which should also be in the list above:
+  114:  https://docs.expo.dev/build-reference/project-upload/
+
+
+######## end
