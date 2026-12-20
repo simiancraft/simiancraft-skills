@@ -1,0 +1,13 @@
+{
+  "scope_tags": ["cli", "over-the-wire", "before-after"],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/floor/floor.ts",
+    "skills/fix-github-issue/lib/roster.ts",
+    "skills/fix-github-issue/lib/engines.ts",
+    "skills/fix-github-issue/lib/callbacks.ts"
+  ],
+  "capture_commit": "b37a0dc4213b6750c1444baa5b2c140bea6c29f5",
+  "capture_method": "bun run skills/burn-down-github-issues/loop.ts, started from a throwaway git repository whose config has a floor block (baseUrl http://127.0.0.1:46174) and the default roster, under a PATH holding a stand-in agy and no codex or claude; the BEFORE scenarios run the same command from a checkout of abfc0ef8f743a1e1fa4b705de2b0724009df10eb; the config, the stand-in, every command, PATH, and exit code are printed in the file; colour escape codes stripped",
+  "content_hash": "sha256:c7b23d6e777d4aa626e95bee6a07c4b01aa1f99fdfee87eaaa38b596b22df780"
+}

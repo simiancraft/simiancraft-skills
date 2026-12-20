@@ -1,0 +1,84 @@
+Focused tests for the two test files this change touches.
+bun 1.4.4; run with CLAUDECODE unset so bun prints one line per test.
+
+==================================================================================
+== A. At the head b37a0dc4213b6750c1444baa5b2c140bea6c29f5 (tests and source both from the head)
+== $ bun test skills/burn-down-github-issues/lib/floor/floor.test.ts skills/burn-down-github-issues/loop.source.test.ts
+== full output; exit code 0
+==================================================================================
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/loop.source.test.ts:
+(pass) --only bounds every pass that can land work > refreshes descendant membership before every backlog consumer reads the shared set [0.14ms]
+(pass) --only bounds every pass that can land work > restricts startup resumption to the --only issues [0.05ms]
+(pass) a liveness-only floor probe > seats the callback alone, so only its CLI has to be installed [0.03ms]
+(pass) a liveness-only floor probe > still builds the floor without a walker, and hands the knife no seat it never chose [0.02ms]
+(pass) an unreadable thread at startup > costs one issue its pass in the loop, never the run [0.02ms]
+(pass) resume dispatch owns automatic redrive > calls redriveIssue only inside resumePull, which the pool uses [0.99ms]
+(pass) drivers drain the board before moving on or exiting > uses the bounded wait in every stop handler [0.07ms]
+(pass) drivers drain the board before moving on or exiting > waits without a bound before normal lock release and exit [0.08ms]
+(pass) the work phase takes on what the run made eligible > works through a refilling pool whose refill is the mid-run admission [0.10ms]
+(pass) the work phase takes on what the run made eligible > records the start batch before any lane runs, and reads the same placement and selection [0.07ms]
+(pass) the work phase takes on what the run made eligible > asks the refill before calling a run with nothing Ready idle, so children carved during startup sizing are worked [0.04ms]
+(pass) the work phase takes on what the run made eligible > counts the start-of-run appraisals in the run budget
+
+skills/burn-down-github-issues/lib/floor/floor.test.ts:
+(pass) a walk that finds the environment down > pauses the line, runs on-walk-fail once per transition, and releases its own pause when up again [28.41ms]
+(pass) a walk that finds the environment down > leaves a pause a person set alone, going in and coming out [14.90ms]
+(pass) a walk that finds the environment down > is expected inside a quiet window: recorded, nothing paused or run [3.56ms]
+(pass) a floor that seats only the callback > probes liveness, pauses and releases the line, and runs its callbacks [13.64ms]
+(pass) a floor that seats only the callback > refuses a full walk at the step that needs a walker, and records no verdict for the item [10.78ms]
+(pass) a walk against another URL > is a rehearsal: it reports, and writes neither the ledger nor the line [0.87ms]
+(pass) an outage that began inside a quiet window > pauses the line on the first walk after the window closes [9.92ms]
+(pass) an outage that runs into a quiet window > keeps the pause it already holds [3.33ms]
+(pass) merge-up and classification > puts a merge on the floor with its issue, and records not-yet-deployed only when it changes [13.10ms]
+(pass) the cadence > is a number or a function of the floor state, and falls back when the function misbehaves [0.12ms]
+(pass) the cadence > refuses a floor block without a base URL or with a bad cadence [0.07ms]
+(pass) a merge the forge listed before the loop recorded it > takes the issue from the loop record, so the card can still move [0.17ms]
+
+ 24 pass
+ 0 fail
+ 99 expect() calls
+Ran 24 tests across 2 files. [120.00ms]
+
+==================================================================================
+== B. The same two test files from the head, run against the base source
+==    (a checkout of abfc0ef8f743a1e1fa4b705de2b0724009df10eb with only those two test files taken from b37a0dc)
+== $ bun test skills/burn-down-github-issues/lib/floor/floor.test.ts skills/burn-down-github-issues/loop.source.test.ts
+== exit code 1. Output filtered to the per-test and summary lines: the two source-shape failures
+== print all of loop.ts in their diffs (about 128 KB), which is left out here.
+==================================================================================
+(pass) --only bounds every pass that can land work > refreshes descendant membership before every backlog consumer reads the shared set [0.15ms]
+(pass) --only bounds every pass that can land work > restricts startup resumption to the --only issues [0.05ms]
+(fail) a liveness-only floor probe > seats the callback alone, so only its CLI has to be installed [0.40ms]
+(fail) a liveness-only floor probe > still builds the floor without a walker, and hands the knife no seat it never chose [0.22ms]
+(pass) an unreadable thread at startup > costs one issue its pass in the loop, never the run [0.03ms]
+(pass) resume dispatch owns automatic redrive > calls redriveIssue only inside resumePull, which the pool uses [0.94ms]
+(pass) drivers drain the board before moving on or exiting > uses the bounded wait in every stop handler [0.07ms]
+(pass) drivers drain the board before moving on or exiting > waits without a bound before normal lock release and exit [0.09ms]
+(pass) the work phase takes on what the run made eligible > works through a refilling pool whose refill is the mid-run admission [0.08ms]
+(pass) the work phase takes on what the run made eligible > records the start batch before any lane runs, and reads the same placement and selection [0.07ms]
+(pass) the work phase takes on what the run made eligible > asks the refill before calling a run with nothing Ready idle, so children carved during startup sizing are worked [0.03ms]
+(pass) the work phase takes on what the run made eligible > counts the start-of-run appraisals in the run budget [0.01ms]
+(pass) a walk that finds the environment down > pauses the line, runs on-walk-fail once per transition, and releases its own pause when up again [28.85ms]
+(pass) a walk that finds the environment down > leaves a pause a person set alone, going in and coming out [13.02ms]
+(pass) a walk that finds the environment down > is expected inside a quiet window: recorded, nothing paused or run [3.55ms]
+(pass) a floor that seats only the callback > probes liveness, pauses and releases the line, and runs its callbacks [13.80ms]
+(fail) a floor that seats only the callback > refuses a full walk at the step that needs a walker, and records no verdict for the item [11.35ms]
+(pass) a walk against another URL > is a rehearsal: it reports, and writes neither the ledger nor the line [0.70ms]
+(pass) an outage that began inside a quiet window > pauses the line on the first walk after the window closes [11.03ms]
+(pass) an outage that runs into a quiet window > keeps the pause it already holds [3.07ms]
+(pass) merge-up and classification > puts a merge on the floor with its issue, and records not-yet-deployed only when it changes [13.64ms]
+(pass) the cadence > is a number or a function of the floor state, and falls back when the function misbehaves [0.15ms]
+(pass) the cadence > refuses a floor block without a base URL or with a bad cadence [0.07ms]
+(pass) a merge the forge listed before the loop recorded it > takes the issue from the loop record, so the card can still move [0.17ms]
+ 21 pass
+ 3 fail
+ 94 expect() calls
+Ran 24 tests across 2 files. [123.00ms]
+
+== The failure messages of the three cases that fail against the base source:
+error: expect(received).toContain(expected)
+Expected to contain: "const LIVENESS_ONLY = FLOOR_MODE === 'liveness';"
+Expected to contain: "FLOOR_CONFIG && (SEATS.walker || LIVENESS_ONLY) && (!DRY_RUN || FLOOR_MODE)"
+Expected to contain: "floor: walk threw: this floor seats no walker, so it cannot run a step that needs one"

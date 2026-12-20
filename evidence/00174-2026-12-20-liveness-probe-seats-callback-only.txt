@@ -1,0 +1,222 @@
+scratch: /tmp/proof-174.zmvpLC
+head checkout: /home/the-simian/Simiancraft_Programming/.simiancraft-skills-loop/issue-174 at b37a0dc4213b6750c1444baa5b2c140bea6c29f5
+base checkout: /home/the-simian/Simiancraft_Programming/.simiancraft-skills-loop/issue-174-before at abfc0ef8f743a1e1fa4b705de2b0724009df10eb
+bun 1.4.4; git version 2.53.0
+config under test (/tmp/proof-174.zmvpLC/target/burn-down-github-issues.config.ts):
+   // A throwaway target for exercising `loop.ts --floor liveness`. The repository named here does not
+   // exist, so nothing this run does can reach a real tracker. Roster and seats are the defaults:
+   // codex, claude, and agy in one tier, every seat `tier:default`.
+   export default {
+     floor: { environment: { kind: 'web', baseUrl: 'http://127.0.0.1:46174' } },
+     project: {
+       name: 'liveness-probe-target',
+       repo: 'example-owner/liveness-probe-target',
+       remote: 'origin',
+       baseBranch: 'main',
+       evidenceBranch: '__evidence_locker__',
+       checkCommand: 'true',
+       installCommand: 'true',
+       conventionDocs: [],
+       sizingScale: 'points',
+       sharedServices: [],
+       portBase: 46000,
+       portSpan: 1000,
+       pathAliases: [],
+       sourceExtensions: ['.ts'],
+       alwaysInvalidates: [],
+       touchPaths: { migration: [], ci: [] },
+       worktreeRoot: '../wt',
+     },
+   };
+stand-in agy (/tmp/proof-174.zmvpLC/bin/agy):
+   #!/bin/sh
+   # Stand-in for the agy CLI: no model runs. It reports the role it was started in, the first line of
+   # the prompt it was handed, and the two knife variables it inherited from the loop.
+   first=$(printf '%s\n' "$2" | head -n 1)
+   echo "stand-in agy: role=${LOOP_ROLE-<unset>} prompt-first-line='${first}' LOOP_CARVER=${LOOP_CARVER-<unset>} LOOP_CARVE_CONFIRMER=${LOOP_CARVE_CONFIRMER-<unset>}"
+callback prompts in /tmp/proof-174.zmvpLC/wt/appraisal-callbacks: on-walk-fail.md on-walk.md 
+listening on 127.0.0.1:46174 before the runs: 0
+
+==================================================================================
+== 1. BEFORE: --floor liveness, only the callback's CLI (agy) installed
+== loop.ts at abfc0ef8f743a1e1fa4b705de2b0724009df10eb
+== PATH=/tmp/proof-174.zmvpLC/bin:/home/the-simian/.bun/bin:/usr/bin:/bin
+== agent CLIs on that PATH: agy 
+== extra environment: none
+== $ bun run skills/burn-down-github-issues/loop.ts --floor liveness --silent
+==================================================================================
+--confirmer: no agent in tier 'default' can take the confirmer seat; it checks worker agy (google), so it needs a maker other than google; not installed here: codex, claude
+-- exit code: 1
+-- line switch (/tmp/proof-174.zmvpLC/wt/runs/line-switch):
+   (absent)
+-- floor ledger (/tmp/proof-174.zmvpLC/wt/floor):
+   (absent)
+
+==================================================================================
+== 2. AFTER: the same command and PATH, nothing listening on the base URL
+== loop.ts at b37a0dc4213b6750c1444baa5b2c140bea6c29f5
+== PATH=/tmp/proof-174.zmvpLC/bin:/home/the-simian/.bun/bin:/usr/bin:/bin
+== agent CLIs on that PATH: agy 
+== extra environment: none
+== $ bun run skills/burn-down-github-issues/loop.ts --floor liveness --silent
+==================================================================================
+
+liveness-probe-target burn-down-github-issues
+10:57:33  run pid 1824682 started 2026-12-20T10:57:33.149Z
+10:57:33  base main | last 30 days | up to 2 points | merge: code-only
+10:57:33  seats: callback agy (google, tier default)
+
+liveness-probe-target floor: liveness
+10:57:33  floor: liveness down; / no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 0ms
+10:57:33  floor: line paused (liveness is down)
+10:57:33    running callback on #0 via agy (log: /tmp/proof-174.zmvpLC/wt/runs/0-callback-1797764253161.log)
+10:57:33  floor: on-walk-fail.md finished without a recorded outcome
+
+04:57 CST · <1m in · floor walk
+
+- 🩺 down: / no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 0ms; deployed revision unknown
+- ⚠️ liveness is down: / no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 0ms
+- ⚠️ the merge line is paused until a walk finds the floor right again
+- 🟢 Nothing needs you.
+
+10:57:33    running callback on #0 via agy (log: /tmp/proof-174.zmvpLC/wt/runs/0-callback-1797764253171.log)
+10:57:33  floor: on-walk.md finished without a recorded outcome
+-- exit code: 1
+-- line switch (/tmp/proof-174.zmvpLC/wt/runs/line-switch):
+   pause
+   floor: liveness is down; see the ledger on the floor
+-- floor ledger (/tmp/proof-174.zmvpLC/wt/floor):
+   ledger.jsonl:
+     {"itemId":"liveness","checkedAt":"2026-12-20T10:57:33.149Z","rung":"liveness","verdict":"down","reason":"/ no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 0ms"}
+-- callback turn logs written this scenario (/tmp/proof-174.zmvpLC/wt/runs/*-callback-*.log):
+   0-callback-1797764253161.log:
+     2026-12-20T10:57:33.161Z callback on #0 via agy
+     stand-in agy: role=callback prompt-first-line='An item on the floor turned wrong. Say which one in one line.' LOOP_CARVER=<unset> LOOP_CARVE_CONFIRMER=<unset>
+     
+     exit code: 0
+   0-callback-1797764253171.log:
+     2026-12-20T10:57:33.171Z callback on #0 via agy
+     stand-in agy: role=callback prompt-first-line='The floor walk finished. Summarise this readout in one line:' LOOP_CARVER=<unset> LOOP_CARVE_CONFIRMER=<unset>
+     
+     exit code: 0
+
+started a server on 127.0.0.1:46174 (pid 1824762); GET / answers 200
+
+==================================================================================
+== 3. AFTER: the same command and PATH, the base URL answering, knife variables set by the parent
+== loop.ts at b37a0dc4213b6750c1444baa5b2c140bea6c29f5
+== PATH=/tmp/proof-174.zmvpLC/bin:/home/the-simian/.bun/bin:/usr/bin:/bin
+== agent CLIs on that PATH: agy 
+== extra environment: LOOP_CARVER=set-by-the-parent LOOP_CARVE_CONFIRMER=set-by-the-parent
+== $ bun run skills/burn-down-github-issues/loop.ts --floor liveness --silent
+==================================================================================
+
+liveness-probe-target burn-down-github-issues
+10:57:33  run pid 1824771 started 2026-12-20T10:57:33.642Z
+10:57:33  base main | last 30 days | up to 2 points | merge: code-only
+10:57:33  seats: callback agy (google, tier default)
+
+liveness-probe-target floor: liveness
+10:57:33  floor: liveness intact; / 200 1ms
+10:57:33  floor: nothing on the floor is wrong; line released
+
+04:57 CST · <1m in · floor walk
+
+- 🩺 up: / 200 1ms; deployed revision unknown
+- 🟢 Nothing needs you.
+
+10:57:33    running callback on #0 via agy (log: /tmp/proof-174.zmvpLC/wt/runs/0-callback-1797764253659.log)
+10:57:33  floor: on-walk.md finished without a recorded outcome
+-- exit code: 0
+-- line switch (/tmp/proof-174.zmvpLC/wt/runs/line-switch):
+   go
+-- floor ledger (/tmp/proof-174.zmvpLC/wt/floor):
+   ledger.jsonl:
+     {"itemId":"liveness","checkedAt":"2026-12-20T10:57:33.149Z","rung":"liveness","verdict":"down","reason":"/ no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 0ms"}
+     {"itemId":"liveness","checkedAt":"2026-12-20T10:57:33.643Z","rung":"liveness","verdict":"intact","reason":"/ 200 1ms"}
+-- callback turn logs written this scenario (/tmp/proof-174.zmvpLC/wt/runs/*-callback-*.log):
+   0-callback-1797764253659.log:
+     2026-12-20T10:57:33.660Z callback on #0 via agy
+     stand-in agy: role=callback prompt-first-line='The floor walk finished. Summarise this readout in one line:' LOOP_CARVER=set-by-the-parent LOOP_CARVE_CONFIRMER=set-by-the-parent
+     
+     exit code: 0
+
+==================================================================================
+== 4. AFTER: --floor once --dry-run, the same PATH (a mode that walks, so it seats every role)
+== loop.ts at b37a0dc4213b6750c1444baa5b2c140bea6c29f5
+== PATH=/tmp/proof-174.zmvpLC/bin:/home/the-simian/.bun/bin:/usr/bin:/bin
+== agent CLIs on that PATH: agy 
+== extra environment: none
+== $ bun run skills/burn-down-github-issues/loop.ts --floor once --dry-run --silent
+==================================================================================
+--confirmer: no agent in tier 'default' can take the confirmer seat; it checks worker agy (google), so it needs a maker other than google; not installed here: codex, claude
+-- exit code: 1
+
+==================================================================================
+== 5. AFTER: --dry-run with no floor mode, the same PATH (a full run's seating)
+== loop.ts at b37a0dc4213b6750c1444baa5b2c140bea6c29f5
+== PATH=/tmp/proof-174.zmvpLC/bin:/home/the-simian/.bun/bin:/usr/bin:/bin
+== agent CLIs on that PATH: agy 
+== extra environment: none
+== $ bun run skills/burn-down-github-issues/loop.ts --dry-run --silent
+==================================================================================
+--confirmer: no agent in tier 'default' can take the confirmer seat; it checks worker agy (google), so it needs a maker other than google; not installed here: codex, claude
+-- exit code: 1
+
+==================================================================================
+== 6. AFTER: --floor liveness with no agent CLI installed at all
+== loop.ts at b37a0dc4213b6750c1444baa5b2c140bea6c29f5
+== PATH=/tmp/proof-174.zmvpLC/nobin:/home/the-simian/.bun/bin:/usr/bin:/bin
+== agent CLIs on that PATH: 
+== extra environment: none
+== $ bun run skills/burn-down-github-issues/loop.ts --floor liveness --silent
+==================================================================================
+--callback-seat: no agent in tier 'default' can take the callback seat; not installed here: codex, claude, agy
+-- exit code: 1
+-- line switch (/tmp/proof-174.zmvpLC/wt/runs/line-switch):
+   go
+-- floor ledger (/tmp/proof-174.zmvpLC/wt/floor):
+   ledger.jsonl:
+     {"itemId":"liveness","checkedAt":"2026-12-20T10:57:33.149Z","rung":"liveness","verdict":"down","reason":"/ no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 0ms"}
+     {"itemId":"liveness","checkedAt":"2026-12-20T10:57:33.643Z","rung":"liveness","verdict":"intact","reason":"/ 200 1ms"}
+
+stopped the server; listening on 127.0.0.1:46174 after the runs: 0
+
+==================================================================================
+== 7a. BEFORE: --floor liveness --dry-run (a rehearsal), only agy installed, nothing listening
+== loop.ts at abfc0ef8f743a1e1fa4b705de2b0724009df10eb
+== PATH=/tmp/proof-174.zmvpLC/bin:/home/the-simian/.bun/bin:/usr/bin:/bin
+== $ bun run skills/burn-down-github-issues/loop.ts --floor liveness --dry-run --silent
+==================================================================================
+--confirmer: no agent in tier 'default' can take the confirmer seat; it checks worker agy (google), so it needs a maker other than google; not installed here: codex, claude
+-- exit code: 1
+
+==================================================================================
+== 7b. AFTER: --floor liveness --dry-run (a rehearsal), only agy installed, nothing listening
+== loop.ts at b37a0dc4213b6750c1444baa5b2c140bea6c29f5
+== PATH=/tmp/proof-174.zmvpLC/bin:/home/the-simian/.bun/bin:/usr/bin:/bin
+== $ bun run skills/burn-down-github-issues/loop.ts --floor liveness --dry-run --silent
+==================================================================================
+
+liveness-probe-target burn-down-github-issues
+10:58:00  run pid 1825393 started 2026-12-20T10:58:00.591Z
+10:58:00  base main | last 30 days | up to 2 points | merge: code-only
+10:58:00  seats: callback agy (google, tier default)
+10:58:00  DRY RUN: no GitHub mutation and no agent will run
+10:58:00  Preflight: example-owner/liveness-probe-target base main, checks: 'required'
+10:58:00  Required landing check names (requiredChecks + base protection): []
+10:58:00  WARNING: the required landing check list is empty. Configure requiredChecks or required status checks on base main before the first real run. Repositories intentionally running no checks can set checks: 'none'.
+
+liveness-probe-target floor: liveness
+10:58:00  floor: rehearsal  would record liveness: down by liveness
+10:58:00  floor: liveness down; / no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 0ms
+
+04:58 CST · <1m in · floor walk
+
+- 🩺 down: / no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 0ms; deployed revision unknown
+- ⚠️ liveness is down: / no response (ECONNREFUSED: Unable to connect. Is the computer able to access the url?) 0ms
+- 🟢 Nothing needs you.
+
+-- exit code: 1
+-- line switch after the rehearsal: go 
+-- ledger entries after the rehearsal: 2 (two before it)
