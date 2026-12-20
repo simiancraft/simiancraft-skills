@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "312fea61161ae7b615a422f3d0f4dd44ed622f0c",
+  "capture_method": "env -u CLAUDECODE NO_COLOR=1 bun test skills/fix-github-issue/lib/work-lanes.test.ts at 312fea61161ae7b615a422f3d0f4dd44ed622f0c, clean tree; CLAUDECODE unset only so bun prints one line per test; checkout path shown as <head>",
+  "content_hash": "sha256:651a33df49c806a6276b583ac1b644bb9e621210bdadf81901acbe3e317cc066"
+}

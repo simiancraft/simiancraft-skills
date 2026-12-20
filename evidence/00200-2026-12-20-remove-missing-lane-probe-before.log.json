@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "312fea61161ae7b615a422f3d0f4dd44ed622f0c",
+  "capture_method": "the same probe against a checkout of 312fea61161ae7b615a422f3d0f4dd44ed622f0c with skills/fix-github-issue/lib/lane.ts restored from 692c78fc9a0a914c9089f4d2c31689e3507f522b (git checkout 692c78fc9a0a914c9089f4d2c31689e3507f522b -- skills/fix-github-issue/lib/lane.ts); stdout and stderr, temporary paths shown as <tmp>",
+  "content_hash": "sha256:de20983c220fc45f077c698f44ad09bd25819b0f866ac3e34d5255faa9d983f2"
+}

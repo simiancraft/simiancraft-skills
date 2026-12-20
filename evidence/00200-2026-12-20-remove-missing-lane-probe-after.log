@@ -1,0 +1,58 @@
+git: git version 2.53.0
+checkout: 312fea61161ae7b615a422f3d0f4dd44ed622f0c
+tracked changes in checkout: (none)
+lane.ts blob probed: 8f4d2ee6ce22a0bcbd6d2969b411c08716d70349
+
+1. removeStrayWorktrees: scratch lane, directory gone, detached commit only it holds
+    log | removing scratch worktree left by an agent: <tmp>/repo/wt/issue-300-before
+    log | #300  kept cd07fd8299c3, the HEAD of <tmp>/repo/wt/issue-300-before, whose directory is gone, as refs/loop/rescued/issue-300/cd07fd8299c3
+    lanes removed: 1
+    registrations left: 0
+    rescue refs: refs/loop/rescued/issue-300/cd07fd8299c3 cd07fd8299c31d72402b48b8fbed8a71658bfb80
+    commit cd07fd8299c3 after reflog expire and gc --prune=now: present
+    ok    the registration is dropped
+    ok    a rescue ref resolves to the original commit
+    ok    the commit survives a prune
+
+2. removeLane: directory gone, rescue ref cannot be written (real ref conflict)
+    the same git update-ref by hand, exit code: 128
+    its stderr: fatal: update_ref failed for ref 'refs/loop/rescued/issue-302/<sha12>': cannot lock ref 'refs/loop/rescued/issue-302/<sha12>': 'refs/loop/rescued/issue-302' exists; cannot create 'refs/loop/rescued/issue-302/<sha12>'
+    log | leaving <tmp>/repo/wt/issue-302: its HEAD could not be kept under a ref (fatal: update_ref failed for ref 'refs/loop/rescued/issue-302/9b0b3a31d66f': cannot lock ref 'refs/loop/rescued/issue-302/9b0b3a31d66f': 'refs/loop/rescued/issue-302' exists; cannot create 'refs/loop/rescued/issue-302/9b0b3a31d66f')
+    removeLane returned: false
+    seconds taken: 3.5
+    registrations left: 1
+    registration still records the commit as HEAD: true
+    commit 9b0b3a31d66f after reflog expire and gc --prune=now: present
+    ok    removeLane refuses
+    ok    the registration survives, HEAD and all
+    ok    the commit survives a prune
+
+3. removeLane: directory gone, registration locked
+    log | leaving <tmp>/repo/wt/issue-303: git has it locked
+    removeLane returned: false
+    registrations left: 1
+    rescue refs: (none)
+    ok    removeLane refuses
+    ok    the registration survives
+    ok    no rescue ref is written
+    ok    the commit survives a prune
+
+4. removeLane: directory gone, two registrations name the path
+    registrations naming the path before the call: 2
+    log | leaving <tmp>/repo/wt/issue-304-a: 2 registrations resolve to it, so whose it is is ambiguous
+    removeLane returned: false
+    registrations left: 2
+    rescue refs: (none)
+    ok    removeLane refuses
+    ok    both registrations survive
+    ok    no rescue ref is written
+
+5. removeLane: directory gone, detached HEAD is the base tip
+    removeLane returned: true
+    registrations left: 0
+    rescue refs: (none)
+    ok    the registration is dropped
+    ok    no rescue ref is written
+
+every expectation held
+exit code: 0

@@ -1,0 +1,148 @@
+$ git rev-parse HEAD
+312fea61161ae7b615a422f3d0f4dd44ed622f0c
+$ git status --porcelain --untracked-files=no
+M  skills/fix-github-issue/lib/lane.ts
+$ git hash-object skills/fix-github-issue/lib/lane.ts   # the blob at 692c78fc9a0a914c9089f4d2c31689e3507f522b
+82f978df577e4e91eeb06bc05f1b1613a8be17d6
+$ env -u CLAUDECODE NO_COLOR=1 bun test skills/fix-github-issue/lib/work-lanes.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) the Work markers > round-trip a coded push and its hand-off, and the newest of two is the standing fact [0.45ms]
+(pass) the Work markers > trusts only the bot's markers: a person pasting one moves nothing [0.03ms]
+(pass) the Work markers > names every maker that coded a branch, across runs, from the bot's markers only [0.10ms]
+(pass) the Work markers > writes no maker for a catch-up whose coder is unknown, and refuses a review it cannot clear [0.11ms]
+(pass) the Work markers > refuses a reviewer whose maker coded work never announced, or announced in a comment the REST listing lags on [0.07ms]
+(pass) the Work markers > refuses a field that would break the marker apart [0.06ms]
+(pass) where a first attempt starts, read from the remote and the tracker > starts from the base when the issue carries no announcement [6.03ms]
+(pass) where a first attempt starts, read from the remote and the tracker > proves, never codes again, a commit announced coded that is still the head of its branch: a kill during Proving costs only Proving [55.37ms]
+(pass) where a first attempt starts, read from the remote and the tracker > codes again, on the same branch and with what could not be shown, after a refused proof [51.83ms]
+(pass) where a first attempt starts, read from the remote and the tracker > continues with a coder a branch that moved past its announcement: nobody declared that work finished [64.69ms]
+(pass) where a first attempt starts, read from the remote and the tracker > starts from the base when the announced branch is gone from the remote [6.12ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > continues a branch of this issue that was pushed and never announced [46.86ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > detaches the dead lane that still holds the branch, keeping its commit where it stands [48.60ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > does not detach a locked worktree moved by hand onto a stale lane registration holding the branch [50.81ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > does not detach a person's worktree nested below the root, even one whose path names the issue [35.87ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > keeps a commit the dead lane never pushed under a rescue ref before the branch is reset [54.76ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > removes the registration of a dead scratch lane whose directory is gone [51.41ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > cuts the primary lane again when its directory is gone but git still has it registered [47.27ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > keeps a tip the fetched branch lacks even when another remote ref still names it [68.15ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > keeps an unpushed revision when a redrive recovers a lane whose directory is gone [46.49ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > releases an abandoned scratch lane holding the branch when a redrive cuts the absent primary lane, keeping its unpushed commit [61.95ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > refuses a redrive whose lane path is a symlink to another issue's worktree, and drops no registration for it [7.19ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > refuses to reuse or reset a lane path that is a symlink to the main checkout, or a lane git has locked [14.60ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > keeps a detached commit whose only reference was the registration of a lane whose directory is gone [28.94ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > keeps a detached commit whose only other reference is a remote-tracking ref for a branch deleted upstream [48.05ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > keeps a detached commit the cached base still names after the base was rewritten upstream [55.54ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > refuses to hand out an issue's own lane while git has it locked [13.58ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > keeps a path any of its registrations locks, even when an unlocked one is listed first [15.18ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > sees the lock through a worktree root reached by a symlink [22.11ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > refuses an issue's own lane path when it now holds another repository, and pushes nothing from it [28.11ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > leaves a scratch lane that holds a worktree git has locked, which removing it would delete [19.00ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > refuses an issue's lane path that is a link, and removes nothing through it [4.98ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > does not replace a lane for its pull request when the lane holds a locked worktree, ignored or not [17.98ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > refuses a worktree moved into a lane by hand, which keeps the registration and lock of where it was [14.62ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > removes no worktree nested inside a lane, where a person's uncommitted work may be [18.94ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > removes no lane holding a bare repository below it, ignored or not [24.41ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > removes no lane holding another repository's worktree in an ignored directory [27.73ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > drops neither of two registrations naming one missing scratch path, whose detached commits only they hold [40.33ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > refuses a lane whose .git points at the main checkout's git dir, sharing its HEAD and index [10.84ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > does not remove a lane holding a locked worktree moved into it by hand, registered elsewhere [29.73ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > does not remove a lane holding a locked worktree registered inside it, even with its .git file lost [21.57ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > canonicalizes a directory removed by another lane mid-read, as one that was never there [3.67ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > finds no checkout, rather than failing, where a file stands at the path git is run from [0.18ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > keeps out a lane path that is a dangling link [0.08ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > reads a lane it cannot list as holding a checkout, rather than failing the pass [0.04ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > leaves a scratch lane git refuses to remove, rather than deleting it by hand [18.03ms]
+52 | const git = (cwd: string, ...args: string[]) => {
+53 |   const run = Bun.spawnSync(
+54 |     ['git', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args],
+55 |     { cwd, stdout: 'pipe', stderr: 'pipe' },
+56 |   );
+57 |   if (run.exitCode !== 0) throw new Error(`git ${args.join(' ')}: ${run.stderr.toString()}`);
+                                                                                                ^
+error: git rev-parse refs/loop/rescued/issue-240/39d974fae893: fatal: ambiguous argument 'refs/loop/rescued/issue-240/39d974fae893': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+
+      at git (<before>/skills/fix-github-issue/lib/work-lanes.test.ts:57:92)
+      at <anonymous> (<before>/skills/fix-github-issue/lib/work-lanes.test.ts:1041:12)
+(fail) placement finds the work a dead coder left, and ignores what already landed > keeps the detached commit of a lane whose directory is gone under a rescue ref before removal drops its registration [17.80ms]
+1057 |           stderr: Buffer.from('fatal: update_ref failed: No space left on device'),
+1058 |         };
+1059 |       return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+1060 |     }) as typeof Bun.spawnSync);
+1061 |     try {
+1062 |       expect(removeLane(context(new FakeTracker(BOT, [fakeIssue(241)]), 'unused'), 241, dir)).toBe(
+                                                                                                     ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (<before>/skills/fix-github-issue/lib/work-lanes.test.ts:1062:95)
+(fail) placement finds the work a dead coder left, and ignores what already landed > keeps the registration of a lane whose directory is gone when its detached commit cannot be written to a rescue ref [16.43ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > removes a lane whose directory is gone without a rescue ref when a branch already holds its commit [21.73ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > leaves a locked lane whose directory is gone registered, writing no rescue ref for it [19.42ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > leaves an issue's scratch lane that another issue has in flight when cleaning up [11.50ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > gives a lane one owner: an issue- prefix first, else its one number, else nobody [0.26ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > refuses another issue's scratch lane holding this issue's branch, and cleanup leaves it to its owner [51.90ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > refuses a registered path that now holds another repository, and cleanup leaves that repository alone [71.72ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > refuses a holder git has locked, one in flight in this run, and one under the root that is not this issue's [143.12ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > leaves a person's worktree outside the loop's root alone, and refuses to take its branch [40.24ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > starts from the base when the announced commit is already in the base [45.90ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > proves, after a seam catch-up, the head the catch-up announced [82.96ms]
+(pass) cleanup deletes a directory only once it is proven the issue's own worktree > never deletes the main checkout when a worktree root of .. makes it the lane path [8.23ms]
+(pass) cleanup deletes a directory only once it is proven the issue's own worktree > leaves a locked lane under a symlinked worktree root, which git lists by its real path [15.19ms]
+(pass) cleanup deletes a directory only once it is proven the issue's own worktree > leaves a bare repository put where a registered scratch lane was, though git finds no checkout there [19.71ms]
+(pass) cleanup deletes a directory only once it is proven the issue's own worktree > keeps a locked lane that a stale, unlocked registration also resolves to through a symlink [29.06ms]
+(pass) cleanup deletes a directory only once it is proven the issue's own worktree > keeps a lane that another worktree lies inside, which git would remove along with it [28.08ms]
+(pass) cleanup deletes a directory only once it is proven the issue's own worktree > gives a worktree nested in another issue's scratch lane to no issue, so retiring that issue keeps it [25.68ms]
+(pass) cleanup deletes a directory only once it is proven the issue's own worktree > keeps a locked worktree moved into the directory of a stale registration, which a redrive of that issue would delete [27.75ms]
+(pass) a confirmer's scratch directory > is made fresh for each confirmation, leaving a directory at the old predictable path alone [31.16ms]
+(pass) the coder's answer is believed only as far as the remote bears it out > believes a coded push that is the lane head and on the remote [40.42ms]
+(pass) the coder's answer is believed only as far as the remote bears it out > refuses a coded answer whose commit never reached the remote: the push is the fact [25.36ms]
+(pass) the coder's answer is believed only as far as the remote bears it out > refuses a coded answer pushed onto the base branch [15.78ms]
+(pass) the coder's answer is believed only as far as the remote bears it out > refuses a coded answer with no hand-off for the prover [31.60ms]
+(pass) the coder's answer is believed only as far as the remote bears it out > removes an earlier proof when it starts: a revision's old proof must never be resumed into review [15.60ms]
+(pass) the coder's answer is believed only as far as the remote bears it out > passes an escape through untouched [16.95ms]
+(pass) the conflict coder leaves publication to the driver > concludes a detached merge locally, clears the old proof, and receives the pinned brief [65.36ms]
+(pass) the conflict coder leaves publication to the driver > rejects an invalid conflict answer {"branch":"fix/other"} [15.63ms]
+(pass) the conflict coder leaves publication to the driver > rejects an invalid conflict answer {"sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"} [19.67ms]
+(pass) the conflict coder leaves publication to the driver > rejects an invalid conflict answer {"gated":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"} [16.89ms]
+(pass) the conflict coder leaves publication to the driver > rejects an invalid conflict answer {"handoff":" "} [15.98ms]
+(pass) the conflict coder leaves publication to the driver > rejects an invalid conflict answer {} [16.40ms]
+(pass) the conflict coder leaves publication to the driver > still requires a remote head for first [23.94ms]
+(pass) the conflict coder leaves publication to the driver > still requires a remote head for continue [23.48ms]
+(pass) the conflict coder leaves publication to the driver > still requires a remote head for revision [27.34ms]
+(pass) the conflict coder leaves publication to the driver > still requires a remote head for unproved [23.55ms]
+(pass) the conflict coder leaves publication to the driver > fails an upstream refusal once, without retrying or backing off [17.99ms]
+(pass) the conflict coder leaves publication to the driver > uses the worker cap and distrusts the answer already copied before the kill [608.34ms]
+(pass) the deciding command and its gate instructions > selects and renders ci=bun run ci, gated=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa [0.17ms]
+(pass) the deciding command and its gate instructions > selects and renders ci=bun run ci, gated=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb [0.02ms]
+(pass) the deciding command and its gate instructions > selects and renders ci=bun run ci, gated=unknown [0.01ms]
+(pass) the deciding command and its gate instructions > selects and renders ci=undefined, gated=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+(pass) the deciding command and its gate instructions > selects and renders ci=undefined, gated=unknown
+(pass) the deciding command and its gate instructions > selects and renders ci=undefined, gated=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+(pass) the deciding command and its gate instructions > treats an unknown gated commit as owing a run even without a known head [0.01ms]
+(pass) the deciding command and its gate instructions > allows an omitted command and rejects unusable supplied values [0.05ms]
+(pass) the prover's answer is believed only on the head it was given > believes a proof pinned to the lane head, naming its pull request [40.03ms]
+(pass) the prover's answer is believed only on the head it was given > passes gateRun through and renders the command coverage for ci=undefined [37.48ms]
+(pass) the prover's answer is believed only on the head it was given > passes gateRun through and renders the command coverage for ci=bun run ci [38.36ms]
+(pass) the prover's answer is believed only on the head it was given > refuses a proof pinned to any other head: it describes a tree nobody will review [34.57ms]
+(pass) the prover's answer is believed only on the head it was given > refuses a proof of a head the remote does not hold [25.53ms]
+(pass) the prover's answer is believed only on the head it was given > refuses an unprovable that tells the coder nothing to fix [36.29ms]
+(pass) the lane prompts > code.md tells its seat never to chase the base: staying current is the driver's, at the seams [0.09ms]
+(pass) the lane prompts > prove.md tells its seat never to chase the base: staying current is the driver's, at the seams
+(pass) the lane prompts > prove.md requires the deciding run record and evidence in addition to it [0.05ms]
+(pass) the lane prompts > code.md never asks its seat to prove or open a pull request, and prove.md never to push to the branch [0.02ms]
+
+2 tests failed:
+(fail) placement finds the work a dead coder left, and ignores what already landed > keeps the detached commit of a lane whose directory is gone under a rescue ref before removal drops its registration [17.80ms]
+(fail) placement finds the work a dead coder left, and ignores what already landed > keeps the registration of a lane whose directory is gone when its detached commit cannot be written to a rescue ref [16.43ms]
+
+ 100 pass
+ 2 fail
+ 294 expect() calls
+Ran 102 tests across 1 file. [3.16s]
+exit code: 1
