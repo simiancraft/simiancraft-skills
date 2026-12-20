@@ -22,17 +22,19 @@ export default {
     maxGenerations: 5,                // amends per epoch before the trunk goes to loop/dlq: carve
     maxRevisitsPerGeneration: 10,     // still-good revisits per epoch before the trunk goes to loop/dlq: carve
   },
+  // Each seat is 'tier:<name>' from the roster or an explicit 'engine[:model]'; see
+  // burn-down-github-issues' references/architecture.md, "The roster and its tiers".
   seats: {
-    worker: 'codex:gpt-5.6-sol',
-    reviewer: 'claude:claude-opus-5',
-    carver: 'codex:gpt-5.6-sol',           // defaults to seats.worker
-    carveConfirmer: 'claude:claude-opus-5', // defaults to seats.confirmer, then seats.reviewer
+    worker: 'tier:default',
+    reviewer: 'tier:default',
+    carver: 'tier:default',         // defaults to seats.worker
+    carveConfirmer: 'tier:default', // defaults to seats.confirmer, then seats.reviewer
   },
 };
 ```
 
-Every number is validated as a positive integer; the carver and its confirmer must be different
-engines. `pointScale` (the burndown's, default the Fibonacci rungs) is the scale every size is on.
+Every number is validated as a positive integer; the carver and its confirmer must come from
+different makers. `pointScale` (the burndown's, default the Fibonacci rungs) is the scale every size is on.
 
 **One account per tracker.** Every machine that runs the knife, the worker, or the appraiser
 against one tracker authenticates as the same GitHub account, and their clocks agree to within a
@@ -62,6 +64,7 @@ Created on first run, alongside the burndown's:
 | `loop/paused` | paused by its parent while a question is open; owned by trunks only |
 | `loop/released` | the carving is exhausted; the burndown's release appraisal finishes it |
 | `loop/handed-off` | the knife handed it off before carving it; found by the sweep when the hold lifts |
+| `loop/work-whole` | the knife confirmed the issue is one piece (`small-enough` or `indivisible`); it is worked whole whatever its size, and the knife leaves it alone. An appraisal that re-sizes the issue takes it off; a person removes it to have the knife judge the issue again |
 | `loop/carves: N` | failed carve attempts, cleared by a confirmed verdict or by the carve dead letter |
 | `spike` | a child that answers a question with evidence; no pull request |
 

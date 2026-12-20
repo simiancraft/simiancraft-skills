@@ -17,7 +17,12 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { invokeRootFrom, loadProjectConfig, PIPELINE_DEFAULTS, repoRootFrom } from '../fix-github-issue/lib/config.ts';
+import {
+  invokeRootFrom,
+  loadProjectConfig,
+  PIPELINE_DEFAULTS,
+  repoRootFrom,
+} from '../fix-github-issue/lib/config.ts';
 import type { Board } from './board.ts';
 import { createBoardWriter } from './lib/board-writer.ts';
 import { LANES, laneByKey, PHASES } from './lib/lanes.ts';
@@ -30,7 +35,10 @@ const opt = (name: string) => {
 };
 
 if (flag('lanes')) {
-  for (const lane of LANES) console.log(`${lane.key.padEnd(3)} ${PHASES[lane.phase].emoji} ${lane.name.padEnd(26)} ${lane.description}`);
+  for (const lane of LANES)
+    console.log(
+      `${lane.key.padEnd(3)} ${PHASES[lane.phase].emoji} ${lane.name.padEnd(26)} ${lane.description}`,
+    );
   process.exit(0);
 }
 
@@ -61,14 +69,21 @@ async function locate(): Promise<{ pointer: string; repo: string }> {
     fileName: 'burn-down-github-issues.config.ts',
     defaults: PIPELINE_DEFAULTS,
     positiveIntegers: [],
-    help: ['card.ts reads the same config the loop does, or takes --board <runs/board.json> --repo <owner/name>'],
+    help: [
+      'card.ts reads the same config the loop does, or takes --board <runs/board.json> --repo <owner/name>',
+    ],
   });
-  return { pointer: join(resolve(repoRoot, config.project.worktreeRoot, 'runs'), 'board.json'), repo: config.project.repo };
+  return {
+    pointer: join(resolve(repoRoot, config.project.worktreeRoot, 'runs'), 'board.json'),
+    repo: config.project.repo,
+  };
 }
 
 const { pointer, repo } = await locate();
 if (!existsSync(pointer)) {
-  console.log(`no board pointer at ${pointer}; #${ISSUE} has no card to move (run board.ts once per operator to make one)`);
+  console.log(
+    `no board pointer at ${pointer}; #${ISSUE} has no card to move (run board.ts once per operator to make one)`,
+  );
   process.exit(0);
 }
 const board = JSON.parse(readFileSync(pointer, 'utf8')) as Board;
@@ -76,7 +91,11 @@ const writer = createBoardWriter(board, repo, (m) => console.log(m));
 
 if (flag('show')) {
   const lane = writer.laneOf(ISSUE);
-  console.log(lane ? `#${ISSUE} is in ${lane.key} ${PHASES[lane.phase].emoji} ${lane.name}` : `#${ISSUE} is not on board #${board.number}`);
+  console.log(
+    lane
+      ? `#${ISSUE} is in ${lane.key} ${PHASES[lane.phase].emoji} ${lane.name}`
+      : `#${ISSUE} is not on board #${board.number}`,
+  );
   process.exit(0);
 }
 
@@ -93,7 +112,20 @@ try {
 }
 const title = (() => {
   try {
-    return Bun.spawnSync(['gh', 'issue', 'view', String(ISSUE), '-R', repo, '--json', 'title', '--jq', '.title']).stdout.toString().trim();
+    return Bun.spawnSync([
+      'gh',
+      'issue',
+      'view',
+      String(ISSUE),
+      '-R',
+      repo,
+      '--json',
+      'title',
+      '--jq',
+      '.title',
+    ])
+      .stdout.toString()
+      .trim();
   } catch {
     return '';
   }

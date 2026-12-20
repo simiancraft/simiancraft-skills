@@ -138,6 +138,12 @@ prefix was written by a person, and only a person clears it:
 - **`#N not selected: over this run's limit of 5 (--limit raises it)`**, or `not resumed` for a
   pull request waiting on a driver. The issue is Ready; the run took the first `limit` of them (5 by
   default). `--limit` raises it for one run, or the next run takes it.
+- **`#N  admitted mid-run: ...` after a lane settles.** The refill placed the backlog again and
+  found a card this run made eligible (its blocker merged, the knife carved it, its trunk released
+  it). It counts against `--limit` like any other.
+- **`#N  waits on #M, closed without completing; a person decides whether it still applies`.** The
+  blocker closed not planned or as a duplicate; nothing moves the dependent out of Blocked by sibling
+  by itself, so the run says so once.
 - **`board: N card(s) placed by their facts` and a burst of `board:` lines at startup.** The run
   start puts every card in the window where its facts say before any seat moves one; a card a
   person dragged somewhere the facts do not support goes back, with the line saying where and
@@ -150,6 +156,14 @@ prefix was written by a person, and only a person clears it:
   answer of a process that failed. The attempt is counted on the issue as `loop/attempts: N`, and
   a later run picks it up normally until `maxWorkerAttempts` sends it to `loop/dlq: work`. This
   is the fail-closed path working.
+- **`loop/coded-by: <maker>` labels on an issue.** Each records that a model from that maker took a
+  coding or proving turn on the issue, written before the turn could leave a commit. The review
+  gate reads them, so a reviewer never shares a coder's maker even when a coder died before
+  announcing its work. The loop never clears them, since it cannot tell reliably that an earlier
+  coder's work is gone. A review dead letter that names a maker means no reviewer of another maker
+  was seated: redrive it with one. Do not remove the label to get past it; it may be the only
+  record of that maker's work on another branch or in an unpushed lane of the same issue, and
+  removing it waives the check for all of that work.
 - **An issue is parked.** Parking is a handoff, not an error. The work is on the pull request.
 - **An issue is a dead letter.** `to the landing DLQ: the checks are red` is the machine giving up
   on a landing, not on the work; the card sits in that phase's queue with the reason on the
@@ -195,6 +209,9 @@ failed attempts left, and `git log <ref>` reads one; deleting a ref throws that 
 A stopped lane keeps its worktree deliberately, for `reconcile` to judge on the next start; that is
 what lets a stranded pull request resume. A lane waiting on checks stops waiting within a second.
 A signal arriving during synchronous reads is heard before an agent turn starts.
+A catch-up hears it on entry and after its reads, before moving the card or merging. A signal
+heard after a conflicting merge leaves the lane stopped and kept, without settling the conflict
+as a failed attempt or a landing dead letter.
 A signal arriving during another lane's synchronous work, however short, is heard the same way
 before a waiting stop gate lets its lane act.
 No merge begins after the signal, including one that arrives during the reads just before a merge. A

@@ -11,7 +11,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { LaneEvent } from '../../fix-github-issue/lib/context.ts';
-import { dlqPhase } from '../../fix-github-issue/lib/labels.ts';
+import { ceilingFor, dlqPhase } from '../../fix-github-issue/lib/labels.ts';
 import { isFinishing, isStopping } from '../../fix-github-issue/lib/shell.ts';
 import type { Board } from '../board.ts';
 import { type Lane, laneByKey, laneByLabel, laneLabel, phaseLabel } from './lanes.ts';
@@ -31,13 +31,18 @@ export type BoardWriter = {
 };
 
 /** Give a stopping driver's card writes a bounded wait before it exits. */
-export async function waitForBoard(writer: Pick<BoardWriter, 'settled'> | undefined, timeoutMs = 10_000): Promise<void> {
+export async function waitForBoard(
+  writer: Pick<BoardWriter, 'settled'> | undefined,
+  timeoutMs = 10_000,
+): Promise<void> {
   if (!writer) return;
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     await Promise.race([
       writer.settled(),
-      new Promise<void>((resolve) => { timer = setTimeout(resolve, timeoutMs); }),
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, timeoutMs);
+      }),
     ]);
   } finally {
     clearTimeout(timer);
@@ -54,7 +59,8 @@ export type Card = {
 
 function gh(args: string[]): string {
   const proc = Bun.spawnSync(['gh', ...args], { stderr: 'pipe', stdout: 'pipe' });
-  if (proc.exitCode !== 0) throw new Error(`gh ${args.slice(0, 3).join(' ')}: ${proc.stderr.toString().trim()}`);
+  if (proc.exitCode !== 0)
+    throw new Error(`gh ${args.slice(0, 3).join(' ')}: ${proc.stderr.toString().trim()}`);
   return proc.stdout.toString().trim();
 }
 
@@ -77,7 +83,11 @@ export function readBoardPointer(repoRoot: string, worktreeRoot: string): Board 
  * missing from the board (the lane set changed and lanes.ts has not been rerun) is reported and
  * skipped rather than guessed.
  */
-export function createBoardWriter(board: Board, repo: string, log: (message: string) => void): BoardWriter {
+export function createBoardWriter(
+  board: Board,
+  repo: string,
+  log: (message: string) => void,
+): BoardWriter {
   let fields: { status: Field; phase: Field } | null = null;
   const items = new Map<number, string>();
 
@@ -86,10 +96,13 @@ export function createBoardWriter(board: Board, repo: string, log: (message: str
     const data = graphql(
       `{ node(id:"${board.id}") { ... on ProjectV2 { fields(first:50) { nodes { ... on ProjectV2SingleSelectField { id name options { id name } } } } } } }`,
     ) as { node: { fields: { nodes: Array<Partial<Field>> } } };
-    const all = data.node.fields.nodes.filter((f): f is Field => typeof f.id === 'string' && Array.isArray(f.options));
+    const all = data.node.fields.nodes.filter(
+      (f): f is Field => typeof f.id === 'string' && Array.isArray(f.options),
+    );
     const status = all.find((f) => f.name === 'Status');
     const phase = all.find((f) => f.name === 'Phase');
-    if (!status || !phase) throw new Error(`board #${board.number} lacks a Status or Phase field; run lanes.ts`);
+    if (!status || !phase)
+      throw new Error(`board #${board.number} lacks a Status or Phase field; run lanes.ts`);
     fields = { status, phase };
     return fields;
   };
@@ -99,15 +112,41 @@ export function createBoardWriter(board: Board, repo: string, log: (message: str
     if (known) return known;
     const url = `https://github.com/${repo}/issues/${issue}`;
     // item-add is idempotent on GitHub's side: an issue already on the board returns its item.
-    const id = gh(['project', 'item-add', String(board.number), '--owner', board.owner, '--url', url, '--format', 'json', '--jq', '.id']);
+    const id = gh([
+      'project',
+      'item-add',
+      String(board.number),
+      '--owner',
+      board.owner,
+      '--url',
+      url,
+      '--format',
+      'json',
+      '--jq',
+      '.id',
+    ]);
     items.set(issue, id);
     return id;
   };
 
   const setOption = (item: string, field: Field, optionName: string) => {
     const option = field.options.find((o) => o.name === optionName);
-    if (!option) throw new Error(`board #${board.number} has no ${field.name} option '${optionName}'; run lanes.ts`);
-    gh(['project', 'item-edit', '--id', item, '--project-id', board.id, '--field-id', field.id, '--single-select-option-id', option.id]);
+    if (!option)
+      throw new Error(
+        `board #${board.number} has no ${field.name} option '${optionName}'; run lanes.ts`,
+      );
+    gh([
+      'project',
+      'item-edit',
+      '--id',
+      item,
+      '--project-id',
+      board.id,
+      '--field-id',
+      field.id,
+      '--single-select-option-id',
+      option.id,
+    ]);
   };
 
   const onLane = (event: LaneEvent): boolean => {
@@ -119,7 +158,9 @@ export function createBoardWriter(board: Board, repo: string, log: (message: str
       const item = itemFor(event.issue);
       setOption(item, status, laneLabel(lane));
       setOption(item, phase, phaseLabel(lane.phase));
-      log(`#${event.issue}  board: ${lane.key} ${lane.name}${event.note ? ` (${event.note})` : ''}`);
+      log(
+        `#${event.issue}  board: ${lane.key} ${lane.name}${event.note ? ` (${event.note})` : ''}`,
+      );
       return true;
     } catch (error) {
       log(`#${event.issue}  board write failed: ${(error as Error).message}`);
@@ -129,8 +170,20 @@ export function createBoardWriter(board: Board, repo: string, log: (message: str
 
   const laneOf = (issue: number): Lane | undefined => {
     try {
-      const raw = gh(['project', 'item-list', String(board.number), '--owner', board.owner, '--format', 'json', '--limit', '500']);
-      const parsed = JSON.parse(raw) as { items: Array<{ content?: { number?: number }; status?: string; id: string }> };
+      const raw = gh([
+        'project',
+        'item-list',
+        String(board.number),
+        '--owner',
+        board.owner,
+        '--format',
+        'json',
+        '--limit',
+        '500',
+      ]);
+      const parsed = JSON.parse(raw) as {
+        items: Array<{ content?: { number?: number }; status?: string; id: string }>;
+      };
       const item = parsed.items.find((i) => i.content?.number === issue);
       if (!item) return undefined;
       items.set(issue, item.id);
@@ -158,7 +211,15 @@ export function createBoardWriter(board: Board, repo: string, log: (message: str
         node: {
           items: {
             pageInfo: { hasNextPage: boolean; endCursor: string | null };
-            nodes: Array<{ id: string; status: { name?: string } | null; content: { number?: number; state?: 'OPEN' | 'CLOSED'; labels?: { nodes: Array<{ name: string }> } } | null }>;
+            nodes: Array<{
+              id: string;
+              status: { name?: string } | null;
+              content: {
+                number?: number;
+                state?: 'OPEN' | 'CLOSED';
+                labels?: { nodes: Array<{ name: string }> };
+              } | null;
+            }>;
           };
         };
       };
@@ -205,7 +266,10 @@ export function placeByFacts(facts: {
 }): { lane: string; why: string } {
   const has = (label: string) => facts.labels.includes(label);
   const merged = facts.pulls.find((p) => p.merged);
-  if (facts.state === 'CLOSED') return merged ? { lane: 'T1', why: `closed; PR #${merged.number} merged` } : { lane: 'T2', why: 'closed' };
+  if (facts.state === 'CLOSED')
+    return merged
+      ? { lane: 'T1', why: `closed; PR #${merged.number} merged` }
+      : { lane: 'T2', why: 'closed' };
   if (merged) return { lane: 'T1', why: `PR #${merged.number} merged, issue still open` };
   // The machine sends a skipped issue off the board; a card that already exists for one sits in
   // the human lane, since a person's never is the one hold no seat may lift.
@@ -215,19 +279,33 @@ export function placeByFacts(facts: {
   if (has('loop/parked')) return { lane: 'H3', why: 'loop/parked' };
   // A decision panel runs inside the process that raised its question: one standing at placement
   // is another run's, and the burndown holds one whose run died before placing anything.
-  if (has('loop/deliberating')) return { lane: 'W3', why: 'a decision review is weighing it in another run' };
+  if (has('loop/deliberating'))
+    return { lane: 'W3', why: 'a decision review is weighing it in another run' };
   const dead = dlqPhase(facts.labels.map((name) => ({ name })));
-  if (dead) return { lane: { appraisal: 'Q1', carve: 'Q2', work: 'Q3', review: 'Q4', landing: 'Q5' }[dead], why: `loop/dlq: ${dead}` };
-  if (has('loop/paused') || facts.pausedAbove) return { lane: 'W2', why: has('loop/paused') ? 'loop/paused' : 'an ancestor is paused' };
+  if (dead)
+    return {
+      lane: { appraisal: 'Q1', carve: 'Q2', work: 'Q3', review: 'Q4', landing: 'Q5' }[dead],
+      why: `loop/dlq: ${dead}`,
+    };
+  if (has('loop/paused') || facts.pausedAbove)
+    return { lane: 'W2', why: has('loop/paused') ? 'loop/paused' : 'an ancestor is paused' };
   // Another run's live claim: the card waits for it, whatever else is true of the issue.
   if (facts.claimedBy) return { lane: 'W3', why: `claimed by ${facts.claimedBy}` };
   if (has('loop/released')) return { lane: 'C7', why: 'loop/released' };
-  if (has('loop/carved') || facts.labels.some((l) => l.startsWith('loop/carve-gen:'))) return { lane: 'C5', why: 'a carved trunk' };
+  if (has('loop/carved') || facts.labels.some((l) => l.startsWith('loop/carve-gen:')))
+    return { lane: 'C5', why: 'a carved trunk' };
   if (facts.openChildren) return { lane: 'C5', why: 'it has an open child' };
   const open = facts.pulls.find((p) => !p.merged);
-  if (open) return open.isDraft ? { lane: 'D3', why: `draft PR #${open.number}` } : { lane: 'E1', why: `ready PR #${open.number}` };
+  if (open)
+    return open.isDraft
+      ? { lane: 'D3', why: `draft PR #${open.number}` }
+      : { lane: 'E1', why: `ready PR #${open.number}` };
   if (facts.blocked) return { lane: 'W1', why: 'a blocker is not closed as completed' };
-  if (facts.points !== undefined && facts.points > facts.ceiling) return { lane: 'C1', why: `size ${facts.points} over the ceiling of ${facts.ceiling}` };
+  if (
+    facts.points !== undefined &&
+    facts.points > ceilingFor(facts.labels, facts.points, facts.ceiling)
+  )
+    return { lane: 'C1', why: `size ${facts.points} over the ceiling of ${facts.ceiling}` };
   if (facts.points !== undefined) return { lane: 'B1', why: `size ${facts.points}` };
   return { lane: 'A1', why: 'unsized' };
 }

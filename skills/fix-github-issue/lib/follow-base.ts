@@ -17,7 +17,12 @@ import { matchesPath } from './staleness.ts';
 
 export type FollowBaseDeps = {
   repoRoot: string;
-  project: { remote: string; baseBranch: string; alwaysInvalidates: readonly string[]; followBase?: boolean };
+  project: {
+    remote: string;
+    baseBranch: string;
+    alwaysInvalidates: readonly string[];
+    followBase?: boolean;
+  };
   dryRun: boolean;
   log: (message: string) => void;
 };
@@ -55,7 +60,8 @@ export function followBase(deps: FollowBaseDeps, paths: readonly string[]): Foll
 
   const branch = git(repoRoot, ['rev-parse', '--abbrev-ref', 'HEAD']);
   if (!branch.ok) return leave(`could not read its branch (${branch.err})`);
-  if (branch.out !== project.baseBranch) return leave(`it has ${branch.out} checked out, not ${project.baseBranch}`);
+  if (branch.out !== project.baseBranch)
+    return leave(`it has ${branch.out} checked out, not ${project.baseBranch}`);
 
   const status = git(repoRoot, ['status', '--porcelain', '--untracked-files=no']);
   if (!status.ok) return leave(`could not read its status (${status.err})`);
@@ -69,14 +75,18 @@ export function followBase(deps: FollowBaseDeps, paths: readonly string[]): Foll
   if (!ff.ok) return leave(`it cannot fast-forward to ${target} (${ff.err.split('\n')[0]})`);
   const after = git(repoRoot, ['rev-parse', '--short', 'HEAD']).out;
 
-  const invalidating = paths.filter((file) => project.alwaysInvalidates.some((pattern) => matchesPath(file, pattern)));
+  const invalidating = paths.filter((file) =>
+    project.alwaysInvalidates.some((pattern) => matchesPath(file, pattern)),
+  );
   if (before === after) {
     log(`  main checkout already at ${target} (${after})`);
   } else {
     log(`  main checkout fast-forwarded to ${target}: ${before} -> ${after}`);
   }
   if (invalidating.length > 0) {
-    log(`  the main checkout now needs its install or codegen rerun; the merge touched ${invalidating.join(', ')}`);
+    log(
+      `  the main checkout now needs its install or codegen rerun; the merge touched ${invalidating.join(', ')}`,
+    );
   }
   return { followed: true, from: before, to: after, invalidating };
 }

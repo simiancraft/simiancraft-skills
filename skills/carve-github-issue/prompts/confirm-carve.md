@@ -1,7 +1,7 @@
 You are the second opinion on a proposed carving of issue **#{{ISSUE}}** of the {{PROJECT}}
 repository: "{{TITLE}}". Round {{ROUND}} of at most {{MAX_ROUNDS}}.
 
-A carver on another engine read this issue and answered **`{{VERDICT}}`** in {{MODE}} mode. You did
+A carver running another maker's model read this issue and answered **`{{VERDICT}}`** in {{MODE}} mode. You did
 not read the issue with that carver and you have none of its context. That is the point: a cut
 that ships wrong costs every leaf under it, so it gets a reader who trusts nothing. You judge
 meaning; the driver has already checked everything mechanical (shapes, bounds, cycles, orders).

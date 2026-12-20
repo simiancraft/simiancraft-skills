@@ -9,7 +9,10 @@ let scratch: string;
 let repo: string;
 let skill: string;
 const git = (cwd: string, ...args: string[]) => {
-  const run = Bun.spawnSync(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
+  const run = Bun.spawnSync(
+    ['git', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args],
+    { cwd, stdout: 'pipe', stderr: 'pipe' },
+  );
   if (run.exitCode !== 0) throw new Error(`git ${args.join(' ')}: ${run.stderr.toString()}`);
   return run.stdout.toString().trim();
 };
@@ -42,12 +45,19 @@ describe('the skill commit at run start', () => {
     const outside = join(scratch, 'outside');
     mkdirSync(outside);
     // Keep the fixture in this worktree, but prevent discovery of its enclosing repository.
-    const run = Bun.spawnSync([process.execPath, '--eval', `import { readSkillCommit } from ${JSON.stringify(join(import.meta.dir, 'skill-commit.ts'))}; console.log(JSON.stringify(readSkillCommit(process.cwd())));`], {
-      cwd: outside,
-      env: { ...process.env, GIT_CEILING_DIRECTORIES: scratch },
-      stdout: 'pipe',
-      stderr: 'pipe',
-    });
+    const run = Bun.spawnSync(
+      [
+        process.execPath,
+        '--eval',
+        `import { readSkillCommit } from ${JSON.stringify(join(import.meta.dir, 'skill-commit.ts'))}; console.log(JSON.stringify(readSkillCommit(process.cwd())));`,
+      ],
+      {
+        cwd: outside,
+        env: { ...process.env, GIT_CEILING_DIRECTORIES: scratch },
+        stdout: 'pipe',
+        stderr: 'pipe',
+      },
+    );
     expect(run.exitCode).toBe(0);
     expect(run.stdout.toString().trim()).toBe('null');
   });
@@ -63,7 +73,12 @@ describe('the skill commit at run start', () => {
   it('preserves the option through createContext and the floor spread copy', () => {
     const options: Parameters<typeof createContext>[0] = {
       project: { worktreeRoot: 'wt' } as ProjectConfig,
-      knobs: { autoMerge: 'never' as const, maxReviewRounds: 3, checksTimeoutMinutes: 1, smokeTimeoutMinutes: 1 },
+      knobs: {
+        autoMerge: 'never' as const,
+        maxReviewRounds: 3,
+        checksTimeoutMinutes: 1,
+        smokeTimeoutMinutes: 1,
+      },
       seats: { worker: { engine: 'fixture' }, reviewer: { engine: 'fixture2' } },
       repoRoot: repo,
       invokeRoot: repo,

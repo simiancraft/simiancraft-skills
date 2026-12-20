@@ -16,7 +16,13 @@
  */
 
 import { readdirSync } from 'node:fs';
-import { type CallbackVerdict, CALLBACK_FILE, hasCallback, runCallback, runCallbackPrompt } from '../../fix-github-issue/lib/callbacks.ts';
+import {
+  CALLBACK_FILE,
+  type CallbackVerdict,
+  hasCallback,
+  runCallback,
+  runCallbackPrompt,
+} from '../../fix-github-issue/lib/callbacks.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import type { Seat } from '../../fix-github-issue/lib/engines.ts';
 import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
@@ -35,7 +41,7 @@ export type SizePayload = {
   repoRoot: string;
 };
 
-export { type CallbackVerdict, CALLBACK_FILE };
+export { CALLBACK_FILE, type CallbackVerdict };
 
 export type SizeCallbackResult = {
   /** The slot name that matched, or null when the directory holds nothing for this size. */
@@ -43,7 +49,6 @@ export type SizeCallbackResult = {
   executable?: { exitCode: number };
   prompt?: { exitCode: number; verdict: CallbackVerdict | null };
 };
-
 
 /** The slot name the ladder resolves to for `points`, or null. */
 export function resolveSizeCallback(dir: string, points: number): string | null {
@@ -60,7 +65,11 @@ export function resolveSizeCallback(dir: string, points: number): string | null 
     const match = /^on-size-over-(\d+)(?:\.md)?$/.exec(file);
     if (!match) continue;
     const threshold = Number(match[1]);
-    if (threshold < points && (best === null || threshold > best) && hasCallback(dir, `on-size-over-${threshold}`)) {
+    if (
+      threshold < points &&
+      (best === null || threshold > best) &&
+      hasCallback(dir, `on-size-over-${threshold}`)
+    ) {
       best = threshold;
     }
   }
