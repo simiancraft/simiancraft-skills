@@ -1,0 +1,61 @@
+Live deploy evidence for one commit as its pull request moves from absent, to draft, to ready.
+Reader: readDeployEvidence at 9b59dab7637487ff70ee3b47a66512e8003da038, default gh reads (GET only), run from a checkout of that commit.
+Signals: this repository's own CI workflow (ci.yml) and its check run ('Lint, Typecheck, Test'), standing in for a deploy signal;
+the branch given as baseBranch is the pull request's branch, because that is where these runs are.
+Script: live-deploy-evidence.ts (stored beside this transcript).
+
+## Stage 1, 2026-12-20T13:40:01Z: the branch is pushed, no pull request exists, CI has never run at this commit
+$ bun live-deploy-evidence.ts read '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}' '{"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}'
+query {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=fix/define-floor-deploy-signal-46 -f head_sha=9b59dab7637487ff70ee3b47a66512e8003da038 -f per_page=100 -f page=1
+    total_count 0
+  => {"state":"missing","reason":"GitHub lists no workflow ci.yml on fix/define-floor-deploy-signal-46 for 9b59dab76374"}
+query {"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/commits/9b59dab7637487ff70ee3b47a66512e8003da038/check-runs -f check_name=Lint, Typecheck, Test -f filter=all -f per_page=100 -f page=1
+    total_count 0
+  => {"state":"missing","reason":"GitHub lists no check 'Lint, Typecheck, Test' on 9b59dab76374"}
+exit code: 0
+
+## Stage 2, 2026-12-20T13:40:31Z: pull request 262 is open as a draft; CI started a run and skipped its only job, because the job does not run for a draft
+$ bun live-deploy-evidence.ts read '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}' '{"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}'
+query {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=fix/define-floor-deploy-signal-46 -f head_sha=9b59dab7637487ff70ee3b47a66512e8003da038 -f per_page=100 -f page=1
+    total_count 1
+    run 50632485323 attempt 1 event pull_request branch fix/define-floor-deploy-signal-46 head 9b59dab76374 completed/skipped started 2026-12-20T13:40:07Z path .github/workflows/ci.yml
+  => {"state":"unsuccessful","reason":"run 50632485323 (attempt 1) of workflow ci.yml for 9b59dab76374 completed with conclusion skipped"}
+query {"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}
+  gh api -X GET repos/simiancraft/simiancraft-skills/commits/9b59dab7637487ff70ee3b47a66512e8003da038/check-runs -f check_name=Lint, Typecheck, Test -f filter=all -f per_page=100 -f page=1
+    total_count 1
+    check run 156234245992 'Lint, Typecheck, Test' head 9b59dab76374 completed/skipped
+  => {"state":"unsuccessful","reason":"check run 156234245992 of 'Lint, Typecheck, Test' for 9b59dab76374 completed with conclusion skipped"}
+exit code: 0
+
+## Stage 3: the pull request is marked ready at 2026-12-20T13:46:19Z while two watchers read every 8 seconds; CI starts run 50633138198 (check run 156236300740) for the same commit
+A watcher prints a read only when it differs from the one before, and stops at the first success. The skipped run of stage 2 stays listed throughout; the newer run decides.
+
+$ bun live-deploy-evidence.ts watch '{"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}' 540
+watching {"signal":{"workflow":"ci.yml"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}
+2026-12-20T13:46:07Z  read 1  {"state":"unsuccessful","reason":"run 50632485323 (attempt 1) of workflow ci.yml for 9b59dab76374 completed with conclusion skipped"}
+2026-12-20T13:46:33Z  read 4  {"state":"pending","reason":"run 50633138198 (attempt 1) of workflow ci.yml for 9b59dab76374 is in_progress"}
+2026-12-20T13:47:33Z  read 11  {"state":"success","reason":"run 50633138198 (attempt 1) of workflow ci.yml for 9b59dab76374 succeeded"}
+2026-12-20T13:47:33Z  the last read again, with what GitHub returned:
+  gh api -X GET repos/simiancraft/simiancraft-skills/actions/workflows/ci.yml/runs -f branch=fix/define-floor-deploy-signal-46 -f head_sha=9b59dab7637487ff70ee3b47a66512e8003da038 -f per_page=100 -f page=1
+    total_count 2
+    run 50633138198 attempt 1 event pull_request branch fix/define-floor-deploy-signal-46 head 9b59dab76374 completed/success started 2026-12-20T13:46:22Z path .github/workflows/ci.yml
+    run 50632485323 attempt 1 event pull_request branch fix/define-floor-deploy-signal-46 head 9b59dab76374 completed/skipped started 2026-12-20T13:40:07Z path .github/workflows/ci.yml
+  => {"state":"success","reason":"run 50633138198 (attempt 1) of workflow ci.yml for 9b59dab76374 succeeded"}
+exit code: 0
+
+$ bun live-deploy-evidence.ts watch '{"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}' 540
+watching {"signal":{"check":"Lint, Typecheck, Test"},"repo":"simiancraft/simiancraft-skills","baseBranch":"fix/define-floor-deploy-signal-46","sha":"9b59dab7637487ff70ee3b47a66512e8003da038"}
+2026-12-20T13:46:07Z  read 1  {"state":"unsuccessful","reason":"check run 156234245992 of 'Lint, Typecheck, Test' for 9b59dab76374 completed with conclusion skipped"}
+2026-12-20T13:46:24Z  read 3  {"state":"pending","reason":"check run 156236300740 of 'Lint, Typecheck, Test' for 9b59dab76374 is queued"}
+2026-12-20T13:46:33Z  read 4  {"state":"pending","reason":"check run 156236300740 of 'Lint, Typecheck, Test' for 9b59dab76374 is in_progress"}
+2026-12-20T13:47:32Z  read 11  {"state":"success","reason":"check run 156236300740 of 'Lint, Typecheck, Test' for 9b59dab76374 succeeded"}
+2026-12-20T13:47:32Z  the last read again, with what GitHub returned:
+  gh api -X GET repos/simiancraft/simiancraft-skills/commits/9b59dab7637487ff70ee3b47a66512e8003da038/check-runs -f check_name=Lint, Typecheck, Test -f filter=all -f per_page=100 -f page=1
+    total_count 2
+    check run 156236300740 'Lint, Typecheck, Test' head 9b59dab76374 completed/success
+    check run 156234245992 'Lint, Typecheck, Test' head 9b59dab76374 completed/skipped
+  => {"state":"success","reason":"check run 156236300740 of 'Lint, Typecheck, Test' for 9b59dab76374 succeeded"}
+exit code: 0

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "live"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/floor/deploy-signal.ts",
+    "skills/burn-down-github-issues/lib/floor/config.ts"
+  ],
+  "capture_commit": "9b59dab7637487ff70ee3b47a66512e8003da038",
+  "capture_method": "checkout of the capture commit; bun live-deploy-evidence.ts read and watch (00262-2026-12-20-live-deploy-evidence.ts) before the pull request existed, while it was a draft, and across its CI run; gh api GET requests only",
+  "content_hash": "sha256:1444a73051e8353e5ce9f9371fdc19d6f6671e28a4a3acf0161371a0aad4c5d4"
+}
