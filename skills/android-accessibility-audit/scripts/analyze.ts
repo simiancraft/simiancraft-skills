@@ -36,20 +36,25 @@ const MIN_TARGET_DP = 48;
  */
 const SEVERE_TARGET_DP = 32;
 /**
- * A tree with fewer text nodes than this is usually captured mid-mount.
- * Exported so the sweep applies the same floor rather than duplicating it;
- * two copies of this number silently drift apart.
+ * A tree whose app nodes carry fewer text or names than this is usually
+ * captured mid-mount. The sweep's MIN_TEXT_NODES overrides it, so the sweep's
+ * retry floor and the report's suspect flag use the same number.
  */
-export const MIN_TEXT_NODES = 8;
+export const MIN_TEXT_NODES = Number(process.env.MIN_TEXT_NODES) || 8;
 
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** Status bar and system UI, which is not the app under test. */
-const SYSTEM_NOISE =
-  /^\d{1,2}:\d{2}|Wifi|Phone signal|Phone \w+ bars|Battery|notification|Android System|Security & privacy/i;
+/**
+ * Status bar and system UI, which is not the app under test, read by name when
+ * the dump carries no system UI resource id. Anchored to how the status bar
+ * names its icons, so an app control merely containing one of these words
+ * (a "Notifications" button) is still audited.
+ */
+const SYSTEM_NAME =
+  /^(?:\d{1,2}:\d{2}\b|Wifi\b|Phone signal|Phone \w+ bars|Battery\b|Android System\b|Security & privacy)|\bnotification(?::|$)/i;
 
 /**
  * React Native's LogBox toast renders over the app in a debug build. Its nodes
@@ -85,6 +90,8 @@ interface Node {
   enabled: boolean;
   id: string;
   bounds: Bounds | null;
+  /** Every node above this one, root first. */
+  ancestors: Node[];
   clickableAncestors: Node[];
 }
 
@@ -128,7 +135,12 @@ function contains(outer: Bounds | null, inner: Bounds | null): boolean {
 
 function flatten(root: RawNode): Node[] {
   const out: Node[] = [];
-  const walk = (n: RawNode | undefined, depth: number, ancestors: Node[]) => {
+  const walk = (
+    n: RawNode | undefined,
+    depth: number,
+    ancestors: Node[],
+    clickableAncestors: Node[],
+  ) => {
     if (!n) return;
     const a = n.attributes ?? {};
     const node: Node = {
@@ -142,24 +154,39 @@ function flatten(root: RawNode): Node[] {
       enabled: a.enabled !== 'false',
       id: a['resource-id'] ?? '',
       bounds: parseBounds(a.bounds),
-      clickableAncestors: ancestors,
+      ancestors,
+      clickableAncestors,
     };
     out.push(node);
-    const next = node.clickable ? [...ancestors, node] : ancestors;
-    for (const c of n.children ?? []) walk(c, depth + 1, next);
+    const clickables = node.clickable ? [...clickableAncestors, node] : clickableAncestors;
+    for (const c of n.children ?? []) walk(c, depth + 1, [...ancestors, node], clickables);
   };
-  walk(root, 0, []);
+  walk(root, 0, [], []);
   return out;
+}
+
+const isSystemUi = (n: Node): boolean =>
+  n.id.startsWith('com.android.systemui') || SYSTEM_NAME.test(n.text) || SYSTEM_NAME.test(n.desc);
+
+/** Text or an accessibility name: what a settled screen has and a mid-mount one lacks. */
+const speaks = (n: Node): boolean => Boolean(n.text || n.desc);
+
+/**
+ * The app under test: every node minus system UI and React Native's LogBox
+ * toast, plus the LogBox messages seen.
+ */
+function appOf(all: Node[]): { app: Node[]; jsErrors: string[] } {
+  const logboxRoots = all.filter((n) => n.clickable && LOGBOX_NAME.test(n.desc));
+  const inLogbox = (n: Node) => logboxRoots.some((r) => contains(r.bounds, n.bounds));
+  return {
+    app: all.filter((n) => !isSystemUi(n) && !inLogbox(n)),
+    jsErrors: logboxRoots.map((n) => n.desc.replace(LOGBOX_NAME, '')),
+  };
 }
 
 export function analyze(root: RawNode, label: string, density = DEFAULT_DENSITY): Report {
   const all = flatten(root);
-
-  const logboxRoots = all.filter((n) => n.clickable && LOGBOX_NAME.test(n.desc));
-  const jsErrors = logboxRoots.map((n) => n.desc.replace(LOGBOX_NAME, ''));
-  const inLogbox = (n: Node) => logboxRoots.some((r) => contains(r.bounds, n.bounds));
-
-  const app = all.filter((n) => !SYSTEM_NOISE.test(`${n.text} ${n.desc}`) && !inLogbox(n));
+  const { app, jsErrors } = appOf(all);
   // hintText is Android's HINT, not the accessible name. Counting it as a name
   // hides genuinely unnamed controls, so it does not satisfy this check.
   const named = (n: Node) => Boolean(n.desc || n.text);
@@ -189,9 +216,7 @@ export function analyze(root: RawNode, label: string, density = DEFAULT_DENSITY)
     if (!n.enabled) continue; // a disabled control is not an operable target
     // When a descendant carries the text, announcement depends on the platform
     // merging it upward, which usually works. Report it, but not as an error.
-    const descendantSpeaks = app.some(
-      (d) => d.depth > n.depth && contains(n.bounds, d.bounds) && named(d),
-    );
+    const descendantSpeaks = app.some((d) => d.ancestors.includes(n) && named(d));
     add(
       'clickable-unnamed',
       descendantSpeaks ? 'warn' : 'error',
@@ -232,21 +257,31 @@ export function analyze(root: RawNode, label: string, density = DEFAULT_DENSITY)
   }
 
   // --- Inputs named by their placeholder or mask ----------------------------
+  // An input's text is its current value, not a label: a filled field with no
+  // contentDescription or hint is announced by its value alone. The hint is the
+  // fallback Android announces for an input, so it counts as a name here, and
+  // the placeholder check reads it.
   for (const n of app) {
     if (!/EditText/i.test(n.cls)) continue;
-    const name = n.desc || n.text || n.hint;
-    if (!name) {
-      add('input-unnamed', 'error', n, 'Text input has no accessible name');
+    if (!n.desc && /^\*+$/.test(n.text)) {
+      add('input-name-is-mask', 'error', n, `Input announces its mask ("${n.text}") as its name`);
       continue;
     }
-    if (/^\*+$/.test(name)) {
-      add('input-name-is-mask', 'error', n, `Input announces its mask ("${name}") as its name`);
-    } else if (/@|e\.g\.|example|yourname/i.test(name) && !n.desc) {
+    if (!n.desc && !n.hint) {
+      add(
+        'input-unnamed',
+        'error',
+        n,
+        'Text input has no contentDescription or hint; only its value, if any, is announced',
+      );
+      continue;
+    }
+    if (!n.desc && /@|e\.g\.|example|yourname/i.test(n.hint)) {
       add(
         'input-name-is-placeholder',
         'warn',
         n,
-        `Input announces its placeholder ("${name}") as its name; no separate label association`,
+        `Input announces its placeholder ("${n.hint}") as its name; no separate label association`,
       );
     }
   }
@@ -268,7 +303,7 @@ export function analyze(root: RawNode, label: string, density = DEFAULT_DENSITY)
   // Until then count accessibilityRole="header" in source, as a proxy rather
   // than verification of the runtime node.
 
-  const textNodes = app.filter((n) => n.text).length;
+  const textNodes = app.filter(speaks).length;
 
   return {
     label,
@@ -287,26 +322,31 @@ export function analyze(root: RawNode, label: string, density = DEFAULT_DENSITY)
 /** What the sweep needs to accept or retry a capture before analyzing it. */
 export interface CaptureStats {
   /**
-   * Nodes anywhere in the tree with text or an accessibility name, system UI
-   * included. Below MIN_TEXT_NODES the sweep treats the dump as mid-mount.
+   * The app's own nodes with text or an accessibility name, the same count as
+   * the report's textNodes. Below MIN_TEXT_NODES the sweep treats the dump as
+   * mid-mount; system UI cannot make up the difference.
    */
   textNodes: number;
   /**
-   * A digest of the app's own nodes (class, text, and name, in tree order),
-   * leaving out system UI such as the clock. Two routes with the same digest
-   * show the same screen, so a deep link that did not navigate is caught
-   * rather than auditing the previous screen under the new route's name.
+   * A digest of the app's own nodes in tree order: class, resource id, text,
+   * name, hint, and clickability, leaving out system UI such as the clock and
+   * the LogBox toast. Two routes with the same digest show the same screen, so
+   * a deep link that did not navigate is caught rather than auditing the
+   * previous screen under the new route's name. Text that changes by itself (a
+   * countdown) makes one screen read as two, which can only let a failed
+   * navigation through, never refuse a real one.
    */
   fingerprint: string;
 }
 
 export function captureStats(root: RawNode): CaptureStats {
-  const all = flatten(root);
-  const textNodes = all.filter((n) => n.text || n.desc).length;
-  const app = all.filter((n) => !SYSTEM_NOISE.test(`${n.text} ${n.desc}`));
+  const { app } = appOf(flatten(root));
   const digest = createHash('sha1');
-  for (const n of app) digest.update(`${n.cls}\u0000${n.text}\u0000${n.desc}\n`);
-  return { textNodes, fingerprint: digest.digest('hex') };
+  for (const n of app) {
+    digest.update([n.cls, n.id, n.text, n.desc, n.hint, String(n.clickable)].join('\u0000'));
+    digest.update('\n');
+  }
+  return { textNodes: app.filter(speaks).length, fingerprint: digest.digest('hex') };
 }
 
 // `import.meta.main` is not portable across runtimes; comparing the resolved

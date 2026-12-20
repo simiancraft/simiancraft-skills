@@ -95,6 +95,9 @@ describe('analyze', () => {
     const input = (attrs: Record<string, string>) =>
       node({ class: 'android.widget.EditText', bounds: big, ...attrs });
     expect(rules(screen(input({})))).toEqual(['input-unnamed:error']);
+    // A value is not a label: a filled field with no description or hint is unnamed.
+    expect(rules(screen(input({ text: 'Alice' })))).toEqual(['input-unnamed:error']);
+    expect(rules(screen(input({ text: 'Alice', hintText: 'Name' })))).toEqual([]);
     expect(rules(screen(input({ text: '****' })))).toEqual(['input-name-is-mask:error']);
     expect(rules(screen(input({ hintText: 'you@example.com' })))).toEqual([
       'input-name-is-placeholder:warn',
@@ -136,6 +139,40 @@ describe('analyze', () => {
     expect(report.jsErrors).toEqual(['Cannot read property x']);
   });
 
+  it('audits an app control whose name merely contains a status bar word', () => {
+    const bell = node({
+      class: 'android.widget.Button',
+      clickable: 'true',
+      accessibilityText: 'Notifications',
+      bounds: '[0,0][20,20]',
+    });
+    expect(rules(screen(bell))).toEqual(['target-size-48dp:error']);
+  });
+
+  it('leaves out a node the system UI resource id marks, whatever its name', () => {
+    const icon = node({
+      class: 'android.widget.ImageView',
+      clickable: 'true',
+      'resource-id': 'com.android.systemui:id/mobile_signal',
+      bounds: '[0,0][10,10]',
+    });
+    expect(rules(screen(icon))).toEqual([]);
+  });
+
+  it('takes a name from a descendant in the tree, not from a sibling the overlay covers', () => {
+    const label = node({
+      class: 'android.widget.TextView',
+      text: 'Settings',
+      bounds: '[110,110][290,290]',
+    });
+    const overlay = node({ class: 'android.view.View', clickable: 'true', bounds: big });
+    const siblings = screen(
+      node({ class: 'android.view.ViewGroup', bounds: big }, [label]),
+      node({ class: 'android.view.ViewGroup', bounds: big }, [overlay]),
+    );
+    expect(rules(siblings)).toEqual(['clickable-unnamed:error']);
+  });
+
   it('marks a capture with too little text as suspect', () => {
     const sparse = node({ class: 'android.widget.FrameLayout', bounds: '[0,0][1080,2400]' }, [
       node({ class: 'android.widget.TextView', text: 'Loading', bounds: big }),
@@ -146,13 +183,16 @@ describe('analyze', () => {
 });
 
 describe('captureStats', () => {
-  it('counts text and names anywhere in the tree, system UI included', () => {
+  it('counts the app nodes that speak, and no system UI', () => {
     const root = node({ class: 'android.widget.FrameLayout' }, [
       node({ class: 'android.widget.TextView', text: '12:30' }),
+      node({ class: 'android.widget.ImageView', accessibilityText: 'Battery 80 percent.' }),
+      node({ class: 'android.widget.TextView', text: 'Home' }),
       node({ class: 'android.widget.ImageView', accessibilityText: 'Back' }),
       node({ class: 'android.view.View' }),
     ]);
     expect(captureStats(root).textNodes).toBe(2);
+    expect(analyze(root, 'fixture').textNodes).toBe(2);
   });
 
   it('gives the same screen the same fingerprint when only the clock moved', () => {
@@ -167,5 +207,24 @@ describe('captureStats', () => {
     expect(captureStats(at('12:30', 'Home')).fingerprint).not.toBe(
       captureStats(at('12:30', 'Profile')).fingerprint,
     );
+  });
+
+  it('ignores a clock that carries its time as a name rather than text', () => {
+    const at = (time: string) =>
+      node({ class: 'android.widget.FrameLayout' }, [
+        node({ class: 'android.widget.TextView', accessibilityText: time }),
+        node({ class: 'android.widget.TextView', text: 'Home' }),
+      ]);
+    expect(captureStats(at('12:30')).fingerprint).toBe(captureStats(at('12:31')).fingerprint);
+  });
+
+  it('tells apart two forms that differ only in their fields ids and hints', () => {
+    const form = (id: string, hint: string) =>
+      node({ class: 'android.widget.FrameLayout' }, [
+        node({ class: 'android.widget.EditText', 'resource-id': id, hintText: hint }),
+      ]);
+    const base = captureStats(form('email', 'Email')).fingerprint;
+    expect(captureStats(form('phone', 'Email')).fingerprint).not.toBe(base);
+    expect(captureStats(form('email', 'Phone')).fingerprint).not.toBe(base);
   });
 });
