@@ -15,7 +15,7 @@ sources:
   - https://developer.android.com/studio/run/emulator-record-screen (Record and Playback, adb emu screenrecord)
   - https://developer.android.com/studio/run/emulator-snapshots (the Snapshots pane)
   - https://developer.android.com/tools/adb (screencap, exec-out, screenrecord and its limits)
-  - https://developer.android.com/reference/android/view/KeyEvent (the KEYCODE_ names)
+  - https://developer.android.com/reference/android/view/KeyEvent (the KEYCODE_ names; what KEYCODE_SLEEP and KEYCODE_WAKEUP do)
 ---
 
 # Emulator UI lexicon
@@ -81,7 +81,7 @@ Those are the two substitutes used below:
 |---|---|
 | Close | `$ADB emu kill` (teardown, `lifecycle.md`) |
 | Minimize, Resize, and Enter zoom mode | nothing to replace; they change the window, never the device |
-| Power | `$ADB shell input keyevent KEYCODE_POWER` |
+| Power | `$ADB shell input keyevent KEYCODE_POWER`, a toggle; space presses apart (below) |
 | Volume up, Volume down | `$ADB shell input keyevent KEYCODE_VOLUME_UP` (or `KEYCODE_VOLUME_DOWN`) |
 | Rotate left, Rotate right | `$ADB emu rotate`, one direction only (below) |
 | Take screenshot | `$ADB exec-out screencap -p > shot.png` |
@@ -101,15 +101,16 @@ Confirm a key press by its effect, not by the exit status:
 ```bash
 $ADB shell input keyevent KEYCODE_POWER
 $ADB shell dumpsys power | grep -m1 mWakefulness=    # Dozing at once, Asleep within a second
+sleep 1                                              # a Power press sent sooner can be dropped
 $ADB shell input keyevent KEYCODE_POWER
 $ADB shell dumpsys power | grep -m1 mWakefulness=    # Awake
 ```
 
 The screen does not go straight to `Asleep`. On emulator 37.3.10 every read taken
 directly after the first press printed `mWakefulness=Dozing`, and `Asleep` followed
-within a second; the second press read `Awake` at once. A check that runs straight after
-the key event must accept either value as "screen off" (anything but `Awake`), or wait
-for the transition before it requires `Asleep`:
+within a second. A check that runs straight after the key event must accept either
+value as "screen off" (anything but `Awake`), or wait for the transition before it
+requires `Asleep`:
 
 ```bash
 for i in $(seq 1 25); do
@@ -119,6 +120,30 @@ done
 
 The loop gives up silently after five seconds, so read the value once more before
 going on.
+
+**Power presses sent close together can be dropped.** `KEYCODE_POWER` toggles, so a
+press that is not taken leaves the device in the opposite state to the one the script
+expects, and the exit status is 0 either way. Measured on emulator 37.3.10 (the API 34
+image, one host) with the animation scales at 0, as `lifecycle.md` sets them: a second
+press sent about 0.13 to 0.25 seconds after the first was dropped every time and the
+device stayed asleep, and a press sent within 0.2 seconds of the one that woke the
+device was ignored every time. A press sent 0.3 seconds or later was taken in both
+cases; a second press sent sooner than 0.13 seconds after the first was taken in some
+runs and dropped in others. `Asleep` was read from about 0.15 seconds after the press,
+inside the first window, so reading `Asleep` is not the signal that the next press will
+count. With the scales at their default of 1 no second press was dropped at any gap
+tried up to a second, but a press sent straight after the wake press was still ignored:
+at either setting the block above, run twice with nothing between the runs, prints
+`Awake`, then `Dozing`, the second time. The cause was not established, and those gaps
+are one emulator build on one host, not constants. Leave a second between any two Power
+presses, which is what the `sleep 1` in the block is for.
+
+When a script needs a known state and not a toggle, send `KEYCODE_SLEEP` or
+`KEYCODE_WAKEUP`. The key code reference says each has "no effect if the device is
+already asleep" (Sleep) or "already awake" (Wakeup), and neither changed a device
+already in that state here. `KEYCODE_SLEEP` followed by `KEYCODE_WAKEUP` left the
+device `Awake` at every gap tried from no pause to half a second, at either animation
+setting; the reverse pair, tried with no pause and 0.15 seconds apart, left it asleep.
 
 **Rotation.** `$ADB emu rotate` turns the device 90 degrees clockwise per call (the
 console help says so, and the accelerometer reading from `$ADB emu sensor get acceleration`
