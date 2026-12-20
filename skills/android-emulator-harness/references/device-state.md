@@ -5,11 +5,15 @@ status: complete
 sources:
   - "adb help (emu COMMAND, push, shell, exec-out); adb emu help, adb emu help geo, and adb emu help geo fix (the emulator console's own usage, read through adb)"
   - "adb shell cmd uimode help, cmd location help, content (usage), input (usage), and cmd clipboard help, each read on the API 30, 34, and 36 google_apis images"
-  - "Output of the commands in this file on those three images, booted with -no-window under emulator 37.3.10 and platform-tools 37.0.3: settings get, am get-config, dumpsys location, dumpsys activity service com.android.systemui, dumpsys battery, content query, uiautomator dump, and screenshots from adb exec-out screencap -p"
+  - "Output of the commands in this file on those three images, booted with -no-window under emulator 37.3.10 and platform-tools 37.0.3: settings get, am get-config, dumpsys location, dumpsys activity service com.android.systemui, dumpsys battery, dumpsys window, wm density, content query, uiautomator dump, and screenshots from adb exec-out screencap -p"
+  - "The status bar commands again on the first boot of newly created pixel_6 AVDs (9 on API 30, 7 on API 34, 8 on API 36; host and device zone America/Chicago), all but three of the API 30 AVDs then rebooted once with adb reboot; the counts in that section's Limits are from these"
   - "emulator -help and -help-all (neither lists a clipboard option)"
   - "maestro --version (2.14.0) and a two-step setClipboard, pasteText flow run against the API 34 image"
   - https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md (the demo mode protocol; the allow setting, the broadcast action, and the command table)
   - https://developer.android.com/studio/debug/dev-options (System UI demo mode; the adb demo mode commands are verified only on Nexus and Pixel devices)
+  - https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android11-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java (upgradeTuner posts clearAllFromUser with a 5000 ms delay; it writes null to the demo allow setting and broadcasts the demo exit command)
+  - https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android14-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java (the same delayed clearAllFromUser; it calls requestFinishDemoMode and requestSetDemoModeAllowed(false))
+  - https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java (as on the Android 14 branch)
   - https://developer.android.com/studio/run/emulator-console (geo fix argument order; the fix is supplied to apps through their location listeners)
   - https://developer.android.com/develop/sensors-and-location/location/permissions (an app receives location only with ACCESS_COARSE_LOCATION or ACCESS_FINE_LOCATION)
   - https://developer.android.com/develop/ui/views/theming/darktheme (dark theme from Android 10, API level 29; DayNight themes)
@@ -57,16 +61,63 @@ The protocol (the setting, the broadcast action, and the full command table) is 
 SystemUI `demo_mode.md` in the sources. `hhmm` is four digits; `fully true` marks the
 network as fully connected, and without it API 34 and 36 drew a `!` badge on the wifi icon.
 
-- **Prerequisite.** `sysui_demo_allowed` must be `1`. Before it is set it reads `0` on the
-  API 34 and 36 images and `null` on API 30, and a broadcast sent then changes nothing.
+- **Prerequisite.** `sysui_demo_allowed` must read `1` when the broadcasts are sent. Until
+  it is set it reads `null` (API 30, and API 34 and 36 at the moment a first boot
+  completes) or `0` (API 34 and 36 after that), and a broadcast sent then changes nothing.
+  Read it back with `$ADB shell settings get global sysui_demo_allowed` before the
+  screenshots, because a first boot resets it (the first Limit). Written 45 seconds or
+  more after boot, it stayed and it survived `$ADB reboot`.
 - **Recognize it.** Take a screenshot (`$ADB exec-out screencap -p > shot.png`) and read
-  its top strip: the clock shows `9:41`, the battery is full with no charging bolt, and
-  the notification icons are gone. `am broadcast` prints `Broadcast completed: result=0`
-  whether or not the bar changed, so it is not a signal. On API 34 and 36,
+  its top strip: the clock shows the `hhmm` that was sent (`9:41` here), the battery is
+  full with no charging bolt, and the notification icons are gone. That is what all three
+  drew when the block was sent 45 seconds or more after `sys.boot_completed` read `1`, on
+  a boot after the AVD's first. The first four Limits are the cases where the strip showed
+  something else: three on the first boot of a new AVD, none of which recurred after one
+  `$ADB reboot`, and one that is not tied to the first boot. `am broadcast` prints
+  `Broadcast completed: result=0` whether or not the bar changed, so it is not a signal.
+  On API 34 and 36,
   `$ADB shell dumpsys activity service com.android.systemui | grep -E "isInDemoMode|isDemoModeAllowed"`
-  prints both flags; the API 30 dump has no such lines, so the screenshot is the only
-  check there.
+  prints both flags, each `true` once the block is in. They report the mode, not the
+  drawing: both read `true` under a clipped bar. The API 30 dump has no such lines, so
+  the screenshot is the only check there.
 - **Limits.**
+  - **The first boot of a new AVD resets the setting.** Written in the first seconds
+    after `sys.boot_completed` first read `1`, it was back to `null` (API 30) or `0`
+    (API 34 and 36) when read again later, on 13 of 14 new AVDs; on the nine where it was
+    read every two seconds, it read `1` at two seconds and was reset at four. A block sent
+    once in those seconds was replaced by the system clock within 23 seconds, or never
+    drew the clock (6 of 6), and on API 34 sending it again changed nothing
+    while the setting read `0`. The SystemUI tuner service source in the sources has such
+    a reset: when the stored tuner version is not the current one, `upgradeTuner`
+    schedules `clearAllFromUser` five seconds later, and that clears the setting and
+    exits demo mode. Written 45 seconds or more after boot, the setting stayed (14 of
+    14), and a second boot did not reset it (9 of 9). When it does not read `1`: write it
+    again, `demo exit`, and send the block again.
+  - **API 36 can draw the bar clipped on a first boot.** On 5 of 8 new API 36 AVDs
+    (`pixel_6`) the status bar window was 63 px tall, not 128 px, for as long as the first
+    boot was watched (one to three minutes), with and without demo mode. Only the top edge
+    of the clock and icons is in the screenshot, so the strip cannot be read.
+    `$ADB shell dumpsys window | grep -m1 -o 'type=statusBars frame=[^ ]*'` prints
+    `type=statusBars frame=[0,0][1080,63]` when it is clipped and `[0,0][1080,128]` when
+    it is not. `$ADB reboot` cleared it on the 2 AVDs rebooted while clipped, and all 8
+    printed 128 on their second boot. `$ADB shell wm density 400` then
+    `$ADB shell wm density reset` cleared it with no reboot on the 3 clipped AVDs where
+    it was tried; the bar then drew three mobile icons and no wifi icon (5 of 5), so
+    follow that with `demo exit` and the block. API 34 also printed 63 as a first boot
+    completed (4 of 4 read then) and 128 within 40 seconds (7 of 7). The API 30 dump has
+    no such line.
+  - **API 30 can draw the demo clock hours off on a first boot.** On 2 of 9 new API 30
+    AVDs, `hhmm 0941` drew `3:41` and `hhmm 1200` drew `6:00`, while the system clock,
+    seen after `demo exit`, was right. The device zone was America/Chicago (UTC-6), so
+    the error equals the UTC offset; the cause was not established. After `$ADB reboot`
+    both AVDs drew `9:41`. Only the screenshot shows it.
+  - **The first seconds of a later boot, and stray icons.** On a second boot, one API 34
+    block sent three seconds after `sys.boot_completed` read `1` was drawn and then
+    replaced by the system bar within ten seconds (1 of 4 blocks sent that early). API 34
+    and 36 sometimes drew two wifi icons, once from a block sent 45 seconds into a second
+    boot. Twice, a block sent again without `demo exit`, after the system bar had replaced
+    the first one, drew no mobile icon. `demo exit` followed by the whole block drew the
+    strip as sent in each of the four cases where that was tried.
   - It changes what the bar draws and nothing else: `$ADB shell date` and
     `$ADB shell dumpsys battery` still report the real time and level.
   - The icons vary by release. With the block above, API 30 and 34 drew `LTE`; API 36
