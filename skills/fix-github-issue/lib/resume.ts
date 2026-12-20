@@ -101,8 +101,9 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
       if (removeLane(ctx, Number(issue), dir, 'abandoned scratch worktree')) repaired++;
     } else {
       // Committed work is kept or pushed first; reconcile is a clean-up, not a place work is lost.
+      // The primary alone: this pass judges each sibling it takes for the issue's by its own rules.
       ctx.log(`reconcile: retiring the abandoned worktree for #${issue}`);
-      repaired += retireLane(ctx, Number(issue), (m) => ctx.log(`reconcile: ${m}`));
+      repaired += retireLane(ctx, Number(issue), (m) => ctx.log(`reconcile: ${m}`), false);
     }
   }
 

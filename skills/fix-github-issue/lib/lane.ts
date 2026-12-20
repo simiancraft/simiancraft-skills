@@ -391,9 +391,13 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
 
 /** How many lanes this call removed: the issue's primary lane and its scratch siblings. */
 export function removeWorktree(ctx: Context, issue: number): number {
+  return (removePrimaryLane(ctx, issue) ? 1 : 0) + removeStrayWorktrees(ctx, issue);
+}
+
+/** Removes the issue's primary lane alone, by the rule every removal uses (`removeLane`); whether it went. */
+export function removePrimaryLane(ctx: Context, issue: number): boolean {
   const dir = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
-  const removed = existsSync(dir) && removeLane(ctx, issue, dir) ? 1 : 0;
-  return removed + removeStrayWorktrees(ctx, issue);
+  return existsSync(dir) && removeLane(ctx, issue, dir);
 }
 
 /**

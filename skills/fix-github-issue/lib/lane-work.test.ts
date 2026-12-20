@@ -378,6 +378,23 @@ describe('reconcile at a loop start', () => {
       Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
     }
   });
+
+  it("retires an issue's primary lane without sweeping a lane reconcile does not take for the issue's", () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(123)]);
+    const primary = lane(123, false);
+    const odd = join(repo, 'wt', 'old-issue-123');
+    git(repo, 'worktree', 'add', '-q', '--detach', odd, 'origin/main');
+    writeFileSync(join(odd, 'notes.txt'), 'uncommitted, and only here\n');
+    try {
+      reconcile(ctxWith(io, `${hostname()}-${process.pid}-13`), new Set());
+      expect(existsSync(primary)).toBe(false);
+      expect(existsSync(join(odd, 'notes.txt'))).toBe(true);
+    } finally {
+      for (const dir of [primary, odd]) Bun.spawnSync(['git', 'worktree', 'remove', '--force', dir], { cwd: repo });
+      rmSync(odd, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
 });
 
 describe('resuming a pull request in its lane', () => {

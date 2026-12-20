@@ -23,7 +23,7 @@ import { assertDistinctMakers, type Seat, seatLabel, seatMaker } from './engines
 import { followBase } from './follow-base.ts';
 import { attemptCount, ceilingFor, closeIssue, type DlqPhase, ensureLabel, parkIssue, recordAttempt, recordCodedBy, recordReview, reviewCount, sendToDlq } from './labels.ts';
 import { clearSizeLabels, weighHold } from './panel.ts';
-import { dirtyPaths, inFlight, keepsOut, keepUnfetchedTip, releaseBranch, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeFor } from './lane.ts';
+import { dirtyPaths, inFlight, keepsOut, keepUnfetchedTip, releaseBranch, removePrimaryLane, removeWorktree, resetLane, updateFromBase, worktreeAtPullRequest, worktreeFor } from './lane.ts';
 import { finishDespiteStop, isFinishing, isStopping, mutate, RunStopping, sh, stoppableSleep, yieldToStop } from './shell.ts';
 import { boundaryWaived } from './land.ts';
 import { behindBase, behindBeyondNoise, fetchBase, MAX_BASE_REFRESHES, matchesPath, staleAgainstBase } from './staleness.ts';
@@ -1793,9 +1793,16 @@ function openPullFor(ctx: Context, issue: number): number | undefined {
  * and for a person to look at. A lane that cannot be pushed is kept instead, since removing it
  * would be the only irreversible act here.
  */
-/** How many lanes were removed, the primary and its scratch siblings; none when the lane is kept. */
-export function retireLane(ctx: Context, issue: number, say: (message: string) => void): number {
-  return preserveLaneWork(ctx, issue, say) ? removeWorktree(ctx, issue) : 0;
+/**
+ * How many lanes were removed, the primary and its scratch siblings; none when the lane is kept.
+ * Without siblings only the primary goes: reconcile takes as an issue's sibling only a lane named
+ * `issue-<n>-...`, and judges each of those itself, so the wider rule cleanup uses (`laneOwner`, under
+ * which `old-issue-<n>` is #n's) must not sweep the rest along with a retired primary.
+ */
+export function retireLane(ctx: Context, issue: number, say: (message: string) => void, siblings = true): number {
+  if (!preserveLaneWork(ctx, issue, say)) return 0;
+  if (siblings) return removeWorktree(ctx, issue);
+  return removePrimaryLane(ctx, issue) ? 1 : 0;
 }
 
 export function preserveLaneWork(ctx: Context, issue: number, say: (message: string) => void): boolean {
