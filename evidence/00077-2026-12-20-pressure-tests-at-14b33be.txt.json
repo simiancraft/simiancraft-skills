@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test", "regression"],
+  "covered_paths": ["skills/prove-github-issue/lib/prove.ts", "skills/fix-github-issue/lib/resume.ts", "skills/fix-github-issue/lib/pipeline.ts", "skills/burn-down-github-issues/lib/pressure.test.ts"],
+  "capture_commit": "14b33befe5f246eb697976c7916e97947eafafc6",
+  "capture_method": "bun test skills/burn-down-github-issues/lib/pressure.test.ts",
+  "content_hash": "sha256:4be529abeef2e846d007c223ed3bd2a055f95f7d73787b4e601e7c8fddd567b7"
+}

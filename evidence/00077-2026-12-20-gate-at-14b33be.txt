@@ -1,0 +1,26 @@
+# the deciding command, run in a checkout of the head after bun install --frozen-lockfile
+# commit: 14b33befe5f246eb697976c7916e97947eafafc6
+# colour codes stripped; checkout path redacted to <checkout>
+# Biome counts 275 files here and 274 in CI: this checkout held one untracked JSON file that is not part of the tree
+$ biome ci --error-on-warnings . && tsc --noEmit -p . && bun test
+Checked 275 files in 53ms. No fixes applied.
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/world-sweep.test.ts:
+world sweep: 43405 cases, 255 disabled events, stale Merging entries: 
+reconcile: 1117 world pairs
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+late CI: result=nothing names the checks this landing must pass: the config lists no requiredChecks and main requires no status checks (a repository that runs no checks says so with checks: 'none'), elapsed=0
+
+skills/fix-github-issue/lib/pool.test.ts:
+
+refill threw: tracker unreachable
+
+refill threw: tracker unreachable
+
+ 972 pass
+ 0 fail
+ 49153 expect() calls
+Ran 972 tests across 51 files. [38.58s]
+exit code: 0
