@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "logic",
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "7b6e735c6d41f9637acc0bbb81503ae78061f013",
+  "capture_method": "written by hand; a diff against skills/fix-github-issue/lib/work-lanes.test.ts at the capture commit that adds tests only; the source of the probe whose output is 00077-2026-12-20-probe-refused-proof-and-resume-at-7b6e735.txt",
+  "content_hash": "sha256:0174c301ac2b2d06e468ef8892dc655b64f4c9630315d80967cb864ce04de4b4"
+}

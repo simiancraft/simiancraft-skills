@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "7b6e735c6d41f9637acc0bbb81503ae78061f013",
+  "capture_method": "apply the one-line diff printed at the top of the transcript, then: bun test skills/fix-github-issue/lib/work-lanes.test.ts -t \"prover's answer is believed\"; bun test skills/fix-github-issue/lib/resume.test.ts -t \"dead lane\"",
+  "content_hash": "sha256:366493c8c1e143e32f13128cae4b61d62f3d4973e166ca8cf21c2f00558f09f3"
+}

@@ -1,0 +1,98 @@
+# probe of gateRunFault and strandedVerdict on inputs the repository's tests do not spell out
+# commit: 7b6e735c6d41f9637acc0bbb81503ae78061f013; the probe's source is 00077-2026-12-20-probe-77.ts, stored earlier and unchanged
+# checkout path redacted to <checkout>
+$ bun probe-77.ts
+== gateRunFault: which command is owed ==
+ok     ciCommand set, head is the gated commit, no record
+         expected fault; got fault
+         proved without a passing record of the deciding command `bun run ci` at aaaaaaaaaaaa: gateRun is absent
+ok     ciCommand unset, head is the gated commit, no record
+         expected null; got null
+ok     ciCommand unset, head is the gated commit, a failing record
+         expected null; got null
+ok     ciCommand unset, head moved, no record
+         expected fault; got fault
+         proved without a passing record of the deciding command `bun run check` at aaaaaaaaaaaa: gateRun is absent
+ok     ciCommand unset, gated unknown, no record
+         expected fault; got fault
+         proved without a passing record of the deciding command `bun run check` at aaaaaaaaaaaa: gateRun is absent
+ok     ciCommand set, a passing record of checkCommand
+         expected fault; got fault
+         proved without a passing record of the deciding command `bun run ci` at aaaaaaaaaaaa: gateRun is {"command":"bun run check","sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","exitCode":0}
+ok     ciCommand unset, head moved, a passing record of checkCommand
+         expected null; got null
+
+== gateRunFault: what counts as a passing record (ciCommand set, command owed is `bun run ci`) ==
+ok     the matching record
+         expected null; got null
+ok     the matching record with an extra field
+         expected null; got null
+ok     absent
+         expected fault; got fault
+         proved without a passing record of the deciding command `bun run ci` at aaaaaaaaaaaa: gateRun is absent
+ok     null
+         expected fault; got fault
+         proved without a passing record of the deciding command `bun run ci` at aaaaaaaaaaaa: gateRun is null
+ok     a string
+         expected fault; got fault
+         proved without a passing record of the deciding command `bun run ci` at aaaaaaaaaaaa: gateRun is "passed"
+ok     an array
+         expected fault; got fault
+         proved without a passing record of the deciding command `bun run ci` at aaaaaaaaaaaa: gateRun is ["bun run ci","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",0]
+ok     an empty object
+         expected fault; got fault
+         proved without a passing record of the deciding command `bun run ci` at aaaaaaaaaaaa: gateRun is {}
+ok     the command with a trailing space
+         expected fault; got fault
+         proved without a passing record of the deciding command `bun run ci` at aaaaaaaaaaaa: gateRun is {"command":"bun run ci ","sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","exitCode":0}
+ok     the command inside a longer one
+         expected fault; got fault
+         proved without a passing record of the deciding command `bun run ci` at aaaaaaaaaaaa: gateRun is {"command":"bun run ci || true","sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","exitCode":0}
+ok     the 12-character SHA
+         expected fault; got fault
+         proved without a passing record of the deciding command `bun run ci` at aaaaaaaaaaaa: gateRun is {"command":"bun run ci","sha":"aaaaaaaaaaaa","exitCode":0}
+ok     the SHA in upper case
+         expected fault; got fault
+         proved without a passing record of the deciding command `bun run ci` at aaaaaaaaaaaa: gateRun is {"command":"bun run ci","sha":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","exitCode":0}
+ok     exit code 1
+         expected fault; got fault
+         proved without a passing record of the deciding command `bun run ci` at aaaaaaaaaaaa: gateRun is {"command":"bun run ci","sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","exitCode":1}
+ok     exit code "0"
+         expected fault; got fault
+         proved without a passing record of the deciding command `bun run ci` at aaaaaaaaaaaa: gateRun is {"command":"bun run ci","sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","exitCode":"0"}
+ok     exit code null
+         expected fault; got fault
+         proved without a passing record of the deciding command `bun run ci` at aaaaaaaaaaaa: gateRun is {"command":"bun run ci","sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","exitCode":null}
+ok     exit code false
+         expected fault; got fault
+         proved without a passing record of the deciding command `bun run ci` at aaaaaaaaaaaa: gateRun is {"command":"bun run ci","sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","exitCode":false}
+ok     no exit code
+         expected fault; got fault
+         proved without a passing record of the deciding command `bun run ci` at aaaaaaaaaaaa: gateRun is {"command":"bun run ci","sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+
+== gateRunFault: the message ==
+ok     a long record is cut at 300 characters
+         expected 300; got 300
+ok     names the command and the 12-character head
+         expected true; got true
+
+== strandedVerdict: a real temporary repository and a fake tracker ==
+ok     newest marker is unproved, no record: a record is owed
+         expected null; got null
+         #50  stranded proof is not believed: proved without a passing record of the deciding command `bun run check` at 7d61a586dffe: gateRun is absent
+ok     newest marker is unproved, a passing record of checkCommand
+         expected fixed; got fixed
+ok     newest marker is coded at the gated head, no record: none is owed
+         expected fixed; got fixed
+ok     a coded marker from another author, no record: a record is owed
+         expected null; got null
+         #52  stranded proof is not believed: proved without a passing record of the deciding command `bun run check` at 7d61a586dffe: gateRun is absent
+ok     lane HEAD unreadable, a record that would match: not believed, no throw
+         expected null; got null
+         #53  stranded proof is not believed: the lane's head could not be read (git rev-parse HEAD)
+ok     ciCommand set, a passing record of checkCommand only
+         expected null; got null
+         #54  stranded proof is not believed: proved without a passing record of the deciding command `bun run ci` at 7d61a586dffe: gateRun is {"command":"bun run check","sha":"7d61a586dffe6fabaec321c0b72a0dcfebf77773","exitCode":0}
+
+every answer is the expected one
+exit code: 0

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "test",
+    "logic"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "7b6e735c6d41f9637acc0bbb81503ae78061f013",
+  "capture_method": "bun test skills/fix-github-issue/lib/work-lanes.test.ts -t \"prover's answer is believed\"",
+  "content_hash": "sha256:0c91b66b28f387e3526ff446f3cb74255d955ac64b3e1d946c3a39d2a7bdd5a9"
+}

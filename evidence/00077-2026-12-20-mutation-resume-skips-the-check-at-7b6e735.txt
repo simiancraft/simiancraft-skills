@@ -1,0 +1,127 @@
+# mutation at 7b6e735c6d41f9637acc0bbb81503ae78061f013: strandedVerdict no longer applies the check (runProve's own check and its removal are untouched)
+# checkout path redacted to <checkout>
+$ git diff
+diff --git a/skills/fix-github-issue/lib/resume.ts b/skills/fix-github-issue/lib/resume.ts
+index 4d1b039..89fe461 100644
+--- a/skills/fix-github-issue/lib/resume.ts
++++ b/skills/fix-github-issue/lib/resume.ts
+@@ -313,7 +313,7 @@ export function strandedVerdict(ctx: Context, issue: number, dir: string): Worke
+     } catch (error) {
+       if (error instanceof RunStopping || isStopping()) throw error;
+     }
+-    const fault = gateRunFault(ctx.project, head, gated, proof.gateRun);
++    const fault: string | null = null; void gateRunFault; void gated;
+     if (fault) {
+       ctx.log(`#${issue}  stranded proof is not believed: ${fault}`);
+       return null;
+$ bun test skills/fix-github-issue/lib/resume.test.ts -t "dead lane"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/resume.test.ts:
+212 |     const fixed = { issue: 40, verdict: 'fixed', reason: 'proved', pr: 9, branch: 'fix/resume-40' };
+213 | 
+214 |     // A record owed and absent.
+215 |     leave(dir, 40);
+216 |     const logs: string[] = [];
+217 |     expect(strandedVerdict(laneContext(tracker(40, head), CI, logs), 40, dir)).toBeNull();
+                                                                                     ^
+error: expect(received).toBeNull()
+
+Received: {
+  issue: 40,
+  verdict: "fixed",
+  reason: "proved",
+  pr: 9,
+  branch: "fix/resume-40",
+  touches: undefined,
+}
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:217:80)
+(fail) a dead lane's proved answer is believed on the terms runProve believes one > refuses one with no passing record of the command it owes, and resumes one that has it or owes none [6.75ms]
+238 |     const spy = spyOn(io, 'view').mockImplementation(() => {
+239 |       throw new Error('offline');
+240 |     });
+241 |     try {
+242 |       leave(dir, 41);
+243 |       expect(strandedVerdict(laneContext(io), 41, dir)).toBeNull();
+                                                              ^
+error: expect(received).toBeNull()
+
+Received: {
+  issue: 41,
+  verdict: "fixed",
+  reason: "proved",
+  pr: 9,
+  branch: "fix/resume-41",
+  touches: undefined,
+}
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:243:57)
+(fail) a dead lane's proved answer is believed on the terms runProve believes one > fails closed when the announcement cannot be read, without throwing out of the walk, and still hears a stop [6.12ms]
+(pass) a dead lane's proved answer is believed on the terms runProve believes one > keeps the route of an answer that is not proved, and of an older lane's single-worker verdict [4.33ms]
+291 |         spy.mockRestore();
+292 |       }
+293 |     };
+294 | 
+295 |     const refused = walk(43);
+296 |     expect(refused.found).toEqual([]);
+                                ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   {
++     "cwd": "<checkout>/.resume-test-XV6f1T/repo/wt/issue-43",
++     "issue": {
++       "createdAt": "",
++       "labels": [],
++       "number": 43,
++       "title": "t",
++     },
++     "result": {
++       "branch": "fix/resume-43",
++       "issue": 43,
++       "pr": 9,
++       "reason": "proved",
++       "touches": undefined,
++       "verdict": "fixed",
++     },
++   },
++ ]
+
+- Expected  - 1
++ Received  + 19
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:296:27)
+(fail) a dead lane's proved answer is believed on the terms runProve believes one > parks the refused one as a lane with no usable verdict, and hands the believed one to the resume [42.35ms]
+
+ 1 pass
+ 14 filtered out
+ 3 fail
+ 5 expect() calls
+Ran 4 tests across 1 file. [95.00ms]
+exit code: 1
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "prover's answer is believed"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) the prover's answer is believed only on the head it was given > believes a proof pinned to the lane head, naming its pull request [40.31ms]
+(pass) the prover's answer is believed only on the head it was given > passes gateRun through and renders the command coverage for ci=undefined [36.45ms]
+(pass) the prover's answer is believed only on the head it was given > passes gateRun through and renders the command coverage for ci=bun run ci [36.27ms]
+(pass) the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand set at the head the coder gated [160.04ms]
+(pass) the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand unset and the head moved [155.69ms]
+(pass) the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand unset and the gated commit unknown [153.05ms]
+(pass) the prover's answer is believed only on the head it was given > does not leave a proof it refused for its record where the resume of a dead lane would believe it [68.62ms]
+(pass) the prover's answer is believed only on the head it was given > asks no record of an answer that is not proved [65.07ms]
+(pass) the prover's answer is believed only on the head it was given > hands the prover an empty staging directory outside the lane, and removes it with the turn [37.79ms]
+(pass) the prover's answer is believed only on the head it was given > removes the staging directory when the prover crashes, and on a proof-only turn [52.11ms]
+(pass) the prover's answer is believed only on the head it was given > refuses a proof pinned to any other head: it describes a tree nobody will review [30.12ms]
+(pass) the prover's answer is believed only on the head it was given > refuses a proof of a head the remote does not hold [25.52ms]
+(pass) the prover's answer is believed only on the head it was given > refuses an unprovable that tells the coder nothing to fix [31.71ms]
+
+ 13 pass
+ 138 filtered out
+ 0 fail
+ 115 expect() calls
+Ran 13 tests across 1 file. [928.00ms]
+exit code: 0

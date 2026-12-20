@@ -1,0 +1,159 @@
+diff --git a/skills/fix-github-issue/lib/work-lanes.test.ts b/skills/fix-github-issue/lib/work-lanes.test.ts
+index 9ea7abc..1182db0 100644
+--- a/skills/fix-github-issue/lib/work-lanes.test.ts
++++ b/skills/fix-github-issue/lib/work-lanes.test.ts
+@@ -2773,6 +2773,154 @@ describe("the prover's answer is believed only on the head it was given", () =>
+     expect(gated.stranded).toMatchObject(fixed);
+   });
+ 
++  // Probe for issue 77, not part of the repository: what a refused `proved` leaves in the lane, and
++  // what the resume of that lane then answers, on briefs and refusals the committed tests do not
++  // spell out. Every row prints what it saw.
++  describe('probe 77: a refused proof and the resume of its lane', () => {
++    const setup = (n: number) => {
++      const dir = lane(n);
++      const branch = `fix/probe-${n}`;
++      const sha = code(dir, branch);
++      // The announcement says the coder gated this head.
++      const io = new FakeTracker(BOT, [fakeIssue(n)]);
++      io.comment(
++        n,
++        BOT,
++        codedComment('run-1', { branch, sha, gated: sha, touches: ['code'] }, 'the hand-off'),
++      );
++      const turn = async (
++        label: string,
++        answer: object,
++        gated: string,
++        brief: ProveBrief,
++        project: ProjectConfig = PROJECT,
++      ) => {
++        const body = { issue: n, verdict: 'proved', reason: 'proved', pr: n, sha, ...answer };
++        const ctx = context(io, answerFile(`probe-${n}`, body), project);
++        const result = await runProve(ctx, issue(n), dir, { branch, gated }, brief);
++        const onDisk = existsSync(join(dir, 'loop-proof.json'));
++        // The driver's refusal of a `proved`, with the temporary repository's commit ids named.
++        const refusal =
++          body.verdict === 'proved' && result.verdict === 'failed'
++            ? ` (${result.reason
++                .split('; log ends')[0]
++                .replaceAll(sha, '<head>')
++                .replaceAll(sha.slice(0, 12), '<head, 12 characters>')
++                .replaceAll(base, '<base>')
++                .replaceAll(base.slice(0, 12), '<base, 12 characters>')})`
++            : '';
++        const stranded = strandedVerdict(ctx, n, dir);
++        console.log(
++          `${label}\n    runProve: ${result.verdict}${refusal}\n    loop-proof.json in the lane: ${onDisk ? 'present' : 'absent'}\n    strandedVerdict: ${stranded === null ? 'null' : `${stranded.verdict}, pr ${stranded.pr}`}`,
++        );
++        return { result, onDisk, stranded };
++      };
++      return { sha, turn };
++    };
++    const reproof: ProveBrief = { kind: 'reproof', text: 're' };
++    const more: ProveBrief = { kind: 'more-evidence', text: 'more' };
++    const handoff: ProveBrief = { kind: 'handoff', text: 'h' };
++
++    it('a reproof turn: refused for its record, the file is gone and the resume answers null', async () => {
++      const { sha, turn } = setup(7741);
++      const refused = await turn(
++        'reproof, gated unknown, ciCommand unset, no record',
++        {},
++        '',
++        reproof,
++      );
++      expect(refused.result.verdict).toBe('failed');
++      expect(refused.result.reason).toContain('gateRun is absent');
++      expect(refused.onDisk).toBe(false);
++      expect(refused.stranded).toBeNull();
++      const believed = await turn(
++        'reproof, gated unknown, ciCommand unset, the matching record',
++        { gateRun: { command: PROJECT.checkCommand, sha, exitCode: 0 } },
++        '',
++        reproof,
++      );
++      expect(believed.result.verdict).toBe('proved');
++      expect(believed.onDisk).toBe(true);
++      expect(believed.stranded).toMatchObject({ verdict: 'fixed', pr: 7741 });
++    });
++
++    it('a more-evidence turn: every kind of bad record is removed, not only an absent one', async () => {
++      const { sha, turn } = setup(7742);
++      const passing = { command: PROJECT.checkCommand, sha, exitCode: 0 };
++      for (const [label, gateRun] of [
++        ['exit code 1', { ...passing, exitCode: 1 }],
++        ['another command', { ...passing, command: 'bun test' }],
++        ['another SHA', { ...passing, sha: base }],
++        ['exit code "0"', { ...passing, exitCode: '0' }],
++      ] as const) {
++        const refused = await turn(
++          `more-evidence, gated unknown, ciCommand unset, record with ${label}`,
++          { gateRun },
++          '',
++          more,
++        );
++        expect(refused.result.verdict).toBe('failed');
++        expect(refused.onDisk).toBe(false);
++        expect(refused.stranded).toBeNull();
++      }
++    });
++
++    it('a hand-off with ciCommand set: refused for its record, the file is gone', async () => {
++      const { sha, turn } = setup(7743);
++      const project = { ...PROJECT, ciCommand: 'bun run ci' };
++      const refused = await turn(
++        'hand-off gated at the head, ciCommand set, no record',
++        {},
++        sha,
++        handoff,
++        project,
++      );
++      expect(refused.result.verdict).toBe('failed');
++      expect(refused.onDisk).toBe(false);
++      expect(refused.stranded).toBeNull();
++    });
++
++    it('answers that are not proved are left where the prover wrote them', async () => {
++      const { turn } = setup(7744);
++      for (const verdict of ['unprovable', 'needs-decision', 'needs-human', 'failed']) {
++        const left = await turn(
++          `more-evidence, gated unknown, verdict ${verdict}`,
++          { verdict, brief: 'what the coder must fix' },
++          '',
++          more,
++        );
++        expect(left.result.verdict).toBe(verdict as typeof left.result.verdict);
++        expect(left.onDisk).toBe(true);
++        expect(left.stranded).toBeNull();
++      }
++    });
++
++    it('limits outside this change: a proved refused for another reason stays in the lane', async () => {
++      const { sha, turn } = setup(7745);
++      const pinned = await turn(
++        'hand-off gated at the head, ciCommand unset, proof pinned to another SHA',
++        { sha: base },
++        sha,
++        handoff,
++      );
++      expect(pinned.result.verdict).toBe('failed');
++      expect(pinned.result.reason).toContain('pushes nothing');
++      expect(pinned.onDisk).toBe(true);
++      expect(pinned.stranded).toMatchObject({ verdict: 'fixed', pr: 7745 });
++      const unnamed = await turn(
++        'hand-off gated at the head, ciCommand unset, no pull request named',
++        { pr: undefined },
++        sha,
++        handoff,
++      );
++      expect(unnamed.result.verdict).toBe('failed');
++      expect(unnamed.result.reason).toContain('without naming the pull request');
++      expect(unnamed.onDisk).toBe(true);
++      expect(unnamed.stranded).toMatchObject({ verdict: 'fixed' });
++      expect(unnamed.stranded?.pr).toBeUndefined();
++    });
++  });
++
+   it('asks no record of an answer that is not proved', async () => {
+     const dir = lane(773);
+     const branch = 'fix/owed-773';

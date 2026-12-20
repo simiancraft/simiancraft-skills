@@ -1,0 +1,18 @@
+# a dead lane's proved answer is believed on the terms runProve believes one
+# commit: 7b6e735c6d41f9637acc0bbb81503ae78061f013
+# checkout path redacted to <checkout>
+$ bun test skills/fix-github-issue/lib/resume.test.ts -t "dead lane"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/resume.test.ts:
+(pass) a dead lane's proved answer is believed on the terms runProve believes one > refuses one with no passing record of the command it owes, and resumes one that has it or owes none [13.43ms]
+(pass) a dead lane's proved answer is believed on the terms runProve believes one > fails closed when the announcement cannot be read, without throwing out of the walk, and still hears a stop [7.56ms]
+(pass) a dead lane's proved answer is believed on the terms runProve believes one > keeps the route of an answer that is not proved, and of an older lane's single-worker verdict [3.90ms]
+(pass) a dead lane's proved answer is believed on the terms runProve believes one > parks the refused one as a lane with no usable verdict, and hands the believed one to the resume [88.91ms]
+
+ 4 pass
+ 14 filtered out
+ 0 fail
+ 20 expect() calls
+Ran 4 tests across 1 file. [150.00ms]
+exit code: 0

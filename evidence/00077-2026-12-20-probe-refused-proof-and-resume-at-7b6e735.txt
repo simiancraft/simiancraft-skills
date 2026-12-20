@@ -1,0 +1,74 @@
+# probe: what a refused proved leaves in the lane, and what the resume of that lane answers
+# commit: 7b6e735c6d41f9637acc0bbb81503ae78061f013, with 00077-2026-12-20-probe-refused-proof-and-resume.patch applied (it adds tests only)
+# checkout path redacted to <checkout>; the temporary repository's commit ids are printed as <head> and <base>
+$ git apply 00077-2026-12-20-probe-refused-proof-and-resume.patch && git diff --stat
+ skills/fix-github-issue/lib/work-lanes.test.ts | 148 +++++++++++++++++++++++++
+ 1 file changed, 148 insertions(+)
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "probe 77"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+reproof, gated unknown, ciCommand unset, no record
+    runProve: failed (proved without a passing record of the deciding command `true` at <head, 12 characters>: gateRun is absent)
+    loop-proof.json in the lane: absent
+    strandedVerdict: null
+reproof, gated unknown, ciCommand unset, the matching record
+    runProve: proved
+    loop-proof.json in the lane: present
+    strandedVerdict: fixed, pr 7741
+(pass) the prover's answer is believed only on the head it was given > probe 77: a refused proof and the resume of its lane > a reproof turn: refused for its record, the file is gone and the resume answers null [62.34ms]
+more-evidence, gated unknown, ciCommand unset, record with exit code 1
+    runProve: failed (proved without a passing record of the deciding command `true` at <head, 12 characters>: gateRun is {"command":"true","sha":"<head>","exitCode":1})
+    loop-proof.json in the lane: absent
+    strandedVerdict: null
+more-evidence, gated unknown, ciCommand unset, record with another command
+    runProve: failed (proved without a passing record of the deciding command `true` at <head, 12 characters>: gateRun is {"command":"bun test","sha":"<head>","exitCode":0})
+    loop-proof.json in the lane: absent
+    strandedVerdict: null
+more-evidence, gated unknown, ciCommand unset, record with another SHA
+    runProve: failed (proved without a passing record of the deciding command `true` at <head, 12 characters>: gateRun is {"command":"true","sha":"<base>","exitCode":0})
+    loop-proof.json in the lane: absent
+    strandedVerdict: null
+more-evidence, gated unknown, ciCommand unset, record with exit code "0"
+    runProve: failed (proved without a passing record of the deciding command `true` at <head, 12 characters>: gateRun is {"command":"true","sha":"<head>","exitCode":"0"})
+    loop-proof.json in the lane: absent
+    strandedVerdict: null
+(pass) the prover's answer is believed only on the head it was given > probe 77: a refused proof and the resume of its lane > a more-evidence turn: every kind of bad record is removed, not only an absent one [85.95ms]
+hand-off gated at the head, ciCommand set, no record
+    runProve: failed (proved without a passing record of the deciding command `bun run ci` at <head, 12 characters>: gateRun is absent)
+    loop-proof.json in the lane: absent
+    strandedVerdict: null
+(pass) the prover's answer is believed only on the head it was given > probe 77: a refused proof and the resume of its lane > a hand-off with ciCommand set: refused for its record, the file is gone [38.22ms]
+more-evidence, gated unknown, verdict unprovable
+    runProve: unprovable
+    loop-proof.json in the lane: present
+    strandedVerdict: null
+more-evidence, gated unknown, verdict needs-decision
+    runProve: needs-decision
+    loop-proof.json in the lane: present
+    strandedVerdict: null
+more-evidence, gated unknown, verdict needs-human
+    runProve: needs-human
+    loop-proof.json in the lane: present
+    strandedVerdict: null
+more-evidence, gated unknown, verdict failed
+    runProve: failed
+    loop-proof.json in the lane: present
+    strandedVerdict: null
+(pass) the prover's answer is believed only on the head it was given > probe 77: a refused proof and the resume of its lane > answers that are not proved are left where the prover wrote them [70.32ms]
+hand-off gated at the head, ciCommand unset, proof pinned to another SHA
+    runProve: failed (proved <base, 12 characters> on a lane now at <head, 12 characters>, but it was given <head, 12 characters>, and pushes nothing)
+    loop-proof.json in the lane: present
+    strandedVerdict: fixed, pr 7745
+hand-off gated at the head, ciCommand unset, no pull request named
+    runProve: failed (proved without naming the pull request)
+    loop-proof.json in the lane: present
+    strandedVerdict: fixed, pr undefined
+(pass) the prover's answer is believed only on the head it was given > probe 77: a refused proof and the resume of its lane > limits outside this change: a proved refused for another reason stays in the lane [45.16ms]
+
+ 5 pass
+ 151 filtered out
+ 0 fail
+ 43 expect() calls
+Ran 5 tests across 1 file. [343.00ms]
+exit code: 0

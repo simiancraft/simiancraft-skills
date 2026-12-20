@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "logic",
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/work-markers.ts"
+  ],
+  "capture_commit": "7b6e735c6d41f9637acc0bbb81503ae78061f013",
+  "capture_method": "save 00077-2026-12-20-probe-77.ts as probe-77.ts at the root of a checkout, then: bun probe-77.ts",
+  "content_hash": "sha256:5b9e426d5d093bbdd675fc8a3b5bcc8a66860743cd8e30780dc168a4e1eb2b30"
+}

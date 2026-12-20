@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "logic",
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "7b6e735c6d41f9637acc0bbb81503ae78061f013",
+  "capture_method": "git apply 00077-2026-12-20-probe-refused-proof-and-resume.patch, then: bun test skills/fix-github-issue/lib/work-lanes.test.ts -t \"probe 77\"",
+  "content_hash": "sha256:60cefa667076176b1fcff86d017d418f3bea004fbae7a0056a24b83de2537ccf"
+}
