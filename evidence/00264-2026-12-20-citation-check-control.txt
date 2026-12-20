@@ -1,0 +1,54 @@
+Control for the citation check: one true quote, the same quote with a number changed, and the true quote under the wrong pull request.
+Command, from a checkout of simiancraft/simiancraft-skills:
+  bash 00264-2026-12-20-citation-check.sh simiancraft/simiancraft-skills 00264-2026-12-20-citation-check-control.json . bbb203d4309a5973e65b40c0b934cff648e425ba 872b715851034dc98b29c045127593d58e190642
+Exit code of this run: 2 (the count of missing quotes).
+
+repository  simiancraft/simiancraft-skills
+documents   skills/prove-work-on-github/references/{catalog,judgement}.md at 872b715851034dc98b29c045127593d58e190642
+read        2026-12-20T14:48:04Z
+
+[01] control | a true quote, unaltered
+     #119 (OPEN): found in the review of 2026-11-02T18:08:09Z
+     "all 33 focused tests still passed"
+[02] control | the same quote with one number changed (33 to 34)
+     #119 (OPEN): MISSING
+     "all 34 focused tests still passed"
+[03] control | a true quote attributed to the wrong pull request (#250 in place of #119)
+     #250 (MERGED): MISSING
+     "all 33 focused tests still passed"
+
+quotes found verbatim: 1 of 3; missing: 2
+
+coverage: every pull request number on a line the change adds, against the table above
+  catalog.md cites:      114 119 120 242 245 246 247 248 249 251 252 254 257 260 261 
+  catalog.md table has:  
+  NOT IN TABLE: #114 (catalog.md)
+  NOT IN TABLE: #119 (catalog.md)
+  NOT IN TABLE: #120 (catalog.md)
+  NOT IN TABLE: #242 (catalog.md)
+  NOT IN TABLE: #245 (catalog.md)
+  NOT IN TABLE: #246 (catalog.md)
+  NOT IN TABLE: #247 (catalog.md)
+  NOT IN TABLE: #248 (catalog.md)
+  NOT IN TABLE: #249 (catalog.md)
+  NOT IN TABLE: #251 (catalog.md)
+  NOT IN TABLE: #252 (catalog.md)
+  NOT IN TABLE: #254 (catalog.md)
+  NOT IN TABLE: #257 (catalog.md)
+  NOT IN TABLE: #260 (catalog.md)
+  NOT IN TABLE: #261 (catalog.md)
+  judgement.md cites:      114 119 242 245 246 247 249 250 251 254 257 260 261 
+  judgement.md table has:  
+  NOT IN TABLE: #114 (judgement.md)
+  NOT IN TABLE: #119 (judgement.md)
+  NOT IN TABLE: #242 (judgement.md)
+  NOT IN TABLE: #245 (judgement.md)
+  NOT IN TABLE: #246 (judgement.md)
+  NOT IN TABLE: #247 (judgement.md)
+  NOT IN TABLE: #249 (judgement.md)
+  NOT IN TABLE: #250 (judgement.md)
+  NOT IN TABLE: #251 (judgement.md)
+  NOT IN TABLE: #254 (judgement.md)
+  NOT IN TABLE: #257 (judgement.md)
+  NOT IN TABLE: #260 (judgement.md)
+  NOT IN TABLE: #261 (judgement.md)

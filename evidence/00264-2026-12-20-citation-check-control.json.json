@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "citations",
+    "control",
+    "data"
+  ],
+  "covered_paths": [
+    "skills/prove-work-on-github/references/catalog.md",
+    "skills/prove-work-on-github/references/judgement.md"
+  ],
+  "capture_commit": "872b715851034dc98b29c045127593d58e190642",
+  "capture_method": "written by hand; three control rows for 00264-2026-12-20-citation-check.sh",
+  "content_hash": "sha256:13f90fed4457680b058e2434b719896de4721391ac2a4f9faf48c6c53f9f12e9"
+}

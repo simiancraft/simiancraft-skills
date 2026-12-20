@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "citations"
+  ],
+  "covered_paths": [
+    "skills/prove-work-on-github/references/judgement.md"
+  ],
+  "capture_commit": "872b715851034dc98b29c045127593d58e190642",
+  "capture_method": "gh pr list -R simiancraft/simiancraft-skills --state all --limit 500 --json number,reviews, then each review's first line sorted by time",
+  "content_hash": "sha256:f81ffbd4f30ecca12d41ea5a3937f9ea9e2b40e8834bb63cd70f71b84be1c345"
+}

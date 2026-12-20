@@ -1,0 +1,64 @@
+Receipt: the installed copy of prove-work-on-github against the repository's copy, base and head.
+Command, from a checkout of simiancraft/simiancraft-skills:
+  bash 00264-2026-12-20-sync-check.sh . <installed> bbb203d4309a5973e65b40c0b934cff648e425ba 872b715851034dc98b29c045127593d58e190642
+<installed> is the installed skill directory the issue calls the on-disk copy; its path is not printed.
+
+base  bbb203d4309a5973e65b40c0b934cff648e425ba
+head  872b715851034dc98b29c045127593d58e190642
+
+file                                 installed      base           head           verdict
+SKILL.md                             b89dc4af3075   b89dc4af3075   41f58a5ae4d0   head changed; installed equals base
+references/acquire.md                2c89797cbe76   2c89797cbe76   2c89797cbe76   same on all three
+references/artifact-manifest.md      56ba95f30327   56ba95f30327   56ba95f30327   same on all three
+references/catalog.md                9d5efb1365f1   9d5efb1365f1   8c53584c61b3   head changed; installed equals base
+references/correctness.md            b79df0e1fd68   b79df0e1fd68   b79df0e1fd68   same on all three
+references/evidence-locker.md        83413ef2ccca   3d4498fd75d7   83413ef2ccca   head now equals installed (base differed)
+references/freshness-and-reproof.md  c64dbf1ba84d   b22d650919fe   b22d650919fe   installed differs from repo; repo unchanged
+references/judgement.md              c7d373f075ae   addd53024752   2a7a8ea4566b   all three differ
+references/optimize-assets.md        2005cda208fa   2005cda208fa   2005cda208fa   same on all three
+references/physical.md               3574d942bdba   3574d942bdba   52be730d1d8f   head changed; installed equals base
+references/render.md                 b579099aff99   1a40927ee55b   b579099aff99   head now equals installed (base differed)
+
+files in the repository's skill directory at head with no installed counterpart:
+(end of list)
+
+full SHA-256 of the two synced files
+  installed  83413ef2cccacb3a213ce255f60068ecdade917d2de51fceefbef76d87f9d0ab  references/evidence-locker.md
+  base       3d4498fd75d7c4611a1b0ffce853005dbe54640587a27d1243aeff6338978214  references/evidence-locker.md
+  head       83413ef2cccacb3a213ce255f60068ecdade917d2de51fceefbef76d87f9d0ab  references/evidence-locker.md
+  head blob  91104bd5c64b3e7b0a9771b494ba8fa2a748bbee  mode 100755 (base mode 100755)
+  installed  b579099aff99460eb1e67ae4a86cf51faf1daf230ca05b321f524e538af7616e  references/render.md
+  base       1a40927ee55b1b324a899840bfe78ad822d8c4a7e91204d3a2bb9b23b66cfd29  references/render.md
+  head       b579099aff99460eb1e67ae4a86cf51faf1daf230ca05b321f524e538af7616e  references/render.md
+  head blob  b2ac17f0f93789998a66de47399fde99dad74759  mode 100755 (base mode 100755)
+
+lines the sync removed from the repository's copy (base -> head), in full
+--- references/evidence-locker.md: +117 -10
+-  https://raw.githubusercontent.com/{owner}/{repo}/<commit-sha>/evidence/NNNNN-<name>.ext
+-  Capture the SHA right after the append push (`git rev-parse HEAD` on `__evidence_locker__`). A
+-  blob addressed by commit SHA is fixed by git's own hashing, and the integrity protection below
+-  keeps that commit reachable, so the reference cannot silently change.
+-One interface: "give me a durable, addressable URL for these bytes." Two adapters:
+-
+-- **Default = the GitHub branch.** Zero setup; clone the skill and it works.
+-- **Opt-in = a user/team-provided backend** (S3 bucket or similar). Also serves as the
+-  per-artifact overflow valve when a single artifact cannot be brought under GitHub's
+-  per-file limit.
+--- references/render.md: +11 -5
+-Embed each artifact by its commit-SHA-pinned raw URL (see `evidence-locker.md`); the embedded
+-commit SHA fixes the bytes, so the reference cannot silently change. The inline image or GIF
+-renders in the comment.
+-![<alt text>](https://raw.githubusercontent.com/<owner>/<repo>/<locker-sha>/evidence/00128-2026-06-29-login-flow-walkthrough.gif)
+-![<alt text>](https://raw.githubusercontent.com/<owner>/<repo>/<locker-sha>/evidence/00128-2026-06-29-db-after.png)
+
+the two files the installed copy holds in an older form: lines present in the installed copy and absent from the base
+--- references/judgement.md: 5 line(s) only in the installed copy
+>   the outcome; a real merge gate has refused on exactly this after reproducing every other
+> The scorecard rows and both change-level checks are distilled from the merge gate of the
+> `burn-down-github-issues` skill, where they ran as an inline rubric before this section existed;
+> the deciding-command and remote-resolvable rows each entered the rubric after costing a real
+> review round in the field.
+--- references/freshness-and-reproof.md: 3 line(s) only in the installed copy
+> The working method, run in the field by the merge gate in the `burn-down-github-issues` skill in
+> its whole-change form (see the honest limits below for what "whole-change" concedes):
+>    the conservative answer is the cheap one.

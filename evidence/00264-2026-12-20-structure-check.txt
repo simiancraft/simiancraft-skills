@@ -1,0 +1,54 @@
+Receipt: table shape, cross-references, scorecard rows, and em dashes in the changed Markdown.
+Command, from a checkout of simiancraft/simiancraft-skills:
+  bash 00264-2026-12-20-structure-check.sh . bbb203d4309a5973e65b40c0b934cff648e425ba 872b715851034dc98b29c045127593d58e190642
+Exit code of this run: 0.
+
+head 872b715851034dc98b29c045127593d58e190642
+
+1. every table row has the same number of cells as its header
+  skills/burn-down-github-issues/references/operating.md          1 tables,  13 rows, 0 mismatched
+  skills/fix-github-issue/prompts/review.md                       0 tables,   0 rows, 0 mismatched
+  skills/prove-work-on-github/SKILL.md                            4 tables,  38 rows, 0 mismatched
+  skills/prove-work-on-github/references/catalog.md               2 tables,  12 rows, 0 mismatched
+  skills/prove-work-on-github/references/evidence-locker.md       0 tables,   0 rows, 0 mismatched
+  skills/prove-work-on-github/references/judgement.md             5 tables,  32 rows, 0 mismatched
+  skills/prove-work-on-github/references/physical.md              1 tables,   5 rows, 0 mismatched
+  skills/prove-work-on-github/references/render.md                0 tables,   0 rows, 0 mismatched
+
+2. cross-references the change adds resolve at the head
+  ok       judgement.md "the bands in physical.md" -> physical.md has a Bands section
+  ok       physical.md "judgement.md, Depth by physical size" -> that heading exists
+  ok       judgement.md "tie-breaker 4 below" -> a fourth tie-breaker exists
+  ok       judgement.md "catalog.md carries worked examples in both directions" -> first table
+  ok       judgement.md "catalog.md carries worked examples in both directions" -> second table
+  ok       catalog.md "load-bearing ... (judgement.md)" -> the calibration subsection exists
+  ok       render.md "the URL-form rule in evidence-locker.md" -> the rule exists
+  ok       evidence-locker.md "the append in Writing to the locker" -> that heading exists
+  ok       review.md names the row On point
+  ok       review.md names Discriminating (as "able to fail") and Faithful
+  ok       operating.md names the three new rows
+
+3. scorecard rows at the head, in order
+  Receipted
+  Pinned
+  Resolvable
+  Fresh
+  Re-checkable
+  On point
+  Discriminating
+  Faithful
+  Clean
+
+4. em dashes on lines the change adds: 0
+
+5. files changed, base to head
+   .../references/operating.md                        |   4 +-
+   skills/fix-github-issue/prompts/review.md          |   3 +-
+   skills/prove-work-on-github/SKILL.md               |   4 +-
+   skills/prove-work-on-github/references/catalog.md  |  53 ++++++++-
+   .../references/evidence-locker.md                  | 127 +++++++++++++++++++--
+   .../prove-work-on-github/references/judgement.md   | 107 ++++++++++++++++-
+   skills/prove-work-on-github/references/physical.md |  17 ++-
+   skills/prove-work-on-github/references/render.md   |  16 ++-
+   8 files changed, 302 insertions(+), 29 deletions(-)
+   non-Markdown files changed: 0

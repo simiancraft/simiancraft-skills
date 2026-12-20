@@ -1,0 +1,5 @@
+[
+ {"doc":"control","entry":"a true quote, unaltered","pr":119,"quote":"all 33 focused tests still passed"},
+ {"doc":"control","entry":"the same quote with one number changed (33 to 34)","pr":119,"quote":"all 34 focused tests still passed"},
+ {"doc":"control","entry":"a true quote attributed to the wrong pull request (#250 in place of #119)","pr":250,"quote":"all 33 focused tests still passed"}
+]

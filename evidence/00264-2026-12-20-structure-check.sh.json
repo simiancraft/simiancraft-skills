@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "docs",
+    "structure",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/prove-work-on-github/references/catalog.md",
+    "skills/prove-work-on-github/references/judgement.md",
+    "skills/prove-work-on-github/references/physical.md",
+    "skills/prove-work-on-github/references/evidence-locker.md",
+    "skills/prove-work-on-github/references/render.md",
+    "skills/prove-work-on-github/SKILL.md",
+    "skills/fix-github-issue/prompts/review.md",
+    "skills/burn-down-github-issues/references/operating.md"
+  ],
+  "capture_commit": "872b715851034dc98b29c045127593d58e190642",
+  "capture_method": "written by hand; the script that produced 00264-2026-12-20-structure-check.txt",
+  "content_hash": "sha256:78b1b6bd7519698f2f577d9da8c5c6c04c66a8bc52ad7f6dff198ff050d4affd"
+}

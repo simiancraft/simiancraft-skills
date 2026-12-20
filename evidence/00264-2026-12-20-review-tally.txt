@@ -1,0 +1,72 @@
+Every review on a pull request in simiancraft/simiancraft-skills, oldest first, by its first line.
+Read 2026-12-20T14:49:07Z with: gh pr list -R simiancraft/simiancraft-skills --state all --limit 500 --json number,reviews
+kind: merge = the first line approves; edit-only = the first line rejects and names the description as the only change; reject = any other rejection.
+
+reject     #33  2026-10-27T15:16:27Z  Not merging yet: two blocking defects, both in the resume paths this change exists to make safe. Reviewed at 7
+merge      #33  2026-10-27T15:21:10Z  Re-reviewed at c5bcab9; both blocking findings are fixed. `bun run gate` passes (472 tests, 0 fail).
+reject     #102  2026-11-02T01:10:40Z  **Verdict: more evidence needed. No code change is requested.** Reviewed at `62838032d29652d1665dd0a926fd412b8
+merge      #102  2026-11-02T01:16:28Z  **Verdict: merge.** Reviewed at `62838032d29652d1665dd0a926fd412b853adcde`. The head has not moved since the p
+merge      #111  2026-11-02T04:01:54Z  **Merge**, judged at `885d322ba99c350e42097cb4328cc17ec174aeff`. The change resolves #92 as scoped, and the ev
+merge      #112  2026-11-02T04:08:39Z  **Verdict: merge.** Classification from the diff: `code`.
+merge      #113  2026-11-02T04:12:39Z  **Verdict: merge**, judged at `84d11dc73304b4cd5a40ae83449a95c2239c8675`.
+reject     #114  2026-11-02T04:27:59Z  **Verdict: block.** Reviewed at `dabf046ac728d76442ff9a0d113ceeac8ce75e83`.
+merge      #117  2026-11-02T18:03:46Z  **Verdict: merge.** Judged at `53a82526d2bca5c31af5a52a46b03f7f1ee85590`, which sits directly on current `main
+reject     #119  2026-11-02T18:08:09Z  **Verdict: gather more.** The change looks right against #93. One acceptance proof does not carry its claim, a
+reject     #120  2026-11-02T18:16:47Z  **Verdict: block.** The shared rubric is sound; the size rejection added to `confirm-carve.md` cannot be deliv
+merge      #121  2026-11-02T18:28:10Z  **Verdict: merge.** Reviewed at `408290016787b2137c81e5af886d08c564a1897c`, the current head. `main` is still 
+merge      #122  2026-11-02T18:36:18Z  **Verdict: merge.** Reviewed at `70b62e9d663ce315811b4fb98fbfa7d52fc24c3e`.
+merge      #125  2026-11-02T18:54:51Z  **Verdict: merge.** Judged at `2547abff7f264b4659656989b75568647c306c38`, one commit on top of current `main` 
+merge      #126  2026-11-02T19:03:57Z  **Verdict: merge.** Judged at `954f6ca4a6a5f881f67cb8569c8ca116c1bbd87c`.
+merge      #127  2026-11-02T19:10:16Z  **Verdict: merge**, judged at `a04b9499cd4d1aae6992ccb466eca518ff0f5460`.
+merge      #126  2026-11-02T19:16:56Z  **Verdict: merge.** Judged at `5b5ddbb5d781af1615e5f2292ac2e1704cf67dfd`. This replaces the earlier verdict at
+merge      #126  2026-11-02T19:27:51Z  **Verdict: merge.** Judged at `33409cc9834da116c627d811577df97b66333988`. This replaces the earlier verdict at
+merge      #128  2026-11-02T19:37:09Z  **Verdict: merge.** The change resolves #52 as scoped, and I reproduced its proof independently at `e3a33aa9f9
+merge      #129  2026-11-02T19:39:20Z  **Verdict: merge.** Judged at `20badfd95ad4a101277423172060b6e066708ed9`. This commit sits directly on `1a3cc2
+merge      #128  2026-11-02T19:49:41Z  **Verdict: merge.** This change resolves #52 as scoped. I checked it at the current head, `73ec67c7e8b65cb0053
+edit-only  #242  2026-12-20T06:10:18Z  **Blocked on the PR description**
+merge      #242  2026-12-20T06:16:01Z  **Ready to merge**
+reject     #243  2026-12-20T06:37:20Z  **Block pending a fix to the retry path at a0efa80.**
+merge      #244  2026-12-20T06:37:57Z  **Merge** at `b4c7ece9caac47657203c0a216879e6391131946`.
+merge      #243  2026-12-20T07:00:12Z  **Merge at da58792.** The previous retry blocker is resolved. Cases 304 and 309 now require the reset to throw
+reject     #245  2026-12-20T07:09:59Z  **Block on #202**
+merge      #245  2026-12-20T07:23:19Z  **Merge for #202 at ce25ea0**
+edit-only  #246  2026-12-20T07:37:44Z  **Block pending a PR description edit only**
+merge      #246  2026-12-20T07:43:29Z  **Merge**
+edit-only  #247  2026-12-20T07:44:44Z  **Block pending a PR description edit.** In “The change’s own tests, red then green,” remove the clause about 
+merge      #247  2026-12-20T07:59:47Z  **Merge at 8c061ea.** The description resolves the previous review’s only blocker. The guard in `resumePull` c
+merge      #248  2026-12-20T08:20:04Z  **Merge** at `5e8862887234aec79aace409b2cc88d486c087b4`. No blocking findings.
+merge      #250  2026-12-20T08:33:40Z  **Merge**
+reject     #249  2026-12-20T08:57:28Z  **Block at 0772cb5**
+reject     #251  2026-12-20T09:05:24Z  **Block at 3322feb**
+reject     #251  2026-12-20T09:29:10Z  **Block at facbe2e**
+edit-only  #249  2026-12-20T09:36:38Z  **Block at ae4504d pending a PR description edit**
+merge      #249  2026-12-20T09:45:46Z  **Merge at ae4504d**
+reject     #252  2026-12-20T10:09:48Z  **Block** at b0919129df900257943a403e602cc7e5724f6b59
+edit-only  #253  2026-12-20T10:35:01Z  **Block pending a PR description edit**
+edit-only  #252  2026-12-20T10:42:07Z  **Block** at c8c7bf7e989237d92f1988845a3ad6defbd72f59. The remaining change is to the PR description.
+merge      #253  2026-12-20T10:44:57Z  **Merge**
+merge      #252  2026-12-20T11:03:06Z  **Merge** at 9d4f8b63bc507882e18b0bb92612aa4741da7ed1.
+edit-only  #254  2026-12-20T11:03:28Z  **Block pending a PR description edit only**
+edit-only  #254  2026-12-20T11:15:38Z  **Block pending a description edit only**
+edit-only  #255  2026-12-20T11:18:34Z  **Block pending a PR description edit only.**
+merge      #254  2026-12-20T11:24:27Z  **Merge**
+merge      #255  2026-12-20T11:25:10Z  **Ready to merge at `003aa3e9c7c14cbf278839ab6866d6379140b54b`.** The revised description resolves the sole co
+merge      #256  2026-12-20T11:46:13Z  **Merge** at `e8e2d4da58a8d147264752437e5ba4f91278d284`.
+edit-only  #257  2026-12-20T11:47:00Z  **Block pending one PR description edit.** In the sweep’s re-check instructions, remove the environment overri
+merge      #257  2026-12-20T12:05:24Z  **Merge at `9fac61a`.** The description now gives the plain `bun test` command, and all five cases passed when
+merge      #259  2026-12-20T12:30:20Z  **Merge** at `5c45db9f795b73b04ad11207f0304c97b8a995bc`. The pinned sweeps and regression transcripts cover #8
+merge      #258  2026-12-20T12:31:06Z  **Merge** at 24f94e50d1d0a2699c18cc64ed7d3d2133bb8f51.
+merge      #258  2026-12-20T12:47:40Z  **Merge** at 213a00051e01cad93e8ea066cb77df50df2a00e6.
+reject     #260  2026-12-20T12:59:58Z  **Block #260 at 14b33befe5f246eb697976c7916e97947eafafc6**
+merge      #260  2026-12-20T13:19:23Z  **Merge at 7b6e735c6d41f9637acc0bbb81503ae78061f013**
+reject     #261  2026-12-20T13:46:44Z  **Block on c8d05a7**
+reject     #262  2026-12-20T13:50:30Z  **Block** at `9b59dab7637487ff70ee3b47a66512e8003da038` for two reproducible failures in `lib/floor/deploy-sig
+edit-only  #261  2026-12-20T14:07:37Z  **Block on 8dddb14 pending a PR description edit**
+merge      #262  2026-12-20T14:07:51Z  **Merge** at `361aafc6449763295fcaf2ae4dfb3f07305022a4`. Both prior blockers are resolved. The three contradic
+merge      #261  2026-12-20T14:24:54Z  **Merge at 00587fc**
+reject     #263  2026-12-20T14:34:55Z  **Block**
+
+merge: 37
+edit-only: 11
+reject: 15
+reviews: 63

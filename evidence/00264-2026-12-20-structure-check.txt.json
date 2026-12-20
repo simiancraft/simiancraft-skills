@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "docs",
+    "structure"
+  ],
+  "covered_paths": [
+    "skills/prove-work-on-github/references/catalog.md",
+    "skills/prove-work-on-github/references/judgement.md",
+    "skills/prove-work-on-github/references/physical.md",
+    "skills/prove-work-on-github/references/evidence-locker.md",
+    "skills/prove-work-on-github/references/render.md",
+    "skills/prove-work-on-github/SKILL.md",
+    "skills/fix-github-issue/prompts/review.md",
+    "skills/burn-down-github-issues/references/operating.md"
+  ],
+  "capture_commit": "872b715851034dc98b29c045127593d58e190642",
+  "capture_method": "bash 00264-2026-12-20-structure-check.sh . <base> <head>",
+  "content_hash": "sha256:c4a1f1f1ea736a274ce22917cd17b4ccf9e4765f703f6cdc551026b9a955bf79"
+}
