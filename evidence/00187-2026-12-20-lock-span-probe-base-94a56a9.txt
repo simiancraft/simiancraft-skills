@@ -1,0 +1,195 @@
+# Lock-span probe on the base, before the change: fixIssue and redriveIssue, each with an agent turn that locks the lane as a person would
+# repository: simiancraft/simiancraft-skills
+# commit under test: 94a56a9e535996dade124c6c8bdbcd9b2a89e4a1 (merge base with main)
+# command: bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "PROBE 187 (fix|redrive)"
+# exit code: 0
+# captured: 2026-12-20; bun 1.4.4; git version 2.53.0; Linux
+# the same probe file, appended to the same test file at the base commit; the resume case is left out because the base has no run lock for a dead run to leave
+# environment: CLAUDECODE, CLAUDE_CODE_ENTRYPOINT, AGENT, and REPL_ID unset so bun prints one line per test (with them set it prints only failures and totals); NO_COLOR=1; the machine host name is shown as <host>
+
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+=== PROBE fixIssue (this run: <host>-3272681-1797755315786) ===
+outcome: {"outcome":"failed","reason":"no fix"}
+--- what each agent turn saw from inside the lane ---
+agent turn, role coder, inside issue-9187
+  lock git reports on this lane: []
+  a person's git worktree lock here exits 0: []
+  lock git reports afterwards: [locked a person, mid-run]
+--- every command the loop ran, each beside the lane's lock as git reported it just before ---
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git status --porcelain
+[unlocked] git ls-remote --heads origin refs/heads/fix/*
+[locked a person, mid-run] gh pr list --state open --limit 200 --json number,headRefName,author,body -R o/lanes
+[locked a person, mid-run] git worktree list --porcelain
+[locked a person, mid-run] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked a person, mid-run] git worktree list --porcelain
+--- the loop's log ---
+  claim #9187 (working)
+  label #9187 loop/working
+  ensure label loop/coded-by: fixture exists
+  mark #9187 loop/coded-by: fixture
+  running coder on #9187 via fixture:<scratch>/probe-9187.json (log: <scratch>/runs/9187-coder-1797755315814.log)
+#9187  verdict: failed; no fix
+#9187  worker failed; leaving it untouched
+  ensure label loop/attempts: 1 exists
+  mark #9187 at loop/attempts: 1
+#9187  attempt 1 of 3 failed
+  unclaim #9187 (working)
+  unlabel #9187 loop/working
+  leaving <scratch>/repo/wt/issue-9187: git has it locked
+--- after the run settled: lane lock = [locked a person, mid-run], lane directory exists = true ---
+
+(pass) PROBE 187 > fix: a person locks the lane while the agent works it [59.73ms]
+=== PROBE redriveIssue, lane retired (this run: <host>-3272681-1797755315854) ===
+outcome: {"outcome":"dlq","reason":"work dead letter: The worker or its confirmer failed on pull request #99188 (attempt 1): on a redrive: no fix"}
+--- what each agent turn saw from inside the lane ---
+agent turn, role coder-revise, inside issue-9188
+  lock git reports on this lane: []
+  a person's git worktree lock here exits 0: []
+  lock git reports afterwards: [locked a person, mid-run]
+--- every command the loop ran, each beside the lane's lock as git reported it just before ---
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git status --porcelain
+[unlocked] git rev-list --count HEAD --not --remotes
+[unlocked] git rev-parse --abbrev-ref HEAD
+[unlocked] git rev-parse HEAD
+[unlocked] git for-each-ref --count=1 --contains c5e942fc10459b5781ab56672c3cc8349aafd4df refs/heads/ refs/tags/ refs/loop/
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git worktree remove --force <scratch>/repo/wt/issue-9188
+[lane not registered] git worktree list --porcelain
+[lane not registered] git worktree list --porcelain
+[lane not registered] git fetch origin fix/x-9188:refs/remotes/origin/fix/x-9188
+[lane not registered] git rev-parse --verify --quiet refs/heads/fix/x-9188
+[lane not registered] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[lane not registered] git worktree list --porcelain
+[lane not registered] git worktree add -B fix/x-9188 <scratch>/repo/wt/issue-9188 origin/fix/x-9188
+[unlocked] git branch --set-upstream-to=origin/fix/x-9188 fix/x-9188
+[unlocked] gh pr view 99188 --json isDraft --jq .isDraft -R o/lanes
+[unlocked] git rev-parse HEAD
+[unlocked] git fetch origin main
+[unlocked] git rev-parse origin/main
+[unlocked] git rev-list --count HEAD..c5e942fc10459b5781ab56672c3cc8349aafd4df
+[unlocked] git rev-parse --abbrev-ref HEAD
+[locked a person, mid-run] git worktree list --porcelain
+[locked a person, mid-run] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked a person, mid-run] git worktree list --porcelain
+--- the loop's log ---
+  claim #9188 (working)
+  label #9188 loop/working
+  mark #9188 loop/coded-by: fixture
+  running coder-revise on #9188 via fixture:<scratch>/probe-9188.json (log: <scratch>/runs/9188-coder-revise-1797755315939.log)
+#9188  verdict: failed; no fix
+  mark #9188 at loop/attempts: 1
+#9188  attempt 1 of 3 failed
+  comment on #9188
+  send #9188 to the work DLQ
+  clear loop/attempts: 1 on #9188
+  label PR #99188 loop/dlq: work
+(pr write) label PR #99188 loop/dlq: work
+#9188  to the work DLQ: The worker or its confirmer failed on pull request #99188 (attempt 1): on a redrive: no fix
+  unclaim #9188 (working)
+  unlabel #9188 loop/working
+  leaving <scratch>/repo/wt/issue-9188: git has it locked
+--- after the run settled: lane lock = [locked a person, mid-run], lane directory exists = true ---
+
+(pass) PROBE 187 > redrive: a person locks the lane while the revision works it; the lane is retired afterwards [122.75ms]
+=== PROBE redriveIssue, lane kept (this run: <host>-3272681-1797755315976) ===
+outcome: {"outcome":"dlq","reason":"work dead letter: The worker or its confirmer failed on pull request #99288 (attempt 1): on a redrive: no fix"}
+--- what each agent turn saw from inside the lane ---
+agent turn, role coder-revise, inside issue-9288
+  lock git reports on this lane: []
+  a person's git worktree lock here exits 0: []
+  lock git reports afterwards: [locked a person, mid-run]
+--- every command the loop ran, each beside the lane's lock as git reported it just before ---
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git status --porcelain
+[unlocked] git rev-list --count HEAD --not --remotes
+[unlocked] git rev-parse --abbrev-ref HEAD
+[unlocked] git rev-parse HEAD
+[unlocked] git for-each-ref --count=1 --contains c5e942fc10459b5781ab56672c3cc8349aafd4df refs/heads/ refs/tags/ refs/loop/
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git worktree remove --force <scratch>/repo/wt/issue-9288
+[lane not registered] git worktree list --porcelain
+[lane not registered] git worktree list --porcelain
+[lane not registered] git fetch origin fix/x-9288:refs/remotes/origin/fix/x-9288
+[lane not registered] git rev-parse --verify --quiet refs/heads/fix/x-9288
+[lane not registered] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[lane not registered] git worktree list --porcelain
+[lane not registered] git worktree add -B fix/x-9288 <scratch>/repo/wt/issue-9288 origin/fix/x-9288
+[unlocked] git branch --set-upstream-to=origin/fix/x-9288 fix/x-9288
+[unlocked] gh pr view 99288 --json isDraft --jq .isDraft -R o/lanes
+[unlocked] git rev-parse HEAD
+[unlocked] git fetch origin main
+[unlocked] git rev-parse origin/main
+[unlocked] git rev-list --count HEAD..c5e942fc10459b5781ab56672c3cc8349aafd4df
+[unlocked] git rev-parse --abbrev-ref HEAD
+[locked a person, mid-run] git worktree list --porcelain
+[locked a person, mid-run] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked a person, mid-run] git worktree list --porcelain
+--- the loop's log ---
+  claim #9288 (working)
+  label #9288 loop/working
+  mark #9288 loop/coded-by: fixture
+  running coder-revise on #9288 via fixture:<scratch>/probe-9288.json (log: <scratch>/runs/9288-coder-revise-1797755316063.log)
+#9288  verdict: failed; no fix
+  mark #9288 at loop/attempts: 1
+#9288  attempt 1 of 3 failed
+  comment on #9288
+  send #9288 to the work DLQ
+  clear loop/attempts: 1 on #9288
+  label PR #99288 loop/dlq: work
+(pr write) label PR #99288 loop/dlq: work
+#9288  to the work DLQ: The worker or its confirmer failed on pull request #99288 (attempt 1): on a redrive: no fix
+  unclaim #9288 (working)
+  unlabel #9288 loop/working
+  leaving <scratch>/repo/wt/issue-9288: git has it locked
+--- after the run settled: lane lock = [locked a person, mid-run], lane directory exists = true ---
+
+(pass) PROBE 187 > redrive: a person locks the lane while the revision works it; the lane is kept afterwards [124.35ms]
+
+ 3 pass
+ 116 filtered out
+ 0 fail
+Ran 3 tests across 1 file. [339.00ms]

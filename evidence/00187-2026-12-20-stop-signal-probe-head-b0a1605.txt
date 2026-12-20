@@ -1,0 +1,38 @@
+# Stop-signal probe on the head: a driver in its own process holds a locked lane that will not unwind, and gets one SIGINT (the exit after the 30 second grace) or two (the exit at once)
+# repository: simiancraft/simiancraft-skills
+# commit under test: b0a1605f094613ecce5b0ac34daebf7f1a2a7ef4 (head of fix/hold-worktree-lock-while-working-lane-187)
+# command: bun test skills/fix-github-issue/lib/stop.test.ts -t "PROBE 187"
+# exit code: 0
+# captured: 2026-12-20; bun 1.4.4; git version 2.53.0; Linux
+# the probe is 00187-2026-12-20-stop-signal-probe.ts, appended to skills/fix-github-issue/lib/stop.test.ts in a throwaway checkout
+# environment: CLAUDECODE, CLAUDE_CODE_ENTRYPOINT, AGENT, and REPL_ID unset so bun prints one line per test (with them set it prints only failures and totals); NO_COLOR=1; the machine host name is shown as <host>
+
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stop.test.ts:
+=== PROBE stop: 1 SIGINT(s) ===
+driver exit code: 130, after 30.1 s
+--- what the driver printed ---
+READY
+LOCK-WHILE-RUNNING locked loop host-1-1
+LOG received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+LOG exiting with claim(s) still held, which expire on their own: o/r#1
+BEFORE-EXIT
+--- after the driver exited: lane still registered = true, lock lines git prints = [] ---
+
+(pass) PROBE 187 stop > 1 SIGINT(s) to a driver holding a locked lane [30100.31ms]
+=== PROBE stop: 2 SIGINT(s) ===
+driver exit code: 130, after 0.3 s
+--- what the driver printed ---
+READY
+LOCK-WHILE-RUNNING locked loop host-1-1
+LOG received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+LOG received SIGINT again; exiting now, abandoning claim(s) that expire on their own: o/r#1
+--- after the driver exited: lane still registered = true, lock lines git prints = [] ---
+
+(pass) PROBE 187 stop > 2 SIGINT(s) to a driver holding a locked lane [331.21ms]
+
+ 2 pass
+ 22 filtered out
+ 0 fail
+Ran 2 tests across 1 file. [30.44s]
