@@ -1,8 +1,8 @@
 import '../../../test/no-real-gh.preload.ts';
-import { afterAll, describe, expect, it, spyOn } from 'bun:test';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { topLevelFunction } from '../../../test/source-shape.ts';
 import { allOpenIssues } from '../../appraise-github-issues/lib/appraise.ts';
 import { CARVE_DEFAULTS } from '../../carve-github-issue/lib/carve.ts';
@@ -10,8 +10,10 @@ import { claim } from '../../carve-github-issue/lib/claims.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { readTree } from '../../carve-github-issue/lib/tree.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
+import { keepsOut } from '../../fix-github-issue/lib/lane.ts';
 import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
 import { awaitGreenChecks } from '../../fix-github-issue/lib/pipeline.ts';
+import { judgeLane } from '../../fix-github-issue/lib/resume.ts';
 import { RunStopping } from '../../fix-github-issue/lib/shell.ts';
 import { placeByFacts } from './board-writer.ts';
 import { Carving, type CarvingDeps } from './carving.ts';
@@ -2020,7 +2022,8 @@ describe('resume dispatch judges the lane before continuing', () => {
   function dispatch(kind: string, overrides: Record<string, unknown> = {}) {
     const calls: string[] = [];
     const api = loadFunctions('../loop.ts', ['resumePull'], {
-      ctx: {},
+      ctx: { repoRoot: '/repo', project: { worktreeRoot: '../lanes' } },
+      resolve,
       MAX_POINTS: 2,
       SEATS: { confirmer: 'confirmer' },
       waitForGo: async () => {
@@ -2029,6 +2032,11 @@ describe('resume dispatch judges the lane before continuing', () => {
       claimHolder: () => {
         calls.push('claim');
         return null;
+      },
+      keepsOut: (_ctx: unknown, dir: string) => {
+        calls.push('keeps-out');
+        expect(dir).toBe('/lanes/issue-92');
+        return false;
       },
       judgeLane: (_ctx: unknown, issue: number, readHead: () => string) => {
         calls.push('judge');
@@ -2078,7 +2086,7 @@ describe('resume dispatch judges the lane before continuing', () => {
             : {},
         );
         await d.run();
-        expect(d.calls.slice(0, 3)).toEqual(['wait', 'claim', 'judge']);
+        expect(d.calls.slice(0, 4)).toEqual(['wait', 'claim', 'keeps-out', 'judge']);
         expect(d.calls).not.toContain('objection');
         expect(d.calls).not.toContain('redrive');
         if (kind === 'unreadable') {
@@ -2091,12 +2099,17 @@ describe('resume dispatch judges the lane before continuing', () => {
     it(`${kind} continues with the objection`, async () => {
       const d = dispatch(kind);
       await d.run();
-      expect(d.calls).toEqual(['wait', 'claim', 'judge', 'objection', 'redrive']);
+      expect(d.calls).toEqual(['wait', 'claim', 'keeps-out', 'judge', 'objection', 'redrive']);
     });
   it('does not judge or park a held lane', async () => {
     const d = dispatch('dirty', { claimHolder: () => 'held' });
     await d.run();
     expect(d.calls).toEqual(['wait', 'place']);
+  });
+  it('does not judge, park, or redrive a lane the loop is kept out of', async () => {
+    const d = dispatch('dirty', { keepsOut: () => true });
+    await d.run();
+    expect(d.calls).toEqual(['wait', 'claim', 'log']);
   });
   for (const read of ['claimHolder', 'judgeLane'])
     it(`propagates a stop from ${read}`, async () => {
@@ -2110,6 +2123,103 @@ describe('resume dispatch judges the lane before continuing', () => {
       expect(d.calls).not.toContain('park');
       expect(d.calls).not.toContain('redrive');
     });
+});
+
+describe('resume dispatch over lanes git made', () => {
+  const dir = join(scratch, 'resume-lanes');
+  const repo = join(dir, 'repo');
+  const git = (cwd: string, ...args: string[]) => {
+    const run = Bun.spawnSync(
+      ['git', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args],
+      { cwd, stdout: 'pipe', stderr: 'pipe' },
+    );
+    if (run.exitCode !== 0) throw new Error(`git ${args.join(' ')}: ${run.stderr.toString()}`);
+    return run.stdout.toString().trim();
+  };
+  let head: string;
+  beforeAll(() => {
+    mkdirSync(dir, { recursive: true });
+    git(dir, 'init', '-q', '-b', 'main', repo);
+    git(repo, 'commit', '-q', '--allow-empty', '-m', 'base');
+    head = git(repo, 'rev-parse', 'HEAD');
+  });
+  /** A lane as the pipeline cuts one, at the pull request's head, then left with uncommitted work. */
+  function dirtyLane(issue: number): string {
+    const lane = join(repo, 'wt', `issue-${issue}`);
+    git(repo, 'worktree', 'add', '-q', '--detach', lane, head);
+    writeFileSync(join(lane, 'unfinished.txt'), 'work\n');
+    return lane;
+  }
+  /** `resumePull` as the loop runs it, with the lane rule and the lane judgement it ships with. */
+  async function resume(issue: number) {
+    const seen = { parked: [] as string[], redriven: 0, logs: [] as string[] };
+    const ctx = {
+      repoRoot: repo,
+      project: { worktreeRoot: 'wt', repo: 'o/r' },
+      log: (message: string) => seen.logs.push(message),
+    };
+    const api = loadFunctions('../loop.ts', ['resumePull'], {
+      ctx,
+      resolve,
+      MAX_POINTS: 2,
+      SEATS: { confirmer: 'confirmer' },
+      waitForGo: async () => {},
+      claimHolder: () => null,
+      keepsOut,
+      judgeLane,
+      sh: () => JSON.stringify({ headRefOid: head }),
+      parkForInspection: (_ctx: unknown, _issue: number, reason: string) => {
+        seen.parked.push(reason);
+      },
+      log: (message: string) => seen.logs.push(message),
+      place: noop,
+      lastObjection: () => null,
+      redriveIssue: async () => {
+        seen.redriven += 1;
+        return { outcome: 'merged' };
+      },
+    });
+    await api.resumePull({
+      issue: { number: issue, title: 'resume', labels: [] },
+      pull: { number: 100, branch: `fix/resume-${issue}` },
+    });
+    return seen;
+  }
+
+  it('parks the issue of its own lane that holds uncommitted work', async () => {
+    dirtyLane(301);
+    const seen = await resume(301);
+    expect(seen.parked).toEqual([expect.stringContaining('unfinished.txt')]);
+    expect(seen.redriven).toBe(0);
+  });
+  it('leaves a lane a person locked unjudged, and its issue as it is', async () => {
+    const lane = dirtyLane(302);
+    git(repo, 'worktree', 'lock', lane);
+    const seen = await resume(302);
+    expect(seen.parked).toEqual([]);
+    expect(seen.redriven).toBe(0);
+    expect(seen.logs).toEqual([
+      expect.stringContaining('git has it locked'),
+      expect.stringContaining('#302  PR #100 not resumed'),
+    ]);
+  });
+  it('leaves a directory git cannot vouch for unjudged, and its issue as it is', async () => {
+    mkdirSync(join(repo, 'wt', 'issue-303'), { recursive: true });
+    writeFileSync(join(repo, 'wt', 'issue-303', 'theirs.txt'), 'not a worktree\n');
+    const seen = await resume(303);
+    expect(seen.parked).toEqual([]);
+    expect(seen.redriven).toBe(0);
+    expect(seen.logs).toEqual([
+      expect.stringContaining("not verifiably this repository's worktree"),
+      expect.stringContaining('#303  PR #100 not resumed'),
+    ]);
+  });
+  it('resumes a pull request whose lane is gone', async () => {
+    const seen = await resume(304);
+    expect(seen.parked).toEqual([]);
+    expect(seen.redriven).toBe(1);
+    expect(seen.logs).toEqual([]);
+  });
 });
 
 it('claim and head read errors during a stop propagate even without RunStopping', () => {

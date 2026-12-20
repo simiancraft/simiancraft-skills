@@ -59,7 +59,7 @@ import {
   repairDurableState,
   reviewCount,
 } from '../fix-github-issue/lib/labels.ts';
-import { claimLock } from '../fix-github-issue/lib/lane.ts';
+import { claimLock, keepsOut } from '../fix-github-issue/lib/lane.ts';
 import {
   DELIBERATING_LABEL,
   deliberatingSince,
@@ -1185,6 +1185,14 @@ async function resumePull({
   const holder = claimHolder(ctx, issue.number, new Map());
   if (holder) {
     place(issue.number, issue.title, 'W3', holder.slice(0, 120));
+    return;
+  }
+  // Before the lane is judged: one git has locked, or cannot vouch is this repository's worktree,
+  // is not the loop's to read, and its issue is not parked for what a person keeps there.
+  if (keepsOut(ctx, resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue.number}`))) {
+    log(
+      `#${issue.number}  PR #${pull.number} not resumed: its lane is locked, or not verifiably this repository's worktree`,
+    );
     return;
   }
   const judgement = judgeLane(ctx, issue.number, () => {
