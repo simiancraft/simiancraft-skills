@@ -22,12 +22,15 @@ export type BoardWriter = {
   board: Board;
   /** Resolve when no card write is outstanding; never rejects. */
   settled: () => Promise<void>;
-  /** The `onLane` hook: ensure the issue is on the board and set its Status and Phase. True when both writes landed. */
-  onLane: (event: LaneEvent) => boolean;
+  /**
+   * The `onLane` hook: ensure the issue is on the board and set its Status and Phase. Cards land
+   * one at a time, in the order they were placed. Resolves true when both writes landed; never rejects.
+   */
+  onLane: (event: LaneEvent) => Promise<boolean>;
   /** Read the lane the card is in now, or undefined when the issue is not on the board. */
-  laneOf: (issue: number) => Lane | undefined;
-  /** Every card on the board with its lane and its issue's state and labels, in one read. Throws on a failed read. */
-  snapshot: () => Map<number, Card>;
+  laneOf: (issue: number) => Promise<Lane | undefined>;
+  /** Every card on the board with its lane and its issue's state and labels, in one read. Rejects on a failed read. */
+  snapshot: () => Promise<Map<number, Card>>;
 };
 
 /** Give a stopping driver's card writes a bounded wait before it exits. */
@@ -57,15 +60,20 @@ export type Card = {
   labels: string[];
 };
 
-function gh(args: string[]): string {
-  const proc = Bun.spawnSync(['gh', ...args], { stderr: 'pipe', stdout: 'pipe' });
-  if (proc.exitCode !== 0)
-    throw new Error(`gh ${args.slice(0, 3).join(' ')}: ${proc.stderr.toString().trim()}`);
-  return proc.stdout.toString().trim();
+/** Awaited, never synchronous: a signal is only heard when the event loop turns. */
+async function gh(args: string[]): Promise<string> {
+  const proc = Bun.spawn(['gh', ...args], { stderr: 'pipe', stdout: 'pipe' });
+  const [stdout, stderr, exitCode] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  if (exitCode !== 0) throw new Error(`gh ${args.slice(0, 3).join(' ')}: ${stderr.trim()}`);
+  return stdout.trim();
 }
 
-function graphql(query: string): unknown {
-  const out = gh(['api', 'graphql', '-f', `query=${query}`]);
+async function graphql(query: string): Promise<unknown> {
+  const out = await gh(['api', 'graphql', '-f', `query=${query}`]);
   const parsed = JSON.parse(out) as { data: unknown; errors?: Array<{ message: string }> };
   if (parsed.errors?.length) throw new Error(parsed.errors.map((e) => e.message).join('; '));
   return parsed.data;
@@ -91,11 +99,11 @@ export function createBoardWriter(
   let fields: { status: Field; phase: Field } | null = null;
   const items = new Map<number, string>();
 
-  const readFields = () => {
+  const readFields = async () => {
     if (fields) return fields;
-    const data = graphql(
+    const data = (await graphql(
       `{ node(id:"${board.id}") { ... on ProjectV2 { fields(first:50) { nodes { ... on ProjectV2SingleSelectField { id name options { id name } } } } } } }`,
-    ) as { node: { fields: { nodes: Array<Partial<Field>> } } };
+    )) as { node: { fields: { nodes: Array<Partial<Field>> } } };
     const all = data.node.fields.nodes.filter(
       (f): f is Field => typeof f.id === 'string' && Array.isArray(f.options),
     );
@@ -107,12 +115,12 @@ export function createBoardWriter(
     return fields;
   };
 
-  const itemFor = (issue: number): string => {
+  const itemFor = async (issue: number): Promise<string> => {
     const known = items.get(issue);
     if (known) return known;
     const url = `https://github.com/${repo}/issues/${issue}`;
     // item-add is idempotent on GitHub's side: an issue already on the board returns its item.
-    const id = gh([
+    const id = await gh([
       'project',
       'item-add',
       String(board.number),
@@ -129,13 +137,13 @@ export function createBoardWriter(
     return id;
   };
 
-  const setOption = (item: string, field: Field, optionName: string) => {
+  const setOption = async (item: string, field: Field, optionName: string) => {
     const option = field.options.find((o) => o.name === optionName);
     if (!option)
       throw new Error(
         `board #${board.number} has no ${field.name} option '${optionName}'; run lanes.ts`,
       );
-    gh([
+    await gh([
       'project',
       'item-edit',
       '--id',
@@ -149,15 +157,18 @@ export function createBoardWriter(
     ]);
   };
 
-  const onLane = (event: LaneEvent): boolean => {
+  /** One card's write. `finishing` is the exemption its caller held when it placed the card. */
+  const write = async (event: LaneEvent, finishing: boolean): Promise<boolean> => {
     // A stopping run settles nothing, its cards included; the next run start places them by facts.
-    if (isStopping() && !isFinishing()) return false;
+    if (isStopping() && !finishing) return false;
     try {
       const lane = laneByKey(event.lane);
-      const { status, phase } = readFields();
-      const item = itemFor(event.issue);
-      setOption(item, status, laneLabel(lane));
-      setOption(item, phase, phaseLabel(lane.phase));
+      const { status, phase } = await readFields();
+      const item = await itemFor(event.issue);
+      // Status and Phase are one act, with no check between them: the backlog placement compares
+      // only Status, so a card torn between the two would keep a wrong Phase through every later run.
+      await setOption(item, status, laneLabel(lane));
+      await setOption(item, phase, phaseLabel(lane.phase));
       log(
         `#${event.issue}  board: ${lane.key} ${lane.name}${event.note ? ` (${event.note})` : ''}`,
       );
@@ -168,9 +179,28 @@ export function createBoardWriter(
     }
   };
 
-  const laneOf = (issue: number): Lane | undefined => {
+  // One queue per writer: every card waits for the one placed before it. `write` never rejects,
+  // so the chain never breaks.
+  let queue: Promise<unknown> = Promise.resolve();
+  const onLane = (event: LaneEvent): Promise<boolean> => {
+    // Read now, in the caller's own scope: the write runs later, on the queue's turn.
+    const finishing = isFinishing();
+    const landed = queue.then(() => write(event, finishing));
+    queue = landed;
+    return landed;
+  };
+  const settled = async (): Promise<void> => {
+    let tail: Promise<unknown> | undefined;
+    // A card placed during the wait joins the queue, so wait again until none has.
+    while (tail !== queue) {
+      tail = queue;
+      await tail;
+    }
+  };
+
+  const laneOf = async (issue: number): Promise<Lane | undefined> => {
     try {
-      const raw = gh([
+      const raw = await gh([
         'project',
         'item-list',
         String(board.number),
@@ -187,7 +217,7 @@ export function createBoardWriter(
       const item = parsed.items.find((i) => i.content?.number === issue);
       if (!item) return undefined;
       items.set(issue, item.id);
-      const { status } = readFields();
+      const { status } = await readFields();
       const option = status.options.find((o) => o.name === item.status);
       return option ? laneByLabel(option.name) : undefined;
     } catch (error) {
@@ -200,14 +230,14 @@ export function createBoardWriter(
    * One GraphQL read per hundred cards, paginated: the item id, the Status option name, and the
    * issue's number, state, and labels. Item ids are remembered so a later move needs no item-add.
    */
-  const snapshot = (): Map<number, Card> => {
+  const snapshot = async (): Promise<Map<number, Card>> => {
     const cards = new Map<number, Card>();
     let cursor: string | null = null;
     for (;;) {
       const after = cursor ? `, after:"${cursor}"` : '';
-      const data = graphql(
+      const data = (await graphql(
         `{ node(id:"${board.id}") { ... on ProjectV2 { items(first:100${after}) { pageInfo { hasNextPage endCursor } nodes { id status: fieldValueByName(name:"Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } } content { ... on Issue { number state labels(first:50) { nodes { name } } } } } } } } }`,
-      ) as {
+      )) as {
         node: {
           items: {
             pageInfo: { hasNextPage: boolean; endCursor: string | null };
@@ -240,7 +270,7 @@ export function createBoardWriter(
     return cards;
   };
 
-  return { board, onLane, laneOf, snapshot, settled: async () => {} };
+  return { board, onLane, laneOf, snapshot, settled };
 }
 
 /**
