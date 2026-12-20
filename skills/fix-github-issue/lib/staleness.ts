@@ -134,14 +134,14 @@ export function resolveSpecifierOnEveryPlatform(
 /**
  * The specifiers a source file imports. `import\s*\(` comes before `import` in the alternation, so
  * dynamic imports with a literal specifier are followed too; string-built paths remain invisible,
- * as documented.
+ * as documented. A call may put whitespace before its parenthesis (`require ("./shared")`).
  */
 function importSpecifiers(cwd: string, file: string): string[] {
   const abs = join(cwd, file);
   if (!existsSync(abs)) return [];
   return [
     ...readFileSync(abs, 'utf8').matchAll(
-      /(?:from|import\s*\(|import|require\()\s*['"]([^'"]+)['"]/g,
+      /(?:from|import\s*\(|import|require\s*\()\s*['"]([^'"]+)['"]/g,
     ),
   ].map((match) => match[1]);
 }
