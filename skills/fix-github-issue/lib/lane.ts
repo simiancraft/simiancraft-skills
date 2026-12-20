@@ -186,7 +186,8 @@ export function canonicalPath(path: string, real: (path: string) => string = rea
     }
   }
 }
-export type WorktreeEntry = { dir: string; head: string | null; branch: string | null; locked: boolean };
+/** A registration: `dir` canonical, for comparing; `listed` as git printed it, the path git cut it at. */
+export type WorktreeEntry = { dir: string; listed: string; head: string | null; branch: string | null; locked: boolean };
 
 /** Every worktree git has registered, from `git worktree list --porcelain`, each by its physical path. */
 export function worktreeEntries(ctx: Context, cwd = ctx.repoRoot): WorktreeEntry[] {
@@ -197,7 +198,7 @@ export function worktreeEntries(ctx: Context, cwd = ctx.repoRoot): WorktreeEntry
     if (!dir) continue;
     const branch = lines.find((line) => line.startsWith('branch refs/heads/'))?.slice('branch refs/heads/'.length) ?? null;
     const head = lines.find((line) => line.startsWith('HEAD '))?.slice('HEAD '.length).trim() ?? null;
-    entries.push({ dir: canonicalPath(dir), head, branch, locked: lines.some((line) => line === 'locked' || line.startsWith('locked ')) });
+    entries.push({ dir: canonicalPath(dir), listed: resolve(dir), head, branch, locked: lines.some((line) => line === 'locked' || line.startsWith('locked ')) });
   }
   return entries;
 }
@@ -560,7 +561,9 @@ export function assertNotMainCheckout(ctx: Context, cwd: string, role: string): 
  * another issue's lane is working in. Two registrations can resolve to one directory (a stale one
  * whose path is now a link to another worktree): a lock on either keeps it, and an ambiguous owner is
  * no owner, so an existing directory two registrations name is kept whatever either says. A
- * directory that is gone leaves only a registration for git to drop.
+ * directory that is gone leaves only a registration for git to drop. A registration listed at a
+ * path that now resolves to this one (a lane moved by hand, a link left where it was) is not this
+ * directory's, so it is kept.
  * One that exists is kept while another registered worktree or the main checkout lies beneath it,
  * and otherwise must be proven this repository's own linked worktree: registered, and seen by git
  * from inside as a checkout whose top is the directory itself, whose common directory is the main
@@ -576,6 +579,11 @@ function keepReason(ctx: Context, issue: number | null, path: string, entries: W
   const registered = entries.filter((w) => w.dir === path);
   // Any registration's lock counts: an unlocked one listed first must not hide it.
   if (registered.some((w) => w.locked)) return 'git has it locked';
+  // Git records a worktree by the real path it cut, so a registration that now resolves elsewhere was
+  // moved by hand and a link left at its path: the directory it leads to is not the one git cut there,
+  // and its name may give it to another issue.
+  const relinked = registered.find((w) => w.listed !== path);
+  if (relinked) return `git registered it at ${relinked.listed}, which leads here through a link`;
   const entry = registered[0];
   if ([...inFlight.entries()].some(([other, lane]) => other !== issue && canonicalPath(lane.dir) === path)) return "another issue's lane is working in it";
   if (!existsSync(path)) return null;

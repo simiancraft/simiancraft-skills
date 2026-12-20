@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { hostname, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ProjectConfig } from './config.ts';
@@ -355,6 +355,28 @@ describe('reconcile at a loop start', () => {
     expect(existsSync(join(locked, 'a.txt'))).toBe(true);
     expect(existsSync(join(bare, 'HEAD'))).toBe(true);
     git(repo, 'worktree', 'unlock', locked);
+  });
+
+  it('retires no lane through a registration whose path a person moved and left a link at', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(121), fakeIssue(122)]);
+    const registered = lane(121, false);
+    const moved = join(repo, 'wt', 'issue-122');
+    writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'draft-121.txt\n', { flag: 'a' });
+    writeFileSync(join(registered, 'draft-121.txt'), 'ignored, and only here\n');
+    renameSync(registered, moved);
+    symlinkSync(moved, registered);
+    try {
+      // #121's pull request is open; the directory its registration now resolves to is named for #122.
+      reconcile(ctxWith(io, `${hostname()}-${process.pid}-12`), new Set([121]));
+      expect(existsSync(join(moved, 'draft-121.txt'))).toBe(true);
+    } finally {
+      rmSync(registered, { force: true });
+      if (existsSync(moved)) renameSync(moved, registered);
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', registered], { cwd: repo });
+      rmSync(registered, { recursive: true, force: true });
+      rmSync(moved, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
   });
 });
 

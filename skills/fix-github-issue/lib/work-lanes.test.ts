@@ -419,7 +419,7 @@ describe('placement finds the work a dead coder left, and ignores what already l
   it('keeps a path any of its registrations locks, even when an unlocked one is listed first', () => {
     const dir = lane(87);
     const at = canonicalPath(dir);
-    const entry = (locked: boolean) => ({ dir: at, head: null, branch: null, locked });
+    const entry = (locked: boolean) => ({ dir: at, listed: at, head: null, branch: null, locked });
     expect(keepsOut(context(new FakeTracker(BOT), 'unused'), dir, [entry(false), entry(true)])).toBe(true);
     expect(keepsOut(context(new FakeTracker(BOT), 'unused'), dir, [entry(false)])).toBe(false);
   });
