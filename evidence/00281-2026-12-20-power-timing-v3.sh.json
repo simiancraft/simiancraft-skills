@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md",
+    "skills/android-emulator-harness/references/prerequisites.md",
+    "skills/android-emulator-harness/references/lifecycle.md"
+  ],
+  "capture_commit": "a1a126176b98534d587ddca4e3f67d31a4ceb3ec",
+  "capture_method": "the script that produced the 00281-2026-12-20-at-a1a1261-power-timing-v3-*.txt transcripts",
+  "content_hash": "sha256:36fa387543d4184207102e19030c9ee7aa3ac201e5f993468e665093c659dbe1"
+}

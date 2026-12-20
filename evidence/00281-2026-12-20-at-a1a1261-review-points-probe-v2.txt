@@ -1,0 +1,370 @@
+
+### 0. what this runs against
+commit under proof: a1a126176b98534d587ddca4e3f67d31a4ceb3ec
+host: Ubuntu 26.04.1 LTS, x86_64; 2026-12-20T23:40:00Z
+
+### 1. the harness variable block, then create and boot by references/lifecycle.md (AVD name, port, and log path swapped)
+$ "$EMU" -version | head -1
+Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[exit 0]
+DEPARTURE: ANDROID_AVD_HOME=<work>/avd and ANDROID_SERIAL=emulator-5602, so the AVD is disposable and every
+           adb call addresses this one emulator. DISPLAY and WAYLAND_DISPLAY are unset.
+$ echo no | "$AVDMGR" create avd -n uipoints -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force 2>&1 | tail -1
+Auto-selecting single ABI x86_64
+[exit 0]
+| sg kvm -c "nohup $EMU -avd uipoints \
+|   -no-window -no-audio -no-boot-anim -no-snapshot \
+|   -gpu swiftshader_indirect \
+|   -accel on -port 5602 > <work>/emulator.log 2>&1 &"
+| $ADB wait-for-device
+| for i in $(seq 1 48); do
+|   [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 5
+| done
+| $ADB shell settings put global window_animation_scale 0   # determinism: kill animations
+| $ADB shell settings put global transition_animation_scale 0
+| $ADB shell settings put global animator_duration_scale 0
+$ "$ADB" shell getprop sys.boot_completed
+1
+[exit 0]
+$ "$ADB" emu avd windowtype
+windowtype=headless
+OK
+[exit 0]
+$ "$ADB" shell getprop ro.build.version.sdk
+34
+[exit 0]
+
+### 2. Power: block 2 of emulator-ui.md, as written, as the first Power press of this boot
+  emulator-ui.md:84:| Power | `$ADB shell input keyevent KEYCODE_POWER`, a toggle; space presses apart (below) |
+  emulator-ui.md:103:$ADB shell dumpsys power | grep -m1 mWakefulness=    # Dozing at once, Asleep within a second
+  emulator-ui.md:109:The screen does not go straight to `Asleep`. On emulator 37.3.10 every read taken
+    before: Awake
+| $ADB shell input keyevent KEYCODE_POWER
+| $ADB shell dumpsys power | grep -m1 mWakefulness=    # Dozing at once, Asleep within a second
+| sleep 1                                              # a Power press sent sooner can be dropped
+| $ADB shell input keyevent KEYCODE_POWER
+| $ADB shell dumpsys power | grep -m1 mWakefulness=    # Awake
+  mWakefulness=Dozing
+  mWakefulness=Awake
+
+### 3. Power: how long Dozing lasts (one press, then a read about every 100 ms until Asleep; five presses)
+    press 1:  Dozing from +61 ms;  Asleep from +273 ms;  the next press read Awake
+    press 2:  Dozing from +24 ms;  Asleep from +153 ms;  the next press read Asleep
+    press 3:  Dozing from +43 ms;  Asleep from +172 ms;  the next press read Asleep
+    press 4:  Dozing from +50 ms;  Asleep from +178 ms;  the next press read Asleep
+    press 5:  Dozing from +64 ms;  Asleep from +194 ms;  the next press read Asleep
+
+### 4. the wait for Asleep (block 3 of emulator-ui.md, as written), after one Power press; eight times
+  emulator-ui.md:116:for i in $(seq 1 25); do
+  emulator-ui.md:121:The loop gives up silently after five seconds, so read the value once more before
+| for i in $(seq 1 25); do
+|   $ADB shell dumpsys power | grep -q mWakefulness=Asleep && break; sleep 0.2
+| done
+    press 1: read at once Dozing; the loop returned after 255 ms at i=2; read once more: Asleep; the next press read Awake
+    press 2: read at once Dozing; the loop returned after 255 ms at i=2; read once more: Asleep; the next press read Awake
+    press 3: read at once Dozing; the loop returned after 253 ms at i=2; read once more: Asleep; the next press read Awake
+    press 4: read at once Dozing; the loop returned after 255 ms at i=2; read once more: Asleep; the next press read Awake
+    press 5: read at once Dozing; the loop returned after 260 ms at i=2; read once more: Asleep; the next press read Awake
+    press 6: read at once Dozing; the loop returned after 258 ms at i=2; read once more: Asleep; the next press read Awake
+    press 7: read at once Dozing; the loop returned after 255 ms at i=2; read once more: Asleep; the next press read Awake
+    press 8: read at once Dozing; the loop returned after 251 ms at i=2; read once more: Asleep; the next press read Awake
+
+### 5. the two blocks one after the other with no key press between them (block 2 ends Awake, so the loop cannot succeed)
+| $ADB shell input keyevent KEYCODE_POWER
+| $ADB shell dumpsys power | grep -m1 mWakefulness=    # Dozing at once, Asleep within a second
+| sleep 1                                              # a Power press sent sooner can be dropped
+| $ADB shell input keyevent KEYCODE_POWER
+| $ADB shell dumpsys power | grep -m1 mWakefulness=    # Awake
+  mWakefulness=Dozing
+  mWakefulness=Awake
+    the loop returned after 5643 ms at i=25 and printed nothing; read once more: Awake
+
+### 6. a Power press sent soon after the press that woke the device (not in the file; the coder's hand-off reported it)
+each line: sleep with one press and the file's loop, wake with a second press, wait the gap, send a third press,
+run the file's loop, and read once more. A third press that is taken as a sleep press ends Asleep.
+    gap 0 s (third press sent +4 ms after the second returned): first press -> Asleep; second -> Asleep; third -> Awake after 5725 ms, loop at i=25; mCurrentFocus=Window{b235669 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.Ne
+    gap 0 s (third press sent +4 ms after the second returned): first press -> Asleep; second -> Awake; third -> Awake after 5711 ms, loop at i=25; mCurrentFocus=Window{b235669 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.Ne
+    gap 0.5 s (third press sent +506 ms after the second returned): first press -> Asleep; second -> Awake; third -> Asleep after 300 ms, loop at i=2; mCurrentFocus=null
+    gap 0.5 s (third press sent +505 ms after the second returned): first press -> Asleep; second -> Awake; third -> Asleep after 307 ms, loop at i=2; mCurrentFocus=null
+    gap 1 s (third press sent +1005 ms after the second returned): first press -> Asleep; second -> Awake; third -> Asleep after 300 ms, loop at i=2; mCurrentFocus=null
+    gap 1 s (third press sent +1006 ms after the second returned): first press -> Asleep; second -> Awake; third -> Asleep after 302 ms, loop at i=2; mCurrentFocus=null
+    gap 2 s (third press sent +2006 ms after the second returned): first press -> Asleep; second -> Awake; third -> Asleep after 312 ms, loop at i=2; mCurrentFocus=null
+    gap 2 s (third press sent +2006 ms after the second returned): first press -> Asleep; second -> Awake; third -> Asleep after 295 ms, loop at i=2; mCurrentFocus=null
+    gap 3 s (third press sent +3006 ms after the second returned): first press -> Asleep; second -> Awake; third -> Asleep after 313 ms, loop at i=2; mCurrentFocus=null
+    gap 3 s (third press sent +3006 ms after the second returned): first press -> Asleep; second -> Awake; third -> Asleep after 305 ms, loop at i=2; mCurrentFocus=null
+    restored: Awake; mCurrentFocus=Window{b235669 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.Ne
+
+### 7. the bare forms: each command of the value table sent without its value
+  emulator-ui.md:200:A command sent without its value is refused: `$ADB emu network speed` answers
+  emulator-ui.md:201:`KO: missing <speed> argument, see 'help network speed'`. The values the placeholders
+    $ADB emu network speed  ->  KO: missing <speed> argument, see 'help network speed'
+    $ADB emu network delay  ->  KO: missing <delay> argument, see 'help network delay'
+    $ADB emu gsm signal  ->  KO: not enough arguments: see 'help gsm signal' for details
+    $ADB emu gsm data  ->  KO: missing argument, try 'gsm data <state>'
+    $ADB emu gsm voice  ->  KO: missing argument, try 'gsm voice <state>'
+    $ADB emu power status  ->  KO: Usage: "status unknown|charging|discharging|not-charging|full"
+    $ADB emu power health  ->  KO: Usage: "health unknown|good|overheat|dead|overvoltage|failure"
+    $ADB emu virtualscene-image  ->  KO usage: "virtualscene-image <wall|table> [path-to-image]"
+
+### 8. the installed help the value table rests on
+  emulator-ui.md:201:`KO: missing <speed> argument, see 'help network speed'`. The values the placeholders
+$ "$ADB" emu help network speed
+'network speed <speed>' allows you to dynamically change the speed of the emulated
+network on the device, where <speed> is one of the following:
+
+  gsm      GSM/CD
+  hscsd    HSCSD
+  gprs     GPRS
+  umts     UMTS/3G
+  edge     EDGE/EGPRS
+  hsdpa    HSDPA
+  lte      LTE
+  evdo     EVDO
+  5g       no limit
+  full     no limit
+  <num>    selects both upload and download speed
+  <up>:<down> select individual upload/download speeds
+OK
+[exit 0]
+$ "$ADB" emu help network delay
+'network delay <latency>' allows you to dynamically change the latency of the emulated
+network on the device, where <latency> is one of the following:
+
+OK
+[exit 0]
+$ "$ADB" emu help gsm signal
+'gsm signal <rssi> [<ber>]' changes the reported strength and error rate on next (15s) update.
+rssi range is 0..31 and 99 for unknown
+ber range is 0..7 percent and 99 for unknown
+OK
+[exit 0]
+$ "$ADB" emu help gsm data
+the 'gsm data <state>' allows you to change the state of your GPRS connection
+valid values for <state> are the following:
+
+  unregistered    no network available
+  home            on local network, non-roaming
+  roaming         on roaming network
+  searching       searching networks
+  denied          emergency calls only
+  off             same as 'unregistered'
+  on              same as 'home'
+
+OK
+[exit 0]
+$ "$ADB" emu help gsm voice
+the 'gsm voice <state>' allows you to change the state of your GPRS connection
+valid values for <state> are the following:
+
+  unregistered    no network available
+  home            on local network, non-roaming
+  roaming         on roaming network
+  searching       searching networks
+  denied          emergency calls only
+  off             same as 'unregistered'
+  on              same as 'home'
+
+OK
+[exit 0]
+$ "$ADB" emu help gsm status
+'gsm status' displays the current state of the GSM emulation
+OK
+[exit 0]
+$ "$ADB" emu help power status
+'status unknown|charging|discharging|not-charging|full' allows you to set battery status
+OK
+[exit 0]
+$ "$ADB" emu help power health
+'health unknown|good|overheat|dead|overvoltage|failure' allows you to set battery health state
+OK
+[exit 0]
+$ "$ADB" emu help virtualscene-image
+Usage: virtualscene-image <wall|table> [path-to-image].
+If path-to-image is void, restore default image.
+OK
+[exit 0]
+$ "$ADB" emu help resize-display
+Allows you to resize the default display resolution to the following preset sizes (for example)
+	index: size type, width-height-dpi
+	0: phone size, 1080-2340-420
+	1: unfolded size, 1768-2208-420
+	2: tablet size, 1920-1200-240
+As an example: 'resize-display 2' resizes the default display to the size of tabletOK
+[exit 0]
+$ "$ADB" emu help proxy set
+'proxy set http://[username:password@]<machineName>:<port>'
+
+Sets an HTTP proxy server for all TCP network connections.
+
+The 'http://' prefix is optional.
+OK
+[exit 0]
+  emulator-ui.md:214:The installed help for `network delay` prints an empty value list; its names are the
+
+### 9. every value of the value table, sent, with a readback where one exists
+  emulator-ui.md:176:| Cellular | `$ADB emu network speed <speed>`, `network delay <latency>`, `gsm signal <rssi> [<ber>]`, `gsm data <state>`, and `gsm voice <state>`; `network status` reads back the speed and latency, and `gsm status` the voice and data registration |
+  emulator-ui.md:177:| Battery | `$ADB emu power capacity <0-100>`, `power ac on\|off`, `power status <status>`, and `power health <health>`; `power display` prints the console's view of the battery and charger |
+  emulator-ui.md:178:| Camera | `$ADB emu virtualscene-image <wall\|table> [<image-path>]` for the virtual scene; a camera feed is **android-emulator-mask-testing** |
+  emulator-ui.md:206:| `network speed <speed>` | `gsm`, `hscsd`, `gprs`, `umts`, `edge`, `hsdpa`, `lte`, `evdo`, `5g`, `full`, a number of kilobits per second, or `<up>:<down>` | `$ADB emu network speed edge` |
+  emulator-ui.md:207:| `network delay <latency>` | `gprs`, `edge`, `umts`, `none`, a number of milliseconds, or `<min>:<max>` | `$ADB emu network delay edge` |
+  emulator-ui.md:208:| `gsm signal <rssi> [<ber>]` | rssi 0 to 31, ber 0 to 7; 99 is unknown for either | `$ADB emu gsm signal 10` |
+  emulator-ui.md:209:| `gsm data <state>`, `gsm voice <state>` | `unregistered`, `home`, `roaming`, `searching`, `denied`, `off`, `on` | `$ADB emu gsm data roaming` |
+  emulator-ui.md:210:| `power status <status>` | `unknown`, `charging`, `discharging`, `not-charging`, `full` | `$ADB emu power status discharging` |
+  emulator-ui.md:211:| `power health <health>` | `unknown`, `good`, `overheat`, `dead`, `overvoltage`, `failure` | `$ADB emu power health overheat` |
+  emulator-ui.md:212:| `virtualscene-image <wall\|table> [<image-path>]` | the surface to change; with no path it restores the default image | `$ADB emu virtualscene-image wall` |
+-- network speed <speed>; readback: $ADB emu network status
+    network speed gsm  ->  OK  |   download speed: 14400 bits/s (1.8 KB/s); upload speed: 14400 bits/s (1.8 KB/s);
+    network speed hscsd  ->  OK  |   download speed: 57600 bits/s (7.0 KB/s); upload speed: 14400 bits/s (1.8 KB/s);
+    network speed gprs  ->  OK  |   download speed: 57600 bits/s (7.0 KB/s); upload speed: 28800 bits/s (3.5 KB/s);
+    network speed umts  ->  OK  |   download speed: 384000 bits/s (46.9 KB/s); upload speed: 384000 bits/s (46.9 KB/s);
+    network speed edge  ->  OK  |   download speed: 473600 bits/s (57.8 KB/s); upload speed: 473600 bits/s (57.8 KB/s);
+    network speed hsdpa  ->  OK  |   download speed: 13980000 bits/s (1706.5 KB/s); upload speed: 5760000 bits/s (703.1 KB/s);
+    network speed lte  ->  OK  |   download speed: 173000000 bits/s (21118.2 KB/s); upload speed: 58000000 bits/s (7080.1 KB/s);
+    network speed evdo  ->  OK  |   download speed: 280000000 bits/s (34179.7 KB/s); upload speed: 75000000 bits/s (9155.3 KB/s);
+    network speed 5g  ->  OK  |   download speed: 0 bits/s (0.0 KB/s); upload speed: 0 bits/s (0.0 KB/s);
+    network speed full  ->  OK  |   download speed: 0 bits/s (0.0 KB/s); upload speed: 0 bits/s (0.0 KB/s);
+    network speed 1000  ->  OK  |   download speed: 1000000 bits/s (122.1 KB/s); upload speed: 1000000 bits/s (122.1 KB/s);
+    network speed 100:200  ->  OK  |   download speed: 200000 bits/s (24.4 KB/s); upload speed: 100000 bits/s (12.2 KB/s);
+    control, a name that is not a value:  network speed nosuchspeed  ->  KO: invalid <speed> argument, see 'help network speed' for valid values
+-- network delay <latency>; readback: $ADB emu network status
+    network delay gprs  ->  OK  |   minimum latency: 35 ms; maximum latency: 200 ms;
+    network delay edge  ->  OK  |   minimum latency: 80 ms; maximum latency: 400 ms;
+    network delay umts  ->  OK  |   minimum latency: 35 ms; maximum latency: 200 ms;
+    network delay none  ->  OK  |   minimum latency: 0 ms; maximum latency: 0 ms;
+    network delay 100  ->  OK  |   minimum latency: 100 ms; maximum latency: 100 ms;
+    network delay 50:200  ->  OK  |   minimum latency: 50 ms; maximum latency: 200 ms;
+    control, a name that is not a value:  network delay nosuchdelay  ->  KO: invalid <delay> argument, see 'help network delay' for valid values
+  emulator-ui.md:216:instead of trusting the name: `network delay gprs` read back as 35 to 200 ms, the range
+$ "$ADB" emu network speed full; "$ADB" emu network delay none; "$ADB" emu network status
+OK
+OK
+Current network status:
+  download speed:          0 bits/s (0.0 KB/s)
+  upload speed:            0 bits/s (0.0 KB/s)
+  minimum latency:  0 ms
+  maximum latency:  0 ms
+OK
+[exit 0]
+-- gsm signal <rssi> [<ber>] (the reply; the file says no effect inside Android was read back)
+    gsm signal 0  ->  OK
+    gsm signal 10  ->  OK
+    gsm signal 31  ->  OK
+    gsm signal 32  ->  KO: invalid RSSI - must be 0..31 or 99
+    gsm signal 99  ->  OK
+    gsm signal 10 0  ->  OK
+    gsm signal 10 3  ->  OK
+    gsm signal 10 7  ->  OK
+    gsm signal 10 8  ->  KO: invalid BER - must be 0..7 or 99
+    gsm signal 10 99  ->  OK
+   beyond the file: Android's own signal reading after two of those values, ten seconds after each
+    after gsm signal 0: level=0 mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 mLevel=0, level=3 level=0 mLte=CellSignalStrengthLte: rssi=2147483647 level=0 primary=CellSignalStrengthWcdma 
+    after gsm signal 31: level=0 mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 mLevel=0, level=3 level=0 mLte=CellSignalStrengthLte: rssi=2147483647 level=0 primary=CellSignalStrengthWcdma 
+-- gsm data <state>; readback: $ADB emu gsm status
+    gsm data unregistered  ->  OK  |  gsm data state: unregistered
+    gsm data home  ->  OK  |  gsm data state: home
+    gsm data roaming  ->  OK  |  gsm data state: roaming
+    gsm data searching  ->  OK  |  gsm data state: searching
+    gsm data denied  ->  OK  |  gsm data state: denied
+    gsm data off  ->  OK  |  gsm data state: unregistered
+    gsm data on  ->  OK  |  gsm data state: home
+    control:  gsm data nosuchstate  ->  KO: bad GSM data state name, try 'help gsm data' for list of valid values
+-- gsm voice <state>; readback: $ADB emu gsm status
+    gsm voice unregistered  ->  OK  |  gsm voice state: unregistered
+    gsm voice home  ->  OK  |  gsm voice state: home
+    gsm voice roaming  ->  OK  |  gsm voice state: roaming
+    gsm voice searching  ->  OK  |  gsm voice state: searching
+    gsm voice denied  ->  OK  |  gsm voice state: denied
+    gsm voice off  ->  OK  |  gsm voice state: unregistered
+    gsm voice on  ->  OK  |  gsm voice state: home
+$ "$ADB" emu gsm status
+gsm voice state: home
+gsm data state:  home
+OK
+[exit 0]
+-- power status <status>; readback: dumpsys battery, two seconds after each
+    power status unknown  ->  OK  |   status: 1
+    power status charging  ->  OK  |   status: 2
+    power status discharging  ->  OK  |   status: 3
+    power status not-charging  ->  OK  |   status: 4
+    power status full  ->  OK  |   status: 5
+    control:  power status nosuchstatus  ->  KO: Usage: "status unknown|charging|discharging|not-charging|full"
+-- power health <health>; readback: dumpsys battery, two seconds after each
+    power health unknown  ->  OK  |   health: 1
+    power health good  ->  OK  |   health: 2
+    power health overheat  ->  OK  |   health: 3
+    power health dead  ->  OK  |   health: 4
+    power health overvoltage  ->  OK  |   health: 5
+    power health failure  ->  OK  |   health: 6
+$ "$ADB" shell dumpsys battery | grep -E "status|health"
+  status: 2
+  health: 2
+[exit 0]
+  emulator-ui.md:231:discharging` and `power health overheat` read back as `status: 3` and `health: 3` in
+-- virtualscene-image <wall|table> [<image-path>] (the reply; the file says no effect inside Android was read back)
+    virtualscene-image wall  ->  OK
+    virtualscene-image table  ->  OK
+    virtualscene-image wall <work>/red.png  ->  OK
+    virtualscene-image table <work>/red.png  ->  OK
+    virtualscene-image wall <work>/no-such-file.png  ->  OK
+    virtualscene-image ceiling  ->  KO usage: "virtualscene-image <wall|table> [path-to-image]"
+    virtualscene-image wall  ->  OK
+    virtualscene-image table  ->  OK
+
+### 10. the cellular block (block 6 of emulator-ui.md), as written, and the undo line
+| $ADB emu network speed edge && $ADB emu network delay edge
+| $ADB emu network status    # download speed: 473600 bits/s, latency 80 ms to 400 ms
+| $ADB emu gsm data roaming && $ADB emu gsm voice roaming
+| $ADB emu gsm status        # gsm voice state: roaming, gsm data state: roaming
+OK
+OK
+Current network status:
+  download speed:     473600 bits/s (57.8 KB/s)
+  upload speed:       473600 bits/s (57.8 KB/s)
+  minimum latency:  80 ms
+  maximum latency:  400 ms
+OK
+OK
+OK
+gsm voice state: roaming
+gsm data state:  roaming
+OK
+  emulator-ui.md:227:`gsm voice` change shows in `gsm status`. Undo with `network speed full`,
+$ "$ADB" emu network speed full; "$ADB" emu network delay none; "$ADB" emu gsm data home; "$ADB" emu gsm voice home
+OK
+OK
+OK
+OK
+[exit 0]
+$ "$ADB" emu network status; "$ADB" emu gsm status
+Current network status:
+  download speed:          0 bits/s (0.0 KB/s)
+  upload speed:            0 bits/s (0.0 KB/s)
+  minimum latency:  0 ms
+  maximum latency:  0 ms
+OK
+gsm voice state: home
+gsm data state:  home
+OK
+[exit 0]
+
+### 11. resize-display
+  emulator-ui.md:278:- **`resize-display`.** A console command that the Android documentation marks
+  emulator-ui.md:280:  answered `KO: Failed to resize display` and `wm size` did not change. Set the display
+$ "$ADB" shell wm size
+Physical size: 1080x2400
+[exit 0]
+$ "$ADB" emu resize-display 2
+KO: Failed to resize display
+[exit 0]
+$ "$ADB" shell wm size
+Physical size: 1080x2400
+[exit 0]
+
+### 12. teardown by this run's serial
+$ "$ADB" -s emulator-5602 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]
+this run's serial in adb devices afterwards (count): 0
+this run's emulator processes afterwards (count): 0
+temporary directory removed: yes

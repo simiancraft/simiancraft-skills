@@ -1,0 +1,362 @@
+commit under proof: a1a126176b98534d587ddca4e3f67d31a4ceb3ec; 2026-12-20T23:44:28Z
+
+######## P  the pages named in the sources list of emulator-ui.md
+sources entries: 13; of them URLs: 9; tool-output entries: 4
+URLs in the body below the front matter: 0
+GET https://developer.android.com/studio/run/emulator -> HTTP 200 (311537 characters, try 1)
+GET https://developer.android.com/studio/run/emulator-extended-controls -> HTTP 200 (318592 characters, try 1)
+GET https://developer.android.com/studio/run/emulator-launch-separate-window -> HTTP 200 (292044 characters, try 1)
+GET https://developer.android.com/studio/run/emulator-commandline -> HTTP 200 (370641 characters, try 1)
+GET https://developer.android.com/studio/run/emulator-console -> HTTP 200 (403693 characters, try 1)
+GET https://developer.android.com/studio/run/emulator-record-screen -> HTTP 200 (297298 characters, try 1)
+GET https://developer.android.com/studio/run/emulator-snapshots -> HTTP 200 (304454 characters, try 1)
+GET https://developer.android.com/tools/adb -> HTTP 200 (366685 characters, try 1)
+GET https://developer.android.com/reference/android/view/KeyEvent -> HTTP 200 (2754199 characters, try 1)
+hosts: developer.android.com
+
+######## T  "Toolbar actions" against Table 2 of https://developer.android.com/studio/run/emulator
+page table (the one with a "Take screenshot" row): 21 rows; file table under "## Toolbar actions": 10 rows
+
+page row -> file row [line] (kind): the file's "Without the window" cell
+  Close  ->  "Close" [82] (names an adb or console command): `$ADB emu kill` (teardown, `lifecycle.md`)
+  Minimize  ->  "Minimize, Resize, and Enter zoom mode" [83] (names no adb or console command): nothing to replace; they change the window, never the device
+  Resize  ->  "Minimize, Resize, and Enter zoom mode" [83] (names no adb or console command): nothing to replace; they change the window, never the device
+  Power  ->  "Power" [84] (names an adb or console command): `$ADB shell input keyevent KEYCODE_POWER`, a toggle; space presses apart (below)
+  Volume up  ->  "Volume up, Volume down" [85] (names an adb or console command): `$ADB shell input keyevent KEYCODE_VOLUME_UP` (or `KEYCODE_VOLUME_DOWN`)
+  Volume down  ->  "Volume up, Volume down" [85] (names an adb or console command): `$ADB shell input keyevent KEYCODE_VOLUME_UP` (or `KEYCODE_VOLUME_DOWN`)
+  Rotate left  ->  "Rotate left, Rotate right" [86] (names an adb or console command): `$ADB emu rotate`, one direction only (below)
+  Rotate right  ->  "Rotate left, Rotate right" [86] (names an adb or console command): `$ADB emu rotate`, one direction only (below)
+  Take screenshot  ->  "Take screenshot" [87] (names an adb or console command): `$ADB exec-out screencap -p > shot.png`
+  Enter zoom mode  ->  "Minimize, Resize, and Enter zoom mode" [83] (names no adb or console command): nothing to replace; they change the window, never the device
+  Back  ->  "Back, Home, and Overview" [88] (names an adb or console command): `$ADB shell input keyevent KEYCODE_BACK` (or `KEYCODE_HOME`, `KEYCODE_APP_SWITCH`)
+  Home  ->  "Back, Home, and Overview" [88] (names an adb or console command): `$ADB shell input keyevent KEYCODE_BACK` (or `KEYCODE_HOME`, `KEYCODE_APP_SWITCH`)
+  Overview (Recent Apps)  ->  "Back, Home, and Overview" [88] (names an adb or console command): `$ADB shell input keyevent KEYCODE_BACK` (or `KEYCODE_HOME`, `KEYCODE_APP_SWITCH`)
+  Fold  ->  "Fold, Unfold" [89] (names an adb or console command): `$ADB emu fold`, `$ADB emu unfold`; a non-foldable AVD answers `KO: Device is not foldable`
+  Unfold  ->  "Fold, Unfold" [89] (names an adb or console command): `$ADB emu fold`, `$ADB emu unfold`; a non-foldable AVD answers `KO: Device is not foldable`
+  Button 1  ->  no table row; named in prose at line 93: The Wear OS buttons (Button 1, Button 2, Palm, and Tilt) were not traced. Of the rows
+  Button 2  ->  no table row; named in prose at line 93: The Wear OS buttons (Button 1, Button 2, Palm, and Tilt) were not traced. Of the rows
+  Palm  ->  no table row; named in prose at line 93: The Wear OS buttons (Button 1, Button 2, Palm, and Tilt) were not traced. Of the rows
+  Tilt  ->  no table row; named in prose at line 93: The Wear OS buttons (Button 1, Button 2, Palm, and Tilt) were not traced. Of the rows
+  Menu  ->  "Menu (Control+M)" [90] (names an adb or console command): `$ADB shell input keyevent KEYCODE_MENU` (key code 82)
+  More  ->  "More" [91] (names no adb or console command): no window to open; use the next table
+page rows the file does not name: 0
+
+file row -> is every control it names a row of the page table?
+  "Close" [82]: yes
+  "Minimize, Resize, and Enter zoom mode" [83]: yes
+  "Power" [84]: yes
+  "Volume up, Volume down" [85]: yes
+  "Rotate left, Rotate right" [86]: yes
+  "Take screenshot" [87]: yes
+  "Back, Home, and Overview" [88]: yes
+  "Fold, Unfold" [89]: yes
+  "Menu (Control+M)" [90]: yes
+  "More" [91]: yes
+
+######## X  "Extended controls" against Table 1 of https://developer.android.com/studio/run/emulator-extended-controls
+page table (the one with a "Battery" row): 20 rows; file table under "## Extended controls": 16 rows
+
+page row -> file row [line] (kind): the file's "Without the window" cell
+  Displays  ->  "Displays" [175] (names an adb or console command): `$ADB emu multidisplay add <index> <width> <height> <dpi> <flag>`, `multidisplay del <index>`
+  Cellular  ->  "Cellular" [176] (names an adb or console command): `$ADB emu network speed <speed>`, `network delay <latency>`, `gsm signal <rssi> [<ber>]`, `gsm data <state>`, and `gsm voice <state>`; `network status` reads back the speed and latency, and `gsm status` the voice and data registration
+  Battery  ->  "Battery" [177] (names an adb or console command): `$ADB emu power capacity <0-100>`, `power ac on|off`, `power status <status>`, and `power health <health>`; `power display` prints the console's view of the battery and charger
+  Camera  ->  "Camera" [178] (names an adb or console command): `$ADB emu virtualscene-image <wall|table> [<image-path>]` for the virtual scene; a camera feed is **android-emulator-mask-testing**
+  Location  ->  "Location" [179] (names an adb or console command): `$ADB emu geo fix <longitude> <latitude>` for a single point
+  Phone  ->  "Phone" [180] (names an adb or console command): `$ADB emu gsm call <number>`, `gsm cancel <number>`, and `sms send <number> <text>`
+  Directional Pad  ->  "Directional Pad" [181] (names an adb or console command): `$ADB shell input keyevent KEYCODE_DPAD_UP` (and `_DOWN`, `_LEFT`, `_RIGHT`, `_CENTER`)
+  Microphone  ->  "Microphone" [182] (names an adb or console command): `$ADB emu avd hostmicon`, `avd hostmicoff`; Voice Assist is `input keyevent KEYCODE_ASSIST`
+  Fingerprint  ->  "Fingerprint" [183] (names an adb or console command): `$ADB emu finger touch <id>`, `finger remove`
+  Virtual sensors > Device Pose  ->  "Virtual sensors" [184] (names an adb or console command): `$ADB emu sensor status`, `sensor get <name>`, and `sensor set <name> <x>:<y>:<z>`
+  Virtual sensors > Additional sensors  ->  "Virtual sensors" [184] (names an adb or console command): `$ADB emu sensor status`, `sensor get <name>`, and `sensor set <name> <x>:<y>:<z>`
+  Bug report  ->  "Bug report" [185] (names an adb or console command): `$ADB emu avd bugreport` (console help: "generate bug report info"); `$ADB bugreport <path>` writes Android's own report
+  Record and Playback  ->  "Record and Playback" [186] (names an adb or console command): `$ADB emu screenrecord start <file>.webm`, then `screenrecord stop`; or `$ADB shell screenrecord` on the device
+  Google Play  ->  "Google Play" [188] (names no adb or console command): none; the panel only displays a version
+  Settings > General  ->  "Settings" [189] (names an adb or console command): the window theme, shortcut routing, and window frame have nothing to replace; a proxy is `-http-proxy <proxy>` at launch, or `$ADB emu proxy set <host>:<port>` on a running emulator (note below)
+  Settings > Proxy  ->  "Settings" [189] (names an adb or console command): the window theme, shortcut routing, and window frame have nothing to replace; a proxy is `-http-proxy <proxy>` at launch, or `$ADB emu proxy set <host>:<port>` on a running emulator (note below)
+  Settings > Advanced  ->  "Settings" [189] (names an adb or console command): the window theme, shortcut routing, and window frame have nothing to replace; a proxy is `-http-proxy <proxy>` at launch, or `$ADB emu proxy set <host>:<port>` on a running emulator (note below)
+  Help > Keyboard Shortcuts (Emulator standalone)  ->  "Help" [190] (names an adb or console command): none for the shortcut list; About's values are `$ADB devices` and `"$EMU" -version`
+  Help > Emulator Help (Emulator standalone)  ->  "Help" [190] (names an adb or console command): none for the shortcut list; About's values are `$ADB devices` and `"$EMU" -version`
+  Help > About  ->  "Help" [190] (names an adb or console command): none for the shortcut list; About's values are `$ADB devices` and `"$EMU" -version`
+page rows the file does not name: 0
+
+file row -> is every control it names a row of the page table?
+  "Displays" [175]: yes
+  "Cellular" [176]: yes
+  "Battery" [177]: yes
+  "Camera" [178]: yes
+  "Location" [179]: yes
+  "Phone" [180]: yes
+  "Directional Pad" [181]: yes
+  "Microphone" [182]: yes
+  "Fingerprint" [183]: yes
+  "Virtual sensors" [184]: yes
+  "Bug report" [185]: yes
+  "Record and Playback" [186]: yes
+  "Snapshots" [187]: not in this page table: Snapshots
+  "Google Play" [188]: yes
+  "Settings" [189]: yes
+  "Help" [190]: yes
+
+######## Q  statements of the file beside the page sentence they rest on
+  [on the page] file line 38 (spans a line break): a panel on the right side of a separate window
+      studio/run/emulator: the panel on the right side, if you're running the emulator in a window outside of Android Studio
+  [on the page] file line 40: that the toolbar's **More** button opens
+      studio/run/emulator-extended-controls: To open the Extended controls window, click More in the emulator panel.
+  [on the page] file line 51: some Extended controls are absent
+      studio/run/emulator-extended-controls: some of these extended control options are only available when you run the emulator in a separate window, outside of Android Studio
+  [on the page] file line 51: Studio's default
+      studio/run/emulator-launch-separate-window: The Android Emulator runs inside Android Studio by default.
+  [on the page] file line 51: it adds `-qt-hide-window` and gRPC flags
+      studio/run/emulator-commandline: The arguments -qt-hide-window -grpc-use-token -idle-grpc-timeout 300 are only used to run the emulator window within Android Studio.
+  [on the page] file line 68: "You can access
+      studio/run/emulator-commandline: Disables graphical window display on the emulator.
+  [on the page] file line 68: "You can access
+      studio/run/emulator-commandline: You can access the emulator through adb or the console.
+  [on the page] file line 66: window title that shows the console port
+      studio/run/emulator-console: The emulator window title lists the console port number when running in a separate window but not when running in a tool window.
+  [on the page] file line 67: Control+M for Menu
+      studio/run/emulator: Press Control+M (Command+M on macOS) to simulate the Menu button.
+  [on the page] file line 67: F1 for the shortcut list
+      studio/run/emulator: For a complete list of shortcuts in the emulator, press F1
+  [on the page] file line 66: the mouse gestures on the display
+      studio/run/emulator: Gestures for navigating the emulator
+  [on the page] file line 152: Rotate left is three calls
+      studio/run/emulator: Rotate the device 90 degrees counterclockwise.
+  [on the page] file line 86: Rotate left, Rotate right
+      studio/run/emulator: Rotate the device 90 degrees clockwise.
+  [on the page] file line 84: | Power |
+      studio/run/emulator: Click to turn the screen on or off.
+  [on the page] file line 151: "counterclockwise in 45 degree increments"
+      studio/run/emulator-console: rotate: Rotates the AVD counterclockwise in 45 degree increments.
+  [on the page] file line 151: the installed tool is the
+      studio/run/emulator-console: rotate Rotates the screen clockwise by 90 degrees
+  [on the page] file line 248: `console_out/`
+      studio/run/emulator-console: file will be saved under your AVD's content directory in the console_out/ folder (for example, ~/.android/avd/avd_name.avd/console_out/file).
+  [on the page] file line 247: `.webm` extension
+      studio/run/emulator-console: the mandatory .webm extension
+  [on the page] file line 254: "Proxy set operations fail in headless
+      studio/run/emulator-console: Note: Proxy set operations fail in headless execution environments.
+  [on the page] file line 278: A console command that the Android documentation marks
+      studio/run/emulator-console: Resolution adjustments are unsupported in headless configurations.
+  [on the page] file line 273: scripts one with `event send`
+      studio/run/emulator-console: Simulating a Pinch-to-Zoom Gesture
+  [on the page] file line 179: `$ADB emu geo fix <longitude> <latitude>`
+      studio/run/emulator-console: geo fix longitude latitude [altitude] [satellites] [velocity]
+  [on the page] file line 275: `fix`, `nmea`, and `gnss`
+      studio/run/emulator-console: geo nmea sentence
+  [on the page] file line 187: `$ADB emu avd snapshot list`
+      studio/run/emulator-console: avd snapshot {list| save name| load name| delete name}
+  [on the page] file line 177: `power health <health>`
+      studio/run/emulator-console: power health {unknown| good| overheat| dead| overvoltage| failure}
+  [on the page] file line 177: `power status <status>`
+      studio/run/emulator-console: power status {unknown| charging| discharging| not-charging| full}
+  [on the page] file line 176: `network status` reads back the speed and latency
+      studio/run/emulator-console: network status : Checks the network status and current delay and speed characteristics.
+  [on the page] file line 176: `gsm status` the voice and data registration
+      studio/run/emulator-console: gsm status : Reports the current GSM voice and data state.
+  [on the page] file line 206: a number of kilobits per second, or `<up>:<down>`
+      studio/run/emulator-console: up:down : Sets exact rates in kilobits per second for upload and download separately.
+  [on the page] file line 207: a number of milliseconds, or `<min>:<max>`
+      studio/run/emulator-console: min:max : Emulates the specified latency range.
+  [on the page] file line 214: its names are the
+      studio/run/emulator-console: edge : EDGE/EGPRS, which uses a latency range of 80 minimum and 400 maximum.
+  [on the page] file line 217: the documentation gives for `umts`
+      studio/run/emulator-console: umts : UMTS/3G, which uses a latency range of 35 minimum and 200 maximum.
+  [on the page] file line 217: not its 150 to 550
+      studio/run/emulator-console: gprs : GPRS, which uses a latency range of 150 minimum and 550 maximum.
+  [on the page] file line 208: rssi 0 to 31, ber 0 to 7; 99 is unknown for either
+      studio/run/emulator-console: rssi : range is 0 through 31 and 99 for unknown.
+  [on the page] file line 208: rssi 0 to 31, ber 0 to 7; 99 is unknown for either
+      studio/run/emulator-console: ber : range is 0 through 7 and 99 for unknown.
+  [on the page] file line 209: `gsm data <state>`, `gsm voice <state>` |
+      studio/run/emulator-console: gsm {data| voice} state
+  [on the page] file line 209: `unregistered`, `home`, `roaming`, `searching`, `denied`, `off`, `on`
+      studio/run/emulator-console: off : Same as unregistered.
+  [on the page] file line 178: `$ADB emu virtualscene-image <wall\|table> [<image-path>]`
+      studio/run/emulator-console: virtualscene-image {wall| table} image_path
+  [on the page] file line 189: `$ADB emu proxy set <host>:<port>`
+      studio/run/emulator-console: proxy {set| clear}
+  [on the page] file line 175: `multidisplay del <index>`
+      studio/run/emulator-console: multidisplay {add| del}
+  [on the page] file line 186: | Record and Playback |
+      studio/run/emulator-record-screen: The screen recording controls are in the Record and Playback tab
+  [on the page] file line 186: `$ADB emu screenrecord start <file>.webm`
+      studio/run/emulator-record-screen: adb emu screenrecord start --time-limit 10 [path to save video]/sample_video.webm
+  [on the page] file line 187: | Snapshots |
+      studio/run/emulator-snapshots: the Snapshots pane is in the Extended controls window
+  [on the page] file line 87: `$ADB exec-out screencap -p > shot.png`
+      tools/adb: adb exec-out screencap -p > screen.png
+  [on the page] file line 250: stops at three
+      tools/adb: stops automatically at three minutes or the time limit set by --time-limit
+  [on the page] file line 251: records no audio
+      tools/adb: Audio is not recorded with the video file.
+  [on the page] file line 182: Voice Assist is `input keyevent KEYCODE_ASSIST`
+      studio/run/emulator-extended-controls: Pressing it sends the KEYCODE_ASSIST key event
+  [on the page] file line 188: the panel only displays a version
+      studio/run/emulator-extended-controls: this displays the Google Play services version information
+  [on the page] file line 169: Screenshot save location setting
+      studio/run/emulator-extended-controls: Screenshot save location : Click the folder icon to specify a location to save screenshots of the emulator screen.
+  [on the page] file line 189: the window theme, shortcut routing, and window frame
+      studio/run/emulator-extended-controls: Show window frame around device
+  [on the page] file line 190: About's values
+      studio/run/emulator-extended-controls: See which adb port the emulator uses as well as the Android and emulator version numbers.
+  [on the page] file line 277: Drag-and-drop install
+      studio/run/emulator-extended-controls: drag-and-drop app installation
+  [on the page] file line 189: a proxy is `-http-proxy <proxy>` at launch
+      studio/run/emulator-commandline: Makes all TCP connections through a specified HTTP/HTTPS proxy.
+rows: 53; rows whose sentence is not on the page or whose phrase is not in the file: 0
+  control, a true sentence (studio/run/emulator-commandline): on the page; expected on the page: as expected
+  control, one word changed (studio/run/emulator-commandline): not on the page; expected not on the page: as expected
+  control, the wrong page (studio/run/emulator-snapshots): not on the page; expected not on the page: as expected
+
+######## K  the key codes the file names, on https://developer.android.com/reference/android/view/KeyEvent
+  KEYCODE_APP_SWITCH: Constant Value: 187
+  KEYCODE_ASSIST: Constant Value: 219
+  KEYCODE_BACK: Constant Value: 4
+  KEYCODE_DPAD_CENTER: Constant Value: 23
+  KEYCODE_DPAD_DOWN: Constant Value: 20
+  KEYCODE_DPAD_LEFT: Constant Value: 21
+  KEYCODE_DPAD_RIGHT: Constant Value: 22
+  KEYCODE_DPAD_UP: Constant Value: 19
+  KEYCODE_HOME: Constant Value: 3
+  KEYCODE_MENU: Constant Value: 82
+  KEYCODE_POWER: Constant Value: 26
+  KEYCODE_SLEEP: Constant Value: 223
+  KEYCODE_VOLUME_DOWN: Constant Value: 25
+  KEYCODE_VOLUME_UP: Constant Value: 24
+  KEYCODE_WAKEUP: Constant Value: 224
+the file's "key code 82":
+  emulator-ui.md:90: | Menu (Control+M) | `$ADB shell input keyevent KEYCODE_MENU` (key code 82) |
+
+######## H  installed help that needs no running emulator
+$ $SDK/emulator/emulator -version
+    Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+$ $SDK/emulator/emulator -help-no-window
+    disable graphical window display
+$ $SDK/emulator/emulator -help-qt-hide-window
+    Start QT window but hide window display
+$ $SDK/emulator/emulator -help-save-path
+     Override save path for screenshot and bug report. The value will  not be persisted on host OS.
+     -save-path <path>
+     <path> must be a writable full path. If <path> is invalid, default path will still be used.
+$ $SDK/emulator/emulator -help-no-snapshot
+      This inhibits both the autoload and autosave operations, forcing
+      emulator to perform a full boot sequence and losing state on close.
+      It overrides the '-snapshot' parameter.
+      If '-snapshot' was specified anyway, a warning is raised.
+$ $SDK/emulator/emulator -help-no-audio
+      use '-no-audio' to disable all audio support in the emulator. this may be
+      unfortunately be necessary in some cases:
+      * at least two users have reported that their Windows machine rebooted
+        instantly unless they used this option when starting the emulator.
+        it is very likely that the problem comes from buggy audio drivers.
+      * on some Linux machines, the emulator might get stuck at startup with
+        audio support enabled. this problem is hard to reproduce, but seems to
+        be related too to flaky ALSA / audio driver support.
+      on Linux, another option is to try to change the default audio backend
+      used by the emulator. you can do that by setting the QEMU_AUDIO_DRV
+      environment variables to one of the following values:
+        alsa        (use the ALSA backend)
+        esd         (use the EsounD backend)
+        sdl         (use the SDL audio backend, no audio input supported)
+        oss         (use the OSS backend)
+        none        (do not support audio)
+      the very brave can also try to use distinct backends for audio input
+      and audio outputs, this is possible by selecting one of the above values
+      into the QEMU_AUDIO_OUT_DRV and QEMU_AUDIO_IN_DRV environment variables.
+$ $SDK/emulator/emulator -help-http-proxy
+      the Android emulator allows you to redirect all TCP connections through
+      a HTTP/HTTPS proxy. this can be enabled by using the '-http-proxy <proxy>'
+      option, or by defining the 'http_proxy' environment variable.
+$ $SDK/emulator/emulator -help   (lines matching ^\s+-(no-window|qt-hide-window|save-path|http-proxy|no-audio|no-snapshot) )
+        -no-snapshot                                                        perform a full boot and do not auto-save, but qemu vmload and vmsave operate on snapstorage
+        -no-audio                                                           disable audio support
+        -http-proxy <proxy>                                                 make TCP connections through a HTTP/HTTPS proxy
+        -no-window                                                          disable graphical window display
+        -qt-hide-window                                                     Start QT window but hide window display
+        -save-path <file path>                                              Override save path for screenshot and bug report. The value will not be persisted on host OS.
+$ $SDK/platform-tools/adb help   (lines matching ^ (emu COMMAND|exec-out|bugreport|-s SERIAL))
+     -s SERIAL                use device with given serial (overrides $ANDROID_SERIAL)
+     emu COMMAND              run emulator console command
+     bugreport [PATH]
+
+######## D  where the file departs from a page, and says so
+  emulator-ui.md:150: moves a quarter turn each time). The Android command reference describes the same
+  emulator-ui.md:151: command as "counterclockwise in 45 degree increments"; the installed tool is the
+  emulator-ui.md:248:   the Android documentation places a bare file name under the AVD's `console_out/`
+  emulator-ui.md:249:   directory, but on emulator 37.3.10 it landed in the emulator process's working
+  emulator-ui.md:216: instead of trusting the name: `network delay gprs` read back as 35 to 200 ms, the range
+  emulator-ui.md:217: the documentation gives for `umts`, not its 150 to 550.
+  emulator-ui.md:255:   execution environments". On emulator 37.3.10 under `-no-window` the command took
+  emulator-ui.md:256:   effect: a listener on the host's loopback saw 0 connections before
+the console page carries both readings of rotate (see part Q): its listing of the help output says clockwise
+by 90 degrees and its command reference says counterclockwise in 45 degree increments.
+
+######## V  the value table of the file: each value beside the console page
+  emulator-ui.md:206: `network speed <speed>`
+      values named in the file: gsm, hscsd, gprs, umts, edge, hsdpa, lte, evdo, 5g, full
+      example: `$ADB emu network speed edge`
+        gsm: on the console page as a list item
+        hscsd: on the console page as a list item
+        gprs: on the console page as a list item
+        umts: on the console page as a list item
+        edge: on the console page as a list item
+        hsdpa: on the console page as a list item
+        lte: on the console page as a list item
+        evdo: on the console page as a list item
+        5g: NOT ON THE CONSOLE PAGE (the file takes it from the installed help)
+        full: on the console page as a list item in a {a| b} list
+  emulator-ui.md:207: `network delay <latency>`
+      values named in the file: gprs, edge, umts, none
+      example: `$ADB emu network delay edge`
+        gprs: on the console page as a list item
+        edge: on the console page as a list item
+        umts: on the console page as a list item
+        none: on the console page as a list item
+  emulator-ui.md:208: `gsm signal <rssi> [<ber>]`
+      values named in the file: (none in code form)
+      example: `$ADB emu gsm signal 10`
+  emulator-ui.md:209: `gsm data <state>`, `gsm voice <state>`
+      values named in the file: unregistered, home, roaming, searching, denied, off, on
+      example: `$ADB emu gsm data roaming`
+        unregistered: on the console page as a list item
+        home: on the console page as a list item
+        roaming: on the console page as a list item
+        searching: on the console page as a list item
+        denied: on the console page as a list item
+        off: on the console page as a list item in a {a| b} list
+        on: on the console page as a list item in a {a| b} list
+  emulator-ui.md:210: `power status <status>`
+      values named in the file: unknown, charging, discharging, not-charging, full
+      example: `$ADB emu power status discharging`
+        unknown: on the console page in a {a| b} list
+        charging: on the console page in a {a| b} list
+        discharging: on the console page in a {a| b} list
+        not-charging: on the console page in a {a| b} list
+        full: on the console page as a list item in a {a| b} list
+  emulator-ui.md:211: `power health <health>`
+      values named in the file: unknown, good, overheat, dead, overvoltage, failure
+      example: `$ADB emu power health overheat`
+        unknown: on the console page in a {a| b} list
+        good: on the console page in a {a| b} list
+        overheat: on the console page in a {a| b} list
+        dead: on the console page in a {a| b} list
+        overvoltage: on the console page in a {a| b} list
+        failure: on the console page in a {a| b} list
+  emulator-ui.md:212: `virtualscene-image <wall\|table> [<image-path>]`
+      values named in the file: (none in code form)
+      example: `$ADB emu virtualscene-image wall`
+the installed help for these commands needs a running emulator; it is printed by the review-points probe, step 8.
+
+######## G  controls on the pages that the file has no line for (page sentence; matches in the file)
+  studio/run/emulator-extended-controls: "Simulate Insert Headset" (on the page); lines of the file matching /(?i)headset/: 0
+  studio/run/emulator-extended-controls: "Virtual microphone attached" (on the page); lines of the file matching /(?i)virtual microphone/: 0
+  studio/run/emulator-extended-controls: "Graphics Acceleration" (on the page); lines of the file matching /(?i)graphics acceleration|-gpu/: 0
+  studio/run/emulator-extended-controls: "OpenGL ES API level" (on the page); lines of the file matching /(?i)OpenGL/: 0
+  studio/run/emulator-extended-controls: "Load GPX/KML" (on the page); lines of the file matching /(?i)GPX|KML/: 0
+  studio/run/emulator-extended-controls: "When to send crash reports" (on the page); lines of the file matching /(?i)crash report/: 0
+  studio/run/emulator-extended-controls: "Use detected ADB location" (on the page); lines of the file matching /(?i)detected ADB/: 0
+  studio/run/emulator-extended-controls: "Hold Call" (on the page); lines of the file matching /(?i)hold/: 1
+      emulator-ui.md:201: `KO: missing <speed> argument, see 'help network speed'`. The values the placeholders
+  studio/run/emulator: "Click and hold to turn the device on or off." (on the page); lines of the file matching /(?i)longpress|click and hold|hold/: 1
+      emulator-ui.md:201: `KO: missing <speed> argument, see 'help network speed'`. The values the placeholders

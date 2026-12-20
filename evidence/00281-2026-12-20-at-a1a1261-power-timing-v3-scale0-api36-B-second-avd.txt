@@ -1,0 +1,125 @@
+
+### 0. what this runs against
+commit under proof: a1a126176b98534d587ddca4e3f67d31a4ceb3ec
+arguments: animation scales 0, parts B, console port 5624, API 36 (system-images;android-36;google_apis;x86_64)
+host: Ubuntu 26.04.1 LTS, x86_64; 2026-12-20T23:46:43Z
+the block and the paragraphs about it, as the file has them at that commit:
+  emulator-ui.md:99: Confirm a key press by its effect, not by the exit status:
+  emulator-ui.md:100: 
+  emulator-ui.md:101: ```bash
+  emulator-ui.md:102: $ADB shell input keyevent KEYCODE_POWER
+  emulator-ui.md:103: $ADB shell dumpsys power | grep -m1 mWakefulness=    # Dozing at once, Asleep within a second
+  emulator-ui.md:104: sleep 1                                              # a Power press sent sooner can be dropped
+  emulator-ui.md:105: $ADB shell input keyevent KEYCODE_POWER
+  emulator-ui.md:106: $ADB shell dumpsys power | grep -m1 mWakefulness=    # Awake
+  emulator-ui.md:107: ```
+  emulator-ui.md:108: 
+  emulator-ui.md:109: The screen does not go straight to `Asleep`. On emulator 37.3.10 every read taken
+  emulator-ui.md:110: directly after the first press printed `mWakefulness=Dozing`, and `Asleep` followed
+  emulator-ui.md:111: within a second. A check that runs straight after the key event must accept either
+  emulator-ui.md:112: value as "screen off" (anything but `Awake`), or wait for the transition before it
+  emulator-ui.md:113: requires `Asleep`:
+  emulator-ui.md:114: 
+  emulator-ui.md:115: ```bash
+  emulator-ui.md:116: for i in $(seq 1 25); do
+  emulator-ui.md:117:   $ADB shell dumpsys power | grep -q mWakefulness=Asleep && break; sleep 0.2
+  emulator-ui.md:118: done
+  emulator-ui.md:119: ```
+  emulator-ui.md:120: 
+  emulator-ui.md:121: The loop gives up silently after five seconds, so read the value once more before
+  emulator-ui.md:122: going on.
+  emulator-ui.md:123: 
+  emulator-ui.md:124: **Power presses sent close together can be dropped.** `KEYCODE_POWER` toggles, so a
+  emulator-ui.md:125: press that is not taken leaves the device in the opposite state to the one the script
+  emulator-ui.md:126: expects, and the exit status is 0 either way. Measured on emulator 37.3.10 (the API 34
+  emulator-ui.md:127: image, one host) with the animation scales at 0, as `lifecycle.md` sets them: a second
+  emulator-ui.md:128: press sent about 0.13 to 0.25 seconds after the first was dropped every time and the
+  emulator-ui.md:129: device stayed asleep, and a press sent within 0.2 seconds of the one that woke the
+  emulator-ui.md:130: device was ignored every time. A press sent 0.3 seconds or later was taken in both
+  emulator-ui.md:131: cases; a second press sent sooner than 0.13 seconds after the first was taken in some
+  emulator-ui.md:132: runs and dropped in others. `Asleep` was read from about 0.15 seconds after the press,
+  emulator-ui.md:133: inside the first window, so reading `Asleep` is not the signal that the next press will
+  emulator-ui.md:134: count. With the scales at their default of 1 no second press was dropped at any gap
+  emulator-ui.md:135: tried up to a second, but a press sent straight after the wake press was still ignored:
+  emulator-ui.md:136: at either setting the block above, run twice with nothing between the runs, prints
+  emulator-ui.md:137: `Awake`, then `Dozing`, the second time. The cause was not established, and those gaps
+  emulator-ui.md:138: are one emulator build on one host, not constants. Leave a second between any two Power
+  emulator-ui.md:139: presses, which is what the `sleep 1` in the block is for.
+  emulator-ui.md:140: 
+  emulator-ui.md:141: When a script needs a known state and not a toggle, send `KEYCODE_SLEEP` or
+  emulator-ui.md:142: `KEYCODE_WAKEUP`. The key code reference says each has "no effect if the device is
+  emulator-ui.md:143: already asleep" (Sleep) or "already awake" (Wakeup), and neither changed a device
+  emulator-ui.md:144: already in that state here. `KEYCODE_SLEEP` followed by `KEYCODE_WAKEUP` left the
+  emulator-ui.md:145: device `Awake` at every gap tried from no pause to half a second, at either animation
+  emulator-ui.md:146: setting; the reverse pair, tried with no pause and 0.15 seconds apart, left it asleep.
+  emulator-ui.md:147: 
+
+### 1. the harness variable block, then create and boot by references/lifecycle.md (AVD name, image, port, and log path swapped)
+$ "$EMU" -version | head -1
+Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[exit 0]
+DEPARTURE: ANDROID_AVD_HOME=<work>/avd and ANDROID_SERIAL=emulator-5624, so the AVD is disposable and every
+           adb call addresses this one emulator. DISPLAY and WAYLAND_DISPLAY are unset.
+create line as run: echo no | "$AVDMGR" create avd -n uitiming36 -k "system-images;android-36;google_apis;x86_64" -d pixel_6 --force
+$ "$ADB" shell getprop sys.boot_completed
+1
+[exit 0]
+$ "$ADB" shell getprop ro.build.version.sdk
+36
+[exit 0]
+$ "$ADB" emu avd windowtype
+windowtype=headless
+OK
+[exit 0]
+  window_animation_scale = 0
+  transition_animation_scale = 0
+  animator_duration_scale = 0
+emulators attached to this host's adb server now (count, this one included): 8
+the block (fenced bash block 2 of emulator-ui.md):
+| $ADB shell input keyevent KEYCODE_POWER
+| $ADB shell dumpsys power | grep -m1 mWakefulness=    # Dozing at once, Asleep within a second
+| sleep 1                                              # a Power press sent sooner can be dropped
+| $ADB shell input keyevent KEYCODE_POWER
+| $ADB shell dumpsys power | grep -m1 mWakefulness=    # Awake
+
+### B1. the block as written, whole: ten runs, each from Awake after three idle seconds (run 1 is the first Power press of this boot)
+    run 1: before Awake; the block printed [Dozing Awake] in 1238 ms; two seconds later Awake: as the comments say
+    run 2: before Awake; the block printed [Dozing Awake] in 1146 ms; two seconds later Awake: as the comments say
+    run 3: before Awake; the block printed [Dozing Awake] in 1104 ms; two seconds later Awake: as the comments say
+    run 4: before Awake; the block printed [Dozing Awake] in 1101 ms; two seconds later Awake: as the comments say
+    run 5: before Awake; the block printed [Dozing Awake] in 1091 ms; two seconds later Awake: as the comments say
+    run 6: before Awake; the block printed [Dozing Awake] in 1081 ms; two seconds later Awake: as the comments say
+    run 7: before Awake; the block printed [Dozing Awake] in 1098 ms; two seconds later Awake: as the comments say
+    run 8: before Awake; the block printed [Dozing Awake] in 1101 ms; two seconds later Awake: as the comments say
+    run 9: before Awake; the block printed [Dozing Awake] in 1083 ms; two seconds later Awake: as the comments say
+    run 10: before Awake; the block printed [Dozing Awake] in 1099 ms; two seconds later Awake: as the comments say
+    B1 tally: printed a value that is not Awake, then Awake, in 10 of 10 runs
+
+### B2. the block twice with nothing between the two runs: five pairs, each from Awake after three idle seconds
+the file says the second run then 'prints `Awake`, then `Dozing`'
+    pair 1: the two runs printed [Dozing Awake Awake Dozing]; two seconds later Asleep: as the file says
+    pair 2: the two runs printed [Dozing Awake Awake Dozing]; two seconds later Asleep: as the file says
+    pair 3: the two runs printed [Dozing Awake Awake Dozing]; two seconds later Asleep: as the file says
+    pair 4: the two runs printed [Dozing Awake Awake Dozing]; two seconds later Asleep: as the file says
+    pair 5: the two runs printed [Dozing Awake Awake Dozing]; two seconds later Asleep: as the file says
+    B2 tally: second run printed Awake, then Dozing, in 5 of 5 pairs
+
+### B3. the block eight times in a row with `sleep 1` between runs (and nothing else), from Awake after three idle seconds
+    run 1: the block printed [Dozing Awake]: as the comments say
+    run 2: the block printed [Dozing Awake]: as the comments say
+    run 3: the block printed [Dozing Awake]: as the comments say
+    run 4: the block printed [Dozing Awake]: as the comments say
+    run 5: the block printed [Dozing Awake]: as the comments say
+    run 6: the block printed [Dozing Awake]: as the comments say
+    run 7: the block printed [Dozing Awake]: as the comments say
+    run 8: the block printed [Dozing Awake]: as the comments say
+    B3 tally: printed a value that is not Awake, then Awake, in 8 of 8 runs
+
+### Z. teardown by this run's serial
+emulators attached to this host's adb server now (count, this one included): 8
+$ "$ADB" -s emulator-5624 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]
+this run's serial in adb devices afterwards (count): 0
+temporary directory removed: yes

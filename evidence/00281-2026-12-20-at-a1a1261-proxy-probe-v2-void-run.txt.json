@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md"
+  ],
+  "capture_commit": "a1a126176b98534d587ddca4e3f67d31a4ceb3ec",
+  "capture_method": "bash 00281-2026-12-20-proxy-probe-v2.sh a1a126176b98534d587ddca4e3f67d31a4ceb3ec 5604 46230; void: the listener could not bind port 46230 (address already in use), so every count in it is 0 and says nothing",
+  "content_hash": "sha256:c8c81c1e37b2442e968f295fbcc812d58350f8f17df7b9b3d8e5be6a712fad9d"
+}

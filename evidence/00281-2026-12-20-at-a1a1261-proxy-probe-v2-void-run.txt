@@ -1,0 +1,90 @@
+
+### 0. what this runs against
+commit under proof: a1a126176b98534d587ddca4e3f67d31a4ceb3ec; 2026-12-20T23:40:00Z
+what the file at this commit says about the proxy:
+  emulator-ui.md:189:| Settings | the window theme, shortcut routing, and window frame have nothing to replace; a proxy is `-http-proxy <proxy>` at launch, or `$ADB emu proxy set <host>:<port>` on a running emulator (note below) |
+  emulator-ui.md:285:`proxy set` is not in this list. The documentation says it fails headless, but it worked
+  emulator-ui.md:254:- **Proxy.** The Android documentation warns that "Proxy set operations fail in headless
+  emulator-ui.md:255-  execution environments". On emulator 37.3.10 under `-no-window` the command took
+  emulator-ui.md:256-  effect: a listener on the host's loopback saw 0 connections before
+  emulator-ui.md:257-  `$ADB emu proxy set 127.0.0.1:<port>`, 22 after it (the device's `GET` and `CONNECT`
+  emulator-ui.md:258-  requests), and 0 after `$ADB emu proxy clear`; a second run saw 0, 46, and 0. The
+  emulator-ui.md:259-  installed tool outranks the documentation, but this is one emulator version on one
+  emulator-ui.md:260-  host, and `OK` only means the console accepted the command, so confirm at the proxy
+  emulator-ui.md:261-  that traffic arrives. `-http-proxy <proxy>` at launch is the documented path, and the
+  emulator-ui.md:262-  fallback wherever the console command does nothing.
+$ "$EMU" -version | head -1
+Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[exit 0]
+Traceback (most recent call last):
+  File "<work>/listener.py", line 3, in <module>
+    s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(('127.0.0.1', port)); s.listen(16)
+                                                                                  ~~~~~~^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 98] Address already in use
+listener started on 127.0.0.1:46230
+
+### 1. booted with -no-window and no proxy flag
+| sg kvm -c "nohup $EMU -avd uiproxy \
+|   -no-window -no-audio -no-boot-anim -no-snapshot \
+|   -gpu swiftshader_indirect \
+|   -accel on -port 5604  > <work>/emulator.log 2>&1 &"
+$ "$ADB" shell getprop sys.boot_completed
+1
+[exit 0]
+$ "$ADB" emu avd windowtype
+windowtype=headless
+OK
+[exit 0]
+-- before any proxy is set
+$ "$ADB" shell cmd connectivity airplane-mode enable; sleep 4; "$ADB" shell cmd connectivity airplane-mode disable; sleep 25; "$ADB" shell cmd connectivity airplane-mode
+disabled
+[exit 0]
+    listener log, no proxy set: 0 connections
+-- the console's proxy set
+$ "$ADB" emu proxy set 127.0.0.1:46230
+OK
+[exit 0]
+    listener log, the two seconds after proxy set: 0 connections
+$ "$ADB" shell cmd connectivity airplane-mode enable; sleep 4; "$ADB" shell cmd connectivity airplane-mode disable; sleep 25; "$ADB" shell cmd connectivity airplane-mode
+disabled
+[exit 0]
+    listener log, after proxy set: 0 connections
+$ "$ADB" emu proxy clear
+OK
+[exit 0]
+$ "$ADB" shell cmd connectivity airplane-mode enable; sleep 4; "$ADB" shell cmd connectivity airplane-mode disable; sleep 25; "$ADB" shell cmd connectivity airplane-mode
+disabled
+[exit 0]
+    listener log, after proxy clear: 0 connections
+$ "$ADB" -s emulator-5604 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]
+
+### 2. booted with -no-window and -http-proxy 127.0.0.1:46230 at launch
+$ "$EMU" -help-http-proxy | head -4
+
+  the Android emulator allows you to redirect all TCP connections through
+  a HTTP/HTTPS proxy. this can be enabled by using the '-http-proxy <proxy>'
+  option, or by defining the 'http_proxy' environment variable.
+[exit 0]
+| sg kvm -c "nohup $EMU -avd uiproxy \
+|   -no-window -no-audio -no-boot-anim -no-snapshot \
+|   -gpu swiftshader_indirect \
+|   -accel on -port 5604 -http-proxy 127.0.0.1:46230 > <work>/emulator.log 2>&1 &"
+$ "$ADB" shell getprop sys.boot_completed
+1
+[exit 0]
+    listener log, from launch to fifteen seconds after boot: 0 connections
+$ "$ADB" shell cmd connectivity airplane-mode enable; sleep 4; "$ADB" shell cmd connectivity airplane-mode disable; sleep 25; "$ADB" shell cmd connectivity airplane-mode
+disabled
+[exit 0]
+    listener log, with -http-proxy at launch: 0 connections
+$ "$ADB" -s emulator-5604 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]
+
+### 3. teardown
+this run's serial in adb devices afterwards (count): 0
+temporary directory removed: yes

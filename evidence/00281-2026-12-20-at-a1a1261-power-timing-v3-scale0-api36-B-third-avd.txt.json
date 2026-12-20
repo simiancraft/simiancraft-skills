@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md"
+  ],
+  "capture_commit": "a1a126176b98534d587ddca4e3f67d31a4ceb3ec",
+  "capture_method": "bash 00281-2026-12-20-power-timing-v3.sh a1a126176b98534d587ddca4e3f67d31a4ceb3ec 0 B 5626 36 (emulator 37.3.10, google_apis image, pixel_6, -no-window)",
+  "content_hash": "sha256:addd41531037a1623a8f48a8801eae917005f8ea1c28fb3691ae873a911fbc5f"
+}

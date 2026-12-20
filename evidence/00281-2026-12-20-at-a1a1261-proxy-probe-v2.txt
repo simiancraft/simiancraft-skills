@@ -1,0 +1,113 @@
+
+### 0. what this runs against
+commit under proof: a1a126176b98534d587ddca4e3f67d31a4ceb3ec; 2026-12-20T23:46:20Z
+what the file at this commit says about the proxy:
+  emulator-ui.md:189:| Settings | the window theme, shortcut routing, and window frame have nothing to replace; a proxy is `-http-proxy <proxy>` at launch, or `$ADB emu proxy set <host>:<port>` on a running emulator (note below) |
+  emulator-ui.md:285:`proxy set` is not in this list. The documentation says it fails headless, but it worked
+  emulator-ui.md:254:- **Proxy.** The Android documentation warns that "Proxy set operations fail in headless
+  emulator-ui.md:255-  execution environments". On emulator 37.3.10 under `-no-window` the command took
+  emulator-ui.md:256-  effect: a listener on the host's loopback saw 0 connections before
+  emulator-ui.md:257-  `$ADB emu proxy set 127.0.0.1:<port>`, 22 after it (the device's `GET` and `CONNECT`
+  emulator-ui.md:258-  requests), and 0 after `$ADB emu proxy clear`; a second run saw 0, 46, and 0. The
+  emulator-ui.md:259-  installed tool outranks the documentation, but this is one emulator version on one
+  emulator-ui.md:260-  host, and `OK` only means the console accepted the command, so confirm at the proxy
+  emulator-ui.md:261-  that traffic arrives. `-http-proxy <proxy>` at launch is the documented path, and the
+  emulator-ui.md:262-  fallback wherever the console command does nothing.
+$ "$EMU" -version | head -1
+Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[exit 0]
+listener started on 127.0.0.1:46231
+
+### 1. booted with -no-window and no proxy flag
+| sg kvm -c "nohup $EMU -avd uiproxy \
+|   -no-window -no-audio -no-boot-anim -no-snapshot \
+|   -gpu swiftshader_indirect \
+|   -accel on -port 5622  > <work>/emulator.log 2>&1 &"
+$ "$ADB" shell getprop sys.boot_completed
+1
+[exit 0]
+$ "$ADB" emu avd windowtype
+windowtype=headless
+OK
+[exit 0]
+-- before any proxy is set
+$ "$ADB" shell cmd connectivity airplane-mode enable; sleep 4; "$ADB" shell cmd connectivity airplane-mode disable; sleep 25; "$ADB" shell cmd connectivity airplane-mode
+disabled
+[exit 0]
+    listener log, no proxy set: 0 connections
+-- the console's proxy set
+$ "$ADB" emu proxy set 127.0.0.1:46231
+OK
+[exit 0]
+    listener log, the two seconds after proxy set: 1 connections
+      connection; first line: ''
+$ "$ADB" shell cmd connectivity airplane-mode enable; sleep 4; "$ADB" shell cmd connectivity airplane-mode disable; sleep 25; "$ADB" shell cmd connectivity airplane-mode
+disabled
+[exit 0]
+    listener log, after proxy set: 137 connections
+      connection; first line: 'CONNECT 127.0.0.53:853 HTTP/1.1'
+      connection; first line: 'GET http://connectivitycheck.gstatic.com/generate_204 HTTP/1.1'
+      connection; first line: 'CONNECT 142.251.153.119:443 HTTP/1.1'
+      connection; first line: 'GET http://www.google.com/gen_204 HTTP/1.1'
+      connection; first line: 'CONNECT 142.251.116.188:5228 HTTP/1.1'
+      connection; first line: 'CONNECT 142.251.96.188:5228 HTTP/1.1'
+      connection; first line: 'CONNECT 142.251.152.119:443 HTTP/1.1'
+      connection; first line: 'GET http://connectivitycheck.gstatic.com/generate_204 HTTP/1.1'
+      ... and 129 more; request methods among all 137:  127 CONNECT 10 GET 
+$ "$ADB" emu proxy clear
+OK
+[exit 0]
+$ "$ADB" shell cmd connectivity airplane-mode enable; sleep 4; "$ADB" shell cmd connectivity airplane-mode disable; sleep 25; "$ADB" shell cmd connectivity airplane-mode
+disabled
+[exit 0]
+    listener log, after proxy clear: 0 connections
+$ "$ADB" -s emulator-5622 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]
+
+### 2. booted with -no-window and -http-proxy 127.0.0.1:46231 at launch
+$ "$EMU" -help-http-proxy | head -4
+
+  the Android emulator allows you to redirect all TCP connections through
+  a HTTP/HTTPS proxy. this can be enabled by using the '-http-proxy <proxy>'
+  option, or by defining the 'http_proxy' environment variable.
+[exit 0]
+| sg kvm -c "nohup $EMU -avd uiproxy \
+|   -no-window -no-audio -no-boot-anim -no-snapshot \
+|   -gpu swiftshader_indirect \
+|   -accel on -port 5622 -http-proxy 127.0.0.1:46231 > <work>/emulator.log 2>&1 &"
+$ "$ADB" shell getprop sys.boot_completed
+1
+[exit 0]
+    listener log, from launch to fifteen seconds after boot: 2397 connections
+      connection; first line: ''
+      connection; first line: 'CONNECT 127.0.0.53:853 HTTP/1.1'
+      connection; first line: 'CONNECT 142.251.152.119:443 HTTP/1.1'
+      connection; first line: 'GET http://connectivitycheck.gstatic.com/generate_204 HTTP/1.1'
+      connection; first line: 'GET http://www.google.com/gen_204 HTTP/1.1'
+      connection; first line: 'CONNECT 142.251.152.119:443 HTTP/1.1'
+      connection; first line: 'GET http://connectivitycheck.gstatic.com/generate_204 HTTP/1.1'
+      connection; first line: 'GET http://www.google.com/gen_204 HTTP/1.1'
+      ... and 2389 more; request methods among all 2397:  1 2386 CONNECT 10 GET 
+$ "$ADB" shell cmd connectivity airplane-mode enable; sleep 4; "$ADB" shell cmd connectivity airplane-mode disable; sleep 25; "$ADB" shell cmd connectivity airplane-mode
+disabled
+[exit 0]
+    listener log, with -http-proxy at launch: 126 connections
+      connection; first line: 'CONNECT 127.0.0.53:853 HTTP/1.1'
+      connection; first line: 'GET http://connectivitycheck.gstatic.com/generate_204 HTTP/1.1'
+      connection; first line: 'CONNECT 142.251.153.119:443 HTTP/1.1'
+      connection; first line: 'GET http://www.google.com/gen_204 HTTP/1.1'
+      connection; first line: 'CONNECT 142.251.116.188:5228 HTTP/1.1'
+      connection; first line: 'CONNECT 173.194.112.188:5228 HTTP/1.1'
+      connection; first line: 'CONNECT 216.239.38.133:443 HTTP/1.1'
+      connection; first line: 'CONNECT 172.217.114.4:443 HTTP/1.1'
+      ... and 118 more; request methods among all 126:  116 CONNECT 10 GET 
+$ "$ADB" -s emulator-5622 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]
+
+### 3. teardown
+this run's serial in adb devices afterwards (count): 0
+temporary directory removed: yes

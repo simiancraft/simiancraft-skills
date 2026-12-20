@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md"
+  ],
+  "capture_commit": "a1a126176b98534d587ddca4e3f67d31a4ceb3ec",
+  "capture_method": "bash 00281-2026-12-20-review-points-probe-v2.sh a1a126176b98534d587ddca4e3f67d31a4ceb3ec 5602 (emulator 37.3.10, google_apis image, pixel_6, API 34 x86_64, -no-window)",
+  "content_hash": "sha256:95b0744d3e716ad68a0cf87518cba9d0417715dcaa7f9891adea0df057928065"
+}

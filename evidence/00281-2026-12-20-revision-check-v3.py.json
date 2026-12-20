@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md"
+  ],
+  "capture_commit": "a1a126176b98534d587ddca4e3f67d31a4ceb3ec",
+  "capture_method": "the script that produced 00281-2026-12-20-at-a1a1261-revision-check-v3.txt",
+  "content_hash": "sha256:28a2de764cd41ee6a4bff84e0cdadbbe7102e9ed78d2c18016819545c53e6d05"
+}

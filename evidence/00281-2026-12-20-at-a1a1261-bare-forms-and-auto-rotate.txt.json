@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md"
+  ],
+  "capture_commit": "a1a126176b98534d587ddca4e3f67d31a4ceb3ec",
+  "capture_method": "bash 00281-2026-12-20-bare-forms-and-auto-rotate.sh a1a126176b98534d587ddca4e3f67d31a4ceb3ec 5628 (emulator 37.3.10, google_apis image, pixel_6, API 34 x86_64, -no-window)",
+  "content_hash": "sha256:e0d0ee42297208c587bdc7d0aaa577e6ff75a6d2ddd18f51d38edc8b99b304fe"
+}

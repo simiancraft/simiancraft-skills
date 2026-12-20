@@ -1,0 +1,82 @@
+######## N  from 8f4c98f197596e5a51c2469fa95c8a9faf39e3f9 to a1a126176b98534d587ddca4e3f67d31a4ceb3ec
+reviewed is an ancestor of head: yes
+commits between them: 1
+files changed in the whole tree (added lines, removed lines, path):
+30	5	skills/android-emulator-harness/references/emulator-ui.md
+lines of emulator-ui.md: 269 at the reviewed commit, 294 at the head
+  blob of skills/android-emulator-harness/SKILL.md: ece0b878c286 ece0b878c286 same
+  blob of skills/android-emulator-harness/references/lifecycle.md: 152411ec6ef2 152411ec6ef2 same
+  blob of skills/android-emulator-harness/references/prerequisites.md: d5072a73a61e d5072a73a61e same
+hunks (line ranges at the reviewed commit, at the head):
+    @@ -18 +18 @@ sources:
+    @@ -84 +84 @@ Those are the two substitutes used below:
+    @@ -103,0 +104 @@ $ADB shell dumpsys power | grep -m1 mWakefulness=   
+    @@ -110,3 +111,3 @@ directly after the first press printed `mWakefulne
+    @@ -122,0 +124,24 @@ going on.
+
+######## B  fenced bash blocks of emulator-ui.md: sha256 of each at the reviewed commit, at the head
+blocks: 6 at the reviewed commit, 6 at the head
+  block 1: lines 57 to 57 -> 57 to 57: 70583f1e8fe7 70583f1e8fe7 same
+  block 2: lines 102 to 105 -> 102 to 106: a4287b18aca0 09e095ade4d8 CHANGED
+  block 3: lines 115 to 117 -> 116 to 118: cce7aa4ed8a3 cce7aa4ed8a3 same
+  block 4: lines 132 to 133 -> 157 to 158: 5ccacea8321c 5ccacea8321c same
+  block 5: lines 171 to 172 -> 196 to 197: b1d5bc46f6f1 b1d5bc46f6f1 same
+  block 6: lines 195 to 198 -> 220 to 223: 77bd4a469b0f 77bd4a469b0f same
+block 2 at the reviewed commit:
+  emulator-ui.md:102: $ADB shell input keyevent KEYCODE_POWER
+  emulator-ui.md:103: $ADB shell dumpsys power | grep -m1 mWakefulness=    # Dozing at once, Asleep within a second
+  emulator-ui.md:104: $ADB shell input keyevent KEYCODE_POWER
+  emulator-ui.md:105: $ADB shell dumpsys power | grep -m1 mWakefulness=    # Awake
+block 2 at the head:
+  emulator-ui.md:102: $ADB shell input keyevent KEYCODE_POWER
+  emulator-ui.md:103: $ADB shell dumpsys power | grep -m1 mWakefulness=    # Dozing at once, Asleep within a second
+  emulator-ui.md:104: sleep 1                                              # a Power press sent sooner can be dropped
+  emulator-ui.md:105: $ADB shell input keyevent KEYCODE_POWER
+  emulator-ui.md:106: $ADB shell dumpsys power | grep -m1 mWakefulness=    # Awake
+
+######## P  phrases: the lines that hold them at the reviewed commit, at the head (presence only)
+  [110] -> absent: the second press read `Awake` at once
+  absent -> [104]: a Power press sent sooner can be dropped
+  absent -> [84]: a toggle; space presses apart (below)
+  absent -> [18]: what KEYCODE_SLEEP and KEYCODE_WAKEUP do
+  absent -> [124]: **Power presses sent close together can be dropped.**
+  absent -> [126]: the exit status is 0 either way
+  absent -> [127]: with the animation scales at 0, as `lifecycle.md` sets them
+  absent -> [128]: about 0.13 to 0.25 seconds after the first was dropped every time
+  absent -> [129]: within 0.2 seconds of the one that woke the device was ignored every time
+  absent -> [130]: A press sent 0.3 seconds or later was taken in both cases
+  absent -> [131]: sooner than 0.13 seconds after the first was taken in some runs and dropped in others
+  absent -> [132]: `Asleep` was read from about 0.15 seconds after the press
+  absent -> [134]: With the scales at their default of 1 no second press was dropped at any gap tried up to a second
+  absent -> [135]: a press sent straight after the wake press was still ignored
+  absent -> [136]: run twice with nothing between the runs, prints `Awake`, then `Dozing`, the second time
+  absent -> [137]: The cause was not established
+  absent -> [138]: one emulator build on one host, not constants
+  absent -> [138]: Leave a second between any two Power presses
+  absent -> [141]: send `KEYCODE_SLEEP` or `KEYCODE_WAKEUP`
+  absent -> [142]: "no effect if the device is already asleep" (Sleep) or "already awake" (Wakeup)
+  absent -> [143]: neither changed a device already in that state here
+  absent -> [145]: at every gap tried from no pause to half a second, at either animation setting
+  absent -> [146]: the reverse pair, tried with no pause and 0.15 seconds apart, left it asleep
+  [108] -> [109]: every read taken directly after the first press printed `mWakefulness=Dozing`
+  [120] -> [121]: The loop gives up silently after five seconds
+
+######## L  "as `lifecycle.md` sets them": the animation-scale lines of lifecycle.md at the head
+  lifecycle.md:79: $ADB shell settings put global window_animation_scale 0   # determinism: kill animations
+  lifecycle.md:80: $ADB shell settings put global transition_animation_scale 0
+  lifecycle.md:81: $ADB shell settings put global animator_duration_scale 0
+
+######## D  dashes on the lines the revision added
+added lines: 30; with an em dash: 0; with an en dash: 0
+
+######## Q  the two quotations, on https://developer.android.com/reference/android/view/KeyEvent
+HTTP status: 200 (attempt 1); 2754199 characters
+  entry of KEYCODE_POWER: Key code constant: Power key. Constant Value: 26
+  entry of KEYCODE_SLEEP: Key code constant: Sleep key. Puts the device to sleep. Behaves somewhat like KEYCODE_POWER but it has no effect if the device is already asleep. Constant Value: 223
+  entry of KEYCODE_WAKEUP: Key code constant: Wakeup key. Wakes up the device. Behaves somewhat like KEYCODE_POWER but it has no effect if the device is already awake. Constant Value: 224
+  the file, of Sleep: "no effect if the device is already asleep" in the entry of KEYCODE_SLEEP: yes; expected yes: as expected
+  the file, of Wakeup: "already awake" in the entry of KEYCODE_WAKEUP: yes; expected yes: as expected
+  control, the quotations swapped: "already awake" in the entry of KEYCODE_SLEEP: no; expected no: as expected
+  control, the quotations swapped: "no effect if the device is already asleep" in the entry of KEYCODE_WAKEUP: no; expected no: as expected
+  control, one word changed: "no effect if the device is already awake" in the entry of KEYCODE_SLEEP: no; expected no: as expected
+rows not as expected: 0
