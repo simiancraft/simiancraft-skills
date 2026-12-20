@@ -47,6 +47,11 @@ block has run in the current shell.
 6. **Tear down** (`references/lifecycle.md`): `adb -s <serial> emu kill`, targeted at one
    emulator.
 
+**When a flow needs the device in a known state**, set it any time after step 2
+(`references/device-state.md`): a fixed status bar through SystemUI demo mode, a GPS fix,
+dark mode, seeded media, and the clipboard, each with the check that shows it took and the
+cases that have no supported command.
+
 ## 3. Acquire + launch the app
 
 APKs come from: a local `./android/gradlew assembleDebug|Release`, or an EAS
