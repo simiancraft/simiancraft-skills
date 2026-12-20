@@ -1,0 +1,70 @@
+# The kit's unit tests and the type check: what the compiler change adds to the program.
+# Captured 2026-12-20T16:49Z at commit 9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41, from the root of a checkout of that commit.
+# node v22.22.1, Python 3.14.4, playwright 1.66.1 (Chromium 161.0.8219.4, revision 1260), Linux x86_64.
+# $I is the node_modules of an install made with: npm i playwright@1.66.1
+# Paths are rewritten: <checkout> is the checkout, <install> the directory of that install,
+# <probes> the probes directory of 00269-2026-12-20-probe-cases.tar on the evidence branch (its scripts directory holds
+# the helper scripts named below), <empty> a new, empty directory.
+# The last two commands run in a second checkout of the same commit ($W), so the checkout under proof is never edited.
+
+## the kit's tests
+$ bun test skills/playwright-harness/smoke/kit.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/playwright-harness/smoke/kit.test.ts:
+(pass) case discovery > finds every installed case, by skill and then by name [0.23ms]
+(pass) case discovery > leaves a case below the smoke directory to be named by path [0.07ms]
+(pass) case discovery > refuses a path that names no case [0.08ms]
+(pass) case discovery > names a case by its path below the skills directory [0.05ms]
+(pass) diagnoseLink > reports a link to an install that holds playwright as linked [0.07ms]
+(pass) diagnoseLink > reports a link whose target does not exist as dangling [0.03ms]
+(pass) diagnoseLink > reports a link to a directory without playwright as misdirected [0.02ms]
+(pass) diagnoseLink > reports a scratch directory with no link as absent [0.02ms]
+(pass) diagnoseLink > accepts a real node_modules directory, as an install made in place leaves [0.02ms]
+(pass) decodePng > reads back every pixel of an RGBA image through all five row filters [1.94ms]
+(pass) decodePng > reads an RGB image as opaque, across split data chunks [0.22ms]
+(pass) decodePng > refuses a read outside the image, and bytes that are not a PNG [0.14ms]
+(pass) judgeCase > passes a case with no errors and a screenshot read [0.05ms]
+(pass) judgeCase > fails on a page error or a console error the case did not declare [0.04ms]
+(pass) judgeCase > passes declared errors, by substring or by pattern, only when they were observed [0.13ms]
+(pass) judgeCase > does not let a declared error hide an undeclared one [0.01ms]
+(pass) judgeCase > fails a case that read no screenshot
+(pass) judgeCase > reports what a case threw with the errors seen, and not what it never reached [0.02ms]
+
+ 18 pass
+ 0 fail
+ 138 expect() calls
+Ran 18 tests across 1 file. [13.00ms]
+exit: 0 (19 ms)
+
+## the type check, and every file in its program that is not TypeScript and not a dependency
+$ bun run check
+$ tsc --noEmit -p .
+exit: 0 (233 ms)
+
+$ bunx tsc --noEmit -p . --listFiles | grep -v /node_modules/ | grep -v "\.ts\$"
+<checkout>/skills/playwright-harness/smoke/kit.mjs
+exit: 0 (231 ms)
+
+$ bunx tsc --noEmit -p . --listFiles | grep -v /node_modules/ | wc -l
+128
+exit: 0 (228 ms)
+
+## the type check with the tsconfig.json of the base (main at 09249455142f) and every other file at the head
+$ cd $W && git show 09249455142f571a8657befc40f79826b231e898:tsconfig.json > tsconfig.json && git diff --stat && bun run check; echo "the type check exited $?"; git checkout -- tsconfig.json
+ tsconfig.json | 2 --
+ 1 file changed, 2 deletions(-)
+$ tsc --noEmit -p .
+skills/playwright-harness/smoke/kit.test.ts(6,84): error TS7016: Could not find a declaration file for module './kit.mjs'. '<second checkout>/skills/playwright-harness/smoke/kit.mjs' implicitly has an 'any' type.
+the type check exited 2
+exit: 0 (231 ms)
+
+## a type error planted in kit.mjs, with the tsconfig.json of the head
+$ cd $W && sed -i "s/return { state: .linked., detail/return { state: \"linkd\", detail/" skills/playwright-harness/smoke/kit.mjs && git diff --stat && bun run check; echo "the type check exited $?"; git checkout -- skills
+ skills/playwright-harness/smoke/kit.mjs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ tsc --noEmit -p .
+skills/playwright-harness/smoke/kit.mjs(86,12): error TS2820: Type '"linkd"' is not assignable to type '"absent" | "dangling" | "linked" | "misdirected"'. Did you mean '"linked"'?
+the type check exited 2
+exit: 0 (243 ms)
+

@@ -1,0 +1,37 @@
+# What headless Chromium requests from python3 -m http.server, from the server's own log.
+# Captured 2026-12-20T16:49Z at commit 9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41, from the root of a checkout of that commit.
+# node v22.22.1, Python 3.14.4, playwright 1.66.1 (Chromium 161.0.8219.4, revision 1260), Linux x86_64.
+# $I is the node_modules of an install made with: npm i playwright@1.66.1
+# Paths are rewritten: <checkout> is the checkout, <install> the directory of that install,
+# <probes> the probes directory of 00269-2026-12-20-probe-cases.tar on the evidence branch (its scripts directory holds
+# the helper scripts named below), <empty> a new, empty directory.
+# requests-probe.mjs (in the tar's scripts directory) is copied into the install's directory ($K) so its bare import resolves.
+# Port 46234 is fixed here so the log is comparable; the smoke run itself lets the system pick one.
+
+$ cd $K && node requests-probe.mjs $OLDPWD/skills/playwright-harness/smoke/fixtures/loose / 46234
+chromium 161.0.8219.4
+server log:
+127.0.0.1 - - [time] "GET / HTTP/1.1" 200 -
+page and console events: none
+exit: 0 (3484 ms)
+
+$ cd $K && node requests-probe.mjs $OLDPWD/skills/playwright-harness/smoke/fixtures/build / 46234
+chromium 161.0.8219.4
+server log:
+127.0.0.1 - - [time] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [time] "GET /static/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [time] "GET /_app/app.js HTTP/1.1" 200 -
+page and console events: none
+exit: 0 (3483 ms)
+
+$ mkdir -p $E/site && ln -sfn $PWD/skills/playwright-harness/smoke/fixtures/build $E/site/base-path && cd $K && node requests-probe.mjs $E/site /base-path/ 46234
+chromium 161.0.8219.4
+server log:
+127.0.0.1 - - [time] "GET /base-path/ HTTP/1.1" 200 -
+127.0.0.1 - - [time] code 404, message File not found
+127.0.0.1 - - [time] "GET /static/style.css HTTP/1.1" 404 -
+127.0.0.1 - - [time] code 404, message File not found
+127.0.0.1 - - [time] "GET /_app/app.js HTTP/1.1" 404 -
+page and console events: console error: Failed to load resource: the server responded with a status of 404 (File not found); console error: Failed to load resource: the server responded with a status of 404 (File not found)
+exit: 0 (3497 ms)
+

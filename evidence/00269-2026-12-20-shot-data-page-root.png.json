@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "screenshot"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/data-page.case.mjs",
+    "skills/playwright-harness/smoke/run.mjs"
+  ],
+  "capture_commit": "9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41",
+  "capture_method": "node skills/playwright-harness/smoke/run.mjs <install>/node_modules; <scratch>/playwright-harness/smoke/data-page/root.png of the first fresh run, bytes unchanged",
+  "content_hash": "sha256:ed1633965b0b3462ac608cee1a1e3024b8ac6db5a137d0038369c4ccf90de1f4"
+}

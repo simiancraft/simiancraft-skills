@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "screenshot"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/kit.mjs",
+    "skills/playwright-harness/smoke/data-page.case.mjs",
+    "skills/playwright-harness/smoke/static-loose.case.mjs",
+    "skills/playwright-harness/smoke/static-sub-path.case.mjs",
+    "skills/playwright-harness/smoke/fixtures/",
+    "skills/playwright-harness/smoke/broken/"
+  ],
+  "capture_commit": "9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41",
+  "capture_method": "node scripts/png-read-kit.mjs skills/playwright-harness/smoke/kit.mjs FILES; python3 scripts/png-read-pillow.py FILES; diff",
+  "content_hash": "sha256:b52a73cbbfe5d41acd80cd5876b3da226bb33cfe881015ff6785a5bc589a19b7"
+}

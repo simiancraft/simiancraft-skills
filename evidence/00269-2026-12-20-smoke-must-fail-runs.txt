@@ -1,0 +1,92 @@
+# Runs that must fail: the four cases the change ships under smoke/broken, then six probe cases.
+# Captured 2026-12-20T16:49Z at commit 9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41, from the root of a checkout of that commit.
+# node v22.22.1, Python 3.14.4, playwright 1.66.1 (Chromium 161.0.8219.4, revision 1260), Linux x86_64.
+# $I is the node_modules of an install made with: npm i playwright@1.66.1
+# Paths are rewritten: <checkout> is the checkout, <install> the directory of that install,
+# <probes> the probes directory of 00269-2026-12-20-probe-cases.tar on the evidence branch (its scripts directory holds
+# the helper scripts named below), <empty> a new, empty directory.
+# Each probe case's first comment line says what it does and what is expected.
+
+$ node skills/playwright-harness/smoke/run.mjs $I skills/playwright-harness/smoke/broken
+scratch: /tmp/pw-smoke-GIUT8x
+link: /tmp/pw-smoke-GIUT8x/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  playwright-harness/smoke/broken/console-error (170 ms)
+      unexpected error: console: injected console error
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+      screenshot: /tmp/pw-smoke-GIUT8x/playwright-harness/smoke/broken/console-error/root.png
+FAIL  playwright-harness/smoke/broken/missing-expected-error (145 ms)
+      expected error not observed: pageerror: an error this page never throws
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+      screenshot: /tmp/pw-smoke-GIUT8x/playwright-harness/smoke/broken/missing-expected-error/root.png
+FAIL  playwright-harness/smoke/broken/page-error (148 ms)
+      unexpected error: pageerror: injected page error
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+      screenshot: /tmp/pw-smoke-GIUT8x/playwright-harness/smoke/broken/page-error/root.png
+FAIL  playwright-harness/smoke/broken/wrong-screenshot (134 ms)
+      threw: root.png (80x40) pixel (40, 20) is rgb(200, 0, 0); expected rgb(0, 128, 0) within 8
+      screenshot: /tmp/pw-smoke-GIUT8x/playwright-harness/smoke/broken/wrong-screenshot/root.png
+4 cases: 0 passed, 4 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit: 1 (1285 ms)
+
+$ head -3 $PROBES/gate/*.case.mjs
+==> <probes>/gate/p01-declared-plus-undeclared.case.mjs <==
+// Probe: the case declares one console error; the page causes that one and a page error it does
+// not declare. Expected: FAIL naming only the undeclared page error.
+const PAGE = `data:text/html,${encodeURIComponent(`<!doctype html>
+
+==> <probes>/gate/p02-sub-path-nothing-declared.case.mjs <==
+// Probe: the shipped build fixture mounted under a sub-path, with no expected error declared.
+// Expected: FAIL naming both absolute-path 404s with their URLs.
+import { mkdirSync, symlinkSync } from 'node:fs';
+
+==> <probes>/gate/p03-sub-path-third-404.case.mjs <==
+// Probe: the same two 404s the shipped sub-path case declares, plus a third absolute asset
+// (/_app/extra.js) the case does not declare. Expected: FAIL naming only /_app/extra.js.
+import { mkdirSync, symlinkSync } from 'node:fs';
+
+==> <probes>/gate/p04-no-screenshot.case.mjs <==
+// Probe: a clean page and no screenshot read. Expected: FAIL "no screenshot was read".
+const PAGE = `data:text/html,${encodeURIComponent('<!doctype html><div id="root">clean</div>')}`;
+
+
+==> <probes>/gate/p05-second-context-error.case.mjs <==
+// Probe: the first page is clean; a page in a second context (newContext) throws.
+// Expected: FAIL naming the second context's page error.
+const CLEAN = `data:text/html,${encodeURIComponent(`<!doctype html>
+
+==> <probes>/gate/p06-popup-error.case.mjs <==
+// Probe: the first page is clean and opens a popup (window.open) whose document logs a console
+// error. Expected: FAIL naming the popup's console error.
+const CLEAN = `data:text/html,${encodeURIComponent(`<!doctype html>
+exit: 0 (5 ms)
+
+$ node skills/playwright-harness/smoke/run.mjs $I $PROBES/gate
+scratch: /tmp/pw-smoke-TzwHWy
+link: /tmp/pw-smoke-TzwHWy/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  <probes>/gate/p01-declared-plus-undeclared (155 ms)
+      unexpected error: pageerror: undeclared page error
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+      screenshot: /tmp/pw-smoke-TzwHWy<probes>/gate/p01-declared-plus-undeclared/root.png
+FAIL  <probes>/gate/p02-sub-path-nothing-declared (207 ms)
+      unexpected error: console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:43475/static/style.css)
+      unexpected error: console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:43475/_app/app.js)
+      screenshot: /tmp/pw-smoke-TzwHWy<probes>/gate/p02-sub-path-nothing-declared/nested.png
+FAIL  <probes>/gate/p03-sub-path-third-404 (196 ms)
+      unexpected error: console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:44731/_app/extra.js)
+      screenshot: /tmp/pw-smoke-TzwHWy<probes>/gate/p03-sub-path-third-404/nested.png
+FAIL  <probes>/gate/p04-no-screenshot (75 ms)
+      no screenshot was read
+      #root text is clean
+FAIL  <probes>/gate/p05-second-context-error (158 ms)
+      unexpected error: pageerror: page error in a second context
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+      screenshot: /tmp/pw-smoke-TzwHWy<probes>/gate/p05-second-context-error/root.png
+FAIL  <probes>/gate/p06-popup-error (149 ms)
+      unexpected error: console: console error in a popup
+      root.png (80x40) pixel (40, 20) is rgb(0, 128, 0)
+      screenshot: /tmp/pw-smoke-TzwHWy<probes>/gate/p06-popup-error/root.png
+6 cases: 0 passed, 6 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit: 1 (1625 ms)
+

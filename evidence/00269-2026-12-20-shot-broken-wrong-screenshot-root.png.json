@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "screenshot"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/broken/wrong-screenshot.case.mjs",
+    "skills/playwright-harness/smoke/run.mjs"
+  ],
+  "capture_commit": "9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41",
+  "capture_method": "node skills/playwright-harness/smoke/run.mjs <install>/node_modules skills/playwright-harness/smoke/broken; <scratch>/playwright-harness/smoke/broken/wrong-screenshot/root.png, bytes unchanged",
+  "content_hash": "sha256:8a11550b38fd1fd0b2a2fcf85b881b9b17d20a71bfaad886e0c20d68037056a9"
+}

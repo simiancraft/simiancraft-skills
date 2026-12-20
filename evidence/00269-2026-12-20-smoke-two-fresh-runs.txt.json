@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "cli",
+    "browser",
+    "screenshot"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/run.mjs",
+    "skills/playwright-harness/smoke/kit.mjs",
+    "skills/playwright-harness/smoke/data-page.case.mjs",
+    "skills/playwright-harness/smoke/static-loose.case.mjs",
+    "skills/playwright-harness/smoke/static-sub-path.case.mjs",
+    "skills/playwright-harness/smoke/fixtures/"
+  ],
+  "capture_commit": "9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41",
+  "capture_method": "node skills/playwright-harness/smoke/run.mjs <install>/node_modules, twice; then find and sha256sum over each scratch directory",
+  "content_hash": "sha256:b184498ca2d45592c58989b3a7389883e7cdd6b4400daa4f7b63612dd3a7ac52"
+}

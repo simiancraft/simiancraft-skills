@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "cli",
+    "browser",
+    "screenshot",
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/run.mjs",
+    "skills/playwright-harness/smoke/kit.mjs",
+    "skills/playwright-harness/smoke/data-page.case.mjs",
+    "skills/playwright-harness/smoke/static-loose.case.mjs",
+    "skills/playwright-harness/smoke/static-sub-path.case.mjs",
+    "skills/playwright-harness/smoke/fixtures/",
+    "skills/playwright-harness/smoke/broken/"
+  ],
+  "capture_commit": "9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41",
+  "capture_method": "written by hand; tar --owner=0 --group=0 --numeric-owner --sort=name --mtime='2026-12-20 00:00Z' -cf probe-cases.tar README.txt probes scripts",
+  "content_hash": "sha256:ea1d238dbcc3fc4a4091a76aa005af4a7d2a1b70b7b87c49a7f534d20d61eb7f"
+}

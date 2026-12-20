@@ -1,0 +1,94 @@
+# The import check through the scratch link: one valid link, then every broken one.
+# Captured 2026-12-20T16:48Z at commit 9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41, from the root of a checkout of that commit.
+# node v22.22.1, Python 3.14.4, playwright 1.66.1 (Chromium 161.0.8219.4, revision 1260), Linux x86_64.
+# $I is the node_modules of an install made with: npm i playwright@1.66.1
+# Paths are rewritten: <checkout> is the checkout, <install> the directory of that install,
+# <probes> the probes directory of 00269-2026-12-20-probe-cases.tar on the evidence branch (its scripts directory holds
+# the helper scripts named below), <empty> a new, empty directory.
+# $E is a new, empty directory. The last two runs put the scratch directory below the install
+# (TMPDIR), so node finds playwright in a node_modules further up, the trap the skill warns about.
+# <probes>/hanging-install holds a package named playwright whose import never settles.
+
+$ node skills/playwright-harness/smoke/run.mjs $I skills/playwright-harness/smoke/data-page.case.mjs
+scratch: /tmp/pw-smoke-aKt4RU
+link: /tmp/pw-smoke-aKt4RU/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    playwright-harness/smoke/data-page (168 ms)
+      launch arg: navigator.userAgent is playwright-harness-smoke
+      context option: window.innerWidth is 320
+      root.png (160x80) pixel (80, 40) is rgb(200, 0, 100)
+      screenshot: /tmp/pw-smoke-aKt4RU/playwright-harness/smoke/data-page/root.png
+1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit: 0 (851 ms)
+
+## absent: no node_modules named
+$ node skills/playwright-harness/smoke/run.mjs
+scratch: /tmp/pw-smoke-DDgNOu
+link: /tmp/pw-smoke-DDgNOu/node_modules does not exist
+import('playwright'): Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'playwright' imported from /tmp/pw-smoke-DDgNOu/[eval]
+FAIL  playwright does not resolve through the scratch link (absent)
+      name the node_modules of an install that has playwright:
+      node run.mjs /path/to/an-install/node_modules
+exit: 1 (151 ms)
+
+## dangling: the named path does not exist
+$ node skills/playwright-harness/smoke/run.mjs $E/no-such-install/node_modules
+scratch: /tmp/pw-smoke-iyFSBZ
+link: /tmp/pw-smoke-iyFSBZ/node_modules -> <empty>/no-such-install/node_modules does not exist
+import('playwright'): Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'playwright' imported from /tmp/pw-smoke-iyFSBZ/[eval]
+FAIL  playwright does not resolve through the scratch link (dangling)
+      name the node_modules of an install that has playwright:
+      node run.mjs /path/to/an-install/node_modules
+exit: 1 (153 ms)
+
+## misdirected: a node_modules with no playwright (this checkout's own)
+$ ls node_modules | tr "\n" " "; echo; node skills/playwright-harness/smoke/run.mjs node_modules
+@biomejs @types @typescript bun-types typescript undici-types 
+scratch: /tmp/pw-smoke-FkBD6b
+link: /tmp/pw-smoke-FkBD6b/node_modules -> <checkout>/node_modules holds no playwright package
+import('playwright'): Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'playwright' imported from /tmp/pw-smoke-FkBD6b/[eval]
+FAIL  playwright does not resolve through the scratch link (misdirected)
+      name the node_modules of an install that has playwright:
+      node run.mjs /path/to/an-install/node_modules
+exit: 1 (153 ms)
+
+## misdirected: a node_modules whose playwright directory has no package.json
+$ mkdir -p $E/half-install/node_modules/playwright && node skills/playwright-harness/smoke/run.mjs $E/half-install/node_modules
+scratch: /tmp/pw-smoke-JCxB36
+link: /tmp/pw-smoke-JCxB36/node_modules -> <empty>/half-install/node_modules holds no playwright package
+import('playwright'): Error: Cannot find package '/tmp/pw-smoke-JCxB36/node_modules/playwright/index.js' imported from /tmp/pw-smoke-JCxB36/[eval]
+FAIL  playwright does not resolve through the scratch link (misdirected)
+      name the node_modules of an install that has playwright:
+      node run.mjs /path/to/an-install/node_modules
+exit: 1 (157 ms)
+
+## the import resolves from a node_modules further up, with no link
+$ mkdir -p $I/../tmp && TMPDIR=$I/../tmp node skills/playwright-harness/smoke/run.mjs
+scratch: <install>/tmp/pw-smoke-mIrwYq
+link: <install>/tmp/pw-smoke-mIrwYq/node_modules does not exist
+import('playwright'): resolves
+FAIL  playwright does not resolve through the scratch link (absent)
+      name the node_modules of an install that has playwright:
+      node run.mjs /path/to/an-install/node_modules
+exit: 1 (422 ms)
+
+## the import resolves from a node_modules further up, past a misdirected link
+$ TMPDIR=$I/../tmp node skills/playwright-harness/smoke/run.mjs node_modules
+scratch: <install>/tmp/pw-smoke-UR0MjU
+link: <install>/tmp/pw-smoke-UR0MjU/node_modules -> <checkout>/node_modules holds no playwright package
+import('playwright'): resolves
+FAIL  playwright does not resolve through the scratch link (misdirected)
+      name the node_modules of an install that has playwright:
+      node run.mjs /path/to/an-install/node_modules
+exit: 1 (429 ms)
+
+## the import never settles: the 30 second bound
+$ node skills/playwright-harness/smoke/run.mjs $PROBES/hanging-install/node_modules
+scratch: /tmp/pw-smoke-ZMobwS
+link: /tmp/pw-smoke-ZMobwS/node_modules -> <probes>/hanging-install/node_modules holds a playwright package
+import('playwright'): spawnSync /usr/bin/node ETIMEDOUT
+FAIL  playwright does not resolve through the scratch link (linked)
+      name the node_modules of an install that has playwright:
+      node run.mjs /path/to/an-install/node_modules
+exit: 1 (30102 ms)
+

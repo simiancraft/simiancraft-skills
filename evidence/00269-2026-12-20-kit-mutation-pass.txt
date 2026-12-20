@@ -1,0 +1,124 @@
+# Thirty single edits to kit.mjs, each run against the kit's own tests, then each surviving edit checked against the head by a live read.
+# Captured 2026-12-20T16:49Z at commit 9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41, from the root of a checkout of that commit.
+# node v22.22.1, Python 3.14.4, playwright 1.66.1 (Chromium 161.0.8219.4, revision 1260), Linux x86_64.
+# $I is the node_modules of an install made with: npm i playwright@1.66.1
+# Paths are rewritten: <checkout> is the checkout, <install> the directory of that install,
+# <probes> the probes directory of 00269-2026-12-20-probe-cases.tar on the evidence branch (its scripts directory holds
+# the helper scripts named below), <empty> a new, empty directory.
+# mutants.py and the four png scripts are in the tar's scripts directory ($K); the PNG files are in <probes>/png.
+# The edits run in a second checkout of the same commit ($W). $S1 is the scratch directory of the first fresh run.
+
+$ cd $W && python3 $K/mutants.py; git diff --stat | wc -l
+ 1  killed    17 pass, 1 fail    discovery: case files in reverse name order
+ 2  killed    17 pass, 1 fail    discovery: skills in reverse order
+ 3  SURVIVED  18 pass, 0 fail    discovery: any name containing .case counts
+ 4  killed    16 pass, 2 fail    discovery: descend one directory below smoke
+ 5  killed    17 pass, 1 fail    selection: a path with no case is an empty selection
+ 6  killed    17 pass, 1 fail    naming: a case outside the skills root loses its path
+ 7  killed    17 pass, 1 fail    link: a dangling target is not reported
+ 8  SURVIVED  18 pass, 0 fail    link: any playwright directory counts, package.json or not
+ 9  killed    17 pass, 1 fail    link: a real node_modules directory is reported absent
+10  killed    17 pass, 1 fail    link: a missing link is reported misdirected
+11  killed    16 pass, 2 fail    png: the Sub filter predicts nothing
+12  killed    16 pass, 2 fail    png: the Up filter predicts left
+13  killed    16 pass, 2 fail    png: the Average filter predicts left
+14  SURVIVED  18 pass, 0 fail    png: Paeth breaks its first tie the other way
+15  SURVIVED  18 pass, 0 fail    png: Paeth breaks its second tie the other way
+16  killed    16 pass, 2 fail    png: left neighbour is the previous byte, not the previous pixel
+17  killed    17 pass, 1 fail    png: only the first data chunk is read
+18  killed    17 pass, 1 fail    png: an RGB image takes its alpha from the next pixel
+19  killed    17 pass, 1 fail    png: a read one past the right edge is allowed
+20  SURVIVED  18 pass, 0 fail    png: a read one past the bottom edge is allowed
+21  SURVIVED  18 pass, 0 fail    png: a negative coordinate is allowed
+22  killed    17 pass, 1 fail    png: the signature is not checked
+23  SURVIVED  18 pass, 0 fail    png: 16-bit and interlaced images are not refused
+24  killed    15 pass, 3 fail    verdict: an undeclared error passes
+25  killed    17 pass, 1 fail    verdict: a declared error that never happens passes
+26  killed    17 pass, 1 fail    verdict: a case with no screenshot passes
+27  killed    17 pass, 1 fail    verdict: a case that threw is also blamed for what it never reached
+28  killed    17 pass, 1 fail    verdict: a thrown case hides the errors seen before it
+29  SURVIVED  18 pass, 0 fail    verdict: a declared string must equal the whole error
+30  killed    17 pass, 1 fail    verdict: a declared pattern matches everything
+
+22 of 30 killed, 8 survived
+0
+exit: 0 (463 ms)
+
+## survivors 14 and 15 (Paeth ties): the head's decoder against Pillow, on two all-Paeth noise images and the first run's screenshots
+$ python3 $K/png-filters.py $PROBES/png/noise-rgb-paeth.png $PROBES/png/noise-rgba-paeth.png $(find $S1 -name "*.png" | sort)
+png/noise-rgb-paeth.png: 64x48 bit depth 8, colour type 2, interlace 0; rows by filter 0..4: [0, 0, 0, 0, 48]
+png/noise-rgba-paeth.png: 64x48 bit depth 8, colour type 6, interlace 0; rows by filter 0..4: [0, 0, 0, 0, 48]
+data-page/root.png: 160x80 bit depth 8, colour type 2, interlace 0; rows by filter 0..4: [0, 0, 79, 0, 1]
+static-loose/root.png: 240x120 bit depth 8, colour type 2, interlace 0; rows by filter 0..4: [0, 1, 110, 0, 9]
+static-sub-path/nested.png: 1264x18 bit depth 8, colour type 2, interlace 0; rows by filter 0..4: [0, 1, 13, 0, 4]
+static-sub-path/root.png: 240x120 bit depth 8, colour type 2, interlace 0; rows by filter 0..4: [0, 2, 110, 0, 8]
+exit: 0 (26 ms)
+
+$ python3 $K/png-read-pillow.py $PROBES/png/noise-rgb-paeth.png $PROBES/png/noise-rgba-paeth.png $(find $S1 -name "*.png" | sort) | tee $E/pillow-paeth.txt
+png/noise-rgb-paeth.png 64x48 b5ddf1a10658ad189d0e7264731d5eff3dcffe0ec03c5de4d6a4e65018ca9ce0
+png/noise-rgba-paeth.png 64x48 6e25706432cd3e18cc0eaed72b93854b0c28dcf30d2dcec8ef46ba6e7b7b652e
+data-page/root.png 160x80 14897e11356a922cae564c8d13d09255c04d947553aad9dff1190a5566ed90b2
+static-loose/root.png 240x120 f1b2464c57c0310209ecf43ae4095576debbbf076cde8b47952d6e19b17c4496
+static-sub-path/nested.png 1264x18 d3a3ec836c2fb74b3aebda158bc6bad37b285296b4e5774fafefe6473db76342
+static-sub-path/root.png 240x120 f5e1aa7ac833631ab33b7ee50ddbb2079e6f4f391d49c2d6b913fd343696750f
+exit: 0 (62 ms)
+
+$ node $K/png-read-kit.mjs skills/playwright-harness/smoke/kit.mjs $PROBES/png/noise-rgb-paeth.png $PROBES/png/noise-rgba-paeth.png $(find $S1 -name "*.png" | sort) | diff - $E/pillow-paeth.txt && echo "the head reads all six as Pillow does"
+the head reads all six as Pillow does
+exit: 0 (129 ms)
+
+## the same comparison with each of the two edits applied: lines where the edited decoder differs from Pillow
+$ cd $W && sed -i "s/if (dLeft <= dUp \&\& dLeft <= dUpLeft) return left;/if (dLeft < dUp \&\& dLeft < dUpLeft) return left;/" skills/playwright-harness/smoke/kit.mjs && git diff --stat | tail -1 && node $K/png-read-kit.mjs skills/playwright-harness/smoke/kit.mjs $PROBES/png/noise-rgb-paeth.png $PROBES/png/noise-rgba-paeth.png $(find $S1 -name "*.png" | sort) | diff - $E/pillow-paeth.txt | grep "^<"; git checkout -- skills
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+< png/noise-rgb-paeth.png 64x48 c2328719c0611573d3e782dedf05bc1222973670b23f355aaf622212e9260d49
+< png/noise-rgba-paeth.png 64x48 f3bc302a8c578db78d3552d5c840b7a8972d727383d4dfb77291b1b7705ea49a
+< static-loose/root.png 240x120 0b6dd27aafc100ac602c408d33db8e812485d5fc13d0a742f609c98cf75adfaa
+< static-sub-path/root.png 240x120 c74f2f24e61f1c3780de7b6ad0b8eb39bcbc8981d60acb508d5ab849d847fc78
+exit: 0 (130 ms)
+
+$ cd $W && sed -i "s/return dUp <= dUpLeft ? up : upLeft;/return dUp < dUpLeft ? up : upLeft;/" skills/playwright-harness/smoke/kit.mjs && git diff --stat | tail -1 && node $K/png-read-kit.mjs skills/playwright-harness/smoke/kit.mjs $PROBES/png/noise-rgb-paeth.png $PROBES/png/noise-rgba-paeth.png $(find $S1 -name "*.png" | sort) | diff - $E/pillow-paeth.txt | grep "^<"; git checkout -- skills
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+< png/noise-rgb-paeth.png 64x48 66b3cc318373cb6e3157daee4dca594aeeff25c67a26a6cefc01d223a0d9cb9b
+< png/noise-rgba-paeth.png 64x48 0f96a0a255c4a7016db4ab6502281856ee1ca266df6170f135760577d51c6013
+< static-loose/root.png 240x120 64024290686a915ad4a6f2693b22278939fd39b42c2eabf4850445eee79feae1
+< static-sub-path/nested.png 1264x18 d1ddc2cf1722a4967a45bfa9b9d146aa2eef91ad5282ea0948544e56b7226ced
+< static-sub-path/root.png 240x120 7bd0cde30f03b83d977069a18f99c8a6e7640824d11bebdb0bddb3ece84d3be2
+exit: 0 (132 ms)
+
+## survivor 23 (unsupported images): 16-bit, interlaced, palette, and greyscale PNGs at the head
+$ python3 $K/png-filters.py $PROBES/png/noise-rgb-16-bit.png $PROBES/png/noise-rgb-interlaced.png $PROBES/png/gradient-palette.png $PROBES/png/gradient-grey.png $PROBES/png/gradient-rgb-adaptive.png
+png/noise-rgb-16-bit.png: 64x48 bit depth 16, colour type 2, interlace 0
+png/noise-rgb-interlaced.png: 64x48 bit depth 8, colour type 2, interlace 1
+png/gradient-palette.png: 64x48 bit depth 8, colour type 3, interlace 0
+png/gradient-grey.png: 64x48 bit depth 8, colour type 0, interlace 0
+png/gradient-rgb-adaptive.png: 64x48 bit depth 8, colour type 2, interlace 0; rows by filter 0..4: [0, 2, 0, 0, 46]
+exit: 0 (17 ms)
+
+$ node $K/png-read-kit.mjs skills/playwright-harness/smoke/kit.mjs $PROBES/png/noise-rgb-16-bit.png $PROBES/png/noise-rgb-interlaced.png $PROBES/png/gradient-palette.png $PROBES/png/gradient-grey.png $PROBES/png/gradient-rgb-adaptive.png; python3 $K/png-read-pillow.py $PROBES/png/gradient-rgb-adaptive.png
+png/noise-rgb-16-bit.png refused: unsupported PNG: bit depth 16, colour type 2, interlace 0
+png/noise-rgb-interlaced.png refused: unsupported PNG: bit depth 8, colour type 2, interlace 1
+png/gradient-palette.png refused: unsupported PNG: bit depth 8, colour type 3, interlace 0
+png/gradient-grey.png refused: unsupported PNG: bit depth 8, colour type 0, interlace 0
+png/gradient-rgb-adaptive.png 64x48 1fe600bb417cdba438a34d74a3f569322549cd25f6333710fd65f54e4d127fd3
+png/gradient-rgb-adaptive.png 64x48 1fe600bb417cdba438a34d74a3f569322549cd25f6333710fd65f54e4d127fd3
+exit: 0 (145 ms)
+
+## survivors 20 and 21 (reads outside the image; 19 is the killed neighbour) at the head, on the first run's 240x120 screenshot
+$ node --input-type=module -e "
+import { readFileSync } from \"node:fs\";
+import { decodePng } from \"./skills/playwright-harness/smoke/kit.mjs\";
+const image = decodePng(readFileSync(process.argv[1]));
+for (const [x, y] of [[239, 119], [240, 0], [0, 120], [-1, 0], [0, -1], [1.5, 0]]) {
+  try { console.log(x, y, \"->\", image.pixel(x, y).join(\", \")); } catch (error) { console.log(x, y, \"-> threw:\", error.message); }
+}" $S1/playwright-harness/smoke/static-loose/root.png
+239 119 -> 0, 90, 200, 255
+240 0 -> threw: pixel (240, 0) is outside the 240x120 screenshot
+0 120 -> threw: pixel (0, 120) is outside the 240x120 screenshot
+-1 0 -> threw: pixel (-1, 0) is outside the 240x120 screenshot
+0 -1 -> threw: pixel (0, -1) is outside the 240x120 screenshot
+1.5 0 -> threw: pixel (1.5, 0) is outside the 240x120 screenshot
+exit: 0 (91 ms)
+
+## survivors 3, 8, and 29 are read live in the runner-probes and link-diagnosis transcripts:
+## a set-aside.case.mjs.bak file is not discovered; a playwright directory with no package.json is misdirected;
+## a case declaring substrings of its two errors passes (p13).

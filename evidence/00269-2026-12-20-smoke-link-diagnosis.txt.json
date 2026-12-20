@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "cli"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/run.mjs",
+    "skills/playwright-harness/smoke/kit.mjs"
+  ],
+  "capture_commit": "9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41",
+  "capture_method": "node skills/playwright-harness/smoke/run.mjs with a valid install, no argument, a missing path, a node_modules without playwright, a playwright directory without package.json, TMPDIR below an install, and an install whose import never settles",
+  "content_hash": "sha256:7c0bf9671449bea406d4be9210f27f926399459ac8f011057ffae91c34068f04"
+}

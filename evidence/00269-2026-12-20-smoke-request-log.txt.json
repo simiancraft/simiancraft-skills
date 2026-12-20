@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "browser"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/fixtures/",
+    "skills/playwright-harness/smoke/kit.mjs"
+  ],
+  "capture_commit": "9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41",
+  "capture_method": "node requests-probe.mjs DIRECTORY PATH 46234, for the loose fixture, the build at the root, and the build under /base-path/",
+  "content_hash": "sha256:7b17f6d8fdc73e7d719e79a108bad26497a37ffdfc376ddf70fe61ddf58c886f"
+}

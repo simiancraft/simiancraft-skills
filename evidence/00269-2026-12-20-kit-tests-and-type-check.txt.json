@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests",
+    "types"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/kit.mjs",
+    "skills/playwright-harness/smoke/kit.test.ts",
+    "tsconfig.json"
+  ],
+  "capture_commit": "9157e6aeb40767421f2f60dd9d51fb3bb5f2fe41",
+  "capture_method": "bun test skills/playwright-harness/smoke/kit.test.ts; bun run check; tsc --listFiles; bun run check with the base tsconfig.json; bun run check with a planted type error",
+  "content_hash": "sha256:616542850cd389af9e364203e5131294497baaf6a054cc0de88abe6e25f1ffb2"
+}
