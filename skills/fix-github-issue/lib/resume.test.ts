@@ -1,19 +1,28 @@
 import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
+import { VERDICT_FILE } from './agent.ts';
 import { PIPELINE_DEFAULTS } from './config.ts';
 import type { Context } from './context.ts';
-import { claimHolder, findStranded, judgeLane, parkForInspection } from './resume.ts';
-import { VERDICT_FILE } from './agent.ts';
-import type { Issue } from './pipeline.ts';
+import type { Issue, WorkerResult } from './pipeline.ts';
+import {
+  claimHolder,
+  findStranded,
+  judgeLane,
+  parkForInspection,
+  resumeStranded,
+} from './resume.ts';
 import { RunStopping } from './shell.ts';
-import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 
 let scratch: string;
 let repo: string;
 let head: string;
 const git = (cwd: string, ...args: string[]) => {
-  const run = Bun.spawnSync(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
+  const run = Bun.spawnSync(
+    ['git', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args],
+    { cwd, stdout: 'pipe', stderr: 'pipe' },
+  );
   if (run.exitCode !== 0) throw new Error(run.stderr.toString());
   return run.stdout.toString().trim();
 };
@@ -38,11 +47,16 @@ afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 
 describe('judgeLane', () => {
   it('does not read a head for a missing or dirty lane', () => {
-    const read = () => { throw new Error('must not read'); };
+    const read = () => {
+      throw new Error('must not read');
+    };
     expect(judgeLane(ctx(), 1, read)).toEqual({ kind: 'no-lane' });
     const dir = lane(2);
     writeFileSync(join(dir, 'unfinished.txt'), 'work');
-    expect(judgeLane(ctx(), 2, read)).toMatchObject({ kind: 'dirty', reason: expect.stringContaining('unfinished.txt') });
+    expect(judgeLane(ctx(), 2, read)).toMatchObject({
+      kind: 'dirty',
+      reason: expect.stringContaining('unfinished.txt'),
+    });
   });
 
   it('recognizes the head and leaves an unpushed revision unpublished', () => {
@@ -64,17 +78,29 @@ describe('judgeLane', () => {
 
   it('leaves a failed tracker read pending and tries again next time', () => {
     lane(4);
-    expect(judgeLane(ctx(), 4, () => { throw new Error('offline'); })).toMatchObject({ kind: 'unreadable' });
+    expect(
+      judgeLane(ctx(), 4, () => {
+        throw new Error('offline');
+      }),
+    ).toMatchObject({ kind: 'unreadable' });
     expect(judgeLane(ctx(), 4, () => head)).toEqual({ kind: 'clean-at-head' });
     const stop = new RunStopping('stop');
-    expect(() => judgeLane(ctx(), 4, () => { throw stop; })).toThrow(stop);
+    expect(() =>
+      judgeLane(ctx(), 4, () => {
+        throw stop;
+      }),
+    ).toThrow(stop);
   });
 
   it('names a failed local git read and never reads the tracker', () => {
     const dir = lane(5);
     rmSync(join(dir, '.git'));
     writeFileSync(join(dir, '.git'), 'gitdir: missing-git-directory\n');
-    expect(judgeLane(ctx(), 5, () => { throw new Error('must not read'); })).toMatchObject({ kind: 'dirty', reason: expect.stringContaining('git status --porcelain') });
+    expect(
+      judgeLane(ctx(), 5, () => {
+        throw new Error('must not read');
+      }),
+    ).toMatchObject({ kind: 'dirty', reason: expect.stringContaining('git status --porcelain') });
   });
 
   it('names a failed HEAD read', () => {
@@ -82,24 +108,35 @@ describe('judgeLane', () => {
     const original = Bun.spawnSync;
     const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
       if (args.join(' ') === 'git rev-parse HEAD') throw new Error('head unavailable');
-      return original(args, opts as any);
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
     }) as typeof Bun.spawnSync);
     try {
-      expect(judgeLane(ctx(), 6, () => head)).toMatchObject({ kind: 'dirty', reason: expect.stringContaining('git rev-parse HEAD') });
-    } finally { spy.mockRestore(); }
+      expect(judgeLane(ctx(), 6, () => head)).toMatchObject({
+        kind: 'dirty',
+        reason: expect.stringContaining('git rev-parse HEAD'),
+      });
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
 
 it('claimHolder fails closed on a failed read and propagates a stop', () => {
   const io = new FakeTracker('bot', [fakeIssue(7)]);
   const context = { ...ctx(), io, runId: 'this-run', botLogin: 'bot' } as Context;
-  const spy = spyOn(io, 'view').mockImplementation(() => { throw new Error('offline'); });
+  const spy = spyOn(io, 'view').mockImplementation(() => {
+    throw new Error('offline');
+  });
   try {
     expect(claimHolder(context, 7, new Map())).toContain('unreadable claim');
     const stop = new RunStopping('stop');
-    spy.mockImplementation(() => { throw stop; });
+    spy.mockImplementation(() => {
+      throw stop;
+    });
     expect(() => claimHolder(context, 7, new Map())).toThrow(stop);
-  } finally { spy.mockRestore(); }
+  } finally {
+    spy.mockRestore();
+  }
 });
 
 it('records dirty and off-head reasons in the work dead letter', () => {
@@ -111,17 +148,214 @@ it('records dirty and off-head reasons in the work dead letter', () => {
       expect(args.slice(0, 3)).toEqual(['gh', 'issue', 'view']);
       return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
     }
-    return original(args, opts as any);
+    return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
   }) as typeof Bun.spawnSync);
   try {
     for (const issue of [2, 3]) {
       const judgement = judgeLane(context, issue, () => head);
-      if (judgement.kind !== 'dirty' && judgement.kind !== 'off-head') throw new Error('expected held work');
+      if (judgement.kind !== 'dirty' && judgement.kind !== 'off-head')
+        throw new Error('expected held work');
       parkForInspection(context, issue, judgement.reason);
-      expect(io.view(issue)?.labels.map(l => l.name)).toContain('loop/dlq: work');
+      expect(io.view(issue)?.labels.map((l) => l.name)).toContain('loop/dlq: work');
       expect(io.view(issue)?.comments.at(-1)?.body).toContain(judgement.reason);
     }
-  } finally { spy.mockRestore(); }
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+describe('findStranded', () => {
+  // The open pull request list is JSON; every other tracker read here answers OPEN.
+  const ghReply = (args: string[]) => (args[1] === 'pr' && args[2] === 'list' ? '[]' : 'OPEN');
+  const run = (claimed: boolean) => {
+    const issue = 20 + Number(claimed);
+    const io = new FakeTracker('bot', [fakeIssue(issue)]);
+    if (claimed)
+      io.comment(
+        issue,
+        'bot',
+        '<!-- carve-claim kind=working run=other-host-5-5 at=2026-09-03T12:00:00Z expires=2999-01-01T00:00:00Z -->',
+      );
+    const logs: string[] = [];
+    const context = {
+      ...ctx(),
+      io,
+      runId: 'this-run',
+      botLogin: 'bot',
+      dryRun: false,
+      knobs: { maxReviewRounds: 3 },
+      log: (m: string) => logs.push(m),
+    } as unknown as Context;
+    lane(issue);
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (args[0] === 'gh')
+        return { exitCode: 0, stdout: Buffer.from(ghReply(args)), stderr: Buffer.from('') };
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+    }) as typeof Bun.spawnSync);
+    try {
+      const found = findStranded(
+        context,
+        [{ number: issue, title: 't', createdAt: '', labels: [] } as Issue],
+        [],
+      );
+      return { found, logs, labels: io.view(issue)?.labels.map((l) => l.name) ?? [] };
+    } finally {
+      spy.mockRestore();
+    }
+  };
+
+  it('leaves a lane without a verdict to the live run that claims it', () => {
+    const { found, logs, labels } = run(true);
+    expect(found).toEqual([]);
+    expect(labels).not.toContain('loop/dlq: work');
+    expect(logs.join('\n')).toContain('claimed by other-host-5-5');
+  });
+
+  it('still parks an unclaimed lane without a verdict for a person', () => {
+    const { found, labels } = run(false);
+    expect(found).toEqual([]);
+    expect(labels).toContain('loop/dlq: work');
+  });
+
+  const ghOpen = (
+    also?: (args: string[]) => { exitCode: number; stdout: Buffer; stderr: Buffer } | null,
+  ) => {
+    const original = Bun.spawnSync;
+    return spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      const answer = also?.(args);
+      if (answer) return answer;
+      if (args[0] === 'gh')
+        return { exitCode: 0, stdout: Buffer.from(ghReply(args)), stderr: Buffer.from('') };
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+    }) as typeof Bun.spawnSync);
+  };
+  const strandedContext = (io: FakeTracker, logs: string[] = []) =>
+    ({
+      ...ctx(),
+      io,
+      runId: 'this-run',
+      botLogin: 'bot',
+      dryRun: false,
+      knobs: { maxReviewRounds: 3 },
+      log: (m: string) => logs.push(m),
+      step: () => {},
+    }) as unknown as Context;
+  const issueOf = (n: number) => ({ number: n, title: 't', createdAt: '', labels: [] }) as Issue;
+
+  it('parks a lane listed twice once: two registrations resolving to one directory are one lane', () => {
+    const io = new FakeTracker('bot', [fakeIssue(26)]);
+    const dir = lane(26);
+    const original = Bun.spawnSync;
+    const spy = ghOpen((args) => {
+      if (args[0] !== 'git' || args[1] !== 'worktree' || args[2] !== 'list') return null;
+      const real = original(args, { cwd: repo, stdout: 'pipe', stderr: 'pipe' });
+      const listed = real.stdout.toString().trim();
+      const block = listed.split('\n\n').find((b) => b.startsWith(`worktree ${dir}`)) ?? '';
+      return {
+        exitCode: 0,
+        stdout: Buffer.from(`${listed}\n\n${block}\n`),
+        stderr: Buffer.from(''),
+      };
+    });
+    try {
+      findStranded(strandedContext(io), [issueOf(26)], []);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(io.view(26)?.comments.length).toBe(1);
+  });
+
+  it('neither resumes nor parks a lane whose directory is gone', () => {
+    const io = new FakeTracker('bot', [fakeIssue(27)]);
+    rmSync(lane(27), { recursive: true, force: true });
+    const spy = ghOpen();
+    try {
+      expect(findStranded(strandedContext(io), [issueOf(27)], [])).toEqual([]);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(io.view(27)?.labels.map((l) => l.name) ?? []).not.toContain('loop/dlq: work');
+  });
+
+  it('reads protection again when it comes to resume a lane, and claims nothing for one locked since', async () => {
+    const io = new FakeTracker('bot', [fakeIssue(28)]);
+    const dir = lane(28);
+    git(repo, 'worktree', 'lock', dir);
+    const logs: string[] = [];
+    const result = {
+      issue: 28,
+      verdict: 'fixed',
+      reason: 'done',
+      pr: 1,
+      branch: 'fix/resume-28',
+    } as WorkerResult;
+    try {
+      await resumeStranded(
+        strandedContext(io, logs),
+        [{ issue: issueOf(28), cwd: dir, result }],
+        1,
+        3,
+      );
+    } finally {
+      git(repo, 'worktree', 'unlock', dir);
+    }
+    expect(logs.join('\n')).toContain('not resuming: its lane is gone, locked');
+    expect(io.view(28)?.comments.length ?? 0).toBe(0);
+  });
+
+  it('claims nothing to resume a lane whose directory has gone since discovery', async () => {
+    const io = new FakeTracker('bot', [fakeIssue(29)]);
+    const dir = lane(29);
+    rmSync(dir, { recursive: true, force: true });
+    const logs: string[] = [];
+    const result = {
+      issue: 29,
+      verdict: 'fixed',
+      reason: 'done',
+      pr: 1,
+      branch: 'fix/resume-29',
+    } as WorkerResult;
+    await resumeStranded(
+      strandedContext(io, logs),
+      [{ issue: issueOf(29), cwd: dir, result }],
+      1,
+      3,
+    );
+    expect(logs.join('\n')).toContain('not resuming: its lane is gone');
+    expect(io.view(29)?.comments.length ?? 0).toBe(0);
+  });
+
+  it('neither resumes nor parks a lane git has locked: a person holds it', () => {
+    const io = new FakeTracker('bot', [fakeIssue(23)]);
+    const context = {
+      ...ctx(),
+      io,
+      runId: 'this-run',
+      botLogin: 'bot',
+      dryRun: false,
+      knobs: { maxReviewRounds: 3 },
+      log: () => {},
+    } as unknown as Context;
+    lane(23);
+    const dir = join(repo, 'wt', 'issue-23');
+    git(repo, 'worktree', 'lock', dir);
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (args[0] === 'gh')
+        return { exitCode: 0, stdout: Buffer.from(ghReply(args)), stderr: Buffer.from('') };
+      return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+    }) as typeof Bun.spawnSync);
+    try {
+      expect(
+        findStranded(context, [{ number: 23, title: 't', createdAt: '', labels: [] } as Issue], []),
+      ).toEqual([]);
+      expect(io.view(23)?.labels.map((l) => l.name) ?? []).not.toContain('loop/dlq: work');
+    } finally {
+      spy.mockRestore();
+      git(repo, 'worktree', 'unlock', dir);
+    }
+  });
 });
 
 describe('findStranded', () => {
@@ -130,29 +364,57 @@ describe('findStranded', () => {
     const number = nextIssue++;
     const dir = lane(number);
     git(dir, 'push', '-q', 'origin', 'HEAD');
-    if (usable) writeFileSync(join(dir, VERDICT_FILE), JSON.stringify({ issue: number, verdict: 'fixed', pr: number + 1000, reason: 'done' }));
+    if (usable)
+      writeFileSync(
+        join(dir, VERDICT_FILE),
+        JSON.stringify({ issue: number, verdict: 'fixed', pr: number + 1000, reason: 'done' }),
+      );
     const io = new FakeTracker('bot', [fakeIssue(number)]);
     const logs: string[] = [];
-    const context = { ...ctx(), io, runId: 'this-run', botLogin: 'bot', knobs: { ...PIPELINE_DEFAULTS, maxReviewRounds: 3 }, log: (s: string) => logs.push(s) } as Context;
-    const issue = { number, labels: [], title: 'issue', body: '', createdAt: '2026-09-01T00:00:00Z' } as Issue;
+    const context = {
+      ...ctx(),
+      io,
+      runId: 'this-run',
+      botLogin: 'bot',
+      knobs: { ...PIPELINE_DEFAULTS, maxReviewRounds: 3 },
+      log: (s: string) => logs.push(s),
+    } as Context;
+    const issue = {
+      number,
+      labels: [],
+      title: 'issue',
+      body: '',
+      createdAt: '2026-09-01T00:00:00Z',
+    } as Issue;
     return { number, dir, io, logs, context, issue };
   }
   function reads<T>(run: () => T, reply: (args: string[]) => unknown) {
     const before = git(repo, 'ls-remote', 'origin');
     const original = Bun.spawnSync;
     const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
-      if (args[0] !== 'gh') return original(args, opts as any);
+      if (args[0] !== 'gh') return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
       const value = args[1] === 'issue' ? 'OPEN' : reply(args);
-      return { exitCode: 0, stdout: Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)), stderr: Buffer.from('') };
+      return {
+        exitCode: 0,
+        stdout: Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)),
+        stderr: Buffer.from(''),
+      };
     }) as typeof Bun.spawnSync);
-    try { return run(); } finally {
+    try {
+      return run();
+    } finally {
       spy.mockRestore();
       expect(git(repo, 'ls-remote', 'origin')).toBe(before);
     }
   }
-  const pull = (number: number, oid = head) => ({ body: `Fixes #${number}`, title: '', headRefName: 'fix/work', headRefOid: oid });
+  const pull = (number: number, oid = head) => ({
+    body: `Fixes #${number}`,
+    title: '',
+    headRefName: 'fix/work',
+    headRefOid: oid,
+  });
   function parked(s: ReturnType<typeof setup>, reason: string) {
-    expect(s.io.view(s.number)?.labels.map(l => l.name)).toContain('loop/dlq: work');
+    expect(s.io.view(s.number)?.labels.map((l) => l.name)).toContain('loop/dlq: work');
     expect(s.io.view(s.number)?.comments.at(-1)?.body).toContain(reason);
   }
 
@@ -169,18 +431,27 @@ describe('findStranded', () => {
           const localHead = git(s.dir, 'rev-parse', 'HEAD');
           if (dirty) writeFileSync(join(s.dir, 'unfinished.txt'), 'work');
           let calls = 0;
-          const found = reads(() => findStranded(s.context, [s.issue], []), () => {
-            calls++;
-            return usable ? { state: 'OPEN', headRefOid: head } : [pull(s.number)];
-          });
+          const found = reads(
+            () => findStranded(s.context, [s.issue], []),
+            () => {
+              calls++;
+              return usable ? { state: 'OPEN', headRefOid: head } : [pull(s.number)];
+            },
+          );
           if (usable && !offHead) {
-            expect(found.map(f => f.issue.number)).toEqual([s.number]);
+            expect(found.map((f) => f.issue.number)).toEqual([s.number]);
             expect(s.io.writes).toEqual([]);
           } else {
             expect(found).toEqual([]);
             if (dirty && !usable) parked(s, 'unfinished.txt');
-            else if (offHead) { parked(s, localHead); parked(s, head); }
-            else parked(s, `An earlier run died with this issue's lane at ${s.dir} and left no usable verdict. A person inspects the lane and the pull request, if any.`);
+            else if (offHead) {
+              parked(s, localHead);
+              parked(s, head);
+            } else
+              parked(
+                s,
+                `An earlier run died with this issue's lane at ${s.dir} and left no usable verdict. A person inspects the lane and the pull request, if any.`,
+              );
           }
           expect(calls).toBe(dirty && !usable ? 0 : 1);
         });
@@ -194,16 +465,22 @@ describe('findStranded', () => {
         s.io.issues.set(next.number, fakeIssue(next.number));
         if (dirty) writeFileSync(join(s.dir, 'unfinished.txt'), 'work');
         let attempts = 0;
-        reads(() => {
-          expect(findStranded(s.context, [s.issue, next.issue], []).map(f => f.issue.number)).toEqual([next.number]);
-          expect(s.io.writes).toEqual([]);
-          expect(findStranded(s.context, [s.issue], [])).toEqual([]);
-          expect(attempts).toBe(2);
-        }, args => {
-          if (args[2] === 'view' && args[3] === String(next.number + 1000)) return { state: 'OPEN', headRefOid: head };
-          attempts++;
-          throw new Error('tracker offline');
-        });
+        reads(
+          () => {
+            expect(
+              findStranded(s.context, [s.issue, next.issue], []).map((f) => f.issue.number),
+            ).toEqual([next.number]);
+            expect(s.io.writes).toEqual([]);
+            expect(findStranded(s.context, [s.issue], [])).toEqual([]);
+            expect(attempts).toBe(2);
+          },
+          (args) => {
+            if (args[2] === 'view' && args[3] === String(next.number + 1000))
+              return { state: 'OPEN', headRefOid: head };
+            attempts++;
+            throw new Error('tracker offline');
+          },
+        );
         expect(s.logs.join('\n')).toContain('tracker offline');
       });
     }
@@ -213,12 +490,23 @@ describe('findStranded', () => {
       const next = setup(true);
       s.io.issues.set(next.number, fakeIssue(next.number));
       s.io.throwOn = /./;
-      reads(() => {
-        expect(findStranded(s.context, [s.issue, next.issue], []).map(f => f.issue.number)).toEqual([next.number]);
-        expect(s.logs.join('\n')).toContain('could not record the dead letter');
-        expect(findStranded(s.context, [s.issue], [])).toEqual([]);
-        parked(s, head);
-      }, args => args[2] === 'list' ? [pull(s.number, 'other-head')] : { state: 'OPEN', headRefOid: args[3] === String(next.number + 1000) ? head : 'other-head' });
+      reads(
+        () => {
+          expect(
+            findStranded(s.context, [s.issue, next.issue], []).map((f) => f.issue.number),
+          ).toEqual([next.number]);
+          expect(s.logs.join('\n')).toContain('could not record the dead letter');
+          expect(findStranded(s.context, [s.issue], [])).toEqual([]);
+          parked(s, head);
+        },
+        (args) =>
+          args[2] === 'list'
+            ? [pull(s.number, 'other-head')]
+            : {
+                state: 'OPEN',
+                headRefOid: args[3] === String(next.number + 1000) ? head : 'other-head',
+              },
+      );
     });
 
     for (const claim of ['live', 'unreadable', 'stop']) {
@@ -226,25 +514,41 @@ describe('findStranded', () => {
         const s = setup(usable);
         if (!usable) writeFileSync(join(s.dir, 'unfinished.txt'), 'work');
         let prReads = 0;
-        if (claim === 'live') s.io.comment(s.number, 'bot', '<!-- carve-claim kind=working run=other-run at=2026-09-03T12:00:00Z expires=2999-01-01T00:00:00Z -->');
+        if (claim === 'live')
+          s.io.comment(
+            s.number,
+            'bot',
+            '<!-- carve-claim kind=working run=other-run at=2026-09-03T12:00:00Z expires=2999-01-01T00:00:00Z -->',
+          );
         const prior = s.io.writes.length;
         const stop = new RunStopping('stop');
-        const view = claim === 'live' ? null : spyOn(s.io, 'view').mockImplementation(() => { throw claim === 'stop' ? stop : new Error('claim offline'); });
+        const view =
+          claim === 'live'
+            ? null
+            : spyOn(s.io, 'view').mockImplementation(() => {
+                throw claim === 'stop' ? stop : new Error('claim offline');
+              });
         try {
-          reads(() => {
-            if (claim === 'stop') expect(() => findStranded(s.context, [s.issue], [])).toThrow(stop);
-            else {
-              const found = findStranded(s.context, [s.issue], []);
+          reads(
+            () => {
+              if (claim === 'stop')
+                expect(() => findStranded(s.context, [s.issue], [])).toThrow(stop);
+              else {
+                const found = findStranded(s.context, [s.issue], []);
+                expect(prReads).toBe(0);
+                expect(found).toEqual([]);
+              }
               expect(prReads).toBe(0);
-              expect(found).toEqual([]);
-            }
-            expect(prReads).toBe(0);
-            expect(s.io.writes.length).toBe(prior);
-          }, () => {
-            prReads++;
-            return usable ? { state: 'OPEN', headRefOid: head } : [pull(s.number)];
-          });
-        } finally { view?.mockRestore(); }
+              expect(s.io.writes.length).toBe(prior);
+            },
+            () => {
+              prReads++;
+              return usable ? { state: 'OPEN', headRefOid: head } : [pull(s.number)];
+            },
+          );
+        } finally {
+          view?.mockRestore();
+        }
       });
     }
 
@@ -253,10 +557,15 @@ describe('findStranded', () => {
         const s = setup(usable);
         if (dirty) writeFileSync(join(s.dir, 'unfinished.txt'), 'work');
         const stop = new RunStopping('stop');
-        reads(() => {
-          expect(() => findStranded(s.context, [s.issue], [])).toThrow(stop);
-          expect(s.io.writes).toEqual([]);
-        }, () => { throw stop; });
+        reads(
+          () => {
+            expect(() => findStranded(s.context, [s.issue], [])).toThrow(stop);
+            expect(s.io.writes).toEqual([]);
+          },
+          () => {
+            throw stop;
+          },
+        );
       });
     }
   }
@@ -266,14 +575,22 @@ describe('findStranded', () => {
     const next = setup();
     s.io.issues.set(next.number, fakeIssue(next.number));
     let calls = 0;
-    reads(() => {
-      expect(findStranded(s.context, [s.issue, next.issue], [])).toEqual([]);
-      expect(calls).toBe(1);
-      parked(s, 'left no usable verdict');
-    }, () => {
-      calls++;
-      return [{ ...pull(s.number, 'wrong'), body: `mentions #${s.number}` }, pull(s.number), pull(s.number, 'older-head'), pull(next.number)];
-    });
+    reads(
+      () => {
+        expect(findStranded(s.context, [s.issue, next.issue], [])).toEqual([]);
+        expect(calls).toBe(1);
+        parked(s, 'left no usable verdict');
+      },
+      () => {
+        calls++;
+        return [
+          { ...pull(s.number, 'wrong'), body: `mentions #${s.number}` },
+          pull(s.number),
+          pull(s.number, 'older-head'),
+          pull(next.number),
+        ];
+      },
+    );
   });
 
   it('caches a failed list only for this walk', () => {
@@ -281,39 +598,64 @@ describe('findStranded', () => {
     const next = setup();
     s.io.issues.set(next.number, fakeIssue(next.number));
     let calls = 0;
-    reads(() => {
-      for (let i = 0; i < 2; i++) expect(findStranded(s.context, [s.issue, next.issue], [])).toEqual([]);
-      expect(calls).toBe(2);
-      expect(s.io.writes).toEqual([]);
-    }, () => { calls++; throw new Error('offline'); });
+    reads(
+      () => {
+        for (let i = 0; i < 2; i++)
+          expect(findStranded(s.context, [s.issue, next.issue], [])).toEqual([]);
+        expect(calls).toBe(2);
+        expect(s.io.writes).toEqual([]);
+      },
+      () => {
+        calls++;
+        throw new Error('offline');
+      },
+    );
   });
 
-  it('keeps the old park for no PR and a listed lane whose directory is gone', () => {
+  it('keeps the old park for no PR and leaves a listed lane whose directory is gone alone', () => {
     for (const missing of [false, true]) {
       const s = setup();
       if (missing) rmSync(s.dir, { recursive: true });
-      reads(() => {
-        expect(findStranded(s.context, [s.issue], [])).toEqual([]);
-        parked(s, 'left no usable verdict');
-      }, () => { if (missing) throw new Error('must not read'); return []; });
+      reads(
+        () => {
+          expect(findStranded(s.context, [s.issue], [])).toEqual([]);
+          if (missing) expect(s.io.writes).toEqual([]);
+          else parked(s, 'left no usable verdict');
+        },
+        () => {
+          if (missing) throw new Error('must not read');
+          return [];
+        },
+      );
     }
   });
 
   it('leaves a mismatched verdict and a closed PR alone', () => {
     const s = setup(true);
-    writeFileSync(join(s.dir, VERDICT_FILE), JSON.stringify({ issue: -1, verdict: 'fixed', pr: 1 }));
-    reads(() => {
-      expect(findStranded(s.context, [s.issue], [])).toEqual([]);
-      expect(s.logs.join('\n')).toContain('stranded verdict names issue -1');
-      expect(s.io.writes).toEqual([]);
-    }, () => { throw new Error('must not read'); });
+    writeFileSync(
+      join(s.dir, VERDICT_FILE),
+      JSON.stringify({ issue: -1, verdict: 'fixed', pr: 1 }),
+    );
+    reads(
+      () => {
+        expect(findStranded(s.context, [s.issue], [])).toEqual([]);
+        expect(s.logs.join('\n')).toContain('stranded verdict names issue -1');
+        expect(s.io.writes).toEqual([]);
+      },
+      () => {
+        throw new Error('must not read');
+      },
+    );
     for (const dirty of [false, true]) {
       const closed = setup(true);
       if (dirty) writeFileSync(join(closed.dir, 'unfinished.txt'), 'work');
-      reads(() => {
-        expect(findStranded(closed.context, [closed.issue], [])).toEqual([]);
-        expect(closed.io.writes).toEqual([]);
-      }, () => ({ state: 'CLOSED', headRefOid: 'old-head' }));
+      reads(
+        () => {
+          expect(findStranded(closed.context, [closed.issue], [])).toEqual([]);
+          expect(closed.io.writes).toEqual([]);
+        },
+        () => ({ state: 'CLOSED', headRefOid: 'old-head' }),
+      );
     }
   });
 });

@@ -59,13 +59,19 @@ function flat(text: string): string {
 /** Lines with any text left once flattened; a blank one would print an empty bullet. */
 function kept(lines: Line[]): Line[] {
   return lines
-    .map((line) => (typeof line === 'string' ? flat(line) : { text: flat(line.text), children: line.children.map(flat).filter(Boolean) }))
+    .map((line) =>
+      typeof line === 'string'
+        ? flat(line)
+        : { text: flat(line.text), children: line.children.map(flat).filter(Boolean) },
+    )
     .filter((line) => (typeof line === 'string' ? line !== '' : line.text !== ''));
 }
 
 function renderSection(emoji: string, label: string | undefined, lines: Line[]): string[] {
   const nested = (line: Line, indent: string) =>
-    typeof line === 'string' ? [`${indent}- ${line}`] : [`${indent}- ${line.text}`, ...line.children.map((child) => `${indent}  - ${child}`)];
+    typeof line === 'string'
+      ? [`${indent}- ${line}`]
+      : [`${indent}- ${line.text}`, ...line.children.map((child) => `${indent}  - ${child}`)];
   // One line stays on one line, labelled or not.
   if (lines.length === 1) {
     const [line] = nested(lines[0], '');
@@ -73,23 +79,39 @@ function renderSection(emoji: string, label: string | undefined, lines: Line[]):
     return [line.replace(/^- /, () => lead), ...nested(lines[0], '').slice(1)];
   }
   // Several with no label: each its own bullet behind the emoji, never a bare emoji heading.
-  if (!label) return lines.flatMap((line) => nested(line, '').map((text, i) => (i === 0 ? text.replace(/^- /, () => `- ${emoji} `) : text)));
+  if (!label)
+    return lines.flatMap((line) =>
+      nested(line, '').map((text, i) =>
+        i === 0 ? text.replace(/^- /, () => `- ${emoji} `) : text,
+      ),
+    );
   return [`- ${emoji} ${label}:`, ...lines.flatMap((line) => nested(line, '  '))];
 }
 
 export function renderReadout(readout: Readout): string {
   const at = readout.at ?? new Date();
   const ran = elapsed(readout.since, at);
-  const header = [clock(at, readout.timeZone), ran ? `${ran} in` : '', readout.title ? flat(readout.title) : ''].filter(Boolean).join(' · ');
+  const header = [
+    clock(at, readout.timeZone),
+    ran ? `${ran} in` : '',
+    readout.title ? flat(readout.title) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const out = [header, ''];
   // ⛔ is the reader's alone: a section that uses it joins the requests at the end.
-  const needs = kept([...(readout.needsYou ?? []), ...readout.sections.filter((s) => s.emoji.trim() === '⛔').flatMap((s) => s.lines)]);
+  const needs = kept([
+    ...(readout.needsYou ?? []),
+    ...readout.sections.filter((s) => s.emoji.trim() === '⛔').flatMap((s) => s.lines),
+  ]);
   for (const section of readout.sections) {
     const emoji = flat(section.emoji);
     const lines = kept(section.lines);
     if (emoji === '⛔' || lines.length === 0) continue;
     out.push(...renderSection(emoji, section.label ? flat(section.label) : undefined, lines));
   }
-  out.push(...(needs.length === 0 ? ['- 🟢 Nothing needs you.'] : renderSection('⛔', 'Needs you', needs)));
+  out.push(
+    ...(needs.length === 0 ? ['- 🟢 Nothing needs you.'] : renderSection('⛔', 'Needs you', needs)),
+  );
   return out.join('\n');
 }

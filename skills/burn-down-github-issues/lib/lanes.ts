@@ -10,7 +10,7 @@
  * carries the phase where colors run out.
  */
 
-import { MACHINE, type Phase, PHASE_OF_STATE, walk } from './machine.ts';
+import { MACHINE, PHASE_OF_STATE, type Phase, walk } from './machine.ts';
 
 export type { Phase } from './machine.ts';
 
@@ -25,16 +25,64 @@ export type Lane = {
   state: string;
 };
 
-export const PHASES: Record<Phase, { label: string; emoji: string; color: LaneColor; description: string }> = {
-  appraisal: { label: 'Appraisal', emoji: '📏', color: 'BLUE', description: 'Is it real, and how big; read-only' },
-  ready: { label: 'Ready', emoji: '🟢', color: 'GREEN', description: 'Sized leaf waiting for a worker' },
-  carving: { label: 'Carving', emoji: '🔪', color: 'PURPLE', description: 'Too big; being cut into children, or held while they move' },
-  work: { label: 'Work', emoji: '🔨', color: 'YELLOW', description: 'A worker in a worktree: code, prove, draft' },
-  review: { label: 'Review', emoji: '🔍', color: 'ORANGE', description: 'A second engine judges the evidence' },
-  landing: { label: 'Landing', emoji: '🚀', color: 'GREEN', description: 'The serial pull master: freshness, checks, smoke, merge' },
-  waits: { label: 'Waits', emoji: '⏳', color: 'GRAY', description: 'Nothing is wrong; something else must move first' },
-  'dead-letters': { label: 'Dead letters', emoji: '☠️', color: 'RED', description: 'A machine gave up; its triage may retry' },
-  panel: { label: 'Panel', emoji: '⚖️', color: 'ORANGE', description: 'Frontier models test whether a person must decide; read-only' },
+export const PHASES: Record<
+  Phase,
+  { label: string; emoji: string; color: LaneColor; description: string }
+> = {
+  appraisal: {
+    label: 'Appraisal',
+    emoji: '📏',
+    color: 'BLUE',
+    description: 'Is it real, and how big; read-only',
+  },
+  ready: {
+    label: 'Ready',
+    emoji: '🟢',
+    color: 'GREEN',
+    description: 'Sized leaf waiting for a worker',
+  },
+  carving: {
+    label: 'Carving',
+    emoji: '🔪',
+    color: 'PURPLE',
+    description: 'Too big; being cut into children, or held while they move',
+  },
+  work: {
+    label: 'Work',
+    emoji: '🔨',
+    color: 'YELLOW',
+    description: 'A worker in a worktree: code, prove, draft',
+  },
+  review: {
+    label: 'Review',
+    emoji: '🔍',
+    color: 'ORANGE',
+    description: "Another maker's model judges the evidence",
+  },
+  landing: {
+    label: 'Landing',
+    emoji: '🚀',
+    color: 'GREEN',
+    description: 'The serial pull master: freshness, checks, smoke, merge',
+  },
+  waits: {
+    label: 'Waits',
+    emoji: '⏳',
+    color: 'GRAY',
+    description: 'Nothing is wrong; something else must move first',
+  },
+  'dead-letters': {
+    label: 'Dead letters',
+    emoji: '☠️',
+    color: 'RED',
+    description: 'A machine gave up; its triage may retry',
+  },
+  panel: {
+    label: 'Panel',
+    emoji: '⚖️',
+    color: 'ORANGE',
+    description: 'Frontier models test whether a person must decide; read-only',
+  },
   human: { label: 'Human', emoji: '🙋', color: 'PINK', description: 'Only a person can move it' },
   terminal: { label: 'Done', emoji: '✅', color: 'GRAY', description: 'Closed' },
 };
@@ -72,7 +120,11 @@ export function phaseLabel(phase: Phase): string {
 
 /** The GitHub option payload for the Status field: the whole set, in board order. */
 export function statusOptions(): Array<{ name: string; color: LaneColor; description: string }> {
-  return LANES.map((lane) => ({ name: laneLabel(lane), color: PHASES[lane.phase].color, description: lane.description }));
+  return LANES.map((lane) => ({
+    name: laneLabel(lane),
+    color: PHASES[lane.phase].color,
+    description: lane.description,
+  }));
 }
 
 /** The GitHub option payload for the Phase field: one per phase, in board order. */

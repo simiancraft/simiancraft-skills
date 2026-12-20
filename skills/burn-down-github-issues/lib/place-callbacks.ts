@@ -8,12 +8,26 @@
  * running the loop, so it is tested against a temporary directory.
  */
 
-import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 
 export const OWNERSHIP_MARKER = '# rendered by burn-down-github-issues; edits are overwritten';
 
-export type PlacedCallbacks = { rendered: string | null; removed: string[]; refused: string | null };
+export type PlacedCallbacks = {
+  rendered: string | null;
+  removed: string[];
+  refused: string | null;
+};
 
 /** Single-quoted for a bash script: a quote inside the value becomes '\'' . */
 function shellQuote(value: string): string {
@@ -29,7 +43,10 @@ function marked(path: string): boolean {
   }
 }
 
-export function renderSizeCallback(template: string, vars: { repoRoot: string; carveDir: string; maxPoints: number }): string {
+export function renderSizeCallback(
+  template: string,
+  vars: { repoRoot: string; carveDir: string; maxPoints: number },
+): string {
   return template
     .replaceAll('{{REPO_ROOT}}', shellQuote(vars.repoRoot))
     .replaceAll('{{CARVE_DIR}}', shellQuote(vars.carveDir))
@@ -63,7 +80,9 @@ export function placeSizeCallbacks(
   }
   if (existsSync(target) && !marked(target)) {
     result.refused = target;
-    log(`not overwriting ${target}: it is not the loop's rendering (no ownership marker on line 2)`);
+    log(
+      `not overwriting ${target}: it is not the loop's rendering (no ownership marker on line 2)`,
+    );
     return result;
   }
   const body = renderSizeCallback(template, vars);

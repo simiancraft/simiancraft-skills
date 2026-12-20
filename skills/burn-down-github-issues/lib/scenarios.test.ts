@@ -44,9 +44,18 @@ class Work extends Card {
     const closure = new Set([...this.files, ...this.imports]);
     const facts = new Set<string>(extra);
     if (incoming.length > 0) facts.add('behindBase');
-    if (!incoming.some((f) => closure.has(f) || GLOBAL.includes(f))) facts.add('movementOutsideClosure');
+    if (!incoming.some((f) => closure.has(f) || GLOBAL.includes(f)))
+      facts.add('movementOutsideClosure');
     if (!incoming.some((f) => this.files.includes(f))) facts.add('netChangeIntact');
-    facts.add(this.verdict === 'merge' ? 'standingVerdictMerge' : this.verdict === 'reject' ? 'standingVerdictRejection' : this.verdict === 'gather' ? 'standingVerdictGatherMore' : 'noVerdictYet');
+    facts.add(
+      this.verdict === 'merge'
+        ? 'standingVerdictMerge'
+        : this.verdict === 'reject'
+          ? 'standingVerdictRejection'
+          : this.verdict === 'gather'
+            ? 'standingVerdictGatherMore'
+            : 'noVerdictYet',
+    );
     if (this.refreshes < REFRESH_CAP) facts.add('refreshesUnderCap');
     if (this.rounds < 3) facts.add('reviewRoundsUnderCap');
     if (this.attempts < 3) facts.add('attemptsUnderCap');
@@ -77,7 +86,8 @@ class Work extends Card {
     this.holds = this.world.base.length;
     const was = this.verdict;
     this.send('CAUGHT_UP', facts);
-    if (this.lane === 'E1' || this.lane === 'D2') this.verdict = was === 'reject' ? 'reject' : 'none';
+    if (this.lane === 'E1' || this.lane === 'D2')
+      this.verdict = was === 'reject' ? 'reject' : 'none';
     return this;
   }
   /** The driver is gone and nothing holds the card: the next run resumes it from the closest lane. */
@@ -103,10 +113,22 @@ class Work extends Card {
     meanwhile?.();
     this.verdict = decision;
     if (decision !== 'merge') this.rounds += 1;
-    this.send('REVIEWED', this.facts(decision === 'merge' ? ['decisionMerge'] : decision === 'gather' ? ['decisionGatherMore'] : []));
+    this.send(
+      'REVIEWED',
+      this.facts(
+        decision === 'merge'
+          ? ['decisionMerge']
+          : decision === 'gather'
+            ? ['decisionGatherMore']
+            : [],
+      ),
+    );
     // A rejection on a lane that fell behind catches up first, and the rejection stands through it.
     if (at() === 'F2') this.catchUp();
-    if (at() === 'D4') expect(this.holds, `${this.name} is revised holding the whole base`).toBe(this.world.base.length);
+    if (at() === 'D4')
+      expect(this.holds, `${this.name} is revised holding the whole base`).toBe(
+        this.world.base.length,
+      );
     return this;
   }
   /**
@@ -116,7 +138,8 @@ class Work extends Card {
   land(meanwhile?: (() => void) | { during: 'checks' | 'smoke' | 'line'; land: () => void }): this {
     // `lane` is a getter that `send` changes; read it through a call so the checker does not narrow it.
     const at = () => this.lane;
-    let pending = typeof meanwhile === 'function' ? { during: 'line' as const, land: meanwhile } : meanwhile;
+    let pending =
+      typeof meanwhile === 'function' ? { during: 'line' as const, land: meanwhile } : meanwhile;
     const happens = (during: 'checks' | 'smoke' | 'line') => {
       if (pending?.during !== during) return;
       pending.land();
@@ -124,7 +147,10 @@ class Work extends Card {
     };
     // The invariant, asked of every landing lane as the card enters it: it holds the whole base.
     const entered = () => {
-      if (['F3', 'F4', 'F5'].includes(at())) expect(this.holds, `${this.name} enters ${at()} holding the whole base`).toBe(this.world.base.length);
+      if (['F3', 'F4', 'F5'].includes(at()))
+        expect(this.holds, `${this.name} enters ${at()} holding the whole base`).toBe(
+          this.world.base.length,
+        );
     };
     const gate = (event: string, extra: string[]) => {
       const behind = this.facts().has('behindBase');
@@ -178,7 +204,7 @@ describe('two cards, disjoint work', () => {
 });
 
 describe('two cards, overlapping work', () => {
-  it('A landing into a module B imports revokes B\'s approval: back to review, not to coding, no round spent', () => {
+  it("A landing into a module B imports revokes B's approval: back to review, not to coding, no round spent", () => {
     const world = new World();
     const a = new Work('A', world, ['app/shared.ts']).work().review('merge');
     const b = new Work('B', world, ['app/b.ts'], ['app/shared.ts']).work().review('merge');
@@ -192,7 +218,7 @@ describe('two cards, overlapping work', () => {
     expect(b.lane).toBe('T1');
   });
 
-  it('A landing into B\'s closure before B is reviewed revokes B\'s proof: back to proving, the closest lane', () => {
+  it("A landing into B's closure before B is reviewed revokes B's proof: back to proving, the closest lane", () => {
     const world = new World();
     const a = new Work('A', world, ['app/shared.ts']).work().review('merge');
     const b = new Work('B', world, ['app/b.ts'], ['app/shared.ts']).work();
@@ -226,7 +252,7 @@ describe('two cards, overlapping work', () => {
 });
 
 describe('A works, B fails', () => {
-  it('B\'s failures never touch A, return B to Ready under the cap, and dead-letter it at the cap', () => {
+  it("B's failures never touch A, return B to Ready under the cap, and dead-letter it at the cap", () => {
     const world = new World();
     const a = new Work('A', world, ['app/a.ts']);
     const b = new Work('B', world, ['app/b.ts']);
@@ -308,7 +334,7 @@ describe('single file at the end', () => {
     expect(b.lanes.join(' ')).toBe('B1 D1 D2 E1 E2 F1 F3 F4 F5 F2 F3 F4 F5 T1');
   });
 
-  it('a merge that lands during B\'s checks sends B back from Checks pending, never into Smoke or Merging', () => {
+  it("a merge that lands during B's checks sends B back from Checks pending, never into Smoke or Merging", () => {
     const world = new World();
     const a = new Work('A', world, ['app/a.ts']).work().review('merge');
     const b = new Work('B', world, ['app/b.ts']).work().review('merge');
@@ -317,7 +343,7 @@ describe('single file at the end', () => {
     expect(b.lanes.join(' ')).toBe('B1 D1 D2 E1 E2 F1 F3 F2 F3 F4 F5 T1');
   });
 
-  it('a merge that lands during B\'s smoke sends B back from Smoke, never into Merging', () => {
+  it("a merge that lands during B's smoke sends B back from Smoke, never into Merging", () => {
     const world = new World();
     const a = new Work('A', world, ['app/a.ts']).work().review('merge');
     const b = new Work('B', world, ['app/b.ts']).work().review('merge');
@@ -325,7 +351,7 @@ describe('single file at the end', () => {
     expect(b.lanes.join(' ')).toBe('B1 D1 D2 E1 E2 F1 F3 F4 F2 F3 F4 F5 T1');
   });
 
-  it('a merge into B\'s closure during its checks revokes the approval from there: back to review, not to coding', () => {
+  it("a merge into B's closure during its checks revokes the approval from there: back to review, not to coding", () => {
     const world = new World();
     const a = new Work('A', world, ['app/shared.ts']).work().review('merge');
     const b = new Work('B', world, ['app/b.ts'], ['app/shared.ts']).work().review('merge');
@@ -341,18 +367,22 @@ describe('single file at the end', () => {
     const b = new Work('B', world, ['app/b.ts']).work();
     b.review('reject', () => a.land());
     expect(b.lanes.join(' ')).toBe('B1 D1 D2 E1 E2 F2 D4');
-    expect(b.actions.indexOf('mergeBaseIntoBranch')).toBeLessThan(b.actions.lastIndexOf('runCoderRevision'));
+    expect(b.actions.indexOf('mergeBaseIntoBranch')).toBeLessThan(
+      b.actions.lastIndexOf('runCoderRevision'),
+    );
   });
 
   it('three cards land one after another, each holding everything before it', () => {
     const world = new World();
-    const cards = ['a', 'b', 'c'].map((n) => new Work(n.toUpperCase(), world, [`app/${n}.ts`]).work().review('merge'));
+    const cards = ['a', 'b', 'c'].map((n) =>
+      new Work(n.toUpperCase(), world, [`app/${n}.ts`]).work().review('merge'),
+    );
     for (const card of cards) card.land();
     expect(world.order).toEqual(['A', 'B', 'C']);
     expect(cards.map((c) => c.lane)).toEqual(['T1', 'T1', 'T1']);
   });
 
-  it('a base that keeps landing into B\'s closure dead-letters the landing at the refresh cap', () => {
+  it("a base that keeps landing into B's closure dead-letters the landing at the refresh cap", () => {
     const world = new World();
     const b = new Work('B', world, ['app/b.ts'], ['app/shared.ts']).work().review('merge');
     for (let i = 0; i < REFRESH_CAP; i++) {
@@ -397,7 +427,7 @@ describe('a person steps in', () => {
     expect(b.lane).toBe('E1');
   });
 
-  it('another run\'s claim moves the card to a wait, and its release re-derives the lane from facts', () => {
+  it("another run's claim moves the card to a wait, and its release re-derives the lane from facts", () => {
     const world = new World();
     const b = new Work('B', world, ['app/b.ts']);
     b.send('FOREIGN_CLAIM');

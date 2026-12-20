@@ -6,17 +6,30 @@
  * with no owner and, sometimes, a finished pull request with a verdict file nobody read.
  */
 
-import { existsSync, rmSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { issueRefs } from '../../burn-down-github-issues/lib/refs.ts';
 import { claim, keepClaimed, liveGate, trackerIo } from '../../carve-github-issue/lib/claims.ts';
 import { liveClaim, readTree } from '../../carve-github-issue/lib/tree.ts';
 import { killAgentsOn, parseJsonFile, VERDICT_FILE } from './agent.ts';
-import { PROOF_FILE } from './control-files.ts';
 import type { Context } from './context.ts';
+import { PROOF_FILE } from './control-files.ts';
 import { isHeldBy, reviewCount, sendToDlq } from './labels.ts';
-import { dirtyPaths, inFlight } from './lane.ts';
-import { type Issue, recordThrow, retireLane, reviewAndLand, type WorkerResult } from './pipeline.ts';
+import {
+  canonicalPath,
+  dirtyPaths,
+  inFlight,
+  keepsOut,
+  removeLane,
+  worktreeEntries,
+} from './lane.ts';
+import {
+  type Issue,
+  recordThrow,
+  retireLane,
+  reviewAndLand,
+  type WorkerResult,
+} from './pipeline.ts';
 import { pool } from './pool.ts';
 import { isStopping, RunStopping, sh } from './shell.ts';
 
@@ -33,14 +46,15 @@ export type Stranded = { issue: Issue; cwd: string; result: WorkerResult };
  * starts, under the instance lock.
  */
 export function reconcile(ctx: Context, claimed: Set<number>): void {
-  const managed = resolve(ctx.repoRoot, ctx.project.worktreeRoot);
+  const managed = canonicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot));
   const holders = new Map<number, string | null>();
   let repaired = 0;
 
-  for (const line of sh(ctx, ['git', 'worktree', 'list', '--porcelain']).split('\n')) {
-    if (!line.startsWith('worktree ')) continue;
-    const dir = resolve(line.slice('worktree '.length).trim());
-    if (!dir.startsWith(`${managed}/`)) continue;
+  const main = canonicalPath(ctx.repoRoot);
+  const entries = worktreeEntries(ctx);
+  for (const { dir } of entries) {
+    // Under a worktree root of '..', or one reached through a link, the main checkout can sit among the lanes.
+    if (dir === main || !dir.startsWith(`${managed}/`)) continue;
 
     // Agents make scratch siblings next to their own worktree (`issue-1234-evidence`) to capture a
     // before state or write to the evidence branch. A pattern anchored on the number alone could
@@ -48,13 +62,14 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
     // They belong to the parent issue, so the claimed and dirty rules below judge them by the
     // parent where it still exists, and a sibling's removal takes only the sibling: removing by
     // issue number would also take the parent worktree this same pass may have chosen to keep.
-    const parts = /issue-(\d+)(-[^/]+)?$/.exec(dir);
+    // Named directly under the root and numbered as the issue is written: `old-issue-52` and
+    // `issue-052` are not #52's, so retiring them can never reach the real `issue-52` lane.
+    const parts = /^issue-(\d+)(-[^/]+)?$/.exec(dir.slice(managed.length + 1));
     const issue = parts?.[1];
-    if (!issue) continue;
-    const parent = resolve(managed, `issue-${issue}`);
-    const isSibling = Boolean(parts?.[2]);
-    const judged = isSibling && existsSync(parent) ? parent : dir;
+    if (!issue || String(Number(issue)) !== issue) continue;
 
+    // The issue's own state first, which reads nothing in the lane: a lane another run is working in
+    // may lose a scratch directory while it is being inspected.
     // A pull request means the work reached GitHub and is not ours to throw away; selection already
     // treats the issue as claimed, so leave both alone and let a human or a later round finish it.
     if (claimed.has(Number(issue))) {
@@ -71,6 +86,15 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
       continue;
     }
 
+    // Before anything is judged, pushed, or removed: a lane git has locked, or one git cannot vouch
+    // is this repository's worktree, is not the loop's to touch, primary or sibling.
+    if (keepsOut(ctx, dir, entries)) continue;
+    const parent = resolve(managed, `issue-${issue}`);
+    const isSibling = Boolean(parts?.[2]);
+    const judged = isSibling && existsSync(parent) ? parent : dir;
+    // A sibling is judged through its parent; a parent the loop may not touch is not read for it either.
+    if (judged !== dir && keepsOut(ctx, judged, entries)) continue;
+
     const dirty = (() => {
       try {
         return dirtyPaths(ctx, judged).length > 0;
@@ -79,35 +103,46 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
       }
     })();
     if (dirty) {
-      ctx.log(`reconcile: #${issue} has uncommitted work and no pull request; leaving it for inspection`);
-      parkForInspection(ctx, Number(issue), `An earlier run left uncommitted work in its lane (${judged}) and no pull request. A person inspects or removes it; the loop will not hand this issue to a fresh worker until the lane is gone.`);
+      ctx.log(
+        `reconcile: #${issue} has uncommitted work and no pull request; leaving it for inspection`,
+      );
+      parkForInspection(
+        ctx,
+        Number(issue),
+        `An earlier run left uncommitted work in its lane (${judged}) and no pull request. A person inspects or removes it; the loop will not hand this issue to a fresh worker until the lane is gone.`,
+      );
       continue;
     }
 
+    // Counted only when a lane actually went: git may refuse, and retirement may keep one.
     if (isSibling) {
-      ctx.log(`reconcile: removing abandoned scratch worktree ${dir}`);
-      try {
-        sh(ctx, ['git', 'worktree', 'remove', '--force', dir]);
-      } catch {
-        rmSync(dir, { recursive: true, force: true });
-      }
+      // By the rule every lane cleanup uses: a locked, foreign, unregistered, or unproven directory
+      // is kept and logged, never deleted because git would not remove it.
+      if (removeLane(ctx, Number(issue), dir, 'abandoned scratch worktree')) repaired++;
     } else {
       // Committed work is kept or pushed first; reconcile is a clean-up, not a place work is lost.
+      // The primary alone: this pass judges each sibling it takes for the issue's by its own rules.
       ctx.log(`reconcile: retiring the abandoned worktree for #${issue}`);
-      retireLane(ctx, Number(issue), (m) => ctx.log(`reconcile: ${m}`));
+      repaired += retireLane(ctx, Number(issue), (m) => ctx.log(`reconcile: ${m}`), false);
     }
-    repaired++;
   }
 
-  if (repaired > 0) ctx.log(`reconcile: cleared ${repaired} abandoned worktree(s) from an earlier run`);
+  if (repaired > 0)
+    ctx.log(`reconcile: cleared ${repaired} abandoned worktree(s) from an earlier run`);
 }
 
 /** Who else holds a live claim on an issue, if anyone; read once per issue, and fail closed. */
-export function claimHolder(ctx: Context, issue: number, cache: Map<number, string | null>): string | null {
+export function claimHolder(
+  ctx: Context,
+  issue: number,
+  cache: Map<number, string | null>,
+): string | null {
   if (!cache.has(issue)) {
     let holder: string | null;
     try {
-      holder = liveClaim(readTree(ctx, issue, trackerIo(ctx)), new Date().toISOString(), ctx.runId)?.runId ?? null;
+      holder =
+        liveClaim(readTree(ctx, issue, trackerIo(ctx)), new Date().toISOString(), ctx.runId)
+          ?.runId ?? null;
     } catch (error) {
       if (error instanceof RunStopping || isStopping()) throw error;
       holder = `an unreadable claim (${(error as Error).message.split('\n')[0]})`;
@@ -130,21 +165,32 @@ export function judgeLane(ctx: Context, issue: number, readHead: () => string): 
   let reading = 'git status --porcelain';
   try {
     const dirty = dirtyPaths(ctx, dir);
-    if (dirty.length > 0) return { kind: 'dirty', reason: `Lane ${dir} holds uncommitted work: ${dirty.join(', ')}` };
+    if (dirty.length > 0)
+      return { kind: 'dirty', reason: `Lane ${dir} holds uncommitted work: ${dirty.join(', ')}` };
     reading = 'git rev-parse HEAD';
     head = sh(ctx, ['git', 'rev-parse', 'HEAD'], dir);
   } catch (error) {
     if (error instanceof RunStopping || isStopping()) throw error;
-    return { kind: 'dirty', reason: `Lane ${dir} could not be shown clean: ${reading} failed (${(error as Error).message})` };
+    return {
+      kind: 'dirty',
+      reason: `Lane ${dir} could not be shown clean: ${reading} failed (${(error as Error).message})`,
+    };
   }
   let remoteHead: string;
   try {
     remoteHead = readHead();
   } catch (error) {
     if (error instanceof RunStopping || isStopping()) throw error;
-    return { kind: 'unreadable', reason: `Pull request head could not be read: ${(error as Error).message}` };
+    return {
+      kind: 'unreadable',
+      reason: `Pull request head could not be read: ${(error as Error).message}`,
+    };
   }
-  if (head !== remoteHead) return { kind: 'off-head', reason: `Lane ${dir} HEAD ${head} differs from pull request head ${remoteHead}. A person inspects the lane before continuing.` };
+  if (head !== remoteHead)
+    return {
+      kind: 'off-head',
+      reason: `Lane ${dir} HEAD ${head} differs from pull request head ${remoteHead}. A person inspects the lane before continuing.`,
+    };
   return { kind: 'clean-at-head' };
 }
 
@@ -158,7 +204,8 @@ export function judgeLane(ctx: Context, issue: number, readHead: () => string): 
  * window (after the PR, before the verdict) leaves nothing safe to resume from.
  */
 export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]): Stranded[] {
-  const managed = resolve(ctx.repoRoot, ctx.project.worktreeRoot);
+  const managed = canonicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot));
+  const main = canonicalPath(ctx.repoRoot);
   const found: Stranded[] = [];
   const holders = new Map<number, string | null>();
   type Pull = { body: string; title: string; headRefName: string; headRefOid: string };
@@ -169,7 +216,19 @@ export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]): 
     if (listFailed) throw listError;
     if (!pulls) {
       try {
-        pulls = JSON.parse(sh(ctx, ['gh', 'pr', 'list', '--state', 'open', '--limit', '5000', '--json', 'body,title,headRefName,headRefOid'])) as Pull[];
+        pulls = JSON.parse(
+          sh(ctx, [
+            'gh',
+            'pr',
+            'list',
+            '--state',
+            'open',
+            '--limit',
+            '5000',
+            '--json',
+            'body,title,headRefName,headRefOid',
+          ]),
+        ) as Pull[];
       } catch (error) {
         listFailed = true;
         listError = error;
@@ -179,13 +238,19 @@ export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]): 
     return pulls;
   };
 
-  for (const line of sh(ctx, ['git', 'worktree', 'list', '--porcelain']).split('\n')) {
-    if (!line.startsWith('worktree ')) continue;
-    const dir = resolve(line.slice('worktree '.length).trim());
-    if (!dir.startsWith(`${managed}/`)) continue;
-    const num = /issue-(\d+)$/.exec(dir)?.[1];
-    if (!num) continue;
+  const entries = worktreeEntries(ctx);
+  const seen = new Set<string>();
+  for (const { dir } of entries) {
+    if (dir === main || !dir.startsWith(`${managed}/`)) continue;
+    // Two registrations can resolve to one directory; it is one lane, resumed once. A directory that
+    // is gone holds no work to resume or park.
+    if (seen.has(dir) || !existsSync(dir)) continue;
+    seen.add(dir);
+    // Only a primary lane, named as reconcile names one, is resumed; never one git has locked or cannot vouch for.
+    const num = /^issue-(\d+)$/.exec(dir.slice(managed.length + 1))?.[1];
+    if (!num || String(Number(num)) !== num) continue;
     if (inFlight.has(Number(num))) continue;
+    if (keepsOut(ctx, dir, entries)) continue;
 
     const issue = all.find((candidate) => candidate.number === Number(num));
     if (!issue) continue; // closed or outside the window; reconcile owns the cleanup question
@@ -195,17 +260,22 @@ export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]): 
     if (isHeldBy(issue.labels, skipLabels)) continue;
     if (reviewCount(issue.labels) >= ctx.knobs.maxReviewRounds) continue;
 
+    // A hand-run fix or redrive holds no instance lock, so it can be proving or under review in this
+    // lane, its verdict not yet written, when a loop starts. Its live claim means the lane is not
+    // stranded: reconcile honors the same claim, and resuming or parking it would race the holder.
     const holder = claimHolder(ctx, issue.number, holders);
     if (holder) {
-      ctx.log(`#${num}  stranded lane is claimed by ${holder}; leaving it in place`);
+      ctx.log(`#${num}  claimed by ${holder}; leaving its worktree to that run`);
       continue;
     }
 
     const verdict = strandedVerdict(dir);
-    if (!verdict || verdict.verdict !== 'fixed' || !verdict.pr) {
+    if (verdict?.verdict !== 'fixed' || !verdict.pr) {
       let pull: Pull | undefined;
       const judgement = judgeLane(ctx, issue.number, () => {
-        pull = openPulls().find((candidate) => issueRefs([candidate], 'owning').includes(issue.number));
+        pull = openPulls().find((candidate) =>
+          issueRefs([candidate], 'owning').includes(issue.number),
+        );
         return pull?.headRefOid ?? '';
       });
       if (judgement.kind === 'unreadable') {
@@ -217,7 +287,11 @@ export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]): 
         continue;
       }
       ctx.log(`#${num}  stranded worktree has no usable verdict; leaving it for a human`);
-      parkForInspection(ctx, issue.number, `An earlier run died with this issue's lane at ${dir} and left no usable verdict. A person inspects the lane and the pull request, if any.`);
+      parkForInspection(
+        ctx,
+        issue.number,
+        `An earlier run died with this issue's lane at ${dir} and left no usable verdict. A person inspects the lane and the pull request, if any.`,
+      );
       continue;
     }
     // The verdict is trusted only as far as it can be corroborated: it must name this issue, and
@@ -229,7 +303,9 @@ export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]): 
     }
     let view: { state: string; headRefOid: string } | undefined;
     const readHead = () => {
-      view = JSON.parse(sh(ctx, ['gh', 'pr', 'view', String(verdict.pr), '--json', 'state,headRefOid'])) as { state: string; headRefOid: string };
+      view = JSON.parse(
+        sh(ctx, ['gh', 'pr', 'view', String(verdict.pr), '--json', 'state,headRefOid']),
+      ) as { state: string; headRefOid: string };
       return view.headRefOid;
     };
     const judgement = judgeLane(ctx, issue.number, readHead);
@@ -245,7 +321,11 @@ export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]): 
         if (view?.state !== 'OPEN') continue;
         const head = sh(ctx, ['git', 'rev-parse', 'HEAD'], dir);
         if (head !== remoteHead) {
-          parkForInspection(ctx, issue.number, `Lane ${dir} HEAD ${head} differs from pull request head ${remoteHead}. A person inspects the lane before continuing.`);
+          parkForInspection(
+            ctx,
+            issue.number,
+            `Lane ${dir} HEAD ${head} differs from pull request head ${remoteHead}. A person inspects the lane before continuing.`,
+          );
           continue;
         }
       } catch (error) {
@@ -269,9 +349,25 @@ export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]): 
  * work; the next attempt places itself from the issue's announcement instead.
  */
 function strandedVerdict(dir: string): WorkerResult | null {
-  const proof = parseJsonFile<{ issue: number; verdict: string; reason: string; pr?: number; branch?: string; touches?: WorkerResult['touches'] }>(join(dir, PROOF_FILE));
+  const proof = parseJsonFile<{
+    issue: number;
+    verdict: string;
+    reason: string;
+    pr?: number;
+    branch?: string;
+    touches?: WorkerResult['touches'];
+  }>(join(dir, PROOF_FILE));
   if (proof) {
-    return proof.verdict === 'proved' ? { issue: proof.issue, verdict: 'fixed', reason: proof.reason, pr: proof.pr, branch: proof.branch, touches: proof.touches } : null;
+    return proof.verdict === 'proved'
+      ? {
+          issue: proof.issue,
+          verdict: 'fixed',
+          reason: proof.reason,
+          pr: proof.pr,
+          branch: proof.branch,
+          touches: proof.touches,
+        }
+      : null;
   }
   return parseJsonFile<WorkerResult>(join(dir, VERDICT_FILE));
 }
@@ -289,8 +385,18 @@ function strandedVerdict(dir: string): WorkerResult | null {
 export function parkForInspection(ctx: Context, issue: number, reason: string): void {
   if (ctx.dryRun) return;
   try {
-    const labels = sh(ctx, ['gh', 'issue', 'view', String(issue), '--json', 'state,labels', '--jq', '[.state, (.labels[].name)] | join(" ")']);
-    if (!labels.startsWith('OPEN') || labels.includes('loop/parked') || labels.includes('loop/dlq')) return;
+    const labels = sh(ctx, [
+      'gh',
+      'issue',
+      'view',
+      String(issue),
+      '--json',
+      'state,labels',
+      '--jq',
+      '[.state, (.labels[].name)] | join(" ")',
+    ]);
+    if (!labels.startsWith('OPEN') || labels.includes('loop/parked') || labels.includes('loop/dlq'))
+      return;
     sendToDlq(ctx, issue, 'work', reason);
   } catch (error) {
     ctx.log(`#${issue}  could not record the dead letter: ${(error as Error).message}`);
@@ -314,13 +420,23 @@ export async function resumeStranded(
       const entry = stranded.find((s) => s.issue.number === issue.number);
       if (!entry) return;
       const say = (message: string) => ctx.log(`#${issue.number}  ${message}`);
+      // Protection is read again here, not trusted from discovery: the lane may have waited behind others.
+      if (!existsSync(entry.cwd) || keepsOut(ctx, entry.cwd)) {
+        say("not resuming: its lane is gone, locked, or not verifiably this repository's worktree");
+        return;
+      }
       // A fresh claim, never the dead run's, and the live gate first: the issue may have been
       // held, paused, carved, or claimed elsewhere since the run died.
       const io = trackerIo(ctx);
       const gate = liveGate(ctx, io, issue.number, ceiling);
       if (!gate.ok) {
         say(`not resuming: ${gate.why}`);
-        if (gate.outcome === 'left-alone') parkForInspection(ctx, issue.number, `A dead run's pull request #${entry.result.pr} was not resumed because ${gate.why}. A person decides.`);
+        if (gate.outcome === 'left-alone')
+          parkForInspection(
+            ctx,
+            issue.number,
+            `A dead run's pull request #${entry.result.pr} was not resumed because ${gate.why}. A person decides.`,
+          );
         return;
       }
       const handle = await claim(ctx, io, issue.number, 'working');
@@ -329,10 +445,12 @@ export async function resumeStranded(
         return;
       }
       const stopRenewing = keepClaimed(handle, () => {
-    // The lease ran out unrenewed: another run may hold the issue now, so this one's agent stops.
-    const killed = killAgentsOn(ctx.project.repo, issue.number);
-    ctx.log(`#${issue.number}  lost its lease (renewals failed until the claim ran out); stopped ${killed} agent(s)`);
-  });
+        // The lease ran out unrenewed: another run may hold the issue now, so this one's agent stops.
+        const killed = killAgentsOn(ctx.project.repo, issue.number);
+        ctx.log(
+          `#${issue.number}  lost its lease (renewals failed until the claim ran out); stopped ${killed} agent(s)`,
+        );
+      });
       inFlight.set(issue.number, { dir: entry.cwd, busy: false });
       // The same settlement as a first attempt: a throw is recorded in the queue of the lane it
       // happened in, and the lane is removed whatever the outcome, unless nothing could be recorded.
