@@ -25,6 +25,12 @@
 #   DENSITY          optional; px per dp, passed through to analyze.ts
 #   TIMEOUT          default `timeout`; use `gtimeout` on macOS coreutils
 #   MIN_TEXT_NODES   default 8; below this a capture is treated as mid-mount
+#   RETRY_SECONDS    default 6; the wait before retrying a capture
+#   ADB_FLUSH        default 0; 1 restarts the host's adb server when Maestro
+#                    loses the device. That drops every adb client and reverse
+#                    tunnel on the host, not only this sweep's, so it is opt-in
+#   ALLOW_SAME_SCREEN default 0; 1 accepts a capture identical to the previous
+#                    route's, for route lists that legitimately repeat a screen
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -42,6 +48,9 @@ SETTLE_SECONDS="${SETTLE_SECONDS:-7}"
 DENSITY="${DENSITY:-}"
 # Keep in step with MIN_TEXT_NODES in analyze.ts.
 MIN_TEXT_NODES="${MIN_TEXT_NODES:-8}"
+RETRY_SECONDS="${RETRY_SECONDS:-6}"
+ADB_FLUSH="${ADB_FLUSH:-0}"
+ALLOW_SAME_SCREEN="${ALLOW_SAME_SCREEN:-0}"
 
 # Fail on a missing tool now, with its name, rather than 40 routes into a run
 # with every capture empty. `timeout` is GNU coreutils and is absent on a stock
@@ -60,26 +69,29 @@ mkdir -p "$OUT/hier" "$OUT/shot" "$OUT/json"
 : > "$OUT/attempted.txt"
 : > "$OUT/failed.txt"
 
-# Count text-bearing nodes. Returns 0 for a missing or unparseable file so the
-# caller can always compare it as an integer.
-textcount() {
-  bun -e '
-  try {
-    const h = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
-    let c = 0;
-    (function w(x) {
-      if (!x) return;
-      const a = x.attributes || {};
-      if ((a.text || "").trim() || (a.accessibilityText || "").trim()) c++;
-      (x.children || []).forEach(w);
-    })(h);
-    console.log(c);
-  } catch { console.log(0) }' "$1" 2>/dev/null || echo 0
+# Print "<text nodes> <fingerprint>" for a capture, through the same runner as
+# the analysis. A missing or unparseable file prints "0 none", so the caller can
+# always compare the count as an integer.
+capture_stats() {
+  # shellcheck disable=SC2086 # RUNNER may be a command with arguments
+  $RUNNER "$SCRIPT_DIR/analyze.ts" --stats "$1" 2>/dev/null || echo "0 none"
+}
+
+# Open a route by deep link. `am start` exits 0 even when no activity handles
+# the link, and says so only in its output, so read the output.
+navigate() {
+  local out
+  out="$("$TIMEOUT" 30 "$ADB" -s "$DEVICE" shell am start -a android.intent.action.VIEW \
+    -d "${APP_SCHEME}://$1" 2>&1)" || return 1
+  ! printf '%s' "$out" | grep -q '^Error'
 }
 
 # A dead "offline" device entry listed beside the live one makes Maestro report
 # no emulator at all, while `adb devices` still looks healthy. Flushing the adb
-# server clears it. This recurs mid-sweep, so recover rather than fail the route.
+# server clears it. This recurs mid-sweep, so with ADB_FLUSH=1 the sweep
+# recovers rather than failing the route. kill-server is host-wide: every other
+# adb session and reverse tunnel on the host goes with it, and only this
+# device's bundler reverse is restored.
 flush_adb() {
   echo "    adb registry stale, flushing"
   "$TIMEOUT" 20 "$ADB" kill-server >/dev/null 2>&1
@@ -97,9 +109,17 @@ flush_adb() {
   fi
 }
 
+# The previous accepted capture, to catch a deep link that left the screen as it
+# was: auditing it again under the new route's name would report a screen that
+# was never opened.
+prev_fp=""
+prev_label=""
+
 # fd 3, because adb and maestro inside the loop body consume stdin and would
-# otherwise swallow the rest of the route list after the first iteration.
-while IFS=$'\t' read -r path label <&3; do
+# otherwise swallow the rest of the route list after the first iteration. The
+# second test keeps a last line that has no trailing newline, which `read`
+# returns with a failing status; without it that route is never attempted.
+while IFS=$'\t' read -r path label <&3 || [ -n "${path:-}" ]; do
   [ -z "${path:-}" ] && continue
   # Labels become filenames. A slash would write into a directory that does not
   # exist and drop the capture silently, so normalise rather than trust input.
@@ -107,12 +127,15 @@ while IFS=$'\t' read -r path label <&3; do
   echo "--- $label ($path)"
   printf '%s\n' "$label" >> "$OUT/attempted.txt"
 
-  "$TIMEOUT" 30 "$ADB" -s "$DEVICE" shell am start -a android.intent.action.VIEW \
-    -d "${APP_SCHEME}://${path}" >/dev/null 2>&1
-  sleep "$SETTLE_SECONDS"
-
   ok=0
+  why="no capture"
   for _attempt in 1 2 3; do
+    if ! navigate "$path"; then
+      why="the deep link did not open (am start reported an error)"
+      sleep "$RETRY_SECONDS"
+      continue
+    fi
+    sleep "$SETTLE_SECONDS"
     err="$OUT/hier/$label.err"
     if "$TIMEOUT" 90 "$MAESTRO" --device "$DEVICE" hierarchy > "$OUT/hier/$label.raw" 2>"$err" \
        && [ -s "$OUT/hier/$label.raw" ]; then
@@ -121,31 +144,44 @@ while IFS=$'\t' read -r path label <&3; do
       # reads as a clean pass. Keep only from the first brace on.
       sed -n '/^{/,$p' "$OUT/hier/$label.raw" > "$OUT/hier/$label.json"
       rm -f "$OUT/hier/$label.raw"
-      n=$(textcount "$OUT/hier/$label.json")
+      read -r n fp <<< "$(capture_stats "$OUT/hier/$label.json")"
       # A dump taken mid-mount has the app's nodes but no text, which looks
       # exactly like a screen with no labels. Settle and retry.
-      if [ "${n:-0}" -ge "$MIN_TEXT_NODES" ]; then ok=1; rm -f "$err"; break; fi
-      sleep 6
-      continue
+      if [ "${n:-0}" -lt "$MIN_TEXT_NODES" ]; then
+        why="the capture stayed below $MIN_TEXT_NODES text nodes (mid-mount)"
+        sleep "$RETRY_SECONDS"
+        continue
+      fi
+      if [ "$ALLOW_SAME_SCREEN" != 1 ] && [ -n "$prev_fp" ] && [ "$fp" = "$prev_fp" ]; then
+        why="the screen did not change from $prev_label"
+        sleep "$RETRY_SECONDS"
+        continue
+      fi
+      ok=1
+      rm -f "$err"
+      break
     fi
+    why="maestro hierarchy failed"
     if grep -q "No running emulator found" "$err" 2>/dev/null; then
-      flush_adb
-      "$TIMEOUT" 30 "$ADB" -s "$DEVICE" shell am start -a android.intent.action.VIEW \
-        -d "${APP_SCHEME}://${path}" >/dev/null 2>&1
-      sleep 8
-    else
-      sleep 6
+      if [ "$ADB_FLUSH" = 1 ]; then
+        flush_adb
+      else
+        why="maestro found no device; ADB_FLUSH=1 restarts the host's adb server"
+      fi
     fi
+    sleep "$RETRY_SECONDS"
   done
 
   # Never leave a stale or absent report behind: anything consuming a sweep must
   # be able to tell "inspected, found nothing" from "never inspected".
   if [ "$ok" -ne 1 ]; then
-    echo "    HIERARCHY FAILED after 3 attempts"
-    rm -f "$OUT/json/$label.json"
+    echo "    NOT INSPECTED after 3 attempts: $why"
+    rm -f "$OUT/json/$label.json" "$OUT/hier/$label.json"
     printf '%s\n' "$label" >> "$OUT/failed.txt"
     continue
   fi
+  prev_fp="$fp"
+  prev_label="$label"
 
   "$TIMEOUT" 30 "$ADB" -s "$DEVICE" shell screencap -p /sdcard/_a11y.png >/dev/null 2>&1
   "$TIMEOUT" 30 "$ADB" -s "$DEVICE" pull /sdcard/_a11y.png "$OUT/shot/$label.png" >/dev/null 2>&1
