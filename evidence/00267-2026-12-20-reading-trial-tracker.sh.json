@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan/SKILL.md",
+    "skills/how-to-plan/references/plan-template.md",
+    "skills/how-to-plan/references/example-plan.md"
+  ],
+  "capture_commit": "ac7025266906cc8a7c1e77ffb5fd4c0e341a6cea",
+  "capture_method": "written by hand; a file-backed stand-in for an issue tracker, copied beside each fixture as issue and seeded with issue seed",
+  "content_hash": "sha256:9fb1ffde6fca89cfc883dec4400e723db342f4c317b4ee13d8b4fe1d131d9b96"
+}

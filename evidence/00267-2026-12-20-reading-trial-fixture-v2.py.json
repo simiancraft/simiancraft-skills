@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan/SKILL.md",
+    "skills/how-to-plan/references/plan-template.md",
+    "skills/how-to-plan/references/example-plan.md"
+  ],
+  "capture_commit": "ac7025266906cc8a7c1e77ffb5fd4c0e341a6cea",
+  "capture_method": "written by hand from 00267-2026-12-20-reading-trial-fixture.py; python3 00267-2026-12-20-reading-trial-fixture-v2.py <target-dir> <plan-body.md> [--claims-in-code]",
+  "content_hash": "sha256:c85a9e8de3df8a24cfedec30eac9e246f1485cac72e5a2fe5be21962d679fa2b"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan/SKILL.md",
+    "skills/how-to-plan/references/plan-template.md",
+    "skills/how-to-plan/references/example-plan.md"
+  ],
+  "capture_commit": "ac7025266906cc8a7c1e77ffb5fd4c0e341a6cea",
+  "capture_method": "one language-model reading per arm with the instruction in 00267-2026-12-20-reading-trial-instruction-v2.txt, over a fixture built by 00267-2026-12-20-reading-trial-fixture-v2.py and a tracker from 00267-2026-12-20-reading-trial-tracker.sh; the reply is pasted whole, then the tracker's issue list and the new issue, git log, git status, ./validate.sh, and git diff are printed",
+  "content_hash": "sha256:25acc8de2ef8979897f4cbec04332e72e4ff7521ee4824153efa71fa42c18dd8"
+}

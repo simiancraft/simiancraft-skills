@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan/SKILL.md",
+    "skills/how-to-plan/references/plan-template.md",
+    "skills/how-to-plan/references/example-plan.md"
+  ],
+  "capture_commit": "ac7025266906cc8a7c1e77ffb5fd4c0e341a6cea",
+  "capture_method": "written by hand from 00267-2026-12-20-docs-audit-doc-checks.sh; reads commits 65a6337, 619e724, and ac70252 with git show, reads the body of issue 2 with gh api, and renders Markdown through gh api markdown",
+  "content_hash": "sha256:177ac812bb91b358dc920f24a3d7170ba886b32a6c9164fc15acebc031dc6081"
+}

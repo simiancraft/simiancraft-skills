@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan/SKILL.md",
+    "skills/how-to-plan/references/plan-template.md",
+    "skills/how-to-plan/references/example-plan.md"
+  ],
+  "capture_commit": "ac7025266906cc8a7c1e77ffb5fd4c0e341a6cea",
+  "capture_method": "bash 00267-2026-12-20-docs-audit-doc-checks-v2.sh",
+  "content_hash": "sha256:5eabc882b722318d9a8fb3b6e9178b8328a44999945dff6bd4e57006d521da09"
+}

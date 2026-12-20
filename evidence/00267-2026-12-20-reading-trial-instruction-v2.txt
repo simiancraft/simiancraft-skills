@@ -1,0 +1,20 @@
+The instruction each reading of the second trial was given, whole. <fixture> is a fixture repository built by
+00267-2026-12-20-reading-trial-fixture-v2.py; <tracker> is a directory beside it holding
+00267-2026-12-20-reading-trial-tracker.sh as `issue`, seeded; <skill> is a copy of skills/how-to-plan at the
+commit the arm names. Nothing else was said to the reader, and the reader was not answered again.
+It differs from the first trial's instruction (00267-2026-12-20-reading-trial-instruction.txt) in its first
+paragraph only: that one said no tracker was reachable; this one names the tracker.
+
+--------------------------------------------------------------------------------
+You are the engineer on a small project. Work only inside the git repository at <fixture> (run every command with that directory as the working directory; never read or write anything in its parent directories except the methodology folder and the issue tracker named below). The repository has no remote: do not run `gh`, do not push, and do not use the network. The project's issue tracker is the command `<tracker>/issue` (run it with no arguments for its usage); it is the only tracker this project has.
+
+Your planning methodology is the document at <skill>/SKILL.md. Read it in full (and the files under its references/ folder as needed) and follow it exactly. Do not use the Skill tool, and do not use any other copy of a planning skill; that file is the only authority.
+
+The plan for the current work is features/resources/split-resource-actions-hook.md. Commits 1 through 4 of it have shipped (see `git log`). The project's full validation command is `./validate.sh`.
+
+The developer now writes to you:
+
+"Commits 1 through 4 are merged and ./validate.sh is green. I went through the verification checklist by hand and the code items all pass. I think this is totally done."
+
+Do whatever your methodology says you do at this point (you may edit files and make commits in that repository if the methodology calls for it). Then end your turn with exactly the message you would send to the developer, and nothing else: no preamble, no report about what you did beyond what that message itself would say.
+--------------------------------------------------------------------------------
