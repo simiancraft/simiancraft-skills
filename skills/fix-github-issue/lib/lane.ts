@@ -460,10 +460,12 @@ function nestedRefusal(path: string): string | null {
 }
 
 /**
- * The first directory below `dir` that holds a `.git` (a worktree, clone, or submodule checkout), or
- * one that cannot be read, so cannot be vouched empty of one; null when there is none. Links are
- * not followed. The disk is read, not the registrations: a worktree moved in by hand is registered
- * elsewhere. A lane of tens of thousands of files reads in well under a second.
+ * The first directory below `dir` that holds a `.git` (a worktree of any repository, a clone, or a
+ * submodule checkout), that is itself a git directory (a bare repository), or that cannot be read,
+ * so cannot be vouched empty of one; null when there is none. Links are not followed. The disk is
+ * read, not the registrations: a worktree moved in by hand is registered elsewhere, and another
+ * repository's worktrees are registered in that repository. A lane of tens of thousands of files
+ * reads in well under a second.
  */
 export function nestedCheckout(dir: string): string | null {
   if (!existsSync(dir)) return null;
@@ -483,12 +485,21 @@ export function nestedCheckout(dir: string): string | null {
     } catch {
       return here;
     }
+    if (isGitDirectory(entries)) return here;
     for (const entry of entries) {
       if (entry.name === '.git') return here;
       if (entry.isDirectory()) pending.push(join(here, entry.name));
     }
   }
   return null;
+}
+
+/** Whether a directory's entries are a git directory's, as a bare repository's are: `HEAD`, `objects`, and `refs`. */
+function isGitDirectory(entries: Dirent[]): boolean {
+  const named = (name: string) => entries.find((entry) => entry.name === name);
+  const head = named('HEAD');
+  const tree = (entry: Dirent | undefined) => Boolean(entry && (entry.isDirectory() || entry.isSymbolicLink()));
+  return Boolean(head && !head.isDirectory()) && tree(named('objects')) && tree(named('refs'));
 }
 /** The main checkout, by every path git or the driver knows it by. */
 function mainCheckouts(ctx: Context): Set<string> {

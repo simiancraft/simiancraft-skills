@@ -520,6 +520,41 @@ describe('placement finds the work a dead coder left, and ignores what already l
     expect(existsSync(join(inner, 'draft.txt'))).toBe(true);
   });
 
+  it('removes no lane holding a bare repository below it, ignored or not', () => {
+    const dir = lane(230);
+    const backup = join(dir, 'backup.git');
+    writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'backup.git/\n', { flag: 'a' });
+    git(scratch, 'init', '-q', '--bare', backup);
+    try {
+      expect(removeWorktree(context(new FakeTracker(BOT, [fakeIssue(230)]), 'unused'), 230)).toBe(0);
+      expect(existsSync(join(backup, 'HEAD'))).toBe(true);
+    } finally {
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', dir], { cwd: repo });
+      rmSync(dir, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
+  it("removes no lane holding another repository's worktree in an ignored directory", () => {
+    const dir = lane(231);
+    const other = join(scratch, 'other-231');
+    const inner = join(dir, 'vendor-231', 'other');
+    writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'vendor-231/\n', { flag: 'a' });
+    git(scratch, 'init', '-q', '-b', 'main', other);
+    git(other, 'commit', '-q', '--allow-empty', '-m', 'another repository');
+    git(other, 'worktree', 'add', '-q', '--detach', inner);
+    writeFileSync(join(inner, 'draft.txt'), 'not committed\n');
+    try {
+      expect(removeWorktree(context(new FakeTracker(BOT, [fakeIssue(231)]), 'unused'), 231)).toBe(0);
+      expect(existsSync(join(inner, 'draft.txt'))).toBe(true);
+    } finally {
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', dir], { cwd: repo });
+      rmSync(dir, { recursive: true, force: true });
+      rmSync(other, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
   it("refuses a lane whose .git points at the main checkout's git dir, sharing its HEAD and index", () => {
     const dir = join(repo, 'wt', 'issue-104');
     rmSync(dir, { recursive: true, force: true });
