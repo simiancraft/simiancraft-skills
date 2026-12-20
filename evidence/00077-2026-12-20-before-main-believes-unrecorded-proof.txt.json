@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test", "before-state"],
+  "covered_paths": ["skills/prove-github-issue/lib/prove.ts", "skills/fix-github-issue/lib/work-lanes.test.ts"],
+  "capture_commit": "56d01323fc8002f63deda88fc51bbc4888275d53",
+  "capture_method": "main at 7229a9877f300313dced442b8c4a04c5437d5b24 with work-lanes.test.ts from the capture commit; bun test skills/fix-github-issue/lib/work-lanes.test.ts -t \"prover's answer is believed\"",
+  "content_hash": "sha256:a738061ddd666570ca911bb1329c24eadf0c0858b219eb186aabeb316e553987"
+}

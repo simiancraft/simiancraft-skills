@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test", "logic"],
+  "covered_paths": ["skills/prove-github-issue/lib/prove.ts", "skills/fix-github-issue/lib/work-lanes.test.ts"],
+  "capture_commit": "56d01323fc8002f63deda88fc51bbc4888275d53",
+  "capture_method": "bun test skills/fix-github-issue/lib/work-lanes.test.ts -t \"prover's answer is believed\"",
+  "content_hash": "sha256:128dd94052dab5a047c34a24c83531ee0ab133451f140f9f90f333d2b920ae39"
+}

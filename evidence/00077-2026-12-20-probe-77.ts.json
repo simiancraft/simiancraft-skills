@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["logic", "probe"],
+  "covered_paths": ["skills/prove-github-issue/lib/prove.ts", "skills/fix-github-issue/lib/resume.ts", "skills/fix-github-issue/lib/work-markers.ts"],
+  "capture_commit": "56d01323fc8002f63deda88fc51bbc4888275d53",
+  "capture_method": "written by hand; the source of the probe whose output is 00077-2026-12-20-probe-untested-edges.txt",
+  "content_hash": "sha256:e5d1c63a54abf3c19cb4e2cda225e4aa3b1fd3b5eb9377e0b4b3a72d0e3e04e5"
+}

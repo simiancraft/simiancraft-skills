@@ -1,0 +1,65 @@
+# before state: main's source (7229a9877f300313dced442b8c4a04c5437d5b24) with only work-lanes.test.ts taken from the change (56d01323fc8002f63deda88fc51bbc4888275d53)
+# checkout path redacted to <checkout>
+$ git checkout 7229a9877f300313dced442b8c4a04c5437d5b24 --detach && git checkout 56d01323fc8002f63deda88fc51bbc4888275d53 -- skills/fix-github-issue/lib/work-lanes.test.ts
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "prover's answer is believed"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) the prover's answer is believed only on the head it was given > believes a proof pinned to the lane head, naming its pull request [39.05ms]
+(pass) the prover's answer is believed only on the head it was given > passes gateRun through and renders the command coverage for ci=undefined [37.21ms]
+(pass) the prover's answer is believed only on the head it was given > passes gateRun through and renders the command coverage for ci=bun run ci [35.19ms]
+2713 |         ['another SHA', { ...passing, sha: base }],
+2714 |         ['a non-zero exit code', { ...passing, exitCode: 1 }],
+2715 |         ['a non-numeric exit code', { ...passing, exitCode: '0' }],
+2716 |       ] as const) {
+2717 |         const result = await prove(gateRun);
+2718 |         expect(result.verdict, what).toBe('failed');
+                                            ^
+error: no record
+
+Expected: "failed"
+Received: "proved"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2718:38)
+(fail) the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand set at the head the coder gated [35.86ms]
+2713 |         ['another SHA', { ...passing, sha: base }],
+2714 |         ['a non-zero exit code', { ...passing, exitCode: 1 }],
+2715 |         ['a non-numeric exit code', { ...passing, exitCode: '0' }],
+2716 |       ] as const) {
+2717 |         const result = await prove(gateRun);
+2718 |         expect(result.verdict, what).toBe('failed');
+                                            ^
+error: no record
+
+Expected: "failed"
+Received: "proved"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2718:38)
+(fail) the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand unset and the head moved [37.01ms]
+2713 |         ['another SHA', { ...passing, sha: base }],
+2714 |         ['a non-zero exit code', { ...passing, exitCode: 1 }],
+2715 |         ['a non-numeric exit code', { ...passing, exitCode: '0' }],
+2716 |       ] as const) {
+2717 |         const result = await prove(gateRun);
+2718 |         expect(result.verdict, what).toBe('failed');
+                                            ^
+error: no record
+
+Expected: "failed"
+Received: "proved"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:2718:38)
+(fail) the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand unset and the gated commit unknown [36.31ms]
+(pass) the prover's answer is believed only on the head it was given > asks no record of an answer that is not proved [69.58ms]
+(pass) the prover's answer is believed only on the head it was given > hands the prover an empty staging directory outside the lane, and removes it with the turn [37.11ms]
+(pass) the prover's answer is believed only on the head it was given > removes the staging directory when the prover crashes, and on a proof-only turn [51.53ms]
+(pass) the prover's answer is believed only on the head it was given > refuses a proof pinned to any other head: it describes a tree nobody will review [32.14ms]
+(pass) the prover's answer is believed only on the head it was given > refuses a proof of a head the remote does not hold [24.39ms]
+(pass) the prover's answer is believed only on the head it was given > refuses an unprovable that tells the coder nothing to fix [29.93ms]
+
+ 9 pass
+ 138 filtered out
+ 3 fail
+ 42 expect() calls
+Ran 12 tests across 1 file. [505.00ms]
+exit code: 1

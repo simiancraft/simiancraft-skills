@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test", "logic"],
+  "covered_paths": ["skills/prove-github-issue/lib/prove.ts", "skills/fix-github-issue/lib/resume.ts", "skills/fix-github-issue/lib/resume.test.ts"],
+  "capture_commit": "56d01323fc8002f63deda88fc51bbc4888275d53",
+  "capture_method": "bun test skills/fix-github-issue/lib/resume.test.ts -t \"dead lane\"",
+  "content_hash": "sha256:09b1064e65efc60726428e48aad6c3528fe8031102e6a960ccb0609a08cc4463"
+}

@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test", "mutation"],
+  "covered_paths": ["skills/fix-github-issue/lib/resume.ts", "skills/fix-github-issue/lib/resume.test.ts"],
+  "capture_commit": "56d01323fc8002f63deda88fc51bbc4888275d53",
+  "capture_method": "the one-line edit shown in the file, then bun test skills/fix-github-issue/lib/resume.test.ts -t \"dead lane\"",
+  "content_hash": "sha256:71f117e42a229b7a18825536becac5f79d073704a0fc343ee2819828af197de3"
+}
