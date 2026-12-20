@@ -24,7 +24,10 @@ const unreadable: string[] = [];
 const sweepRoot = dir.replace(/\/json\/?$/, '');
 const readList = (name: string): string[] => {
   try {
-    return readFileSync(join(sweepRoot, name), 'utf8').split('\n').map((l) => l.trim()).filter(Boolean);
+    return readFileSync(join(sweepRoot, name), 'utf8')
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
   } catch {
     return [];
   }
@@ -88,13 +91,17 @@ for (const [rule, n] of Object.entries(byRule).sort((a, b) => b[1] - a[1])) {
 }
 
 console.log('\n=== worst routes ===');
-for (const r of [...reports].sort((a, b) => b.errors - a.errors || b.warnings - a.warnings).slice(0, 12)) {
+for (const r of [...reports]
+  .sort((a, b) => b.errors - a.errors || b.warnings - a.warnings)
+  .slice(0, 12)) {
   console.log(
     `  err=${String(r.errors).padStart(3)} warn=${String(r.warnings).padStart(3)}  ${r.label}`,
   );
 }
 
-console.log(`\nzero-error routes: ${reports.filter((r) => r.errors === 0).length}/${reports.length}`);
+console.log(
+  `\nzero-error routes: ${reports.filter((r) => r.errors === 0).length}/${reports.length}`,
+);
 
 if (jsErrors.size > 0) {
   console.log('\n=== JS errors seen (LogBox) ===');

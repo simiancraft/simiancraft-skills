@@ -185,7 +185,9 @@ export function analyze(root: RawNode, label: string, density = DEFAULT_DENSITY)
     if (!n.enabled) continue; // a disabled control is not an operable target
     // When a descendant carries the text, announcement depends on the platform
     // merging it upward, which usually works. Report it, but not as an error.
-    const descendantSpeaks = app.some((d) => d.depth > n.depth && contains(n.bounds, d.bounds) && named(d));
+    const descendantSpeaks = app.some(
+      (d) => d.depth > n.depth && contains(n.bounds, d.bounds) && named(d),
+    );
     add(
       'clickable-unnamed',
       descendantSpeaks ? 'warn' : 'error',
