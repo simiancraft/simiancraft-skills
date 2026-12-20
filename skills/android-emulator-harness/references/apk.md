@@ -7,7 +7,7 @@ sources:
   - "aapt2 dump (the badging, packagename, and permissions subcommands) and their output on a built APK"
   - "adb shell pm help (path, list packages, grant, revoke, resolve-activity) and adb shell am help (start -W, -n, force-stop), read on a booted emulator"
   - "adb install, pm grant, pm revoke, monkey, dumpsys package, and dumpsys activity activities output on booted google_apis emulators (API 30 x86, API 34 x86_64, and API 36 x86_64), with one sample app"
-  - "eas build:list, build:view, build:download, and build:run --help (eas-cli 28.5.0); no eas command was run against an account"
+  - "eas build:list, build:download, and build:run --help (eas-cli 28.5.0); no eas command was run against an account"
   - "./gradlew assembleRelease and installDebug output on one sample project (the unsigned release APK and its refusal; what installDebug grants)"
   - https://developer.android.com/build/building-cmdline (assembleDebug, installDebug, the output directory, debug and release signing)
   - https://developer.android.com/tools/adb (install, the package manager and activity manager commands)
@@ -104,10 +104,14 @@ AAPT2="$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)"   # new
 sha256sum app.apk                      # pin the exact file in your notes
 ```
 
-- **The source commit.** For an EAS build, read the build's record
-  (`eas build:view <id> --json`, or the `build:list` entry) and compare its git commit
-  hash with the commit you mean to test. For a local build, the commit is the tree you
-  built from; note it, and note whether the tree was dirty.
+- **The source commit.** For an EAS build, ask by commit:
+  `eas build:list -p android --git-commit-hash <sha> --json --non-interactive` returns
+  only builds created with that git commit hash, so a build it returns was made from
+  that commit. The list is paged (`--limit` defaults to 10 and is capped at 50;
+  `--offset` moves the start), so page through before concluding a build is not there.
+  Pass the full hash; the help does not say whether a short one matches. For a local
+  build, the commit is the tree you built from; note it, and note whether the tree was
+  dirty.
 - **The file.** The `package:` line carries the package name, `versionCode`, and
   `versionName`.
 - **What is installed.** After the install, the device reports the same fields plus when
@@ -191,13 +195,23 @@ already granted.
   "$ADB" shell dumpsys package "$PKG" | grep "android.permission.CAMERA: granted="
   # android.permission.CAMERA: granted=true, flags=[ ... ]
   ```
-  Only `granted=true` on that permission's own line is a grant. No line (the grep exits
-  1) is not one, and which permissions get a line varies by image. After an install
-  without `-g`, API 34 listed each declared runtime permission with `granted=false`,
-  while API 30 and API 36 listed none of them; there a permission's line appeared once
-  it had been granted, and stayed, reading `granted=false`, after a revoke. On API 30,
-  `POST_NOTIFICATIONS` had no line even after `-g`. So do not count lines or grep for
-  `granted=false`; `grep "granted="` alone shows the whole list when you want to see it.
+  Only `granted=true` on that permission's own line is a grant; no line (the grep exits
+  1) is not one. A declared runtime permission that is not granted reads
+  `granted=false`: `pm grant` turned that line to `granted=true` and `pm revoke` turned
+  it back, on all three images. A declared permission had no line at all in two cases:
+  - **A read made straight after the install.** After an install without `-g`, the read
+    above, run as the next command, found no line on API 30 and API 36 (exit 1). Within
+    about a quarter of a second of the install returning, with nothing else done to the
+    device, both listed `CAMERA` and `RECORD_AUDIO` with `granted=false`, and kept
+    listing them. API 34 listed them on the first read. A miss straight after an
+    install is a reason to read again, not a finding.
+  - **`POST_NOTIFICATIONS` on API 30.** The sample declares it, and it had no line at
+    any point there, even after `-g`; API 34 and API 36 listed it with the others.
+
+  So gate on finding `granted=true` for the permission you need. A check that passes
+  when it finds no `granted=false` also passes on a missing line, and the number of
+  lines differs by image, so do not count them. `grep "granted="` alone shows the whole
+  list when you want to see it.
 
 Granting up front means the prompt never appears, so the app's own request path goes
 unexercised. When the prompt is itself under test, install without `-g` and drive the
@@ -261,8 +275,10 @@ the device got there. Take the cases in this order:
   every image walked this was the sample app asking, at start, for a permission it did
   not hold; that is a prompt waiting for an answer, not a crash. Read what is granted
   ("Permission grants"), then `am force-stop` the app, `pm grant` the permission, and
-  launch again; or, when the prompt is itself under test, drive the dialog. Rule this
-  out before looking for a crash.
+  launch again; or, when the prompt is itself under test, drive the dialog. The
+  force-stop alone left the dialog in front on every image walked; the read named the
+  app only after the launch that followed the grant. Rule this out before looking for a
+  crash.
 - **The line names something else** (the home screen's launcher activity, or another
   package). That is what is visible now; by itself it does not say whether the app never
   started, started and exited, or sits behind another window. Re-read the launch
