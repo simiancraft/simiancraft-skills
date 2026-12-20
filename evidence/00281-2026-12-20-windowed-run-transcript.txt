@@ -1,0 +1,145 @@
+
+### 0. what this runs against
+commit under proof: 4d8aee6b8d0026115e20b904a968a61cbdab8a90
+host: Ubuntu 26.04.1 LTS, x86_64; 2026-12-20T20:18:38Z
+
+### 1. a private X display, the harness variable block, and a windowed boot
+started Xvfb :230 (1500x1100); DISPLAY=:230 for everything below
+$ "$EMU" -version | head -1
+Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[exit 0]
+DEPARTURE: ANDROID_AVD_HOME=<work>/avd and ANDROID_SERIAL=emulator-5568, as in the headless walk.
+$ echo no | "$AVDMGR" create avd -n uiwin -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force 2>&1 | tail -1
+Auto-selecting single ABI x86_64
+[exit 0]
+DEPARTURE: the boot line of lifecycle.md with -no-window taken out (and the AVD name, port, and log path swapped):
+| sg kvm -c "nohup $EMU -avd uiwin \
+|   -no-audio -no-boot-anim -no-snapshot \
+|   -gpu swiftshader_indirect \
+|   -accel on -port 5568 > <work>/emulator.log 2>&1 &"
+| $ADB wait-for-device
+| for i in $(seq 1 48); do
+|   [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 5
+| done
+| $ADB shell settings put global window_animation_scale 0   # determinism: kill animations
+| $ADB shell settings put global transition_animation_scale 0
+| $ADB shell settings put global animator_duration_scale 0
+$ "$ADB" shell getprop sys.boot_completed
+1
+[exit 0]
+the emulator process of this run:
+    qemu-system-x86 <sdk>/emulator/qemu/linux-x86_64/qemu-system-x86_64 -avd uiwin -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -port 5568
+
+### 2. which mode it is (block 1 of emulator-ui.md, as written)
+  emulator-ui.md:60:only the headless reply was observed for this file.
+| $ADB emu avd windowtype     # windowtype=headless under -no-window
+windowtype=qtwindow
+OK
+
+### 3. the host window: the emulator's top-level X windows
+  emulator-ui.md:65:window title that shows the console port, the mouse gestures on the display, and the
+  emulator-ui.md:38:  panel on the right side of a separate window) and the **Extended controls** window
+name, class, and geometry (width x height + x + y) of each:
+    "Emulator": ("qemu-system-x86_64" "Emulator")  300x21+148+100  +148+100
+    "Emulator": ("qemu-system-x86_64" "Emulator")  54x506+496+100  +496+100
+    "Emulator": ()  1x1+0+0  +0+0
+    "Android Emulator - uiwin:5568": ("qemu-system-x86_64" "Emulator")  396x880+100+100  +100+100
+(the 54 pixel wide window to the right of the display window is the toolbar)
+
+### 4. the host window is not in screencap, and not in the view hierarchy
+  emulator-ui.md:39:  that the toolbar's **More** button opens. It is not part of Android, so it never
+$ "$ADB" exec-out screencap -p > "$WORK/screencap.png"; identify -format "%f %wx%h\n" "$WORK/screencap.png"
+screencap.png 1080x2400
+[exit 0]
+$ "$ADB" shell wm size
+Physical size: 1080x2400
+[exit 0]
+the capture of the whole X display (the host side), cropped to the emulator's windows:
+01-host-window.png 470x900
+screencap, scaled from 1080x2400 to the size the display has in the window:
+02-screencap.png 396x880
+the display area of the host capture against the screencap, both at 396x880 (RMSE, 0 is identical):
+    1934.34 (0.0295161)
+the 54 pixel strip of the host capture right of the display (the toolbar) is not in screencap: screencap is
+exactly the display, 1080x2400, with nothing beside it.
+$ "$ADB" shell uiautomator dump /sdcard/ui-0281.xml
+UI hierchary dumped to: /sdcard/ui-0281.xml
+[exit 0]
+$ "$ADB" shell cat /sdcard/ui-0281.xml | grep -o "package=\"[^\"]*\"" | sort | uniq -c
+     65 package="com.android.settings"
+[exit 0]
+$ "$ADB" shell cat /sdcard/ui-0281.xml | grep -c -i -E "rotate|extended controls|qemu|emulator"
+0
+[exit 1]
+
+### 5. a toolbar action: the two rotate buttons against '$ADB emu rotate' (Settings in front)
+  emulator-ui.md:85:| Rotate left, Rotate right | `$ADB emu rotate`, one direction only (below) |
+  emulator-ui.md:109:authority. There is no opposite direction: Rotate left is three calls. The display
+$ "$ADB" emu help rotate
+rotate the screen clockwise by 90 degrees
+OK
+[exit 0]
+    start:                                   mCurrentRotation=ROTATION_0  acceleration = 0:9.77631:0.812349
+    click, lower rotate button (Rotate right): mCurrentRotation=ROTATION_270  acceleration = -9.81:-1.90735e-06:0
+    click, upper rotate button (Rotate left):  mCurrentRotation=ROTATION_0  acceleration = 0:9.81:0
+    $ADB emu rotate:                          mCurrentRotation=ROTATION_270  acceleration = -9.81:-1.90735e-06:0
+    click, upper rotate button (Rotate left):  mCurrentRotation=ROTATION_0  acceleration = 0:9.81:0
+    click, upper rotate button (Rotate left):  mCurrentRotation=ROTATION_90  acceleration = 9.81:-1.90735e-06:0
+    $ADB emu rotate:                          mCurrentRotation=ROTATION_0  acceleration = 0:9.81:0
+    $ADB emu rotate, three calls:             mCurrentRotation=ROTATION_90  acceleration = 9.81:-1.90735e-06:0
+    $ADB emu rotate:                          mCurrentRotation=ROTATION_0  acceleration = 0:9.81:0
+(which button is which was read from the effect: the documentation's Rotate right is the clockwise one,
+ and the lower button's step equals the step of the console command whose help says clockwise)
+
+### 6. More opens the Extended controls window
+  emulator-ui.md:90:| More | no window to open; use the next table |
+    "Extended Controls - uiwin:5568": ("qemu-system-x86_64" "Emulator")  820x620+556+100  +556+100
+    "Emulator": ("qemu-system-x86_64" "Emulator")  580x21+148+100  +148+100
+    "Emulator": ("qemu-system-x86_64" "Emulator")  54x506+496+100  +496+100
+    "Emulator": ()  1x1+0+0  +0+0
+    "Android Emulator - uiwin:5568": ("qemu-system-x86_64" "Emulator")  396x880+100+100  +100+100
+03-extended-controls.png 820x620 (the Extended controls window as it opens; its list of panels is on the left)
+$ "$ADB" exec-out screencap -p > "$WORK/screencap-2.png"; identify -format "%f %wx%h\n" "$WORK/screencap-2.png"
+screencap-2.png 1080x2400
+[exit 0]
+(screencap with the Extended controls window open: still the display alone)
+
+### 7. an extended control: the Battery panel's Charge level against '$ADB emu power capacity'
+  emulator-ui.md:134:| Battery | `$ADB emu power capacity <0-100>`, `power ac on\|off`, `power status`, and `power health` |
+$ "$ADB" emu power display
+AC: offline
+status: Not charging
+health: Good
+present: true
+capacity: 100
+OK
+[exit 0]
+    before:                                          level: 100
+the Battery entry of the list was clicked; the panel:
+04-battery-panel.png 820x260
+    click on the Charge level slider's track:         level: 90
+    click on the Charge level slider's track again:   level: 80
+$ "$ADB" emu power capacity 42
+OK
+[exit 0]
+    $ADB emu power capacity 42:                       level: 42
+$ "$ADB" emu power display
+AC: offline
+status: Not charging
+health: Good
+present: true
+capacity: 42
+OK
+[exit 0]
+$ "$ADB" emu power capacity 100
+OK
+[exit 0]
+
+### 8. teardown by this run's serial
+$ "$ADB" -s emulator-5568 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]
+this run's serial in adb devices afterwards (count): 0
+X display :230 afterwards: gone
+temporary directory removed: yes

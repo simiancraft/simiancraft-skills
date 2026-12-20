@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "emulator",
+    "headless"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/emulator-ui.md"
+  ],
+  "capture_commit": "4d8aee6b8d0026115e20b904a968a61cbdab8a90",
+  "capture_method": "bash 00281-2026-12-20-proxy-probe.sh 4d8aee6b8d0026115e20b904a968a61cbdab8a90 5566 46230; first run; the same output as 00281-2026-12-20-proxy-probe.txt with carriage returns removed (the sidecar of 00281-2026-12-20-proxy-probe.txt was computed before git normalized its line endings, so that hash does not match the stored bytes; this one does)",
+  "content_hash": "sha256:41d560cf19308883d72e4c613d40835a3c97214c61dd97f73c5359fbb66ff101"
+}
