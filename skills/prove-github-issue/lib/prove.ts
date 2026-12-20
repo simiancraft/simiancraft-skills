@@ -6,9 +6,11 @@
  * its answer is believable.
  */
 
+import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   agentCapMs,
+  freshScratch,
   logTail,
   readResult,
   renderPrompt,
@@ -140,11 +142,16 @@ export async function runProve(
       ? coded.gated
       : sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
   const prompts = { ...ctx, promptsDirs: [...ctx.promptsDirs, PROMPTS] };
+  // Where receipts wait on their way to the evidence branch: under the run directory, never in the
+  // lane, where an untracked path reads as work nobody committed and dead-letters a proven card.
+  // Made for this turn and gone with it, however the turn ends; what lasts is on the evidence branch.
+  const staging = freshScratch(ctx, `prove-${issue.number}`);
   const prompt = proofOnly
     ? renderPrompt(prompts, 'prove-only.md', {
         ISSUE: String(issue.number),
         TITLE: issue.title,
         HEAD: head,
+        STAGING: staging,
         BRIEF: briefText(brief),
       })
     : renderPrompt(prompts, 'prove.md', {
@@ -153,6 +160,7 @@ export async function runProve(
         BRANCH: coded.branch,
         HEAD: head,
         GATED: coded.gated,
+        STAGING: staging,
         BRIEF: briefText(brief),
         GATE: gateText(ctx.project, head, coded.gated),
         CI_COVERAGE: ciCoverageText(ctx.project),
@@ -164,7 +172,7 @@ export async function runProve(
     cwd,
     pipelineSeat(ctx, 'worker'),
     prompt,
-  );
+  ).finally(() => rmSync(staging, { recursive: true, force: true }));
   if (notRun)
     return { issue: issue.number, verdict: 'not-run', reason: 'dry run: the prover was not run' };
   if (exitCode !== 0) {

@@ -8,12 +8,22 @@ verify. Your one job is to run the verification the issue asks for, store its re
 back the proof. The driver posts that proof on the issue and closes the issue, once another maker's
 model has re-checked it.
 
-**Stay inside this worktree.** Never `cd` to the main checkout or edit a file outside it. Change no
-tracked file, commit nothing here, switch to no branch, and push nothing but receipts to the
-evidence branch: the driver believes `proved` only when this worktree is still detached at
-`{{HEAD}}` with every tracked file unchanged, and your verdict names that commit. If you need
-a second checkout (to write to the evidence branch), create it as a sibling of this directory and
-`git worktree remove --force` it before you finish.
+**Stay inside this worktree.** Never `cd` to the main checkout or edit a file outside it, the
+staging directory below excepted. Change no tracked file, commit nothing here, switch to no branch,
+and push nothing but receipts to the evidence branch: the driver believes `proved` only when this
+worktree is still detached at `{{HEAD}}` with every tracked file unchanged, and your verdict names
+that commit. If you need a second checkout (to write to the evidence branch), create it as a sibling
+of this directory and `git worktree remove --force` it before you finish.
+
+**Stage outside this worktree.** `{{STAGING}}` is an empty directory outside every checkout, yours
+for this turn. Every file you make that is not your verdict goes there: receipts and their manifests
+on the way to the evidence branch, copies of logs, captured command output, notes. Never stage in
+this worktree, under any name (a `.proof-{{ISSUE}}/` directory, say): an untracked path left in a
+lane reads as work nobody committed. The driver deletes the staging directory when your turn ends,
+so whatever must outlive the turn goes to the evidence branch, and a second checkout never goes in
+it. Before you write the verdict, run `git status --porcelain` here. Apart from the driver's own
+`loop-*` files in the root, which you leave alone, it must list nothing: move to the staging
+directory, or delete, whatever of yours it lists.
 
 ## You are not alone
 

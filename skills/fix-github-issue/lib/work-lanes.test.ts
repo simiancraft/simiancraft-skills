@@ -16,7 +16,12 @@ import { hostname, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
-import { decidingCommand, gateText, runProve } from '../../prove-github-issue/lib/prove.ts';
+import {
+  decidingCommand,
+  gateText,
+  type ProveBrief,
+  runProve,
+} from '../../prove-github-issue/lib/prove.ts';
 import { agentCapMs } from './agent.ts';
 import { ciCommandFault, type ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
@@ -24,6 +29,7 @@ import { ENGINES } from './engines.ts';
 import {
   canonicalPath,
   checkoutAt,
+  dirtyPaths,
   inFlight,
   keepsOut,
   laneOwner,
@@ -2668,6 +2674,66 @@ describe("the prover's answer is believed only on the head it was given", () => 
     });
   }
 
+  /** Runs the prover on a coded lane, playing a seat that stages one receipt where its prompt says to. */
+  async function stagedTurn(n: number, brief: ProveBrief, answer: object | null) {
+    const dir = lane(n);
+    const branch = `fix/staged-${n}`;
+    const sha = code(dir, branch);
+    const ctx = context(
+      new FakeTracker(BOT),
+      answerFile(`staged-${n}`, { issue: n, reason: 'r', sha, ...answer }),
+    );
+    const original = ENGINES.fixture.command;
+    const seen = { staging: '', there: false, prompt: '' };
+    ENGINES.fixture.command = (cwd, text, model) => {
+      seen.prompt = text;
+      seen.staging = /`([^`]*prove-\d+-[^`]*)` is an empty directory/.exec(text)?.[1] ?? '';
+      seen.there = seen.staging !== '' && readdirSync(seen.staging).length === 0;
+      if (seen.there) writeFileSync(join(seen.staging, 'receipt.txt'), 'gate output\n');
+      return answer ? original(cwd, text, model) : ['sh', '-c', 'exit 3'];
+    };
+    try {
+      const result = await runProve(ctx, issue(n), dir, { branch, gated: sha }, brief);
+      return { result, ctx, dir, ...seen };
+    } finally {
+      ENGINES.fixture.command = original;
+    }
+  }
+
+  it('hands the prover an empty staging directory outside the lane, and removes it with the turn', async () => {
+    const { result, ctx, dir, staging, there, prompt } = await stagedTurn(
+      36,
+      { kind: 'handoff', text: 'h' },
+      { verdict: 'proved', pr: 360 },
+    );
+    expect(result.verdict).toBe('proved');
+    expect(there).toBe(true);
+    expect(dirname(staging)).toBe(ctx.runDir);
+    expect(staging.startsWith(dir)).toBe(false);
+    expect(prompt).not.toMatch(/\{\{[A-Z_]+\}\}/);
+    // The receipt staged there is gone with the directory, and the lane holds nothing a review refuses.
+    expect(existsSync(staging)).toBe(false);
+    expect(dirtyPaths(ctx, dir)).toEqual([]);
+  });
+
+  it('removes the staging directory when the prover crashes, and on a proof-only turn', async () => {
+    const crashed = await stagedTurn(37, { kind: 'handoff', text: 'h' }, null);
+    expect(crashed.result.verdict).toBe('failed');
+    expect(crashed.there).toBe(true);
+    expect(existsSync(crashed.staging)).toBe(false);
+
+    const proofOnly = await stagedTurn(
+      38,
+      { kind: 'proof-only', text: 'h', base },
+      { verdict: 'needs-human', reason: 'no eligible account' },
+    );
+    expect(proofOnly.result.verdict).toBe('needs-human');
+    expect(proofOnly.there).toBe(true);
+    expect(dirname(proofOnly.staging)).toBe(proofOnly.ctx.runDir);
+    expect(proofOnly.prompt).not.toMatch(/\{\{[A-Z_]+\}\}/);
+    expect(existsSync(proofOnly.staging)).toBe(false);
+  });
+
   it('refuses a proof pinned to any other head: it describes a tree nobody will review', async () => {
     const dir = lane(31);
     code(dir, 'fix/thirtyone-31');
@@ -2753,6 +2819,17 @@ describe('the lane prompts', () => {
     expect(prompts.prove).toContain(
       "Focused evidence comes in addition to the deciding command's run, never instead of it.",
     );
+  });
+  it('both prover prompts name the staging directory, and tell the seat never to stage in the lane', () => {
+    const proveOnly = readFileSync(
+      join(import.meta.dir, '..', '..', 'prove-github-issue', 'prompts', 'prove-only.md'),
+      'utf8',
+    );
+    for (const text of [prompts.prove, proveOnly]) {
+      expect(text).toContain('`{{STAGING}}` is an empty directory outside every checkout');
+      expect(text).toContain('Never stage in');
+      expect(text).toContain('The driver deletes the staging directory when your turn ends');
+    }
   });
   it('code.md never asks its seat to prove or open a pull request, and prove.md never to push to the branch', () => {
     expect(prompts.code).not.toContain('gh pr create');
