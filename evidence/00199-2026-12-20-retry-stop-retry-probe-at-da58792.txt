@@ -1,0 +1,209 @@
+retry-path probe for #199 against da58792b96a5810243ef5b37cc9474afe0459463
+lane.ts blob 736007e93ed63be805c7ec805673e3d5fd88f3f1
+pipeline.ts blob a9025c8efcc05be0b7d5ed337be486e3c378ce12
+agent.ts blob ea3c9d0badcb60cd34bea48a5e362a9b19a9aff5
+git version 2.53.0, bun 1.4.4
+gh resolves to <gh>/gh, the recording script; RETRY_BACKOFF_MS is 60000, waited out in full
+<BASE> is the base commit, <TIP> the detached commit under test, <name:12> its first 12 characters.
+
+=== R1 an upstream refusal on a lane detached on a stale-ref-only commit: the rescue ref cannot be written (a real ref conflict)
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-parse HEAD
+      <TIP>
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  repo$ git ls-remote --heads origin
+      <BASE>	refs/heads/main
+  repo$ git for-each-ref --format=%(refname) refs/loop/
+      refs/loop/rescued/issue-21
+  -- fixIssue(ctx, { number: 21, title: 't', createdAt: '2026-09-01T00:00:00Z', labels: [] })
+      returned {
+      returned  "outcome": "failed",
+      returned  "reason": "The pipeline threw in D1: the lane for #21 at <tmp>/repo/wt/issue-21 is detached on <TIP:12>, which no local ref or base holds and which could not be saved under a ref, so no retry starts in it: git update-ref refs/loop/rescued/issue-21/<TIP:12> <TIP> | fatal: update_ref failed for ref 'refs/loop/rescued/issue-21/<TIP:12>': cannot lock ref 'refs/loop/rescued/issue-21/<TIP:12>': 'refs/loop/rescued/issue-21' exists; cannot create 'refs/loop/rescued/issue-21/<TIP:12>'"
+      returned }
+      took 7.1 s
+  -- what the driver logged, with seconds since the call
+      log:   0 s    claim #21 (working)
+      log:   0 s    label #21 loop/working
+      log:   0 s    ensure label loop/coded-by: fixture exists
+      log:   0 s    mark #21 loop/coded-by: fixture
+      log:   0 s    running coder on #21 via fixture:<tmp>/retry-21.json (log: <tmp>/runs/21-coder-1797749427489.log)
+      log:   0 s    #21  coder exited 1; its answer is not trusted
+      log:   0 s    #21  coder hit an upstream refusal ("service unavailable"); retrying once in 60s
+      log:   4 s    #21  could not reset the lane before retrying: Error: git update-ref refs/loop/rescued/issue-21/<TIP:12> <TIP>
+      log: fatal: update_ref failed for ref 'refs/loop/rescued/issue-21/<TIP:12>': cannot lock ref 'refs/loop/rescued/issue-21/<TIP:12>': 'refs/loop/rescued/issue-21' exists; cannot create 'refs/loop/rescued/issue-21/<TIP:12>'
+      log:   4 s  #21  The pipeline threw in D1: the lane for #21 at <tmp>/repo/wt/issue-21 is detached on <TIP:12>, which no local ref or base holds and which could not be saved under a ref, so no retry starts in it: git update-ref refs/loop/rescued/issue-21/<TIP:12> <TIP> | fatal: update_ref failed for ref 'refs/loop/rescued/issue-21/<TIP:12>': cannot lock ref 'refs/loop/rescued/issue-21/<TIP:12>': 'refs/loop/rescued/issue-21' exists; cannot create 'refs/loop/rescued/issue-21/<TIP:12>'
+      log:   4 s    ensure label loop/attempts: 1 exists
+      log:   4 s    mark #21 at loop/attempts: 1
+      log:   4 s  #21  attempt 1 of 3 failed
+      log:   4 s    unclaim #21 (working)
+      log:   4 s    unlabel #21 loop/working
+      log:   7 s  #21  keeping the lane: its detached HEAD is in no local ref and not in main, and could not be saved under a ref (fatal: update_ref failed for ref 'refs/loop/rescued/issue-21/<TIP:12>': cannot lock ref 'refs/loop/rescued/issue-21/<TIP:12>': 'refs/loop/rescued/issue-21' exists; cannot create 'refs/loop/rescued/issue-21/<TIP:12>')
+  -- the coder turns that started, as each one recorded itself
+      turn 1 started: HEAD is <TIP> (HEAD)
+      1 turn(s) started
+  -- every gh call the recording script received
+      gh pr list --state open --limit 200 --json number,headRefName,author,body -R o/probe
+  -- after the call
+      lane directory EXISTS: <tmp>/repo/wt/issue-21
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-parse HEAD
+      <TIP>
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+      
+      worktree <tmp>/repo/wt/issue-21
+      HEAD <TIP>
+      detached
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  repo$ git for-each-ref --format=%(refname) %(objectname) refs/loop/ refs/heads/
+      refs/heads/main <BASE>
+      refs/loop/rescued/issue-21 <BASE>
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      Pruning origin
+      URL: <tmp>/origin.git
+       * [pruned] origin/gone
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      (no output)
+  repo$ git cat-file -t <TIP>
+      commit
+
+=== R2 the same lane and the same refusal: the rescue ref can be written
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-parse HEAD
+      <TIP>
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/remotes/origin/gone
+  repo$ git ls-remote --heads origin
+      <BASE>	refs/heads/main
+  repo$ git for-each-ref --format=%(refname) refs/loop/
+      (no output)
+  -- fixIssue(ctx, { number: 22, title: 't', createdAt: '2026-09-01T00:00:00Z', labels: [] })
+      returned {
+      returned  "outcome": "failed",
+      returned  "reason": "coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: 2026-12-20T06:51:34.767Z coder on #22 via fixture:<tmp>/retry-22.json | fixture coder: <tmp>/retry-22.json -> loop-code.json | service unavailable | exit code: 1"
+      returned }
+      took 60.2 s
+  -- what the driver logged, with seconds since the call
+      log:   0 s    claim #22 (working)
+      log:   0 s    label #22 loop/working
+      log:   0 s    mark #22 loop/coded-by: fixture
+      log:   0 s    running coder on #22 via fixture:<tmp>/retry-22.json (log: <tmp>/runs/22-coder-1797749434666.log)
+      log:   0 s    #22  coder exited 1; its answer is not trusted
+      log:   0 s    #22  coder hit an upstream refusal ("service unavailable"); retrying once in 60s
+      log:  60 s    running coder on #22 via fixture:<tmp>/retry-22.json (log: <tmp>/runs/22-coder-1797749494766.log)
+      log:  60 s    #22  coder exited 1; its answer is not trusted
+      log:  60 s  #22  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: 2026-12-20T06:51:34.767Z coder on #22 via fixture:<tmp>/retry-22.json | fixture coder: <tmp>/retry-22.json -> loop-code.json | service unavailable | exit code: 1
+      log:  60 s  #22  worker failed; leaving it untouched
+      log:  60 s    mark #22 at loop/attempts: 1
+      log:  60 s  #22  attempt 1 of 3 failed
+      log:  60 s    unclaim #22 (working)
+      log:  60 s    unlabel #22 loop/working
+  -- the coder turns that started, as each one recorded itself
+      turn 1 started: HEAD is <TIP> (HEAD)
+      turn 2 started: HEAD is <BASE> (HEAD)
+      turn 2 cut a branch from the base: HEAD is <BASE> (second-turn-22)
+      2 turn(s) started
+  -- every gh call the recording script received
+      gh pr list --state open --limit 200 --json number,headRefName,author,body -R o/probe
+  -- after the call
+      lane directory IS GONE: <tmp>/repo/wt/issue-22
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/loop/rescued/issue-22/<TIP:12>
+      refs/remotes/origin/gone
+  repo$ git for-each-ref --format=%(refname) %(objectname) refs/loop/ refs/heads/
+      refs/heads/main <BASE>
+      refs/heads/second-turn-22 <BASE>
+      refs/loop/rescued/issue-22/<TIP:12> <TIP>
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      Pruning origin
+      URL: <tmp>/origin.git
+       * [pruned] origin/gone
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/loop/rescued/issue-22/<TIP:12>
+  repo$ git cat-file -t <TIP>
+      commit
+
+=== R3 ordinary: the same refusal on a lane detached at the base
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-parse HEAD
+      <BASE>
+  lane$ git rev-list --count HEAD --not --remotes
+      0
+  repo$ git for-each-ref --contains <BASE> --format=%(refname)
+      refs/heads/main
+      refs/remotes/origin/main
+  repo$ git ls-remote --heads origin
+      <BASE>	refs/heads/main
+  repo$ git for-each-ref --format=%(refname) refs/loop/
+      (no output)
+  -- fixIssue(ctx, { number: 23, title: 't', createdAt: '2026-09-01T00:00:00Z', labels: [] })
+      returned {
+      returned  "outcome": "failed",
+      returned  "reason": "coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: 2026-12-20T06:52:34.987Z coder on #23 via fixture:<tmp>/retry-23.json | fixture coder: <tmp>/retry-23.json -> loop-code.json | service unavailable | exit code: 1"
+      returned }
+      took 60.2 s
+  -- what the driver logged, with seconds since the call
+      log:   0 s    claim #23 (working)
+      log:   0 s    label #23 loop/working
+      log:   0 s    mark #23 loop/coded-by: fixture
+      log:   0 s    running coder on #23 via fixture:<tmp>/retry-23.json (log: <tmp>/runs/23-coder-1797749494881.log)
+      log:   0 s    #23  coder exited 1; its answer is not trusted
+      log:   0 s    #23  coder hit an upstream refusal ("service unavailable"); retrying once in 60s
+      log:  60 s    running coder on #23 via fixture:<tmp>/retry-23.json (log: <tmp>/runs/23-coder-1797749554987.log)
+      log:  60 s    #23  coder exited 1; its answer is not trusted
+      log:  60 s  #23  verdict: failed; coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: 2026-12-20T06:52:34.987Z coder on #23 via fixture:<tmp>/retry-23.json | fixture coder: <tmp>/retry-23.json -> loop-code.json | service unavailable | exit code: 1
+      log:  60 s  #23  worker failed; leaving it untouched
+      log:  60 s    mark #23 at loop/attempts: 1
+      log:  60 s  #23  attempt 1 of 3 failed
+      log:  60 s    unclaim #23 (working)
+      log:  60 s    unlabel #23 loop/working
+  -- the coder turns that started, as each one recorded itself
+      turn 1 started: HEAD is <BASE> (HEAD)
+      turn 2 started: HEAD is <BASE> (HEAD)
+      turn 2 cut a branch from the base: HEAD is <BASE> (second-turn-23)
+      2 turn(s) started
+  -- every gh call the recording script received
+      gh pr list --state open --limit 200 --json number,headRefName,author,body -R o/probe
+  -- after the call
+      lane directory IS GONE: <tmp>/repo/wt/issue-23
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+  repo$ git for-each-ref --contains <BASE> --format=%(refname)
+      refs/heads/main
+      refs/heads/second-turn-23
+      refs/remotes/origin/main
+  repo$ git for-each-ref --format=%(refname) %(objectname) refs/loop/ refs/heads/
+      refs/heads/main <BASE>
+      refs/heads/second-turn-23 <BASE>
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      (no output)
+  repo$ git for-each-ref --contains <BASE> --format=%(refname)
+      refs/heads/main
+      refs/heads/second-turn-23
+      refs/remotes/origin/main
+  repo$ git cat-file -t <BASE>
+      commit

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "cli",
+    "git",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts"
+  ],
+  "capture_commit": "a0efa80fa74c5829b82a672f1dbdd010fb3380c9",
+  "capture_method": "bun 00199-2026-12-20-retry-stop-reset-scope-probe.ts <checkout at a0efa80>; the script is stored in the same locker commit; git 2.53.0, bun 1.4.4",
+  "content_hash": "sha256:72450abe0f63c1d6f5fd3b13b79973ced48ad7573d4118eb896e6141220a244f"
+}

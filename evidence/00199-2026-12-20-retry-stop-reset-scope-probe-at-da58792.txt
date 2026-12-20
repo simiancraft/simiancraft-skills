@@ -1,0 +1,159 @@
+reset-scope probe for #199 against da58792b96a5810243ef5b37cc9474afe0459463
+lane.ts blob 736007e93ed63be805c7ec805673e3d5fd88f3f1
+git version 2.53.0, bun 1.4.4
+<BASE> is the base commit, <TIP> the commit under test, <name:12> its first 12 characters.
+
+=== N1 detached on a commit no remote has and nothing else holds: the rescue ref cannot be written
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      1
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      (no output)
+  repo$ git ls-remote --heads origin
+      <BASE>	refs/heads/main
+  -- resetLane(ctx, 31, lane)
+      THREW the lane for #31 at <tmp>/repo/wt/issue-31 is detached on <TIP:12>, which no local ref or base holds and which could not be saved under a ref, so no retry starts in it: git update-ref refs/loop/rescued/issue-31/<TIP:12> <TIP>
+      THREW fatal: update_ref failed for ref 'refs/loop/rescued/issue-31/<TIP:12>': cannot lock ref 'refs/loop/rescued/issue-31/<TIP:12>': 'refs/loop/rescued/issue-31' exists; cannot create 'refs/loop/rescued/issue-31/<TIP:12>'
+      took 3.5 s
+      log:   #31  could not reset the lane before retrying: Error: git update-ref refs/loop/rescued/issue-31/<TIP:12> <TIP>
+      log: fatal: update_ref failed for ref 'refs/loop/rescued/issue-31/<TIP:12>': cannot lock ref 'refs/loop/rescued/issue-31/<TIP:12>': 'refs/loop/rescued/issue-31' exists; cannot create 'refs/loop/rescued/issue-31/<TIP:12>'
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      (no output)
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      (no output)
+  repo$ git cat-file -t <TIP>
+      commit
+  repo$ git for-each-ref --format=%(refname) %(objectname) refs/loop/
+      refs/loop/rescued/issue-31 <BASE>
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+      
+      worktree <tmp>/repo/wt/issue-31
+      HEAD <TIP>
+      detached
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-parse HEAD
+      <TIP>
+  lane$ git status --porcelain
+      (no output)
+
+=== N2 detached on a commit no remote has, which a local branch also holds: the rescue ref cannot be written
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      1
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/heads/holder
+  repo$ git ls-remote --heads origin
+      <BASE>	refs/heads/main
+  -- resetLane(ctx, 32, lane)
+      returned undefined
+      took 3.5 s
+      log:   #32  could not reset the lane before retrying: Error: git update-ref refs/loop/rescued/issue-32/<TIP:12> <TIP>
+      log: fatal: update_ref failed for ref 'refs/loop/rescued/issue-32/<TIP:12>': cannot lock ref 'refs/loop/rescued/issue-32/<TIP:12>': 'refs/loop/rescued/issue-32' exists; cannot create 'refs/loop/rescued/issue-32/<TIP:12>'
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      (no output)
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/heads/holder
+  repo$ git cat-file -t <TIP>
+      commit
+  repo$ git for-each-ref --format=%(refname) %(objectname) refs/loop/
+      refs/loop/rescued/issue-32 <BASE>
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+      
+      worktree <tmp>/repo/wt/issue-32
+      HEAD <TIP>
+      detached
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-parse HEAD
+      <TIP>
+  lane$ git status --porcelain
+      (no output)
+
+=== N3 on a branch with a commit no remote has: the rescue ref cannot be written
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      fix/x-33
+  lane$ git rev-list --count HEAD --not --remotes
+      1
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/heads/fix/x-33
+  repo$ git ls-remote --heads origin
+      <BASE>	refs/heads/main
+  -- resetLane(ctx, 33, lane)
+      returned undefined
+      took 3.5 s
+      log:   #33  could not reset the lane before retrying: Error: git update-ref refs/loop/rescued/issue-33/<TIP:12> <TIP>
+      log: fatal: update_ref failed for ref 'refs/loop/rescued/issue-33/<TIP:12>': cannot lock ref 'refs/loop/rescued/issue-33/<TIP:12>': 'refs/loop/rescued/issue-33' exists; cannot create 'refs/loop/rescued/issue-33/<TIP:12>'
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      (no output)
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/heads/fix/x-33
+  repo$ git cat-file -t <TIP>
+      commit
+  repo$ git for-each-ref --format=%(refname) %(objectname) refs/loop/
+      refs/loop/rescued/issue-33 <BASE>
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+      
+      worktree <tmp>/repo/wt/issue-33
+      HEAD <TIP>
+      branch refs/heads/fix/x-33
+  lane$ git rev-parse --abbrev-ref HEAD
+      fix/x-33
+  lane$ git rev-parse HEAD
+      <TIP>
+  lane$ git status --porcelain
+      (no output)
+
+=== N4 detached on a commit no remote has and nothing else holds: the rescue ref can be written
+  -- before the call
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-list --count HEAD --not --remotes
+      1
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      (no output)
+  repo$ git ls-remote --heads origin
+      <BASE>	refs/heads/main
+  -- resetLane(ctx, 34, lane)
+      returned undefined
+      took 0.0 s
+  -- after: prune stale tracking refs, expire reflogs, collect garbage
+  repo$ git remote prune origin
+      (no output)
+  repo$ git for-each-ref --contains <TIP> --format=%(refname)
+      refs/loop/rescued/issue-34/<TIP:12>
+  repo$ git cat-file -t <TIP>
+      commit
+  repo$ git for-each-ref --format=%(refname) %(objectname) refs/loop/
+      refs/loop/rescued/issue-34/<TIP:12> <TIP>
+  repo$ git worktree list --porcelain
+      worktree <tmp>/repo
+      HEAD <BASE>
+      branch refs/heads/main
+      
+      worktree <tmp>/repo/wt/issue-34
+      HEAD <BASE>
+      detached
+  lane$ git rev-parse --abbrev-ref HEAD
+      HEAD
+  lane$ git rev-parse HEAD
+      <BASE>
+  lane$ git status --porcelain
+      (no output)

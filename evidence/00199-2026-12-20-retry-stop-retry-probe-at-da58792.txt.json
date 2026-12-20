@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "cli",
+    "git",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "da58792b96a5810243ef5b37cc9474afe0459463",
+  "capture_method": "bun 00199-2026-12-20-retry-stop-retry-probe.ts <checkout at da58792>, with nothing in the checkout stubbed and the 60 s retry backoff waited out; the script is stored in the same locker commit; git 2.53.0, bun 1.4.4",
+  "content_hash": "sha256:14d6821cd048374a4768f3ecd2c8d6c43586cf1a7efc422d52543d450150b385"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "cli",
+    "git",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts"
+  ],
+  "capture_commit": "da58792b96a5810243ef5b37cc9474afe0459463",
+  "capture_method": "authored for this proof; run as: bun <this file> <checkout>",
+  "content_hash": "sha256:d1282becb68d9e368920aed6fc1d7686376a6cff240b116b18d786c4fee3fcdf"
+}

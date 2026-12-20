@@ -1,0 +1,122 @@
+$ git rev-parse HEAD   # the checkout whose sources are under test
+da58792b96a5810243ef5b37cc9474afe0459463
+$ git show 4868455c36b19a0cf94b34a607567dfb09b6c5d7 -- skills/fix-github-issue/lib/lane.ts | git apply -R   # the fix commit's change to lane.ts, reversed; its tests kept
+$ git status --porcelain
+ M skills/fix-github-issue/lib/lane.ts
+$ git diff
+diff --git a/skills/fix-github-issue/lib/lane.ts b/skills/fix-github-issue/lib/lane.ts
+index 736007e..fe606b8 100644
+--- a/skills/fix-github-issue/lib/lane.ts
++++ b/skills/fix-github-issue/lib/lane.ts
+@@ -36,11 +36,6 @@ export function dirtyPaths(ctx: Context, cwd: string): string[] {
+  * A worker that dies partway has usually already cut its branch and may have committed to it, so
+  * retrying in place would fail at `git switch -c` and cascade into a second, confusing failure.
+  * The discarded work is the work whose answer the driver already refuses to trust.
+- *
+- * A reset that fails is logged and the retry goes on in the lane as it stands, with one exception:
+- * a detached HEAD that no local ref or base holds, and whose rescue ref could not be written, is
+- * held by this checkout alone, and the next attempt's first checkout would leave it held by
+- * nothing. That failure is thrown, so the caller starts no attempt and the lane stays on the commit.
+  */
+ export function resetLane(ctx: Context, issue: number, cwd: string): void {
+   // The reset below detaches, cleans ignored files, and deletes the branch: done anywhere but this
+@@ -49,26 +44,21 @@ export function resetLane(ctx: Context, issue: number, cwd: string): void {
+   if (refusal) throw new Error(`refusing to reset the lane for #${issue} at ${cwd}: ${refusal}`);
+   const remote = ctx.project.remote;
+   const base = ctx.project.baseBranch;
+-  // A detached commit nothing else holds, while its rescue ref is being written; null otherwise.
+-  let unsaved: string | null = null;
+   try {
+     const branch = sh(ctx, ['git', 'rev-parse', '--abbrev-ref', 'HEAD'], cwd);
+     const sha = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
+     // A lane kept from an earlier, stopped run can hold commits that run never pushed; the reset
+     // below discards this attempt's work, never theirs, so they keep a ref of their own. A detached
+     // HEAD is held by this checkout alone, so a remote-tracking ref naming it does not excuse it.
+-    const lone = branch === 'HEAD' && !outlivesItsLane(ctx, sha);
+     if (
+-      lone ||
+-      Number(sh(ctx, ['git', 'rev-list', '--count', 'HEAD', '--not', '--remotes'], cwd)) > 0
++      Number(sh(ctx, ['git', 'rev-list', '--count', 'HEAD', '--not', '--remotes'], cwd)) > 0 ||
++      (branch === 'HEAD' && !outlivesItsLane(ctx, sha))
+     ) {
+-      if (lone) unsaved = sha;
+       sh(
+         ctx,
+         ['git', 'update-ref', `refs/loop/rescued/issue-${issue}/${sha.slice(0, 12)}`, sha],
+         cwd,
+       );
+-      unsaved = null;
+     }
+     sh(ctx, ['git', 'fetch', remote, base]);
+     sh(ctx, ['git', 'checkout', '--detach', `${remote}/${base}`], cwd);
+@@ -85,10 +75,6 @@ export function resetLane(ctx: Context, issue: number, cwd: string): void {
+     }
+   } catch (error) {
+     ctx.log(`  #${issue}  could not reset the lane before retrying: ${error}`);
+-    if (unsaved)
+-      throw new Error(
+-        `the lane for #${issue} at ${cwd} is detached on ${unsaved.slice(0, 12)}, which no local ref or base holds and which could not be saved under a ref, so no retry starts in it: ${(error as Error).message}`,
+-      );
+   }
+ }
+ 
+$ git hash-object skills/fix-github-issue/lib/lane.ts skills/fix-github-issue/lib/pipeline.ts skills/fix-github-issue/lib/agent.ts skills/fix-github-issue/lib/work-lanes.test.ts
+fe606b81633e8d254bb58e723f1b925e81d21984
+a9025c8efcc05be0b7d5ed337be486e3c378ce12
+ea3c9d0badcb60cd34bea48a5e362a9b19a9aff5
+e9ff599252afccaff0a3f3b1efb9947bcd4dc469
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "stale remote-tracking ref still names"   # bun 1.4.4, git version 2.53.0
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a redrive replaces the lane, and outlives the prune [92.79ms]
+(pass) a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a retry resets the lane, and outlives the prune [62.64ms]
+(pass) a detached commit only a stale remote-tracking ref still names > stops the redrive, leaving the lane on the commit, when the rescue ref cannot be written [62.04ms]
+1365 |           stderr: Buffer.from('fatal: update_ref failed'),
+1366 |         };
+1367 |       return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+1368 |     }) as typeof Bun.spawnSync);
+1369 |     try {
+1370 |       run();
+             ^
+error: expect(received).toThrow(expected)
+
+Expected pattern: /is detached on .*so no retry starts in it: .*update_ref failed/s
+
+Received function did not throw
+Received value: undefined
+
+      at withRescueRefused (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1370:7)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1426:5)
+(fail) a detached commit only a stale remote-tracking ref still names > stops the retry, leaving the lane unreset on the commit, when the rescue ref cannot be written [43.65ms]
+(pass) a detached commit only a stale remote-tracking ref still names > rescues nothing for a lane detached at the base: an ordinary redrive and an ordinary retry go on as before [79.81ms]
+(pass) a detached commit only a stale remote-tracking ref still names > keeps the lane through the cleanup of a redrive whose rescue ref git refused to write [97.60ms]
+(pass) a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a finished lane is retired, and outlives the prune [63.26ms]
+1527 |     const sha = staleTip(dir, 'gone-309');
+1528 |     const lines: string[] = [];
+1529 |     const ctx = context(new FakeTracker(BOT, [fakeIssue(309)]), 'unused');
+1530 |     ctx.log = (line: string) => lines.push(line);
+1531 |     await withRescueBlocked(309, () => {
+1532 |       expect(() => resetLane(ctx, 309, dir)).toThrow(
+                                                    ^
+error: expect(received).toThrow(expected)
+
+Expected pattern: /so no retry starts in it: .*cannot lock ref/s
+
+Received function did not throw
+Received value: undefined
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1532:46)
+      at withRescueBlocked (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1472:13)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1531:11)
+(fail) a detached commit only a stale remote-tracking ref still names > keeps a lane a refused reset left on the commit when retiring it cannot write the rescue ref either [53.18ms]
+(fail) a detached commit only a stale remote-tracking ref still names > starts no second attempt after an upstream refusal when git refuses the rescue ref, and keeps the lane through the cleanup [30001.32ms]
+  ^ this test timed out after 30000ms.
+(pass) a detached commit only a stale remote-tracking ref still names > retires a lane detached at the base, or on a branch a stale ref names, with no rescue ref [95.07ms]
+
+ 7 pass
+ 104 filtered out
+ 3 fail
+ 58 expect() calls
+Ran 10 tests across 1 file. [30.69s]
+[exit 1]

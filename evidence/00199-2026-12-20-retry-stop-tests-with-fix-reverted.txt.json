@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "cli",
+    "git",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "da58792b96a5810243ef5b37cc9474afe0459463",
+  "capture_method": "bun test skills/fix-github-issue/lib/work-lanes.test.ts -t \"stale remote-tracking ref still names\" in a checkout of da58792 with the lane.ts change of 4868455 reversed by git apply -R and its tests kept; the applied diff is printed in the transcript; skipped-test lines removed; git 2.53.0, bun 1.4.4",
+  "content_hash": "sha256:618d3102993881f775b1d1dbc77f1fd2ad24766a48c14e9e0f082b534737897d"
+}

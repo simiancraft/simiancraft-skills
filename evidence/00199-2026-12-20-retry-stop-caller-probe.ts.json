@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "cli",
+    "git",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "da58792b96a5810243ef5b37cc9474afe0459463",
+  "capture_method": "third revision of 00199-2026-12-20-lane-retirement-caller-probe.ts: scenario C3 catches and prints a throw from resetLane; run as: bun <this file> <checkout>",
+  "content_hash": "sha256:3489a8ae1fbd90d856a7c7a56543f6ca31042c98f76be743f01afb62e6c16b5c"
+}

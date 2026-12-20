@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "cli",
+    "git",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "95459b3d60e5c3e107e0d1f06ac57f944abcf997",
+  "capture_method": "bun 00199-2026-12-20-retry-stop-caller-probe.ts <checkout at 95459b3>; the script (third revision) is stored in the same locker commit; git 2.53.0, bun 1.4.4",
+  "content_hash": "sha256:3bb83a0a6a9dc8a40d4c3069bf651384af6cb38ea4882a5ef2c3679c2d7e95c3"
+}

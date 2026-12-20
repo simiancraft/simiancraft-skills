@@ -1,0 +1,29 @@
+$ git rev-parse HEAD   # the checkout whose sources are under test
+da58792b96a5810243ef5b37cc9474afe0459463
+$ git status --porcelain   # empty: the tree is the commit
+$ git hash-object skills/fix-github-issue/lib/lane.ts skills/fix-github-issue/lib/pipeline.ts skills/fix-github-issue/lib/agent.ts skills/fix-github-issue/lib/work-lanes.test.ts
+736007e93ed63be805c7ec805673e3d5fd88f3f1
+a9025c8efcc05be0b7d5ed337be486e3c378ce12
+ea3c9d0badcb60cd34bea48a5e362a9b19a9aff5
+e9ff599252afccaff0a3f3b1efb9947bcd4dc469
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "stale remote-tracking ref still names"   # bun 1.4.4, git version 2.53.0
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a redrive replaces the lane, and outlives the prune [95.26ms]
+(pass) a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a retry resets the lane, and outlives the prune [62.91ms]
+(pass) a detached commit only a stale remote-tracking ref still names > stops the redrive, leaving the lane on the commit, when the rescue ref cannot be written [62.48ms]
+(pass) a detached commit only a stale remote-tracking ref still names > stops the retry, leaving the lane unreset on the commit, when the rescue ref cannot be written [49.17ms]
+(pass) a detached commit only a stale remote-tracking ref still names > rescues nothing for a lane detached at the base: an ordinary redrive and an ordinary retry go on as before [80.09ms]
+(pass) a detached commit only a stale remote-tracking ref still names > keeps the lane through the cleanup of a redrive whose rescue ref git refused to write [96.73ms]
+(pass) a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a finished lane is retired, and outlives the prune [66.15ms]
+(pass) a detached commit only a stale remote-tracking ref still names > keeps a lane a refused reset left on the commit when retiring it cannot write the rescue ref either [80.46ms]
+(pass) a detached commit only a stale remote-tracking ref still names > starts no second attempt after an upstream refusal when git refuses the rescue ref, and keeps the lane through the cleanup [133.44ms]
+(pass) a detached commit only a stale remote-tracking ref still names > retires a lane detached at the base, or on a branch a stale ref names, with no rescue ref [85.98ms]
+
+ 10 pass
+ 104 filtered out
+ 0 fail
+ 82 expect() calls
+Ran 10 tests across 1 file. [849.00ms]
+[exit 0]

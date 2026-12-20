@@ -1,0 +1,147 @@
+$ git rev-parse HEAD   # the checkout whose sources are under test
+95459b3d60e5c3e107e0d1f06ac57f944abcf997
+$ git status --porcelain   # the one modified file is the test file, copied from da58792b96a5810243ef5b37cc9474afe0459463
+ M skills/fix-github-issue/lib/work-lanes.test.ts
+$ git hash-object skills/fix-github-issue/lib/lane.ts skills/fix-github-issue/lib/pipeline.ts skills/fix-github-issue/lib/agent.ts skills/fix-github-issue/lib/work-lanes.test.ts
+8e7c45d3d3f911af7bb8f22fb04908bda0c3d3b6
+67b7068c63b1736d8710e9c85996707f8bffb7f7
+148f1494aa9c30bc02d21eba5f485514bc37cf4d
+e9ff599252afccaff0a3f3b1efb9947bcd4dc469
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "stale remote-tracking ref still names"   # bun 1.4.4, git version 2.53.0
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+1382 |       301,
+1383 |       'fix/x-301',
+1384 |     );
+1385 |     expect(git(out, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('fix/x-301');
+1386 |     expect(git(out, 'rev-parse', 'HEAD')).toBe(git(repo, 'rev-parse', 'origin/fix/x-301'));
+1387 |     expect(holdersAfterPrune(sha)).toEqual([rescued(301, sha)]);
+                                          ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "refs/loop/rescued/issue-301/d7a8f51d36e2",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1387:36)
+(fail) a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a redrive replaces the lane, and outlives the prune [78.63ms]
+1392 |     const dir = lane(302);
+1393 |     const sha = staleTip(dir, 'gone-302');
+1394 |     resetLane(context(new FakeTracker(BOT, [fakeIssue(302)]), 'unused'), 302, dir);
+1395 |     expect(git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('HEAD');
+1396 |     expect(git(dir, 'rev-parse', 'HEAD')).toBe(git(repo, 'rev-parse', 'origin/main'));
+1397 |     expect(holdersAfterPrune(sha)).toEqual([rescued(302, sha)]);
+                                          ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "refs/loop/rescued/issue-302/b778104d15c7",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1397:36)
+(fail) a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a retry resets the lane, and outlives the prune [51.58ms]
+1365 |           stderr: Buffer.from('fatal: update_ref failed'),
+1366 |         };
+1367 |       return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+1368 |     }) as typeof Bun.spawnSync);
+1369 |     try {
+1370 |       run();
+             ^
+error: expect(received).toThrow(expected)
+
+Expected substring: "update_ref failed"
+
+Received function did not throw
+Received value: "/tmp/work-lanes-vt4Cub/repo/wt/issue-303"
+
+      at withRescueRefused (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1370:7)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1405:5)
+(fail) a detached commit only a stale remote-tracking ref still names > stops the redrive, leaving the lane on the commit, when the rescue ref cannot be written [70.91ms]
+1365 |           stderr: Buffer.from('fatal: update_ref failed'),
+1366 |         };
+1367 |       return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+1368 |     }) as typeof Bun.spawnSync);
+1369 |     try {
+1370 |       run();
+             ^
+error: expect(received).toThrow(expected)
+
+Expected pattern: /is detached on .*so no retry starts in it: .*update_ref failed/s
+
+Received function did not throw
+Received value: undefined
+
+      at withRescueRefused (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1370:7)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1426:5)
+(fail) a detached commit only a stale remote-tracking ref still names > stops the retry, leaving the lane unreset on the commit, when the rescue ref cannot be written [45.74ms]
+(pass) a detached commit only a stale remote-tracking ref still names > rescues nothing for a lane detached at the base: an ordinary redrive and an ordinary retry go on as before [75.76ms]
+1499 |       );
+1500 |     });
+1501 |     // The failure was recorded, so the redrive went on to retire the lane: a failure that cannot be
+1502 |     // recorded keeps the lane by another rule, and would prove nothing here.
+1503 |     expect(outcome?.outcome).toBe('dlq');
+1504 |     expect(outcome?.reason).toContain('cannot lock ref');
+                                   ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "cannot lock ref"
+Received: "work dead letter: The worker or its confirmer failed on pull request #9307 (attempt 1): on a redrive: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: stderr: | stderr: Bun v1.4.4 (Linux x64) | stderr: | exit code: 1"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1504:29)
+(fail) a detached commit only a stale remote-tracking ref still names > keeps the lane through the cleanup of a redrive whose rescue ref git refused to write [126.58ms]
+1516 |     const sha = staleTip(dir, 'gone-308');
+1517 |     const lines: string[] = [];
+1518 |     const ctx = context(new FakeTracker(BOT, [fakeIssue(308)]), 'unused');
+1519 |     expect(retireLane(ctx, 308, (line) => lines.push(line))).toBe(1);
+1520 |     expect(existsSync(dir)).toBe(false);
+1521 |     expect(holdersAfterPrune(sha)).toEqual([rescued(308, sha)]);
+                                          ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "refs/loop/rescued/issue-308/9926210ba2e7",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1521:36)
+(fail) a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a finished lane is retired, and outlives the prune [53.56ms]
+1527 |     const sha = staleTip(dir, 'gone-309');
+1528 |     const lines: string[] = [];
+1529 |     const ctx = context(new FakeTracker(BOT, [fakeIssue(309)]), 'unused');
+1530 |     ctx.log = (line: string) => lines.push(line);
+1531 |     await withRescueBlocked(309, () => {
+1532 |       expect(() => resetLane(ctx, 309, dir)).toThrow(
+                                                    ^
+error: expect(received).toThrow(expected)
+
+Expected pattern: /so no retry starts in it: .*cannot lock ref/s
+
+Received function did not throw
+Received value: undefined
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1532:46)
+      at withRescueBlocked (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1472:13)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:1531:11)
+(fail) a detached commit only a stale remote-tracking ref still names > keeps a lane a refused reset left on the commit when retiring it cannot write the rescue ref either [48.83ms]
+(fail) a detached commit only a stale remote-tracking ref still names > starts no second attempt after an upstream refusal when git refuses the rescue ref, and keeps the lane through the cleanup [30001.37ms]
+  ^ this test timed out after 30000ms.
+(pass) a detached commit only a stale remote-tracking ref still names > retires a lane detached at the base, or on a branch a stale ref names, with no rescue ref [90.86ms]
+
+ 2 pass
+ 104 filtered out
+ 8 fail
+ 44 expect() calls
+Ran 10 tests across 1 file. [30.68s]
+[exit 1]
