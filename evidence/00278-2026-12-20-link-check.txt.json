@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "docs",
+    "links"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md",
+    "skills/android-emulator-harness/references/apk.md",
+    "skills/mobile-accessibility/SKILL.md"
+  ],
+  "capture_commit": "a505eaff671e55c25af3d848db2a98c82f4ebf42",
+  "capture_method": "bash link-check.sh (output)",
+  "content_hash": "sha256:d2b96595a9841c3a1252abef470d90474f315bca94063f82798cac4cc48b9754"
+}

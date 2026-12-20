@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "sources"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md"
+  ],
+  "capture_commit": "a505eaff671e55c25af3d848db2a98c82f4ebf42",
+  "capture_method": "bash help-check.sh (output; Maestro 2.14.0, adb 1.0.41)",
+  "content_hash": "sha256:25deb4d99bd9f3f0c57c38d03d486a38bf7e7facd8ac98a08f8d5e2391782838"
+}

@@ -1,0 +1,204 @@
+# Device walk for skills/android-emulator-harness/references/driving.md at a505eaff671e55c25af3d848db2a98c82f4ebf42
+# Host: Android emulator 37.3.10.0, system-images;android-34;google_apis;x86_64, pixel_6 profile, platform-tools 37.0.3,
+# Maestro 2.14.0, OpenJDK 17. The AVD was created for this run, booted headless with -no-snapshot, and deleted afterwards.
+# $ADB and $MAESTRO are wrapper scripts that add "-s emulator-5628" and "--device emulator-5628", because other emulators
+# were attached to the same host. Each "$ ..." line is a command; "[exit N, T s]" is its exit code and wall time.
+# The home directory is written as ~ in this transcript; nothing else was altered. Script: 00278-2026-12-20-device-walk-scripts.txt
+# Device clock is local time (UTC-6); run on 2026-12-20.
+
+
+==================================================================
+== A1. Host and device
+==================================================================
+
+$ "$REAL_ADB" version | head -2
+Android Debug Bridge version 1.0.41
+Version 37.0.3-16887417
+[exit 0, 0.0 s]
+
+$ "$EMU" -version 2>&1 | head -1
+Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+[exit 0, 0.0 s]
+
+$ "$REAL_MAESTRO" --version 2>&1 | tail -1
+2.14.0
+[exit 0, 1.0 s]
+
+$ "$ADB" shell getprop ro.build.version.sdk
+34
+[exit 0, 0.0 s]
+
+$ "$ADB" shell getprop ro.build.fingerprint
+google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys
+[exit 0, 0.0 s]
+
+$ "$ADB" shell wm size
+Physical size: 1080x2400
+[exit 0, 0.0 s]
+
+==================================================================
+== A2. Open the stock Settings app and dump the hierarchy (driving.md, Find what to target)
+==================================================================
+
+$ "$ADB" shell am start -W -n com.android.settings/.Settings | tail -4
+Activity: com.android.settings/.homepage.SettingsHomepageActivity
+TotalTime: 207
+WaitTime: 212
+Complete
+[exit 0, 0.2 s]
+
+$ "$MAESTRO" hierarchy > /tmp/hierarchy.json; wc -c /tmp/hierarchy.json; head -c 300 /tmp/hierarchy.json
+100149 /tmp/hierarchy.json
+{
+  "attributes" : { },
+  "children" : [ {
+    "attributes" : {
+      "ignoreBoundsFiltering" : "false"
+    },
+    "children" : [ {
+      "attributes" : {
+        "text" : "",
+        "accessibilityText" : "",
+        "hintText" : "",
+        "ignoreBoundsFiltering" : "false",
+        "resource-id" [exit 0, 3.5 s]
+
+==================================================================
+== A3. The two sample nodes of driving.md, as the live hierarchy carries them (every attribute, in file order)
+==================================================================
+
+$ jq -c '.. | objects | .attributes? | select(. != null) | select(.["resource-id"] == "com.android.settings:id/search_action_bar")' /tmp/hierarchy.json
+{"text":"","accessibilityText":"","hintText":"","ignoreBoundsFiltering":"false","resource-id":"com.android.settings:id/search_action_bar","clickable":"true","bounds":"[42,591][1038,728]","enabled":"true","focused":"false","checked":"false","scrollable":"false","selected":"false","class":"android.view.ViewGroup","important-for-accessibility":"true","error":""}
+[exit 0, 0.0 s]
+
+$ jq -c '.. | objects | .attributes? | select(. != null) | select(.text == "Network & internet")' /tmp/hierarchy.json
+{"text":"Network & internet","accessibilityText":"","hintText":"","ignoreBoundsFiltering":"false","resource-id":"android:id/title","clickable":"false","bounds":"[189,824][625,895]","enabled":"true","focused":"false","checked":"false","scrollable":"false","selected":"false","class":"android.widget.TextView","important-for-accessibility":"true","error":""}
+[exit 0, 0.0 s]
+
+$ grep -n -B8 -A8 '"resource-id" : "com.android.settings:id/search_action_bar"' /tmp/hierarchy.json | head -40
+215-                        "error" : ""
+216-                      },
+217-                      "children" : [ {
+218-                        "attributes" : {
+219-                          "text" : "",
+220-                          "accessibilityText" : "",
+221-                          "hintText" : "",
+222-                          "ignoreBoundsFiltering" : "false",
+223:                          "resource-id" : "com.android.settings:id/search_action_bar",
+224-                          "clickable" : "true",
+225-                          "bounds" : "[42,591][1038,728]",
+226-                          "enabled" : "true",
+227-                          "focused" : "false",
+228-                          "checked" : "false",
+229-                          "scrollable" : "false",
+230-                          "selected" : "false",
+231-                          "class" : "android.view.ViewGroup",
+[exit 0, 0.0 s]
+
+==================================================================
+== A4. The listing filter of driving.md, verbatim
+==================================================================
+
+$ cat filter.sh; bash filter.sh | head -40; echo "lines: $(bash filter.sh | wc -l)"
+jq -r '.. | objects | .attributes? | select(. != null)
+  | select((.["resource-id"] // "") != "" or (.text // "") != "" or (.accessibilityText // "") != "")
+  | [.["resource-id"], .text, .accessibilityText, .bounds] | @tsv' /tmp/hierarchy.json
+android:id/content			[0,0][1080,2400]
+com.android.settings:id/settings_homepage_container			[0,128][1080,2337]
+com.android.settings:id/app_bar			[0,128][1080,770]
+com.android.settings:id/app_bar_container			[0,128][1080,770]
+com.android.settings:id/homepage_app_bar_regular_phone_view			[0,128][1080,770]
+com.android.settings:id/account_avatar		Profile picture, double tap to open Google Account	[891,275][1017,401]
+com.android.settings:id/homepage_title	Settings		[63,401][408,528]
+com.android.settings:id/search_bar			[42,591][1038,728]
+com.android.settings:id/search_action_bar			[42,591][1038,728]
+com.android.settings:id/search_action_bar_title	Search settings		[200,624][553,695]
+com.android.settings:id/main_content_scrollable_container			[0,770][1080,2337]
+com.android.settings:id/homepage_container			[0,770][1080,2337]
+com.android.settings:id/main_content			[0,770][1080,2337]
+com.android.settings:id/container_material			[0,770][1080,2337]
+android:id/list_container			[0,770][1080,2337]
+com.android.settings:id/recycler_view			[0,770][1080,2337]
+com.android.settings:id/icon_frame			[0,843][147,928]
+android:id/icon			[84,854][147,917]
+com.android.settings:id/text_frame			[147,782][1080,988]
+android:id/title	Network & internet		[189,824][625,895]
+android:id/summary	Mobile, Wi‑Fi, hotspot		[189,895][540,946]
+com.android.settings:id/icon_frame			[0,1074][147,1159]
+android:id/icon			[84,1085][147,1148]
+com.android.settings:id/text_frame			[147,1013][1080,1219]
+android:id/title	Connected devices		[189,1055][636,1126]
+android:id/summary	Bluetooth, pairing		[189,1126][476,1177]
+com.android.settings:id/icon_frame			[0,1305][147,1390]
+android:id/icon			[84,1316][147,1379]
+com.android.settings:id/text_frame			[147,1244][1080,1450]
+android:id/title	Apps		[189,1286][311,1357]
+android:id/summary	Assistant, recent apps, default apps		[189,1357][774,1408]
+com.android.settings:id/icon_frame			[0,1536][147,1621]
+android:id/icon			[84,1547][147,1610]
+com.android.settings:id/text_frame			[147,1475][1080,1681]
+android:id/title	Notifications		[189,1517][489,1588]
+android:id/summary	Notification history, conversations		[189,1588][745,1639]
+com.android.settings:id/icon_frame			[0,1767][147,1852]
+android:id/icon			[84,1778][147,1841]
+com.android.settings:id/text_frame			[147,1706][1080,1912]
+android:id/title	Battery		[189,1748][357,1819]
+lines: 75
+[exit 0, 0.0 s]
+
+==================================================================
+== A5. hierarchy --compact
+==================================================================
+
+$ "$MAESTRO" hierarchy --compact | head -25
+element_num,depth,attributes,parent_num
+0,0,"",
+1,1,"",0
+2,2,"bounds=[0,0][1080,2400]; enabled=true; class=android.widget.FrameLayout; important-for-accessibility=true; enabled=true",1
+3,3,"bounds=[0,0][1080,2400]; enabled=true; class=android.widget.LinearLayout; enabled=true",2
+4,4,"resource-id=android:id/content; bounds=[0,0][1080,2400]; enabled=true; class=android.widget.FrameLayout; enabled=true",3
+5,5,"resource-id=com.android.settings:id/settings_homepage_container; bounds=[0,128][1080,2337]; enabled=true; scrollable=true; class=android.widget.ScrollView; important-for-accessibility=true; enabled=true",4
+6,6,"resource-id=com.android.settings:id/app_bar; bounds=[0,128][1080,770]; enabled=true; class=android.widget.LinearLayout; enabled=true",5
+7,7,"resource-id=com.android.settings:id/app_bar_container; bounds=[0,128][1080,770]; enabled=true; class=android.widget.LinearLayout; enabled=true",6
+8,8,"resource-id=com.android.settings:id/homepage_app_bar_regular_phone_view; bounds=[0,128][1080,770]; enabled=true; class=android.widget.LinearLayout; enabled=true",7
+9,9,"accessibilityText=Profile picture, double tap to open Google Account; resource-id=com.android.settings:id/account_avatar; clickable=true; bounds=[891,275][1017,401]; enabled=true; class=android.widget.ImageView; important-for-accessibility=true; clickable=true; enabled=true",8
+10,9,"text=Settings; resource-id=com.android.settings:id/homepage_title; bounds=[63,401][408,528]; enabled=true; class=android.widget.TextView; important-for-accessibility=true; enabled=true",8
+11,9,"bounds=[42,591][1038,728]; enabled=true; class=android.widget.LinearLayout; enabled=true",8
+12,10,"resource-id=com.android.settings:id/search_bar; bounds=[42,591][1038,728]; enabled=true; class=androidx.cardview.widget.CardView; enabled=true",11
+13,11,"resource-id=com.android.settings:id/search_action_bar; clickable=true; bounds=[42,591][1038,728]; enabled=true; class=android.view.ViewGroup; important-for-accessibility=true; clickable=true; enabled=true",12
+14,12,"bounds=[53,591][200,728]; enabled=true; class=android.widget.ImageButton; enabled=true",13
+15,12,"text=Search settings; resource-id=com.android.settings:id/search_action_bar_title; bounds=[200,624][553,695]; enabled=true; class=android.widget.TextView; important-for-accessibility=true; enabled=true",13
+16,6,"resource-id=com.android.settings:id/main_content_scrollable_container; bounds=[0,770][1080,2337]; enabled=true; scrollable=true; class=android.widget.ScrollView; important-for-accessibility=true; enabled=true",5
+17,7,"resource-id=com.android.settings:id/homepage_container; bounds=[0,770][1080,2337]; enabled=true; class=android.widget.LinearLayout; important-for-accessibility=true; enabled=true",16
+18,8,"resource-id=com.android.settings:id/main_content; bounds=[0,770][1080,2337]; enabled=true; class=android.widget.FrameLayout; enabled=true",17
+19,9,"resource-id=com.android.settings:id/container_material; bounds=[0,770][1080,2337]; enabled=true; class=android.widget.LinearLayout; enabled=true",18
+20,10,"resource-id=android:id/list_container; bounds=[0,770][1080,2337]; enabled=true; class=android.widget.FrameLayout; enabled=true",19
+21,11,"resource-id=com.android.settings:id/recycler_view; bounds=[0,770][1080,2337]; enabled=true; class=androidx.recyclerview.widget.RecyclerView; important-for-accessibility=true; enabled=true",20
+22,12,"clickable=true; bounds=[0,770][1080,1001]; enabled=true; class=android.widget.LinearLayout; important-for-accessibility=true; clickable=true; enabled=true",21
+23,13,"resource-id=com.android.settings:id/icon_frame; bounds=[0,843][147,928]; enabled=true; class=android.widget.LinearLayout; enabled=true",22
+[exit 0, 3.1 s]
+
+==================================================================
+== A6. uiautomator dump prints the content description as content-desc; Maestro prints it as accessibilityText
+==================================================================
+
+$ "$ADB" shell uiautomator dump /sdcard/window_dump.xml
+UI hierchary dumped to: /sdcard/window_dump.xml
+[exit 0, 2.0 s]
+
+$ "$ADB" exec-out cat /sdcard/window_dump.xml > /tmp/window_dump.xml; wc -c /tmp/window_dump.xml
+23463 /tmp/window_dump.xml
+[exit 0, 0.0 s]
+
+$ grep -o '<node[^>]*content-desc="[^"][^"]*"[^>]*>' /tmp/window_dump.xml | sed -E 's/.*(resource-id="[^"]*").*(content-desc="[^"]*").*(bounds="[^"]*").*/\1 \2 \3/' | head
+resource-id="com.android.settings:id/account_avatar" content-desc="Profile picture, double tap to open Google Account" bounds="[891,275][1017,401]"
+[exit 0, 0.0 s]
+
+$ jq -c '.. | objects | .attributes? | select(. != null) | select((.accessibilityText // "") != "") | {rid: .["resource-id"], accessibilityText, bounds}' /tmp/hierarchy.json | head
+{"rid":"com.android.settings:id/account_avatar","accessibilityText":"Profile picture, double tap to open Google Account","bounds":"[891,275][1017,401]"}
+{"rid":"com.android.systemui:id/clock","accessibilityText":"4:38 PM","bounds":"[50,1][136,128]"}
+{"rid":"","accessibilityText":"Android System notification: ","bounds":"[136,1][194,128]"}
+{"rid":"com.android.systemui:id/wifi_signal","accessibilityText":"Wifi signal full.","bounds":"[892,44][931,83]"}
+{"rid":"com.android.systemui:id/mobile_combo","accessibilityText":"Phone three bars.","bounds":"[931,35][970,93]"}
+{"rid":"com.android.systemui:id/battery","accessibilityText":"Battery charging, 100 percent.","bounds":"[986,1][1006,128]"}
+[exit 0, 0.0 s]

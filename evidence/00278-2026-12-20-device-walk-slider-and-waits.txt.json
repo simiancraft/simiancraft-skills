@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md"
+  ],
+  "capture_commit": "a505eaff671e55c25af3d848db2a98c82f4ebf42",
+  "capture_method": "the slider block printed in driving.md run on Settings > Sound; failing assertVisible, assertNotVisible, and tapOn timed from commands.json and maestro.log; script in 00278-2026-12-20-device-walk-scripts.txt (d-slider.sh)",
+  "content_hash": "sha256:85998925a26f48eb905efaa846bd0463c956f1f2e647a81409825479ca460ee0"
+}

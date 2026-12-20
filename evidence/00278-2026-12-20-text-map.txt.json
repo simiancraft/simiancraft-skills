@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "alignment"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/SKILL.md",
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md"
+  ],
+  "capture_commit": "a505eaff671e55c25af3d848db2a98c82f4ebf42",
+  "capture_method": "python3 text-map.py (output)",
+  "content_hash": "sha256:21a6b3b0c40da554ba2c1fce7f6b4e191f50b8bc3bfe5bd2f162043fcae9492d"
+}

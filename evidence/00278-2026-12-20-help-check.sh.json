@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "sources"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md",
+    "skills/android-emulator-harness/references/capture.md"
+  ],
+  "capture_commit": "a505eaff671e55c25af3d848db2a98c82f4ebf42",
+  "capture_method": "script: installed help text of maestro and adb",
+  "content_hash": "sha256:c3b2da1594c5a983c000a51a7b6c81340be51e90a2a10f7282f9b6b1c5e92ca1"
+}

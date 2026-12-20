@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "screenshot"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/capture.md"
+  ],
+  "capture_commit": "a505eaff671e55c25af3d848db2a98c82f4ebf42",
+  "capture_method": "adb exec-out screencap -p > screen.png on the Settings home screen (section C5 of the capture transcript)",
+  "content_hash": "sha256:f943930dd42a467fe32f29ae22a7b9e4949ac5c9edca016c63a871d62c957911"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/driving.md"
+  ],
+  "capture_commit": "a505eaff671e55c25af3d848db2a98c82f4ebf42",
+  "capture_method": "maestro hierarchy, jq, and uiautomator dump against the stock Settings app on a headless API 34 google_apis emulator; script in 00278-2026-12-20-device-walk-scripts.txt (a-hierarchy.sh)",
+  "content_hash": "sha256:92e9f93552dd03913f69b198ef95b988b0edc1b02a6c8f6b8417ee4ee15c7a98"
+}
