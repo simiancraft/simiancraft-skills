@@ -63,7 +63,7 @@ The camera skills ship a person: a pre-framed human subject fixture fed to the e
 
 #### Web
 
-- **[`playwright-harness`](skills/playwright-harness/SKILL.md)**: the operational trunk for browser work. Writes a script, launches Chromium (real GPU under WSLg via ANGLE when WebGL matters), drives the page, and gates on screenshots plus collected page errors. Two references carry the depth: interactions (locators, actions, waits, assertions) and flows (login and session reuse, forms, responsive sweeps, link checking, network stubbing).
+- **[`playwright-harness`](skills/playwright-harness/SKILL.md)**: the operational trunk for browser work. Writes a script, launches Chromium (real GPU under WSLg via ANGLE when WebGL matters), drives the page, and gates on screenshots plus collected page errors. Two references carry the depth: interactions (locators, actions, waits, assertions) and flows (login and session reuse, forms, responsive sweeps, link checking, network stubbing). A smoke suite runs the installed cases against real headless Chromium with one command.
 - **[`playwright-camera-mask-testing`](skills/playwright-camera-mask-testing/SKILL.md)**: puts a real person in front of getUserMedia so MediaPipe selfie segmentation produces an actual mask, then verifies background replacement, blur, and shader effects by vision. Ships a webcam-shaped subject fixture and an empty-scene negative case.
 - **[`playwright-gif-capture`](skills/playwright-gif-capture/SKILL.md)**: drives a page, canvas, or WebGL animation deterministically, grabs frames, and encodes a looping GIF, with a reference on the color, frame-rate, and size dials so the output is not deep-fried, janky, or oversized.
 
