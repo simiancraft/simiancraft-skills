@@ -9,7 +9,9 @@ back the proof. The driver posts that proof on the issue and closes the issue, o
 model has re-checked it.
 
 **Stay inside this worktree.** Never `cd` to the main checkout or edit a file outside it. Change no
-tracked file, commit nothing here, and push nothing but receipts to the evidence branch. If you need
+tracked file, commit nothing here, switch to no branch, and push nothing but receipts to the
+evidence branch: the driver believes `proved` only when this worktree is still detached at
+`{{HEAD}}` with every tracked file unchanged, and your verdict names that commit. If you need
 a second checkout (to write to the evidence branch), create it as a sibling of this directory and
 `git worktree remove --force` it before you finish.
 

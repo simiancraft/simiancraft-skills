@@ -76,6 +76,14 @@ that ran and failed each hold the issue for a person (`needs-human`) with the re
 to a coder. The mark is the coder's verdict, made on each attempt: nothing durable on the issue
 says proof-only, so an attempt that fails after the mark starts at the coder again.
 
+Nothing is coded on this route, so the commit the lane held before the coder's turn is pinned, and
+the mark and the proof are believed only against it. The prover is started only on a lane that is
+still detached at that commit with no tracked file changed; a coder that committed, cut a branch, or
+edited a tracked file and then answered `proof-only` is a failed attempt, and the prover is not
+run. `proved` is believed only when it names that commit and the lane still holds nothing else.
+Either refusal is a failed attempt like any other: counted, back to Ready while attempts remain, and
+to the work dead-letter queue at the cap.
+
 Where a first attempt starts is read from facts, never from a dead process's memory (`placeWork`):
 a `coded` announcement whose commit is still its branch's head on the remote is proved, not coded
 again; an `unproved` one is coded again on its branch with what could not be shown; a branch that

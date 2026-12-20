@@ -21,7 +21,7 @@ import {
   trackerIo,
 } from '../../carve-github-issue/lib/claims.ts';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
-import { type ProveBrief, runProve } from '../../prove-github-issue/lib/prove.ts';
+import { movedFromBase, type ProveBrief, runProve } from '../../prove-github-issue/lib/prove.ts';
 import {
   children,
   freshScratch,
@@ -329,6 +329,12 @@ async function runWorker(
           : note,
       );
       recordTurn();
+      // A first attempt may answer proof-only, which is believed only on the commit the lane held
+      // before the turn, so that commit is pinned here. A retry resets the lane to the base as the
+      // remote then holds it, which is the pin from there on; a reset that failed leaves the lane
+      // somewhere else, and the pin then refuses it.
+      const first = code.kind === 'first' && !ctx.dryRun;
+      let base = first ? sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd) : '';
       // Only a first attempt may be reset on a retry: every other kind holds a branch someone already read.
       const c = await runCode(
         ctx,
@@ -336,12 +342,23 @@ async function runWorker(
         cwd,
         maxPoints,
         code,
-        code.kind === 'first' ? () => resetLane(ctx, issue.number, cwd) : undefined,
+        code.kind === 'first'
+          ? () => {
+              resetLane(ctx, issue.number, cwd);
+              if (first)
+                base = sh(
+                  ctx,
+                  ['git', 'rev-parse', `${ctx.project.remote}/${ctx.project.baseBranch}`],
+                  cwd,
+                );
+            }
+          : undefined,
       );
       holdLease(ctx, issue.number, 'settle the coder');
       if (c.verdict === 'not-run')
         return { issue: issue.number, verdict: 'not-run', reason: c.reason };
-      if (c.verdict === 'proof-only') return proveWithoutChange(ctx, issue, cwd, c.handoff ?? '');
+      if (c.verdict === 'proof-only')
+        return proveWithoutChange(ctx, issue, cwd, c.handoff ?? '', base);
       if (c.verdict !== 'coded') {
         // The escapes are the same words either seat may say, with the pull request a revision holds.
         return {
@@ -487,24 +504,36 @@ async function runWorker(
 
 /**
  * The Work phase of a proof-only issue: one whose whole scope is verifying what the base already
- * holds, so the coder had nothing to change and said so. The prover runs the verification in the
- * same lane, detached at the base, with no branch, no seam, and no pull request, and its proof is
- * the answer. `proved` is then a close another maker's model confirms, like every worker's close. A
- * verification that ran and failed has no coder to go back to, so a person holds it.
+ * holds, so the coder had nothing to change and said so. The mark is believed only on a lane that
+ * is still what the coder was handed: detached at `base`, the commit pinned before its turn, with
+ * no tracked file changed. The prover then runs the verification in that lane, with no branch, no
+ * seam, and no pull request, and its proof is the answer. `proved` is then a close another maker's
+ * model confirms, like every worker's close. A verification that ran and failed has no coder to go
+ * back to, so a person holds it.
  */
 async function proveWithoutChange(
   ctx: Context,
   issue: Issue,
   cwd: string,
   handoff: string,
+  base: string,
 ): Promise<WorkerResult> {
+  // A coder that changed its lane and then said nothing needs changing contradicts itself, and the
+  // prover is not started on the result: it would verify, and the close would record, another tree.
+  const moved = ctx.dryRun ? null : movedFromBase(ctx, cwd, base);
+  if (moved)
+    return {
+      issue: issue.number,
+      verdict: 'failed',
+      reason: `the coder answered proof-only, which says nothing was changed, but its lane is no longer the base it was handed: ${moved}`,
+    };
   move(ctx, issue, 'D2', 'proof-only: nothing to code; proving on a fresh seat');
   const p = await runProve(
     ctx,
     issue,
     cwd,
     { branch: '', gated: '' },
-    { kind: 'proof-only', text: handoff },
+    { kind: 'proof-only', text: handoff, base },
   );
   holdLease(ctx, issue.number, 'settle the prover');
   if (p.verdict === 'not-run') return { issue: issue.number, verdict: 'not-run', reason: p.reason };

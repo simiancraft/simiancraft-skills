@@ -42,7 +42,7 @@ as `closeComment`.
 | `proved` | everything the issue asks to be shown was run and shown; `closeComment` carries the proof | another maker's model reads the receipts (`fix-github-issue`'s `prompts/confirm-proof.md`), then the driver posts the proof and closes the issue |
 | `unprovable` | the verification ran and the base does not do what the issue says; `brief` says what was observed | held for a person (`needs-human`) with those words; nothing is coded |
 | `needs-decision`, `needs-human` | a ruling nobody has made, or a verification the prover cannot run: no eligible account, no credentials | the issue is held with the reason stated |
-| `failed` | anything else | the attempt is counted |
+| `failed` | anything else, including a `proved` that names another commit or leaves the lane changed | the attempt is counted: back to Ready while attempts remain, where the coder is asked again, and the work dead-letter queue at the cap |
 
 ## What a prover is told, and what it is not
 
@@ -64,8 +64,10 @@ instead of it. Like the coder, it never chases the base itself.
 answer, or `failed` when the answer cannot be believed: a crash, a kill at the cap, an unknown
 verdict, a `proved` that names no pull request or is pinned to a head other than the lane's, or an
 `unprovable` that tells the coder nothing to fix. On a `proof-only` brief there is no pull request
-and no branch to check, so `proved` is believed when it carries the proof to post. The control file
-is `loop-proof.json`.
+and no branch to check; the brief carries `base`, the commit the lane held before the coder's turn,
+and `proved` is believed when it carries the proof to post, names that commit, and leaves the lane
+detached there with no tracked file changed (`movedFromBase`). The control file is
+`loop-proof.json`.
 
 ## Hard dependencies
 

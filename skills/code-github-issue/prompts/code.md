@@ -65,7 +65,9 @@ experiments its body names, measure, and return `answered` with the answers and 
 
 **If the issue asks only for proof**, it is not yours to capture and it is not a hold: return
 `proof-only`, and the driver hands the issue to the prover with no branch and no pull request. An
-issue that asks for a change and its proof is an ordinary issue, not this.
+issue that asks for a change and its proof is an ordinary issue, not this. The driver believes the
+mark only on the lane as it was handed to you: cut no branch, commit nothing, and change no tracked
+file before you return it.
 
 Three rules stand whatever the appraisal said:
 

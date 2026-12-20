@@ -33,7 +33,10 @@ Reason: {{WORKER_REASON}}
 1. List everything the issue asks to be shown. For each, find the part of the proof that shows it.
    An item with no such part is unproved, and the proof is not accepted.
 2. **Open every receipt the proof cites.** A receipt on the `{{EVIDENCE_BRANCH}}` branch is read
-   with `gh api -R {{REPO}}` or `git -C {{MAIN_CHECKOUT}} show <sha>:<path>` after confirming the
+   from GitHub at the commit the proof pins, with
+   `gh api "repos/{{REPO}}/contents/<path>?ref=<sha>" -H "Accept: application/vnd.github.raw+json"`
+   (`gh api` takes no `-R`: the repository is in the endpoint, which is quoted because of the `?`),
+   or from the main checkout with `git -C {{MAIN_CHECKOUT}} show <sha>:<path>` after confirming the
    SHA is on `{{REMOTE}}/{{EVIDENCE_BRANCH}}`. A receipt you cannot open is no receipt.
 3. Check that each receipt shows what the proof says it shows: the observed effect, not only the
    call that was made; a rejection is a rejection, never a success; and the cleanup the issue asks
