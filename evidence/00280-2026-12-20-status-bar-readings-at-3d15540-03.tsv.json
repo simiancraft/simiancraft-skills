@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "device",
+    "visual"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-harness/references/device-state.md"
+  ],
+  "capture_commit": "3d155409c8513fe2682343bf98aaa848b63756fe",
+  "capture_method": "What each status bar strip shows (clock, wifi icons, mobile icons, battery, notification icons), read off the strip images one strip at a time by the author of the proof; not computed or cross-checked by a script. One row per strip. Same bytes as the files stored with no suffix and with -02; this record corrects their description of the method",
+  "content_hash": "sha256:7a429ff66a9b9d834ebe7067698ddb27ff2b047744a973e4b117adee895af73e"
+}

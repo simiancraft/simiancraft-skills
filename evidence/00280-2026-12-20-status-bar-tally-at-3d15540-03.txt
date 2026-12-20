@@ -1,0 +1,543 @@
+# Captured against 3d155409c8513fe2682343bf98aaa848b63756fe (skills/android-emulator-harness/references/device-state.md), 2026-12-20.
+# Host: Linux x86_64 with KVM, zone America/Chicago (UTC-6). Android emulator 37.3.10.0 (build 16970787),
+# platform-tools 37.0.3, system images google_apis API 30 (x86), API 34 (x86_64), and API 36 (x86_64), device pixel_6.
+# Every AVD was created for its run in a private AVD home, booted with
+#   -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on
+# and deleted afterwards. <scratch> stands for the scratch directory the run wrote to.
+# $ADB, $EMU, $AVDMGR, and $MAESTRO are the variables from references/prerequisites.md.
+#
+# Output of tally.py (stored in the capture-scripts file) over the data file and the readings file stored
+# beside this one. To run it again: split the data file into one directory per AVD, then run the script:
+#   awk -F'\t' '{d="out/"$1; system("mkdir -p " d); print > (d "/data.tsv")}' 00280-2026-12-20-status-bar-data-at-3d15540.tsv
+#   python3 tally.py out 00280-2026-12-20-status-bar-readings-at-3d15540-03.tsv
+# Sections A to F are computed from command output. Sections G and H rest on the readings file, which records
+# what each strip shows. The author of this proof read those values off the strip images one strip at a time;
+# no script computed or cross-checked them, so each can be wrong and each can be checked against its strip.
+# The strips are in the stored images and are named in the transcripts. This file replaces the two stored
+# earlier (no suffix, and -02), whose notes described the reading as done by a person and by eye; only this
+# note and the file names in the two commands above differ.
+
+## A. sysui_demo_allowed on the first boot, written in the first second (roles E and B)
+# each read is seconds:value; the write is at the start, and nothing writes it again before 45 s
+p30a API 30 role E: 0.7:1  1.1:1  4:null  6:null  8:null  10:null  15:null  20:null  30:null  44:null
+    -> reset: last read of 1 at 1.1 s, first other value at 4 s
+p30b API 30 role E: 0.6:1  2:1  4:null  6:null  8:null  10:null  15:null  20:null  30:null  44:null
+    -> reset: last read of 1 at 2 s, first other value at 4 s
+p30c API 30 role B: 9.5:null  10.2:null  11.3:null  23.3:null  30.3:null  38.3:null
+    -> reset
+p30d API 30 role B: 8.2:null  9.2:null  11.3:null  23.3:null  30.3:null  38.3:null
+    -> reset
+p34a API 34 role E: 1:1  2:1  4:0  6:0  8:0  10:0  14.3:0  20:0  30:0  44:0
+    -> reset: last read of 1 at 2 s, first other value at 4 s
+p34b API 34 role E: 0.3:1  2:1  4:0  6:0  8:0  10:0  15:0  20:0  30:0  44:0
+    -> reset: last read of 1 at 2 s, first other value at 4 s
+p34c API 34 role B: 1.1:1  5.9:0  11.7:0  23.6:0  30.6:0  38.6:0
+    -> reset: last read of 1 at 1.1 s, first other value at 5.9 s
+p34d API 34 role B: 1.3:1  6:0  11.7:0  23.6:0  30.6:0  38.6:0
+    -> reset: last read of 1 at 1.3 s, first other value at 6 s
+p36a API 36 role E: 0.4:1  2:1  4:0  6:0  8:0  10:0  15:0  20:0  30:0  44:0
+    -> reset: last read of 1 at 2 s, first other value at 4 s
+p36b API 36 role E: 0.4:1  2:1  4:0  6:0  8:0  10:0  15:0  20:0  30:0  44:0
+    -> reset: last read of 1 at 2 s, first other value at 4 s
+p36c API 36 role B: 2.9:1  6.2:0  11.8:0  23.7:0  30.6:0  38.7:0
+    -> reset: last read of 1 at 2.9 s, first other value at 6.2 s
+p36d API 36 role B: 2.3:1  5.5:0  11.9:0  23.7:0  30.6:0  38.7:0
+    -> reset: last read of 1 at 2.3 s, first other value at 5.5 s
+q30a API 30 role E: 0.3:1  2:1  4:null  6:null  8:null  10:null  15:null  20:null  30:null  44:null
+    -> reset: last read of 1 at 2 s, first other value at 4 s
+q30b API 30 role E: 0.5:1  2:1  4:null  6:null  8:null  10:null  15:null  20:null  30:null  44:null
+    -> reset: last read of 1 at 2 s, first other value at 4 s
+q34a API 34 role E: 0.3:1  2:1  4:0  6:0  8:0  10:0  15:0  20:0  30:0  44:0
+    -> reset: last read of 1 at 2 s, first other value at 4 s
+q34b API 34 role E: 0.3:1  2:1  4:0  6:0  8:0  10:0  15:0  20:0  30:0  44:0
+    -> reset: last read of 1 at 2 s, first other value at 4 s
+q36a API 36 role E: 0.2:1  2:1  4:0  6:0  8:0  10:0  15:0  20:0  30:0  44:0
+    -> reset: last read of 1 at 2 s, first other value at 4 s
+q36b API 36 role E: 0.1:1  2:1  4:0  6:0  8:0  10:0  15:0  20:0  30:0  44:0
+    -> reset: last read of 1 at 2 s, first other value at 4 s
+reset before 45 s: 18 of 18  (API 30: 6 of 6, API 34: 6 of 6, API 36: 6 of 6)
+
+## B. sysui_demo_allowed on the first boot, never written before 45 s (role L)
+p30e API 30: 0.2:null  10:null  20:null  44:null
+p30f API 30: 0.1:null  10:null  20:null  44:null
+p34e API 34: 0.1:null  10:0  20:0  44:0
+p34f API 34: 0.1:null  10:0  20:0  44:0
+p36e API 36: 0.1:null  10:0  20:0  44:0
+p36f API 36: 0.1:null  10:0  20:0  44:0
+
+## C. the setting after a write at 45 s on the first boot, and through the second boot
+# roles E, B, and L (the 24 main trials) follow one protocol and are the ones counted; the follow-up
+# runs (roles G, D, and T) write or delete the setting on purpose and are listed, not counted
+d36a API 36: first boot 47.9:1 | second boot before its block 
+d36b API 36: first boot 47.9:1 | second boot before its block 
+d36c API 36: first boot 47.9:1 | second boot before its block 
+d36d API 36: first boot 47.9:1 | second boot before its block 
+g30a API 30: first boot 45:null  50.1:1  53.2:0  55.9:null  62.7:null  65.6:1 | second boot before its block 0:1
+g30b API 30: first boot 45:null  50.1:1  53.2:0  55.9:null  62.7:null  65.6:1 | second boot before its block 0:1
+g34a API 34: first boot 45:0  50.7:1  53.8:0  57.1:null  64.5:null  67.9:1 | second boot before its block 0:1
+g36a API 36: first boot 45:0  50.8:1  53.9:0  57.4:null  64.6:null  68.1:1 | second boot before its block 0:1
+p30a API 30: first boot 47.7:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+p30b API 30: first boot 47.7:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+p30c API 30: first boot 47.5:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+p30d API 30: first boot 47.5:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+p30e API 30: first boot 47.5:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+p30f API 30: first boot 47.5:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+p34a API 34: first boot 47.9:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+p34b API 34: first boot 47.9:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+p34c API 34: first boot 47.8:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+p34d API 34: first boot 47.8:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+p34e API 34: first boot 47.8:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+p34f API 34: first boot 47.8:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+p36a API 36: first boot 48:1  60:1  90:1 | second boot before its block 0.3:1  10:1  20:1  44:1
+p36b API 36: first boot 48:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+p36c API 36: first boot 47.8:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+p36d API 36: first boot 47.8:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+p36e API 36: first boot 47.7:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+p36f API 36: first boot 47.8:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+q30a API 30: first boot 47.6:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+q30b API 30: first boot 47.6:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+q34a API 34: first boot 47.9:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+q34b API 34: first boot 47.9:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+q36a API 36: first boot 47.9:1  60:1  90:1 | second boot before its block 0.1:1  10:1  20:1  44:1
+q36b API 36: first boot 47.9:1  60:1  90:1 | second boot before its block 0:1  10:1  20:1  44:1
+t30a API 30: first boot 47.6:1 | second boot before its block 0:1  6.4:1  11.3:1  20.3:1  22.9:1
+t34a API 34: first boot 47.8:1 | second boot before its block 0:1  6.8:1  11.6:1  20.6:1  23.4:1
+t34b API 34: first boot 47.9:1 | second boot before its block 0:1  6.8:1  11.6:1  20.6:1  23.4:1
+t36a API 36: first boot 47.9:1 | second boot before its block 0:1  7.1:1  11.9:1  20.6:1  23.4:1
+read 1 at every read from the 45 s write to the end of the first boot: 24 of 24
+read 1 at every read of the second boot before anything wrote it: 24 of 24
+
+## D. the status bar window height (px) from the dumpsys window line; 'none' = the line was not printed
+d36a API 36: first boot 0.1:63  10:128  40:128  60:128  62:128  64.1:128  76.9:128 | second boot 
+d36b API 36: first boot 0.1:63  10:63  40:63  60:63  62:128  64.1:128  77:128 | second boot 
+d36c API 36: first boot 0.1:63  10:63  40:63  60:63  62:128  64.1:128  77:128 | second boot 
+d36d API 36: first boot 0.2:63  10:128  40:128  60:128  62:128  64.1:128  76.9:128 | second boot 
+g30a API 30: first boot  | second boot 
+g30b API 30: first boot  | second boot 
+g34a API 34: first boot  | second boot 
+g36a API 36: first boot  | second boot 
+p30a API 30: first boot 0.8:none  10.1:none  40:none  60:none  90:none | second boot 0.1:none  10:none  40:none  59.2:none
+p30b API 30: first boot 0.7:none  10.1:none  40:none  60:none  90:none | second boot 0.1:none  10:none  40:none  60:none
+p30c API 30: first boot 9.6:none  11.4:none  40:none  60:none  90:none | second boot 0.1:none  10:none  40:none  60:none
+p30d API 30: first boot 8.2:none  11.4:none  40:none  60:none  90:none | second boot 0.1:none  10:none  40:none  60:none
+p30e API 30: first boot 0.3:none  10:none  40:none  60:none  90:none | second boot 0:none  10:none  40:none  60:none
+p30f API 30: first boot 0.2:none  10:none  40:none  60:none  90:none | second boot 0.1:none  10:none  40:none  60:none
+p34a API 34: first boot 0.3:63  10.2:128  40:128  60:128  90:128 | second boot 0.1:128  10:128  40:128  60:128
+p34b API 34: first boot 0.4:63  10.1:128  40:128  60:128  90:128 | second boot 0.1:128  10:128  40:128  60:128
+p34c API 34: first boot 1.2:63  11.9:128  40:128  60:128  90:128 | second boot 0.1:128  10:128  40:128  60:128
+p34d API 34: first boot 1.4:63  11.9:128  40:128  60:128  90:128 | second boot 0.1:128  10:128  40:128  60:128
+p34e API 34: first boot 0.1:63  10:128  40:128  60:128  90:128 | second boot 0.1:128  10:128  40:128  60:128
+p34f API 34: first boot 0.1:63  10:128  40:128  60:128  90:128 | second boot 0.1:128  10:128  40:128  60:128
+p36a API 36: first boot 0.5:63  10.1:63  40:63  60:63  90:63  92.2:128  94.3:128  97.7:128 | second boot -0.2:none  10:128  40:128  60:128
+p36b API 36: first boot 0.4:63  10.1:128  40:128  60:128  90:128 | second boot 0.1:none  10:128  40:128  60:128
+p36c API 36: first boot 2.9:63  12:128  40:128  60:128  90:128  92.1:128  94.2:128  97.7:128 | second boot 0.1:none  10:128  40:128  60:128
+p36d API 36: first boot 2.4:63  12.1:128  40:128  60:128  90:128 | second boot 0:none  10:128  40:128  60:128
+p36e API 36: first boot 0.1:63  10:63  40:63  60:63  90:63  92.1:128  94.2:128  97.7:128 | second boot 0:none  10:128  40:128  60:128
+p36f API 36: first boot 0.2:63  10:63  40:63  60:63  90:63 | second boot 0:none  10:128  40:128  60:128
+q30a API 30: first boot 0.4:none  10:none  40:none  60:none  90:none | second boot 0:none  10:none  40:none  60:none
+q30b API 30: first boot 0.6:none  10:none  40:none  60:none  90:none | second boot 0:none  10:none  40:none  60:none
+q34a API 34: first boot 0.4:63  10:128  40:128  60:128  90:128 | second boot 0.1:128  10:128  40:128  60:128
+q34b API 34: first boot 0.4:63  10:128  40:128  60:128  90:128 | second boot 0.1:128  10:128  40:128  60:128
+q36a API 36: first boot 0.3:63  10.1:63  40:63  60:63  90:63  92.1:128  94.2:128  97.6:128 | second boot 0.1:none  10:128  40:128  60:128
+q36b API 36: first boot 0.2:63  10.1:128  40:128  60:128  90:128 | second boot 0:none  10:128  40:128  60:128
+t30a API 30: first boot  | second boot 11.4:none
+t34a API 34: first boot  | second boot 11.7:128
+t34b API 34: first boot  | second boot 11.7:128
+t36a API 36: first boot  | second boot 12:128
+API 36 main trials whose first boot still printed 63 at 60 s and at 90 s: 4 of 8
+API 36 role D runs whose first boot printed 63 at 40 s and at 60 s: 2 of 4 (d36b, d36c); printed 128 two seconds after wm density 400: 4 of 4
+API 36 first boots clipped at 60 s, main trials and role D together: 6 of 12
+main trials, second boot, every read from 10 s on printed 128: API 34: 8 of 8, API 36: 8 of 8
+API 34 main trials, first boot: read 63 in the first second: 8 of 8; read 128 at 40 s: 8 of 8
+
+## E. the isInDemoMode and isDemoModeAllowed lines
+d36a API 36: b1+47.9:in=true,allowed=true  b1+76.9:in=true,allowed=true
+d36b API 36: b1+47.9:in=true,allowed=true  b1+77:in=true,allowed=true
+d36c API 36: b1+47.9:in=true,allowed=true  b1+77:in=true,allowed=true
+d36d API 36: b1+47.9:in=true,allowed=true  b1+77:in=true,allowed=true
+g30a API 30: b1+47.5:<none>  b1+50.1:<none>  b1+53.2:<none>  b1+62.8:<none>  b1+65.6:<none>  b2+47.6:<none>  b2+50.1:<none>  b2+68.2:<none>
+g30b API 30: b1+47.5:<none>  b1+50.1:<none>  b1+53.2:<none>  b1+62.8:<none>  b1+65.7:<none>  b2+47.6:<none>  b2+50.1:<none>  b2+68.1:<none>
+g34a API 34: b1+47.8:in=false,allowed=false  b1+50.7:in=true,allowed=true  b1+53.8:in=true,allowed=false  b1+64.5:in=true,allowed=false  b1+68:in=true,allowed=true  b2+47.8:in=false,allowed=false  b2+50.7:in=true,allowed=true  b2+70.4:in=false,allowed=true
+g36a API 36: b1+47.9:in=false,allowed=false  b1+50.8:in=true,allowed=true  b1+53.9:in=true,allowed=false  b1+64.7:in=true,allowed=false  b1+68.1:in=true,allowed=true  b2+48:in=false,allowed=false  b2+50.9:in=true,allowed=true  b2+70.6:in=false,allowed=true
+p30a API 30: b1+47.7:<none>  b1+90.1:<none>  b2+47.8:<none>
+p30b API 30: b1+47.7:<none>  b1+90.1:<none>  b2+47.7:<none>
+p30c API 30: b1+10.2:<none>  b1+11.3:<none>  b1+23.3:<none>  b1+30.3:<none>  b1+38.3:<none>  b1+47.5:<none>  b1+90:<none>  b2+47.6:<none>  b3+6.4:<none>  b3+11.3:<none>  b3+20.3:<none>  b3+22.8:<none>
+p30d API 30: b1+9.2:<none>  b1+11.4:<none>  b1+23.3:<none>  b1+30.3:<none>  b1+38.3:<none>  b1+47.5:<none>  b1+90:<none>  b2+47.6:<none>  b3+6.4:<none>  b3+11.3:<none>  b3+20.3:<none>  b3+22.8:<none>
+p30e API 30: b1+47.5:<none>  b1+90:<none>  b2+47.6:<none>
+p30f API 30: b1+47.5:<none>  b1+90:<none>  b2+47.6:<none>
+p34a API 34: b1+48:in=true,allowed=true  b1+90.1:in=true,allowed=true  b2+47.9:in=true,allowed=true
+p34b API 34: b1+48:in=true,allowed=true  b1+90.1:in=true,allowed=true  b2+48.1:in=true,allowed=true
+p34c API 34: b1+6:in=true,allowed=false  b1+11.8:in=true,allowed=false  b1+23.6:in=true,allowed=false  b1+30.6:in=true,allowed=false  b1+38.6:in=true,allowed=false  b1+47.8:in=true,allowed=true  b1+90:in=true,allowed=true  b2+47.8:in=true,allowed=true  b3+6.3:<none>  b3+16.6:<none>  b3+26.9:<none>  b3+39.2:<none>
+p34d API 34: b1+6:in=true,allowed=false  b1+11.7:in=true,allowed=false  b1+23.6:in=true,allowed=false  b1+30.6:in=true,allowed=false  b1+38.7:in=true,allowed=false  b1+47.8:in=true,allowed=true  b1+90:in=true,allowed=true  b2+47.8:in=true,allowed=true  b3+6.8:in=true,allowed=true  b3+11.6:in=true,allowed=true  b3+20.7:in=true,allowed=true  b3+23.5:in=true,allowed=true
+p34e API 34: b1+47.8:in=true,allowed=true  b1+90:in=true,allowed=true  b2+47.8:in=true,allowed=true
+p34f API 34: b1+47.8:in=true,allowed=true  b1+90:in=true,allowed=true  b2+47.9:in=true,allowed=true
+p36a API 36: b1+48.1:in=true,allowed=true  b1+90.1:in=true,allowed=true  b1+97.7:in=true,allowed=true  b2+48:in=true,allowed=true
+p36b API 36: b1+48:<none>  b1+90.1:in=true,allowed=true  b2+48:in=true,allowed=true
+p36c API 36: b1+6.4:in=true,allowed=false  b1+11.8:in=true,allowed=false  b1+23.8:in=true,allowed=false  b1+30.6:in=true,allowed=false  b1+38.7:in=true,allowed=false  b1+47.8:in=true,allowed=true  b1+90:in=true,allowed=true  b1+97.7:in=true,allowed=true  b2+47.9:in=true,allowed=true  b3+6.8:in=true,allowed=true  b3+11.7:in=true,allowed=true  b3+20.6:in=true,allowed=true  b3+23.5:in=true,allowed=true
+p36d API 36: b1+5.5:in=true,allowed=false  b1+11.9:in=true,allowed=false  b1+23.8:in=true,allowed=false  b1+30.6:in=true,allowed=false  b1+38.7:in=true,allowed=false  b1+47.8:in=true,allowed=true  b1+90:in=true,allowed=true  b2+47.9:in=true,allowed=true  b3+6.8:in=true,allowed=true  b3+11.7:in=true,allowed=true  b3+20.7:in=true,allowed=true  b3+23.5:in=true,allowed=true
+p36e API 36: b1+47.8:in=true,allowed=true  b1+90:in=true,allowed=true  b1+97.7:in=true,allowed=true  b2+47.9:in=true,allowed=true
+p36f API 36: b1+47.8:in=true,allowed=true  b1+90:in=true,allowed=true  b2+47.9:in=true,allowed=true
+q30a API 30: b1+47.6:<none>  b1+90:<none>  b2+47.6:<none>
+q30b API 30: b1+47.6:<none>  b1+90:<none>  b2+47.6:<none>
+q34a API 34: b1+47.9:in=true,allowed=true  b1+90:in=true,allowed=true  b2+47.8:in=true,allowed=true
+q34b API 34: b1+47.9:in=true,allowed=true  b1+90:in=true,allowed=true  b2+47.8:in=true,allowed=true
+q36a API 36: b1+48:<none>  b1+90:in=true,allowed=true  b1+97.6:in=true,allowed=true  b2+47.9:in=true,allowed=true
+q36b API 36: b1+48:in=true,allowed=true  b1+90:in=true,allowed=true  b2+47.9:in=true,allowed=true
+t30a API 30: b2+6.4:<none>  b2+11.3:<none>  b2+20.3:<none>  b2+22.9:<none>  b3+6.4:<none>  b3+11.3:<none>  b3+20.3:<none>  b3+22.9:<none>
+t34a API 34: b2+6.9:in=true,allowed=true  b2+11.6:in=true,allowed=true  b2+20.6:in=true,allowed=true  b2+23.4:in=true,allowed=true  b3+6.7:in=true,allowed=true  b3+11.7:in=true,allowed=true  b3+20.7:in=true,allowed=true  b3+23.5:in=true,allowed=true
+t34b API 34: b2+6.9:in=true,allowed=true  b2+11.6:in=true,allowed=true  b2+20.6:in=true,allowed=true  b2+23.4:in=true,allowed=true  b3+6.9:in=true,allowed=true  b3+11.7:in=true,allowed=true  b3+20.6:in=true,allowed=true  b3+23.5:in=true,allowed=true
+t36a API 36: b2+7.1:in=true,allowed=true  b2+12:in=true,allowed=true  b2+20.6:in=true,allowed=true  b2+23.4:in=true,allowed=true  b3+6.9:in=true,allowed=true  b3+11.7:in=true,allowed=true  b3+20.7:in=true,allowed=true  b3+23.5:in=true,allowed=true
+
+## F. sysui_tuner_version (secure), the device zone, and uptime at the first read of each boot
+d36a API 36: tuner version not read | zone  | uptime b1:20.90s
+d36b API 36: tuner version not read | zone  | uptime b1:20.28s
+d36c API 36: tuner version not read | zone  | uptime b1:20.87s
+d36d API 36: tuner version not read | zone  | uptime b1:20.92s
+g30a API 30: tuner version not read | zone  | uptime b1:17.91s  b2:15.09s
+g30b API 30: tuner version not read | zone  | uptime b1:16.95s  b2:15.03s
+g34a API 34: tuner version not read | zone  | uptime b1:18.57s  b2:14.02s
+g36a API 36: tuner version not read | zone  | uptime b1:20.78s  b2:15.65s
+p30a API 30: tuner version b1+0.3:4  b1+10:4 | zone America/Chicago | uptime b1:19.17s  b2:15.09s
+p30b API 30: tuner version b1+0.3:4  b1+10:4 | zone America/Chicago | uptime b1:17.43s  b2:14.97s
+p30c API 30: tuner version not read | zone America/Chicago | uptime b1:26.47s  b2:15.25s  b3:14.27s
+p30d API 30: tuner version not read | zone America/Chicago | uptime b1:24.63s  b2:14.94s  b3:14.22s
+p30e API 30: tuner version b1+0.4:4  b1+10:4 | zone America/Chicago | uptime b1:17.71s  b2:15.07s
+p30f API 30: tuner version b1+0.3:4  b1+10:4 | zone America/Chicago | uptime b1:18.12s  b2:15.01s
+p34a API 34: tuner version b1+0.3:4  b1+10.1:4 | zone America/Chicago | uptime b1:19.35s  b2:13.61s
+p34b API 34: tuner version b1+0.2:4  b1+10:4 | zone America/Chicago | uptime b1:18.85s  b2:13.46s
+p34c API 34: tuner version not read | zone America/Chicago | uptime b1:19.51s  b2:14.01s  b3:40.60s
+p34d API 34: tuner version not read | zone America/Chicago | uptime b1:19.69s  b2:13.88s  b3:13.54s
+p34e API 34: tuner version b1+0.2:4  b1+10:4 | zone America/Chicago | uptime b1:19.20s  b2:14.20s
+p34f API 34: tuner version b1+0.2:4  b1+10:4 | zone America/Chicago | uptime b1:19.21s  b2:14.19s
+p36a API 36: tuner version b1+0.2:4  b1+10:4 | zone America/Chicago | uptime b1:20.85s  b2:16.60s
+p36b API 36: tuner version b1+0.2:4  b1+10:4 | zone America/Chicago | uptime b1:20.83s  b2:15.68s
+p36c API 36: tuner version not read | zone America/Chicago | uptime b1:23.20s  b2:16.58s  b3:16.40s
+p36d API 36: tuner version not read | zone America/Chicago | uptime b1:22.65s  b2:16.18s  b3:16.12s
+p36e API 36: tuner version b1+0.2:4  b1+10.1:4 | zone America/Chicago | uptime b1:20.61s  b2:16.90s
+p36f API 36: tuner version b1+0.3:4  b1+10.1:4 | zone America/Chicago | uptime b1:20.60s  b2:16.40s
+q30a API 30: tuner version b1+0.2:4  b1+10:4 | zone America/Chicago | uptime b1:17.05s  b2:14.83s
+q30b API 30: tuner version b1+0.2:4  b1+10:4 | zone America/Chicago | uptime b1:17.37s  b2:15.36s
+q34a API 34: tuner version b1+0.2:4  b1+10:4 | zone America/Chicago | uptime b1:19.02s  b2:13.57s
+q34b API 34: tuner version b1+0.2:4  b1+10:4 | zone America/Chicago | uptime b1:18.88s  b2:14.12s
+q36a API 36: tuner version b1+0.2:4  b1+10:4 | zone America/Chicago | uptime b1:20.74s  b2:17.02s
+q36b API 36: tuner version b1+0.1:4  b1+10:4 | zone America/Chicago | uptime b1:20.51s  b2:15.68s
+t30a API 30: tuner version not read | zone  | uptime b1:17.29s  b2:15.22s  b3:14.09s
+t34a API 34: tuner version not read | zone  | uptime b1:18.46s  b2:13.65s  b3:14.09s
+t34b API 34: tuner version not read | zone  | uptime b1:18.48s  b2:13.28s  b3:13.83s
+t36a API 36: tuner version not read | zone  | uptime b1:20.41s  b2:15.50s  b3:15.97s
+
+## G. what the strips show, read by eye (readings.tsv)
+# AVD, boot, strip, clock, wifi icons, mobile icons, battery, notification icons
+p30a  1  remedy-45s  9:41  1  LTE  full, no bolt  0
+p30a  1  clock-1200  12:00  1  LTE  full, no bolt  0
+p30a  1  after-exit  3:54 (system)  not recorded  not recorded  not recorded  1
+p30a  1  block-again  9:41  1  LTE  full, no bolt  0
+p30a  2  block-45s  9:41  1  LTE  full, no bolt  0
+p30a  2  after-exit  3:56 (system)  not recorded  not recorded  not recorded  1
+p30b  1  remedy-45s  3:41  1  LTE  full, no bolt  0
+p30b  1  clock-1200  6:00  1  LTE  full, no bolt  0
+p30b  1  after-exit  3:54 (system)  not recorded  not recorded  not recorded  1
+p30b  1  block-again  3:41  1  LTE  full, no bolt  0
+p30b  2  block-45s  9:41  1  LTE  full, no bolt  0
+p30b  2  after-exit  3:56 (system)  not recorded  not recorded  not recorded  1
+p30c  1  early-05s  3:57 (system)  1  LTE  full, no bolt  0
+p30c  1  early-11s  3:57 (system)  1  LTE  full, no bolt  0
+p30c  1  early-23s  3:57 (system)  1  LTE  full, no bolt  0
+p30c  1  resend-30s  9:41  1  LTE  full, no bolt  0
+p30c  1  exit-resend-38s  9:41  1  LTE  full, no bolt  0
+p30c  1  remedy-45s  9:41  1  LTE  full, no bolt  0
+p30c  1  clock-1200  12:00  1  LTE  full, no bolt  0
+p30c  1  after-exit  3:58 (system)  not recorded  not recorded  not recorded  1
+p30c  1  block-again  9:41  1  LTE  full, no bolt  0
+p30c  2  block-45s  9:41  1  LTE  full, no bolt  0
+p30c  2  after-exit  4:00 (system)  not recorded  not recorded  not recorded  1
+p30c  3  early-06s  9:41  1  LTE  full, no bolt  0
+p30c  3  early-11s  9:41  1  LTE  full, no bolt  0
+p30c  3  early-20s  9:41  1  LTE  full, no bolt  0
+p30c  3  exit-block  9:41  1  LTE  full, no bolt  0
+p30d  1  early-05s  3:41  1 crossed out  LTE  full, no bolt  0
+p30d  1  early-11s  3:41  1 crossed out  LTE  full, no bolt  0
+p30d  1  early-23s  3:41  1 crossed out  LTE  full, no bolt  0
+p30d  1  resend-30s  3:41  1  LTE  full, no bolt  0
+p30d  1  exit-resend-38s  3:41  1  LTE  full, no bolt  0
+p30d  1  remedy-45s  3:41  1  LTE  full, no bolt  0
+p30d  1  clock-1200  6:00  1  LTE  full, no bolt  0
+p30d  1  after-exit  3:58 (system)  not recorded  not recorded  not recorded  1
+p30d  1  block-again  3:41  1  LTE  full, no bolt  0
+p30d  2  block-45s  9:41  1  LTE  full, no bolt  0
+p30d  2  after-exit  4:00 (system)  not recorded  not recorded  not recorded  1
+p30d  3  early-06s  9:41  1  LTE  full, no bolt  0
+p30d  3  early-11s  9:41  1  LTE  full, no bolt  0
+p30d  3  early-20s  9:41  1  LTE  full, no bolt  0
+p30d  3  exit-block  9:41  1  LTE  full, no bolt  0
+p30e  1  before-setting  4:02 (system)  1  no label  bolt  1
+p30e  1  block-45s  3:41  1  LTE  full, no bolt  0
+p30e  1  clock-1200  6:00  1  LTE  full, no bolt  0
+p30e  1  after-exit  4:02 (system)  not recorded  not recorded  not recorded  1
+p30e  1  block-again  3:41  1  LTE  full, no bolt  0
+p30e  2  block-45s  9:41  1  LTE  full, no bolt  0
+p30e  2  after-exit  4:04 (system)  not recorded  not recorded  not recorded  1
+p30f  1  before-setting  4:02 (system)  0  LTE  bolt  1
+p30f  1  block-45s  9:41  1  LTE  full, no bolt  0
+p30f  1  clock-1200  12:00  1  LTE  full, no bolt  0
+p30f  1  after-exit  4:02 (system)  not recorded  not recorded  not recorded  1
+p30f  1  block-again  9:41  1  LTE  full, no bolt  0
+p30f  2  block-45s  9:41  1  LTE  full, no bolt  0
+p30f  2  after-exit  4:05 (system)  not recorded  not recorded  not recorded  1
+p34a  1  remedy-45s  9:41  1  LTE  full, no bolt  0
+p34a  2  block-45s  9:41  2  LTE  full, no bolt  0
+p34a  2  after-exit  3:56 (system)  not recorded  not recorded  not recorded  1
+p34b  1  remedy-45s  9:41  1  LTE  full, no bolt  0
+p34b  2  block-45s  9:41  1  LTE  full, no bolt  0
+p34b  2  after-exit  3:56 (system)  not recorded  not recorded  not recorded  1
+p34c  1  early-05s  9:41  2  LTE  full, no bolt  0
+p34c  1  early-11s  3:57 (system)  1  LTE  full, no bolt  1
+p34c  1  early-23s  3:57 (system)  1  LTE  full, no bolt  1
+p34c  1  resend-30s  3:57 (system)  1  LTE  full, no bolt  1
+p34c  1  exit-resend-38s  3:57 (system)  1  LTE  full, no bolt  1
+p34c  1  remedy-45s  9:41  1  LTE  full, no bolt  0
+p34c  2  block-45s  9:41  1  LTE  full, no bolt  0
+p34c  2  after-exit  4:00 (system)  not recorded  not recorded  not recorded  1
+p34c  3  early-06s  no status bar drawn  -  -  -  -
+p34c  3  early-11s  no status bar drawn  -  -  -  -
+p34c  3  early-20s  no status bar drawn  -  -  -  -
+p34c  3  exit-block  no status bar drawn  -  -  -  -
+p34d  1  early-05s  9:41  2  LTE  full, no bolt  0
+p34d  1  early-11s  3:57 (system)  1  LTE  full, no bolt  1
+p34d  1  early-23s  3:57 (system)  1  LTE  full, no bolt  1
+p34d  1  resend-30s  3:57 (system)  1  LTE  full, no bolt  1
+p34d  1  exit-resend-38s  3:57 (system)  1  LTE  full, no bolt  1
+p34d  1  remedy-45s  9:41  1  LTE  full, no bolt  0
+p34d  2  block-45s  9:41  1  LTE  full, no bolt  0
+p34d  2  after-exit  4:00 (system)  not recorded  not recorded  not recorded  1
+p34d  3  early-06s  4:00 (system)  1  LTE  full, no bolt  1
+p34d  3  early-11s  4:00 (system)  1  LTE  full, no bolt  1
+p34d  3  early-20s  4:00 (system)  1  LTE  full, no bolt  1
+p34d  3  exit-block  9:41  1  LTE  full, no bolt  0
+p34e  1  before-setting  4:02 (system)  0  3G  bolt  1
+p34e  1  block-45s  9:41  2  LTE  full, no bolt  0
+p34e  2  block-45s  9:41  1  LTE  full, no bolt  0
+p34e  2  after-exit  4:04 (system)  not recorded  not recorded  not recorded  1
+p34f  1  before-setting  4:02 (system)  0  3G  bolt  1
+p34f  1  block-45s  9:41  2  LTE  full, no bolt  0
+p34f  2  block-45s  9:41  1  LTE  full, no bolt  0
+p34f  2  after-exit  4:04 (system)  not recorded  not recorded  not recorded  1
+p36a  1  remedy-45s  clipped; unreadable  -  -  -  -
+p36a  1  after-density  9:41  0  3G x3  full, no bolt  0
+p36a  1  after-density-exit-block  9:41  1  0  full, no bolt  0
+p36a  2  block-45s  9:41  1  3G  full, no bolt  0
+p36a  2  after-exit  3:56 (system)  not recorded  not recorded  not recorded  1
+p36b  1  remedy-45s  9:41  1  3G  full, no bolt  0
+p36b  2  block-45s  9:41  1  3G  full, no bolt  0
+p36b  2  after-exit  3:56 (system)  not recorded  not recorded  not recorded  1
+p36c  1  early-05s  9:41  0  0  full, no bolt  0
+p36c  1  early-11s  3:57 (system)  1  3G  full, no bolt  1
+p36c  1  early-23s  3:57 (system)  1  3G  full, no bolt  1
+p36c  1  resend-30s  3:57 (system)  1  3G  full, no bolt  1
+p36c  1  exit-resend-38s  3:57 (system)  1  3G  full, no bolt  1
+p36c  1  remedy-45s  9:41  1  3G  full, no bolt  0
+p36c  1  after-density  9:41  0  3G x3  full, no bolt  0
+p36c  1  after-density-exit-block  9:41  1  3G  full, no bolt  0
+p36c  2  block-45s  9:41  1  3G  full, no bolt  0
+p36c  2  after-exit  4:00 (system)  not recorded  not recorded  not recorded  1
+p36c  3  early-06s  4:00 (system)  1  hidden by a battery chip  100% chip with bolt  1
+p36c  3  early-11s  4:00 (system)  1  3G  full, no bolt  1
+p36c  3  early-20s  4:00 (system)  1  3G  full, no bolt  1
+p36c  3  exit-block  9:41  1  3G  full, no bolt  0
+p36d  1  early-05s  9:41  2  no label  full, no bolt  0
+p36d  1  early-11s  3:57 (system)  1  3G  full, no bolt  1
+p36d  1  early-23s  3:57 (system)  1  3G  full, no bolt  1
+p36d  1  resend-30s  3:57 (system)  1  3G  full, no bolt  1
+p36d  1  exit-resend-38s  3:57 (system)  1  3G  full, no bolt  1
+p36d  1  remedy-45s  9:41  1  3G  full, no bolt  0
+p36d  2  block-45s  9:41  1  3G  full, no bolt  0
+p36d  2  after-exit  4:00 (system)  not recorded  not recorded  not recorded  1
+p36d  3  early-06s  4:00 (system)  1  hidden by a battery chip  100% chip with bolt  1
+p36d  3  early-11s  4:00 (system)  1  3G  full, no bolt  1
+p36d  3  early-20s  4:00 (system)  1  3G  full, no bolt  1
+p36d  3  exit-block  9:41  1  3G  full, no bolt  0
+p36e  1  before-setting  clipped; unreadable  -  -  -  -
+p36e  1  block-45s  clipped; unreadable  -  -  -  -
+p36e  1  after-density  9:41  0  3G x3  full, no bolt  0
+p36e  1  after-density-exit-block  9:41  1  3G  full, no bolt  0
+p36e  2  block-45s  9:41  1  3G  full, no bolt  0
+p36e  2  after-exit  4:05 (system)  not recorded  not recorded  not recorded  1
+p36f  1  before-setting  clipped; unreadable  -  -  -  -
+p36f  1  block-45s  clipped; unreadable  -  -  -  -
+p36f  2  block-45s  9:41  1  3G  full, no bolt  0
+p36f  2  after-exit  4:04 (system)  not recorded  not recorded  not recorded  1
+q30a  1  remedy-45s  9:41  1  LTE  full, no bolt  0
+q30a  1  clock-1200  12:00  1  LTE  full, no bolt  0
+q30a  1  after-exit  4:06 (system)  not recorded  not recorded  not recorded  1
+q30a  1  block-again  9:41  1  LTE  full, no bolt  0
+q30a  2  block-45s  9:41  1  LTE  full, no bolt  0
+q30a  2  after-exit  4:08 (system)  not recorded  not recorded  not recorded  1
+q30b  1  remedy-45s  9:41  1  LTE  full, no bolt  0
+q30b  1  clock-1200  12:00  1  LTE  full, no bolt  0
+q30b  1  after-exit  4:06 (system)  not recorded  not recorded  not recorded  1
+q30b  1  block-again  9:41  1  LTE  full, no bolt  0
+q30b  2  block-45s  9:41  1  LTE  full, no bolt  0
+q30b  2  after-exit  4:08 (system)  not recorded  not recorded  not recorded  1
+q34a  1  remedy-45s  9:41  2  LTE  full, no bolt  0
+q34a  2  block-45s  9:41  1  LTE  full, no bolt  0
+q34a  2  after-exit  4:08 (system)  not recorded  not recorded  not recorded  1
+q34b  1  remedy-45s  9:41  2  LTE  full, no bolt  0
+q34b  2  block-45s  9:41  1  LTE  full, no bolt  0
+q34b  2  after-exit  4:08 (system)  not recorded  not recorded  not recorded  1
+q36a  1  remedy-45s  clipped; unreadable  -  -  -  -
+q36a  1  after-density  9:41  0  3G x3  full, no bolt  0
+q36a  1  after-density-exit-block  9:41  1  3G  full, no bolt  0
+q36a  2  block-45s  9:41  1  3G  full, no bolt  0
+q36a  2  after-exit  4:08 (system)  not recorded  not recorded  not recorded  1
+q36b  1  remedy-45s  9:41  1  3G  full, no bolt  0
+q36b  2  block-45s  9:41  1  3G  full, no bolt  0
+q36b  2  after-exit  4:08 (system)  not recorded  not recorded  not recorded  1
+g30a  1  g1-never-written  system clock  not recorded  not recorded  bolt  1
+g30a  1  g2-block  9:41  1  LTE  full, no bolt  0
+g30a  1  g3-after-put-0  9:41  1  LTE  full, no bolt  0
+g30a  1  g4-clock-1200-while-0  12:00  1  LTE  full, no bolt  0
+g30a  1  g5-clock-0730-while-null  7:30  1  LTE  full, no bolt  0
+g30a  1  g6-exit-while-null  system clock  not recorded  not recorded  full, no bolt  1
+g30a  1  g7-enter-0815-while-null  8:15  0  0  full, no bolt  1
+g30a  1  g8-remedy  9:41  1  LTE  full, no bolt  0
+g30a  2  g9-broadcasts-while-null  system clock  not recorded  not recorded  bolt  1
+g30a  2  g10-block  9:41  1  LTE  full, no bolt  0
+g30a  2  g11-datatype-4g  9:41  1  4G  full, no bolt  0
+g30a  2  g11-datatype-none  9:41  1  no label  full, no bolt  0
+g30a  2  g11-datatype-3g  9:41  1  3G  full, no bolt  0
+g30a  2  g12-wifi-without-fully  9:41  0  LTE  full, no bolt  0
+g30a  2  g13-wifi-with-fully  9:41  1  LTE  full, no bolt  0
+g30a  2  g14-after-exit  system clock  not recorded  not recorded  full, no bolt  1
+g30b  1  g1-never-written  system clock  not recorded  not recorded  bolt  1
+g30b  1  g2-block  9:41  1  LTE  full, no bolt  0
+g30b  1  g3-after-put-0  9:41  1  LTE  full, no bolt  0
+g30b  1  g4-clock-1200-while-0  12:00  1  LTE  full, no bolt  0
+g30b  1  g5-clock-0730-while-null  7:30  1  LTE  full, no bolt  0
+g30b  1  g6-exit-while-null  system clock  not recorded  not recorded  full, no bolt  1
+g30b  1  g7-enter-0815-while-null  8:15  1  0  full, no bolt  1
+g30b  1  g8-remedy  9:41  1  LTE  full, no bolt  0
+g30b  2  g9-broadcasts-while-null  system clock  not recorded  not recorded  bolt  1
+g30b  2  g10-block  9:41  1  LTE  full, no bolt  0
+g30b  2  g11-datatype-4g  9:41  1  4G  full, no bolt  0
+g30b  2  g11-datatype-none  9:41  1  no label  full, no bolt  0
+g30b  2  g11-datatype-3g  9:41  1  3G  full, no bolt  0
+g30b  2  g12-wifi-without-fully  9:41  1  LTE  full, no bolt  0
+g30b  2  g13-wifi-with-fully  9:41  1  LTE  full, no bolt  0
+g30b  2  g14-after-exit  system clock  not recorded  not recorded  full, no bolt  1
+g34a  1  g1-never-written  system clock  not recorded  not recorded  bolt  1
+g34a  1  g2-block  9:41  1  LTE  full, no bolt  0
+g34a  1  g3-after-put-0  9:41  1  LTE  full, no bolt  0
+g34a  1  g4-clock-1200-while-0  9:41  1  LTE  full, no bolt  0
+g34a  1  g5-clock-0730-while-null  9:41  1  LTE  full, no bolt  0
+g34a  1  g6-exit-while-null  9:41  1  LTE  full, no bolt  0
+g34a  1  g7-enter-0815-while-null  9:41  1  LTE  full, no bolt  0
+g34a  1  g8-remedy  9:41  1  LTE  full, no bolt  0
+g34a  2  g9-broadcasts-while-null  system clock  not recorded  not recorded  bolt  1
+g34a  2  g10-block  9:41  1  LTE  full, no bolt  0
+g34a  2  g11-datatype-4g  9:41  1  4G  full, no bolt  0
+g34a  2  g11-datatype-none  9:41  1  no label  full, no bolt  0
+g34a  2  g11-datatype-3g  9:41  1  3G  full, no bolt  0
+g34a  2  g12-wifi-without-fully  9:41  1 with a ! badge  LTE  full, no bolt  0
+g34a  2  g13-wifi-with-fully  9:41  1  LTE  full, no bolt  0
+g34a  2  g14-after-exit  system clock  not recorded  not recorded  full, no bolt  1
+g36a  1  g1-never-written  system clock  not recorded  not recorded  bolt  1
+g36a  1  g2-block  9:41  1  3G  full, no bolt  0
+g36a  1  g3-after-put-0  9:41  1  3G  full, no bolt  0
+g36a  1  g4-clock-1200-while-0  9:41  1  3G  full, no bolt  0
+g36a  1  g5-clock-0730-while-null  9:41  1  3G  full, no bolt  0
+g36a  1  g6-exit-while-null  9:41  1  3G  full, no bolt  0
+g36a  1  g7-enter-0815-while-null  9:41  1  3G  full, no bolt  0
+g36a  1  g8-remedy  9:41  1  3G  full, no bolt  0
+g36a  2  g9-broadcasts-while-null  system clock  not recorded  not recorded  bolt  1
+g36a  2  g10-block  9:41  1  3G  full, no bolt  0
+g36a  2  g11-datatype-4g  9:41  1  3G  full, no bolt  0
+g36a  2  g11-datatype-none  9:41  1  3G  full, no bolt  0
+g36a  2  g11-datatype-3g  9:41  1  3G  full, no bolt  0
+g36a  2  g12-wifi-without-fully  9:41  1 with a ! badge  3G  full, no bolt  0
+g36a  2  g13-wifi-with-fully  9:41  1  3G  full, no bolt  0
+g36a  2  g14-after-exit  system clock  not recorded  not recorded  full, no bolt  1
+t34a  1  t1-block-45s  9:41  1  LTE  full, no bolt  0
+t34a  2  t-early-06s  system clock  1  LTE  full, no bolt  1
+t34a  2  t-early-11s  system clock  1  LTE  full, no bolt  1
+t34a  2  t-early-20s  system clock  1  LTE  full, no bolt  1
+t34a  2  t-exit-block  9:41  1  LTE  full, no bolt  0
+t34a  3  t-early-06s  system clock  1  LTE  full, no bolt  1
+t34a  3  t-early-11s  system clock  1  LTE  full, no bolt  1
+t34a  3  t-early-20s  system clock  1  LTE  full, no bolt  1
+t34a  3  t-exit-block  9:41  1  LTE  full, no bolt  0
+t34b  1  t1-block-45s  9:41  1  LTE  full, no bolt  0
+t34b  2  t-early-06s  system clock  1  LTE  full, no bolt  1
+t34b  2  t-early-11s  system clock  1  LTE  full, no bolt  1
+t34b  2  t-early-20s  system clock  1  LTE  full, no bolt  1
+t34b  2  t-exit-block  9:41  1  LTE  full, no bolt  0
+t34b  3  t-early-06s  system clock  1  LTE  full, no bolt  1
+t34b  3  t-early-11s  system clock  1  LTE  full, no bolt  1
+t34b  3  t-early-20s  system clock  1  LTE  full, no bolt  1
+t34b  3  t-exit-block  9:41  1  LTE  full, no bolt  0
+t36a  1  t1-block-45s  9:41  1  3G  full, no bolt  0
+t36a  2  t-early-06s  system clock  not recorded  hidden by a battery chip  100% chip with bolt  0
+t36a  2  t-early-11s  system clock  1  3G  full, no bolt  0
+t36a  2  t-early-20s  system clock  1  3G  full, no bolt  0
+t36a  2  t-exit-block  9:41  1  3G  full, no bolt  0
+t36a  3  t-early-06s  system clock  not recorded  hidden by a battery chip  100% chip with bolt  1
+t36a  3  t-early-11s  system clock  1  3G  full, no bolt  1
+t36a  3  t-early-20s  system clock  1  3G  full, no bolt  1
+t36a  3  t-exit-block  9:41  1  3G  full, no bolt  0
+t30a  1  t1-block-45s  3:41  1  LTE  full, no bolt  0
+t30a  2  t-early-06s  9:41  1  LTE  full, no bolt  0
+t30a  2  t-early-11s  9:41  1  LTE  full, no bolt  0
+t30a  2  t-early-20s  9:41  1  LTE  full, no bolt  0
+t30a  2  t-exit-block  9:41  1  LTE  full, no bolt  0
+t30a  3  t-early-06s  9:41  1  LTE  full, no bolt  0
+t30a  3  t-early-11s  9:41  1  LTE  full, no bolt  0
+t30a  3  t-early-20s  9:41  1  LTE  full, no bolt  0
+t30a  3  t-exit-block  9:41  1  LTE  full, no bolt  0
+d36a  1  d1-block-45s  9:41  1  3G  full, no bolt  0
+d36a  1  d2-after-density  9:41  0  3G x3  full, no bolt  0
+d36a  1  d3-exit-block-02s  9:41  1  3G  full, no bolt  0
+d36a  1  d4-exit-block-05s  9:41  1  3G  full, no bolt  0
+d36a  1  d5-exit-block-10s  9:41  1  3G  full, no bolt  0
+d36a  1  d6-exit-block-again  9:41  1  3G  full, no bolt  0
+d36a  1  d7-exit-block-again-10s  9:41  1  3G  full, no bolt  0
+d36b  1  d1-block-45s  clipped; unreadable  -  -  -  -
+d36b  1  d2-after-density  9:41  0  3G x3  full, no bolt  0
+d36b  1  d3-exit-block-02s  9:41  1  3G  full, no bolt  0
+d36b  1  d4-exit-block-05s  9:41  1  3G  full, no bolt  0
+d36b  1  d5-exit-block-10s  9:41  1  3G  full, no bolt  0
+d36b  1  d6-exit-block-again  9:41  1  3G  full, no bolt  0
+d36b  1  d7-exit-block-again-10s  9:41  1  3G  full, no bolt  0
+d36c  1  d1-block-45s  clipped; unreadable  -  -  -  -
+d36c  1  d2-after-density  9:41  0  3G x3  full, no bolt  0
+d36c  1  d3-exit-block-02s  9:41  1  3G  full, no bolt  0
+d36c  1  d4-exit-block-05s  9:41  1  3G  full, no bolt  0
+d36c  1  d5-exit-block-10s  9:41  1  3G  full, no bolt  0
+d36c  1  d6-exit-block-again  9:41  1  3G  full, no bolt  0
+d36c  1  d7-exit-block-again-10s  9:41  1  3G  full, no bolt  0
+d36d  1  d1-block-45s  9:41  1  3G  full, no bolt  0
+d36d  1  d2-after-density  9:41  0  3G x3  full, no bolt  0
+d36d  1  d3-exit-block-02s  9:41  1  3G  full, no bolt  0
+d36d  1  d4-exit-block-05s  9:41  1  3G  full, no bolt  0
+d36d  1  d5-exit-block-10s  9:41  1  3G  full, no bolt  0
+d36d  1  d6-exit-block-again  9:41  1  3G  full, no bolt  0
+d36d  1  d7-exit-block-again-10s  9:41  1  3G  full, no bolt  0
+
+second boot, block at 45 s: clock 9:41, battery full with no bolt, no notification icons: 24 of 24  (API 30: 8 of 8, API 34: 8 of 8, API 36: 8 of 8)
+  of those 24, strips with two wifi icons: 1; with no mobile icon: 0
+API 30 first boot, hhmm 0941 sent at 45 s: drew 9:41 on 5 of 8, 3:41 on 3
+API 30 first boot, hhmm 1200: drew 12:00 on 5 of 8, 6:00 on 3
+
+## H. counts over the strips of the follow-up runs and of role B (read by eye, from section G)
+API 30 first boots, hhmm 0941 sent at 45 s or later: drew 3:41 on 4 of 11 AVDs (p30b, p30d, p30e, t30a)
+role T, boot 2, API 30, block sent 3 s after boot: strip at 6 s showed the system clock on 0 of 1, 9:41 on 1
+role T, boot 2, API 34, block sent 3 s after boot: strip at 6 s showed the system clock on 2 of 2, 9:41 on 0
+role T, boot 2, API 36, block sent 3 s after boot: strip at 6 s showed the system clock on 1 of 1, 9:41 on 0
+role T, boot 3, API 30, block sent 3 s after boot: strip at 6 s showed the system clock on 0 of 1, 9:41 on 1
+role T, boot 3, API 34, block sent 3 s after boot: strip at 6 s showed the system clock on 2 of 2, 9:41 on 0
+role T, boot 3, API 36, block sent 3 s after boot: strip at 6 s showed the system clock on 1 of 1, 9:41 on 0
+role T, demo exit then the whole block, after an early block: drew 9:41 on 8 of 8
+role D, after wm density 400 and wm density reset: three mobile icons and no wifi icon on 4 of 4
+role D, demo exit then the block after the density change: strips with 9:41, one wifi icon, and one 3G icon: 12 of 12 (2, 5, and 10 s after, on 4 AVDs)
+role G, API 30: with the setting put to 0 after a drawn block, clock 1200 drew 12:00 on 2 of 2; with it deleted, clock 0730 drew 7:30 on 2 of 2; demo exit while deleted returned the system clock on 2 of 2; enter and clock 0815 while deleted drew 8:15 on 2 of 2
+role G, API 34: with the setting put to 0 after a drawn block, clock 1200 drew 12:00 on 0 of 1; with it deleted, clock 0730 drew 7:30 on 0 of 1; demo exit while deleted returned the system clock on 0 of 1; enter and clock 0815 while deleted drew 8:15 on 0 of 1
+role G, API 36: with the setting put to 0 after a drawn block, clock 1200 drew 12:00 on 0 of 1; with it deleted, clock 0730 drew 7:30 on 0 of 1; demo exit while deleted returned the system clock on 0 of 1; enter and clock 0815 while deleted drew 8:15 on 0 of 1
+role G, broadcasts sent in a boot where the setting had not read 1: strip kept the system clock on 8 of 8
