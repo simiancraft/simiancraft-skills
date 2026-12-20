@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/fix-github-issue/lib/stopping.test.ts",
+    "skills/fix-github-issue/lib/stop.test.ts",
+    "skills/fix-github-issue/lib/stale-stop.fixture.ts"
+  ],
+  "capture_commit": "daefde698ae5e3cae3d32b788dd3f13d23754475",
+  "capture_method": "in a clean detached checkout of daefde698ae5e3cae3d32b788dd3f13d23754475: CLAUDECODE= bun test skills/burn-down-github-issues/lib/pressure.test.ts skills/fix-github-issue/lib/stopping.test.ts skills/fix-github-issue/lib/stop.test.ts; bun 1.4.4. CLAUDECODE is unset so bun prints one line per case.",
+  "content_hash": "sha256:dce900df2043051a019e6db12fbb0bef50eae747332b6b234eec3d54e4fbb0c8"
+}

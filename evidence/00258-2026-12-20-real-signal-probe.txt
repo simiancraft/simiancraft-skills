@@ -1,0 +1,245 @@
+real-signal probe of reviewAndLand
+head pipeline.ts: daefde698ae5e3cae3d32b788dd3f13d23754475 (sha256 e9f28e3588479fe50dfa35c05f14d7a3393f92917aa2049f00e707feb4588ef6)
+base pipeline.ts: ec1b15364ad1624a786cad48689bcdd24aa0f8df (sha256 9c03813bbeef69b82afbde87b9deb69d681bbd4922e34ad21b27383a2f0423c7)
+bun 1.4.4; Linux 7.0.0-48-generic
+command: bun real-signal-probe.ts <repo-root> <pipeline.ts> <scenario> <signal|quiet>
+
+=== entry: budget already spent
+--- base, quiet
+ACT deadLetter:review (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+exit 0
+--- base, signal
+SIGNAL sent during the before read; isStopping() after it returned: false
+ACT deadLetter:review (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+HANDLER received SIGINT
+exit 130
+--- head, quiet
+ACT deadLetter:review (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+exit 0
+--- head, signal
+SIGNAL sent during the before read; isStopping() after it returned: false
+HANDLER received SIGINT
+THREW RunStopping: the run is stopping; not begun: review and land #1
+exit 130
+
+=== entry: result names no pull request
+--- base, quiet
+ACT deadLetter:work (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+exit 0
+--- base, signal
+SIGNAL sent during the before read; isStopping() after it returned: false
+ACT deadLetter:work (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+HANDLER received SIGINT
+exit 130
+--- head, quiet
+ACT deadLetter:work (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+exit 0
+--- head, signal
+SIGNAL sent during the before read; isStopping() after it returned: false
+HANDLER received SIGINT
+THREW RunStopping: the run is stopping; not begun: review and land #1
+exit 130
+
+=== catch-up came back moved (reproof draft flip)
+--- base, quiet
+ACT mutate:return PR #7 to draft for the reproof (isStopping() said false)
+ACT runWorker (isStopping() said false)
+RETURNED {"outcome":"failed"}
+exit 0
+--- base, signal
+SIGNAL sent during the head read; isStopping() after it returned: false
+ACT mutate:return PR #7 to draft for the reproof (isStopping() said false)
+ACT runWorker (isStopping() said false)
+RETURNED {"outcome":"failed"}
+HANDLER received SIGINT
+exit 130
+--- head, quiet
+ACT mutate:return PR #7 to draft for the reproof (isStopping() said false)
+ACT runWorker (isStopping() said false)
+RETURNED {"outcome":"failed"}
+exit 0
+--- head, signal
+SIGNAL sent during the head read; isStopping() after it returned: false
+HANDLER received SIGINT
+THREW RunStopping: the run is stopping; not begun: settle the moved base on PR #7
+exit 130
+
+=== catch-up came back moved, past the refresh cap
+--- base, quiet
+ACT deadLetter:landing (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+exit 0
+--- base, signal
+SIGNAL sent during the head read; isStopping() after it returned: false
+ACT deadLetter:landing (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+HANDLER received SIGINT
+exit 130
+--- head, quiet
+ACT deadLetter:landing (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+exit 0
+--- head, signal
+SIGNAL sent during the head read; isStopping() after it returned: false
+HANDLER received SIGINT
+THREW RunStopping: the run is stopping; not begun: settle the moved base on PR #7
+exit 130
+
+=== real review finds the pull request in draft
+--- base, quiet
+ACT deadLetter:work (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+exit 0
+--- base, signal
+SIGNAL sent during the isDraft read; isStopping() after it returned: false
+ACT deadLetter:work (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+HANDLER received SIGINT
+exit 130
+--- head, quiet
+ACT deadLetter:work (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+exit 0
+--- head, signal
+SIGNAL sent during the isDraft read; isStopping() after it returned: false
+HANDLER received SIGINT
+THREW RunStopping: the run is stopping; not begun: settle the review of PR #7
+exit 130
+
+=== landing answered revise (round count)
+--- base, quiet
+ACT recordReview (isStopping() said false)
+ACT runWorker (isStopping() said false)
+RETURNED {"outcome":"failed"}
+exit 0
+--- base, signal
+SIGNAL sent during the queue read; isStopping() after it returned: false
+ACT recordReview (isStopping() said false)
+ACT runWorker (isStopping() said false)
+RETURNED {"outcome":"failed"}
+HANDLER received SIGINT
+exit 130
+--- head, quiet
+ACT recordReview (isStopping() said false)
+ACT runWorker (isStopping() said false)
+RETURNED {"outcome":"failed"}
+exit 0
+--- head, signal
+SIGNAL sent during the queue read; isStopping() after it returned: false
+HANDLER received SIGINT
+THREW RunStopping: the run is stopping; not begun: settle the landing of PR #7
+exit 130
+
+=== landing answered revise on the last round
+--- base, quiet
+ACT recordReview (isStopping() said false)
+ACT deadLetter:review (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+exit 0
+--- base, signal
+SIGNAL sent during the queue read; isStopping() after it returned: false
+ACT recordReview (isStopping() said false)
+ACT deadLetter:review (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+HANDLER received SIGINT
+exit 130
+--- head, quiet
+ACT recordReview (isStopping() said false)
+ACT deadLetter:review (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+exit 0
+--- head, signal
+SIGNAL sent during the queue read; isStopping() after it returned: false
+HANDLER received SIGINT
+THREW RunStopping: the run is stopping; not begun: settle the landing of PR #7
+exit 130
+
+=== landing computed a dead letter
+--- base, quiet
+ACT deadLetter:landing (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+exit 0
+--- base, signal
+SIGNAL sent during the queue read; isStopping() after it returned: false
+ACT deadLetter:landing (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+HANDLER received SIGINT
+exit 130
+--- head, quiet
+ACT deadLetter:landing (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+exit 0
+--- head, signal
+SIGNAL sent during the queue read; isStopping() after it returned: false
+HANDLER received SIGINT
+THREW RunStopping: the run is stopping; not begun: settle the landing of PR #7
+exit 130
+
+=== landing computed a park
+--- base, quiet
+ACT parkIssue (isStopping() said false)
+ACT mutate:park PR #7 (isStopping() said false)
+RETURNED {"outcome":"parked","reason":"the merge boundary"}
+exit 0
+--- base, signal
+SIGNAL sent during the queue read; isStopping() after it returned: false
+ACT parkIssue (isStopping() said false)
+ACT mutate:park PR #7 (isStopping() said false)
+RETURNED {"outcome":"parked","reason":"the merge boundary"}
+HANDLER received SIGINT
+exit 130
+--- head, quiet
+ACT parkIssue (isStopping() said false)
+ACT mutate:park PR #7 (isStopping() said false)
+RETURNED {"outcome":"parked","reason":"the merge boundary"}
+exit 0
+--- head, signal
+SIGNAL sent during the queue read; isStopping() after it returned: false
+HANDLER received SIGINT
+THREW RunStopping: the run is stopping; not begun: settle the landing of PR #7
+exit 130
+
+=== real landing finds red checks
+--- base, quiet
+ACT deadLetter:landing (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+exit 0
+--- base, signal
+SIGNAL sent during the checks read; isStopping() after it returned: false
+ACT deadLetter:landing (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+HANDLER received SIGINT
+exit 130
+--- head, quiet
+ACT deadLetter:landing (isStopping() said false)
+RETURNED {"outcome":"dlq"}
+exit 0
+--- head, signal
+SIGNAL sent during the checks read; isStopping() after it returned: false
+HANDLER received SIGINT
+THREW RunStopping: the run is stopping; not begun: settle the landing of PR #7
+exit 130
+
+=== landing confirmed the merge
+--- base, quiet
+RETURNED {"outcome":"merged","reason":"merged pull request #7"}
+exit 0
+--- base, signal
+SIGNAL sent during the queue read; isStopping() after it returned: false
+RETURNED {"outcome":"merged","reason":"merged pull request #7"}
+HANDLER received SIGINT
+exit 130
+--- head, quiet
+RETURNED {"outcome":"merged","reason":"merged pull request #7"}
+exit 0
+--- head, signal
+SIGNAL sent during the queue read; isStopping() after it returned: false
+RETURNED {"outcome":"merged","reason":"merged pull request #7"}
+HANDLER received SIGINT
+exit 130

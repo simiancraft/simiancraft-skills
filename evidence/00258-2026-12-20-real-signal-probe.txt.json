@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "behavior",
+    "before-after",
+    "stop-signal"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/stop.ts"
+  ],
+  "capture_commit": "daefde698ae5e3cae3d32b788dd3f13d23754475",
+  "capture_method": "for each of 11 scenarios: bun 00258-2026-12-20-real-signal-probe.ts <repo-root> <pipeline.ts> <scenario> <quiet|signal>, against pipeline.ts at ec1b15364ad1624a786cad48689bcdd24aa0f8df (base; git show ec1b153:skills/fix-github-issue/lib/pipeline.ts) and at daefde698ae5e3cae3d32b788dd3f13d23754475 (head); bun 1.4.4 on Linux. The checkout path is replaced with <repo>.",
+  "content_hash": "sha256:919b166c83e7e0643c1d7c78f468f134a23596a0a3b3323588ad8bf2f62b236c"
+}

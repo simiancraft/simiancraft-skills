@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "probe",
+    "source"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/stop.ts"
+  ],
+  "capture_commit": "daefde698ae5e3cae3d32b788dd3f13d23754475",
+  "capture_method": "hand-written probe; run as: bun real-signal-probe.ts <repo-root> <path-to-pipeline.ts> <scenario> <signal|quiet>. It loads reviewAndLand from the given pipeline.ts source and runs it with the repository's real installStopHandler, isStopping, and yieldToStop; one real synchronous child signals the process with SIGINT from inside a read.",
+  "content_hash": "sha256:09d1a1d3b14ffe7cc73aa31c2ad5c800fa51f5ed4193206fd6de7f04d74125a4"
+}
