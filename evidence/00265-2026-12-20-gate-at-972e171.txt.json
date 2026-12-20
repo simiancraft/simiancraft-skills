@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "gate"
+  ],
+  "covered_paths": [
+    "skills/zone-composer/SKILL.md",
+    "skills/zone-composer/references/key-patterns.md"
+  ],
+  "capture_commit": "972e17161d01745f7aff04cb63902c49cd1ad642",
+  "capture_method": "bun run gate",
+  "content_hash": "sha256:fa3e041fcb1c9c3300e2917af0033d1cc0f9edb34de34f37214698658d716e9f"
+}

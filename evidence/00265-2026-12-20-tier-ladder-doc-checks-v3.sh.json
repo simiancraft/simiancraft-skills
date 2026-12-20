@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/zone-composer/SKILL.md",
+    "skills/zone-composer/references/key-patterns.md"
+  ],
+  "capture_commit": "972e17161d01745f7aff04cb63902c49cd1ad642",
+  "capture_method": "written by hand, from 00265-2026-12-20-tier-ladder-doc-checks-v2.sh; reads commits 588dd9a, 7e6ca97, 972e171, 4c14595, and fde1042 with git show, and renders Markdown through gh api markdown",
+  "content_hash": "sha256:8481ba787fb7d66b551ae8fec2be595eaa7bb5bd3cbe280d610b0306d5482ebd"
+}

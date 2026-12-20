@@ -1,0 +1,222 @@
+# Transcript of 00265-2026-12-20-tier-ladder-doc-checks-v3.sh
+# Captured 2026-12-20T15:31:41Z in a clone of simiancraft/simiancraft-skills; git version 2.53.0, gh version 2.108.0 (2026-12-16)
+# The script reads the five commits with git show and prints no local path.
+$ bash 00265-2026-12-20-tier-ladder-doc-checks-v3.sh
+base     588dd9a0cbe87d3cf764aeea0189aa429e3cad05
+reviewed 7e6ca9787d2224d34a4cf04d0b8995e8f3b0b1f2
+head     972e17161d01745f7aff04cb63902c49cd1ad642
+earlier base 4c14595ac5f2e96b586d222110226d8324583b2e
+earlier head fde10425777b1aae470e14ef7c593827a6f7ed92
+
+== 1. extent of the change, base to head ==
+24	0	skills/zone-composer/SKILL.md
+2	0	skills/zone-composer/references/key-patterns.md
+ok    files changed: skills/zone-composer/SKILL.md skills/zone-composer/references/key-patterns.md 
+ok    lines added, lines removed: 26, 0
+
+== 2. house punctuation on the added lines ==
+ok    em dashes on added lines: 0
+ok    en dashes on added lines: 0
+
+== 3. every cross-reference on the added lines names a real passage at the head ==
+reference: Component folder organization
+reference: Parts promotion rule
+reference: The route-shell layer
+reference: The suffix decides the tier
+reference: The tier ladder
+ok    distinct cross-references: 5
+ok    targets for "Component folder organization": 1
+        -> skills/zone-composer/SKILL.md:294:## Component folder organization
+ok    targets for "Parts promotion rule": 1
+        -> skills/zone-composer/SKILL.md:144:**Parts promotion rule** (prevents `parts/` from becoming a junk drawer):
+ok    targets for "The route-shell layer": 1
+        -> skills/zone-composer/references/key-patterns.md:284:### The route-shell layer (keep it thin)
+ok    targets for "The suffix decides the tier": 1
+        -> skills/zone-composer/SKILL.md:140:**The suffix decides the tier, not the importer.** `Screen` and `Panel` differ in comp
+ok    targets for "The tier ladder": 1
+        -> skills/zone-composer/SKILL.md:316:### The tier ladder (imports flow one way)
+ok    control: targets for a phrase that is no heading, "The ladder of tiers": 0
+ok    file exists at head: skills/zone-composer/SKILL.md: yes
+ok    file exists at head: skills/zone-composer/references/key-patterns.md: yes
+ok    SKILL.md names references/key-patterns.md on an added line: 1
+ok    key-patterns.md names SKILL.md on an added line: 1
+
+== 4. added table rows keep the two-column shape of their tables ==
+rows: 7, cells per row: 2
+ok    added table rows (header, separator, 4 tiers, 1 smell): 7
+ok    distinct cell counts among them: 2 
+
+== 5. what else in the repository names the skill ==
+README.md:29
+README.md:52
+ok    TypeScript or JSON files that name the skill: 0
+ok    files outside the skill that name it: README.md 
+
+== 6. GitHub's own Markdown renderer: base, reviewed, and head ==
+skills/zone-composer/SKILL.md  base to head: tables 6 -> 7, table rows 63 -> 69, code blocks 2 -> 3, level-3 headings 4 -> 5, paragraphs 56 -> 61
+ok    tables added: 1
+ok    table rows added (5 in the tier table, 1 smell row): 6
+ok    code blocks added (the ladder): 1
+ok    level-3 headings added: 1
+ok    paragraphs added: 5
+the tier table as rendered at the head:
+        Tier What sits there 
+        Screen The full-route chassis a route-shell file renders ( &lt;Entity&gt;Screen ). The tier is a composition role decided by the suffix, not a
+        Domain Everything else under components/&lt;domain&gt;/ : features, panels, and simple domain components. App-specific. 
+        UI components/ui/ : shadcn-style primitives. Portable; could live in any project. 
+        Primitives components/primitives/ : low-level, portable but platform-divergent interop infrastructure, where a project has that layer. 
+        
+ok    reviewed to head, same counts of tables, rows, code blocks, level-3 headings, and paragraphs: 7 69 3 5 61
+skills/zone-composer/references/key-patterns.md  base to head: tables 1 -> 1, table rows 8 -> 8, code blocks 10 -> 10, level-3 headings 9 -> 9, paragraphs 59 -> 60
+ok    tables added: 0
+ok    table rows added: 0
+ok    code blocks added: 0
+ok    paragraphs added: 1
+ok    reviewed to head, same counts of tables, rows, code blocks, level-3 headings, and paragraphs: 1 8 10 9 60
+
+== 7. extent of the revision, reviewed to head, inside skills/zone-composer ==
+3	3	skills/zone-composer/SKILL.md
+ok    files changed in skills/zone-composer: skills/zone-composer/SKILL.md 
+ok    lines added, lines removed in skills/zone-composer: 3, 3
+ok    lines of SKILL.md replaced in place (old start,count to new start,count): @@ -292 +292 @@ @@ -331 +331 @@ @@ -333 +333 @@ 
+ok    line count of SKILL.md, reviewed and head: 335 335
+ok    key-patterns.md is the same blob at reviewed and head: 7d6009461afd26a66942b09dc98783f7fa8b776a
+ok    em dashes on the revised lines: 0
+ok    en dashes on the revised lines: 0
+
+== 8. the wording the review of the earlier commit asked to change ==
+-- the three replaced lines as they stand at the head --
+L292: | Import that points up the tier ladder (a `ui/` or `primitives/` component importing from `components/<domain>/`; a domain component importing a `Screen`) | Move the imported piece down to a tier that every one of its importers can legally import from, or move the code that depends on it up to its tier and pass the lower component what it needs as props (see *The tier ladder*) |
+L331: The route shell sits above the ladder and imports into it.
+L333: **Imports point down; none point up.** A tier may skip tiers on the way down (a screen may use a `ui/` primitive directly). A component importing from a tier above it is an architecture defect, not a style preference, whether or not anything imports back. The common case is a portable `ui/` or `primitives/` component importing a domain component: the supposedly portable piece now depends on an app-specific feature, and when that feature also depends on it the two form a two-way dependency. There are two repairs. Move the imported piece down to a tier that every one of its importers can legally import from; one tier down is not always far enough (a domain piece moved to `ui/` still sits above a `primitives/` importer). Or, when the piece encodes domain semantics and must stay where it is (see the *Parts promotion rule*), move the dependency up instead: the domain-dependent code leaves the lower component for a domain-tier caller, which passes the lower component what it needs as props.
+-- point 1a: the repair no longer stops one tier down --
+ok    "so both sides import it from below", lines at reviewed: 292 333 
+ok    "so both sides import it from below", lines at head: 
+ok    "down a tier", lines at head: 
+ok    "to a tier that every one of its importers can legally import from", lines at head: 292 333 
+ok    "one tier down is not always far enough", lines at head: 333 
+-- point 1b: the second repair moves the dependency up and passes values down --
+ok    "move the importer up into the domain instead", lines at reviewed: 333 
+ok    "move the importer up into the domain instead", lines at head: 
+ok    "passes the lower component what it needs as props", lines at head: 333 
+ok    "pass the lower component what it needs as props", lines at head: 292 
+-- point 1c: a two-way dependency is conditional, and the defect does not depend on it --
+ok    "that also depends on it, a two-way dependency", lines at reviewed: 333 
+ok    "that also depends on it, a two-way dependency", lines at head: 
+ok    "when that feature also depends on it the two form a two-way dependency", lines at head: 333 
+ok    "whether or not anything imports back", lines at head: 333 
+-- point 2: the ladder no longer places the shared-language folders --
+ok    "they sit below Domain with the portable tiers", lines at reviewed: 331 
+ok    "they sit below Domain with the portable tiers", lines at head: 
+ok    "they never import from a", lines at head: 
+ok    "charts/", lines of SKILL.md at base (the folder tree): 303 
+ok    "charts/", lines of SKILL.md at reviewed: 306 331 
+ok    "charts/", lines of SKILL.md at head (the folder tree only): 306 
+ok    "datetime/", lines of SKILL.md at head (the folder tree only): 306 
+ok    "charts/" or "datetime/" in key-patterns.md at head: 0 0
+ok    line 331 at head, whole: The route shell sits above the ladder and imports into it.
+ok    the ladder line at head (UI is above Primitives): Screen → Domain → UI → Primitives
+
+== 9. the merge of the base branch into the head ==
+ok    parents of the head (earlier head, then base): fde10425777b1aae470e14ef7c593827a6f7ed92 588dd9a0cbe87d3cf764aeea0189aa429e3cad05
+files the base branch changed between the earlier base and the base:
+        skills/burn-down-github-issues/references/operating.md
+        skills/fix-github-issue/prompts/review.md
+        skills/prove-work-on-github/SKILL.md
+        skills/prove-work-on-github/references/catalog.md
+        skills/prove-work-on-github/references/evidence-locker.md
+        skills/prove-work-on-github/references/judgement.md
+        skills/prove-work-on-github/references/physical.md
+        skills/prove-work-on-github/references/render.md
+ok    how many of them: 8
+ok    how many of them are under skills/zone-composer: 0
+ok    files that differ between the earlier head and the head are exactly those: skills/burn-down-github-issues/references/operating.md skills/fix-github-issue/prompts/review.md skills/prove-work-on-github/SKILL.md skills/prove-work-on-github/references/catalog.md skills/prove-work-on-github/references/evidence-locker.md skills/prove-work-on-github/references/judgement.md skills/prove-work-on-github/references/physical.md skills/prove-work-on-github/references/render.md 
+ok    files that differ between the base and the head: skills/zone-composer/SKILL.md skills/zone-composer/references/key-patterns.md 
+ok    same blob at the earlier head and the head: skills/zone-composer/SKILL.md: d2ebc57427c3e4f769c4022c097757cbc0c52725
+ok    same blob at the earlier base and the base: skills/zone-composer/SKILL.md: 832156c7c60cb6daf0a27f638adeb3ddb7411860
+ok    same blob at the earlier head and the head: skills/zone-composer/references/key-patterns.md: 7d6009461afd26a66942b09dc98783f7fa8b776a
+ok    same blob at the earlier base and the base: skills/zone-composer/references/key-patterns.md: 54cc13b148d93c974b64f501b9de63c3ab515986
+ok    patch id of base..head equals patch id of earlier base..earlier head: 2cd2ffdc91202de9f3bffb18fdff0b6809ab2ce1
+ok    how many of the base branch's 8 files name the skill at the head: 0
+
+== 10. the sentences the pull request body quotes ==
+-- sentences the change wrote: at the head, and not at the base --
+ok    at head, lines holding [**The suffix decides the tier, not the importer.** `Screen` and `Panel` differ in composition role, not just visual chrome.]: 140 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [An `<Entity>Panel` is a domain-tier piece that a screen assembles]: 140 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [and it stays domain-tier whatever renders it.]: 140 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [the panel is not promoted to "the screen" because a route touched it first.]: 140 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [(a Storybook taxonomy, a docs generator, an architecture diagram) classifies by the suffix]: 140 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [### The tier ladder (imports flow one way)]: 316 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [The folders above and the route-shell layer]: 318 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [Screen → Domain → UI → Primitives]: 321 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [`components/ui/`: shadcn-style primitives.]: 328 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [low-level, portable but platform-divergent interop infrastructure]: 329 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [The route shell sits above the ladder and imports into it.]: 331 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [**Imports point down; none point up.**]: 333 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [A component importing from a tier above it is an architecture defect, not a style preference, whether or not anything imports back.]: 333 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [a portable `ui/` or `primitives/` component importing a domain component]: 333 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [when that feature also depends on it the two form a two-way dependency]: 333 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [one tier down is not always far enough (a domain piece moved to `ui/` still sits above a `primitives/` importer)]: 333 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [when the piece encodes domain semantics and must stay where it is]: 333 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [the domain-dependent code leaves the lower component for a domain-tier caller, which passes the lower component what it needs as props.]: 333 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [or move the code that depends on it up to its tier and pass the lower component what it needs as props]: 292 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [a domain component importing a `Screen`]: 292 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [**The law is about the import graph, not a router or framework.**]: 335 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [it reads the same whatever a project names its tiers: "Screens", "Pages", or "Routes" for the top tier, or a top tier split by auth level.]: 335 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [**The shell sits above the tier ladder.** What a shell file renders is usually an `<Entity>Screen`.]: 324 
+ok    at base, lines holding the same: 
+ok    at head, lines holding [the panel stays domain-tier; the shell touching it first does not make it the screen.]: 324 
+ok    at base, lines holding the same: 
+-- surrounding text the body cites: at the head on the line named, and already at the base --
+ok    at head, lines holding [`<Entity>Screen` (full-route)]: 132 
+ok    at base, how many lines hold the same: 1
+ok    at head, lines holding [`<Entity>Panel` (embeddable: modal, bottom-sheet, dialog content, or reused inside another screen)]: 132 
+ok    at base, how many lines hold the same: 1
+ok    at head, lines holding [- **Keep local:** encodes domain semantics (not just styling)]: 147 
+ok    at base, how many lines hold the same: 1
+ok    at head, lines holding [it probably belongs higher up (`components/ui/` or shared)]: 68 
+ok    at base, how many lines hold the same: 1
+ok    at head, lines holding [# shadcn-style UI primitives, reusable, defensive]: 305 
+ok    at base, how many lines hold the same: 1
+ok    at head, lines holding [Shared language: cross-domain visual vocabulary]: 306 
+ok    at base, how many lines hold the same: 1
+ok    at head, lines holding [Low-level web↔native interop infrastructure]: 307 
+ok    at base, how many lines hold the same: 1
+ok    at head, lines holding [### The route-shell layer (keep it thin)]: 284 
+ok    at base, how many lines hold the same: 1
+ok    at head, lines holding [export function UserProfileEditor(]: 321 
+ok    at base, how many lines hold the same: 1
+-- the word "tier" before the change (it already meant folder depth) --
+ok    lines of SKILL.md holding "tier" at base: 10 49 50 63 107 
+ok    lines of key-patterns.md holding "tier" at base: 19 
+-- router and framework names --
+ok    added lines that name a router or framework: 0
+ok    control: the same pattern finds lines in key-patterns.md at head: yes
+        (it finds 22 lines there; the pattern also matches the word "export")
+ok    added lines that name Storybook: 1
+ok    added lines that say shadcn-style: 1
+
+RESULT: every check passed
+exit code: 0
