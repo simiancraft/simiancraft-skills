@@ -294,6 +294,18 @@ describe('sweep.sh across reruns in one directory', () => {
     expect(dir.stderr).toContain('cannot read the route list');
   }, 30_000);
 
+  it('treats numeric labels that differ as text as different', () => {
+    fixture('01', 'json', settled('One'));
+    fixture('1', 'json', settled('Uno'));
+    const run = sweep([
+      ['01', '01'],
+      ['1', '1'],
+    ]);
+    expect(run.code).toBe(0);
+    expect(run.report('01')).not.toBeNull();
+    expect(run.report('1')).not.toBeNull();
+  }, 30_000);
+
   it('refuses a MIN_TEXT_NODES that is not a whole number', () => {
     const run = sweep(['home'], { MIN_TEXT_NODES: 'eight' });
     expect(run.code).toBe(2);
@@ -302,6 +314,32 @@ describe('sweep.sh across reruns in one directory', () => {
 });
 
 describe('report.ts after a sweep', () => {
+  it('reconciles a relative json argument run from inside the sweep directory', () => {
+    const out = join(stub, 'relative');
+    mkdirSync(join(out, 'json'), { recursive: true });
+    writeFileSync(join(out, 'attempted.txt'), 'home\n');
+    const report = (label: string) =>
+      JSON.stringify({
+        label,
+        nodes: 20,
+        appNodes: 20,
+        clickables: 2,
+        textNodes: 10,
+        suspectCapture: false,
+        jsErrors: [],
+        errors: 0,
+        warnings: 0,
+        findings: [],
+      });
+    writeFileSync(join(out, 'json', 'home.json'), report('home'));
+    writeFileSync(join(out, 'json', 'old.json'), report('old'));
+    const text = Bun.spawnSync([process.execPath, join(SCRIPTS, 'report.ts'), 'json'], {
+      cwd: out,
+    }).stdout.toString();
+    expect(text).toContain('1/1 routes inspected');
+    expect(text).toContain('1 stale report(s) from an earlier sweep, not counted');
+  });
+
   it('counts nothing against an empty list of attempts', () => {
     const out = join(stub, 'manual');
     mkdirSync(join(out, 'json'), { recursive: true });

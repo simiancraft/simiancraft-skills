@@ -199,6 +199,25 @@ describe('analyze', () => {
     expect(report.jsErrors).toEqual([]);
   });
 
+  it('audits an app control with a resource id that sits beneath the LogBox toast', () => {
+    const toast = node({
+      class: 'android.view.ViewGroup',
+      clickable: 'true',
+      accessibilityText: '!, Warning: something',
+      bounds: '[0,0][1080,200]',
+    });
+    const covered = node({
+      class: 'android.widget.Button',
+      clickable: 'true',
+      'resource-id': 'org.demo:id/x',
+      bounds: '[10,10][30,30]',
+    });
+    expect(rules(screen(toast, covered))).toEqual([
+      'clickable-unnamed:error',
+      'target-size-48dp:error',
+    ]);
+  });
+
   it('marks a capture with too little text as suspect', () => {
     const sparse = node({ class: 'android.widget.FrameLayout', bounds: '[0,0][1080,2400]' }, [
       node({ class: 'android.widget.TextView', text: 'Loading', bounds: big }),

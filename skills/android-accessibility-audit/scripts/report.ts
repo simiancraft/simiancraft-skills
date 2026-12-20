@@ -6,7 +6,7 @@
  */
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import type { Report } from './analyze';
 
 const dir = process.argv[2];
@@ -21,7 +21,7 @@ const unreadable: string[] = [];
 // A route that failed capture leaves no report at all, so counting only the
 // files present silently shrinks the denominator and the run reads as clean.
 // sweep.sh records what it attempted; reconcile against it.
-const sweepRoot = dir.replace(/\/json\/?$/, '');
+const sweepRoot = basename(resolve(dir)) === 'json' ? dirname(resolve(dir)) : dir;
 const readList = (name: string): string[] => {
   try {
     return readFileSync(join(sweepRoot, name), 'utf8')

@@ -90,7 +90,7 @@ while IFS=$'\t' read -r path label || [ -n "${path:-}" ]; do
   [ -z "${path:-}" ] && continue
   routes=$((routes + 1))
   key="$(normalise "${label:-}")"
-  first="$(printf '%s' "$seen" | awk -F'\t' -v k="$key" '$1 == k { print $2; exit }')"
+  first="$(printf '%s' "$seen" | awk -F'\t' -v k="$key" '"_" $1 == "_" k { print $2; exit }')"
   if [ -z "${label:-}" ]; then
     echo "route list line $lineno ($path) has no label" >&2; bad=1
   elif [ -n "$first" ]; then

@@ -190,11 +190,13 @@ function appOf(all: Node[]): { app: Node[]; jsErrors: string[] } {
   const logboxRoots = all.filter((n) => n.clickable && !n.id && LOGBOX_NAME.test(n.desc));
   // Its own nodes are the root and what sits below it. An unnamed node inside
   // its bounds counts too, in case a dump lists the toast's pieces as siblings;
-  // a named control beneath the toast is the app's and is kept.
+  // a named control, or one with a resource id, beneath the toast is the app's.
   const inLogbox = (n: Node) =>
     logboxRoots.some(
       (r) =>
-        r === n || n.ancestors.includes(r) || (!(n.text || n.desc) && contains(r.bounds, n.bounds)),
+        r === n ||
+        n.ancestors.includes(r) ||
+        (!n.id && !(n.text || n.desc) && contains(r.bounds, n.bounds)),
     );
   return {
     app: all.filter((n) => !isSystemUi(n) && !inLogbox(n)),
