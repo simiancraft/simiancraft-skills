@@ -1,5 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { hostname, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ProjectConfig } from './config.ts';
@@ -8,7 +8,7 @@ import { claim } from '../../carve-github-issue/lib/claims.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { preserveLaneWork, retireLane } from './pipeline.ts';
 import { reconcile } from './resume.ts';
-import { resetLane, worktreeAtPullRequest } from './lane.ts';
+import { resetLane, updateFromBase, worktreeAtPullRequest } from './lane.ts';
 
 /** A real remote, a real lane: what a failed attempt leaves behind is only interesting on disk. */
 let scratch: string;
@@ -164,6 +164,33 @@ describe('what a finished lane leaves behind', () => {
     expect(git(repo, 'for-each-ref', '--format=%(objectname)', 'refs/loop/rescued/issue-79/')).toBe(head);
   });
 
+  it('retires a lane git has locked by keeping it, and publishes nothing from it', () => {
+    const dir = lane(89, true);
+    git(repo, 'worktree', 'lock', dir);
+    try {
+      const lines: string[] = [];
+      retireLane(ctxFor(lines), 89, say(lines));
+      expect(onRemote('fix/work-89')).toBe(false);
+      expect(existsSync(dir)).toBe(true);
+    } finally {
+      git(repo, 'worktree', 'unlock', dir);
+    }
+  });
+
+  it('neither resets nor catches up a lane git has locked since it was acquired', () => {
+    const dir = lane(95, true);
+    git(repo, 'worktree', 'lock', dir);
+    try {
+      const head = git(dir, 'rev-parse', 'HEAD');
+      expect(() => resetLane(ctxFor([]), 95, dir)).toThrow('refusing to reset');
+      expect(() => updateFromBase(ctxFor([]), dir)).toThrow('will not merge the base into or push from');
+      expect(git(dir, 'rev-parse', 'HEAD')).toBe(head);
+      expect(onRemote('fix/work-95')).toBe(false);
+    } finally {
+      git(repo, 'worktree', 'unlock', dir);
+    }
+  });
+
   it('retires a lane that holds nothing by simply removing it', () => {
     const lines: string[] = [];
     const dir = lane(80, false);
@@ -188,11 +215,131 @@ describe('reconcile at a loop start', () => {
     if (held !== 'busy') held.release();
   });
 
+  it("reads the issue's open pull request before inspecting its lane at all", () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(96)]);
+    const dir = lane(96, false);
+    git(repo, 'worktree', 'lock', dir);
+    const logs: string[] = [];
+    try {
+      reconcile({ ...ctxWith(io, `${hostname()}-${process.pid}-19`), log: (m: string) => logs.push(m) } as Context, new Set([96]));
+      expect(logs.join('\n')).toContain('#96 has an open pull request');
+      expect(logs.join('\n')).not.toContain('git has it locked');
+    } finally {
+      git(repo, 'worktree', 'unlock', dir);
+    }
+  });
+
   it('retires a clean lane nobody claims', () => {
     const io = new FakeTracker('loop-bot', [fakeIssue(82)]);
     const dir = lane(82, false);
     reconcile(ctxWith(io, `${hostname()}-${process.pid}-3`), new Set());
     expect(existsSync(dir)).toBe(false);
+  });
+
+  it('neither pushes from nor removes a primary lane git has locked', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(88)]);
+    const dir = lane(88, true);
+    git(repo, 'worktree', 'lock', dir);
+    try {
+      reconcile(ctxWith(io, `${hostname()}-${process.pid}-6`), new Set());
+      expect(onRemote('fix/work-88')).toBe(false);
+      expect(existsSync(dir)).toBe(true);
+    } finally {
+      git(repo, 'worktree', 'unlock', dir);
+    }
+  });
+
+  it('touches no lane whose name is not issue-<n> written canonically, directly under the root', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(91), fakeIssue(92)]);
+    const odd = ['old-issue-91', 'issue-092'].map((name) => join(repo, 'wt', name));
+    for (const dir of odd) git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
+    reconcile(ctxWith(io, `${hostname()}-${process.pid}-7`), new Set());
+    for (const dir of odd) expect(existsSync(dir)).toBe(true);
+  });
+
+  it('does not judge a scratch sibling through a parent lane git has locked', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(94)]);
+    const parent = lane(94, false);
+    writeFileSync(join(parent, 'uncommitted.txt'), 'a person is mid-edit\n');
+    git(repo, 'worktree', 'lock', parent);
+    const sibling = join(repo, 'wt', 'issue-94-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', sibling, 'origin/main');
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (args[0] === 'gh') return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
+      return original(args, opts as any);
+    }) as typeof Bun.spawnSync);
+    try {
+      reconcile(ctxWith(io, `${hostname()}-${process.pid}-8`), new Set());
+      expect(io.view(94)?.labels.map((l) => l.name) ?? []).not.toContain('loop/dlq: work');
+      expect(existsSync(join(parent, 'uncommitted.txt'))).toBe(true);
+    } finally {
+      spy.mockRestore();
+      git(repo, 'worktree', 'unlock', parent);
+    }
+  });
+
+  it('counts every lane it clears, a primary and the scratch sibling retiring it takes along', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(99)]);
+    lane(99, false);
+    git(repo, 'worktree', 'add', '-q', '--detach', join(repo, 'wt', 'issue-99-before'), 'origin/main');
+    const logs: string[] = [];
+    reconcile({ ...ctxWith(io, `${hostname()}-${process.pid}-10`), log: (m: string) => logs.push(m) } as Context, new Set());
+    expect(logs.join('\n')).toContain('cleared 2 abandoned worktree(s)');
+  });
+
+  it('does not count a scratch sibling git refused to remove as cleared', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(98)]);
+    const sibling = join(repo, 'wt', 'issue-98-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', sibling, 'origin/main');
+    const logs: string[] = [];
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+      if (args[0] === 'git' && args[1] === 'worktree' && args[2] === 'remove') return { exitCode: 128, stdout: Buffer.from(''), stderr: Buffer.from('fatal: refused') };
+      if (args[0] === 'gh') return { exitCode: 0, stdout: Buffer.from('OPEN'), stderr: Buffer.from('') };
+      return original(args, opts as any);
+    }) as typeof Bun.spawnSync);
+    try {
+      reconcile({ ...ctxWith(io, `${hostname()}-${process.pid}-9`), log: (m: string) => logs.push(m) } as Context, new Set());
+    } finally {
+      spy.mockRestore();
+    }
+    expect(logs.join('\n')).toContain('removing abandoned scratch worktree');
+    expect(existsSync(sibling)).toBe(true);
+    expect(logs.join('\n')).not.toContain('cleared');
+  });
+
+  it('never takes the main checkout for a lane, even named like one under a worktree root of ..', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(86)]);
+    const main = join(repo, '..', 'issue-86-review-clone');
+    git(repo, 'clone', '-q', git(repo, 'remote', 'get-url', 'origin'), main);
+    const ctx = { ...ctxWith(io, `${hostname()}-${process.pid}-5`), repoRoot: main, project: { ...PROJECT, repo: 'o/r', worktreeRoot: '..' } } as unknown as Context;
+    reconcile(ctx, new Set());
+    expect(existsSync(join(main, '.git'))).toBe(true);
+  });
+
+  it('leaves a scratch sibling git has locked, or one git cannot vouch is this repository\'s worktree', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(83), fakeIssue(84), fakeIssue(85)]);
+    const locked = join(repo, 'wt', 'issue-83-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', locked, 'origin/main');
+    git(repo, 'worktree', 'lock', locked);
+    const foreign = join(repo, 'wt', 'issue-84-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', foreign, 'origin/main');
+    rmSync(foreign, { recursive: true, force: true });
+    mkdirSync(foreign);
+    git(foreign, 'init', '-q', '-b', 'main');
+    git(foreign, 'commit', '-q', '--allow-empty', '-m', 'someone else');
+    // A bare repository has no top level, so git cannot vouch for it either way: it stays.
+    const bare = join(repo, 'wt', 'issue-85-before');
+    git(repo, 'worktree', 'add', '-q', '--detach', bare, 'origin/main');
+    rmSync(bare, { recursive: true, force: true });
+    mkdirSync(bare);
+    git(bare, 'init', '-q', '--bare');
+    reconcile(ctxWith(io, `${hostname()}-${process.pid}-4`), new Set());
+    expect(existsSync(locked)).toBe(true);
+    expect(existsSync(join(foreign, '.git'))).toBe(true);
+    expect(existsSync(join(bare, 'HEAD'))).toBe(true);
+    git(repo, 'worktree', 'unlock', locked);
   });
 
   it('keeps a locked scratch sibling, and a bare repository put at a registered scratch path, rather than deleting what git would not remove', () => {
@@ -204,10 +351,125 @@ describe('reconcile at a loop start', () => {
     git(repo, 'worktree', 'add', '-q', '--detach', bare, 'origin/main');
     rmSync(bare, { recursive: true, force: true });
     git(scratch, 'init', '-q', '--bare', bare);
-    reconcile(ctxWith(io, `${hostname()}-${process.pid}-4`), new Set());
+    reconcile(ctxWith(io, `${hostname()}-${process.pid}-11`), new Set());
     expect(existsSync(join(locked, 'a.txt'))).toBe(true);
     expect(existsSync(join(bare, 'HEAD'))).toBe(true);
     git(repo, 'worktree', 'unlock', locked);
+  });
+
+  it('retires no lane through a registration whose path a person moved and left a link at', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(121), fakeIssue(122)]);
+    const registered = lane(121, false);
+    const moved = join(repo, 'wt', 'issue-122');
+    writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'draft-121.txt\n', { flag: 'a' });
+    writeFileSync(join(registered, 'draft-121.txt'), 'ignored, and only here\n');
+    renameSync(registered, moved);
+    symlinkSync(moved, registered);
+    try {
+      // #121's pull request is open; the directory its registration now resolves to is named for #122.
+      reconcile(ctxWith(io, `${hostname()}-${process.pid}-12`), new Set([121]));
+      expect(existsSync(join(moved, 'draft-121.txt'))).toBe(true);
+    } finally {
+      rmSync(registered, { force: true });
+      if (existsSync(moved)) renameSync(moved, registered);
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', registered], { cwd: repo });
+      rmSync(registered, { recursive: true, force: true });
+      rmSync(moved, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
+  it('retires no lane moved by hand and linked from its old path when git stores relative paths, which it lists resolved', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(126), fakeIssue(127)]);
+    git(repo, 'config', 'worktree.useRelativePaths', 'true');
+    const registered = join(repo, 'wt', 'issue-126');
+    const moved = join(repo, 'wt', 'issue-127');
+    try {
+      lane(126, false);
+      writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'draft-126.txt\n', { flag: 'a' });
+      writeFileSync(join(registered, 'draft-126.txt'), 'ignored, and only here\n');
+      renameSync(registered, moved);
+      symlinkSync(moved, registered);
+      reconcile(ctxWith(io, `${hostname()}-${process.pid}-15`), new Set([126]));
+      expect(existsSync(join(moved, 'draft-126.txt'))).toBe(true);
+    } finally {
+      Bun.spawnSync(['git', 'config', '--unset', 'worktree.useRelativePaths'], { cwd: repo });
+      rmSync(registered, { force: true });
+      if (existsSync(moved)) renameSync(moved, registered);
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', registered], { cwd: repo });
+      rmSync(registered, { recursive: true, force: true });
+      rmSync(moved, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
+  it('retires no such lane under a worktree root reached through a link, either', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(128), fakeIssue(129)]);
+    const real = join(scratch, 'real-lanes-128');
+    const linked = join(scratch, 'linked-lanes-128');
+    const registered = join(real, 'issue-128');
+    const moved = join(real, 'issue-129');
+    git(repo, 'config', 'worktree.useRelativePaths', 'true');
+    try {
+      mkdirSync(real, { recursive: true });
+      symlinkSync(real, linked);
+      git(repo, 'worktree', 'add', '-q', '--detach', join(linked, 'issue-128'), 'origin/main');
+      writeFileSync(join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude'), 'draft-128.txt\n', { flag: 'a' });
+      writeFileSync(join(registered, 'draft-128.txt'), 'ignored, and only here\n');
+      renameSync(registered, moved);
+      symlinkSync(moved, registered);
+      const ctx = { ...ctxWith(io, `${hostname()}-${process.pid}-16`), project: { ...PROJECT, repo: 'o/r', worktreeRoot: '../linked-lanes-128' } } as unknown as Context;
+      reconcile(ctx, new Set([128]));
+      expect(existsSync(join(moved, 'draft-128.txt'))).toBe(true);
+    } finally {
+      Bun.spawnSync(['git', 'config', '--unset', 'worktree.useRelativePaths'], { cwd: repo });
+      rmSync(registered, { force: true });
+      if (existsSync(moved)) renameSync(moved, registered);
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', registered], { cwd: repo });
+      rmSync(linked, { force: true });
+      rmSync(real, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
+  it("retires an issue's primary lane without sweeping a lane reconcile does not take for the issue's", () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(123)]);
+    const primary = lane(123, false);
+    const odd = join(repo, 'wt', 'old-issue-123');
+    git(repo, 'worktree', 'add', '-q', '--detach', odd, 'origin/main');
+    writeFileSync(join(odd, 'notes.txt'), 'uncommitted, and only here\n');
+    try {
+      reconcile(ctxWith(io, `${hostname()}-${process.pid}-13`), new Set());
+      expect(existsSync(primary)).toBe(false);
+      expect(existsSync(join(odd, 'notes.txt'))).toBe(true);
+    } finally {
+      for (const dir of [primary, odd]) Bun.spawnSync(['git', 'worktree', 'remove', '--force', dir], { cwd: repo });
+      rmSync(odd, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
+  it('keeps every lane it cannot inspect, and finishes the pass, when the worktree root cannot be read', () => {
+    const io = new FakeTracker('loop-bot', [fakeIssue(124), fakeIssue(125)]);
+    const lanes = [lane(124, false), lane(125, false)];
+    const root = join(repo, 'wt');
+    const logs: string[] = [];
+    chmodSync(root, 0o000);
+    try {
+      expect(() => reconcile({ ...ctxWith(io, `${hostname()}-${process.pid}-14`), log: (m: string) => logs.push(m) } as Context, new Set())).not.toThrow();
+    } finally {
+      chmodSync(root, 0o755);
+    }
+    try {
+      for (const dir of lanes) {
+        expect(existsSync(join(dir, 'a.txt'))).toBe(true);
+        expect(logs.some((line) => line.includes(dir) && line.includes('cannot be inspected'))).toBe(true);
+      }
+    } finally {
+      for (const dir of lanes) Bun.spawnSync(['git', 'worktree', 'remove', '--force', dir], { cwd: repo });
+      for (const dir of lanes) rmSync(dir, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
   });
 });
 

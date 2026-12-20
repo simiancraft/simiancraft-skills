@@ -14,7 +14,7 @@ import { killAgentsOn, parseJsonFile, VERDICT_FILE } from './agent.ts';
 import { PROOF_FILE } from './control-files.ts';
 import type { Context } from './context.ts';
 import { isHeldBy, reviewCount, sendToDlq } from './labels.ts';
-import { dirtyPaths, inFlight, removeLane } from './lane.ts';
+import { canonicalPath, dirtyPaths, inFlight, keepsOut, removeLane, worktreeEntries } from './lane.ts';
 import { type Issue, recordThrow, retireLane, reviewAndLand, type WorkerResult } from './pipeline.ts';
 import { pool } from './pool.ts';
 import { isStopping, RunStopping, sh } from './shell.ts';
@@ -32,14 +32,15 @@ export type Stranded = { issue: Issue; cwd: string; result: WorkerResult };
  * starts, under the instance lock.
  */
 export function reconcile(ctx: Context, claimed: Set<number>): void {
-  const managed = resolve(ctx.repoRoot, ctx.project.worktreeRoot);
+  const managed = canonicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot));
   const holders = new Map<number, string | null>();
   let repaired = 0;
 
-  for (const line of sh(ctx, ['git', 'worktree', 'list', '--porcelain']).split('\n')) {
-    if (!line.startsWith('worktree ')) continue;
-    const dir = resolve(line.slice('worktree '.length).trim());
-    if (!dir.startsWith(`${managed}/`)) continue;
+  const main = canonicalPath(ctx.repoRoot);
+  const entries = worktreeEntries(ctx);
+  for (const { dir } of entries) {
+    // Under a worktree root of '..', or one reached through a link, the main checkout can sit among the lanes.
+    if (dir === main || !dir.startsWith(`${managed}/`)) continue;
 
     // Agents make scratch siblings next to their own worktree (`issue-1234-evidence`) to capture a
     // before state or write to the evidence branch. A pattern anchored on the number alone could
@@ -47,13 +48,14 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
     // They belong to the parent issue, so the claimed and dirty rules below judge them by the
     // parent where it still exists, and a sibling's removal takes only the sibling: removing by
     // issue number would also take the parent worktree this same pass may have chosen to keep.
-    const parts = /issue-(\d+)(-[^/]+)?$/.exec(dir);
+    // Named directly under the root and numbered as the issue is written: `old-issue-52` and
+    // `issue-052` are not #52's, so retiring them can never reach the real `issue-52` lane.
+    const parts = /^issue-(\d+)(-[^/]+)?$/.exec(dir.slice(managed.length + 1));
     const issue = parts?.[1];
-    if (!issue) continue;
-    const parent = resolve(managed, `issue-${issue}`);
-    const isSibling = Boolean(parts?.[2]);
-    const judged = isSibling && existsSync(parent) ? parent : dir;
+    if (!issue || String(Number(issue)) !== issue) continue;
 
+    // The issue's own state first, which reads nothing in the lane: a lane another run is working in
+    // may lose a scratch directory while it is being inspected.
     // A pull request means the work reached GitHub and is not ours to throw away; selection already
     // treats the issue as claimed, so leave both alone and let a human or a later round finish it.
     if (claimed.has(Number(issue))) {
@@ -70,6 +72,15 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
       continue;
     }
 
+    // Before anything is judged, pushed, or removed: a lane git has locked, or one git cannot vouch
+    // is this repository's worktree, is not the loop's to touch, primary or sibling.
+    if (keepsOut(ctx, dir, entries)) continue;
+    const parent = resolve(managed, `issue-${issue}`);
+    const isSibling = Boolean(parts?.[2]);
+    const judged = isSibling && existsSync(parent) ? parent : dir;
+    // A sibling is judged through its parent; a parent the loop may not touch is not read for it either.
+    if (judged !== dir && keepsOut(ctx, judged, entries)) continue;
+
     const dirty = (() => {
       try {
         return dirtyPaths(ctx, judged).length > 0;
@@ -83,16 +94,17 @@ export function reconcile(ctx: Context, claimed: Set<number>): void {
       continue;
     }
 
+    // Counted only when a lane actually went: git may refuse, and retirement may keep one.
     if (isSibling) {
       // By the rule every lane cleanup uses: a locked, foreign, unregistered, or unproven directory
       // is kept and logged, never deleted because git would not remove it.
-      if (!removeLane(ctx, Number(issue), dir, 'abandoned scratch worktree')) continue;
+      if (removeLane(ctx, Number(issue), dir, 'abandoned scratch worktree')) repaired++;
     } else {
       // Committed work is kept or pushed first; reconcile is a clean-up, not a place work is lost.
+      // The primary alone: this pass judges each sibling it takes for the issue's by its own rules.
       ctx.log(`reconcile: retiring the abandoned worktree for #${issue}`);
-      retireLane(ctx, Number(issue), (m) => ctx.log(`reconcile: ${m}`));
+      repaired += retireLane(ctx, Number(issue), (m) => ctx.log(`reconcile: ${m}`), false);
     }
-    repaired++;
   }
 
   if (repaired > 0) ctx.log(`reconcile: cleared ${repaired} abandoned worktree(s) from an earlier run`);
@@ -154,17 +166,24 @@ export function judgeLane(ctx: Context, issue: number, readHead: () => string): 
  * window (after the PR, before the verdict) leaves nothing safe to resume from.
  */
 export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]): Stranded[] {
-  const managed = resolve(ctx.repoRoot, ctx.project.worktreeRoot);
+  const managed = canonicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot));
+  const main = canonicalPath(ctx.repoRoot);
   const found: Stranded[] = [];
   const holders = new Map<number, string | null>();
 
-  for (const line of sh(ctx, ['git', 'worktree', 'list', '--porcelain']).split('\n')) {
-    if (!line.startsWith('worktree ')) continue;
-    const dir = resolve(line.slice('worktree '.length).trim());
-    if (!dir.startsWith(`${managed}/`)) continue;
-    const num = /issue-(\d+)$/.exec(dir)?.[1];
-    if (!num) continue;
+  const entries = worktreeEntries(ctx);
+  const seen = new Set<string>();
+  for (const { dir } of entries) {
+    if (dir === main || !dir.startsWith(`${managed}/`)) continue;
+    // Two registrations can resolve to one directory; it is one lane, resumed once. A directory that
+    // is gone holds no work to resume or park.
+    if (seen.has(dir) || !existsSync(dir)) continue;
+    seen.add(dir);
+    // Only a primary lane, named as reconcile names one, is resumed; never one git has locked or cannot vouch for.
+    const num = /^issue-(\d+)$/.exec(dir.slice(managed.length + 1))?.[1];
+    if (!num || String(Number(num)) !== num) continue;
     if (inFlight.has(Number(num))) continue;
+    if (keepsOut(ctx, dir, entries)) continue;
 
     const issue = all.find((candidate) => candidate.number === Number(num));
     if (!issue) continue; // closed or outside the window; reconcile owns the cleanup question
@@ -259,6 +278,11 @@ export async function resumeStranded(
       const entry = stranded.find((s) => s.issue.number === issue.number);
       if (!entry) return;
       const say = (message: string) => ctx.log(`#${issue.number}  ${message}`);
+      // Protection is read again here, not trusted from discovery: the lane may have waited behind others.
+      if (!existsSync(entry.cwd) || keepsOut(ctx, entry.cwd)) {
+        say('not resuming: its lane is gone, locked, or not verifiably this repository\'s worktree');
+        return;
+      }
       // A fresh claim, never the dead run's, and the live gate first: the issue may have been
       // held, paused, carved, or claimed elsewhere since the run died.
       const io = trackerIo(ctx);

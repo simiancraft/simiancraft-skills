@@ -6,7 +6,7 @@
  * it. The main checkout is never one.
  */
 
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs';
+import { type Dirent, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, type Stats } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import type { Context } from './context.ts';
 import { CONTROL_FILES } from './control-files.ts';
@@ -95,7 +95,7 @@ export function worktreeFor(ctx: Context, issue: number): string {
  */
 function forgetMissingLane(ctx: Context, issue: number, dir: string): void {
   if (present(dir)) return;
-  const matching = worktreeEntries(ctx).filter((w) => w.dir === physicalPath(dir));
+  const matching = worktreeEntries(ctx).filter((w) => w.dir === canonicalPath(dir));
   if (matching.length > 1) throw new Error(`worktree for #${issue}: ${matching.length} registrations resolve to ${dir}; prune them by hand`);
   const stale = matching[0];
   if (!stale) return;
@@ -111,14 +111,54 @@ function forgetMissingLane(ctx: Context, issue: number, dir: string): void {
 }
 
 /**
- * Why whatever is at an issue's lane path must not be reused or reset, or null when it is proven the
- * issue's own worktree by the rule removal uses (`keepReason`): registered once and unlocked, owned
- * by the issue, its checkout's top this very directory and not the main checkout, its common
- * directory the main checkout's. The path itself must be the directory git cut, not a symlink to one.
+ * Why whatever is at an issue's lane path must not be reused, reset, merged into, pushed from, or
+ * removed, or null when it is proven the issue's own worktree by the one rule every lane operation
+ * uses (`keepReason`). The path itself must be the directory git cut, not a link to one: a link,
+ * dangling or not, would name another issue's checkout, or a person's, under this issue's number.
  */
-function reuseRefusal(ctx: Context, issue: number, dir: string): string | null {
-  if (lstatSync(dir).isSymbolicLink()) return 'the lane path is a symlink, not a worktree git made there';
-  return keepReason(ctx, issue, physicalPath(dir));
+function reuseRefusal(ctx: Context, issue: number | null, dir: string, entries?: WorktreeEntry[]): string | null {
+  const at = lookAt(dir);
+  if (typeof at === 'string') return at;
+  if (at?.isSymbolicLink()) return 'the lane path is a link, not a worktree git made there';
+  return keepReason(ctx, issue, canonicalPath(dir), entries);
+}
+
+/**
+ * What is at a path, read without following it: its stat, null when nothing is there (ENOENT alone
+ * is absence), or why it could not be read (a directory above it that cannot be searched). A path
+ * that cannot be inspected is kept, and the pass reading it goes on to the next.
+ */
+function lookAt(path: string): Stats | null | string {
+  try {
+    return lstatSync(path, { throwIfNoEntry: false }) ?? null;
+  } catch (error) {
+    return `it cannot be inspected (${(error as NodeJS.ErrnoException).code ?? String(error)})`;
+  }
+}
+
+/**
+ * Whether the loop must leave a lane alone, judged by the rule cleanup uses for the issue whose lane
+ * the path is (`laneOwner`); logs why when it does. A registration whose directory is gone stays
+ * eligible, for git to drop.
+ *
+ * The contract is per operation: a lock, or a change of what is at the path, is honored from the next
+ * operation that reads it. Git's lock is advisory and only `worktree remove`, `move`, and `prune`
+ * consult it, so no check here can be atomic with a person locking a lane mid-operation.
+ */
+export function keepsOut(ctx: Context, dir: string, entries?: WorktreeEntry[]): boolean {
+  const why = reuseRefusal(ctx, laneOwner(ctx, dir), dir, entries);
+  if (why) ctx.log(`  leaving ${dir}: ${why}`);
+  return why !== null;
+}
+
+/**
+ * Throws when a lane the loop already holds has since become one it may not touch: a person locked
+ * it, or the path no longer holds this repository's worktree. Read at the moment of the write, since
+ * a lane can wait behind other work between acquiring it and resetting, merging into, or pushing from it.
+ */
+export function stillOurs(ctx: Context, cwd: string, what: string): void {
+  const why = reuseRefusal(ctx, laneOwner(ctx, cwd), cwd);
+  if (why) throw new Error(`will not ${what} ${cwd}: ${why}`);
 }
 
 /** Whether anything at all is at a path, a dangling symlink included; only ENOENT is absence. */
@@ -145,17 +185,24 @@ function inFreshBase(ctx: Context, sha: string): boolean {
  * with it the lock its registration carries. A tail that does not exist is kept as written under its
  * nearest existing parent, so a registration whose directory is gone still matches.
  */
-export function physicalPath(path: string): string {
-  const absolute = resolve(path);
-  try {
-    return realpathSync(absolute);
-  } catch {
-    const parent = dirname(absolute);
-    return parent === absolute ? absolute : join(physicalPath(parent), basename(absolute));
+export function canonicalPath(path: string, real: (path: string) => string = realpathSync): string {
+  let head = resolve(path);
+  const rest: string[] = [];
+  // Resolved, not checked then resolved: another lane may remove a directory between the two, and a
+  // part that vanishes, or cannot be resolved, is carried by name like one that was never there.
+  for (;;) {
+    try {
+      return join(real(head), ...rest);
+    } catch {
+      const parent = dirname(head);
+      if (parent === head) return resolve(path);
+      rest.unshift(basename(head));
+      head = parent;
+    }
   }
 }
-
-export type WorktreeEntry = { dir: string; head: string | null; branch: string | null; locked: boolean };
+/** A registration: `dir` canonical, for comparing; `listed` as git printed it, the path git cut it at. */
+export type WorktreeEntry = { dir: string; listed: string; head: string | null; branch: string | null; locked: boolean };
 
 /** Every worktree git has registered, from `git worktree list --porcelain`, each by its physical path. */
 export function worktreeEntries(ctx: Context, cwd = ctx.repoRoot): WorktreeEntry[] {
@@ -166,7 +213,7 @@ export function worktreeEntries(ctx: Context, cwd = ctx.repoRoot): WorktreeEntry
     if (!dir) continue;
     const branch = lines.find((line) => line.startsWith('branch refs/heads/'))?.slice('branch refs/heads/'.length) ?? null;
     const head = lines.find((line) => line.startsWith('HEAD '))?.slice('HEAD '.length).trim() ?? null;
-    entries.push({ dir: physicalPath(dir), head, branch, locked: lines.some((line) => line === 'locked' || line.startsWith('locked ')) });
+    entries.push({ dir: canonicalPath(dir), listed: resolve(dir), head, branch, locked: lines.some((line) => line === 'locked' || line.startsWith('locked ')) });
   }
   return entries;
 }
@@ -181,10 +228,10 @@ export function worktreeEntries(ctx: Context, cwd = ctx.repoRoot): WorktreeEntry
  * scratch lane, and its name would give it to #30, but it may be #31's worktree.
  */
 export function laneOwner(ctx: Context, dir: string): number | null {
-  const managed = physicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot));
-  const path = physicalPath(dir);
+  const managed = canonicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot));
+  const path = canonicalPath(dir);
   // A worktree root of '..' puts the main checkout among the lanes; it is never one.
-  if (path === physicalPath(ctx.repoRoot) || !path.startsWith(`${managed}/`)) return null;
+  if (path === canonicalPath(ctx.repoRoot) || !path.startsWith(`${managed}/`)) return null;
   const name = path.slice(managed.length + 1);
   if (name.includes('/')) return null;
   // Only a number written as the issue is written counts: `release-0018` is not #18's.
@@ -227,22 +274,24 @@ export function keepUnfetchedTip(ctx: Context, issue: number, branch: string, ta
  * is installed. Git refuses `worktree add -B` onto a branch checked out elsewhere, and 2.44 and later
  * refuse `checkout -B` too; earlier git allows that one, leaving two worktrees on one branch.
  * A holder is released only on evidence that it is an abandoned lane of this issue: its lane by the
- * rule cleanup uses (`laneOwner`), not locked by git, not in flight in this run, and either gone or
- * still this repository's worktree on the branch. A live one is detached where it stands, its files
+ * rule cleanup uses (`laneOwner`), not kept out by that rule (`keepsOut`: locked under any
+ * registration, a link, or unproven), not in flight in this run, and either gone or still this
+ * repository's worktree on the branch. A live one is detached where it stands, its files
  * and commits untouched; a registration whose directory is gone is removed. Any other holder is
  * refused, naming where it is, and cleanup leaves it alone too. The issue's claim, taken before
  * placement, keeps other runs out of its lanes.
  */
 export function releaseBranch(ctx: Context, issue: number, branch: string, here: string): void {
-  const lane = physicalPath(here);
-  const busy = new Set([...inFlight.values()].map((held) => physicalPath(held.dir)));
+  const lane = canonicalPath(here);
+  const busy = new Set([...inFlight.values()].map((held) => canonicalPath(held.dir)));
   const ours = checkoutAt(ctx.repoRoot)?.common;
-  for (const holder of worktreeEntries(ctx)) {
+  const entries = worktreeEntries(ctx);
+  for (const holder of entries) {
     if (holder.branch !== branch || holder.dir === lane) continue;
     const gone = !existsSync(holder.dir);
     const there = checkoutAt(holder.dir);
     const intact = there?.top === holder.dir && there.common === ours && probeGit(holder.dir, ['symbolic-ref', '-q', 'HEAD']) === `refs/heads/${branch}`;
-    const abandoned = isLaneOf(ctx, holder.dir, issue) && !holder.locked && !busy.has(holder.dir) && (gone || intact);
+    const abandoned = isLaneOf(ctx, holder.dir, issue) && !keepsOut(ctx, holder.dir, entries) && !busy.has(holder.dir) && (gone || intact);
     if (!abandoned) throw new Error(`${branch} is checked out at ${holder.dir}, which is not an abandoned lane of #${issue}; inspect or remove it`);
     if (gone) {
       sh(ctx, ['git', 'worktree', 'remove', '--force', holder.dir]);
@@ -257,18 +306,27 @@ export function releaseBranch(ctx: Context, issue: number, branch: string, here:
 /** The checkout a directory holds, as git sees it from there, or null where git finds none. */
 export function checkoutAt(dir: string): { top: string; common: string; gitDir: string } | null {
   if (!existsSync(dir)) return null;
-  const proc = Bun.spawnSync(['git', 'rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir', '--git-dir'], { cwd: dir, stdout: 'pipe', stderr: 'pipe' });
-  if (proc.exitCode !== 0) return null;
-  const [top, common, gitDir] = proc.stdout.toString().trim().split('\n');
-  return top && common && gitDir ? { top: physicalPath(top), common: physicalPath(common), gitDir: physicalPath(gitDir) } : null;
+  let out: string;
+  try {
+    // A directory removed after it was seen, or a file in its place, is one git finds no checkout in.
+    const proc = Bun.spawnSync(['git', 'rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir', '--git-dir'], { cwd: dir, stdout: 'pipe', stderr: 'pipe' });
+    if (proc.exitCode !== 0) return null;
+    out = proc.stdout.toString();
+  } catch {
+    return null;
+  }
+  const [top, common, gitDir] = out.trim().split('\n');
+  return top && common && gitDir ? { top: canonicalPath(top), common: canonicalPath(common), gitDir: canonicalPath(gitDir) } : null;
 }
 
 /**
- * The admin directories (`<common>/worktrees/<name>`) whose registration names a path, read from
- * each one's `gitdir` file, which git's porcelain list does not print. Read from the registration's
- * side, not from the checkout's own `.git` file: that file is the claim being checked.
+ * The registrations (`<common>/worktrees/<name>`) whose `gitdir` file names a path once resolved,
+ * each with the path as git stored it: resolved against the admin directory only, never through a
+ * link. Git's porcelain list does not print the admin directory, and with relative paths configured
+ * it prints the stored path with its links resolved. Read from the registration's side, not from the
+ * checkout's own `.git` file: that file is the claim being checked.
  */
-function adminDirsNaming(common: string, path: string): string[] {
+function registrationsNaming(common: string, path: string): { admin: string; stored: string }[] {
   const root = join(common, 'worktrees');
   let names: string[];
   try {
@@ -276,16 +334,15 @@ function adminDirsNaming(common: string, path: string): string[] {
   } catch {
     return [];
   }
-  return names
-    .map((name) => join(root, name))
-    .filter((admin) => {
-      try {
-        const gitdir = readFileSync(join(admin, 'gitdir'), 'utf8').trim();
-        return physicalPath(dirname(resolve(admin, gitdir))) === path;
-      } catch {
-        return false;
-      }
-    });
+  return names.flatMap((name) => {
+    const admin = join(root, name);
+    try {
+      const stored = dirname(resolve(admin, readFileSync(join(admin, 'gitdir'), 'utf8').trim()));
+      return canonicalPath(stored) === path ? [{ admin, stored }] : [];
+    } catch {
+      return [];
+    }
+  });
 }
 
 /*
@@ -348,10 +405,15 @@ export function worktreeAtPullRequest(ctx: Context, issue: number, branch: strin
   return dir;
 }
 
-export function removeWorktree(ctx: Context, issue: number): void {
+/** How many lanes this call removed: the issue's primary lane and its scratch siblings. */
+export function removeWorktree(ctx: Context, issue: number): number {
+  return (removePrimaryLane(ctx, issue) ? 1 : 0) + removeStrayWorktrees(ctx, issue);
+}
+
+/** Removes the issue's primary lane alone, by the rule every removal uses (`removeLane`); whether it went. */
+export function removePrimaryLane(ctx: Context, issue: number): boolean {
   const dir = resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`);
-  if (existsSync(dir)) removeLane(ctx, issue, dir);
-  removeStrayWorktrees(ctx, issue);
+  return existsSync(dir) && removeLane(ctx, issue, dir);
 }
 
 /**
@@ -364,50 +426,100 @@ export function removeWorktree(ctx: Context, issue: number): void {
  * the directory if git refused. A human's checkout kept at a path like `worktrees/fix-1234-typo`
  * would be destroyed, with any uncommitted work in it, the moment the loop worked issue 1234.
  * Path substring is not ownership. Nothing outside `worktreeRoot` is ever touched.
+ *
+ * A scratch sibling is removed with whatever it holds, uncommitted files included: the review and
+ * prove prompts tell agents to create it and remove it before they finish, so one left behind is a
+ * stopped agent's throwaway, not work. One the removal rule keeps (`removeLane`) is left alone.
+ * Returns how many went.
  */
-export function removeStrayWorktrees(ctx: Context, issue: number): void {
-  const own = physicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`));
-
+export function removeStrayWorktrees(ctx: Context, issue: number): number {
+  const own = canonicalPath(resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue}`));
+  let removed = 0;
   for (const entry of worktreeEntries(ctx)) {
     if (entry.dir === own || !isLaneOf(ctx, entry.dir, issue)) continue;
-    removeLane(ctx, issue, entry.dir, 'scratch worktree left by an agent');
+    if (removeLane(ctx, issue, entry.dir, 'scratch worktree left by an agent')) removed++;
   }
+  return removed;
 }
 
 /**
- * Removes one of an issue's lanes, through git, and says whether it went. The recursive delete is
- * the last resort and fails closed: it runs only after git refuses, and only on a directory
- * positively proven, as it stands after the refusal, to be this repository's own linked worktree for
- * this issue (`keepReason` finds nothing). Anything unproven (a directory git sees no checkout in,
- * another repository, a lock, the main checkout) is kept and logged, never deleted.
+ * Removes one of an issue's lanes, through git alone, and says whether it went. This is the one path
+ * by which the loop deletes a lane, and it fails closed: the lane must be positively proven this
+ * repository's own linked worktree for this issue (`reuseRefusal` finds nothing), and hold no
+ * checkout of its own anywhere below it (`nestedCheckout`), since git deletes the directory
+ * recursively, nested checkouts and their locks included. Anything unproven (a link, a directory git
+ * sees no checkout in, another repository, a lock, the main checkout) is kept and logged. When git
+ * itself refuses, the directory stays: git's check at the moment of removal is the last word, and a
+ * refusal is never license to delete the tree by hand.
  */
 export function removeLane(ctx: Context, issue: number, dir: string, what?: string): boolean {
-  const path = physicalPath(dir);
-  const kept = keepReason(ctx, issue, path);
+  const path = canonicalPath(dir);
+  const kept = reuseRefusal(ctx, issue, dir) ?? nestedRefusal(path);
   if (kept) {
-    ctx.log(`  leaving ${path}: ${kept}`);
+    ctx.log(`  leaving ${dir}: ${kept}`);
     return false;
   }
   if (what) ctx.log(`  removing ${what}: ${path}`);
   try {
     sh(ctx, ['git', 'worktree', 'remove', '--force', path]);
     return true;
-  } catch {
-    // Git's refusal is news about the directory, so it is judged again before anything is deleted.
-    const unproven = existsSync(path) ? keepReason(ctx, issue, path) : 'its directory is gone';
-    if (unproven) {
-      ctx.log(`  leaving ${path}: git would not remove it, and ${unproven}`);
-      return false;
-    }
-    rmSync(path, { recursive: true, force: true });
-    ctx.log(`  deleted ${path}: git would not remove it, and it is #${issue}'s own unlocked worktree`);
-    return true;
+  } catch (error) {
+    ctx.log(`  leaving ${path}: git would not remove it (${(error as Error).message.split('\n').slice(-1)[0]})`);
+    return false;
   }
 }
 
+/** Why a directory may not be removed for what lies below it, read from disk, or null. */
+function nestedRefusal(path: string): string | null {
+  const nested = nestedCheckout(path);
+  return nested ? `it holds the checkout ${nested}, which would go with it` : null;
+}
+
+/**
+ * The first directory below `dir` that holds a `.git` (a worktree of any repository, a clone, or a
+ * submodule checkout), that is itself a git directory (a bare repository), or that cannot be read,
+ * so cannot be vouched empty of one; null when there is none. Links are not followed. The disk is
+ * read, not the registrations: a worktree moved in by hand is registered elsewhere, and another
+ * repository's worktrees are registered in that repository. A lane of tens of thousands of files
+ * reads in well under a second.
+ */
+export function nestedCheckout(dir: string): string | null {
+  const pending: string[] = [];
+  let top: Dirent[];
+  try {
+    top = readdirSync(dir, { withFileTypes: true });
+  } catch (error) {
+    // Only a directory that is not there holds nothing; one that cannot be read cannot be vouched for.
+    return (error as NodeJS.ErrnoException).code === 'ENOENT' ? null : dir;
+  }
+  for (const entry of top) if (entry.isDirectory() && entry.name !== '.git') pending.push(join(dir, entry.name));
+  while (pending.length > 0) {
+    const here = pending.pop() as string;
+    let entries: Dirent[];
+    try {
+      entries = readdirSync(here, { withFileTypes: true });
+    } catch {
+      return here;
+    }
+    if (isGitDirectory(entries)) return here;
+    for (const entry of entries) {
+      if (entry.name === '.git') return here;
+      if (entry.isDirectory()) pending.push(join(here, entry.name));
+    }
+  }
+  return null;
+}
+
+/** Whether a directory's entries are a git directory's, as a bare repository's are: `HEAD`, `objects`, and `refs`. */
+function isGitDirectory(entries: Dirent[]): boolean {
+  const named = (name: string) => entries.find((entry) => entry.name === name);
+  const head = named('HEAD');
+  const tree = (entry: Dirent | undefined) => Boolean(entry && (entry.isDirectory() || entry.isSymbolicLink()));
+  return Boolean(head && !head.isDirectory()) && tree(named('objects')) && tree(named('refs'));
+}
 /** The main checkout, by every path git or the driver knows it by. */
 function mainCheckouts(ctx: Context): Set<string> {
-  const paths = [physicalPath(ctx.repoRoot), checkoutAt(ctx.repoRoot)?.top, worktreeEntries(ctx)[0]?.dir];
+  const paths = [canonicalPath(ctx.repoRoot), checkoutAt(ctx.repoRoot)?.top, worktreeEntries(ctx)[0]?.dir];
   return new Set(paths.filter((path): path is string => Boolean(path)));
 }
 
@@ -445,6 +557,7 @@ export function claimLock(ctx: Context, name: string): () => void {
  * leaving the tree clean, since a conflicted catch-up is a human's problem and not the loop's.
  */
 export function updateFromBase(ctx: Context, cwd: string, baseSha?: string): boolean {
+  stillOurs(ctx, cwd, 'merge the base into or push from');
   // A caller that judged freshness against a pinned commit merges exactly that commit; fetching
   // again here could bring in a newer tip than the one the overlap was computed for.
   if (!baseSha) sh(ctx, ['git', 'fetch', ctx.project.remote, ctx.project.baseBranch], cwd);
@@ -473,40 +586,62 @@ export function assertNotMainCheckout(ctx: Context, cwd: string, role: string): 
 }
 
 /**
- * Why cleanup must leave a physical path alone, or null when it is one of this issue's lanes that
- * may go. It is never the main checkout, never another issue's, and never one git has locked
- * (`--force` once does not pass a lock, and a recursive delete would). Two registrations can resolve
- * to one directory (a stale one whose path is now a symlink to another worktree); an ambiguous owner
- * is no owner, so that directory is kept whatever either says. A directory that is gone
- * leaves only a registration for git to drop. One that exists is kept while another worktree or the
- * main checkout lies beneath it, and otherwise must be proven this repository's own
- * linked worktree: registered, and seen by git from inside as a checkout whose top is the directory
- * itself, whose common directory is the main checkout's, and whose own git directory is the admin
- * directory that registration names (a worktree moved into another's path is not that worktree).
- * Where git sees no checkout at all (a bare repository, a plain directory) nothing is proven, so it
- * is kept.
+ * Why cleanup must leave a canonical path alone, or null when it is one of this issue's lanes that
+ * may go. It is never the main checkout, never another issue's (nor any issue's, when the path is
+ * no lane at all), never one git has locked (`--force` once does not pass a lock), and never one
+ * another issue's lane is working in. Two registrations can resolve to one directory (a stale one
+ * whose path is now a link to another worktree, or two worktrees moved and repaired onto one path):
+ * a lock on either keeps it, and an ambiguous owner is no owner, so a directory two registrations
+ * name is kept whatever either says, whether or not it is still there. A directory that is gone
+ * leaves only its one registration for git to drop. A registration listed at a
+ * path that now resolves to this one (a lane moved by hand, a link left where it was) is not this
+ * directory's, so it is kept.
+ * One that exists is kept while another registered worktree or the main checkout lies beneath it,
+ * and otherwise must be proven this repository's own linked worktree: registered, and seen by git
+ * from inside as a checkout whose top is the directory itself, whose common directory is the main
+ * checkout's, and whose own git directory is the admin directory that registration names (a
+ * worktree moved into another's path is not that worktree, and a directory whose `.git` points at
+ * the common directory would share the main checkout's HEAD and index). Where git sees no checkout
+ * at all (a bare repository, a plain directory) nothing is proven, so it is kept.
  */
-function keepReason(ctx: Context, issue: number, path: string): string | null {
+function keepReason(ctx: Context, issue: number | null, path: string, entries: WorktreeEntry[] = worktreeEntries(ctx)): string | null {
   if (mainCheckouts(ctx).has(path)) return 'it is the main checkout';
+  if (issue === null) return "it is no issue's lane";
   if (laneOwner(ctx, path) !== issue) return `it is not a lane of #${issue}`;
-  const entries = worktreeEntries(ctx);
   const registered = entries.filter((w) => w.dir === path);
-  if (registered.length > 1) return `${registered.length} registrations resolve to it, so whose it is is ambiguous`;
+  // Any registration's lock counts: an unlocked one listed first must not hide it.
+  if (registered.some((w) => w.locked)) return 'git has it locked';
+  // Git records a worktree by the real path it cut, so a registration that now resolves elsewhere was
+  // moved by hand and a link left at its path: the directory it leads to is not the one git cut there,
+  // and its name may give it to another issue. Both readings: the porcelain path, and the path git
+  // stored, which the porcelain list prints resolved when relative paths are configured.
+  const ours = checkoutAt(ctx.repoRoot)?.common;
+  const stored = ours ? registrationsNaming(ours, path) : [];
+  const relinked = registered.find((w) => w.listed !== path)?.listed ?? stored.find((r) => r.stored !== path)?.stored;
+  if (relinked) return `git registered it at ${relinked}, which leads here through a link`;
+  // Before a missing directory is accepted: dropping the registrations of a path two of them name
+  // drops every commit only their detached HEADs hold. Each registration has its own admin directory,
+  // so those are counted, and the porcelain paths too; one block printed twice is one registration.
+  const registrations = Math.max(new Set(registered.map((w) => w.listed)).size, ours ? stored.length : registered.length);
+  if (registrations > 1) return `${registrations} registrations resolve to it, so whose it is is ambiguous`;
   const entry = registered[0];
-  if (entry?.locked) return 'git has it locked';
-  if (!existsSync(path)) return null;
+  if ([...inFlight.entries()].some(([other, lane]) => other !== issue && canonicalPath(lane.dir) === path)) return "another issue's lane is working in it";
+  const at = lookAt(path);
+  if (typeof at === 'string') return at;
+  if (at === null) return null;
   // Removing a directory removes everything under it, git's own `worktree remove --force` included.
   const inside = [...entries.map((w) => w.dir), ...mainCheckouts(ctx)].find((other) => other.startsWith(`${path}/`));
   if (inside) return `${inside} lies inside it, and would go with it`;
-  if (!entry) return 'git has no worktree registered there';
+  const unproven = (why: string) => `it is not verifiably this repository's worktree: ${why}`;
+  if (!entry) return unproven('git has none registered there');
   const there = checkoutAt(path);
-  if (!there) return 'git sees no checkout there, so nothing proves it is a worktree of this repository';
-  if (there.common !== checkoutAt(ctx.repoRoot)?.common) return 'it holds another repository now, not a worktree of this one';
-  if (mainCheckouts(ctx).has(there.top)) return 'it lies inside the main checkout';
-  if (there.top !== path) return `it lies inside ${there.top}, not a worktree of its own`;
+  if (!there) return unproven('git sees no checkout there');
+  if (there.common !== ours) return unproven('it holds another repository');
+  if (mainCheckouts(ctx).has(there.top)) return unproven('it lies inside the main checkout');
+  if (there.top !== path) return unproven(`it lies inside ${there.top}, not a worktree of its own`);
   // A worktree moved into another registration's directory passes everything above. Git's own
-  // removal refuses it as not pointing back, and the delete after that refusal must refuse it too.
-  const admins = adminDirsNaming(there.common, path);
-  if (admins.length !== 1 || physicalPath(admins[0]) !== there.gitDir) return `its git directory ${there.gitDir} is not the one its registration names, so it is another worktree moved here`;
+  // removal refuses it as not pointing back, and nothing may treat it as that registration's lane.
+  const admins = stored.map((r) => r.admin);
+  if (admins.length !== 1 || canonicalPath(admins[0]) !== there.gitDir) return unproven(`its git directory ${there.gitDir} is not the one its registration names, so it is another worktree moved here`);
   return null;
 }
