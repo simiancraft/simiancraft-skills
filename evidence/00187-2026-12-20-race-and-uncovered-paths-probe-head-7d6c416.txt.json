@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "behavior",
+    "after",
+    "known-limit"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/stop.ts",
+    "skills/carve-github-issue/lib/tree.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "7d6c416a99d5f7069e86363b108f28d32d14d554",
+  "capture_method": "bun test skills/fix-github-issue/lib/work-lanes.test.ts -t \"(RACE|RESIDUAL) 187\", with 00187-2026-12-20-race-and-uncovered-paths-probe.ts appended to that test file",
+  "content_hash": "sha256:fe8c0ae19d796ea31f12fa703cf0ca8e8787b687078256516ee2ad83b511ff8c"
+}

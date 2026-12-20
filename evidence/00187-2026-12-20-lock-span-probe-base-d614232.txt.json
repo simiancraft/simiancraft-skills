@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "behavior",
+    "before"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/stop.ts",
+    "skills/carve-github-issue/lib/tree.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "d614232c1a73df5157ab2f0b320a15b7bfb48363",
+  "capture_method": "bun test skills/fix-github-issue/lib/work-lanes.test.ts -t \"PROBE 187 (fix|redrive)\", with 00187-2026-12-20-lock-span-probe.ts appended to that test file",
+  "content_hash": "sha256:65dd47aa529b00bb94796c4bb74d1a7692452a90a90020bff2fb636391275adb"
+}

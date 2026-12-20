@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "behavior",
+    "after",
+    "signal-exit"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/stop.ts",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/stop.test.ts",
+    "skills/carve-github-issue/lib/claims.ts"
+  ],
+  "capture_commit": "7d6c416a99d5f7069e86363b108f28d32d14d554",
+  "capture_method": "bun test skills/fix-github-issue/lib/stop.test.ts -t \"PROBE 187\", with 00187-2026-12-20-stop-signal-probe.ts appended to that test file",
+  "content_hash": "sha256:a520cb166884342fe61974aa9b7fad8b5a2547ea0c5aaf7b05c44cdafc736e82"
+}

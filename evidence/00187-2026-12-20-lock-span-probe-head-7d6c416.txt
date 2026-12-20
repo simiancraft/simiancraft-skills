@@ -1,0 +1,411 @@
+# Lock-span probe on the head: fixIssue, redriveIssue, and resumeStranded, each with an agent turn that tries to lock the lane as a person would
+# repository: simiancraft/simiancraft-skills
+# commit under test: 7d6c416a99d5f7069e86363b108f28d32d14d554 (head of fix/hold-worktree-lock-while-working-lane-187)
+# command: bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "PROBE 187"
+# exit code: 0
+# captured: 2026-12-20; bun 1.4.4; git version 2.53.0; Linux
+# the probe is 00187-2026-12-20-lock-span-probe.ts, appended to skills/fix-github-issue/lib/work-lanes.test.ts in a throwaway checkout; it asserts nothing and prints what git reported
+# environment: CLAUDECODE, CLAUDE_CODE_ENTRYPOINT, AGENT, and REPL_ID unset so bun prints one line per test (with them set it prints only failures and totals); NO_COLOR=1; the machine host name is shown as <host>
+
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+=== PROBE fixIssue (this run: <host>-3024570-1797754223552) ===
+outcome: {"outcome":"failed","reason":"no fix"}
+--- what each agent turn saw from inside the lane ---
+agent turn, role coder, inside issue-9187
+  lock git reports on this lane: [locked loop <host>-3024570-1797754223552]
+  a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-3024570-1797754223552]
+  lock git reports afterwards: [locked loop <host>-3024570-1797754223552]
+--- every command the loop ran, each beside the lane's lock as git reported it just before ---
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git status --porcelain
+[unlocked] git worktree list --porcelain
+[unlocked] git worktree lock --reason loop <host>-3024570-1797754223552 <scratch>/repo/wt/issue-9187
+[locked loop <host>-3024570-1797754223552] git ls-remote --heads origin refs/heads/fix/*
+[locked loop <host>-3024570-1797754223552] gh pr list --state open --limit 200 --json number,headRefName,author,body -R o/lanes
+[locked loop <host>-3024570-1797754223552] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223552] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223552] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223552] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223552] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223552] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223552] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223552] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223552] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223552] git status --porcelain
+[locked loop <host>-3024570-1797754223552] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223552] git worktree unlock <scratch>/repo/wt/issue-9187
+--- the loop's log ---
+  claim #9187 (working)
+  label #9187 loop/working
+  ensure label loop/coded-by: fixture exists
+  mark #9187 loop/coded-by: fixture
+  running coder on #9187 via fixture:<scratch>/probe-9187.json (log: <scratch>/runs/9187-coder-1797754223584.log)
+#9187  verdict: failed; no fix
+#9187  worker failed; leaving it untouched
+  ensure label loop/attempts: 1 exists
+  mark #9187 at loop/attempts: 1
+#9187  attempt 1 of 3 failed
+  unclaim #9187 (working)
+  unlabel #9187 loop/working
+#9187  keeping the lane: it holds uncommitted changes (uncommitted.txt)
+--- after the run settled: lane lock = [unlocked], lane directory exists = true ---
+
+(pass) PROBE 187 > fix: a person locks the lane while the agent works it [82.69ms]
+=== PROBE redriveIssue, lane retired (this run: <host>-3024570-1797754223643) ===
+outcome: {"outcome":"dlq","reason":"work dead letter: The worker or its confirmer failed on pull request #99188 (attempt 1): on a redrive: no fix"}
+--- what each agent turn saw from inside the lane ---
+agent turn, role coder-revise, inside issue-9188
+  lock git reports on this lane: [locked loop <host>-3024570-1797754223643]
+  a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-3024570-1797754223643]
+  lock git reports afterwards: [locked loop <host>-3024570-1797754223643]
+--- every command the loop ran, each beside the lane's lock as git reported it just before ---
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git status --porcelain
+[unlocked] git rev-list --count HEAD --not --remotes
+[unlocked] git rev-parse --abbrev-ref HEAD
+[unlocked] git rev-parse HEAD
+[unlocked] git for-each-ref --count=1 --contains 436a84bade7a9295b7c7286e75b6f1c4ec8b9a2d refs/heads/ refs/tags/ refs/loop/
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git worktree list --porcelain
+[unlocked] git worktree remove --force <scratch>/repo/wt/issue-9188
+[lane not registered] git worktree list --porcelain
+[lane not registered] git worktree list --porcelain
+[lane not registered] git fetch origin fix/x-9188:refs/remotes/origin/fix/x-9188
+[lane not registered] git rev-parse --verify --quiet refs/heads/fix/x-9188
+[lane not registered] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[lane not registered] git worktree list --porcelain
+[lane not registered] git worktree add -B fix/x-9188 <scratch>/repo/wt/issue-9188 origin/fix/x-9188
+[unlocked] git branch --set-upstream-to=origin/fix/x-9188 fix/x-9188
+[unlocked] git worktree list --porcelain
+[unlocked] git worktree lock --reason loop <host>-3024570-1797754223643 <scratch>/repo/wt/issue-9188
+[locked loop <host>-3024570-1797754223643] gh pr view 99188 --json isDraft --jq .isDraft -R o/lanes
+[locked loop <host>-3024570-1797754223643] git rev-parse HEAD
+[locked loop <host>-3024570-1797754223643] git fetch origin main
+[locked loop <host>-3024570-1797754223643] git rev-parse origin/main
+[locked loop <host>-3024570-1797754223643] git rev-list --count HEAD..436a84bade7a9295b7c7286e75b6f1c4ec8b9a2d
+[locked loop <host>-3024570-1797754223643] git rev-parse --abbrev-ref HEAD
+[locked loop <host>-3024570-1797754223643] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223643] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223643] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223643] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223643] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223643] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223643] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223643] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223643] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223643] git status --porcelain
+[locked loop <host>-3024570-1797754223643] git rev-list --count HEAD --not --remotes
+[locked loop <host>-3024570-1797754223643] git rev-parse --abbrev-ref HEAD
+[locked loop <host>-3024570-1797754223643] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223643] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223643] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223643] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223643] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223643] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223643] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223643] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223643] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223643] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223643] git worktree unlock <scratch>/repo/wt/issue-9188
+[unlocked] git worktree remove --force <scratch>/repo/wt/issue-9188
+[lane not registered] git worktree list --porcelain
+[lane not registered] git worktree list --porcelain
+--- the loop's log ---
+  claim #9188 (working)
+  label #9188 loop/working
+  mark #9188 loop/coded-by: fixture
+  running coder-revise on #9188 via fixture:<scratch>/probe-9188.json (log: <scratch>/runs/9188-coder-revise-1797754223733.log)
+#9188  verdict: failed; no fix
+  mark #9188 at loop/attempts: 1
+#9188  attempt 1 of 3 failed
+  comment on #9188
+  send #9188 to the work DLQ
+  clear loop/attempts: 1 on #9188
+  label PR #99188 loop/dlq: work
+(pr write) label PR #99188 loop/dlq: work
+#9188  to the work DLQ: The worker or its confirmer failed on pull request #99188 (attempt 1): on a redrive: no fix
+  unclaim #9188 (working)
+  unlabel #9188 loop/working
+--- after the run settled: lane lock = [lane not registered], lane directory exists = false ---
+
+(pass) PROBE 187 > redrive: a person locks the lane while the revision works it; the lane is retired afterwards [169.80ms]
+=== PROBE redriveIssue, lane kept (this run: <host>-3024570-1797754223811) ===
+outcome: {"outcome":"dlq","reason":"work dead letter: The worker or its confirmer failed on pull request #99288 (attempt 1): on a redrive: no fix"}
+--- what each agent turn saw from inside the lane ---
+agent turn, role coder-revise, inside issue-9288
+  lock git reports on this lane: [locked loop <host>-3024570-1797754223811]
+  a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-3024570-1797754223811]
+  lock git reports afterwards: [locked loop <host>-3024570-1797754223811]
+--- every command the loop ran, each beside the lane's lock as git reported it just before ---
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git status --porcelain
+[unlocked] git rev-list --count HEAD --not --remotes
+[unlocked] git rev-parse --abbrev-ref HEAD
+[unlocked] git rev-parse HEAD
+[unlocked] git for-each-ref --count=1 --contains 436a84bade7a9295b7c7286e75b6f1c4ec8b9a2d refs/heads/ refs/tags/ refs/loop/
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[unlocked] git worktree list --porcelain
+[unlocked] git worktree list --porcelain
+[unlocked] git worktree remove --force <scratch>/repo/wt/issue-9288
+[lane not registered] git worktree list --porcelain
+[lane not registered] git worktree list --porcelain
+[lane not registered] git fetch origin fix/x-9288:refs/remotes/origin/fix/x-9288
+[lane not registered] git rev-parse --verify --quiet refs/heads/fix/x-9288
+[lane not registered] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[lane not registered] git worktree list --porcelain
+[lane not registered] git worktree add -B fix/x-9288 <scratch>/repo/wt/issue-9288 origin/fix/x-9288
+[unlocked] git branch --set-upstream-to=origin/fix/x-9288 fix/x-9288
+[unlocked] git worktree list --porcelain
+[unlocked] git worktree lock --reason loop <host>-3024570-1797754223811 <scratch>/repo/wt/issue-9288
+[locked loop <host>-3024570-1797754223811] gh pr view 99288 --json isDraft --jq .isDraft -R o/lanes
+[locked loop <host>-3024570-1797754223811] git rev-parse HEAD
+[locked loop <host>-3024570-1797754223811] git fetch origin main
+[locked loop <host>-3024570-1797754223811] git rev-parse origin/main
+[locked loop <host>-3024570-1797754223811] git rev-list --count HEAD..436a84bade7a9295b7c7286e75b6f1c4ec8b9a2d
+[locked loop <host>-3024570-1797754223811] git rev-parse --abbrev-ref HEAD
+[locked loop <host>-3024570-1797754223811] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223811] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223811] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223811] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223811] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223811] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223811] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223811] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223811] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223811] git status --porcelain
+[locked loop <host>-3024570-1797754223811] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223811] git worktree unlock <scratch>/repo/wt/issue-9288
+--- the loop's log ---
+  claim #9288 (working)
+  label #9288 loop/working
+  mark #9288 loop/coded-by: fixture
+  running coder-revise on #9288 via fixture:<scratch>/probe-9288.json (log: <scratch>/runs/9288-coder-revise-1797754223897.log)
+#9288  verdict: failed; no fix
+  mark #9288 at loop/attempts: 1
+#9288  attempt 1 of 3 failed
+  comment on #9288
+  send #9288 to the work DLQ
+  clear loop/attempts: 1 on #9288
+  label PR #99288 loop/dlq: work
+(pr write) label PR #99288 loop/dlq: work
+#9288  to the work DLQ: The worker or its confirmer failed on pull request #99288 (attempt 1): on a redrive: no fix
+  unclaim #9288 (working)
+  unlabel #9288 loop/working
+#9288  keeping the lane: it holds uncommitted changes (uncommitted.txt)
+--- after the run settled: lane lock = [unlocked], lane directory exists = true ---
+
+(pass) PROBE 187 > redrive: a person locks the lane while the revision works it; the lane is kept afterwards [138.21ms]
+=== PROBE resumeStranded, lane retired (this run: <host>-3024570-1797754223958) ===
+outcome: "(resumeStranded returns nothing)"
+--- what each agent turn saw from inside the lane ---
+agent turn, role reviewer, inside issue-9189
+  lock git reports on this lane: [locked loop <host>-3024570-1797754223958]
+  a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-3024570-1797754223958]
+  lock git reports afterwards: [locked loop <host>-3024570-1797754223958]
+agent turn, role coder-revise, inside issue-9189
+  lock git reports on this lane: [locked loop <host>-3024570-1797754223958]
+  a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-3024570-1797754223958]
+  lock git reports afterwards: [locked loop <host>-3024570-1797754223958]
+--- every command the loop ran, each beside the lane's lock as git reported it just before ---
+[locked loop <host>-3025018-1] git worktree list --porcelain
+[locked loop <host>-3025018-1] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3025018-1] git worktree list --porcelain
+[locked loop <host>-3025018-1] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3025018-1] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3025018-1] git worktree list --porcelain
+[locked loop <host>-3025018-1] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3025018-1] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3025018-1] git worktree list --porcelain
+[locked loop <host>-3025018-1] git worktree list --porcelain
+[locked loop <host>-3025018-1] git worktree unlock <scratch>/repo/wt/issue-9189
+[unlocked] git worktree lock --reason loop <host>-3024570-1797754223958 <scratch>/repo/wt/issue-9189
+[locked loop <host>-3024570-1797754223958] git rev-parse HEAD
+[locked loop <host>-3024570-1797754223958] git fetch origin main
+[locked loop <host>-3024570-1797754223958] git rev-parse origin/main
+[locked loop <host>-3024570-1797754223958] git rev-list --count HEAD..436a84bade7a9295b7c7286e75b6f1c4ec8b9a2d
+[locked loop <host>-3024570-1797754223958] gh pr view 99189 --json isDraft --jq .isDraft -R o/lanes
+[locked loop <host>-3024570-1797754223958] git status --porcelain
+[locked loop <host>-3024570-1797754223958] gh pr view 99189 --json headRefName -R o/lanes
+[locked loop <host>-3024570-1797754223958] git rev-parse HEAD
+[locked loop <host>-3024570-1797754223958] git fetch origin main
+[locked loop <host>-3024570-1797754223958] git rev-parse origin/main
+[locked loop <host>-3024570-1797754223958] git rev-list --count HEAD..436a84bade7a9295b7c7286e75b6f1c4ec8b9a2d
+[locked loop <host>-3024570-1797754223958] git rev-parse --abbrev-ref HEAD
+[locked loop <host>-3024570-1797754223958] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223958] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223958] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223958] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223958] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223958] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223958] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223958] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223958] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223958] git status --porcelain
+[locked loop <host>-3024570-1797754223958] git rev-list --count HEAD --not --remotes
+[locked loop <host>-3024570-1797754223958] git rev-parse --abbrev-ref HEAD
+[locked loop <host>-3024570-1797754223958] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223958] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223958] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223958] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223958] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223958] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223958] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223958] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754223958] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223958] git worktree list --porcelain
+[locked loop <host>-3024570-1797754223958] git worktree unlock <scratch>/repo/wt/issue-9189
+[unlocked] git worktree remove --force <scratch>/repo/wt/issue-9189
+[lane not registered] git worktree list --porcelain
+[lane not registered] git worktree list --porcelain
+--- the loop's log ---
+(probe) before the resume, the lane's lock is [locked loop <host>-3025018-1], a dead run's
+#9189 (PR #99189)
+  claim #9189 (working)
+  label #9189 loop/working
+  reclaimed <scratch>/repo/wt/issue-9189 from the lock a dead run left on it (loop <host>-3025018-1)
+  running reviewer on #9189 via fixture2:<scratch>/probe-review-9189.json (log: <scratch>/runs/9189-reviewer-1797754224003.log)
+#9189  review: block; probe
+  return PR #99189 to draft for revision
+(pr write) return PR #99189 to draft for revision
+  ensure label loop/reviews: 1 exists
+  mark #9189 at loop/reviews: 1
+#9189  review round 1 of 3
+  mark #9189 loop/coded-by: fixture
+  running coder-revise on #9189 via fixture:<scratch>/probe-9189.json (log: <scratch>/runs/9189-coder-revise-1797754224035.log)
+#9189  verdict: failed; no fix
+  mark #9189 at loop/attempts: 1
+#9189  attempt 1 of 3 failed
+  comment on #9189
+  send #9189 to the work DLQ
+  clear loop/attempts: 1 on #9189
+  label PR #99189 loop/dlq: work
+(pr write) label PR #99189 loop/dlq: work
+#9189  to the work DLQ: The worker or its confirmer failed on pull request #99189 (attempt 1): on a revision: no fix
+  unclaim #9189 (working)
+  unlabel #9189 loop/working
+--- after the run settled: lane lock = [lane not registered], lane directory exists = false ---
+
+(pass) PROBE 187 > resume: a dead run's lane, still under that run's lock, is resumed; the lane is retired afterwards [167.68ms]
+=== PROBE resumeStranded, lane kept (this run: <host>-3024570-1797754224126) ===
+outcome: "(resumeStranded returns nothing)"
+--- what each agent turn saw from inside the lane ---
+agent turn, role reviewer, inside issue-9289
+  lock git reports on this lane: [locked loop <host>-3024570-1797754224126]
+  a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-3024570-1797754224126]
+  lock git reports afterwards: [locked loop <host>-3024570-1797754224126]
+agent turn, role coder-revise, inside issue-9289
+  lock git reports on this lane: [locked loop <host>-3024570-1797754224126]
+  a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-3024570-1797754224126]
+  lock git reports afterwards: [locked loop <host>-3024570-1797754224126]
+--- every command the loop ran, each beside the lane's lock as git reported it just before ---
+[locked loop <host>-3025183-1] git worktree list --porcelain
+[locked loop <host>-3025183-1] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3025183-1] git worktree list --porcelain
+[locked loop <host>-3025183-1] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3025183-1] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3025183-1] git worktree list --porcelain
+[locked loop <host>-3025183-1] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3025183-1] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3025183-1] git worktree list --porcelain
+[locked loop <host>-3025183-1] git worktree list --porcelain
+[locked loop <host>-3025183-1] git worktree unlock <scratch>/repo/wt/issue-9289
+[unlocked] git worktree lock --reason loop <host>-3024570-1797754224126 <scratch>/repo/wt/issue-9289
+[locked loop <host>-3024570-1797754224126] git rev-parse HEAD
+[locked loop <host>-3024570-1797754224126] git fetch origin main
+[locked loop <host>-3024570-1797754224126] git rev-parse origin/main
+[locked loop <host>-3024570-1797754224126] git rev-list --count HEAD..436a84bade7a9295b7c7286e75b6f1c4ec8b9a2d
+[locked loop <host>-3024570-1797754224126] gh pr view 99289 --json isDraft --jq .isDraft -R o/lanes
+[locked loop <host>-3024570-1797754224126] git status --porcelain
+[locked loop <host>-3024570-1797754224126] gh pr view 99289 --json headRefName -R o/lanes
+[locked loop <host>-3024570-1797754224126] git rev-parse HEAD
+[locked loop <host>-3024570-1797754224126] git fetch origin main
+[locked loop <host>-3024570-1797754224126] git rev-parse origin/main
+[locked loop <host>-3024570-1797754224126] git rev-list --count HEAD..436a84bade7a9295b7c7286e75b6f1c4ec8b9a2d
+[locked loop <host>-3024570-1797754224126] git rev-parse --abbrev-ref HEAD
+[locked loop <host>-3024570-1797754224126] git worktree list --porcelain
+[locked loop <host>-3024570-1797754224126] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754224126] git worktree list --porcelain
+[locked loop <host>-3024570-1797754224126] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754224126] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754224126] git worktree list --porcelain
+[locked loop <host>-3024570-1797754224126] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754224126] git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-dir
+[locked loop <host>-3024570-1797754224126] git worktree list --porcelain
+[locked loop <host>-3024570-1797754224126] git status --porcelain
+[locked loop <host>-3024570-1797754224126] git worktree list --porcelain
+[locked loop <host>-3024570-1797754224126] git worktree unlock <scratch>/repo/wt/issue-9289
+--- the loop's log ---
+(probe) before the resume, the lane's lock is [locked loop <host>-3025183-1], a dead run's
+#9289 (PR #99289)
+  claim #9289 (working)
+  label #9289 loop/working
+  reclaimed <scratch>/repo/wt/issue-9289 from the lock a dead run left on it (loop <host>-3025183-1)
+  running reviewer on #9289 via fixture2:<scratch>/probe-review-9289.json (log: <scratch>/runs/9289-reviewer-1797754224169.log)
+#9289  review: block; probe
+  return PR #99289 to draft for revision
+(pr write) return PR #99289 to draft for revision
+  mark #9289 at loop/reviews: 1
+#9289  review round 1 of 3
+  mark #9289 loop/coded-by: fixture
+  running coder-revise on #9289 via fixture:<scratch>/probe-9289.json (log: <scratch>/runs/9289-coder-revise-1797754224201.log)
+#9289  verdict: failed; no fix
+  mark #9289 at loop/attempts: 1
+#9289  attempt 1 of 3 failed
+  comment on #9289
+  send #9289 to the work DLQ
+  clear loop/attempts: 1 on #9289
+  label PR #99289 loop/dlq: work
+(pr write) label PR #99289 loop/dlq: work
+#9289  to the work DLQ: The worker or its confirmer failed on pull request #99289 (attempt 1): on a revision: no fix
+  unclaim #9289 (working)
+  unlabel #9289 loop/working
+#9289  keeping the lane: it holds uncommitted changes (uncommitted.txt)
+--- after the run settled: lane lock = [unlocked], lane directory exists = true ---
+
+(pass) PROBE 187 > resume: a dead run's lane, still under that run's lock, is resumed; the lane is kept afterwards [139.10ms]
+
+ 5 pass
+ 122 filtered out
+ 0 fail
+Ran 5 tests across 1 file. [737.00ms]

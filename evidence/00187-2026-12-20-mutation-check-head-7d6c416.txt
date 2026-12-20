@@ -1,0 +1,159 @@
+# Mutation check on the head: fourteen one-place mutants of the change, each against the committed suite, and the survivors against the probes
+# repository: simiancraft/simiancraft-skills
+# commit under test: 7d6c416a99d5f7069e86363b108f28d32d14d554 (head of fix/hold-worktree-lock-while-working-lane-187)
+# command: python3 00187-2026-12-20-mutation-check.py <throwaway checkout of the head> <output file>
+# exit code: 0
+# captured: 2026-12-20; bun 1.4.4; git version 2.53.0; Linux
+# bun prints each failing test twice (inline and in its summary); the repeats are removed here
+# the probes are 00187-2026-12-20-lock-span-probe.ts and 00187-2026-12-20-stop-signal-probe.ts
+# environment: CLAUDECODE, CLAUDE_CODE_ENTRYPOINT, AGENT, and REPL_ID unset so bun prints one line per test (with them set it prints only failures and totals); NO_COLOR=1; the machine host name is shown as <host>
+
+Mutation check at 7d6c416a99d5f7069e86363b108f28d32d14d554
+Each mutant changes one place in the sources; test files are exactly as committed for the suite run.
+"killed" = the committed suite (bun test) fails; "survived" = the committed suite still passes.
+
+M0  unmutated sources: bun test exit 0; 881 pass, 0 fail
+
+M1  pipeline.ts: fixIssue takes no lock  (1 file changed, 2 deletions(-))
+    committed suite: bun test exit 1; 880 pass, 1 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > holds the lock while an agent works the lane, and lets go of a lane it keeps [54.98ms]
+
+M2  pipeline.ts: fixIssue does not release its lock at the end  (1 file changed, 2 deletions(-))
+    committed suite: bun test exit 1; 880 pass, 1 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > holds the lock while an agent works the lane, and lets go of a lane it keeps [71.07ms]
+
+M3  lane.ts: removeLane does not unlock before git worktree remove  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 1; 880 pass, 1 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > releases its own lock, or a dead run's, immediately before git removes the lane [28.75ms]
+
+M4  lane.ts: a dead run's lock is never judged orphaned  (1 file changed, 1 insertion(+), 1 deletion(-))
+    committed suite: bun test exit 1; 877 pass, 4 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > reclaims the lock a dead run of this host left on a lane [13.43ms]
+    (fail) the lock the loop holds on a lane it is working > releases its own lock, or a dead run's, immediately before git removes the lane [46.23ms]
+    (fail) the lock the loop holds on a lane it is working > cuts a lane again where a dead run's locked registration outlived its directory [9.70ms]
+    (fail) the lock the loop holds on a lane it is working > holds the lock while an agent works the lane, and lets go of a lane it keeps [75.96ms]
+
+M5  lane.ts: keepReason refuses any lock, the run's own included  (1 file changed, 1 insertion(+), 1 deletion(-))
+    committed suite: bun test exit 1; 876 pass, 5 fail  => killed
+    (fail) a detached commit only a stale remote-tracking ref still names > starts no second attempt after an upstream refusal when git refuses the rescue ref, and keeps the lane through the cleanup [95.48ms]
+    (fail) the lock the loop holds on a lane it is working > locks the lane under a reason naming the run, which keeps that run out of nothing and makes a second lock fail [18.10ms]
+    (fail) the lock the loop holds on a lane it is working > reclaims the lock a dead run of this host left on a lane [14.10ms]
+    (fail) the lock the loop holds on a lane it is working > releases its own lock, or a dead run's, immediately before git removes the lane [15.34ms]
+    (fail) the lock the loop holds on a lane it is working > holds the lock while an agent works the lane, and lets go of a lane it keeps [63.03ms]
+
+M6  stop.ts: the second-signal exit does not release lane locks  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 1; 880 pass, 1 fail  => killed
+    (fail) the stop handler, in a process of its own > releases the git lock on a lane that will not unwind before a second signal exits [330.94ms]
+
+M7  stop.ts: the grace-expired exit does not release lane locks  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 0; 881 pass, 0 fail  => survived
+    prover-side probe (PROBE 187 stop) against this mutant:
+      === PROBE stop: 1 SIGINT(s) ===
+      driver exit code: 130, after 30.1 s
+      LOCK-WHILE-RUNNING locked loop host-1-1
+      --- after the driver exited: lane still registered = true, lock lines git prints = ["locked loop host-1-1"] ---
+      === PROBE stop: 2 SIGINT(s) ===
+      driver exit code: 130, after 0.3 s
+      LOCK-WHILE-RUNNING locked loop host-1-1
+      --- after the driver exited: lane still registered = true, lock lines git prints = [] ---
+
+M8  pipeline.ts: redriveIssue takes no lock  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 0; 881 pass, 0 fail  => survived
+    prover-side probe (PROBE 187 redrive) against this mutant:
+      === PROBE redriveIssue, lane retired (this run: <host>-3125935-1797754587831) ===
+      agent turn, role coder-revise, inside issue-9188
+        lock git reports on this lane: []
+        a person's git worktree lock here exits 0: []
+        lock git reports afterwards: [locked a person, mid-run]
+      --- after the run settled: lane lock = [locked a person, mid-run], lane directory exists = true ---
+      === PROBE redriveIssue, lane kept (this run: <host>-3125935-1797754587963) ===
+      agent turn, role coder-revise, inside issue-9288
+        lock git reports on this lane: []
+        a person's git worktree lock here exits 0: []
+        lock git reports afterwards: [locked a person, mid-run]
+      --- after the run settled: lane lock = [locked a person, mid-run], lane directory exists = true ---
+
+M9  resume.ts: resumeStranded takes no lock  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 0; 881 pass, 0 fail  => survived
+    prover-side probe (PROBE 187 resume) against this mutant:
+      === PROBE resumeStranded, lane retired (this run: <host>-3135997-1797754621557) ===
+      agent turn, role reviewer, inside issue-9189
+        lock git reports on this lane: [locked loop <host>-3136050-1]
+        a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-3136050-1]
+        lock git reports afterwards: [locked loop <host>-3136050-1]
+      agent turn, role coder-revise, inside issue-9189
+        lock git reports on this lane: [locked loop <host>-3136050-1]
+        a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-3136050-1]
+        lock git reports afterwards: [locked loop <host>-3136050-1]
+      --- after the run settled: lane lock = [lane not registered], lane directory exists = false ---
+      === PROBE resumeStranded, lane kept (this run: <host>-3135997-1797754621719) ===
+      agent turn, role reviewer, inside issue-9289
+        lock git reports on this lane: [locked loop <host>-3136208-1]
+        a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-3136208-1]
+        lock git reports afterwards: [locked loop <host>-3136208-1]
+      agent turn, role coder-revise, inside issue-9289
+        lock git reports on this lane: [locked loop <host>-3136208-1]
+        a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-3136208-1]
+        lock git reports afterwards: [locked loop <host>-3136208-1]
+      --- after the run settled: lane lock = [locked loop <host>-3136208-1], lane directory exists = true ---
+
+M10  lane.ts: the run's own lock is not recognized as its own  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 1; 873 pass, 8 fail  => killed
+    (fail) the stop handler, in a process of its own > releases the git lock on a lane that will not unwind before a second signal exits [334.17ms]
+    (fail) a detached commit only a stale remote-tracking ref still names > starts no second attempt after an upstream refusal when git refuses the rescue ref, and keeps the lane through the cleanup [90.15ms]
+    (fail) the lock the loop holds on a lane it is working > locks the lane under a reason naming the run, which keeps that run out of nothing and makes a second lock fail [17.26ms]
+    (fail) the lock the loop holds on a lane it is working > leaves a lane another run holds, one alive on this host or one on a host it cannot read [32.86ms]
+    (fail) the lock the loop holds on a lane it is working > reclaims the lock a dead run of this host left on a lane [37.18ms]
+    (fail) the lock the loop holds on a lane it is working > releases its own lock, or a dead run's, immediately before git removes the lane [15.08ms]
+    (fail) the lock the loop holds on a lane it is working > releases every lock the process still holds, for a stop that exits before its lanes unwind [31.81ms]
+    (fail) the lock the loop holds on a lane it is working > holds the lock while an agent works the lane, and lets go of a lane it keeps [58.08ms]
+
+M11  lane.ts: forgetMissingLane does not unlock before git worktree remove  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 1; 879 pass, 2 fail  => killed
+    (fail) the lock the loop holds on a lane it is working > cuts a lane again where a dead run's locked registration outlived its directory [13.31ms]
+    (fail) the lock the loop holds on a lane it is working > holds the lock while an agent works the lane, and lets go of a lane it keeps [72.78ms]
+
+M12  lane.ts: releaseBranch does not unlock before git worktree remove  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 0; 881 pass, 0 fail  => survived
+
+M13  pipeline.ts: redriveIssue does not release its lock at the end  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 0; 881 pass, 0 fail  => survived
+    prover-side probe (PROBE 187 redrive) against this mutant:
+      === PROBE redriveIssue, lane retired (this run: <host>-3187023-1797754755450) ===
+      agent turn, role coder-revise, inside issue-9188
+        lock git reports on this lane: [locked loop <host>-3187023-1797754755450]
+        a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-3187023-1797754755450]
+        lock git reports afterwards: [locked loop <host>-3187023-1797754755450]
+      --- after the run settled: lane lock = [lane not registered], lane directory exists = false ---
+      === PROBE redriveIssue, lane kept (this run: <host>-3187023-1797754755621) ===
+      agent turn, role coder-revise, inside issue-9288
+        lock git reports on this lane: [locked loop <host>-3187023-1797754755621]
+        a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-3187023-1797754755621]
+        lock git reports afterwards: [locked loop <host>-3187023-1797754755621]
+      --- after the run settled: lane lock = [locked loop <host>-3187023-1797754755621], lane directory exists = true ---
+
+M14  resume.ts: resumeStranded does not release its lock at the end  (1 file changed, 1 deletion(-))
+    committed suite: bun test exit 0; 881 pass, 0 fail  => survived
+    prover-side probe (PROBE 187 resume) against this mutant:
+      === PROBE resumeStranded, lane retired (this run: <host>-3207739-1797754789170) ===
+      agent turn, role reviewer, inside issue-9189
+        lock git reports on this lane: [locked loop <host>-3207739-1797754789170]
+        a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-3207739-1797754789170]
+        lock git reports afterwards: [locked loop <host>-3207739-1797754789170]
+      agent turn, role coder-revise, inside issue-9189
+        lock git reports on this lane: [locked loop <host>-3207739-1797754789170]
+        a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-3207739-1797754789170]
+        lock git reports afterwards: [locked loop <host>-3207739-1797754789170]
+      --- after the run settled: lane lock = [lane not registered], lane directory exists = false ---
+      === PROBE resumeStranded, lane kept (this run: <host>-3207739-1797754789338) ===
+      agent turn, role reviewer, inside issue-9289
+        lock git reports on this lane: [locked loop <host>-3207739-1797754789338]
+        a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-3207739-1797754789338]
+        lock git reports afterwards: [locked loop <host>-3207739-1797754789338]
+      agent turn, role coder-revise, inside issue-9289
+        lock git reports on this lane: [locked loop <host>-3207739-1797754789338]
+        a person's git worktree lock here exits 128: [fatal: '.' is already locked, reason: loop <host>-3207739-1797754789338]
+        lock git reports afterwards: [locked loop <host>-3207739-1797754789338]
+      --- after the run settled: lane lock = [locked loop <host>-3207739-1797754789338], lane directory exists = true ---
+
+Sources and test files restored from HEAD: working tree clean

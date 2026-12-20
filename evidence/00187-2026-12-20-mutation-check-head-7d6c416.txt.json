@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "test-meaningfulness",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/stop.ts",
+    "skills/carve-github-issue/lib/tree.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/fix-github-issue/lib/stop.test.ts"
+  ],
+  "capture_commit": "7d6c416a99d5f7069e86363b108f28d32d14d554",
+  "capture_method": "python3 00187-2026-12-20-mutation-check.py <throwaway checkout of the head> <output file>; repeated failure lines removed",
+  "content_hash": "sha256:245006ad2f7a5b7d829bdbd0a082bc27a954f1efa2fbd8f0e8afbe80867d25ac"
+}

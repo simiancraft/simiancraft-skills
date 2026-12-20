@@ -1,0 +1,23 @@
+{
+  "scope_tags": [
+    "gate",
+    "test",
+    "lint",
+    "typecheck"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/stop.ts",
+    "skills/carve-github-issue/lib/tree.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/fix-github-issue/lib/stop.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "package.json",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "7d6c416a99d5f7069e86363b108f28d32d14d554",
+  "capture_method": "bun install --frozen-lockfile; bun run gate (stdout and stderr, ANSI colour codes removed)",
+  "content_hash": "sha256:0761e12d0c798b7debd6d80d734f46b73eadb7f67e506742d6c1c1a63c94d152"
+}
