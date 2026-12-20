@@ -10,6 +10,7 @@ import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { claim, keepClaimed, liveGate, trackerIo } from '../../carve-github-issue/lib/claims.ts';
 import { liveClaim, readTree } from '../../carve-github-issue/lib/tree.ts';
+import { gateRunFault } from '../../prove-github-issue/lib/prove.ts';
 import { killAgentsOn, parseJsonFile, VERDICT_FILE } from './agent.ts';
 import type { Context } from './context.ts';
 import { PROOF_FILE } from './control-files.ts';
@@ -33,6 +34,7 @@ import {
 } from './pipeline.ts';
 import { pool } from './pool.ts';
 import { isStopping, RunStopping, sh, yieldToStop } from './shell.ts';
+import { latestStep } from './work-markers.ts';
 
 /** A pull request a dead run left behind, with the worktree and verdict to resume it from. */
 export type Stranded = { issue: Issue; cwd: string; result: WorkerResult };
@@ -241,7 +243,7 @@ export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]): 
       continue;
     }
 
-    const verdict = strandedVerdict(dir);
+    const verdict = strandedVerdict(ctx, issue.number, dir);
     if (verdict?.verdict !== 'fixed' || !verdict.pr) {
       ctx.log(`#${num}  stranded worktree has no usable verdict; leaving it for a human`);
       parkForInspection(
@@ -276,27 +278,54 @@ export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]): 
  * The finished work a dead lane holds, as the pipeline reads it: the prover's ready pull request, or,
  * in a lane an older run left, the single worker's verdict. A coder's answer alone is not finished
  * work; the next attempt places itself from the issue's announcement instead.
+ *
+ * A `proved` is believed here on the terms `runProve` believes one, since this is the other way a
+ * proof reaches review: it must carry a passing record of the deciding command at the lane's head.
+ * The gated commit is the newest `coded` announcement's; with none, or with a read that fails, it
+ * is unknown, which owes a record.
  */
-function strandedVerdict(dir: string): WorkerResult | null {
+export function strandedVerdict(ctx: Context, issue: number, dir: string): WorkerResult | null {
   const proof = parseJsonFile<{
     issue: number;
     verdict: string;
     reason: string;
     pr?: number;
     branch?: string;
+    gateRun?: unknown;
     touches?: WorkerResult['touches'];
   }>(join(dir, PROOF_FILE));
   if (proof) {
-    return proof.verdict === 'proved'
-      ? {
-          issue: proof.issue,
-          verdict: 'fixed',
-          reason: proof.reason,
-          pr: proof.pr,
-          branch: proof.branch,
-          touches: proof.touches,
-        }
-      : null;
+    if (proof.verdict !== 'proved') return null;
+    let head: string;
+    try {
+      head = sh(ctx, ['git', 'rev-parse', 'HEAD'], dir);
+    } catch (error) {
+      if (error instanceof RunStopping || isStopping()) throw error;
+      ctx.log(
+        `#${issue}  stranded proof is not believed: the lane's head could not be read (${(error as Error).message.split('\n')[0]})`,
+      );
+      return null;
+    }
+    let gated = '';
+    try {
+      const step = latestStep(trackerIo(ctx).view(issue)?.comments ?? [], ctx.botLogin);
+      if (step?.kind === 'coded') gated = step.gated;
+    } catch (error) {
+      if (error instanceof RunStopping || isStopping()) throw error;
+    }
+    const fault = gateRunFault(ctx.project, head, gated, proof.gateRun);
+    if (fault) {
+      ctx.log(`#${issue}  stranded proof is not believed: ${fault}`);
+      return null;
+    }
+    return {
+      issue: proof.issue,
+      verdict: 'fixed',
+      reason: proof.reason,
+      pr: proof.pr,
+      branch: proof.branch,
+      touches: proof.touches,
+    };
   }
   return parseJsonFile<WorkerResult>(join(dir, VERDICT_FILE));
 }

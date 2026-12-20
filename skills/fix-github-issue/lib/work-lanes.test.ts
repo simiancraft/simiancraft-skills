@@ -46,7 +46,7 @@ import {
   worktreeFor,
 } from './lane.ts';
 import { confirmWorkerClose, fixIssue, placeWork, redriveIssue, retireLane } from './pipeline.ts';
-import { resumeStranded } from './resume.ts';
+import { resumeStranded, strandedVerdict } from './resume.ts';
 import {
   codedComment,
   coderMakers,
@@ -102,9 +102,9 @@ const PROJECT = {
   worktreeRoot: 'wt',
 } as ProjectConfig;
 
-function context(io: FakeTracker, answer: string): Context {
+function context(io: FakeTracker, answer: string, project: ProjectConfig = PROJECT): Context {
   return createContext({
-    project: PROJECT,
+    project,
     knobs: {
       autoMerge: 'never',
       maxReviewRounds: 3,
@@ -2673,6 +2673,127 @@ describe("the prover's answer is believed only on the head it was given", () => 
       }
     });
   }
+
+  for (const [n, when, ciCommand, gatedOf] of [
+    [770, 'ciCommand set at the head the coder gated', 'bun run ci', (sha: string) => sha],
+    [771, 'ciCommand unset and the head moved', undefined, () => base],
+    [772, 'ciCommand unset and the gated commit unknown', undefined, () => ''],
+  ] as const) {
+    it(`refuses a proved with no passing record of the deciding command at the lane head: ${when}`, async () => {
+      const dir = lane(n);
+      const branch = `fix/owed-${n}`;
+      const sha = code(dir, branch);
+      const project = { ...PROJECT, checkCommand: 'bun run check', ciCommand };
+      const command = ciCommand ?? project.checkCommand;
+      const prove = (gateRun: unknown, over: object = {}) =>
+        runProve(
+          context(
+            new FakeTracker(BOT),
+            answerFile(`owed-${n}`, {
+              issue: n,
+              verdict: 'proved',
+              reason: 'proved',
+              pr: n,
+              sha,
+              gateRun,
+              ...over,
+            }),
+            project,
+          ),
+          issue(n),
+          dir,
+          { branch, gated: gatedOf(sha) },
+          { kind: 'handoff', text: 'h' },
+        );
+      const passing = { command, sha, exitCode: 0 };
+      for (const [what, gateRun] of [
+        ['no record', undefined],
+        ['a record that is not an object', 'passed'],
+        ['another command', { ...passing, command: 'bun test focused' }],
+        ['another SHA', { ...passing, sha: base }],
+        ['a non-zero exit code', { ...passing, exitCode: 1 }],
+        ['a non-numeric exit code', { ...passing, exitCode: '0' }],
+      ] as const) {
+        const result = await prove(gateRun);
+        expect(result.verdict, what).toBe('failed');
+        expect(result.reason, what).toContain(`the deciding command \`${command}\``);
+        if (gateRun) expect(result.reason, what).toContain(JSON.stringify(gateRun));
+        else expect(result.reason, what).toContain('gateRun is absent');
+      }
+      expect(await prove(passing)).toMatchObject({
+        verdict: 'proved',
+        pr: n,
+        branch,
+        gateRun: passing,
+      });
+      // A passing record buys nothing the earlier checks refuse.
+      const unnamed = await prove(passing, { pr: undefined });
+      expect(unnamed.verdict).toBe('failed');
+      expect(unnamed.reason).toContain('without naming the pull request');
+      const elsewhere = await prove(passing, { sha: base });
+      expect(elsewhere.verdict).toBe('failed');
+      expect(elsewhere.reason).toContain('pushes nothing');
+    });
+  }
+
+  it('does not leave a proof it refused for its record where the resume of a dead lane would believe it', async () => {
+    const dir = lane(774);
+    const branch = 'fix/owed-774';
+    const sha = code(dir, branch);
+    // The announcement says the coder gated this head, so with no ciCommand the resume owes no
+    // record; a more-evidence turn is handed no gated commit, so it owes one.
+    const io = new FakeTracker(BOT, [fakeIssue(774)]);
+    io.comment(
+      774,
+      BOT,
+      codedComment('run-1', { branch, sha, gated: sha, touches: ['code'] }, 'the hand-off'),
+    );
+    const turn = (gateRun: unknown, gated: string, brief: ProveBrief) => {
+      const answer = { issue: 774, verdict: 'proved', reason: 'proved', pr: 774, sha, gateRun };
+      const ctx = context(io, answerFile('owed-774', answer));
+      return runProve(ctx, issue(774), dir, { branch, gated }, brief).then((result) => ({
+        result,
+        stranded: strandedVerdict(ctx, 774, dir),
+      }));
+    };
+    const more: ProveBrief = { kind: 'more-evidence', text: 'more' };
+
+    const refused = await turn(undefined, '', more);
+    expect(refused.result.verdict).toBe('failed');
+    expect(refused.result.reason).toContain('gateRun is absent');
+    expect(refused.stranded).toBeNull();
+
+    // A believed proof stays for the resume: one with the record it owed, and a gated hand-off's.
+    const fixed = { issue: 774, verdict: 'fixed', pr: 774 };
+    const recorded = await turn({ command: PROJECT.checkCommand, sha, exitCode: 0 }, '', more);
+    expect(recorded.result.verdict).toBe('proved');
+    expect(recorded.stranded).toMatchObject(fixed);
+    const gated = await turn(undefined, sha, { kind: 'handoff', text: 'h' });
+    expect(gated.result.verdict).toBe('proved');
+    expect(gated.stranded).toMatchObject(fixed);
+  });
+
+  it('asks no record of an answer that is not proved', async () => {
+    const dir = lane(773);
+    const branch = 'fix/owed-773';
+    const sha = code(dir, branch);
+    const project = { ...PROJECT, ciCommand: 'bun run ci' };
+    for (const verdict of ['unprovable', 'needs-decision', 'needs-human', 'failed'] as const) {
+      const result = await runProve(
+        context(
+          new FakeTracker(BOT),
+          answerFile(`owed-773-${verdict}`, { issue: 773, verdict, reason: 'r', brief: 'b' }),
+          project,
+        ),
+        issue(773),
+        dir,
+        { branch, gated: sha },
+        { kind: 'handoff', text: 'h' },
+      );
+      expect(result.verdict).toBe(verdict);
+      expect(result.reason).toBe('r');
+    }
+  });
 
   /** Runs the prover on a coded lane, playing a seat that stages one receipt where its prompt says to. */
   async function stagedTurn(n: number, brief: ProveBrief, answer: object | null) {
