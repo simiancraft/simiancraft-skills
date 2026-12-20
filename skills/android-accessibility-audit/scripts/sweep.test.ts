@@ -39,6 +39,7 @@ exit 0
 
 const MAESTRO_STUB = `#!/usr/bin/env bash
 key="$(cat "$STUB/current" 2>/dev/null)"
+if [ -f "$STUB/fixtures/$key.hang" ]; then sleep 20; exit 1; fi
 if [ -f "$STUB/fixtures/$key.err" ]; then cat "$STUB/fixtures/$key.err" >&2; exit 1; fi
 n=$(( $(cat "$STUB/count-$key" 2>/dev/null || echo 0) + 1 )); printf '%s' "$n" > "$STUB/count-$key"
 f="$STUB/fixtures/$key.$n.json"; [ -f "$f" ] || f="$STUB/fixtures/$key.json"
@@ -98,6 +99,7 @@ const sweep = (
   routes: Array<string | [string, string]>,
   env: Record<string, string> = {},
   list = join(stub, 'routes.tsv'),
+  timeout?: number,
 ) => {
   writeFileSync(
     join(stub, 'routes.tsv'),
@@ -108,6 +110,7 @@ const sweep = (
   rmSync(join(stub, 'current'), { force: true });
   const out = join(stub, 'out');
   const run = Bun.spawnSync(['bash', join(SCRIPTS, 'sweep.sh'), list, out], {
+    timeout,
     env: {
       ...process.env,
       STUB: stub,
@@ -251,7 +254,68 @@ describe('sweep.sh', () => {
   }, 30_000);
 });
 
+describe('sweep.sh across reruns in one directory', () => {
+  it('leaves no report, picture, or capture from a passing run once a rerun of that route fails', () => {
+    fixture('home', 'json', settled('Home'));
+    expect(sweep(['home']).report('home')).not.toBeNull();
+    fixture('home', 'bad-link', '');
+    const rerun = sweep(['home']);
+    expect(rerun.failed).toEqual(['home']);
+    expect(rerun.report('home')).toBeNull();
+    expect(rerun.shot('home')).toBe(false);
+    expect(existsSync(join(rerun.out, 'hier', 'home.json'))).toBe(false);
+  }, 30_000);
+
+  it('counts nothing for a route a rerun was interrupted on', () => {
+    fixture('home', 'json', settled('Home'));
+    sweep(['home']);
+    fixture('home', 'hang', '');
+    const cut = sweep(['home'], {}, join(stub, 'routes.tsv'), 3_000);
+    expect(cut.report('home')).toBeNull();
+    expect(cut.summary()).toContain('0/1 routes inspected');
+  }, 30_000);
+
+  it('records a capture that is not JSON as never inspected', () => {
+    fixture('home', 'json', '{ not json');
+    const run = sweep(['home']);
+    expect(run.failed).toEqual(['home']);
+    expect(run.stdout).toContain('mid-mount');
+  }, 30_000);
+
+  it('refuses a route list with no routes, or a directory given as the list', () => {
+    fixture('home', 'json', settled('Home'));
+    sweep(['home']);
+    const empty = sweep([]);
+    expect(empty.code).toBe(2);
+    expect(empty.stderr).toContain('has no routes');
+    expect(empty.attempted).toEqual(['home']);
+    const dir = sweep(['home'], {}, join(stub, 'fixtures'));
+    expect(dir.code).toBe(2);
+    expect(dir.stderr).toContain('cannot read the route list');
+  }, 30_000);
+
+  it('refuses a MIN_TEXT_NODES that is not a whole number', () => {
+    const run = sweep(['home'], { MIN_TEXT_NODES: 'eight' });
+    expect(run.code).toBe(2);
+    expect(run.stderr).toContain('MIN_TEXT_NODES must be a whole number');
+  }, 30_000);
+});
+
 describe('report.ts after a sweep', () => {
+  it('counts nothing against an empty list of attempts', () => {
+    const out = join(stub, 'manual');
+    mkdirSync(join(out, 'json'), { recursive: true });
+    writeFileSync(join(out, 'attempted.txt'), '');
+    writeFileSync(join(out, 'json', 'old.json'), '{}');
+    const text = Bun.spawnSync([
+      process.execPath,
+      join(SCRIPTS, 'report.ts'),
+      join(out, 'json'),
+    ]).stdout.toString();
+    expect(text).toContain('0/0 routes inspected');
+    expect(text).toContain('1 stale report(s) from an earlier sweep, not counted');
+  });
+
   it('counts the never-inspected routes outside the total', () => {
     fixture('home', 'json', settled('Home'));
     fixture('gone', 'bad-link', '');

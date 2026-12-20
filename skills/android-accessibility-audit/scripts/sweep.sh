@@ -69,28 +69,37 @@ OUT="${2:?usage: sweep.sh <route-list> <outdir>}"
 # Check the list before touching the output: under `set -u` without `-e`, a
 # failed redirection does not stop the script, so a typo in the list's name
 # would empty the accounting files and finish a sweep of nothing with exit 0.
-[ -r "$LIST" ] || { echo "cannot read the route list: $LIST" >&2; exit 2; }
+[ -f "$LIST" ] && [ -r "$LIST" ] || { echo "cannot read the route list: $LIST" >&2; exit 2; }
+case "$MIN_TEXT_NODES" in
+  ''|*[!0-9]*) echo "MIN_TEXT_NODES must be a whole number, not: $MIN_TEXT_NODES" >&2; exit 2 ;;
+esac
 
 normalise() { printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '-'; }
 
 # Labels become filenames, so two labels that normalise alike would overwrite
 # or delete each other's reports, and an empty one would vanish from the
-# accounting. Refuse the list before the first route rather than mid-sweep.
-declare -A seen=()
+# accounting. Refuse the list before the first route rather than mid-sweep, and
+# refuse a list with no routes, which would otherwise finish a sweep of nothing.
+# Plain strings rather than an associative array: macOS ships Bash 3.2.
+seen=$'\n'
 bad=0
 lineno=0
+routes=0
 while IFS=$'\t' read -r path label || [ -n "${path:-}" ]; do
   lineno=$((lineno + 1))
   [ -z "${path:-}" ] && continue
+  routes=$((routes + 1))
   key="$(normalise "${label:-}")"
+  first="$(printf '%s' "$seen" | awk -F'\t' -v k="$key" '$1 == k { print $2; exit }')"
   if [ -z "${label:-}" ]; then
     echo "route list line $lineno ($path) has no label" >&2; bad=1
-  elif [ -n "${seen[$key]:-}" ]; then
-    echo "route list line $lineno: label \"$label\" becomes $key, as line ${seen[$key]} does" >&2; bad=1
+  elif [ -n "$first" ]; then
+    echo "route list line $lineno: label \"$label\" becomes $key, as line $first does" >&2; bad=1
   else
-    seen[$key]=$lineno
+    seen="$seen$key"$'\t'"$lineno"$'\n'
   fi
 done < "$LIST"
+[ "$routes" -gt 0 ] || { echo "the route list has no routes: $LIST" >&2; exit 2; }
 [ "$bad" -eq 0 ] || exit 2
 
 mkdir -p "$OUT/hier" "$OUT/shot" "$OUT/json"
@@ -157,6 +166,9 @@ while IFS=$'\t' read -r path label <&3 || [ -n "${path:-}" ]; do
   # exist and drop the capture silently, so normalise rather than trust input.
   label="$(normalise "$label")"
   echo "--- $label ($path)"
+  # Clear what an earlier sweep left under this label before recording the
+  # attempt, so an interrupted run never counts the old report as this one's.
+  rm -f "$OUT/json/$label.json" "$OUT/hier/$label.json" "$OUT/shot/$label.png"
   printf '%s\n' "$label" >> "$OUT/attempted.txt"
 
   ok=0

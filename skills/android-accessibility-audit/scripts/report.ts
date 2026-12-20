@@ -5,7 +5,7 @@
  * Usage: bun report.ts <sweep-outdir>/json
  */
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Report } from './analyze';
 
@@ -33,6 +33,9 @@ const readList = (name: string): string[] => {
   }
 };
 const attempted = readList('attempted.txt');
+// An empty list of attempts is still a list: that sweep attempted nothing, so
+// nothing in the directory is its. Only a missing list leaves reports unchecked.
+const reconciled = existsSync(join(sweepRoot, 'attempted.txt'));
 const failed = readList('failed.txt');
 
 // A reused output directory still holds reports from routes this sweep did not
@@ -43,7 +46,7 @@ const stale: string[] = [];
 
 for (const file of readdirSync(dir).sort()) {
   if (!file.endsWith('.json')) continue;
-  if (attempted.length > 0 && !thisSweep.has(file.replace(/\.json$/, ''))) {
+  if (reconciled && !thisSweep.has(file.replace(/\.json$/, ''))) {
     stale.push(file);
     continue;
   }
@@ -70,7 +73,7 @@ for (const r of reports) {
 }
 
 const inspected = reports.length;
-if (attempted.length > 0) {
+if (reconciled) {
   console.log(
     `${inspected}/${attempted.length} routes inspected | errors=${errors} warnings=${warnings}`,
   );

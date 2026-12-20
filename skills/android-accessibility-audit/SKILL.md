@@ -86,8 +86,12 @@ anything.
 One `url-path<TAB>label` per line. Labels become filenames, with anything outside
 `A-Za-z0-9._-` turned into `-`, so every label must be present and must stay
 distinct after that: the sweep refuses a list where two labels collide or one is
-missing, before the first route. Paths may carry query strings; the sweep quotes
-each deep link for the device's shell.
+missing, or that has no routes at all, before the first route. Paths may carry
+query strings; the sweep quotes each deep link for the device's shell.
+
+Reusing an output directory is safe: each route's earlier report, capture, and
+screenshot are cleared when the route is attempted, and `report.ts` names and
+skips any report from a route this sweep did not attempt.
 
 ```
 /settings	settings
@@ -193,10 +197,12 @@ the current value. They cannot see a visible label tied to the field some other
 way, and they do not establish what TalkBack finally announces, so treat them as
 leads to confirm on a device, not verdicts.
 
-System UI is left out by its `com.android.systemui` resource id when the dump has
-one, else by the status bar's own names (the clock, Wifi, signal, and battery
-icons, and "... notification:" entries). The names are matched from their start,
-so an app control that merely contains one of those words is still audited.
+System UI is left out by its `com.android.systemui` resource id, together with
+everything below a node that carries it. A node with no resource id at all is
+also left out when its name is one the status bar uses (the clock, Wifi, signal,
+and battery icons, and "... notification:" entries), matched from the start of
+the name. A node whose resource id belongs to any other package is the app's and
+is always audited, whatever its name.
 
 The analyzer filters React Native's LogBox toast, which is dev-only chrome and
 would otherwise manufacture unnamed-clickable findings on every screen in a debug
