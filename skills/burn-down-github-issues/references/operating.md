@@ -212,6 +212,10 @@ A signal arriving during synchronous reads is heard before an agent turn starts.
 A catch-up hears it on entry and after its reads, before moving the card or merging. A signal
 heard after a conflicting merge leaves the lane stopped and kept, without settling the conflict
 as a failed attempt or a landing dead letter.
+A landing hears it on entry and after its reads: before it returns a rejected pull request to
+draft or marks it ready again, before it notes a boundary waiver or parks the pull request, before
+the smoke command starts, and before the merge begins. A merge or a push already running when the
+signal lands is not interrupted.
 A signal arriving during another lane's synchronous work, however short, is heard the same way
 before a waiting stop gate lets its lane act.
 The worker pool that refills as lanes settle (`refillingPool`) hears it before it admits each
