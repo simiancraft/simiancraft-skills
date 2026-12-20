@@ -1,6 +1,7 @@
 /**
  * Account refusals: whether a failed required check failed because GitHub Actions refused to start
- * its job for a reason on the account (failed payments, a spending limit), not because of the code.
+ * its job for a reason on the account (failed payments, a spending limit, an Actions budget), not
+ * because of the code.
  *
  * A refused job reports the same `failure` conclusion as a broken build; what tells them apart is
  * the annotation GitHub leaves on the check run. This module reads those annotations and
@@ -33,10 +34,11 @@ export type ActionsRefusalQuery = {
 /**
  * Why the account was refused, in the words the evidence supports and no narrower. GitHub's most
  * common message names two causes at once (payments failed, or the spending limit); nothing in it
- * says which, so the cause names both.
+ * says which, so the cause names both. The budget message says only that an Actions budget is
+ * preventing further use, not whose budget or how it was reached, so that cause says no more.
  */
 export type AccountRefusalCause =
-  'billing or spending limit' | 'account locked for a billing issue';
+  'billing or spending limit' | 'account locked for a billing issue' | 'Actions budget';
 
 /** One refused check run: which failed check it is, and the annotation that says so. */
 export type RefusalEvidence = {
@@ -86,6 +88,10 @@ const CAUSES: ReadonlyArray<{ cause: AccountRefusalCause; wording: string }> = [
   {
     cause: 'account locked for a billing issue',
     wording: 'your account is locked due to a billing issue',
+  },
+  {
+    cause: 'Actions budget',
+    wording: 'an actions budget is preventing further use',
   },
 ];
 

@@ -5,6 +5,8 @@ import { readActionsRefusal, refusalCause } from './actions-refusal.ts';
 const BILLING =
   "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings";
 const LOCKED = 'The job was not started because your account is locked due to a billing issue.';
+/** GitHub's annotation on a job an Actions budget stopped, as read from live refused check runs. */
+const BUDGET = 'The job was not started because an Actions budget is preventing further use.';
 const ORDINARY = 'Process completed with exit code 1.';
 
 /** Ordinary failures whose output quotes a whole refusal: a failed assertion, a logged fixture. */
@@ -13,12 +15,15 @@ const QUOTED = [
   `AssertionError: expected "${BILLING}" to be null`,
   `error: ${LOCKED}`,
   `Expected: null\nReceived: "${BILLING}"`,
+  `AssertionError: expected "${BUDGET}" to equal "ok"`,
+  `error: ${BUDGET}`,
 ];
 
 /** The job was not started, for a reason that is not the account cause the message goes on to name. */
 const RULED_OUT = [
   'The job was not started because no runner matched, not because your account is locked due to a billing issue.',
   'The job was not started because no runner matched, not because recent account payments have failed or your spending limit needs to be increased.',
+  'The job was not started because no runner matched, not because an Actions budget is preventing further use.',
 ];
 
 const REPO = 'o/r';
@@ -96,6 +101,12 @@ describe('the account-refusal classifier', () => {
     expect(refusalCause(LOCKED)).toBe('account locked for a billing issue');
   });
 
+  it('names an Actions budget as its own cause', () => {
+    expect(refusalCause(BUDGET)).toBe('Actions budget');
+    expect(refusalCause(BUDGET.slice(0, -1))).toBe('Actions budget');
+    expect(refusalCause(BUDGET.toLowerCase().replace(/ /g, '\n  '))).toBe('Actions budget');
+  });
+
   it('reads a message wrapped across lines', () => {
     expect(refusalCause(BILLING.replace(/ /g, '\n  '))).toBe('billing or spending limit');
   });
@@ -148,6 +159,11 @@ describe('the account-refusal classifier', () => {
         'The job was not started because your account is locked due to a billing issue.txt was not found',
       ),
     ).toBeNull();
+    expect(
+      refusalCause(
+        'The job was not started because an Actions budget is preventing further use of the runner pool',
+      ),
+    ).toBeNull();
   });
 });
 
@@ -164,6 +180,20 @@ describe('the account-refusal reader', () => {
       evidence: [
         { check: 'build', checkRunId: 7, cause: 'billing or spending limit', message: BILLING },
       ],
+      unevidenced: [],
+    });
+  });
+
+  it('names GitHub Actions and the budget cause for a job an Actions budget stopped', () => {
+    const t = tracker({
+      runs: { [SHA]: [{ id: 7, name: 'build' }] },
+      annotations: { 7: [{ message: BUDGET }] },
+    });
+    expect(readActionsRefusal(QUERY, t.read)).toEqual({
+      provider: 'GitHub Actions',
+      causes: ['Actions budget'],
+      reason: 'GitHub Actions refused to run the checks (Actions budget)',
+      evidence: [{ check: 'build', checkRunId: 7, cause: 'Actions budget', message: BUDGET }],
       unevidenced: [],
     });
   });
