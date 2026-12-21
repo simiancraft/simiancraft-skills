@@ -3,7 +3,18 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
-import { AGENT_TIMEOUT_MS, agentCapMs, agentTimeout, runAgent, TIMED_OUT_EXIT } from './agent.ts';
+import {
+  AGENT_TIMEOUT_MS,
+  agentCapMs,
+  agentScope,
+  agentTimeout,
+  inScope,
+  runAgent,
+  SETSID,
+  scopeAvailable,
+  scopeUnit,
+  TIMED_OUT_EXIT,
+} from './agent.ts';
 import {
   AGENT_SEATS,
   agentCapFault,
@@ -173,6 +184,146 @@ describe('an agent killed at the cap', () => {
 
   it('keeps the shipped cap at forty-five minutes', () => {
     expect(AGENT_TIMEOUT_MS).toBe(45 * 60 * 1000);
+  });
+});
+
+describe('what an agent started and left running', () => {
+  /** The fixture engine replaced by `argv`, run as the worker on `issue` under a cap long enough for the child to start. */
+  const runAs = async (issue: number, argv: string[], capMs = 2000) => {
+    const engines = (await import('./engines.ts')).ENGINES as Record<
+      string,
+      { command: (cwd: string, prompt: string, model?: string) => string[] }
+    >;
+    const original = engines.fixture.command;
+    const before = agentTimeout.ms;
+    engines.fixture.command = () => argv;
+    agentTimeout.ms = capMs;
+    const cwd = join(scratch, 'wt', `issue-${issue}`);
+    mkdirSync(cwd, { recursive: true });
+    try {
+      const lines: string[] = [];
+      const run = await runAgent(
+        context(lines, false),
+        'worker',
+        issue,
+        cwd,
+        { engine: 'fixture', model: 'unused' },
+        'prompt',
+      );
+      return { run, cwd, lines };
+    } finally {
+      engines.fixture.command = original;
+      agentTimeout.ms = before;
+    }
+  };
+
+  /** A child that reports its pid and its session, then sleeps: `detach` puts it in a session of its own first. */
+  const child = (detach: boolean) =>
+    `${detach ? 'setsid ' : ''}sh -c 'ps -o sid= -p $$ > child.sid; echo $$ > child.pid; exec sleep 60' > /dev/null 2>&1 &`;
+  const started = (cwd: string) => ({
+    pid: Number(readFileSync(join(cwd, 'child.pid'), 'utf8')),
+    sid: Number(readFileSync(join(cwd, 'child.sid'), 'utf8')),
+  });
+  const waitForChild = 'while [ ! -s child.pid ]; do sleep 0.02; done';
+
+  /** Whether the process is gone. Asked for a moment, since a killed process is a zombie until it is reaped. */
+  const gone = async (pid: number) => {
+    for (let checks = 0; checks < 40; checks++) {
+      try {
+        process.kill(pid, 0);
+      } catch {
+        return true;
+      }
+      await Bun.sleep(50);
+    }
+    process.kill(pid, 'SIGKILL');
+    return false;
+  };
+
+  it.skipIf(!scopeAvailable())(
+    'stops a child that called setsid before the cap fired',
+    async () => {
+      const { run, cwd } = await runAs(21, [
+        'sh',
+        '-c',
+        `${child(true)} ${waitForChild}; sleep 60`,
+      ]);
+      expect(run.timedOut).toBe(true);
+      const { pid, sid } = started(cwd);
+      // The child led a session of its own, so the signal to the agent's process group never named it.
+      expect(sid).toBe(pid);
+      expect(await gone(pid)).toBe(true);
+    },
+    20_000,
+  );
+
+  it.skipIf(!scopeAvailable())(
+    'stops a child that called setsid when the agent exits on its own',
+    async () => {
+      const { run, cwd, lines } = await runAs(22, [
+        'sh',
+        '-c',
+        `${child(true)} ${waitForChild}; exit 0`,
+      ]);
+      expect(run.exitCode).toBe(0);
+      expect(run.timedOut).toBeUndefined();
+      // Stopped on the agent's exit, not held until the cap for the cap to find.
+      expect(lines.some((l) => /exceeded|left a process holding its output/.test(l))).toBe(false);
+      const { pid, sid } = started(cwd);
+      expect(sid).toBe(pid);
+      expect(await gone(pid)).toBe(true);
+    },
+    20_000,
+  );
+
+  it.skipIf(!SETSID)(
+    'stops a child left in the process group on exit, where no scope can be made',
+    async () => {
+      agentScope.use = false;
+      try {
+        expect(scopeAvailable()).toBe(false);
+        const { run, cwd } = await runAs(23, [
+          'sh',
+          '-c',
+          `${child(false)} ${waitForChild}; exit 0`,
+        ]);
+        expect(run.exitCode).toBe(0);
+        expect(await gone(started(cwd).pid)).toBe(true);
+      } finally {
+        agentScope.use = true;
+      }
+    },
+    20_000,
+  );
+
+  it.skipIf(!scopeAvailable())(
+    'hands the agent its arguments as written, though systemd-run expands variables by default',
+    async () => {
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: a shell variable, written as a prompt would carry it.
+      const prompt = 'costs $5 at ${HOME}, pid $$, 100%n';
+      const { run, cwd } = await runAs(24, [
+        'sh',
+        '-c',
+        'printf %s "$1" > argument.txt',
+        'sh',
+        prompt,
+      ]);
+      expect(run.exitCode).toBe(0);
+      expect(readFileSync(join(cwd, 'argument.txt'), 'utf8')).toBe(prompt);
+    },
+    20_000,
+  );
+
+  it('names each run a unit of its own and leaves the command after systemd-run untouched', () => {
+    const unit = scopeUnit(279, 'coder-revise');
+    expect(unit).toMatch(/^loop-279-coder_revise-[0-9a-f]{8}\.scope$/);
+    expect(scopeUnit(279, 'coder-revise')).not.toBe(unit);
+    const command = ['claude', '-p', 'a prompt naming --unit=x'];
+    const argv = inScope(unit, command);
+    expect(argv.slice(argv.indexOf('--') + 1)).toEqual(command);
+    expect(argv.slice(0, argv.indexOf('--'))).toEqual(
+      expect.arrayContaining(['--user', '--scope', '--expand-environment=no', `--unit=${unit}`]),
+    );
   });
 });
 

@@ -3,6 +3,7 @@
  * when it overruns, streaming its output to a log, and reading the verdict back off disk.
  */
 
+import { randomUUID } from 'node:crypto';
 import {
   appendFileSync,
   existsSync,
@@ -45,6 +46,7 @@ export const children = new Set<{
   pid: number;
   kill: () => void;
   exitCode: number | null;
+  scope?: string;
   issue?: number;
   repo?: string;
   ownDriver?: true;
@@ -126,18 +128,84 @@ export function retryableFailure(logPath: string): string | null {
 export const SETSID = Bun.which('setsid');
 
 /**
+ * A process group is left by anything that detaches: an emulator started in the background, a
+ * server under its own `setsid`, a job the engine's shell puts in a group of its own. A cgroup is
+ * not left that way, so where the user's systemd manager will make one, each agent runs in a
+ * transient scope of its own and a kill addresses the scope as well as the group.
+ */
+const SYSTEMD_RUN = Bun.which('systemd-run');
+const SYSTEMCTL = Bun.which('systemctl');
+/** Whether agents are given a scope, held in an object so a test can run the process-group fallback; nothing else changes it. */
+export const agentScope = { use: true };
+
+/**
+ * systemd-run's own flags for a scope. Expansion is off because systemd-run otherwise rewrites
+ * `${NAME}` and `$$` in the command it is given, and the command here carries a prompt. A systemd
+ * too old to know the flag refuses it, which the probe below reads as no scope.
+ */
+const SCOPE_FLAGS = ['--user', '--scope', '--quiet', '--collect', '--expand-environment=no'];
+
+/**
+ * Whether a scope can be made now. Asked by making one, before each agent: a host can have the
+ * tools and no user manager to answer them (a container with no user session, say), and an agent
+ * started through a systemd-run that fails would fail with it.
+ */
+export function scopeAvailable(): boolean {
+  if (!agentScope.use || !SYSTEMD_RUN || !SYSTEMCTL) return false;
+  const probe = Bun.spawnSync([SYSTEMD_RUN, ...SCOPE_FLAGS, 'true'], {
+    stdout: 'ignore',
+    stderr: 'ignore',
+    timeout: 5000,
+  });
+  return probe.exitCode === 0;
+}
+
+/** A unit name for one agent run: the issue and the role for whoever lists units, and a random tail so no two runs share one. */
+export function scopeUnit(issue: number, role: string): string {
+  const safe = role.replace(/[^A-Za-z0-9_]/g, '_');
+  return `loop-${issue}-${safe}-${randomUUID().slice(0, 8)}.scope`;
+}
+
+/**
+ * The argv that runs `argv` in that scope. systemd-run joins the scope and then becomes the
+ * command, so the pid the driver holds is still the agent's, and still leads its setsid group.
+ */
+export function inScope(unit: string, argv: string[]): string[] {
+  return [SYSTEMD_RUN ?? 'systemd-run', ...SCOPE_FLAGS, `--unit=${unit}`, '--', ...argv];
+}
+
+type Started = { pid: number; kill: () => void; scope?: string };
+
+/** One signal to a scope's every process. A unit that is already gone is an error nobody needs. */
+function signalScope(unit: string, sig: 'SIGTERM' | 'SIGKILL'): void {
+  if (!SYSTEMCTL) return;
+  Bun.spawnSync([SYSTEMCTL, '--user', 'kill', `--signal=${sig}`, unit], {
+    stdout: 'ignore',
+    stderr: 'ignore',
+    timeout: 5000,
+  });
+}
+
+/** One signal to everything the agent started that the driver can address: its scope and its group. */
+function signalStarted(proc: Started, sig: 'SIGTERM' | 'SIGKILL'): void {
+  if (proc.scope) signalScope(proc.scope, sig);
+  try {
+    process.kill(-proc.pid, sig);
+  } catch {
+    // no such group
+  }
+}
+
+/**
  * Takes an agent down with everything it started. A bare `proc.kill()` reaches only the CLI
  * itself, and a hung check command or dev server it spawned would outlive it, holding a port into
  * the next lane. With setsid the agent leads its own group, so `-pid` addresses the whole tree;
- * without it the group kill is a no-op ESRCH and the plain kill still lands.
+ * without it the group kill is a no-op ESRCH and the plain kill still lands. With a scope the
+ * signal also reaches what left that group.
  */
-export function killAgent(proc: { pid: number; kill: () => void }, escalateMs = 10_000): void {
+export function killAgent(proc: Started, escalateMs = 10_000): void {
   const signal = (sig: 'SIGTERM' | 'SIGKILL') => {
-    try {
-      process.kill(-proc.pid, sig);
-    } catch {
-      // no such group; fall through to the direct kill
-    }
+    signalStarted(proc, sig);
     try {
       process.kill(proc.pid, sig);
     } catch {
@@ -149,6 +217,41 @@ export function killAgent(proc: { pid: number; kill: () => void }, escalateMs = 
   // timer never keeps the loop process alive on its own. A child that is itself a driver is given
   // its own longer grace, or this timer would kill it in the middle of releasing its claims.
   setTimeout(() => signal('SIGKILL'), escalateMs).unref();
+}
+
+/** Whether anything the agent started is still running: a member of its scope, or of its group. */
+function leftRunning(proc: Started): boolean {
+  try {
+    process.kill(-proc.pid, 0);
+    return true;
+  } catch {
+    // no such group
+  }
+  if (!proc.scope || !SYSTEMCTL) return false;
+  const active = Bun.spawnSync([SYSTEMCTL, '--user', 'is-active', '--quiet', proc.scope], {
+    stdout: 'ignore',
+    stderr: 'ignore',
+    timeout: 5000,
+  });
+  return active.exitCode === 0;
+}
+
+/**
+ * After an agent's own exit, takes down what it started and left running, and waits for that: the
+ * next seat gets a lane with nothing of the last one still holding a port, a device, or memory.
+ * The agent's pid is never signalled here, only its scope and its group: the agent is gone, and
+ * its number may already belong to something else.
+ */
+export async function stopLeftovers(proc: Started, graceMs = 10_000): Promise<void> {
+  if (!leftRunning(proc)) return;
+  signalStarted(proc, 'SIGTERM');
+  const deadline = Date.now() + graceMs;
+  while (Date.now() < deadline) {
+    await Bun.sleep(50);
+    if (!leftRunning(proc)) return;
+  }
+  signalStarted(proc, 'SIGKILL');
+  for (let checks = 0; checks < 20 && leftRunning(proc); checks++) await Bun.sleep(50);
 }
 
 /**
@@ -181,11 +284,7 @@ export async function shutdownAgents(graceMs = 10_000): Promise<number> {
   while (waiting().length > 0) await Bun.sleep(100);
   for (const proc of running) {
     if (left.get(proc) === false) continue;
-    try {
-      process.kill(-proc.pid, 'SIGKILL');
-    } catch {
-      // no group
-    }
+    signalStarted(proc, 'SIGKILL');
     try {
       process.kill(proc.pid, 'SIGKILL');
     } catch {
@@ -398,13 +497,18 @@ export async function runAgentOnce(
   const childEnv = { ...inherited, LOOP_ROLE: role };
 
   const argv = agentCommand(seat, cwd, prompt);
-  const proc = Bun.spawn(SETSID ? [SETSID, ...argv] : argv, {
-    cwd,
-    env: childEnv,
-    stdout: 'pipe',
-    stderr: 'pipe',
-  });
-  children.add(Object.assign(proc, { issue, repo: ctx.project.repo }));
+  const scope = scopeAvailable() ? scopeUnit(issue, role) : undefined;
+  const contained = scope ? inScope(scope, argv) : argv;
+  const proc = Object.assign(
+    Bun.spawn(SETSID ? [SETSID, ...contained] : contained, {
+      cwd,
+      env: childEnv,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    }),
+    { issue, repo: ctx.project.repo, scope },
+  );
+  children.add(proc);
   // Drain both pipes at once. Reading stdout to EOF first deadlocks a child that fills its stderr
   // pipe in the meantime: it blocks waiting for stderr space while the parent waits for stdout EOF.
   const capMs = agentCapMs(ctx, role);
@@ -425,7 +529,7 @@ export async function runAgentOnce(
 
   writeFileSync(
     logPath,
-    `${new Date().toISOString()} ${role} on #${issue} via ${seatLabel(seat)}\n`,
+    `${new Date().toISOString()} ${role} on #${issue} via ${seatLabel(seat)}${scope ? ` in ${scope}` : ''}\n`,
   );
   const [output] = await Promise.all([
     pump(proc.stdout, logPath),
@@ -433,6 +537,8 @@ export async function runAgentOnce(
   ]);
   const exited = await proc.exited;
   clearTimeout(timeout);
+  // Killed or finished, the agent is gone: what it detached and left running goes with it.
+  await stopLeftovers(proc);
   // The driver killed it, so whatever code the engine chose on its way down says nothing: every
   // seat distrusts a non-zero exit, and that is the branch a killed run belongs in.
   const exitCode = timedOut && exited === 0 ? TIMED_OUT_EXIT : exited;

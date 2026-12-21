@@ -388,3 +388,18 @@ killed because the run lost its lease is settled as `lease-lost`, and nothing is
 asymmetry between the first two is deliberate: a stop interrupts a worker that may have finished,
 while a cap kills one that, by definition, had not.
 
+The processes go the same way in all three, and after an agent's own exit too. Every agent leads a
+process group (`setsid`), and where the user's systemd manager will make one, it also runs in a
+transient scope of its own (`systemd-run --user --scope`), a cgroup named
+`loop-<issue>-<role>-<random>.scope`. A kill signals the scope and the group. When the agent ends,
+however it ends, whatever is still running in either gets SIGTERM, then SIGKILL after ten seconds,
+and the lane waits for that. The scope is what reaches a process that left the group: an emulator
+booted in the background, or a server under a `setsid` of its own. Where no scope can be made (no
+systemd, or no user manager answering), only the group is addressed, and a process that detached
+from it outlives the agent.
+
+Two consequences follow. A daemon that lanes share (an adb server, a Gradle daemon) dies with the
+agent that happened to start it, so start it before the run where lanes must share one. A process
+started through a service manager (`systemd-run`, a container runtime) lives in another cgroup and
+is not reached.
+

@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'bun:test';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -9,7 +9,16 @@ import {
   leaseLost,
 } from '../../carve-github-issue/lib/claims.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
-import { children, DRIVER_GRACE_MS, killAgent, runAgent, shutdownAgents } from './agent.ts';
+import {
+  children,
+  DRIVER_GRACE_MS,
+  inScope,
+  killAgent,
+  runAgent,
+  scopeAvailable,
+  scopeUnit,
+  shutdownAgents,
+} from './agent.ts';
 import type { ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
 import { fixIssue, move } from './pipeline.ts';
@@ -391,4 +400,43 @@ describe('a stop and a child that is itself a driver', () => {
     expect(Date.now() - started).toBeLessThan(3000);
     expect(agent.finished()).toBe(false);
   }, 20_000);
+});
+
+describe('a stop and what an agent detached', () => {
+  it.skipIf(!scopeAvailable())(
+    "takes down a child that left the agent's process group for a session of its own",
+    async () => {
+      const unit = scopeUnit(1, 'worker');
+      const pidFile = join(scratch, 'detached.pid');
+      const proc = Bun.spawn(
+        [
+          'setsid',
+          ...inScope(unit, [
+            'sh',
+            '-c',
+            `setsid sh -c 'echo $$ > ${pidFile}; exec sleep 60' > /dev/null 2>&1 & while :; do sleep 0.05; done`,
+          ]),
+        ],
+        { stdout: 'ignore', stderr: 'ignore' },
+      );
+      children.add(Object.assign(proc, { scope: unit }));
+      const detached = () => Number(existsSync(pidFile) ? readFileSync(pidFile, 'utf8') : '');
+      while (!detached()) await Bun.sleep(10);
+      const pid = detached();
+      await shutdownAgents(300);
+      // Asked for a moment: a killed process is a zombie until it is reaped.
+      let alive = true;
+      for (let checks = 0; alive && checks < 40; checks++) {
+        try {
+          process.kill(pid, 0);
+          await Bun.sleep(50);
+        } catch {
+          alive = false;
+        }
+      }
+      if (alive) process.kill(pid, 'SIGKILL');
+      expect(alive).toBe(false);
+    },
+    20_000,
+  );
 });
