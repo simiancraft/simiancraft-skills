@@ -2,9 +2,13 @@
 
 > Claude Code skills for the full arc of a change: farm to table, with receipts.
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Skills](https://img.shields.io/badge/skills-21-4c1) ![Agents](https://img.shields.io/badge/agents-4-4c1)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Skills](https://img.shields.io/badge/skills-24-4c1) ![Agents](https://img.shields.io/badge/agents-4-4c1)
 
 Curated Claude Code skills and agents from [simiancraft](https://github.com/simiancraft). Most skill collections are grab bags. This one has a spine: it carries a change through its whole life. Plan it, structure it, run it and watch it behave, and prove it on the pull request. No stage advances on narrative. Every gate is something you observed: a screenshot that came back from the emulator, a logcat line, a byte count that got smaller, a plan file that deleted itself when the work shipped.
+
+![Three looping panels from one headless browser run: the fake camera feed showing the person fixture on a gray ground, the white-on-black segmentation mask the model returned for that frame, and the person composited over a rotating pink and yellow sunburst that replaced the background.](assets/receipt-camera-mask.gif)
+
+*This README's own receipt: one headless Chromium run in [`playwright-camera-mask-testing`](skills/playwright-camera-mask-testing/SKILL.md)'s person mode, with the shipped fixture as the camera and MediaPipe selfie segmentation masking every frame on a scratch page; captured frame by frame with [`playwright-gif-capture`](skills/playwright-gif-capture/SKILL.md), and shrunk per [`asset-optimization`](skills/asset-optimization/SKILL.md).*
 
 ## Install
 
@@ -59,7 +63,7 @@ The camera skills ship a person: a pre-framed human subject fixture fed to the e
 
 #### Web
 
-- **[`playwright-harness`](skills/playwright-harness/SKILL.md)**: the operational trunk for browser work. Writes a script, launches Chromium (real GPU under WSLg via ANGLE when WebGL matters), drives the page, and gates on screenshots plus collected page errors. Two references carry the depth: interactions (locators, actions, waits, assertions) and flows (login and session reuse, forms, responsive sweeps, link checking, network stubbing).
+- **[`playwright-harness`](skills/playwright-harness/SKILL.md)**: the operational trunk for browser work. Writes a script, launches Chromium (real GPU under WSLg via ANGLE when WebGL matters), drives the page, and gates on screenshots plus collected page errors. Two references carry the depth: interactions (locators, actions, waits, assertions) and flows (login and session reuse, forms, responsive sweeps, link checking, network stubbing). A smoke suite runs the installed cases against real headless Chromium with one command.
 - **[`playwright-camera-mask-testing`](skills/playwright-camera-mask-testing/SKILL.md)**: puts a real person in front of getUserMedia so MediaPipe selfie segmentation produces an actual mask, then verifies background replacement, blur, and shader effects by vision. Ships a webcam-shaped subject fixture and an empty-scene negative case.
 - **[`playwright-gif-capture`](skills/playwright-gif-capture/SKILL.md)**: drives a page, canvas, or WebGL animation deterministically, grabs frames, and encodes a looping GIF, with a reference on the color, frame-rate, and size dials so the output is not deep-fried, janky, or oversized.
 
@@ -67,6 +71,7 @@ The camera skills ship a person: a pre-framed human subject fixture fed to the e
 
 - **[`android-emulator-harness`](skills/android-emulator-harness/SKILL.md)**: the Android analog of Playwright for web. Boots an AVD headless under KVM on Linux/WSL, installs an APK, drives the UI with Maestro, and gates on logcat plus screenshots that come back for inspection.
 - **[`android-emulator-mask-testing`](skills/android-emulator-mask-testing/SKILL.md)**: gets a real person in front of the emulator camera so MediaPipe / ML Kit selfie segmentation produces an actual mask, then verifies background replacement, blur, and shader effects. Ships a pre-framed subject fixture.
+- **[`android-accessibility-audit`](skills/android-accessibility-audit/SKILL.md)**: audits the real accessibility tree route by route and returns counted findings: unnamed controls, touch targets under Material's 48dp, nested touchables that steal focus from the control inside them, and inputs announcing their placeholder instead of their label. Catches what static linting structurally cannot, and refuses to check what the tree cannot report.
 
 #### iOS
 
