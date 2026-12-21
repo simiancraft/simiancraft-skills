@@ -1,0 +1,25 @@
+Excerpt of the log of CI run 50710545847, job "Lint, Typecheck, Test", which ran `bun run gate`.
+https://github.com/simiancraft/simiancraft-skills/actions/runs/50710545847/job/156479820621
+Conclusion: success. The run checked out the pull request's merge commit c9279b1abb902eb98e176f78113254190e026811,
+whose parents are main at 33c67302a9d59f94726d383b5e906da0525a76e7 and the head 81d5e0316b9ed6e304bd65d8d71b773ddbb59217.
+Lines are as the log has them, with the job and step columns removed.
+
+$ gh run view 50710545847 --log | grep -E '<the patterns below>'
+
+== the checkout, Biome, and the test totals
+2026-12-21T01:54:42.0098112Z HEAD is now at c9279b1 Merge 81d5e0316b9ed6e304bd65d8d71b773ddbb59217 into 33c67302a9d59f94726d383b5e906da0525a76e7
+2026-12-21T01:54:47.8511883Z Checked 308 files in 207ms. No fixes applied.
+2026-12-21T01:56:16.0834452Z  1178 pass
+2026-12-21T01:56:16.0834718Z  0 fail
+2026-12-21T01:56:16.0834926Z  50057 expect() calls
+2026-12-21T01:56:16.0835213Z Ran 1178 tests across 58 files. [87.95s]
+
+== the six tests this change adds
+2026-12-21T01:55:25.9874993Z (pass) what an agent started and left running > stops a child that called setsid before the cap fired [2022.61ms]
+2026-12-21T01:55:26.0867039Z (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [99.17ms]
+2026-12-21T01:55:26.1603509Z (pass) what an agent started and left running > stops a child left in the process group on exit, where no scope can be made [73.55ms]
+2026-12-21T01:55:26.2349079Z (pass) what an agent started and left running > hands the agent its arguments as written, though systemd-run expands variables by default [74.67ms]
+2026-12-21T01:55:26.2349996Z (pass) what an agent started and left running > names each run a unit of its own and leaves the command after systemd-run untouched [0.17ms]
+2026-12-21T01:55:30.5583067Z (pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [329.44ms]
+
+== lines marked (skip) or (fail) in the whole log: 0

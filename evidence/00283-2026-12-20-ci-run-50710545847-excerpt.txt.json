@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "tests",
+    "ci"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts",
+    "skills/fix-github-issue/lib/stopping.test.ts"
+  ],
+  "capture_commit": "81d5e0316b9ed6e304bd65d8d71b773ddbb59217",
+  "capture_method": "gh run view 50710545847 --log, filtered with grep; the run is of merge commit c9279b1abb902eb98e176f78113254190e026811 (main at 33c67302a9d59f94726d383b5e906da0525a76e7 plus the capture commit)",
+  "content_hash": "sha256:baa6cd903430a7e4f39189aa86c7993caae16b13df0c5fb0de35bb9c65259c37"
+}
