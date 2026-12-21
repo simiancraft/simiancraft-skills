@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "flow",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/SKILL.md",
+    "skills/expo-android-emulator/references/launch-kinds.md",
+    "skills/expo-android-emulator/references/development-builds.md",
+    "skills/expo-android-emulator/references/expo-go.md",
+    "skills/expo-android-emulator/references/known-prompts.md"
+  ],
+  "capture_commit": "7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545",
+  "capture_method": "adb exec-out screencap -p at twelve points of the walks, scaled to 216 by 480 and placed on one sheet with Pillow",
+  "content_hash": "sha256:1910f5a91453f8623487b373286ae71af1539d0f2ffb4f175fbc9eefd3a9cb11"
+}

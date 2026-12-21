@@ -1,0 +1,130 @@
+# What a relaunch does: development-builds.md, 'What a relaunch does', then Metro stopped
+# Commit under proof: 7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545   date: 2026-12-21T08:15Z
+# Emulator Android emulator version 37.3.10.0 (build_id 16970787); serial emulator-5588; image 36 x86_64 sdk_gphone64_x86_64-userdebug; adb Version 37.0.3-16887417; Maestro 2.14.0
+# $ADB and $MAESTRO are wrappers that add this run's serial. Paths are printed as <samples>, <scratch>, <home>, and <checkout>; the host's LAN address as <lan-address>.
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46232&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1' com.example.sampledev" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: com.example.sampledev/.MainActivity
+[exit 0]
+   at return of am start: front=com.example.sampledev/.MainActivity, Android Bundled lines=17 (was 17)
+   Bundled count rose 17 -> 18 after about 0.75 s: Android Bundled 15ms index.js (1 module)
+   then: front=com.example.sampledev/.MainActivity
+   first-screen text: 1; Close node: 0
+
+## Stopped and started again from the launcher, Metro up
+
+$ "$ADB" shell am force-stop com.example.sampledev
+[exit 0]
+
+$ "$ADB" shell monkey -p com.example.sampledev -c android.intent.category.LAUNCHER 1 2>&1 | tail -1
+## Network stats: elapsed time=5ms (0ms mobile, 0ms wifi, 5ms not connected)
+[exit 0]
+   Bundled count rose 18 -> 19 after about 1 s: Android Bundled 15ms index.js (1 module)
+   front=com.example.sampledev/.MainActivity; first-screen text: 1; Close node: 0
+   com.example.sampledev | LinearLayout | text='' desc='' id='com.example.sampledev:id/action_bar_root' bounds=[0,0][1080,2400]
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | ImageView | text='' desc='Tools' id='' bounds=[937,205][1005,273]
+   com.example.sampledev | TextView | text='Tools' desc='' id='' bounds=[937,334][1005,368]
+   com.example.sampledev | TextView | text='Open up App.js to start working on your app!' desc='' id='' bounds=[175,1081][904,1132]
+   com.example.sampledev | Button | text='' desc='LOG ERROR' id='err' bounds=[422,1133][659,1226]
+   com.example.sampledev | TextView | text='LOG ERROR' desc='' id='' bounds=[443,1154][638,1205]
+   com.example.sampledev | Button | text='' desc='THROW' id='throw' bounds=[454,1226][627,1319]
+   com.example.sampledev | TextView | text='THROW' desc='' id='' bounds=[475,1247][606,1298]
+   (9 nodes with a text, a description, or an id)
+   (screenshot relaunch-menu.png, 49313 bytes)
+
+## A plain Maestro launchApp
+
+$ cat launch.yaml
+appId: com.example.sampledev
+---
+- launchApp
+$ "$MAESTRO" test launch.yaml
+> Flow launch
+Launch app "com.example.sampledev"... COMPLETED
+[exit 0]
+   Bundled count rose 19 -> 20 after about 0.25 s: Android Bundled 15ms index.js (1 module)
+   front=com.example.sampledev/.MainActivity; first-screen text: 1; Close node: 0
+
+## The link first, then launchApp with stopApp: false
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46232&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1' com.example.sampledev" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: com.example.sampledev/.MainActivity
+[exit 0]
+   at return of am start: front=com.example.sampledev/.MainActivity, Android Bundled lines=20 (was 20)
+   Bundled count rose 20 -> 21 after about 1 s: Android Bundled 14ms index.js (1 module)
+   then: front=com.example.sampledev/.MainActivity
+
+$ cat launch-nostop.yaml
+appId: com.example.sampledev
+---
+- launchApp:
+    stopApp: false
+- assertVisible: "Open up App.js to start working on your app!"
+$ "$MAESTRO" test launch-nostop.yaml
+> Flow launch-nostop
+Launch app "com.example.sampledev" without stopping app... COMPLETED
+Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+[exit 0]
+   Close node: 0
+
+## A flow that starts with openLink (the file's Maestro example, with this sample's scheme and port)
+
+$ cat openlink.yaml
+appId: com.example.sampledev
+---
+- openLink: "exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46232&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1"
+- assertVisible: "Open up App.js to start working on your app!"
+$ "$MAESTRO" test openlink.yaml
+> Flow openlink
+Open exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46232&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1... COMPLETED
+Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+[exit 0]
+   Close node: 0
+
+## Metro stopped, then force-stop and the launcher intent
+
+$ kill 901598   # the process listening on 46232
+[exit 0]
+
+$ curl -s -m 3 http://localhost:46232/status; echo
+
+[exit 0]
+   +  446 ms  com.example.sampledev/.MainActivity
+   +  865 ms  com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+
+$ resumed
+    topResumedActivity=ActivityRecord{<id> u0 com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity t<n>}
+  ResumedActivity: ActivityRecord{<id> u0 com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity t<n>}
+[exit 0]
+   com.example.sampledev | LinearLayout | text='' desc='' id='com.example.sampledev:id/action_bar_root' bounds=[0,0][1080,2400]
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | ImageView | text='' desc='App Icon' id='' bounds=[63,126][179,242]
+   com.example.sampledev | TextView | text='SampleDev' desc='' id='' bounds=[221,131][445,182]
+   com.example.sampledev | TextView | text='Development Build' desc='' id='' bounds=[221,193][526,238]
+   com.example.sampledev | View | text='' desc='User' id='' bounds=[928,153][991,216]
+   com.example.sampledev | TextView | text='DEVELOPMENT SERVERS' desc='' id='' bounds=[63,410][424,451]
+   com.example.sampledev | TextView | text='INFO' desc='' id='' bounds=[916,368][1042,494]
+   com.example.sampledev | TextView | text='Start a local development server with:' desc='' id='' bounds=[105,535][634,574]
+   com.example.sampledev | TextView | text='npx expo start' desc='' id='' bounds=[147,658][455,706]
+   com.example.sampledev | TextView | text='Then, select the local server when it appears here.' desc='' id='' bounds=[105,790][809,829]
+   com.example.sampledev | TextView | text='http://' desc='' id='' bounds=[147,913][243,956]
+   com.example.sampledev | TextView | text='Connect' desc='' id='' bounds=[469,1061][612,1106]
+   com.example.sampledev | TextView | text='Or' desc='' id='' bounds=[105,1190][975,1229]
+   com.example.sampledev | TextView | text='Fetch development servers' desc='' id='' bounds=[147,1317][588,1362]
+   com.example.sampledev | View | text='' desc='Download' id='' bounds=[880,1313][933,1366]
+   com.example.sampledev | TextView | text='RECENTLY OPENED' desc='' id='' bounds=[63,1555][348,1596]
+   com.example.sampledev | TextView | text='RESET' desc='' id='' bounds=[907,1513][1033,1639]
+   com.example.sampledev | TextView | text='SampleDev' desc='' id='' bounds=[179,1680][403,1731]
+   com.example.sampledev | TextView | text='http://10.0.2.2:46232' desc='' id='' bounds=[179,1742][475,1781]
+   com.example.sampledev | View | text='' desc='Chevron' id='' bounds=[922,1704][975,1757]
+   com.example.sampledev | View | text='' desc='Home' id='' bounds=[163,2203][226,2266]
+   com.example.sampledev | TextView | text='Home' desc='' id='' bounds=[152,2277][237,2316]
+   com.example.sampledev | View | text='' desc='Updates' id='' bounds=[509,2203][572,2266]
+   com.example.sampledev | TextView | text='Updates' desc='' id='' bounds=[481,2277][599,2316]
+   com.example.sampledev | View | text='' desc='Settings' id='' bounds=[855,2203][918,2266]
+   com.example.sampledev | TextView | text='Settings' desc='' id='' bounds=[828,2277][944,2316]
+   (27 nodes with a text, a description, or an id)
+   (screenshot metro-down-launcher.png, 131997 bytes)

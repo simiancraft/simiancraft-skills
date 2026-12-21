@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/references/launch-kinds.md"
+  ],
+  "capture_commit": "7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545",
+  "capture_method": "script",
+  "content_hash": "sha256:a160efe4c0c9a0e9d44bd7e7ec5c4161beca10e979b388425acdc4268882498d"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/references/expo-go.md",
+    "skills/expo-android-emulator/references/known-prompts.md",
+    "skills/expo-android-emulator/references/launch-kinds.md"
+  ],
+  "capture_commit": "7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545",
+  "capture_method": "script",
+  "content_hash": "sha256:15356ea774d53a1ab4a66b79b78fbbe80d5dee6042f24da074b6674be5adb5bc"
+}

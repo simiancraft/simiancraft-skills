@@ -1,0 +1,230 @@
+# The project in Expo Go: expo-go.md
+# Commit under proof: 7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545   date: 2026-12-21T07:55Z
+# Emulator Android emulator version 37.3.10.0 (build_id 16970787); serial emulator-5586; image 34 x86_64 sdk_gphone64_x86_64-userdebug; adb Version 37.0.3-16887417; Maestro 2.14.0
+# $ADB and $MAESTRO are wrappers that add this run's serial. Paths are printed as <samples>, <scratch>, <home>, and <checkout>; the host's LAN address as <lan-address>.
+
+## Get the matching Expo Go (run earlier in an empty directory; its output and the file it wrote)
+$ bunx expo-go download android 58
+Resolving the correct Expo Go version...
+Using cached version from ~/.expo/android-apk-cache
+Expo Go downloaded to <scratch>/expo-go-dl/Expo-Go-58.0.7.apk
+
+$ sha256sum "$SCRATCH/expo-go-dl/Expo-Go-58.0.7.apk" "$SAMPLES/expo-go/Expo-Go-58.0.7.apk" | cut -c1-64
+9bc02e54e7a5e55f8b1286dd0ee9dcfe184537343d55f1a290065f6d889b8e56
+9bc02e54e7a5e55f8b1286dd0ee9dcfe184537343d55f1a290065f6d889b8e56
+[exit 0]
+
+$ grep "\"expo\"" "$SAMPLES/plain/package.json"
+    "expo": "~58.1.4",
+[exit 0]
+
+$ "$ADB" install -r -g Expo-Go-58.0.7.apk
+Performing Streamed Install
+Success
+[exit 0]
+
+## Expo Go started from the launcher
+
+$ resumed
+    topResumedActivity=ActivityRecord{<id> u0 host.exp.exponent/.experience.HomeActivity t<n>}
+  ResumedActivity: ActivityRecord{<id> u0 host.exp.exponent/.experience.HomeActivity t<n>}
+[exit 0]
+   (screenshot expo-go-home.png, 188723 bytes)
+
+## Who answers exp://
+
+$ "$ADB" shell cmd package query-activities --brief -a android.intent.action.VIEW -d "exp://x"
+1 activities found:
+  Activity #0:
+    priority=0 preferredOrder=0 match=0x208000 specificIndex=-1 isDefault=true
+    host.exp.exponent/.LauncherActivity
+[exit 0]
+
+## The link from the dev server
+
+$ curl -s "http://localhost:46231/_expo/open?platform=android&runtime=expo"; echo
+{"scheme":null,"availableRuntimes":["expo"],"runtime":"expo","url":"exp://<lan-address>:46231?__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1","appId":"com.example.sampleplain"}
+[exit 0]
+
+## Open it with host 10.0.2.2 and the three parameters, from a cleared Expo Go
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp://10.0.2.2:46231?__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1'" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: host.exp.exponent/.experience.ExperienceActivity
+[exit 0]
+   Bundled count rose 1 -> 2 after about 0.5 s: Android Bundled 17ms index.js (1 module)
+   front=host.exp.exponent/.experience.ExperienceActivity; first-screen text in the hierarchy: 1
+
+$ resumed
+    topResumedActivity=ActivityRecord{<id> u0 host.exp.exponent/.experience.ExperienceActivity t<n>}
+  ResumedActivity: ActivityRecord{<id> u0 host.exp.exponent/.experience.ExperienceActivity t<n>}
+[exit 0]
+   host.exp.exponent | LinearLayout | text='' desc='' id='host.exp.exponent:id/action_bar_root' bounds=[0,0][1080,2337]
+   host.exp.exponent | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2337]
+   host.exp.exponent | TextView | text='Open up App.js to start working on your app!' desc='' id='' bounds=[175,1143][904,1194]
+   (3 nodes with a text, a description, or an id)
+   (screenshot expo-go-project.png, 31687 bytes)
+
+## Without the parameters, from a cleared Expo Go
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp://10.0.2.2:46231'" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: host.exp.exponent/.experience.ExperienceActivity
+[exit 0]
+   Bundled count rose 2 -> 3 after about 0.75 s: Android Bundled 16ms index.js (1 module)
+   front=host.exp.exponent/.experience.ExperienceActivity; first-screen text in the hierarchy: 0
+   onboarding sentence present: 1; Continue present: 1
+   host.exp.exponent | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   host.exp.exponent | ImageView | text='' desc='App Icon' id='' bounds=[63,1681][179,1797]
+   host.exp.exponent | TextView | text='SamplePlain' desc='' id='' bounds=[221,1686][462,1737]
+   host.exp.exponent | TextView | text='SDK version: 58.0.0' desc='' id='' bounds=[221,1748][540,1793]
+   host.exp.exponent | View | text='' desc='Close' id='' bounds=[949,1719][991,1761]
+   host.exp.exponent | TextView | text='This is the developer menu. It gives you access to useful tools in your development builds.' desc='' id='' bounds=[105,1881][975,1971]
+   host.exp.exponent | TextView | text='You can press ⌘ + m on macOS or Ctrl + m on other platforms to get back to it at any time.' desc='' id='' bounds=[105,1992][975,2082]
+   host.exp.exponent | TextView | text='Continue' desc='' id='' bounds=[464,2145][617,2190]
+   (8 nodes with a text, a description, or an id)
+   (screenshot expo-go-no-params.png, 91330 bytes)
+
+## The menu key in Expo Go with a project open (parameters on)
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp://10.0.2.2:46231?__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1'" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: host.exp.exponent/.LauncherActivity
+[exit 0]
+   Bundled count did NOT rise within 25 s (still 3)
+   front=com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity; first-screen text in the hierarchy: 0
+
+$ "$ADB" shell input keyevent 82
+[exit 0]
+   front=com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+   com.example.sampledev | LinearLayout | text='' desc='' id='com.example.sampledev:id/action_bar_root' bounds=[0,0][1080,2400]
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | ImageView | text='' desc='App Icon' id='' bounds=[63,191][179,307]
+   com.example.sampledev | TextView | text='SampleDev' desc='' id='' bounds=[221,196][445,247]
+   com.example.sampledev | TextView | text='Development Build' desc='' id='' bounds=[221,258][526,303]
+   com.example.sampledev | View | text='' desc='User' id='' bounds=[928,218][991,281]
+   com.example.sampledev | TextView | text='DEVELOPMENT SERVERS' desc='' id='' bounds=[63,475][424,516]
+   com.example.sampledev | TextView | text='INFO' desc='' id='' bounds=[916,433][1042,559]
+   com.example.sampledev | TextView | text='Start a local development server with:' desc='' id='' bounds=[105,600][634,639]
+   com.example.sampledev | TextView | text='npx expo start' desc='' id='' bounds=[147,723][455,771]
+   com.example.sampledev | TextView | text='Then, select the local server when it appears here.' desc='' id='' bounds=[105,855][809,894]
+   com.example.sampledev | TextView | text='http://' desc='' id='' bounds=[147,978][243,1021]
+   com.example.sampledev | TextView | text='Connect' desc='' id='' bounds=[469,1126][612,1171]
+   com.example.sampledev | TextView | text='Or' desc='' id='' bounds=[105,1255][975,1294]
+   com.example.sampledev | TextView | text='Fetch development servers' desc='' id='' bounds=[147,1382][588,1427]
+   com.example.sampledev | View | text='' desc='Download' id='' bounds=[880,1378][933,1431]
+   com.example.sampledev | View | text='' desc='Home' id='' bounds=[163,2203][226,2266]
+   com.example.sampledev | TextView | text='Home' desc='' id='' bounds=[152,2277][237,2316]
+   com.example.sampledev | View | text='' desc='Updates' id='' bounds=[509,2203][572,2266]
+   com.example.sampledev | TextView | text='Updates' desc='' id='' bounds=[481,2277][599,2316]
+   com.example.sampledev | View | text='' desc='Settings' id='' bounds=[855,2203][918,2266]
+   com.example.sampledev | TextView | text='Settings' desc='' id='' bounds=[828,2277][944,2316]
+   (22 nodes with a text, a description, or an id)
+
+$ "$ADB" shell input keyevent 4
+[exit 0]
+   Close node present: 0; first-screen text: 0
+
+## localhost in the link: without adb reverse, then with it
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp://localhost:46231?__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1'" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: host.exp.exponent/.experience.ErrorActivity
+[exit 0]
+   Bundled count did NOT rise within 10 s (still 3)
+   front=host.exp.exponent/.experience.ErrorActivity; first-screen text in the hierarchy: 0
+
+$ resumed
+    topResumedActivity=ActivityRecord{<id> u0 host.exp.exponent/.experience.ErrorActivity t<n>}
+  ResumedActivity: ActivityRecord{<id> u0 host.exp.exponent/.experience.ErrorActivity t<n>}
+[exit 0]
+   host.exp.exponent | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   host.exp.exponent | ViewPager | text='' desc='' id='host.exp.exponent:id/error_viewPager' bounds=[0,0][1080,2400]
+   host.exp.exponent | TextView | text='Something went wrong.' desc='' id='host.exp.exponent:id/error_header' bounds=[81,842][742,927]
+   host.exp.exponent | TextView | text='Sorry about that. You can go back to Expo home or try to reload the project.' desc='' id='host.exp.exponent:id/error_message' bounds=[81,980][999,1086]
+   host.exp.exponent | ImageButton | text='' desc='' id='host.exp.exponent:id/home_button' bounds=[147,1454][540,1549]
+   host.exp.exponent | ImageButton | text='' desc='' id='host.exp.exponent:id/reload_button' bounds=[540,1454][933,1549]
+   host.exp.exponent | TextView | text='View error log' desc='' id='host.exp.exponent:id/view_error_log' bounds=[382,2143][697,2295]
+   (7 nodes with a text, a description, or an id)
+
+$ "$ADB" reverse tcp:46231 tcp:46231
+46231
+[exit 0]
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp://localhost:46231?__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1'" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: host.exp.exponent/.LauncherActivity
+[exit 0]
+   Bundled count did NOT rise within 25 s (still 3)
+   front=com.google.android.apps.nexuslauncher/.NexusLauncherActivity; first-screen text in the hierarchy: 0
+
+$ "$ADB" reverse --remove-all
+[exit 0]
+
+## The file's Maestro flow, from a cleared Expo Go (this sample's port and first-screen text)
+
+$ cat go-openlink.yaml
+appId: host.exp.exponent
+---
+- openLink: "exp://10.0.2.2:46231?__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1"
+- assertVisible: "Open up App.js to start working on your app!"
+$ "$MAESTRO" test go-openlink.yaml
+> Flow go-openlink
+Open exp://10.0.2.2:46231?__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1... COMPLETED
+Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+[exit 0]
+   front=host.exp.exponent/.experience.ExperienceActivity
+
+## A flow whose appId is the app's own package
+
+$ "$ADB" shell pm path com.example.sampleplain; echo "(pm path printed nothing above when the package is absent)"
+(pm path printed nothing above when the package is absent)
+[exit 0]
+
+$ cat go-launch-custom.yaml
+appId: com.example.sampleplain
+---
+- launchApp
+$ "$MAESTRO" test go-launch-custom.yaml
+> Flow go-launch-custom
+Launch app "com.example.sampleplain"... FAILED
+Package com.example.sampleplain is not installed
+[exit 1]
+
+## Identity: the same checks on host.exp.exponent
+
+$ "$ADB" shell pm path host.exp.exponent | cut -c1-40
+package:/data/app/~~AEK_NdML8nSpkcBOjwaX
+[exit 0]
+
+## The mismatched Expo Go: 59.0.2 with the SDK 58 project
+
+$ "$ADB" install -r -g "$SAMPLES/expo-go/Expo-Go-59.0.2.apk"
+Performing Streamed Install
+Success
+[exit 0]
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp://10.0.2.2:46231?__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1'" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: host.exp.exponent/.experience.ErrorActivity
+[exit 0]
+   Bundled count did NOT rise within 10 s (still 4)
+   front=host.exp.exponent/.experience.ErrorActivity; first-screen text in the hierarchy: 0
+
+$ resumed
+    topResumedActivity=ActivityRecord{<id> u0 host.exp.exponent/.experience.ErrorActivity t<n>}
+  ResumedActivity: ActivityRecord{<id> u0 host.exp.exponent/.experience.ErrorActivity t<n>}
+[exit 0]
+   host.exp.exponent | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   host.exp.exponent | ViewPager | text='' desc='' id='host.exp.exponent:id/error_viewPager' bounds=[0,0][1080,2400]
+   host.exp.exponent | TextView | text='Project is incompatible with this version of Expo Go' desc='' id='host.exp.exponent:id/error_header' bounds=[81,583][999,741]
+   host.exp.exponent | TextView | text='• The installed version of Expo Go is for SDK 59.&#10;• The project you opened uses SDK 58.&#10;&#10;How to fix this error&#10;Either upgrade this project to SDK 59 or install an older version of Expo Go that is compatible with your project.&#10;&#10;Learn how to upgrade to SDK 59.&#10;&#10;Learn how to install Expo Go for SDK 58.' desc='' id='host.exp.exponent:id/error_message' bounds=[81,794][999,1346]
+   host.exp.exponent | ImageButton | text='' desc='' id='host.exp.exponent:id/home_button' bounds=[320,1714][760,1809]
+   host.exp.exponent | TextView | text='View error log' desc='' id='host.exp.exponent:id/view_error_log' bounds=[382,2143][697,2295]
+   (6 nodes with a text, a description, or an id)
+   (screenshot expo-go-mismatch.png, 133481 bytes)
+
+## Stop Metro
+
+$ kill 778127   # the process listening on 46231
+[exit 0]

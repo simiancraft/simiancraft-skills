@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/references/launch-kinds.md",
+    "skills/expo-android-emulator/references/development-builds.md"
+  ],
+  "capture_commit": "7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545",
+  "capture_method": "PORT=5586 bash 00293-2026-12-21-apk-reads.sh",
+  "content_hash": "sha256:4c0e428f9b5bd5517550d00f483e7d8a73fc54cf253ea439b3f17a5efca0a55c"
+}

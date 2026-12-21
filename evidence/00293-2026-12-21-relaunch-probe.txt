@@ -1,0 +1,82 @@
+# Probe: the developer menu after a relaunch from the launcher, by starting state, 3 trials each (expo-dev-client 58.0.23)
+# Commit under proof: 7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545   date: 2026-12-21T07:59Z
+# Emulator Android emulator version 37.3.10.0 (build_id 16970787); serial emulator-5584; image 34 x86_64 sdk_gphone64_x86_64-userdebug; adb Version 37.0.3-16887417; Maestro 2.14.0
+# $ADB and $MAESTRO are wrappers that add this run's serial. Paths are printed as <samples>, <scratch>, <home>, and <checkout>; the host's LAN address as <lan-address>.
+X-React-Native-Project-Root: <samples>/dev
+Success
+
+## S1: pm clear; the link with all three parameters; then force-stop and the launcher intent
+   S1.1 after the link: onboarding=0 menu=0 tools=0 first-screen=1
+   S1.1 relaunch:
+      bundle line arrived: yes; front=com.example.sampledev/.MainActivity
+      + 1 s  onboarding=0 menu=1 tools=0 first-screen=0
+   S1.2 after the link: onboarding=0 menu=0 tools=0 first-screen=1
+   S1.2 relaunch:
+      bundle line arrived: yes; front=com.example.sampledev/.MainActivity
+      + 1 s  onboarding=0 menu=1 tools=0 first-screen=0
+   S1.3 after the link: onboarding=0 menu=0 tools=0 first-screen=1
+   S1.3 relaunch:
+      bundle line arrived: yes; front=com.example.sampledev/.MainActivity
+      + 1 s  onboarding=0 menu=1 tools=0 first-screen=0
+
+## S1b: the same state, a second relaunch in a row (no pm clear between)
+   relaunch:
+      bundle line arrived: yes; front=com.example.sampledev/.MainActivity
+      + 1 s  onboarding=0 menu=0 tools=1 first-screen=1
+
+## S2: pm clear; the link with NO parameters (onboarding and menu up, left as they are); then force-stop and the launcher intent
+   S2.1 after the link: onboarding=1 menu=1 tools=0 first-screen=0
+   S2.1 relaunch:
+      bundle line arrived: yes; front=com.example.sampledev/.MainActivity
+      + 1 s  onboarding=1 menu=1 tools=0 first-screen=0
+   S2.2 after the link: onboarding=1 menu=1 tools=0 first-screen=0
+   S2.2 relaunch:
+      bundle line arrived: yes; front=com.example.sampledev/.MainActivity
+      + 1 s  onboarding=1 menu=1 tools=0 first-screen=0
+   S2.3 after the link: onboarding=1 menu=1 tools=0 first-screen=0
+   S2.3 relaunch:
+      bundle line arrived: yes; front=com.example.sampledev/.MainActivity
+      + 1 s  onboarding=1 menu=1 tools=0 first-screen=0
+
+## S3: pm clear; the link with NO parameters; tapOn Continue, Back; then force-stop and the launcher intent
+   S3.1 after Continue and Back: onboarding=0 menu=0 tools=1 first-screen=1
+   S3.1 relaunch:
+      bundle line arrived: yes; front=com.example.sampledev/.MainActivity
+      + 1 s  onboarding=0 menu=0 tools=1 first-screen=1
+   S3.2 after Continue and Back: onboarding=0 menu=0 tools=1 first-screen=1
+   S3.2 relaunch:
+      bundle line arrived: yes; front=com.example.sampledev/.MainActivity
+      + 1 s  onboarding=0 menu=0 tools=1 first-screen=1
+   S3.3 after Continue and Back: onboarding=0 menu=0 tools=1 first-screen=1
+   S3.3 relaunch:
+      bundle line arrived: yes; front=com.example.sampledev/.MainActivity
+      + 1 s  onboarding=0 menu=0 tools=1 first-screen=1
+
+## S4: pm clear; the link with only __expo_disable_onboarding=1 (menu opens at this first load); Back; then force-stop and the launcher intent
+   S4.1 after the link: onboarding=0 menu=1 tools=0 first-screen=0
+   S4.1 relaunch:
+      bundle line arrived: yes; front=com.example.sampledev/.MainActivity
+      + 1 s  onboarding=0 menu=0 tools=1 first-screen=1
+   S4.2 after the link: onboarding=0 menu=1 tools=0 first-screen=0
+   S4.2 relaunch:
+      bundle line arrived: yes; front=com.example.sampledev/.MainActivity
+      + 1 s  onboarding=0 menu=0 tools=1 first-screen=1
+   S4.3 after the link: onboarding=0 menu=1 tools=0 first-screen=0
+   S4.3 relaunch:
+      bundle line arrived: yes; front=com.example.sampledev/.MainActivity
+      + 1 s  onboarding=0 menu=0 tools=1 first-screen=1
+
+## S5: pm clear; the launcher intent with no link at all (first start after a clear, Metro up)
+   relaunch:
+      bundle line arrived: NO; front=com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+      + 1 s  onboarding=0 menu=0 tools=0 first-screen=0
+
+## S6: state S1, then a plain Maestro launchApp
+   Launch app "com.example.sampledev"... COMPLETED
+      bundle line arrived: yes; front=com.example.sampledev/.MainActivity
+      + 1 s  onboarding=0 menu=1 tools=0 first-screen=0
+
+## S7: state S2 (onboarding never dismissed), then a plain Maestro launchApp
+   Launch app "com.example.sampledev"... COMPLETED
+      bundle line arrived: yes; front=com.example.sampledev/.MainActivity
+      + 1 s  onboarding=1 menu=1 tools=0 first-screen=0

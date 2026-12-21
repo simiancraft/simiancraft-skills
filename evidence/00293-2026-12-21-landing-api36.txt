@@ -1,0 +1,218 @@
+# Landing activities with no dev server: launch-kinds.md on an API 36 image
+# Commit under proof: 7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545   date: 2026-12-21T07:51Z
+# Emulator Android emulator version 37.3.10.0 (build_id 16970787); serial emulator-5588; image 36 x86_64 sdk_gphone64_x86_64-userdebug; adb Version 37.0.3-16887417; Maestro 2.14.0
+# $ADB and $MAESTRO are wrappers that add this run's serial. Paths are printed as <samples>, <scratch>, <home>, and <checkout>; the host's LAN address as <lan-address>.
+# No Metro is serving on any port the samples ask for during this script.
+
+## Standalone: plain-release.apk (com.example.sampleplain)
+
+$ "$ADB" install -r -g <samples>/apks/plain-release.apk
+Performing Streamed Install
+Success
+[exit 0]
+
+$ "$ADB" shell dumpsys package "$PKG" | grep -m1 'flags=\['
+    flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+[exit 0]
+
+$ "$ADB" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 2>&1 | tail -1
+## Network stats: elapsed time=12ms (0ms mobile, 0ms wifi, 12ms not connected)
+[exit 0]
+   +    5 ms  
+   +  434 ms  com.example.sampleplain/.MainActivity
+   +  859 ms  com.example.sampleplain/.MainActivity
+   + 1278 ms  com.example.sampleplain/.MainActivity
+   + 1695 ms  com.example.sampleplain/.MainActivity
+   + 2112 ms  com.example.sampleplain/.MainActivity
+   + 2528 ms  com.example.sampleplain/.MainActivity
+   + 2945 ms  com.example.sampleplain/.MainActivity
+
+$ resumed
+    topResumedActivity=ActivityRecord{<id> u0 com.example.sampleplain/.MainActivity t<n>}
+  ResumedActivity: ActivityRecord{<id> u0 com.example.sampleplain/.MainActivity t<n>}
+[exit 0]
+   com.example.sampleplain | LinearLayout | text='' desc='' id='com.example.sampleplain:id/action_bar_root' bounds=[0,0][1080,2400]
+   com.example.sampleplain | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampleplain | TextView | text='Open up App.js to start working on your app!' desc='' id='' bounds=[175,1174][904,1225]
+   (3 nodes with a text, a description, or an id)
+   (screenshot landing-api36-standalone.png, 28268 bytes)
+
+## Menu key on the standalone build (a release build has no developer menu)
+
+$ "$ADB" shell input keyevent 82
+[exit 0]
+   com.example.sampleplain | LinearLayout | text='' desc='' id='com.example.sampleplain:id/action_bar_root' bounds=[0,0][1080,2400]
+   com.example.sampleplain | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampleplain | TextView | text='Open up App.js to start working on your app!' desc='' id='' bounds=[175,1174][904,1225]
+   (3 nodes with a text, a description, or an id)
+
+$ top
+com.example.sampleplain/.MainActivity
+[exit 0]
+
+## Debug build without expo-dev-client: plain-debug-8081.apk (same package), no Metro
+
+$ "$ADB" install -r -g <samples>/apks/plain-debug-8081.apk
+Performing Streamed Install
+Success
+[exit 0]
+
+$ "$ADB" shell dumpsys package "$PKG" | grep -m1 'flags=\['
+    flags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+[exit 0]
+
+$ "$ADB" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 2>&1 | tail -1
+## Network stats: elapsed time=17ms (0ms mobile, 0ms wifi, 17ms not connected)
+[exit 0]
+   +    5 ms  
+   +  433 ms  com.example.sampleplain/.MainActivity
+   +  858 ms  com.example.sampleplain/.MainActivity
+   + 1277 ms  com.example.sampleplain/.MainActivity
+   + 1694 ms  com.example.sampleplain/.MainActivity
+   + 2111 ms  com.example.sampleplain/.MainActivity
+   + 2528 ms  com.example.sampleplain/.MainActivity
+   + 2944 ms  com.example.sampleplain/.MainActivity
+   + 3362 ms  com.example.sampleplain/.MainActivity
+   + 3776 ms  com.example.sampleplain/.MainActivity
+   + 4194 ms  com.example.sampleplain/.MainActivity
+   + 4611 ms  com.example.sampleplain/.MainActivity
+
+$ resumed
+    topResumedActivity=ActivityRecord{<id> u0 com.example.sampleplain/.MainActivity t<n>}
+  ResumedActivity: ActivityRecord{<id> u0 com.example.sampleplain/.MainActivity t<n>}
+[exit 0]
+   com.example.sampleplain | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampleplain | ListView | text='' desc='' id='com.example.sampleplain:id/rn_redbox_stack' bounds=[0,128][1080,2189]
+   com.example.sampleplain | TextView | text='' desc='' id='com.example.sampleplain:id/catalyst_redbox_title' bounds=[0,128][1080,906]
+   com.example.sampleplain | TextView | text='loadJSBundleFromAssets' desc='' id='com.example.sampleplain:id/rn_frame_method' bounds=[42,927][1038,978]
+   com.example.sampleplain | TextView | text='ReactInstance.kt' desc='' id='com.example.sampleplain:id/rn_frame_file' bounds=[42,978][1038,1021]
+   com.example.sampleplain | TextView | text='access$loadJSBundleFromAssets' desc='' id='com.example.sampleplain:id/rn_frame_method' bounds=[42,1063][1038,1114]
+   com.example.sampleplain | TextView | text='ReactInstance.kt:85' desc='' id='com.example.sampleplain:id/rn_frame_file' bounds=[42,1114][1038,1157]
+   com.example.sampleplain | TextView | text='loadScriptFromAssets' desc='' id='com.example.sampleplain:id/rn_frame_method' bounds=[42,1199][1038,1250]
+   com.example.sampleplain | TextView | text='ReactInstance.kt:330' desc='' id='com.example.sampleplain:id/rn_frame_file' bounds=[42,1250][1038,1293]
+   com.example.sampleplain | TextView | text='loadScript' desc='' id='com.example.sampleplain:id/rn_frame_method' bounds=[42,1335][1038,1386]
+   com.example.sampleplain | TextView | text='JSBundleLoader.kt:33' desc='' id='com.example.sampleplain:id/rn_frame_file' bounds=[42,1386][1038,1429]
+   com.example.sampleplain | TextView | text='loadJSBundle' desc='' id='com.example.sampleplain:id/rn_frame_method' bounds=[42,1471][1038,1522]
+   com.example.sampleplain | TextView | text='ReactInstance.kt:309' desc='' id='com.example.sampleplain:id/rn_frame_file' bounds=[42,1522][1038,1565]
+   com.example.sampleplain | TextView | text='getOrCreateReactInstanceTask$lambda$45$lambda$41' desc='' id='com.example.sampleplain:id/rn_frame_method' bounds=[42,1607][1038,1701]
+   com.example.sampleplain | TextView | text='ReactHostImpl.kt:1058' desc='' id='com.example.sampleplain:id/rn_frame_file' bounds=[42,1701][1038,1744]
+   com.example.sampleplain | TextView | text='then' desc='' id='com.example.sampleplain:id/rn_frame_method' bounds=[42,1786][1038,1837]
+   com.example.sampleplain | TextView | text='D8$$SyntheticClass' desc='' id='com.example.sampleplain:id/rn_frame_file' bounds=[42,1837][1038,1880]
+   com.example.sampleplain | TextView | text='completeImmediately$lambda$3' desc='' id='com.example.sampleplain:id/rn_frame_method' bounds=[42,1922][1038,1973]
+   com.example.sampleplain | TextView | text='Task.kt:359' desc='' id='com.example.sampleplain:id/rn_frame_file' bounds=[42,1973][1038,2016]
+   com.example.sampleplain | TextView | text='run' desc='' id='com.example.sampleplain:id/rn_frame_method' bounds=[42,2058][1038,2109]
+   com.example.sampleplain | TextView | text='D8$$SyntheticClass' desc='' id='com.example.sampleplain:id/rn_frame_file' bounds=[42,2109][1038,2152]
+   com.example.sampleplain | Button | text='DISMISS&#10;(ESC)' desc='' id='com.example.sampleplain:id/rn_redbox_dismiss_button' bounds=[11,2200][529,2326]
+   com.example.sampleplain | Button | text='RELOAD&#10;(R,\xa0R)' desc='' id='com.example.sampleplain:id/rn_redbox_reload_button' bounds=[551,2200][1069,2326]
+   (23 nodes with a text, a description, or an id)
+   (screenshot landing-api36-debug-no-metro.png, 234061 bytes)
+
+$ "$ADB" logcat -d | grep -E "Unable to load script|packager does not seem to be running" | cut -c1-260 | head -4
+12-21 01:51:46.217  5047  5076 W unknown:ReactNative: The packager does not seem to be running as we got an IOException requesting its status: Failed to connect to /10.0.2.2:8081
+12-21 01:51:46.391  5047  5047 W unknown:BridgelessReact: ReactHost{0}.handleHostException(message = "Unable to load script.
+12-21 01:51:46.391  5047  5047 E unknown:ReactNative: java.lang.RuntimeException: Unable to load script.
+12-21 01:51:46.428  5047  5047 W unknown:BridgelessReact: ReactHost{0}.raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task faulted. Stage: 1: Starting destroy. Fault reason: Unable to load script.
+[exit 0]
+
+## The same project built with -PreactNativeDevServerPort=46231: plain-debug-46231.apk, no Metro (which address does it ask?)
+
+$ "$ADB" install -r -g <samples>/apks/plain-debug-46231.apk
+Performing Streamed Install
+Success
+[exit 0]
+
+$ "$ADB" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 2>&1 | tail -1
+## Network stats: elapsed time=8ms (0ms mobile, 0ms wifi, 8ms not connected)
+[exit 0]
+
+$ top
+com.example.sampleplain/.MainActivity
+[exit 0]
+
+$ "$ADB" logcat -d | grep -E "Unable to load script|packager does not seem to be running|Failed to connect" | cut -c1-260 | head -4
+12-21 01:51:59.950  5237  5263 W unknown:ReactNative: The packager does not seem to be running as we got an IOException requesting its status: Failed to connect to /10.0.2.2:46231
+12-21 01:52:00.062  5237  5237 W unknown:BridgelessReact: ReactHost{0}.handleHostException(message = "Unable to load script.
+12-21 01:52:00.063  5237  5237 E unknown:ReactNative: java.lang.RuntimeException: Unable to load script.
+12-21 01:52:00.077  5237  5237 W unknown:BridgelessReact: ReactHost{0}.raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task faulted. Stage: 1: Starting destroy. Fault reason: Unable to load script.
+[exit 0]
+
+## Development build: dev-debug.apk (com.example.sampledev), first launch after install, 5 trials
+
+trial 1: uninstall, install -r -g, launcher intent, then reads
+   +  435 ms  com.example.sampledev/.MainActivity
+   +  858 ms  com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+   (18 reads, 2 distinct runs of one component)
+
+trial 2: uninstall, install -r -g, launcher intent, then reads
+   +  862 ms  com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+   (18 reads, 1 distinct runs of one component)
+
+trial 3: uninstall, install -r -g, launcher intent, then reads
+   +  428 ms  com.example.sampledev/.MainActivity
+   +  847 ms  com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+   (18 reads, 2 distinct runs of one component)
+
+trial 4: uninstall, install -r -g, launcher intent, then reads
+   +  441 ms  com.example.sampledev/.MainActivity
+   +  863 ms  com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+   (18 reads, 2 distinct runs of one component)
+
+trial 5: uninstall, install -r -g, launcher intent, then reads
+   +  444 ms  com.example.sampledev/.MainActivity
+   +  861 ms  com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+   (18 reads, 2 distinct runs of one component)
+
+$ "$ADB" shell dumpsys package "$PKG" | grep -m1 'flags=\['
+    flags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+[exit 0]
+
+$ resumed
+    topResumedActivity=ActivityRecord{<id> u0 com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity t<n>}
+  ResumedActivity: ActivityRecord{<id> u0 com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity t<n>}
+[exit 0]
+   com.example.sampledev | LinearLayout | text='' desc='' id='com.example.sampledev:id/action_bar_root' bounds=[0,0][1080,2400]
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | ImageView | text='' desc='App Icon' id='' bounds=[63,126][179,242]
+   com.example.sampledev | TextView | text='SampleDev' desc='' id='' bounds=[221,131][445,182]
+   com.example.sampledev | TextView | text='Development Build' desc='' id='' bounds=[221,193][526,238]
+   com.example.sampledev | View | text='' desc='User' id='' bounds=[928,153][991,216]
+   com.example.sampledev | TextView | text='DEVELOPMENT SERVERS' desc='' id='' bounds=[63,410][424,451]
+   com.example.sampledev | TextView | text='INFO' desc='' id='' bounds=[916,368][1042,494]
+   com.example.sampledev | TextView | text='Start a local development server with:' desc='' id='' bounds=[105,535][634,574]
+   com.example.sampledev | TextView | text='npx expo start' desc='' id='' bounds=[147,658][455,706]
+   com.example.sampledev | TextView | text='Then, select the local server when it appears here.' desc='' id='' bounds=[105,790][809,829]
+   com.example.sampledev | TextView | text='http://' desc='' id='' bounds=[147,913][243,956]
+   com.example.sampledev | TextView | text='Connect' desc='' id='' bounds=[469,1061][612,1106]
+   com.example.sampledev | TextView | text='Or' desc='' id='' bounds=[105,1190][975,1229]
+   com.example.sampledev | TextView | text='Fetch development servers' desc='' id='' bounds=[147,1317][588,1362]
+   com.example.sampledev | View | text='' desc='Download' id='' bounds=[880,1313][933,1366]
+   com.example.sampledev | View | text='' desc='Home' id='' bounds=[163,2203][226,2266]
+   com.example.sampledev | TextView | text='Home' desc='' id='' bounds=[152,2277][237,2316]
+   com.example.sampledev | View | text='' desc='Updates' id='' bounds=[509,2203][572,2266]
+   com.example.sampledev | TextView | text='Updates' desc='' id='' bounds=[481,2277][599,2316]
+   com.example.sampledev | View | text='' desc='Settings' id='' bounds=[855,2203][918,2266]
+   com.example.sampledev | TextView | text='Settings' desc='' id='' bounds=[828,2277][944,2316]
+   (22 nodes with a text, a description, or an id)
+   (screenshot landing-api36-dev-launcher.png, 112033 bytes)
+
+## With no APK file at hand: pull the installed one and run the three reads on it
+
+$ "$ADB" pull "$("$ADB" shell pm path "$PKG" | head -1 | cut -d: -f2 | tr -d '\r')" installed.apk 2>&1 | sed -E "s/[0-9.]+ MB\/s \([0-9]+ bytes in [0-9.]+s\)/<rate>/"
+/data/app/~~tbZvk3vBxYV5IqJFocjN_g==/com.example.sampledev-eUrjGD0OfI2CxzaUfxQ_GQ==/base.apk: 1 file pulled, 0 skipped. <rate>
+[exit 0]
+
+$ sha256sum installed.apk "$SAMPLES/apks/dev-debug.apk" | cut -c1-64
+4eeb27ff490802b52623176bc3af14d95c5ab45875774fdb485e6a0b1006ac70
+4eeb27ff490802b52623176bc3af14d95c5ab45875774fdb485e6a0b1006ac70
+[exit 0]
+
+$ "$AAPT2" dump badging installed.apk | grep -c '^application-debuggable'; unzip -l installed.apk | grep -c 'assets/index.android.bundle'; "$AAPT2" dump xmltree --file AndroidManifest.xml installed.apk | grep -c 'expo.modules.devlauncher.launcher.DevLauncherActivity'
+1
+0
+1
+[exit 0]
+
+## A second launch of the development build with no Metro (force-stop, launcher intent)
+   +    4 ms  com.example.sampledev/.MainActivity
+   +  425 ms  
+   +  850 ms  com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity

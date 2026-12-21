@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/SKILL.md",
+    "skills/expo-android-emulator/references/launch-kinds.md",
+    "skills/expo-android-emulator/references/development-builds.md",
+    "skills/expo-android-emulator/references/expo-go.md",
+    "skills/expo-android-emulator/references/known-prompts.md"
+  ],
+  "capture_commit": "7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545",
+  "capture_method": "description of the sample projects: dependencies, app config, App.js, build log tails",
+  "content_hash": "sha256:b74b530fb4606693f38c50f58e099cda65f22d63e310915f6c2ebb9fe3c0b39b"
+}

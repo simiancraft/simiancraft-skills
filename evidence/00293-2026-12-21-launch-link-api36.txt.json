@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/references/development-builds.md",
+    "skills/expo-android-emulator/references/known-prompts.md"
+  ],
+  "capture_commit": "7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545",
+  "capture_method": "PORT=5588 bash 00293-2026-12-21-dev-client.sh links (API 36 google_apis x86_64)",
+  "content_hash": "sha256:858e16858619ca00644c17a4c086d85646d979ad13f64bf48a9908ef52eb4dfa"
+}

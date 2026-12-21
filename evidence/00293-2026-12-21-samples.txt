@@ -1,0 +1,100 @@
+# Sample projects behind the pull request 293 walks (2026-12-21)
+# Made with create-expo-app (blank template); builds: ./gradlew --no-daemon -PreactNativeArchitectures=x86_64 assembleDebug or assembleRelease after 'CI=1 bunx expo prebuild -p android --no-install', JDK 17.
+# Five APKs were built before this proof and read from a temporary directory; noscheme-debug.apk was built during it. They are not stored (21 to 64 MB each); their SHA-256 values and the three APK reads are in the apk-reads transcript.
+
+## plain/package.json dependencies
+{
+ "expo": "~58.1.4",
+ "expo-status-bar": "~58.0.6",
+ "react": "19.3.0",
+ "react-native": "0.88.2"
+}
+## plain/app.json (name, slug, android.package, scheme)
+SamplePlain sample-plain com.example.sampleplain None
+## plain/App.js sha256 8f5c4da6157b8f8f741f6e3fba1d072358a518a44fa5838aa8f72fedb5fe507b
+
+## dev/package.json dependencies
+{
+ "expo": "~58.1.4",
+ "expo-dev-client": "~58.0.23",
+ "expo-status-bar": "~58.0.6",
+ "react": "19.3.0",
+ "react-native": "0.88.2"
+}
+## dev/app.json (name, slug, android.package, scheme)
+SampleDev sample-dev com.example.sampledev sampleapp
+## dev/App.js sha256 3eacc80bf69f47fe9ed45c4c5d74eb60e6974c6d3c2260e07c974a6d2f587de1
+
+## twin/package.json dependencies
+{
+ "expo": "~58.1.4",
+ "expo-status-bar": "~58.0.6",
+ "react": "19.3.0",
+ "react-native": "0.88.2"
+}
+## twin/app.json (name, slug, android.package, scheme)
+SampleTwin sample-twin com.example.sampletwin sampleapp
+## twin/App.js sha256 8f5c4da6157b8f8f741f6e3fba1d072358a518a44fa5838aa8f72fedb5fe507b
+
+## noscheme/package.json dependencies
+{
+ "expo": "~58.1.4",
+ "expo-dev-client": "~58.0.23",
+ "expo-status-bar": "~58.0.6",
+ "react": "19.3.0",
+ "react-native": "0.88.2"
+}
+## noscheme/app.json (name, slug, android.package, scheme)
+SampleNoScheme sample-noscheme com.example.samplenoscheme None
+## noscheme/App.js sha256 8f5c4da6157b8f8f741f6e3fba1d072358a518a44fa5838aa8f72fedb5fe507b
+
+## dev/App.js
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { Button, StyleSheet, Text, View } from 'react-native';
+
+export default function App() {
+  useEffect(() => {
+    console.warn('sample warning from the app');
+  }, []);
+  return (
+    <View style={styles.container}>
+      <Text>Open up App.js to start working on your app!</Text>
+      <Button testID="err" title="Log error" onPress={() => console.error('sample error from the app')} />
+      <Button testID="throw" title="Throw" onPress={() => { throw new Error('sample thrown error'); }} />
+      <StatusBar style="auto" />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+});
+
+## plain/App.js
+import { StatusBar } from 'expo-status-bar';
+import { StyleSheet, Text, View } from 'react-native';
+
+export default function App() {
+  return (
+    <View style={styles.container}>
+      <Text>Open up App.js to start working on your app!</Text>
+      <StatusBar style="auto" />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
+
+## gradle logs (last line of each)
+plain/gradle-assembleDebug-assembleRelease.log: exit 0
+plain/gradle-assembleDebug--PreactNativeDevServerPort=46231.log: exit 0
+dev/gradle-assembleDebug.log: exit 0
+noscheme/gradle-assembleDebug.log: exit 0

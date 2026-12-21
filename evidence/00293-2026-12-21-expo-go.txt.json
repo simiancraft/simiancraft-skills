@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/references/expo-go.md",
+    "skills/expo-android-emulator/references/launch-kinds.md",
+    "skills/expo-android-emulator/references/known-prompts.md"
+  ],
+  "capture_commit": "7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545",
+  "capture_method": "PORT=5586 bash 00293-2026-12-21-debug-and-expo-go.sh go",
+  "content_hash": "sha256:edc10b1a891f8a87ad6c242eca248e0eaf52b21575a71f6d5fe4035c21d3235d"
+}

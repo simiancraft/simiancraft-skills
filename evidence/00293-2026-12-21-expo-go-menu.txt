@@ -1,0 +1,67 @@
+# The menu key in Expo Go 58.0.7 with a project open: known-prompts.md
+# Commit under proof: 7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545   date: 2026-12-21T08:10Z
+# Emulator Android emulator version 37.3.10.0 (build_id 16970787); serial emulator-5586; image 34 x86_64 sdk_gphone64_x86_64-userdebug; adb Version 37.0.3-16887417; Maestro 2.14.0
+# $ADB and $MAESTRO are wrappers that add this run's serial. Paths are printed as <samples>, <scratch>, <home>, and <checkout>; the host's LAN address as <lan-address>.
+Success
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp://10.0.2.2:46231?__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1'" | grep -E 'Status|Activity'
+Status: ok
+Activity: host.exp.exponent/.experience.ExperienceActivity
+[exit 0]
+   Bundled count rose 0 -> 1 after about 0.75 s: Android Bundled 314ms index.js (716 modules)
+   front=host.exp.exponent/.experience.ExperienceActivity; first-screen text: 1
+
+## Menu key
+
+$ "$ADB" shell input keyevent 82
+[exit 0]
+   front=host.exp.exponent/.experience.ExperienceActivity; first-screen text: 0
+   host.exp.exponent | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   host.exp.exponent | ImageView | text='' desc='App Icon' id='' bounds=[63,1022][179,1138]
+   host.exp.exponent | TextView | text='SamplePlain' desc='' id='' bounds=[221,1027][462,1078]
+   host.exp.exponent | TextView | text='SDK version: 58.0.0' desc='' id='' bounds=[221,1089][540,1134]
+   host.exp.exponent | View | text='' desc='Close' id='' bounds=[949,1060][991,1102]
+   host.exp.exponent | View | text='' desc='Reload' id='' bounds=[105,1259][158,1312]
+   host.exp.exponent | TextView | text='Reload' desc='' id='' bounds=[179,1263][292,1308]
+   host.exp.exponent | View | text='' desc='Home' id='' bounds=[592,1259][645,1312]
+   host.exp.exponent | TextView | text='Go home' desc='' id='' bounds=[666,1263][816,1308]
+   host.exp.exponent | TextView | text='TOOLS' desc='' id='' bounds=[63,1453][158,1494]
+   host.exp.exponent | View | text='' desc='Performance monitor' id='' bounds=[105,1594][158,1647]
+   host.exp.exponent | TextView | text='Toggle performance monitor' desc='' id='' bounds=[179,1598][642,1643]
+   host.exp.exponent | View | text='' desc='Element inspector' id='' bounds=[105,1763][158,1816]
+   host.exp.exponent | TextView | text='Toggle element inspector' desc='' id='' bounds=[179,1767][591,1812]
+   host.exp.exponent | View | text='' desc='DevTools' id='' bounds=[105,1932][158,1985]
+   host.exp.exponent | TextView | text='Open DevTools' desc='' id='' bounds=[179,1936][427,1981]
+   host.exp.exponent | View | text='' desc='React Native dev menu' id='' bounds=[105,2101][158,2154]
+   host.exp.exponent | TextView | text='Open React Native dev menu' desc='' id='' bounds=[179,2105][653,2150]
+   host.exp.exponent | View | text='' desc='Fast Refresh' id='' bounds=[105,2270][158,2323]
+   host.exp.exponent | TextView | text='Fast Refresh' desc='' id='' bounds=[179,2274][382,2319]
+   (20 nodes with a text, a description, or an id)
+
+## Back
+
+$ "$ADB" shell input keyevent 4
+[exit 0]
+   front=host.exp.exponent/.experience.ExperienceActivity; Close node: 0; first-screen text: 1
+
+## Menu key twice
+
+$ "$ADB" shell input keyevent 82
+[exit 0]
+   Close node: 1
+
+$ "$ADB" shell input keyevent 82
+[exit 0]
+   Close node: 0; first-screen text: 1
+
+## Onboarding in Expo Go: pm clear, the link with no parameters, tapOn Continue, Back
+Activity: host.exp.exponent/.experience.ExperienceActivity
+   Bundled count rose 1 -> 2 after about 0.5 s: Android Bundled 18ms index.js (1 module)
+   onboarding sentence: 1; Continue: 1
+$ "$MAESTRO" test go-continue.yaml   (appId: host.exp.exponent; - tapOn: "Continue")
+   Tap on "Continue"... COMPLETED
+   after Continue: onboarding sentence: 0; Close node: 1
+
+$ "$ADB" shell input keyevent 4
+[exit 0]
+   front=host.exp.exponent/.experience.ExperienceActivity; Close node: 0; first-screen text: 1

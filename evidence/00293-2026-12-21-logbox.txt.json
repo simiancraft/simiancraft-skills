@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/references/known-prompts.md"
+  ],
+  "capture_commit": "7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545",
+  "capture_method": "PORT=5584 bash 00293-2026-12-21-dev-client.sh logbox",
+  "content_hash": "sha256:22d47b999edd13b2d2f35e77b04d9bff5f399d6b46e05a0d1cd2a7da36a01228"
+}

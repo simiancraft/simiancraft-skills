@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/SKILL.md",
+    "skills/expo-android-emulator/references/launch-kinds.md",
+    "skills/expo-android-emulator/references/development-builds.md",
+    "skills/expo-android-emulator/references/expo-go.md",
+    "skills/expo-android-emulator/references/known-prompts.md"
+  ],
+  "capture_commit": "7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545",
+  "capture_method": "python3 -I 00293-2026-12-21-source-quotes.py fd79039c9a7e81ceda9aac997c78f6743b588934 7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545",
+  "content_hash": "sha256:235d5c66a73f573e53a58e82d27c4175aee4b36c504ac19a9444d104e380f351"
+}

@@ -1,0 +1,302 @@
+# The launch link and the route to Metro: development-builds.md, 'Reach Metro from the emulator' and 'The launch link'
+# Commit under proof: 7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545   date: 2026-12-21T08:10Z
+# Emulator Android emulator version 37.3.10.0 (build_id 16970787); serial emulator-5588; image 36 x86_64 sdk_gphone64_x86_64-userdebug; adb Version 37.0.3-16887417; Maestro 2.14.0
+# $ADB and $MAESTRO are wrappers that add this run's serial. Paths are printed as <samples>, <scratch>, <home>, and <checkout>; the host's LAN address as <lan-address>.
+
+$ "$ADB" install -r -g $SAMPLES/apks/dev-debug.apk
+Performing Streamed Install
+Success
+[exit 0]
+
+## Ask the dev server for the link (GET is a dry run)
+
+$ curl -s "http://localhost:46232/_expo/open?platform=android"; echo
+{"scheme":"exp+sample-dev","availableRuntimes":["custom"],"runtime":"custom","url":"exp+sample-dev://?__expo_url=http%3A%2F%2F<lan-address>%3A46232&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1","appId":"com.example.sampledev"}
+[exit 0]
+   front before the GET: com.google.android.apps.nexuslauncher/.NexusLauncherActivity; after: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+
+## Decode it, and encode a Metro address, with the file's two node one-liners
+
+$ node -e 'console.log(decodeURIComponent(process.argv[1]))' "exp+sample-dev://?__expo_url=http%3A%2F%2F<lan-address>%3A46232&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1"
+exp+sample-dev://?__expo_url=http://<lan-address>:46232&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1
+[exit 0]
+
+$ node -e 'console.log(encodeURIComponent(process.argv[1]))' "http://10.0.2.2:46232"
+http%3A%2F%2F10.0.2.2%3A46232
+[exit 0]
+
+## Which installed packages answer each scheme
+
+$ "$ADB" shell cmd package query-activities --brief -a android.intent.action.VIEW -d "exp+sample-dev://x"
+1 activities found:
+  Activity #0:
+    priority=0 preferredOrder=0 match=0x208000 specificIndex=-1 isDefault=true
+    com.example.sampledev/.MainActivity
+[exit 0]
+
+$ "$ADB" shell cmd package query-activities --brief -a android.intent.action.VIEW -d "sampleapp://x"
+1 activities found:
+  Activity #0:
+    priority=0 preferredOrder=0 match=0x208000 specificIndex=-1 isDefault=true
+    com.example.sampledev/.MainActivity
+[exit 0]
+
+$ "$ADB" shell cmd package query-activities --brief -a android.intent.action.VIEW -d "expo-development-client://x"
+No activities found
+[exit 0]
+
+$ "$ADB" shell cmd package query-activities --brief -a android.intent.action.VIEW -d "nosuchscheme://x"
+No activities found
+[exit 0]
+
+## Row 1: host 10.0.2.2, nothing set up, first project load after install
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46232&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1' com.example.sampledev" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: com.example.sampledev/.MainActivity
+[exit 0]
+   at return of am start: front=com.example.sampledev/.MainActivity, Android Bundled lines=0 (was 0)
+   Bundled count rose 0 -> 1 after about 1.25 s: Android Bundled 318ms index.js (716 modules)
+   then: front=com.example.sampledev/.MainActivity
+   first-screen text in the hierarchy: 1
+   com.example.sampledev | LinearLayout | text='' desc='' id='com.example.sampledev:id/action_bar_root' bounds=[0,0][1080,2400]
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | TextView | text='Open up App.js to start working on your app!' desc='' id='' bounds=[175,1081][904,1132]
+   com.example.sampledev | Button | text='' desc='LOG ERROR' id='err' bounds=[422,1133][659,1226]
+   com.example.sampledev | TextView | text='LOG ERROR' desc='' id='' bounds=[443,1154][638,1205]
+   com.example.sampledev | Button | text='' desc='THROW' id='throw' bounds=[454,1226][627,1319]
+   com.example.sampledev | TextView | text='THROW' desc='' id='' bounds=[475,1247][606,1298]
+   (7 nodes with a text, a description, or an id)
+   (screenshot dev-loaded.png, 38469 bytes)
+
+## Row 2a: host localhost with NO adb reverse
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp+sample-dev://?__expo_url=http%3A%2F%2Flocalhost%3A46232&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1' com.example.sampledev" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: com.example.sampledev/expo.modules.devlauncher.launcher.errors.DevLauncherErrorActivity
+[exit 0]
+   at return of am start: front=com.example.sampledev/expo.modules.devlauncher.launcher.errors.DevLauncherErrorActivity, Android Bundled lines=1 (was 1)
+   Bundled count did NOT rise within 10 s (still 1)
+   then: front=com.example.sampledev/expo.modules.devlauncher.launcher.errors.DevLauncherErrorActivity
+
+$ resumed
+    topResumedActivity=ActivityRecord{<id> u0 com.example.sampledev/expo.modules.devlauncher.launcher.errors.DevLauncherErrorActivity t<n>}
+  ResumedActivity: ActivityRecord{<id> u0 com.example.sampledev/expo.modules.devlauncher.launcher.errors.DevLauncherErrorActivity t<n>}
+[exit 0]
+   com.example.sampledev | LinearLayout | text='' desc='' id='com.example.sampledev:id/action_bar_root' bounds=[0,0][1080,2400]
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | TextView | text='There was a problem loading the project.' desc='' id='' bounds=[21,105][817,156]
+   com.example.sampledev | TextView | text='This development build encountered the following error:' desc='' id='' bounds=[21,198][926,243]
+   com.example.sampledev | TextView | text='java.net.ConnectException: Failed to connect to localhost/127.0.0.1:46232&#10;&#9;at okhttp3.internal.connection.RealConnection.connectSocket(RealConnection.kt:297)&#10;&#9;at okhttp3.internal.connection.RealConnection.connect(RealConnection.kt:207)&#10;&#9;at okhttp3.internal.connection.ExchangeFinder.findConnection(ExchangeFinder.kt:226)&#10;&#9;at okhttp3.internal.connection.ExchangeFinder.findHealthyConnection(ExchangeFinder.kt:106)&#10;&#9;at okhttp3.internal.connection.ExchangeFinder.find(ExchangeFinder.kt:74)&#10;&#9;at okhttp3.internal.connection.RealCall.initExchange$okhttp(RealCall.kt:255)&#10;&#9;at okhttp3.internal.connection.ConnectInterceptor.intercept(ConnectInterceptor.kt:32)&#10;&#9;at okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)&#10;&#9;at okhttp3.internal.cache.CacheInterceptor.intercept(CacheInterceptor.kt:95)&#10;&#9;at okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)&#10;&#9;at okhttp3.internal.http.BridgeInterceptor.intercept(BridgeInterceptor.kt:83)&#10;&#9;at okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)&#10;&#9;at okhttp3.internal.http.RetryAndFollowUpInterceptor.intercept(RetryAndFollowUpInterceptor.kt:76)&#10;&#9;at okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)&#10;&#9;at expo.modules.kotlin.devtools.ExpoNetworkInspectOkHttpAppInterceptor.intercept(ExpoNetworkInspectOkHttpInterceptors.kt:64)&#10;&#9;at okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)&#10;&#9;at okhttp3.internal.connection.RealCall.getResponseWithInterceptorChain$okhttp(RealCall.kt:201)&#10;&#9;at okhttp3.internal.connection.RealCall$AsyncCall.run(RealCall.kt:517)&#10;&#9;at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)&#10;&#9;at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)&#10;&#9;at java.lang.Thread.run(Thread.java:1119)&#10;Caused by: java.net.ConnectException: failed to connect to localhost/127.0.0.1 (port 46232) from /:: (port 41638): connect failed: ECONNREFUSED (Connection refused)&#10;&#9;at libcore.io.IoBridge.connect(IoBridge.java:187)&#10;&#9;at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)&#10;&#9;at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)&#10;&#9;at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)&#10;&#9;at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)&#10;&#9;at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)&#10;&#9;at java.net.Socket.connect(Socket.java:646)&#10;&#9;at okhttp3.internal.platform.Platform.connectSocket(Platform.kt:128)&#10;&#9;at okhttp3.internal.connection.RealConnection.connectSocket(RealConnection.kt:295)&#10;&#9;... 20 more&#10;Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)&#10;&#9;at libcore.io.Linux.connect(Native Method)&#10;&#9;at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)&#10;&#9;at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)&#10;&#9;at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)&#10;&#9;at libcore.io.IoBridge.connectErrno(IoBridge.java:201)&#10;&#9;at libcore.io.IoBridge.connect(IoBridge.java:179)&#10;&#9;... 28 more&#10;' desc='' id='' bounds=[63,285][1080,2042]
+   com.example.sampledev | TextView | text='Reload' desc='' id='' bounds=[473,2109][607,2160]
+   com.example.sampledev | TextView | text='Go home' desc='' id='' bounds=[197,2223][374,2274]
+   com.example.sampledev | TextView | text='Copy' desc='' id='' bounds=[742,2223][847,2274]
+   (8 nodes with a text, a description, or an id)
+   (screenshot dev-error-localhost.png, 326265 bytes)
+
+## Row 2b: adb reverse, then the same localhost link
+
+$ "$ADB" reverse tcp:46232 tcp:46232
+46232
+[exit 0]
+
+$ "$ADB" reverse --list
+host-17 tcp:46232 tcp:46232
+
+[exit 0]
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp+sample-dev://?__expo_url=http%3A%2F%2Flocalhost%3A46232&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1' com.example.sampledev" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: com.example.sampledev/.MainActivity
+[exit 0]
+   at return of am start: front=com.example.sampledev/.MainActivity, Android Bundled lines=2 (was 1)
+   Bundled count rose 1 -> 2 after about 0.25 s: Android Bundled 18ms index.js (1 module)
+   then: front=com.example.sampledev/.MainActivity
+   first-screen text in the hierarchy: 1
+
+## Row 2c: 127.0.0.1 with the reverse still in place
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp+sample-dev://?__expo_url=http%3A%2F%2F127.0.0.1%3A46232&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1' com.example.sampledev" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: com.example.sampledev/.MainActivity
+[exit 0]
+   at return of am start: front=com.example.sampledev/.MainActivity, Android Bundled lines=2 (was 2)
+   Bundled count rose 2 -> 3 after about 0.5 s: Android Bundled 16ms index.js (1 module)
+   then: front=com.example.sampledev/.MainActivity
+   first-screen text in the hierarchy: 1
+
+$ "$ADB" reverse --remove-all
+[exit 0]
+
+$ "$ADB" reverse --list
+
+[exit 0]
+
+## Row 3: the link as the dev server returned it (the machine's LAN address)
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp+sample-dev://?__expo_url=http%3A%2F%2F<lan-address>%3A46232&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1' com.example.sampledev" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: com.example.sampledev/.MainActivity
+[exit 0]
+   at return of am start: front=com.example.sampledev/.MainActivity, Android Bundled lines=3 (was 3)
+   Bundled count rose 3 -> 4 after about 0.5 s: Android Bundled 16ms index.js (1 module)
+   then: front=com.example.sampledev/.MainActivity
+   first-screen text in the hierarchy: 1
+
+## The app config's own scheme (sampleapp) with the SDK 58 form
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'sampleapp://?__expo_url=http%3A%2F%2F10.0.2.2%3A46232&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1' com.example.sampledev" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: com.example.sampledev/.MainActivity
+[exit 0]
+   at return of am start: front=com.example.sampledev/.MainActivity, Android Bundled lines=5 (was 4)
+   Bundled count rose 4 -> 5 after about 0.25 s: Android Bundled 17ms index.js (1 module)
+   then: front=com.example.sampledev/.MainActivity
+   first-screen text in the hierarchy: 1
+
+## The older form, after pm clear, with its own three parameters
+
+$ "$ADB" shell pm clear com.example.sampledev
+Success
+[exit 0]
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp+sample-dev://expo-development-client/?url=http%3A%2F%2F10.0.2.2%3A46232&disableOnboarding=1&disableAutoLaunch=1&disableFab=1' com.example.sampledev" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: com.example.sampledev/.MainActivity
+[exit 0]
+   at return of am start: front=com.example.sampledev/.MainActivity, Android Bundled lines=5 (was 5)
+   Bundled count rose 5 -> 6 after about 0.75 s: Android Bundled 15ms index.js (1 module)
+   then: front=com.example.sampledev/.MainActivity
+   first-screen text in the hierarchy: 1
+   com.example.sampledev | LinearLayout | text='' desc='' id='com.example.sampledev:id/action_bar_root' bounds=[0,0][1080,2400]
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | TextView | text='Open up App.js to start working on your app!' desc='' id='' bounds=[175,1081][904,1132]
+   com.example.sampledev | Button | text='' desc='LOG ERROR' id='err' bounds=[422,1133][659,1226]
+   com.example.sampledev | TextView | text='LOG ERROR' desc='' id='' bounds=[443,1154][638,1205]
+   com.example.sampledev | Button | text='' desc='THROW' id='throw' bounds=[454,1226][627,1319]
+   com.example.sampledev | TextView | text='THROW' desc='' id='' bounds=[475,1247][606,1298]
+   (7 nodes with a text, a description, or an id)
+
+## A scheme nothing registers
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'expo-development-client://?url=http%3A%2F%2F10.0.2.2%3A46232'" 2>&1 | tail -3
+Starting: Intent { act=android.intent.action.VIEW dat=expo-development-client:///... }
+Error: Activity not started, unable to resolve Intent { act=android.intent.action.VIEW dat=expo-development-client:///... flg=0x10000000 xflg=0x4 }
+[exit 0]
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'nosuchscheme://?__expo_url=http%3A%2F%2F10.0.2.2%3A46232'" 2>&1 | tail -3
+Starting: Intent { act=android.intent.action.VIEW dat=nosuchscheme:///... }
+Error: Activity not started, unable to resolve Intent { act=android.intent.action.VIEW dat=nosuchscheme:///... flg=0x10000000 xflg=0x4 }
+[exit 0]
+
+## Quoted for the host only, after pm clear (the device shell sees the bare &)
+
+$ "$ADB" shell am start -W -a android.intent.action.VIEW -d "exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46232&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1" com.example.sampledev 2>&1 | cut -c1-200
+/system/bin/sh: com.example.sampledev: inaccessible or not found
+Starting: Intent { act=android.intent.action.VIEW dat=exp+sample-dev:///... }
+Status: ok
+LaunchState: COLD
+Activity: com.example.sampledev/.MainActivity
+TotalTime: 636
+WaitTime: 650
+Complete
+[exit 0]
+   Bundled count rose 6 -> 7 after about 0.75 s: Android Bundled 21ms index.js (1 module)
+   front=com.example.sampledev/.MainActivity; first-screen text in the hierarchy: 0
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | ImageView | text='' desc='App Icon' id='' bounds=[63,1681][179,1797]
+   com.example.sampledev | TextView | text='SampleDev' desc='' id='' bounds=[221,1686][445,1737]
+   com.example.sampledev | TextView | text='Runtime version: exposdk:58.0.0' desc='' id='' bounds=[221,1748][749,1793]
+   com.example.sampledev | View | text='' desc='Close' id='' bounds=[949,1719][991,1761]
+   com.example.sampledev | TextView | text='This is the developer menu. It gives you access to useful tools in your development builds.' desc='' id='' bounds=[105,1881][975,1971]
+   com.example.sampledev | TextView | text='You can press ⌘ + m on macOS or Ctrl + m on other platforms to get back to it at any time.' desc='' id='' bounds=[105,1992][975,2082]
+   com.example.sampledev | TextView | text='Continue' desc='' id='' bounds=[464,2145][617,2190]
+   (8 nodes with a text, a description, or an id)
+   (screenshot dev-host-quoting-only.png, 103338 bytes)
+
+$ "$ADB" shell dumpsys activity activities | grep -m1 -o 'dat=[^ ]*' | cut -c1-160
+dat=exp+sample-dev://
+[exit 0]
+
+## Two installed apps on one scheme: install the twin (a release app whose config sets scheme sampleapp)
+
+$ "$ADB" install -r -g $SAMPLES/apks/twin-release.apk
+Performing Streamed Install
+Success
+[exit 0]
+
+$ "$ADB" shell cmd package query-activities --brief -a android.intent.action.VIEW -d "exp+sample-dev://x"
+1 activities found:
+  Activity #0:
+    priority=0 preferredOrder=0 match=0x208000 specificIndex=-1 isDefault=true
+    com.example.sampledev/.MainActivity
+[exit 0]
+
+$ "$ADB" shell cmd package query-activities --brief -a android.intent.action.VIEW -d "sampleapp://x"
+2 activities found:
+  Activity #0:
+    priority=0 preferredOrder=0 match=0x208000 specificIndex=-1 isDefault=true
+    com.example.sampledev/.MainActivity
+  Activity #1:
+    priority=0 preferredOrder=0 match=0x208000 specificIndex=-1 isDefault=true
+    com.example.sampletwin/.MainActivity
+[exit 0]
+
+## sampleapp:// link with no package named
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'sampleapp://?__expo_url=http%3A%2F%2F10.0.2.2%3A46232&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1'" | grep -E 'Status|Activity|Error'
+Status: ok
+Activity: android/com.android.internal.app.ResolverActivity
+[exit 0]
+
+$ resumed
+    topResumedActivity=ActivityRecord{<id> u0 android/com.android.internal.app.ResolverActivity t<n>}
+  ResumedActivity: ActivityRecord{<id> u0 android/com.android.internal.app.ResolverActivity t<n>}
+[exit 0]
+   android | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   android | ScrollView | text='' desc='' id='android:id/contentPanel' bounds=[0,0][1080,2400]
+   android | RelativeLayout | text='' desc='' id='android:id/title_container' bounds=[0,1684][1080,1851]
+   android | TextView | text='Open with' desc='' id='android:id/title' bounds=[63,1731][1017,1788]
+   android | View | text='' desc='' id='android:id/divider' bounds=[0,1851][1080,1854]
+   android | TabHost | text='' desc='' id='android:id/profile_tabhost' bounds=[0,1854][1080,2150]
+   android | FrameLayout | text='' desc='' id='android:id/tabcontent' bounds=[0,1854][1080,2150]
+   android | ViewPager | text='' desc='' id='android:id/profile_pager' bounds=[0,1854][1080,2150]
+   android | ListView | text='' desc='' id='android:id/resolver_list' bounds=[0,1854][1080,2150]
+   android | ImageView | text='' desc='' id='android:id/icon' bounds=[21,1886][105,1970]
+   android | TextView | text='SampleDev' desc='' id='android:id/text1' bounds=[126,1899][337,1956]
+   android | ImageView | text='' desc='' id='android:id/icon' bounds=[21,2034][105,2118]
+   android | TextView | text='SampleTwin' desc='' id='android:id/text1' bounds=[126,2047][356,2104]
+   android | LinearLayout | text='' desc='' id='android:id/button_bar_container' bounds=[0,2150][1080,2400]
+   android | View | text='' desc='' id='android:id/resolver_button_bar_divider' bounds=[0,2150][1080,2153]
+   android | LinearLayout | text='' desc='' id='android:id/button_bar' bounds=[0,2153][1080,2400]
+   android | Button | text='Just once' desc='' id='android:id/button_once' bounds=[631,2174][853,2316]
+   android | Button | text='Always' desc='' id='android:id/button_always' bounds=[853,2174][1033,2316]
+   (18 nodes with a text, a description, or an id)
+   (screenshot chooser.png, 569085 bytes)
+   Android Bundled lines: 7 (was 7)
+
+## Back, then the same link with the package named
+
+$ "$ADB" shell input keyevent 4
+[exit 0]
+   front=com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'sampleapp://?__expo_url=http%3A%2F%2F10.0.2.2%3A46232&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1' com.example.sampledev" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: com.example.sampledev/.MainActivity
+[exit 0]
+   at return of am start: front=com.example.sampledev/.MainActivity, Android Bundled lines=7 (was 7)
+   Bundled count rose 7 -> 8 after about 0.5 s: Android Bundled 14ms index.js (1 module)
+   then: front=com.example.sampledev/.MainActivity
+   first-screen text in the hierarchy: 1
+
+## The generated scheme with no package named, twin still installed
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46232&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1' " | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: com.example.sampledev/.MainActivity
+[exit 0]
+   at return of am start: front=com.example.sampledev/.MainActivity, Android Bundled lines=8 (was 8)
+   Bundled count rose 8 -> 9 after about 0.75 s: Android Bundled 16ms index.js (1 module)
+   then: front=com.example.sampledev/.MainActivity
+   first-screen text in the hierarchy: 1

@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/references/expo-go.md"
+  ],
+  "capture_commit": "7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545",
+  "capture_method": "PORT=5586 bash 00293-2026-12-21-expo-go-reopen.sh 4",
+  "content_hash": "sha256:b2474803e42531b92a0e38f946f9debaccddfdc81d08607209497710d003923b"
+}
