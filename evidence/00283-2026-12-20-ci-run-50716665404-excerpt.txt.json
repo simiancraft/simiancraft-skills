@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "skills"
+  ],
+  "capture_commit": "3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc",
+  "capture_method": "gh run view 50716665404 --log, filtered with grep for the checkout, Biome, totals, and the tests this change adds",
+  "content_hash": "sha256:54f69dbbd02b9204aeb484bbef49e54e9074d72ac8bd670f1820d62c7008551f"
+}

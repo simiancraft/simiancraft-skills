@@ -1,0 +1,38 @@
+Excerpt of the log of CI run 50716665404, job "Lint, Typecheck, Test", which ran `bun run gate`.
+https://github.com/simiancraft/simiancraft-skills/actions/runs/50716665404/job/156499269331
+Conclusion: success. The run started when the pull request was marked ready for review. It checked out the pull request's
+merge commit 9db9f33722e683709493d2563be430d211807902,
+whose parents are main at 33c67302a9d59f94726d383b5e906da0525a76e7 and the head 3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc.
+Main is already an ancestor of the head, so that commit's tree (2a60132e0e99a57914504bb3162dade845a068ca) is the head's own tree.
+Lines are as the log has them, with the job and step columns removed.
+
+$ gh run view 50716665404 --log | grep -E '<the patterns below>'
+
+== the checkout, Biome, and the test totals
+2026-12-21T02:47:29.5893056Z HEAD is now at 9db9f33 Merge 3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc into 33c67302a9d59f94726d383b5e906da0525a76e7
+2026-12-21T02:47:31.8316442Z Checked 308 files in 417ms. No fixes applied.
+2026-12-21T02:49:09.2561887Z  1187 pass
+2026-12-21T02:49:09.2562076Z  0 fail
+2026-12-21T02:49:09.2562265Z  50103 expect() calls
+2026-12-21T02:49:09.2562515Z Ran 1187 tests across 58 files. [96.61s]
+
+== the fifteen tests this change adds, and the one it rewrites
+2026-12-21T02:48:22.6511470Z (pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2010.06ms]
+2026-12-21T02:48:24.6753166Z (pass) what an agent started and left running > stops a child that called setsid before the cap fired [2024.11ms]
+2026-12-21T02:48:24.7829316Z (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [107.61ms]
+2026-12-21T02:48:24.8580722Z (pass) what an agent started and left running > stops a child left in the process group on exit, where no scope can be made [75.10ms]
+2026-12-21T02:48:24.9647521Z (pass) what an agent started and left running > stops a detached child that kept the agent's stdout open on the agent's exit, not at the cap [106.69ms]
+2026-12-21T02:48:25.0695868Z (pass) what an agent started and left running > stops a detached child that kept the agent's stderr open on the agent's exit, not at the cap [104.77ms]
+2026-12-21T02:48:25.1448156Z (pass) what an agent started and left running > stops a child in the process group that kept the agent's stdout open on the agent's exit, where no scope can be made [75.24ms]
+2026-12-21T02:48:25.2303412Z (pass) what an agent started and left running > hands the agent its arguments as written, though systemd-run expands variables by default [85.55ms]
+2026-12-21T02:48:25.2305546Z (pass) what an agent started and left running > names each run a unit of its own and leaves the command after systemd-run untouched [0.27ms]
+2026-12-21T02:48:25.2307591Z (pass) an agent whose driver runs as a service > reads the service that owns a process, and whose manager runs it, from its cgroup [0.18ms]
+2026-12-21T02:48:25.2309197Z (pass) an agent whose driver runs as a service > binds the scope to that service, with no ordering after it [0.05ms]
+2026-12-21T02:48:25.2310258Z (pass) an agent whose driver runs as a service > makes no scope where the service belongs to a manager that cannot be asked [0.02ms]
+2026-12-21T02:48:25.4927519Z (pass) an agent whose driver runs as a service > takes the agent and what it detached down when the service exits 1 by itself [261.84ms]
+2026-12-21T02:48:25.7551606Z (pass) an agent whose driver runs as a service > takes the agent and what it detached down when the service is killed with SIGKILL [262.34ms]
+2026-12-21T02:49:03.8988555Z (pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1808.35ms]
+2026-12-21T02:49:04.2302090Z (pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [331.41ms]
+
+== lines marked (skip) or (fail) in the whole log: 0
+== lines marked (pass) in the whole log: 1187
