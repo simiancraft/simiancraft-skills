@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test-strength"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "f745c21130877b85b77544639479bf44c8a425e4",
+  "capture_method": "bun run 00284-2026-12-20-mutants-v2.ts (from the root of a scratch checkout of the capture commit)",
+  "content_hash": "sha256:ccdaa20d0ce3f402344c9cf0266e8aea9c1d0cd901c21a3655dcbfc1d9d77cf5"
+}

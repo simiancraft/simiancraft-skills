@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "behaviour",
+    "live-gh"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "f745c21130877b85b77544639479bf44c8a425e4",
+  "capture_method": "the real gh pointed (http_unix_socket in a private GH_CONFIG_DIR) at 00284-2026-12-20-gh-fault-server-v2.ts in mode html503; the three gh api commands printed in the transcript; each stderr passed to the checkout's transportFailureIn",
+  "content_hash": "sha256:ce5c137fcd466b7a15da64fcd0e36abb7e119a832a661b7fd615f7d9240954bf"
+}

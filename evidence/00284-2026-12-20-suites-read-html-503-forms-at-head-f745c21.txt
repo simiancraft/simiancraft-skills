@@ -1,0 +1,20 @@
+# The real gh 2.108.0 against a local Unix socket that answers 503 with an HTML body; no request leaves the machine.
+# The checkout's transportFailureIn (skills/fix-github-issue/lib/shell.ts at f745c21130877b85b77544639479bf44c8a425e4) classes each stderr.
+
+$ gh api --paginate --jq .total_count 'repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100'
+exit code: 1
+stdout: ...
+stderr | invalid character '<' looking for beginning of value
+transportFailureIn(stderr): false
+
+$ gh api --paginate 'repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100'
+exit code: 1
+stdout: <html><head><title>503 Service Unavailable</title></head><bo...
+stderr | gh: HTTP 503
+transportFailureIn(stderr): true
+
+$ gh api --paginate --slurp 'repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100'
+exit code: 1
+stdout: [<html><head><title>503 Service Unavailable</title></head><b...
+stderr | gh: HTTP 503
+transportFailureIn(stderr): true

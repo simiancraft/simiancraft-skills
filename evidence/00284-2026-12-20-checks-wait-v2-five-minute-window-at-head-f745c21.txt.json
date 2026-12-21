@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "f745c21130877b85b77544639479bf44c8a425e4",
+  "capture_method": "SCENARIOS=\"F G\" bash 00284-2026-12-20-checks-wait-run-v2.sh . (from the root of a checkout of the capture commit; five minutes of real waiting)",
+  "content_hash": "sha256:40c8ac6fea81ee36a43e510ff743d92b8980df7b6a4ffdb461291d1b810f3812"
+}

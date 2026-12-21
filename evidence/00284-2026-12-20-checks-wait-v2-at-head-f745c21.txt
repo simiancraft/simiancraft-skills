@@ -1,0 +1,92 @@
+checks-wait-run-v2: the checks wait through an unreachable tracker
+checkout commit: f745c21130877b85b77544639479bf44c8a425e4
+modified or untracked files under skills/ in the checkout: 0
+bun 1.4.4
+scenarios: A B C D E
+
+=== A. one poll answered, then two polls the tracker cannot answer, then green (pull request plan: pending down down green; check-suites plan: none)
+checks timeout: 45 minute(s)
+awaitGreenChecks(pull request 9, landing head 1111111, required: build):
+  [+ 0s] checks still unfinished: build; waiting
+  [+30s] the tracker could not be reached (error connecting to api.github.com); reading again in 5s
+  [+35s] the tracker could not be reached (error connecting to api.github.com); reading again in 10s
+  [+45s] returned null (the checks are green)
+exit code: 0
+tracker calls, in order:
+  READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/example-repo   (poll 1: pending)
+  READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/example-repo   (poll 2: down)
+  READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/example-repo   (poll 3: down)
+  READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/example-repo   (poll 4: green)
+  READ  gh api --paginate .../check-suites?per_page=100 --jq <filter>   (suites read 1: none)
+pull request reads: 4   check-suites reads: 1   writes: 0   unhandled: 0
+
+=== B. the tracker never answers the pull request read, and the checks timeout is 30 seconds (pull request plan: down; check-suites plan: none)
+checks timeout: 0.5 minute(s)
+awaitGreenChecks(pull request 9, landing head 1111111, required: build):
+  [+ 0s] the tracker could not be reached (error connecting to api.github.com); reading again in 5s
+  [+ 5s] the tracker could not be reached (error connecting to api.github.com); reading again in 10s
+  [+15s] the tracker could not be reached (error connecting to api.github.com); reading again in 15s
+  [+30s] THREW TransportFailure: gh pr view 9 --json statusCheckRollup,headRefOid | error connecting to api.github.com | check your internet connection or https://githubstatus.com
+recordThrow(the error, card in F3, pull request 9):
+  [+30s] The pipeline threw in F3: gh pr view 9 --json statusCheckRollup,headRefOid | error connecting to api.github.com | check your internet connection or https://githubstatus.com. The tracker could not be reached, which is no failure of the work: nothing is counted or sent to a dead-letter queue, the lane is kept, and anything already pushed survives
+  outcome: failed
+  reason: The pipeline threw in F3: gh pr view 9 --json statusCheckRollup,headRefOid | error connecting to api.github.com | check your internet connection or https://githubstatus.com
+  keepLane: true
+exit code: 0
+tracker calls, in order:
+  READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/example-repo   (poll 1: down)
+  READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/example-repo   (poll 2: down)
+  READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/example-repo   (poll 3: down)
+  READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/example-repo   (poll 4: down)
+pull request reads: 4   check-suites reads: 0   writes: 0   unhandled: 0
+
+=== C. green checks; the check-suites read is answered 502 twice, then answers (pull request plan: green; check-suites plan: 502 502 none)
+checks timeout: 45 minute(s)
+awaitGreenChecks(pull request 9, landing head 1111111, required: build):
+  [+ 0s] the tracker could not be reached (gh: Server Error (HTTP 502)); reading again in 5s
+  [+ 5s] the tracker could not be reached (gh: Server Error (HTTP 502)); reading again in 10s
+  [+15s] returned null (the checks are green)
+exit code: 0
+tracker calls, in order:
+  READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/example-repo   (poll 1: green)
+  READ  gh api --paginate .../check-suites?per_page=100 --jq <filter>   (suites read 1: 502)
+  READ  gh api --paginate .../check-suites?per_page=100 --jq <filter>   (suites read 2: 502)
+  READ  gh api --paginate .../check-suites?per_page=100 --jq <filter>   (suites read 3: none)
+pull request reads: 1   check-suites reads: 3   writes: 0   unhandled: 0
+
+=== D. green checks; the check-suites read is answered 502 for ever, and the checks timeout is 30 seconds (pull request plan: green; check-suites plan: 502)
+checks timeout: 0.5 minute(s)
+awaitGreenChecks(pull request 9, landing head 1111111, required: build):
+  [+ 0s] the tracker could not be reached (gh: Server Error (HTTP 502)); reading again in 5s
+  [+ 5s] the tracker could not be reached (gh: Server Error (HTTP 502)); reading again in 10s
+  [+15s] the tracker could not be reached (gh: Server Error (HTTP 502)); reading again in 15s
+  [+30s] THREW TransportFailure: gh api --paginate repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100 --jq {total: .total_count, seen: (.check_suites | length)}, (.check_suites[] | select(.status != "completed") | {app: (.app.slug // "unknown app"), runs: .latest_check_runs_count}) | gh: Server Error (HTTP 502)
+recordThrow(the error, card in F3, pull request 9):
+  [+30s] The pipeline threw in F3: gh api --paginate repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100 --jq {total: .total_count, seen: (.check_suites | length)}, (.check_suites[] | select(.status != "completed") | {app: (.app.slug // "unknown app"), runs: .latest_check_runs_count}) | gh: Server Error (HTTP 502). The tracker could not be reached, which is no failure of the work: nothing is counted or sent to a dead-letter queue, the lane is kept, and anything already pushed survives
+  outcome: failed
+  reason: The pipeline threw in F3: gh api --paginate repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100 --jq {total: .total_count, seen: (.check_suites | length)}, (.check_suites[] | select(.status != "completed") | {app: (.app.slug // "unknown app"), runs: .latest_check_runs_count}) | gh: Server Error (HTTP 502)
+  keepLane: true
+exit code: 0
+tracker calls, in order:
+  READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/example-repo   (poll 1: green)
+  READ  gh api --paginate .../check-suites?per_page=100 --jq <filter>   (suites read 1: 502)
+  READ  gh api --paginate .../check-suites?per_page=100 --jq <filter>   (suites read 2: 502)
+  READ  gh api --paginate .../check-suites?per_page=100 --jq <filter>   (suites read 3: 502)
+  READ  gh api --paginate .../check-suites?per_page=100 --jq <filter>   (suites read 4: 502)
+pull request reads: 1   check-suites reads: 4   writes: 0   unhandled: 0
+
+=== E. green checks; the check-suites read is answered 502 with an HTML body for ever, and the checks timeout is 30 seconds (pull request plan: green; check-suites plan: html502)
+checks timeout: 0.5 minute(s)
+awaitGreenChecks(pull request 9, landing head 1111111, required: build):
+  [+ 0s] the check suites of the landing head cannot be read; waiting
+  [+15s] the check suites of the landing head cannot be read; waiting
+  [+30s] returned "the check suites of the landing head cannot be read, after 0.5 minutes"
+exit code: 0
+tracker calls, in order:
+  READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/example-repo   (poll 1: green)
+  READ  gh api --paginate .../check-suites?per_page=100 --jq <filter>   (suites read 1: html502)
+  READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/example-repo   (poll 2: green)
+  READ  gh api --paginate .../check-suites?per_page=100 --jq <filter>   (suites read 2: html502)
+  READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/example-repo   (poll 3: green)
+  READ  gh api --paginate .../check-suites?per_page=100 --jq <filter>   (suites read 3: html502)
+pull request reads: 3   check-suites reads: 3   writes: 0   unhandled: 0
