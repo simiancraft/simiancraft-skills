@@ -167,7 +167,10 @@ pull request with no objection, so it is re-proved and re-reviewed rather than r
 master then lands it with every other gate in force: freshness, checks, the smoke command, the line,
 and the pinned merge. Only the boundary is waived, only for that issue, and only when both agents
 classified the change: a missing classification still fails closed. The pull request carries a
-comment that a person cleared it, posted before the remaining gates run.
+comment that a person cleared it, posted before the remaining gates run. The point ceiling is one of
+the gates left in force, and it is asked with the refusals above, before any label changes: an issue
+sized over it keeps its park, and `--max-points <n>` given with `--land` raises the ceiling for that
+issue.
 
 A lease that cannot be renewed is a lease running out. A renewal that fails is tried again every
 minute; when the last confirmed expiry is about to pass, the run marks the lease lost, stops the
