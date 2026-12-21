@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# checks-wait-run.sh <checkout>
+#
+# The checks wait of a landing, through an unreachable tracker, in one run: the checkout's
+# `awaitGreenChecks`, its `sh`, a `gh` process, and its `recordThrow`, with nothing replaced inside
+# the checkout. Run the same file from a checkout of the base and of the head.
+#
+# Nothing here reaches GitHub. A stand-in `gh` is first on PATH. It answers the pull request read
+# (`gh pr view 9 --json statusCheckRollup,headRefOid`) from a plan, one word per call, the last word
+# repeating:
+#   pending   the build check is still running
+#   green     the build check passed
+#   down      exit 1 with the two lines the real gh prints when the host cannot be reached
+#             (the text gh-live-faults.sh records from the real gh, with api.github.com as the host)
+# It answers the check-suites read with one page and no open suite, logs every call as READ or
+# WRITE, accepts any `gh issue ...`, `gh pr edit`, `gh pr comment`, or `gh label` write, and exits 97
+# on anything else.
+#
+# Waits are real: scenario A takes about 45 seconds at a head that reads again, scenario B about 30.
+# Needs bash and bun on PATH, and checks-wait-probe.ts beside this file (found by the end of its
+# name, so a stored copy with a prefix works).
+set -u
+[ $# -eq 1 ] || { echo "usage: checks-wait-run.sh <checkout>" >&2; exit 2; }
+HERE=$(cd "$(dirname "$0")" && pwd -P)
+CHECKOUT=$(cd "$1" && pwd -P)
+PROBE=$(ls "$HERE"/*checks-wait-probe.ts | head -1)
+WORK=$(mktemp -d)
+BIN=$WORK/bin
+mkdir -p "$BIN"
+
+cat > "$BIN/gh" <<'GH'
+#!/usr/bin/env bash
+set -u
+line=$(printf ' %q' "$@")
+args=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -R) shift 2 ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+case "${args[0]:-} ${args[1]:-}" in
+  'pr view')
+    case " ${args[*]} " in
+      *' statusCheckRollup,headRefOid '*)
+        n=$(($(cat "$FAKE_STATE/polls" 2>/dev/null || echo 0) + 1)); echo "$n" > "$FAKE_STATE/polls"
+        read -r -a plan <<< "$FAKE_PLAN"
+        word=${plan[$((n - 1))]:-${plan[-1]}}
+        echo "READ  gh$line   (poll $n: $word)" >> "$FAKE_LOG"
+        case "$word" in
+          down)
+            echo 'error connecting to api.github.com' >&2
+            echo 'check your internet connection or https://githubstatus.com' >&2
+            exit 1 ;;
+          pending) echo '{"headRefOid":"1111111111111111111111111111111111111111","statusCheckRollup":[{"__typename":"CheckRun","name":"build","status":"IN_PROGRESS","conclusion":""}]}' ;;
+          green) echo '{"headRefOid":"1111111111111111111111111111111111111111","statusCheckRollup":[{"__typename":"CheckRun","name":"build","status":"COMPLETED","conclusion":"SUCCESS"}]}' ;;
+        esac ;;
+      *) echo "UNHANDLED gh$line" >> "$FAKE_LOG"; echo "stand-in gh: unhandled:$line" >&2; exit 97 ;;
+    esac ;;
+  'api --paginate')
+    case "${args[2]:-}" in
+      */check-suites*) echo "READ  gh$line" >> "$FAKE_LOG"; echo '{"total":1,"seen":1}' ;;
+      *) echo "UNHANDLED gh$line" >> "$FAKE_LOG"; echo "stand-in gh: unhandled:$line" >&2; exit 97 ;;
+    esac ;;
+  'issue edit'|'issue comment'|'pr edit'|'pr comment'|'label create')
+    echo "WRITE gh$line" >> "$FAKE_LOG" ;;
+  *) echo "UNHANDLED gh$line" >> "$FAKE_LOG"; echo "stand-in gh: unhandled:$line" >&2; exit 97 ;;
+esac
+GH
+chmod +x "$BIN/gh"
+
+scenario() { # scenario <state dir> <timeout minutes> <plan words>
+  local state=$WORK/$1
+  mkdir -p "$state"
+  : > "$state/calls.log"
+  (cd "$CHECKOUT" && PATH="$BIN:$PATH" NO_COLOR=1 FAKE_STATE=$state FAKE_LOG=$state/calls.log FAKE_PLAN="$3" \
+    CHECKS_TIMEOUT_MINUTES=$2 bun run "$PROBE" 2>&1)
+  echo "exit code: $?"
+  echo "tracker calls, in order:"
+  sed 's/^/  /' "$state/calls.log"
+  echo "pull request reads: $(grep -c "^READ  gh pr view" "$state/calls.log")   writes: $(grep -c '^WRITE' "$state/calls.log")   unhandled: $(grep -c '^UNHANDLED' "$state/calls.log")"
+}
+
+# The two scenarios run side by side, each with its own state; their output is printed in order.
+scenario a 45 'pending down down green' > "$WORK/a.out" 2>&1 &
+scenario b 0.5 'down' > "$WORK/b.out" 2>&1 &
+wait
+
+{
+echo "checks-wait-run: the checks wait through an unreachable tracker"
+echo "checkout commit: $(git -C "$CHECKOUT" rev-parse HEAD)"
+echo "modified or untracked files under skills/ in the checkout: $(git -C "$CHECKOUT" status --porcelain -- skills | wc -l)"
+echo "bun $(bun --version)"
+echo
+echo "=== A. one poll answered, then two polls the tracker cannot answer, then green (plan: pending down down green)"
+cat "$WORK/a.out"
+echo
+echo "=== B. the tracker never answers, and the checks timeout is 30 seconds (plan: down)"
+cat "$WORK/b.out"
+} | sed -E -e "s#$CHECKOUT#<checkout>#g" -e "s#$WORK#<work>#g" -e "s#$HERE#<evidence>#g"

@@ -1,0 +1,91 @@
+# From the root of a checkout of c0878cdc1f1475d5da1ae6830ad15044483276e8, with the stored scripts saved together in one directory (printed as <evidence>):
+$ bash <evidence>/00284-2026-12-20-gh-live-faults.sh .
+gh-live-faults: the real gh under arranged faults, read by the checkout's sh
+checkout commit: c0878cdc1f1475d5da1ae6830ad15044483276e8
+modified or untracked files under skills/ in the checkout: 0
+gh version 2.108.0 (2026-12-16)
+bun 1.4.4
+
+=== connection faults
+1. the host name does not resolve (GH_HOST=tracker-outage.invalid)
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command line in the message: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | error connecting to tracker-outage.invalid
+  gh stderr | check your internet connection or https://githubstatus.com
+
+2. the connection is refused (HTTPS_PROXY=http://127.0.0.1:1)
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command line in the message: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | Post "https://api.github.com/graphql": proxyconnect tcp: dial tcp 127.0.0.1:1: connect: connection refused
+
+3. the proxy name does not resolve (HTTPS_PROXY=http://proxy-outage.invalid:3128)
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command line in the message: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | error connecting to proxy-outage.invalid
+  gh stderr | check your internet connection or https://githubstatus.com
+
+4. the server closes the connection without answering
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command line in the message: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | Post "https://api.github.com/graphql": EOF
+
+5. the server accepts the connection and then says nothing (GH_HOST=127.0.0.1:<port>)
+  thrown: TransportFailure   (gh ran for about 10 s)
+  command line in the message: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | Post "https://127.0.0.1:<port>/api/graphql": net/http: TLS handshake timeout
+
+6. the connection attempt is never answered (HTTPS_PROXY=http://192.0.2.1:3128)
+  thrown: TransportFailure   (gh ran for about 30 s)
+  command line in the message: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | Post "https://api.github.com/graphql": proxyconnect tcp: dial tcp 192.0.2.1:3128: i/o timeout
+
+=== server errors
+7. the server answers 500
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command line in the message: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | HTTP 500: Server Error (https://api.github.com/graphql)
+
+8. the server answers 502
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command line in the message: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | HTTP 502: Server Error (https://api.github.com/graphql)
+
+9. the server answers 502 with an HTML body, as a gateway does
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command line in the message: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | HTTP 502: 502 Bad Gateway (https://api.github.com/graphql)
+
+10. the server answers 503
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command line in the message: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | HTTP 503: Service unavailable (https://api.github.com/graphql)
+
+11. the server answers 504
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command line in the message: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | HTTP 504: We couldn't respond to your request in time. Sorry about that. (https://api.github.com/graphql)
+
+=== controls: failures that are answers, not outages
+12. the server answers 404
+  thrown: Error   (gh ran for about 0 s)
+  command line in the message: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | HTTP 404: Not Found (https://api.github.com/graphql)
+
+13. the server answers 401
+  thrown: Error   (gh ran for about 0 s)
+  command line in the message: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | HTTP 401: Bad credentials (https://api.github.com/graphql)
+  gh stderr | Try authenticating with:  gh auth login -h github.com
+
+14. the server answers 422
+  thrown: Error   (gh ran for about 0 s)
+  command line in the message: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | HTTP 422: Validation Failed (https://api.github.com/graphql)
+  gh stderr | No commits between main and main
+
+15. the server answers 422, and the error text it sends back quotes an outage
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command line in the message: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | HTTP 422: Validation Failed (https://api.github.com/graphql)
+  gh stderr | error connecting to api.github.com: connection refused, HTTP 502
+

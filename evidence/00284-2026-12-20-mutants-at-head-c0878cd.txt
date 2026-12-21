@@ -1,0 +1,92 @@
+# From the root of a scratch checkout of c0878cdc1f1475d5da1ae6830ad15044483276e8 (files are edited and put back):
+$ bun run <evidence>/00284-2026-12-20-mutants.ts
+mutants: one edit each, at c0878cdc1f1475d5da1ae6830ad15044483276e8
+bun 1.4.4
+focused files: skills/fix-github-issue/lib/pipeline.checks.test.ts, skills/fix-github-issue/lib/pipeline.failures.test.ts, skills/fix-github-issue/lib/shell.test.ts, skills/burn-down-github-issues/lib/pressure.test.ts
+unedited: focused run exits 0, 0 failing test(s)
+
+whole suite for mutants the focused files do not catch: not run
+
+M01  recordThrow: the transport branch never taken  [pipeline.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) a step that threw because the tracker could not be reached > reaches no queue and counts no attempt, whichever lane the card was in: nothing is read or written, and the lane is kept
+
+M02  awaitGreenChecks: the rollup read made once, not through readThroughOutage  [pipeline.ts]
+  focused run: CAUGHT, 6 failing test(s), exit 1
+    (fail) the build gate > reads again after a poll the tracker could not answer, and lands once the checks are green
+    (fail) the build gate > backs off between reads of an unreachable tracker: five seconds, doubling to a minute
+    (fail) the build gate > throws a transport failure, never a refusal, when the tracker stays unreachable past the window
+    (fail) the build gate > counts the window from the first failed read of each outage, not across outages
+    (fail) the build gate > stops asking an unreachable tracker at the checks deadline, still with a transport failure
+    (fail) the build gate > stops waiting on an unreachable tracker within a second of a stop
+
+M03  awaitGreenChecks: the rollup read not bounded by the checks deadline  [pipeline.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the build gate > stops asking an unreachable tracker at the checks deadline, still with a transport failure
+
+M04  pullRequestMatchesReview: both reads made once, not through readThroughOutage  [pipeline.ts]
+  focused run: not caught (exit 0)
+M05  land: both mergedAt reads made once, not through readThroughOutage  [pipeline.ts]
+  focused run: not caught (exit 0)
+M06  sh: classed on the whole message, command line included  [shell.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the retrying shell, on a gh command the tracker never answered > judges what gh printed, not the command line: a comment body quoting an outage is not one
+
+M07  sh: any command classed, not only gh  [shell.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the retrying shell, on a gh command the tracker never answered > leaves a failure of any other command as it was, whatever it printed: a hook under git can print anything
+
+M08  the window is fifty minutes, not five  [shell.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the build gate > throws a transport failure, never a refusal, when the tracker stays unreachable past the window
+
+M09  the backoff is capped at two minutes, not one  [shell.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the build gate > backs off between reads of an unreachable tracker: five seconds, doubling to a minute
+
+M10  the backoff starts at ten seconds, not five  [shell.ts]
+  focused run: CAUGHT, 2 failing test(s), exit 1
+    (fail) the build gate > reads again after a poll the tracker could not answer, and lands once the checks are green
+    (fail) the build gate > backs off between reads of an unreachable tracker: five seconds, doubling to a minute
+
+M11  the window restarts at every failed read  [shell.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the build gate > throws a transport failure, never a refusal, when the tracker stays unreachable past the window
+
+M12  readThroughOutage: every failure is read again, not only a transport failure  [shell.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the build gate > throws any other failed read at once, without waiting
+
+M13  readThroughOutage: the backoff is one sleep a stop cannot end  [shell.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the build gate > stops waiting on an unreachable tracker within a second of a stop
+
+M14  readThroughOutage: the window is not capped by the deadline  [shell.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the build gate > stops asking an unreachable tracker at the checks deadline, still with a transport failure
+
+M15  TRANSPORT: the HTTP 5xx pattern removed  [shell.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) what a failed command says about the tracker > reads a connection that failed, timed out, or met a server error as a transport failure
+
+M16  TRANSPORT: the HTTP pattern takes any status  [shell.ts]
+  focused run: CAUGHT, 2 failing test(s), exit 1
+    (fail) what a failed command says about the tracker > reads an answer the tracker did give as no transport failure
+    (fail) the retrying shell, on a gh command the tracker never answered > judges what gh printed, not the command line: a comment body quoting an outage is not one
+
+M17  TRANSPORT: the "error connecting to" pattern removed  [shell.ts]
+  focused run: CAUGHT, 3 failing test(s), exit 1
+    (fail) the build gate > reads again after a poll the tracker could not answer, and lands once the checks are green
+    (fail) what a failed command says about the tracker > reads a connection that failed, timed out, or met a server error as a transport failure
+    (fail) the retrying shell, on a gh command the tracker never answered > throws a transport failure carrying the command and what gh printed, without asking again itself
+
+M18  TRANSPORT: the EOF pattern takes any EOF, with no quoted URL  [shell.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) what a failed command says about the tracker > reads an answer the tracker did give as no transport failure
+
+M19  recordThrow: the transport settlement does not keep the lane  [pipeline.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) a step that threw because the tracker could not be reached > reaches no queue and counts no attempt, whichever lane the card was in: nothing is read or written, and the lane is kept
+
+19 mutants: 17 caught by the focused files, 0 caught only by the whole suite, 0 never ended, 2 not caught by the focused files (M04, M05)
+files under skills/ left modified: 0

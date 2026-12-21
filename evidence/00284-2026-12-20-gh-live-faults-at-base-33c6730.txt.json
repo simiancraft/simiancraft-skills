@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "behaviour",
+    "before",
+    "live-gh"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "33c67302a9d59f94726d383b5e906da0525a76e7",
+  "capture_method": "bash 00284-2026-12-20-gh-live-faults.sh . (from the root of a checkout of the commit)",
+  "content_hash": "sha256:3b89cfc93fceddb5500c1d55af9374c2be69fe1746452da7a8139727105674cc"
+}
