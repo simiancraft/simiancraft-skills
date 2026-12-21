@@ -1,0 +1,36 @@
+body {
+  margin: 0;
+  padding: 16px;
+  background: rgb(255, 255, 255);
+  font: 16px sans-serif;
+}
+/* Rows have a fixed height, so a target that appears or goes moves nothing else. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+}
+/* A target is a flat block with no border and no rounding, so the pixel just inside its top-left
+   corner is its background and nothing else. */
+.target {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 96px;
+  min-height: 34px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 0;
+  background: rgb(220, 220, 220);
+  color: rgb(0, 0, 0);
+  font: inherit;
+  text-decoration: none;
+}
+.done {
+  background: rgb(0, 128, 0);
+  color: rgb(255, 255, 255);
+}
+[hidden] {
+  display: none;
+}
