@@ -1,0 +1,19 @@
+The stored probes that ran unchanged at the head's parent (3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc) and at the head (306a5800bd460967a743ce6bf66d1540e53184ce), compared from the stored transcripts.
+Script: 00283-2026-12-20-compare-captures-v2.sh. The evidence commit named is the one that holds the transcripts.
+
+$ bash compare-captures-v2.sh 0319e19e7eeea47d3ed9c961d7f4b62ea01e0c89
+57 lines compared, 2 differ: probe-detached-after-at-3829ea5.txt against probe-detached-after-at-306a580.txt
+    at 3829ea5:  RESULT overhead units named loop-9279-* left loaded: 0
+    at 306a580:  RESULT overhead units named loop-9279-* left loaded: 1
+34 lines compared, 0 differ: probe-detached-held-at-3829ea5.txt against probe-detached-held-at-306a580.txt
+57 lines compared, 0 differ: probe-detached-no-user-manager-at-3829ea5.txt against probe-detached-no-user-manager-at-306a580.txt
+31 lines compared, 0 differ: probe-detached-held-no-user-manager-at-3829ea5.txt against probe-detached-held-no-user-manager-at-306a580.txt
+14 lines compared, 0 differ: probe-stop-at-3829ea5.txt against probe-stop-at-306a580.txt
+21 lines compared, 0 differ: probe-driver-ended-at-3829ea5.txt against probe-driver-ended-at-306a580.txt
+9 lines compared, 0 differ: probe-driver-killed-child-ignores-term-at-3829ea5.txt against probe-driver-killed-child-ignores-term-at-306a580.txt
+6 lines compared, 0 differ: probe-driver-plain-at-3829ea5.txt against probe-driver-plain-at-306a580.txt
+4 lines compared, 0 differ: probe-service-stop-at-3829ea5.txt against probe-service-stop-at-306a580.txt
+3 lines compared, 0 differ: probe-service-stop-run-at-3829ea5.txt against probe-service-stop-run-at-306a580.txt
+4 lines compared, 0 differ: probe-bindsto-names-at-3829ea5.txt against probe-bindsto-names-at-306a580.txt
+lines that differ in all: 2
+exit code: 0
