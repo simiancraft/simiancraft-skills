@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["script"],
+  "covered_paths": ["skills/burn-down-github-issues/lib/line.ts", "skills/burn-down-github-issues/lib/line.fixture.ts", "skills/burn-down-github-issues/lib/line.test.ts", "skills/burn-down-github-issues/loop.ts", "skills/burn-down-github-issues/status.ts", "skills/burn-down-github-issues/watch.ts", "skills/burn-down-github-issues/lib/machine.ts", "skills/burn-down-github-issues/lib/machine.test.ts", "skills/burn-down-github-issues/lib/pressure.test.ts", "skills/burn-down-github-issues/loop.source.test.ts", "skills/burn-down-github-issues/status.test.ts", "skills/burn-down-github-issues/references/operating.md", "skills/burn-down-github-issues/references/state-machine.md", "skills/fix-github-issue/lib/resume.ts"],
+  "capture_commit": "40399dc01bcff49c418e52080f9979c91ecad0fe",
+  "capture_method": "written by hand; the script that produced 00118-2026-12-20-catch-up-check-at-40399dc.txt",
+  "content_hash": "sha256:a9ce0893fea65a0e4f14464f9682dde5aadd8a78f18299af5dfdd560f035019d"
+}

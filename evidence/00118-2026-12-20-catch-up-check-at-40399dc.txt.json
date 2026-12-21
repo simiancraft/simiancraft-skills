@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code", "freshness"],
+  "covered_paths": ["skills/burn-down-github-issues/lib/line.ts", "skills/burn-down-github-issues/lib/line.fixture.ts", "skills/burn-down-github-issues/lib/line.test.ts", "skills/burn-down-github-issues/loop.ts", "skills/burn-down-github-issues/status.ts", "skills/burn-down-github-issues/watch.ts", "skills/burn-down-github-issues/lib/machine.ts", "skills/burn-down-github-issues/lib/machine.test.ts", "skills/burn-down-github-issues/lib/pressure.test.ts", "skills/burn-down-github-issues/loop.source.test.ts", "skills/burn-down-github-issues/status.test.ts", "skills/burn-down-github-issues/references/operating.md", "skills/burn-down-github-issues/references/state-machine.md", "skills/fix-github-issue/lib/resume.ts"],
+  "capture_commit": "40399dc01bcff49c418e52080f9979c91ecad0fe",
+  "capture_method": "bash 00118-2026-12-20-catch-up-check.sh 7e78adc60e0872ac5c6c37fb5589e1b732c49d8a e04b334b141ea90f5a49387dd83d86a3b468a08e 40399dc01bcff49c418e52080f9979c91ecad0fe",
+  "content_hash": "sha256:4e6c3222efb7b8039f69a97395cfacd2d4ac41975b07cb57a0929b425b26d44e"
+}

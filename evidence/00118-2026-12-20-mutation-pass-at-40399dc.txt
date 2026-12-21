@@ -1,0 +1,182 @@
+# Twenty single edits to the change's source files, each followed by the five test files that
+# cover the change. The script is 00118-2026-12-20-mutants.sh, stored on the evidence branch; it is run by path from a
+# directory outside the checkout, printed as <evidence>. Captured 2026-12-20 in a scratch checkout of the commit; the
+# checkout under proof was not edited.
+$ bash <evidence>/00118-2026-12-20-mutants.sh
+commit: 40399dc01bcff49c418e52080f9979c91ecad0fe
+
+== M01  skills/burn-down-github-issues/lib/line.ts
+   finish is no longer a word: it reads as any unknown word does (the behaviour before the change)
+   -    const state = word === 'go' || word === 'finish' ? word : 'pause';
+   +    const state = word === "go" ? word : "pause";
+   NEVER ENDED: bun test was still running after 20 s and was killed; it had printed no failure and no totals
+   last test line printed: (pass) reads "stop" as pause [0.09ms]
+   untracked fixture directories left in skills/burn-down-github-issues/lib by this run: 1
+
+== M02  skills/burn-down-github-issues/lib/line.ts
+   no latch: finishing follows the current word, so a later go reopens admission
+   -    if (state === 'finish') {
+   -      finishing = true;
+   +    finishing = state === "finish";
+   +    if (state === "finish") {
+   bun test exit 1;  210 pass, 1 fail
+   KILLED by:
+     (fail) latches admission while merge holds still release on go
+
+== M03  skills/burn-down-github-issues/lib/line.ts
+   refusal only on the first read of a hold: a lane already holding on pause does not refuse when finish is written
+   -      if (dispatch && finishing) {
+   +      if (dispatch && finishing && !announced) {
+   NEVER ENDED: bun test was still running after 20 s and was killed; it had printed no failure and no totals
+   last test line printed: (pass) reads "stop" as pause [0.11ms]
+   untracked fixture directories left in skills/burn-down-github-issues/lib by this run: 1
+
+== M04  skills/burn-down-github-issues/lib/line.ts
+   refusal follows the current word instead of the latch
+   -      if (dispatch && finishing) {
+   +      if (dispatch && sw.state === "finish") {
+   bun test exit 1;  210 pass, 1 fail
+   KILLED by:
+     (fail) latches admission while merge holds still release on go
+
+== M05  skills/burn-down-github-issues/lib/line.ts
+   the merge hold passes on finish instead of holding
+   -      if (sw.state === 'go' || (passFloorPause && sw.reason.startsWith('floor:'))) {
+   +      if (sw.state !== "pause" || (passFloorPause && sw.reason.startsWith('floor:'))) {
+   bun test exit 1;  210 pass, 1 fail
+   KILLED by:
+     (fail) latches admission while merge holds still release on go
+
+== M06  skills/burn-down-github-issues/lib/line.ts
+   a go after finish asks the status line for active (status.ts refuses it separately)
+   -        if (sw.state === 'go' && !finishing) report('active');
+   +        if (sw.state === "go") report("active");
+   bun test exit 1;  210 pass, 1 fail
+   KILLED by:
+     (fail) latches admission while merge holds still release on go
+
+== M07  skills/burn-down-github-issues/lib/line.ts
+   the unknown word "stop" reads as go
+   -    const state = word === 'go' || word === 'finish' ? word : 'pause';
+   +    const state = word === "go" || word === "finish" || word === "stop" ? (word === "stop" ? "go" : word) : "pause";
+   bun test exit 1;  208 pass, 3 fail
+   KILLED by:
+     (fail) holds an unknown word at dispatch and admits after go
+     (fail) passes a floor pause and holds a person or unknown word at the merge
+     (fail) reads "stop" as pause
+
+== M08  skills/burn-down-github-issues/lib/line.ts
+   the word is no longer trimmed or lower-cased
+   -    const word = first.trim().toLowerCase();
+   +    const word = first;
+   bun test exit 1;  209 pass, 2 fail
+   KILLED by:
+     (fail) reads " finish " as finish
+     (fail) reads "FINISH" as finish
+
+== M09  skills/burn-down-github-issues/lib/line.ts
+   finish sets the run stop
+   -import { isStopping, RunStopping } from '../../fix-github-issue/lib/shell.ts';
+   +import { beginStop, isStopping, RunStopping } from '../../fix-github-issue/lib/shell.ts';
+   +      beginStop("finish");
+   bun test exit 1;  208 pass, 3 fail
+   KILLED by:
+     (fail) finish admission stays at each worker item > has no stop mutation or child cancellation in the line policy
+     (fail) latches admission while merge holds still release on go
+     (fail) refuses queued items without cancelling the admitted child or stopping the pool
+
+== M10  skills/burn-down-github-issues/lib/line.ts
+   a refusal logs nothing
+   -        options.log(`line is finishing; refusing ${where}; card left where it is`);
+   bun test exit 1;  209 pass, 2 fail
+   KILLED by:
+     (fail) refuses queued items without cancelling the admitted child or stopping the pool
+     (fail) resume dispatch judges the lane before continuing > finish leaves the card untouched before inspection, objection, or redrive
+
+== M11  skills/burn-down-github-issues/lib/line.ts
+   a signal no longer ends a hold
+   -      if (isStopping()) throw new RunStopping(`the run is stopping; no longer holding ${where}`);
+   NEVER ENDED: bun test was still running after 20 s and was killed; it had printed no failure and no totals
+   last test line printed: (pass) passes a floor pause and holds a person or unknown word at the merge [0.30ms]
+   untracked fixture directories left in skills/burn-down-github-issues/lib by this run: 1
+
+== M12  skills/burn-down-github-issues/lib/line.ts
+   an incident merge passes any pause, not only the floor pause
+   -      if (sw.state === 'go' || (passFloorPause && sw.reason.startsWith('floor:'))) {
+   +      if (sw.state === 'go' || (passFloorPause && sw.state === "pause")) {
+   bun test exit 1;  210 pass, 1 fail
+   KILLED by:
+     (fail) passes a floor pause and holds a person or unknown word at the merge
+
+== M13  skills/burn-down-github-issues/loop.ts
+   resumePull asks the hold and ignores a refusal
+   -  if (!(await holdForDispatch(`#${issue.number}`))) return;
+   +  await holdForDispatch(`#${issue.number}`);
+   bun test exit 1;  209 pass, 2 fail
+   KILLED by:
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+     (fail) resume dispatch judges the lane before continuing > finish leaves the card untouched before inspection, objection, or redrive
+
+== M14  skills/burn-down-github-issues/loop.ts
+   the Ready callback asks the hold and ignores a refusal
+   -      if (!(await holdForDispatch(`#${issue.number}`))) return;
+   +      await holdForDispatch(`#${issue.number}`);
+   bun test exit 1;  210 pass, 1 fail
+   KILLED by:
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+
+== M15  skills/burn-down-github-issues/loop.ts
+   the merge seam calls the dispatch hold
+   -    await waitForGo(
+   -      'the merge queue',
+   +    await holdForDispatch(
+   +      "the merge queue",
+   bun test exit 1;  210 pass, 1 fail
+   KILLED by:
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+
+== M16  skills/burn-down-github-issues/status.ts
+   the status line can leave finishing
+   -  if (line.state === 'finishing' || line.state === state) return;
+   +  if (line.state === state) return;
+   bun test exit 1;  210 pass, 1 fail
+   KILLED by:
+     (fail) keeps finishing on the board and pulse after go
+
+== M17  skills/burn-down-github-issues/status.ts
+   the board line and pulse have no finishing text
+   -  if (line.state === 'finishing') return `🏁 finishing ${elapsed(line.since, now)}`;
+   bun test exit 1;  210 pass, 1 fail
+   KILLED by:
+     (fail) keeps finishing on the board and pulse after go
+
+== M18  skills/burn-down-github-issues/watch.ts
+   the watch event list has no finishing entry
+   -    'finishing',
+   bun test exit 1;  210 pass, 1 fail
+   KILLED by:
+     (fail) finish admission stays at each worker item > has no stop mutation or child cancellation in the line policy
+
+== M19  skills/burn-down-github-issues/lib/machine.ts
+   line.finishing has an exit on GO
+   -        finishing: {},
+   +        finishing: { on: { GO: { target: "line.active", actions: ["clearBanner"] } } },
+   bun test exit 1;  210 pass, 1 fail
+   KILLED by:
+     (fail) the machine and the lane table agree > only the three seams are guarded on the line
+
+== M20  skills/burn-down-github-issues/lib/machine.ts
+   FINISH is not accepted from line.paused
+   -            FINISH: { target: 'line.finishing', actions: ['banner'] },
+   bun test exit 1;  210 pass, 1 fail
+   KILLED by:
+     (fail) the machine and the lane table agree > only the three seams are guarded on the line
+
+TOTAL edits: 20; a test failed: 17; the run never ended: 3; no test failed: 0
+tree after the pass:
+   ?? skills/burn-down-github-issues/lib/.line-test-16zw1d/
+   ?? skills/burn-down-github-issues/lib/.line-test-Y7jFSB/
+   ?? skills/burn-down-github-issues/lib/.line-test-zb6pUf/
+   (0 entries other than leftover fixture directories)
+unedited tree: bun test exit 0;  211 pass, 0 fail,
+[exit 0]

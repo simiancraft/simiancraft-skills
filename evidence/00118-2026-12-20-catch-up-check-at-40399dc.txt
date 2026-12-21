@@ -1,0 +1,71 @@
+# What the merge of main brought under the change, read from the commits with git.
+# The script is 00118-2026-12-20-catch-up-check.sh, stored beside this file; it is run by path, printed as <evidence>.
+# Captured 2026-12-20. The first two arguments are the pair the earlier receipts were captured against.
+$ bash <evidence>/00118-2026-12-20-catch-up-check.sh 7e78adc60e0872ac5c6c37fb5589e1b732c49d8a e04b334b141ea90f5a49387dd83d86a3b468a08e 40399dc01bcff49c418e52080f9979c91ecad0fe
+old base: 7e78adc60e0872ac5c6c37fb5589e1b732c49d8a
+old head: e04b334b141ea90f5a49387dd83d86a3b468a08e
+new head: 40399dc01bcff49c418e52080f9979c91ecad0fe
+
+1. The new head is a merge of main into the old head
+  first parent:  e04b334b141ea90f5a49387dd83d86a3b468a08e
+  second parent: cfd1d70019a895f76736d2cd56fb0df56f45a3a5
+  ok    the first parent is the old head
+  ok    the old base is an ancestor of the second parent, so the second parent is a later main
+  commits of main between the old base and the second parent (first parent):
+    cfd1d70019a895f76736d2cd56fb0df56f45a3a5 Merge pull request #119 from simiancraft/fix/judge-stranded-lanes-93
+
+2. What the merge brought in (old head against new head)
+    348	4	skills/fix-github-issue/lib/resume.test.ts
+    82	8	skills/fix-github-issue/lib/resume.ts
+  ok    no incoming file is under skills/burn-down-github-issues/ (0 are)
+
+3. The change's own files, old head against new head
+  files that differ between the second parent and the new head: 13
+  ok    13 of 13 have the same blob at the old head and at the new head
+  ok    the list is the list of files that differed between the old base and the old head
+  patch id, old base to old head:      567e8ab81b8614f6bc7cbe88576f763668c4e16e
+  patch id, second parent to new head: 567e8ab81b8614f6bc7cbe88576f763668c4e16e
+  ok    the two patch ids are equal: the change is the same set of hunks on either side of the merge
+  ok    no file is both incoming and changed by this pull request (0 are)
+
+4. Which of the change's files import an incoming file
+    skills/burn-down-github-issues/lib/pressure.test.ts names resume.ts
+    skills/burn-down-github-issues/loop.ts names resume.ts
+  names skills/burn-down-github-issues/loop.ts imports from skills/fix-github-issue/lib/resume.ts at the new head:
+    claimHolder findStranded judgeLane parkForInspection reconcile resumeStranded 
+  ok    loop.ts is byte for byte the same at the old head and at the new head, so it imports the same names
+
+5. Each of those functions in skills/fix-github-issue/lib/resume.ts, old head against new head
+    claimHolder: same text (19 lines, sha256 20eb9c5a1c6241a9)
+    findStranded: CHANGED (68 lines, sha256 f58b3ee22aa6f421 -> 140 lines, sha256 6812117d8d75cc20)
+    judgeLane: same text (35 lines, sha256 54bf299df0540ef0)
+    parkForInspection: CHANGED (20 lines, sha256 0624c710debe33b8 -> 21 lines, sha256 800ecec7a954755b)
+    reconcile: same text (85 lines, sha256 806bfdd16b2b3322)
+    resumeStranded: same text (83 lines, sha256 80fbecda09a5484d)
+  hunks of skills/fix-github-issue/lib/resume.ts, by the function each sits in:
+    -10,0 +11  import { join, resolve } from 'node:path';
+    -213,0 +215,29  export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]):
+    -247,0 +278,15  export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]):
+    -263,8 +308,36  export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]):
+    -359,0 +433  export function parkForInspection(ctx: Context, issue: number, reason: string):
+
+6. Where the change's dispatch bodies meet those functions at the new head
+  resumePull starts at loop.ts line 1145; lines below are counted from there
+    line 8: if (!(await holdForDispatch(`#${issue.number}`))) return;
+    line 10: calls claimHolder
+    line 23: calls judgeLane
+    line 31: calls parkForInspection
+  ok    every call resumePull makes into skills/fix-github-issue/lib/resume.ts comes after the line that asks the hold
+  the Ready callback (the function handed to refillingPool in main):
+    lines: 30; calls into skills/fix-github-issue/lib/resume.ts: none
+  ok    the Ready callback asks the hold
+  every call from loop.ts to a function that changed (resumePull is lines 1145 to 1202):
+    loop.ts:1680:    const stranded = findStranded(
+    loop.ts:1175:      parkForInspection(ctx, issue.number, judgement.reason);
+
+7. What the change's documents say about the seam the incoming change is in
+    operating.md:147:- The start-of-run stranded resume does not refuse yet.
+  ok    operating.md is the same blob at the old head and at the new head
+
+CHECKS: 11; failed: 0
+[exit 0]

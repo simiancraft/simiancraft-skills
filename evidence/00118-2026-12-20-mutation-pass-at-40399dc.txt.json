@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["tests", "mutation"],
+  "covered_paths": ["skills/burn-down-github-issues/lib/line.ts", "skills/burn-down-github-issues/lib/line.fixture.ts", "skills/burn-down-github-issues/lib/line.test.ts", "skills/burn-down-github-issues/loop.ts", "skills/burn-down-github-issues/status.ts", "skills/burn-down-github-issues/watch.ts", "skills/burn-down-github-issues/lib/machine.ts", "skills/burn-down-github-issues/lib/machine.test.ts", "skills/burn-down-github-issues/lib/pressure.test.ts", "skills/burn-down-github-issues/loop.source.test.ts", "skills/burn-down-github-issues/status.test.ts", "skills/burn-down-github-issues/references/operating.md", "skills/burn-down-github-issues/references/state-machine.md", "skills/fix-github-issue/lib/resume.ts"],
+  "capture_commit": "40399dc01bcff49c418e52080f9979c91ecad0fe",
+  "capture_method": "bash 00118-2026-12-20-mutants.sh, from the root of a scratch checkout of the capture commit",
+  "content_hash": "sha256:d69e481473cb51a8c945bdb0edd9c7e6976c77fb3c62f5b133f5ae43e3b32b55"
+}

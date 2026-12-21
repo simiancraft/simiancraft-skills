@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["tests"],
+  "covered_paths": ["skills/burn-down-github-issues/loop.source.test.ts", "skills/burn-down-github-issues/loop.ts", "skills/burn-down-github-issues/lib/line.ts", "skills/burn-down-github-issues/watch.ts", "test/source-shape.ts"],
+  "capture_commit": "40399dc01bcff49c418e52080f9979c91ecad0fe",
+  "capture_method": "bash 00118-2026-12-20-line-endings.sh, from the root of a scratch checkout of 40399dc01bcff49c418e52080f9979c91ecad0fe, of 13ef236f6afbeb2c621e3ee98d6512ef9eee9df8, and of cfd1d70019a895f76736d2cd56fb0df56f45a3a5",
+  "content_hash": "sha256:1dfda0b12a0b3d9d51dc5960de116ebe111f9529291f728e3d72b09de50f81ac"
+}
