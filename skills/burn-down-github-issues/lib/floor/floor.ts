@@ -36,7 +36,7 @@ import {
   nextWalkMinutes,
   type Walk,
 } from './config.ts';
-import { handleIncident, mergedSince, openIncidentFor } from './incident.ts';
+import { handleIncident, incidentByNumber, mergedSince, openIncidentFor } from './incident.ts';
 import {
   AGENT_RUNGS,
   AGENT_VERDICTS,
@@ -101,6 +101,32 @@ export type FloorOptions = {
   /** Where a walk's readout goes; the log, one line at a time, by default. */
   print?: (readout: string) => void;
 };
+
+/** An item's incident as the tracker reports it now: null when none is open, undefined when the tracker could not be read. */
+export type IncidentNow = { number: number; withAPerson: boolean } | null | undefined;
+
+/**
+ * Which of the items a person was last seen owning still need one, with each incident's number,
+ * judged against the ledger and the tracker as they stand now. An item stays only while its newest
+ * verdict is still wrong and its incident is still open with a person; one that walked right costs
+ * no tracker read. A tracker that cannot be read keeps the item: an unconfirmed resolution is not
+ * one.
+ */
+export function stillWithAPerson(
+  owned: Iterable<string>,
+  latest: Map<string, LedgerEntry>,
+  readIncident: (itemId: string) => IncidentNow,
+): Map<string, number | undefined> {
+  const kept = new Map<string, number | undefined>();
+  for (const itemId of owned) {
+    const entry = latest.get(itemId);
+    if (!entry || !REPAIR.has(entry.verdict)) continue;
+    const incident = readIncident(itemId);
+    if (incident === null || incident?.withAPerson === false) continue;
+    kept.set(itemId, incident?.number);
+  }
+  return kept;
+}
 
 type AgentVerdictFile = {
   entries: Array<{
@@ -480,6 +506,8 @@ export class Floor {
     // walk has cleared is still wrong. A rehearsal writes no ledger, so it answers for itself.
     this.lastWrong = this.rehearsal ? wrong.length > 0 : this.wrongNow().length > 0;
 
+    // What this walk's own repair just settled is not read back from the tracker.
+    this.refreshOwnership(new Set(incidents.map((incident) => incident.itemId)));
     const stillPending = pending([...items.values()], readLedger(this.o.dir)).length;
     const readout = this.readout(entries, items, incidents, health, notes, stillPending);
     const news =
@@ -664,6 +692,39 @@ export class Floor {
       return open !== null;
     } catch {
       return false;
+    }
+  }
+
+  /**
+   * An incident whose number is on record is read by that number: its title may have been edited,
+   * and a lookup by title that misses would read as a closure.
+   */
+  private incidentNow(itemId: string): IncidentNow {
+    try {
+      const known = this.incidentOf.get(itemId);
+      return known === undefined
+        ? openIncidentFor(this.o.ctx, itemId)
+        : incidentByNumber(this.o.ctx, known);
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * Re-reads, from the ledger and the tracker, who owns each item a person was last seen owning, so
+   * the readout and the drain never act on what was true when the incident was parked.
+   */
+  private refreshOwnership(settled: ReadonlySet<string>): void {
+    const owned = [...this.withAPerson].filter((itemId) => !settled.has(itemId));
+    const kept = stillWithAPerson(owned, latestByItem(readLedger(this.o.dir)), (itemId) =>
+      this.incidentNow(itemId),
+    );
+    for (const itemId of owned) {
+      const incident = kept.get(itemId);
+      if (incident !== undefined) this.incidentOf.set(itemId, incident);
+      if (kept.has(itemId)) continue;
+      this.withAPerson.delete(itemId);
+      this.incidentOf.delete(itemId);
     }
   }
 
