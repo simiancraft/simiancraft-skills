@@ -1,0 +1,36 @@
+head: b39327d4cf0d475bf3a1a99bac6aa65491ae941d; processor 127 of 128; 10 runs each way; 6 at once
+
+== the machine as it is ==
+plain run 1 [exit 0] 8 cases: 8 passed, 0 failed in 4.2 s
+plain run 2 [exit 0] 8 cases: 8 passed, 0 failed in 4.2 s
+plain run 3 [exit 0] 8 cases: 8 passed, 0 failed in 4.2 s
+plain run 4 [exit 0] 8 cases: 8 passed, 0 failed in 4.2 s
+plain run 5 [exit 0] 8 cases: 8 passed, 0 failed in 4.2 s
+plain run 6 [exit 0] 8 cases: 8 passed, 0 failed in 4.2 s
+plain run 7 [exit 0] 8 cases: 8 passed, 0 failed in 4.2 s
+plain run 8 [exit 0] 8 cases: 8 passed, 0 failed in 4.2 s
+plain run 9 [exit 0] 8 cases: 8 passed, 0 failed in 3.9 s
+plain run 10 [exit 0] 8 cases: 8 passed, 0 failed in 3.9 s
+plain: 10 of 10 runs exited 0
+
+== one processor shared with two spinning shells ==
+shared run 1 [exit 0] 8 cases: 8 passed, 0 failed in 8.6 s
+shared run 2 [exit 0] 8 cases: 8 passed, 0 failed in 8.7 s
+shared run 3 [exit 0] 8 cases: 8 passed, 0 failed in 8.7 s
+shared run 4 [exit 0] 8 cases: 8 passed, 0 failed in 8.5 s
+shared run 5 [exit 0] 8 cases: 8 passed, 0 failed in 8.5 s
+shared run 6 [exit 0] 8 cases: 8 passed, 0 failed in 8.7 s
+shared run 7 [exit 0] 8 cases: 8 passed, 0 failed in 8.8 s
+shared run 8 [exit 0] 8 cases: 8 passed, 0 failed in 8.7 s
+shared run 9 [exit 0] 8 cases: 8 passed, 0 failed in 8.5 s
+shared run 10 [exit 0] 8 cases: 8 passed, 0 failed in 8.7 s
+shared: 10 of 10 runs exited 0
+
+== 6 runs at once ==
+at-once run 1 [exit 0] 8 cases: 8 passed, 0 failed
+at-once run 2 [exit 0] 8 cases: 8 passed, 0 failed
+at-once run 3 [exit 0] 8 cases: 8 passed, 0 failed
+at-once run 4 [exit 0] 8 cases: 8 passed, 0 failed
+at-once run 5 [exit 0] 8 cases: 8 passed, 0 failed
+at-once run 6 [exit 0] 8 cases: 8 passed, 0 failed
+at once: 6 of 6 runs exited 0

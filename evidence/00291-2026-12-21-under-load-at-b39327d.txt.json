@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/",
+    "skills/playwright-harness/references/flows.md",
+    "skills/playwright-harness/references/smoke-suite.md"
+  ],
+  "capture_commit": "b39327d4cf0d475bf3a1a99bac6aa65491ae941d",
+  "capture_method": "bash 00291-2026-12-21-under-load.sh <install>/node_modules 10 6, from the root of a checkout",
+  "content_hash": "sha256:2cf5c607f9d2e63ab636bf3c508b550d824e23d063ccbd00b7aceee03c09e393"
+}

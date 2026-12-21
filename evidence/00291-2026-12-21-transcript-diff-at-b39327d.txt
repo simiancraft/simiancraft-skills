@@ -1,0 +1,219 @@
+$ bash transcript-diff.sh <a directory holding the artifacts stored for this pull request at both commits> 360228f b39327d
+
+== break-it-controls: 778 lines earlier, 778 later; only in the earlier 0, only in the later 0 ==
+== pixel-reread: 31 lines earlier, 31 later; only in the earlier 0, only in the later 0 ==
+== probe-timeout: 22 lines earlier, 22 later; only in the earlier 0, only in the later 0 ==
+== recipes-as-written: 45 lines earlier, 45 later; only in the earlier 0, only in the later 0 ==
+== redirect-probe: 76 lines earlier, 76 later; only in the earlier 0, only in the later 0 ==
+== site-edits-under-unit-tests: 133 lines earlier, 133 later; only in the earlier 0, only in the later 0 ==
+== smoke-runs: 214 lines earlier, 380 later; only in the earlier 7, only in the later 173 ==
+   earlier: [playwright-camera-mask-testing/smoke/green-ball]      px changed between successive frames: 1104, 1053, 1169, 1073, 1126, 1025, 1118, PORT, 1052, 1069, 1129
+   later:   [playwright-camera-mask-testing/smoke/green-ball]      px changed between successive frames: 1053, 1169, 1073, 1126, 1025, 1118, PORT, 1052, 1069, 1129, 1043
+   earlier: [playwright-gif-capture/smoke/record-video]      video: <scratch>/playwright-gif-capture/smoke/record-video/video/page@1ef7f93012d869b3ba2e3654719ddb19.webm, 0 bytes before the context closed, PORT bytes after
+   earlier: [playwright-gif-capture/smoke/record-video]      video: 49 frames, the block in 49 of them, at 24 distinct places spanning 580 px of its 600 px track
+   earlier: [playwright-gif-capture/smoke/record-video]      encode: ffmpeg -y -i <scratch>/playwright-gif-capture/smoke/record-video/video/page@1ef7f93012d869b3ba2e3654719ddb19.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=2
+   earlier: [playwright-gif-capture/smoke/record-video]      gif: 235157 bytes, 720x405, 256 colours, 49 frames, delays 6 and 7 cs, loop 0
+   earlier: [playwright-gif-capture/smoke/record-video]      gif: 49 frames, the block in 49 of them, at 24 distinct places spanning 580 px of its 600 px track
+   later:   [playwright-gif-capture/smoke/record-video]      video: <scratch>/playwright-gif-capture/smoke/record-video/video/page@798d7055ca89bc1c55e1fc5f110a3bd8.webm, 0 bytes before the context closed, PORT bytes after
+   later:   [playwright-gif-capture/smoke/record-video]      video: 48 frames, the block in 48 of them, at 30 distinct places spanning 580 px of its 600 px track
+   later:   [playwright-gif-capture/smoke/record-video]      encode: ffmpeg -y -i <scratch>/playwright-gif-capture/smoke/record-video/video/page@798d7055ca89bc1c55e1fc5f110a3bd8.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=2
+   later:   [playwright-gif-capture/smoke/record-video]      gif: 238105 bytes, 720x405, 256 colours, 48 frames, delays 6 and 7 cs, loop 0
+   later:   [playwright-gif-capture/smoke/record-video]      gif: 48 frames, the block in 48 of them, at 30 distinct places spanning 580 px of its 600 px track
+   later:   ok    playwright-harness/smoke/interactions-actions (N ms)
+   later:   [playwright-harness/smoke/interactions-actions]      before.png pixel (264, 27), inside the readout #name-seen, is rgb(220, 220, 220)
+   later:   [playwright-harness/smoke/interactions-actions]      before.png pixel (259, 75), inside the readout #code-seen, is rgb(220, 220, 220)
+   later:   [playwright-harness/smoke/interactions-actions]      before.png pixel (137, 123), inside the readout #size-seen, is rgb(220, 220, 220)
+   later:   [playwright-harness/smoke/interactions-actions]      before.png pixel (128, 171), inside the readout #news-seen, is rgb(220, 220, 220)
+   later:   [playwright-harness/smoke/interactions-actions]      before.png pixel (159, 219), inside the readout #plan-seen, is rgb(220, 220, 220)
+   later:   [playwright-harness/smoke/interactions-actions]      before.png pixel (340, 267), inside the readout #upload-seen, is rgb(220, 220, 220)
+   later:   [playwright-harness/smoke/interactions-actions]      before.png pixel (247, 315), inside the readout #tag-seen, is rgb(220, 220, 220)
+   later:   [playwright-harness/smoke/interactions-actions]      before.png pixel (139, 363), inside the readout #twice-seen, is rgb(220, 220, 220)
+   later:   [playwright-harness/smoke/interactions-actions]      before.png pixel (320, 363), inside the readout #hint-seen, is rgb(220, 220, 220)
+   later:   [playwright-harness/smoke/interactions-actions]      #name before fill: "Old name"
+   later:   [playwright-harness/smoke/interactions-actions]      #name after fill('Ada Lovelace'): "Ada Lovelace"
+   later:   [playwright-harness/smoke/interactions-actions]      the page saw: "Ada Lovelace (0 keydowns)"
+   later:   [playwright-harness/smoke/interactions-actions]      #code after pressSequentially('AB-12'): "AB-12"
+   later:   [playwright-harness/smoke/interactions-actions]      the page saw: "AB-12 (5 keydowns)"
+   later:   [playwright-harness/smoke/interactions-actions]      #size before selectOption: "sm"
+   later:   [playwright-harness/smoke/interactions-actions]      #size after selectOption('md'): "md"
+   later:   [playwright-harness/smoke/interactions-actions]      the page saw: "md (Medium)"
+   later:   [playwright-harness/smoke/interactions-actions]      #size after selectOption({ label: 'Large' }): "lg"
+   later:   [playwright-harness/smoke/interactions-actions]      the page saw: "lg (Large)"
+   later:   [playwright-harness/smoke/interactions-actions]      #news before check: false
+   later:   [playwright-harness/smoke/interactions-actions]      #news after check(): true
+   later:   [playwright-harness/smoke/interactions-actions]      the page saw: "checked"
+   later:   [playwright-harness/smoke/interactions-actions]      #news after uncheck(): false
+   later:   [playwright-harness/smoke/interactions-actions]      the page saw: "unchecked"
+   later:   [playwright-harness/smoke/interactions-actions]      #plan-free and #plan-team after check() on #plan-team: [false,true]
+   later:   [playwright-harness/smoke/interactions-actions]      the page saw: "team"
+   later:   [playwright-harness/smoke/interactions-actions]      the page saw, after setInputFiles of upload.txt: "upload.txt, 11 bytes: eleven byte"
+   later:   [playwright-harness/smoke/interactions-actions]      the page saw, after press('Enter') on #tag: "urgent"
+   later:   [playwright-harness/smoke/interactions-actions]      #tag after the page took the tag: ""
+   later:   [playwright-harness/smoke/interactions-actions]      #tag after keyboard.press('Control+A') and press('Backspace'): ""
+   later:   [playwright-harness/smoke/interactions-actions]      the page saw, after dblclick() on #twice: "double-clicked"
+   later:   [playwright-harness/smoke/interactions-actions]      the page saw, after hover() on #hint: "hovered"
+   later:   [playwright-harness/smoke/interactions-actions]      after.png pixel (264, 27), inside the readout #name-seen, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-actions]      after.png pixel (259, 75), inside the readout #code-seen, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-actions]      after.png pixel (137, 123), inside the readout #size-seen, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-actions]      after.png pixel (128, 171), inside the readout #news-seen, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-actions]      after.png pixel (159, 219), inside the readout #plan-seen, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-actions]      after.png pixel (340, 267), inside the readout #upload-seen, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-actions]      after.png pixel (247, 315), inside the readout #tag-seen, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-actions]      after.png pixel (139, 363), inside the readout #twice-seen, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-actions]      after.png pixel (350, 363), inside the readout #hint-seen, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-actions]      screenshot: <scratch>/playwright-harness/smoke/interactions-actions/before.png
+   later:   [playwright-harness/smoke/interactions-actions]      screenshot: <scratch>/playwright-harness/smoke/interactions-actions/after.png
+   later:   ok    playwright-harness/smoke/interactions-assertions (N ms)
+   later:   [playwright-harness/smoke/interactions-assertions]      before the change, #fruits li count: 3
+   later:   [playwright-harness/smoke/interactions-assertions]      before the change, #fruits .missing count: 0
+   later:   [playwright-harness/smoke/interactions-assertions]      before the change, #shown isVisible: true
+   later:   [playwright-harness/smoke/interactions-assertions]      before the change, #concealed isVisible: false
+   later:   [playwright-harness/smoke/interactions-assertions]      before the change, #absent isVisible: false
+   later:   [playwright-harness/smoke/interactions-assertions]      before the change, #total textContent: "Total: 3 (draft)"
+   later:   [playwright-harness/smoke/interactions-assertions]      before the change, #total innerText: "Total: 3"
+   later:   [playwright-harness/smoke/interactions-assertions]      before the change, #guide getAttribute('href'): "docs/guide.html"
+   later:   [playwright-harness/smoke/interactions-assertions]      before the change, #guide getAttribute('target'): null
+   later:   [playwright-harness/smoke/interactions-assertions]      before the change, #terms isChecked: false
+   later:   [playwright-harness/smoke/interactions-assertions]      before the change, #updates isChecked: true
+   later:   [playwright-harness/smoke/interactions-assertions]      before the change, #pay isEnabled: false
+   later:   [playwright-harness/smoke/interactions-assertions]      before the change, #change isEnabled: true
+   later:   [playwright-harness/smoke/interactions-assertions]      before the change, #title inputValue: "draft"
+   later:   [playwright-harness/smoke/interactions-assertions]      before the change, #title getAttribute('value'): "draft"
+   later:   [playwright-harness/smoke/interactions-assertions]      before the change, #body (a textarea) inputValue: "draft body"
+   later:   [playwright-harness/smoke/interactions-assertions]      before the change, #state (a select) inputValue: "open"
+   later:   [playwright-harness/smoke/interactions-assertions]      before.png pixel (20, 113), inside #shown, is rgb(220, 220, 220)
+   later:   [playwright-harness/smoke/interactions-assertions]      before.png pixel (188, 209), inside #pay, is rgb(220, 220, 220)
+   later:   [playwright-harness/smoke/interactions-assertions]      after the change, #fruits li count: 4
+   later:   [playwright-harness/smoke/interactions-assertions]      after the change, #fruits .missing count: 0
+   later:   [playwright-harness/smoke/interactions-assertions]      after the change, #shown isVisible: true
+   later:   [playwright-harness/smoke/interactions-assertions]      after the change, #concealed isVisible: true
+   later:   [playwright-harness/smoke/interactions-assertions]      after the change, #absent isVisible: false
+   later:   [playwright-harness/smoke/interactions-assertions]      after the change, #total textContent: "Total: 4 (draft)"
+   later:   [playwright-harness/smoke/interactions-assertions]      after the change, #total innerText: "Total: 4"
+   later:   [playwright-harness/smoke/interactions-assertions]      after the change, #guide getAttribute('href'): "docs/guide-v2.html"
+   later:   [playwright-harness/smoke/interactions-assertions]      after the change, #guide getAttribute('target'): null
+   later:   [playwright-harness/smoke/interactions-assertions]      after the change, #terms isChecked: true
+   later:   [playwright-harness/smoke/interactions-assertions]      after the change, #updates isChecked: false
+   later:   [playwright-harness/smoke/interactions-assertions]      after the change, #pay isEnabled: true
+   later:   [playwright-harness/smoke/interactions-assertions]      after the change, #change isEnabled: true
+   later:   [playwright-harness/smoke/interactions-assertions]      after the change, #title inputValue: "final"
+   later:   [playwright-harness/smoke/interactions-assertions]      after the change, #title getAttribute('value'): "draft"
+   later:   [playwright-harness/smoke/interactions-assertions]      after the change, #body (a textarea) inputValue: "final body"
+   later:   [playwright-harness/smoke/interactions-assertions]      after the change, #state (a select) inputValue: "closed"
+   later:   [playwright-harness/smoke/interactions-assertions]      after.png pixel (124, 131), inside #concealed, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-assertions]      after.png pixel (188, 227), inside #pay, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-assertions]      the gate on #pay, which is visible: "passed"
+   later:   [playwright-harness/smoke/interactions-assertions]      the gate on #absent: "threw CTA missing"
+   later:   [playwright-harness/smoke/interactions-assertions]      screenshot: <scratch>/playwright-harness/smoke/interactions-assertions/before.png
+   later:   [playwright-harness/smoke/interactions-assertions]      screenshot: <scratch>/playwright-harness/smoke/interactions-assertions/after.png
+   later:   ok    playwright-harness/smoke/interactions-locators (N ms)
+   later:   [playwright-harness/smoke/interactions-locators]      getByRole('button', { name: 'Late target' }) count, before the page adds it: 0
+   later:   [playwright-harness/smoke/interactions-locators]      getByRole('button', { name: 'Sign in' }) resolves: {"count":1,"id":"sign-in"}
+   later:   [playwright-harness/smoke/interactions-locators]      getByLabel('Email') resolves: {"count":1,"id":"email"}
+   later:   [playwright-harness/smoke/interactions-locators]      getByTestId('submit') resolves: {"count":1,"id":"send"}
+   later:   [playwright-harness/smoke/interactions-locators]      getByText('Welcome back') resolves: {"count":1,"id":"greeting"}
+   later:   [playwright-harness/smoke/interactions-locators]      locator('css=#panel .badge') resolves: {"count":1,"id":"badge"}
+   later:   [playwright-harness/smoke/interactions-locators]      locator('xpath=//td[text()="Grace"]/following-sibling::td/button[text()="Edit"]') resolves: {"count":1,"id":"edit-grace"}
+   later:   [playwright-harness/smoke/interactions-locators]      getByRole('row', { name: 'Ada' }).getByRole('button', { name: 'Edit' }) resolves: {"count":1,"id":"edit-ada"}
+   later:   [playwright-harness/smoke/interactions-locators]      the same locator for the late target, reused once the page has added it resolves: {"count":1,"id":"late"}
+   later:   [playwright-harness/smoke/interactions-locators]      locators.png pixel (20, 75), inside #sign-in, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-locators]      locators.png pixel (68, 123), inside #email, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-locators]      locators.png pixel (20, 171), inside #send, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-locators]      locators.png pixel (20, 27), inside #greeting, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-locators]      locators.png pixel (20, 219), inside #badge, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-locators]      locators.png pixel (71, 301), inside #edit-grace, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-locators]      locators.png pixel (71, 263), inside #edit-ada, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-locators]      locators.png pixel (128, 345), inside #late, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-locators]      locators.png pixel (157, 27), inside the decoy #farewell, is rgb(220, 220, 220)
+   later:   [playwright-harness/smoke/interactions-locators]      locators.png pixel (124, 75), inside the decoy #sign-up, is rgb(220, 220, 220)
+   later:   [playwright-harness/smoke/interactions-locators]      locators.png pixel (228, 75), inside the decoy #sign-in-link, is rgb(220, 220, 220)
+   later:   [playwright-harness/smoke/interactions-locators]      locators.png pixel (361, 123), inside the decoy #phone, is rgb(220, 220, 220)
+   later:   [playwright-harness/smoke/interactions-locators]      locators.png pixel (124, 171), inside the decoy #cancel, is rgb(220, 220, 220)
+   later:   [playwright-harness/smoke/interactions-locators]      locators.png pixel (124, 219), inside the decoy #badge-outside, is rgb(220, 220, 220)
+   later:   [playwright-harness/smoke/interactions-locators]      locators.png pixel (171, 263), inside the decoy #remove-ada, is rgb(220, 220, 220)
+   later:   [playwright-harness/smoke/interactions-locators]      locators.png pixel (171, 301), inside the decoy #remove-grace, is rgb(220, 220, 220)
+   later:   [playwright-harness/smoke/interactions-locators]      screenshot: <scratch>/playwright-harness/smoke/interactions-locators/locators.png
+   later:   ok    playwright-harness/smoke/interactions-patterns (N ms)
+   later:   [playwright-harness/smoke/interactions-patterns]      first visit, before the dismissal: {"banners":1,"consentButtons":1,"counted":"clicks: 0"}
+   later:   [playwright-harness/smoke/interactions-patterns]      first-visit.png pixel (4, 327), inside #banner, is rgb(200, 0, 100)
+   later:   [playwright-harness/smoke/interactions-patterns]      first visit, after the dismissal: {"banners":0,"consentButtons":0,"counted":"clicks: 1"}
+   later:   [playwright-harness/smoke/interactions-patterns]      second visit, before the dismissal: {"banners":0,"consentButtons":0,"counted":"clicks: 0"}
+   later:   [playwright-harness/smoke/interactions-patterns]      second visit, after the dismissal: {"banners":0,"consentButtons":0,"counted":"clicks: 0"}
+   later:   [playwright-harness/smoke/interactions-patterns]      covered.png pixel (20, 27), inside the cover on #save, is rgb(200, 120, 0)
+   later:   [playwright-harness/smoke/interactions-patterns]      a click attempt failed: locator.click: Timeout N ms exceeded.
+   later:   [playwright-harness/smoke/interactions-patterns]      clickWithRetry on #save, attempts: ["TimeoutError","clicked"]
+   later:   [playwright-harness/smoke/interactions-patterns]      what the page counted: "saves: 1"
+   later:   [playwright-harness/smoke/interactions-patterns]      a click attempt failed: locator.click: Timeout N ms exceeded.
+   later:   [playwright-harness/smoke/interactions-patterns]      a click attempt failed: locator.click: Timeout N ms exceeded.
+   later:   [playwright-harness/smoke/interactions-patterns]      clickWithRetry on #stuck with 2 tries: "threw TimeoutError"
+   later:   [playwright-harness/smoke/interactions-patterns]      clickWithRetry on #stuck, attempts: ["TimeoutError","TimeoutError"]
+   later:   [playwright-harness/smoke/interactions-patterns]      what the page counted: "stuck clicks: 0"
+   later:   [playwright-harness/smoke/interactions-patterns]      rows extracted from the table: [["Bolt M6","120","0.08"],["Washer","300","0.02"],["Hex nut","85","0.05"]]
+   later:   [playwright-harness/smoke/interactions-patterns]      second-visit.png pixel (4, 327), inside the place #banner had on the first visit, is rgb(255, 255, 255)
+   later:   [playwright-harness/smoke/interactions-patterns]      second-visit.png pixel (20, 27), inside #save, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-patterns]      second-visit.png pixel (192, 27), inside the cover on #stuck, is rgb(200, 120, 0)
+   later:   [playwright-harness/smoke/interactions-patterns]      screenshot: <scratch>/playwright-harness/smoke/interactions-patterns/first-visit.png
+   later:   [playwright-harness/smoke/interactions-patterns]      screenshot: <scratch>/playwright-harness/smoke/interactions-patterns/covered.png
+   later:   [playwright-harness/smoke/interactions-patterns]      screenshot: <scratch>/playwright-harness/smoke/interactions-patterns/second-visit.png
+   later:   ok    playwright-harness/smoke/interactions-waits (N ms)
+   later:   [playwright-harness/smoke/interactions-waits]      before #panel.waitFor({ state: 'visible' }), #panel isVisible: false
+   later:   [playwright-harness/smoke/interactions-waits]      #panel.waitFor({ state: 'visible' }) resolved; the click on "Show the panel" and the wait together took N ms
+   later:   [playwright-harness/smoke/interactions-waits]      after #panel.waitFor({ state: 'visible' }), #panel isVisible: true
+   later:   [playwright-harness/smoke/interactions-waits]      before #note.waitFor({ state: 'attached' }), #note count: 0
+   later:   [playwright-harness/smoke/interactions-waits]      #note.waitFor({ state: 'attached' }) resolved; the click on "Attach the note" and the wait together took N ms
+   later:   [playwright-harness/smoke/interactions-waits]      after #note.waitFor({ state: 'attached' }), #note count: 1
+   later:   [playwright-harness/smoke/interactions-waits]      before #spinner.waitFor({ state: 'hidden' }), #spinner isVisible: true
+   later:   [playwright-harness/smoke/interactions-waits]      #spinner.waitFor({ state: 'hidden' }) resolved; the click on "Hide the spinner" and the wait together took N ms
+   later:   [playwright-harness/smoke/interactions-waits]      after #spinner.waitFor({ state: 'hidden' }), #spinner isVisible: false
+   later:   [playwright-harness/smoke/interactions-waits]      before waitForResponse((r) => r.url().includes('/api/me') && r.ok()), #profile textContent: ""
+   later:   [playwright-harness/smoke/interactions-waits]      waitForResponse((r) => r.url().includes('/api/me') && r.ok()) (the click on "Load the profile" and the wait together took N ms) resolved with: "200 /api/me.json {\"name\":\"Ada Lovelace\"}"
+   later:   [playwright-harness/smoke/interactions-waits]      after waitForResponse((r) => r.url().includes('/api/me') && r.ok()), #profile textContent: "Ada Lovelace"
+   later:   [playwright-harness/smoke/interactions-waits]      before waitForFunction(() => window.__ready === true), window.__ready === true: false
+   later:   [playwright-harness/smoke/interactions-waits]      waitForFunction(() => window.__ready === true) resolved; the click on "Prepare" and the wait together took N ms
+   later:   [playwright-harness/smoke/interactions-waits]      after waitForFunction(() => window.__ready === true), window.__ready === true: true
+   later:   [playwright-harness/smoke/interactions-waits]      waits.png pixel (136, 27), inside #panel, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-waits]      waits.png pixel (134, 75), inside #note, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-waits]      waits.png pixel (136, 171), inside #profile, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-waits]      waits.png pixel (91, 219), inside #ready, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-waits]      waits.png pixel (141, 123), inside the place #spinner left, is rgb(255, 255, 255)
+   later:   [playwright-harness/smoke/interactions-waits]      before waitForURL('**/arrived.html'), the page path: "/waits.html"
+   later:   [playwright-harness/smoke/interactions-waits]      waitForURL('**/arrived.html') resolved; the click on "Leave" and the wait together took N ms
+   later:   [playwright-harness/smoke/interactions-waits]      after waitForURL('**/arrived.html'), the page path: "/arrived.html"
+   later:   [playwright-harness/smoke/interactions-waits]      waitForLoadState('networkidle'), called with no click once waitForURL had resolved, took N ms
+   later:   [playwright-harness/smoke/interactions-waits]      what the page had fetched at its load event: "fetched 0 of 3 at load"
+   later:   [playwright-harness/smoke/interactions-waits]      after waitForLoadState('networkidle'), #fetched: "fetched 3 of 3"
+   later:   [playwright-harness/smoke/interactions-waits]      arrived.png pixel (20, 27), inside #fetched, is rgb(0, 128, 0)
+   later:   [playwright-harness/smoke/interactions-waits]      screenshot: <scratch>/playwright-harness/smoke/interactions-waits/waits.png
+   later:   [playwright-harness/smoke/interactions-waits]      screenshot: <scratch>/playwright-harness/smoke/interactions-waits/arrived.png
+   earlier: 17 cases: 17 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   later:   22 cases: 22 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   -- the differing lines, by the case that printed them (lines outside a case count as 'no case') --
+         1 earlier no case
+         1 earlier playwright-camera-mask-testing/smoke/green-ball
+         5 earlier playwright-gif-capture/smoke/record-video
+         6 later no case
+         1 later playwright-camera-mask-testing/smoke/green-ball
+         5 later playwright-gif-capture/smoke/record-video
+        43 later playwright-harness/smoke/interactions-actions
+        42 later playwright-harness/smoke/interactions-assertions
+        26 later playwright-harness/smoke/interactions-locators
+        21 later playwright-harness/smoke/interactions-patterns
+        29 later playwright-harness/smoke/interactions-waits
+== under-load: 36 lines earlier, 36 later; only in the earlier 0, only in the later 0 ==
+== unit-tests: 32 lines earlier, 32 later; only in the earlier 0, only in the later 0 ==
+
+lines that differ across all pairs: 180
+
+== screenshots: <name>.png stored earlier against <name>-at-b39327d.png ==
+shot-custom-headers-echo.png: 0d0de7b19b2de921 c2afdff129094714 DIFFERENT bytes
+shot-form-submit-result.png: 6584ee9a8bc4ba36 6584ee9a8bc4ba36 same bytes
+shot-link-crawl-links.png: 722b98d8edbacf08 722b98d8edbacf08 same bytes
+shot-login-reuse-second-context.png: 92c69e23c377d4f0 92c69e23c377d4f0 same bytes
+shot-mobile-emulation-iphone-13.png: 835bf69cf82b7b94 835bf69cf82b7b94 same bytes
+shot-network-stub-empty-state.png: 3cab8c772394c4de 3cab8c772394c4de same bytes
+shot-port-probe-target.png: 27df713ba435fff0 27df713ba435fff0 same bytes
+shot-responsive-sweep-desktop.png: aeebe7a67a55f3f9 aeebe7a67a55f3f9 same bytes
+shot-responsive-sweep-mobile.png: 37957edf6b455e63 37957edf6b455e63 same bytes
+shot-responsive-sweep-tablet.png: 1795f92f6bf9fc51 1795f92f6bf9fc51 same bytes
+screenshots with the same bytes: 9; with different bytes: 1
+[exit 0]

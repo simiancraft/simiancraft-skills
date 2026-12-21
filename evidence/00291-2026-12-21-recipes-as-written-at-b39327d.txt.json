@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "scope",
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/references/",
+    "skills/playwright-harness/smoke/"
+  ],
+  "capture_commit": "b39327d4cf0d475bf3a1a99bac6aa65491ae941d",
+  "capture_method": "node 00291-2026-12-21-recipes-as-written.mjs, from the root of a checkout",
+  "content_hash": "sha256:f284ebf5e73db3ce044a057c90cb5943c735b01eda6659b0121d10ee2a1c4b53"
+}

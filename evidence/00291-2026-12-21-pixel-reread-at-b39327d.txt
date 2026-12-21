@@ -1,0 +1,31 @@
+custom-headers-echo.png: the case noted 480x386 and (60, 40, 120) at (470, 4); Pillow reads 480x386 and (60, 40, 120)
+form-submit-result.png: the case noted 360x61 and (0, 110, 90) at (350, 50); Pillow reads 360x61 and (0, 110, 90)
+link-crawl-links.png: the case noted 480x150 and (250, 240, 200) at (470, 4); Pillow reads 480x150 and (250, 240, 200)
+login-reuse-second-context.png: the case noted 360x61 and (0, 110, 90) at (350, 50); Pillow reads 360x61 and (0, 110, 90)
+network-stub-empty-state.png: the case noted 360x61 and (150, 90, 0) at (350, 50); Pillow reads 360x61 and (150, 90, 0)
+port-probe-target.png: the case noted 1280x45 and (30, 30, 46) at (4, 4); Pillow reads 1280x45 and (30, 30, 46)
+
+6 noted pixels re-read; 6 are the size and value the case noted
+
+where each panel sits, home-page screenshots (left, top, right, bottom in screenshot pixels; exact colour only):
+  responsive-sweep-desktop.png 1440x900
+    panel one (200, 40, 40): box (0, 45, 480, 445), 191757 pixels, 480 wide and 400 tall
+    panel two (40, 160, 60): box (480, 45, 960, 445), 191767 pixels, 480 wide and 400 tall
+    panel three (40, 80, 200): box (960, 45, 1440, 445), 191680 pixels, 480 wide and 400 tall
+    rows by shared top edge: [[0, 1, 2]]; columns in the widest row: 3
+  responsive-sweep-tablet.png 768x1024
+    panel one (200, 40, 40): box (0, 45, 384, 445), 153357 pixels, 384 wide and 400 tall
+    panel two (40, 160, 60): box (384, 45, 768, 445), 153367 pixels, 384 wide and 400 tall
+    panel three (40, 80, 200): box (0, 445, 384, 845), 153280 pixels, 384 wide and 400 tall
+    rows by shared top edge: [[0, 1], [2]]; columns in the widest row: 2
+  responsive-sweep-mobile.png 375x1245
+    panel one (200, 40, 40): box (0, 45, 375, 445), 149757 pixels, 375 wide and 400 tall
+    panel two (40, 160, 60): box (0, 445, 375, 845), 149767 pixels, 375 wide and 400 tall
+    panel three (40, 80, 200): box (0, 845, 375, 1245), 149680 pixels, 375 wide and 400 tall
+    rows by shared top edge: [[0], [1], [2]]; columns in the widest row: 1
+  mobile-emulation-iphone-13.png 1170x3735
+    panel one (200, 40, 40): box (0, 135, 1170, 1335), 1402641 pixels, 1170 wide and 1200 tall
+    panel two (40, 160, 60): box (0, 1335, 1170, 2535), 1402719 pixels, 1170 wide and 1200 tall
+    panel three (40, 80, 200): box (0, 2535, 1170, 3735), 1402212 pixels, 1170 wide and 1200 tall
+    rows by shared top edge: [[0], [1], [2]]; columns in the widest row: 1
+[exit 0]

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "frontend",
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/references/flows.md",
+    "skills/playwright-harness/smoke/run.mjs"
+  ],
+  "capture_commit": "b39327d4cf0d475bf3a1a99bac6aa65491ae941d",
+  "capture_method": "node skills/playwright-harness/smoke/run.mjs <install>/node_modules 00291-2026-12-21-redirect-probe.case.mjs, from the root of a checkout",
+  "content_hash": "sha256:cdb1ca5741a88f703dc0a7918a1e5e18cc6e40963ef5102390f4b3743b21573f"
+}

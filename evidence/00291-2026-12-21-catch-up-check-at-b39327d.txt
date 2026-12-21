@@ -1,0 +1,143 @@
+old base 6294940bd145759391e2fee35495d846e6cf3ebb
+old head 360228f1f632dd33204b19451f6284e08f44caeb
+new base cd6f68d98ae2a14a996fb835c2a32abd0becc9e5
+new head b39327d4cf0d475bf3a1a99bac6aa65491ae941d
+new head's parents: 360228f1f632dd33204b19451f6284e08f44caeb cd6f68d98ae2a14a996fb835c2a32abd0becc9e5
+old head is an ancestor of new head: yes
+new base is an ancestor of new head: yes
+old base is the merge base of old head and new base: yes
+
+$ git diff --numstat <old head> <new head>   (what the merge brought to the head)
+13	0	skills/playwright-harness/references/smoke-suite.md
+94	0	skills/playwright-harness/smoke/fixtures/interactions/actions.html
+1	0	skills/playwright-harness/smoke/fixtures/interactions/api/me.json
+31	0	skills/playwright-harness/smoke/fixtures/interactions/arrived.html
+53	0	skills/playwright-harness/smoke/fixtures/interactions/assertions.html
+64	0	skills/playwright-harness/smoke/fixtures/interactions/locators.html
+100	0	skills/playwright-harness/smoke/fixtures/interactions/patterns.html
+36	0	skills/playwright-harness/smoke/fixtures/interactions/style.css
+64	0	skills/playwright-harness/smoke/fixtures/interactions/waits.html
+103	0	skills/playwright-harness/smoke/interactions-actions.case.mjs
+80	0	skills/playwright-harness/smoke/interactions-assertions.case.mjs
+73	0	skills/playwright-harness/smoke/interactions-locators.case.mjs
+126	0	skills/playwright-harness/smoke/interactions-patterns.case.mjs
+119	0	skills/playwright-harness/smoke/interactions-waits.case.mjs
+58	0	skills/playwright-harness/smoke/interactions.mjs
+76	0	skills/playwright-harness/smoke/interactions.test.ts
+
+$ git diff --numstat <old base> <new base>   (how the base moved)
+13	0	skills/playwright-harness/references/smoke-suite.md
+94	0	skills/playwright-harness/smoke/fixtures/interactions/actions.html
+1	0	skills/playwright-harness/smoke/fixtures/interactions/api/me.json
+31	0	skills/playwright-harness/smoke/fixtures/interactions/arrived.html
+53	0	skills/playwright-harness/smoke/fixtures/interactions/assertions.html
+64	0	skills/playwright-harness/smoke/fixtures/interactions/locators.html
+100	0	skills/playwright-harness/smoke/fixtures/interactions/patterns.html
+36	0	skills/playwright-harness/smoke/fixtures/interactions/style.css
+64	0	skills/playwright-harness/smoke/fixtures/interactions/waits.html
+103	0	skills/playwright-harness/smoke/interactions-actions.case.mjs
+80	0	skills/playwright-harness/smoke/interactions-assertions.case.mjs
+73	0	skills/playwright-harness/smoke/interactions-locators.case.mjs
+126	0	skills/playwright-harness/smoke/interactions-patterns.case.mjs
+119	0	skills/playwright-harness/smoke/interactions-waits.case.mjs
+58	0	skills/playwright-harness/smoke/interactions.mjs
+76	0	skills/playwright-harness/smoke/interactions.test.ts
+the two lists are the same: yes
+incoming paths: 16; outside skills/playwright-harness/: 0; among lockfile, manifest, lint, type, and workflow configuration: 0
+
+$ the lines the change adds and removes (git diff -U0 <base> <head>, no context), old pair then new pair
+1372 added, 5 removed, sha256 27b4ddb5401f21b0
+1372 added, 5 removed, sha256 27b4ddb5401f21b0
+equal: yes
+
+$ the same, for references/smoke-suite.md alone   (the one path both sides edited)
+17 added, 1 removed, sha256 3f6b4d8f7b3837bc
+17 added, 1 removed, sha256 3f6b4d8f7b3837bc
+equal: yes
+$ and the lines the base added to it: git diff -U0 <old base> <new base> against git diff -U0 <old head> <new head>
+13 added, 0 removed, sha256 598186de3f5d76f9
+13 added, 0 removed, sha256 598186de3f5d76f9
+equal: yes
+$ where each side's lines sit in the file at the new head (git diff -U0 hunk headers)
+the change's: @@ -98 +98 @@ @@ -115,0 +116,16 @@ 
+the base's:   @@ -132,0 +133,13 @@ 
+
+$ the change's own paths (git diff --name-only <new base> <new head>): same blob at the old head and the new head?
+same       skills/playwright-harness/references/flows.md
+DIFFERENT  skills/playwright-harness/references/smoke-suite.md
+same       skills/playwright-harness/smoke/fixtures/flows/contact.html
+same       skills/playwright-harness/smoke/fixtures/flows/dashboard.html
+same       skills/playwright-harness/smoke/fixtures/flows/headers.html
+same       skills/playwright-harness/smoke/fixtures/flows/index.html
+same       skills/playwright-harness/smoke/fixtures/flows/items.html
+same       skills/playwright-harness/smoke/fixtures/flows/links.html
+same       skills/playwright-harness/smoke/fixtures/flows/login.html
+same       skills/playwright-harness/smoke/flow-custom-headers.case.mjs
+same       skills/playwright-harness/smoke/flow-form-submit.case.mjs
+same       skills/playwright-harness/smoke/flow-link-crawl.case.mjs
+same       skills/playwright-harness/smoke/flow-login-reuse.case.mjs
+same       skills/playwright-harness/smoke/flow-mobile-emulation.case.mjs
+same       skills/playwright-harness/smoke/flow-network-stub.case.mjs
+same       skills/playwright-harness/smoke/flow-port-probe.case.mjs
+same       skills/playwright-harness/smoke/flow-responsive-sweep.case.mjs
+same       skills/playwright-harness/smoke/flow-site.mjs
+same       skills/playwright-harness/smoke/flow-site.test.ts
+same       skills/playwright-harness/smoke/run.mjs
+same: 19; different: 1
+
+$ other files the receipts load or cite: same blob at the old head and the new head?
+same       skills/playwright-harness/smoke/kit.mjs
+same       skills/playwright-harness/smoke/data-page.case.mjs
+same       skills/playwright-harness/smoke/static-loose.case.mjs
+same       skills/playwright-harness/smoke/static-sub-path.case.mjs
+same       CONTRIBUTING.md
+same       package.json
+same       bun.lock
+same       biome.jsonc
+same       bunfig.toml
+same       tsconfig.json
+same       .github/workflows/ci.yml
+the tree of skills/playwright-harness/smoke/broken: same
+the tree of skills/playwright-harness/smoke/fixtures/flows: same
+
+$ what the flow files import, at the new head (relative specifiers only)
+      9 from './flow-site.mjs'
+      1 from './kit.mjs'
+(the runner's import of ./kit.mjs spans lines: 1 closing line found)
+
+$ incoming files that name a flow file, the flow site, or the runner's third screenshot argument
+12  skills/playwright-harness/references/smoke-suite.md
+0  skills/playwright-harness/smoke/fixtures/interactions/actions.html
+0  skills/playwright-harness/smoke/fixtures/interactions/api/me.json
+0  skills/playwright-harness/smoke/fixtures/interactions/arrived.html
+0  skills/playwright-harness/smoke/fixtures/interactions/assertions.html
+0  skills/playwright-harness/smoke/fixtures/interactions/locators.html
+0  skills/playwright-harness/smoke/fixtures/interactions/patterns.html
+0  skills/playwright-harness/smoke/fixtures/interactions/style.css
+0  skills/playwright-harness/smoke/fixtures/interactions/waits.html
+0  skills/playwright-harness/smoke/interactions-actions.case.mjs
+0  skills/playwright-harness/smoke/interactions-assertions.case.mjs
+0  skills/playwright-harness/smoke/interactions-locators.case.mjs
+0  skills/playwright-harness/smoke/interactions-patterns.case.mjs
+0  skills/playwright-harness/smoke/interactions-waits.case.mjs
+0  skills/playwright-harness/smoke/interactions.mjs
+0  skills/playwright-harness/smoke/interactions.test.ts
+
+$ incoming files that import the runner or call its screenshot with three arguments
+1  skills/playwright-harness/references/smoke-suite.md
+0  skills/playwright-harness/smoke/fixtures/interactions/actions.html
+0  skills/playwright-harness/smoke/fixtures/interactions/api/me.json
+0  skills/playwright-harness/smoke/fixtures/interactions/arrived.html
+0  skills/playwright-harness/smoke/fixtures/interactions/assertions.html
+0  skills/playwright-harness/smoke/fixtures/interactions/locators.html
+0  skills/playwright-harness/smoke/fixtures/interactions/patterns.html
+0  skills/playwright-harness/smoke/fixtures/interactions/style.css
+0  skills/playwright-harness/smoke/fixtures/interactions/waits.html
+0  skills/playwright-harness/smoke/interactions-actions.case.mjs
+0  skills/playwright-harness/smoke/interactions-assertions.case.mjs
+0  skills/playwright-harness/smoke/interactions-locators.case.mjs
+0  skills/playwright-harness/smoke/interactions-patterns.case.mjs
+0  skills/playwright-harness/smoke/interactions-waits.case.mjs
+0  skills/playwright-harness/smoke/interactions.mjs
+0  skills/playwright-harness/smoke/interactions.test.ts
+[exit 0]

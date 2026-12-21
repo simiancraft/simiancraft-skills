@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "scope"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/"
+  ],
+  "capture_commit": "b39327d4cf0d475bf3a1a99bac6aa65491ae941d",
+  "capture_method": "bash 00291-2026-12-21-catch-up-check.sh 6294940bd145759391e2fee35495d846e6cf3ebb 360228f1f632dd33204b19451f6284e08f44caeb cd6f68d98ae2a14a996fb835c2a32abd0becc9e5 b39327d4cf0d475bf3a1a99bac6aa65491ae941d, in any clone that has the four commits",
+  "content_hash": "sha256:dc49e87721a72d3952371eadf9cc48296d3d427a0e777a873c0cd42b2da506c2"
+}

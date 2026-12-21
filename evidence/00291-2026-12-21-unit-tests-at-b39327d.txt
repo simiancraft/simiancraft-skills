@@ -1,0 +1,32 @@
+head: b39327d4cf0d475bf3a1a99bac6aa65491ae941d; bun 1.4.4
+
+$ bun test skills/playwright-harness/smoke/flow-site.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/playwright-harness/smoke/flow-site.test.ts:
+(pass) the flow site > serves every page the flow recipes drive [12.27ms]
+(pass) the flow site > answers 404 for what it does not serve, to GET and to HEAD [2.96ms]
+(pass) the flow site > counts a login only when the account matches [2.45ms]
+(pass) the flow site > opens the dashboard to a session it issued and to no other [2.74ms]
+(pass) the flow site > keeps an answer back until the hold is released [3.21ms]
+(pass) the flow site > rejects HEAD on the one path that answers only GET [2.19ms]
+(pass) the flow site > answers /moved with a redirect to a live page [2.07ms]
+(pass) the flow site > writes its own origin and its down port into the links page [1.92ms]
+(pass) the flow site > holds a port down while its own port is up [2.75ms]
+(pass) the flow site > answers the items and echoes request headers under lowercase keys [3.20ms]
+(pass) the flow site > logs each request with its method, path, and headers, in arrival order [2.24ms]
+(pass) the flow site > stops with a connection open and an answer held [2.92ms]
+(pass) withFlowSite > hands the work a running site and resolves to what the work returns [1.70ms]
+(pass) withFlowSite > stops the site when the work throws [1.24ms]
+(pass) panelRows > reads three panels side by side as one row [0.24ms]
+(pass) panelRows > reads two panels above one as two rows [0.07ms]
+(pass) panelRows > reads stacked panels as one row each [0.02ms]
+(pass) panelRows > passes over pixels of no panel colour, between panels and inside one [0.05ms]
+(pass) panelRows > takes a colour within 8 of a panel on every channel, and no further [0.05ms]
+(pass) panelRows > samples every step-th pixel each way [0.03ms]
+
+ 20 pass
+ 0 fail
+ 77 expect() calls
+Ran 20 tests across 1 file. [62.00ms]
+[exit 0]

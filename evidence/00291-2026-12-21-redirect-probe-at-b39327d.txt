@@ -1,0 +1,76 @@
+head: b39327d4cf0d475bf3a1a99bac6aa65491ae941d; node v22.22.1
+
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules redirect-probe.case.mjs
+scratch: <scratch>
+link: <scratch>/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    redirect-probe (277 ms)
+      probe.png (1280x720) pixel (4, 4) is rgb(0, 128, 0)
+      /ok answers 200
+          the recipe: live; the site was asked: HEAD /ok
+          head, followed:   200 ok() true at /ok
+          head, maxRedirects 0: 200 ok() true at /ok
+          get, followed:    200 ok() true at /ok
+      /gone answers 404
+          the recipe: BROKEN 404; the site was asked: HEAD /gone
+          head, followed:   404 ok() false at /gone
+          head, maxRedirects 0: 404 ok() false at /gone
+          get, followed:    404 ok() false at /gone
+      /r301 answers 301 location /ok
+          the recipe: live; the site was asked: HEAD /r301, HEAD /ok
+          head, followed:   200 ok() true at /ok
+          head, maxRedirects 0: 301 ok() false at /r301
+          get, followed:    200 ok() true at /ok
+      /r302 answers 302 location /ok
+          the recipe: live; the site was asked: HEAD /r302, HEAD /ok
+          head, followed:   200 ok() true at /ok
+          head, maxRedirects 0: 302 ok() false at /r302
+          get, followed:    200 ok() true at /ok
+      /r303 answers 303 location /ok
+          the recipe: live; the site was asked: HEAD /r303, HEAD /ok
+          head, followed:   200 ok() true at /ok
+          head, maxRedirects 0: 303 ok() false at /r303
+          get, followed:    200 ok() true at /ok
+      /r307 answers 307 location /ok
+          the recipe: live; the site was asked: HEAD /r307, HEAD /ok
+          head, followed:   200 ok() true at /ok
+          head, maxRedirects 0: 307 ok() false at /r307
+          get, followed:    200 ok() true at /ok
+      /r308 answers 308 location /ok
+          the recipe: live; the site was asked: HEAD /r308, HEAD /ok
+          head, followed:   200 ok() true at /ok
+          head, maxRedirects 0: 308 ok() false at /r308
+          get, followed:    200 ok() true at /ok
+      /to-dead answers 302 location /gone
+          the recipe: BROKEN 404; the site was asked: HEAD /to-dead, HEAD /gone
+          head, followed:   404 ok() false at /gone
+          head, maxRedirects 0: 302 ok() false at /to-dead
+          get, followed:    404 ok() false at /gone
+      /chain answers 302 location /r301
+          the recipe: live; the site was asked: HEAD /chain, HEAD /r301, HEAD /ok
+          head, followed:   200 ok() true at /ok
+          head, maxRedirects 0: 302 ok() false at /chain
+          get, followed:    200 ok() true at /ok
+      /no-location answers 302
+          the recipe: BROKEN 302; the site was asked: HEAD /no-location
+          head, followed:   302 ok() false at /no-location
+          head, maxRedirects 0: 302 ok() false at /no-location
+          get, followed:    302 ok() false at /no-location
+      /r300 answers 300
+          the recipe: BROKEN 300; the site was asked: HEAD /r300
+          head, followed:   300 ok() false at /r300
+          head, maxRedirects 0: 300 ok() false at /r300
+          get, followed:    300 ok() false at /r300
+      /r304 answers 304
+          the recipe: BROKEN 304; the site was asked: HEAD /r304
+          head, followed:   304 ok() false at /r304
+          head, maxRedirects 0: 304 ok() false at /r304
+          get, followed:    304 ok() false at /r304
+      /again answers 302 location /again
+          the recipe: BROKEN ERR; the site was asked: HEAD /again, HEAD /again, HEAD /again, HEAD /again, HEAD /again, HEAD /again, HE... (64 requests)
+          head, followed:   THREW apiRequestContext.head: Max redirect count exceeded
+          head, maxRedirects 0: 302 ok() false at /again
+          get, followed:    THREW apiRequestContext.get: Max redirect count exceeded
+      screenshot: <scratch>-probe/probe.png
+1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "frontend",
+    "screenshot"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/",
+    "skills/playwright-harness/references/flows.md",
+    "skills/playwright-harness/references/smoke-suite.md"
+  ],
+  "capture_commit": "b39327d4cf0d475bf3a1a99bac6aa65491ae941d",
+  "capture_method": "screenshot written by the first run in 00291-2026-12-21-smoke-runs-at-b39327d.txt",
+  "content_hash": "sha256:aeebe7a67a55f3f9a3b682410f3d8f8cbf1dd68c5e8956348bb2559b5331ea38"
+}

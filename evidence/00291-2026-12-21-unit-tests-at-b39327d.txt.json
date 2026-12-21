@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "ci"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/flow-site.mjs",
+    "skills/playwright-harness/smoke/flow-site.test.ts"
+  ],
+  "capture_commit": "b39327d4cf0d475bf3a1a99bac6aa65491ae941d",
+  "capture_method": "bun test skills/playwright-harness/smoke/flow-site.test.ts",
+  "content_hash": "sha256:4384db25771114c77233ea0453476d1cb3be07fb281733b6c7039b2d733b83b2"
+}
