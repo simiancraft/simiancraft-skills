@@ -391,6 +391,49 @@ describe('the build gate', () => {
     expect(w.waited()).toBe(0);
   });
 
+  describe("under a person's --land, where a check stands on its best completed run", () => {
+    const BEST = { ...EXPECT, bestRun: true };
+
+    it('lands on a check an earlier run passed, though a newer run of it on the same head failed', async () => {
+      // The live case: the second run on an unchanged head lost its runner.
+      const w = world('required', () => [node('build', 'SUCCESS'), node('build', 'FAILURE')]);
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, BEST, w.io)).toBeNull();
+      expect(w.waited()).toBe(0);
+    });
+
+    it('does not wait on a newer run still going under a name a run already passed', async () => {
+      const w = world('required', () => [node('build', 'SUCCESS'), node('build', '')]);
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, BEST, w.io)).toBeNull();
+      expect(w.waited()).toBe(0);
+    });
+
+    it('still refuses at once on a check no run passed', async () => {
+      const w = world('required', () => [
+        GREEN,
+        node('lint', 'FAILURE'),
+        node('lint', 'CANCELLED'),
+      ]);
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, BEST, w.io)).toContain(
+        'checks failed: lint (FAILURE)',
+      );
+      expect(w.waited()).toBe(0);
+    });
+
+    it('still waits on a check whose only run is unfinished', async () => {
+      const w = world('required', (clock) => [node('build', clock < 60_000 ? '' : 'SUCCESS')]);
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, BEST, w.io)).toBeNull();
+      expect(w.waited()).toBeGreaterThanOrEqual(60_000);
+    });
+
+    it('still waits on a suite GitHub has open on the head, whatever its checks already passed', async () => {
+      const w = world('required', () => [node('build', 'SUCCESS'), node('build', '')], {
+        openSuites: (clock) => (clock < 60_000 ? [suite('github-actions', 1)] : []),
+      });
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, BEST, w.io)).toBeNull();
+      expect(w.waited()).toBeGreaterThanOrEqual(60_000);
+    });
+  });
+
   it('lands a complete green list at once', async () => {
     const w = world('required', () => [GREEN]);
     expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toBeNull();
