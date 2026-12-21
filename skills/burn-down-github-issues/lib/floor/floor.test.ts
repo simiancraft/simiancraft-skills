@@ -13,8 +13,15 @@ import { join } from 'node:path';
 import type { ProjectConfig } from '../../../fix-github-issue/lib/config.ts';
 import { createContext } from '../../../fix-github-issue/lib/context.ts';
 import { nextWalkMinutes, resolveFloor } from './config.ts';
-import { FLOOR_PAUSE, Floor } from './floor.ts';
-import { appendEntry, appendItem, readLedger, readList } from './ledger.ts';
+import { FLOOR_PAUSE, Floor, type IncidentNow, stillWithAPerson } from './floor.ts';
+import {
+  appendEntry,
+  appendItem,
+  type LedgerEntry,
+  latestByItem,
+  readLedger,
+  readList,
+} from './ledger.ts';
 
 let scratch: string;
 let status = 200;
@@ -304,6 +311,118 @@ describe('merge-up and classification', () => {
     expect(f.floor.owed('all')).toHaveLength(2);
     expect(f.floor.owed('run')).toHaveLength(1);
     expect(f.readouts[0]).toContain('🔄 Pending:');
+  });
+});
+
+describe('an item whose incident is parked for a person', () => {
+  const PARKED = 'is still wrong and incident #41 is parked for you';
+  const wrote = (
+    verdict: LedgerEntry['verdict'],
+    itemId = 'pull-request:7',
+    rung: LedgerEntry['rung'] = 'exercise',
+  ): LedgerEntry => ({ itemId, checkedAt: new Date().toISOString(), rung, verdict, reason: 'r' });
+
+  /**
+   * A floor that last saw `itemId` wrong with incident #41 parked for a person, as a walk that
+   * found the incident parked leaves it, over a tracker that answers `now` and records each read.
+   */
+  function parked(name: string, itemId: string, now: IncidentNow) {
+    const f = floorFor(name);
+    status = 200;
+    const reads: string[] = [];
+    const inner = f.floor as unknown as {
+      withAPerson: Set<string>;
+      incidentOf: Map<string, number>;
+      incidentNow: (itemId: string) => IncidentNow;
+    };
+    inner.withAPerson.add(itemId);
+    inner.incidentOf.set(itemId, 41);
+    inner.incidentNow = (id) => {
+      reads.push(id);
+      return now;
+    };
+    if (itemId !== 'liveness') {
+      appendItem(f.dir, {
+        id: itemId,
+        addedAt: new Date().toISOString(),
+        source: 'burndown',
+        text: 'move the page',
+        ref: { pullRequest: 7, sha: 'abc' },
+      });
+      appendEntry(f.dir, wrote('absent', itemId));
+    }
+    return { ...f, reads };
+  }
+
+  it('keeps its "Needs you" line while it is still wrong and the incident is still parked', async () => {
+    const f = parked('owned-still-parked', 'pull-request:7', { number: 41, withAPerson: true });
+    const walk = await f.floor.walkOnce({ livenessOnly: true });
+    expect(walk?.readout).toContain(`PR #7 move the page ${PARKED}`);
+    expect(f.reads).toEqual(['pull-request:7']);
+    expect(f.floor.owed('all')).toEqual([]);
+  });
+
+  it('drops the line once the ledger shows it verified, without a tracker read', async () => {
+    const f = parked('owned-verified', 'pull-request:7', { number: 41, withAPerson: true });
+    appendEntry(f.dir, wrote('present'));
+    const walk = await f.floor.walkOnce({ livenessOnly: true });
+    expect(walk?.readout).not.toContain('parked for you');
+    expect(walk?.readout).toContain('🟢 Nothing needs you.');
+    expect(f.reads).toEqual([]);
+  });
+
+  it('drops the line in the same walk that finds the environment up again', async () => {
+    const f = parked('owned-liveness', 'liveness', { number: 41, withAPerson: true });
+    appendEntry(f.dir, wrote('down', 'liveness', 'liveness'));
+    const walk = await f.floor.walkOnce({ livenessOnly: true });
+    expect(walk?.entries.map((e) => e.verdict)).toEqual(['intact']);
+    expect(walk?.readout).toContain('🟢 Nothing needs you.');
+    expect(f.reads).toEqual([]);
+  });
+
+  it('drops the line once the tracker shows no open incident, and the drain waits on the item again', async () => {
+    const f = parked('owned-closed', 'pull-request:7', null);
+    const walk = await f.floor.walkOnce({ livenessOnly: true });
+    expect(walk?.readout).not.toContain('parked for you');
+    expect(walk?.readout).toContain('🟢 Nothing needs you.');
+    expect(f.floor.owed('all').map((item) => item.id)).toEqual(['pull-request:7']);
+  });
+
+  it('keeps the line when the tracker cannot be read', async () => {
+    const f = parked('owned-unreadable', 'pull-request:7', undefined);
+    const walk = await f.floor.walkOnce({ livenessOnly: true });
+    expect(walk?.readout).toContain(`PR #7 move the page ${PARKED}`);
+  });
+
+  it('follows the ledger and the tracker as they stand now', () => {
+    const latest = latestByItem([
+      wrote('absent', 'parked'),
+      wrote('absent', 'closed'),
+      wrote('absent', 'handed-back'),
+      wrote('absent', 'unreadable'),
+      wrote('absent', 'verified'),
+      wrote('present', 'verified'),
+      wrote('absent', 'rolled-back'),
+      wrote('not-yet-deployed', 'rolled-back', 'classify'),
+    ]);
+    const tracker: Record<string, IncidentNow> = {
+      parked: { number: 1, withAPerson: true },
+      closed: null,
+      'handed-back': { number: 3, withAPerson: false },
+      unreadable: undefined,
+      verified: { number: 5, withAPerson: true },
+      'rolled-back': { number: 6, withAPerson: true },
+    };
+    const reads: string[] = [];
+    const kept = stillWithAPerson(Object.keys(tracker), latest, (itemId) => {
+      reads.push(itemId);
+      return tracker[itemId];
+    });
+    expect([...kept]).toEqual([
+      ['parked', 1],
+      ['unreadable', undefined],
+    ]);
+    expect(reads).toEqual(['parked', 'closed', 'handed-back', 'unreadable']);
   });
 });
 
