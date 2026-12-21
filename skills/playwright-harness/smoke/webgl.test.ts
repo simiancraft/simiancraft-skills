@@ -76,7 +76,7 @@ describe('requireRenderer', () => {
 
   it('refuses a software renderer as hardware, quoting the raw string', () => {
     expect(() => requireRenderer(SWIFTSHADER, 'hardware')).toThrow(
-      `renderer "${SWIFTSHADER}" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not`,
+      `renderer "${SWIFTSHADER}" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not`,
     );
   });
 

@@ -154,12 +154,17 @@ pixels it read, the raw renderer string, and how the discriminator classified it
 | `webgl-default` | the default launch: the draw compiles, links, and leaves no `gl.getError()`; both colours are read back by the page's `readPixels` and from a screenshot of the canvas; the renderer string holds `SwiftShader` or `llvmpipe`, so the discriminator says `software`, whether or not the string opens `ANGLE (` |
 | `webgl-angle` | the documented relaunch (`--use-gl=angle --use-angle=gl --ignore-gpu-blocklist`): the same draw, read back the same two ways; the renderer string holds neither marker, so the discriminator says `hardware` |
 
-`webgl-angle` needs a host with a GPU that launch can reach. Anywhere else the browser falls back
-to a software renderer, the case fails quoting the string it got, and the run exits 1; that is the
-hardware check refusing a software path, not a fault in the suite. The discriminator reads only
-the two documented markers: `hardware` means the string names a renderer and holds neither, so a
-software renderer under some other name would not be caught. The draw is one both paths render; a
-canvas that is empty on the software path and drawn under ANGLE is not exercised here.
+`webgl-angle` needs a host with a GPU that launch can reach. What happens anywhere else depends on
+how far the launch gets. If the case reaches the discriminator and the renderer string holds
+`SwiftShader` or `llvmpipe`, the case fails quoting the string it got and the run exits 1; that is
+the hardware check refusing a software path, not a fault in the suite. The case can also fail
+before it reads a renderer string at all: on one Linux host started with only its Xwayland display
+(`WAYLAND_DISPLAY` unset), the navigation never finished and the case failed on Playwright's
+30 second timeout, quoting no renderer; the run still exits 1, and the cause was not investigated.
+The discriminator reads only the two documented markers: `hardware` means the string names a
+renderer and holds neither, so a software renderer under some other name would not be caught, and
+a host that falls back to one would pass this case. The draw is one both paths render; a canvas
+that is empty on the software path and drawn under ANGLE is not exercised here.
 
 `smoke/broken/` holds cases that must fail, one per way the gate can bite: an undeclared page
 error, an undeclared console error, a screenshot whose pixels are wrong, a declared error that

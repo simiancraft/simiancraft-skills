@@ -45,7 +45,7 @@ export function requireRenderer(renderer, kind) {
   if (verdict.kind === kind) return `discriminator: ${found}`;
   const why =
     kind === 'hardware' && verdict.kind === 'software'
-      ? '; a software renderer cannot pass the hardware check, ANGLE branding or not'
+      ? '; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not'
       : '';
   throw new Error(
     `renderer ${JSON.stringify(renderer)} classifies as ${found}; expected ${kind}${why}`,
