@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
 import {
   chmodSync,
   existsSync,
@@ -392,6 +392,86 @@ describe('an item whose incident is parked for a person', () => {
     const f = parked('owned-unreadable', 'pull-request:7', undefined);
     const walk = await f.floor.walkOnce({ livenessOnly: true });
     expect(walk?.readout).toContain(`PR #7 move the page ${PARKED}`);
+  });
+
+  type Tracked = { number: number; title: string; state: 'OPEN' | 'CLOSED'; labels: string[] };
+
+  /**
+   * A floor that found `pull-request:7` absent with incident #41 open and parked, through its own
+   * lookup by title, over a stand-in `gh` that answers the two incident reads from `issues` and
+   * records each one. Everything that is not `gh` runs for real.
+   */
+  function tracked(name: string, issues: Tracked[]) {
+    const f = floorFor(name);
+    status = 200;
+    const reads: string[] = [];
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((argv: string[], opts: unknown) => {
+      if (argv[0] !== 'gh') return original(argv, opts as Parameters<typeof Bun.spawnSync>[1]);
+      const view = argv[2] === 'view';
+      reads.push(argv.slice(1, view ? 4 : 3).join(' '));
+      const rows = issues.map((issue) => ({
+        ...issue,
+        labels: issue.labels.map((label) => ({ name: label })),
+      }));
+      const answer = view
+        ? rows.find((row) => String(row.number) === argv[3])
+        : rows.filter((row) => row.state === 'OPEN');
+      return {
+        exitCode: answer ? 0 : 1,
+        stdout: Buffer.from(answer ? JSON.stringify(answer) : ''),
+        stderr: Buffer.from(answer ? '' : 'no such issue'),
+      };
+    }) as unknown as typeof Bun.spawnSync);
+    appendItem(f.dir, {
+      id: 'pull-request:7',
+      addedAt: new Date().toISOString(),
+      source: 'burndown',
+      text: 'move the page',
+      ref: { pullRequest: 7, sha: 'abc' },
+    });
+    appendEntry(f.dir, wrote('absent'));
+    const inner = f.floor as unknown as { incidentOpen: (itemId: string) => boolean };
+    expect(inner.incidentOpen('pull-request:7')).toBe(true);
+    return { ...f, reads, restore: () => spy.mockRestore() };
+  }
+
+  it('keeps the line and stays out of the drain when only the title of its incident is edited', async () => {
+    const incident: Tracked = {
+      number: 41,
+      title: 'floor: pull-request:7 is absent',
+      state: 'OPEN',
+      labels: ['floor/incident', 'loop/parked'],
+    };
+    const f = tracked('owned-retitled', [incident]);
+    try {
+      incident.title = 'the moved page is missing in production';
+      const walk = await f.floor.walkOnce({ livenessOnly: true });
+      expect(walk?.readout).toContain(`PR #7 move the page ${PARKED}`);
+      expect(f.floor.owed('all')).toEqual([]);
+      expect(f.reads).toEqual(['issue list', 'issue view 41']);
+    } finally {
+      f.restore();
+    }
+  });
+
+  it('drops the line for an incident closed with its label still on it', async () => {
+    const incident: Tracked = {
+      number: 41,
+      title: 'floor: pull-request:7 is absent',
+      state: 'OPEN',
+      labels: ['floor/incident', 'loop/parked'],
+    };
+    const f = tracked('owned-closed-labelled', [incident]);
+    try {
+      incident.state = 'CLOSED';
+      const walk = await f.floor.walkOnce({ livenessOnly: true });
+      expect(walk?.readout).not.toContain('parked for you');
+      expect(walk?.readout).toContain('🟢 Nothing needs you.');
+      expect(f.floor.owed('all').map((item) => item.id)).toEqual(['pull-request:7']);
+    } finally {
+      f.restore();
+    }
   });
 
   it('follows the ledger and the tracker as they stand now', () => {

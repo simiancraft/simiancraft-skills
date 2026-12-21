@@ -36,7 +36,7 @@ import {
   nextWalkMinutes,
   type Walk,
 } from './config.ts';
-import { handleIncident, mergedSince, openIncidentFor } from './incident.ts';
+import { handleIncident, incidentByNumber, mergedSince, openIncidentFor } from './incident.ts';
 import {
   AGENT_RUNGS,
   AGENT_VERDICTS,
@@ -695,9 +695,16 @@ export class Floor {
     }
   }
 
+  /**
+   * An incident whose number is on record is read by that number: its title may have been edited,
+   * and a lookup by title that misses would read as a closure.
+   */
   private incidentNow(itemId: string): IncidentNow {
     try {
-      return openIncidentFor(this.o.ctx, itemId);
+      const known = this.incidentOf.get(itemId);
+      return known === undefined
+        ? openIncidentFor(this.o.ctx, itemId)
+        : incidentByNumber(this.o.ctx, known);
     } catch {
       return undefined;
     }

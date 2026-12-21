@@ -229,7 +229,8 @@ Whether a person still owns it is read again on every walk, from the ledger and 
 remembered from when the incident was parked: the ⛔ line stays only while the item's newest verdict
 is still wrong and its incident is still open with a person. An item that walks right, or whose
 incident is closed or handed back, leaves it, and the drain waits on it again if it is still wrong;
-a tracker that cannot be read leaves the line standing.
+a tracker that cannot be read leaves the line standing. The incident is read by its number, so
+editing its title does not read as closing it.
 
 A diagnosis whose remedy is outside the repository (a reindex, a config value, a vendor outage)
 parks the incident for a person instead. An incident with a person, parked or dead-lettered or
