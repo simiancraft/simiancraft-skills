@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "code",
+    "cli",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/land.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/fix.ts",
+    "skills/burn-down-github-issues/lib/machine.ts",
+    "skills/fix-github-issue/lib/land.test.ts",
+    "skills/fix-github-issue/lib/pipeline.checks.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/burn-down-github-issues/lib/world-sweep.test.ts"
+  ],
+  "capture_commit": "db95248be95b269196c87d1a44a2a8b259587c6c",
+  "capture_method": "bash 00287-2026-12-20-land-on-approval-e2e.sh <checkout> ABC, with 'bestRun: ctx.landPastBoundary === issue.number,' replaced by 'bestRun: false,' in pipeline.ts",
+  "content_hash": "sha256:f675ae8317cdb2264b32c9e154995ad175c27f873946f93db2508025e4fcc21f"
+}

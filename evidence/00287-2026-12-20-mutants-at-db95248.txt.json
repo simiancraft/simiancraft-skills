@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "code",
+    "cli",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/land.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/fix.ts",
+    "skills/burn-down-github-issues/lib/machine.ts",
+    "skills/fix-github-issue/lib/land.test.ts",
+    "skills/fix-github-issue/lib/pipeline.checks.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/burn-down-github-issues/lib/world-sweep.test.ts"
+  ],
+  "capture_commit": "db95248be95b269196c87d1a44a2a8b259587c6c",
+  "capture_method": "bun run 00287-2026-12-20-mutants.ts <checkout>",
+  "content_hash": "sha256:a01fefcc7ac5cf79e3b01ed0d014d01816f0bd0e4cc3e22fc6b9f0215c058002"
+}

@@ -1,0 +1,425 @@
+best-run-live-read: the checkout's awaitGreenChecks against real pull request heads
+checkout commit: db95248be95b269196c87d1a44a2a8b259587c6c
+modified or untracked files under skills/ in the checkout: 0
+gh version 2.108.0 (2026-12-16)
+bun 1.4.4
+captured: 2026-12-21T04:37:40Z
+Every call to GitHub below is a read (gh pr view, gh api GET). The checkout prints as <checkout>.
+
+=== A. this repository, two passing runs under one name
+
+##### simiancraft/simiancraft-skills, pull request 286, head eaf3397f88cebaa814e66d3bba4c9541895a597f
+required check: "Lint, Typecheck, Test"; idle apps: ["expo","simiancraft-banana-bot","codecov","claude"]
+
+--- 1. $ gh pr view 286 --json headRefOid,isDraft -R simiancraft/simiancraft-skills
+{"headRefOid":"eaf3397f88cebaa814e66d3bba4c9541895a597f","isDraft":true}
+keys: headRefOid, isDraft; headRefOid is string, 40 characters, equal to the head named; isDraft is boolean
+
+--- 2. $ gh pr view 286 --json statusCheckRollup,headRefOid -R simiancraft/simiancraft-skills
+2 node(s), in the order gh lists them:
+    1. Lint, Typecheck, Test (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T04:23:09Z completed 2026-12-21T04:24:33Z
+    2. Lint, Typecheck, Test (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T04:30:49Z completed 2026-12-21T04:32:05Z
+names with more than one node: 1
+  Lint, Typecheck, Test: COMPLETED/SUCCESS + COMPLETED/SUCCESS
+
+--- 3. awaitGreenChecks, bestRun unset
+  expect: {"sha":"eaf3397f88...","names":[],"passedAtReview":[],"required":["Lint, Typecheck, Test"]}
+  read: gh pr view 286 --json statusCheckRollup,headRefOid
+        679 bytes; 2 rollup node(s)
+  read: gh api --paginate --slurp repos/simiancraft/simiancraft-skills/commits/eaf3397f88cebaa814e66d3bba4c9541895a597f/check-suites?per_page=100
+        50949 bytes; 1 page(s): total_count 6; expo queued runs=0, simiancraft-banana-bot queued runs=0, codecov queued runs=0, claude queued runs=0, github-actions completed runs=1, github-actions completed runs=1
+  said: the expo check suite is open with no run in it, and the config lists expo in idleCheckSuiteApps; not waiting on it
+  said: the simiancraft-banana-bot check suite is open with no run in it, and the config lists simiancraft-banana-bot in idleCheckSuiteApps; not waiting on it
+  said: the codecov check suite is open with no run in it, and the config lists codecov in idleCheckSuiteApps; not waiting on it
+  said: the claude check suite is open with no run in it, and the config lists claude in idleCheckSuiteApps; not waiting on it
+  returned null (the checks are green)
+
+--- 3. awaitGreenChecks, bestRun: true
+  expect: {"sha":"eaf3397f88...","names":[],"passedAtReview":[],"required":["Lint, Typecheck, Test"],"bestRun":true}
+  read: gh pr view 286 --json statusCheckRollup,headRefOid
+        679 bytes; 2 rollup node(s)
+  read: gh api --paginate --slurp repos/simiancraft/simiancraft-skills/commits/eaf3397f88cebaa814e66d3bba4c9541895a597f/check-suites?per_page=100
+        50949 bytes; 1 page(s): total_count 6; expo queued runs=0, simiancraft-banana-bot queued runs=0, codecov queued runs=0, claude queued runs=0, github-actions completed runs=1, github-actions completed runs=1
+  said: the expo check suite is open with no run in it, and the config lists expo in idleCheckSuiteApps; not waiting on it
+  said: the simiancraft-banana-bot check suite is open with no run in it, and the config lists simiancraft-banana-bot in idleCheckSuiteApps; not waiting on it
+  said: the codecov check suite is open with no run in it, and the config lists codecov in idleCheckSuiteApps; not waiting on it
+  said: the claude check suite is open with no run in it, and the config lists claude in idleCheckSuiteApps; not waiting on it
+  returned null (the checks are green)
+exit code: 0
+
+=== B. this repository, a skipped run and a passing run under one name
+
+##### simiancraft/simiancraft-skills, pull request 285, head 8c50af0d31e7bc0b71c74b5e2ab0780a66792bbe
+required check: "Lint, Typecheck, Test"; idle apps: ["expo","simiancraft-banana-bot","codecov","claude"]
+
+--- 1. $ gh pr view 285 --json headRefOid,isDraft -R simiancraft/simiancraft-skills
+{"headRefOid":"8c50af0d31e7bc0b71c74b5e2ab0780a66792bbe","isDraft":false}
+keys: headRefOid, isDraft; headRefOid is string, 40 characters, equal to the head named; isDraft is boolean
+
+--- 2. $ gh pr view 285 --json statusCheckRollup,headRefOid -R simiancraft/simiancraft-skills
+2 node(s), in the order gh lists them:
+    1. Lint, Typecheck, Test (COMPLETED/SKIPPED) workflow "CI" started 2026-12-21T04:01:13Z completed 2026-12-21T04:01:05Z
+    2. Lint, Typecheck, Test (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T04:09:28Z completed 2026-12-21T04:10:45Z
+names with more than one node: 1
+  Lint, Typecheck, Test: COMPLETED/SKIPPED + COMPLETED/SUCCESS
+
+--- 3. awaitGreenChecks, bestRun unset
+  expect: {"sha":"8c50af0d31...","names":[],"passedAtReview":[],"required":["Lint, Typecheck, Test"]}
+  read: gh pr view 285 --json statusCheckRollup,headRefOid
+        679 bytes; 2 rollup node(s)
+  read: gh api --paginate --slurp repos/simiancraft/simiancraft-skills/commits/8c50af0d31e7bc0b71c74b5e2ab0780a66792bbe/check-suites?per_page=100
+        50271 bytes; 1 page(s): total_count 6; expo queued runs=0, simiancraft-banana-bot queued runs=0, codecov queued runs=0, claude queued runs=0, github-actions completed runs=1, github-actions completed runs=1
+  said: the expo check suite is open with no run in it, and the config lists expo in idleCheckSuiteApps; not waiting on it
+  said: the simiancraft-banana-bot check suite is open with no run in it, and the config lists simiancraft-banana-bot in idleCheckSuiteApps; not waiting on it
+  said: the codecov check suite is open with no run in it, and the config lists codecov in idleCheckSuiteApps; not waiting on it
+  said: the claude check suite is open with no run in it, and the config lists claude in idleCheckSuiteApps; not waiting on it
+  returned null (the checks are green)
+
+--- 3. awaitGreenChecks, bestRun: true
+  expect: {"sha":"8c50af0d31...","names":[],"passedAtReview":[],"required":["Lint, Typecheck, Test"],"bestRun":true}
+  read: gh pr view 285 --json statusCheckRollup,headRefOid
+        679 bytes; 2 rollup node(s)
+  read: gh api --paginate --slurp repos/simiancraft/simiancraft-skills/commits/8c50af0d31e7bc0b71c74b5e2ab0780a66792bbe/check-suites?per_page=100
+        50271 bytes; 1 page(s): total_count 6; expo queued runs=0, simiancraft-banana-bot queued runs=0, codecov queued runs=0, claude queued runs=0, github-actions completed runs=1, github-actions completed runs=1
+  said: the expo check suite is open with no run in it, and the config lists expo in idleCheckSuiteApps; not waiting on it
+  said: the simiancraft-banana-bot check suite is open with no run in it, and the config lists simiancraft-banana-bot in idleCheckSuiteApps; not waiting on it
+  said: the codecov check suite is open with no run in it, and the config lists codecov in idleCheckSuiteApps; not waiting on it
+  said: the claude check suite is open with no run in it, and the config lists claude in idleCheckSuiteApps; not waiting on it
+  returned null (the checks are green)
+exit code: 0
+
+=== C. a public repository, a failed run and a passing run under one name
+
+##### vitejs/vite, pull request 24536, head 19731f80edee2f113c9729cbc721f3085ca8448f
+required check: "Semantic Pull Request"; idle apps: []
+
+--- 1. $ gh pr view 24536 --json headRefOid,isDraft -R vitejs/vite
+{"headRefOid":"19731f80edee2f113c9729cbc721f3085ca8448f","isDraft":false}
+keys: headRefOid, isDraft; headRefOid is string, 40 characters, equal to the head named; isDraft is boolean
+
+--- 2. $ gh pr view 24536 --json statusCheckRollup,headRefOid -R vitejs/vite
+18 node(s), in the order gh lists them:
+    1. Semantic Pull Request (COMPLETED/FAILURE) workflow "Semantic Pull Request" started 2026-12-21T03:35:48Z completed 2026-12-21T03:35:53Z
+    2. preview (COMPLETED/SKIPPED) workflow "Preview release" started 2026-12-21T03:35:46Z completed 2026-12-21T03:35:45Z
+    3. AgentScan (COMPLETED/SUCCESS) workflow "Bot" started 2026-12-21T03:35:48Z completed 2026-12-21T03:36:03Z
+    4. Get changed files (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T03:35:48Z completed 2026-12-21T03:35:57Z
+    5. Semantic Pull Request (COMPLETED/SUCCESS) workflow "Semantic Pull Request" started 2026-12-21T03:36:02Z completed 2026-12-21T03:36:11Z
+    6. Run zizmor (COMPLETED/SUCCESS) workflow "Zizmor" started 2026-12-21T03:35:51Z completed 2026-12-21T03:36:07Z
+    7. Comment and close issue (COMPLETED/SKIPPED) workflow "Bot" started 2026-12-21T03:35:44Z completed 2026-12-21T03:35:44Z
+    8. Lint: node-26, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T03:35:53Z completed 2026-12-21T03:37:14Z
+    9. Comment and close PR (COMPLETED/SKIPPED) workflow "Bot" started 2026-12-21T03:35:44Z completed 2026-12-21T03:35:44Z
+   10. Build&Test: node-20, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T03:36:03Z completed 2026-12-21T03:38:11Z
+   11. Build&Test: node-22, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T03:36:04Z completed 2026-12-21T03:38:50Z
+   12. Build&Test: node-24, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T03:36:03Z completed 2026-12-21T03:38:15Z
+   13. Build&Test: node-26, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T03:36:04Z completed 2026-12-21T03:38:44Z
+   14. Build&Test: node-26, macos-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T03:36:00Z completed 2026-12-21T03:39:37Z
+   15. Build&Test: node-26, windows-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T03:35:59Z completed 2026-12-21T03:38:38Z
+   16. Build & Test Passed or Skipped (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T03:39:42Z completed 2026-12-21T03:39:46Z
+   17. Build & Test Failed (COMPLETED/SKIPPED) workflow "CI" started 2026-12-21T03:39:38Z completed 2026-12-21T03:39:37Z
+   18. zizmor (COMPLETED/SUCCESS) started 2026-12-21T03:35:59Z completed 2026-12-21T03:36:02Z
+names with more than one node: 1
+  Semantic Pull Request: COMPLETED/FAILURE + COMPLETED/SUCCESS
+
+--- 3. awaitGreenChecks, bestRun unset
+  expect: {"sha":"19731f80ed...","names":[],"passedAtReview":[],"required":["Semantic Pull Request"]}
+  read: gh pr view 24536 --json statusCheckRollup,headRefOid
+        5206 bytes; 18 rollup node(s)
+  returned "checks failed: Semantic Pull Request (FAILURE)"
+
+--- 3. awaitGreenChecks, bestRun: true
+  expect: {"sha":"19731f80ed...","names":[],"passedAtReview":[],"required":["Semantic Pull Request"],"bestRun":true}
+  read: gh pr view 24536 --json statusCheckRollup,headRefOid
+        5206 bytes; 18 rollup node(s)
+  read: gh api --paginate --slurp repos/vitejs/vite/commits/19731f80edee2f113c9729cbc721f3085ca8448f/check-suites?per_page=100
+        48378 bytes; 1 page(s): total_count 7; github-actions completed runs=3, github-actions completed runs=10, github-actions completed runs=1, github-actions completed runs=1, github-actions completed runs=1, github-actions completed runs=1, github-advanced-security completed runs=1
+  returned null (the checks are green)
+exit code: 0
+
+=== D. a public repository, a failed and a passing run under one build name, other names doubled
+
+##### vitejs/vite, pull request 24443, head 0db17aafd9d6ab0815bba6c04c97faa0ddfef263
+required check: "Build&Test: node-26, macos-latest"; idle apps: []
+
+--- 1. $ gh pr view 24443 --json headRefOid,isDraft -R vitejs/vite
+{"headRefOid":"0db17aafd9d6ab0815bba6c04c97faa0ddfef263","isDraft":false}
+keys: headRefOid, isDraft; headRefOid is string, 40 characters, equal to the head named; isDraft is boolean
+
+--- 2. $ gh pr view 24443 --json statusCheckRollup,headRefOid -R vitejs/vite
+31 node(s), in the order gh lists them:
+    1. Get changed files (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:44:19Z completed 2026-12-17T09:44:29Z
+    2. Get changed files (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:44:17Z completed 2026-12-17T09:44:31Z
+    3. Analyze (actions) (COMPLETED/SUCCESS) workflow "CodeQL" started 2026-12-17T09:44:16Z completed 2026-12-17T09:44:52Z
+    4. preview (COMPLETED/SUCCESS) workflow "Preview release" started 2026-12-17T09:44:18Z completed 2026-12-17T09:44:46Z
+    5. Semantic Pull Request (COMPLETED/SUCCESS) workflow "Semantic Pull Request" started 2026-12-17T09:44:24Z completed 2026-12-17T09:44:38Z
+    6. Run zizmor (COMPLETED/SUCCESS) workflow "Zizmor" started 2026-12-17T09:44:18Z completed 2026-12-17T09:44:45Z
+    7. Lint: node-26, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:44:38Z completed 2026-12-17T09:45:41Z
+    8. Lint: node-26, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:44:14Z completed 2026-12-17T09:45:38Z
+    9. Build&Test: node-20, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:45:11Z completed 2026-12-17T09:47:20Z
+   10. Build&Test: node-20, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:46:10Z completed 2026-12-17T09:48:45Z
+   11. Build&Test: node-22, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:45:16Z completed 2026-12-17T09:47:26Z
+   12. Build&Test: node-22, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:45:40Z completed 2026-12-17T09:47:52Z
+   13. Build&Test: node-24, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:45:32Z completed 2026-12-17T09:47:33Z
+   14. Build&Test: node-24, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:44:59Z completed 2026-12-17T09:46:57Z
+   15. Build&Test: node-26, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:44:56Z completed 2026-12-17T09:47:37Z
+   16. Build&Test: node-26, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:45:16Z completed 2026-12-17T09:47:28Z
+   17. Build&Test: node-26, macos-latest (COMPLETED/FAILURE) workflow "CI" started 2026-12-17T09:46:13Z completed 2026-12-17T09:48:35Z
+   18. Build&Test: node-26, macos-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:44:55Z completed 2026-12-17T09:50:09Z
+   19. Build&Test: node-26, windows-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:44:34Z completed 2026-12-17T09:48:26Z
+   20. Build&Test: node-26, windows-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:44:34Z completed 2026-12-17T09:47:53Z
+   21. Build & Test Passed or Skipped (COMPLETED/SKIPPED) workflow "CI" started 2026-12-17T09:48:46Z completed 2026-12-17T09:48:45Z
+   22. Build & Test Passed or Skipped (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:50:13Z completed 2026-12-17T09:50:17Z
+   23. Build & Test Failed (COMPLETED/SKIPPED) workflow "CI" started 2026-12-17T09:50:10Z completed 2026-12-17T09:50:10Z
+   24. Build & Test Failed (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:49:16Z completed 2026-12-17T09:49:22Z
+   25. zizmor (COMPLETED/NEUTRAL) started 2026-12-17T09:44:26Z completed 2026-12-17T11:12:32Z
+   26. Header rules - vite-docs-main (COMPLETED/NEUTRAL) started 2026-12-17T09:44:16Z completed 2026-12-17T09:44:20Z
+   27. Pages changed - vite-docs-main (COMPLETED/NEUTRAL) started 2026-12-17T09:44:16Z completed 2026-12-17T09:44:20Z
+   28. Redirect rules - vite-docs-main (COMPLETED/NEUTRAL) started 2026-12-17T09:44:16Z completed 2026-12-17T09:44:21Z
+   29. CodeQL (COMPLETED/SUCCESS) started 2026-12-17T09:44:43Z completed 2026-12-17T09:44:48Z
+   30. Continuous Releases (COMPLETED/SUCCESS) started 2026-12-17T09:44:41Z completed 2026-12-17T09:44:41Z
+   31. netlify/vite-docs-main/deploy-preview (state SUCCESS) started 2026-12-17T09:44:19Z
+names with more than one node: 10
+  Get changed files: COMPLETED/SUCCESS + COMPLETED/SUCCESS
+  Lint: node-26, ubuntu-latest: COMPLETED/SUCCESS + COMPLETED/SUCCESS
+  Build&Test: node-20, ubuntu-latest: COMPLETED/SUCCESS + COMPLETED/SUCCESS
+  Build&Test: node-22, ubuntu-latest: COMPLETED/SUCCESS + COMPLETED/SUCCESS
+  Build&Test: node-24, ubuntu-latest: COMPLETED/SUCCESS + COMPLETED/SUCCESS
+  Build&Test: node-26, ubuntu-latest: COMPLETED/SUCCESS + COMPLETED/SUCCESS
+  Build&Test: node-26, macos-latest: COMPLETED/FAILURE + COMPLETED/SUCCESS
+  Build&Test: node-26, windows-latest: COMPLETED/SUCCESS + COMPLETED/SUCCESS
+  Build & Test Passed or Skipped: COMPLETED/SKIPPED + COMPLETED/SUCCESS
+  Build & Test Failed: COMPLETED/SKIPPED + COMPLETED/SUCCESS
+
+--- 3. awaitGreenChecks, bestRun unset
+  expect: {"sha":"0db17aafd9...","names":[],"passedAtReview":[],"required":["Build&Test: node-26, macos-latest"]}
+  read: gh pr view 24443 --json statusCheckRollup,headRefOid
+        8830 bytes; 31 rollup node(s)
+  returned "checks failed: Build&Test: node-26, macos-latest (FAILURE)"
+
+--- 3. awaitGreenChecks, bestRun: true
+  expect: {"sha":"0db17aafd9...","names":[],"passedAtReview":[],"required":["Build&Test: node-26, macos-latest"],"bestRun":true}
+  read: gh pr view 24443 --json statusCheckRollup,headRefOid
+        8830 bytes; 31 rollup node(s)
+  read: gh api --paginate --slurp repos/vitejs/vite/commits/0db17aafd9d6ab0815bba6c04c97faa0ddfef263/check-suites?per_page=100
+        99069 bytes; 1 page(s): total_count 13; netlify completed runs=3, renovate queued runs=0, vercel queued runs=0, cloudflare-workers-and-pages queued runs=0, pkg-pr-new completed runs=1, graphite-app queued runs=0, github-actions completed runs=10, github-actions completed runs=1, github-actions completed runs=1, github-actions completed runs=10, github-actions completed runs=1, github-actions completed runs=1, github-advanced-security completed runs=2
+  returned "check suite(s) on the landing head have not finished: renovate (no run in it; an app that runs nothing here belongs in idleCheckSuiteApps), vercel (no run in it; an app that runs nothing here belongs in idleCheckSuiteApps), cloudflare-workers-and-pages (no run in it; an app that runs nothing here belongs in idleCheckSuiteApps), graphite-app (no run in it; an app that runs nothing here belongs in idleCheckSuiteApps), after 0 minutes"
+exit code: 0
+
+=== E. a public repository, a passing run and a failed run under one name
+
+##### apache/airflow, pull request 75982, head 5205e89737e1c3a3817db89a70b7dcdbcb2ec554
+required check: "CI passed"; idle apps: []
+
+--- 1. $ gh pr view 75982 --json headRefOid,isDraft -R apache/airflow
+{"headRefOid":"5205e89737e1c3a3817db89a70b7dcdbcb2ec554","isDraft":false}
+keys: headRefOid, isDraft; headRefOid is string, 40 characters, equal to the head named; isDraft is boolean
+
+--- 2. $ gh pr view 75982 --json statusCheckRollup,headRefOid -R apache/airflow
+74 node(s), in the order gh lists them:
+    1. Detect languages to scan (COMPLETED/SUCCESS) workflow "CodeQL" started 2026-12-15T08:07:48Z completed 2026-12-15T08:07:54Z
+    2. Check if the run is needed (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T08:07:46Z completed 2026-12-15T08:07:51Z
+    3. Analyze (python) (COMPLETED/SUCCESS) workflow "CodeQL" started 2026-12-15T08:23:52Z completed 2026-12-15T08:38:21Z
+    4. Fork CI gate (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T08:07:46Z completed 2026-12-15T08:07:55Z
+    5. Build info (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T08:08:18Z completed 2026-12-15T08:08:53Z
+    6. Basic tests / Breeze unit tests (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T08:32:49Z completed 2026-12-15T08:34:32Z
+    7. Basic tests / Breeze integration tests (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:08:54Z completed 2026-12-15T08:08:54Z
+    8. Basic tests / Shared distributions tests (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:08:54Z completed 2026-12-15T08:08:54Z
+    9. Basic tests / Scripts tests (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:08:54Z completed 2026-12-15T08:08:54Z
+   10. Basic tests / React UI tests (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:08:54Z completed 2026-12-15T08:08:54Z
+   11. Basic tests / Check translation completeness (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:08:54Z completed 2026-12-15T08:08:54Z
+   12. Basic tests / Static checks: basic checks only (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:08:54Z completed 2026-12-15T08:08:54Z
+   13. Basic tests / Test git clone on Windows (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:08:54Z completed 2026-12-15T08:08:54Z
+   14. Basic tests / Test Airflow release commands (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:08:54Z completed 2026-12-15T08:08:54Z
+   15. Basic tests / Test Airflow standalone commands (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T08:30:11Z completed 2026-12-15T08:31:15Z
+   16. Build CI images / Build CI linux/amd64 image 3.11 (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T08:24:25Z completed 2026-12-15T08:33:14Z
+   17. Build PROD packages / Build Airflow and provider distributions (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:08:54Z completed 2026-12-15T08:08:54Z
+   18. Go SDK tests (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:08:54Z completed 2026-12-15T08:08:54Z
+   19. TypeScript SDK tests (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:08:54Z completed 2026-12-15T08:08:54Z
+   20. Java SDK tests (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:08:54Z completed 2026-12-15T08:08:54Z
+   21. Lang SDK serialization conformance (${{ matrix.sdk }}) (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:08:54Z completed 2026-12-15T08:08:54Z
+   22. Java SDK docs (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:08:54Z completed 2026-12-15T08:08:54Z
+   23. TypeScript SDK docs (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:08:54Z completed 2026-12-15T08:08:54Z
+   24. Airflow CTL tests (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:08:54Z completed 2026-12-15T08:08:54Z
+   25. Additional CI image checks (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   26. Generate constraints (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   27. CI image checks / Static checks (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T08:54:08Z completed 2026-12-15T09:05:32Z
+   28. CI image checks / Build documentation (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T08:54:08Z completed 2026-12-15T09:00:33Z
+   29. CI image checks / Test Python API client (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   30. CI image checks / Notify Slack about docs inventories (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T09:00:33Z completed 2026-12-15T09:00:33Z
+   31. CI image checks / Publish documentation and validate versions (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T09:00:33Z completed 2026-12-15T09:00:33Z
+   32. CI image checks / Upload documentation of main to AWS S3 (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T09:00:33Z completed 2026-12-15T09:00:33Z
+   33. MyPy providers checks (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   34. Migration round-trip check (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   35. Provider distributions tests (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   36. Provider branch tip compatibility tests (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   37. Helm tests (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   38. Postgres tests: core / DB-core:Postgres:15:3.11:API...CLI (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T08:54:48Z completed 2026-12-15T09:21:43Z
+   39. Postgres tests: core / DB-core:Postgres:15:3.11:Core...Serialization (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T08:55:02Z completed 2026-12-15T09:09:26Z
+   40. Postgres tests: providers / ${{ case((inputs.test-scope == 'Quarantined'), 'Qrnt', (inputs.test-scope == 'All'), '', inputs.test-scope) }}${{ case((inputs.test-scope == 'All'), '', '-') }}${{ (((inputs.test-group == 'providers') && 'prov') || inputs.test-group) }}:${{ inputs.test-name }}${{ inputs.test-name-separator }}${{ matrix.backend-version }}:${{ matrix.python-version }}:${{ matrix.test-types.description }} (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   41. MySQL tests: core / DB-core:MySQL:8.0:3.11:API...CLI (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T08:55:51Z completed 2026-12-15T09:32:39Z
+   42. MySQL tests: core / DB-core:MySQL:8.0:3.11:Core...Serialization (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T08:55:46Z completed 2026-12-15T09:18:00Z
+   43. MySQL tests: providers / ${{ case((inputs.test-scope == 'Quarantined'), 'Qrnt', (inputs.test-scope == 'All'), '', inputs.test-scope) }}${{ case((inputs.test-scope == 'All'), '', '-') }}${{ (((inputs.test-group == 'providers') && 'prov') || inputs.test-group) }}:${{ inputs.test-name }}${{ inputs.test-name-separator }}${{ matrix.backend-version }}:${{ matrix.python-version }}:${{ matrix.test-types.description }} (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   44. Sqlite tests: core / DB-core:Sqlite:3.11:API...CLI (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T08:55:28Z completed 2026-12-15T09:13:30Z
+   45. Sqlite tests: core / DB-core:Sqlite:3.11:Core...Serialization (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T08:54:12Z completed 2026-12-15T09:02:38Z
+   46. Sqlite tests: providers / ${{ case((inputs.test-scope == 'Quarantined'), 'Qrnt', (inputs.test-scope == 'All'), '', inputs.test-scope) }}${{ case((inputs.test-scope == 'All'), '', '-') }}${{ (((inputs.test-group == 'providers') && 'prov') || inputs.test-group) }}:${{ inputs.test-name }}${{ inputs.test-name-separator }}${{ matrix.backend-version }}:${{ matrix.python-version }}:${{ matrix.test-types.description }} (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   47. Non-DB tests: core / Non-DB-core::3.11:API...CLI (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T08:55:35Z completed 2026-12-15T08:59:53Z
+   48. Non-DB tests: core / Non-DB-core::3.11:Core...Serialization (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T08:55:44Z completed 2026-12-15T08:59:34Z
+   49. Non-DB tests: providers / ${{ case((inputs.test-scope == 'Quarantined'), 'Qrnt', (inputs.test-scope == 'All'), '', inputs.test-scope) }}${{ case((inputs.test-scope == 'All'), '', '-') }}${{ (((inputs.test-group == 'providers') && 'prov') || inputs.test-group) }}:${{ inputs.test-name }}${{ inputs.test-name-separator }}${{ matrix.backend-version }}:${{ matrix.python-version }}:${{ matrix.test-types.description }} (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   50. Special tests (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   51. Integration and System Tests / Integration core ${{ matrix.integration }} (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   52. Integration and System Tests / Integration: providers ${{ matrix.id }} (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   53. Integration and System Tests / System Tests (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T08:54:39Z completed 2026-12-15T08:57:46Z
+   54. Low dep tests:core / core:LowestDeps:15:3.11:API...CLI (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T08:55:02Z completed 2026-12-15T09:19:22Z
+   55. Low dep tests:core / core:LowestDeps:15:3.11:Core...Serialization (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T08:55:29Z completed 2026-12-15T09:10:14Z
+   56. Low dep tests: providers / ${{ case((inputs.test-scope == 'Quarantined'), 'Qrnt', (inputs.test-scope == 'All'), '', inputs.test-scope) }}${{ case((inputs.test-scope == 'All'), '', '-') }}${{ (((inputs.test-group == 'providers') && 'prov') || inputs.test-group) }}:${{ inputs.test-name }}${{ inputs.test-name-separator }}${{ matrix.backend-version }}:${{ matrix.python-version }}:${{ matrix.test-types.description }} (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:15Z completed 2026-12-15T08:33:14Z
+   57. Task SDK tests (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   58. Agent framework tests (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   59. Dependency upgrade summary / Deps ${{ matrix.python-version }}:${{ matrix.constraints-mode }} (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   60. Build PROD images (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   61. Summarize warnings (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T09:32:39Z completed 2026-12-15T09:32:39Z
+   62. Kustomize overlays smoke tests (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:15Z completed 2026-12-15T08:33:14Z
+   63. Additional PROD image tests (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   64. Kubernetes tests (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T08:33:14Z completed 2026-12-15T08:33:14Z
+   65. Finalize tests / Update constraints (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T09:32:40Z completed 2026-12-15T09:32:39Z
+   66. Finalize tests / Push Regular Image Cache linux/amd64 (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T09:32:40Z completed 2026-12-15T09:32:39Z
+   67. Check for timed-out CI jobs (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T09:32:40Z completed 2026-12-15T09:32:39Z
+   68. CI passed (COMPLETED/SUCCESS) workflow "Tests (AMD)" started 2026-12-15T09:33:14Z completed 2026-12-15T09:33:20Z
+   69. Notify Slack (COMPLETED/SKIPPED) workflow "Tests (AMD)" started 2026-12-15T09:33:21Z completed 2026-12-15T09:33:20Z
+   70. CI passed (state FAILURE) started 2026-12-19T00:43:32Z
+   71. CodeQL (COMPLETED/NEUTRAL) started 2026-12-15T08:38:07Z completed 2026-12-15T08:38:11Z
+   72. CI run started (state SUCCESS) started 2026-12-15T08:22:19Z
+   73. Mergeable (COMPLETED/SUCCESS) started 2026-12-21T03:20:44Z completed 2026-12-21T03:20:58Z
+   74. WIP (COMPLETED/SUCCESS) started 2026-12-15T07:56:55Z completed 2026-12-15T07:57:01Z
+names with more than one node: 1
+  CI passed: COMPLETED/SUCCESS + state FAILURE
+
+--- 3. awaitGreenChecks, bestRun unset
+  expect: {"sha":"5205e89737...","names":[],"passedAtReview":[],"required":["CI passed"]}
+  read: gh pr view 75982 --json statusCheckRollup,headRefOid
+        24354 bytes; 74 rollup node(s)
+  returned "checks failed: CI passed (FAILURE)"
+
+--- 3. awaitGreenChecks, bestRun: true
+  expect: {"sha":"5205e89737...","names":[],"passedAtReview":[],"required":["CI passed"],"bestRun":true}
+  read: gh pr view 75982 --json statusCheckRollup,headRefOid
+        24354 bytes; 74 rollup node(s)
+  read: gh api --paginate --slurp repos/apache/airflow/commits/5205e89737e1c3a3817db89a70b7dcdbcb2ec554/check-suites?per_page=100
+        35190 bytes; 1 page(s): total_count 5; github-actions completed runs=2, github-actions completed runs=67, wip completed runs=1, mergeable completed runs=1, github-advanced-security completed runs=1
+  returned null (the checks are green)
+exit code: 0
+
+=== F. control: a public repository, a failed run and no passing run under that name
+
+##### vitejs/vite, pull request 24522, head 0391537dd2e495f0accc8cc3f0b0f521c2e5ace4
+required check: "Build&Test: node-26, windows-latest"; idle apps: []
+
+--- 1. $ gh pr view 24522 --json headRefOid,isDraft -R vitejs/vite
+{"headRefOid":"0391537dd2e495f0accc8cc3f0b0f521c2e5ace4","isDraft":false}
+keys: headRefOid, isDraft; headRefOid is string, 40 characters, equal to the head named; isDraft is boolean
+
+--- 2. $ gh pr view 24522 --json statusCheckRollup,headRefOid -R vitejs/vite
+18 node(s), in the order gh lists them:
+    1. preview (COMPLETED/SKIPPED) workflow "Preview release" started 2026-12-21T03:05:55Z completed 2026-12-21T03:05:54Z
+    2. Get changed files (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T03:05:57Z completed 2026-12-21T03:06:04Z
+    3. Semantic Pull Request (COMPLETED/SUCCESS) workflow "Semantic Pull Request" started 2026-12-21T03:05:58Z completed 2026-12-21T03:06:04Z
+    4. Run zizmor (COMPLETED/SUCCESS) workflow "Zizmor" started 2026-12-21T03:06:02Z completed 2026-12-21T03:06:21Z
+    5. Lint: node-26, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T03:06:00Z completed 2026-12-21T03:06:57Z
+    6. Build&Test: node-20, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T03:06:12Z completed 2026-12-21T03:09:01Z
+    7. Build&Test: node-22, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T03:06:11Z completed 2026-12-21T03:08:16Z
+    8. Build&Test: node-24, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T03:06:11Z completed 2026-12-21T03:08:24Z
+    9. Build&Test: node-26, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T03:06:12Z completed 2026-12-21T03:08:42Z
+   10. Build&Test: node-26, macos-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T03:06:08Z completed 2026-12-21T03:11:19Z
+   11. Build&Test: node-26, windows-latest (COMPLETED/FAILURE) workflow "CI" started 2026-12-21T03:06:07Z completed 2026-12-21T03:08:47Z
+   12. Build & Test Passed or Skipped (COMPLETED/SKIPPED) workflow "CI" started 2026-12-21T03:11:19Z completed 2026-12-21T03:11:19Z
+   13. Build & Test Failed (COMPLETED/SUCCESS) workflow "CI" started 2026-12-21T03:11:34Z completed 2026-12-21T03:11:39Z
+   14. Header rules - vite-docs-main (COMPLETED/NEUTRAL) started 2026-12-21T03:05:55Z completed 2026-12-21T03:06:01Z
+   15. Pages changed - vite-docs-main (COMPLETED/NEUTRAL) started 2026-12-21T03:05:55Z completed 2026-12-21T03:06:00Z
+   16. Redirect rules - vite-docs-main (COMPLETED/NEUTRAL) started 2026-12-21T03:05:55Z completed 2026-12-21T03:06:01Z
+   17. zizmor (COMPLETED/SUCCESS) started 2026-12-21T03:06:13Z completed 2026-12-21T03:06:15Z
+   18. netlify/vite-docs-main/deploy-preview (state SUCCESS) started 2026-12-21T03:06:00Z
+names with more than one node: 0
+
+--- 3. awaitGreenChecks, bestRun unset
+  expect: {"sha":"0391537dd2...","names":[],"passedAtReview":[],"required":["Build&Test: node-26, windows-latest"]}
+  read: gh pr view 24522 --json statusCheckRollup,headRefOid
+        5188 bytes; 18 rollup node(s)
+  returned "checks failed: Build&Test: node-26, windows-latest (FAILURE)"
+
+--- 3. awaitGreenChecks, bestRun: true
+  expect: {"sha":"0391537dd2...","names":[],"passedAtReview":[],"required":["Build&Test: node-26, windows-latest"],"bestRun":true}
+  read: gh pr view 24522 --json statusCheckRollup,headRefOid
+        5188 bytes; 18 rollup node(s)
+  returned "checks failed: Build&Test: node-26, windows-latest (FAILURE)"
+exit code: 0
+
+=== G. case D again, with the four apps its refusal named passed as idle apps
+
+##### vitejs/vite, pull request 24443, head 0db17aafd9d6ab0815bba6c04c97faa0ddfef263
+required check: "Build&Test: node-26, macos-latest"; idle apps: ["renovate","vercel","cloudflare-workers-and-pages","graphite-app"]
+
+--- 1. $ gh pr view 24443 --json headRefOid,isDraft -R vitejs/vite
+{"headRefOid":"0db17aafd9d6ab0815bba6c04c97faa0ddfef263","isDraft":false}
+keys: headRefOid, isDraft; headRefOid is string, 40 characters, equal to the head named; isDraft is boolean
+
+--- 2. $ gh pr view 24443 --json statusCheckRollup,headRefOid -R vitejs/vite
+31 node(s), in the order gh lists them:
+    1. Get changed files (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:44:19Z completed 2026-12-17T09:44:29Z
+    2. Get changed files (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:44:17Z completed 2026-12-17T09:44:31Z
+    3. Analyze (actions) (COMPLETED/SUCCESS) workflow "CodeQL" started 2026-12-17T09:44:16Z completed 2026-12-17T09:44:52Z
+    4. preview (COMPLETED/SUCCESS) workflow "Preview release" started 2026-12-17T09:44:18Z completed 2026-12-17T09:44:46Z
+    5. Semantic Pull Request (COMPLETED/SUCCESS) workflow "Semantic Pull Request" started 2026-12-17T09:44:24Z completed 2026-12-17T09:44:38Z
+    6. Run zizmor (COMPLETED/SUCCESS) workflow "Zizmor" started 2026-12-17T09:44:18Z completed 2026-12-17T09:44:45Z
+    7. Lint: node-26, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:44:38Z completed 2026-12-17T09:45:41Z
+    8. Lint: node-26, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:44:14Z completed 2026-12-17T09:45:38Z
+    9. Build&Test: node-20, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:45:11Z completed 2026-12-17T09:47:20Z
+   10. Build&Test: node-20, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:46:10Z completed 2026-12-17T09:48:45Z
+   11. Build&Test: node-22, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:45:16Z completed 2026-12-17T09:47:26Z
+   12. Build&Test: node-22, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:45:40Z completed 2026-12-17T09:47:52Z
+   13. Build&Test: node-24, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:45:32Z completed 2026-12-17T09:47:33Z
+   14. Build&Test: node-24, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:44:59Z completed 2026-12-17T09:46:57Z
+   15. Build&Test: node-26, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:44:56Z completed 2026-12-17T09:47:37Z
+   16. Build&Test: node-26, ubuntu-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:45:16Z completed 2026-12-17T09:47:28Z
+   17. Build&Test: node-26, macos-latest (COMPLETED/FAILURE) workflow "CI" started 2026-12-17T09:46:13Z completed 2026-12-17T09:48:35Z
+   18. Build&Test: node-26, macos-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:44:55Z completed 2026-12-17T09:50:09Z
+   19. Build&Test: node-26, windows-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:44:34Z completed 2026-12-17T09:48:26Z
+   20. Build&Test: node-26, windows-latest (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:44:34Z completed 2026-12-17T09:47:53Z
+   21. Build & Test Passed or Skipped (COMPLETED/SKIPPED) workflow "CI" started 2026-12-17T09:48:46Z completed 2026-12-17T09:48:45Z
+   22. Build & Test Passed or Skipped (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:50:13Z completed 2026-12-17T09:50:17Z
+   23. Build & Test Failed (COMPLETED/SKIPPED) workflow "CI" started 2026-12-17T09:50:10Z completed 2026-12-17T09:50:10Z
+   24. Build & Test Failed (COMPLETED/SUCCESS) workflow "CI" started 2026-12-17T09:49:16Z completed 2026-12-17T09:49:22Z
+   25. zizmor (COMPLETED/NEUTRAL) started 2026-12-17T09:44:26Z completed 2026-12-17T11:12:32Z
+   26. Header rules - vite-docs-main (COMPLETED/NEUTRAL) started 2026-12-17T09:44:16Z completed 2026-12-17T09:44:20Z
+   27. Pages changed - vite-docs-main (COMPLETED/NEUTRAL) started 2026-12-17T09:44:16Z completed 2026-12-17T09:44:20Z
+   28. Redirect rules - vite-docs-main (COMPLETED/NEUTRAL) started 2026-12-17T09:44:16Z completed 2026-12-17T09:44:21Z
+   29. CodeQL (COMPLETED/SUCCESS) started 2026-12-17T09:44:43Z completed 2026-12-17T09:44:48Z
+   30. Continuous Releases (COMPLETED/SUCCESS) started 2026-12-17T09:44:41Z completed 2026-12-17T09:44:41Z
+   31. netlify/vite-docs-main/deploy-preview (state SUCCESS) started 2026-12-17T09:44:19Z
+names with more than one node: 10
+  Get changed files: COMPLETED/SUCCESS + COMPLETED/SUCCESS
+  Lint: node-26, ubuntu-latest: COMPLETED/SUCCESS + COMPLETED/SUCCESS
+  Build&Test: node-20, ubuntu-latest: COMPLETED/SUCCESS + COMPLETED/SUCCESS
+  Build&Test: node-22, ubuntu-latest: COMPLETED/SUCCESS + COMPLETED/SUCCESS
+  Build&Test: node-24, ubuntu-latest: COMPLETED/SUCCESS + COMPLETED/SUCCESS
+  Build&Test: node-26, ubuntu-latest: COMPLETED/SUCCESS + COMPLETED/SUCCESS
+  Build&Test: node-26, macos-latest: COMPLETED/FAILURE + COMPLETED/SUCCESS
+  Build&Test: node-26, windows-latest: COMPLETED/SUCCESS + COMPLETED/SUCCESS
+  Build & Test Passed or Skipped: COMPLETED/SKIPPED + COMPLETED/SUCCESS
+  Build & Test Failed: COMPLETED/SKIPPED + COMPLETED/SUCCESS
+
+--- 3. awaitGreenChecks, bestRun unset
+  expect: {"sha":"0db17aafd9...","names":[],"passedAtReview":[],"required":["Build&Test: node-26, macos-latest"]}
+  read: gh pr view 24443 --json statusCheckRollup,headRefOid
+        8830 bytes; 31 rollup node(s)
+  returned "checks failed: Build&Test: node-26, macos-latest (FAILURE)"
+
+--- 3. awaitGreenChecks, bestRun: true
+  expect: {"sha":"0db17aafd9...","names":[],"passedAtReview":[],"required":["Build&Test: node-26, macos-latest"],"bestRun":true}
+  read: gh pr view 24443 --json statusCheckRollup,headRefOid
+        8830 bytes; 31 rollup node(s)
+  read: gh api --paginate --slurp repos/vitejs/vite/commits/0db17aafd9d6ab0815bba6c04c97faa0ddfef263/check-suites?per_page=100
+        99069 bytes; 1 page(s): total_count 13; netlify completed runs=3, renovate queued runs=0, vercel queued runs=0, cloudflare-workers-and-pages queued runs=0, pkg-pr-new completed runs=1, graphite-app queued runs=0, github-actions completed runs=10, github-actions completed runs=1, github-actions completed runs=1, github-actions completed runs=10, github-actions completed runs=1, github-actions completed runs=1, github-advanced-security completed runs=2
+  said: the renovate check suite is open with no run in it, and the config lists renovate in idleCheckSuiteApps; not waiting on it
+  said: the vercel check suite is open with no run in it, and the config lists vercel in idleCheckSuiteApps; not waiting on it
+  said: the cloudflare-workers-and-pages check suite is open with no run in it, and the config lists cloudflare-workers-and-pages in idleCheckSuiteApps; not waiting on it
+  said: the graphite-app check suite is open with no run in it, and the config lists graphite-app in idleCheckSuiteApps; not waiting on it
+  returned null (the checks are green)
+exit code: 0

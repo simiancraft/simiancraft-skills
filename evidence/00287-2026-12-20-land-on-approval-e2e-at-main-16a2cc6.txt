@@ -1,0 +1,755 @@
+land-on-approval-e2e: fix.ts --issue 7 --land against a stand-in tracker and a local remote
+checkout commit: 16a2cc66261e8b420820f2e296e1b5adbe6a5a97
+modified or untracked files under skills/ in the checkout: 0
+bun 1.4.4
+the approval record spelled in this script against the checkout's approvedComment: the checkout has no approvedComment
+
+=== A. the approval is recorded at the head, the pull request is ready, one run passed
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS    return PR #9 to draft for the redrive
+HH:MM:SS    ensure label loop/coded-by: openai exists
+HH:MM:SS    mark #7 loop/coded-by: openai
+HH:MM:SS    running prover on #7 via codex (log: <work>/lanes/runs/7-prover-<n>.log)
+HH:MM:SS    #7  prover exited 99; its answer is not trusted
+HH:MM:SS  #7  verdict: failed; prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    ensure label loop/attempts: 1 exists
+HH:MM:SS    mark #7 at loop/attempts: 1
+HH:MM:SS  #7  attempt 1 of 1 failed
+HH:MM:SS    comment on #7
+HH:MM:SS    send #7 to the work DLQ
+HH:MM:SS    clear loop/attempts: 1 on #7
+HH:MM:SS    label PR #9 loop/dlq: work
+HH:MM:SS  #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+dlq
+HH:MM:SS  work dead letter: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json isDraft --jq <filter>
+     WRITE gh pr ready 9 --undo -R example-owner/land-fixture
+     WRITE gh label create loop/coded-by:\ openai --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/coded-by:\ openai -R example-owner/land-fixture
+     AGENT codex (LOOP_ROLE=prover)
+     WRITE gh label create loop/attempts:\ 1 --color d4c5f9 --description Worker\ attempts\ consumed -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     READ  gh issue view 7 --json labels --jq <filter>
+     WRITE gh issue edit 7 --remove-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh pr edit 9 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 1, ready flips 0, agents started 1 [codex x1 (LOOP_ROLE=prover)], merge calls 0, unhandled 0
+state after:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: openai","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== B. as A, and a newer run under the same check name failed (the reported case)
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS), build (COMPLETED/FAILURE)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS    return PR #9 to draft for the redrive
+HH:MM:SS    ensure label loop/coded-by: openai exists
+HH:MM:SS    mark #7 loop/coded-by: openai
+HH:MM:SS    running prover on #7 via codex (log: <work>/lanes/runs/7-prover-<n>.log)
+HH:MM:SS    #7  prover exited 99; its answer is not trusted
+HH:MM:SS  #7  verdict: failed; prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    ensure label loop/attempts: 1 exists
+HH:MM:SS    mark #7 at loop/attempts: 1
+HH:MM:SS  #7  attempt 1 of 1 failed
+HH:MM:SS    comment on #7
+HH:MM:SS    send #7 to the work DLQ
+HH:MM:SS    clear loop/attempts: 1 on #7
+HH:MM:SS    label PR #9 loop/dlq: work
+HH:MM:SS  #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+dlq
+HH:MM:SS  work dead letter: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json isDraft --jq <filter>
+     WRITE gh pr ready 9 --undo -R example-owner/land-fixture
+     WRITE gh label create loop/coded-by:\ openai --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/coded-by:\ openai -R example-owner/land-fixture
+     AGENT codex (LOOP_ROLE=prover)
+     WRITE gh label create loop/attempts:\ 1 --color d4c5f9 --description Worker\ attempts\ consumed -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     READ  gh issue view 7 --json labels --jq <filter>
+     WRITE gh issue edit 7 --remove-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh pr edit 9 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 1, ready flips 0, agents started 1 [codex x1 (LOOP_ROLE=prover)], merge calls 0, unhandled 0
+state after:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: openai","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS), build (COMPLETED/FAILURE)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== C. as A, and a newer run under the same check name is unfinished, its suite closed
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS), build (IN_PROGRESS/)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS    return PR #9 to draft for the redrive
+HH:MM:SS    ensure label loop/coded-by: openai exists
+HH:MM:SS    mark #7 loop/coded-by: openai
+HH:MM:SS    running prover on #7 via codex (log: <work>/lanes/runs/7-prover-<n>.log)
+HH:MM:SS    #7  prover exited 99; its answer is not trusted
+HH:MM:SS  #7  verdict: failed; prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    ensure label loop/attempts: 1 exists
+HH:MM:SS    mark #7 at loop/attempts: 1
+HH:MM:SS  #7  attempt 1 of 1 failed
+HH:MM:SS    comment on #7
+HH:MM:SS    send #7 to the work DLQ
+HH:MM:SS    clear loop/attempts: 1 on #7
+HH:MM:SS    label PR #9 loop/dlq: work
+HH:MM:SS  #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+dlq
+HH:MM:SS  work dead letter: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json isDraft --jq <filter>
+     WRITE gh pr ready 9 --undo -R example-owner/land-fixture
+     WRITE gh label create loop/coded-by:\ openai --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/coded-by:\ openai -R example-owner/land-fixture
+     AGENT codex (LOOP_ROLE=prover)
+     WRITE gh label create loop/attempts:\ 1 --color d4c5f9 --description Worker\ attempts\ consumed -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     READ  gh issue view 7 --json labels --jq <filter>
+     WRITE gh issue edit 7 --remove-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh pr edit 9 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 1, ready flips 0, agents started 1 [codex x1 (LOOP_ROLE=prover)], merge calls 0, unhandled 0
+state after:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: openai","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS), build (IN_PROGRESS/)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== D. as C, and the unfinished run's suite is still open on the head
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS), build (IN_PROGRESS/)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS    return PR #9 to draft for the redrive
+HH:MM:SS    ensure label loop/coded-by: openai exists
+HH:MM:SS    mark #7 loop/coded-by: openai
+HH:MM:SS    running prover on #7 via codex (log: <work>/lanes/runs/7-prover-<n>.log)
+HH:MM:SS    #7  prover exited 99; its answer is not trusted
+HH:MM:SS  #7  verdict: failed; prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    ensure label loop/attempts: 1 exists
+HH:MM:SS    mark #7 at loop/attempts: 1
+HH:MM:SS  #7  attempt 1 of 1 failed
+HH:MM:SS    comment on #7
+HH:MM:SS    send #7 to the work DLQ
+HH:MM:SS    clear loop/attempts: 1 on #7
+HH:MM:SS    label PR #9 loop/dlq: work
+HH:MM:SS  #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+dlq
+HH:MM:SS  work dead letter: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json isDraft --jq <filter>
+     WRITE gh pr ready 9 --undo -R example-owner/land-fixture
+     WRITE gh label create loop/coded-by:\ openai --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/coded-by:\ openai -R example-owner/land-fixture
+     AGENT codex (LOOP_ROLE=prover)
+     WRITE gh label create loop/attempts:\ 1 --color d4c5f9 --description Worker\ attempts\ consumed -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     READ  gh issue view 7 --json labels --jq <filter>
+     WRITE gh issue edit 7 --remove-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh pr edit 9 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 1, ready flips 0, agents started 1 [codex x1 (LOOP_ROLE=prover)], merge calls 0, unhandled 0
+state after:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: openai","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS), build (IN_PROGRESS/)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== E. no approval record on the issue (a park written before this change)
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS    return PR #9 to draft for the redrive
+HH:MM:SS    ensure label loop/coded-by: openai exists
+HH:MM:SS    mark #7 loop/coded-by: openai
+HH:MM:SS    running prover on #7 via codex (log: <work>/lanes/runs/7-prover-<n>.log)
+HH:MM:SS    #7  prover exited 99; its answer is not trusted
+HH:MM:SS  #7  verdict: failed; prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    ensure label loop/attempts: 1 exists
+HH:MM:SS    mark #7 at loop/attempts: 1
+HH:MM:SS  #7  attempt 1 of 1 failed
+HH:MM:SS    comment on #7
+HH:MM:SS    send #7 to the work DLQ
+HH:MM:SS    clear loop/attempts: 1 on #7
+HH:MM:SS    label PR #9 loop/dlq: work
+HH:MM:SS  #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+dlq
+HH:MM:SS  work dead letter: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json isDraft --jq <filter>
+     WRITE gh pr ready 9 --undo -R example-owner/land-fixture
+     WRITE gh label create loop/coded-by:\ openai --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/coded-by:\ openai -R example-owner/land-fixture
+     AGENT codex (LOOP_ROLE=prover)
+     WRITE gh label create loop/attempts:\ 1 --color d4c5f9 --description Worker\ attempts\ consumed -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     READ  gh issue view 7 --json labels --jq <filter>
+     WRITE gh issue edit 7 --remove-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh pr edit 9 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 1, ready flips 0, agents started 1 [codex x1 (LOOP_ROLE=prover)], merge calls 0, unhandled 0
+state after:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: openai","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot
+
+=== F. the record is there, and the only run under the check name failed
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/FAILURE)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS    return PR #9 to draft for the redrive
+HH:MM:SS    ensure label loop/coded-by: openai exists
+HH:MM:SS    mark #7 loop/coded-by: openai
+HH:MM:SS    running prover on #7 via codex (log: <work>/lanes/runs/7-prover-<n>.log)
+HH:MM:SS    #7  prover exited 99; its answer is not trusted
+HH:MM:SS  #7  verdict: failed; prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    ensure label loop/attempts: 1 exists
+HH:MM:SS    mark #7 at loop/attempts: 1
+HH:MM:SS  #7  attempt 1 of 1 failed
+HH:MM:SS    comment on #7
+HH:MM:SS    send #7 to the work DLQ
+HH:MM:SS    clear loop/attempts: 1 on #7
+HH:MM:SS    label PR #9 loop/dlq: work
+HH:MM:SS  #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+dlq
+HH:MM:SS  work dead letter: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json isDraft --jq <filter>
+     WRITE gh pr ready 9 --undo -R example-owner/land-fixture
+     WRITE gh label create loop/coded-by:\ openai --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/coded-by:\ openai -R example-owner/land-fixture
+     AGENT codex (LOOP_ROLE=prover)
+     WRITE gh label create loop/attempts:\ 1 --color d4c5f9 --description Worker\ attempts\ consumed -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     READ  gh issue view 7 --json labels --jq <filter>
+     WRITE gh issue edit 7 --remove-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh pr edit 9 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 1, ready flips 0, agents started 1 [codex x1 (LOOP_ROLE=prover)], merge calls 0, unhandled 0
+state after:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: openai","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/FAILURE)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== G. the record is there, and a commit was pushed to the branch after it
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head a commit after the approved one (fix: greet everyone), branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS    return PR #9 to draft for the redrive
+HH:MM:SS    ensure label loop/coded-by: openai exists
+HH:MM:SS    mark #7 loop/coded-by: openai
+HH:MM:SS    running prover on #7 via codex (log: <work>/lanes/runs/7-prover-<n>.log)
+HH:MM:SS    #7  prover exited 99; its answer is not trusted
+HH:MM:SS  #7  verdict: failed; prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    ensure label loop/attempts: 1 exists
+HH:MM:SS    mark #7 at loop/attempts: 1
+HH:MM:SS  #7  attempt 1 of 1 failed
+HH:MM:SS    comment on #7
+HH:MM:SS    send #7 to the work DLQ
+HH:MM:SS    clear loop/attempts: 1 on #7
+HH:MM:SS    label PR #9 loop/dlq: work
+HH:MM:SS  #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+dlq
+HH:MM:SS  work dead letter: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json isDraft --jq <filter>
+     WRITE gh pr ready 9 --undo -R example-owner/land-fixture
+     WRITE gh label create loop/coded-by:\ openai --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/coded-by:\ openai -R example-owner/land-fixture
+     AGENT codex (LOOP_ROLE=prover)
+     WRITE gh label create loop/attempts:\ 1 --color d4c5f9 --description Worker\ attempts\ consumed -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     READ  gh issue view 7 --json labels --jq <filter>
+     WRITE gh issue edit 7 --remove-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh pr edit 9 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 1, ready flips 0, agents started 1 [codex x1 (LOOP_ROLE=prover)], merge calls 0, unhandled 0
+state after:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: openai","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head a commit after the approved one (fix: greet everyone), branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== H. the record is there, and the pull request is a draft
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft true, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in D3 (draft PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS    ensure label loop/coded-by: openai exists
+HH:MM:SS    mark #7 loop/coded-by: openai
+HH:MM:SS    running prover on #7 via codex (log: <work>/lanes/runs/7-prover-<n>.log)
+HH:MM:SS    #7  prover exited 99; its answer is not trusted
+HH:MM:SS  #7  verdict: failed; prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    ensure label loop/attempts: 1 exists
+HH:MM:SS    mark #7 at loop/attempts: 1
+HH:MM:SS  #7  attempt 1 of 1 failed
+HH:MM:SS    comment on #7
+HH:MM:SS    send #7 to the work DLQ
+HH:MM:SS    clear loop/attempts: 1 on #7
+HH:MM:SS    label PR #9 loop/dlq: work
+HH:MM:SS  #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+dlq
+HH:MM:SS  work dead letter: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json isDraft --jq <filter>
+     WRITE gh label create loop/coded-by:\ openai --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/coded-by:\ openai -R example-owner/land-fixture
+     AGENT codex (LOOP_ROLE=prover)
+     WRITE gh label create loop/attempts:\ 1 --color d4c5f9 --description Worker\ attempts\ consumed -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     READ  gh issue view 7 --json labels --jq <filter>
+     WRITE gh issue edit 7 --remove-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh pr edit 9 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 0, ready flips 0, agents started 1 [codex x1 (LOOP_ROLE=prover)], merge calls 0, unhandled 0
+state after:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: openai","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== I. the record is there, and main moved outside the work (docs/notes.md)
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: docs: more notes (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS    return PR #9 to draft for the redrive
+HH:MM:SS  #7  the base moved (docs/notes.md); catching up before the redrive
+HH:MM:SS    ensure label loop/coded-by: openai exists
+HH:MM:SS    mark #7 loop/coded-by: openai
+HH:MM:SS    running prover on #7 via codex (log: <work>/lanes/runs/7-prover-<n>.log)
+HH:MM:SS    #7  prover exited 99; its answer is not trusted
+HH:MM:SS  #7  verdict: failed; prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    ensure label loop/attempts: 1 exists
+HH:MM:SS    mark #7 at loop/attempts: 1
+HH:MM:SS  #7  attempt 1 of 1 failed
+HH:MM:SS    comment on #7
+HH:MM:SS    send #7 to the work DLQ
+HH:MM:SS    clear loop/attempts: 1 on #7
+HH:MM:SS    label PR #9 loop/dlq: work
+HH:MM:SS  #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+dlq
+HH:MM:SS  work dead letter: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json isDraft --jq <filter>
+     WRITE gh pr ready 9 --undo -R example-owner/land-fixture
+     WRITE gh label create loop/coded-by:\ openai --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/coded-by:\ openai -R example-owner/land-fixture
+     AGENT codex (LOOP_ROLE=prover)
+     WRITE gh label create loop/attempts:\ 1 --color d4c5f9 --description Worker\ attempts\ consumed -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     READ  gh issue view 7 --json labels --jq <filter>
+     WRITE gh issue edit 7 --remove-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh pr edit 9 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 1, ready flips 0, agents started 1 [codex x1 (LOOP_ROLE=prover)], merge calls 0, unhandled 0
+state after:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: openai","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head a commit after the approved one (Merge commit 'fba9748657e7e8cd98d4c53fb7aa0746d1f7456b' into fix/a-parked-change-7), branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: docs: more notes (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== J. the record is there, and main moved into the work (another line of src/greeting.ts, no conflict)
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: fix: a longer closing (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS    return PR #9 to draft for the redrive
+HH:MM:SS  #7  the base moved (src/greeting.ts); catching up before the redrive
+HH:MM:SS    ensure label loop/coded-by: openai exists
+HH:MM:SS    mark #7 loop/coded-by: openai
+HH:MM:SS    running prover on #7 via codex (log: <work>/lanes/runs/7-prover-<n>.log)
+HH:MM:SS    #7  prover exited 99; its answer is not trusted
+HH:MM:SS  #7  verdict: failed; prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    ensure label loop/attempts: 1 exists
+HH:MM:SS    mark #7 at loop/attempts: 1
+HH:MM:SS  #7  attempt 1 of 1 failed
+HH:MM:SS    comment on #7
+HH:MM:SS    send #7 to the work DLQ
+HH:MM:SS    clear loop/attempts: 1 on #7
+HH:MM:SS    label PR #9 loop/dlq: work
+HH:MM:SS  #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+dlq
+HH:MM:SS  work dead letter: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json isDraft --jq <filter>
+     WRITE gh pr ready 9 --undo -R example-owner/land-fixture
+     WRITE gh label create loop/coded-by:\ openai --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/coded-by:\ openai -R example-owner/land-fixture
+     AGENT codex (LOOP_ROLE=prover)
+     WRITE gh label create loop/attempts:\ 1 --color d4c5f9 --description Worker\ attempts\ consumed -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     READ  gh issue view 7 --json labels --jq <filter>
+     WRITE gh issue edit 7 --remove-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh pr edit 9 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 1, ready flips 0, agents started 1 [codex x1 (LOOP_ROLE=prover)], merge calls 0, unhandled 0
+state after:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: openai","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head a commit after the approved one (Merge commit 'f5d72da4ba46d69a152456156b202b2089bdc2f1' into fix/a-parked-change-7), branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: fix: a longer closing (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot

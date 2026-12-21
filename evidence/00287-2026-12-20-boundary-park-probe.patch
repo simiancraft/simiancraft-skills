@@ -1,0 +1,133 @@
+diff --git a/skills/burn-down-github-issues/lib/pressure.test.ts b/skills/burn-down-github-issues/lib/pressure.test.ts
+index 48fda1b..09d1b00 100644
+--- a/skills/burn-down-github-issues/lib/pressure.test.ts
++++ b/skills/burn-down-github-issues/lib/pressure.test.ts
+@@ -3739,3 +3739,128 @@ describe('the frame around a lane hears a stop signal that arrived during a read
+       }
+     });
+ });
++
++// probe 287: the real `land`, `mergeAllowed`, and `effectiveTouches`, cut from pipeline.ts as committed,
++// run up to the merge boundary. Prints what the park carries and whether the record round-trips.
++describe('probe 287 the boundary park in the real land()', () => {
++  const pipeline = '../../fix-github-issue/lib/pipeline.ts';
++  const SHA = 'b'.repeat(40);
++  const park = async (
++    autoMerge: string,
++    reported: string[] | undefined,
++    reviewed: string[] | undefined,
++    landPastBoundary?: number,
++  ) => {
++    const acts: string[] = [];
++    const land = await import('../../fix-github-issue/lib/land.ts');
++    const api = loadFunctions(pipeline, ['land', 'mergeAllowed', 'effectiveTouches'], {
++      DEFAULT_MAX_POINTS: 2,
++      computedTouches: () => [],
++      boundaryWaived: land.boundaryWaived,
++      waiverNoted: new Set(),
++      mutate: (_ctx: unknown, why: string) => acts.push(why),
++      // The first read after the boundary: reaching it means the landing was not parked.
++      sh: () => {
++        throw new Error('PAST THE BOUNDARY');
++      },
++    });
++    const ctx = { ...context(new FakeTracker(bot)), landPastBoundary } as unknown as Context;
++    (ctx.knobs as unknown as { autoMerge: string }).autoMerge = autoMerge;
++    let result: unknown;
++    try {
++      result = await api.land(
++        ctx,
++        { number: 1, title: 'issue' },
++        7,
++        reported,
++        { review: { pr: 7, decision: 'merge', blocking: [], touches: reviewed }, reviewedSha: SHA },
++        '/fake',
++        noop,
++      );
++    } catch (error) {
++      result = `THREW ${(error as Error).message}`;
++    }
++    const approved = (result as { approved?: Parameters<typeof land.approvedComment>[0] })
++      ?.approved;
++    const reason = (result as { park?: string })?.park;
++    const roundTrip = approved
++      ? land.standingApproval(
++          [
++            { author: bot, body: land.approvedComment(approved) },
++            { author: bot, body: `<!-- loop-note -->\n${reason}` },
++          ],
++          bot,
++          7,
++        )
++      : null;
++    return {
++      result,
++      acts,
++      roundTrip,
++      boundaryPark: reason ? land.BOUNDARY_PARK.test(reason) : null,
++    };
++  };
++  const rows: Array<
++    [string, string, string[] | undefined, string[] | undefined, number | undefined]
++  > = [
++    [
++      '1. code-only, the worker and the reviewer both say code and stored-string',
++      'code-only',
++      ['code', 'stored-string'],
++      ['code', 'stored-string'],
++      undefined,
++    ],
++    [
++      '2. code-only, the worker says code, the reviewer adds ci',
++      'code-only',
++      ['code'],
++      ['code', 'ci'],
++      undefined,
++    ],
++    ['3. never, both say code', 'never', ['code'], ['code'], undefined],
++    [
++      '4. code-only, the worker stated no classification',
++      'code-only',
++      undefined,
++      ['code', 'ci'],
++      undefined,
++    ],
++    ['5. never, the reviewer stated no classification', 'never', ['code'], [], undefined],
++    [
++      '6. code-only, both say code (the boundary lets it through)',
++      'code-only',
++      ['code'],
++      ['code'],
++      undefined,
++    ],
++    [
++      '7. as 1, cleared by a person for this issue (--land)',
++      'code-only',
++      ['code', 'stored-string'],
++      ['code', 'stored-string'],
++      1,
++    ],
++    [
++      '8. as 1, cleared by a person for another issue',
++      'code-only',
++      ['code', 'stored-string'],
++      ['code', 'stored-string'],
++      99,
++    ],
++  ];
++  for (const [title, autoMerge, reported, reviewed, cleared] of rows) {
++    it(title, async () => {
++      const out = await park(autoMerge, reported, reviewed, cleared);
++      console.log(`\nprobe 287 | ${title}`);
++      console.log(`  land() returned: ${JSON.stringify(out.result)}`);
++      console.log(`  writes before it returned: ${JSON.stringify(out.acts)}`);
++      console.log(
++        `  the park reason reads as a boundary park (BOUNDARY_PARK): ${out.boundaryPark}`,
++      );
++      console.log(
++        `  standingApproval over [approvedComment(approved), the park note]: ${JSON.stringify(out.roundTrip)}`,
++      );
++      expect(true).toBe(true);
++    });
++  }
++});
