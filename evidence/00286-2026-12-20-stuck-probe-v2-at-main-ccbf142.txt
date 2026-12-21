@@ -1,0 +1,319 @@
+checkout commit: ccbf142c23dd1341ec7a99a481af10c7de1f5f0b
+modified or untracked files under skills/: 0
+bun 1.4.4
+$ bun <evidence>/00286-2026-12-20-stuck-probe-v2.ts
+
+stuck-probe: awaitGreenChecks over scheduled check lists, on a clock the script owns
+
+[01] the report: build passed, deploy-preview queued and never started; a two hour timeout
+     knobs: checksTimeoutMinutes 120, stuckCheckMinutes unset
+     returned: checks still unfinished: deploy-preview, after 120 minutes
+     clock minutes passed: 120
+     status lines said: 240
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[02] the same under the default 45 minute timeout
+     knobs: checksTimeoutMinutes 45, stuckCheckMinutes unset
+     returned: checks still unfinished: deploy-preview, after 45 minutes
+     clock minutes passed: 45
+     status lines said: 90
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[03] stuckCheckMinutes 5
+     knobs: checksTimeoutMinutes 45, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 45 minutes
+     clock minutes passed: 45
+     status lines said: 90
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[04] stuckCheckMinutes 60, above the 45 minute timeout
+     knobs: checksTimeoutMinutes 45, stuckCheckMinutes 60
+     returned: checks still unfinished: deploy-preview, after 45 minutes
+     clock minutes passed: 45
+     status lines said: 90
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[05] stuckCheckMinutes 0.5 (thirty seconds)
+     knobs: checksTimeoutMinutes 45, stuckCheckMinutes 0.5
+     returned: checks still unfinished: deploy-preview, after 45 minutes
+     clock minutes passed: 45
+     status lines said: 90
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[06] a check run whose status stays IN_PROGRESS
+     knobs: checksTimeoutMinutes 20, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 20 minutes
+     clock minutes passed: 20
+     status lines said: 40
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[07] a check run whose status stays WAITING
+     knobs: checksTimeoutMinutes 20, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 20 minutes
+     clock minutes passed: 20
+     status lines said: 40
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[08] a check run whose status stays PENDING
+     knobs: checksTimeoutMinutes 20, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 20 minutes
+     clock minutes passed: 20
+     status lines said: 40
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[09] a check run whose status stays REQUESTED
+     knobs: checksTimeoutMinutes 20, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 20 minutes
+     clock minutes passed: 20
+     status lines said: 40
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[10] a commit status whose state stays PENDING
+     knobs: checksTimeoutMinutes 20, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 20 minutes
+     clock minutes passed: 20
+     status lines said: 40
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[11] queued for 4 minutes, then in progress and never finishing
+     knobs: checksTimeoutMinutes 20, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 20 minutes
+     clock minutes passed: 20
+     status lines said: 40
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[12] queued for 4 minutes, in progress for 5, then passed
+     knobs: checksTimeoutMinutes 120, stuckCheckMinutes 5
+     returned null (green)
+     clock minutes passed: 9
+     status lines said: 18
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[13] a rerun under a new details link at minute 4
+     knobs: checksTimeoutMinutes 120, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 120 minutes
+     clock minutes passed: 120
+     status lines said: 240
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[14] a rerun at minute 4 whose provider reuses the same details link
+     knobs: checksTimeoutMinutes 120, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 120 minutes
+     clock minutes passed: 120
+     status lines said: 240
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[15] a queued check run with no details link
+     knobs: checksTimeoutMinutes 120, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 120 minutes
+     clock minutes passed: 120
+     status lines said: 240
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[16] the queued run leaves the list for minutes 2 to 4, then is listed again under the same link
+     knobs: checksTimeoutMinutes 120, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 120 minutes
+     clock minutes passed: 120
+     status lines said: 244
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[17] two queued check runs and one in progress
+     knobs: checksTimeoutMinutes 120, stuckCheckMinutes 5
+     returned: checks still unfinished: build, deploy-preview, scan, after 120 minutes
+     clock minutes passed: 120
+     status lines said: 240
+     first: checks still unfinished: build, deploy-preview, scan; waiting
+     last:  checks still unfinished: build, deploy-preview, scan; waiting
+
+[18] one name twice: a passed run and a queued one
+     knobs: checksTimeoutMinutes 20, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 20 minutes
+     clock minutes passed: 20
+     status lines said: 40
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[19] a failed check beside a queued one
+     knobs: checksTimeoutMinutes 45, stuckCheckMinutes 5
+     returned: checks failed: build (FAILURE)
+     clock minutes passed: 0
+     status lines said: 0
+
+[20] a check fails at minute 3 while another sits queued
+     knobs: checksTimeoutMinutes 45, stuckCheckMinutes 5
+     returned: checks failed: build (FAILURE)
+     clock minutes passed: 3
+     status lines said: 6
+     first: checks still unfinished: build, deploy-preview; waiting
+     last:  checks still unfinished: build, deploy-preview; waiting
+
+[21] build still in progress at the threshold, passing at minute 8; deploy-preview queued throughout
+     knobs: checksTimeoutMinutes 120, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 120 minutes
+     clock minutes passed: 120
+     status lines said: 240
+     first: checks still unfinished: build, deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[22] the pull request shows an older head for 10 minutes; deploy-preview queued throughout
+     knobs: checksTimeoutMinutes 120, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 120 minutes
+     clock minutes passed: 120
+     status lines said: 260
+     first: the pull request does not show the landing head yet; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[23] checks: 'none', and a queued check run on the head
+     knobs: checksTimeoutMinutes 20, stuckCheckMinutes 5, checks 'none'
+     returned: checks still unfinished: deploy-preview, after 20 minutes
+     clock minutes passed: 20
+     status lines said: 40
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[24] no expected head, and a queued check run
+     knobs: checksTimeoutMinutes 20, stuckCheckMinutes 5, no expected head (the rehearsal form)
+     returned: checks still unfinished: deploy-preview, after 20 minutes
+     clock minutes passed: 20
+     status lines said: 40
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[25] stuckCheckMinutes 0.5 under a two hour timeout (the committed case)
+     knobs: checksTimeoutMinutes 120, stuckCheckMinutes 0.5
+     returned: checks still unfinished: deploy-preview, after 120 minutes
+     clock minutes passed: 120
+     status lines said: 240
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[26] stuckCheckMinutes 0.25 (fifteen seconds)
+     knobs: checksTimeoutMinutes 45, stuckCheckMinutes 0.25
+     returned: checks still unfinished: deploy-preview, after 45 minutes
+     clock minutes passed: 45
+     status lines said: 90
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[27] stuckCheckMinutes 0.75 (forty-five seconds)
+     knobs: checksTimeoutMinutes 45, stuckCheckMinutes 0.75
+     returned: checks still unfinished: deploy-preview, after 45 minutes
+     clock minutes passed: 45
+     status lines said: 90
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[28] stuckCheckMinutes 1
+     knobs: checksTimeoutMinutes 45, stuckCheckMinutes 1
+     returned: checks still unfinished: deploy-preview, after 45 minutes
+     clock minutes passed: 45
+     status lines said: 90
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[29] stuckCheckMinutes 1.5 (ninety seconds)
+     knobs: checksTimeoutMinutes 45, stuckCheckMinutes 1.5
+     returned: checks still unfinished: deploy-preview, after 45 minutes
+     clock minutes passed: 45
+     status lines said: 90
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[30] stuckCheckMinutes 0.001 (sixty milliseconds)
+     knobs: checksTimeoutMinutes 45, stuckCheckMinutes 0.001
+     returned: checks still unfinished: deploy-preview, after 45 minutes
+     clock minutes passed: 45
+     status lines said: 90
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[31] stuckCheckMinutes 0, a value the config load refuses, handed straight to the wait
+     knobs: checksTimeoutMinutes 45, stuckCheckMinutes 0
+     returned: checks still unfinished: deploy-preview, after 45 minutes
+     clock minutes passed: 45
+     status lines said: 90
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[32] stuckCheckMinutes 0.75; the pull request shows an older head from second 30 to second 45
+     knobs: checksTimeoutMinutes 45, stuckCheckMinutes 0.75
+     returned: checks still unfinished: deploy-preview, after 45 minutes
+     clock minutes passed: 45
+     status lines said: 91
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[33] stuckCheckMinutes 0.5; two check runs queued
+     knobs: checksTimeoutMinutes 45, stuckCheckMinutes 0.5
+     returned: checks still unfinished: deploy-preview, scan, after 45 minutes
+     clock minutes passed: 45
+     status lines said: 90
+     first: checks still unfinished: deploy-preview, scan; waiting
+     last:  checks still unfinished: deploy-preview, scan; waiting
+
+[34] a rerun at minute 4 that keeps its name and details link; only startedAt differs
+     knobs: checksTimeoutMinutes 120, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 120 minutes
+     clock minutes passed: 120
+     status lines said: 240
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[35] a rerun at minute 4 with no details link, in the same place; only startedAt differs
+     knobs: checksTimeoutMinutes 120, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 120 minutes
+     clock minutes passed: 120
+     status lines said: 240
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[36] no details links: a passed deploy-preview and a queued one trade places in the list at minute 4
+     knobs: checksTimeoutMinutes 120, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 120 minutes
+     clock minutes passed: 120
+     status lines said: 240
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[37] no details links: a second queued deploy-preview is listed from minute 3, and the first leaves the list at minute 4
+     knobs: checksTimeoutMinutes 120, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 120 minutes
+     clock minutes passed: 120
+     status lines said: 240
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[38] queued for 2 minutes, in progress for 2, then queued again under the same details link
+     knobs: checksTimeoutMinutes 120, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 120 minutes
+     clock minutes passed: 120
+     status lines said: 240
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+[39] queued at the landing head for 1 minute; the pull request shows an older head for minutes 1 to 4; then the landing head again
+     knobs: checksTimeoutMinutes 120, stuckCheckMinutes 5
+     returned: checks still unfinished: deploy-preview, after 120 minutes
+     clock minutes passed: 120
+     status lines said: 246
+     first: checks still unfinished: deploy-preview; waiting
+     last:  checks still unfinished: deploy-preview; waiting
+
+scenarios run: 39
+exit code: 0

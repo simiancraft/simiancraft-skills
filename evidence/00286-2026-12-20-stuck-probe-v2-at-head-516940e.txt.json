@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "516940e81206a900cc34fba433ba41fadd4f2754",
+  "capture_method": "bun 00286-2026-12-20-stuck-probe-v2.ts from the root of a checkout of the commit",
+  "content_hash": "sha256:59b8ab34c9d9c3e9ae0008e9a42dbeb529c9430fcf125763646f1f91ecd4b706"
+}

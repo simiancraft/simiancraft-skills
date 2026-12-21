@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/pipeline.checks.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "516940e81206a900cc34fba433ba41fadd4f2754",
+  "capture_method": "bun 00286-2026-12-20-mutants-v2.ts from the root of a scratch checkout of the commit",
+  "content_hash": "sha256:b1d7452a3414b582c87a55be392f20f4a572c47d5d23138ba6c711aba150bbe1"
+}

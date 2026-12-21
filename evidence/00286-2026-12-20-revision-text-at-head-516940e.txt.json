@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/pipeline.checks.test.ts",
+    "skills/fix-github-issue/references/pipeline.md"
+  ],
+  "capture_commit": "516940e81206a900cc34fba433ba41fadd4f2754",
+  "capture_method": "bash 00286-2026-12-20-revision-text.sh ccbf142 d08cf13 516940e from the root of a checkout",
+  "content_hash": "sha256:d976db574ca784f648b2d50358d783fbf0d2ba7c7dd80a641e5ad4492faa38e4"
+}

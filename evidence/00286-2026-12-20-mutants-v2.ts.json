@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/pipeline.checks.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts"
+  ],
+  "capture_commit": "516940e81206a900cc34fba433ba41fadd4f2754",
+  "capture_method": "written by hand: mutants.ts brought to the code at the head, M14 to M20 added; run as bun 00286-2026-12-20-mutants-v2.ts from the root of a scratch checkout",
+  "content_hash": "sha256:a0015499a5d44f33c03eec0812955925a97e920fc27dac8531363c3a617e86f2"
+}
