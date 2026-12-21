@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "behaviour",
+    "transcript"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan/references/example-plan.md"
+  ],
+  "capture_commit": "48b04df4beb3971508bf3561d5dcd438927d5597",
+  "capture_method": "bash 00268-2026-12-20-how-to-plan-cold-reader-trial-v3.sh 6 sonnet 600c6c9da6ce9aa5b7acedd31bcdd5a220ede11e",
+  "content_hash": "sha256:ba9596aa05594958d789271b001ec062402d7783b1de92f18908f7d5d39009e0"
+}

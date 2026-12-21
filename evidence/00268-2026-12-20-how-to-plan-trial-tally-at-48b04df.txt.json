@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "behaviour",
+    "transcript"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan/SKILL.md",
+    "skills/how-to-plan/references/example-plan.md"
+  ],
+  "capture_commit": "48b04df4beb3971508bf3561d5dcd438927d5597",
+  "capture_method": "bash 00268-2026-12-20-how-to-plan-trial-tally.sh <the nine transcripts captured for 48b04df4beb3971508bf3561d5dcd438927d5597>",
+  "content_hash": "sha256:2b9db82f37de4e4a0a67bba8260cf8cedfaf885de64e6a3e49840b504d874f18"
+}

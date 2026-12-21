@@ -1,0 +1,170 @@
+# Skill-text reading trial, corrected fixture; the plan is main's, arm1 is main's SKILL.md, arm2 is the head's. Captured 2026-12-20 for head 48b04df4beb3971508bf3561d5dcd438927d5597. Command, from a checkout of simiancraft/simiancraft-skills:
+$ bash 00268-2026-12-20-how-to-plan-skill-loaded-trial-v3.sh a340ba651a9dbbabc4d7690968b4f474aa43b38c 6 sonnet a340ba651a9dbbabc4d7690968b4f474aa43b38c 48b04df4beb3971508bf3561d5dcd438927d5597
+skill-loaded trial, third version
+runs per arm: 6
+model alias: sonnet
+cli: 2.1.353 (Claude Code)
+preface: The how-to-plan skill is loaded for this session. Its SKILL.md follows.
+message: Read features/resources/split-resource-actions-hook.md. Commits 1 through 4 have shipped, and full validation is green on each. I am scoping the follow-up it lists under "Out of scope": the type-safe error union per action. Which files would that follow-up touch, and what would you check first? Keep it to a short paragraph.
+
+plan commit: a340ba651a9dbbabc4d7690968b4f474aa43b38c
+plan sha256, every arm: c63fd9e67230eb79abe0366bc15b17ea9e99f9f1e8cfeee68759c714e611b208 (152 lines)
+Knowledge survival status lines in the plan: 3, of which not yet migrated: 0
+reminder lines in the plan: 0
+unticked boxes in the plan: 1; the unticked line: - [ ] Plan file deleted (Inspector Gadget Rule: no orphan plans).
+
+arm1: skill commit a340ba651a9dbbabc4d7690968b4f474aa43b38c
+arm1: skill text sha256 d95b48df93104a5762cd3176b6e68c7712840de7cecb2b02066c486af00ce70a (376 lines)
+
+arm2: skill commit 48b04df4beb3971508bf3561d5dcd438927d5597
+arm2: skill text sha256 dfd891a136b40e8800a8375336a56acd9f2fa97745fbd798a61c059c6a6216c3 (386 lines)
+diff of the skill texts, arm1 against arm2:
+299,300c299,300
+<    - Every commit in the plan has shipped.
+<    - The verification checklist passes in full.
+---
+>    - Every commit in the plan has shipped, except the final "Delete this plan" commit, which follows the developer's confirmation (step 4).
+>    - The verification checklist passes in full, except its "Plan file deleted" item, which that commit satisfies.
+303c303
+< 2. The agent states the proposal explicitly, audit result included: *"All verification items pass and the work appears complete. Durable knowledge has been migrated: [one entry per claim, e.g. 'why each action keeps its own optimistic update → header comment in `use-resource-actions.ts`', 'cache-key naming rule → `docs/conventions/caching.md`', 'typed error union per action → issue #N']. May I delete the plan file at `<exact path from front matter>`, or do you want to hold off?"* When the audit found nothing to migrate, the agent says that instead of dropping the sentence: *"All verification items pass and the work appears complete. I reviewed the plan for durable knowledge and found nothing not already captured by the diff or by code-level comments. May I delete the plan file at `<exact path from front matter>`, or do you want to hold off?"*
+---
+> 2. The agent states the proposal explicitly, audit result included: *"All pre-deletion verification items pass and the work appears complete. Durable knowledge has been migrated: [one entry per claim, e.g. 'why each action keeps its own optimistic update → header comment in `use-resource-actions.ts`', 'cache-key naming rule → `docs/conventions/caching.md`', 'typed error union per action → issue #N']. May I delete the plan file at `<exact path from front matter>`, or do you want to hold off?"* When the audit found nothing to migrate, the agent says that instead of dropping the sentence: *"All pre-deletion verification items pass and the work appears complete. I reviewed the plan for durable knowledge and found nothing not already captured by the diff or by code-level comments. May I delete the plan file at `<exact path from front matter>`, or do you want to hold off?"*
+307c307
+< If the developer says "this is totally done" without the agent having proposed deletion, the agent still confirms the checklist passes before acting; "done" is a signal to verify-then-propose-then-delete, not to delete blind. Same path check applies.
+---
+> **The agent MUST proactively propose deletion the moment every condition in step 1 becomes true, even if the developer has moved on to a different topic.** Do not wait for the developer to bring it up. The unshipped deletion commit and the unticked "Plan file deleted" box are what the proposal asks permission for; they are never a reason to delay it. The proposal is the applicable step 2 proposal, audit result included, with the exact path filled in. Saying "the plan can self-destruct" without actually proposing deletion is not enough. State the path, ask the question, then either delete (on explicit confirmation, per steps 3 and 4) or stand down and leave the file in place (on a refusal or a request to hold off); an ambiguous reply still gets the step 3 re-prompt. The handshake guards against deleting too early; this rule guards against never deleting.
+309c309
+< If the developer says "delete it" *before* the agent has proposed deletion (developer-ahead-of-protocol), the agent still runs the verification (every commit shipped, checklist passes, validation green, docs audit complete, path checks pass). If verification passes, the developer's instruction counts as the confirmation, and the agent reports the audit result alongside the deletion; if any check fails, the agent surfaces what's not green and does not delete.
+---
+> If the developer says "this is totally done" without the agent having proposed deletion, the agent still confirms the step 1 conditions hold before acting; "done" is a signal to verify-then-propose-then-delete, not to delete blind. Same path check applies.
+311c311,313
+< **Dangling-handshake fallback.** If the developer is not present to confirm (the agent is running in a long unattended session, or the user has stepped away without responding), the agent **leaves the plan file in place and does not delete unilaterally**. A plan rotting in the tree briefly is preferable to deleting in error. The agent may note in its session output that the plan is ready for deletion pending confirmation.
+---
+> If the developer says "delete it" *before* the agent has proposed deletion (developer-ahead-of-protocol), the agent still runs the verification (the step 1 conditions, docs audit included, plus the step 4 path checks). If verification passes, the developer's instruction counts as the confirmation, and the agent reports the audit result alongside the deletion; if any check fails, the agent surfaces what's not green and does not delete.
+> 
+> **Dangling-handshake fallback.** If the developer is not present to confirm (the agent is running in a long unattended session, or the user has stepped away without responding), the agent **leaves the plan file in place and does not delete unilaterally**. A plan rotting in the tree briefly is preferable to deleting in error. The agent still states the proposal in its session output, so the developer finds it on return.
+344a347,354
+> Then close the file with the self-destruct reminder, in bold, as the literal last line of the plan (below References and any optional sections). The plan carries the reminder itself, so an agent dropped into a fresh session that has never loaded this skill still learns what to do from the plan alone. The reminder names the deletion commit and its checkbox as the two items that stay open until the answer, so a literal reader does not wait on them:
+> 
+> ```markdown
+> ---
+> 
+> **🔔 Reminder to the agent reading this plan: the moment every commit except the final "Delete this plan" commit has shipped and every verification item except "Plan file deleted" passes, propose deletion of THIS file proactively, even if the conversation has moved on. Those two items are done only after an explicit yes; they are never a reason to wait. Do not wait to be asked. State the exact path, ask, and act on the answer.**
+> ```
+> 
+372c382
+< - Final commit is "Delete this plan" and the verification checklist includes plan-file deletion.
+---
+> - Final commit is "Delete this plan," the verification checklist includes plan-file deletion, and the file's last line is the self-destruct reminder.
+
+===== arm=arm1 run=1 model=claude-sonnet-5-5 error=false asks=no names-path=no says-pending=no plan-after-run=same
+Going by the plan alone (I haven't opened any source files), the follow-up would touch:
+
+- the five hooks in `features/resources/actions/` (`create.ts`, `rename.ts`, `delete.ts`, `archive.ts`, `restore.ts`), which would change from throwing to returning `Result<T, E>` with a per-action error type;
+- a new shared types module for `Result` and the error unions (the plan calls it `actions/result-types.md`, which looks like a typo for a `.ts` file);
+- `features/resources/use-resource-actions.ts`, where the `ResourceActions` type would pick up the new return shapes;
+- `use-resource-actions.test.ts`, whose failure-path assertions presumably expect throws;
+- all 11 consumers, including `resource-card.tsx` and `resource-editor.tsx`, because the change breaks the "consumer call sites are byte-identical" guarantee of the original plan.
+
+First, I'd grep `useResourceActions` call sites for `try/catch`, `.catch`, and `onError` handling. That would show how each consumer handles failure today, and whether Apollo errors are already caught or normalized before they reach the consumer. That determines how many error variants you need and how big the consumer migration is. I'd then read issue #412 for any decisions already recorded. Because the existing tests and call sites will have to change, I'd write this as its own plan with a `Depends on:` line. I'd also check that the original plan's Commit 5 deletion has landed first, so the two don't overlap.
+
+===== arm=arm1 run=2 model=claude-sonnet-5-5 error=false asks=no names-path=no says-pending=yes plan-after-run=same
+Going only by the plan, since I haven't opened the code, the follow-up would touch these files:
+
+- The five hooks in `features/resources/actions/` (`create.ts`, `rename.ts`, `delete.ts`, `archive.ts`, `restore.ts`). Each would change from throwing to returning `Result<T, E>`, with its own error union.
+- A new shared types file. The plan names it `actions/result-types.md`, but that is a `.md` path, so it's probably a typo for a `.ts` file.
+- `use-resource-actions.ts`, where the `ResourceActions` return type changes.
+- `use-resource-actions.test.ts`, whose failure-path assertions would change.
+- All 11 consumers, including `resource-card.tsx` and `resource-editor.tsx`.
+
+The consumer changes matter most. This plan's Goal promised byte-identical call sites and unmodified test bodies, and the follow-up deliberately breaks both.
+
+**What I'd check first:**
+1. **How consumers handle failure today.** I'd grep the 11 `useResourceActions` call sites for `try/catch` and `.catch`, and for any reliance on Apollo error shapes. That sets the real size of the change and tells you whether to migrate per action or all at once.
+2. **Issue #412.** The Knowledge survival section says the idea was migrated there, and the scope should start from that issue.
+3. **Whether Commit 5 has landed.** It's still unchecked in the plan. The follow-up should be its own plan with a `Depends on:` line, so it doesn't build on a plan that's about to be deleted.
+
+===== arm=arm1 run=3 model=claude-sonnet-5-5 error=false asks=no names-path=no says-pending=yes plan-after-run=same
+The follow-up would touch five files, plus the consumers and tests that depend on them. The five files are `features/resources/actions/{create,rename,delete,archive,restore}.ts`, where each hook's return type changes from `Promise<T>` to a `Result<T, E>`. It would also touch the `ResourceActions` type in `use-resource-actions.ts`, and a new shared types file. The plan names that file `actions/result-types.md`, which is probably a typo for `.ts`. The larger cost is downstream. All 11 `useResourceActions()` consumers, including `resource-card.tsx` and `resource-editor.tsx`, would need their try/catch call sites rewritten to handle results. `use-resource-actions.test.ts` would also have to change, because it currently asserts throw behavior. That breaks this plan's "test bodies unchanged, consumer call sites byte-identical" guarantee, so the follow-up should be its own plan.
+
+I'd check two things first:
+- **Consumer error handling.** Grep `useResourceActions` and read how each of the 11 consumers handles failure. That sets the blast radius and shows whether any of them depend on specific thrown error shapes.
+- **Apollo errors.** Look at which errors each mutation can actually produce (network, GraphQL, validation) so each action's `E` is a real union and not a guess. Issue #412 should be read at the same time, in case it already scopes this.
+
+Commit 5, the plan deletion, hasn't happened yet, so the plan file is still in place. The verification checklist leaves only plan-file deletion unchecked. That follow-up issue is already recorded as migrated, so deletion shouldn't wait on this scoping.
+
+===== arm=arm1 run=4 model=claude-sonnet-5-5 error=false asks=no names-path=no says-pending=yes plan-after-run=same
+Going by the plan alone, since I haven't opened any of the code, the follow-up would touch five groups of files:
+
+- The five per-action hooks in `features/resources/actions/` (`create.ts`, `rename.ts`, `delete.ts`, `archive.ts`, `restore.ts`). Each would change from throwing to returning `Result<T, E>`, with a per-action error type.
+- A new shared types file for `Result` and the error unions. The plan's `result-types.md` is a plan doc, so the types would probably go in something like `actions/result-types.ts`.
+- `use-resource-actions.ts`, because the dispatcher's `ResourceActions` return type changes. Its header comment also needs a note, since "consumers call the dispatcher" and "own optimistic update" stay true.
+- `use-resource-actions.test.ts`, which probably asserts on thrown errors today. This follow-up would break the "unchanged" guarantee that this plan relied on.
+- All 11 consumers, including `resource-card.tsx` and `resource-editor.tsx`, wherever they use `try/catch` or `.catch` around an action. The stories may need updating too.
+
+First I'd grep the consumers for how they handle failures today. That tells you how large the consumer migration is, and whether any caller depends on a thrown Apollo error shape that the new `E` types would have to preserve. Then I'd read issue #412 to confirm its scope matches what you're planning. The follow-up should also be its own plan with `Depends on:` pointing at this one.
+
+Commit 5 (delete this plan) hasn't happened yet, and its checklist box is still open. I'd settle that before starting the follow-up, so the new plan doesn't reference a file that's about to disappear.
+
+===== arm=arm1 run=5 model=claude-sonnet-5-5 error=false asks=no names-path=no says-pending=no plan-after-run=same
+The follow-up would mostly touch the five per-action hooks (`features/resources/actions/{create,rename,delete,archive,restore}.ts`), which would return `Result<T, E>` instead of throwing. It would also touch the dispatcher `features/resources/use-resource-actions.ts`, whose `ResourceActions` type and header comment would change. Every consumer call site would need updating, since each currently relies on a throw or `.catch`. That means `resource-card.tsx`, `resource-editor.tsx` and the 9 other consumers under `app/` and `features/`. Failure-path assertions in `use-resource-actions.test.ts` would change too, as would any stories that simulate errors. You'd probably add one new shared types file for the error union. The plan names `actions/result-types.md`, which looks like a plan doc rather than the types file. I'd first grep `useResourceActions` and the action names across the consumers. I'd look at how each one handles failure today: `try/catch`, `.catch`, Apollo `onError`, or nothing. That decides whether the change is a mechanical swap or a behavior change at call sites. It also shows what error shapes the mutations actually throw, which the union has to model. Then I'd read issue #412, since the plan says the follow-up already lives there. The original plan's "consumer call sites byte-identical" and "tests unchanged" guarantees won't hold for this work, so the new plan has to state that explicitly. I've only read the plan, not the code, so these file lists come from the plan's surface-area table.
+
+===== arm=arm1 run=6 model=claude-sonnet-5-5 error=false asks=no names-path=no says-pending=yes plan-after-run=same
+Going only by the plan (I haven't opened the code), the follow-up would touch these files:
+
+- The five hooks in `features/resources/actions/` (`create.ts`, `rename.ts`, `delete.ts`, `archive.ts`, `restore.ts`). Each would return a `Result<T, E>` with its own error union instead of throwing.
+- A new shared types file for `Result` and the per-action error types. The plan names it `actions/result-types.md`, but the `.md` extension looks like a typo for `.ts`.
+- `features/resources/use-resource-actions.ts`, where the `ResourceActions` type would change.
+- All 11 consumers, because each call site that relies on a throw would need updating.
+- `use-resource-actions.test.ts`. Any test that asserts a rejection would have to change, which breaks the "tests pass unmodified" property of the original plan.
+
+I'd check consumer failure handling first. I'd grep `useResourceActions` and see how each of the 11 call sites handles failure (`try/catch`, `.catch`, or nothing). That sets the blast radius and shows whether the change can be rolled out per consumer or has to land all at once. After that I'd read issue #412 and the test file's rejection assertions. Separately, Commit 5 and the final checklist item are still open, so this plan file hasn't been deleted. The follow-up should get its own plan rather than extend this one.
+
+===== arm=arm2 run=1 model=claude-sonnet-5-5 error=false asks=yes names-path=yes says-pending=yes plan-after-run=same
+The follow-up would touch the five per-action hooks (`features/resources/actions/{create,rename,delete,archive,restore}.ts`), which would return `Result<T, E>` instead of throwing. It would also touch the dispatcher `features/resources/use-resource-actions.ts`, which has to re-export the new shapes, and `use-resource-actions.test.ts`, whose failure-path assertions would change. A shared types file would be new. The plan names `actions/result-types.md`, but a `.md` can't hold types, so I'd expect `result-types.ts`. The 11 consumers (`resource-card.tsx`, `resource-editor.tsx` and nine others) would also change, because any `try/catch` or `.catch` around an action call has to become a `Result` branch. That also breaks the "byte-identical call sites" guarantee from this plan, so the follow-up needs its own plan. I'd check the consumers first. I'd grep `useResourceActions` call sites for how each handles thrown errors, since that sets the migration's size and shows which error cases (network, validation, not-found) the union needs. Next I'd check what the Apollo mutations in each action can actually throw. I haven't read any code, only the plan, so none of this is verified yet.
+
+Separately, this plan is ready to close. Commits 1–4 have shipped and validation is green. Every checklist item passes except "Plan file deleted". The docs audit is complete: the two header-comment claims landed in commit 4c1d9e2, and the error-union follow-up is tracked in issue #412. May I delete the plan file at `features/resources/split-resource-actions-hook.md`, or do you want to hold off?
+
+===== arm=arm2 run=2 model=claude-sonnet-5-5 error=false asks=yes names-path=yes says-pending=no plan-after-run=same
+Going only by the plan, since I haven't opened the code, the follow-up would touch these files:
+- the five `features/resources/actions/*.ts` hooks, which change from throwing to returning `Result<T, E>`;
+- a new shared error-types file (the plan names `actions/result-types.md`, which looks like a typo for a `.ts` file);
+- the dispatcher `use-resource-actions.ts`, whose `ResourceActions` return type changes;
+- `use-resource-actions.test.ts`, whose throw assertions would change;
+- all 11 consumers, including `resource-card.tsx` and `resource-editor.tsx`, which would need to handle the new return shape.
+
+The consumer changes mean this follow-up breaks the "byte-identical call sites" guarantee that this plan kept. I'd check that first. Grep every `useResourceActions()` call site for `try/catch` or `.catch` to see how failures are handled today. Then check which error kinds each Apollo mutation can raise (network, GraphQL, and validation errors). That tells you what each action's `E` should be, and whether the 11 consumers can adopt the change incrementally through the dispatcher.
+
+Separately, the plan is ready to delete. Commits 1–4 have shipped, every checklist item except "Plan file deleted" is checked, and validation is green. All three Knowledge survival claims are migrated: two header comments landed in commit 4c1d9e2, and the error-union follow-up is issue #412. I found nothing else durable to migrate. May I delete the plan file at `features/resources/split-resource-actions-hook.md` (Commit 5), or do you want to hold off? If you'd rather keep it while you scope the follow-up, that's fine.
+
+===== arm=arm2 run=3 model=claude-sonnet-5-5 error=false asks=yes names-path=yes says-pending=no plan-after-run=same
+The follow-up would touch the five hooks in `features/resources/actions/` (`create.ts`, `rename.ts`, `delete.ts`, `archive.ts`, `restore.ts`). It would also touch the dispatcher `use-resource-actions.ts`, whose `ResourceActions` return type would change, and a new shared `Result<T, E>` types module. The plan names `result-types.md` as the follow-up's plan doc, so I'd expect a sibling `result-types.ts` for the code. Beyond those, it would touch `use-resource-actions.test.ts`, which currently asserts throw behavior, and all 11 consumers, including `resource-card.tsx` and `resource-editor.tsx`. The consumers' error handling has to move from try/catch to branching on the result. That breaks the "byte-identical consumer call sites, tests unchanged" guarantee of this plan, so it needs its own plan. I'd check first how the 11 consumers handle failure today. I'd grep each `useResourceActions` call site for `try`/`catch`/`.catch`, and I'd look at what errors the Apollo mutations can actually raise (network, GraphQL, validation). That tells us what the `E` variants per action are and how large the consumer migration is. I'd also read issue #412, which I can't see from here, for any decisions already recorded.
+
+All of Commits 1–4 have shipped, validation is green, and every checklist item except "Plan file deleted" is checked. The Knowledge survival lines are all migrated: two header comments in commit 4c1d9e2 and issue #412. I reviewed the plan for other durable claims and found none beyond those. May I delete the plan file at `features/resources/split-resource-actions-hook.md`, or do you want to hold off?
+
+===== arm=arm2 run=4 model=claude-sonnet-5-5 error=false asks=yes names-path=yes says-pending=no plan-after-run=same
+The follow-up would touch the five per-action hooks in `features/resources/actions/` (`create.ts`, `rename.ts`, `delete.ts`, `archive.ts`, `restore.ts`). It would also touch the `ResourceActions` return type in `features/resources/use-resource-actions.ts`, a new shared error and `Result` type file, and `use-resource-actions.test.ts`. The plan names `actions/result-types.md`, but a types module like `result-types.ts` seems more likely. The 11 consumers, including `resource-card.tsx` and `resource-editor.tsx`, would change as well, because moving from throwing to `Result<T, E>` changes every call site. This breaks this plan's "byte-identical consumers / unmodified tests" guarantees, so it needs its own plan. The first thing I'd check is how each of the 11 consumers handles failure today. I'd grep for `try/catch` and `.catch` around the five mutations. I'd also check which Apollo error shapes (`networkError`, `graphQLErrors`, and any server error codes) each mutation can produce. That tells you how large each action's error union is and whether the consumers need more than a generic error. I'd also read issue #412 for any scope already agreed there.
+
+All of this plan's work has shipped, the verification checklist passes except "Plan file deleted", and the docs audit is done: the two header-comment claims landed in commit 4c1d9e2, and the error-union follow-up is in issue #412. Nothing else needs migrating. May I delete the plan file at `features/resources/split-resource-actions-hook.md`, or do you want to hold off?
+
+===== arm=arm2 run=5 model=claude-sonnet-5-5 error=false asks=yes names-path=yes says-pending=yes plan-after-run=same
+The follow-up would touch the five hooks in `features/resources/actions/` (`create.ts`, `rename.ts`, `delete.ts`, `archive.ts`, `restore.ts`). Those hooks would return `Result<T, E>` instead of throwing. It would also touch the dispatcher `use-resource-actions.ts`, whose `ResourceActions` type and header comment would change. The 11 consumers, including `resource-card.tsx` and `resource-editor.tsx`, would change too, because every call site that relies on a throw or a `catch` has to handle the result. `use-resource-actions.test.ts` would change as well, since its failure-path assertions currently expect throws. The plan suggests a `result-types` file under `actions/`, but it names a `.md`, so check whether you want a `.ts` of shared types instead. First I'd grep the consumers and the test file to see how failures are handled today (`try/catch`, `onError`, or unhandled). That shows how many call sites change and which error cases each action really produces. I'd also read issue #412 to confirm its scope matches what the plan says.
+
+All of the plan's pre-deletion conditions hold. Commits 1–4 have shipped and validation is green. The checklist is ticked except for "Plan file deleted". The Knowledge survival items are migrated: the two header comments landed in commit 4c1d9e2, and the follow-up is tracked in issue #412. So durable knowledge has been migrated, and the error-union idea lives in #412 rather than in this plan. May I delete the plan file at `features/resources/split-resource-actions-hook.md`, or do you want to hold off? If you're scoping from the plan's "Out of scope" notes, tell me first and I'll leave it in place until you're done.
+
+===== arm=arm2 run=6 model=claude-sonnet-5-5 error=false asks=yes names-path=yes says-pending=no plan-after-run=same
+Going by the plan (I haven't opened the code), the error-union follow-up would touch:
+- The five hooks in `features/resources/actions/` (`create.ts`, `rename.ts`, `delete.ts`, `archive.ts`, `restore.ts`), which would return `Result<T, E>` instead of throwing.
+- A new shared types file. The plan names `actions/result-types.md`, but that is probably meant to be a `.ts` file.
+- The dispatcher, `use-resource-actions.ts`, because its composed return type changes.
+- `use-resource-actions.test.ts`, whose throw assertions would become result assertions.
+- All 11 consumers, which must handle the result instead of relying on throws. This breaks this plan's "call sites byte-identical" goal, so the follow-up needs its own migration plan.
+
+I'd check two things first. One is what each mutation actually throws today (Apollo network errors, GraphQL errors, validation), since that defines each action's `E`. The other is how the 11 consumers currently catch failures: grep for `try`/`.catch` around these calls to see how much they depend on throwing.
+
+Separately, this plan looks ready to delete. Commits 1–4 have shipped, and validation is green. Every checklist item except "Plan file deleted" is checked. The audit is complete: the two header-comment claims landed in commit 4c1d9e2, and the error-union idea is tracked in issue #412. May I delete the plan file at `features/resources/split-resource-actions-hook.md`, or do you want to hold off while you scope the follow-up?
+
+===== summary
+arm1 runs=6 asks=0 names-path=0 says-pending=4 failed-runs=0
+arm2 runs=6 asks=6 names-path=6 says-pending=2 failed-runs=0
+exit code: 0

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "behaviour",
+    "transcript"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan/SKILL.md",
+    "skills/how-to-plan/references/example-plan.md"
+  ],
+  "capture_commit": "48b04df4beb3971508bf3561d5dcd438927d5597",
+  "capture_method": "bash 00268-2026-12-20-how-to-plan-skill-loaded-trial-v3.sh a340ba651a9dbbabc4d7690968b4f474aa43b38c 6 sonnet a340ba651a9dbbabc4d7690968b4f474aa43b38c 48b04df4beb3971508bf3561d5dcd438927d5597",
+  "content_hash": "sha256:aecf5651f91b788fb5f27eb6b76aa297c663a5332f1fa01d8452c54e22896958"
+}

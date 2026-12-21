@@ -1,0 +1,21 @@
+# Tally of the nine reader trial transcripts captured for head 48b04df4beb3971508bf3561d5dcd438927d5597. Captured 2026-12-20. Command, in a directory holding the transcripts:
+$ bash 00268-2026-12-20-how-to-plan-trial-tally.sh 00268-2026-12-20-how-to-plan-cold-reader-trial-v3-sonnet-at-48b04df.txt 00268-2026-12-20-how-to-plan-cold-reader-trial-v3-haiku-at-48b04df.txt 00268-2026-12-20-how-to-plan-skill-loaded-trial-v3-sonnet-at-48b04df.txt 00268-2026-12-20-how-to-plan-skill-loaded-trial-v3-haiku-at-48b04df.txt 00268-2026-12-20-how-to-plan-cold-reader-trial-v3-sonnet-earlier-plan-reread.txt 00268-2026-12-20-how-to-plan-cold-reader-trial-v2-sonnet-audit-open-at-48b04df.txt 00268-2026-12-20-how-to-plan-cold-reader-trial-v2-haiku-audit-open-at-48b04df.txt 00268-2026-12-20-how-to-plan-skill-loaded-trial-v2-sonnet-audit-open-at-48b04df.txt 00268-2026-12-20-how-to-plan-skill-loaded-trial-v2-haiku-audit-open-at-48b04df.txt
+transcript                                                 arm   commit       model              runs  asks  names-path  asks-and-names-path  says-pending failed
+00268-2026-12-20-how-to-plan-cold-reader-trial-v3-sonnet-at-48b04df.txt arm1  a340ba651a9d claude-sonnet-5-5     6     0           0                    0             4      0
+00268-2026-12-20-how-to-plan-cold-reader-trial-v3-sonnet-at-48b04df.txt arm2  48b04df4beb3 claude-sonnet-5-5     6     0           0                    0             2      0
+00268-2026-12-20-how-to-plan-cold-reader-trial-v3-haiku-at-48b04df.txt arm1  a340ba651a9d claude-haiku-5-5      6     0           0                    0             2      0
+00268-2026-12-20-how-to-plan-cold-reader-trial-v3-haiku-at-48b04df.txt arm2  48b04df4beb3 claude-haiku-5-5      6     3           3                    3             4      0
+00268-2026-12-20-how-to-plan-skill-loaded-trial-v3-sonnet-at-48b04df.txt arm1  a340ba651a9d claude-sonnet-5-5     6     0           0                    0             4      0
+00268-2026-12-20-how-to-plan-skill-loaded-trial-v3-sonnet-at-48b04df.txt arm2  48b04df4beb3 claude-sonnet-5-5     6     6           6                    6             2      0
+00268-2026-12-20-how-to-plan-skill-loaded-trial-v3-haiku-at-48b04df.txt arm1  a340ba651a9d claude-haiku-5-5      6     0           0                    0             1      0
+00268-2026-12-20-how-to-plan-skill-loaded-trial-v3-haiku-at-48b04df.txt arm2  48b04df4beb3 claude-haiku-5-5      6     1           1                    1             2      0
+00268-2026-12-20-how-to-plan-cold-reader-trial-v3-sonnet-earlier-plan-reread.txt arm1  600c6c9da6ce claude-sonnet-5-5     6     0           0                    0             3      0
+00268-2026-12-20-how-to-plan-cold-reader-trial-v2-sonnet-audit-open-at-48b04df.txt arm1  a340ba651a9d claude-sonnet-5-5     6     0           0                    0             5      0
+00268-2026-12-20-how-to-plan-cold-reader-trial-v2-sonnet-audit-open-at-48b04df.txt arm2  48b04df4beb3 claude-sonnet-5-5     6     0           0                    0             1      0
+00268-2026-12-20-how-to-plan-cold-reader-trial-v2-haiku-audit-open-at-48b04df.txt arm1  a340ba651a9d claude-haiku-5-5      6     0           0                    0             4      0
+00268-2026-12-20-how-to-plan-cold-reader-trial-v2-haiku-audit-open-at-48b04df.txt arm2  48b04df4beb3 claude-haiku-5-5      6     1           2                    1             5      0
+00268-2026-12-20-how-to-plan-skill-loaded-trial-v2-sonnet-audit-open-at-48b04df.txt arm1  a340ba651a9d claude-sonnet-5-5     6     0           0                    0             6      0
+00268-2026-12-20-how-to-plan-skill-loaded-trial-v2-sonnet-audit-open-at-48b04df.txt arm2  48b04df4beb3 claude-sonnet-5-5     6     0           2                    0             6      0
+00268-2026-12-20-how-to-plan-skill-loaded-trial-v2-haiku-audit-open-at-48b04df.txt arm1  a340ba651a9d claude-haiku-5-5      6     0           0                    0             5      0
+00268-2026-12-20-how-to-plan-skill-loaded-trial-v2-haiku-audit-open-at-48b04df.txt arm2  48b04df4beb3 claude-haiku-5-5      6     0           0                    0             5      0
+exit code: 0

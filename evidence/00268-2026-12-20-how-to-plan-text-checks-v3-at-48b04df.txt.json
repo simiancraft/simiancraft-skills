@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "transcript"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan/SKILL.md",
+    "skills/how-to-plan/references/plan-template.md",
+    "skills/how-to-plan/references/example-plan.md"
+  ],
+  "capture_commit": "48b04df4beb3971508bf3561d5dcd438927d5597",
+  "capture_method": "bash 00268-2026-12-20-how-to-plan-text-checks-v3.sh a340ba651a9dbbabc4d7690968b4f474aa43b38c 600c6c9da6ce9aa5b7acedd31bcdd5a220ede11e 48b04df4beb3971508bf3561d5dcd438927d5597",
+  "content_hash": "sha256:5c867df9c24ea71065c68f195b003189c792060d0b259b465d535309c1769d3f"
+}

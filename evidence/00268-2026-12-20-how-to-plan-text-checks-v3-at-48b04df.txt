@@ -1,0 +1,250 @@
+# Text, structure, merge, and rendering checks. Captured 2026-12-20 for head 48b04df4beb3971508bf3561d5dcd438927d5597. Command, from a checkout of simiancraft/simiancraft-skills:
+$ bash 00268-2026-12-20-how-to-plan-text-checks-v3.sh a340ba651a9dbbabc4d7690968b4f474aa43b38c 600c6c9da6ce9aa5b7acedd31bcdd5a220ede11e 48b04df4beb3971508bf3561d5dcd438927d5597
+base:         a340ba651a9dbbabc4d7690968b4f474aa43b38c
+earlier head: 600c6c9da6ce9aa5b7acedd31bcdd5a220ede11e
+head:         48b04df4beb3971508bf3561d5dcd438927d5597
+
+== A. Extent of the whole change (base to head)
+17	7	skills/how-to-plan/SKILL.md
+5	0	skills/how-to-plan/references/example-plan.md
+6	0	skills/how-to-plan/references/plan-template.md
+PASS  files changed: skills/how-to-plan/SKILL.md skills/how-to-plan/references/example-plan.md skills/how-to-plan/references/plan-template.md 
+PASS  files changed outside skills/how-to-plan: 0
+PASS  lines added, lines removed: 28, 7
+PASS  removed lines, all in SKILL.md: 7, 7
+PASS  removed lines that are not one of the seven rewritten ones: 0
+
+== B. The merge of main, and what moved since the earlier head
+PASS  the head's parents: b9aae84c3ac3 a340ba651a9d
+PASS  base is an ancestor of head: yes
+PASS  merge base of base and head is base: a340ba651a9dbbabc4d7690968b4f474aa43b38c
+      first parent: b9aae84c3ac3f4f1f94984e2301a972720739bf6 (docs(how-to-plan): match the proposal wording to the audit and the exempt checkbox)
+PASS  files that differ between the first parent and head: 25
+PASS  of those, files under skills/how-to-plan (the last merge brought none): 0
+PASS  same blob at the first parent and at head, skills/how-to-plan/SKILL.md: 558e0d768d09e725499fe8c5cd699b964a7844bf
+PASS  same blob at the first parent and at head, skills/how-to-plan/references/plan-template.md: 5e76867d3bcd3888fc030781fa0bd8bb4726d755
+PASS  same blob at the first parent and at head, skills/how-to-plan/references/example-plan.md: 9b25c04791c25fe2e1b7c7908ad57326269a7c81
+      skills/how-to-plan, earlier head to head (main's own edits to these files plus the branch's later commit):
+        34	7	skills/how-to-plan/SKILL.md
+        12	2	skills/how-to-plan/references/example-plan.md
+        18	1	skills/how-to-plan/references/plan-template.md
+      the branch's own commit after the first merge of main, b9aae84:
+        b9aae84c3ac3f4f1f94984e2301a972720739bf6 docs(how-to-plan): match the proposal wording to the audit and the exempt checkbox
+        2	2	skills/how-to-plan/SKILL.md
+PASS  that commit: files, lines added, lines removed: 1, 2, 2
+PASS  reminder line identical at the earlier head and at head, skills/how-to-plan/SKILL.md: 2c162ba454d26d55
+PASS  reminder line identical at the earlier head and at head, skills/how-to-plan/references/plan-template.md: 2c162ba454d26d55
+PASS  reminder line identical at the earlier head and at head, skills/how-to-plan/references/example-plan.md: 2c162ba454d26d55
+PASS  conflict markers under skills/how-to-plan at head: 0
+
+== C. Added lines: punctuation
+PASS  added lines read for punctuation: 28
+PASS  added lines carrying an em dash (U+2014): 0
+
+== D. Step 1 of the two-key handshake, and the steps around it
+PASS  step 1 lead line, lines at base, head: 1, 1
+PASS  condition 1, earlier wording (whole line), at base, head: 1, 0
+PASS  condition 2, earlier wording (whole line), at base, head: 1, 0
+PASS  condition 1, new wording (whole line), at base, head: 0, 1
+PASS  condition 2, new wording (whole line), at base, head: 0, 1
+PASS  condition 3, validation green (whole line), at base, head: 1, 1
+PASS  condition 4, docs audit complete (whole line), at base, head: 1, 1
+PASS  conditions listed under step 1 at head: 4
+PASS  the four lines under step 1 at head are conditions 1, 2, 3, 4 in that order: ec9b4a775069ed89
+PASS  a count word for the step 1 conditions ("all three", "the three step 1", "all four", "the four step 1") on any line of SKILL.md at head: 0
+PASS  step 2 is one line at base and one at head: 1, 1
+PASS  step 2, "All verification items pass", occurrences at base, head: 2, 0
+PASS  step 2, "All pre-deletion verification items pass", occurrences at base, head: 0, 2
+PASS  step 2 at head with both "pre-deletion " removed equals step 2 at base: 15d69e68b458a0ce
+PASS  step 2, both proposals still end with the question, occurrences at head: 2
+PASS  "All verification items pass" on any line under skills/how-to-plan at head: 0
+PASS  steps 3 and 4 identical at base and at head: 13d450f3c3a75fbb
+PASS  steps 3 and 4 are two lines: 2
+PASS  step 3 re-prompt sentence, lines at base, head: 1, 1
+PASS  step 4 says the deletion follows confirmation, lines at base, head: 1, 1
+PASS  the docs audit section is identical at base and at head: e08fbf379f3c0833
+
+== E. The proactivity rule and the paragraphs after it
+PASS  rule sentence, lines at base, head: 0, 1
+      head lines: handshake heading 287, step 1 296, step 2 301, step 4 303, rule 305, next paragraph 307, next heading 313
+PASS  rule sits inside the Two-key handshake section: yes
+PASS  rule is the paragraph directly after step 4: 2, 2
+PASS  headings between the handshake heading and the rule: 0
+PASS  rule paragraph says: even if the developer has moved on to a different topic: 1
+PASS  rule paragraph says: Do not wait for the developer to bring it up.: 1
+PASS  rule paragraph says: The unshipped deletion commit and the unticked "Plan file deleted" box are what the proposal asks permission for; they are never a reason to delay it.: 1
+PASS  rule paragraph says: The proposal is the applicable step 2 proposal, audit result included, with the exact path filled in.: 1
+PASS  rule paragraph says: Saying "the plan can self-destruct" without actually proposing deletion is not enough.: 1
+PASS  rule paragraph says: State the path, ask the question, then either delete (on explicit confirmation, per steps 3 and 4): 1
+PASS  rule paragraph says: or stand down and leave the file in place (on a refusal or a request to hold off): 1
+PASS  rule paragraph says: an ambiguous reply still gets the step 3 re-prompt: 1
+PASS  rule paragraph says: The handshake guards against deleting too early; this rule guards against never deleting.: 1
+PASS  "totally done" paragraph: "confirms the checklist passes before acting", lines at base, head: 1, 0
+PASS  "totally done" paragraph: "confirms the step 1 conditions hold before acting", lines at base, head: 0, 1
+PASS  "delete it" paragraph: "(every commit shipped, checklist passes, validation green, docs audit complete, path checks pass)", lines at base, head: 1, 0
+PASS  "delete it" paragraph: "(the step 1 conditions, docs audit included, plus the step 4 path checks)", lines at base, head: 0, 1
+PASS  "delete it" paragraph: everything outside that parenthesis is unchanged from base: 1791e665802e21a0
+PASS  "delete it" paragraph still reports the audit result and refuses on a failed check, lines at base, head: 1, 1
+PASS  fallback still leaves the file in place, lines at base, head: 1, 1
+PASS  fallback "may note" sentence, lines at base, head: 1, 0
+PASS  fallback "still states the proposal" sentence, lines at base, head: 0, 1
+PASS  both fallback sentences are on the fallback line: 1, 1
+
+== F. The reminder line
+PASS  reminder lines quoted in issue 1: 1
+      issue line: **🔔 Reminder to the agent reading this plan: when every verification item passes, propose deletion of THIS file proactively. Do not wait to be asked. State the path, ask, and act on the answer.**
+      head line (SKILL.md): **🔔 Reminder to the agent reading this plan: the moment every commit except the final "Delete this plan" commit has shipped and every verification item except "Plan file deleted" passes, propose deletion of THIS file proactively, even if the conversation has moved on. Those two items are done only after an explicit yes; they are never a reason to wait. Do not wait to be asked. State the exact path, ask, and act on the answer.**
+      head line sha256: 2c162ba454d26d550f06f7647b437a0815f83ca2ba7fb3e41744f1a9cb7e30f9
+PASS  reminder lines at base, head, skills/how-to-plan/SKILL.md: 0, 1
+PASS  reminder line at head is the same in all three files, skills/how-to-plan/SKILL.md: 2c162ba454d26d550f06f7647b437a0815f83ca2ba7fb3e41744f1a9cb7e30f9
+PASS  reminder lines at base, head, skills/how-to-plan/references/plan-template.md: 0, 1
+PASS  reminder line at head is the same in all three files, skills/how-to-plan/references/plan-template.md: 2c162ba454d26d550f06f7647b437a0815f83ca2ba7fb3e41744f1a9cb7e30f9
+PASS  reminder lines at base, head, skills/how-to-plan/references/example-plan.md: 0, 1
+PASS  reminder line at head is the same in all three files, skills/how-to-plan/references/example-plan.md: 2c162ba454d26d550f06f7647b437a0815f83ca2ba7fb3e41744f1a9cb7e30f9
+PASS  reminder line at head equals the issue's line (a stated departure: it does not): no
+PASS  reminder line at head is bold from first to last character: 1
+PASS  reminder says: 🔔 Reminder to the agent reading this plan:: 1
+PASS  reminder says: the moment every commit except the final "Delete this plan" commit has shipped: 1
+PASS  reminder says: and every verification item except "Plan file deleted" passes,: 1
+PASS  reminder says: propose deletion of THIS file proactively, even if the conversation has moved on.: 1
+PASS  reminder says: Those two items are done only after an explicit yes; they are never a reason to wait.: 1
+PASS  reminder says: Do not wait to be asked.: 1
+PASS  reminder says: State the exact path, ask, and act on the answer.: 1
+PASS  the issue's trigger, "when every verification item passes", on any line under skills/how-to-plan at head: 0
+PASS  fenced plan, last line is the reminder, skills/how-to-plan/references/plan-template.md: 2c162ba454d26d550f06f7647b437a0815f83ca2ba7fb3e41744f1a9cb7e30f9
+PASS  fenced plan, the three lines above the reminder (shown with | between), skills/how-to-plan/references/plan-template.md: |---|
+PASS  fenced plan at head minus its last four lines equals the fenced plan at base, skills/how-to-plan/references/plan-template.md: 30ad9e2f6804922a
+PASS  four-backtick fence lines at base and at head, skills/how-to-plan/references/plan-template.md: 2, 2
+PASS  fenced plan, last line is the reminder, skills/how-to-plan/references/example-plan.md: 2c162ba454d26d550f06f7647b437a0815f83ca2ba7fb3e41744f1a9cb7e30f9
+PASS  fenced plan, the three lines above the reminder (shown with | between), skills/how-to-plan/references/example-plan.md: |---|
+PASS  fenced plan at head minus its last four lines equals the fenced plan at base, skills/how-to-plan/references/example-plan.md: e7a67f6f402db426
+PASS  four-backtick fence lines at base and at head, skills/how-to-plan/references/example-plan.md: 2, 2
+PASS  sentence under the template fence, lines at base, head: 0, 1
+PASS  that sentence sits between the fence close and the Optional sections heading: yes
+PASS  example bullet, lines at base, head: 0, 1
+PASS  example bullet sits under "What this example demonstrates": 1
+PASS  SKILL.md reminder sits in the artifacts section: yes
+PASS  SKILL.md snippet: fence open, rule, blank, reminder, fence close (lines 347 to 351, shown with | between): ```markdown|---||```
+PASS  SKILL.md lead-in says literal last line, below References and optional sections, lines at base, head: 0, 1
+PASS  SKILL.md lead-in names the two items that stay open, lines at base, head: 0, 1
+PASS  acceptance bullet at head: 1
+PASS  acceptance bullets at base and at head: 11, 11
+
+== G. The names the new wording uses exist in the plans it governs
+      Step 1 and the reminder except a commit called "Delete this plan" and a checklist item
+      called "Plan file deleted". Each plan the skill ships must carry exactly those, last.
+      The reminder's trigger is the commits and the checklist; step 1 also requires green
+      validation and the docs audit, so each plan's checklist must carry an item for both.
+PASS  template plan: commit headings ending ": Delete this plan": 1
+PASS  template plan: the last commit heading is that one: 1
+PASS  template plan: checklist items starting "Plan file deleted": 1
+PASS  template plan: the last item of the Verification checklist is that one: 1
+PASS  template plan: checklist items about validation passing on every commit: 1
+PASS  template plan: checklist items about the docs audit: 1
+        last commit heading: ### Commit N+1: Delete this plan
+        last checklist item: - [ ] Plan file deleted (Inspector Gadget Rule: no orphan plans).
+PASS  worked example plan: commit headings ending ": Delete this plan": 1
+PASS  worked example plan: the last commit heading is that one: 1
+PASS  worked example plan: checklist items starting "Plan file deleted": 1
+PASS  worked example plan: the last item of the Verification checklist is that one: 1
+PASS  worked example plan: checklist items about validation passing on every commit: 1
+PASS  worked example plan: checklist items about the docs audit: 1
+        last commit heading: ### Commit 5: Delete this plan
+        last checklist item: - [ ] Plan file deleted (Inspector Gadget Rule: no orphan plans).
+PASS  SKILL.md artifacts section: commit heading snippet "### Commit N+1: Delete this plan": 1
+PASS  SKILL.md artifacts section: checklist snippet starting "- [ ] Plan file deleted": 1
+PASS  SKILL.md artifacts section: checklist snippet for the docs audit: 1
+
+== H. GitHub's renderer (POST /markdown, mode gfm)
+      plan fenced in skills/how-to-plan/references/plan-template.md, rendered on its own:
+        base: h1=1 h2=8 h3=3 hr=1 pre=2 table=1 ol=0 ul=8 li=17 p=18 strong=18 
+        head: h1=1 h2=8 h3=3 hr=2 pre=2 table=1 ol=0 ul=8 li=17 p=19 strong=19 
+PASS  rendered plan, horizontal rules at head minus at base, skills/how-to-plan/references/plan-template.md: 1
+PASS  rendered plan, h1 count unchanged (no setext heading made by the new ---), skills/how-to-plan/references/plan-template.md: 1
+PASS  rendered plan, h2 count unchanged (no setext heading made by the new ---), skills/how-to-plan/references/plan-template.md: 8
+PASS  rendered plan, h3 count unchanged (no setext heading made by the new ---), skills/how-to-plan/references/plan-template.md: 3
+        last two rendered lines at head:
+          <hr>
+          <p><strong>🔔 Reminder to the agent reading this plan: the moment every commit except the final "Delete this plan" commit has shipped and every verification item except "Plan file deleted" passes, propose deletion of THIS file proactively, even if the conversation has moved on. Those two items are done only after an explicit yes; they are never a reason to wait. Do not wait to be asked. State the exact path, ask, and act on the answer.</strong></p>
+PASS  rendered plan ends with a rule, then one bold paragraph holding the reminder, skills/how-to-plan/references/plan-template.md: 1
+      plan fenced in skills/how-to-plan/references/example-plan.md, rendered on its own:
+        base: h1=1 h2=10 h3=6 hr=1 pre=2 table=1 ol=0 ul=10 li=31 p=21 strong=29 
+        head: h1=1 h2=10 h3=6 hr=2 pre=2 table=1 ol=0 ul=10 li=31 p=22 strong=30 
+PASS  rendered plan, horizontal rules at head minus at base, skills/how-to-plan/references/example-plan.md: 1
+PASS  rendered plan, h1 count unchanged (no setext heading made by the new ---), skills/how-to-plan/references/example-plan.md: 1
+PASS  rendered plan, h2 count unchanged (no setext heading made by the new ---), skills/how-to-plan/references/example-plan.md: 10
+PASS  rendered plan, h3 count unchanged (no setext heading made by the new ---), skills/how-to-plan/references/example-plan.md: 6
+        last two rendered lines at head:
+          <hr>
+          <p><strong>🔔 Reminder to the agent reading this plan: the moment every commit except the final "Delete this plan" commit has shipped and every verification item except "Plan file deleted" passes, propose deletion of THIS file proactively, even if the conversation has moved on. Those two items are done only after an explicit yes; they are never a reason to wait. Do not wait to be asked. State the exact path, ask, and act on the answer.</strong></p>
+PASS  rendered plan ends with a rule, then one bold paragraph holding the reminder, skills/how-to-plan/references/example-plan.md: 1
+      skills/how-to-plan/SKILL.md, whole file rendered:
+        base: h1=1 h2=10 h3=17 hr=0 pre=5 table=6 ol=7 ul=12 li=84 p=63 strong=85 
+        head: h1=1 h2=10 h3=17 hr=0 pre=6 table=6 ol=7 ul=12 li=84 p=65 strong=86 
+      skills/how-to-plan/references/plan-template.md, whole file rendered:
+        base: h1=1 h2=2 h3=7 hr=0 pre=7 table=0 ol=0 ul=0 li=0 p=8 strong=0 
+        head: h1=1 h2=2 h3=7 hr=0 pre=7 table=0 ol=0 ul=0 li=0 p=9 strong=0 
+PASS  template rendered: only paragraphs change, by one (the sentence under the fence): h1=1 h2=2 h3=7 hr=0 pre=7 table=0 ol=0 ul=0 li=0 strong=0  1
+      skills/how-to-plan/references/example-plan.md, whole file rendered:
+        base: h1=1 h2=2 h3=0 hr=2 pre=2 table=0 ol=0 ul=1 li=5 p=5 strong=5 
+        head: h1=1 h2=2 h3=0 hr=2 pre=2 table=0 ol=0 ul=1 li=6 p=5 strong=6 
+PASS  example rendered: only list items and bold spans change, by one each (the new bullet): h1=1 h2=2 h3=0 hr=2 pre=2 table=0 ol=0 ul=1 p=5  1 1
+PASS  SKILL.md rendered: headings, tables, rules, and lists unchanged from base: h1=1 h2=10 h3=17 hr=0 table=6 ol=7 ul=12 li=84
+PASS  SKILL.md rendered: code blocks at head minus at base: 1
+PASS  SKILL.md rendered: paragraphs at head minus at base (the rule, and the snippet's lead-in): 2
+PASS  SKILL.md rendered: the rule's first sentence is bold: 1
+PASS  SKILL.md rendered: step 1 is one item holding a nested list: 1
+PASS  SKILL.md rendered: items in step 1's nested list, and paragraphs inside it (0 means a tight list): 4, 0
+        step 1 as rendered at head:
+          <li>The agent proposes deletion <strong>only when all of the following are true</strong>:<ul><li>Every commit in the plan has shipped, except the final "Delete this plan" commit, which follows the developer's confirmation (step 4).</li>
+          <li>The verification checklist passes in full, except its "Plan file deleted" item, which that commit satisfies.</li>
+          <li>The project's full validation command (and any domain-specific gates) is green.</li>
+          <li>The pre-destruction docs audit above is complete: every durable claim is migrated, or the audit found none.</li>
+          </ul></li>
+          
+
+== I. Where the sentences are at head (line numbers, for the links in the pull request)
+      skills/how-to-plan/SKILL.md, line(s) at head of [1. The agent proposes deletion **only when all of the following are true**:]: 296
+      skills/how-to-plan/SKILL.md, line(s) at head of [except the final "Delete this plan" commit, which follows]: 297
+      skills/how-to-plan/SKILL.md, line(s) at head of [except its "Plan file deleted" item]: 298
+      skills/how-to-plan/SKILL.md, line(s) at head of [   - The pre-destruction docs audit above is complete: every durable claim is migrated, or the audit found none.]: 300
+      skills/how-to-plan/SKILL.md, line(s) at head of [2. The agent states the proposal explicitly, audit result included: ]: 301
+      skills/how-to-plan/SKILL.md, line(s) at head of [3. The developer confirms with an **explicit confirmation phrase:**]: 302
+      skills/how-to-plan/SKILL.md, line(s) at head of [4. **Only on explicit developer confirmation**]: 303
+      skills/how-to-plan/SKILL.md, line(s) at head of [**The agent MUST proactively propose deletion the moment every condition in step 1 becomes true, even if the developer has moved on to a different topic.**]: 305
+      skills/how-to-plan/SKILL.md, line(s) at head of [the agent still confirms the step 1 conditions hold before acting]: 307
+      skills/how-to-plan/SKILL.md, line(s) at head of [(the step 1 conditions, docs audit included, plus the step 4 path checks)]: 309
+      skills/how-to-plan/SKILL.md, line(s) at head of [**Dangling-handshake fallback.**]: 311
+      skills/how-to-plan/SKILL.md, line(s) at head of [The reminder names the deletion commit and its checkbox]: 345
+      skills/how-to-plan/SKILL.md, line(s) at head of [Reminder to the agent reading this plan]: 350
+      skills/how-to-plan/SKILL.md, line(s) at head of [- Final commit is "Delete this plan,"]: 380
+      skills/how-to-plan/SKILL.md, line(s) at head of [### Required sections, in order]: 118
+      skills/how-to-plan/SKILL.md, line(s) at head of [8. **References:**]: 127
+      skills/how-to-plan/references/plan-template.md, line(s) at head of [Reminder to the agent reading this plan]: 133
+      skills/how-to-plan/references/plan-template.md, line(s) at head of [The reminder is required and stays the literal last line]: 136
+      skills/how-to-plan/references/plan-template.md, line(s) at head of [- [ ] Plan file deleted]: 123
+      skills/how-to-plan/references/plan-template.md, line(s) at head of [- [ ] Durable knowledge migrated]: 122
+      skills/how-to-plan/references/example-plan.md, line(s) at head of [Reminder to the agent reading this plan]: 167
+      skills/how-to-plan/references/example-plan.md, line(s) at head of [- **Self-destruct reminder as the last line:**]: 176
+      skills/how-to-plan/references/plan-template.md at base, line(s) of [## References] and of the fence close: 125, 130
+      every line under skills/how-to-plan at head that says "propos" (case ignored), for a reader's own sweep:
+        skills/how-to-plan/SKILL.md:33:2. **For each question, propose the recommended answer.** Not "what should we do about X?"; "I would do X because Y; do
+        skills/how-to-plan/SKILL.md:153:- *"Are we still on scope?"*; Every commit, every file change, every suggested tangent gets measured against the Goal.
+        skills/how-to-plan/SKILL.md:265:Deleting the plan deletes its prose. Commit history keeps the diff, but not the reasoning behind the diff anywhere a f
+        skills/how-to-plan/SKILL.md:284:   Migrations that edit the repository (a doc paragraph, a code comment) land in their own commit(s) **before** the de
+        skills/how-to-plan/SKILL.md:285:4. **Report the result in the deletion proposal.** The proposal sentence (handshake step 2 below) lists each claim and
+        skills/how-to-plan/SKILL.md:296:1. The agent proposes deletion **only when all of the following are true**:
+        skills/how-to-plan/SKILL.md:301:2. The agent states the proposal explicitly, audit result included: *"All pre-deletion verification items pass and the
+        skills/how-to-plan/SKILL.md:302:3. The developer confirms with an **explicit confirmation phrase:** any unambiguous affirmative that names the action 
+        skills/how-to-plan/SKILL.md:305:**The agent MUST proactively propose deletion the moment every condition in step 1 becomes true, even if the developer
+        skills/how-to-plan/SKILL.md:307:If the developer says "this is totally done" without the agent having proposed deletion, the agent still confirms the 
+        skills/how-to-plan/SKILL.md:309:If the developer says "delete it" *before* the agent has proposed deletion (developer-ahead-of-protocol), the agent st
+        skills/how-to-plan/SKILL.md:311:**Dangling-handshake fallback.** If the developer is not present to confirm (the agent is running in a long unattended
+        skills/how-to-plan/SKILL.md:350:**🔔 Reminder to the agent reading this plan: the moment every commit except the final "Delete this plan" commit has sh
+        skills/how-to-plan/references/example-plan.md:167:**🔔 Reminder to the agent reading this plan: the moment every commit except the final "Delete this p
+        skills/how-to-plan/references/example-plan.md:176:- **Self-destruct reminder as the last line:** the plan itself tells a cold reader to propose deleti
+        skills/how-to-plan/references/plan-template.md:133:**🔔 Reminder to the agent reading this plan: the moment every commit except the final "Delete this 
+        skills/how-to-plan/references/plan-template.md:142:Fill this in while authoring the plan, so the migration targets are scoped from the start. The pre-
+
+== result: 132 passed, 0 failed
+exit code: 0

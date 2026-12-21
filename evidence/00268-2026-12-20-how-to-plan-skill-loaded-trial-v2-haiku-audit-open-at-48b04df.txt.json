@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "behaviour",
+    "transcript"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan/SKILL.md",
+    "skills/how-to-plan/references/example-plan.md"
+  ],
+  "capture_commit": "48b04df4beb3971508bf3561d5dcd438927d5597",
+  "capture_method": "bash 00268-2026-12-20-how-to-plan-skill-loaded-trial-v2.sh a340ba651a9dbbabc4d7690968b4f474aa43b38c 6 haiku a340ba651a9dbbabc4d7690968b4f474aa43b38c 48b04df4beb3971508bf3561d5dcd438927d5597",
+  "content_hash": "sha256:6fc299a0a5ec7b3a8db2d8c982f6bce830228bc0f1c3f27225e760724e21b6d8"
+}

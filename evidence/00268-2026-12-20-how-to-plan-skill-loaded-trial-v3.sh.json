@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "behaviour",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/how-to-plan/SKILL.md",
+    "skills/how-to-plan/references/example-plan.md"
+  ],
+  "capture_commit": "48b04df4beb3971508bf3561d5dcd438927d5597",
+  "capture_method": "written by hand from 00268-2026-12-20-how-to-plan-skill-loaded-trial-v2.sh; run as: bash 00268-2026-12-20-how-to-plan-skill-loaded-trial-v3.sh <plan-commit> <runs> <model> <skill-commit> [<skill-commit> ...]",
+  "content_hash": "sha256:adf79ae59b0ec7d1683292028ae0828af61a1e94b68046760e87d6261b538b2b"
+}
