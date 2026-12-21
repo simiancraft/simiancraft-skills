@@ -1,0 +1,16 @@
+== shell signal table; 2026-12-21T09:09:22Z; bash 5.3.9(1)-release; /bin/sh is dash
+A. a bash script
+    shell at entry ignores SIGINT: 0; its background job ignores SIGINT: 1; the job survived kill -INT
+B. a bash script that runs 'set -m' first
+    shell at entry ignores SIGINT: 0; its background job ignores SIGINT: 0; the job ended by kill -INT
+C. bash -c with the same text
+    shell at entry ignores SIGINT: 0; its background job ignores SIGINT: 1; the job survived kill -INT
+D. an sh script
+    shell at entry ignores SIGINT: 0; its background job ignores SIGINT: 1; the job survived kill -INT
+E. an sh script that runs 'set -m' first
+/tmp/tmp.zzfhlrtU2g/job.sh: 2: set: can't access tty; job control turned off
+    shell at entry ignores SIGINT: 0; its background job ignores SIGINT: 1; the job survived kill -INT
+F. a bash script started with & by another script
+    shell at entry ignores SIGINT: 1; its background job ignores SIGINT: 1; the job survived kill -INT
+G. the same, running 'set -m' first
+    shell at entry ignores SIGINT: 1; its background job ignores SIGINT: 1; the job survived kill -INT

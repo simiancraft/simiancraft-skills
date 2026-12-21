@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md"
+  ],
+  "capture_commit": "d0bdab00a9c400423f8ed18efd7568e2eb6c5ced",
+  "capture_method": "bash 00294-2026-12-21-shell-signal-table.sh, started in the foreground",
+  "content_hash": "sha256:ae4fcf2904d090a5731bc92137cf051a38a984879fdb0475ed87ac0f66dd1850"
+}

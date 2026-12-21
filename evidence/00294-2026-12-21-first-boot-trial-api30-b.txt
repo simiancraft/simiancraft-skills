@@ -1,0 +1,51 @@
+== first-boot trial; head d0bdab00a9c400423f8ed18efd7568e2eb6c5ced; 2026-12-21T08:59:13Z
+== paths printed as <checkout>, <scratch>, and <home>; carriage returns from adb stripped
+== AVD p232b30 on port 5576; files in its directory before the boot: config.ini userdata.img 
+readiness block ended; sys.boot_completed=1; API 30 x86; uptime 17.08 s
+
+---- recording 1 of this boot (uptime at the recorder's start: 17.15 s)
+Unable to open '/sdcard/flow.mp4': Operation not permitted
+[recipe status 1]
+    > 1:Unable to open '/sdcard/flow.mp4': Operation not permitted
+trial/flow-1.mp4: No such file or directory
+streams: 
+container: 
+[in#0 @ 0x5c94a96fec80] Error opening input: No such file or directory
+Error opening input file trial/flow-1.mp4.
+Error opening input files: No such file or directory
+[frame sheet exit 254]
+
+---- recording 2 of this boot (uptime at the recorder's start: 27.48 s)
+/sdcard/flow.mp4: 1 file pulled, 0 skipped. 514.1 MB/s (944254 bytes in 0.002s)
+[recipe status 0]
+    > 4:Encoder stopping; recorded 77 frames in 6 seconds
+trial/still-2.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+codec_name=h264
+width=1080
+height=2400
+nb_frames=77
+nb_read_frames=77
+streams: video data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=4.915344 size=944254 
+[frame sheet exit 0]
+
+---- recording 3 of this boot (uptime at the recorder's start: 34.11 s)
+Warning: Activity not started, its current task has been brought to the front
+Warning: Activity not started, its current task has been brought to the front
+/sdcard/flow.mp4: 1 file pulled, 0 skipped. 41.5 MB/s (676550 bytes in 0.016s)
+[recipe status 0]
+    > 4:Encoder stopping; recorded 44 frames in 5 seconds
+trial/still-3.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+codec_name=h264
+width=1080
+height=2400
+nb_frames=44
+nb_read_frames=44
+streams: video data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=4.614522 size=676550 
+[frame sheet exit 0]
+
+$ <home>/Android/Sdk/platform-tools/adb -s emulator-5576 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]

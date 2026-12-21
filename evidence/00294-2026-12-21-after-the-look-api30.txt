@@ -1,0 +1,40 @@
+== after the look; head d0bdab00a9c400423f8ed18efd7568e2eb6c5ced; 2026-12-21T08:59:30Z; API 30
+== manifest before: sha256 7e50d8aa2e44a8bd587a49c32212f4915540638abe7d9b3befd92f9d60841f3b
+step 1: expected 'the Settings home list with a Network & internet row'
+        file screenshots/01-settings.png sha256 b2c23aed58c896bbe8ee67223a5d1bf4659f62a4b7e18d04fb11de617f59b8bc
+step 2: expected 'the Network & internet screen with an Airplane mode row'
+        file screenshots/02-network-and-internet.png sha256 fe673bc9a9124df16b99cacf2f3c03cc920ad116b402d5bf53a49b5ce840fe06
+read by eye from still 1: the Settings list: a search field, an 'Add another email account' card, then rows starting with Network & internet (Wi-Fi, mobile, data usage, and hotspot)
+read by eye from still 2: a screen titled Network & internet with rows Wi-Fi, Mobile network, Airplane mode (switch off), Mobile plan, Hotspot & tethering, and Advanced
+== manifest after: sha256 48fabfd5856b690eaf4435a35a66f899d3b730f4fab319e02bf56908d6d71109
+{
+  "flow": "open-network-settings",
+  "device": {
+    "serial": "emulator-5570",
+    "avd": "p232a30",
+    "sdk": 30
+  },
+  "steps": [
+    {
+      "index": 1,
+      "action": "launch the Settings app",
+      "artifact": "screenshots/01-settings.png",
+      "expected": "the Settings home list with a Network & internet row",
+      "verified": true
+    },
+    {
+      "index": 2,
+      "action": "tap Network & internet",
+      "artifact": "screenshots/02-network-and-internet.png",
+      "expected": "the Network & internet screen with an Airplane mode row",
+      "verified": true
+    }
+  ],
+  "video": "video/flow.mp4",
+  "deviceOnly": [
+    "the real carrier and Wi-Fi state behind the rows on the Network & internet screen"
+  ]
+}
+== the check, as written, from the bundle's parent directory:
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+[end of output]

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md",
+    "skills/android-emulator-flow-evidence/references/screenshots.md",
+    "skills/android-emulator-flow-evidence/references/flow-manifest.md",
+    "skills/android-emulator-flow-evidence/references/artifact-contract.md"
+  ],
+  "capture_commit": "d0bdab00a9c400423f8ed18efd7568e2eb6c5ced",
+  "capture_method": "bash 00294-2026-12-21-flow-walk.sh <checkout> <port> <empty dir> (API 30 google_apis x86, first boot of a new AVD)",
+  "content_hash": "sha256:7962c435f52bc3b5500c305dc020e4978f71835209064b88dfdb5113d26898f3"
+}

@@ -1,0 +1,69 @@
+== host interrupt probe; 2026-12-21T09:06:55Z; API 34; bash 5.3.9(1)-release; Version 37.0.3-16887417
+== paths printed as <scratch> and <home>
+== the two lines every case starts with, from video.md plus --time-limit 25:
+    | $ADB shell screenrecord --verbose --time-limit 25 /sdcard/p232-hi.mp4 > rec.log 2>&1 &
+    | rec=$!
+
+---- case 1: a plain bash script; $ADB is the one-line wrapper script
+the script's own shell at entry: SigIgn mask 0000000000000004; SIGINT ignored: 0
+host client process: adb; SigIgn mask 0000000000001006; SIGINT ignored: 1
+[kill -INT "$rec" exit 0]
+the host client is still running 5 s after the signal
+recorder on the device right after: pidof prints '13745'
+[wait on the host client: status 0; 24265 ms after the signal]
+recorder gone 24281 ms after the signal
+    > 5:Time limit reached
+    > 6:Encoder stopping; recorded 56 frames in 25 seconds
+/sdcard/p232-hi.mp4: 1 file pulled, 0 skipped. 427.9 MB/s (1538739 bytes in 0.003s)
+nb_frames=56 nb_read_frames=56 
+
+---- case 2: a plain bash script; $ADB is the adb binary with -s
+the script's own shell at entry: SigIgn mask 0000000000000004; SIGINT ignored: 0
+host client process: adb; SigIgn mask 0000000000001006; SIGINT ignored: 1
+[kill -INT "$rec" exit 0]
+the host client is still running 5 s after the signal
+recorder on the device right after: pidof prints '13958'
+[wait on the host client: status 0; 24272 ms after the signal]
+recorder gone 24287 ms after the signal
+    > 5:Time limit reached
+    > 6:Encoder stopping; recorded 55 frames in 25 seconds
+/sdcard/p232-hi.mp4: 1 file pulled, 0 skipped. 432.0 MB/s (1548381 bytes in 0.003s)
+nb_frames=55 nb_read_frames=55 
+
+---- case 3: the same as case 2 after 'set -m' (job control on)
+the script's own shell at entry: SigIgn mask 0000000000000004; SIGINT ignored: 0
+host client process: adb; SigIgn mask 0000000000001000; SIGINT ignored: 0
+[kill -INT "$rec" exit 0]
+the host client was gone within 3 ms
+recorder on the device right after: pidof prints '14170'
+[wait on the host client: status 130; 20 ms after the signal]
+recorder gone 254 ms after the signal
+/sdcard/p232-hi.mp4: 1 file pulled, 0 skipped. 441.7 MB/s (1474655 bytes in 0.003s)
+nb_frames=36 nb_read_frames=36 
+
+---- case 4: case 2 again (repeat)
+the script's own shell at entry: SigIgn mask 0000000000000004; SIGINT ignored: 0
+host client process: adb; SigIgn mask 0000000000001006; SIGINT ignored: 1
+[kill -INT "$rec" exit 0]
+the host client is still running 5 s after the signal
+recorder on the device right after: pidof prints '14326'
+[wait on the host client: status 0; 24404 ms after the signal]
+recorder gone 24418 ms after the signal
+    > 5:Time limit reached
+    > 6:Encoder stopping; recorded 70 frames in 25 seconds
+/sdcard/p232-hi.mp4: 1 file pulled, 0 skipped. 442.0 MB/s (1883523 bytes in 0.004s)
+nb_frames=70 nb_read_frames=70 
+
+---- case 5: the same as case 3, started from a shell that already ignores SIGINT
+the script's own shell at entry: SigIgn mask 0000000000000006; SIGINT ignored: 1
+host client process: adb; SigIgn mask 0000000000001002; SIGINT ignored: 1
+[kill -INT "$rec" exit 0]
+the host client is still running 5 s after the signal
+recorder on the device right after: pidof prints '14579'
+[wait on the host client: status 0; 24433 ms after the signal]
+recorder gone 24447 ms after the signal
+    > 5:Time limit reached
+    > 6:Encoder stopping; recorded 57 frames in 25 seconds
+/sdcard/p232-hi.mp4: 1 file pulled, 0 skipped. 413.1 MB/s (1653282 bytes in 0.004s)
+nb_frames=57 nb_read_frames=57 
+

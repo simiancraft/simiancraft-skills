@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "flow",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/screenshots.md",
+    "skills/android-emulator-flow-evidence/references/artifact-contract.md"
+  ],
+  "capture_commit": "d0bdab00a9c400423f8ed18efd7568e2eb6c5ced",
+  "capture_method": "adb exec-out screencap -p inside the flow walk (API 30 google_apis x86); the bundle's screenshots/02-network-and-internet.png",
+  "content_hash": "sha256:fe673bc9a9124df16b99cacf2f3c03cc920ad116b402d5bf53a49b5ce840fe06"
+}

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "flow",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md"
+  ],
+  "capture_commit": "d0bdab00a9c400423f8ed18efd7568e2eb6c5ced",
+  "capture_method": "the frame sheets of the fourteen trial recordings that exist (trials b, c, d on API 30, e on API 34, f on API 36, then the second boot of b), stacked and halved with ffmpeg",
+  "content_hash": "sha256:ebbff82c4883c80f172db6f12861e0deac489d610e926192f146508bf7cd7c6d"
+}

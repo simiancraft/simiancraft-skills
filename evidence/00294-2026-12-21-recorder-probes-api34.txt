@@ -1,0 +1,276 @@
+== recorder probes; head d0bdab00a9c400423f8ed18efd7568e2eb6c5ced; 2026-12-21T08:57:31Z
+== paths printed as <checkout>, <scratch>, and <home>; carriage returns from adb stripped
+== image: API 34 x86_64; Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A); ffprobe version 8.0.1-3ubuntu2
+
+---- A. help text: the lines video.md and screenshots.md quote
+    3:Android screenrecord v1.3.  Records the device's display to a .mp4 file.
+    4-
+    --
+    6:--size WIDTHxHEIGHT
+    7:    Set the video size, e.g. "1280x720".  Default is the device's main
+    8-    display resolution (if supported), 1280x720 if not.  For best results,
+    --
+    10:--bit-rate RATE
+    11-    Set the video bit rate, in bits per second.  Value may be specified as
+    12:    bits or megabits, e.g. '4000000' is equivalent to '4M'.  Default 20Mbps.
+    13:--bugreport
+    14-    Add additional information, such as a timestamp overlay, that is helpful
+    --
+    16:--time-limit TIME
+    17:    Set the maximum recording time, in seconds.  Default is 180. Set to 0
+    18-    to remove the time limit.
+    --
+    20:    specify the physical display ID to record. Default is the primary display.
+    21-    see "dumpsys SurfaceFlinger --display-id" for valid display IDs.
+    22:--verbose
+    23-    Display interesting information on stdout.
+    --
+    27:Recording continues until Ctrl-C is hit or the time limit is reached.
+    28-
+    screencap -h | usage: screencap [-hp] [-d display-id] [FILENAME]
+    screencap -h |    -h: this message
+    screencap -h |    -p: save the file as a png.
+    screencap -h |    -d: specify the display ID to capture (default: 4619827259835644672)
+    screencap -h |        see "dumpsys SurfaceFlinger --display-id" for valid display IDs.
+    screencap -h | If FILENAME ends with .png it will be saved as a png.
+    screencap -h | If FILENAME is not given, the results will be printed to stdout.
+    pkill --help | Toybox 0.8.9-android multicall binary (see toybox --help)
+    pkill --help | 
+    pkill --help | usage: pkill [-fnovx] [-SIGNAL|-l SIGNAL] [PATTERN] [-G GID,] [-g PGRP,] [-P PPID,] [-s SID,] [-t TERM,] [-U UID,] [-u EUID,]
+    pkill --help | 
+    pkill --help | -l	Send SIGNAL (default SIGTERM)
+    pkill --help | -V	Verbose
+    pkill --help | -f	Check full command line for PATTERN
+    pkill --help | -G	Match real Group ID(s)
+    pkill --help | -g	Match Process Group(s) (0 is current user)
+    pkill --help | -n	Newest match only
+    pkill --help | -o	Oldest match only
+    pkill --help | -P	Match Parent Process ID(s)
+
+---- B. stop with no recorder running
+$ <scratch>/bin/adb-5572 shell pidof screenrecord
+[exit 1]
+$ <scratch>/bin/adb-5572 shell pkill -INT screenrecord
+[exit 1]
+
+---- C. a path the shell cannot write, and a directory that does not exist
+$ $ADB shell screenrecord --verbose /data/p232-flow.mp4
+    > Unable to open '/data/p232-flow.mp4': Permission denied
+[exit 1]
+$ $ADB shell screenrecord --verbose /sdcard/p232-no-such-dir/flow.mp4
+    > Unable to open '/sdcard/p232-no-such-dir/flow.mp4': No such file or directory
+[exit 1]
+
+---- D. --time-limit 200 and --time-limit 0 (each stopped after about 3 s when accepted)
+$ $ADB shell screenrecord --verbose --time-limit 200 /sdcard/p232-limit.mp4
+    still recording after 3 s: accepted
+[exit 0]
+    > Time limit set to 200 seconds
+    > Display is 1080x2400 @60.00fps (orientation=ROTATION_0), layerStack=0
+    > Configuring recorder for 1080x2400 video/avc at 20.00Mbps
+    > Content area is 1080x2400 at offset x=0 y=0
+    > Encoder stopping; recorded 1 frames in 3 seconds
+    > Stopping encoder and muxer
+    > Executing: /system/bin/am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/p232-limit.mp4
+    > Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }
+    > Broadcast completed: result=0
+$ $ADB shell screenrecord --verbose --time-limit 0 /sdcard/p232-limit.mp4
+    still recording after 3 s: accepted
+[exit 0]
+    > Time limit set to 4294967295 seconds
+    > Display is 1080x2400 @60.00fps (orientation=ROTATION_0), layerStack=0
+    > Configuring recorder for 1080x2400 video/avc at 20.00Mbps
+    > Content area is 1080x2400 at offset x=0 y=0
+    > Encoder stopping; recorded 1 frames in 3 seconds
+    > Stopping encoder and muxer
+    > Executing: /system/bin/am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/p232-limit.mp4
+    > Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }
+    > Broadcast completed: result=0
+
+---- E. the limit reached: --time-limit 4, never interrupted, screen kept changing
+[recorder 1 set up after try 2]
+[the recorder exited by itself with status 0 after 3898 ms]
+    > Time limit set to 4 seconds
+    > Display is 1080x2400 @60.00fps (orientation=ROTATION_0), layerStack=0
+    > Configuring recorder for 1080x2400 video/avc at 20.00Mbps
+    > Content area is 1080x2400 at offset x=0 y=0
+    > Time limit reached
+    > Encoder stopping; recorded 198 frames in 4 seconds
+    > Stopping encoder and muxer
+    > Executing: /system/bin/am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/p232-e.mp4
+    > Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }
+    > Broadcast completed: result=0
+$ <scratch>/bin/adb-5572 pull /sdcard/p232-e.mp4 e.mp4
+/sdcard/p232-e.mp4: 1 file pulled, 0 skipped. 430.3 MB/s (7969021 bytes in 0.018s)
+[exit 0]
+codec_name=h264
+width=1080
+height=2400
+nb_frames=198
+nb_read_frames=198
+streams: video data data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=3.869489 size=7969021 
+
+---- F. a pull before the stop, then the same recording pulled after it
+[recorder 2 set up after try 2]
+$ <scratch>/bin/adb-5572 pull /sdcard/p232-f.mp4 f-before-stop.mp4
+/sdcard/p232-f.mp4: 1 file pulled, 0 skipped. 295.6 MB/s (6379088 bytes in 0.021s)
+[exit 0]
+$ <scratch>/bin/adb-5572 shell pkill -INT screenrecord
+[exit 0]
+[wait on the recorder: status 0]
+$ <scratch>/bin/adb-5572 pull /sdcard/p232-f.mp4 f-after-stop.mp4
+/sdcard/p232-f.mp4: 1 file pulled, 0 skipped. 450.7 MB/s (7307608 bytes in 0.015s)
+[exit 0]
+before the stop:
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0x5a5ba9cc0280] moov atom not found
+f-before-stop.mp4: Invalid data found when processing input
+streams: 
+container: 
+after the stop:
+codec_name=h264
+width=1080
+height=2400
+nb_frames=181
+nb_read_frames=181
+streams: video data data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=3.433333 size=7307608 
+closing lines of the recorder log:
+    > Stopping encoder and muxer
+    > Executing: /system/bin/am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/p232-f.mp4
+    > Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }
+    > Broadcast completed: result=0
+
+---- G. a screen that does not change for five seconds
+[recorder 3 set up after try 2]
+[wait: status 0]
+/sdcard/p232-g.mp4: 1 file pulled, 0 skipped. 108.1 MB/s (71767 bytes in 0.001s)
+codec_name=h264
+width=1080
+height=2400
+nb_frames=1
+nb_read_frames=1
+streams: video data data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=N/A size=71767 
+
+---- H. about six seconds of scrolling: size, bit rate line, streams
+[recorder 4 set up after try 2]
+[wait: status 0; recorded for 5681 ms of wall time]
+    > 1:Display is 1080x2400 @60.00fps (orientation=ROTATION_0), layerStack=0
+    > 2:Configuring recorder for 1080x2400 video/avc at 20.00Mbps
+    > 3:Content area is 1080x2400 at offset x=0 y=0
+/sdcard/p232-h.mp4: 1 file pulled, 0 skipped. 414.8 MB/s (12159116 bytes in 0.028s)
+codec_name=h264
+width=1080
+height=2400
+nb_frames=302
+nb_read_frames=302
+streams: video data data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=5.752800 size=12159116 
+
+---- I. two recorders at once, and what one pkill does
+[recorder 5 set up after try 2]
+[recorder 6 set up after try 2]
+$ <scratch>/bin/adb-5572 shell pidof screenrecord
+9815 9837
+[exit 0]
+$ <scratch>/bin/adb-5572 shell pkill -INT screenrecord
+[exit 0]
+[first recorder: status 0]
+[second recorder: status 0]
+$ <scratch>/bin/adb-5572 shell pidof screenrecord
+[exit 1]
+/sdcard/p232-i1.mp4: 1 file pulled, 0 skipped. 320.9 MB/s (1912093 bytes in 0.006s)
+/sdcard/p232-i2.mp4: 1 file pulled, 0 skipped. 369.0 MB/s (1719803 bytes in 0.004s)
+first:
+codec_name=h264
+width=1080
+height=2400
+nb_frames=46
+nb_read_frames=46
+streams: video data data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=1.366400 size=1912093 
+second:
+codec_name=h264
+width=1080
+height=2400
+nb_frames=40
+nb_read_frames=40
+streams: video data data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=1.100356 size=1719803 
+
+---- J. the other stop: SIGINT to the host adb client
+[recorder 7 set up after try 2]
+$ kill -INT "$rec"
+[the host client exited with status 0 after 177688 ms]
+    pidof at 177707 ms: ''
+/sdcard/p232-j.mp4: 1 file pulled, 0 skipped. 440.0 MB/s (5549966 bytes in 0.012s)
+codec_name=h264
+width=1080
+height=2400
+nb_frames=155
+nb_read_frames=155
+streams: video data data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=232.351433 size=5549966 
+closing lines of the recorder log:
+    > Executing: /system/bin/am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/p232-j.mp4
+    > Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }
+    > Broadcast completed: result=0
+
+---- K. a still taken while a recording runs
+[recorder 8 set up after try 2]
+[screencap exit 0]
+k-still.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+[wait: status 0]
+/sdcard/p232-k.mp4: 1 file pulled, 0 skipped. 414.8 MB/s (3026465 bytes in 0.007s)
+codec_name=h264
+width=1080
+height=2400
+nb_frames=74
+nb_read_frames=74
+streams: video data data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=1.706467 size=3026465 
+
+---- L. a failed capture leaves an empty file (screenshots.md): screencap against a serial that is not attached
+$ adb -s emulator-5598 exec-out screencap -p > l-still.png
+[exit 255]
+    > error: device 'emulator-5598' not found
+$ test -s l-still.png && file l-still.png
+[exit 1]
+    size 0 bytes
+
+---- M. a recording given a .webm name
+[recorder 9 set up after try 2]
+[wait: status 0]
+/sdcard/p232-m.webm: 1 file pulled, 0 skipped. 347.5 MB/s (3384031 bytes in 0.009s)
+$ file m.webm
+m.webm: ISO Media, MP4 v2 [ISO 14496-14]
+[exit 0]
+codec_name=h264
+width=1080
+height=2400
+nb_frames=89
+nb_read_frames=89
+streams: video data data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=1.551233 size=3384031 
+
+---- N. --bugreport: the first frame and a later frame, saved as n-first.png and n-later.png
+[recorder 10 set up after try 2]
+[wait: status 0]
+/sdcard/p232-n.mp4: 1 file pulled, 0 skipped. 355.3 MB/s (4713896 bytes in 0.013s)
+codec_name=h264
+width=1080
+height=2400
+nb_frames=115
+nb_read_frames=115
+streams: video data data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=2.479556 size=4713896 
+[first frame exit 0]
+[later frame exit 0]
+
+---- O. clean up
+$ <scratch>/bin/adb-5572 shell rm -f /sdcard/p232-*; ls /sdcard/ | grep -c p232
+0
+[exit 1]
+$ <scratch>/bin/adb-5572 shell pidof screenrecord
+[exit 1]

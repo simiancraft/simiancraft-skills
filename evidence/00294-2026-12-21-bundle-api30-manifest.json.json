@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/flow-manifest.md",
+    "skills/android-emulator-flow-evidence/references/artifact-contract.md"
+  ],
+  "capture_commit": "d0bdab00a9c400423f8ed18efd7568e2eb6c5ced",
+  "capture_method": "the bundle's manifest.json after the look (API 30 google_apis x86)",
+  "content_hash": "sha256:48fabfd5856b690eaf4435a35a66f899d3b730f4fab319e02bf56908d6d71109"
+}

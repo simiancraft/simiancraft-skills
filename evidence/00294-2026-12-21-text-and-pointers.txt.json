@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/SKILL.md",
+    "skills/android-emulator-flow-evidence/references/video.md",
+    "skills/android-emulator-flow-evidence/references/screenshots.md",
+    "skills/android-emulator-flow-evidence/references/flow-manifest.md",
+    "skills/android-emulator-flow-evidence/references/artifact-contract.md",
+    "skills/android-emulator-harness/SKILL.md",
+    "README.md"
+  ],
+  "capture_commit": "d0bdab00a9c400423f8ed18efd7568e2eb6c5ced",
+  "capture_method": "bash 00294-2026-12-21-text-and-pointers.sh <checkout> 86eb4e2de7f462cb9e3a15bbc248e6877d653f0e d0bdab00a9c400423f8ed18efd7568e2eb6c5ced",
+  "content_hash": "sha256:7035f33734b57a1d5768214ba47795b9c9cc5455853c61fa1992ef95fdc5fa1a"
+}

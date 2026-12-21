@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "flow",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md"
+  ],
+  "capture_commit": "d0bdab00a9c400423f8ed18efd7568e2eb6c5ced",
+  "capture_method": "ffmpeg fps=6,scale=270:-1 with a 64-colour palette over bundle-api34-flow.mp4; a reduction for reading inline, the MP4 is the artifact",
+  "content_hash": "sha256:b3533289bba777ceca07952f27d1310d57592146273623355ab773df7f80b434"
+}

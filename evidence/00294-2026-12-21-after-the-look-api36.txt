@@ -1,0 +1,40 @@
+== after the look; head d0bdab00a9c400423f8ed18efd7568e2eb6c5ced; 2026-12-21T08:59:30Z; API 36
+== manifest before: sha256 bb9e9d0c7782b824506e3f6c6284dd0a9da128cef5007aba2d728e8b27bd43d9
+step 1: expected 'the Settings home list with a Network & internet row'
+        file screenshots/01-settings.png sha256 735385e9aa2ba86120a1171c15668a49078b02f58179df5f139b858ec1bf2dbb
+step 2: expected 'the Network & internet screen with an Airplane mode row'
+        file screenshots/02-network-and-internet.png sha256 632a87dfe818d69bc36fadfdfab618cb6859445226f1098bfa9985ed51bdbf35
+read by eye from still 1: the Settings list: a search field, a Google row, then Network & internet (Mobile, Wi-Fi, hotspot) and further rows; the status bar at the top edge is drawn cut off
+read by eye from still 2: a screen titled Network & internet with rows Internet, SIMs, Airplane mode (switch off), Hotspot & tethering, Data Saver, VPN, Private DNS, Adaptive connectivity, and Mobile network security; the status bar is drawn cut off
+== manifest after: sha256 7b0d53ab1b32e07d5b5bfbb00606436c8fbc31f5b782236c80369ba880e77f6e
+{
+  "flow": "open-network-settings",
+  "device": {
+    "serial": "emulator-5574",
+    "avd": "p232a36",
+    "sdk": 36
+  },
+  "steps": [
+    {
+      "index": 1,
+      "action": "launch the Settings app",
+      "artifact": "screenshots/01-settings.png",
+      "expected": "the Settings home list with a Network & internet row",
+      "verified": true
+    },
+    {
+      "index": 2,
+      "action": "tap Network & internet",
+      "artifact": "screenshots/02-network-and-internet.png",
+      "expected": "the Network & internet screen with an Airplane mode row",
+      "verified": true
+    }
+  ],
+  "video": "video/flow.mp4",
+  "deviceOnly": [
+    "the real carrier and Wi-Fi state behind the rows on the Network & internet screen"
+  ]
+}
+== the check, as written, from the bundle's parent directory:
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+[end of output]
