@@ -123,7 +123,7 @@ only two things park: the merge boundary refusing an approved change, and the is
 the review (a hold, a pause, a claim). A dead letter means a machine gave up, and which queue says
 which machine: `loop/dlq: work` for a worker that failed past its attempts, failed on a revision,
 named no pull request, or left a draft or a dirty tree; `loop/dlq: review` for a spent budget or
-a reviewer with no trusted verdict; `loop/dlq: landing` for a conflict, red or unfinished checks,
+a reviewer with no trusted verdict; `loop/dlq: landing` for a conflict, red, unfinished, or stuck checks,
 a failed smoke, the refresh cap, a refused line, or an unreported merge. The burndown's appraisal
 and carve queues are its own. Each queue is meant to be triaged differently
 (`burn-down-github-issues/references/state-machine.md`, "Dead letters"); today every one waits
@@ -239,6 +239,34 @@ that the app runs nothing here, not a detection: a listed app that registers its
 landing has passed is not seen, exactly as no observation could have seen it. With no written list the
 landing is a dead letter that says so. Only `checks: 'none'` says the repository runs no checks on
 a pull request, and every wait ends at `checksTimeoutMinutes`.
+
+One wait ends sooner. A check run that sits `queued`, never started by its provider, is stuck, not
+slow: a third-party check can stay queued on GitHub long after its provider's own job finished, and
+waiting out `checksTimeoutMinutes` on it only delays the same dead letter while the landing line
+stands still. The wait remembers when it first saw each check run queued, and once one has stayed
+queued for `stuckCheckMinutes` (30 by default) the landing goes to `loop/dlq: landing` at once,
+naming each stuck check with how long it sat (`check(s) stuck in queued, never started while this
+landing watched: <check> (<M> minutes)`, or `(<S> seconds)` when it sat less than a minute). The time
+is counted from the landing's first sight of the run queued, not from the check's creation, so it
+is a floor on how long that run has waited, wherever the wait can tell one run from the next. A run
+that starts is forgotten, and counted afresh if it is queued again. The wait knows a run from poll
+to poll by three things: its name; its details link, or its place among the checks of its name when
+it has no link; and its start time, which a GitHub Actions run already carries while it is still
+queued (a start time `gh` prints as year 1, or one that is no date, counts as none). A
+replacement that changes any of the three is counted from the poll that first shows it: a rerun
+under a new link, and equally a rerun under the same link, or in the same place, with a start time
+of its own. A place or a shared link says which run is which only while the list holds: when a name
+carries fewer checks than at the poll before, one has gone and the wait cannot say which, so every
+queued run of that name with no start time is counted afresh instead of taking the time of the run
+whose place it moved into. One replacement is left that the wait cannot see: a run that takes the
+name, the link or place, and the start time (or the lack of one) of the run before it, with no
+fewer checks under the name. It inherits that run's time, and for it the reported time is not a
+floor: it is how long the wait has seen a run queued under that name and link, which can be longer
+than the replacement has existed, and the landing can be refused that much early. Only a check run
+whose status is `queued` is judged this way: a commit status's `PENDING` cannot tell a queued job
+from a running one, and a run that is `waiting` or `pending` is held by a person's approval or a
+concurrency rule. The loop does not ask the provider what became of the job and does not rerun the
+check; that is a person's, at the provider.
 
 ## Staying current, and when proof goes stale
 

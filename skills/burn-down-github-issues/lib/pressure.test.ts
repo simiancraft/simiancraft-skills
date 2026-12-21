@@ -10,6 +10,7 @@ import { CARVE_DEFAULTS } from '../../carve-github-issue/lib/carve.ts';
 import { claim, liveGate, trackerIo } from '../../carve-github-issue/lib/claims.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { readTree } from '../../carve-github-issue/lib/tree.ts';
+import { DEFAULT_STUCK_CHECK_MINUTES } from '../../fix-github-issue/lib/config.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import { keepsOut } from '../../fix-github-issue/lib/lane.ts';
 import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
@@ -2042,6 +2043,7 @@ describe('runtime moves and settlement', () => {
     const api = loadFunctions(pipeline, ['land', 'landedOnUnseenBase', 'awaitGreenChecks'], {
       DEFAULT_MAX_POINTS: 2,
       MAX_BASE_REFRESHES: 2,
+      DEFAULT_STUCK_CHECK_MINUTES,
       effectiveTouches: () => ['code'],
       mergeAllowed: () => true,
       boundaryWaived: () => false,

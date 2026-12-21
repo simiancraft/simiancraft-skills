@@ -33,6 +33,7 @@ import {
   SETSID,
 } from './agent.ts';
 import type { Blocker } from './blockers.ts';
+import { DEFAULT_STUCK_CHECK_MINUTES } from './config.ts';
 import { type Context, pipelineSeat } from './context.ts';
 import { CONFIRMATION_FILE } from './control-files.ts';
 import { assertDistinctMakers, type Seat, seatLabel, seatMaker } from './engines.ts';
@@ -1150,6 +1151,8 @@ export async function awaitGreenChecks(
     status?: string;
     conclusion?: string;
     state?: string;
+    detailsUrl?: string;
+    startedAt?: string;
   };
   // A check that ran and was satisfied. SKIPPED and CANCELLED are neither this nor a failure: no
   // verdict was reached, and a name whose every node is one of those has not been checked at all.
@@ -1170,6 +1173,65 @@ export async function awaitGreenChecks(
   const nameOf = (c: CheckNode) => c.name ?? c.context ?? 'unnamed check';
 
   const deadline = io.now() + ctx.knobs.checksTimeoutMinutes * 60_000;
+  // A check run its provider queued and never started is stuck, not slow, once it has sat that way
+  // for `stuckCheckMinutes`: a third-party check can stay queued on GitHub long after its provider's
+  // job ended, and waiting out the checks timeout on it only delays the same dead letter. When this
+  // wait first saw each check run queued is kept from poll to poll, so how long one has sat there
+  // is a fact the wait knows; a run that started, or left the head, is forgotten. Only a check run
+  // says queued: a commit status's `PENDING` cannot tell a queued job from a running one, and a run
+  // that is `WAITING` or `PENDING` is held by a person's approval or a concurrency rule, not by a
+  // provider that never picked it up.
+  const stuckAfterMs = (ctx.knobs.stuckCheckMinutes ?? DEFAULT_STUCK_CHECK_MINUTES) * 60_000;
+  let queuedSince = new Map<string, number>();
+  /** How many nodes each name carried at the last poll that was judged. */
+  let listed = new Map<string, number>();
+  // A check run's start time, as milliseconds, or nothing when the rollup gives none it can use:
+  // `gh` prints year 1 for a run that has none. A GitHub Actions run already has one while it is
+  // still queued, and a rerun has its own, so it tells a replacement from the run it replaced.
+  const startOf = (c: CheckNode): string => {
+    const at = c.startedAt ? Date.parse(c.startedAt) : Number.NaN;
+    return Number.isFinite(at) && at > 0 ? String(at) : '';
+  };
+  /** The check runs queued for `stuckCheckMinutes` of this wait, each by name with how long. */
+  const stuckInQueue = (rollup: CheckNode[]): string[] => {
+    const now = io.now();
+    const seen = new Map<string, number>();
+    const count = new Map<string, number>();
+    for (const c of rollup) count.set(nameOf(c), (count.get(nameOf(c)) ?? 0) + 1);
+    const nth = new Map<string, number>();
+    const stuck: string[] = [];
+    for (const c of rollup) {
+      const name = nameOf(c);
+      const place = nth.get(name) ?? 0;
+      nth.set(name, place + 1);
+      if (c.status !== 'QUEUED' || c.conclusion) continue;
+      // The same run from poll to poll by three things: its name; its details link, which is
+      // usually the run's own page, or its place among the nodes of its name when it has none; and
+      // its start time. A replacement that changes any of them is counted from this poll.
+      const started = startOf(c);
+      const key = `${name}\u0000${c.detailsUrl || `#${place}`}\u0000${started}`;
+      // A name that carries fewer nodes than at the last poll has lost one, and neither a place
+      // nor a link two runs share says which: a run with no start time is then counted afresh,
+      // not handed the time of the run whose key it now holds. What is left cannot be told apart:
+      // a replacement that keeps all three, in a list no shorter, keeps the first sighting.
+      const lostOne = (count.get(name) ?? 0) < (listed.get(name) ?? 0);
+      const since = lostOne && !started ? now : (queuedSince.get(key) ?? now);
+      seen.set(key, since);
+      const sat = now - since;
+      if (sat >= stuckAfterMs) {
+        // Whole minutes; whole seconds under a minute, so a threshold set below one minute does
+        // not report a check that sat thirty seconds as queued for 0 minutes.
+        const howLong =
+          sat < 60_000
+            ? `${Math.floor(sat / 1000)} seconds`
+            : `${Math.floor(sat / 60_000)} minutes`;
+        stuck.push(`${name} (${howLong})`);
+      }
+    }
+    queuedSince = seen;
+    listed = count;
+    return stuck;
+  };
   const wait = async (why: string, ms: number): Promise<string | null> => {
     const left = deadline - io.now();
     if (left <= 0) return `${why}, after ${ctx.knobs.checksTimeoutMinutes} minutes`;
@@ -1277,6 +1339,10 @@ export async function awaitGreenChecks(
     }
 
     const pending = rollup.filter((c) => classify(c) === 'pending');
+    const stuck = stuckInQueue(rollup);
+    if (stuck.length > 0) {
+      return `check(s) stuck in queued, never started while this landing watched: ${stuck.join(', ')}; a check queued for stuckCheckMinutes (${stuckAfterMs / 60_000}) is not waited on to the checks timeout`;
+    }
     if (pending.length > 0) {
       const gaveUp = await wait(
         `checks still unfinished: ${pending.map(nameOf).join(', ')}`,
