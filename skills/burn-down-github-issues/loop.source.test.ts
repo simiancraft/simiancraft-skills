@@ -161,3 +161,37 @@ describe('finish admission stays at each worker item', () => {
     expect(watch).toContain("'finishing'");
   });
 });
+
+describe('startup reconcile records a claimed issue whose own pull request merged', () => {
+  const reconcile = flat(topLevelFunction(source, 'async function reconcileMergedPullRequests('));
+
+  it('takes a claimed issue only for a merged pull request on its branch, and lets the thread decide', () => {
+    expect(reconcile).toContain(
+      flat(
+        "const claimed = all.filter((issue) => issue.labels.some((l) => l.name === 'loop/working'));",
+      ),
+    );
+    expect(reconcile).toMatch(
+      /const own = claimed\.filter\(\(issue\) => pr\.headRefName\.endsWith\(`-\$\{issue\.number\}`\)\)/,
+    );
+    expect(reconcile).toContain(flat('const ownPull = own.includes(ref);'));
+    // Every other bar to a close still holds: only the claim's own label is passed over.
+    expect(reconcile).toContain(
+      flat("notALeafLabel(issue, ownPull ? 'loop/working' : undefined) || looksLikeTrunk(issue)"),
+    );
+    expect(reconcile).toContain(
+      flat(
+        'refusal(tree, MAX_POINTS) ?? (ownPull ? claimedMergeRefusal(tree, pr.headRefName, ctx.botLogin, ctx.runId) : null)',
+      ),
+    );
+  });
+
+  it('closes the issue, then lifts the claim label, and hands the merge to the floor', () => {
+    const close = reconcile.indexOf(flat('await closeIssue('));
+    const unlabel = reconcile.indexOf(flat("'--remove-label', 'loop/working'"));
+    const floor = reconcile.indexOf(flat('FLOOR?.put({'));
+    expect(close).toBeGreaterThan(0);
+    expect(unlabel).toBeGreaterThan(close);
+    expect(floor).toBeGreaterThan(unlabel);
+  });
+});

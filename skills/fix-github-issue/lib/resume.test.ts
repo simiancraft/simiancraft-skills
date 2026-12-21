@@ -1,12 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { claimMarker } from '../../carve-github-issue/lib/claims.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
+import { readTree } from '../../carve-github-issue/lib/tree.ts';
 import { PIPELINE_DEFAULTS } from './config.ts';
 import type { Context } from './context.ts';
 import { PROOF_FILE, VERDICT_FILE } from './control-files.ts';
 import type { Issue, WorkerResult } from './pipeline.ts';
 import {
+  claimedMergeRefusal,
   claimHolder,
   findStranded,
   judgeLane,
@@ -139,6 +142,60 @@ it('claimHolder fails closed on a failed read and propagates a stop', () => {
   } finally {
     spy.mockRestore();
   }
+});
+
+describe('claimedMergeRefusal', () => {
+  const NOW = '2026-09-03T12:00:00Z';
+  const BRANCH = 'fix/late-merge-40';
+  const coded = (branch: string) =>
+    codedComment(
+      'dead-run',
+      { branch, sha: 'a'.repeat(40), gated: 'a'.repeat(40), touches: ['code'] },
+      'the hand-off',
+    );
+  // Another host's run: its liveness cannot be read from here, so only its expiry ends its claim.
+  const working = (run: string, expires: string) =>
+    claimMarker('working', run, '2026-09-03T11:00:00Z', expires, `token-${run}`);
+  const EXPIRED = '2026-09-03T11:30:00Z';
+  const STANDING = '2026-09-03T12:30:00Z';
+  const refusalFor = (comments: Array<[author: string, body: string]>, ours = 'this-run') => {
+    const io = new FakeTracker('bot', [fakeIssue(40)]);
+    for (const [author, body] of comments) io.comment(40, author, body);
+    const tree = readTree({ botLogin: 'bot', log: () => {}, io } as unknown as Context, 40, io);
+    return claimedMergeRefusal(tree, BRANCH, 'bot', ours, NOW);
+  };
+
+  it("takes the merge when the thread's newest work marker names the branch and no claim stands", () => {
+    expect(
+      refusalFor([
+        ['bot', working('elsewhere-1-1', EXPIRED)],
+        ['bot', coded(BRANCH)],
+      ]),
+    ).toBeNull();
+  });
+
+  it("refuses a branch the loop recorded no work on: none, a person's marker, or another branch", () => {
+    const none = 'its thread records no work by the loop on fix/late-merge-40';
+    expect(refusalFor([['bot', working('elsewhere-1-1', EXPIRED)]])).toBe(none);
+    expect(refusalFor([['person', coded(BRANCH)]])).toBe(none);
+    expect(refusalFor([['bot', coded('fix/other-words-40')]])).toBe(none);
+    // The newest marker is the standing fact: an earlier branch of the same issue is not it.
+    expect(
+      refusalFor([
+        ['bot', coded(BRANCH)],
+        ['bot', coded('fix/second-try-40')],
+      ]),
+    ).toBe(none);
+  });
+
+  it('leaves the merge to a run whose claim still stands, and takes it under its own', () => {
+    const thread: Array<[string, string]> = [
+      ['bot', coded(BRANCH)],
+      ['bot', working('elsewhere-1-1', STANDING)],
+    ];
+    expect(refusalFor(thread)).toBe('the working claim by elsewhere-1-1 stands');
+    expect(refusalFor(thread, 'elsewhere-1-1')).toBeNull();
+  });
 });
 
 it('records dirty and off-head reasons in the work dead letter', () => {

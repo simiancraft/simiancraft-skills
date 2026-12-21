@@ -10,7 +10,7 @@ import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { issueRefs } from '../../burn-down-github-issues/lib/refs.ts';
 import { claim, keepClaimed, liveGate, trackerIo } from '../../carve-github-issue/lib/claims.ts';
-import { liveClaim, readTree } from '../../carve-github-issue/lib/tree.ts';
+import { liveClaim, readTree, type Tree } from '../../carve-github-issue/lib/tree.ts';
 import { gateRunFault } from '../../prove-github-issue/lib/prove.ts';
 import { killAgentsOn, parseJsonFile, VERDICT_FILE } from './agent.ts';
 import type { Context } from './context.ts';
@@ -154,6 +154,26 @@ export function claimHolder(
     cache.set(issue, holder);
   }
   return cache.get(issue) ?? null;
+}
+
+/**
+ * Why a merged pull request is not a claimed issue's own merge for the run start to record, or null
+ * when it is. The loop's pull requests carry no closing keyword, so what ties one to its issue is
+ * the loop's own record: `branch`, the pull request's head, must be the branch the newest
+ * `loop-step` marker on the thread names. A claim another run still holds is left to that run,
+ * whose checks wait sees the merge and records it.
+ */
+export function claimedMergeRefusal(
+  tree: Tree,
+  branch: string,
+  botLogin: string,
+  ours: string,
+  now: string = new Date().toISOString(),
+): string | null {
+  if (latestStep(tree.issue.comments, botLogin)?.branch !== branch)
+    return `its thread records no work by the loop on ${branch}`;
+  const standing = liveClaim(tree, now, ours);
+  return standing ? `the ${standing.kind} claim by ${standing.runId} stands` : null;
 }
 
 export type LaneJudgement =

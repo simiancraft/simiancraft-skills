@@ -190,6 +190,14 @@ detects it: after the merge it compares the base commit the merge landed on with
 last saw, and when they differ it says so on the pull request and tells the driver
 (`unseenBase` on the merge event), so the floor checks that base first.
 
+The checks wait reads the pull request's state on every poll. A pull request that is merged, by
+anyone, ends the wait at once: nothing is left to gate, so the landing makes no merge call of its
+own and goes straight to the record its own merge would get, at the head the pull request was
+merged at. The card moves to Merged, the merge event goes to the driver, the lane and the merged
+branch are cleaned up, and the issue is closed with its pointer. No `unseenBase` is reported for
+such a merge, since its checks were not waited on to green. A run that is not there to see the
+merge leaves a claimed issue behind; the loop's run start records that one.
+
 An observation of the checks is never proof of the whole list: they register one at a time after
 a push, so neither an empty list, nor a short green one, nor one that has stopped changing says
 that nothing else is coming. What complete looks like is therefore written down: `requiredChecks`

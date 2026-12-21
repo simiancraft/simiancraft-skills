@@ -1129,6 +1129,13 @@ export function requiredStatusChecks(
   }
 }
 
+/**
+ * What the checks wait came to: null when the landing head is green, a refusal's reason, or the
+ * pull request's merge when someone merged it while the wait watched (`head` is the head it was
+ * merged at, which a person's push can have moved past the landing head).
+ */
+export type ChecksWait = string | null | { ended: 'MERGED'; head: string };
+
 export async function awaitGreenChecks(
   ctx: Context,
   pr: number,
@@ -1140,7 +1147,7 @@ export async function awaitGreenChecks(
     sleep: (ms: number) => Promise<void>;
     now: () => number;
   } = { read: (argv) => sh(ctx, argv), sleep: (ms) => Bun.sleep(ms), now: () => Date.now() },
-): Promise<string | null> {
+): Promise<ChecksWait> {
   type CheckNode = {
     name?: string;
     context?: string;
@@ -1236,8 +1243,22 @@ export async function awaitGreenChecks(
   }
   const expected = [...new Set([...authoritative, ...(expect?.names ?? [])])];
   for (;;) {
-    const raw = io.read(['gh', 'pr', 'view', String(pr), '--json', 'statusCheckRollup,headRefOid']);
-    const view = JSON.parse(raw) as { statusCheckRollup: CheckNode[] | null; headRefOid: string };
+    const raw = io.read([
+      'gh',
+      'pr',
+      'view',
+      String(pr),
+      '--json',
+      'statusCheckRollup,headRefOid,state',
+    ]);
+    const view = JSON.parse(raw) as {
+      statusCheckRollup: CheckNode[] | null;
+      headRefOid: string;
+      state?: string;
+    };
+    // Read on every poll, before anything is judged: a pull request a person merged has no landing
+    // left to gate, and its checks would otherwise be polled to the timeout under the claim.
+    if (view.state === 'MERGED') return { ended: 'MERGED', head: view.headRefOid };
     const rollup: CheckNode[] = view.statusCheckRollup ?? [];
     if (expect && view.headRefOid !== expect.sha) {
       const gaveUp = await wait('the pull request does not show the landing head yet', 15_000);
@@ -1733,6 +1754,8 @@ async function land(
   const skipNoise = !ctx.dryRun && !requiresUpToDate(ctx);
   /** The base commit this lane held at its last look upstream. */
   let baseSeen = '';
+  /** Set when someone else merged the pull request while this landing waited on its checks. */
+  let mergedElsewhere = false;
   for (let pass = 0; ; pass++) {
     const caught = await catchUp(ctx, issue, cwd, landingSha, say, 'before the merge', {
       skipNoise,
@@ -1811,6 +1834,16 @@ async function land(
           },
     );
     holdLease(ctx, issue.number, 'act on the checks of the landing head');
+    if (notGreen !== null && typeof notGreen === 'object') {
+      // Merged by a person or another writer. The merge stands, so no gate below has anything left
+      // to decide; what it still owes is its record, which follows as it does for this run's own.
+      say(
+        `PR #${pr} was merged at ${notGreen.head.slice(0, 10)} while its checks were waited on; recording the merge`,
+      );
+      landingSha = notGreen.head;
+      mergedElsewhere = true;
+      break;
+    }
     if (notGreen) {
       say(`refusing to merge PR #${pr}: ${notGreen}`);
       return { dlq: notGreen };
@@ -1896,18 +1929,21 @@ async function land(
   // `--match-head-commit` makes the merge itself refuse if the head moved between this check and
   // the call, so the commit that lands is the commit that was read.
   // The reads above are synchronous, so a signal that arrived during them has not been heard yet.
-  await yieldToStop(`merge PR #${pr}`);
-  // The yield lets a failed renewal be heard too: the lease is asked for once more, last of all.
-  holdLease(ctx, issue.number, `merge PR #${pr}`);
-  mutate(ctx, `merge PR #${pr}`, [
-    'gh',
-    'pr',
-    'merge',
-    String(pr),
-    '--merge',
-    '--match-head-commit',
-    landingSha,
-  ]);
+  // A pull request someone else merged is not merged again: only its record is owed.
+  if (!mergedElsewhere) {
+    await yieldToStop(`merge PR #${pr}`);
+    // The yield lets a failed renewal be heard too: the lease is asked for once more, last of all.
+    holdLease(ctx, issue.number, `merge PR #${pr}`);
+    mutate(ctx, `merge PR #${pr}`, [
+      'gh',
+      'pr',
+      'merge',
+      String(pr),
+      '--merge',
+      '--match-head-commit',
+      landingSha,
+    ]);
+  }
 
   // Confirm it actually landed before closing anything. On a repository with a merge queue or
   // auto-merge, `gh pr merge` can enqueue rather than merge; a queued pull request would land
@@ -1954,7 +1990,12 @@ async function land(
     // file, but a person or another operator's loop can merge in the seconds between the last look
     // upstream and this merge, and a repository that does not require up-to-date branches lets it.
     // That cannot be prevented from here, so it is detected and said plainly.
-    const unseenBase = ctx.dryRun || !baseSeen ? null : landedOnUnseenBase(ctx, pr, baseSeen, say);
+    // Asked only of this run's own merge: the note below says the checks and the review covered the
+    // branch, and a merge someone else made while the checks still ran was not waited on to green.
+    const unseenBase =
+      ctx.dryRun || !baseSeen || mergedElsewhere
+        ? null
+        : landedOnUnseenBase(ctx, pr, baseSeen, say);
     if (unseenBase) {
       mutate(ctx, `note on PR #${pr} that it landed across an unseen commit`, [
         'gh',

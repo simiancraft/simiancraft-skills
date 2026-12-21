@@ -71,6 +71,7 @@ import {
 import { fixIssue, type Issue, redriveIssue } from '../fix-github-issue/lib/pipeline.ts';
 import { pool, refillingPool } from '../fix-github-issue/lib/pool.ts';
 import {
+  claimedMergeRefusal,
   claimHolder,
   findStranded,
   judgeLane,
@@ -90,6 +91,7 @@ import {
 import {
   isStopping,
   log,
+  mutate,
   RunStopping,
   sh,
   step,
@@ -854,11 +856,14 @@ function allIssues(): Issue[] {
 /** Labels under which an issue is a trunk, a claimed issue, or a paused leaf: never a worker's. */
 const NOT_A_LEAF = ['loop/carved', 'loop/released', 'loop/carving', 'loop/working', 'loop/paused'];
 
-function notALeafLabel(issue: Issue): string | null {
+function notALeafLabel(issue: Issue, except?: string): string | null {
   return (
     issue.labels
       .map((l) => l.name)
-      .find((name) => NOT_A_LEAF.includes(name) || name.startsWith('loop/carve-gen')) ?? null
+      .find(
+        (name) =>
+          name !== except && (NOT_A_LEAF.includes(name) || name.startsWith('loop/carve-gen')),
+      ) ?? null
   );
 }
 
@@ -867,6 +872,11 @@ function notALeafLabel(issue: Issue): string | null {
  * the issue close, so the issue is still open and sized and would be fixed a second time. Merged
  * pull requests that reference an open, unheld, sized issue close it with a pointer, and the merge
  * goes on the floor as it would have. Runs under the lock before anything is selected.
+ *
+ * A claimed issue is recorded the same way when the merged pull request is its own: a person
+ * merged it while the run that held the claim was down, or after that run lost its lease. The
+ * loop's pull requests carry no closing keyword, so the tie is the loop's own record on the thread
+ * (`claimedMergeRefusal`), and a claim another run still holds is left to that run.
  */
 type Merged = {
   number: number;
@@ -918,10 +928,16 @@ async function reconcileMergedPullRequests(all: Issue[]): Promise<void> {
     return;
   }
   const open = new Map(all.map((issue) => [issue.number, issue]));
+  const claimed = all.filter((issue) => issue.labels.some((l) => l.name === 'loop/working'));
   for (const pr of merged) {
-    // Only a closing keyword counts: a merged pull request that mentions an issue did not
+    // A claimed issue's own pull request ends in its number, by the coder's naming rule; whether
+    // this is that pull request is the thread's to say, on the re-read below.
+    const own = claimed
+      .filter((issue) => pr.headRefName.endsWith(`-${issue.number}`))
+      .map((issue) => issue.number);
+    // Otherwise only a closing keyword counts: a merged pull request that mentions an issue did not
     // necessarily resolve it, and closing a trunk or a held leaf by reconciliation is a wrong close.
-    for (const ref of new Set(issueRefs([pr], 'closing'))) {
+    for (const ref of new Set([...issueRefs([pr], 'closing'), ...own])) {
       const issue = open.get(ref);
       if (!issue) continue;
       if (
@@ -929,7 +945,9 @@ async function reconcileMergedPullRequests(all: Issue[]): Promise<void> {
         issue.labels.some((l) => HOLD_LABELS.includes(l.name))
       )
         continue;
-      if (notALeafLabel(issue) || looksLikeTrunk(issue)) continue;
+      const ownPull = own.includes(ref);
+      if (notALeafLabel(issue, ownPull ? 'loop/working' : undefined) || looksLikeTrunk(issue))
+        continue;
       if (
         (issue.blockedBy?.nodes ?? []).some(
           (b) => !(b.state === 'CLOSED' && b.stateReason === 'COMPLETED'),
@@ -941,21 +959,27 @@ async function reconcileMergedPullRequests(all: Issue[]): Promise<void> {
       if (!DRY_RUN) {
         const tree = threadOf(issue.number);
         if (!tree) continue;
-        const why = refusal(tree, MAX_POINTS);
+        const why =
+          refusal(tree, MAX_POINTS) ??
+          (ownPull ? claimedMergeRefusal(tree, pr.headRefName, ctx.botLogin, ctx.runId) : null);
         if (why) {
           log(
             `repair: #${issue.number} is referenced by merged PR #${pr.number} but is not closed, because ${why}`,
           );
           continue;
         }
-      }
+      } else if (ownPull) continue; // whose pull request this is was not read from the thread
       log(
-        `repair: #${issue.number} is open but PR #${pr.number} merged at ${pr.mergedAt} closes it; closing with a pointer`,
+        ownPull
+          ? `repair: #${issue.number} is claimed by no live run and its own PR #${pr.number} merged at ${pr.mergedAt}; closing with a pointer`
+          : `repair: #${issue.number} is open but PR #${pr.number} merged at ${pr.mergedAt} closes it; closing with a pointer`,
       );
       await closeIssue(
         ctx,
         issue.number,
-        `Resolved by #${pr.number}, merged at ${pr.mergedAt}. The run that merged it did not finish recording the close.`,
+        ownPull
+          ? `Resolved by #${pr.number}, merged at ${pr.mergedAt}. The run that held this issue did not record the merge.`
+          : `Resolved by #${pr.number}, merged at ${pr.mergedAt}. The run that merged it did not finish recording the close.`,
         {
           kind: 'merged',
           pr: pr.number,
@@ -964,6 +988,16 @@ async function reconcileMergedPullRequests(all: Issue[]): Promise<void> {
           by: 'reconcile',
         },
       );
+      // After the close, so a crash between the two leaves an issue the next start still takes.
+      if (ownPull)
+        mutate(ctx, `unlabel #${issue.number} loop/working`, [
+          'gh',
+          'issue',
+          'edit',
+          String(issue.number),
+          '--remove-label',
+          'loop/working',
+        ]);
       place(
         issue.number,
         issue.title,

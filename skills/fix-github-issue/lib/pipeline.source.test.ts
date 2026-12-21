@@ -50,3 +50,38 @@ describe('a person landing past the merge boundary', () => {
     expect(fix).toContain(flat('LAND ? null : OBJECTION'));
   });
 });
+
+describe('a pull request someone else merged while its checks were waited on', () => {
+  const land = flat(topLevelFunction(source, 'async function land('));
+
+  it('leaves the gates before any dead letter is judged, at the head it was merged at', () => {
+    const ended = land.indexOf(flat("if (notGreen !== null && typeof notGreen === 'object') {"));
+    expect(ended).toBeGreaterThan(0);
+    expect(ended).toBeLessThan(land.indexOf(flat('return { dlq: notGreen };')));
+    expect(land).toContain(flat('landingSha = notGreen.head; mergedElsewhere = true; break;'));
+  });
+
+  it('is not merged a second time: the one merge call sits behind the flag', () => {
+    expect(land.match(/'gh', 'pr', 'merge', String\(pr\), '--merge'/g)).toHaveLength(1);
+    // From the guard to the confirmation that follows it: the yield, the lease, and the merge call.
+    const guarded = land.slice(
+      land.indexOf(flat('if (!mergedElsewhere) {')),
+      land.indexOf(flat('const readMerged = () =>')),
+    );
+    expect(guarded.startsWith(flat('if (!mergedElsewhere) { await yieldToStop('))).toBe(true);
+    expect(guarded).toContain(flat("'--merge', '--match-head-commit', landingSha]); }"));
+  });
+
+  it("gets the record this run's own merge gets: the card, the floor, and the close", () => {
+    const record = land.slice(land.indexOf(flat('return finishDespiteStop(')));
+    const card = record.indexOf(flat("move(ctx, issue, 'T1',"));
+    const floor = record.indexOf(flat('ctx.afterMerge({'));
+    const close = record.indexOf(flat('await closeIssue(ctx, issue.number,'));
+    expect(card).toBeGreaterThan(0);
+    expect(floor).toBeGreaterThan(card);
+    expect(close).toBeGreaterThan(floor);
+    // The flag decides one thing there: nothing is said about a base the checks never covered.
+    expect(record.match(/mergedElsewhere/g)).toHaveLength(1);
+    expect(record).toContain(flat('ctx.dryRun || !baseSeen || mergedElsewhere ? null'));
+  });
+});

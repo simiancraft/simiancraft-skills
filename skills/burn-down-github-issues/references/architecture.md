@@ -329,8 +329,13 @@ position the trunk's newest leaf would have had; the rest of the backlog stays n
 
 Reconciliation closes an open, sized leaf a merged pull request names with a closing keyword
 (`fixes #12` at the start of a line or a sentence; a sentence starting with "not" does not count).
-It never closes a trunk, a held or paused issue, a claimed issue, or a blocked one, and it re-reads
-the issue immediately before closing.
+It never closes a trunk, a held or paused issue, or a blocked one, and it re-reads the issue
+immediately before closing. A claimed issue is closed for one pull request only, its own: a merged
+pull request whose branch ends in the issue's number and is the branch the newest `loop-step`
+marker on the issue's thread names, once no other run's claim on the issue is live. That is the
+merge a person made while the run holding the claim was down. The loop's pull requests carry no
+closing keyword, so the loop's own record ties one to its issue. The issue is closed with a
+pointer, the `loop/working` label comes off, and the merge goes on the floor.
 
 ## Carving and revisits
 

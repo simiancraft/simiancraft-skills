@@ -15,9 +15,12 @@ function world(
     timeoutMinutes?: number;
     openSuites?: (clock: number) => Suite[] | string;
     idleApps?: string[];
+    /** The pull request's state and head at a moment; an open one at the landing head when unset. */
+    pull?: (clock: number) => { state: string; headRefOid?: string };
   } = {},
 ) {
   let clock = 0;
+  const asked: string[][] = [];
   const ctx = {
     project: { repo: 'o/r' },
     knobs: {
@@ -31,17 +34,23 @@ function world(
     sleep: async (ms: number) => {
       clock += ms;
     },
-    read: (argv: string[]) =>
-      argv[1] === 'api'
+    read: (argv: string[]) => {
+      asked.push(argv);
+      return argv[1] === 'api'
         ? ((raw) =>
             typeof raw === 'string'
               ? raw
               : [{ total: raw.length, seen: raw.length }, ...raw]
                   .map((row) => JSON.stringify(row))
                   .join('\n'))(options.openSuites?.(clock) ?? [])
-        : JSON.stringify({ headRefOid: 'landing', statusCheckRollup: schedule(clock) }),
+        : JSON.stringify({
+            headRefOid: 'landing',
+            statusCheckRollup: schedule(clock),
+            ...options.pull?.(clock),
+          });
+    },
   };
-  return { ctx, io, waited: () => clock };
+  return { ctx, io, waited: () => clock, asked };
 }
 const GREEN = { name: 'build', conclusion: 'SUCCESS' };
 const suite = (app: string, runs: number): Suite => ({ app, runs });
@@ -60,6 +69,52 @@ describe('the build gate', () => {
     };
     await expect(awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).rejects.toThrow(RunStopping);
     expect(w.waited()).toBeLessThanOrEqual(61_000);
+  });
+
+  it('ends the wait on the first poll that finds the pull request merged, whatever its checks say', async () => {
+    const said: string[] = [];
+    const w = world('required', () => [{ name: 'build', conclusion: '' }], {
+      timeoutMinutes: 30,
+      pull: (clock) => ({ state: clock >= 90_000 ? 'MERGED' : 'OPEN' }),
+    });
+    expect(await awaitGreenChecks(w.ctx, 1, (m) => said.push(m), EXPECT, w.io)).toEqual({
+      ended: 'MERGED',
+      head: 'landing',
+    });
+    // Polled every thirty seconds while the check ran: merged was seen at the poll after it happened.
+    expect(w.waited()).toBe(90_000);
+    expect(said).toHaveLength(3);
+    // The state is part of every poll's read of the pull request.
+    const polls = w.asked.filter((argv) => argv[1] === 'pr');
+    expect(polls).toHaveLength(4);
+    for (const argv of polls)
+      expect(argv).toEqual([
+        'gh',
+        'pr',
+        'view',
+        '1',
+        '--json',
+        'statusCheckRollup,headRefOid,state',
+      ]);
+  });
+
+  it('reports the head a merged pull request was merged at, even one the landing never held', async () => {
+    const w = world('required', () => [{ name: 'build', conclusion: 'FAILURE' }], {
+      pull: () => ({ state: 'MERGED', headRefOid: 'pushed-by-a-person' }),
+    });
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toEqual({
+      ended: 'MERGED',
+      head: 'pushed-by-a-person',
+    });
+    expect(w.waited()).toBe(0);
+  });
+
+  it('keeps waiting on a pull request that is open, and on one whose state the read does not give', async () => {
+    for (const pull of [() => ({ state: 'OPEN' }), undefined]) {
+      const w = world('required', (clock) => (clock >= 60_000 ? [GREEN] : []), { pull });
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toBeNull();
+      expect(w.waited()).toBe(60_000);
+    }
   });
 
   it('never calls an empty list green, however long it stays empty', async () => {
