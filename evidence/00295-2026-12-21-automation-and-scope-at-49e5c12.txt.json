@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "flow",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/references/automation-failures.md",
+    "skills/android-emulator-triage/references/logging.md"
+  ],
+  "capture_commit": "49e5c12842138518506731e023d5126923ab2ec8",
+  "capture_method": "bash 00295-2026-12-21-automation-and-scope.sh (arguments in the file's usage line); one newly made API 34 google_apis x86_64 AVD, emulator 37.3.10, adb 37.0.3, Maestro 2.14.0",
+  "content_hash": "sha256:295012337b4592630fac40179272a93a21b30f2447d4a1e1cec794f953b5cd63"
+}

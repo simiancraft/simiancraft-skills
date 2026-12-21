@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "runtime",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/references/runtime-failures.md"
+  ],
+  "capture_commit": "49e5c12842138518506731e023d5126923ab2ec8",
+  "capture_method": "bash 00295-2026-12-21-crash-dialog-probe.sh (arguments in the file's usage line); one newly made API 34 google_apis x86_64 AVD, emulator 37.3.10, adb 37.0.3, Maestro 2.14.0, spacing 150",
+  "content_hash": "sha256:032dc88af0db68855aba4a1a423a08dbb88ddbab2b6f1c12710dc9561daca1b9"
+}

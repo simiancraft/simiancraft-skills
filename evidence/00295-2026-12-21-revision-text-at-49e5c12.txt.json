@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/SKILL.md",
+    "skills/android-emulator-triage/references/build-failures.md",
+    "skills/android-emulator-triage/references/runtime-failures.md",
+    "skills/android-emulator-triage/references/automation-failures.md",
+    "skills/android-emulator-triage/references/logging.md",
+    "README.md"
+  ],
+  "capture_commit": "49e5c12842138518506731e023d5126923ab2ec8",
+  "capture_method": "python3 -I 00295-2026-12-21-revision-text.py <checkout> <reviewed commit> <head>; reads both commits with git only",
+  "content_hash": "sha256:8b8b575e8f084dc94e7941e10324a8e6897e597da68143b88563f86aace2f014"
+}

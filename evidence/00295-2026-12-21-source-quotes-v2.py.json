@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "script",
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/SKILL.md",
+    "skills/android-emulator-triage/references/build-failures.md",
+    "skills/android-emulator-triage/references/runtime-failures.md",
+    "skills/android-emulator-triage/references/automation-failures.md",
+    "skills/android-emulator-triage/references/logging.md"
+  ],
+  "capture_commit": "49e5c12842138518506731e023d5126923ab2ec8",
+  "capture_method": "check script",
+  "content_hash": "sha256:64cf71d2585a80ccd3e0ee8d583f14255c69f5297bd7dd6c34e78d10cfee7c6f"
+}

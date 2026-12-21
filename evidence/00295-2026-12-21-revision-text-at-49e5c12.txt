@@ -1,0 +1,78 @@
+revision text; checkout=<checkout> reviewed=229f523bfefa75d2276d4c575e64f5d3ed6b1b72 head=49e5c12842138518506731e023d5126923ab2ec8
+parents of head: ['229f523bfefa75d2276d4c575e64f5d3ed6b1b72']
+
+## 1. Extent
+1	1	README.md
+16	8	skills/android-emulator-triage/SKILL.md
+4	2	skills/android-emulator-triage/references/automation-failures.md
+19	12	skills/android-emulator-triage/references/build-failures.md
+68	7	skills/android-emulator-triage/references/logging.md
+36	3	skills/android-emulator-triage/references/runtime-failures.md
+files changed: 6; outside skills/android-emulator-triage/ and README.md: []
+same object at both commits: skills/android-emulator-harness (79d3fbc1b555)
+same object at both commits: skills/android-emulator-flow-evidence (fd2769759824)
+same object at both commits: skills/expo-android-emulator (081cd4abdf4d)
+same object at both commits: skills/ios-simulator-triage (6e732fd3168b)
+same object at both commits: .github (1c2240858084)
+same object at both commits: package.json (1bcbed3d52c4)
+same object at both commits: bun.lock (6b1d62dec518)
+same object at both commits: biome.jsonc (bcd479facd14)
+
+## 2. Fenced blocks at the reviewed commit and at the head (file, heading, n-th block under it, language, lines, sha256 prefix)
+changed  SKILL.md | ## Read the logs first | block 1 | bash | 4 lines (was 3 lines) | e4f1448d3f
+changed  references/logging.md | ## Scope logcat to the reproduction | block 1 | bash | 10 lines (was 8 lines) | 40663b3b6b
+changed  references/logging.md | ## Read the window | block 1 | bash | 5 lines (was 4 lines) | ba84bdae56
+changed  references/logging.md | ## The example: a runtime crash, or a failed selector? | block 2 | bash | 12 lines (was 8 lines) | 6f6b296544
+new      references/logging.md | ### An empty read is not a live app | block 1 | bash | 2 lines | e8be9771ab
+new      references/runtime-failures.md | ### Is the app still there? | block 1 | bash | 2 lines | e8be9771ab
+new      references/runtime-failures.md | ### Is the app still there? | block 2 | bash | 1 lines | da05f20147
+changed  references/automation-failures.md | ## 3. Something is on top of the app | block 1 | bash | 3 lines (was 2 lines) | f03e617525
+blocks at the head: 27; same as reviewed: 19; changed: 5; new: 3
+
+## 3. Fixed phrases: line numbers at the reviewed commit and at the head ('-' is absent)
+point 1 | references/logging.md | reviewed        78 | head         - | --pid="$PID"
+point 1 | references/logging.md | reviewed         - | head        93 | APP_PID="${PID:-$PID_NOW}"
+point 1 | references/logging.md | reviewed         - | head        94 | [ -z "$APP_PID" ] || "$ADB" logcat -d -t "$T0" --pid="$APP_PID"
+point 1 | references/logging.md | reviewed         - | head        51 | PID_NOW="$("$ADB" shell pidof -s "$PKG")"
+point 1 | references/logging.md | reviewed         - | head        70 | logcat: pid  out of range.
+point 1 | references/logging.md | reviewed        48 | head        49 | "$ADB" logcat -d -t "$T0" > window.log
+point 1 | references/logging.md | reviewed        49 | head        50 | "$ADB" logcat -b crash -d -t "$T0" > crash.log
+point 2 | SKILL.md | reviewed        78 | head         - | empty: nothing crashed
+point 2 | SKILL.md | reviewed         - | head        80 | no crash record in the retained window since T0
+point 2 | SKILL.md | reviewed         - | head       102 | An empty crash read does not rule a crash out either
+point 2 | references/logging.md | reviewed       162 | head         - | When the crash buffer is empty, the app is alive
+point 2 | references/logging.md | reviewed         - | head       189 | ### An empty read is not a live app
+point 2 | references/logging.md | reviewed         - | head   161,168 | "$ADB" shell pidof -s com.android.settings
+point 2 | references/runtime-failures.md | reviewed        42 | head         - | a JavaScript error the app survived
+point 2 | references/runtime-failures.md | reviewed        44 | head         - | the app is alive and said nothing
+point 2 | references/runtime-failures.md | reviewed         - | head        45 | no matching record in the retained window
+point 2 | references/runtime-failures.md | reviewed         - | head        50 | ### Is the app still there?
+point 2 | references/runtime-failures.md | reviewed       122 | head         - | the crash buffer does.
+point 2 | references/automation-failures.md | reviewed        60 | head         - | and you stay in this file
+point 2 | references/automation-failures.md | reviewed         - | head        60 | It does not yet mean the app is alive
+point 2 | references/automation-failures.md | reviewed         - | head        97 | "$ADB" shell pidof -s com.example.app
+point 3 | SKILL.md | reviewed        61 | head         - | above `> Task :app:compileDebugKotlin FAILED`
+point 3 | SKILL.md | reviewed         - | head        62 | next to `> Task :app:compileDebugKotlin FAILED`
+point 3 | references/build-failures.md | reviewed       142 | head         - | trust the earliest phase with errors
+point 3 | references/build-failures.md | reviewed         - | head       146 | "Often, the earliest phase with errors will
+point 3 | references/build-failures.md | reviewed         - | head       148 | That is a starting point
+point 3 | references/build-failures.md | reviewed         - | head        90 | directly below
+
+## 4. Lines at the head with 'alive', 'survived', 'nothing crashed', or 'is not there' said of a crash
+SKILL.md:87: reproduction before concluding the app survived and turning to the selector
+references/logging.md:192: matching record. It does not show that the app survived, for three reasons:
+references/logging.md:207: So after the reproduction, and before concluding that the app survived or going on to
+references/runtime-failures.md:55: buffer at all. Before concluding that the app survived, read the package's pid and the
+references/runtime-failures.md:133: - The process is still alive (`pidof -s` printed the same pid) and the foreground read
+references/runtime-failures.md:186: | Process | dead | alive |
+references/runtime-failures.md:197: nothing crashed. Add your app's `ReactNativeJS` error lines to it when a JavaScript
+references/runtime-failures.md:222: process was alive, and the app's own activity was in front. What shows it is a red
+references/runtime-failures.md:250: `ReactNativeJS` line while it ran: the process was alive, the hierarchy was complete,
+references/automation-failures.md:60: Zero means no crash was logged during the flow. It does not yet mean the app is alive;
+references/automation-failures.md:146: With the app in front, alive, and loaded, compare the selector with the screen as it
+references/automation-failures.md:165: Prefer the id once it exists; it survives copy changes. What makes an element
+
+## 5. The badge, and dashes
+229f523: badge skills-26; skills/*/SKILL.md files: 27; NOT EQUAL
+49e5c12: badge skills-27; skills/*/SKILL.md files: 27; equal
+added lines: 144; with an em dash or an en dash: 0

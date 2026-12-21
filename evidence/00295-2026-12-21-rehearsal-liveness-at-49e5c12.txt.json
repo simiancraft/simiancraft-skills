@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "flow",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/references/logging.md"
+  ],
+  "capture_commit": "49e5c12842138518506731e023d5126923ab2ec8",
+  "capture_method": "bash 00295-2026-12-21-rehearsal-liveness.sh <work directory of the rehearsal capture>; reads the four rep-<n>.out files that capture kept",
+  "content_hash": "sha256:c6f1d653602a381b5d29876bf5ef5cb5aa41e2ba068f94e8567f119984218434"
+}

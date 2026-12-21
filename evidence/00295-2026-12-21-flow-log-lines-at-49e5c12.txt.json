@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "flow",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/references/logging.md"
+  ],
+  "capture_commit": "49e5c12842138518506731e023d5126923ab2ec8",
+  "capture_method": "wc -l over each flow's logs/device-logcat.txt in the debug folders the automation-and-scope and rehearsal captures left",
+  "content_hash": "sha256:adbd60119f90aec69cc028ac5ca0d5a594a7ad30e724831ba5bef63a6119c671"
+}

@@ -1,0 +1,21 @@
+# Lines in the device log Maestro saved for each flow of the captures (wc -l over each flow's logs/device-logcat.txt)
+# commit under proof: 49e5c12842138518506731e023d5126923ab2ec8; the flows and their durations are in the automation-and-scope and rehearsal transcripts
+    2201 dbg-assert-missing-1/assert-missing
+    2209 dbg-assert-missing-2/assert-missing
+    2103 dbg-assert-missing-3/assert-missing
+     647 dbg-clear-1/settings-pass
+     656 dbg-clear-2/settings-pass
+     645 dbg-clear-3/settings-pass
+      22 dbg-not-installed-1/not-installed
+     341 dbg-pass-1/pass
+   23170 dbg-tap-missing-1/tap-missing
+    3928 dbg-tap-missing-2/tap-missing
+    2127 dbg-tap-missing-3/tap-missing
+    2043 dbg-text-missing-1/text-missing
+    5682 dbg-wait-1/wait
+    4395 dbg-wait-2/wait
+    7758 dbg-wait-id-1/wait-id
+    1985 dbg-missing/flow-missing
+    2561 dbg-throw/flow-throw
+    2140 maestro-debug-crash/wait
+    4119 maestro-debug-selector/wait

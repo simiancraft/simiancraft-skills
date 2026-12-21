@@ -1,0 +1,30 @@
+# The crash dialog: second crash 150 s after the first, third about 20 s after the second
+# commit under proof: 49e5c12842138518506731e023d5126923ab2ec8; captured 2026-12-21T11:44Z
+# device: emulator-5752, an AVD made for this run (API 34 google_apis x86_64, pixel_6, -no-window)
+# emulator version 37.3.10.0; Android Debug Bridge version 1.0.41; Maestro 2.14.0
+# $ADB runs the installed adb with -s emulator-5752; $MAESTRO runs the installed Maestro and repeats a start that never reached the device.
+# Paths print as <checkout>, <scratch>, and ~. Blocks marked '  | ' are cut from the named file at the commit; '<serial>' and 'com.example.app' in them are filled in, and nothing else is changed unless a line says so.
+$ "$ADB" install -r "$REL" 2>&1 | tail -n 1
+Success
+[exit 0]
+
+===== crash 1
+   crashes of the package in the crash buffer, by time: 05:45:11.684 
+   'Showing crash dialog' lines so far: 0
+   dialog nodes: 
+   pidof: []
+   topResumedActivity=ActivityRecord{bcaa2a u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+
+===== crash 2, 150 s later (waitid may find the app's first screen or not, the crash is sent either way)
+   crashes of the package in the crash buffer, by time: 05:45:11.684 05:47:46.155 
+   'Showing crash dialog' lines so far: 0
+   dialog nodes: 
+   pidof: []
+   topResumedActivity=ActivityRecord{bcaa2a u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+
+===== crash 3, about 20 s after crash 2
+   crashes of the package in the crash buffer, by time: 05:45:11.684 05:47:46.155 05:48:09.368 
+   'Showing crash dialog' lines so far: 1
+   dialog nodes: text='SamplePlain keeps stopping' desc='' id='android:id/alertTitle' [133,1068][947,1131];text='App info' desc='' id='android:id/aerr_app_info' [70,1170][1010,1296];text='Close app' desc='' id='android:id/aerr_close' [70,1296][1010,1422];
+   pidof: [6572]
+   topResumedActivity=ActivityRecord{bcaa2a u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}

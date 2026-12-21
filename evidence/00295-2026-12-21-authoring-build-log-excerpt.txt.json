@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "build",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/references/build-failures.md",
+    "skills/android-emulator-triage/SKILL.md"
+  ],
+  "capture_commit": "49e5c12842138518506731e023d5126923ab2ec8",
+  "capture_method": "sed -n 360,372p and the documented grep over a build log kept from the authoring walk; not produced in this capture",
+  "content_hash": "sha256:ef16a3e224969b96e0f781fee9a9bf37a7ba7d139aebc8842f075a657065c89e"
+}

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "script",
+    "runtime"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/references/logging.md",
+    "skills/android-emulator-triage/references/runtime-failures.md",
+    "skills/android-emulator-triage/references/automation-failures.md"
+  ],
+  "capture_commit": "49e5c12842138518506731e023d5126923ab2ec8",
+  "capture_method": "capture script; sources 00295-2026-12-21-lib.sh",
+  "content_hash": "sha256:44a097d95ae60b55b1c3fe5e566cabd50d40711b150409cdd535bed3e9eca8bc"
+}

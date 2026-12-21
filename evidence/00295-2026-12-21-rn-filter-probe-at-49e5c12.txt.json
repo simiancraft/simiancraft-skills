@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "runtime",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/references/logging.md"
+  ],
+  "capture_commit": "49e5c12842138518506731e023d5126923ab2ec8",
+  "capture_method": "bash 00295-2026-12-21-rn-filter-probe.sh (arguments in the file's usage line); one newly made API 34 google_apis x86_64 AVD, emulator 37.3.10, adb 37.0.3, Maestro 2.14.0",
+  "content_hash": "sha256:b8f593ebfce7f575bbf9273fe49bc2e3adc6a3060b02228f0b3260009beb2cee"
+}

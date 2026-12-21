@@ -1,0 +1,23 @@
+# logcat buffer size across one boot; 2026-12-21T11:52Z
+# emulator version 37.3.10.0; Android Debug Bridge version 1.0.41
+# device: emulator-5758, an AVD made for this probe (API 34 google_apis x86_64, pixel_6), started with -no-window -no-audio -no-boot-anim -no-snapshot
+seconds since the emulator was started (read after both answers came back; each read is cut off at 2 s) | sys.boot_completed | the main line of logcat -g
+   2.0 s | [] no answer
+   9.2 s | [] main: ring buffer is 256 KiB
+  19.9 s | [1] main: ring buffer is 256 KiB
+  20.4 s | [1] main: ring buffer is 2 MiB
+
+the emulator's own log around boot completion:
+    163:INFO         | Boot completed in 19823 ms
+    164:INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+
+one read at the end, this emulator and any others named:
+    emulator-5758: main: ring buffer is 2 MiB
+    emulator-5740: main: ring buffer is 2 MiB
+    emulator-5742: main: ring buffer is 2 MiB
+    emulator-5744: main: ring buffer is 2 MiB
+    emulator-5746: main: ring buffer is 2 MiB
+    emulator-5748: main: ring buffer is 2 MiB
+    emulator-5750: main: ring buffer is 2 MiB
+    emulator-5752: main: ring buffer is 2 MiB
+emulator emulator-5758 stopped

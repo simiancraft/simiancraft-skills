@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "build",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/references/build-failures.md",
+    "skills/android-emulator-triage/SKILL.md"
+  ],
+  "capture_commit": "49e5c12842138518506731e023d5126923ab2ec8",
+  "capture_method": "bash 00295-2026-12-21-build-failures.sh <checkout> <commit> <scratch> <sample project>; Gradle 9.4.1 under JDK 17",
+  "content_hash": "sha256:796627838721cce0a5a54ed744ed2613770319b613755464bc7a6cadd702c868"
+}

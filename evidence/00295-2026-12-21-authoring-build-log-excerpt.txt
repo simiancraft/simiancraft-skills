@@ -1,0 +1,21 @@
+# Lines 360 to 372 of the build log kept from the walk the fenced block under 'A compile error in native code' was written from.
+# This file was not produced in this capture; it is quoted as found on 2026-12-21. Whole file: 393 lines, sha256 d87979c5c698d8796cf7e3a58ab0851752b9531c35cd91cf809bfa90909f500d, last written 2026-12-21 04:12:38 local time.
+# Its project path prints as <sample project>. The numbers are the file's own line numbers.
+ 360: > Task :app:processDebugManifestForPackage UP-TO-DATE
+ 361: > Task :app:mergeDebugNativeLibs UP-TO-DATE
+ 362: > Task :app:stripDebugDebugSymbols UP-TO-DATE
+ 363: > Task :app:processDebugResources
+ 364: 
+ 365: > Task :app:compileDebugKotlin
+ 366: e: file://<sample project>/android/app/src/main/java/com/example/sampleplain/MainActivity.kt:62:25 Initializer type mismatch: expected 'Int', actual 'String'.
+ 367: 
+ 368: > Task :app:compileDebugKotlin FAILED
+ 369: 
+ 370: [Incubating] Problems report is available at: file://<sample project>/android/build/reports/problems/problems-report.html
+ 371: 
+ 372: FAILURE: Build failed with an exception.
+# grep -nE "^e: | FAILED$|^\* What went wrong|^BUILD (FAILED|SUCCESSFUL)" over the whole file:
+366:e: file://<sample project>/android/app/src/main/java/com/example/sampleplain/MainActivity.kt:62:25 Initializer type mismatch: expected 'Int', actual 'String'.
+368:> Task :app:compileDebugKotlin FAILED
+374:* What went wrong:
+391:BUILD FAILED in 15s

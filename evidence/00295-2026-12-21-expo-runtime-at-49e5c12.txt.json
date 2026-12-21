@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "runtime",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/references/runtime-failures.md",
+    "skills/android-emulator-triage/references/logging.md"
+  ],
+  "capture_commit": "49e5c12842138518506731e023d5126923ab2ec8",
+  "capture_method": "bash 00295-2026-12-21-expo-runtime.sh (arguments in the file's usage line); one newly made API 34 google_apis x86_64 AVD, emulator 37.3.10, adb 37.0.3, Maestro 2.14.0; Metro from Expo CLI in CI mode",
+  "content_hash": "sha256:423c532c17750db2c69fc824efb6ebc7aa6408b3c04fce1a3d5d893d30e4ed49"
+}

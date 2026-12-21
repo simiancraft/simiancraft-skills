@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "runtime",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/SKILL.md"
+  ],
+  "capture_commit": "49e5c12842138518506731e023d5126923ab2ec8",
+  "capture_method": "bash 00295-2026-12-21-skill-read.sh (arguments in the file's usage line); one newly made API 34 google_apis x86_64 AVD, emulator 37.3.10, adb 37.0.3, Maestro 2.14.0",
+  "content_hash": "sha256:cbe3632c72c421f6c0fc5f2709dc7e802a8487966f3db93ad4ec57a33d82e1ee"
+}

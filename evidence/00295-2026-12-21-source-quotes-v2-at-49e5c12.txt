@@ -1,0 +1,317 @@
+source checks, v2; checkout=<checkout> head=49e5c12842138518506731e023d5126923ab2ec8
+v2 differs from the first script in one row of part B (the Expo sentence is now cut from the file, whole) and in dropping the 'differs' row about that sentence's first word
+the quotation cut from build-failures.md: 'Often, the earliest phase with errors will contain the most useful information and any subsequent failed phase will have cascaded from the first.'
+python 3.14.4, urllib, User-Agent 'curl/8', timeout 30 s, up to 3 tries; read 2026-12-21 05:49 CST
+
+## A. Every URL in the sources: blocks
+distinct URLs in the five sources: blocks: 24; URLs in the text below the front matter: 0
+200   315927 bytes  tries 1  https://developer.android.com/build/building-cmdline
+       cited by: build-failures.md
+200   300415 bytes  tries 1  https://developer.android.com/build/jdks
+       cited by: build-failures.md
+200   304465 bytes  tries 1  https://developer.android.com/studio/debug/bug-report
+       cited by: logging.md
+200   367067 bytes  tries 1  https://developer.android.com/tools/adb
+       cited by: automation-failures.md
+200   284784 bytes  tries 1  https://developer.android.com/tools/logcat
+       cited by: SKILL.md, logging.md
+200   370832 bytes  tries 1  https://developer.android.com/topic/performance/anrs/diagnose-and-fix-anrs
+       cited by: runtime-failures.md, logging.md
+200   326255 bytes  tries 1  https://developer.android.com/topic/performance/vitals/crash  -> answered from https://developer.android.com/topic/performance/issues/crash
+       cited by: SKILL.md, runtime-failures.md, logging.md
+200   260152 bytes  tries 1  https://docs.expo.dev/build-reference/troubleshooting/
+       cited by: build-failures.md
+200   200742 bytes  tries 1  https://docs.expo.dev/debugging/runtime-issues/
+       cited by: runtime-failures.md, logging.md
+200   607252 bytes  tries 1  https://docs.expo.dev/more/expo-cli/
+       cited by: build-failures.md
+200   304513 bytes  tries 1  https://docs.expo.dev/workflow/continuous-native-generation/
+       cited by: build-failures.md
+200   218730 bytes  tries 1  https://docs.expo.dev/workflow/using-libraries/
+       cited by: runtime-failures.md
+200   157286 bytes  tries 1  https://docs.gradle.org/current/userguide/build_scans.html
+       cited by: build-failures.md
+200   219573 bytes  tries 1  https://docs.gradle.org/current/userguide/command_line_interface.html
+       cited by: build-failures.md
+200   549085 bytes  tries 1  https://docs.maestro.dev/get-started/supported-platform/react-native
+       cited by: automation-failures.md
+200   676360 bytes  tries 1  https://docs.maestro.dev/maestro-flows/flow-control-and-logic/specify-and-start-devices
+       cited by: automation-failures.md
+200   720991 bytes  tries 1  https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts
+       cited by: logging.md
+200   504806 bytes  tries 1  https://docs.maestro.dev/reference/commands-available/assertvisible
+       cited by: automation-failures.md
+200   501962 bytes  tries 1  https://docs.maestro.dev/reference/commands-available/extendedwaituntil
+       cited by: automation-failures.md
+200   677774 bytes  tries 1  https://docs.maestro.dev/reference/commands-available/launchapp
+       cited by: automation-failures.md
+200   600613 bytes  tries 1  https://docs.maestro.dev/reference/commands-available/tapon
+       cited by: automation-failures.md
+200    41243 bytes  tries 1  https://reactnative.dev/docs/debugging
+       cited by: runtime-failures.md
+200    39541 bytes  tries 1  https://reactnative.dev/docs/debugging-native-code
+       cited by: logging.md
+200   209148 bytes  tries 1  https://source.android.com/docs/core/tests/debug/native-crash
+       cited by: runtime-failures.md, logging.md
+tally A: 24 of 24 answered 200; other: 0
+
+-- the Maestro pages, as written and with a .md suffix (the references write them without it):
+as written: 200   with .md: 200 (6069 bytes)   https://docs.maestro.dev/get-started/supported-platform/react-native
+as written: 200   with .md: 200 (9133 bytes)   https://docs.maestro.dev/maestro-flows/flow-control-and-logic/specify-and-start-devices
+as written: 200   with .md: 200 (21077 bytes)   https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts
+as written: 200   with .md: 200 (4571 bytes)   https://docs.maestro.dev/reference/commands-available/assertvisible
+as written: 200   with .md: 200 (3932 bytes)   https://docs.maestro.dev/reference/commands-available/extendedwaituntil
+as written: 200   with .md: 200 (7128 bytes)   https://docs.maestro.dev/reference/commands-available/launchapp
+as written: 200   with .md: 200 (7012 bytes)   https://docs.maestro.dev/reference/commands-available/tapon
+
+## B. Sentences of the cited pages
+FOUND      1. [build-failures.md] --stacktrace prints the stack trace "also for user exceptions (e.g. compile error)"
+             page: https://docs.gradle.org/current/userguide/command_line_interface.html
+             sentence tested: Print out the stacktrace also for user exceptions (e.g. compile error).
+FOUND      2. [build-failures.md] --info raises the log level
+             page: https://docs.gradle.org/current/userguide/command_line_interface.html
+             sentence tested: --info Set log level to info.
+FOUND      3. [build-failures.md] --console=plain turns off color and rich output
+             page: https://docs.gradle.org/current/userguide/command_line_interface.html
+             sentence tested: Set to plain to generate plain text only. This option disables all color and other rich output in the console output.
+FOUND      4. [build-failures.md] --scan "captures your build metadata and sends it to the Build Scan Service"
+             page: https://docs.gradle.org/current/userguide/build_scans.html
+             sentence tested: Gradle captures your build metadata and sends it to the Build Scan Service
+FOUND      5. [build-failures.md] --scan ... may prompt for agreement to its terms
+             page: https://docs.gradle.org/current/userguide/build_scans.html
+             sentence tested: You may be prompted to agree to the terms to use Build Scan.
+FOUND      6. [build-failures.md] sources: --scan is listed on the command-line page
+             page: https://docs.gradle.org/current/userguide/command_line_interface.html
+             sentence tested: --scan Create a Build Scan with fine-grained information about all aspects of your Gradle build.
+FOUND      7. [build-failures.md] sources: running Gradle tasks through the wrapper
+             page: https://developer.android.com/build/building-cmdline
+             sentence tested: ./gradlew task-name
+FOUND      8. [build-failures.md] sources: where the APK lands
+             page: https://developer.android.com/build/building-cmdline
+             sentence tested: All APKs you build are saved in project_name/module_name/build/outputs/apk/
+FOUND      9. [build-failures.md] Gradle uses the JDK that JAVA_HOME names when it is set
+             page: https://developer.android.com/build/jdks
+             sentence tested: the JAVA_HOME environment variable (if set) determines which JDK runs the Gradle scripts
+FOUND     10. [build-failures.md] the Android Gradle Plugin has a minimum (8.x requires JDK 17)
+             page: https://developer.android.com/build/jdks
+             sentence tested: the Android Gradle Plugin version 8.x requires JDK 17
+FOUND     11. [build-failures.md] Expo adds android/ to .gitignore in a new project
+             page: https://docs.expo.dev/workflow/continuous-native-generation/
+             sentence tested: The android and ios directories are automatically added to .gitignore when you create a new project
+FOUND     12. [build-failures.md] --clean deletes the existing native directories before generating
+             page: https://docs.expo.dev/workflow/continuous-native-generation/
+             sentence tested: The --clean option deletes any existing native directories before generating.
+FOUND     13. [build-failures.md] without it, prebuild layers changes on top of the files that are there
+             page: https://docs.expo.dev/workflow/continuous-native-generation/
+             sentence tested: without the --clean option will layer changes on top of the existing files
+FOUND     14. [build-failures.md] npx expo run:android runs prebuild once by itself when the directory is absent
+             page: https://docs.expo.dev/more/expo-cli/
+             sentence tested: If your project does not have the corresponding native directories, the npx expo prebuild command will run once to generate the respective directory before building.
+FOUND     15. [build-failures.md] expand the failed phases
+             page: https://docs.expo.dev/build-reference/troubleshooting/
+             sentence tested: expand any failed build phases by clicking on them
+FOUND     16. [build-failures.md] the sentence the reference quotes whole, between double quotes, in 'A failed EAS build' (v2: the whole sentence, read from the file at <head>)
+             page: https://docs.expo.dev/build-reference/troubleshooting/
+             sentence tested: Often, the earliest phase with errors will contain the most useful information and any subsequent failed phase will have cascaded from the first.
+FOUND     17. [build-failures.md] Expo's troubleshooting page writes the task as :app:bundleReleaseJsAndAssets
+             page: https://docs.expo.dev/build-reference/troubleshooting/
+             sentence tested: Task :app:bundleReleaseJsAndAssets FAILED
+FOUND     18. [build-failures.md] npx expo export builds the production bundle alone
+             page: https://docs.expo.dev/build-reference/troubleshooting/
+             sentence tested: You can build the production bundle locally by running npx expo export to bypass all of the other build steps
+FOUND     19. [build-failures.md] building the same variant on your own machine (npx expo run:android --variant release)
+             page: https://docs.expo.dev/build-reference/troubleshooting/
+             sentence tested: npx expo run:android --variant release
+FOUND     20. [SKILL.md, logging.md, runtime-failures.md] a crash is an unexpected exit caused by an unhandled exception or signal
+             page: https://developer.android.com/topic/performance/vitals/crash
+             sentence tested: An Android app crashes whenever there's an unexpected exit caused by an unhandled exception or signal.
+FOUND     21. [logging.md] sources: logcat once the crash reproduces
+             page: https://developer.android.com/topic/performance/vitals/crash
+             sentence tested: Once you are able to reproduce the crash, you can use a tool like logcat to get more information.
+FOUND     22. [runtime-failures.md] an input dispatch ANR: the main thread did not respond to an input event
+             page: https://developer.android.com/topic/performance/anrs/diagnose-and-fix-anrs
+             sentence tested: Input dispatch ANRs occur when the app's main thread doesn't respond to an input event, such as a swipe or key press, in time.
+FOUND     23. [runtime-failures.md, logging.md] the timeout, 5 seconds by default
+             page: https://developer.android.com/topic/performance/anrs/diagnose-and-fix-anrs
+             sentence tested: Default timeout period: 5 seconds.
+FOUND     24. [logging.md] adb bugreport
+             page: https://developer.android.com/studio/debug/bug-report
+             sentence tested: $ adb bugreport E:\Reports\MyBugReports
+FOUND     25. [logging.md] bugreport-<build>-<date>.txt, which Android's documentation calls its most important file
+             page: https://developer.android.com/studio/debug/bug-report
+             sentence tested: the most important file is bugreport-BUILD_ID-DATE.txt
+FOUND     26. [logging.md] sources: the FS folder
+             page: https://developer.android.com/studio/debug/bug-report
+             sentence tested: copies files from the device's file system into the zip file under the FS folder
+FOUND     27. [logging.md, runtime-failures.md] the tombstone opens with the *** *** *** header
+             page: https://source.android.com/docs/core/tests/debug/native-crash
+             sentence tested: *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** Build fingerprint:
+FOUND     28. [logging.md, runtime-failures.md] the >>> <package> <<< line
+             page: https://source.android.com/docs/core/tests/debug/native-crash
+             sentence tested: pid: 1656, tid: 1656, name: crasher >>> crasher <<<
+FOUND     29. [runtime-failures.md] backtrace lines in the form #00 pc <address> <library> (<function>+<offset>)
+             page: https://source.android.com/docs/core/tests/debug/native-crash
+             sentence tested: #00 pc 00042c98 /system/lib/libc.so (tgkill+12)
+FOUND     30. [runtime-failures.md] Android keeps up to ten tombstones, numbered 00 to 09
+             page: https://source.android.com/docs/core/tests/debug/native-crash
+             sentence tested: debuggerd will keep up to 10 tombstones, cycling through the numbers 00 to 09
+FOUND     31. [runtime-failures.md] Tombstone written to: tombstone_00 (the log line)
+             page: https://source.android.com/docs/core/tests/debug/native-crash
+             sentence tested: Tombstone written to: /data/tombstones/tombstone_06
+FOUND     32. [logging.md] React Native's documentation gives the filter adb logcat "*:S" ReactNative:V ReactNativeJS:V for an Android app
+             page: https://reactnative.dev/docs/debugging-native-code
+             sentence tested: adb logcat "*:S" ReactNative:V ReactNativeJS:V in a terminal while an Android app is running on a device or emulator
+FOUND     33. [runtime-failures.md] React Native documents that LogBox is disabled in release builds
+             page: https://reactnative.dev/docs/debugging
+             sentence tested: Debugging features, such as the Dev Menu, LogBox, and React Native DevTools are disabled in release (production) builds.
+FOUND     34. [runtime-failures.md, logging.md] sources: native logs show what Metro and React Native DevTools do not
+             page: https://docs.expo.dev/debugging/runtime-issues/
+             sentence tested: Native logs from Android and iOS can reveal crash reasons, native module errors, and system-level warnings that don't surface in the Metro bundler or React Native DevTools.
+FOUND     35. [runtime-failures.md] sources: a production crash carries little information
+             page: https://docs.expo.dev/debugging/runtime-issues/
+             sentence tested: mainly because you have less context around the error
+FOUND     36. [runtime-failures.md] Expo Go ... does not include the native code for every library
+             page: https://docs.expo.dev/workflow/using-libraries/
+             sentence tested: It does not include all of the native code required to support every library
+FOUND     37. [runtime-failures.md] sources: a development build does
+             page: https://docs.expo.dev/workflow/using-libraries/
+             sentence tested: It includes all of the native code that your project needs to run.
+FOUND     38. [SKILL.md, logging.md] sources: the buffers, the crash buffer
+             page: https://developer.android.com/tools/logcat
+             sentence tested: crash: Stores crash logs.
+FOUND     39. [logging.md] a filterspec: each <tag>:<priority> lets one back in at that priority and above
+             page: https://developer.android.com/tools/logcat
+             sentence tested: A filter expression follows this format tag:priority ..., where tag indicates the tag of interest and priority indicates the minimum level of priority to report for that tag.
+FOUND     40. [logging.md] the priorities (V, D, I, W, E, F)
+             page: https://developer.android.com/tools/logcat
+             sentence tested: V: Verbose (lowest priority) D: Debug I: Info W: Warning E: Error F: Fatal S: Silent
+FOUND     41. [automation-failures.md] Android documents offline as not connected to adb or not responding
+             page: https://developer.android.com/tools/adb
+             sentence tested: offline: The device is not connected to adb or is not responding.
+FOUND     42. [automation-failures.md] Maestro's documentation states "up to 7 seconds" for assertVisible
+             page: https://docs.maestro.dev/reference/commands-available/assertvisible
+             sentence tested: it will automatically wait and retry for up to 7 seconds
+FOUND     43. [automation-failures.md] extendedWaitUntil waits until an element is visible or not
+             page: https://docs.maestro.dev/reference/commands-available/extendedwaituntil
+             sentence tested: pauses the test flow until a specified element becomes visible or not visible on the screen
+FOUND     44. [automation-failures.md] extendedWaitUntil: timeout in milliseconds
+             page: https://docs.maestro.dev/reference/commands-available/extendedwaituntil
+             sentence tested: timeout The maximum time to wait, in milliseconds.
+FOUND     45. [automation-failures.md] sources: tapOn retryTapIfNoChange
+             page: https://docs.maestro.dev/reference/commands-available/tapon
+             sentence tested: retryTapIfNoChange Boolean If true, Maestro retries the tap if the UI hierarchy does not change after the initial tap.
+FOUND     46. [automation-failures.md] sources: tapOn waitToSettleTimeoutMs
+             page: https://docs.maestro.dev/reference/commands-available/tapon
+             sentence tested: waitToSettleTimeoutMs Integer The maximum time in milliseconds that Maestro waits for the screen to settle before executing the next command.
+FOUND     47. [automation-failures.md] sources: launchApp stops the running app before launching it again
+             page: https://docs.maestro.dev/reference/commands-available/launchapp
+             sentence tested: By default, this command stops the running app before launching it again.
+FOUND     48. [automation-failures.md] sources: launchApp stopApp, clearState
+             page: https://docs.maestro.dev/reference/commands-available/launchapp
+             sentence tested: clearState Optional. If true, clears the app's state before launch.
+FOUND     49. [automation-failures.md, logging.md] the --device flag goes before the test command
+             page: https://docs.maestro.dev/maestro-flows/flow-control-and-logic/specify-and-start-devices
+             sentence tested: use the --device flag. This flag must be provided before the test command.
+FOUND     50. [automation-failures.md] a React Native testID is what Maestro maps to id
+             page: https://docs.maestro.dev/get-started/supported-platform/react-native
+             sentence tested: use the testID property, which Maestro maps to a unique id
+FOUND     51. [logging.md] every run writes a folder of artifacts under ~/.maestro/tests/ by default
+             page: https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts
+             sentence tested: macOS and Linux: ~/.maestro/tests
+FOUND     52. [logging.md] commands.json: each step with its status and its duration
+             page: https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts
+             sentence tested: Each carries the command, its status, duration, sequenceNumber, and any error
+FOUND     53. [logging.md] logs/device-logcat.txt: the device log for the flow
+             page: https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts
+             sentence tested: Android writes device-logcat.txt
+FOUND     54. [logging.md] screenshots on a failed step only; a passing run left neither folder
+             page: https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts
+             sentence tested: only the failing step is captured, so a passing Flow has no screenshots/ folder at all
+FOUND     55. [logging.md] screen-hierarchy/...json, the view hierarchy at the moment the step failed
+             page: https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts
+             sentence tested: The view hierarchy as JSON, named to match the screenshot of the same step
+tally B: 55 of 55 found; not found: 0
+
+-- controls (the test can fail):
+as expected  control 1: a sentence that is on the page (expect found): found
+as expected  control 2: the same sentence with one word changed (expect NOT found): not found
+as expected  control 3: the true sentence tested against another page (expect NOT found): not found
+controls as expected: 3 of 3
+
+-- where a cited page reads differently from, or says more than, the reference (each sentence below IS on the page):
+ON PAGE     d1. [logging.md] the reference: with --debug-output <dir> --flatten-debug-output, commands.json, logs/device-logcat.txt, screenshots/, and screen-hierarchy/ were left under <dir>/<flow>/ (Maestro 2.14.0)
+             page: https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts
+             the page's words: --debug-output only maestro.log, while screenshots, video, commands.json, and AI Reports go to the default test output tree.
+ON PAGE     d2. [logging.md] the reference names the failed-step files step-<n>-<command>-<selector>.png; the page writes the pattern as
+             page: https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts
+             the page's words: named step-<NNN>-<type>-<detail>.png
+ON PAGE     d3. [logging.md] the reference lists maestro.log, commands.json, logs/device-logcat.txt, screenshots/, and screen-hierarchy/; the page also lists
+             page: https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts
+             the page's words: manifest.json An index of everything in the folder.
+ON PAGE     d4. [logging.md] the page also describes a crash file the reference does not mention
+             page: https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts
+             the page's words: A crash lands here as crash-report.txt on both platforms
+ON PAGE     d5. [automation-failures.md] the reference: a failed assertVisible gave up after 17.0 seconds on Maestro 2.14.0; the page (which the reference quotes and marks as differing)
+             page: https://docs.maestro.dev/reference/commands-available/assertvisible
+             the page's words: If you expect an element to take longer than 7 seconds to appear, use the extendedWaitUntil command.
+tally of differing rows on the page: 5 of 5
+
+## C. logcat options on developer.android.com/tools/logcat
+logging.md's sources: line rests -b, -c, -d, -t, -T, --pid, -s, -e, and -g on `adb logcat --help`; this counts each on the documentation page.
+  -b     11 occurrences as a separate word
+  -c     0 occurrences as a separate word
+  -d     1 occurrences as a separate word
+  -t     0 occurrences as a separate word
+  -T     0 occurrences as a separate word
+  --pid  0 occurrences as a separate word
+  -s     0 occurrences as a separate word
+  -e     0 occurrences as a separate word
+  -g     0 occurrences as a separate word
+  -v     9 occurrences as a separate word
+  (page text: 76088 characters after tags are stripped)
+
+## D. Installed help text (host side; `adb logcat --help` and `am help` run on a device and are not read here)
+$ ~/Android/Sdk/platform-tools/adb version    (exit 0; lines matching /Version|version/)
+    1: Android Debug Bridge version 1.0.41
+    2: Version 37.0.3-16887417
+
+$ ~/Android/Sdk/platform-tools/adb help    (exit 0; lines matching /bugreport|-s SERIAL/)
+   10:  -s SERIAL                use device with given serial (overrides $ANDROID_SERIAL)
+  116:  bugreport [PATH]
+  117:      write bugreport to given PATH [default=bugreport.zip];
+
+$ ~/.maestro/bin/maestro --version    (exit 0; lines matching /\d/)
+    1: 2.14.0
+
+$ ~/.maestro/bin/maestro --help    (exit 0; lines matching /--device|--udid|check-syntax|hierarchy|^\s+test\b/)
+    1: Usage: maestro [-hv] [--[no-]ansi] [--verbose] [-p=<platform>] [--udid=<deviceId>] [COMMAND]
+    2:   -h, --help      Display help message
+    7:       --udid, --device=<deviceId>
+    8:                   (Optional) Device ID to run on explicitly, can be a comma separated list of IDs: --device "Emulator_1,Emulator_2"
+    9:   -v, --version   Display CLI version
+   12:   test                Test a Flow or set of Flows on a local iOS Simulator or Android Emulator
+   13:   cloud               Upload your flows on Cloud by using `maestro cloud sample/app.apk flows_folder/` (https://app.maestro.dev)
+   15:   hierarchy           Print out the view hierarchy of the connected device
+   16:   download-samples    Download sample apps and flows for trying out maestro without setting up your own app
+   23:   check-syntax        Check the syntax of Maestro flow files and report every problem found
+   24:   mcp                 Starts the Maestro MCP server, exposing Maestro device and automation commands as Model Context Protocol (MCP) tools over STDIO for LLM
+
+$ ~/.maestro/bin/maestro test --help    (exit 0; lines matching /--debug-output|--flatten-debug-output|--test-output-dir|^Usage/)
+    1: Usage: maestro test [-ch] [--analyze] [--flatten-debug-output] [--headless] [--[no-]ansi] [--[no-]reinstall-driver] [--api-key=<apiKey>] [--api-url=<apiUrl>]
+    2:                     [--config=<configFile>] [--debug-output=<debugOutput>] [--format=<format>] [--output=<output>] [-p=<platform>] [-s=<legacyShardCount>]
+    3:                     [--screen-size=<screenSize>] [--shard-all=<shardAll>] [--shard-split=<shardSplit>] [--test-output-dir=<testOutputDir>]
+    4:                     [--test-suite-name=<testSuiteName>] [--udid=<deviceId>] [-e=<String=String>]... [--exclude-tags=<excludeTags>[,<excludeTags>...]]...
+    5:                     [--include-tags=<includeTags>[,<includeTags>...]]... <flowFiles>...
+   15:       --debug-output=<debugOutput>
+   16:                            Configures the debug output in this path, instead of default
+   17:   -e, --env=<String=String>
+   21:       --flatten-debug-output
+   22:                            All file outputs from the test case are created in the folder without subfolders or timestamps for each run. It can be used with
+   23:                              --debug-output. Useful for CI.
+   24:       --format=<format>    Test report format (default=NOOP): JUNIT, HTML, HTML-DETAILED, NOOP
+   25:   -h, --help               Display help message
+   45:       --test-output-dir=<testOutputDir>
+   46:                            Directory for this run's artifacts — manifest.json, commands.json, logs/, takeScreenshot/, and startRecording/ written directly into
+   47:                              it (overrides the default output location)
+
+closing tally: URLs answering 200: 24 of 24; sentences found: 55 of 55; controls as expected: 3 of 3; differing rows on the page: 5 of 5

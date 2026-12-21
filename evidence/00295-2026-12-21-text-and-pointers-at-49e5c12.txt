@@ -1,0 +1,313 @@
+text and pointer checks; checkout=<checkout> base=b23dfac38da13735297f9e2f75dddeaf90ee897c head=49e5c12842138518506731e023d5126923ab2ec8
+git 2.53.0, bash 5.3.9(1)-release, Python 3.14.4
+
+## 1. Extent of the change
+2	1	README.md
+8	0	skills/android-emulator-harness/SKILL.md
+135	0	skills/android-emulator-triage/SKILL.md
+202	0	skills/android-emulator-triage/references/automation-failures.md
+170	0	skills/android-emulator-triage/references/build-failures.md
+313	0	skills/android-emulator-triage/references/logging.md
+270	0	skills/android-emulator-triage/references/runtime-failures.md
+-- changed paths, with status:
+M	README.md
+M	skills/android-emulator-harness/SKILL.md
+A	skills/android-emulator-triage/SKILL.md
+A	skills/android-emulator-triage/references/automation-failures.md
+A	skills/android-emulator-triage/references/build-failures.md
+A	skills/android-emulator-triage/references/logging.md
+A	skills/android-emulator-triage/references/runtime-failures.md
+PASS  seven paths changed (read: 7)
+PASS  no changed path outside README.md, the harness SKILL.md, and skills/android-emulator-triage/ (read: 0)
+PASS  no changed path names ios or android-emulator-mask-testing (read: 0)
+PASS  five files are new (status A) (read: 5)
+PASS  skills/android-emulator-mask-testing is the same tree at base and head (4c4923caf75c14e35b6019b6aef1822364ed6527)
+PASS  skills/ios-simulator is the same tree at base and head (10223e42f9a881e2e68cd16200c17cce6ceba3eb)
+PASS  skills/ios-simulator-triage is the same tree at base and head (6e732fd3168bdc62862dadf4f63005e4904f7208)
+PASS  skills/ios-simulator-flow-evidence is the same tree at base and head (8b629f7bb2a900f2245ee117241c5cb1e9ec97bf)
+PASS  skills/expo-ios-simulator is the same tree at base and head (c20be24963b15d8bb2d9974e9959136769328bb0)
+PASS  skills/expo-android-emulator is the same tree at base and head (081cd4abdf4d586f5a7cb463591d0ecd882a9e8e)
+PASS  harness references/apk.md is the same blob at base and head
+PASS  harness references/prerequisites.md is the same blob at base and head
+PASS  harness references/lifecycle.md is the same blob at base and head
+PASS  harness references/emulator-ui.md is the same blob at base and head
+
+## 2. The harness SKILL.md: additions only
+8	0	skills/android-emulator-harness/SKILL.md
+PASS  removed lines in the harness SKILL.md (read: 0)
+-- hunk headers (-U0):
+@@ -51,0 +52,5 @@ block has run in the current shell.
+@@ -189,0 +195,3 @@ Brittle; use only when `hierarchy` shows nothing tappable.
+PASS  two hunks (read: 2)
+-- added lines:
++**When a step fails**, say which layer failed before changing anything:
++**android-emulator-triage** catalogs build, runtime (app-native and Expo / React
++Native), and Maestro automation failures, each with the log that holds its cause, and
++shows how to scope logcat to one reproduction.
++
++- **android-emulator-triage**: the diagnostic companion, not a layer. A failure catalog
++  by build, runtime, and automation, with logcat scoped to one reproduction. Overrides
++  nothing; it reads the same logs the Assert step gates on.
+-- the hard gate line, at base and at head:
+base: 166:  then `adb logcat -d | grep -iE "FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink|<your app's error tags>"`
+head: 171:  then `adb logcat -d | grep -iE "FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink|<your app's error tags>"`
+PASS  the gate line has the same text at base and head (line 166 at base, 171 at head)
+-- every base line still present, in order (base is a subsequence of head):
+PASS  base lines missing from head (read: 0)
+
+## 3. README
+75:- **[`android-emulator-triage`](skills/android-emulator-triage/SKILL.md)**: a living failure catalog for the Android harness, organized by layer: build failures, app-native vs Expo / React Native runtime failures, and Maestro automation failures that all read "element not found". Each entry names the log that holds the cause, with logcat scoped to one reproduction and a rehearsal that tells a runtime crash from a failed selector.
+link target read from the bullet: skills/android-emulator-triage/SKILL.md
+PASS  the bullet links to skills/android-emulator-triage/SKILL.md (read: skills/android-emulator-triage/SKILL.md)
+PASS  skills/android-emulator-triage/SKILL.md exists at head (b6f4458b95a9e71b96b25cd08a045b6615496a72)
+line of "## What's in here": 48; "#### Android": 70; the bullet: 75; "#### iOS": 79
+PASS  the bullet sits under What's in here, after #### Android and before #### iOS
+PASS  no other heading between #### Android and the bullet (read: 0)
+PASS  front matter name equals the directory name (read: android-emulator-triage)
+FAIL  skills badge equals the count of directories under skills/ at b23dfac (read: 25, wanted: 26)
+PASS  skills badge equals the count of directories under skills/ at 49e5c12 (read: 27)
+-- README lines removed and added:
+-![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Skills](https://img.shields.io/badge/skills-25-4c1) ![Agents](https://img.shields.io
++![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Skills](https://img.shields.io/badge/skills-27-4c1) ![Agents](https://img.shields.io
++- **[`android-emulator-triage`](skills/android-emulator-triage/SKILL.md)**: a living failure catalog for the Android harness, organized by layer: bui
+
+## 4. Both directions, by skill name
+-- harness SKILL.md at head, lines naming android-emulator-triage:
+53:**android-emulator-triage** catalogs build, runtime (app-native and Expo / React
+195:- **android-emulator-triage**: the diagnostic companion, not a layer. A failure catalog
+PASS  harness lines naming android-emulator-triage at head (at base: 0) (read: 2)
+-- each new file, lines naming android-emulator-harness:
+PASS  SKILL.md names android-emulator-harness on 5 lines; first: 14:  diagnostic companion to android-emulator-harness and expo-android-emulator; it
+PASS  references/build-failures.md names android-emulator-harness on 3 lines; first: 25:yesterday's behavior is a stale binary: **android-emulator-harness**
+PASS  references/runtime-failures.md names android-emulator-harness on 4 lines; first: 166:  **android-emulator-harness** `references/apk.md`, "Hand off at the landing activity".
+PASS  references/automation-failures.md names android-emulator-harness on 3 lines; first: 84:  (**android-emulator-harness** `references/apk.md`, "Find the package"). A project
+PASS  references/logging.md names android-emulator-harness on 1 lines; first: 29:**android-emulator-harness** `references/prerequisites.md`. With more than one device
+
+## 5 to 8. Skill names, reference pointers, quoted section titles, link lines
+### 5. Bold skill names
+rule: every **word** made of lower-case letters, digits, and at least one hyphen is read as a skill name; other bold text is listed and skipped.
+PASS  SKILL.md: **android-emulator-harness** (4 times) -> skills/android-emulator-harness/SKILL.md exists
+PASS  SKILL.md: **android-emulator-mask-testing** (1 times) -> skills/android-emulator-mask-testing/SKILL.md exists
+PASS  SKILL.md: **expo-android-emulator** (2 times) -> skills/expo-android-emulator/SKILL.md exists
+PASS  SKILL.md: **expo-developer-tools** (1 times) -> skills/expo-developer-tools/SKILL.md exists
+PASS  SKILL.md: **ios-simulator-triage** (1 times) -> skills/ios-simulator-triage/SKILL.md exists
+PASS  SKILL.md: **mobile-accessibility** (1 times) -> skills/mobile-accessibility/SKILL.md exists
+      SKILL.md: bold text not read as a skill name (6): It launches, then vanishes, freezes, or ; It runs, and a Maestro step fails or doe; No new build reaches the emulator; The emulator itself will not boot, or `a; automation failure; runtime failure
+PASS  references/build-failures.md: **android-emulator-harness** (3 times) -> skills/android-emulator-harness/SKILL.md exists
+PASS  references/build-failures.md: **android-emulator-triage** (1 times) -> skills/android-emulator-triage/SKILL.md exists
+PASS  references/build-failures.md: **expo-android-emulator** (1 times) -> skills/expo-android-emulator/SKILL.md exists
+      references/build-failures.md: bold text not read as a skill name (2): Next check:; The cause is above that block,
+PASS  references/runtime-failures.md: **android-emulator-harness** (4 times) -> skills/android-emulator-harness/SKILL.md exists
+PASS  references/runtime-failures.md: **android-emulator-triage** (1 times) -> skills/android-emulator-triage/SKILL.md exists
+PASS  references/runtime-failures.md: **expo-android-emulator** (4 times) -> skills/expo-android-emulator/SKILL.md exists
+PASS  references/runtime-failures.md: **expo-developer-tools** (1 times) -> skills/expo-developer-tools/SKILL.md exists
+      references/runtime-failures.md: bold text not read as a skill name (11):  ; A permission dialog at launch.; Expo Go; Metro answered, and the bundle failed to; Metro is out of reach.; Next check:; Old behavior from a new build.; `<App name> isn't responding`; `<App name> keeps stopping`; not; your own build
+PASS  references/automation-failures.md: **android-emulator-harness** (3 times) -> skills/android-emulator-harness/SKILL.md exists
+PASS  references/automation-failures.md: **android-emulator-triage** (1 times) -> skills/android-emulator-triage/SKILL.md exists
+PASS  references/automation-failures.md: **expo-android-emulator** (5 times) -> skills/expo-android-emulator/SKILL.md exists
+PASS  references/automation-failures.md: **mobile-accessibility** (3 times) -> skills/mobile-accessibility/SKILL.md exists
+      references/automation-failures.md: bold text not read as a skill name (9): App.; Both are regular expressions,; By id.; By text.; Device.; Flow file.; The app's JavaScript thread was busy.; The handler ran and reported an error wi; The tap landed on something else.
+PASS  references/logging.md: **android-emulator-harness** (1 times) -> skills/android-emulator-harness/SKILL.md exists
+PASS  references/logging.md: **android-emulator-triage** (1 times) -> skills/android-emulator-triage/SKILL.md exists
+PASS  references/logging.md: **expo-android-emulator** (1 times) -> skills/expo-android-emulator/SKILL.md exists
+      references/logging.md: bold text not read as a skill name (22):  ; A Maestro run clears the log itself.; A launch has no pid before it.; A process can go without a crash record.; Automation; Build; Nothing is cleared.; Quote the `date` format for the device's; Read the pid and the foreground again af; Runtime, Expo / React Native; Runtime, app-native; Take the pid first.; Take the time from the device.; The crash buffer is the shortest read.; The pid can change with no crash.; The window may not reach back to `T0`.; `--pid` is the app's own voice and nothi; `-t TIME` prints the lines since that ti; `FATAL EXCEPTION` alone does not match a; when; which buffer; who
+
+### 6. references/<file>.md pointers
+rule: a pointer's owner is the nearest owner word before it in the same sentence of the same unit
+      (a unit is one table row, one list item with its wrapped lines, or one paragraph; sentences split at
+      a full stop or colon followed by a space and a capital letter). An owner word is a bold skill name, or the bare word
+      'harness' (read as android-emulator-harness; that reading is an inference and is marked 'inferred').
+      With no owner word in the sentence the pointer is read as the triage skill's own file.
+      cross-check: among the triage skill and the skills the same unit names (the candidates), the file name must exist under the owner and under no other candidate.
+      Skills outside the unit that hold a file of the same name are printed as 'same name elsewhere'; that is information, not a failure.
+PASS  SKILL.md (unit at line 37): references/prerequisites.md -> android-emulator-harness [named]; among the unit's candidates the name is under: android-emulator-harness
+PASS  SKILL.md (unit at line 45): references/build-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  SKILL.md (unit at line 48): references/runtime-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  SKILL.md (unit at line 51): references/automation-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  SKILL.md (unit at line 54): references/prerequisites.md -> android-emulator-harness [named]; among the unit's candidates the name is under: android-emulator-harness
+PASS  SKILL.md (unit at line 54): references/lifecycle.md -> android-emulator-harness [named]; among the unit's candidates the name is under: android-emulator-harness; same name elsewhere: carve-github-issue, ios-simulator
+PASS  SKILL.md (unit at line 68): references/logging.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  SKILL.md (unit at line 83): references/logging.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  SKILL.md (unit at line 83): references/logging.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  SKILL.md (unit at line 127): references/build-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  SKILL.md (unit at line 130): references/runtime-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  SKILL.md (unit at line 132): references/automation-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  SKILL.md (unit at line 134): references/logging.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/build-failures.md (unit at line 24): references/apk.md -> android-emulator-harness [named]; among the unit's candidates the name is under: android-emulator-harness
+PASS  references/build-failures.md (unit at line 24): references/runtime-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/build-failures.md (unit at line 74): references/prerequisites.md -> android-emulator-harness [inferred]; among the unit's candidates the name is under: android-emulator-harness
+PASS  references/build-failures.md (unit at line 106): references/runtime-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/build-failures.md (unit at line 130): references/prerequisites.md -> android-emulator-harness [inferred]; among the unit's candidates the name is under: android-emulator-harness
+PASS  references/build-failures.md (unit at line 135): references/development-builds.md -> expo-android-emulator [named]; among the unit's candidates the name is under: expo-android-emulator; same name elsewhere: expo-ios-simulator
+PASS  references/build-failures.md (unit at line 145): references/apk.md -> android-emulator-harness [inferred]; among the unit's candidates the name is under: android-emulator-harness
+PASS  references/build-failures.md (unit at line 158): references/apk.md -> android-emulator-harness [inferred]; among the unit's candidates the name is under: android-emulator-harness
+PASS  references/build-failures.md (unit at line 165): references/apk.md -> android-emulator-harness [named]; among the unit's candidates the name is under: android-emulator-harness
+PASS  references/build-failures.md (unit at line 167): references/prerequisites.md -> android-emulator-harness [named]; among the unit's candidates the name is under: android-emulator-harness
+PASS  references/build-failures.md (unit at line 169): references/logging.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/build-failures.md (unit at line 170): references/runtime-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/runtime-failures.md (unit at line 27): references/logging.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/runtime-failures.md (unit at line 65): references/automation-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/runtime-failures.md (unit at line 75): references/logging.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/runtime-failures.md (unit at line 75): references/logging.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/runtime-failures.md (unit at line 110): references/logging.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/runtime-failures.md (unit at line 140): references/logging.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/runtime-failures.md (unit at line 164): references/apk.md -> android-emulator-harness [named]; among the unit's candidates the name is under: android-emulator-harness
+PASS  references/runtime-failures.md (unit at line 167): references/apk.md -> android-emulator-harness [named]; among the unit's candidates the name is under: android-emulator-harness
+PASS  references/runtime-failures.md (unit at line 189): references/known-prompts.md -> expo-android-emulator [named]; among the unit's candidates the name is under: expo-android-emulator; same name elsewhere: expo-ios-simulator
+PASS  references/runtime-failures.md (unit at line 211): references/expo-go.md -> expo-android-emulator [named]; among the unit's candidates the name is under: expo-android-emulator; same name elsewhere: expo-ios-simulator
+PASS  references/runtime-failures.md (unit at line 214): references/apk.md -> android-emulator-harness [named]; among the unit's candidates the name is under: android-emulator-harness
+PASS  references/runtime-failures.md (unit at line 231): references/known-prompts.md -> expo-android-emulator [named]; among the unit's candidates the name is under: expo-android-emulator; same name elsewhere: expo-ios-simulator
+PASS  references/runtime-failures.md (unit at line 231): references/development-builds.md -> expo-android-emulator [named]; among the unit's candidates the name is under: expo-android-emulator; same name elsewhere: expo-ios-simulator
+PASS  references/runtime-failures.md (unit at line 239): references/build-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/runtime-failures.md (unit at line 256): references/react-native-devtools.md -> expo-developer-tools [named]; among the unit's candidates the name is under: expo-developer-tools
+PASS  references/runtime-failures.md (unit at line 256): references/automation-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/runtime-failures.md (unit at line 265): references/logging.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/runtime-failures.md (unit at line 267): references/automation-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/runtime-failures.md (unit at line 268): references/known-prompts.md -> expo-android-emulator [named]; among the unit's candidates the name is under: expo-android-emulator; same name elsewhere: expo-ios-simulator
+PASS  references/automation-failures.md (unit at line 51): references/logging.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/automation-failures.md (unit at line 60): references/runtime-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/automation-failures.md (unit at line 60): references/runtime-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/automation-failures.md (unit at line 60): references/logging.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/automation-failures.md (unit at line 82): references/apk.md -> android-emulator-harness [named]; among the unit's candidates the name is under: android-emulator-harness
+PASS  references/automation-failures.md (unit at line 82): references/expo-go.md -> expo-android-emulator [named]; among the unit's candidates the name is under: expo-android-emulator; same name elsewhere: expo-ios-simulator
+PASS  references/automation-failures.md (unit at line 104): references/runtime-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/automation-failures.md (unit at line 106): references/apk.md -> android-emulator-harness [named]; among the unit's candidates the name is under: android-emulator-harness
+PASS  references/automation-failures.md (unit at line 107): references/runtime-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/automation-failures.md (unit at line 108): references/known-prompts.md -> expo-android-emulator [named]; among the unit's candidates the name is under: expo-android-emulator; same name elsewhere: expo-ios-simulator
+PASS  references/automation-failures.md (unit at line 109): references/logging.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/automation-failures.md (unit at line 136): references/development-builds.md -> expo-android-emulator [named]; among the unit's candidates the name is under: expo-android-emulator; same name elsewhere: expo-ios-simulator
+PASS  references/automation-failures.md (unit at line 136): references/known-prompts.md -> expo-android-emulator [named]; among the unit's candidates the name is under: expo-android-emulator; same name elsewhere: expo-ios-simulator
+PASS  references/automation-failures.md (unit at line 150): references/apk.md -> android-emulator-harness [inferred]; among the unit's candidates the name is under: android-emulator-harness
+PASS  references/automation-failures.md (unit at line 156): references/known-prompts.md -> expo-android-emulator [named]; among the unit's candidates the name is under: expo-android-emulator; same name elsewhere: expo-ios-simulator
+PASS  references/automation-failures.md (unit at line 182): references/runtime-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/automation-failures.md (unit at line 187): references/logging.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/automation-failures.md (unit at line 196): references/logging.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/automation-failures.md (unit at line 197): references/runtime-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/automation-failures.md (unit at line 200): references/known-prompts.md -> expo-android-emulator [named]; among the unit's candidates the name is under: expo-android-emulator; same name elsewhere: expo-ios-simulator
+PASS  references/logging.md (unit at line 28): references/prerequisites.md -> android-emulator-harness [named]; among the unit's candidates the name is under: android-emulator-harness
+PASS  references/logging.md (unit at line 217): references/automation-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/logging.md (unit at line 218): references/runtime-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/logging.md (unit at line 221): references/runtime-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/logging.md (unit at line 221): references/automation-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/logging.md (unit at line 272): references/build-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/logging.md (unit at line 279): references/development-builds.md -> expo-android-emulator [named]; among the unit's candidates the name is under: expo-android-emulator; same name elsewhere: expo-ios-simulator
+PASS  references/logging.md (unit at line 306): references/build-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/logging.md (unit at line 308): references/runtime-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/logging.md (unit at line 310): references/runtime-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+PASS  references/logging.md (unit at line 312): references/automation-failures.md -> android-emulator-triage [own]; among the unit's candidates the name is under: android-emulator-triage; same name elsewhere: ios-simulator-triage
+      pointers read: 75; by owner kind: own 44, named 26, inferred 5
+      raw count of the text references/<name>.md below the front matter in the five files: 75
+PASS  every occurrence was read as a pointer (75 of 75)
+-- SKILL.md pointers (the file itself, not a reference):
+PASS  references/automation-failures.md (unit at line 170): SKILL.md -> skills/android-emulator-harness/SKILL.md exists
+PASS  references/automation-failures.md (unit at line 198): SKILL.md -> skills/android-emulator-harness/SKILL.md exists
+
+### 7. Quoted section titles after a pointer
+rule: the text in double quotes straight after a pointer, as `references/x.md`, "Title" or `references/x.md` ("Title"),
+      must equal a heading of any level in the target file, or a bold lead (**Title** or **Title.**). White space is collapsed first.
+PASS  SKILL.md (unit at line 83): "An empty read is not a live app" -> skills/android-emulator-triage/references/logging.md line 189: ### An empty read is not a live app
+PASS  references/build-failures.md (unit at line 24): "Know which build you have" -> skills/android-emulator-harness/references/apk.md line 95: ## Know which build you have
+PASS  references/build-failures.md (unit at line 106): "The bundle did not load" -> skills/android-emulator-triage/references/runtime-failures.md line 219: ### The bundle did not load
+PASS  references/build-failures.md (unit at line 135): "Getting one" -> skills/expo-android-emulator/references/development-builds.md line 29: ## Getting one
+PASS  references/build-failures.md (unit at line 145): "An EAS artifact" -> skills/android-emulator-harness/references/apk.md line 60: ### An EAS artifact
+PASS  references/build-failures.md (unit at line 158): "Install" -> skills/android-emulator-harness/references/apk.md line 144: ## Install
+PASS  references/runtime-failures.md (unit at line 27): "Scope logcat to the reproduction" -> skills/android-emulator-triage/references/logging.md line 34: ## Scope logcat to the reproduction
+PASS  references/runtime-failures.md (unit at line 75): "Maestro's debug output" -> skills/android-emulator-triage/references/logging.md line 245: ## Maestro's debug output
+PASS  references/runtime-failures.md (unit at line 75): "An empty read is not a live app" -> skills/android-emulator-triage/references/logging.md line 189: ### An empty read is not a live app
+PASS  references/runtime-failures.md (unit at line 110): "ANR traces, tombstones, and the bug report" -> skills/android-emulator-triage/references/logging.md line 285: ## ANR traces, tombstones, and the bug report
+PASS  references/runtime-failures.md (unit at line 140): "ANR traces, tombstones, and the bug report" -> skills/android-emulator-triage/references/logging.md line 285: ## ANR traces, tombstones, and the bug report
+PASS  references/runtime-failures.md (unit at line 164): "Hand off at the landing activity" -> skills/android-emulator-harness/references/apk.md line 250: ## Hand off at the landing activity
+PASS  references/runtime-failures.md (unit at line 167): "Know which build you have" -> skills/android-emulator-harness/references/apk.md line 95: ## Know which build you have
+PASS  references/runtime-failures.md (unit at line 189): "LogBox" -> skills/expo-android-emulator/references/known-prompts.md line 178: ## LogBox
+PASS  references/runtime-failures.md (unit at line 211): "Limits" -> skills/expo-android-emulator/references/expo-go.md line 110: ## Limits
+PASS  references/runtime-failures.md (unit at line 214): "Know which build you have" -> skills/android-emulator-harness/references/apk.md line 95: ## Know which build you have
+PASS  references/runtime-failures.md (unit at line 231): "Reach Metro from the emulator" -> skills/expo-android-emulator/references/development-builds.md line 69: ## Reach Metro from the emulator
+PASS  references/runtime-failures.md (unit at line 239): "The JavaScript bundle will not build" -> skills/android-emulator-triage/references/build-failures.md line 95: ### The JavaScript bundle will not build
+PASS  references/runtime-failures.md (unit at line 256): "The step passed and nothing happened" -> skills/android-emulator-triage/references/automation-failures.md line 176: ## The step passed and nothing happened
+PASS  references/automation-failures.md (unit at line 51): "Maestro's debug output" -> skills/android-emulator-triage/references/logging.md line 245: ## Maestro's debug output
+PASS  references/automation-failures.md (unit at line 60): "ANR" -> skills/android-emulator-triage/references/runtime-failures.md line 120: ### ANR
+PASS  references/automation-failures.md (unit at line 60): "The example: a runtime crash, or a failed selector?" -> skills/android-emulator-triage/references/logging.md line 138: ## The example: a runtime crash, or a failed selector?
+PASS  references/automation-failures.md (unit at line 82): "Find the package" -> skills/android-emulator-harness/references/apk.md line 131: ## Find the package
+PASS  references/automation-failures.md (unit at line 104): "The system's dialogs" -> skills/android-emulator-triage/references/runtime-failures.md line 144: ### The system's dialogs
+PASS  references/automation-failures.md (unit at line 106): "Permission grants" -> skills/android-emulator-harness/references/apk.md line 174: ## Permission grants
+PASS  references/automation-failures.md (unit at line 107): "The bundle did not load" -> skills/android-emulator-triage/references/runtime-failures.md line 219: ### The bundle did not load
+PASS  references/automation-failures.md (unit at line 109): "An empty read is not a live app" -> skills/android-emulator-triage/references/logging.md line 189: ### An empty read is not a live app
+PASS  references/automation-failures.md (unit at line 136): "Readiness" -> skills/expo-android-emulator/references/development-builds.md line 205: ## Readiness
+PASS  references/automation-failures.md (unit at line 136): "Check before dismissing" -> skills/expo-android-emulator/references/known-prompts.md line 29: ## Check before dismissing
+PASS  references/automation-failures.md (unit at line 150): "Know which build you have" -> skills/android-emulator-harness/references/apk.md line 95: ## Know which build you have
+PASS  references/automation-failures.md (unit at line 182): "A blocked JavaScript thread" -> skills/android-emulator-triage/references/runtime-failures.md line 247: ### A blocked JavaScript thread
+PASS  references/logging.md (unit at line 221): "The system's dialogs" -> skills/android-emulator-triage/references/runtime-failures.md line 144: ### The system's dialogs
+      titles read: 32 of 75 pointers (the others carry no quoted title straight after them)
+-- quoted titles with no pointer in front (looked up in the file they are written in):
+PASS  references/runtime-failures.md (unit at line 39): "Uncaught exception" -> its own heading at line 83
+PASS  references/runtime-failures.md (unit at line 39): "An uncaught JavaScript error" -> its own heading at line 176
+PASS  references/runtime-failures.md (unit at line 40): "Native crash" -> its own heading at line 100
+PASS  references/runtime-failures.md (unit at line 41): "ANR" -> its own heading at line 120
+PASS  references/runtime-failures.md (unit at line 42): "The system's dialogs" -> its own heading at line 144
+PASS  references/runtime-failures.md (unit at line 43): "Is the app still there?" -> its own heading at line 50
+PASS  references/runtime-failures.md (unit at line 43): "Expo / React Native runtime" -> its own heading at line 171
+PASS  references/runtime-failures.md (unit at line 44): "The bundle did not load" -> its own heading at line 219
+PASS  references/runtime-failures.md (unit at line 65): "A blocked JavaScript thread" -> its own heading at line 247
+PASS  references/logging.md (unit at line 61): "A reproduction longer than the buffer" -> its own heading at line 226
+PASS  references/logging.md (unit at line 69): "Read the window" -> its own heading at line 88
+PASS  references/logging.md (unit at line 78): "An empty read is not a live app" -> its own heading at line 189
+PASS  references/logging.md (unit at line 81): "Maestro's debug output" -> its own heading at line 245
+PASS  references/logging.md (unit at line 194): "Scope logcat to the reproduction" -> its own heading at line 34
+      (a quoted string that is not a heading of its own file is treated as a quotation, not a pointer, except in a table row of runtime-failures.md, whose third column lists sections)
+
+### 8. Lines for links in a pull request body (at head)
+PASS  skills/android-emulator-triage/SKILL.md#L43  ## Route by symptom
+PASS  skills/android-emulator-triage/SKILL.md#L60  | Layer | Symptom | The evidence | Next check |
+PASS  skills/android-emulator-triage/references/logging.md#L34  ## Scope logcat to the reproduction
+PASS  skills/android-emulator-triage/references/logging.md#L88  ## Read the window
+PASS  skills/android-emulator-triage/references/logging.md#L138  ## The example: a runtime crash, or a failed selector?
+PASS  skills/android-emulator-triage/references/build-failures.md#L117  ## From the documentation, not walked
+PASS  skills/android-emulator-triage/references/automation-failures.md#L54  ## 1. Rule out a crash first
+PASS  skills/android-emulator-triage/references/runtime-failures.md#L25  ## Classify with four reads
+
+python part: 152 pass, 0 fail
+
+## 9. Dashes on added lines
+added lines: 1100; lines with an em dash (U+2014): 0; lines with an en dash (U+2013): 0
+PASS  em dashes on added lines (read: 0)
+PASS  en dashes on added lines (read: 0)
+PASS  control: the same count over a line that holds an em dash (read: 1)
+
+## 10. URLs in the five new files
+distinct URLs: 24
+  https://developer.android.com/build/building-cmdline
+  https://developer.android.com/build/jdks
+  https://developer.android.com/studio/debug/bug-report
+  https://developer.android.com/tools/adb
+  https://developer.android.com/tools/logcat
+  https://developer.android.com/topic/performance/anrs/diagnose-and-fix-anrs
+  https://developer.android.com/topic/performance/vitals/crash
+  https://docs.expo.dev/build-reference/troubleshooting/
+  https://docs.expo.dev/debugging/runtime-issues/
+  https://docs.expo.dev/more/expo-cli/
+  https://docs.expo.dev/workflow/continuous-native-generation/
+  https://docs.expo.dev/workflow/using-libraries/
+  https://docs.gradle.org/current/userguide/build_scans.html
+  https://docs.gradle.org/current/userguide/command_line_interface.html
+  https://docs.maestro.dev/get-started/supported-platform/react-native
+  https://docs.maestro.dev/maestro-flows/flow-control-and-logic/specify-and-start-devices
+  https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts
+  https://docs.maestro.dev/reference/commands-available/assertvisible
+  https://docs.maestro.dev/reference/commands-available/extendedwaituntil
+  https://docs.maestro.dev/reference/commands-available/launchapp
+  https://docs.maestro.dev/reference/commands-available/tapon
+  https://reactnative.dev/docs/debugging
+  https://reactnative.dev/docs/debugging-native-code
+  https://source.android.com/docs/core/tests/debug/native-crash
+-- distinct hosts, with the count of distinct URLs on each:
+      7 developer.android.com
+      5 docs.expo.dev
+      2 docs.gradle.org
+      7 docs.maestro.dev
+      2 reactnative.dev
+      1 source.android.com
+-- URLs outside the sources: front matter (in the body text):
+body lines with a URL: 0
+PASS  hosts other than the makers' own documentation sites (Android, Gradle, Expo, React Native, Maestro) (read: 0)
+
+shell part: 34 pass, 1 fail

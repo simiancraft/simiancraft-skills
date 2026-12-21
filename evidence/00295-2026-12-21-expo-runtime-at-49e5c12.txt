@@ -1,0 +1,1162 @@
+# Runtime failures, Expo / React Native: the bundle that did not load, an uncaught JavaScript error on a debug build, a blocked JavaScript thread
+# commit under proof: 49e5c12842138518506731e023d5126923ab2ec8; captured 2026-12-21T11:44Z
+# device: emulator-5744, an AVD made for this run (API 34 google_apis x86_64, pixel_6, -no-window)
+# emulator version 37.3.10.0; Android Debug Bridge version 1.0.41; Maestro 2.14.0
+# $ADB runs the installed adb with -s emulator-5744; $MAESTRO runs the installed Maestro and repeats a start that never reached the device.
+# Paths print as <checkout>, <scratch>, and ~. Blocks marked '  | ' are cut from the named file at the commit; '<serial>' and 'com.example.app' in them are filled in, and nothing else is changed unless a line says so.
+# The debug build asks Metro at 10.0.2.2:46233. Metro is Expo CLI in CI mode, started from a copy of the sample project.
+# Each case is one bash file built as in the app-native transcript: scope block, read-the-window block, four reads, extras.
+
+===== debug build installed, Metro not running
+$ "$ADB" install -r "$DBG" 2>&1 | tail -n 1
+Success
+[exit 0]
+$ ss -ltn | grep -c ":$MPORT "
+0
+[exit 1]
+
+===== case no-metro: the reproduction
+  > . "$LIB"; launch "$PKG"; sleep 9      # the window includes the launch
+
+===== case no-metro: the reads
+  | PKG=com.example.sampleplain                                   # your package
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"     # the device's clock, in the form -t takes
+  | PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction; empty when not running
+  | 
+  | bash repro-no-metro.sh      # the reproduction, shown above
+  | 
+  | "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
+  | "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+  | PID_NOW="$("$ADB" shell pidof -s "$PKG")"             # after it; empty when no process has the package
+  | "$ADB" shell dumpsys activity activities | grep ResumedActivity    # the activity in front now
+  | 
+  | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
+  | grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
+  | APP_PID="${PID:-$PID_NOW}"                                     # a launch has no pid before it
+  | [ -z "$APP_PID" ] || "$ADB" logcat -d -t "$T0" --pid="$APP_PID"   # only what the app itself wrote
+  | "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
+  | 
+  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: |Fatal signal|>>> .* <<<"
+  | "$ADB" logcat -d -t "$T0" | grep -A 3 "ANR in"
+  | "$ADB" logcat -d -t "$T0" | grep -E "ReactNativeJS|Unable to (load script|download JS bundle)"
+  | "$ADB" exec-out uiautomator dump /dev/tty | grep -oE 'resource-id="[^"]*(aerr_|rn_redbox)[^"]*"' | sort -u
+  | 
+  | # ---- extra reads, not from the references
+  | . "$LIB"
+  | echo "pidof after: [$("$ADB" shell pidof -s "$PKG")] exit $?; pid before: [$PID]"; top
+  | echo "FATAL EXCEPTION lines in the window: $(grep -c "FATAL EXCEPTION" window.log); crash.log bytes: $(wc -c < crash.log)"
+  | echo "lines matching the harness gate pattern: $(grep -cE "FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink" window.log)"
+  | echo "the read of 'The bundle did not load':"
+  | "$ADB" logcat -d -t "$T0" | grep -E "Unable to (load script|download JS bundle)|packager does not seem|DebugServerException"
+  | echo "nodes on screen:"; nodes | cut -c1-200 | head -n 12
+  ---- output
+    topResumedActivity=ActivityRecord{be0ed30 u0 com.example.sampleplain/.MainActivity t8}
+  ResumedActivity: ActivityRecord{be0ed30 u0 com.example.sampleplain/.MainActivity t8}
+12-21 05:44:48.702  1833  2501 F libc    : Fatal signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x796912ea6573 in tid 2501 (BG Thread #2), pid 1833 (earchbox:search)
+--------- beginning of main
+12-21 05:44:46.810  2882  2882 I ple.sampleplain: Late-enabling -Xcheck:jni
+12-21 05:44:46.836  2882  2882 I ple.sampleplain: Using CollectorTypeCC GC.
+12-21 05:44:46.837  2882  2882 W ple.sampleplain: Unexpected CPU variant for x86: x86_64.
+12-21 05:44:46.837  2882  2882 W ple.sampleplain: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-21 05:44:47.201  2882  2882 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10192; state: ENABLED
+12-21 05:44:47.201  2882  2882 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10192; state: ENABLED
+12-21 05:44:47.217  2882  2882 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-21 05:44:47.217  2882  2882 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-21 05:44:47.217  2882  2882 W ziparchive: Unable to open '/data/app/~~8xVahX6lZ3rkRF6WbiknDw==/com.example.sampleplain-UXwIOZdnw0OnlQI822CshA==/base.dm': No such file or directory
+12-21 05:44:47.217  2882  2882 W ziparchive: Unable to open '/data/app/~~8xVahX6lZ3rkRF6WbiknDw==/com.example.sampleplain-UXwIOZdnw0OnlQI822CshA==/base.dm': No such file or directory
+12-21 05:44:47.618  2882  2882 D nativeloader: Configuring clns-6 for other apk /data/app/~~8xVahX6lZ3rkRF6WbiknDw==/com.example.sampleplain-UXwIOZdnw0OnlQI822CshA==/base.apk. target_sdk_version=36, uses_libraries=, libr
+12-21 05:44:47.647  2882  2882 V GraphicsEnvironment: Currently set values for:
+12-21 05:44:47.647  2882  2882 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-21 05:44:47.647  2882  2882 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-21 05:44:47.650  2882  2882 V GraphicsEnvironment: ANGLE GameManagerService for com.example.sampleplain: false
+12-21 05:44:47.650  2882  2882 V GraphicsEnvironment: com.example.sampleplain is not listed in per-application setting
+12-21 05:44:47.650  2882  2882 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-21 05:44:47.752  2882  2882 W SoLoader: Initializing SoLoader: 0
+12-21 05:44:47.753  2882  2882 W SoLoader: Recording new base apk path: /data/app/~~8xVahX6lZ3rkRF6WbiknDw==/com.example.sampleplain-UXwIOZdnw0OnlQI822CshA==/base.apk
+12-21 05:44:47.753  2882  2882 W SoLoader: Previously recorded 0 base apk paths.
+12-21 05:44:47.753  2882  2882 I SoLoader: Preparing SO source: DirectorySoSource[root = /vendor/lib64 flags = 2]
+12-21 05:44:47.753  2882  2882 I SoLoader: Preparing SO source: DirectorySoSource[root = /system/lib64 flags = 2]
+12-21 05:44:47.753  2882  2882 I SoLoader: Preparing SO source: DirectApkSoSource[root = [/data/app/~~8xVahX6lZ3rkRF6WbiknDw==/com.example.sampleplain-UXwIOZdnw0OnlQI822CshA==/base.apk!/lib/x86_64]]
+12-21 05:44:47.804  2882  2882 I SoLoader: Preparing SO source: ApplicationSoSource[DirectorySoSource[root = /data/app/~~8xVahX6lZ3rkRF6WbiknDw==/com.example.sampleplain-UXwIOZdnw0OnlQI822CshA==/lib/x86_64 flags = 0]]
+12-21 05:44:47.804  2882  2882 I SoLoader: init finish: 4 SO sources prepared
+12-21 05:44:47.804  2882  2882 W SoLoader: SoLoader initialized: 8
+12-21 05:44:47.907  2882  2882 D jni_lib_merge: Entering merged library JNI_OnLoad.
+12-21 05:44:47.907  2882  2882 D jni_lib_merge: Preparing 13 pre-merged libs (including stub)
+12-21 05:44:47.907  2882  2882 D jni_lib_merge: Preparing to register libfabricjni_so.  onload_func: 0x79690a44d770
+12-21 05:44:47.907  2882  2882 D jni_lib_merge: Preparing to register libreact_devsupportjni_so.  onload_func: 0x79690a6aab50
+12-21 05:44:47.907  2882  2882 D jni_lib_merge: Preparing to register libreact_featureflagsjni_so.  onload_func: 0x79690a6bc7b0
+12-21 05:44:47.907  2882  2882 D jni_lib_merge: Preparing to register libreact_newarchdefaults_so.  onload_func: 0x79690a76ef00
+12-21 05:44:47.907  2882  2882 D jni_lib_merge: Preparing to register libreact_tracingjni_so.  onload_func: 0x79690aa81c30
+12-21 05:44:47.907  2882  2882 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x79690aa94b70
+12-21 05:44:47.907  2882  2882 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x79690aab8330
+12-21 05:44:47.907  2882  2882 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x79690aac3b90
+12-21 05:44:47.907  2882  2882 D jni_lib_merge: Preparing to register librninstance_so.  onload_func: 0x79690ab40000
+12-21 05:44:47.907  2882  2882 D jni_lib_merge: Preparing to register libturbomodulejsijni_so.  onload_func: 0x79690ac95010
+12-21 05:44:47.907  2882  2882 D jni_lib_merge: Preparing to register libuimanagerjni_so.  onload_func: 0x79690acab560
+12-21 05:44:47.907  2882  2882 D jni_lib_merge: Preparing to register libyoga_so.  onload_func: 0x79690acbaa10
+12-21 05:44:47.907  2882  2882 D jni_lib_merge: About to register 12 actual methods.
+12-21 05:44:48.065  2882  3225 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-21 05:44:48.074  2882  3225 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-21 05:44:48.076  2882  3225 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-21 05:44:48.138  2882  2882 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-21 05:44:48.587  2882  2882 D jni_lib_merge: Entering merged library JNI_OnLoad.
+12-21 05:44:48.587  2882  2882 D jni_lib_merge: Preparing 4 pre-merged libs (including stub)
+12-21 05:44:48.587  2882  2882 D jni_lib_merge: Preparing to register libhermes_executor_so.  onload_func: 0x79690dd65310
+12-21 05:44:48.587  2882  2882 D jni_lib_merge: Preparing to register libhermesinstancejni_so.  onload_func: 0x79690dd91df0
+12-21 05:44:48.587  2882  2882 D jni_lib_merge: Preparing to register libjsijniprofiler_so.  onload_func: 0x79690dd93b90
+12-21 05:44:48.587  2882  2882 D jni_lib_merge: About to register 3 actual methods.
+12-21 05:44:48.731  2882  2882 W unknown:BridgelessReact: ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-21 05:44:48.732  2882  2882 W unknown:BridgelessReact: ReactHost{0}.attachSurface(surfaceId = 0)
+12-21 05:44:48.736  2882  3377 D TrafficStats: tagSocket(80) with statsTag=0xffffffff, statsUid=-1
+12-21 05:44:48.736  2882  3380 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask()
+12-21 05:44:48.736  2882  3380 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask(): Start
+12-21 05:44:48.736  2882  3380 W unknown:BridgelessReact: ReactHost{0}.getJSBundleLoader()
+12-21 05:44:48.736  2882  3380 W unknown:BridgelessReact: ReactHost{0}.isMetroRunning()
+12-21 05:44:48.755  2882  2882 W ple.sampleplain: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (unsupported, reflection, allowed)
+12-21 05:44:48.780  2882  3377 W unknown:ReconnectingWebSocket: Couldn't connect to "ws://10.0.2.2:46233/message?device=sdk_gphone64_x86_64%20-%2014%20-%20API%2034&app=com.example.sampleplain&clientid=BridgelessDevSuppor
+12-21 05:44:48.812  2882  3377 D TrafficStats: tagSocket(80) with statsTag=0xffffffff, statsUid=-1
+12-21 05:44:48.847  2882  3377 W unknown:ReactNative: The packager does not seem to be running as we got an IOException requesting its status: Failed to connect to /10.0.2.2:46233
+12-21 05:44:48.847  2882  3377 W unknown:BridgelessReact: ReactHost{0}.isMetroRunning(): Async result = false
+12-21 05:44:48.848  2882  2882 W unknown:BridgelessReact: ReactHost{0}.onHostResume(activity)
+12-21 05:44:48.849  2882  2882 W unknown:ReactNative: Packager connection already open, nooping.
+12-21 05:44:48.854  2882  3380 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask(): Creating BridgelessReactContext
+12-21 05:44:48.856  2882  3380 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask(): Creating ReactInstance
+12-21 05:44:48.870  2882  2882 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-21 05:44:48.871  2882  2882 W OpenGLRenderer: Unknown dataspace 0
+12-21 05:44:48.969  2882  3377 D TrafficStats: tagSocket(89) with statsTag=0xffffffff, statsUid=-1
+12-21 05:44:49.006  2882  2882 I Choreographer: Skipped 79 frames!  The application may be doing too much work on its main thread.
+12-21 05:44:49.094  2882  3380 I ExpoModulesCore: ✅ AppContext was initialized
+12-21 05:44:49.120  2882  3211 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-21 05:44:49.150  2882  3211 I Gralloc4: mapper 4.x is not supported
+12-21 05:44:49.200  2882  3380 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask(): Loading JS Bundle
+12-21 05:44:49.360  2882  3053 I OpenGLRenderer: Davey! duration=1611ms; Flags=1, FrameTimelineVsyncId=4370, IntendedVsync=22500634875, Vsync=23817301489, InputEventId=0, HandleInputStart=23829491914, AnimationStart=2382
+12-21 05:44:49.360  2882  2882 W unknown:BridgelessReact: ReactHost{0}.handleHostException(message = "Unable to load script.
+12-21 05:44:49.360  2882  2882 W unknown:BridgelessReact: 
+12-21 05:44:49.360  2882  2882 W unknown:BridgelessReact: Make sure you're running Metro or that your bundle 'index.android.bundle' is packaged correctly for release.
+12-21 05:44:49.360  2882  2882 W unknown:BridgelessReact: 
+12-21 05:44:49.360  2882  2882 W unknown:BridgelessReact: The device must either be USB connected (with bundler set to "localhost:8081") or be on the same Wi-Fi network as your computer (with bundler set to your computer
+12-21 05:44:49.360  2882  2882 W unknown:BridgelessReact: 
+12-21 05:44:49.360  2882  2882 W unknown:BridgelessReact: If you're using USB on a physical device, make sure you also run this command:
+12-21 05:44:49.360  2882  2882 W unknown:BridgelessReact:   adb reverse tcp:8081 tcp:8081")
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: Exception in native call
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: java.lang.RuntimeException: Unable to load script.
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: Make sure you're running Metro or that your bundle 'index.android.bundle' is packaged correctly for release.
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: The device must either be USB connected (with bundler set to "localhost:8081") or be on the same Wi-Fi network as your computer (with bundler set to your computer IP)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: If you're using USB on a physical device, make sure you also run this command:
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative:   adb reverse tcp:8081 tcp:8081
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at com.facebook.react.runtime.ReactInstance.loadJSBundleFromAssets(Native Method)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at com.facebook.react.runtime.ReactInstance.access$loadJSBundleFromAssets(ReactInstance.kt:85)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at com.facebook.react.runtime.ReactInstance$loadJSBundle$1.loadScriptFromAssets(ReactInstance.kt:330)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at com.facebook.react.bridge.JSBundleLoader$Companion$createAssetLoader$1.loadScript(JSBundleLoader.kt:33)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at com.facebook.react.runtime.ReactInstance.loadJSBundle(ReactInstance.kt:309)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at com.facebook.react.runtime.ReactHostImpl.getOrCreateReactInstanceTask$lambda$45$lambda$41(ReactHostImpl.kt:1058)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at com.facebook.react.runtime.ReactHostImpl$$ExternalSyntheticLambda8.then(D8$$SyntheticClass:0)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at com.facebook.react.runtime.internal.bolts.Task$Companion.completeImmediately$lambda$3(Task.kt:359)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at com.facebook.react.runtime.internal.bolts.Task$Companion$$ExternalSyntheticLambda3.run(D8$$SyntheticClass:0)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at com.facebook.react.runtime.internal.bolts.Executors$ImmediateExecutor.execute(Executors.kt:41)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at com.facebook.react.runtime.internal.bolts.Task$Companion.completeImmediately(Task.kt:357)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at com.facebook.react.runtime.internal.bolts.Task$Companion.access$completeImmediately(Task.kt:253)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at com.facebook.react.runtime.internal.bolts.Task.continueWith(Task.kt:134)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at com.facebook.react.runtime.internal.bolts.Task.continueWith$default(Task.kt:118)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at com.facebook.react.runtime.internal.bolts.Task.onSuccess$lambda$12(Task.kt:176)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at com.facebook.react.runtime.internal.bolts.Task$$ExternalSyntheticLambda2.then(D8$$SyntheticClass:0)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at com.facebook.react.runtime.internal.bolts.Task$Companion.completeAfterTask$lambda$5(Task.kt:393)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at com.facebook.react.runtime.internal.bolts.Task$Companion$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: 	at java.lang.Thread.run(Thread.java:1012)
+12-21 05:44:49.370  2882  3380 W unknown:BridgelessReact: ReactHost{0}.getOrCreateDestroyTask()
+12-21 05:44:49.371  2882  3380 W unknown:BridgelessReact: ReactHost{0}.getOrCreateDestroyTask(): Resetting createReactInstance task ref
+12-21 05:44:49.378  2882  2882 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+12-21 05:44:49.389  2882  2882 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10192; state: ENABLED
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact: ReactHost{0}.getOrCreateDestroyTask(): Starting React Native destruction
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact: ReactHost{0}.raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task faulted. Stage: 1: Starting destroy. Fault reason: Unable to load script.
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact: 
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact: Make sure you're running Metro or that your bundle 'index.android.bundle' is packaged correctly for release.
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact: 
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact: The device must either be USB connected (with bundler set to "localhost:8081") or be on the same Wi-Fi network as your computer (with bundler set to your computer
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact: 
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact: If you're using USB on a physical device, make sure you also run this command:
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact:   adb reverse tcp:8081 tcp:8081. Destroy reason: handleHostException(message = "Unable to load script.
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact: 
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact: Make sure you're running Metro or that your bundle 'index.android.bundle' is packaged correctly for release.
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact: 
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact: The device must either be USB connected (with bundler set to "localhost:8081") or be on the same Wi-Fi network as your computer (with bundler set to your computer
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact: 
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact: If you're using USB on a physical device, make sure you also run this command:
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact:   adb reverse tcp:8081 tcp:8081")
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: Unhandled SoftException
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: com.facebook.react.bridge.ReactNoCrashSoftException: raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task faulted. Stage: 1: Starting destroy. Faul
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: Make sure you're running Metro or that your bundle 'index.android.bundle' is packaged correctly for release.
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: The device must either be USB connected (with bundler set to "localhost:8081") or be on the same Wi-Fi network as your computer (with bundler set to your computer IP) t
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: If you're using USB on a physical device, make sure you also run this command:
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost:   adb reverse tcp:8081 tcp:8081. Destroy reason: handleHostException(message = "Unable to load script.
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: Make sure you're running Metro or that your bundle 'index.android.bundle' is packaged correctly for release.
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: The device must either be USB connected (with bundler set to "localhost:8081") or be on the same Wi-Fi network as your computer (with bundler set to your computer IP) t
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: If you're using USB on a physical device, make sure you also run this command:
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost:   adb reverse tcp:8081 tcp:8081")
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException(ReactHostImpl.kt:906)
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException$default(ReactHostImpl.kt:897)
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.createReactInstanceUnwrapper$lambda$50(ReactHostImpl.kt:1263)
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl$$ExternalSyntheticLambda43.invoke(D8$$SyntheticClass:0)
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.getOrCreateDestroyTask$lambda$61(ReactHostImpl.kt:1472)
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl$$ExternalSyntheticLambda32.then(D8$$SyntheticClass:0)
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 	at com.facebook.react.runtime.internal.bolts.Task$Companion.completeAfterTask$lambda$5(Task.kt:393)
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 	at com.facebook.react.runtime.internal.bolts.Task$Companion$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 	at android.os.Looper.loop(Looper.java:294)
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 	at java.lang.reflect.Method.invoke(Native Method)
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-21 05:44:49.418  2882  2882 W unknown:BridgelessReact: ReactHost{0}.getOrCreateDestroyTask(): DevSupportManager cleanup
+12-21 05:44:49.419  2882  2882 W unknown:BridgelessReact: ReactHost{0}.getOrCreateDestroyTask(): Move ReactHost to onHostDestroy()
+12-21 05:44:49.419  2882  2882 W unknown:BridgelessReact: ReactHost{0}.ReactContext.onHostPause()
+12-21 05:44:49.419  2882  2882 E unknown:ReactNative: Tried to remove non-existent frame callback
+12-21 05:44:49.419  2882  2882 W unknown:BridgelessReact: ReactHost{0}.ReactContext.onHostDestroy()
+12-21 05:44:49.422  2882  3380 W unknown:BridgelessReact: ReactHost{0}.getOrCreateDestroyTask(): Stopping all React Native surfaces
+12-21 05:44:49.425  2882  3380 E unknown:FabricUIManager: Unhandled SoftException
+12-21 05:44:49.425  2882  3380 E unknown:FabricUIManager: java.lang.IllegalStateException: Trying to stop surface that hasn't started yet
+12-21 05:44:49.425  2882  3380 E unknown:FabricUIManager: 	at com.facebook.react.fabric.FabricUIManager.stopSurface(FabricUIManager.java:413)
+12-21 05:44:49.425  2882  3380 E unknown:FabricUIManager: 	at com.facebook.react.runtime.ReactInstance.stopSurface(ReactInstance.kt:414)
+12-21 05:44:49.425  2882  3380 E unknown:FabricUIManager: 	at com.facebook.react.runtime.ReactHostImpl.stopAttachedSurfaces(ReactHostImpl.kt:1232)
+12-21 05:44:49.425  2882  3380 E unknown:FabricUIManager: 	at com.facebook.react.runtime.ReactHostImpl.getOrCreateDestroyTask$lambda$63(ReactHostImpl.kt:1509)
+12-21 05:44:49.425  2882  3380 E unknown:FabricUIManager: 	at com.facebook.react.runtime.ReactHostImpl$$ExternalSyntheticLambda33.then(D8$$SyntheticClass:0)
+12-21 05:44:49.425  2882  3380 E unknown:FabricUIManager: 	at com.facebook.react.runtime.internal.bolts.Task$Companion.completeAfterTask$lambda$5(Task.kt:393)
+12-21 05:44:49.425  2882  3380 E unknown:FabricUIManager: 	at com.facebook.react.runtime.internal.bolts.Task$Companion$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+12-21 05:44:49.425  2882  3380 E unknown:FabricUIManager: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 05:44:49.425  2882  3380 E unknown:FabricUIManager: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 05:44:49.425  2882  3380 E unknown:FabricUIManager: 	at java.lang.Thread.run(Thread.java:1012)
+12-21 05:44:49.676  2882  2882 W unknown:BridgelessReact: ReactHost{0}.getOrCreateDestroyTask(): Destroying MemoryPressureRouter
+12-21 05:44:49.677  2882  2882 W unknown:BridgelessReact: ReactHost{0}.getOrCreateDestroyTask(): Resetting ReactContext ref
+12-21 05:44:49.677  2882  2882 W unknown:BridgelessReact: ReactHost{0}.getOrCreateDestroyTask(): Destroying ReactContext
+12-21 05:44:49.677  2882  3380 W unknown:BridgelessReact: ReactHost{0}.getOrCreateDestroyTask(): Resetting ReactInstance ptr
+12-21 05:44:49.677  2882  3380 W unknown:BridgelessReact: ReactHost{0}.getOrCreateDestroyTask(): Destroying ReactInstance
+12-21 05:44:49.692  2882  3380 E unknown:ReactNative: Tried to remove non-existent frame callback
+12-21 05:44:49.731  2882  3380 W unknown:BridgelessReact: ReactHost{0}.getOrCreateDestroyTask(): Resetting start/destroy task ref
+12-21 05:44:50.784  2882  3377 D TrafficStats: tagSocket(117) with statsTag=0xffffffff, statsUid=-1
+12-21 05:44:51.039  2882  3211 D EGL_emulation: app_time_stats: avg=341.15ms min=12.67ms max=926.68ms count=4
+12-21 05:44:52.791  2882  3377 D TrafficStats: tagSocket(82) with statsTag=0xffffffff, statsUid=-1
+12-21 05:44:54.796  2882  3377 D TrafficStats: tagSocket(82) with statsTag=0xffffffff, statsUid=-1
+12-21 05:44:54.945  2882  4570 D ProfileInstaller: Installing profile for com.example.sampleplain
+--------- beginning of crash
+12-21 05:44:48.702  1833  2501 F libc    : Fatal signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x796912ea6573 in tid 2501 (BG Thread #2), pid 1833 (earchbox:search)
+12-21 05:44:49.527  3384  3384 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-21 05:44:49.527  3384  3384 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-21 05:44:49.527  3384  3384 F DEBUG   : Revision: '0'
+12-21 05:44:49.527  3384  3384 F DEBUG   : ABI: 'x86_64'
+12-21 05:44:49.527  3384  3384 F DEBUG   : Timestamp: 2026-12-21 05:44:48.932850929-0600
+12-21 05:44:49.527  3384  3384 F DEBUG   : Process uptime: 6s
+12-21 05:44:49.527  3384  3384 F DEBUG   : Cmdline: com.google.android.googlequicksearchbox:search
+12-21 05:44:49.527  3384  3384 F DEBUG   : pid: 1833, tid: 2501, name: BG Thread #2  >>> com.google.android.googlequicksearchbox:search <<<
+12-21 05:44:49.527  3384  3384 F DEBUG   : uid: 10132
+12-21 05:44:49.527  3384  3384 F DEBUG   : signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x0000796912ea6573
+12-21 05:44:49.527  3384  3384 F DEBUG   :     rax 0000000000000000  rbx 0000000000000003  rcx d915a1e5cf7c5252  rdx 0000000000000000
+12-21 05:44:49.527  3384  3384 F DEBUG   :     r8  ffffffffffffffff  r9  00007ffe0de460a0  r10 0000000000002b48  r11 0000000000000217
+12-21 05:44:49.527  3384  3384 F DEBUG   :     r12 00007968fd7424aa  r13 0000796907ba0344  r14 0000796ac5b8d1d0  r15 0000000000000000
+12-21 05:44:49.527  3384  3384 F DEBUG   :     rdi 0000796917937f20  rsi 0000000000000000
+12-21 05:44:49.527  3384  3384 F DEBUG   :     rbp 0000796907ba0230  rsp 0000796907ba0080  rip 0000796912ea6573
+12-21 05:44:49.527  3384  3384 F DEBUG   : 34 total frames
+12-21 05:44:49.527  3384  3384 F DEBUG   : backtrace:
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #00 pc 00000000028a2573  /data/app/~~CnFYDdR3Z_mUW8LQPy_-Ow==/com.google.android.trichromelibrary_567263637-KkEg3zKThkRA0c4Ox8AOhw==/TrichromeLibrary.apk!libmonochrome_64.
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #01 pc 00000000028a0377  /data/app/~~CnFYDdR3Z_mUW8LQPy_-Ow==/com.google.android.trichromelibrary_567263637-KkEg3zKThkRA0c4Ox8AOhw==/TrichromeLibrary.apk!libmonochrome_64.
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #02 pc 0000000000391a4b  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #03 pc 000000000036ec95  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #04 pc 00000000001824aa  /data/app/~~4NA_UvLml2KFRgk9y7m4ZA==/com.google.android.webview-dROaJWbHimDAXblde-HRxg==/WebViewGoogle.apk (gP.d+210)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #05 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #06 pc 000000000018239e  /data/app/~~4NA_UvLml2KFRgk9y7m4ZA==/com.google.android.webview-dROaJWbHimDAXblde-HRxg==/WebViewGoogle.apk (gP.b+38)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #07 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #08 pc 00000000000f05ee  /data/app/~~4NA_UvLml2KFRgk9y7m4ZA==/com.google.android.webview-dROaJWbHimDAXblde-HRxg==/WebViewGoogle.apk (ta.<init>+18)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #09 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #10 pc 000000000026df8a  /data/app/~~4NA_UvLml2KFRgk9y7m4ZA==/com.google.android.webview-dROaJWbHimDAXblde-HRxg==/WebViewGoogle.apk (com.android.webview.chromium.WebViewCh
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #11 pc 00000000007acc5a  /system/framework/x86_64/boot-framework.oat (android.webkit.CookieManager.getInstance+74) (BuildId: e4c2202f7e80276bcdbfa046249d896342205aa9)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #12 pc 000000000036ec95  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #13 pc 0000000000437b1a  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.web.webview.i.a.a.a.invokeSuspend+10)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #14 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #15 pc 00000000000da95e  /product/priv-app/Velvet/Velvet.apk (i.c.b.a.a.resumeWith+26)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #16 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #17 pc 0000000000147c9c  /product/priv-app/Velvet/Velvet.apk (kotlinx.coroutines.bk.run+216)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #18 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #19 pc 0000000000504188  /product/priv-app/Velvet/Velvet.apk (com.google.apps.tiktok.coroutines.f.run+4)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #20 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #21 pc 00000000003bcef0  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.ae.run+4)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #22 pc 00000000002f2a29  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor.runWorker+857) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #23 pc 00000000002ef4f4  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor$Worker.run+68) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #24 pc 000000000037084a  /apex/com.android.art/lib64/libart.so (nterp_helper+7258) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #25 pc 00000000003c058a  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.k.run+14)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #26 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #27 pc 00000000003c0a5e  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.p.run+46)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #28 pc 0000000000175324  /system/framework/x86_64/boot.oat (java.lang.Thread.run+84) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #29 pc 00000000003784c4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #30 pc 00000000003c535c  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+204) (BuildId:
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #31 pc 0000000000853176  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1510) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #32 pc 00000000000cd06a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-21 05:44:49.527  3384  3384 F DEBUG   :       #33 pc 0000000000062d88  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: fa337969c798946280caa45e2d71a2e7)
+--------- beginning of system
+12-21 05:44:52.943   545   596 E ActivityManager: Unable to freeze binder for 2601: -11
+12-21 05:44:48.702  1833  2501 F libc    : Fatal signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x796912ea6573 in tid 2501 (BG Thread #2), pid 1833 (earchbox:search)
+12-21 05:44:49.527  3384  3384 F DEBUG   : pid: 1833, tid: 2501, name: BG Thread #2  >>> com.google.android.googlequicksearchbox:search <<<
+12-21 05:44:49.360  2882  2882 W unknown:BridgelessReact: ReactHost{0}.handleHostException(message = "Unable to load script.
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: java.lang.RuntimeException: Unable to load script.
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact: ReactHost{0}.raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task faulted. Stage: 1: Starting destroy. Fault reason: Unable to load script.
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact:   adb reverse tcp:8081 tcp:8081. Destroy reason: handleHostException(message = "Unable to load script.
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: com.facebook.react.bridge.ReactNoCrashSoftException: raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task faulted. Stage: 1: Starting destroy. Faul
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost:   adb reverse tcp:8081 tcp:8081. Destroy reason: handleHostException(message = "Unable to load script.
+resource-id="com.example.sampleplain:id/rn_redbox_dismiss_button"
+resource-id="com.example.sampleplain:id/rn_redbox_reload_button"
+resource-id="com.example.sampleplain:id/rn_redbox_stack"
+pidof after: [2882] exit 0; pid before: []
+topResumedActivity=ActivityRecord{be0ed30 u0 com.example.sampleplain/.MainActivity t8}
+ResumedActivity: ActivityRecord{be0ed30 u0 com.example.sampleplain/.MainActivity t8}
+FATAL EXCEPTION lines in the window: 0; crash.log bytes: 8335
+lines matching the harness gate pattern: 0
+the read of 'The bundle did not load':
+12-21 05:44:48.847  2882  3377 W unknown:ReactNative: The packager does not seem to be running as we got an IOException requesting its status: Failed to connect to /10.0.2.2:46233
+12-21 05:44:49.360  2882  2882 W unknown:BridgelessReact: ReactHost{0}.handleHostException(message = "Unable to load script.
+12-21 05:44:49.361  2882  2882 E unknown:ReactNative: java.lang.RuntimeException: Unable to load script.
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact: ReactHost{0}.raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task faulted. Stage: 1: Starting destroy. Fault reason: Unable to load script.
+12-21 05:44:49.417  2882  2882 W unknown:BridgelessReact:   adb reverse tcp:8081 tcp:8081. Destroy reason: handleHostException(message = "Unable to load script.
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost: com.facebook.react.bridge.ReactNoCrashSoftException: raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task faulted. Stage: 1: Starting destroy. Faul
+12-21 05:44:49.418  2882  2882 E unknown:ReactHost:   adb reverse tcp:8081 tcp:8081. Destroy reason: handleHostException(message = "Unable to load script.
+nodes on screen:
+com.example.sampleplain | text='' desc='' id='android:id/content' [0,128][1080,2337]
+com.example.sampleplain | text='' desc='' id='com.example.sampleplain:id/rn_redbox_stack' [0,128][1080,2189]
+com.example.sampleplain | text='' desc='' id='com.example.sampleplain:id/catalyst_redbox_title' [0,128][1080,906]
+com.example.sampleplain | text='loadJSBundleFromAssets' desc='' id='com.example.sampleplain:id/rn_frame_method' [42,927][1038,978]
+com.example.sampleplain | text='ReactInstance.kt' desc='' id='com.example.sampleplain:id/rn_frame_file' [42,978][1038,1021]
+com.example.sampleplain | text='access$loadJSBundleFromAssets' desc='' id='com.example.sampleplain:id/rn_frame_method' [42,1063][1038,1114]
+com.example.sampleplain | text='ReactInstance.kt:85' desc='' id='com.example.sampleplain:id/rn_frame_file' [42,1114][1038,1157]
+com.example.sampleplain | text='loadScriptFromAssets' desc='' id='com.example.sampleplain:id/rn_frame_method' [42,1199][1038,1250]
+com.example.sampleplain | text='ReactInstance.kt:330' desc='' id='com.example.sampleplain:id/rn_frame_file' [42,1250][1038,1293]
+com.example.sampleplain | text='loadScript' desc='' id='com.example.sampleplain:id/rn_frame_method' [42,1335][1038,1386]
+com.example.sampleplain | text='JSBundleLoader.kt:33' desc='' id='com.example.sampleplain:id/rn_frame_file' [42,1386][1038,1429]
+com.example.sampleplain | text='loadJSBundle' desc='' id='com.example.sampleplain:id/rn_frame_method' [42,1471][1038,1522]
+  ---- [exit 0]
+
+===== Metro started
+Metro answers on 46233 after 2 s
+the app's first screen is drawn
+$ grep -E "Android Bundled" "$W/metro-a.log" | tail -n 2
+Android Bundled 341ms index.js (712 modules)
+[exit 0]
+
+===== case js-debug: the reproduction
+  > . "$LIB"; tapid throw-js; sleep 5
+
+===== case js-debug: the reads
+  | PKG=com.example.sampleplain                                   # your package
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"     # the device's clock, in the form -t takes
+  | PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction; empty when not running
+  | 
+  | bash repro-js-debug.sh      # the reproduction, shown above
+  | 
+  | "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
+  | "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+  | PID_NOW="$("$ADB" shell pidof -s "$PKG")"             # after it; empty when no process has the package
+  | "$ADB" shell dumpsys activity activities | grep ResumedActivity    # the activity in front now
+  | 
+  | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
+  | grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
+  | APP_PID="${PID:-$PID_NOW}"                                     # a launch has no pid before it
+  | [ -z "$APP_PID" ] || "$ADB" logcat -d -t "$T0" --pid="$APP_PID"   # only what the app itself wrote
+  | "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
+  | 
+  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: |Fatal signal|>>> .* <<<"
+  | "$ADB" logcat -d -t "$T0" | grep -A 3 "ANR in"
+  | "$ADB" logcat -d -t "$T0" | grep -E "ReactNativeJS|Unable to (load script|download JS bundle)"
+  | "$ADB" exec-out uiautomator dump /dev/tty | grep -oE 'resource-id="[^"]*(aerr_|rn_redbox)[^"]*"' | sort -u
+  | 
+  | # ---- extra reads, not from the references
+  | . "$LIB"
+  | echo "pidof after: [$("$ADB" shell pidof -s "$PKG")] exit $?; pid before: [$PID]"; top
+  | echo "FATAL EXCEPTION lines in the window: $(grep -c "FATAL EXCEPTION" window.log); crash.log bytes: $(wc -c < crash.log)"
+  | echo "lines matching the harness gate pattern: $(grep -cE "FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink" window.log)"
+  | echo "nodes on screen:"; nodes | cut -c1-260 | head -n 20
+  | echo "Metro log:"; grep -n "ERROR" "<scratch>/work/expo-5744/metro-a.log" | cut -c1-200
+  ---- output
+    topResumedActivity=ActivityRecord{d7bb8ed u0 com.example.sampleplain/.MainActivity t9}
+  ResumedActivity: ActivityRecord{d7bb8ed u0 com.example.sampleplain/.MainActivity t9}
+--------- beginning of main
+12-21 05:45:08.236  5353  5949 D ProfileInstaller: Installing profile for com.example.sampleplain
+12-21 05:45:10.686  5353  5471 E ReactNativeJS: [Error: triage sample: thrown from a press handler]
+12-21 05:45:10.723  5353  6009 D TrafficStats: tagSocket(128) with statsTag=0xffffffff, statsUid=-1
+12-21 05:45:10.775  5353  5353 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.image.ReactImageManager
+12-21 05:45:10.796  5353  5353 W unknown:BridgelessReact: ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-21 05:45:10.796  5353  5353 W unknown:BridgelessReact: ReactHost{0}.attachSurface(surfaceId = 0)
+12-21 05:45:10.798  5353  6016 D TrafficStats: tagSocket(130) with statsTag=0xffffffff, statsUid=-1
+12-21 05:45:10.799  5353  5442 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask()
+12-21 05:45:10.799  5353  5442 W unknown:BridgelessReact: ReactHost{0}.startSurface(surfaceId = 0): Execute
+12-21 05:45:10.944  5353  5408 D EGL_emulation: app_time_stats: avg=3689.11ms min=1479.92ms max=5898.30ms count=2
+12-21 05:45:10.966  5353  5353 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.scroll.ReactHorizontalScrollContainerViewManager
+12-21 05:45:10.971  5353  5353 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+12-21 05:45:10.972  5353  5353 W ple.sampleplain: Accessing hidden field Landroid/widget/HorizontalScrollView;->mScroller:Landroid/widget/OverScroller; (unsupported, reflection, allowed)
+12-21 05:45:10.972  5353  5353 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.scroll.ReactHorizontalScrollViewManager
+12-21 05:45:10.986  5353  5353 W ple.sampleplain: Accessing hidden field Landroid/widget/ScrollView;->mScroller:Landroid/widget/OverScroller; (unsupported, reflection, allowed)
+12-21 05:45:10.987  5353  5353 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.scroll.ReactScrollViewManager
+12-21 05:45:11.068  5353  5353 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.uimanager.RootViewManager
+12-21 05:45:12.540  5353  5408 D EGL_emulation: app_time_stats: avg=467.94ms min=21.26ms max=1225.30ms count=3
+--------- beginning of main
+12-21 05:45:10.686  5353  5471 E ReactNativeJS: [Error: triage sample: thrown from a press handler]
+12-21 05:45:10.686  5353  5471 E ReactNativeJS: [Error: triage sample: thrown from a press handler]
+pidof after: [5353] exit 0; pid before: [5353]
+topResumedActivity=ActivityRecord{d7bb8ed u0 com.example.sampleplain/.MainActivity t9}
+ResumedActivity: ActivityRecord{d7bb8ed u0 com.example.sampleplain/.MainActivity t9}
+FATAL EXCEPTION lines in the window: 0; crash.log bytes: 0
+lines matching the harness gate pattern: 0
+nodes on screen:
+com.example.sampleplain | text='' desc='' id='android:id/content' [0,0][1080,2337]
+com.example.sampleplain | text='Log 1 of 1' desc='' id='' [445,164][634,217]
+com.example.sampleplain | text='Uncaught Error' desc='' id='' [31,280][1048,354]
+com.example.sampleplain | text='triage sample: thrown from a press handler' desc='' id='' [0,367][1080,447]
+com.example.sampleplain | text='Source' desc='' id='' [31,486][1048,539]
+com.example.sampleplain | text='\u200e  18 |  onPress={() =&gt; {' desc='' id='' [52,657][1027,710]
+com.example.sampleplain | text="\u200e&gt; 19 |    throw new Error('triage sample: thrown from a press handler');" desc='' id='' [52,710][1027,763]
+com.example.sampleplain | text='\u200e     |                   ^' desc='' id='' [52,763][1027,816]
+com.example.sampleplain | text='\u200e  20 |  }}' desc='' id='' [52,816][1027,869]
+com.example.sampleplain | text='\u200e  21 |/&gt;' desc='' id='' [52,869][1027,922]
+com.example.sampleplain | text='\u200e  22 |&lt;Button' desc='' id='' [52,922][1027,975]
+com.example.sampleplain | text='' desc='App.js (19:26)' id='' [26,1004][1054,1098]
+com.example.sampleplain | text='App.js (19:26)' desc='' id='' [26,1030][1054,1072]
+com.example.sampleplain | text='Call Stack' desc='' id='' [31,1165][1048,1218]
+com.example.sampleplain | text='' desc='Button.props.onPress, App.js:19:26' id='' [39,1244][1041,1355]
+com.example.sampleplain | text='Button.props.onPress' desc='' id='' [65,1254][1015,1302]
+com.example.sampleplain | text='App.js:19:26' desc='' id='' [65,1302][1015,1344]
+com.example.sampleplain | text='' desc='dispatchResponderEvent, ReactNativeResponder.js:400:21' id='' [39,1355][1041,1466]
+com.example.sampleplain | text='dispatchResponderEvent' desc='' id='' [65,1365][1015,1413]
+com.example.sampleplain | text='ReactNativeResponder.js:400:21' desc='' id='' [65,1413][1015,1455]
+Metro log:
+9: ERROR  [Error: triage sample: thrown from a press handler]
+  ---- [exit 0]
+
+===== case console-debug: the reproduction
+  > . "$LIB"; tapid console-error; sleep 3
+
+===== case console-debug: the reads
+  | PKG=com.example.sampleplain                                   # your package
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"     # the device's clock, in the form -t takes
+  | PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction; empty when not running
+  | 
+  | bash repro-console-debug.sh      # the reproduction, shown above
+  | 
+  | "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
+  | "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+  | PID_NOW="$("$ADB" shell pidof -s "$PKG")"             # after it; empty when no process has the package
+  | "$ADB" shell dumpsys activity activities | grep ResumedActivity    # the activity in front now
+  | 
+  | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
+  | grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
+  | APP_PID="${PID:-$PID_NOW}"                                     # a launch has no pid before it
+  | [ -z "$APP_PID" ] || "$ADB" logcat -d -t "$T0" --pid="$APP_PID"   # only what the app itself wrote
+  | "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
+  | 
+  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: |Fatal signal|>>> .* <<<"
+  | "$ADB" logcat -d -t "$T0" | grep -A 3 "ANR in"
+  | "$ADB" logcat -d -t "$T0" | grep -E "ReactNativeJS|Unable to (load script|download JS bundle)"
+  | "$ADB" exec-out uiautomator dump /dev/tty | grep -oE 'resource-id="[^"]*(aerr_|rn_redbox)[^"]*"' | sort -u
+  | 
+  | # ---- extra reads, not from the references
+  | . "$LIB"
+  | echo "pidof after: [$("$ADB" shell pidof -s "$PKG")] exit $?; crash.log bytes: $(wc -c < crash.log)"
+  | echo "Metro log:"; grep -nE "ERROR|LOG|WARN" "<scratch>/work/expo-5744/metro-a.log" | cut -c1-200 | tail -n 6
+  ---- output
+    topResumedActivity=ActivityRecord{d6a7128 u0 com.example.sampleplain/.MainActivity t10}
+  ResumedActivity: ActivityRecord{d6a7128 u0 com.example.sampleplain/.MainActivity t10}
+--------- beginning of main
+12-21 05:45:25.855  6341  6409 E ReactNativeJS: triage sample: console.error line
+12-21 05:45:25.858  6341  6409 I ReactNativeJS: triage sample: console.log line
+12-21 05:45:25.879  6341  6341 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.image.ReactImageManager
+12-21 05:45:25.894  6341  6478 D TrafficStats: tagSocket(126) with statsTag=0xffffffff, statsUid=-1
+12-21 05:45:26.017  6341  6387 D EGL_emulation: app_time_stats: avg=2450.30ms min=781.23ms max=4119.37ms count=2
+12-21 05:45:26.608  6341  6493 D ProfileInstaller: Installing profile for com.example.sampleplain
+--------- beginning of main
+12-21 05:45:25.855  6341  6409 E ReactNativeJS: triage sample: console.error line
+12-21 05:45:25.858  6341  6409 I ReactNativeJS: triage sample: console.log line
+12-21 05:45:25.855  6341  6409 E ReactNativeJS: triage sample: console.error line
+12-21 05:45:25.858  6341  6409 I ReactNativeJS: triage sample: console.log line
+pidof after: [6341] exit 0; crash.log bytes: 0
+Metro log:
+9: ERROR  [Error: triage sample: thrown from a press handler]
+11: ERROR  triage sample: console.error line
+12: LOG  triage sample: console.log line
+  ---- [exit 0]
+listeners left on the Metro port: 0
+
+===== one line appended to App.js, Metro started again
+Metro answers on 46233 after 2 s
+
+===== case bad-bundle: the reproduction
+  > . "$LIB"; launch "$PKG"; sleep 14
+
+===== case bad-bundle: the reads
+  | PKG=com.example.sampleplain                                   # your package
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"     # the device's clock, in the form -t takes
+  | PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction; empty when not running
+  | 
+  | bash repro-bad-bundle.sh      # the reproduction, shown above
+  | 
+  | "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
+  | "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+  | PID_NOW="$("$ADB" shell pidof -s "$PKG")"             # after it; empty when no process has the package
+  | "$ADB" shell dumpsys activity activities | grep ResumedActivity    # the activity in front now
+  | 
+  | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
+  | grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
+  | APP_PID="${PID:-$PID_NOW}"                                     # a launch has no pid before it
+  | [ -z "$APP_PID" ] || "$ADB" logcat -d -t "$T0" --pid="$APP_PID"   # only what the app itself wrote
+  | "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
+  | 
+  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: |Fatal signal|>>> .* <<<"
+  | "$ADB" logcat -d -t "$T0" | grep -A 3 "ANR in"
+  | "$ADB" logcat -d -t "$T0" | grep -E "ReactNativeJS|Unable to (load script|download JS bundle)"
+  | "$ADB" exec-out uiautomator dump /dev/tty | grep -oE 'resource-id="[^"]*(aerr_|rn_redbox)[^"]*"' | sort -u
+  | 
+  | # ---- extra reads, not from the references
+  | . "$LIB"
+  | echo "pidof after: [$("$ADB" shell pidof -s "$PKG")] exit $?; pid before: [$PID]"; top
+  | echo "FATAL EXCEPTION lines in the window: $(grep -c "FATAL EXCEPTION" window.log); crash.log bytes: $(wc -c < crash.log)"
+  | echo "lines matching the harness gate pattern: $(grep -cE "FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink" window.log)"
+  | echo "the read of 'The bundle did not load':"
+  | "$ADB" logcat -d -t "$T0" | grep -E "Unable to (load script|download JS bundle)|packager does not seem|DebugServerException" | cut -c1-260
+  | echo "nodes on screen:"; nodes | cut -c1-260 | head -n 8
+  | echo "Metro log:"; grep -nE "Bundling failed|SyntaxError" "<scratch>/work/expo-5744/metro-b.log" | cut -c1-200 | head -n 4
+  ---- output
+    topResumedActivity=ActivityRecord{49e814a u0 com.example.sampleplain/.MainActivity t11}
+  ResumedActivity: ActivityRecord{49e814a u0 com.example.sampleplain/.MainActivity t11}
+--------- beginning of main
+12-21 05:45:34.529  6586  6586 I ple.sampleplain: Late-enabling -Xcheck:jni
+12-21 05:45:34.547  6586  6586 I ple.sampleplain: Using CollectorTypeCC GC.
+12-21 05:45:34.547  6586  6586 W ple.sampleplain: Unexpected CPU variant for x86: x86_64.
+12-21 05:45:34.547  6586  6586 W ple.sampleplain: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-21 05:45:34.573  6586  6586 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10192; state: ENABLED
+12-21 05:45:34.574  6586  6586 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10192; state: ENABLED
+12-21 05:45:34.577  6586  6586 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-21 05:45:34.577  6586  6586 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-21 05:45:34.578  6586  6586 W ziparchive: Unable to open '/data/app/~~8xVahX6lZ3rkRF6WbiknDw==/com.example.sampleplain-UXwIOZdnw0OnlQI822CshA==/base.dm': No such file or directory
+12-21 05:45:34.578  6586  6586 W ziparchive: Unable to open '/data/app/~~8xVahX6lZ3rkRF6WbiknDw==/com.example.sampleplain-UXwIOZdnw0OnlQI822CshA==/base.dm': No such file or directory
+12-21 05:45:34.731  6586  6586 D nativeloader: Configuring clns-6 for other apk /data/app/~~8xVahX6lZ3rkRF6WbiknDw==/com.example.sampleplain-UXwIOZdnw0OnlQI822CshA==/base.apk. target_sdk_version=36, uses_libraries=, libr
+12-21 05:45:34.739  6586  6586 V GraphicsEnvironment: Currently set values for:
+12-21 05:45:34.739  6586  6586 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-21 05:45:34.739  6586  6586 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-21 05:45:34.739  6586  6586 V GraphicsEnvironment: ANGLE GameManagerService for com.example.sampleplain: false
+12-21 05:45:34.739  6586  6586 V GraphicsEnvironment: com.example.sampleplain is not listed in per-application setting
+12-21 05:45:34.739  6586  6586 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-21 05:45:34.750  6586  6586 W SoLoader: Initializing SoLoader: 0
+12-21 05:45:34.751  6586  6586 W SoLoader: Recording new base apk path: /data/app/~~8xVahX6lZ3rkRF6WbiknDw==/com.example.sampleplain-UXwIOZdnw0OnlQI822CshA==/base.apk
+12-21 05:45:34.751  6586  6586 W SoLoader: Previously recorded 0 base apk paths.
+12-21 05:45:34.752  6586  6586 I SoLoader: Preparing SO source: DirectorySoSource[root = /vendor/lib64 flags = 2]
+12-21 05:45:34.752  6586  6586 I SoLoader: Preparing SO source: DirectorySoSource[root = /system/lib64 flags = 2]
+12-21 05:45:34.752  6586  6586 I SoLoader: Preparing SO source: DirectApkSoSource[root = [/data/app/~~8xVahX6lZ3rkRF6WbiknDw==/com.example.sampleplain-UXwIOZdnw0OnlQI822CshA==/base.apk!/lib/x86_64]]
+12-21 05:45:34.773  6586  6586 I SoLoader: Preparing SO source: ApplicationSoSource[DirectorySoSource[root = /data/app/~~8xVahX6lZ3rkRF6WbiknDw==/com.example.sampleplain-UXwIOZdnw0OnlQI822CshA==/lib/x86_64 flags = 0]]
+12-21 05:45:34.773  6586  6586 I SoLoader: init finish: 4 SO sources prepared
+12-21 05:45:34.773  6586  6586 W SoLoader: SoLoader initialized: 8
+12-21 05:45:34.839  6586  6586 D jni_lib_merge: Entering merged library JNI_OnLoad.
+12-21 05:45:34.839  6586  6586 D jni_lib_merge: Preparing 13 pre-merged libs (including stub)
+12-21 05:45:34.839  6586  6586 D jni_lib_merge: Preparing to register libfabricjni_so.  onload_func: 0x79690e013770
+12-21 05:45:34.839  6586  6586 D jni_lib_merge: Preparing to register libreact_devsupportjni_so.  onload_func: 0x79690e270b50
+12-21 05:45:34.839  6586  6586 D jni_lib_merge: Preparing to register libreact_featureflagsjni_so.  onload_func: 0x79690e2827b0
+12-21 05:45:34.839  6586  6586 D jni_lib_merge: Preparing to register libreact_newarchdefaults_so.  onload_func: 0x79690e334f00
+12-21 05:45:34.839  6586  6586 D jni_lib_merge: Preparing to register libreact_tracingjni_so.  onload_func: 0x79690e647c30
+12-21 05:45:34.839  6586  6586 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x79690e65ab70
+12-21 05:45:34.839  6586  6586 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x79690e67e330
+12-21 05:45:34.839  6586  6586 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x79690e689b90
+12-21 05:45:34.839  6586  6586 D jni_lib_merge: Preparing to register librninstance_so.  onload_func: 0x79690e706000
+12-21 05:45:34.839  6586  6586 D jni_lib_merge: Preparing to register libturbomodulejsijni_so.  onload_func: 0x79690e85b010
+12-21 05:45:34.839  6586  6586 D jni_lib_merge: Preparing to register libuimanagerjni_so.  onload_func: 0x79690e871560
+12-21 05:45:34.839  6586  6586 D jni_lib_merge: Preparing to register libyoga_so.  onload_func: 0x79690e880a10
+12-21 05:45:34.840  6586  6586 D jni_lib_merge: About to register 12 actual methods.
+12-21 05:45:34.871  6586  6610 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-21 05:45:34.872  6586  6610 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-21 05:45:34.873  6586  6610 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-21 05:45:34.884  6586  6586 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-21 05:45:34.933  6586  6586 D jni_lib_merge: Entering merged library JNI_OnLoad.
+12-21 05:45:34.933  6586  6586 D jni_lib_merge: Preparing 4 pre-merged libs (including stub)
+12-21 05:45:34.933  6586  6586 D jni_lib_merge: Preparing to register libhermes_executor_so.  onload_func: 0x79690f8c2310
+12-21 05:45:34.933  6586  6586 D jni_lib_merge: Preparing to register libhermesinstancejni_so.  onload_func: 0x79690f8eedf0
+12-21 05:45:34.933  6586  6586 D jni_lib_merge: Preparing to register libjsijniprofiler_so.  onload_func: 0x79690f8f0b90
+12-21 05:45:34.933  6586  6586 D jni_lib_merge: About to register 3 actual methods.
+12-21 05:45:34.974  6586  6586 W unknown:BridgelessReact: ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-21 05:45:34.974  6586  6586 W unknown:BridgelessReact: ReactHost{0}.attachSurface(surfaceId = 0)
+12-21 05:45:34.992  6586  6617 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask()
+12-21 05:45:34.992  6586  6617 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask(): Start
+12-21 05:45:34.992  6586  6617 W unknown:BridgelessReact: ReactHost{0}.getJSBundleLoader()
+12-21 05:45:34.992  6586  6617 W unknown:BridgelessReact: ReactHost{0}.isMetroRunning()
+12-21 05:45:35.002  6586  6618 D TrafficStats: tagSocket(80) with statsTag=0xffffffff, statsUid=-1
+12-21 05:45:35.003  6586  6586 W ple.sampleplain: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (unsupported, reflection, allowed)
+12-21 05:45:35.004  6586  6619 D TrafficStats: tagSocket(82) with statsTag=0xffffffff, statsUid=-1
+12-21 05:45:35.012  6586  6586 W unknown:BridgelessReact: ReactHost{0}.onHostResume(activity)
+12-21 05:45:35.012  6586  6586 W unknown:ReactNative: Packager connection already open, nooping.
+12-21 05:45:35.014  6586  6586 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-21 05:45:35.014  6586  6586 W OpenGLRenderer: Unknown dataspace 0
+12-21 05:45:35.028  6586  6608 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-21 05:45:35.038  6586  6608 I Gralloc4: mapper 4.x is not supported
+12-21 05:45:35.103  6586  6586 W unknown:BridgelessReact: ReactHost{0}.raiseSoftException(onWindowFocusChange(hasFocus = "true")): Tried to access onWindowFocusChange while context is not ready
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: Unhandled SoftException
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: com.facebook.react.bridge.ReactNoCrashSoftException: raiseSoftException(onWindowFocusChange(hasFocus = "true")): Tried to access onWindowFocusChange while context is no
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException(ReactHostImpl.kt:906)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException$default(ReactHostImpl.kt:897)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.onWindowFocusChange(ReactHostImpl.kt:679)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at com.facebook.react.ReactDelegate.onWindowFocusChanged(ReactDelegate.kt:226)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at com.facebook.react.ReactActivityDelegate.onWindowFocusChanged(ReactActivityDelegate.java:237)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at expo.modules.ReactActivityDelegateWrapper$onWindowFocusChanged$1.invokeSuspend(ReactActivityDelegateWrapper.kt:322)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at expo.modules.ReactActivityDelegateWrapper$onWindowFocusChanged$1.invoke(Unknown Source:8)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at expo.modules.ReactActivityDelegateWrapper$onWindowFocusChanged$1.invoke(Unknown Source:4)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at expo.modules.ReactActivityDelegateWrapper$launchLifecycleScopeWithLock$1.invokeSuspend(ReactActivityDelegateWrapper.kt:469)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at kotlinx.coroutines.internal.DispatchedContinuationKt.resumeCancellableWith(DispatchedContinuation.kt:375)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at kotlinx.coroutines.intrinsics.CancellableKt.startCoroutineCancellable(Cancellable.kt:26)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at kotlinx.coroutines.CoroutineStart.invoke(CoroutineStart.kt:358)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at kotlinx.coroutines.AbstractCoroutine.start(AbstractCoroutine.kt:134)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at kotlinx.coroutines.BuildersKt__Builders_commonKt.launch(Builders.common.kt:53)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at kotlinx.coroutines.BuildersKt.launch(Unknown Source:1)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at kotlinx.coroutines.BuildersKt__Builders_commonKt.launch$default(Builders.common.kt:44)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at kotlinx.coroutines.BuildersKt.launch$default(Unknown Source:1)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at expo.modules.ReactActivityDelegateWrapper.launchLifecycleScopeWithLock(ReactActivityDelegateWrapper.kt:467)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at expo.modules.ReactActivityDelegateWrapper.launchLifecycleScopeWithLock$default(ReactActivityDelegateWrapper.kt:463)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at expo.modules.ReactActivityDelegateWrapper.onWindowFocusChanged(ReactActivityDelegateWrapper.kt:320)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at com.facebook.react.ReactActivity.onWindowFocusChanged(ReactActivity.java:161)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at androidx.appcompat.view.WindowCallbackWrapper.onWindowFocusChanged(WindowCallbackWrapper.java:124)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at com.android.internal.policy.DecorView.onWindowFocusChanged(DecorView.java:1788)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at android.view.View.dispatchWindowFocusChanged(View.java:15933)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at android.view.ViewGroup.dispatchWindowFocusChanged(ViewGroup.java:1509)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at android.view.ViewRootImpl.dispatchFocusEvent(ViewRootImpl.java:4059)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at android.view.ViewRootImpl.handleWindowFocusChanged(ViewRootImpl.java:3963)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at android.view.ViewRootImpl.-$$Nest$mhandleWindowFocusChanged(Unknown Source:0)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at android.view.ViewRootImpl$ViewRootHandler.handleMessageImpl(ViewRootImpl.java:5954)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at android.view.ViewRootImpl$ViewRootHandler.handleMessage(ViewRootImpl.java:5862)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at android.os.Looper.loop(Looper.java:294)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at java.lang.reflect.Method.invoke(Native Method)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-21 05:45:35.104  6586  6586 E unknown:ReactHost: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-21 05:45:35.509  6586  6618 W unknown:BridgelessReact: ReactHost{0}.isMetroRunning(): Async result = true
+12-21 05:45:35.509  6586  6617 W unknown:BridgelessReact: ReactHost{0}.loadJSBundleFromMetro()
+12-21 05:45:35.512  6586  6586 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10192; state: ENABLED
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: Unable to download JS bundle
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: com.facebook.react.common.DebugServerException: SyntaxError: <sample project>/App.js: Unexpected token (53:15)
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: 
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: [0m [90m 51 |[39m   button[33m:[39m { padding[33m:[39m [35m16[39m[33m,[39m margin[33m:[39m [35m8[39m[33m,[39m borderWidth[33m:[39m [35m1[39m }[3
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative:  [90m 52 |[39m })[33m;[39m
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: [31m[1m>[22m[39m[90m 53 |[39m [36mconst[39m broken [33m=[39m [33m;[39m
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative:  [90m    |[39m                [31m[1m^[22m[39m
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative:  [90m 54 |[39m[0m
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative:   at App.js:53:15
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: 	at com.facebook.react.common.DebugServerException$Companion.parse(DebugServerException.kt:89)
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: 	at com.facebook.react.devsupport.BundleDownloader.processBundleResult(BundleDownloader.kt:290)
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: 	at com.facebook.react.devsupport.BundleDownloader.access$processBundleResult(BundleDownloader.kt:34)
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: 	at com.facebook.react.devsupport.BundleDownloader$processMultipartResponse$completed$1.onChunkComplete(BundleDownloader.kt:209)
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: 	at com.facebook.react.devsupport.MultipartStreamReader.emitChunk(MultipartStreamReader.kt:180)
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: 	at com.facebook.react.devsupport.MultipartStreamReader.readAllParts(MultipartStreamReader.kt:110)
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: 	at com.facebook.react.devsupport.BundleDownloader.processMultipartResponse(BundleDownloader.kt:194)
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: 	at com.facebook.react.devsupport.BundleDownloader.access$processMultipartResponse(BundleDownloader.kt:34)
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: 	at com.facebook.react.devsupport.BundleDownloader$downloadBundleFromURL$1.onResponse(BundleDownloader.kt:128)
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: 	at okhttp3.internal.connection.RealCall$AsyncCall.run(RealCall.kt:519)
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: 	at java.lang.Thread.run(Thread.java:1012)
+12-21 05:45:35.839  6586  6586 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@ab4e831
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: Exception in native call
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: com.facebook.react.common.DebugServerException: SyntaxError: <sample project>/App.js: Unexpected token (53:15)
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: 
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: [0m [90m 51 |[39m   button[33m:[39m { padding[33m:[39m [35m16[39m[33m,[39m margin[33m:[39m [35m8[39m[33m,[39m borderWidth[33m:[39m [35m1[39m }[3
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative:  [90m 52 |[39m })[33m;[39m
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: [31m[1m>[22m[39m[90m 53 |[39m [36mconst[39m broken [33m=[39m [33m;[39m
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative:  [90m    |[39m                [31m[1m^[22m[39m
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative:  [90m 54 |[39m[0m
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative:   at App.js:53:15
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: 	at com.facebook.react.common.DebugServerException$Companion.parse(DebugServerException.kt:89)
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: 	at com.facebook.react.devsupport.BundleDownloader.processBundleResult(BundleDownloader.kt:290)
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: 	at com.facebook.react.devsupport.BundleDownloader.access$processBundleResult(BundleDownloader.kt:34)
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: 	at com.facebook.react.devsupport.BundleDownloader$processMultipartResponse$completed$1.onChunkComplete(BundleDownloader.kt:209)
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: 	at com.facebook.react.devsupport.MultipartStreamReader.emitChunk(MultipartStreamReader.kt:180)
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: 	at com.facebook.react.devsupport.MultipartStreamReader.readAllParts(MultipartStreamReader.kt:110)
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: 	at com.facebook.react.devsupport.BundleDownloader.processMultipartResponse(BundleDownloader.kt:194)
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: 	at com.facebook.react.devsupport.BundleDownloader.access$processMultipartResponse(BundleDownloader.kt:34)
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: 	at com.facebook.react.devsupport.BundleDownloader$downloadBundleFromURL$1.onResponse(BundleDownloader.kt:128)
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: 	at okhttp3.internal.connection.RealCall$AsyncCall.run(RealCall.kt:519)
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: 	at java.lang.Thread.run(Thread.java:1012)
+12-21 05:45:35.846  6586  6586 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+12-21 05:45:35.859  6586  6586 W unknown:BridgelessReact: ReactHost{0}.handleHostException(message = "SyntaxError: <sample project>/App.js: Unexpected token (53:15)
+12-21 05:45:35.859  6586  6586 W unknown:BridgelessReact: 
+12-21 05:45:35.859  6586  6586 W unknown:BridgelessReact: [0m [90m 51 |[39m   button[33m:[39m { padding[33m:[39m [35m16[39m[33m,[39m margin[33m:[39m [35m8[39m[33m,[39m borderWidth[33m:[39m [35m1[39m 
+12-21 05:45:35.859  6586  6586 W unknown:BridgelessReact:  [90m 52 |[39m })[33m;[39m
+12-21 05:45:35.859  6586  6586 W unknown:BridgelessReact: [31m[1m>[22m[39m[90m 53 |[39m [36mconst[39m broken [33m=[39m [33m;[39m
+12-21 05:45:35.859  6586  6586 W unknown:BridgelessReact:  [90m    |[39m                [31m[1m^[22m[39m
+12-21 05:45:35.859  6586  6586 W unknown:BridgelessReact:  [90m 54 |[39m[0m
+12-21 05:45:35.859  6586  6586 W unknown:BridgelessReact:   at App.js:53:15")
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: Exception in native call
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: com.facebook.react.common.DebugServerException: SyntaxError: <sample project>/App.js: Unexpected token (53:15)
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: 
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: [0m [90m 51 |[39m   button[33m:[39m { padding[33m:[39m [35m16[39m[33m,[39m margin[33m:[39m [35m8[39m[33m,[39m borderWidth[33m:[39m [35m1[39m }[3
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative:  [90m 52 |[39m })[33m;[39m
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: [31m[1m>[22m[39m[90m 53 |[39m [36mconst[39m broken [33m=[39m [33m;[39m
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative:  [90m    |[39m                [31m[1m^[22m[39m
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative:  [90m 54 |[39m[0m
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative:   at App.js:53:15
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: 	at com.facebook.react.common.DebugServerException$Companion.parse(DebugServerException.kt:89)
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: 	at com.facebook.react.devsupport.BundleDownloader.processBundleResult(BundleDownloader.kt:290)
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: 	at com.facebook.react.devsupport.BundleDownloader.access$processBundleResult(BundleDownloader.kt:34)
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: 	at com.facebook.react.devsupport.BundleDownloader$processMultipartResponse$completed$1.onChunkComplete(BundleDownloader.kt:209)
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: 	at com.facebook.react.devsupport.MultipartStreamReader.emitChunk(MultipartStreamReader.kt:180)
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: 	at com.facebook.react.devsupport.MultipartStreamReader.readAllParts(MultipartStreamReader.kt:110)
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: 	at com.facebook.react.devsupport.BundleDownloader.processMultipartResponse(BundleDownloader.kt:194)
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: 	at com.facebook.react.devsupport.BundleDownloader.access$processMultipartResponse(BundleDownloader.kt:34)
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: 	at com.facebook.react.devsupport.BundleDownloader$downloadBundleFromURL$1.onResponse(BundleDownloader.kt:128)
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: 	at okhttp3.internal.connection.RealCall$AsyncCall.run(RealCall.kt:519)
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: 	at java.lang.Thread.run(Thread.java:1012)
+12-21 05:45:35.860  6586  6617 W unknown:BridgelessReact: ReactHost{0}.getOrCreateDestroyTask()
+12-21 05:45:35.861  6586  6617 W unknown:BridgelessReact: ReactHost{0}.getOrCreateDestroyTask(): Resetting createReactInstance task ref
+12-21 05:45:35.871  6586  6586 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10192; state: ENABLED
+12-21 05:45:35.976  6586  6586 W unknown:BridgelessReact: ReactHost{0}.getOrCreateDestroyTask(): Starting React Native destruction
+12-21 05:45:35.976  6586  6586 W unknown:BridgelessReact: ReactHost{0}.raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task faulted. Stage: 1: Starting destroy. Fault reason: SyntaxError: /tmp/proof3
+12-21 05:45:35.976  6586  6586 W unknown:BridgelessReact: 
+12-21 05:45:35.976  6586  6586 W unknown:BridgelessReact: [0m [90m 51 |[39m   button[33m:[39m { padding[33m:[39m [35m16[39m[33m,[39m margin[33m:[39m [35m8[39m[33m,[39m borderWidth[33m:[39m [35m1[39m 
+12-21 05:45:35.976  6586  6586 W unknown:BridgelessReact:  [90m 52 |[39m })[33m;[39m
+12-21 05:45:35.976  6586  6586 W unknown:BridgelessReact: [31m[1m>[22m[39m[90m 53 |[39m [36mconst[39m broken [33m=[39m [33m;[39m
+12-21 05:45:35.976  6586  6586 W unknown:BridgelessReact:  [90m    |[39m                [31m[1m^[22m[39m
+12-21 05:45:35.976  6586  6586 W unknown:BridgelessReact:  [90m 54 |[39m[0m
+12-21 05:45:35.976  6586  6586 W unknown:BridgelessReact:   at App.js:53:15. Destroy reason: handleHostException(message = "SyntaxError: <sample project>/App.js: Unexpected token (53:15)
+12-21 05:45:35.976  6586  6586 W unknown:BridgelessReact: 
+12-21 05:45:35.976  6586  6586 W unknown:BridgelessReact: [0m [90m 51 |[39m   button[33m:[39m { padding[33m:[39m [35m16[39m[33m,[39m margin[33m:[39m [35m8[39m[33m,[39m borderWidth[33m:[39m [35m1[39m 
+12-21 05:45:35.976  6586  6586 W unknown:BridgelessReact:  [90m 52 |[39m })[33m;[39m
+12-21 05:45:35.976  6586  6586 W unknown:BridgelessReact: [31m[1m>[22m[39m[90m 53 |[39m [36mconst[39m broken [33m=[39m [33m;[39m
+12-21 05:45:35.976  6586  6586 W unknown:BridgelessReact:  [90m    |[39m                [31m[1m^[22m[39m
+12-21 05:45:35.976  6586  6586 W unknown:BridgelessReact:  [90m 54 |[39m[0m
+12-21 05:45:35.976  6586  6586 W unknown:BridgelessReact:   at App.js:53:15")
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: Unhandled SoftException
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: com.facebook.react.bridge.ReactNoCrashSoftException: raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task faulted. Stage: 1: Starting destroy. Faul
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: 
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: [0m [90m 51 |[39m   button[33m:[39m { padding[33m:[39m [35m16[39m[33m,[39m margin[33m:[39m [35m8[39m[33m,[39m borderWidth[33m:[39m [35m1[39m }[33m
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost:  [90m 52 |[39m })[33m;[39m
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: [31m[1m>[22m[39m[90m 53 |[39m [36mconst[39m broken [33m=[39m [33m;[39m
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost:  [90m    |[39m                [31m[1m^[22m[39m
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost:  [90m 54 |[39m[0m
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost:   at App.js:53:15. Destroy reason: handleHostException(message = "SyntaxError: <sample project>/App.js: Unexpected token (53:15)
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: 
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: [0m [90m 51 |[39m   button[33m:[39m { padding[33m:[39m [35m16[39m[33m,[39m margin[33m:[39m [35m8[39m[33m,[39m borderWidth[33m:[39m [35m1[39m }[33m
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost:  [90m 52 |[39m })[33m;[39m
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: [31m[1m>[22m[39m[90m 53 |[39m [36mconst[39m broken [33m=[39m [33m;[39m
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost:  [90m    |[39m                [31m[1m^[22m[39m
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost:  [90m 54 |[39m[0m
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost:   at App.js:53:15")
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException(ReactHostImpl.kt:906)
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException$default(ReactHostImpl.kt:897)
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.createReactInstanceUnwrapper$lambda$50(ReactHostImpl.kt:1263)
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl$$ExternalSyntheticLambda43.invoke(D8$$SyntheticClass:0)
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.getOrCreateDestroyTask$lambda$61(ReactHostImpl.kt:1472)
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl$$ExternalSyntheticLambda32.then(D8$$SyntheticClass:0)
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.internal.bolts.Task$Companion.completeAfterTask$lambda$5(Task.kt:393)
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.internal.bolts.Task$Companion$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: 	at android.os.Looper.loop(Looper.java:294)
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: 	at java.lang.reflect.Method.invoke(Native Method)
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-21 05:45:35.977  6586  6586 E unknown:ReactHost: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-21 05:45:35.977  6586  6586 W unknown:BridgelessReact: ReactHost{0}.getOrCreateDestroyTask(): DevSupportManager cleanup
+12-21 05:45:35.978  6586  6586 W unknown:BridgelessReact: ReactHost{0}.raiseSoftException(getOrCreateDestroyTask()): ReactContext is null. Destroy reason: handleHostException(message = "SyntaxError: <scratch>/sampl
+12-21 05:45:35.978  6586  6586 W unknown:BridgelessReact: 
+12-21 05:45:35.978  6586  6586 W unknown:BridgelessReact: [0m [90m 51 |[39m   button[33m:[39m { padding[33m:[39m [35m16[39m[33m,[39m margin[33m:[39m [35m8[39m[33m,[39m borderWidth[33m:[39m [35m1[39m 
+12-21 05:45:35.978  6586  6586 W unknown:BridgelessReact:  [90m 52 |[39m })[33m;[39m
+12-21 05:45:35.978  6586  6586 W unknown:BridgelessReact: [31m[1m>[22m[39m[90m 53 |[39m [36mconst[39m broken [33m=[39m [33m;[39m
+12-21 05:45:35.978  6586  6586 W unknown:BridgelessReact:  [90m    |[39m                [31m[1m^[22m[39m
+12-21 05:45:35.978  6586  6586 W unknown:BridgelessReact:  [90m 54 |[39m[0m
+12-21 05:45:35.978  6586  6586 W unknown:BridgelessReact:   at App.js:53:15")
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost: Unhandled SoftException
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost: com.facebook.react.bridge.ReactNoCrashSoftException: raiseSoftException(getOrCreateDestroyTask()): ReactContext is null. Destroy reason: handleHostException(message = "
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost: 
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost: [0m [90m 51 |[39m   button[33m:[39m { padding[33m:[39m [35m16[39m[33m,[39m margin[33m:[39m [35m8[39m[33m,[39m borderWidth[33m:[39m [35m1[39m }[33m
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost:  [90m 52 |[39m })[33m;[39m
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost: [31m[1m>[22m[39m[90m 53 |[39m [36mconst[39m broken [33m=[39m [33m;[39m
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost:  [90m    |[39m                [31m[1m^[22m[39m
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost:  [90m 54 |[39m[0m
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost:   at App.js:53:15")
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException(ReactHostImpl.kt:906)
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException$default(ReactHostImpl.kt:897)
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.getOrCreateDestroyTask$lambda$61(ReactHostImpl.kt:1492)
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl$$ExternalSyntheticLambda32.then(D8$$SyntheticClass:0)
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.internal.bolts.Task$Companion.completeAfterTask$lambda$5(Task.kt:393)
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.internal.bolts.Task$Companion$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost: 	at android.os.Looper.loop(Looper.java:294)
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost: 	at java.lang.reflect.Method.invoke(Native Method)
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-21 05:45:35.978  6586  6586 E unknown:ReactHost: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-21 05:45:35.978  6586  6586 W unknown:BridgelessReact: ReactHost{0}.getOrCreateDestroyTask(): Move ReactHost to onHostDestroy()
+12-21 05:45:35.978  6586  6617 W unknown:BridgelessReact: ReactHost{0}.raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task returned null. Stage: 2: Stopping surfaces. Destroy reason: handleHostExcep
+12-21 05:45:35.978  6586  6617 W unknown:BridgelessReact: 
+12-21 05:45:35.978  6586  6617 W unknown:BridgelessReact: [0m [90m 51 |[39m   button[33m:[39m { padding[33m:[39m [35m16[39m[33m,[39m margin[33m:[39m [35m8[39m[33m,[39m borderWidth[33m:[39m [35m1[39m 
+12-21 05:45:35.978  6586  6617 W unknown:BridgelessReact:  [90m 52 |[39m })[33m;[39m
+12-21 05:45:35.978  6586  6617 W unknown:BridgelessReact: [31m[1m>[22m[39m[90m 53 |[39m [36mconst[39m broken [33m=[39m [33m;[39m
+12-21 05:45:35.978  6586  6617 W unknown:BridgelessReact:  [90m    |[39m                [31m[1m^[22m[39m
+12-21 05:45:35.978  6586  6617 W unknown:BridgelessReact:  [90m 54 |[39m[0m
+12-21 05:45:35.978  6586  6617 W unknown:BridgelessReact:   at App.js:53:15")
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost: Unhandled SoftException
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost: com.facebook.react.bridge.ReactNoCrashSoftException: raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task returned null. Stage: 2: Stopping surface
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost: 
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost: [0m [90m 51 |[39m   button[33m:[39m { padding[33m:[39m [35m16[39m[33m,[39m margin[33m:[39m [35m8[39m[33m,[39m borderWidth[33m:[39m [35m1[39m }[33m
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost:  [90m 52 |[39m })[33m;[39m
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost: [31m[1m>[22m[39m[90m 53 |[39m [36mconst[39m broken [33m=[39m [33m;[39m
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost:  [90m    |[39m                [31m[1m^[22m[39m
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost:  [90m 54 |[39m[0m
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost:   at App.js:53:15")
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException(ReactHostImpl.kt:906)
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException$default(ReactHostImpl.kt:897)
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.createReactInstanceUnwrapper$lambda$50(ReactHostImpl.kt:1279)
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl$$ExternalSyntheticLambda43.invoke(D8$$SyntheticClass:0)
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.getOrCreateDestroyTask$lambda$63(ReactHostImpl.kt:1504)
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl$$ExternalSyntheticLambda33.then(D8$$SyntheticClass:0)
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.internal.bolts.Task$Companion.completeAfterTask$lambda$5(Task.kt:393)
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.internal.bolts.Task$Companion$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 05:45:35.979  6586  6617 E unknown:ReactHost: 	at java.lang.Thread.run(Thread.java:1012)
+12-21 05:45:35.979  6586  6617 W unknown:BridgelessReact: ReactHost{0}.raiseSoftException(getOrCreateDestroyTask()): Skipping surface shutdown: ReactInstance null
+12-21 05:45:35.980  6586  6617 E unknown:ReactHost: Unhandled SoftException
+12-21 05:45:35.980  6586  6617 E unknown:ReactHost: com.facebook.react.bridge.ReactNoCrashSoftException: raiseSoftException(getOrCreateDestroyTask()): Skipping surface shutdown: ReactInstance null
+12-21 05:45:35.980  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException(ReactHostImpl.kt:906)
+12-21 05:45:35.980  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException$default(ReactHostImpl.kt:897)
+12-21 05:45:35.980  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.getOrCreateDestroyTask$lambda$63(ReactHostImpl.kt:1506)
+12-21 05:45:35.980  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl$$ExternalSyntheticLambda33.then(D8$$SyntheticClass:0)
+12-21 05:45:35.980  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.internal.bolts.Task$Companion.completeAfterTask$lambda$5(Task.kt:393)
+12-21 05:45:35.980  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.internal.bolts.Task$Companion$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+12-21 05:45:35.980  6586  6617 E unknown:ReactHost: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 05:45:35.980  6586  6617 E unknown:ReactHost: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 05:45:35.980  6586  6617 E unknown:ReactHost: 	at java.lang.Thread.run(Thread.java:1012)
+12-21 05:45:35.980  6586  6586 W unknown:BridgelessReact: ReactHost{0}.raiseSoftException(onWindowFocusChange(hasFocus = "false")): Tried to access onWindowFocusChange while context is not ready
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: Unhandled SoftException
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: com.facebook.react.bridge.ReactNoCrashSoftException: raiseSoftException(onWindowFocusChange(hasFocus = "false")): Tried to access onWindowFocusChange while context is n
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException(ReactHostImpl.kt:906)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException$default(ReactHostImpl.kt:897)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.onWindowFocusChange(ReactHostImpl.kt:679)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at com.facebook.react.ReactDelegate.onWindowFocusChanged(ReactDelegate.kt:226)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at com.facebook.react.ReactActivityDelegate.onWindowFocusChanged(ReactActivityDelegate.java:237)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at expo.modules.ReactActivityDelegateWrapper$onWindowFocusChanged$1.invokeSuspend(ReactActivityDelegateWrapper.kt:322)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at expo.modules.ReactActivityDelegateWrapper$onWindowFocusChanged$1.invoke(Unknown Source:8)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at expo.modules.ReactActivityDelegateWrapper$onWindowFocusChanged$1.invoke(Unknown Source:4)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at expo.modules.ReactActivityDelegateWrapper$launchLifecycleScopeWithLock$1.invokeSuspend(ReactActivityDelegateWrapper.kt:469)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at kotlinx.coroutines.internal.DispatchedContinuationKt.resumeCancellableWith(DispatchedContinuation.kt:375)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at kotlinx.coroutines.intrinsics.CancellableKt.startCoroutineCancellable(Cancellable.kt:26)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at kotlinx.coroutines.CoroutineStart.invoke(CoroutineStart.kt:358)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at kotlinx.coroutines.AbstractCoroutine.start(AbstractCoroutine.kt:134)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at kotlinx.coroutines.BuildersKt__Builders_commonKt.launch(Builders.common.kt:53)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at kotlinx.coroutines.BuildersKt.launch(Unknown Source:1)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at kotlinx.coroutines.BuildersKt__Builders_commonKt.launch$default(Builders.common.kt:44)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at kotlinx.coroutines.BuildersKt.launch$default(Unknown Source:1)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at expo.modules.ReactActivityDelegateWrapper.launchLifecycleScopeWithLock(ReactActivityDelegateWrapper.kt:467)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at expo.modules.ReactActivityDelegateWrapper.launchLifecycleScopeWithLock$default(ReactActivityDelegateWrapper.kt:463)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at expo.modules.ReactActivityDelegateWrapper.onWindowFocusChanged(ReactActivityDelegateWrapper.kt:320)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at com.facebook.react.ReactActivity.onWindowFocusChanged(ReactActivity.java:161)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at androidx.appcompat.view.WindowCallbackWrapper.onWindowFocusChanged(WindowCallbackWrapper.java:124)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at com.android.internal.policy.DecorView.onWindowFocusChanged(DecorView.java:1788)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at android.view.View.dispatchWindowFocusChanged(View.java:15933)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at android.view.ViewGroup.dispatchWindowFocusChanged(ViewGroup.java:1509)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at android.view.ViewRootImpl.dispatchFocusEvent(ViewRootImpl.java:4059)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at android.view.ViewRootImpl.handleWindowFocusChanged(ViewRootImpl.java:3963)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at android.view.ViewRootImpl.-$$Nest$mhandleWindowFocusChanged(Unknown Source:0)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at android.view.ViewRootImpl$ViewRootHandler.handleMessageImpl(ViewRootImpl.java:5954)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at android.view.ViewRootImpl$ViewRootHandler.handleMessage(ViewRootImpl.java:5862)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at android.os.Looper.loop(Looper.java:294)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at java.lang.reflect.Method.invoke(Native Method)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-21 05:45:35.981  6586  6586 E unknown:ReactHost: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-21 05:45:35.982  6586  6586 W unknown:BridgelessReact: ReactHost{0}.raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task returned null. Stage: 3: Destroying ReactContext. Destroy reason: handleHos
+12-21 05:45:35.982  6586  6586 W unknown:BridgelessReact: 
+12-21 05:45:35.982  6586  6586 W unknown:BridgelessReact: [0m [90m 51 |[39m   button[33m:[39m { padding[33m:[39m [35m16[39m[33m,[39m margin[33m:[39m [35m8[39m[33m,[39m borderWidth[33m:[39m [35m1[39m 
+12-21 05:45:35.982  6586  6586 W unknown:BridgelessReact:  [90m 52 |[39m })[33m;[39m
+12-21 05:45:35.982  6586  6586 W unknown:BridgelessReact: [31m[1m>[22m[39m[90m 53 |[39m [36mconst[39m broken [33m=[39m [33m;[39m
+12-21 05:45:35.982  6586  6586 W unknown:BridgelessReact:  [90m    |[39m                [31m[1m^[22m[39m
+12-21 05:45:35.982  6586  6586 W unknown:BridgelessReact:  [90m 54 |[39m[0m
+12-21 05:45:35.982  6586  6586 W unknown:BridgelessReact:   at App.js:53:15")
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: Unhandled SoftException
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: com.facebook.react.bridge.ReactNoCrashSoftException: raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task returned null. Stage: 3: Destroying React
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: 
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: [0m [90m 51 |[39m   button[33m:[39m { padding[33m:[39m [35m16[39m[33m,[39m margin[33m:[39m [35m8[39m[33m,[39m borderWidth[33m:[39m [35m1[39m }[33m
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost:  [90m 52 |[39m })[33m;[39m
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: [31m[1m>[22m[39m[90m 53 |[39m [36mconst[39m broken [33m=[39m [33m;[39m
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost:  [90m    |[39m                [31m[1m^[22m[39m
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost:  [90m 54 |[39m[0m
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost:   at App.js:53:15")
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException(ReactHostImpl.kt:906)
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException$default(ReactHostImpl.kt:897)
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.createReactInstanceUnwrapper$lambda$50(ReactHostImpl.kt:1279)
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl$$ExternalSyntheticLambda43.invoke(D8$$SyntheticClass:0)
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.getOrCreateDestroyTask$lambda$64(ReactHostImpl.kt:1518)
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl$$ExternalSyntheticLambda34.then(D8$$SyntheticClass:0)
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.internal.bolts.Task$Companion.completeAfterTask$lambda$5(Task.kt:393)
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.internal.bolts.Task$Companion$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: 	at android.os.Looper.loop(Looper.java:294)
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: 	at java.lang.reflect.Method.invoke(Native Method)
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-21 05:45:35.982  6586  6586 E unknown:ReactHost: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-21 05:45:35.982  6586  6586 W unknown:BridgelessReact: ReactHost{0}.raiseSoftException(getOrCreateDestroyTask()): ReactContext is null. Destroy reason: handleHostException(message = "SyntaxError: <scratch>/sampl
+12-21 05:45:35.982  6586  6586 W unknown:BridgelessReact: 
+12-21 05:45:35.982  6586  6586 W unknown:BridgelessReact: [0m [90m 51 |[39m   button[33m:[39m { padding[33m:[39m [35m16[39m[33m,[39m margin[33m:[39m [35m8[39m[33m,[39m borderWidth[33m:[39m [35m1[39m 
+12-21 05:45:35.982  6586  6586 W unknown:BridgelessReact:  [90m 52 |[39m })[33m;[39m
+12-21 05:45:35.982  6586  6586 W unknown:BridgelessReact: [31m[1m>[22m[39m[90m 53 |[39m [36mconst[39m broken [33m=[39m [33m;[39m
+12-21 05:45:35.982  6586  6586 W unknown:BridgelessReact:  [90m    |[39m                [31m[1m^[22m[39m
+12-21 05:45:35.982  6586  6586 W unknown:BridgelessReact:  [90m 54 |[39m[0m
+12-21 05:45:35.982  6586  6586 W unknown:BridgelessReact:   at App.js:53:15")
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost: Unhandled SoftException
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost: com.facebook.react.bridge.ReactNoCrashSoftException: raiseSoftException(getOrCreateDestroyTask()): ReactContext is null. Destroy reason: handleHostException(message = "
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost: 
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost: [0m [90m 51 |[39m   button[33m:[39m { padding[33m:[39m [35m16[39m[33m,[39m margin[33m:[39m [35m8[39m[33m,[39m borderWidth[33m:[39m [35m1[39m }[33m
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost:  [90m 52 |[39m })[33m;[39m
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost: [31m[1m>[22m[39m[90m 53 |[39m [36mconst[39m broken [33m=[39m [33m;[39m
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost:  [90m    |[39m                [31m[1m^[22m[39m
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost:  [90m 54 |[39m[0m
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost:   at App.js:53:15")
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException(ReactHostImpl.kt:906)
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException$default(ReactHostImpl.kt:897)
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.getOrCreateDestroyTask$lambda$64(ReactHostImpl.kt:1525)
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl$$ExternalSyntheticLambda34.then(D8$$SyntheticClass:0)
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.internal.bolts.Task$Companion.completeAfterTask$lambda$5(Task.kt:393)
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost: 	at com.facebook.react.runtime.internal.bolts.Task$Companion$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost: 	at android.os.Looper.loop(Looper.java:294)
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost: 	at java.lang.reflect.Method.invoke(Native Method)
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-21 05:45:35.983  6586  6586 E unknown:ReactHost: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-21 05:45:35.983  6586  6586 W unknown:BridgelessReact: ReactHost{0}.getOrCreateDestroyTask(): Destroying MemoryPressureRouter
+12-21 05:45:35.983  6586  6617 W unknown:BridgelessReact: ReactHost{0}.raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task returned null. Stage: 4: Destroying ReactInstance. Destroy reason: handleHo
+12-21 05:45:35.983  6586  6617 W unknown:BridgelessReact: 
+12-21 05:45:35.983  6586  6617 W unknown:BridgelessReact: [0m [90m 51 |[39m   button[33m:[39m { padding[33m:[39m [35m16[39m[33m,[39m margin[33m:[39m [35m8[39m[33m,[39m borderWidth[33m:[39m [35m1[39m 
+12-21 05:45:35.983  6586  6617 W unknown:BridgelessReact:  [90m 52 |[39m })[33m;[39m
+12-21 05:45:35.983  6586  6617 W unknown:BridgelessReact: [31m[1m>[22m[39m[90m 53 |[39m [36mconst[39m broken [33m=[39m [33m;[39m
+12-21 05:45:35.983  6586  6617 W unknown:BridgelessReact:  [90m    |[39m                [31m[1m^[22m[39m
+12-21 05:45:35.983  6586  6617 W unknown:BridgelessReact:  [90m 54 |[39m[0m
+12-21 05:45:35.983  6586  6617 W unknown:BridgelessReact:   at App.js:53:15")
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost: Unhandled SoftException
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost: com.facebook.react.bridge.ReactNoCrashSoftException: raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task returned null. Stage: 4: Destroying React
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost: 
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost: [0m [90m 51 |[39m   button[33m:[39m { padding[33m:[39m [35m16[39m[33m,[39m margin[33m:[39m [35m8[39m[33m,[39m borderWidth[33m:[39m [35m1[39m }[33m
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost:  [90m 52 |[39m })[33m;[39m
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost: [31m[1m>[22m[39m[90m 53 |[39m [36mconst[39m broken [33m=[39m [33m;[39m
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost:  [90m    |[39m                [31m[1m^[22m[39m
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost:  [90m 54 |[39m[0m
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost:   at App.js:53:15")
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException(ReactHostImpl.kt:906)
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException$default(ReactHostImpl.kt:897)
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.createReactInstanceUnwrapper$lambda$50(ReactHostImpl.kt:1279)
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl$$ExternalSyntheticLambda43.invoke(D8$$SyntheticClass:0)
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.getOrCreateDestroyTask$lambda$65(ReactHostImpl.kt:1551)
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl$$ExternalSyntheticLambda35.then(D8$$SyntheticClass:0)
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.internal.bolts.Task$Companion.completeAfterTask$lambda$5(Task.kt:393)
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.internal.bolts.Task$Companion$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 05:45:35.984  6586  6617 E unknown:ReactHost: 	at java.lang.Thread.run(Thread.java:1012)
+12-21 05:45:35.985  6586  6617 W unknown:BridgelessReact: ReactHost{0}.raiseSoftException(getOrCreateDestroyTask()): Skipping ReactInstance.destroy(): ReactInstance null
+12-21 05:45:35.987  6586  6617 E unknown:ReactHost: Unhandled SoftException
+12-21 05:45:35.987  6586  6617 E unknown:ReactHost: com.facebook.react.bridge.ReactNoCrashSoftException: raiseSoftException(getOrCreateDestroyTask()): Skipping ReactInstance.destroy(): ReactInstance null
+12-21 05:45:35.987  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException(ReactHostImpl.kt:906)
+12-21 05:45:35.987  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.raiseSoftException$default(ReactHostImpl.kt:897)
+12-21 05:45:35.987  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl.getOrCreateDestroyTask$lambda$65(ReactHostImpl.kt:1553)
+12-21 05:45:35.987  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.ReactHostImpl$$ExternalSyntheticLambda35.then(D8$$SyntheticClass:0)
+12-21 05:45:35.987  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.internal.bolts.Task$Companion.completeAfterTask$lambda$5(Task.kt:393)
+12-21 05:45:35.987  6586  6617 E unknown:ReactHost: 	at com.facebook.react.runtime.internal.bolts.Task$Companion$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+12-21 05:45:35.987  6586  6617 E unknown:ReactHost: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 05:45:35.987  6586  6617 E unknown:ReactHost: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 05:45:35.987  6586  6617 E unknown:ReactHost: 	at java.lang.Thread.run(Thread.java:1012)
+12-21 05:45:35.987  6586  6617 W unknown:BridgelessReact: ReactHost{0}.getOrCreateDestroyTask(): Resetting start/destroy task ref
+12-21 05:45:37.471  6586  6608 D EGL_emulation: app_time_stats: avg=498.63ms min=8.09ms max=1432.29ms count=3
+12-21 05:45:40.521  6586  6633 D ProfileInstaller: Installing profile for com.example.sampleplain
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: Unable to download JS bundle
+resource-id="com.example.sampleplain:id/rn_redbox_dismiss_button"
+resource-id="com.example.sampleplain:id/rn_redbox_reload_button"
+resource-id="com.example.sampleplain:id/rn_redbox_stack"
+pidof after: [6586] exit 0; pid before: []
+topResumedActivity=ActivityRecord{49e814a u0 com.example.sampleplain/.MainActivity t11}
+ResumedActivity: ActivityRecord{49e814a u0 com.example.sampleplain/.MainActivity t11}
+FATAL EXCEPTION lines in the window: 0; crash.log bytes: 0
+lines matching the harness gate pattern: 0
+the read of 'The bundle did not load':
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: Unable to download JS bundle
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: com.facebook.react.common.DebugServerException: SyntaxError: <sample project>/App.js: Unexpected token (53:15)
+12-21 05:45:35.830  6586  6618 E unknown:ReactNative: 	at com.facebook.react.common.DebugServerException$Companion.parse(DebugServerException.kt:89)
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: com.facebook.react.common.DebugServerException: SyntaxError: <sample project>/App.js: Unexpected token (53:15)
+12-21 05:45:35.842  6586  6586 E unknown:ReactNative: 	at com.facebook.react.common.DebugServerException$Companion.parse(DebugServerException.kt:89)
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: com.facebook.react.common.DebugServerException: SyntaxError: <sample project>/App.js: Unexpected token (53:15)
+12-21 05:45:35.860  6586  6586 E unknown:ReactNative: 	at com.facebook.react.common.DebugServerException$Companion.parse(DebugServerException.kt:89)
+nodes on screen:
+com.example.sampleplain | text='' desc='' id='android:id/content' [0,128][1080,2337]
+com.example.sampleplain | text='' desc='' id='com.example.sampleplain:id/rn_redbox_stack' [0,128][1080,2189]
+com.example.sampleplain | text='SyntaxError: <sample project>/App.js: Unexpected token (53:15)&#10;&#10;  51 |   button: { padding: 16, margin: 8, borderWidth: 1 },&#10;  52 | });&#10;&gt; 53 | const broken =
+com.example.sampleplain | text='parse' desc='' id='com.example.sampleplain:id/rn_frame_method' [42,731][1038,782]
+com.example.sampleplain | text='DebugServerException.kt:89' desc='' id='com.example.sampleplain:id/rn_frame_file' [42,782][1038,825]
+com.example.sampleplain | text='processBundleResult' desc='' id='com.example.sampleplain:id/rn_frame_method' [42,867][1038,918]
+com.example.sampleplain | text='BundleDownloader.kt:290' desc='' id='com.example.sampleplain:id/rn_frame_file' [42,918][1038,961]
+com.example.sampleplain | text='access$processBundleResult' desc='' id='com.example.sampleplain:id/rn_frame_method' [42,1003][1038,1054]
+Metro log:
+8:Android Bundling failed 296ms index.js (712 modules)
+9: ERROR  SyntaxError: <sample project>/App.js: Unexpected token (53:15)
+  ---- [exit 0]
+listeners left on the Metro port: 0
+$ cmp "$PROJ/App.js" "$W/App.js.keep" && echo "App.js is back to its bytes"
+App.js is back to its bytes
+[exit 0]
+
+===== release build installed
+$ "$ADB" install -r "$REL" 2>&1 | tail -n 1
+Success
+[exit 0]
+
+===== case blocked: the reproduction
+  > . "$LIB"
+  > xy() { nodes | python3 -I -c '
+  > import sys, re
+  > for l in sys.stdin:
+  >     if ("id=%r" % sys.argv[1]) in l:
+  >         b = list(map(int, re.findall(r"\d+", l.rsplit(" ", 1)[1]))); print((b[0] + b[2]) // 2, (b[1] + b[3]) // 2); break' "$1"; }
+  > B="$(xy block-js)"; C="$(xy console-error)"
+  > stamp() { "$ADB" shell "date '+%m-%d %H:%M:%S.%N'" | cut -c1-18; }
+  > echo "tap on block-js at $(stamp)"; "$ADB" shell input tap $B
+  > for s in 5 5 5; do sleep $s; echo "tap on console-error at $(stamp)"; "$ADB" shell input tap $C; done
+  > echo "nodes in the dump while the handler spins: $(nodes | wc -l); pidof: [$("$ADB" shell pidof -s "$PKG")]"
+  > "$ADB" logcat -d -t "$T0" | grep -c ReactNativeJS | sed 's/^/ReactNativeJS lines so far, about 17 s in: /'
+  > sleep 22
+
+===== case blocked: the reads
+  | PKG=com.example.sampleplain                                   # your package
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"     # the device's clock, in the form -t takes
+  | PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction; empty when not running
+  | 
+  | export T0; bash repro-blocked.sh      # the reproduction, shown above (T0 is exported for it)
+  | 
+  | "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
+  | "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+  | PID_NOW="$("$ADB" shell pidof -s "$PKG")"             # after it; empty when no process has the package
+  | "$ADB" shell dumpsys activity activities | grep ResumedActivity    # the activity in front now
+  | 
+  | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
+  | grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
+  | APP_PID="${PID:-$PID_NOW}"                                     # a launch has no pid before it
+  | [ -z "$APP_PID" ] || "$ADB" logcat -d -t "$T0" --pid="$APP_PID"   # only what the app itself wrote
+  | "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
+  | 
+  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: |Fatal signal|>>> .* <<<"
+  | "$ADB" logcat -d -t "$T0" | grep -A 3 "ANR in"
+  | "$ADB" logcat -d -t "$T0" | grep -E "ReactNativeJS|Unable to (load script|download JS bundle)"
+  | "$ADB" exec-out uiautomator dump /dev/tty | grep -oE 'resource-id="[^"]*(aerr_|rn_redbox)[^"]*"' | sort -u
+  | 
+  | # ---- extra reads, not from the references
+  | . "$LIB"
+  | echo "pidof after: [$("$ADB" shell pidof -s "$PKG")] exit $?; pid before: [$PID]"; top
+  | echo "FATAL EXCEPTION lines in the window: $(grep -c "FATAL EXCEPTION" window.log); crash.log bytes: $(wc -c < crash.log)"
+  | echo "lines matching the harness gate pattern: $(grep -cE "FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink" window.log)"
+  | echo "ANR lines in the window: $(grep -c "ANR in" window.log)"
+  ---- output
+tap on block-js at 12-21 05:46:01.291
+tap on console-error at 12-21 05:46:06.325
+tap on console-error at 12-21 05:46:11.353
+tap on console-error at 12-21 05:46:16.382
+nodes in the dump while the handler spins: 11; pidof: [6812]
+ReactNativeJS lines so far, about 17 s in: 0
+    topResumedActivity=ActivityRecord{fd6489d u0 com.example.sampleplain/.MainActivity t12}
+  ResumedActivity: ActivityRecord{fd6489d u0 com.example.sampleplain/.MainActivity t12}
+--------- beginning of main
+12-21 05:46:00.483  6812  6946 D ProfileInstaller: Installing profile for com.example.sampleplain
+12-21 05:46:01.318  6812  6844 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10192; state: ENABLED
+12-21 05:46:31.318  6812  6844 E ReactNativeJS: triage sample: console.error line
+12-21 05:46:31.319  6812  6844 I ReactNativeJS: triage sample: console.log line
+12-21 05:46:31.319  6812  6844 E ReactNativeJS: triage sample: console.error line
+12-21 05:46:31.319  6812  6844 I ReactNativeJS: triage sample: console.log line
+12-21 05:46:31.319  6812  6844 E ReactNativeJS: triage sample: console.error line
+12-21 05:46:31.319  6812  6844 I ReactNativeJS: triage sample: console.log line
+12-21 05:46:31.319  6812  6845 E unknown:ReactNative: console.error: triage sample: console.error line, stack:
+12-21 05:46:31.319  6812  6845 E unknown:ReactNative: SyntheticError@1:200915
+12-21 05:46:31.319  6812  6845 E unknown:ReactNative: reactConsoleErrorHandler@1:200706
+12-21 05:46:31.319  6812  6845 E unknown:ReactNative: onPress@1:679397
+12-21 05:46:31.319  6812  6845 E unknown:ReactNative: _performTransitionSideEffects@1:461075
+12-21 05:46:31.319  6812  6845 E unknown:ReactNative: _receiveSignal@1:460527
+12-21 05:46:31.319  6812  6845 E unknown:ReactNative: onResponderRelease@1:641153
+12-21 05:46:31.319  6812  6845 E unknown:ReactNative: dispatchResponderEvent@1:248578
+12-21 05:46:31.319  6812  6845 E unknown:ReactNative: processResponderEvent@1:250147
+12-21 05:46:31.319  6812  6845 E unknown:ReactNative: dispatchNativeEvent@1:247777
+12-21 05:46:31.319  6812  6845 E unknown:ReactNative: anonymous@1:605475
+12-21 05:46:31.319  6812  6845 E unknown:ReactNative: batchedUpdatesImpl@1:360573
+12-21 05:46:31.319  6812  6845 E unknown:ReactNative: batchedUpdates$1@1:257921
+12-21 05:46:31.319  6812  6845 E unknown:ReactNative: dispatchEvent@1:258382
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: console.error: triage sample: console.error line, stack:
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: SyntheticError@1:200915
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: reactConsoleErrorHandler@1:200706
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: onPress@1:679397
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: _performTransitionSideEffects@1:461075
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: _receiveSignal@1:460527
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: onResponderRelease@1:641153
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: dispatchResponderEvent@1:248578
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: processResponderEvent@1:250147
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: dispatchNativeEvent@1:247777
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: anonymous@1:605475
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: batchedUpdatesImpl@1:360573
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: batchedUpdates$1@1:257921
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: dispatchEvent@1:258382
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: console.error: triage sample: console.error line, stack:
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: SyntheticError@1:200915
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: reactConsoleErrorHandler@1:200706
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: onPress@1:679397
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: _performTransitionSideEffects@1:461075
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: _receiveSignal@1:460527
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: onResponderRelease@1:641153
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: dispatchResponderEvent@1:248578
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: processResponderEvent@1:250147
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: dispatchNativeEvent@1:247777
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: anonymous@1:605475
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: batchedUpdatesImpl@1:360573
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: batchedUpdates$1@1:257921
+12-21 05:46:31.320  6812  6845 E unknown:ReactNative: dispatchEvent@1:258382
+--------- beginning of main
+12-21 05:46:31.318  6812  6844 E ReactNativeJS: triage sample: console.error line
+12-21 05:46:31.319  6812  6844 I ReactNativeJS: triage sample: console.log line
+12-21 05:46:31.319  6812  6844 E ReactNativeJS: triage sample: console.error line
+12-21 05:46:31.319  6812  6844 I ReactNativeJS: triage sample: console.log line
+12-21 05:46:31.319  6812  6844 E ReactNativeJS: triage sample: console.error line
+12-21 05:46:31.319  6812  6844 I ReactNativeJS: triage sample: console.log line
+12-21 05:46:31.318  6812  6844 E ReactNativeJS: triage sample: console.error line
+12-21 05:46:31.319  6812  6844 I ReactNativeJS: triage sample: console.log line
+12-21 05:46:31.319  6812  6844 E ReactNativeJS: triage sample: console.error line
+12-21 05:46:31.319  6812  6844 I ReactNativeJS: triage sample: console.log line
+12-21 05:46:31.319  6812  6844 E ReactNativeJS: triage sample: console.error line
+12-21 05:46:31.319  6812  6844 I ReactNativeJS: triage sample: console.log line
+pidof after: [6812] exit 0; pid before: [6812]
+topResumedActivity=ActivityRecord{fd6489d u0 com.example.sampleplain/.MainActivity t12}
+ResumedActivity: ActivityRecord{fd6489d u0 com.example.sampleplain/.MainActivity t12}
+FATAL EXCEPTION lines in the window: 0; crash.log bytes: 0
+lines matching the harness gate pattern: 0
+ANR lines in the window: 0
+  ---- [exit 0]
+
+===== void Maestro starts in this script
+0

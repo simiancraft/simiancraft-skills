@@ -1,0 +1,26 @@
+# The order of the compile-error lines over 6 builds of one broken source
+# commit under proof: 49e5c12842138518506731e023d5126923ab2ec8; captured 2026-12-21T11:51Z; openjdk version "17.0.21.1" 2026-11-17
+# ORG_GRADLE_PROJECT_reactNativeArchitectures=x86_64 is set in the environment; GRADLE_OPTS is not set, and the block's
+# line is changed to './gradlew --no-daemon assembleDebug'. No project file is changed. Paths print as <checkout>, <scratch>, and ~.
+
+===== the block, cut from the file at the commit, with --no-daemon added
+  | ./gradlew --no-daemon assembleDebug > build.log 2>&1; echo "exit $?"      # in the android/ directory
+  | grep -nE "^e: | FAILED$|^\* What went wrong|^BUILD (FAILED|SUCCESSFUL)" build.log
+build 1: 390 lines; '> Task :app:compileDebugKotlin FAILED' on line 365; 'e:' on line 366; the e: line is below; grep -n "^e: " printed 1 line(s); last block line: 389:BUILD FAILED in 12s
+build 2: 390 lines; '> Task :app:compileDebugKotlin FAILED' on line 365; 'e:' on line 366; the e: line is below; grep -n "^e: " printed 1 line(s); last block line: 389:BUILD FAILED in 12s
+build 3: 390 lines; '> Task :app:compileDebugKotlin FAILED' on line 365; 'e:' on line 366; the e: line is below; grep -n "^e: " printed 1 line(s); last block line: 389:BUILD FAILED in 12s
+build 4: 390 lines; '> Task :app:compileDebugKotlin FAILED' on line 365; 'e:' on line 366; the e: line is below; grep -n "^e: " printed 1 line(s); last block line: 389:BUILD FAILED in 12s
+build 5: 390 lines; '> Task :app:compileDebugKotlin FAILED' on line 365; 'e:' on line 366; the e: line is below; grep -n "^e: " printed 1 line(s); last block line: 389:BUILD FAILED in 12s
+build 6: 390 lines; '> Task :app:compileDebugKotlin FAILED' on line 365; 'e:' on line 366; the e: line is below; grep -n "^e: " printed 1 line(s); last block line: 389:BUILD FAILED in 13s
+
+===== tally
+e: line above the FAILED line: 0 of 6; below: 6 of 6; other: 0
+
+===== the two lines of the last build, with their neighbours
+364-
+365:> Task :app:compileDebugKotlin FAILED
+366:e: file://<sample project>/android/app/src/main/java/com/example/sampleplain/MainActivity.kt:62:25 Initializer type mismatch: expected 'Int', actual 'Stri
+367-
+
+===== restored
+MainActivity.kt is back to its bytes

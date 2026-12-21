@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script",
+    "build"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/references/build-failures.md"
+  ],
+  "capture_commit": "49e5c12842138518506731e023d5126923ab2ec8",
+  "capture_method": "capture script; sources 00295-2026-12-21-lib.sh",
+  "content_hash": "sha256:8bf192bed2b661e7a83946cf398055267cfd246f9c25b8d2064157b2e3958b8e"
+}

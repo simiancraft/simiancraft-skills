@@ -1,0 +1,542 @@
+# The revision's pid and liveness reads, one reproduction per case
+# commits: 229f523bfefa75d2276d4c575e64f5d3ed6b1b72 49e5c12842138518506731e023d5126923ab2ec8; captured 2026-12-21T11:52Z
+# device: emulator-5754, an AVD made for this run: API 34 x86_64, sdk_gphone64_x86_64-userdebug, -no-window
+# emulator version 37.3.10.0; Android Debug Bridge version 1.0.41; Maestro 2.14.0
+# $ADB runs the installed adb with -s emulator-5754; $MAESTRO runs the installed Maestro and repeats a start that never reached the device.
+# Blocks marked '  | ' are cut from the named file at the commit; 'com.example.app' and '<serial>' are filled in, and the
+# scope block's reproduce comment is replaced by 'bash repro-<case>.sh'. Lines under '# ---- extra reads' are this script's.
+# Each case file is run with bash; its standard output goes to a file (it holds whole log reads) and is counted, its
+# standard error is printed whole. The sample is uninstalled and installed before each case, so no case inherits
+# another's crash history. The exit code printed for a case file is that of its last command; at the last commit that
+# is the grep of 'Is the app still there?', which exits 1 when no Killing or has died line is in the window.
+# Paths print as <checkout>, <scratch>, and ~.
+
+===== COMMIT 229f523bfefa75d2276d4c575e64f5d3ed6b1b72: the two blocks as cut
+  | PKG=com.example.sampleplain                                   # your package
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"     # the device's clock, in the form -t takes
+  | PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction; empty when not running
+  | 
+  | # ... reproduce: the launch, the tap, or the Maestro flow ...
+  | 
+  | "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
+  | "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+  |
+  | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
+  | grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
+  | "$ADB" logcat -d -t "$T0" --pid="$PID"                         # only what the app itself wrote
+  | "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
+
+===== COMMIT 229f523, case cold-launch
+      install: Success
+      (setup: the sample installed and not running)
+  reproduction:
+  > . "$LIB"; launch "$PKG"; waitid ready      # the reproduction is the launch itself
+  [the case file exited 0; standard output of the blocks: 2 lines; standard error:]
+  ! logcat: pid  out of range.
+  PID=[] PID_NOW=[not set at this commit] APP_PID=[not set at this commit]
+  pidof -s now: [14477] exit 0
+  in front: topResumedActivity=ActivityRecord{f9cacb9 u0 com.example.sampleplain/.MainActivity t47}
+  ResumedActivity: ActivityRecord{f9cacb9 u0 com.example.sampleplain/.MainActivity t47}
+  nodes of a system dialog (aerr_) in the dump: 0
+  window.log lines: 390; crash.log bytes: 0
+  hard-failure lines in window.log: 0
+  Start proc lines for the package in window.log:
+     Start proc 14477:com.example.sampleplain/u0a229 for next-top-activity
+  Process: lines in crash.log:
+  Force stopping, Killing, and has died lines for the package in window.log:
+
+===== COMMIT 229f523, case running-survives
+      install: Success
+      (setup: the sample installed, launched, and showing its screen)
+  reproduction:
+  > . "$LIB"; tapid console-error; sleep 3     # a button that calls console.error; nothing fails
+  [the case file exited 0; standard output of the blocks: 22 lines; standard error:]
+  ! (nothing)
+  PID=[14648] PID_NOW=[not set at this commit] APP_PID=[not set at this commit]
+  pidof -s now: [14648] exit 0
+  in front: topResumedActivity=ActivityRecord{b3f71f9 u0 com.example.sampleplain/.MainActivity t48}
+  ResumedActivity: ActivityRecord{b3f71f9 u0 com.example.sampleplain/.MainActivity t48}
+  nodes of a system dialog (aerr_) in the dump: 0
+  window.log lines: 187; crash.log bytes: 0
+  hard-failure lines in window.log: 0
+  Start proc lines for the package in window.log:
+  Process: lines in crash.log:
+  Force stopping, Killing, and has died lines for the package in window.log:
+
+===== COMMIT 229f523, case running-crashes
+      install: Success
+      (setup: the sample installed, launched, and showing its screen)
+  reproduction:
+  > "$ADB" shell am crash "$PKG"; sleep 3      # the running app is crashed
+  [the case file exited 0; standard output of the blocks: 45 lines; standard error:]
+  ! (nothing)
+  PID=[14847] PID_NOW=[not set at this commit] APP_PID=[not set at this commit]
+  pidof -s now: [] exit 1
+  in front: topResumedActivity=ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  ResumedActivity: ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  nodes of a system dialog (aerr_) in the dump: 0
+  window.log lines: 168; crash.log bytes: 1468
+  hard-failure lines in window.log: 1
+  Start proc lines for the package in window.log:
+  Process: lines in crash.log:
+     Process: com.example.sampleplain, PID: 14847
+  Force stopping, Killing, and has died lines for the package in window.log:
+     12-21 05:52:25.789   546  2717 I ActivityManager: Process com.example.sampleplain (pid 14847) has died: fg  TOP 
+
+===== COMMIT 229f523, case launch-then-crash
+      install: Success
+      (setup: the sample installed and not running)
+  reproduction:
+  > . "$LIB"; launch "$PKG"; waitid ready; "$ADB" shell am crash "$PKG"; sleep 3    # started and died inside the window
+  [the case file exited 0; standard output of the blocks: 30 lines; standard error:]
+  ! logcat: pid  out of range.
+  PID=[] PID_NOW=[not set at this commit] APP_PID=[not set at this commit]
+  pidof -s now: [] exit 1
+  in front: topResumedActivity=ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  ResumedActivity: ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  nodes of a system dialog (aerr_) in the dump: 0
+  window.log lines: 556; crash.log bytes: 1468
+  hard-failure lines in window.log: 1
+  Start proc lines for the package in window.log:
+     Start proc 15049:com.example.sampleplain/u0a232 for next-top-activity
+  Process: lines in crash.log:
+     Process: com.example.sampleplain, PID: 15049
+  Force stopping, Killing, and has died lines for the package in window.log:
+     12-21 05:52:35.507   546  1812 I ActivityManager: Process com.example.sampleplain (pid 15049) has died: fg  TOP 
+
+===== COMMIT 229f523, case force-stop
+      install: Success
+      (setup: the sample installed, launched, and showing its screen)
+  reproduction:
+  > "$ADB" shell am force-stop "$PKG"; sleep 2  # the running app is stopped; no crash
+  [the case file exited 0; standard output of the blocks: 0 lines; standard error:]
+  ! (nothing)
+  PID=[15227] PID_NOW=[not set at this commit] APP_PID=[not set at this commit]
+  pidof -s now: [] exit 1
+  in front: topResumedActivity=ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  ResumedActivity: ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  nodes of a system dialog (aerr_) in the dump: 0
+  window.log lines: 156; crash.log bytes: 0
+  hard-failure lines in window.log: 0
+  Start proc lines for the package in window.log:
+  Process: lines in crash.log:
+  Force stopping, Killing, and has died lines for the package in window.log:
+     12-21 05:52:43.212   546   986 I ActivityManager: Force stopping com.example.sampleplain appid=10233 user=0: from pid 15299
+     12-21 05:52:43.212   546   986 I ActivityManager: Killing 15227:com.example.sampleplain/u0a233 (adj 0): stop com.example.sampleplain due to from pid 15299
+
+===== COMMIT 229f523, case crash-then-relaunch
+      install: Success
+      (setup: the sample installed, launched, and showing its screen)
+  reproduction:
+  > . "$LIB"; "$ADB" shell am crash "$PKG"; sleep 3; launch "$PKG"; waitid ready    # crashed, then started again
+  [the case file exited 0; standard output of the blocks: 47 lines; standard error:]
+  ! (nothing)
+  PID=[15408] PID_NOW=[not set at this commit] APP_PID=[not set at this commit]
+  pidof -s now: [15504] exit 0
+  in front: topResumedActivity=ActivityRecord{f0b0b5a u0 com.example.sampleplain/.MainActivity t53}
+  ResumedActivity: ActivityRecord{f0b0b5a u0 com.example.sampleplain/.MainActivity t53}
+  nodes of a system dialog (aerr_) in the dump: 0
+  window.log lines: 617; crash.log bytes: 1468
+  hard-failure lines in window.log: 1
+  Start proc lines for the package in window.log:
+     Start proc 15504:com.example.sampleplain/u0a234 for next-top-activity
+  Process: lines in crash.log:
+     Process: com.example.sampleplain, PID: 15408
+  Force stopping, Killing, and has died lines for the package in window.log:
+     12-21 05:52:49.915   546  1769 I ActivityManager: Process com.example.sampleplain (pid 15408) has died: fg  TOP 
+
+===== COMMIT 49e5c12842138518506731e023d5126923ab2ec8: the two blocks as cut
+  | PKG=com.example.sampleplain                                   # your package
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"     # the device's clock, in the form -t takes
+  | PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction; empty when not running
+  | 
+  | # ... reproduce: the launch, the tap, or the Maestro flow ...
+  | 
+  | "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
+  | "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+  | PID_NOW="$("$ADB" shell pidof -s "$PKG")"             # after it; empty when no process has the package
+  | "$ADB" shell dumpsys activity activities | grep ResumedActivity    # the activity in front now
+  |
+  | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
+  | grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
+  | APP_PID="${PID:-$PID_NOW}"                                     # a launch has no pid before it
+  | [ -z "$APP_PID" ] || "$ADB" logcat -d -t "$T0" --pid="$APP_PID"   # only what the app itself wrote
+  | "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
+
+===== COMMIT 49e5c12, case cold-launch
+      install: Success
+      (setup: the sample installed and not running)
+  reproduction:
+  > . "$LIB"; launch "$PKG"; waitid ready      # the reproduction is the launch itself
+  [the case file exited 1; standard output of the blocks: 82 lines; standard error:]
+  ! (nothing)
+  PID=[] PID_NOW=[15683] APP_PID=[15683]
+  the --pid read again, with APP_PID: 78 lines
+  pidof -s now: [15683] exit 0
+  in front: topResumedActivity=ActivityRecord{6bbb456 u0 com.example.sampleplain/.MainActivity t54}
+  ResumedActivity: ActivityRecord{6bbb456 u0 com.example.sampleplain/.MainActivity t54}
+  nodes of a system dialog (aerr_) in the dump: 0
+  window.log lines: 369; crash.log bytes: 0
+  hard-failure lines in window.log: 0
+  Start proc lines for the package in window.log:
+     Start proc 15683:com.example.sampleplain/u0a235 for next-top-activity
+  Process: lines in crash.log:
+  Force stopping, Killing, and has died lines for the package in window.log:
+  ---- output of the two blocks of Is the app still there?
+  15683
+      topResumedActivity=ActivityRecord{6bbb456 u0 com.example.sampleplain/.MainActivity t54}
+    ResumedActivity: ActivityRecord{6bbb456 u0 com.example.sampleplain/.MainActivity t54}
+  the blocks run after the extra reads were:
+  | # ---- runtime-failures.md, "Is the app still there?", its two blocks
+  | "$ADB" shell pidof -s "$PKG"                                       # nothing, exit 1: no process has the package
+  | "$ADB" shell dumpsys activity activities | grep ResumedActivity    # the activity in front now
+  | grep -E "Killing [0-9]+:$PKG/|Process $PKG .* has died" window.log
+
+===== COMMIT 49e5c12, case running-survives
+      install: Success
+      (setup: the sample installed, launched, and showing its screen)
+  reproduction:
+  > . "$LIB"; tapid console-error; sleep 3     # a button that calls console.error; nothing fails
+  [the case file exited 1; standard output of the blocks: 24 lines; standard error:]
+  ! (nothing)
+  PID=[15861] PID_NOW=[15861] APP_PID=[15861]
+  the --pid read again, with APP_PID: 19 lines
+  pidof -s now: [15861] exit 0
+  in front: topResumedActivity=ActivityRecord{1566bb1 u0 com.example.sampleplain/.MainActivity t55}
+  ResumedActivity: ActivityRecord{1566bb1 u0 com.example.sampleplain/.MainActivity t55}
+  nodes of a system dialog (aerr_) in the dump: 0
+  window.log lines: 186; crash.log bytes: 0
+  hard-failure lines in window.log: 0
+  Start proc lines for the package in window.log:
+  Process: lines in crash.log:
+  Force stopping, Killing, and has died lines for the package in window.log:
+  ---- output of the two blocks of Is the app still there?
+  15861
+      topResumedActivity=ActivityRecord{1566bb1 u0 com.example.sampleplain/.MainActivity t55}
+    ResumedActivity: ActivityRecord{1566bb1 u0 com.example.sampleplain/.MainActivity t55}
+  the blocks run after the extra reads were:
+  | # ---- runtime-failures.md, "Is the app still there?", its two blocks
+  | "$ADB" shell pidof -s "$PKG"                                       # nothing, exit 1: no process has the package
+  | "$ADB" shell dumpsys activity activities | grep ResumedActivity    # the activity in front now
+  | grep -E "Killing [0-9]+:$PKG/|Process $PKG .* has died" window.log
+
+===== COMMIT 49e5c12, case running-crashes
+      install: Success
+      (setup: the sample installed, launched, and showing its screen)
+  reproduction:
+  > "$ADB" shell am crash "$PKG"; sleep 3      # the running app is crashed
+  [the case file exited 0; standard output of the blocks: 47 lines; standard error:]
+  ! (nothing)
+  PID=[16088] PID_NOW=[] APP_PID=[16088]
+  the --pid read again, with APP_PID: 17 lines
+  pidof -s now: [] exit 1
+  in front: topResumedActivity=ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  ResumedActivity: ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  nodes of a system dialog (aerr_) in the dump: 0
+  window.log lines: 173; crash.log bytes: 1468
+  hard-failure lines in window.log: 1
+  Start proc lines for the package in window.log:
+  Process: lines in crash.log:
+     Process: com.example.sampleplain, PID: 16088
+  Force stopping, Killing, and has died lines for the package in window.log:
+     12-21 05:53:16.577   546  1789 I ActivityManager: Process com.example.sampleplain (pid 16088) has died: fg  TOP 
+  ---- output of the two blocks of Is the app still there?
+        topResumedActivity=ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+    ResumedActivity: ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  12-21 05:53:16.577   546  1789 I ActivityManager: Process com.example.sampleplain (pid 16088) has died: fg  TOP 
+  the blocks run after the extra reads were:
+  | # ---- runtime-failures.md, "Is the app still there?", its two blocks
+  | "$ADB" shell pidof -s "$PKG"                                       # nothing, exit 1: no process has the package
+  | "$ADB" shell dumpsys activity activities | grep ResumedActivity    # the activity in front now
+  | grep -E "Killing [0-9]+:$PKG/|Process $PKG .* has died" window.log
+
+===== COMMIT 49e5c12, case launch-then-crash
+      install: Success
+      (setup: the sample installed and not running)
+  reproduction:
+  > . "$LIB"; launch "$PKG"; waitid ready; "$ADB" shell am crash "$PKG"; sleep 3    # started and died inside the window
+  [the case file exited 0; standard output of the blocks: 32 lines; standard error:]
+  ! (nothing)
+  PID=[] PID_NOW=[] APP_PID=[]
+  pidof -s now: [] exit 1
+  in front: topResumedActivity=ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  ResumedActivity: ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  nodes of a system dialog (aerr_) in the dump: 0
+  window.log lines: 564; crash.log bytes: 1468
+  hard-failure lines in window.log: 1
+  Start proc lines for the package in window.log:
+     Start proc 16298:com.example.sampleplain/u0a238 for next-top-activity
+  Process: lines in crash.log:
+     Process: com.example.sampleplain, PID: 16298
+  Force stopping, Killing, and has died lines for the package in window.log:
+     12-21 05:53:26.334   546   972 I ActivityManager: Process com.example.sampleplain (pid 16298) has died: fg  TOP 
+  ---- output of the two blocks of Is the app still there?
+        topResumedActivity=ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+    ResumedActivity: ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  12-21 05:53:26.334   546   972 I ActivityManager: Process com.example.sampleplain (pid 16298) has died: fg  TOP 
+  the blocks run after the extra reads were:
+  | # ---- runtime-failures.md, "Is the app still there?", its two blocks
+  | "$ADB" shell pidof -s "$PKG"                                       # nothing, exit 1: no process has the package
+  | "$ADB" shell dumpsys activity activities | grep ResumedActivity    # the activity in front now
+  | grep -E "Killing [0-9]+:$PKG/|Process $PKG .* has died" window.log
+
+===== COMMIT 49e5c12, case force-stop
+      install: Success
+      (setup: the sample installed, launched, and showing its screen)
+  reproduction:
+  > "$ADB" shell am force-stop "$PKG"; sleep 2  # the running app is stopped; no crash
+  [the case file exited 0; standard output of the blocks: 2 lines; standard error:]
+  ! (nothing)
+  PID=[16481] PID_NOW=[] APP_PID=[16481]
+  the --pid read again, with APP_PID: 0 lines
+  pidof -s now: [] exit 1
+  in front: topResumedActivity=ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  ResumedActivity: ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  nodes of a system dialog (aerr_) in the dump: 0
+  window.log lines: 147; crash.log bytes: 0
+  hard-failure lines in window.log: 0
+  Start proc lines for the package in window.log:
+  Process: lines in crash.log:
+  Force stopping, Killing, and has died lines for the package in window.log:
+     12-21 05:53:34.042   546   559 I ActivityManager: Force stopping com.example.sampleplain appid=10239 user=0: from pid 16558
+     12-21 05:53:34.043   546   559 I ActivityManager: Killing 16481:com.example.sampleplain/u0a239 (adj 0): stop com.example.sampleplain due to from pid 16558
+  ---- output of the two blocks of Is the app still there?
+        topResumedActivity=ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+    ResumedActivity: ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  12-21 05:53:34.043   546   559 I ActivityManager: Killing 16481:com.example.sampleplain/u0a239 (adj 0): stop com.example.sampleplain due to from pid 16558
+  the blocks run after the extra reads were:
+  | # ---- runtime-failures.md, "Is the app still there?", its two blocks
+  | "$ADB" shell pidof -s "$PKG"                                       # nothing, exit 1: no process has the package
+  | "$ADB" shell dumpsys activity activities | grep ResumedActivity    # the activity in front now
+  | grep -E "Killing [0-9]+:$PKG/|Process $PKG .* has died" window.log
+
+===== COMMIT 49e5c12, case crash-then-relaunch
+      install: Success
+      (setup: the sample installed, launched, and showing its screen)
+  reproduction:
+  > . "$LIB"; "$ADB" shell am crash "$PKG"; sleep 3; launch "$PKG"; waitid ready    # crashed, then started again
+  [the case file exited 0; standard output of the blocks: 49 lines; standard error:]
+  ! (nothing)
+  PID=[16684] PID_NOW=[16793] APP_PID=[16684]
+  the --pid read again, with APP_PID: 17 lines
+  pidof -s now: [16793] exit 0
+  in front: topResumedActivity=ActivityRecord{cf91b48 u0 com.example.sampleplain/.MainActivity t60}
+  ResumedActivity: ActivityRecord{cf91b48 u0 com.example.sampleplain/.MainActivity t60}
+  nodes of a system dialog (aerr_) in the dump: 0
+  window.log lines: 610; crash.log bytes: 1468
+  hard-failure lines in window.log: 1
+  Start proc lines for the package in window.log:
+     Start proc 16793:com.example.sampleplain/u0a240 for next-top-activity
+  Process: lines in crash.log:
+     Process: com.example.sampleplain, PID: 16684
+  Force stopping, Killing, and has died lines for the package in window.log:
+     12-21 05:53:40.794   546   972 I ActivityManager: Process com.example.sampleplain (pid 16684) has died: fg  TOP 
+  ---- output of the two blocks of Is the app still there?
+  16793
+      topResumedActivity=ActivityRecord{cf91b48 u0 com.example.sampleplain/.MainActivity t60}
+    ResumedActivity: ActivityRecord{cf91b48 u0 com.example.sampleplain/.MainActivity t60}
+  12-21 05:53:40.794   546   972 I ActivityManager: Process com.example.sampleplain (pid 16684) has died: fg  TOP 
+  the blocks run after the extra reads were:
+  | # ---- runtime-failures.md, "Is the app still there?", its two blocks
+  | "$ADB" shell pidof -s "$PKG"                                       # nothing, exit 1: no process has the package
+  | "$ADB" shell dumpsys activity activities | grep ResumedActivity    # the activity in front now
+  | grep -E "Killing [0-9]+:$PKG/|Process $PKG .* has died" window.log
+
+===== A --pid read with an empty value, alone
+$ "$ADB" logcat -d -t 1 --pid=""
+logcat: pid  out of range.
+[exit 1]
+$ "$ADB" logcat -d -t 1 --pid="$("$ADB" shell pidof -s system_server)" | wc -l
+2
+[exit 0]
+
+===== set -e and a pidof that finds nothing (the bullet 'A launch has no pid before it')
+      install: Success
+      (the sample is not running)
+  | set -e
+  | PID="$("$ADB" shell pidof -s "$PKG")"
+  | echo "reached the line after the assignment; PID=[$PID]"
+  ---- output
+  ---- [exit 1]
+  | set -e
+  | PID="$("$ADB" shell pidof -s "$PKG" || true)"
+  | echo "reached the line after the assignment; PID=[$PID]"
+  ---- output
+reached the line after the assignment; PID=[]
+  ---- [exit 0]
+      (the sample is running)
+  | set -e
+  | PID="$("$ADB" shell pidof -s "$PKG")"
+  | echo "reached the line after the assignment; PID=[$PID]"
+  ---- output
+reached the line after the assignment; PID=[16998]
+  ---- [exit 0]
+  | set -e
+  | PID="$("$ADB" shell pidof -s "$PKG" || true)"
+  | echo "reached the line after the assignment; PID=[$PID]"
+  ---- output
+reached the line after the assignment; PID=[16998]
+  ---- [exit 0]
+
+===== A crash between T0 and the start of a Maestro flow ('The window may not reach back to T0')
+      install: Success
+  | appId: com.example.sampleplain
+  | ---
+  | - launchApp
+  | - assertVisible:
+  |     id: "ready"
+  | - tapOn:
+  |     id: "no-such-id"
+$ PID="$("$ADB" shell pidof -s "$PKG")"; echo "pid before: [$PID]"
+pid before: [17114]
+[exit 0]
+$ T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"; echo "T0=$T0"
+T0=12-21 05:53:55.000
+[exit 0]
+$ "$ADB" shell am crash "$PKG"; sleep 3
+[exit 0]
+$ "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: "
+12-21 05:53:55.388 17114 17114 E AndroidRuntime: FATAL EXCEPTION: main
+12-21 05:53:55.388 17114 17114 E AndroidRuntime: Process: com.example.sampleplain, PID: 17114
+[exit 0]
+$ "$MAESTRO" --device emulator-5754 test flow-missing.yaml | grep -vE '^\s*$|^WARNING: ' | head -n 8
+Running on emulator-5754
+ > Flow flow-missing
+Launch app "com.example.sampleplain"... COMPLETED
+Assert that id: ready is visible... COMPLETED
+Tap on id: no-such-id... FAILED
+Element not found: Id matching regex: no-such-id
+Element with Id matching regex: no-such-id not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+Possible causes:
+[exit 0]
+      (the read of SKILL.md and of the rehearsal, after the flow)
+$ "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: "
+[exit 1]
+$ "$ADB" logcat -b crash -d -t "$T0" | wc -c
+0
+[exit 0]
+      (the two reads of An empty read is not a live app, as cut from logging.md at the last commit)
+  | "$ADB" shell pidof -s "$PKG"                                       # nothing, exit 1: no process has the package
+  | "$ADB" shell dumpsys activity activities | grep ResumedActivity    # the activity in front now
+  ---- output
+17360
+    topResumedActivity=ActivityRecord{d64e65f u0 com.example.sampleplain/.MainActivity t63}
+  ResumedActivity: ActivityRecord{d64e65f u0 com.example.sampleplain/.MainActivity t63}
+  ---- [exit 0]
+$ echo "pid before: [$PID]; aerr_ nodes in the dump: $(nodes | grep -c aerr_)"
+pid before: [17114]; aerr_ nodes in the dump: 0
+[exit 0]
+$ "$ADB" logcat -d -t "$T0" | grep -cE "FATAL EXCEPTION|Fatal signal|ANR in"
+0
+[exit 1]
+$ "$ADB" logcat -d | head -n 2 | cut -c1-120
+--------- beginning of main
+12-21 05:54:02.327   546   630 I RoleService: Granting default roles...
+[exit 0]
+
+===== Step 3 of automation-failures.md, its block as cut, with the sample in front and after a forced stop
+      install: Success
+  | "$ADB" shell pidof -s com.example.sampleplain        # nothing, exit 1: no process has the package
+  | "$ADB" shell dumpsys activity activities | grep ResumedActivity
+  | "$MAESTRO" --device emulator-5754 hierarchy | grep -oE '"(text|resource-id|accessibilityText)" : "[^"]+"' | sort -u
+  ---- output
+17592
+    topResumedActivity=ActivityRecord{d407f78 u0 com.example.sampleplain/.MainActivity t64}
+  ResumedActivity: ActivityRecord{d407f78 u0 com.example.sampleplain/.MainActivity t64}
+"accessibilityText" : "5:54 AM"
+"accessibilityText" : "Android System notification: "
+"accessibilityText" : "Battery charging, 100 percent."
+"accessibilityText" : "Block JS thread"
+"accessibilityText" : "Call missing native module"
+"accessibilityText" : "Log console.error"
+"accessibilityText" : "Phone signal full."
+"accessibilityText" : "Throw JS error"
+"accessibilityText" : "Wifi signal full."
+"resource-id" : "android:id/content"
+"resource-id" : "block-js"
+"resource-id" : "com.android.systemui:id/battery"
+"resource-id" : "com.android.systemui:id/clock"
+"resource-id" : "com.android.systemui:id/cutout_space_view"
+"resource-id" : "com.android.systemui:id/mobile_combo"
+"resource-id" : "com.android.systemui:id/mobile_group"
+"resource-id" : "com.android.systemui:id/mobile_signal"
+"resource-id" : "com.android.systemui:id/notification_icon_area"
+"resource-id" : "com.android.systemui:id/notificationIcons"
+"resource-id" : "com.android.systemui:id/status_bar"
+"resource-id" : "com.android.systemui:id/status_bar_container"
+"resource-id" : "com.android.systemui:id/status_bar_contents"
+"resource-id" : "com.android.systemui:id/status_bar_end_side_container"
+"resource-id" : "com.android.systemui:id/status_bar_end_side_content"
+"resource-id" : "com.android.systemui:id/status_bar_launch_animation_container"
+"resource-id" : "com.android.systemui:id/status_bar_start_side_container"
+"resource-id" : "com.android.systemui:id/status_bar_start_side_content"
+"resource-id" : "com.android.systemui:id/status_bar_start_side_except_heads_up"
+"resource-id" : "com.android.systemui:id/statusIcons"
+"resource-id" : "com.android.systemui:id/system_icons"
+"resource-id" : "com.android.systemui:id/wifi_combo"
+"resource-id" : "com.android.systemui:id/wifi_group"
+"resource-id" : "com.android.systemui:id/wifi_signal"
+"resource-id" : "com.example.sampleplain:id/action_bar_root"
+"resource-id" : "console-error"
+"resource-id" : "missing-module"
+"resource-id" : "ready"
+"resource-id" : "throw-js"
+"text" : "5:54 "
+"text" : "Block JS thread"
+"text" : "Call missing native module"
+"text" : "Log console.error"
+"text" : "Throw JS error"
+"text" : "Triage sample ready"
+  ---- [exit 0]
+      (after am force-stop of the sample)
+  | "$ADB" shell pidof -s com.example.sampleplain        # nothing, exit 1: no process has the package
+  | "$ADB" shell dumpsys activity activities | grep ResumedActivity
+  | "$MAESTRO" --device emulator-5754 hierarchy | grep -oE '"(text|resource-id|accessibilityText)" : "[^"]+"' | sort -u
+  ---- output
+      topResumedActivity=ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  ResumedActivity: ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+"accessibilityText" : "5:54 AM"
+"accessibilityText" : "Android System notification: "
+"accessibilityText" : "Battery charging, 100 percent."
+"accessibilityText" : "Chrome"
+"accessibilityText" : "Gmail"
+"accessibilityText" : "Google app"
+"accessibilityText" : "Google Lens"
+"accessibilityText" : "Home"
+
+===== The rehearsal block as cut, once, with Settings already running before run 1
+$ echo "pid of com.android.settings before the block: [$("$ADB" shell pidof -s com.android.settings)]"; top
+pid of com.android.settings before the block: [17966]
+topResumedActivity=ActivityRecord{aa8b0ac u0 com.android.settings/.Settings t65}
+ResumedActivity: ActivityRecord{aa8b0ac u0 com.android.settings/.Settings t65}
+[exit 0]
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"
+  | "$MAESTRO" --device emulator-5754 test wait.yaml                       # run 1: a selector that is not there
+  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: "
+  | "$ADB" shell pidof -s com.android.settings
+  | "$ADB" shell dumpsys activity activities | grep ResumedActivity
+  | 
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"
+  | ( sleep 12; "$ADB" shell am crash com.android.settings ) &        # run 2: the app dies mid-wait
+  | "$MAESTRO" --device emulator-5754 test wait.yaml
+  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: "
+  | "$ADB" shell pidof -s com.android.settings
+  | "$ADB" shell dumpsys activity activities | grep ResumedActivity
+  ---- output, without Maestro's own lines other than the failed step
+Running on emulator-5754
+Assert that "No such label" is visible... FAILED
+18824
+topResumedActivity=ActivityRecord{e3b6d51 u0 com.android.settings/.Settings t66}
+ResumedActivity: ActivityRecord{e3b6d51 u0 com.android.settings/.Settings t66}
+Running on emulator-5754
+Assert that "No such label" is visible... FAILED
+12-21 05:55:10.670 19750 19750 E AndroidRuntime: FATAL EXCEPTION: main
+12-21 05:55:10.670 19750 19750 E AndroidRuntime: Process: com.android.settings, PID: 19750
+topResumedActivity=ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+ResumedActivity: ActivityRecord{8e332c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+$ echo "pid of com.android.settings now: [$("$ADB" shell pidof -s com.android.settings)] exit $?; aerr_ nodes: $(nodes | grep -c aerr_)"
+pid of com.android.settings now: [] exit 1; aerr_ nodes: 0
+[exit 0]
+
+===== void Maestro starts in this script
+0

@@ -1,0 +1,46 @@
+# The rehearsal's pid and foreground reads, per repeat, from the capture's rep-<n>.out files
+# For each run: crash-buffer lines, then a line holding only a pid (pidof -s), then the ResumedActivity line.
+
+== rep-1.out (sha256 29c34334bc72b1df)
+-- run 1
+   5503
+   ResumedActivity: ActivityRecord{3b21f80 u0 com.android.settings/.Settings t8}
+-- run 2
+   12-21 05:45:25.730  7517  7517 E AndroidRuntime: FATAL EXCEPTION: main
+   12-21 05:45:25.730  7517  7517 E AndroidRuntime: Process: com.android.settings, PID: 7517
+   ResumedActivity: ActivityRecord{dbbce29 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+
+== rep-2.out (sha256 6b78eab6cba61872)
+-- run 1
+   8674
+   ResumedActivity: ActivityRecord{7c68c93 u0 com.android.settings/.Settings t10}
+-- run 2
+   12-21 05:47:20.020  9666  9666 E AndroidRuntime: FATAL EXCEPTION: main
+   12-21 05:47:20.020  9666  9666 E AndroidRuntime: Process: com.android.settings, PID: 9666
+   9666
+   ResumedActivity: ActivityRecord{dbbce29 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+
+== rep-3.out (sha256 6180f62c3164191b)
+-- run 1
+   10682
+   ResumedActivity: ActivityRecord{ad87d14 u0 com.android.settings/.Settings t12}
+-- run 2
+   12-21 05:49:12.668 11668 11668 E AndroidRuntime: FATAL EXCEPTION: main
+   12-21 05:49:12.668 11668 11668 E AndroidRuntime: Process: com.android.settings, PID: 11668
+   ResumedActivity: ActivityRecord{dbbce29 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+
+== rep-4.out (sha256 ecff7607dcfd6458)
+-- run 1
+   12759
+   ResumedActivity: ActivityRecord{6ef9b8e u0 com.android.settings/.Settings t14}
+-- run 2
+   12-21 05:51:05.839 13734 13734 E AndroidRuntime: FATAL EXCEPTION: main
+   12-21 05:51:05.839 13734 13734 E AndroidRuntime: Process: com.android.settings, PID: 13734
+   13734
+   ResumedActivity: ActivityRecord{dbbce29 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+
+== tally
+rep-1.out: run 1 pid printed, in front Settings; run 2 pid none, in front launcher
+rep-2.out: run 1 pid printed, in front Settings; run 2 pid printed, in front launcher
+rep-3.out: run 1 pid printed, in front Settings; run 2 pid none, in front launcher
+rep-4.out: run 1 pid printed, in front Settings; run 2 pid printed, in front launcher

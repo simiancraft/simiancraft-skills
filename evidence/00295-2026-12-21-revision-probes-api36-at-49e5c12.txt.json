@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "runtime",
+    "flow",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/references/logging.md",
+    "skills/android-emulator-triage/references/runtime-failures.md",
+    "skills/android-emulator-triage/references/automation-failures.md"
+  ],
+  "capture_commit": "49e5c12842138518506731e023d5126923ab2ec8",
+  "capture_method": "bash 00295-2026-12-21-revision-probes.sh <checkout> <scratch> <port> <release apk> <head>; one newly made API 36 google_apis x86_64 AVD, emulator 37.3.10, adb 37.0.3, Maestro 2.14.0",
+  "content_hash": "sha256:92f30099b6b7087d634b465476f34cc6baeb698cc129b8a73603eb92746d8383"
+}

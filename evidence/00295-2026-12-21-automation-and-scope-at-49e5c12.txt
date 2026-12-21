@@ -1,0 +1,530 @@
+# Automation failures and log scoping: Maestro's failure lines, its waits, its debug folder, and the scoping bullets
+# commit under proof: 49e5c12842138518506731e023d5126923ab2ec8; captured 2026-12-21T11:44Z
+# device: emulator-5746, an AVD made for this run (API 34 google_apis x86_64, pixel_6, -no-window)
+# emulator version 37.3.10.0; Android Debug Bridge version 1.0.41; Maestro 2.14.0
+# $ADB runs the installed adb with -s emulator-5746; $MAESTRO runs the installed Maestro and repeats a start that never reached the device.
+# Paths print as <checkout>, <scratch>, and ~. Blocks marked '  | ' are cut from the named file at the commit; '<serial>' and 'com.example.app' in them are filled in, and nothing else is changed unless a line says so.
+$ "$ADB" install -r "$REL" 2>&1 | tail -n 1
+Success
+[exit 0]
+
+===== PART 1: what Maestro's failure says
+
+===== tap-missing.yaml
+  | appId: com.example.sampleplain
+  | ---
+  | - launchApp
+  | - assertVisible:
+  |     id: "ready"
+  | - tapOn:
+  |     id: "no-such-id"
+Running on emulator-5746
+ > Flow tap-missing
+Launch app "com.example.sampleplain"... COMPLETED
+Assert that id: ready is visible... COMPLETED
+Tap on id: no-such-id... FAILED
+Element not found: Id matching regex: no-such-id
+Element with Id matching regex: no-such-id not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state.
+- This could be a real regression that needs to be addressed.
+==== Debug output (logs & screenshots) ====
+<scratch>/work/automation-5746/./dbg-tap-missing-1
+[Maestro exit 1]
+   step: defineVariablesCommand COMPLETED 5 ms
+   step: applyConfigurationCommand COMPLETED 1 ms
+   step: launchAppCommand COMPLETED 467 ms
+   step: assertConditionCommand COMPLETED 1382 ms
+   step: tapOnElement FAILED 15661 ms
+Running on emulator-5746
+ > Flow tap-missing
+Launch app "com.example.sampleplain"... COMPLETED
+Assert that id: ready is visible... COMPLETED
+Tap on id: no-such-id... FAILED
+Element not found: Id matching regex: no-such-id
+Element with Id matching regex: no-such-id not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state.
+- This could be a real regression that needs to be addressed.
+==== Debug output (logs & screenshots) ====
+<scratch>/work/automation-5746/./dbg-tap-missing-2
+[Maestro exit 1]
+   step: defineVariablesCommand COMPLETED 5 ms
+   step: applyConfigurationCommand COMPLETED 1 ms
+   step: launchAppCommand COMPLETED 322 ms
+   step: assertConditionCommand COMPLETED 599 ms
+   step: tapOnElement FAILED 16463 ms
+Running on emulator-5746
+ > Flow tap-missing
+Launch app "com.example.sampleplain"... COMPLETED
+Assert that id: ready is visible... COMPLETED
+Tap on id: no-such-id... FAILED
+Element not found: Id matching regex: no-such-id
+Element with Id matching regex: no-such-id not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state.
+- This could be a real regression that needs to be addressed.
+==== Debug output (logs & screenshots) ====
+<scratch>/work/automation-5746/./dbg-tap-missing-3
+[Maestro exit 1]
+   step: defineVariablesCommand COMPLETED 4 ms
+   step: applyConfigurationCommand COMPLETED 1 ms
+   step: launchAppCommand COMPLETED 301 ms
+   step: assertConditionCommand COMPLETED 1074 ms
+   step: tapOnElement FAILED 15965 ms
+
+===== assert-missing.yaml
+  | appId: com.example.sampleplain
+  | ---
+  | - launchApp
+  | - assertVisible:
+  |     id: "no-such-id"
+Running on emulator-5746
+ > Flow assert-missing
+Launch app "com.example.sampleplain"... COMPLETED
+Assert that id: no-such-id is visible... FAILED
+Assertion is false: id: no-such-id is visible
+Assertion 'id: no-such-id is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+==== Debug output (logs & screenshots) ====
+<scratch>/work/automation-5746/./dbg-assert-missing-1
+[Maestro exit 1]
+   step: defineVariablesCommand COMPLETED 3 ms
+   step: applyConfigurationCommand COMPLETED 1 ms
+   step: launchAppCommand COMPLETED 252 ms
+   step: assertConditionCommand FAILED 17074 ms
+Running on emulator-5746
+ > Flow assert-missing
+Launch app "com.example.sampleplain"... COMPLETED
+Assert that id: no-such-id is visible... FAILED
+Assertion is false: id: no-such-id is visible
+Assertion 'id: no-such-id is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+==== Debug output (logs & screenshots) ====
+<scratch>/work/automation-5746/./dbg-assert-missing-2
+[Maestro exit 1]
+   step: defineVariablesCommand COMPLETED 4 ms
+   step: applyConfigurationCommand COMPLETED 1 ms
+   step: launchAppCommand COMPLETED 272 ms
+   step: assertConditionCommand FAILED 17165 ms
+Running on emulator-5746
+ > Flow assert-missing
+Launch app "com.example.sampleplain"... COMPLETED
+Assert that id: no-such-id is visible... FAILED
+Assertion is false: id: no-such-id is visible
+Assertion 'id: no-such-id is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+==== Debug output (logs & screenshots) ====
+<scratch>/work/automation-5746/./dbg-assert-missing-3
+2026-12-21T11:47:29.280412834Z Thread-5 ERROR Unable to write to stream <scratch>/work/automation-5746/./dbg-assert-missing-3/maestro.log for appender File
+org.apache.logging.log4j.core.appender.AppenderLoggingException: Error writing to stream <scratch>/work/automation-5746/./dbg-assert-missing-3/maestro.log
+	at org.apache.logging.log4j.core.appender.OutputStreamManager.writeToDestination(OutputStreamManager.java:265)
+	at org.apache.logging.log4j.core.appender.FileManager.writeToDestination(FileManager.java:335)
+[Maestro exit 1]
+   step: defineVariablesCommand COMPLETED 4 ms
+   step: applyConfigurationCommand COMPLETED 1 ms
+   step: launchAppCommand COMPLETED 260 ms
+   step: assertConditionCommand FAILED 17080 ms
+
+===== text-missing.yaml
+  | appId: com.example.sampleplain
+  | ---
+  | - launchApp
+  | - tapOn: "No such text"
+Running on emulator-5746
+ > Flow text-missing
+Launch app "com.example.sampleplain"... COMPLETED
+Tap on "No such text"... FAILED
+Element not found: Text matching regex: No such text
+Element with Text matching regex: No such text not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state.
+- This could be a real regression that needs to be addressed.
+==== Debug output (logs & screenshots) ====
+<scratch>/work/automation-5746/./dbg-text-missing-1
+[Maestro exit 1]
+   step: defineVariablesCommand COMPLETED 4 ms
+   step: applyConfigurationCommand COMPLETED 1 ms
+   step: launchAppCommand COMPLETED 294 ms
+   step: tapOnElement FAILED 17037 ms
+
+===== wait.yaml (the rehearsal's flow, timeout 15000)
+  | # wait.yaml
+  | appId: com.android.settings
+  | ---
+  | - launchApp
+  | - extendedWaitUntil:
+  |     visible: "No such label"
+  |     timeout: 15000
+Running on emulator-5746
+ > Flow wait
+Launch app "com.android.settings"... COMPLETED
+Assert that "No such label" is visible... FAILED
+Assertion is false: "No such label" is visible
+Assertion '"No such label" is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+==== Debug output (logs & screenshots) ====
+<scratch>/work/automation-5746/./dbg-wait-1
+[Maestro exit 1]
+   step: defineVariablesCommand COMPLETED 3 ms
+   step: applyConfigurationCommand COMPLETED 1 ms
+   step: launchAppCommand COMPLETED 1912 ms
+   step: assertConditionCommand FAILED 15580 ms
+Running on emulator-5746
+ > Flow wait
+Launch app "com.android.settings"... COMPLETED
+Assert that "No such label" is visible... FAILED
+Assertion is false: "No such label" is visible
+Assertion '"No such label" is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+==== Debug output (logs & screenshots) ====
+<scratch>/work/automation-5746/./dbg-wait-2
+[Maestro exit 1]
+   step: defineVariablesCommand COMPLETED 3 ms
+   step: applyConfigurationCommand COMPLETED 1 ms
+   step: launchAppCommand COMPLETED 1841 ms
+   step: assertConditionCommand FAILED 15129 ms
+
+===== wait-id.yaml: the extendedWaitUntil example of '4. Too early' as printed, after a launchApp
+  | appId: com.example.sampleplain
+  | ---
+  | - launchApp
+  | - extendedWaitUntil:
+  |     visible:
+  |       id: "home-screen"
+  |     timeout: 60000
+Running on emulator-5746
+ > Flow wait-id
+Launch app "com.example.sampleplain"... COMPLETED
+Assert that id: home-screen is visible... FAILED
+Assertion is false: id: home-screen is visible
+Assertion 'id: home-screen is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+==== Debug output (logs & screenshots) ====
+<scratch>/work/automation-5746/./dbg-wait-id-1
+[Maestro exit 1]
+   step: defineVariablesCommand COMPLETED 4 ms
+   step: applyConfigurationCommand COMPLETED 1 ms
+   step: launchAppCommand COMPLETED 277 ms
+   step: assertConditionCommand FAILED 60085 ms
+
+===== not-installed.yaml
+  | appId: com.example.notinstalled
+  | ---
+  | - launchApp
+  | - assertVisible: "anything"
+Running on emulator-5746
+ > Flow not-installed
+Launch app "com.example.notinstalled"... FAILED
+Package com.example.notinstalled is not installed
+==== Debug output (logs & screenshots) ====
+<scratch>/work/automation-5746/./dbg-not-installed-1
+[Maestro exit 1]
+   step: defineVariablesCommand COMPLETED 3 ms
+   step: applyConfigurationCommand COMPLETED 1 ms
+   step: launchAppCommand FAILED 42 ms
+
+===== bad-command.yaml
+  | appId: com.android.settings
+  | ---
+  | - launchApp
+  | - tapOnn: "x"
+Invalid Command: tapOnn at <scratch>/work/automation-5746/bad-command.yaml:4:9
+[Maestro exit 1]
+$ "$MAESTRO" check-syntax bad-command.yaml 2>&1 | grep -vE "^\s*$|^WARNING: " | head -n 8; echo "check-syntax exit ${PIPESTATUS[0]}"
+bad-command.yaml:4:9: error: Invalid Command: tapOnn [invalid-command]
+       2 | ---
+       3 | - launchApp
+  >    4 | - tapOnn: "x"
+                   ^
+       5 | 
+  `tapOnn` is not a valid command.
+  Did you mean `tapOn`?
+check-syntax exit 1
+[exit 0]
+$ "$MAESTRO" check-syntax tap-missing.yaml 2>&1 | grep -vE "^\s*$|^WARNING: " | head -n 4; echo "check-syntax exit ${PIPESTATUS[0]}"
+Checked 1 file: 0 with errors, 0 errors.
+check-syntax exit 0
+[exit 0]
+
+===== a serial that is not attached
+$ KEEP_VOID=1 "$MAESTRO" --device emulator-5998 test tap-missing.yaml 2>&1 | grep -vE "^\s*$|^WARNING: " | head -n 4; echo "exit ${PIPESTATUS[0]}"
+Device emulator-5998 was requested, but it is not connected.
+exit 1
+[exit 0]
+
+===== the 'possible causes' Maestro printed under each kind of failed step
+$ for f in dbg-tap-missing-1 dbg-assert-missing-1 dbg-text-missing-1 dbg-wait-1; do echo "$f: $(grep -c "^- " $f.out) lines: $(grep "^- " $f.out | cut -c1-40 | tr "\n" "|")"; done
+dbg-tap-missing-1: 3 lines: - Element selector may be incorrect - ch|- Element may be temporarily unavailable|- This could be a real regression that n|
+dbg-assert-missing-1: 3 lines: - Element selector may be incorrect - ch|- Element may be temporarily unavailable|- This could be a real regression that n|
+dbg-text-missing-1: 3 lines: - Element selector may be incorrect - ch|- Element may be temporarily unavailable|- This could be a real regression that n|
+dbg-wait-1: 3 lines: - Element selector may be incorrect - ch|- Element may be temporarily unavailable|- This could be a real regression that n|
+[exit 0]
+
+===== PART 2: section 1 and section 3 reads on a failed step with nothing wrong but the selector
+  | grep -cE "FATAL EXCEPTION|Fatal signal|ANR in" dbg-tap-missing-1/tap-missing/logs/device-logcat.txt
+  ---- output
+0
+  ---- [exit 1]
+  | grep -oE '"(text|resource-id|accessibilityText)" : "[^"]+"' \
+  |   dbg-tap-missing-1/tap-missing/screen-hierarchy/step-*.json | sort -u
+  ---- output
+"accessibilityText" : "5:45 AM"
+"accessibilityText" : "Android System notification: "
+"accessibilityText" : "Battery charging, 100 percent."
+"accessibilityText" : "Block JS thread"
+"accessibilityText" : "Call missing native module"
+"accessibilityText" : "Log console.error"
+"accessibilityText" : "Phone signal full."
+"accessibilityText" : "Throw JS error"
+"accessibilityText" : "Wifi signal full."
+"resource-id" : "android:id/content"
+"resource-id" : "block-js"
+"resource-id" : "com.android.systemui:id/battery"
+"resource-id" : "com.android.systemui:id/clock"
+"resource-id" : "com.android.systemui:id/cutout_space_view"
+"resource-id" : "com.android.systemui:id/mobile_combo"
+"resource-id" : "com.android.systemui:id/mobile_group"
+"resource-id" : "com.android.systemui:id/mobile_signal"
+"resource-id" : "com.android.systemui:id/notification_icon_area"
+"resource-id" : "com.android.systemui:id/notificationIcons"
+"resource-id" : "com.android.systemui:id/status_bar"
+"resource-id" : "com.android.systemui:id/status_bar_container"
+"resource-id" : "com.android.systemui:id/status_bar_contents"
+"resource-id" : "com.android.systemui:id/status_bar_end_side_container"
+"resource-id" : "com.android.systemui:id/status_bar_end_side_content"
+"resource-id" : "com.android.systemui:id/status_bar_launch_animation_container"
+"resource-id" : "com.android.systemui:id/status_bar_start_side_container"
+"resource-id" : "com.android.systemui:id/status_bar_start_side_content"
+"resource-id" : "com.android.systemui:id/status_bar_start_side_except_heads_up"
+"resource-id" : "com.android.systemui:id/statusIcons"
+"resource-id" : "com.android.systemui:id/system_icons"
+"resource-id" : "com.android.systemui:id/wifi_combo"
+"resource-id" : "com.android.systemui:id/wifi_group"
+"resource-id" : "com.android.systemui:id/wifi_signal"
+"resource-id" : "com.example.sampleplain:id/action_bar_root"
+"resource-id" : "console-error"
+"resource-id" : "missing-module"
+"resource-id" : "ready"
+"resource-id" : "throw-js"
+"text" : "5:45 "
+"text" : "Block JS thread"
+"text" : "Call missing native module"
+"text" : "Log console.error"
+"text" : "Throw JS error"
+"text" : "Triage sample ready"
+  ---- [exit 0]
+  | "$ADB" shell pidof -s com.example.app        # nothing, exit 1: no process has the package
+  | "$ADB" shell dumpsys activity activities | grep ResumedActivity
+  | "$MAESTRO" --device emulator-5746 hierarchy | grep -oE '"(text|resource-id|accessibilityText)" : "[^"]+"' | sort -u
+  ---- output
+    topResumedActivity=ActivityRecord{c9475c2 u0 com.example.sampleplain/.MainActivity t17}
+  ResumedActivity: ActivityRecord{c9475c2 u0 com.example.sampleplain/.MainActivity t17}
+"accessibilityText" : "5:50 AM"
+"accessibilityText" : "Android System notification: "
+"accessibilityText" : "Battery charging, 100 percent."
+"accessibilityText" : "Block JS thread"
+"accessibilityText" : "Call missing native module"
+"accessibilityText" : "Log console.error"
+"accessibilityText" : "Phone three bars."
+"accessibilityText" : "Throw JS error"
+"accessibilityText" : "Wifi signal full."
+"resource-id" : "android:id/content"
+"resource-id" : "block-js"
+"resource-id" : "com.android.systemui:id/battery"
+"resource-id" : "com.android.systemui:id/clock"
+"resource-id" : "com.android.systemui:id/cutout_space_view"
+"resource-id" : "com.android.systemui:id/mobile_combo"
+"resource-id" : "com.android.systemui:id/mobile_group"
+"resource-id" : "com.android.systemui:id/mobile_signal"
+"resource-id" : "com.android.systemui:id/notification_icon_area"
+"resource-id" : "com.android.systemui:id/notificationIcons"
+"resource-id" : "com.android.systemui:id/status_bar"
+"resource-id" : "com.android.systemui:id/status_bar_container"
+"resource-id" : "com.android.systemui:id/status_bar_contents"
+"resource-id" : "com.android.systemui:id/status_bar_end_side_container"
+"resource-id" : "com.android.systemui:id/status_bar_end_side_content"
+"resource-id" : "com.android.systemui:id/status_bar_launch_animation_container"
+"resource-id" : "com.android.systemui:id/status_bar_start_side_container"
+"resource-id" : "com.android.systemui:id/status_bar_start_side_content"
+"resource-id" : "com.android.systemui:id/status_bar_start_side_except_heads_up"
+"resource-id" : "com.android.systemui:id/statusIcons"
+"resource-id" : "com.android.systemui:id/system_icons"
+"resource-id" : "com.android.systemui:id/wifi_combo"
+"resource-id" : "com.android.systemui:id/wifi_group"
+"resource-id" : "com.android.systemui:id/wifi_signal"
+"resource-id" : "com.example.sampleplain:id/action_bar_root"
+"resource-id" : "console-error"
+"resource-id" : "missing-module"
+"resource-id" : "ready"
+"resource-id" : "throw-js"
+"text" : "5:50 "
+"text" : "Block JS thread"
+"text" : "Call missing native module"
+"text" : "Log console.error"
+"text" : "Throw JS error"
+"text" : "Triage sample ready"
+  ---- [exit 0]
+
+===== section 2: devices, and adb with no serial while more than one emulator is attached
+$ "$ADB" devices | grep -c "device$"
+9
+[exit 0]
+$ $HOME/Android/Sdk/platform-tools/adb shell true
+adb: more than one device/emulator
+[exit 1]
+
+===== sections 5 and 6: the tree as uiautomator and as Maestro give it
+$ nodes | cut -c1-200
+com.example.sampleplain | text='' desc='' id='com.example.sampleplain:id/action_bar_root' [0,0][1080,2400]
+com.example.sampleplain | text='' desc='' id='android:id/content' [0,0][1080,2400]
+com.example.sampleplain | text='Triage sample ready' desc='' id='ready' [372,810][707,861]
+com.example.sampleplain | text='' desc='Throw JS error' id='throw-js' [373,882][707,1022]
+com.example.sampleplain | text='Throw JS error' desc='' id='' [417,926][661,977]
+com.example.sampleplain | text='' desc='Call missing native module' id='missing-module' [275,1064][805,1204]
+com.example.sampleplain | text='Call missing native module' desc='' id='' [319,1108][759,1159]
+com.example.sampleplain | text='' desc='Log console.error' id='console-error' [350,1247][730,1387]
+com.example.sampleplain | text='Log console.error' desc='' id='' [394,1291][684,1342]
+com.example.sampleplain | text='' desc='Block JS thread' id='block-js' [367,1429][713,1569]
+com.example.sampleplain | text='Block JS thread' desc='' id='' [411,1473][668,1524]
+[exit 0]
+$ "$ADB" exec-out uiautomator dump /dev/tty | grep -oE "resource-id=\"[^\"]+\"" | sort -u
+resource-id="android:id/content"
+resource-id="block-js"
+resource-id="com.example.sampleplain:id/action_bar_root"
+resource-id="console-error"
+resource-id="missing-module"
+resource-id="ready"
+resource-id="throw-js"
+[exit 0]
+$ "$MAESTRO" --device $SERIAL hierarchy 2>/dev/null | grep -cE "\"resource-id\" : \"(ready|throw-js|missing-module|console-error|block-js)\""
+5
+[exit 0]
+
+===== PART 3: Maestro's debug folder, a passing run and a failed one (logging.md)
+
+===== pass.yaml
+  | appId: com.example.sampleplain
+  | ---
+  | - launchApp
+  | - assertVisible:
+  |     id: "ready"
+Running on emulator-5746
+ > Flow pass
+Launch app "com.example.sampleplain"... COMPLETED
+Assert that id: ready is visible... COMPLETED
+[Maestro exit 0]
+   step: defineVariablesCommand COMPLETED 4 ms
+   step: applyConfigurationCommand COMPLETED 1 ms
+   step: launchAppCommand COMPLETED 331 ms
+   step: assertConditionCommand COMPLETED 771 ms
+$ find dbg-pass-1 -type f | sort
+dbg-pass-1/maestro.log
+dbg-pass-1/pass/commands.json
+dbg-pass-1/pass/logs/device-logcat.txt
+dbg-pass-1/pass/logs/maestro.log
+dbg-pass-1/pass/manifest.json
+[exit 0]
+$ find dbg-tap-missing-1 -type f | sort
+dbg-tap-missing-1/maestro.log
+dbg-tap-missing-1/tap-missing/commands.json
+dbg-tap-missing-1/tap-missing/logs/device-logcat.txt
+dbg-tap-missing-1/tap-missing/logs/maestro.log
+dbg-tap-missing-1/tap-missing/manifest.json
+dbg-tap-missing-1/tap-missing/screen-hierarchy/step-005-tapOnElement-no-such-id.json
+dbg-tap-missing-1/tap-missing/screenshots/step-005-tapOnElement-no-such-id.png
+[exit 0]
+$ head -n 3 dbg-tap-missing-1/tap-missing/logs/device-logcat.txt | cut -c1-140
+--------- beginning of main
+12-21 05:44:55.971 W/putmethod.latin( 1615): Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setUseSessionTickets
+12-21 05:44:55.971 W/putmethod.latin( 1615): Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setUseSessionTickets(Z)V
+[exit 0]
+$ ls -d ~/.maestro/tests/* 2>/dev/null | wc -l
+804
+[exit 0]
+
+===== PART 4: a Maestro run clears the device log (three trials)
+
+===== settings-pass.yaml
+  | appId: com.android.settings
+  | ---
+  | - launchApp
+  | - assertVisible: "Network & internet"
+trial 1 before the flow: marker lines 1, FATAL EXCEPTION lines in -b crash 1
+   device time at flow start: 12-21 05:50:31
+   Maestro exit 0
+trial 1 after the flow:  marker lines 0, FATAL EXCEPTION lines in -b crash 0
+   earliest line left: 12-21 05:50:37.216
+trial 2 before the flow: marker lines 1, FATAL EXCEPTION lines in -b crash 1
+   device time at flow start: 12-21 05:51:48
+   Maestro exit 0
+trial 2 after the flow:  marker lines 0, FATAL EXCEPTION lines in -b crash 0
+   earliest line left: 12-21 05:51:53.784
+trial 3 before the flow: marker lines 1, FATAL EXCEPTION lines in -b crash 1
+   device time at flow start: 12-21 05:53:04
+   Maestro exit 0
+trial 3 after the flow:  marker lines 0, FATAL EXCEPTION lines in -b crash 0
+   earliest line left: 12-21 05:53:10.267
+
+===== PART 5: the bullets under 'Scope logcat to the reproduction'
+      (the date format with only the host's quotes)
+$ T0="$("$ADB" shell date "+%m-%d %H:%M:%S.000")"; echo "T0=[$T0]"; "$ADB" logcat -d -t "$T0" 2>&1 | head -n 2
+T0=[12-21]
+logcat: -t '12-21' not in time format.
+[exit 0]
+      (with both layers of quotes, and that -t TIME exits)
+$ T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"; echo "T0=[$T0]"; s=$EPOCHREALTIME; "$ADB" logcat -d -t "$T0" | wc -l; "$ADB" logcat -t "$T0" | wc -l; echo "both reads returned in $(echo "$EPOCHREALTIME - $s" | bc) s"
+T0=[12-21 05:54:16.000]
+0
+0
+both reads returned in .018452 s
+[exit 0]
+      (pidof for a package that is not running)
+$ "$ADB" shell am force-stop com.example.sampleplain; "$ADB" shell pidof -s com.example.sampleplain; echo "pidof exit $?"
+pidof exit 1
+[exit 0]
+      (lines in the buffers after the 20 second flows above)
+$ "$ADB" logcat -d | wc -l
+1103
+[exit 0]
+
+===== PART 6: the stream block of 'A reproduction longer than the buffer', nine times
+  | "$ADB" logcat -T "$T0" > stream.log &
+  | LOGCAT=$!
+  | bash repro-stream.sh      # the reproduction: one marker at once, one after 2 s
+  | kill "$LOGCAT"
+  > "$ADB" shell log -t triage233 "stream-early-$K"; sleep 2; "$ADB" shell log -t triage233 "stream-late-$K"; sleep 2
+run 1: stream.log lines 21, early marker 1, late marker 1; the -d -t read: early 1, late 1; stream process still there: no
+run 2: stream.log lines 10, early marker 1, late marker 1; the -d -t read: early 1, late 1; stream process still there: no
+run 3: stream.log lines 8, early marker 1, late marker 1; the -d -t read: early 1, late 1; stream process still there: no
+run 4: stream.log lines 8, early marker 1, late marker 1; the -d -t read: early 1, late 1; stream process still there: no
+run 5: stream.log lines 8, early marker 1, late marker 1; the -d -t read: early 1, late 1; stream process still there: no
+run 6: stream.log lines 9, early marker 1, late marker 1; the -d -t read: early 1, late 1; stream process still there: no
+run 7: stream.log lines 6, early marker 1, late marker 1; the -d -t read: early 1, late 1; stream process still there: no
+run 8: stream.log lines 9, early marker 1, late marker 1; the -d -t read: early 1, late 1; stream process still there: no
+run 9: stream.log lines 13, early marker 1, late marker 1; the -d -t read: early 1, late 1; stream process still there: no
+
+===== void Maestro starts in this script
+2
