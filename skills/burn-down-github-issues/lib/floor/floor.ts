@@ -84,7 +84,8 @@ export type FloorOptions = {
   dir: string;
   switchFile: string;
   callbacksDir: string;
-  seats: { walker: Seat; callback: Seat };
+  /** A floor that only ever probes liveness seats no walker: it runs neither a walk nor a diagnosis. */
+  seats: { walker?: Seat; callback: Seat };
   maxPoints: number;
   log: (message: string) => void;
   /**
@@ -242,6 +243,14 @@ export class Floor {
         });
     }
     return this.current;
+  }
+
+  /** The walker a walk or a diagnosis runs; a floor seated for liveness alone cannot reach one. */
+  private walker(): Seat {
+    const seat = this.o.seats.walker;
+    if (!seat)
+      throw new Error('this floor seats no walker, so it cannot run a step that needs one');
+    return seat;
   }
 
   /** The floor was stopped, or the whole run is stopping: nothing new is written or started. */
@@ -602,7 +611,7 @@ export class Floor {
         VERDICT_FILE: join(this.checkout, VERDICT_FILE),
       });
       log(`floor: walking ${walkable.length} item(s)`);
-      const run = await runAgent(ctx, 'walker', 0, this.checkout, this.o.seats.walker, prompt);
+      const run = await runAgent(ctx, 'walker', 0, this.checkout, this.walker(), prompt);
       const file =
         run.exitCode === 0 ? readResult<AgentVerdictFile>(this.checkout, VERDICT_FILE) : null;
       if (!file || !Array.isArray(file.entries)) {
@@ -670,7 +679,7 @@ export class Floor {
         dir: this.o.dir,
         entry,
         checkout: this.checkout,
-        walker: this.o.seats.walker,
+        walker: this.walker(),
         logsCommand: this.env.logsCommand,
         maxPoints: this.o.maxPoints,
         mergedAt,

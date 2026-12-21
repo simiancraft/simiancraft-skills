@@ -16,7 +16,12 @@ import { hostname, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
-import { decidingCommand, gateText, runProve } from '../../prove-github-issue/lib/prove.ts';
+import {
+  decidingCommand,
+  gateText,
+  type ProveBrief,
+  runProve,
+} from '../../prove-github-issue/lib/prove.ts';
 import { agentCapMs } from './agent.ts';
 import { ciCommandFault, type ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
@@ -24,6 +29,7 @@ import { ENGINES } from './engines.ts';
 import {
   canonicalPath,
   checkoutAt,
+  dirtyPaths,
   inFlight,
   keepsOut,
   laneOwner,
@@ -40,7 +46,7 @@ import {
   worktreeFor,
 } from './lane.ts';
 import { confirmWorkerClose, fixIssue, placeWork, redriveIssue, retireLane } from './pipeline.ts';
-import { resumeStranded } from './resume.ts';
+import { resumeStranded, strandedVerdict } from './resume.ts';
 import {
   codedComment,
   coderMakers,
@@ -96,9 +102,9 @@ const PROJECT = {
   worktreeRoot: 'wt',
 } as ProjectConfig;
 
-function context(io: FakeTracker, answer: string): Context {
+function context(io: FakeTracker, answer: string, project: ProjectConfig = PROJECT): Context {
   return createContext({
-    project: PROJECT,
+    project,
     knobs: {
       autoMerge: 'never',
       maxReviewRounds: 3,
@@ -2668,6 +2674,187 @@ describe("the prover's answer is believed only on the head it was given", () => 
     });
   }
 
+  for (const [n, when, ciCommand, gatedOf] of [
+    [770, 'ciCommand set at the head the coder gated', 'bun run ci', (sha: string) => sha],
+    [771, 'ciCommand unset and the head moved', undefined, () => base],
+    [772, 'ciCommand unset and the gated commit unknown', undefined, () => ''],
+  ] as const) {
+    it(`refuses a proved with no passing record of the deciding command at the lane head: ${when}`, async () => {
+      const dir = lane(n);
+      const branch = `fix/owed-${n}`;
+      const sha = code(dir, branch);
+      const project = { ...PROJECT, checkCommand: 'bun run check', ciCommand };
+      const command = ciCommand ?? project.checkCommand;
+      const prove = (gateRun: unknown, over: object = {}) =>
+        runProve(
+          context(
+            new FakeTracker(BOT),
+            answerFile(`owed-${n}`, {
+              issue: n,
+              verdict: 'proved',
+              reason: 'proved',
+              pr: n,
+              sha,
+              gateRun,
+              ...over,
+            }),
+            project,
+          ),
+          issue(n),
+          dir,
+          { branch, gated: gatedOf(sha) },
+          { kind: 'handoff', text: 'h' },
+        );
+      const passing = { command, sha, exitCode: 0 };
+      for (const [what, gateRun] of [
+        ['no record', undefined],
+        ['a record that is not an object', 'passed'],
+        ['another command', { ...passing, command: 'bun test focused' }],
+        ['another SHA', { ...passing, sha: base }],
+        ['a non-zero exit code', { ...passing, exitCode: 1 }],
+        ['a non-numeric exit code', { ...passing, exitCode: '0' }],
+      ] as const) {
+        const result = await prove(gateRun);
+        expect(result.verdict, what).toBe('failed');
+        expect(result.reason, what).toContain(`the deciding command \`${command}\``);
+        if (gateRun) expect(result.reason, what).toContain(JSON.stringify(gateRun));
+        else expect(result.reason, what).toContain('gateRun is absent');
+      }
+      expect(await prove(passing)).toMatchObject({
+        verdict: 'proved',
+        pr: n,
+        branch,
+        gateRun: passing,
+      });
+      // A passing record buys nothing the earlier checks refuse.
+      const unnamed = await prove(passing, { pr: undefined });
+      expect(unnamed.verdict).toBe('failed');
+      expect(unnamed.reason).toContain('without naming the pull request');
+      const elsewhere = await prove(passing, { sha: base });
+      expect(elsewhere.verdict).toBe('failed');
+      expect(elsewhere.reason).toContain('pushes nothing');
+    });
+  }
+
+  it('does not leave a proof it refused for its record where the resume of a dead lane would believe it', async () => {
+    const dir = lane(774);
+    const branch = 'fix/owed-774';
+    const sha = code(dir, branch);
+    // The announcement says the coder gated this head, so with no ciCommand the resume owes no
+    // record; a more-evidence turn is handed no gated commit, so it owes one.
+    const io = new FakeTracker(BOT, [fakeIssue(774)]);
+    io.comment(
+      774,
+      BOT,
+      codedComment('run-1', { branch, sha, gated: sha, touches: ['code'] }, 'the hand-off'),
+    );
+    const turn = (gateRun: unknown, gated: string, brief: ProveBrief) => {
+      const answer = { issue: 774, verdict: 'proved', reason: 'proved', pr: 774, sha, gateRun };
+      const ctx = context(io, answerFile('owed-774', answer));
+      return runProve(ctx, issue(774), dir, { branch, gated }, brief).then((result) => ({
+        result,
+        stranded: strandedVerdict(ctx, 774, dir),
+      }));
+    };
+    const more: ProveBrief = { kind: 'more-evidence', text: 'more' };
+
+    const refused = await turn(undefined, '', more);
+    expect(refused.result.verdict).toBe('failed');
+    expect(refused.result.reason).toContain('gateRun is absent');
+    expect(refused.stranded).toBeNull();
+
+    // A believed proof stays for the resume: one with the record it owed, and a gated hand-off's.
+    const fixed = { issue: 774, verdict: 'fixed', pr: 774 };
+    const recorded = await turn({ command: PROJECT.checkCommand, sha, exitCode: 0 }, '', more);
+    expect(recorded.result.verdict).toBe('proved');
+    expect(recorded.stranded).toMatchObject(fixed);
+    const gated = await turn(undefined, sha, { kind: 'handoff', text: 'h' });
+    expect(gated.result.verdict).toBe('proved');
+    expect(gated.stranded).toMatchObject(fixed);
+  });
+
+  it('asks no record of an answer that is not proved', async () => {
+    const dir = lane(773);
+    const branch = 'fix/owed-773';
+    const sha = code(dir, branch);
+    const project = { ...PROJECT, ciCommand: 'bun run ci' };
+    for (const verdict of ['unprovable', 'needs-decision', 'needs-human', 'failed'] as const) {
+      const result = await runProve(
+        context(
+          new FakeTracker(BOT),
+          answerFile(`owed-773-${verdict}`, { issue: 773, verdict, reason: 'r', brief: 'b' }),
+          project,
+        ),
+        issue(773),
+        dir,
+        { branch, gated: sha },
+        { kind: 'handoff', text: 'h' },
+      );
+      expect(result.verdict).toBe(verdict);
+      expect(result.reason).toBe('r');
+    }
+  });
+
+  /** Runs the prover on a coded lane, playing a seat that stages one receipt where its prompt says to. */
+  async function stagedTurn(n: number, brief: ProveBrief, answer: object | null) {
+    const dir = lane(n);
+    const branch = `fix/staged-${n}`;
+    const sha = code(dir, branch);
+    const ctx = context(
+      new FakeTracker(BOT),
+      answerFile(`staged-${n}`, { issue: n, reason: 'r', sha, ...answer }),
+    );
+    const original = ENGINES.fixture.command;
+    const seen = { staging: '', there: false, prompt: '' };
+    ENGINES.fixture.command = (cwd, text, model) => {
+      seen.prompt = text;
+      seen.staging = /`([^`]*prove-\d+-[^`]*)` is an empty directory/.exec(text)?.[1] ?? '';
+      seen.there = seen.staging !== '' && readdirSync(seen.staging).length === 0;
+      if (seen.there) writeFileSync(join(seen.staging, 'receipt.txt'), 'gate output\n');
+      return answer ? original(cwd, text, model) : ['sh', '-c', 'exit 3'];
+    };
+    try {
+      const result = await runProve(ctx, issue(n), dir, { branch, gated: sha }, brief);
+      return { result, ctx, dir, ...seen };
+    } finally {
+      ENGINES.fixture.command = original;
+    }
+  }
+
+  it('hands the prover an empty staging directory outside the lane, and removes it with the turn', async () => {
+    const { result, ctx, dir, staging, there, prompt } = await stagedTurn(
+      36,
+      { kind: 'handoff', text: 'h' },
+      { verdict: 'proved', pr: 360 },
+    );
+    expect(result.verdict).toBe('proved');
+    expect(there).toBe(true);
+    expect(dirname(staging)).toBe(ctx.runDir);
+    expect(staging.startsWith(dir)).toBe(false);
+    expect(prompt).not.toMatch(/\{\{[A-Z_]+\}\}/);
+    // The receipt staged there is gone with the directory, and the lane holds nothing a review refuses.
+    expect(existsSync(staging)).toBe(false);
+    expect(dirtyPaths(ctx, dir)).toEqual([]);
+  });
+
+  it('removes the staging directory when the prover crashes, and on a proof-only turn', async () => {
+    const crashed = await stagedTurn(37, { kind: 'handoff', text: 'h' }, null);
+    expect(crashed.result.verdict).toBe('failed');
+    expect(crashed.there).toBe(true);
+    expect(existsSync(crashed.staging)).toBe(false);
+
+    const proofOnly = await stagedTurn(
+      38,
+      { kind: 'proof-only', text: 'h', base },
+      { verdict: 'needs-human', reason: 'no eligible account' },
+    );
+    expect(proofOnly.result.verdict).toBe('needs-human');
+    expect(proofOnly.there).toBe(true);
+    expect(dirname(proofOnly.staging)).toBe(proofOnly.ctx.runDir);
+    expect(proofOnly.prompt).not.toMatch(/\{\{[A-Z_]+\}\}/);
+    expect(existsSync(proofOnly.staging)).toBe(false);
+  });
+
   it('refuses a proof pinned to any other head: it describes a tree nobody will review', async () => {
     const dir = lane(31);
     code(dir, 'fix/thirtyone-31');
@@ -2754,9 +2941,396 @@ describe('the lane prompts', () => {
       "Focused evidence comes in addition to the deciding command's run, never instead of it.",
     );
   });
+  it('both prover prompts name the staging directory, and tell the seat never to stage in the lane', () => {
+    const proveOnly = readFileSync(
+      join(import.meta.dir, '..', '..', 'prove-github-issue', 'prompts', 'prove-only.md'),
+      'utf8',
+    );
+    for (const text of [prompts.prove, proveOnly]) {
+      expect(text).toContain('`{{STAGING}}` is an empty directory outside every checkout');
+      expect(text).toContain('Never stage in');
+      expect(text).toContain('The driver deletes the staging directory when your turn ends');
+    }
+  });
   it('code.md never asks its seat to prove or open a pull request, and prove.md never to push to the branch', () => {
     expect(prompts.code).not.toContain('gh pr create');
     expect(prompts.code).not.toContain('prove-work-on-github');
     expect(prompts.prove).toContain('You push nothing to `{{BRANCH}}`');
+  });
+});
+
+describe('a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request', () => {
+  const PROOF =
+    'Row A28 passed live.\n\nReceipt: https://github.com/o/lanes/raw/abc/evidence/a28.txt';
+
+  /** What a prover that verified the base it was handed writes: the commit its lane holds. */
+  const NAME_THE_LANE = 'sed -i "s/@LANE@/$(git rev-parse HEAD)/" loop-proof.json';
+  const PROVED = { verdict: 'proved', reason: 'the live pass held', sha: '@LANE@' };
+
+  /**
+   * The worker seat's two turns, each with its own answer beside the seat's: the coder's mark, then
+   * the prover's verdict. A turn may also do lane work, which is how a seat that breaks its brief is
+   * played: `coder` runs in the lane after the mark is written, `prover` after the verdict is.
+   */
+  function seatAnswers(
+    n: number,
+    prover: object | null,
+    work: { coder?: string; prover?: string } = {},
+  ): string {
+    const answer = answerFile(`proof-only-${n}`, { issue: n, verdict: 'failed', reason: 'unused' });
+    writeFileSync(
+      answer.replace(/\.json$/, '.coder.json'),
+      JSON.stringify({
+        issue: n,
+        verdict: 'proof-only',
+        reason: 'the issue asks for a live pass and no change',
+        handoff: 'run the live pass for row A28 on a disposable document',
+      }),
+    );
+    if (work.coder) writeFileSync(answer.replace(/\.json$/, '.coder.sh'), work.coder);
+    // A prover with no answer leaves a file that is not JSON: a verdict the driver cannot read.
+    writeFileSync(
+      answer.replace(/\.json$/, '.prover.json'),
+      prover ? JSON.stringify(prover) : 'not json',
+    );
+    writeFileSync(
+      answer.replace(/\.json$/, '.prover.sh'),
+      [NAME_THE_LANE, work.prover ?? ''].join('\n'),
+    );
+    return answer;
+  }
+
+  /** Runs the whole pipeline on issue `n`, with `gh pr list` answered as empty and every pull request write recorded. */
+  async function fix(
+    n: number,
+    prover: object | null,
+    agree: boolean,
+    work: { coder?: string; prover?: string; attempts?: number } = {},
+  ) {
+    const spent = work.attempts ? [{ name: `loop/attempts: ${work.attempts}` }] : [];
+    const io = new FakeTracker(BOT, [fakeIssue(n, { labels: spent })]);
+    const write = io.write.bind(io);
+    const pullWrites: string[] = [];
+    io.write = (op) => (op.argv[1] === 'pr' ? void pullWrites.push(op.description) : write(op));
+    const ctx = context(io, seatAnswers(n, prover, work));
+    ctx.seats.confirmer = {
+      engine: 'fixture2',
+      model: answerFile(`proof-only-confirm-${n}`, { issue: n, agree, reason: 'read the receipt' }),
+    };
+    const lanes: string[] = [];
+    const lines: string[] = [];
+    ctx.onLane = (event) => void lanes.push(event.lane);
+    ctx.log = (line: string) => lines.push(line);
+    const original = Bun.spawnSync;
+    const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) =>
+      args[0] === 'gh'
+        ? { exitCode: 0, stdout: Buffer.from('[]'), stderr: Buffer.from('') }
+        : original(args, opts as Parameters<typeof Bun.spawnSync>[1])) as typeof Bun.spawnSync);
+    try {
+      const outcome = await fixIssue(ctx, { ...issue(n), labels: [...issue(n).labels, ...spent] });
+      return { outcome, io, lanes, pullWrites, said: lines.join('\n') };
+    } finally {
+      spy.mockRestore();
+    }
+  }
+  const labels = (io: FakeTracker, n: number) => io.view(n)?.labels.map((l) => l.name) ?? [];
+  const turns = (said: string, seat: string, n: number) =>
+    (said.match(new RegExp(`running ${seat} on #${n}`, 'g')) ?? []).length;
+
+  it('skips coding, proves, and closes the issue with the proof once another maker confirms it', async () => {
+    const { outcome, io, lanes, pullWrites, said } = await fix(
+      501,
+      { issue: 501, ...PROVED, closeComment: PROOF },
+      true,
+    );
+    expect(outcome).toEqual({ outcome: 'closed', reason: 'the live pass held' });
+    expect(lanes).toEqual(['D1', 'D2', 'A3', 'T2']);
+    const node = io.view(501);
+    expect(node?.state).toBe('CLOSED');
+    expect(node?.stateReason).toBe('COMPLETED');
+    const close = node?.comments.find((c) => c.body.startsWith('<!-- loop-close verdict=proved'));
+    expect(close?.body).toBe(
+      `<!-- loop-close verdict=proved by=worker -->\n${PROOF}\n\nIndependently re-checked: read the receipt`,
+    );
+    // No change was coded: nothing was announced, no pull request was touched, and the lane is gone.
+    expect(node?.comments.some((c) => c.body.includes('loop-step'))).toBe(false);
+    expect(pullWrites).toEqual([]);
+    expect(said).toContain('running prover on #501');
+    expect(existsSync(join(repo, 'wt', 'issue-501'))).toBe(false);
+    expect(git(repo, 'ls-remote', '--heads', 'origin', 'refs/heads/fix/*-501')).toBe('');
+  }, 30_000);
+
+  it('holds for a person, with both opinions, a proof another maker does not accept', async () => {
+    const { outcome, io } = await fix(502, { issue: 502, ...PROVED, closeComment: PROOF }, false);
+    expect(outcome.outcome).toBe('handed-off');
+    const node = io.view(502);
+    expect(node?.state).toBe('OPEN');
+    expect(node?.labels.map((l) => l.name)).toContain('needs-human');
+    expect(
+      node?.comments.some((c) =>
+        c.body.includes(
+          "The worker judged this `proved` (the live pass held); another maker's model disagreed: read the receipt.",
+        ),
+      ),
+    ).toBe(true);
+  }, 30_000);
+
+  it('holds for a person, with the reason, a verification the prover cannot run', async () => {
+    const reason =
+      'no account the conventions name for live passes has credentials on this machine';
+    const { outcome, io, lanes } = await fix(
+      503,
+      { issue: 503, verdict: 'needs-human', reason },
+      true,
+    );
+    expect(outcome).toEqual({ outcome: 'handed-off', reason });
+    expect(lanes).toEqual(['D1', 'D2', 'H2']);
+    const node = io.view(503);
+    expect(node?.state).toBe('OPEN');
+    expect(node?.labels.map((l) => l.name)).toContain('needs-human');
+    expect(node?.comments.some((c) => c.body.includes(reason))).toBe(true);
+  }, 30_000);
+
+  it('holds for a person a verification that ran and failed: there is no coder to send it back to', async () => {
+    const { outcome, io, said } = await fix(
+      504,
+      {
+        issue: 504,
+        verdict: 'unprovable',
+        reason: 'the pass failed',
+        brief: 'replace_image returned 400 on the object insert_inline_image created',
+      },
+      true,
+    );
+    expect(outcome.outcome).toBe('handed-off');
+    expect(outcome.reason).toBe(
+      'The verification this proof-only issue asks for ran and did not show what the issue says: replace_image returned 400 on the object insert_inline_image created',
+    );
+    const node = io.view(504);
+    expect(node?.state).toBe('OPEN');
+    expect(node?.labels.map((l) => l.name)).toEqual(
+      expect.arrayContaining(['needs-human', 'loop/coded-by: fixture']),
+    );
+    // One coder turn and one prover turn: a refused proof-only pass never codes again.
+    expect(said.match(/running coder on #504/g)).toHaveLength(1);
+    expect(said.match(/running prover on #504/g)).toHaveLength(1);
+  }, 30_000);
+
+  it('keeps the issue open when the coder changed its lane and then said nothing needs changing', async () => {
+    // Each coder contradicts its own mark a different way: a commit, a branch, an edit to a tracked file.
+    const commit = [
+      'git switch -q -c fix/stray-505',
+      'echo stray > stray.txt',
+      'git add stray.txt',
+      'git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q -m "fix: stray"',
+    ].join('\n');
+    for (const [n, coder, why] of [
+      [
+        505,
+        commit,
+        /is no longer the base it was handed: it is at [0-9a-f]{12}, not at [0-9a-f]{12}$/,
+      ],
+      [506, 'git switch -q -c fix/empty-506', /it is on the branch fix\/empty-506, not detached$/],
+      [507, 'echo edited >> a.txt', /it holds changes to tracked files \(a\.txt\)$/],
+    ] as const) {
+      const { outcome, io, lanes, said } = await fix(
+        n,
+        { issue: n, ...PROVED, closeComment: PROOF },
+        true,
+        { coder },
+      );
+      expect(outcome.outcome).toBe('failed');
+      expect(outcome.reason).toMatch(why);
+      // The prover never ran, nothing was confirmed or closed, and the attempt is counted.
+      expect(lanes).toEqual(['D1', 'B1']);
+      expect(turns(said, 'prover', n)).toBe(0);
+      expect(turns(said, 'confirmer', n)).toBe(0);
+      expect(io.view(n)?.state).toBe('OPEN');
+      expect(io.view(n)?.comments.some((c) => c.body.includes('loop-close'))).toBe(false);
+      expect(labels(io, n)).toContain('loop/attempts: 1');
+    }
+  }, 90_000);
+
+  it('keeps the issue open when the prover proved another commit, or left the lane changed', async () => {
+    const other = await fix(
+      508,
+      { issue: 508, ...PROVED, sha: 'c'.repeat(40), closeComment: PROOF },
+      true,
+    );
+    expect(other.outcome.outcome).toBe('failed');
+    expect(other.outcome.reason).toContain(
+      `proved cccccccccccc, but the base this proof-only issue was handed is ${git(repo, 'rev-parse', 'origin/main').slice(0, 12)}`,
+    );
+    const edited = await fix(509, { issue: 509, ...PROVED, closeComment: PROOF }, true, {
+      prover: 'echo edited >> a.txt',
+    });
+    expect(edited.outcome.outcome).toBe('failed');
+    expect(edited.outcome.reason).toContain(
+      'proved a proof-only issue on a lane that is no longer the base it was handed: it holds changes to tracked files (a.txt)',
+    );
+    for (const { io, lanes, said } of [other, edited]) {
+      const n = lanes === other.lanes ? 508 : 509;
+      expect(lanes).toEqual(['D1', 'D2', 'B1']);
+      expect(turns(said, 'confirmer', n)).toBe(0);
+      expect(io.view(n)?.state).toBe('OPEN');
+      expect(labels(io, n)).toContain('loop/attempts: 1');
+    }
+  }, 60_000);
+
+  it('returns to Ready a prover turn that failed or left no readable verdict, while attempts remain', async () => {
+    for (const [n, prover, why] of [
+      [
+        520,
+        { issue: 520, verdict: 'failed', reason: 'the pass crashed midway' },
+        'the pass crashed midway',
+      ],
+      [521, null, 'no verdict from the prover'],
+    ] as const) {
+      const { outcome, io, lanes, said } = await fix(n, prover, true);
+      expect(outcome.outcome).toBe('failed');
+      expect(outcome.reason).toContain(why);
+      expect(lanes).toEqual(['D1', 'D2', 'B1']);
+      expect(labels(io, n)).toContain('loop/attempts: 1');
+      expect(labels(io, n).some((l) => l.startsWith('loop/dlq'))).toBe(false);
+      expect(io.view(n)?.state).toBe('OPEN');
+      expect(turns(said, 'confirmer', n)).toBe(0);
+    }
+  }, 60_000);
+
+  it('dead-letters a prover turn that failed or left no readable verdict on the last attempt', async () => {
+    for (const [n, prover] of [
+      [522, { issue: 522, verdict: 'failed', reason: 'the pass crashed midway' }],
+      [523, null],
+    ] as const) {
+      const { outcome, io, lanes } = await fix(n, prover, true, { attempts: 2 });
+      expect(outcome.outcome).toBe('dlq');
+      expect(outcome.reason).toContain('work dead letter: The worker failed 3 times on this issue');
+      expect(lanes).toEqual(['D1', 'D2', 'Q3']);
+      expect(labels(io, n)).toContain('loop/dlq: work');
+      expect(io.view(n)?.state).toBe('OPEN');
+    }
+  }, 60_000);
+
+  it('believes the mark only from a first attempt that says what must be shown', async () => {
+    const marked = (n: number, handoff?: string) =>
+      answerFile(`mark-${n}`, {
+        issue: n,
+        verdict: 'proof-only',
+        reason: 'live pass only',
+        handoff,
+      });
+    const first = await runCode(
+      context(new FakeTracker(BOT), marked(510, 'run the live pass')),
+      issue(510),
+      lane(510),
+      2,
+      { kind: 'first' },
+    );
+    expect(first).toMatchObject({ verdict: 'proof-only', handoff: 'run the live pass' });
+
+    const silent = await runCode(
+      context(new FakeTracker(BOT), marked(511, ' ')),
+      issue(511),
+      lane(511),
+      2,
+      { kind: 'first' },
+    );
+    expect(silent.verdict).toBe('failed');
+    expect(silent.reason).toContain('proof-only without a hand-off');
+
+    const dir = lane(512);
+    code(dir, 'fix/x-512');
+    const revised = await runCode(
+      context(new FakeTracker(BOT), marked(512, 'run the live pass')),
+      issue(512),
+      dir,
+      2,
+      { kind: 'revision', branch: 'fix/x-512', text: 'the objection' },
+    );
+    expect(revised.verdict).toBe('failed');
+    expect(revised.reason).toContain(
+      'proof-only on branch fix/x-512, which already holds a change',
+    );
+  });
+
+  it('gives the prover its own prompt, and believes proved only when it carries the proof to post', async () => {
+    const dir = lane(513);
+    const prove = (answer: string) =>
+      runProve(
+        context(new FakeTracker(BOT), answer),
+        issue(513),
+        dir,
+        { branch: '', gated: '' },
+        { kind: 'proof-only', text: 'run the live pass', base: git(dir, 'rev-parse', 'HEAD') },
+      );
+    const original = ENGINES.fixture.command;
+    let prompt = '';
+    ENGINES.fixture.command = (cwd, text, model) => {
+      prompt = text;
+      return original(cwd, text, model);
+    };
+    try {
+      const proved = await prove(
+        answerFile('proved-513', {
+          issue: 513,
+          verdict: 'proved',
+          reason: 'held',
+          sha: git(dir, 'rev-parse', 'HEAD'),
+          pr: 9,
+          branch: 'fix/invented-513',
+          closeComment: PROOF,
+        }),
+      );
+      // A pull request or a branch the prover names on this route is not a fact, so neither is kept.
+      expect(proved).toMatchObject({ verdict: 'proved', closeComment: PROOF });
+      expect(proved.pr).toBeUndefined();
+      expect(proved.branch).toBeUndefined();
+    } finally {
+      ENGINES.fixture.command = original;
+    }
+    expect(prompt).toContain('This issue is **proof-only**');
+    expect(prompt).toContain(`detached at \`${git(dir, 'rev-parse', 'HEAD')}\``);
+    expect(prompt).toContain('run the live pass');
+    expect(prompt).not.toMatch(/\{\{[A-Z_]+\}\}/);
+    expect(prompt).not.toContain('gh pr create');
+    expect(prompt).not.toMatch(/git merge(?!-base)/);
+
+    const bare = await prove(
+      answerFile('bare-513', { issue: 513, verdict: 'proved', reason: 'held', pr: 9 }),
+    );
+    expect(bare.verdict).toBe('failed');
+    expect(bare.reason).toContain('proved a proof-only issue without the proof to post');
+  });
+
+  it("renders the proof confirmer's prompt with the proof and no placeholder left", async () => {
+    const answer = answerFile('confirm-514', { issue: 514, agree: true, reason: 'checked' });
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(514)]), 'unused');
+    ctx.seats.confirmer = { engine: 'fixture2', model: answer };
+    const original = ENGINES.fixture2.command;
+    let prompt = '';
+    ENGINES.fixture2.command = (cwd, text, model) => {
+      prompt = text;
+      return original(cwd, text, model);
+    };
+    try {
+      const confirmed = await confirmWorkerClose(
+        ctx,
+        issue(514),
+        { issue: 514, verdict: 'proved', reason: 'held', closeComment: PROOF },
+        () => {},
+      );
+      expect(confirmed).toMatchObject({ agree: true, reason: 'checked' });
+    } finally {
+      ENGINES.fixture2.command = original;
+    }
+    expect(prompt).toContain('This issue is proof-only');
+    expect(prompt).toContain(PROOF);
+    expect(prompt).toContain('Do not run the verification\nagain');
+    // `gh api` takes no -R: a receipt is read from the repository-qualified contents endpoint, raw.
+    expect(prompt).toContain(
+      '`gh api "repos/o/lanes/contents/<path>?ref=<sha>" -H "Accept: application/vnd.github.raw+json"`',
+    );
+    expect(prompt).not.toMatch(/gh api\s+-R/);
+    expect(prompt).not.toMatch(/\{\{[A-Z_]+\}\}/);
   });
 });

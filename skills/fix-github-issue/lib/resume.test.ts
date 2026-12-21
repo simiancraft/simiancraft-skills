@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import type { Context } from './context.ts';
+import { PROOF_FILE, VERDICT_FILE } from './control-files.ts';
 import type { Issue, WorkerResult } from './pipeline.ts';
 import {
   claimHolder,
@@ -10,8 +11,10 @@ import {
   judgeLane,
   parkForInspection,
   resumeStranded,
+  strandedVerdict,
 } from './resume.ts';
 import { RunStopping } from './shell.ts';
+import { codedComment } from './work-markers.ts';
 
 let scratch: string;
 let repo: string;
@@ -162,6 +165,146 @@ it('records dirty and off-head reasons in the work dead letter', () => {
   }
 });
 
+describe("a dead lane's proved answer is believed on the terms runProve believes one", () => {
+  const CHECK = 'bun run check';
+  const CI = 'bun run ci';
+  const laneContext = (io: FakeTracker, ciCommand?: string, logs: string[] = []) =>
+    ({
+      ...ctx(),
+      project: { worktreeRoot: 'wt', repo: 'o/r', checkCommand: CHECK, ciCommand },
+      io,
+      runId: 'this-run',
+      botLogin: 'bot',
+      dryRun: false,
+      knobs: { maxReviewRounds: 3 },
+      log: (m: string) => logs.push(m),
+    }) as unknown as Context;
+  /** A tracker whose issue carries the coder's announcement, gated at `gated`, unless there is none. */
+  const tracker = (issue: number, gated?: string) => {
+    const io = new FakeTracker('bot', [fakeIssue(issue)]);
+    if (gated !== undefined)
+      io.comment(
+        issue,
+        'bot',
+        codedComment(
+          'dead-run',
+          { branch: `fix/resume-${issue}`, sha: head, gated, touches: ['code'] },
+          'the hand-off',
+        ),
+      );
+    return io;
+  };
+  const leave = (dir: string, issue: number, gateRun?: unknown) =>
+    writeFileSync(
+      join(dir, PROOF_FILE),
+      JSON.stringify({
+        issue,
+        verdict: 'proved',
+        reason: 'proved',
+        pr: 9,
+        branch: `fix/resume-${issue}`,
+        gateRun,
+      }),
+    );
+
+  it('refuses one with no passing record of the command it owes, and resumes one that has it or owes none', () => {
+    const dir = lane(40);
+    const fixed = { issue: 40, verdict: 'fixed', reason: 'proved', pr: 9, branch: 'fix/resume-40' };
+
+    // A record owed and absent.
+    leave(dir, 40);
+    const logs: string[] = [];
+    expect(strandedVerdict(laneContext(tracker(40, head), CI, logs), 40, dir)).toBeNull();
+    expect(logs.join('\n')).toContain(`the deciding command \`${CI}\``);
+    // A record owed and matching, and one that names the command at another commit.
+    leave(dir, 40, { command: CI, sha: head, exitCode: 0 });
+    expect(strandedVerdict(laneContext(tracker(40, head), CI), 40, dir)).toMatchObject(fixed);
+    leave(dir, 40, { command: CI, sha: 'b'.repeat(40), exitCode: 0 });
+    expect(strandedVerdict(laneContext(tracker(40, head), CI), 40, dir)).toBeNull();
+
+    // No ciCommand, at the head the announcement says the coder gated: the coder's gate stands.
+    leave(dir, 40);
+    expect(strandedVerdict(laneContext(tracker(40, head)), 40, dir)).toMatchObject(fixed);
+    // The same answer once the head is not the gated one, or nothing says which commit was gated.
+    expect(strandedVerdict(laneContext(tracker(40, 'b'.repeat(40))), 40, dir)).toBeNull();
+    expect(strandedVerdict(laneContext(tracker(40)), 40, dir)).toBeNull();
+    leave(dir, 40, { command: CHECK, sha: head, exitCode: 0 });
+    expect(strandedVerdict(laneContext(tracker(40)), 40, dir)).toMatchObject(fixed);
+  });
+
+  it('fails closed when the announcement cannot be read, without throwing out of the walk, and still hears a stop', () => {
+    const dir = lane(41);
+    const io = tracker(41, head);
+    const spy = spyOn(io, 'view').mockImplementation(() => {
+      throw new Error('offline');
+    });
+    try {
+      leave(dir, 41);
+      expect(strandedVerdict(laneContext(io), 41, dir)).toBeNull();
+      leave(dir, 41, { command: CHECK, sha: head, exitCode: 0 });
+      expect(strandedVerdict(laneContext(io), 41, dir)).toMatchObject({ verdict: 'fixed' });
+      const stop = new RunStopping('stop');
+      spy.mockImplementation(() => {
+        throw stop;
+      });
+      expect(() => strandedVerdict(laneContext(io), 41, dir)).toThrow(stop);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("keeps the route of an answer that is not proved, and of an older lane's single-worker verdict", () => {
+    const dir = lane(42);
+    const io = tracker(42);
+    const worker = { issue: 42, verdict: 'fixed', reason: 'done', pr: 7, branch: 'fix/resume-42' };
+    writeFileSync(join(dir, VERDICT_FILE), JSON.stringify(worker));
+    expect(strandedVerdict(laneContext(io, CI), 42, dir)).toEqual(worker as WorkerResult);
+    writeFileSync(
+      join(dir, PROOF_FILE),
+      JSON.stringify({ issue: 42, verdict: 'unprovable', reason: 'no', brief: 'b' }),
+    );
+    expect(strandedVerdict(laneContext(io, CI), 42, dir)).toBeNull();
+  });
+
+  it('parks the refused one as a lane with no usable verdict, and hands the believed one to the resume', () => {
+    const original = Bun.spawnSync;
+    const gh = () =>
+      spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
+        if (args[0] !== 'gh') return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
+        const pr = args[1] === 'pr' && args[2] === 'view';
+        const out = pr ? JSON.stringify({ state: 'OPEN', headRefOid: head }) : 'OPEN';
+        return { exitCode: 0, stdout: Buffer.from(out), stderr: Buffer.from('') };
+      }) as typeof Bun.spawnSync);
+    const walk = (issue: number, gateRun?: unknown) => {
+      const io = tracker(issue, head);
+      const logs: string[] = [];
+      leave(lane(issue), issue, gateRun);
+      const spy = gh();
+      try {
+        const found = findStranded(
+          laneContext(io, CI, logs),
+          [{ number: issue, title: 't', createdAt: '', labels: [] } as Issue],
+          [],
+        );
+        return { found, logs: logs.join('\n'), labels: io.view(issue)?.labels.map((l) => l.name) };
+      } finally {
+        spy.mockRestore();
+      }
+    };
+
+    const refused = walk(43);
+    expect(refused.found).toEqual([]);
+    expect(refused.logs).toContain(`the deciding command \`${CI}\``);
+    expect(refused.logs).toContain('no usable verdict');
+    expect(refused.labels).toContain('loop/dlq: work');
+
+    const believed = walk(44, { command: CI, sha: head, exitCode: 0 });
+    expect(believed.found).toHaveLength(1);
+    expect(believed.found[0]?.result).toMatchObject({ issue: 44, verdict: 'fixed', pr: 9 });
+    expect(believed.labels).not.toContain('loop/dlq: work');
+  });
+});
+
 describe('findStranded', () => {
   const run = (claimed: boolean) => {
     const issue = 20 + Number(claimed);
@@ -275,23 +418,49 @@ describe('findStranded', () => {
   });
 
   it("keeps the head a stranded lane's proof was captured at, and nothing that is not a recorded head", () => {
-    const open = (args: string[]) =>
-      args[0] === 'gh' && args[1] === 'pr'
-        ? {
-            exitCode: 0,
-            stdout: Buffer.from(JSON.stringify({ state: 'OPEN', headRefOid: head })),
-            stderr: Buffer.from(''),
-          }
-        : null;
-    const strandedWith = (issue: number, sha: unknown) => {
+    const GATE = 'bun run gate';
+    const passed = (at: string) => ({ command: GATE, sha: at, exitCode: 0 });
+    const strandedWith = (
+      issue: number,
+      sha: unknown,
+      record: (laneHead: string) => unknown = () => passed(head),
+      moved = false,
+    ) => {
       const io = new FakeTracker('bot', [fakeIssue(issue)]);
+      const dir = lane(issue);
+      if (moved) {
+        writeFileSync(join(dir, 'b.txt'), 'two\n');
+        git(dir, 'add', 'b.txt');
+        git(dir, 'commit', '-q', '-m', 'on top');
+      }
+      const laneHead = git(dir, 'rev-parse', 'HEAD');
       writeFileSync(
-        join(lane(issue), 'loop-proof.json'),
-        JSON.stringify({ issue, verdict: 'proved', reason: 'ok', pr: 5, branch: 'b', sha }),
+        join(dir, 'loop-proof.json'),
+        JSON.stringify({
+          issue,
+          verdict: 'proved',
+          reason: 'ok',
+          pr: 5,
+          branch: 'b',
+          sha,
+          gateRun: record(laneHead),
+        }),
       );
+      const open = (args: string[]) =>
+        args[0] === 'gh' && args[1] === 'pr'
+          ? {
+              exitCode: 0,
+              stdout: Buffer.from(JSON.stringify({ state: 'OPEN', headRefOid: laneHead })),
+              stderr: Buffer.from(''),
+            }
+          : null;
+      const context = {
+        ...strandedContext(io),
+        project: { ...ctx().project, checkCommand: GATE },
+      } as unknown as Context;
       const spy = ghOpen(open);
       try {
-        return findStranded(strandedContext(io), [issueOf(issue)], []).map((s) => s.result);
+        return findStranded(context, [issueOf(issue)], []).map((s) => s.result);
       } finally {
         spy.mockRestore();
       }
@@ -301,6 +470,11 @@ describe('findStranded', () => {
     ]);
     expect(strandedWith(31, undefined)[0]?.provedSha).toBeUndefined();
     expect(strandedWith(32, 12)[0]?.provedSha).toBeUndefined();
+    // A dead run's commit on the proved head leaves the record at the head the proof names, and
+    // the resume judges that commit before any review.
+    expect(strandedWith(33, head, () => passed(head), true)[0]?.provedSha).toBe(head);
+    // A record at some other head than the one the proof names is not believed.
+    expect(strandedWith(34, head, (laneHead) => passed(laneHead), true)).toEqual([]);
   });
 
   it('reads protection again when it comes to resume a lane, and claims nothing for one locked since', async () => {

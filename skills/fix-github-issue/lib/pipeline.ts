@@ -21,7 +21,7 @@ import {
   trackerIo,
 } from '../../carve-github-issue/lib/claims.ts';
 import { type CodeBrief, runCode } from '../../code-github-issue/lib/code.ts';
-import { type ProveBrief, runProve } from '../../prove-github-issue/lib/prove.ts';
+import { movedFromBase, type ProveBrief, runProve } from '../../prove-github-issue/lib/prove.ts';
 import {
   children,
   freshScratch,
@@ -146,6 +146,8 @@ export type Verdict =
   | 'out-of-band'
   | 'fixed'
   | 'answered'
+  /** A proof-only issue's verification, shown with receipts: no change, no pull request, a confirmed close. */
+  | 'proved'
   | 'failed';
 
 export type WorkerResult = {
@@ -154,7 +156,7 @@ export type WorkerResult = {
   verdict: Verdict | 'not-run';
   points?: number;
   reason: string;
-  /** For already-fixed and obsolete: the comment to post before closing, receipt included. */
+  /** For already-fixed, obsolete, and proved: the comment to post before closing, receipt included. */
   closeComment?: string;
   /** For answered: the spike's answers with their evidence, Markdown. */
   answer?: string;
@@ -332,6 +334,12 @@ async function runWorker(
           : note,
       );
       recordTurn();
+      // A first attempt may answer proof-only, which is believed only on the commit the lane held
+      // before the turn, so that commit is pinned here. A retry resets the lane to the base as the
+      // remote then holds it, which is the pin from there on; a reset that failed leaves the lane
+      // somewhere else, and the pin then refuses it.
+      const first = code.kind === 'first' && !ctx.dryRun;
+      let base = first ? sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd) : '';
       // Only a first attempt may be reset on a retry: every other kind holds a branch someone already read.
       const c = await runCode(
         ctx,
@@ -339,11 +347,23 @@ async function runWorker(
         cwd,
         maxPoints,
         code,
-        code.kind === 'first' ? () => resetLane(ctx, issue.number, cwd) : undefined,
+        code.kind === 'first'
+          ? () => {
+              resetLane(ctx, issue.number, cwd);
+              if (first)
+                base = sh(
+                  ctx,
+                  ['git', 'rev-parse', `${ctx.project.remote}/${ctx.project.baseBranch}`],
+                  cwd,
+                );
+            }
+          : undefined,
       );
       holdLease(ctx, issue.number, 'settle the coder');
       if (c.verdict === 'not-run')
         return { issue: issue.number, verdict: 'not-run', reason: c.reason };
+      if (c.verdict === 'proof-only')
+        return proveWithoutChange(ctx, issue, cwd, c.handoff ?? '', base);
       if (c.verdict !== 'coded') {
         // The escapes are the same words either seat may say, with the pull request a revision holds.
         return {
@@ -485,6 +505,57 @@ async function runWorker(
     code = { kind: 'unproved', branch: coded.branch, text: p.brief ?? '' };
     proof = null;
   }
+}
+
+/**
+ * The Work phase of a proof-only issue: one whose whole scope is verifying what the base already
+ * holds, so the coder had nothing to change and said so. The mark is believed only on a lane that
+ * is still what the coder was handed: detached at `base`, the commit pinned before its turn, with
+ * no tracked file changed. The prover then runs the verification in that lane, with no branch, no
+ * seam, and no pull request, and its proof is the answer. `proved` is then a close another maker's
+ * model confirms, like every worker's close. A verification that ran and failed has no coder to go
+ * back to, so a person holds it.
+ */
+async function proveWithoutChange(
+  ctx: Context,
+  issue: Issue,
+  cwd: string,
+  handoff: string,
+  base: string,
+): Promise<WorkerResult> {
+  // A coder that changed its lane and then said nothing needs changing contradicts itself, and the
+  // prover is not started on the result: it would verify, and the close would record, another tree.
+  const moved = ctx.dryRun ? null : movedFromBase(ctx, cwd, base);
+  if (moved)
+    return {
+      issue: issue.number,
+      verdict: 'failed',
+      reason: `the coder answered proof-only, which says nothing was changed, but its lane is no longer the base it was handed: ${moved}`,
+    };
+  move(ctx, issue, 'D2', 'proof-only: nothing to code; proving on a fresh seat');
+  const p = await runProve(
+    ctx,
+    issue,
+    cwd,
+    { branch: '', gated: '' },
+    { kind: 'proof-only', text: handoff, base },
+  );
+  holdLease(ctx, issue.number, 'settle the prover');
+  if (p.verdict === 'not-run') return { issue: issue.number, verdict: 'not-run', reason: p.reason };
+  if (p.verdict === 'proved')
+    return {
+      issue: issue.number,
+      verdict: 'proved',
+      reason: p.reason,
+      closeComment: p.closeComment,
+    };
+  if (p.verdict === 'unprovable')
+    return {
+      issue: issue.number,
+      verdict: 'needs-human',
+      reason: `The verification this proof-only issue asks for ran and did not show what the issue says: ${p.brief}`,
+    };
+  return { issue: issue.number, verdict: p.verdict, reason: p.reason };
 }
 
 /** The branch a lane holds; a detached lane has none to name, which no seat may then continue. */
@@ -644,7 +715,7 @@ async function seamCatchUp(
   return 'conflict';
 }
 
-/** Another maker's model on a worker's close: the appraiser's confirmer for a close, its own prompt for a spike's answer. */
+/** Another maker's model on a worker's close: the appraiser's confirmer for a close, its own prompt for a spike's answer or a proof-only issue's proof. */
 export async function confirmWorkerClose(
   ctx: Context,
   issue: Issue,
@@ -653,7 +724,7 @@ export async function confirmWorkerClose(
 ): Promise<{ agree: boolean; reason: string } | null> {
   const confirmer = ctx.seats.confirmer ?? pipelineSeat(ctx, 'reviewer');
   move(ctx, issue, 'A3', `another maker's model re-checks the worker's ${result.verdict}`);
-  if (result.verdict !== 'answered') {
+  if (result.verdict !== 'answered' && result.verdict !== 'proved') {
     return confirmClose(
       ctx,
       issue,
@@ -667,12 +738,11 @@ export async function confirmWorkerClose(
     );
   }
   const cwd = freshScratch(ctx, `confirm-${issue.number}`);
-  const prompt = renderPrompt(ctx, 'confirm-answer.md', {
-    ISSUE: String(issue.number),
-    TITLE: issue.title,
-    WORKER_REASON: result.reason,
-    ANSWER: result.answer ?? '',
-  });
+  const about = { ISSUE: String(issue.number), TITLE: issue.title, WORKER_REASON: result.reason };
+  const prompt =
+    result.verdict === 'proved'
+      ? renderPrompt(ctx, 'confirm-proof.md', { ...about, PROOF: result.closeComment ?? '' })
+      : renderPrompt(ctx, 'confirm-answer.md', { ...about, ANSWER: result.answer ?? '' });
   const run = await runAgent(ctx, 'confirmer', issue.number, cwd, confirmer, prompt);
   holdLease(ctx, issue.number, 'settle the confirmer');
   if (run.exitCode !== 0) return null;
@@ -1716,6 +1786,9 @@ async function land(
   revisionFollows = true,
 ): Promise<Landing> {
   const { review: verdict, reviewedSha } = reviewed;
+  // The reads that led here are synchronous, so a signal that arrived during them has not been
+  // heard yet. Heard now, before the draft flip below and before any read of this landing's own.
+  await yieldToStop(`land PR #${pr}`);
 
   // Rejections are judged before freshness, because staleness invalidates an approval and not a
   // rejection. A proof is pinned to the commit it was captured at, so movement into that commit can
@@ -1764,6 +1837,9 @@ async function land(
   // caught-up one, and the checks below are waited on for that head, not the reviewed one.
   // The boundary is a fact about the change itself, so it is asked once, before anything waits.
   const effective = effectiveTouches(ctx, touches, verdict.touches, cwd);
+  // That read diffs the lane, synchronously: a signal that arrived during it is heard before the
+  // waiver note or the park below.
+  await yieldToStop(`settle the merge boundary on PR #${pr}`);
   const touched = effective?.join(', ') ?? 'unstated';
   if (
     !mergeAllowed(ctx, effective) &&
@@ -1913,6 +1989,9 @@ async function land(
     if (ctx.project.smokeCommand) {
       say(`running the smoke command: ${ctx.project.smokeCommand}`);
       move(ctx, issue, 'F4');
+      // The look upstream and the card move are synchronous; a signal that arrived during them is
+      // heard before the command starts.
+      await yieldToStop(`run the smoke command on PR #${pr}`);
       // Awaited, never spawnSync: a synchronous wait of minutes holds the event loop, so a signal
       // could not even begin the stop until the command ended. Registered with the agents, under
       // its own process group, so a stop takes it down with them.
@@ -2194,7 +2273,9 @@ async function settleTerminalVerdict(
 
   switch (result.verdict) {
     case 'already-fixed':
-    case 'obsolete': {
+    case 'obsolete':
+    // A proof-only issue's proof closes it the way a receipt does: confirmed, gated, then closed.
+    case 'proved': {
       const confirmation = await confirmWorkerClose(ctx, issue, result, say);
       if (!confirmation)
         return { outcome: 'failed', reason: 'no usable confirmation of the close' };
@@ -2507,6 +2588,9 @@ export async function reviewAndLand(
   // Why the work stopped, carried to the park comment so the reason lives on the issue rather
   // than only in this run's log. Only a person's call parks; a machine's failure is a dead letter.
   let parkReason = 'the loop worked this issue and could not finish the call';
+  // The reads that led here are synchronous, so a signal that arrived during them has not been
+  // heard yet. Heard now, before either dead letter below settles anything on the issue.
+  await yieldToStop(`review and land #${issue.number}`);
   // A budget already spent when the work arrives here (a resume, a redrive nobody reset) is the
   // review queue's, as it is when the last round is spent below: a machine's limit, not a person's call.
   if (consumed >= ctx.knobs.maxReviewRounds && !ctx.dryRun) {
@@ -2570,6 +2654,11 @@ export async function reviewAndLand(
     const stale =
       current && (current.overlap.length > 0 || !current.netChangeIntact) ? current : null;
     if (lost !== null || stale) {
+      // The head was read since the last gate, and a catch-up the merge gate made arrives here
+      // without one: a signal is heard before the refresh is counted, dead-lettered, or sent back.
+      await yieldToStop(
+        stale ? `settle the moved base on PR #${pr}` : `settle the resumed proof on PR #${pr}`,
+      );
       // Only the base moving into the work counts against the refresh cap.
       if (stale) refreshes += 1;
       if (refreshes > MAX_BASE_REFRESHES) {
@@ -2607,7 +2696,7 @@ export async function reviewAndLand(
                 'The base branch moved into the paths this proof covers after it was captured, so the receipts describe a tree that no longer exists.',
               confidence: 'freshness',
               blocking: [
-                `The branch has been caught up with ${ctx.project.baseBranch}. These incoming files are inside the import closure of your change, or invalidate everything: ${stale.overlap.join(', ') || 'the merge altered your own change'}. Re-run the checks on the current head, confirm the fix still holds, reacquire every receipt whose covered paths they reach, and update the proof. Change code only if the base's movement requires it.`,
+                `The branch has been caught up with ${ctx.project.baseBranch}. These incoming files are inside the import closure of your change, or invalidate everything: ${stale.overlap.join(', ') || 'the merge altered your own change'}. Re-run the checks on the current head, confirm the fix still holds, reacquire every receipt whose covered paths they reach, and update the proof. Change no code: if the head needs a change, answer \`unprovable\` and say what failed, so the work goes back to a coder.`,
               ],
             }
           : {
@@ -2616,7 +2705,7 @@ export async function reviewAndLand(
               adequacy: `This pull request lost its driver before its review finished, and its proof cannot be shown to describe the head it now holds: ${lost}. Nobody has objected to the change; its proof has to be current before a review can start.`,
               confidence: 'resume',
               blocking: [
-                `The branch has been caught up with ${ctx.project.baseBranch}. Re-run the checks on the current head, confirm the fix still holds, reacquire any receipt that no longer describes this head, and update the proof. Change code only if something fails.`,
+                `The branch has been caught up with ${ctx.project.baseBranch}. Re-run the checks on the current head, confirm the fix still holds, reacquire any receipt that no longer describes this head, and update the proof. Change no code: if the head needs a change, answer \`unprovable\` and say what failed, so the work goes back to a coder.`,
               ],
             },
         // A lost driver is the prover's turn by its brief; only the base's movement is a reproof by name.
@@ -2653,6 +2742,9 @@ export async function reviewAndLand(
       consumed + 1,
       provedBeneath(current, provedAt),
     );
+    // The review reads the pull request and the tree before it answers; a signal that arrived
+    // during those reads is heard before its dead letter settles, and before the landing begins.
+    await yieldToStop(`settle the review of PR #${pr}`);
     if ('dlq' in reviewed) return deadLetter(ctx, issue, reviewed.dlq, reviewed.reason, say, pr);
 
     // Merging happens there, one branch at a time, because the base branch is shared.
@@ -2670,6 +2762,10 @@ export async function reviewAndLand(
       ),
     );
     if (outcome === 'merged') return { outcome: 'merged', reason: `merged pull request #${pr}` };
+    // A landing that did not merge read on its way to its answer. One gate ahead of every
+    // settlement below: a signal drops the dead letter or park the landing computed, with the
+    // round count. A confirmed merge has already returned above, whatever the signal did.
+    await yieldToStop(`settle the landing of PR #${pr}`);
 
     // The base reached this work while the review was running. That is upstream churn, not a defect
     // in the change, so it costs a fresh review but not a round of the issue's budget. Bounded:
@@ -2843,6 +2939,9 @@ export async function fixIssue(
     // guards is still going.
     return await workIssue(ctx, issue, cwd, maxPoints, ceiling, say);
   } catch (error) {
+    // A read can throw under a signal nobody has heard yet. Hear it before the throw is judged, so
+    // it settles as a stop; swallowed, because a throw out of here would skip keeping the lane.
+    await yieldToStop('record a throw').catch(() => {});
     const recorded = recordThrow(ctx, issue, error as Error, say);
     keepLane = recorded.keepLane;
     return recorded.outcome;
@@ -3173,7 +3272,9 @@ export async function redriveIssue(
     // The pull request goes back to draft first, so the catch-up and the revision's pushes spend
     // no CI run. Then the base: a redriven pull request has usually sat, and no revision begins on
     // a stale lane.
-    if (!isDraft(ctx, pull.number))
+    if (!isDraft(ctx, pull.number)) {
+      // The read above is synchronous: a signal that arrived during it is heard before the flip.
+      await yieldToStop(`return PR #${pull.number} to draft for the redrive`);
       mutate(ctx, `return PR #${pull.number} to draft for the redrive`, [
         'gh',
         'pr',
@@ -3181,6 +3282,7 @@ export async function redriveIssue(
         String(pull.number),
         '--undo',
       ]);
+    }
     const head = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
     if ((await catchUp(ctx, issue, cwd, head, say, 'before the redrive')) === 'conflict') {
       return deadLetter(
@@ -3202,7 +3304,7 @@ export async function redriveIssue(
               : 'This pull request lost its driver before it was reviewed. Nobody has objected to the change; its proof has to be current before a review can start.',
             confidence: 'resume',
             blocking: [
-              `The branch has been caught up with ${ctx.project.baseBranch}. Re-run the checks on the current head, confirm the fix still holds, reacquire any receipt that no longer describes this head, and update the proof. Change code only if something fails.`,
+              `The branch has been caught up with ${ctx.project.baseBranch}. Re-run the checks on the current head, confirm the fix still holds, reacquire any receipt that no longer describes this head, and update the proof. Change no code: if the head needs a change, answer \`unprovable\` and say what failed, so the work goes back to a coder.`,
             ],
           }
         : {
@@ -3235,6 +3337,8 @@ export async function redriveIssue(
     // started, so two live redrives reviewed and merged with no claim and no lease.
     return await reviewAndLand(ctx, issue, cwd, result, maxPoints, say, ceiling, result.provedSha);
   } catch (error) {
+    // As in fixIssue: hear a signal that arrived during the read that threw, without throwing.
+    await yieldToStop('record a throw').catch(() => {});
     const recorded = recordThrow(ctx, issue, error as Error, say, pull.number);
     keepLane = recorded.keepLane;
     return recorded.outcome;

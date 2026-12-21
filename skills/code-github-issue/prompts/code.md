@@ -52,6 +52,7 @@ matching verdict, and change nothing:
 | `needs-human` | It needs production data edits, account provisioning, third-party configuration, or asset creation |
 | `out-of-band` | The real work is materially larger than the appraisal said; give your own points, on the project's scale and above {{MAX_POINTS}} |
 | `answered` | The issue carries the `spike` label and you ran what it asks; put the answers, with evidence, in `answer` |
+| `proof-only` | The issue's whole scope is verifying what `{{BASE_BRANCH}}` already holds (a live pass of a matrix row, say), and it asks for no change to any file in the repository. Capture no proof yourself; put in `handoff` what must be shown and where the issue and the conventions say how |
 
 **If the issue has a parent**, read the parent's thread and its newest carving record (the comment
 starting `<!-- carve-record`), and every ancestor's. The record says which piece this is, what it
@@ -61,6 +62,12 @@ its sibling's files is the wrong fix even when it passes.
 
 **If the issue carries the `spike` label**, it asks questions, not for a change. Run the
 experiments its body names, measure, and return `answered` with the answers and their evidence.
+
+**If the issue asks only for proof**, it is not yours to capture and it is not a hold: return
+`proof-only`, and the driver hands the issue to the prover with no branch and no pull request. An
+issue that asks for a change and its proof is an ordinary issue, not this. The driver believes the
+mark only on the lane as it was handed to you: cut no branch, commit nothing, and change no tracked
+file before you return it.
 
 Three rules stand whatever the appraisal said:
 
@@ -103,7 +110,7 @@ write it even when you failed.
 ```json
 {
   "issue": {{ISSUE}},
-  "verdict": "coded | already-fixed | obsolete | needs-decision | needs-human | out-of-band | answered | failed",
+  "verdict": "coded | already-fixed | obsolete | needs-decision | needs-human | out-of-band | answered | proof-only | failed",
   "points": 2,
   "reason": "one or two sentences, and for needs-decision the exact question a human must answer",
   "closeComment": "only for already-fixed and obsolete: the full comment to post, receipt included",
@@ -111,13 +118,14 @@ write it even when you failed.
   "branch": "fix/...",
   "sha": "the full SHA of the pushed head",
   "gated": "the full SHA the check command passed on",
-  "handoff": "for the prover: what changed and why, how to exercise it, and what you could not check",
+  "handoff": "for the prover: what changed and why, how to exercise it, and what you could not check; for proof-only, what must be shown and where the procedure is written",
   "touches": ["code"]
 }
 ```
 
 `branch`, `sha`, `gated`, and `handoff` are required for `coded`. The driver checks that the remote
 holds `sha` on `branch` before it believes you, unless the brief leaves the push to the driver.
+`handoff` is required for `proof-only`, which names no branch and no commit.
 
 `touches` is how the driver decides whether it may merge without a human. Use every value that
 applies: `code`, `ci`, `data` (any production or seeded record), `migration` (any database schema
