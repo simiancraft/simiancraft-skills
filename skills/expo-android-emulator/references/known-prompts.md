@@ -8,6 +8,7 @@ sources:
   - https://docs.expo.dev/develop/development-builds/development-workflows/ (the __expo_disable_ parameters and what each prevents; EXPO_NO_DEV_MENU)
   - https://docs.expo.dev/versions/latest/sdk/dev-client/ (showMenuAtLaunch, skipOnboarding, and toolsButton defaults)
   - https://docs.expo.dev/more/expo-cli/ (M in the terminal UI opens the menu; EXPO_NO_DEV_MENU defaults to 1 when the CLI is not interactive)
+  - https://docs.maestro.dev/maestro-flows/flow-control-and-logic/conditions (runFlow with when and visible runs its commands only when the selector is visible, and is skipped otherwise)
   - "adb shell input keyevent, dumpsys activity activities, uiautomator dump, logcat, and screenshots on emulator 37.3.10 (API 34 google_apis x86_64, booted headless), against a development build (expo-dev-client 58.0.23), a debug build without it (React Native 0.88.2), and Expo Go 58.0.7; Maestro 2.14.0 tapOn against each prompt; labels drift across versions, re-read the hierarchy to confirm"
   - "adb shell am help (the trailing package argument) and adb shell pm help (query-activities), read on that emulator"
 ---
@@ -24,6 +25,54 @@ The texts and content descriptions are what the versions in the `sources:` block
 Most of these never appear when the launch link carries the three automation parameters
 (`development-builds.md`, "The launch link"). Start there; this file is for the launch
 that did not.
+
+## Check before dismissing
+
+The onboarding and Expo's developer menu take the app's nodes out of the hierarchy while
+they are up, and whether either is up after a start depends on what the build has
+already shown ("The developer menu open at launch"). Neither can be assumed, in either
+direction, so the order after any start that carries no link is:
+
+1. Wait for the bundle (`development-builds.md`, "Readiness").
+2. Look for the onboarding, then for the menu, and clear only what is there.
+3. Assert the app's own first screen.
+
+Skipping step 2 failed both ways on the walk. With the menu open, a flow that went from
+`launchApp` straight to `assertVisible` on the first screen failed, because that text
+was not in the hierarchy. With no menu open, `- tapOn: "Close"` failed with
+`Element not found`, and a Back key went to the app: the system launcher came to the
+front.
+
+In a Maestro flow, step 2 is `runFlow` with a `when: visible` condition, which runs its
+commands when the selector is visible and is skipped when it is not:
+
+```yaml
+appId: com.example.app
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "This is the developer menu.*"
+    commands:
+      - tapOn: "Continue"
+- runFlow:
+    when:
+      visible: "Go home"
+    commands:
+      - tapOn: "Close"
+- assertVisible: "<text on your first screen>"
+```
+
+The onboarding comes first because clearing it leaves the menu open underneath. That
+flow passed on the development build from each starting state tried: the menu open at
+the relaunch (the second step ran), nothing over the app (both steps skipped), and the
+onboarding with the menu (both ran). `Go home` is one of the menu's labels on the
+version walked; pick a label your own app does not use.
+
+That flow has no bundle wait between `launchApp` and the checks. It passed here with
+Metro bundling in 14 to 307 ms; whether a check can run ahead of the menu on a slower
+bundle was not walked. To take the timing out of it, launch first, wait for the
+`Bundled` line from the host, and run the checks and the assertion as a second flow.
 
 ## The developer menu
 
@@ -74,10 +123,18 @@ Android.
 ## The developer menu open at launch
 
 - **Recognize:** Expo's menu, as described above, over a project that has just loaded.
-  Showing the menu right after launch is the default (`showMenuAtLaunch` defaults to
-  `true`), and a start that carries no link carries no parameter to stop it: this is
-  what a relaunch from the launcher, or a plain Maestro `launchApp`, produced.
-- **Clear:** Back, or `- tapOn: "Close"`.
+  Read the hierarchy for it; it is conditional on what the build has already shown.
+  Expo documents showing the menu at launch as the default (`showMenuAtLaunch` defaults
+  to `true`), and a start that carries no link carries no parameter to stop it. On the
+  walk the menu opened at a load when the build had not shown it since its data was
+  cleared: at a link without `__expo_disable_auto_launch=1`, and at the first relaunch
+  (the launcher intent, or a plain Maestro `launchApp`) of a build whose link had
+  carried that parameter. Once the menu had been shown with no onboarding left over
+  it, the next relaunch loaded the project with no menu, whether the menu had been
+  closed or left open. An onboarding left up came back, with the menu, at the next
+  relaunch. The cases are tabled in `development-builds.md`, "What a relaunch does".
+- **Clear:** only after recognizing it: Back, or `- tapOn: "Close"`. Sent with no menu
+  open, Back leaves the app and the tap fails ("Check before dismissing").
 - **Prevent:** `__expo_disable_auto_launch=1` on the link, and do not restart the app
   after the link (`development-builds.md`, "What a relaunch does").
 

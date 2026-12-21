@@ -1,6 +1,6 @@
 ---
 title: Development builds
-summary: connect an installed Expo development build to Metro on the emulator; start and check Metro, reach it through 10.0.2.2 or adb reverse, build and open the launch link on the app's own scheme, wait for the bundle, and know what a relaunch does
+summary: connect an installed Expo development build to Metro on the emulator; start and check Metro, reach it through 10.0.2.2 or adb reverse, build and open the launch link on the app's own scheme, wait for the bundle, know what a relaunch does, and remove the reverse mapping afterward
 status: complete
 sources:
   - https://docs.expo.dev/develop/development-builds/introduction/ (expo-dev-client; npx expo run:android; npx expo start targets the development build)
@@ -13,7 +13,8 @@ sources:
   - https://reactnative.dev/docs/running-on-device (adb reverse tcp:8081 tcp:8081)
   - https://docs.maestro.dev/reference/commands-available/launchapp (stopApp defaults to true)
   - https://docs.maestro.dev/reference/commands-available/openlink (opens a deep link on the device)
-  - "adb help (reverse, reverse --list, reverse --remove-all), adb shell am help (start -W, the intent arguments, the trailing package), and adb shell pm help (query-activities), read on a booted emulator"
+  - https://docs.maestro.dev/reference/commands-available/assertvisible (a bare string is shorthand for the text selector; id is its own field)
+  - "adb help (reverse, reverse --list, reverse --remove, reverse --remove-all), adb shell am help (start -W, the intent arguments, the trailing package), and adb shell pm help (query-activities), read on a booted emulator"
   - "Output of Expo CLI 58.1.26 for one sample project (expo start --dev-client --port, GET /status, GET /_expo/open, the Metro log) and of adb, am, and Maestro 2.14.0 against its development build (expo-dev-client 58.0.23) on emulator 37.3.10, API 34 google_apis x86_64, booted headless"
 ---
 
@@ -82,8 +83,11 @@ machine. Pick one row:
 ```bash
 "$ADB" reverse tcp:<port> tcp:<port>     # prints the port
 "$ADB" reverse --list                    # host-19 tcp:<port> tcp:<port>   (the first field varies)
-"$ADB" reverse --remove-all
 ```
+
+The mapping has to be in place when the link is opened and for as long as the app talks
+to Metro through `localhost`. Taking it away is the last step of the session ("When the
+session is over"), not part of the setup.
 
 A link whose host the emulator cannot reach does not hang. The read names
 `<package>/expo.modules.devlauncher.launcher.errors.DevLauncherErrorActivity`, and the
@@ -134,9 +138,13 @@ app's scheme, not a scheme of its own: the sample build registered no
 
 - **The scheme.** `expo-dev-client` registers `exp+<slug>` by default (`slug` from the
   app config), and the app config's own `scheme` is registered beside it when one is
-  set. The sample that set a scheme answered to both; the sample that set none answered
-  only to `exp+<slug>`. Read what a build registers, or which installed packages answer
-  a scheme:
+  set. Launch links were opened on those two app-specific schemes and on no other: the
+  sample that set a scheme loaded from a link on either one. The sample that set none
+  declared `exp+<slug>` and no scheme of its own. Those are not the only schemes in a
+  development build's manifest: the read below also printed `expo-dev-launcher` for both
+  samples, and `https` for every sample, release builds included. No launch link was sent
+  on either of those. Read what a build declares, or which installed packages answer a
+  scheme:
   ```bash
   "$AAPT2" dump xmltree --file AndroidManifest.xml app.apk | grep 'android:scheme'
   "$ADB" shell cmd package query-activities --brief -a android.intent.action.VIEW -d "<scheme>://x"
@@ -180,8 +188,19 @@ From a Maestro flow, the same link works as the first step:
 appId: com.example.app
 ---
 - openLink: "exp+my-app://?__expo_url=http%3A%2F%2F10.0.2.2%3A8081&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1"
-- assertVisible: "<text or id from your first screen>"
+- assertVisible: "<text on your first screen>"
 ```
+
+A bare string is Maestro's shorthand for the `text` selector, so it matches visible copy
+and misses a `testID` that differs from the label. To assert by `testID`, name the field:
+
+```yaml
+- assertVisible:
+    id: "<testID on your first screen>"
+```
+
+On the sample, a button with `testID="err"` and the title `Log error` passed
+`id: "err"` and failed the bare string `"err"`.
 
 ## Readiness
 
@@ -203,6 +222,12 @@ signals, in order:
 If the second signal never comes, read the foreground activity again; the error
 activity above and the prompts in `known-prompts.md` are the usual reasons.
 
+If the second signal has come and the third has not, do not wait longer on the app's
+selector. The onboarding and the developer menu take the app's nodes out of the
+hierarchy while they are up, so look for those two first, clear whichever is there, and
+only then assert the first screen (`known-prompts.md`, "Check before dismissing"). A
+link that carries the three automation parameters showed neither.
+
 ## What a relaunch does
 
 A development build remembers the last project it opened (`launchMode` defaults to
@@ -210,17 +235,50 @@ A development build remembers the last project it opened (`launchMode` defaults 
 parameters:
 
 - **Stopped and started again with Metro up** (`am force-stop`, then the launcher
-  intent): it loaded the last project again and opened the developer menu over it.
+  intent): it loaded the last project again. What was over the project depended on what
+  the build had already shown since its data was last cleared. Each row started from
+  `pm clear`:
+
+  | Before the relaunch | Over the project at the relaunch |
+  |---|---|
+  | opened by a link with all three parameters, so neither the onboarding nor the menu had been shown | the developer menu; the app's nodes absent |
+  | the same build, relaunched once more | nothing; the first screen, with the tools button |
+  | opened by a link with no parameters, onboarding left up | the onboarding and the menu again |
+  | the onboarding cleared with `Continue`, the menu closed with Back | nothing; the first screen, with the tools button |
+  | opened by a link with only `__expo_disable_onboarding=1`, which showed the menu; closed with Back | nothing; the first screen, with the tools button |
+
 - **Started with Metro down:** it fell back to the launcher screen
   (`DevLauncherActivity`).
 - **Maestro `launchApp`** stops the app first (`stopApp` defaults to `true`), so a plain
-  `launchApp` in a flow is the first case: the project reloads with the developer menu
-  open. Open the link first and use `launchApp` with `stopApp: false`, or start the flow
-  with `openLink` as above.
+  `launchApp` in a flow is the first case, with the same dependence on what the build
+  has shown: from the first row it reloaded the project with the developer menu open,
+  and run again it reloaded the project with nothing over it.
+
+So after a start that carries no link, the menu or the onboarding may be in front or
+may not, and a flow cannot assume either. Avoid the question where you can: open the
+link first and use `launchApp` with `stopApp: false`, or start the flow with `openLink`
+as above. Where a flow does restart the app, check for the onboarding and the menu
+before dismissing either, then assert the app's screen (`known-prompts.md`, "Check
+before dismissing").
 
 To change the defaults for every launch instead of per link, `expo-dev-client`'s config
 plugin takes `showMenuAtLaunch`, `skipOnboarding`, and `toolsButton`; those are
 build-time settings and were not walked here.
+
+## When the session is over
+
+Remove the reverse mapping this session made, and only that one:
+
+```bash
+"$ADB" reverse --remove tcp:<port>       # prints nothing
+"$ADB" reverse --list                    # the mapping is gone; any other is still listed
+```
+
+`reverse --remove` takes the device-side port and removes that single mapping; a second
+mapping made beside it was still listed afterward. `reverse --remove-all` removes every
+reverse mapping on the device, including ones another tool or session made, so it is not
+the cleanup for one port. Removing a mapping that is not there exits non-zero with
+`adb: error: listener 'tcp:<port>' not found`.
 
 ## See also
 

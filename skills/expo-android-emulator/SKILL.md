@@ -50,11 +50,16 @@ from the APK, the device, or the dev server, and each file says how.
    app's own scheme (`references/development-builds.md`). A project in Expo Go is opened
    by an `exp://` link inside Expo Go's own package (`references/expo-go.md`).
 3. **Wait for the bundle, not for the activity.** The app's activity is resumed before
-   the JavaScript arrives. Gate on Metro's `Bundled` line and then on a selector from the
-   app's own first screen (`references/development-builds.md`, "Readiness").
-4. **Clear what is in the way** (`references/known-prompts.md`): onboarding, the
-   developer menu, the tools button, LogBox, an error activity, or a system chooser.
-   Recognize each from the hierarchy and clear it by text, not by coordinates.
+   the JavaScript arrives. Gate on Metro's `Bundled` line
+   (`references/development-builds.md`, "Readiness"). Do not wait on a selector from
+   the app yet: the onboarding and the developer menu hide the app's nodes while they
+   are up, and that wait would never end.
+4. **Check what is in the way, clear it, then assert the first screen**
+   (`references/known-prompts.md`): onboarding, the developer menu, the tools button,
+   LogBox, an error activity, or a system chooser. Whether the onboarding or the menu is
+   up depends on what the build has already shown, so look for each in the hierarchy
+   before dismissing it, and clear it by text, not by coordinates. Only then gate on a
+   selector from the app's own first screen.
 5. **Drive it.** Driving, selectors, and the assertion gates are
    **android-emulator-harness**; what makes the app addressable is
    **mobile-accessibility**.
@@ -67,6 +72,8 @@ from the APK, the device, or the dev server, and each file says how.
   the link, and `am start` still reports `Status: ok`.
 - Never drive a bundling app. A tap sent before the first screen exists lands on
   nothing.
+- Never dismiss blind. A Back key sent with no menu open leaves the app, and a tap on
+  `Close` with no menu open fails the flow.
 - Prefer a standalone (preview or release) build for unattended runs; it needs no dev
   server and raises none of the developer prompts. Use a development build when the run
   needs the developer tools or fresh JavaScript.

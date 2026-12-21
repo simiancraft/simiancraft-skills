@@ -98,8 +98,11 @@ the port in Maestro's own example is not Expo CLI's default.
 appId: host.exp.exponent
 ---
 - openLink: "exp://10.0.2.2:8081?__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1"
-- assertVisible: "<text or id from your first screen>"
+- assertVisible: "<text on your first screen>"
 ```
+
+The bare string matches visible text. To assert by `testID`, use the `id` field
+(`development-builds.md`, "Open it").
 
 That flow passed from a cleared Expo Go. A flow whose `appId` is your app's own package
 fails at `launchApp` with `Package <appId> is not installed`, because it is not.

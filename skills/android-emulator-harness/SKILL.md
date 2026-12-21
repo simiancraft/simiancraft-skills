@@ -143,10 +143,13 @@ interactive picker. Both beat guessing.
    control, re-check that earlier selections survived.
 
 **Expo Go and development builds:** a project in Expo Go has no package of its own to
-`launchApp`, and a plain `launchApp` restarts a development build with its developer
-menu open; both start the flow from a link instead. See **expo-android-emulator**
-(`references/expo-go.md` and `references/development-builds.md`). A preview/standalone
-build takes plain `launchApp`.
+`launchApp`, and a plain `launchApp` restarts a development build from its launcher,
+where the developer menu or its onboarding is in front or not depending on what the
+build has already shown; both start the flow from a link instead. A flow that does
+restart a development build checks for either before dismissing it, then asserts the
+app's screen. See **expo-android-emulator** (`references/expo-go.md`,
+`references/development-builds.md`, and `references/known-prompts.md`). A
+preview/standalone build takes plain `launchApp`.
 
 Last-resort fallback when Maestro genuinely can't see a custom-rendered (e.g. GL)
 element: `uiautomator dump` + parse bounds + `adb shell input tap <cx> <cy>`.
