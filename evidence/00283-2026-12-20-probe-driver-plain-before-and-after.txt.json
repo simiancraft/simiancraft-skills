@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "process",
+    "before",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "81d5e0316b9ed6e304bd65d8d71b773ddbb59217",
+  "capture_method": "bash 00283-2026-12-20-probe-driver-plain.sh against checkouts at 269e2ca5154cb77b25e38a6513c78cbcfa641109 and at the capture commit",
+  "content_hash": "sha256:c9cc03a6fc60d89362df74bc004d30e83b86273cb6907451ad959d9651c66227"
+}

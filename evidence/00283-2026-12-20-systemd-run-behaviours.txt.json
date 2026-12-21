@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "process"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "81d5e0316b9ed6e304bd65d8d71b773ddbb59217",
+  "capture_method": "the systemd-run command lines printed in the transcript, run in a shell on systemd 259",
+  "content_hash": "sha256:a9641df0b738b287425bc7bdd616349b21c360041c2d9adafed9cf1e19a1ba34"
+}

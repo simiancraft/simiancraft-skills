@@ -1,0 +1,16 @@
+Two behaviours of systemd-run that the change's unit name and flags answer. Host: Linux, systemd 259.
+The home directory is replaced with ~.
+
+== a unit name that is still loaded is refused
+$ systemd-run --user --scope --quiet --collect --unit=probe279-name.scope sleep 5 &
+$ systemd-run --user --scope --quiet --collect --unit=probe279-name.scope true; echo "exit code: $?"
+Failed to start transient scope unit: Unit probe279-name.scope was already loaded or has a fragment file.
+exit code: 1
+
+== without --expand-environment=no, the command's arguments are rewritten
+$ systemd-run --user --scope --quiet --collect sh -c 'printf "%s\n" "$1"' sh 'costs $5 at ${HOME}, pid $$, 100%n'
+costs $5 at ~, pid $, 100%n
+exit code: 0
+$ systemd-run --user --scope --quiet --collect --expand-environment=no sh -c 'printf "%s\n" "$1"' sh 'costs $5 at ${HOME}, pid $$, 100%n'
+costs $5 at ${HOME}, pid $$, 100%n
+exit code: 0
