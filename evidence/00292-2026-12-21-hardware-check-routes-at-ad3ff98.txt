@@ -1,0 +1,159 @@
+head: ad3ff98b5580f495afe3acf56480796a95f229cc; node v22.22.1; Linux x86_64
+GPU: NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 620.73.04
+as started: DISPLAY=:0 WAYLAND_DISPLAY=wayland-0 XDG_SESSION_TYPE=wayland
+X server on DISPLAY: Xwayland
+Mesa EGL vendor file: /usr/share/glvnd/egl_vendor.d/50_mesa.json present
+
+== route: as started (control) ==
+-- webgl-angle, run 1
+ok    playwright-harness/smoke/webgl-angle (398 ms)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+      discriminator: hardware
+1 case: 1 passed, 0 failed
+      [exit 0] in 1.2 s
+-- webgl-angle, run 2
+ok    playwright-harness/smoke/webgl-angle (398 ms)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+      discriminator: hardware
+1 case: 1 passed, 0 failed
+      [exit 0] in 1.2 s
+-- webgl-angle, run 3
+ok    playwright-harness/smoke/webgl-angle (361 ms)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+      discriminator: hardware
+1 case: 1 passed, 0 failed
+      [exit 0] in 1.2 s
+-- webgl-default
+ok    playwright-harness/smoke/webgl-default (209 ms)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      discriminator: software (marker SwiftShader)
+1 case: 1 passed, 0 failed
+      [exit 0] in 1.0 s
+-- broken/webgl-software-as-hardware
+FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware (211 ms)
+      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+1 case: 0 passed, 1 failed
+      [exit 1] in 1.0 s
+
+== route: DISPLAY and WAYLAND_DISPLAY both removed   (env -u DISPLAY -u WAYLAND_DISPLAY) ==
+-- webgl-angle, run 1
+FAIL  playwright-harness/smoke/webgl-angle (209 ms)
+      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+1 case: 0 passed, 1 failed
+      [exit 1] in 1.0 s
+-- webgl-angle, run 2
+FAIL  playwright-harness/smoke/webgl-angle (213 ms)
+      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+1 case: 0 passed, 1 failed
+      [exit 1] in 1.0 s
+-- webgl-angle, run 3
+FAIL  playwright-harness/smoke/webgl-angle (212 ms)
+      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+1 case: 0 passed, 1 failed
+      [exit 1] in 1.0 s
+-- webgl-default
+ok    playwright-harness/smoke/webgl-default (207 ms)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      discriminator: software (marker SwiftShader)
+1 case: 1 passed, 0 failed
+      [exit 0] in 1.0 s
+-- broken/webgl-software-as-hardware
+FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware (211 ms)
+      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+1 case: 0 passed, 1 failed
+      [exit 1] in 1.0 s
+
+== route: DISPLAY removed, the Wayland display kept   (env -u DISPLAY) ==
+-- webgl-angle, run 1
+ok    playwright-harness/smoke/webgl-angle (421 ms)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+      discriminator: hardware
+1 case: 1 passed, 0 failed
+      [exit 0] in 1.2 s
+-- webgl-angle, run 2
+ok    playwright-harness/smoke/webgl-angle (401 ms)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+      discriminator: hardware
+1 case: 1 passed, 0 failed
+      [exit 0] in 1.2 s
+-- webgl-angle, run 3
+ok    playwright-harness/smoke/webgl-angle (350 ms)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+      discriminator: hardware
+1 case: 1 passed, 0 failed
+      [exit 0] in 1.1 s
+-- webgl-default
+ok    playwright-harness/smoke/webgl-default (208 ms)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      discriminator: software (marker SwiftShader)
+1 case: 1 passed, 0 failed
+      [exit 0] in 1.0 s
+-- broken/webgl-software-as-hardware
+FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware (209 ms)
+      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+1 case: 0 passed, 1 failed
+      [exit 1] in 1.0 s
+
+== route: EGL pointed at Mesa, not the GPU vendor's library   (env __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json) ==
+-- webgl-angle, run 1
+FAIL  playwright-harness/smoke/webgl-angle (345 ms)
+      threw: renderer "ANGLE (Mesa, llvmpipe (LLVM 22.1.2 256 bits), OpenGL ES 3.2)" classifies as software (marker llvmpipe); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Mesa, llvmpipe (LLVM 22.1.2 256 bits), OpenGL ES 3.2)"
+1 case: 0 passed, 1 failed
+      [exit 1] in 1.1 s
+-- webgl-angle, run 2
+FAIL  playwright-harness/smoke/webgl-angle (339 ms)
+      threw: renderer "ANGLE (Mesa, llvmpipe (LLVM 22.1.2 256 bits), OpenGL ES 3.2)" classifies as software (marker llvmpipe); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Mesa, llvmpipe (LLVM 22.1.2 256 bits), OpenGL ES 3.2)"
+1 case: 0 passed, 1 failed
+      [exit 1] in 1.1 s
+-- webgl-angle, run 3
+FAIL  playwright-harness/smoke/webgl-angle (350 ms)
+      threw: renderer "ANGLE (Mesa, llvmpipe (LLVM 22.1.2 256 bits), OpenGL ES 3.2)" classifies as software (marker llvmpipe); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Mesa, llvmpipe (LLVM 22.1.2 256 bits), OpenGL ES 3.2)"
+1 case: 0 passed, 1 failed
+      [exit 1] in 1.1 s
+-- webgl-default
+ok    playwright-harness/smoke/webgl-default (204 ms)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      discriminator: software (marker SwiftShader)
+1 case: 1 passed, 0 failed
+      [exit 0] in 1.0 s
+-- broken/webgl-software-as-hardware
+FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware (212 ms)
+      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+1 case: 0 passed, 1 failed
+      [exit 1] in 1.0 s
+
+== route: WAYLAND_DISPLAY removed, the X display kept   (env -u WAYLAND_DISPLAY) ==
+-- webgl-angle, run 1
+FAIL  playwright-harness/smoke/webgl-angle (30105 ms)
+      threw: page.goto: Timeout 30000ms exceeded.
+1 case: 0 passed, 1 failed
+      [exit 1] in 30.9 s
+-- webgl-angle, run 2
+FAIL  playwright-harness/smoke/webgl-angle (30102 ms)
+      threw: page.goto: Timeout 30000ms exceeded.
+1 case: 0 passed, 1 failed
+      [exit 1] in 30.9 s
+-- webgl-default
+ok    playwright-harness/smoke/webgl-default (217 ms)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      discriminator: software (marker SwiftShader)
+1 case: 1 passed, 0 failed
+      [exit 0] in 1.0 s
+-- broken/webgl-software-as-hardware
+FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware (215 ms)
+      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+1 case: 0 passed, 1 failed
+      [exit 1] in 1.0 s
+
+browser processes of this script still alive: 0

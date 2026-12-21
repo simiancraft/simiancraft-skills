@@ -1,0 +1,204 @@
+head: ad3ff98b5580f495afe3acf56480796a95f229cc; node v22.22.1; Linux x86_64
+GPU: NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 620.73.04
+Mesa EGL vendor file: /usr/share/glvnd/egl_vendor.d/50_mesa.json present; Mesa: 26.2.4-1ubuntu1~26.04.1
+every run below is started with: env __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json GALLIUM_DRIVER=softpipe
+
+== the shipped webgl-angle case ==
+-- run 1
+FAIL  playwright-harness/smoke/webgl-angle (224 ms)
+      threw: canvas.png (200x120) pixel (10, 10) is rgb(210, 210, 210); expected rgb(0, 0, 128) within 8
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"] })
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+1 case: 0 passed, 1 failed
+      [exit 1]
+<string>:4: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+      the screenshot that run read: 200x120; exactly rgb(255, 255, 255): 23893; other greys (r = g = b): 107; rgb(0, 0, 128): 0; rgb(0, 128, 0): 0; any other colour: 0
+      box of the pixels that are not white (left, top, right, bottom): (10, 10, 21, 21)
+-- run 2
+FAIL  playwright-harness/smoke/webgl-angle (253 ms)
+      threw: canvas.png (200x120) pixel (10, 10) is rgb(210, 210, 210); expected rgb(0, 0, 128) within 8
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"] })
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+1 case: 0 passed, 1 failed
+      [exit 1]
+-- run 3
+FAIL  playwright-harness/smoke/webgl-angle (230 ms)
+      threw: canvas.png (200x120) pixel (10, 10) is rgb(210, 210, 210); expected rgb(0, 0, 128) within 8
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"] })
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+1 case: 0 passed, 1 failed
+      [exit 1]
+-- run 4
+FAIL  playwright-harness/smoke/webgl-angle (233 ms)
+      threw: canvas.png (200x120) pixel (10, 10) is rgb(210, 210, 210); expected rgb(0, 0, 128) within 8
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"] })
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+1 case: 0 passed, 1 failed
+      [exit 1]
+-- run 5
+FAIL  playwright-harness/smoke/webgl-angle (255 ms)
+      threw: canvas.png (200x120) pixel (10, 10) is rgb(210, 210, 210); expected rgb(0, 0, 128) within 8
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"] })
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+1 case: 0 passed, 1 failed
+      [exit 1]
+
+== the probe, ORDER=draw-first ==
+-- run 1
+ok    <probes>/unmarked-software (238 ms)
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"] })
+      environment: __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json GALLIUM_DRIVER=softpipe
+      order: draw-first
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      renderer read after the draw, on the same page: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      classifyRenderer says: {"kind":"software","marker":"SwiftShader"}
+      requireRenderer(string, 'hardware') refuses: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      the shipped draw and reads (drawAndReadRenderer) THREW: canvas.png (200x120) pixel (10, 10) is rgb(210, 210, 210); expected rgb(0, 0, 128) within 8
+      in this order the steps of webgl-angle end: FAIL, on the draw or the screenshot, before its hardware check is reached
+1 case: 1 passed, 0 failed
+      [exit 0]
+-- run 2
+ok    <probes>/unmarked-software (228 ms)
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"] })
+      environment: __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json GALLIUM_DRIVER=softpipe
+      order: draw-first
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      renderer read after the draw, on the same page: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      classifyRenderer says: {"kind":"software","marker":"SwiftShader"}
+      requireRenderer(string, 'hardware') refuses: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      the shipped draw and reads (drawAndReadRenderer) THREW: canvas.png (200x120) pixel (10, 10) is rgb(210, 210, 210); expected rgb(0, 0, 128) within 8
+      in this order the steps of webgl-angle end: FAIL, on the draw or the screenshot, before its hardware check is reached
+1 case: 1 passed, 0 failed
+      [exit 0]
+-- run 3
+ok    <probes>/unmarked-software (238 ms)
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"] })
+      environment: __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json GALLIUM_DRIVER=softpipe
+      order: draw-first
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      renderer read after the draw, on the same page: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      classifyRenderer says: {"kind":"software","marker":"SwiftShader"}
+      requireRenderer(string, 'hardware') refuses: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      the shipped draw and reads (drawAndReadRenderer) THREW: canvas.png (200x120) pixel (10, 10) is rgb(210, 210, 210); expected rgb(0, 0, 128) within 8
+      in this order the steps of webgl-angle end: FAIL, on the draw or the screenshot, before its hardware check is reached
+1 case: 1 passed, 0 failed
+      [exit 0]
+-- run 4
+ok    <probes>/unmarked-software (227 ms)
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"] })
+      environment: __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json GALLIUM_DRIVER=softpipe
+      order: draw-first
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      renderer read after the draw, on the same page: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      classifyRenderer says: {"kind":"software","marker":"SwiftShader"}
+      requireRenderer(string, 'hardware') refuses: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      the shipped draw and reads (drawAndReadRenderer) THREW: canvas.png (200x120) pixel (10, 10) is rgb(210, 210, 210); expected rgb(0, 0, 128) within 8
+      in this order the steps of webgl-angle end: FAIL, on the draw or the screenshot, before its hardware check is reached
+1 case: 1 passed, 0 failed
+      [exit 0]
+-- run 5
+ok    <probes>/unmarked-software (236 ms)
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"] })
+      environment: __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json GALLIUM_DRIVER=softpipe
+      order: draw-first
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      renderer read after the draw, on the same page: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      classifyRenderer says: {"kind":"software","marker":"SwiftShader"}
+      requireRenderer(string, 'hardware') refuses: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      the shipped draw and reads (drawAndReadRenderer) THREW: canvas.png (200x120) pixel (10, 10) is rgb(210, 210, 210); expected rgb(0, 0, 128) within 8
+      in this order the steps of webgl-angle end: FAIL, on the draw or the screenshot, before its hardware check is reached
+1 case: 1 passed, 0 failed
+      [exit 0]
+
+== the probe, ORDER=renderer-first ==
+-- run 1
+ok    <probes>/unmarked-software (251 ms)
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"] })
+      environment: __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json GALLIUM_DRIVER=softpipe
+      order: renderer-first
+      renderer read first, on an empty page: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      classifyRenderer says: {"kind":"software","marker":"SwiftShader"}
+      requireRenderer(string, 'hardware') refuses: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      canvas.png (200x120) pixel (10, 10) is rgb(0, 0, 128)
+      canvas.png (200x120) pixel (100, 60) is rgb(0, 128, 0)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      the shipped draw and reads (drawAndReadRenderer) returned
+      in this order the steps of webgl-angle end: FAIL, on the hardware check
+1 case: 1 passed, 0 failed
+      [exit 0]
+-- run 2
+ok    <probes>/unmarked-software (247 ms)
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"] })
+      environment: __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json GALLIUM_DRIVER=softpipe
+      order: renderer-first
+      renderer read first, on an empty page: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      classifyRenderer says: {"kind":"software","marker":"SwiftShader"}
+      requireRenderer(string, 'hardware') refuses: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      canvas.png (200x120) pixel (10, 10) is rgb(0, 0, 128)
+      canvas.png (200x120) pixel (100, 60) is rgb(0, 128, 0)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      the shipped draw and reads (drawAndReadRenderer) returned
+      in this order the steps of webgl-angle end: FAIL, on the hardware check
+1 case: 1 passed, 0 failed
+      [exit 0]
+-- run 3
+ok    <probes>/unmarked-software (245 ms)
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"] })
+      environment: __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json GALLIUM_DRIVER=softpipe
+      order: renderer-first
+      renderer read first, on an empty page: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      classifyRenderer says: {"kind":"software","marker":"SwiftShader"}
+      requireRenderer(string, 'hardware') refuses: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      canvas.png (200x120) pixel (10, 10) is rgb(0, 0, 128)
+      canvas.png (200x120) pixel (100, 60) is rgb(0, 128, 0)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      the shipped draw and reads (drawAndReadRenderer) returned
+      in this order the steps of webgl-angle end: FAIL, on the hardware check
+1 case: 1 passed, 0 failed
+      [exit 0]
+-- run 4
+ok    <probes>/unmarked-software (248 ms)
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"] })
+      environment: __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json GALLIUM_DRIVER=softpipe
+      order: renderer-first
+      renderer read first, on an empty page: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      classifyRenderer says: {"kind":"software","marker":"SwiftShader"}
+      requireRenderer(string, 'hardware') refuses: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      canvas.png (200x120) pixel (10, 10) is rgb(0, 0, 128)
+      canvas.png (200x120) pixel (100, 60) is rgb(0, 128, 0)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      the shipped draw and reads (drawAndReadRenderer) returned
+      in this order the steps of webgl-angle end: FAIL, on the hardware check
+1 case: 1 passed, 0 failed
+      [exit 0]
+-- run 5
+ok    <probes>/unmarked-software (244 ms)
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"] })
+      environment: __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json GALLIUM_DRIVER=softpipe
+      order: renderer-first
+      renderer read first, on an empty page: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      classifyRenderer says: {"kind":"software","marker":"SwiftShader"}
+      requireRenderer(string, 'hardware') refuses: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      canvas.png (200x120) pixel (10, 10) is rgb(0, 0, 128)
+      canvas.png (200x120) pixel (100, 60) is rgb(0, 128, 0)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      the shipped draw and reads (drawAndReadRenderer) returned
+      in this order the steps of webgl-angle end: FAIL, on the hardware check
+1 case: 1 passed, 0 failed
+      [exit 0]
+
+== the same shipped case with only EGL pointed at Mesa (no GALLIUM_DRIVER), for comparison ==
+FAIL  playwright-harness/smoke/webgl-angle (346 ms)
+      threw: renderer "ANGLE (Mesa, llvmpipe (LLVM 22.1.2 256 bits), OpenGL ES 3.2)" classifies as software (marker llvmpipe); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"] })
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      canvas.png (200x120) pixel (10, 10) is rgb(0, 0, 128)
+      canvas.png (200x120) pixel (100, 60) is rgb(0, 128, 0)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Mesa, llvmpipe (LLVM 22.1.2 256 bits), OpenGL ES 3.2)"
+1 case: 0 passed, 1 failed
+      [exit 1]

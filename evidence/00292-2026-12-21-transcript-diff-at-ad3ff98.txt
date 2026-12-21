@@ -1,0 +1,69 @@
+== break-it-controls: 415 lines earlier, 415 later; only in the earlier 0, only in the later 0 ==
+== classifier-table: 82 lines earlier, 82 later; only in the earlier 0, only in the later 0 ==
+== command-line: 39 lines earlier, 39 later; only in the earlier 0, only in the later 0 ==
+== edits-under-unit-tests-v2: 139 lines earlier, 139 later; only in the earlier 0, only in the later 0 ==
+== gl-error-and-the-error-gate: 32 lines earlier, 32 later; only in the earlier 0, only in the later 0 ==
+== hardware-check-routes: 159 lines earlier, 159 later; only in the earlier 0, only in the later 0 ==
+== other-launches: 62 lines earlier, 62 later; only in the earlier 0, only in the later 0 ==
+== pixel-census: 25 lines earlier, 25 later; only in the earlier 0, only in the later 0 ==
+== smoke-runs: 373 lines earlier, 373 later; only in the earlier 15, only in the later 15 ==
+   earlier: [playwright-camera-mask-testing/smoke/green-ball]      px changed between successive frames: 1053, 1169, 1073, 1126, 1025, 1118, 10544, 1052, 1069, 1129, 1043
+   earlier: [playwright-camera-mask-testing/smoke/green-ball]      effect: 307200 px replaced, 0 px kept, of 307200
+   later:   [playwright-camera-mask-testing/smoke/green-ball]      px changed between successive frames: 1169, 1073, 1126, 1025, 1118, 10544, 1052, 1069, 1129, 1043, 1137
+   later:   [playwright-camera-mask-testing/smoke/green-ball]      effect: 305067 px replaced, 2133 px kept, of 307200
+   earlier: [playwright-camera-mask-testing/smoke/person]      frames read at media times 0.93, 1.00, 1.07, 1.13, 1.20, 1.27, 1.33, 1.40, 1.47, 1.53, 1.60, N s
+   later:   [playwright-camera-mask-testing/smoke/person]      frames read at media times 1.00, 1.07, 1.13, 1.20, 1.27, 1.33, 1.40, 1.47, 1.53, 1.60, 1.67, N s
+   earlier: [playwright-gif-capture/smoke/record-video]      video: <scratch>/playwright-gif-capture/smoke/record-video/video/page@af0b397ec64905776ceebea17cd81a63.webm, 0 bytes before the context closed, 39416 bytes after
+   earlier: [playwright-gif-capture/smoke/record-video]      video: 48 frames, the block in 48 of them, at 30 distinct places spanning 580 px of its 600 px track
+   earlier: [playwright-gif-capture/smoke/record-video]      encode: ffmpeg -y -i <scratch>/playwright-gif-capture/smoke/record-video/video/page@af0b397ec64905776ceebea17cd81a63.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=2
+   earlier: [playwright-gif-capture/smoke/record-video]      gif: 238105 bytes, 720x405, 256 colours, 48 frames, delays 6 and 7 cs, loop 0
+   earlier: [playwright-gif-capture/smoke/record-video]      gif: 48 frames, the block in 48 of them, at 30 distinct places spanning 580 px of its 600 px track
+   later:   [playwright-gif-capture/smoke/record-video]      video: <scratch>/playwright-gif-capture/smoke/record-video/video/page@5658b0140a767e1ab20fa730ef032488.webm, 0 bytes before the context closed, 39094 bytes after
+   later:   [playwright-gif-capture/smoke/record-video]      video: 49 frames, the block in 49 of them, at 25 distinct places spanning 590 px of its 600 px track
+   later:   [playwright-gif-capture/smoke/record-video]      encode: ffmpeg -y -i <scratch>/playwright-gif-capture/smoke/record-video/video/page@5658b0140a767e1ab20fa730ef032488.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=2
+   later:   [playwright-gif-capture/smoke/record-video]      gif: 218883 bytes, 720x405, 256 colours, 49 frames, delays 6 and 7 cs, loop 0
+   later:   [playwright-gif-capture/smoke/record-video]      gif: 49 frames, the block in 49 of them, at 25 distinct places spanning 590 px of its 600 px track
+   earlier: [playwright-harness/smoke/flow-link-crawl]      crawled 5 of 7 links: /ok live; /missing BROKEN 404; http://127.0.0.1:52006/ BROKEN ERR; /get-only BROKEN 405; /moved live
+   later:   [playwright-harness/smoke/flow-link-crawl]      crawled 5 of 7 links: /ok live; /missing BROKEN 404; http://127.0.0.1:57438/ BROKEN ERR; /get-only BROKEN 405; /moved live
+   earlier: [playwright-harness/smoke/flow-login-reuse]      first context: http://127.0.0.1:34369/dashboard, 1 login, state holds [session]
+   earlier: [playwright-harness/smoke/flow-login-reuse]      second context: http://127.0.0.1:34369/dashboard, "Signed in as test@example.com", 1 login, asked [GET /dashboard]
+   later:   [playwright-harness/smoke/flow-login-reuse]      first context: http://127.0.0.1:35475/dashboard, 1 login, state holds [session]
+   later:   [playwright-harness/smoke/flow-login-reuse]      second context: http://127.0.0.1:35475/dashboard, "Signed in as test@example.com", 1 login, asked [GET /dashboard]
+   earlier: [playwright-harness/smoke/flow-login-reuse]      context without the state: http://127.0.0.1:34369/login
+   later:   [playwright-harness/smoke/flow-login-reuse]      context without the state: http://127.0.0.1:35475/login
+   earlier: [playwright-harness/smoke/flow-port-probe]      probed 45992, 43827: up is [43827]
+   earlier: [playwright-harness/smoke/flow-port-probe]      45992 is down, 43827 is the flow site
+   earlier: [playwright-harness/smoke/flow-port-probe]      GET http://127.0.0.1:43827 -> 200, title "Flow site"
+   later:   [playwright-harness/smoke/flow-port-probe]      probed 48334, 34607: up is [34607]
+   later:   [playwright-harness/smoke/flow-port-probe]      48334 is down, 34607 is the flow site
+   later:   [playwright-harness/smoke/flow-port-probe]      GET http://127.0.0.1:34607 -> 200, title "Flow site"
+   -- the differing lines, by the case that printed them (lines outside a case count as 'no case') --
+         2 earlier playwright-camera-mask-testing/smoke/green-ball
+         1 earlier playwright-camera-mask-testing/smoke/person
+         5 earlier playwright-gif-capture/smoke/record-video
+         1 earlier playwright-harness/smoke/flow-link-crawl
+         3 earlier playwright-harness/smoke/flow-login-reuse
+         3 earlier playwright-harness/smoke/flow-port-probe
+         2 later playwright-camera-mask-testing/smoke/green-ball
+         1 later playwright-camera-mask-testing/smoke/person
+         5 later playwright-gif-capture/smoke/record-video
+         1 later playwright-harness/smoke/flow-link-crawl
+         3 later playwright-harness/smoke/flow-login-reuse
+         3 later playwright-harness/smoke/flow-port-probe
+== softpipe-route: 204 lines earlier, 204 later; only in the earlier 0, only in the later 0 ==
+== under-load: 36 lines earlier, 36 later; only in the earlier 0, only in the later 0 ==
+== unit-tests: 31 lines earlier, 31 later; only in the earlier 1, only in the later 1 ==
+   earlier: (pass) classifyRenderer > finds llvmpipe, wrapped in ANGLE or not
+   later:   (pass) classifyRenderer > finds llvmpipe, wrapped in ANGLE or not [N ms]
+   -- the differing lines, by the case that printed them (lines outside a case count as 'no case') --
+         1 earlier no case
+         1 later no case
+
+lines that differ across all pairs: 32
+
+== screenshots: <name>.png stored earlier against <name>-at-ad3ff98.png ==
+shot-webgl-angle-canvas.png: e4132713e6afc7a8 e4132713e6afc7a8 same bytes
+shot-webgl-default-canvas.png: e4132713e6afc7a8 e4132713e6afc7a8 same bytes
+shot-webgl-software-as-hardware-canvas.png: e4132713e6afc7a8 e4132713e6afc7a8 same bytes
+screenshots with the same bytes: 3; with different bytes: 0
+[exit 0]

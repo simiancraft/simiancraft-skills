@@ -1,0 +1,72 @@
+reviewed: 039958f22ee9e422d99fd3f5d364abaf02b8693a
+head:     ad3ff98b5580f495afe3acf56480796a95f229cc
+bun 1.4.4
+
+== 1. extent ==
+commits from reviewed to head (first parent): 1; parents of head: 039958f22ee9e422d99fd3f5d364abaf02b8693a 
+files changed (added, removed, path):
+  1	1	skills/playwright-harness/references/smoke-suite.md
+changed paths outside skills/playwright-harness/: 0
+tracked files at head: 381; same path and blob as at reviewed: 380
+files under skills/playwright-harness/ at head: 58; same blob as at reviewed: 57
+tree of skills/playwright-harness/smoke: da599bc39422548fb3ff4b856ef19d2ff4d720dc at reviewed, da599bc39422548fb3ff4b856ef19d2ff4d720dc at head
+SKILL.md blob: 4cc93bc at reviewed, 4cc93bc at head
+
+== 2. the five WebGL script files, with comments removed (bun build --no-bundle) ==
+smoke/webgl-angle.case.mjs: blob 8984cd6 at reviewed, 8984cd6 at head; 9 lines without comments; sha256 30a328b10a0bfe99 at reviewed, 30a328b10a0bfe99 at head: SAME statements
+smoke/webgl.mjs: blob b422148 at reviewed, b422148 at head; 131 lines without comments; sha256 0f34e96dbe6f51be at reviewed, 0f34e96dbe6f51be at head: SAME statements
+smoke/webgl.test.ts: blob 6517d51 at reviewed, 6517d51 at head; 129 lines without comments; sha256 ecd2fbfe8d576d66 at reviewed, ecd2fbfe8d576d66 at head: SAME statements
+smoke/webgl-default.case.mjs: blob 442504a at reviewed, 442504a at head; 8 lines without comments; sha256 03b436c1a3b37fb1 at reviewed, 03b436c1a3b37fb1 at head: SAME statements
+smoke/broken/webgl-software-as-hardware.case.mjs: blob f8b4203 at reviewed, f8b4203 at head; 8 lines without comments; sha256 39e66d910cebed75 at reviewed, 39e66d910cebed75 at head: SAME statements
+
+== 3. every changed line (git diff -U0), per file ==
+--- skills/playwright-harness/references/smoke-suite.md
+  @@ -166 +166 @@ renderer and holds neither, so a software renderer under some other name would n
+  -a host that falls back to one would pass this case. The draw is one both paths render; a canvas
+  +such a string would pass the renderer check. The draw is one both paths render; a canvas
+
+== 4. where fixed phrases sit in every tracked file at each commit (presence only) ==
+"a host that falls back to one would pass this case"
+  reviewed: skills/playwright-harness/references/smoke-suite.md:166 
+  head    : none
+"falls back to one"
+  reviewed: skills/playwright-harness/references/smoke-suite.md:166 
+  head    : none
+"would pass this case"
+  reviewed: skills/playwright-harness/references/smoke-suite.md:166 
+  head    : none
+"such a string would pass the renderer check"
+  reviewed: none
+  head    : skills/playwright-harness/references/smoke-suite.md:166 
+"renderer check"
+  reviewed: none
+  head    : skills/playwright-harness/references/smoke-suite.md:166 
+"hardware check"
+  reviewed: skills/playwright-harness/references/smoke-suite.md:160 skills/playwright-harness/references/smoke-suite.md:172 skills/playwright-harness/smoke/broken/webgl-software-as-hardware.case.mjs:1 skills/playwright-harness/smoke/webgl-angle.case.mjs:4 skills/playwright-harness/smoke/webgl.mjs:48 skills/playwright-harness/smoke/webgl.test.ts:79 
+  head    : skills/playwright-harness/references/smoke-suite.md:160 skills/playwright-harness/references/smoke-suite.md:172 skills/playwright-harness/smoke/broken/webgl-software-as-hardware.case.mjs:1 skills/playwright-harness/smoke/webgl-angle.case.mjs:4 skills/playwright-harness/smoke/webgl.mjs:48 skills/playwright-harness/smoke/webgl.test.ts:79 
+"a software renderer under some other name would not be caught"
+  reviewed: skills/playwright-harness/references/smoke-suite.md:165 
+  head    : skills/playwright-harness/references/smoke-suite.md:165 
+
+== 5. skills/playwright-harness/references/smoke-suite.md, line by line ==
+lines: 194 at reviewed, 194 at head
+line numbers whose text differs: 166
+lines 164 to 167 at reviewed:
+     164	The discriminator reads only the two documented markers: `hardware` means the string names a
+     165	renderer and holds neither, so a software renderer under some other name would not be caught, and
+     166	a host that falls back to one would pass this case. The draw is one both paths render; a canvas
+     167	that is empty on the software path and drawn under ANGLE is not exercised here.
+lines 157 to 167 at head:
+     157	`webgl-angle` needs a host with a GPU that launch can reach. What happens anywhere else depends on
+     158	how far the launch gets. If the case reaches the discriminator and the renderer string holds
+     159	`SwiftShader` or `llvmpipe`, the case fails quoting the string it got and the run exits 1; that is
+     160	the hardware check refusing a software path, not a fault in the suite. The case can also fail
+     161	before it reads a renderer string at all: on one Linux host started with only its Xwayland display
+     162	(`WAYLAND_DISPLAY` unset), the navigation never finished and the case failed on Playwright's
+     163	30 second timeout, quoting no renderer; the run still exits 1, and the cause was not investigated.
+     164	The discriminator reads only the two documented markers: `hardware` means the string names a
+     165	renderer and holds neither, so a software renderer under some other name would not be caught, and
+     166	such a string would pass the renderer check. The draw is one both paths render; a canvas
+     167	that is empty on the software path and drawn under ANGLE is not exercised here.
+longest line among 157 to 167: 98 characters at reviewed, 98 at head
+[exit 0]

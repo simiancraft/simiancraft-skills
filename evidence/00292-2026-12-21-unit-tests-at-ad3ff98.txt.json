@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "ci"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/webgl.mjs",
+    "skills/playwright-harness/smoke/webgl.test.ts",
+    "skills/playwright-harness/SKILL.md"
+  ],
+  "capture_commit": "ad3ff98b5580f495afe3acf56480796a95f229cc",
+  "capture_method": "bun test skills/playwright-harness/smoke/webgl.test.ts",
+  "content_hash": "sha256:ba1ca400ba1ba9650062a9b1ed9d87417aca9a4841c05bb79d9fd22514ba4f80"
+}
