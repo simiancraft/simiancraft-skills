@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "merge"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts",
+    "skills/fix-github-issue/lib/stopping.test.ts",
+    "skills/fix-github-issue/references/pipeline.md",
+    "skills/fix-github-issue/lib/land.ts"
+  ],
+  "capture_commit": "50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab",
+  "capture_method": "bun 00283-2026-12-20-catch-up-check.ts 269e2ca5154cb77b25e38a6513c78cbcfa641109 81d5e0316b9ed6e304bd65d8d71b773ddbb59217 33c67302a9d59f94726d383b5e906da0525a76e7 50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab",
+  "content_hash": "sha256:c7a37685597d88ebca45b532d747467bf62767efe6bbb17dc906ae4a01047373"
+}

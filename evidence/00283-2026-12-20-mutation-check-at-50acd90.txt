@@ -1,0 +1,52 @@
+Mutation check of skills/fix-github-issue/lib/agent.ts at 50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab.
+Host: Linux, systemd 259, bun 1.4.4, a user systemd manager answering.
+
+$ python3 mutate.py
+mutation check at 50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab
+tests run for each mutant: bun test skills/fix-github-issue/lib/agent.timeout.test.ts skills/fix-github-issue/lib/stopping.test.ts
+
+unmutated: exit code 0; 31 pass, 0 fail
+
+M1: runAgentOnce gives the agent no scope
+  exit code 1; 29 pass, 2 fail
+  KILLED BY  what an agent started and left running > stops a child that called setsid before the cap fired
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own
+
+M2: systemd-run is not told --expand-environment=no
+  exit code 1; 26 pass, 5 fail
+  KILLED BY  what an agent started and left running > stops a child that called setsid before the cap fired
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own
+  KILLED BY  what an agent started and left running > hands the agent its arguments as written, though systemd-run expands variables by default
+  KILLED BY  what an agent started and left running > names each run a unit of its own and leaves the command after systemd-run untouched
+  KILLED BY  a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own
+
+M3: runAgentOnce does not call stopLeftovers after the agent exits
+  exit code 1; 29 pass, 2 fail
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own
+  KILLED BY  what an agent started and left running > stops a child left in the process group on exit, where no scope can be made
+
+M4: signalStarted signals the process group and not the scope
+  exit code 1; 28 pass, 3 fail
+  KILLED BY  what an agent started and left running > stops a child that called setsid before the cap fired
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own
+  KILLED BY  a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own
+
+M5: killAgent signals the process group and not the scope
+  exit code 1; 30 pass, 1 fail
+  KILLED BY  a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own
+
+M6: leftRunning looks at the process group and never at the scope
+  exit code 1; 30 pass, 1 fail
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own
+
+M7: stopLeftovers sends SIGTERM and never SIGKILL
+  exit code 0; 31 pass, 0 fail
+  SURVIVED   no test failed
+
+M8: shutdownAgents escalates with SIGKILL to the process group and not the scope
+  exit code 0; 31 pass, 0 fail
+  SURVIVED   no test failed
+
+file restored: yes
+exit code: 0
+$ git status --short

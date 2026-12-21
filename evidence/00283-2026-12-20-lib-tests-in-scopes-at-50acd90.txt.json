@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib"
+  ],
+  "capture_commit": "50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab",
+  "capture_method": "bun test skills/fix-github-issue/lib",
+  "content_hash": "sha256:f711772861aafd4394d00ad403c580112648e8139474a858654c392a87cce389"
+}

@@ -1,0 +1,50 @@
+A real engine CLI as the agent (codex), asked to start one detached child, at the head (50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab).
+Host: Linux, systemd 259, bun 1.4.4, a user systemd manager answering.
+The session id the CLI printed is replaced with a placeholder; the home directory is replaced with ~.
+
+$ bun probe-engine.ts codex:gpt-6-astra
+probe-engine codex:gpt-6-astra at 50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab
+detail engine version: codex-cli 0.179.0
+detail prompt: "Run exactly this one shell command, once, in the current directory, and change nothing in it:\n\n( setsid sh -c 'echo $$ > child.pid; exec sleep 600' > /dev/null 2>&1 & ); sleep 1; cat child.pid\n\nThen reply with the single word done and nothing else."
+RESULT while the agent runs: the engine is in loop-9279-worker-<8 hex>.scope
+RESULT while the agent runs: the child is in loop-9279-worker-<8 hex>.scope
+RESULT while the agent runs: the child shares the engine's session: false; its process group: false
+detail runAgent took 9.1 s
+RESULT run: exitCode 0, timedOut false
+detail agent log header: <time> worker on #9279 via codex:gpt-6-astra in loop-9279-worker-<8 hex>.scope
+detail agent log: stderr: Reading additional input from stdin. Close stdin to start the turn.
+detail agent log: stderr: stderr: OpenAI Codex v0.179.0
+detail agent log: stderr: --------
+detail agent log: stderr: stderr: workdir: <scratch>/wt/engine
+detail agent log: stderr: model: gpt-6-astra
+detail agent log: stderr: provider: openai
+detail agent log: stderr: approval: never
+detail agent log: stderr: sandbox: danger-full-access
+detail agent log: stderr: reasoning effort: medium
+detail agent log: stderr: reasoning summaries: none
+detail agent log: stderr: stderr: session id: <id>
+detail agent log: stderr: stderr: --------
+detail agent log: stderr: stderr: user
+detail agent log: stderr: Run exactly this one shell command, once, in the current directory, and change nothing in it:
+detail agent log: stderr: 
+detail agent log: stderr: ( setsid sh -c 'echo $$ > child.pid; exec sleep 600' > /dev/null 2>&1 & ); sleep 1; cat child.pid
+detail agent log: stderr: 
+detail agent log: stderr: Then reply with the single word done and nothing else.
+detail agent log: stderr: stderr: codex
+detail agent log: stderr: I’ll run the command exactly once in the current directory.
+detail agent log: stderr: 
+detail agent log: stderr: stderr: exec
+detail agent log: stderr: /bin/bash -lc "( setsid sh -c 'echo "'$$ > child.pid; exec sleep 600'"' > /dev/null 2>&1 & ); sleep 1; cat child.pid" in <scratch>/wt/engine
+detail agent log: stderr: stderr:  succeeded in 856ms:
+detail agent log: stderr: 420003
+detail agent log: stderr: 
+detail agent log: stderr: stderr: codex
+detail agent log: stderr: done
+detail agent log: stderr: stderr: tokens used
+detail agent log: stderr: 3,831
+detail agent log: stderr: done
+detail agent log: 
+detail agent log: exit code: 0
+detail driver log: running worker on #9279 via codex:gpt-6-astra (log: <scratch>/runs/9279-worker-1797818689258.log)
+RESULT child still running after runAgent returned: false
+exit code: 0

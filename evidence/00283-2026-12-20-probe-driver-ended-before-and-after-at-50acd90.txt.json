@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "process",
+    "before",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/land.ts"
+  ],
+  "capture_commit": "50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab",
+  "capture_method": "bash 00283-2026-12-20-probe-driver-killed.sh <checkout> <directory holding probe-stop.ts> kill, then exit, at 33c67302a9d59f94726d383b5e906da0525a76e7 and at the capture commit",
+  "content_hash": "sha256:fb9a9d88eea5afdfa51ba180c53500c15093bf1cc554b71bbf3ba09f1c88c2b6"
+}

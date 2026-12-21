@@ -1,0 +1,45 @@
+A driver that runs as a systemd user service and ends without stopping its agent: main (33c67302a9d59f94726d383b5e906da0525a76e7) and the head (50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab),
+first killed with SIGKILL, then exiting 1 by itself.
+Host: Linux, systemd 259, bun 1.4.4, a user systemd manager answering.
+Each block is: $ bash probe-driver-killed.sh <checkout> <directory holding probe-stop.ts> kill|exit
+
+probe-driver-killed (kill) at 33c67302a9d59f94726d383b5e906da0525a76e7
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in probe279-driver-<8 hex>.service
+RESULT before: detached child in probe279-driver-<8 hex>.service
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: false
+RESULT 3 s after the driver got SIGKILL: detached child running: false
+exit code: 0
+
+probe-driver-killed (kill) at 50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: true
+RESULT 3 s after the driver got SIGKILL: detached child running: true
+detail the probe killed process group 412790 itself
+detail the probe killed process group 412792 itself
+exit code: 0
+
+probe-driver-killed (exit) at 33c67302a9d59f94726d383b5e906da0525a76e7
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in probe279-driver-<8 hex>.service
+RESULT before: detached child in probe279-driver-<8 hex>.service
+RESULT 3 s after the driver exited 1 by itself: driver running: false
+RESULT 3 s after the driver exited 1 by itself: agent running: false
+RESULT 3 s after the driver exited 1 by itself: detached child running: false
+exit code: 0
+
+probe-driver-killed (exit) at 50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after the driver exited 1 by itself: driver running: false
+RESULT 3 s after the driver exited 1 by itself: agent running: true
+RESULT 3 s after the driver exited 1 by itself: detached child running: true
+detail the probe killed process group 413847 itself
+detail the probe killed process group 413849 itself
+exit code: 0
+

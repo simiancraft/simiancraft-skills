@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "process",
+    "before",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/land.ts"
+  ],
+  "capture_commit": "50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab",
+  "capture_method": "bash 00283-2026-12-20-probe-driver-plain.sh <checkout> <directory holding probe-stop.ts>, at 33c67302a9d59f94726d383b5e906da0525a76e7 and at the capture commit",
+  "content_hash": "sha256:ee61f7271bffe4f2d6e382770e24ed3b6a16074c7a3062fcb64883a95c833026"
+}

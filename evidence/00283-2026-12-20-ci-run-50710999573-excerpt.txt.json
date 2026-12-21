@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests",
+    "ci"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab",
+  "capture_method": "gh run view 50710999573 --log, filtered with grep for the checkout line, the Biome count, the test totals, and the six new tests",
+  "content_hash": "sha256:1ecf45c699c5be46450753f0086ccde312837384eaa2ae26fa3bf08e9b1d3f23"
+}

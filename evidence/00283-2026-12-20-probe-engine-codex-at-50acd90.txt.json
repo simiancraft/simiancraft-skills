@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "process",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/engines.ts",
+    "skills/fix-github-issue/lib/land.ts"
+  ],
+  "capture_commit": "50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab",
+  "capture_method": "bun 00283-2026-12-20-probe-engine.ts codex:gpt-6-astra, from the root of a checkout at the capture commit",
+  "content_hash": "sha256:f1a48473f40fad9b737b44b8a8bd4243502a0854ed5cea7f115eb22d26b215da"
+}

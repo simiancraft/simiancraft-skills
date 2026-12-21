@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "merge",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts",
+    "skills/fix-github-issue/lib/stopping.test.ts",
+    "skills/fix-github-issue/references/pipeline.md",
+    "skills/fix-github-issue/lib/land.ts"
+  ],
+  "capture_commit": "50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab",
+  "capture_method": "written by hand; run as bun 00283-2026-12-20-catch-up-check.ts <old base> <old head> <new base> <new head>",
+  "content_hash": "sha256:99ec9862217b35f7ae93e5cf0981d71e45c4db325df4c1f56fb518fb4c784bf6"
+}

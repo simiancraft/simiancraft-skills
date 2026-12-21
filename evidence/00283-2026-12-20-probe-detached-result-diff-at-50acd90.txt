@@ -1,0 +1,74 @@
+RESULT lines of the detached-child probe, compared. Left is main (33c67302a9d59f94726d383b5e906da0525a76e7).
+
+== main against the head (50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab), a scope made for each agent
+$ diff <(grep ^RESULT before.txt) <(grep ^RESULT after.txt)
+3,4c3,4
+< RESULT cap-daemon agent's cgroup: <the cgroup the probe itself ran in>
+< RESULT cap-daemon child's cgroup: <the cgroup the probe itself ran in>
+---
+> RESULT cap-daemon agent's cgroup: loop-9279-worker-<8 hex>.scope
+> RESULT cap-daemon child's cgroup: loop-9279-worker-<8 hex>.scope
+7c7
+< RESULT cap-daemon child still running after runAgent returned: true
+---
+> RESULT cap-daemon child still running after runAgent returned: false
+11,12c11,12
+< RESULT exit-daemon agent's cgroup: <the cgroup the probe itself ran in>
+< RESULT exit-daemon child's cgroup: <the cgroup the probe itself ran in>
+---
+> RESULT exit-daemon agent's cgroup: loop-9279-worker-<8 hex>.scope
+> RESULT exit-daemon child's cgroup: loop-9279-worker-<8 hex>.scope
+15c15
+< RESULT exit-daemon child still running after runAgent returned: true
+---
+> RESULT exit-daemon child still running after runAgent returned: false
+19,20c19,20
+< RESULT exit-same-group agent's cgroup: <the cgroup the probe itself ran in>
+< RESULT exit-same-group child's cgroup: <the cgroup the probe itself ran in>
+---
+> RESULT exit-same-group agent's cgroup: loop-9279-worker-<8 hex>.scope
+> RESULT exit-same-group child's cgroup: loop-9279-worker-<8 hex>.scope
+23c23
+< RESULT exit-same-group child still running after runAgent returned: true
+---
+> RESULT exit-same-group child still running after runAgent returned: false
+27,28c27,28
+< RESULT cap-job-group agent's cgroup: <the cgroup the probe itself ran in>
+< RESULT cap-job-group child's cgroup: <the cgroup the probe itself ran in>
+---
+> RESULT cap-job-group agent's cgroup: loop-9279-worker-<8 hex>.scope
+> RESULT cap-job-group child's cgroup: loop-9279-worker-<8 hex>.scope
+31c31
+< RESULT cap-job-group child still running after runAgent returned: true
+---
+> RESULT cap-job-group child still running after runAgent returned: false
+35,36c35,36
+< RESULT exit-daemon-ignores-term agent's cgroup: <the cgroup the probe itself ran in>
+< RESULT exit-daemon-ignores-term child's cgroup: <the cgroup the probe itself ran in>
+---
+> RESULT exit-daemon-ignores-term agent's cgroup: loop-9279-worker-<8 hex>.scope
+> RESULT exit-daemon-ignores-term child's cgroup: loop-9279-worker-<8 hex>.scope
+39c39
+< RESULT exit-daemon-ignores-term child still running after runAgent returned: true
+---
+> RESULT exit-daemon-ignores-term child still running after runAgent returned: false
+43,44c43,44
+< RESULT exit-daemon-holds-output agent's cgroup: <the cgroup the probe itself ran in>
+< RESULT exit-daemon-holds-output child's cgroup: <the cgroup the probe itself ran in>
+---
+> RESULT exit-daemon-holds-output agent's cgroup: loop-9279-worker-<8 hex>.scope
+> RESULT exit-daemon-holds-output child's cgroup: loop-9279-worker-<8 hex>.scope
+diff exit code: 1
+
+== main against the head with no user manager reachable (process-group fallback)
+$ diff <(grep ^RESULT before.txt) <(grep ^RESULT no-user-manager.txt)
+23c23
+< RESULT exit-same-group child still running after runAgent returned: true
+---
+> RESULT exit-same-group child still running after runAgent returned: false
+diff exit code: 1
+
+== counts
+RESULT lines at main: 56; at the head: 56; with no user manager: 56
+RESULT lines that differ, main against the head: 17
+of those, cgroup lines: 12; still-running lines: 5

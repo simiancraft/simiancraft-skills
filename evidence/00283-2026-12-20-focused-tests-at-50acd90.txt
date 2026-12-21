@@ -1,0 +1,51 @@
+Focused run of the two test files this change touches, at 50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab.
+Host: Linux, systemd 259, bun 1.4.4; a user systemd manager is answering (systemd-run --user --scope true exits 0).
+The checkout's absolute path is replaced with <checkout>.
+
+$ git rev-parse HEAD
+50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab
+$ git status --short -- skills
+
+$ bun test skills/fix-github-issue/lib/agent.timeout.test.ts skills/fix-github-issue/lib/stopping.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/agent.timeout.test.ts:
+(pass) an agent killed at the cap > is marked timed out and never given exit 0, though the engine exited 0 with an answer on disk [417.15ms]
+(pass) an agent killed at the cap > removes what a timed-out reproof worker left too, a role the clearing table does not name [427.61ms]
+(pass) an agent killed at the cap > settles as a failed attempt that says it timed out, not as the fixed verdict it left behind [426.76ms]
+(pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it started held its output past the cap [487.68ms]
+(pass) an agent killed at the cap > keeps the shipped cap at forty-five minutes [0.02ms]
+(pass) what an agent started and left running > stops a child that called setsid before the cap fired [2087.13ms]
+(pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [146.37ms]
+(pass) what an agent started and left running > stops a child left in the process group on exit, where no scope can be made [117.56ms]
+(pass) what an agent started and left running > hands the agent its arguments as written, though systemd-run expands variables by default [86.44ms]
+(pass) what an agent started and left running > names each run a unit of its own and leaves the command after systemd-run untouched [0.17ms]
+(pass) the cap a config sets > is one number for every seat, or a map by seat with a default, else the shipped cap [0.07ms]
+(pass) the cap a config sets > gives a revision and a reproof the worker's cap: they are the worker's turns [0.01ms]
+(pass) the cap a config sets > is refused unless it is a positive integer or a map of them by a seat the driver knows [0.20ms]
+(pass) the cap a config sets > can be set for every role a driver actually runs an agent as [1.53ms]
+(pass) the cap a config sets > refuses a cap too long for a timer to hold, which would otherwise kill at once [0.03ms]
+(pass) the cap a config sets > is the cap the run is killed at, and the one its failure names [330.09ms]
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stopping run > begins its stop before shutdownAgents awaits anything [0.38ms]
+(pass) a stopping run > writes nothing to the tracker but a release [0.70ms]
+(pass) a stopping run > lets the lane whose merge is confirmed finish its record, and no other lane beside it [5.39ms]
+(pass) a stopping run > refuses a dry-run rehearsal of a write too, so a stop reads the same in both modes [0.08ms]
+(pass) a stopping run > ends a wait within a second, however long the wait was to be [0.16ms]
+(pass) a stopping run > dispatches nothing new from the pool once the stop has begun [0.42ms]
+(pass) a stopping run > does not report an item the stop unwound as an error [0.13ms]
+(pass) a stopping run > starts no agent: the seat is never run, not run and then discarded [0.22ms]
+(pass) a stopping run > settles a lane whose worker ended under the stop as stopped: no failure, no attempt, no Ready card [28.44ms]
+(pass) a lane that lost its lease > starts no agent and moves no card: a retry after a backoff would otherwise run unowned [0.21ms]
+(pass) a lane that lost its lease > settles nothing from the worker its lost lease killed: no attempt counted, no Ready card, and an outcome no driver places a card for [26.61ms]
+(pass) a stop and a child that is itself a driver > waits for it well past an agent's grace, so its own claims are released [1514.74ms]
+(pass) a stop and a child that is itself a driver > escalates to SIGKILL on the grace it was given, not on a fixed ten seconds [1466.69ms]
+(pass) a stop and a child that is itself a driver > still takes an agent down at the agent's pace, which is the shorter one [511.83ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [328.20ms]
+
+ 31 pass
+ 0 fail
+ 100 expect() calls
+Ran 31 tests across 2 files. [8.49s]
+exit code: 0

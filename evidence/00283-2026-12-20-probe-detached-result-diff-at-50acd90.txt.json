@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "process",
+    "before",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/land.ts"
+  ],
+  "capture_commit": "50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab",
+  "capture_method": "diff of the RESULT lines of the three probe-detached transcripts; the left side was captured at 33c67302a9d59f94726d383b5e906da0525a76e7",
+  "content_hash": "sha256:4f5a2854e191b9f8c076875d220d8e1365fa608b2e37d75bf996cb86c265ac72"
+}

@@ -1,0 +1,70 @@
+What the merge of main into the pull request's head brought, read from the commits with git alone.
+
+$ bun catch-up-check.ts 269e2ca5154cb77b25e38a6513c78cbcfa641109 81d5e0316b9ed6e304bd65d8d71b773ddbb59217 33c67302a9d59f94726d383b5e906da0525a76e7 50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab
+old base 269e2ca5154cb77b25e38a6513c78cbcfa641109
+old head 81d5e0316b9ed6e304bd65d8d71b773ddbb59217
+new base 33c67302a9d59f94726d383b5e906da0525a76e7
+new head 50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab
+new head's parents: 81d5e0316b9ed6e304bd65d8d71b773ddbb59217 33c67302a9d59f94726d383b5e906da0525a76e7
+old head is an ancestor of new head: yes
+new base is an ancestor of new head: yes
+
+$ git diff --numstat <old head> <new head>   (what the merge brought to the head)
+17	15	skills/fix-github-issue/fix.ts
+56	7	skills/fix-github-issue/lib/land.test.ts
+11	1	skills/fix-github-issue/lib/land.ts
+4	1	skills/fix-github-issue/references/pipeline.md
+
+$ git diff --numstat <old base> <new base>   (how the base moved)
+17	15	skills/fix-github-issue/fix.ts
+56	7	skills/fix-github-issue/lib/land.test.ts
+11	1	skills/fix-github-issue/lib/land.ts
+4	1	skills/fix-github-issue/references/pipeline.md
+
+incoming paths among lockfile, manifest, lint, type, test, and workflow configuration: 0
+
+$ the change: git diff --numstat <base> <head>, old pair then new pair
+152	1	skills/fix-github-issue/lib/agent.timeout.test.ts
+126	20	skills/fix-github-issue/lib/agent.ts
+50	2	skills/fix-github-issue/lib/stopping.test.ts
+15	0	skills/fix-github-issue/references/pipeline.md
+--
+152	1	skills/fix-github-issue/lib/agent.timeout.test.ts
+126	20	skills/fix-github-issue/lib/agent.ts
+50	2	skills/fix-github-issue/lib/stopping.test.ts
+15	0	skills/fix-github-issue/references/pipeline.md
+
+$ git diff <base> <head> | git patch-id --stable, old pair then new pair
+d444454094f0147c9cf826b388d20497e1ed83a1
+d444454094f0147c9cf826b388d20497e1ed83a1
+equal: yes
+
+$ the same, one file of the change at a time
+yes same patch  skills/fix-github-issue/lib/agent.timeout.test.ts
+yes same patch  skills/fix-github-issue/lib/agent.ts
+yes same patch  skills/fix-github-issue/lib/stopping.test.ts
+yes same patch  skills/fix-github-issue/references/pipeline.md
+
+$ import closure at the new head, from each starting point, against the incoming files
+the two test files of the change: 31 files; incoming files among them: 1 (skills/fix-github-issue/lib/land.ts)
+agent.ts alone: 27 files; incoming files among them: 1 (skills/fix-github-issue/lib/land.ts)
+what the probes import (agent.ts, engines.ts, context.ts, and the fake tracker): 28 files; incoming files among them: 1 (skills/fix-github-issue/lib/land.ts)
+
+$ the shortest chain of imports from each starting file to each incoming file it reaches
+fix-github-issue/lib/agent.timeout.test.ts -> fix-github-issue/lib/pipeline.ts -> fix-github-issue/lib/land.ts
+fix-github-issue/lib/stopping.test.ts -> fix-github-issue/lib/pipeline.ts -> fix-github-issue/lib/land.ts
+fix-github-issue/lib/agent.ts -> carve-github-issue/lib/claims.ts -> carve-github-issue/lib/tree.ts -> fix-github-issue/lib/pipeline.ts -> fix-github-issue/lib/land.ts
+fix-github-issue/lib/context.ts -> fix-github-issue/lib/panel.ts -> carve-github-issue/lib/claims.ts -> carve-github-issue/lib/tree.ts -> fix-github-issue/lib/pipeline.ts -> fix-github-issue/lib/land.ts
+carve-github-issue/lib/fake-tracker.ts -> fix-github-issue/lib/pipeline.ts -> fix-github-issue/lib/land.ts
+starting files with no chain to any incoming file: fix-github-issue/lib/engines.ts
+
+$ same blob at the old head and the new head? (every file in the closures above, and the configuration)
+same: 36; different: 1
+DIFFERENT  skills/fix-github-issue/lib/land.ts
+
+$ the change's own files: blob at the old head, blob at the new head
+same       skills/fix-github-issue/lib/agent.timeout.test.ts
+same       skills/fix-github-issue/lib/agent.ts
+same       skills/fix-github-issue/lib/stopping.test.ts
+DIFFERENT  skills/fix-github-issue/references/pipeline.md
+exit code: 0

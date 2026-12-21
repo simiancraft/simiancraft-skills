@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests",
+    "ci"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab",
+  "capture_method": "bun run gate, from the root of a checkout at the capture commit",
+  "content_hash": "sha256:a67e9c5db51a449ea45c28780870e9eb01ab83d37bc73c780a2e0f067a1828a2"
+}
