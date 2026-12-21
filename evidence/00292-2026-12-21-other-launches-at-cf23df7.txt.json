@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/webgl.mjs",
+    "skills/playwright-harness/smoke/run.mjs"
+  ],
+  "capture_commit": "cf23df7633ce76dde034863e773ef5bf9ea9134d",
+  "capture_method": "ARGS='<launch arguments>' node skills/playwright-harness/smoke/run.mjs <install>/node_modules 00292-2026-12-21-other-launches.case.mjs, once per section of the transcript with the arguments and variables its command line shows, from the root of a checkout on a Linux host with a GPU and Mesa's lavapipe installed",
+  "content_hash": "sha256:e75e23f2e2e91ea138efdb7b3b2f9a1f8ab42f8e47b0dc00f5c0e73168c921c5"
+}
