@@ -109,10 +109,12 @@ the manifest declares.
 ```bash
 cd sign-in
 
-# 1. Every path the manifest names is a non-empty file in the bundle.
+# 1. Every path the manifest names is a non-empty file in the bundle. Both tests are
+#    needed: -s alone is true for a directory, and -f alone for an empty file.
 jq -r '[.steps[].artifact, .video] | map(strings) | .[]' manifest.json |
   while read -r path; do
-    [ -s "$path" ] || echo "BROKEN: the manifest names $path; the bundle has no such file"
+    [ -f "$path" ] && [ -s "$path" ] ||
+      echo "BROKEN: the manifest names $path; the bundle has no such file"
   done
 
 # 2. Every screenshot is named for its own step.

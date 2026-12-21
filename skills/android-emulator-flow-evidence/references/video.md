@@ -11,6 +11,7 @@ sources:
   - "adb shell pkill --help (toybox) and the exit status of pkill, screenrecord, and adb pull in those runs"
   - "ffprobe and ffmpeg 8.0.1 on the host for the decode check and the frame sheet; external tools that are not part of the Android toolchain"
   - https://developer.android.com/tools/adb (screenrecord writes MPEG-4; Control+C; the three-minute limit; no audio; rotation during recording; adb pull)
+  - "cmds/screenrecord/screenrecord.cpp in platform/frameworks/av at the tags android-11.0.0_r1, android-14.0.0_r1, and android-16.0.0_r1 (the --output-format option and its six values, absent from the usage text; FORMAT_MP4 as the default), for example https://android.googlesource.com/platform/frameworks/av/+/refs/tags/android-14.0.0_r1/cmds/screenrecord/screenrecord.cpp"
 ---
 
 # Video evidence
@@ -158,10 +159,16 @@ the capture; see "A recording can come back damaged" below.
   not follow from duration: about six seconds of scrolling came to 9.0 MB on the API 30
   image, 12.2 MB on API 34, and 0.5 MB on API 36. `--size` and `--bit-rate` change both
   (from the help; not run here).
-- **MP4 is the only output.** The help says it "Records the device's display to a .mp4
-  file", and the files pulled here were H.264 in an MPEG-4 container; one recorded on the
-  API 34 image under the name `flow.webm` was MPEG-4 all the same. A GIF or a smaller
-  file is a conversion on the host with a separate tool; see **asset-optimization**.
+- **MP4 is the default, and what the bundle takes.** The help says it "Records the
+  device's display to a .mp4 file", and the files pulled here, all recorded with no
+  format option, were H.264 in an MPEG-4 container. The file name does not choose the
+  format: one recorded on the API 34 image under the name `flow.webm` was MPEG-4 all
+  the same. MP4 is not the only format the recorder can write: its source at the
+  Android 11, 14, and 16 release tags parses an `--output-format` option the help does
+  not list (`mp4`, `h264`, `webm`, `3gpp`, `frames`, `raw-frames`; read in the source,
+  not run here). The bundle's recording is MP4 (`artifact-contract.md`), so leave that
+  option off. A GIF or a smaller file is a conversion on the host with a separate tool;
+  see **asset-optimization**.
 - **`--bugreport` adds a title frame.** On the API 34 image the first frame of a
   `--bugreport` recording was a text card naming the recorder version, the start time,
   the build description, and the OpenGL renderer. The help also promises a timestamp
