@@ -1,0 +1,4 @@
+# The two APK files every device capture at 229f523bfefa75d2276d4c575e64f5d3ed6b1b72 installed (sha256sum, run 2026-12-21 before the captures)
+# They are the files of the earlier capture; compare with 00295-2026-12-21-sample.txt
+00f765102e54f5d1c986eab4104086cfd8554b123fe0afcfe1cd23cdc0acb1df  triage-debug-46233.apk
+f1c38d390e0e54bf21bdbd3b3087ee7b9ba117ab4b833768579f526fab093588  triage-release.apk

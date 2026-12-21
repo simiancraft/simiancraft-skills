@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "runtime",
+    "build"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/SKILL.md",
+    "skills/android-emulator-triage/references/build-failures.md",
+    "skills/android-emulator-triage/references/runtime-failures.md",
+    "skills/android-emulator-triage/references/automation-failures.md",
+    "skills/android-emulator-triage/references/logging.md"
+  ],
+  "capture_commit": "229f523bfefa75d2276d4c575e64f5d3ed6b1b72",
+  "capture_method": "sha256sum of the two APK files the device captures installed",
+  "content_hash": "sha256:7d80e43c368c029e3b31523ea5f7cad7f81c3e23cc74f73cb229c46ce7edc319"
+}
