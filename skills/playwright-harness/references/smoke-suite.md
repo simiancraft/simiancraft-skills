@@ -95,7 +95,7 @@ What `run` receives:
 | `newContext(options)` | another context, watched by the same error gate; use it in place of `browser.newContext` |
 | `playwright` | the module itself (`devices`, `chromium`, and so on) |
 | `serve(dir)` | serves a directory and resolves to its base URL (`http://127.0.0.1:<port>`); stopped when the case ends |
-| `screenshot(target, name)` | screenshots a locator or page into the case's scratch directory; resolves to `{ path, width, height, pixel(x, y), expectPixel(x, y, [r, g, b], tolerance) }` |
+| `screenshot(target, name, options)` | screenshots a locator or page into the case's scratch directory; `options` go to Playwright's `screenshot` (`{ fullPage: true }`); resolves to `{ path, width, height, pixel(x, y), expectPixel(x, y, [r, g, b], tolerance) }` |
 | `scratch` | the case's own scratch directory, for anything else it writes |
 | `errors` | the errors collected so far, as the gate will judge them |
 | `note(text)` | a line printed under the case's result |
@@ -113,6 +113,22 @@ A `data:` page needs no server: `await page.goto('data:text/html,...')`.
 | `data-page` | a `data:` page; case-specific launch and context options reach Chromium; a declared page error and a declared console error are both observed |
 | `static-loose` | a loose fixture directory served by `python3 -m http.server`; an element screenshot is read back |
 | `static-sub-path` | one build served at the root (every asset 200, page styled and hydrated) and under a sub-path (the `/_app/...` and `/static/...` requests 404, page unstyled and unhydrated); the collected errors must be exactly the 404s for those two URLs |
+| `flow-port-probe` | the port probe over one port that is up and one that is down; it reports the up port alone, and the page is driven on the port it reports |
+| `flow-login-reuse` | one sign-in through the form, the storage state saved, and a second context made from it that opens the dashboard as the same account with the site's login count still 1; a context without the state is sent to the login form |
+| `flow-form-submit` | the contact form filled and submitted; the site holds its answer, so the success signal is read absent while the request is in flight and the wait ends on the signal; the site received the values as filled |
+| `flow-responsive-sweep` | full-page screenshots at the desktop, tablet, and mobile viewports; the page has breakpoints at 1024 px and 600 px, and the three screenshots must show three, two, and one column, read from their pixels |
+| `flow-mobile-emulation` | a context seeded from `devices['iPhone 13']`: the page reports the descriptor's device pixel ratio, touch, and user agent, the server receives that user agent, a tap arrives as a touch, and the screenshot is three device pixels to the CSS pixel; the default context reports none of these |
+| `flow-link-crawl` | the broken-link crawl over a page of links: the dead absolute links (a 404, a refused connection) are flagged and the live one spared; a link that rejects `HEAD` is flagged though `GET` finds it live; a redirect is followed and passes, while the same 3xx unfollowed fails `ok()`; the two dead relative links are never requested |
+| `flow-network-stub` | the items page lists what the site's API answers; with `page.route` fulfilling `[]` it renders the empty state, and the site sees no request for the API |
+| `flow-custom-headers` | a context with `extraHTTPHeaders`: the headers ride the document request and a `fetch`, and are read back under lowercase keys through `route.request().headers()` and on the server; the default context sends neither |
+
+The `flow-*` cases run the recipes of `references/flows.md` against the flow site,
+`smoke/flow-site.mjs`: a small web site inside the case's own process, on a loopback port the
+operating system picks, whose pages are in `smoke/fixtures/flows/`. `python3 -m http.server` only
+serves files; the flow site also decides its answers (a login that issues a session, a path that
+rejects `HEAD`, a redirect, an answer held back until the case releases it, an echo of the request
+headers), logs every request it receives, and holds one port down. A case reaches it with
+`withFlowSite((site) => ...)`, which stops it when the case ends.
 
 Five more run `references/interactions.md`, one per section, on the pages in
 `smoke/fixtures/interactions/`. They use raw `playwright` only and assert by hand, as that
