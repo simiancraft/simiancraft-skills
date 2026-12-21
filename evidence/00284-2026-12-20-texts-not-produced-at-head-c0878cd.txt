@@ -1,0 +1,7 @@
+# From the root of a checkout of c0878cdc1f1475d5da1ae6830ad15044483276e8:
+$ bun -e "const s = await import('./skills/fix-github-issue/lib/shell.ts'); for (const t of ['Post \"https://api.github.com/graphql\": dial tcp 140.82.112.6:443: connect: network is unreachable', 'Post \"https://api.github.com/graphql\": dial tcp 140.82.112.6:443: connect: no route to host', 'GraphQL: Something went wrong while executing your query. Please include \`ABCD:1234\` when reporting this issue.', 'Post \"https://api.github.com/graphql\": net/http: request canceled (Client.Timeout exceeded while awaiting headers)', 'Post \"https://api.github.com/graphql\": read tcp 10.0.0.2:5555->140.82.112.6:443: read: connection reset by peer']) console.log(s.transportFailureIn(t) ? 'transport    ' : 'not transport', '|', t);"
+not transport | Post "https://api.github.com/graphql": dial tcp 140.82.112.6:443: connect: network is unreachable
+not transport | Post "https://api.github.com/graphql": dial tcp 140.82.112.6:443: connect: no route to host
+not transport | GraphQL: Something went wrong while executing your query. Please include `ABCD:1234` when reporting this issue.
+transport     | Post "https://api.github.com/graphql": net/http: request canceled (Client.Timeout exceeded while awaiting headers)
+transport     | Post "https://api.github.com/graphql": read tcp 10.0.0.2:5555->140.82.112.6:443: read: connection reset by peer

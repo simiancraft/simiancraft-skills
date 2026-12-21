@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "c0878cdc1f1475d5da1ae6830ad15044483276e8",
+  "capture_method": "the bun -e command printed on the transcript's second line, from the root of a checkout of the commit",
+  "content_hash": "sha256:bb239b14d94caea9504ffac1ec23d4deddc73200472be81c98c20692334a8adb"
+}

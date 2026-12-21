@@ -1,0 +1,19 @@
+# From the root of a scratch checkout of c0878cdc1f1475d5da1ae6830ad15044483276e8 (files are edited and put back):
+$ WHOLE_SUITE=1 ONLY=M04,M05 bun run <evidence>/00284-2026-12-20-mutants.ts
+mutants: one edit each, at c0878cdc1f1475d5da1ae6830ad15044483276e8
+bun 1.4.4
+focused files: skills/fix-github-issue/lib/pipeline.checks.test.ts, skills/fix-github-issue/lib/pipeline.failures.test.ts, skills/fix-github-issue/lib/shell.test.ts, skills/burn-down-github-issues/lib/pressure.test.ts
+unedited: focused run exits 0, 0 failing test(s)
+
+whole suite for mutants the focused files do not catch: run; only M04, M05
+
+M04  pullRequestMatchesReview: both reads made once, not through readThroughOutage  [pipeline.ts]
+  focused run: not caught (exit 0)
+  whole suite: SURVIVED (exit 0, no failing test)
+
+M05  land: both mergedAt reads made once, not through readThroughOutage  [pipeline.ts]
+  focused run: not caught (exit 0)
+  whole suite: SURVIVED (exit 0, no failing test)
+
+2 mutants: 0 caught by the focused files, 0 caught only by the whole suite, 0 never ended, 2 survived the whole suite (M04, M05)
+files under skills/ left modified: 0

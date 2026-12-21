@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "test-strength"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "c0878cdc1f1475d5da1ae6830ad15044483276e8",
+  "capture_method": "WHOLE_SUITE=1 ONLY=M04,M05 bun run 00284-2026-12-20-mutants.ts (from the root of a scratch checkout of the commit)",
+  "content_hash": "sha256:f6cc6efa950049da5be3d62bb0714c89565a3282307353042595fb1036f7281a"
+}
