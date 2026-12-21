@@ -1,0 +1,25 @@
+head: dc8ddd52791e7dfb1eb1a9bf3445d11085b777de
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules offline.case.mjs
+scratch: /tmp/pw-smoke-ny5Wal
+link: /tmp/pw-smoke-ny5Wal/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    <scripts>/offline (2496 ms)
+      ffmpeg -loop 1 -i <checkout>/skills/playwright-camera-mask-testing/fixtures/person-web.png -t 2 -r 15 -pix_fmt yuv420p -> 640x480 C420jpeg, 30 frames at 15 fps, 13.8 MB
+      getUserMedia resolved: 640x480 at 15 fps
+      frames read at media times 0.93, 1.00, 1.07, 1.13, 1.20, 1.27, 1.33, 1.40, 1.47, 1.53, 1.60, 1.67 s
+      mask at 0.75: subject 31787 px, mask 30856 px, interior kept 100.0%, edge disagreement 8.2%
+      subject kept: 30010 of 31787 px are the feed's own pixels
+      ground replaced: 274567 of 275413 px are rgb(255, 0, 255)
+      request: 200 127.0.0.1 /
+      request: 200 127.0.0.1 /mediapipe/selfie_segmentation.js
+      request: 200 127.0.0.1 /mediapipe/selfie_segmentation_landscape.tflite
+      request: 200 127.0.0.1 /mediapipe/selfie_segmentation.binarypb
+      request: 200 127.0.0.1 /mediapipe/selfie_segmentation_solution_simd_wasm_bin.js
+      request: 200 127.0.0.1 /mediapipe/selfie_segmentation_solution_simd_wasm_bin.wasm
+      6 requests, 0 not answered by 127.0.0.1
+      screenshot: /tmp/pw-smoke-ny5Wal<scripts>/offline/strip.png
+      screenshot: /tmp/pw-smoke-ny5Wal<scripts>/offline/feed.png
+      screenshot: /tmp/pw-smoke-ny5Wal<scripts>/offline/mask.png
+      screenshot: /tmp/pw-smoke-ny5Wal<scripts>/offline/out.png
+1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]

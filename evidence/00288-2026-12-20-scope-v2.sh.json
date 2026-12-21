@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "scope"
+  ],
+  "covered_paths": [
+    "skills/playwright-camera-mask-testing/",
+    "skills/playwright-harness/"
+  ],
+  "capture_commit": "dc8ddd52791e7dfb1eb1a9bf3445d11085b777de",
+  "capture_method": "bash 00288-2026-12-20-scope-v2.sh <main> <reviewed> <revision> <head> <evidence commit>",
+  "content_hash": "sha256:507e741d4af32e1edabbc00179e67b554d00333b2392c01d3ba841f8a0b48115"
+}

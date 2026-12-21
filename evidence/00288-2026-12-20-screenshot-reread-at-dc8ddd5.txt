@@ -1,0 +1,76 @@
+screenshots: written by the first full run of smoke-runs-at-dc8ddd5.txt; the two dead-feed control screenshots by rows E16 and E20 of live-must-fail-edits-at-dc8ddd5.txt
+python 3.14.4 Pillow 12.1.1 numpy 2.3.5
+$ python3 screenshot-reread-v2.py <screenshots> skills/playwright-camera-mask-testing/smoke/fixtures/moving-subject-strip.png <screenshots>/dead-feed-control-640x480-feed.png <screenshots>/dead-feed-control-flat-feed.png
+== green-ball ==
+green-ball-camera.png: 640x480 sha256 367866092a79c623
+green px (green leads red and blue by 60): 307200 of 307200
+
+== person ==
+person-feed.png: 640x480 sha256 c8bf8970e723b0c7
+person-mask.png: 640x480 sha256 139d0b92fcc01bf4
+person-out.png: 640x480 sha256 3ad15b2ee91f94aa
+subject 31787 px, mask 30856 px, interior kept 100.0%, edge disagreement 8.2%
+subject kept: 30010 of 31787
+ground replaced: 274567 of 275413
+kept px that differ from the feed by more than 2: 0
+px that are neither mask-white nor replaced: 0; both: 0
+mask px that are neither pure black nor pure white: 0
+
+== empty-scene ==
+empty-scene-feed.png: 1280x720 sha256 c51e6bdc77153754
+empty-scene-mask.png: 1280x720 sha256 7a5175f59992a076
+empty-scene-out.png: 1280x720 sha256 4f17a08ae09fb46e
+empty-scene-strip.png: 3840x360 sha256 45f63af914a1725c
+feed brightness spread 69.5
+mask px not exactly black: 0 of 921600
+composite px not exactly rgb(255, 0, 255): 0 of 921600
+strip lower half (twelve masks) px not exactly black: 0 of 691200
+strip upper half, brightness spread per tile: 68.3, 68.3, 68.3, 68.3, 68.3, 68.3, 68.3, 68.3, 68.3, 68.3, 68.3, 68.3
+
+== moving-subject ==
+moving-subject-strip.png: 3840x480 sha256 af539bd0d5cd25e3
+frame  subject x  subject px  mask px  interior  edge  mask/subject
+    0      147.5        8027     7760    100.0%   5.6%  0.9667
+    1      160.0        8024     7735    100.0%   8.6%  0.9640
+    2      172.5        8027     7774    100.0%   5.9%  0.9685
+    3      184.5        8027     7676     99.9%   8.3%  0.9563
+    4      195.5        8027     7725    100.0%   8.7%  0.9624
+    5      204.5        8027     7674     99.9%   8.2%  0.9560
+    6      212.0        8024     7829    100.0%   5.6%  0.9757
+    7      217.0        8024     7799    100.0%   5.6%  0.9720
+    8      219.5        8027     7714     99.9%   8.0%  0.9610
+    9      219.5        8027     7714     99.9%   8.0%  0.9610
+   10      217.0        8024     7799    100.0%   5.6%  0.9720
+   11      212.0        8024     7829    100.0%   5.6%  0.9757
+subject travel 72.0 tile px (limit: at least 20)
+largest jump in mask size between successive frames 2.0% of the subject (limit 8.0)
+largest jump in the edge figure between successive frames 3.0 points (limit 8.0)
+lowest interior and highest edge are in the table above (limits 97.0% and 20.0%)
+
+slip between successive masks, the run's strip
+   slip %: 0.0 8.1 8.6 7.1 8.8 8.8 6.5 0.8 6.3 0.0 6.3 0.8
+   over the 11 pairs: 0.0 to 8.8; 0 of 11 over 16.0
+
+== the strip committed as a test fixture ==
+3840x480, 57197 bytes, sha256 af539bd0d5cd25e37427e5b2168abf5f890fa9f73c4f88e50b4c6312bb86f0b5
+pixels that differ from the run's strip above: 0
+as it is
+   slip %: 0.0 8.1 8.6 7.1 8.8 8.8 6.5 0.8 6.3 0.0 6.3 0.8
+   over the 11 pairs: 0.0 to 8.8; 0 of 11 over 16.0
+masks 2 px right on even tiles, 2 px left on odd tiles
+   slip %: 0.0 30.7 30.6 27.9 28.1 28.1 24.1 26.5 29.2 26.7 24.4 27.2
+   over the 11 pairs: 24.1 to 30.7; 11 of 11 over 16.0
+masks 1 px right on even tiles, 1 px left on odd tiles
+   slip %: 0.0 17.4 17.4 14.6 15.0 15.0 11.0 13.7 16.0 15.3 11.3 14.3
+   over the 11 pairs: 11.0 to 17.4; 2 of 11 over 16.0
+masks 3 px right on even tiles, 3 px left on odd tiles
+   slip %: 0.0 43.8 43.7 40.9 41.2 41.2 37.2 39.5 42.4 40.0 37.5 40.3
+   over the 11 pairs: 37.2 to 43.8; 11 of 11 over 16.0
+masks 2 px right on every tile
+   slip %: 0.0 8.1 8.6 7.1 8.8 8.8 6.5 0.8 6.3 0.0 6.3 0.8
+   over the 11 pairs: 0.0 to 8.8; 0 of 11 over 16.0
+
+== dead-feed control screenshots ==
+dead-feed-control-640x480-feed.png: 640x480, brightness spread 40.5, distinct colours 6696
+dead-feed-control-flat-feed.png: 640x480, brightness spread 0.0, distinct colours 1
+[exit 0]

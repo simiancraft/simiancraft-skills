@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "frontend",
+    "screenshot"
+  ],
+  "covered_paths": [
+    "skills/playwright-camera-mask-testing/smoke/",
+    "skills/playwright-harness/smoke/run.mjs",
+    "skills/playwright-harness/smoke/kit.mjs"
+  ],
+  "capture_commit": "dc8ddd52791e7dfb1eb1a9bf3445d11085b777de",
+  "capture_method": "python3 00288-2026-12-20-screenshot-reread-v2.py <screenshots> <committed strip> <dead-feed control screenshots>",
+  "content_hash": "sha256:cd6acda415539462733f62546c1b93d366d0c15a92bdf86887dc366acd1959f6"
+}

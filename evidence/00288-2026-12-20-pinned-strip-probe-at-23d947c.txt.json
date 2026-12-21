@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/playwright-camera-mask-testing/smoke/kit.mjs",
+    "skills/playwright-camera-mask-testing/smoke/kit.test.ts",
+    "skills/playwright-camera-mask-testing/smoke/fixtures/moving-subject-strip.png"
+  ],
+  "capture_commit": "23d947c5fbb440f149f5bc60bf0294db4d9d0932",
+  "capture_method": "node 00288-2026-12-20-pinned-strip-probe.mjs <copy of the strip committed at the head> from a checkout of 23d947c",
+  "content_hash": "sha256:fb7b114624168b12d8221f64516b1ad46da0c2bcdbe713f51e2fb008762c62a0"
+}

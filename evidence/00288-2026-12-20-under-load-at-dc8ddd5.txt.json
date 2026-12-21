@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/playwright-camera-mask-testing/smoke/",
+    "skills/playwright-harness/smoke/run.mjs",
+    "skills/playwright-harness/smoke/kit.mjs"
+  ],
+  "capture_commit": "dc8ddd52791e7dfb1eb1a9bf3445d11085b777de",
+  "capture_method": "bash 00288-2026-12-20-under-load-v2.sh <install>/node_modules 12",
+  "content_hash": "sha256:3267deaa5ef03e5ebe1c73fd87416a453e1d3db7f16d6c2c424edfd41c9fc098"
+}

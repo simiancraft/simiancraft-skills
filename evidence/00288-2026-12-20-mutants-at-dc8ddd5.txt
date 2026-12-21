@@ -1,0 +1,117 @@
+head: dc8ddd52791e7dfb1eb1a9bf3445d11085b777de, in a scratch checkout; bun 1.4.4
+$ node mutants.mjs
+
+M0: no edit (control)
+   control: 38 pass, 0 fail [exit 0]
+
+M1: the slip check never fires
+   caught: 36 pass, 2 fail [exit 1]
+   - if (frame.slip > limits.slip)
+   + if (false)
+   failed: motionFaults > reports a mask that slips against the subject as edge crawl, whatever the edge figure
+   failed: the strip from a live moving-subject run > fails every pair of frames when the masks shift two pixels left and right by turns
+
+M2: successive masks are compared without sliding
+   caught: 34 pass, 4 fail [exit 1]
+   - const slide = before ? Math.round(read.centre - before.centre) : 0;
+   + const slide = 0;
+   failed: readStrip > reads no slip in a mask that travels with its subject
+   failed: readStrip > reads the slice a mask loses as slip, going and coming back
+   failed: the strip from a live moving-subject run > is a stable mask: nothing slips by more than 9% of the subject
+   failed: the strip from a live moving-subject run > fails every pair of frames when the masks shift two pixels left and right by turns
+
+M3: the later mask is slid the wrong way
+   caught: 34 pass, 4 fail [exit 1]
+   - const slide = before ? Math.round(read.centre - before.centre) : 0;
+   + const slide = before ? Math.round(before.centre - read.centre) : 0;
+   failed: readStrip > reads no slip in a mask that travels with its subject
+   failed: readStrip > reads the slice a mask loses as slip, going and coming back
+   failed: the strip from a live moving-subject run > is a stable mask: nothing slips by more than 9% of the subject
+   failed: the strip from a live moving-subject run > fails every pair of frames when the masks shift two pixels left and right by turns
+
+M4: the slide is rounded down
+   SURVIVED: 38 pass, 0 fail [exit 0]
+   - Math.round(read.centre - before.centre)
+   + Math.floor(read.centre - before.centre)
+
+M5: the slide is rounded up
+   caught: 37 pass, 1 fail [exit 1]
+   - Math.round(read.centre - before.centre)
+   + Math.ceil(read.centre - before.centre)
+   failed: the strip from a live moving-subject run > fails every pair of frames when the masks shift two pixels left and right by turns
+
+M6: columns that slide in from outside are compared (wrapping to the next row)
+   caught: 33 pass, 5 fail [exit 1]
+   - if (from >= 0 && from < width && before[at] !== after[at + slide]) differ += 1;
+   + if (before[at] !== after[at + slide]) differ += 1;
+   failed: outlineChange > reads a mask that moved as far as its subject did as no change
+   failed: outlineChange > counts both sides of a mask that moved further than its subject
+   failed: outlineChange > leaves out the columns that slide in from outside the picture
+   failed: readStrip > reads no slip in a mask that travels with its subject
+   failed: readStrip > reads the slice a mask loses as slip, going and coming back
+
+M7: every mask is compared with the first one
+   caught: 36 pass, 2 fail [exit 1]
+   - before = { mask, centre: read.centre };
+   + before = before ?? { mask, centre: read.centre };
+   failed: readStrip > reads the slice a mask loses as slip, going and coming back
+   failed: the strip from a live moving-subject run > fails every pair of frames when the masks shift two pixels left and right by turns
+
+M8: the slip limit is 0.31
+   caught: 36 pass, 2 fail [exit 1]
+   - slip: 0.16,
+   + slip: 0.31,
+   failed: motionFaults > reports a mask that slips against the subject as edge crawl, whatever the edge figure
+   failed: the strip from a live moving-subject run > fails every pair of frames when the masks shift two pixels left and right by turns
+
+M9: the slip limit is 0.24
+   SURVIVED: 38 pass, 0 fail [exit 0]
+   - slip: 0.16,
+   + slip: 0.24,
+
+M10: the slip limit is 0.18
+   SURVIVED: 38 pass, 0 fail [exit 0]
+   - slip: 0.16,
+   + slip: 0.18,
+
+M11: the slip limit is 0.09
+   SURVIVED: 38 pass, 0 fail [exit 0]
+   - slip: 0.16,
+   + slip: 0.09,
+
+M12: the slip limit is 0.08
+   caught: 37 pass, 1 fail [exit 1]
+   - slip: 0.16,
+   + slip: 0.08,
+   failed: the strip from a live moving-subject run > is a stable mask: nothing slips by more than 9% of the subject
+
+M13: the slip is taken over the mask area, not the subject area
+   caught: 35 pass, 3 fail [exit 1]
+   - slip: read.subject > 0 ? moved / read.subject : 0
+   + slip: read.mask > 0 ? moved / read.mask : 0
+   failed: readStrip > reads the slice a mask loses as slip, going and coming back
+   failed: the strip from a live moving-subject run > is a stable mask: nothing slips by more than 9% of the subject
+   failed: the strip from a live moving-subject run > fails every pair of frames when the masks shift two pixels left and right by turns
+
+M14: the slip is counted on one side only (halved)
+   caught: 35 pass, 3 fail [exit 1]
+   - slip: read.subject > 0 ? moved / read.subject : 0
+   + slip: read.subject > 0 ? moved / 2 / read.subject : 0
+   failed: readStrip > reads the slice a mask loses as slip, going and coming back
+   failed: the strip from a live moving-subject run > is a stable mask: nothing slips by more than 9% of the subject
+   failed: the strip from a live moving-subject run > fails every pair of frames when the masks shift two pixels left and right by turns
+
+M15: the slip fault is reported as flicker
+   caught: 37 pass, 1 fail [exit 1]
+   - of the subject (edge crawl)`
+   + of the subject (flicker)`
+   failed: motionFaults > reports a mask that slips against the subject as edge crawl, whatever the edge figure
+
+M16: the slip compares at or over the limit
+   SURVIVED: 38 pass, 0 fail [exit 0]
+   - if (frame.slip > limits.slip)
+   + if (frame.slip >= limits.slip)
+
+16 mutants: 11 caught, 5 survived
+checkout after the last row: clean
+[exit 0]

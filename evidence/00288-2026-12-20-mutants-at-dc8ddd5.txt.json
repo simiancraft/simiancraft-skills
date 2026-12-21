@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/playwright-camera-mask-testing/smoke/kit.mjs",
+    "skills/playwright-camera-mask-testing/smoke/kit.test.ts",
+    "skills/playwright-camera-mask-testing/smoke/fixtures/moving-subject-strip.png"
+  ],
+  "capture_commit": "dc8ddd52791e7dfb1eb1a9bf3445d11085b777de",
+  "capture_method": "node 00288-2026-12-20-mutants.mjs in a scratch checkout of the head; each row runs bun test skills/playwright-camera-mask-testing/smoke/kit.test.ts",
+  "content_hash": "sha256:4058f511e0591754d70768242b9544a861801bb4c22110ffefd9baf7b50c7868"
+}

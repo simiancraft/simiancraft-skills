@@ -1,0 +1,85 @@
+$ bash scope-v2.sh b56f38fdab06f1d757361842eb6415c9c9f70ab7 23d947c5fbb440f149f5bc60bf0294db4d9d0932 968760a5263654850fc9bb1ec9d1e143965d6abd dc8ddd52791e7dfb1eb1a9bf3445d11085b777de a9af72a81b306e68ae314483955815c624b30b46
+MAIN b56f38fdab06f1d757361842eb6415c9c9f70ab7
+REVIEWED 23d947c5fbb440f149f5bc60bf0294db4d9d0932
+REVISION 968760a5263654850fc9bb1ec9d1e143965d6abd
+HEAD dc8ddd52791e7dfb1eb1a9bf3445d11085b777de
+
+== the head's parents ==
+968760a5263654850fc9bb1ec9d1e143965d6abd
+b56f38fdab06f1d757361842eb6415c9c9f70ab7
+
+== the revision: reviewed commit to the revision commit (added, removed, file) ==
+9	4	skills/playwright-camera-mask-testing/SKILL.md
+16	2	skills/playwright-camera-mask-testing/smoke/broken/dead-feed.case.mjs
+-	-	skills/playwright-camera-mask-testing/smoke/fixtures/moving-subject-strip.png
+67	8	skills/playwright-camera-mask-testing/smoke/kit.mjs
+101	5	skills/playwright-camera-mask-testing/smoke/kit.test.ts
+6	4	skills/playwright-camera-mask-testing/smoke/moving-subject.case.mjs
+6 files, 199 lines added, 23 removed
+
+== what the merge brought: revision commit to the head (status, file) ==
+M	skills/playwright-gif-capture/SKILL.md
+A	skills/playwright-gif-capture/smoke/baseline.mjs
+A	skills/playwright-gif-capture/smoke/fixtures/animation/css.html
+A	skills/playwright-gif-capture/smoke/fixtures/animation/index.html
+A	skills/playwright-gif-capture/smoke/frame-by-frame.case.mjs
+A	skills/playwright-gif-capture/smoke/frames.mjs
+A	skills/playwright-gif-capture/smoke/frames.test.ts
+A	skills/playwright-gif-capture/smoke/record-video.case.mjs
+of those, outside skills/playwright-gif-capture/: 0
+
+== the change's folder and the harness, tree at the revision commit and at the head ==
+same  bf0a05ba0ec10314d267c3504b73239fe1cc0a0a  bf0a05ba0ec10314d267c3504b73239fe1cc0a0a  skills/playwright-camera-mask-testing
+same  1dcd112f6971eebd4f2297925cb40225af16e441  1dcd112f6971eebd4f2297925cb40225af16e441  skills/playwright-harness
+patch id of the change against its own base, before and after the merge:
+463384b43ed651dc5fecdb3a21771bb16403eac4
+463384b43ed651dc5fecdb3a21771bb16403eac4
+
+== the whole change: main to the head (status, file) ==
+M	skills/playwright-camera-mask-testing/SKILL.md
+A	skills/playwright-camera-mask-testing/smoke/broken/dead-feed.case.mjs
+A	skills/playwright-camera-mask-testing/smoke/empty-scene.case.mjs
+A	skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+A	skills/playwright-camera-mask-testing/smoke/fixtures/moving-subject-strip.png
+A	skills/playwright-camera-mask-testing/smoke/green-ball.case.mjs
+A	skills/playwright-camera-mask-testing/smoke/kit.mjs
+A	skills/playwright-camera-mask-testing/smoke/kit.test.ts
+A	skills/playwright-camera-mask-testing/smoke/moving-subject.case.mjs
+A	skills/playwright-camera-mask-testing/smoke/person.case.mjs
+M	skills/playwright-harness/references/smoke-suite.md
+11 files, 1405 lines added, 0 removed
+
+== paths the issue says to leave alone: blob at main, blob at head ==
+same  b31de6552b9e61b102bd09ff8fccd7a10a435b1e  b31de6552b9e61b102bd09ff8fccd7a10a435b1e  skills/playwright-camera-mask-testing/fixtures/person-web.png
+same  c627606ebc48fbead1289c13a84e76e62c29a548  c627606ebc48fbead1289c13a84e76e62c29a548  skills/playwright-camera-mask-testing/fixtures/office-empty.png
+same  76e9aaac7f5ff32a9e294cab20d8018e48a6d1a1  76e9aaac7f5ff32a9e294cab20d8018e48a6d1a1  skills/playwright-camera-mask-testing/fixtures/README.md
+same  c5d012d7083711bf87c01c75050b24ef5f187d77  c5d012d7083711bf87c01c75050b24ef5f187d77  skills/playwright-harness/smoke/run.mjs
+same  30cb12edcc7dba0e0937bb53afe5471863a8f29a  30cb12edcc7dba0e0937bb53afe5471863a8f29a  skills/playwright-harness/smoke/kit.mjs
+tree of skills/playwright-gif-capture at main and at the head:
+04962736e851a8fc094e5b25314ed24c9d6ba150
+04962736e851a8fc094e5b25314ed24c9d6ba150
+
+== the committed strip against the stored screenshot it was taken from ==
+committed at the head: 57197 bytes, sha256 af539bd0d5cd25e37427e5b2168abf5f890fa9f73c4f88e50b4c6312bb86f0b5
+stored at a9af72a81b306e68ae314483955815c624b30b46:  57197 bytes, sha256 af539bd0d5cd25e37427e5b2168abf5f890fa9f73c4f88e50b4c6312bb86f0b5
+the stored screenshot's sidecar: { "scope_tags": ["frontend", "screenshot"], "covered_paths": ["skills/playwright-camera-mask-testing/smoke/", "skills/playwright-harness/smoke/run.mjs", "skills/playwright-harness/smoke/kit.mjs"], "capture_commit": "23d947c5fbb440f149f5bc60bf0294db4d9d0932", "capture_method": "screenshot written by the first full run in 00288-2026-12-20-smoke-runs.txt", "content_hash": "sha256:af539bd0d5cd25e37427e5b2168abf5f890fa9f73c4f88e50b4c6312bb86f0b5"}
+git blob at the head and in the store: dae441fffd6634679fc92b4d04f016386bc83852 dae441fffd6634679fc92b4d04f016386bc83852
+
+== the flags and the still command, as SKILL.md documents them and as the kit builds them ==
+   ```js
+   args: [
+     '--use-fake-device-for-media-stream',
+     '--use-file-for-fake-video-capture=/tmp/person-web.y4m',
+     '--use-fake-ui-for-media-stream',
+     '--autoplay-policy=no-user-gesture-required',
+   ]
+   ffmpeg -loop 1 -i fixtures/person-web.png -t 2 -r 15 -pix_fmt yuv420p /tmp/person-web.y4m
+cameraFlags(): ["--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream","--autoplay-policy=no-user-gesture-required"]
+cameraFlags("/tmp/person-web.y4m"): ["--use-fake-device-for-media-stream","--use-file-for-fake-video-capture=/tmp/person-web.y4m","--use-fake-ui-for-media-stream","--autoplay-policy=no-user-gesture-required"]
+stillFeed: ffmpeg -loop 1 -i fixtures/person-web.png -t 2 -r 15 -pix_fmt yuv420p /tmp/person-web.y4m
+movingFeed: ffmpeg -loop 1 -framerate 15 -i fixtures/person-web.png -t 2 -r 15 -vf pad=880:480:120:0:color=0xcdd0d4,crop=640:480:x='120+120*sin(PI*t)':y=0 -pix_fmt yuv420p /tmp/subject.y4m
+deadFeed: ffmpeg -loop 1 -i fixtures/person-web.png -t 2 -r 15 -pix_fmt yuv420p -vf scale=641:481 /tmp/dead.y4m
+CUTOFF 0.75 MOTION_LIMITS {"travel":20,"interior":0.97,"edge":0.2,"flicker":0.08,"crawl":0.08,"slip":0.16}
+
+== added lines with a dash character U+2014 or U+2013, main to the head ==
+0

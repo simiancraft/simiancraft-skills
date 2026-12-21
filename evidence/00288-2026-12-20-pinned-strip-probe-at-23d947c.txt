@@ -1,0 +1,77 @@
+head: 23d947c5fbb440f149f5bc60bf0294db4d9d0932 (the commit the review read); node v22.22.1
+the strip is not in this commit; it is read from a copy of the file committed at dc8ddd52791e7dfb1eb1a9bf3445d11085b777de
+$ node pinned-strip-probe.mjs <copy>/moving-subject-strip.png
+strip: 3840x480, 57197 bytes, sha256 af539bd0d5cd25e37427e5b2168abf5f890fa9f73c4f88e50b4c6312bb86f0b5
+kit exports: outlineChange undefined, MOTION_LIMITS undefined
+limits: {"travel":20,"interior":0.97,"edge":0.2,"flicker":0.08,"crawl":0.08}
+
+P0: the strip as it is
+   edge %: 5.6 8.6 5.9 8.3 8.7 8.2 5.6 5.6 8.0 8.0 5.6 5.6
+   slip %: n/a (this kit reads no slip)
+   returned 0 faults: 0 slip, 0 edge moves, 0 flicker, 0 other
+
+P1: masks 2 px right on even tiles, 2 px left on odd tiles
+   edge %: 15.8 12.2 15.7 12.9 15.8 12.9 15.2 12.7 15.0 12.9 15.5 13.0
+   slip %: n/a (this kit reads no slip)
+   returned 0 faults: 0 slip, 0 edge moves, 0 flicker, 0 other
+
+P2: masks 1 px right on even tiles, 1 px left on odd tiles
+   edge %: 10.1 9.0 10.2 8.8 11.7 8.7 9.5 7.4 10.3 8.7 9.7 7.7
+   slip %: n/a (this kit reads no slip)
+   returned 0 faults: 0 slip, 0 edge moves, 0 flicker, 0 other
+
+P3: masks 3 px right on even tiles, 3 px left on odd tiles
+   edge %: 20.5 16.9 20.3 17.1 20.4 17.1 20.1 18.1 19.5 17.2 20.3 18.5
+   slip %: n/a (this kit reads no slip)
+   returned 13 faults: 0 slip, 0 edge moves, 0 flicker, 13 other
+   first: frame 0: the mask keeps 96.4% of the interior
+
+P4: masks 2 px right on odd tiles only
+   edge %: 5.6 14.9 5.9 15.0 8.7 15.0 5.6 15.5 8.0 15.0 5.6 15.2
+   slip %: n/a (this kit reads no slip)
+   returned 7 faults: 0 slip, 7 edge moves, 0 flicker, 0 other
+   first: frames 0 to 1: the edge moves 9.3% (edge crawl)
+
+P5: masks 4 px right on odd tiles only
+   edge %: 5.6 23.1 5.9 22.9 8.7 22.9 5.6 23.9 8.0 23.0 5.6 23.9
+   slip %: n/a (this kit reads no slip)
+   returned 23 faults: 0 slip, 11 edge moves, 0 flicker, 12 other
+   first: frame 1: the mask keeps 92.7% of the interior
+
+P6: masks 2 px right on every tile (steady)
+   edge %: 15.8 14.9 15.7 15.0 15.8 15.0 15.2 15.5 15.0 15.0 15.5 15.2
+   slip %: n/a (this kit reads no slip)
+   returned 0 faults: 0 slip, 0 edge moves, 0 flicker, 0 other
+
+P7: masks 4 px right on every tile (steady)
+   edge %: 24.0 23.1 24.0 22.9 23.8 22.9 23.9 23.9 23.0 23.0 23.9 23.9
+   slip %: n/a (this kit reads no slip)
+   returned 24 faults: 0 slip, 0 edge moves, 0 flicker, 24 other
+   first: frame 0: the mask keeps 92.4% of the interior
+
+P8: frame and mask together 1 px lower on odd tiles (the subject bobs, the mask follows)
+   edge %: 5.6 8.6 5.9 8.3 8.7 8.2 5.6 5.6 8.0 8.0 5.6 5.6
+   slip %: n/a (this kit reads no slip)
+   returned 0 faults: 0 slip, 0 edge moves, 0 flicker, 0 other
+
+P9: frame and mask together 2 px lower on odd tiles
+   edge %: 5.6 8.6 5.9 8.3 8.7 8.2 5.6 5.6 8.0 8.0 5.6 5.6
+   slip %: n/a (this kit reads no slip)
+   returned 0 faults: 0 slip, 0 edge moves, 0 flicker, 0 other
+
+P10: frame and mask together 4 px lower on odd tiles
+   edge %: 5.6 8.6 5.9 8.3 8.7 8.2 5.6 5.6 8.0 8.0 5.6 5.6
+   slip %: n/a (this kit reads no slip)
+   returned 0 faults: 0 slip, 0 edge moves, 0 flicker, 0 other
+
+P11: the mask of tile 5 is empty
+   edge %: 5.6 8.6 5.9 8.3 8.7 23.6 5.6 5.6 8.0 8.0 5.6 5.6
+   slip %: n/a (this kit reads no slip)
+   returned 6 faults: 0 slip, 2 edge moves, 2 flicker, 2 other
+   first: frame 5: the mask keeps 0.0% of the interior
+
+P12: frame and mask together 8 px lower on odd tiles
+   edge %: 5.6 8.6 5.9 8.3 8.7 8.2 5.6 5.6 8.0 8.0 5.6 5.6
+   slip %: n/a (this kit reads no slip)
+   returned 0 faults: 0 slip, 0 edge moves, 0 flicker, 0 other
+[exit 0]

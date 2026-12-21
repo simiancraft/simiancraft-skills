@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/playwright-camera-mask-testing/smoke/",
+    "skills/playwright-harness/smoke/run.mjs",
+    "skills/playwright-harness/smoke/kit.mjs"
+  ],
+  "capture_commit": "dc8ddd52791e7dfb1eb1a9bf3445d11085b777de",
+  "capture_method": "bash 00288-2026-12-20-smoke-runs.sh <install>/node_modules <playwright-only>/node_modules <out>; it runs `node skills/playwright-harness/smoke/run.mjs <install>/node_modules` twice, the must-fail directory, a playwright-only install, and the unit tests",
+  "content_hash": "sha256:3288ec2ca69fbb43671070d47ce9897f9f2eb3f8612a144a239f86a20c01eb17"
+}

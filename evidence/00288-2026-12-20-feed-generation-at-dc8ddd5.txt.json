@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "media"
+  ],
+  "covered_paths": [
+    "skills/playwright-camera-mask-testing/smoke/kit.mjs",
+    "skills/playwright-camera-mask-testing/fixtures/"
+  ],
+  "capture_commit": "dc8ddd52791e7dfb1eb1a9bf3445d11085b777de",
+  "capture_method": "bash 00288-2026-12-20-feed-generation.sh <install>/node_modules <out>",
+  "content_hash": "sha256:0d9e6d2f17671901815773e15b31531a3d126eeac432d08b6d73bcb3b8efee16"
+}

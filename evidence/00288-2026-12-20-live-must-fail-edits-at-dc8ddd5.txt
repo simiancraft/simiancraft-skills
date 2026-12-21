@@ -1,0 +1,397 @@
+head: dc8ddd52791e7dfb1eb1a9bf3445d11085b777de, in a scratch checkout
+$ node live-must-fail-edits-v2.mjs <install>/node_modules
+
+== E0: no edit (control) ==
+   ok    playwright-camera-mask-testing/smoke/empty-scene (3179 ms)
+         getUserMedia resolved: 1280x720 at 15 fps
+         feed 1280x720: brightness spread 69.5
+         mask at 0.75: 0 of 921600 px set
+         composite: 921600 of 921600 px are rgb(255, 0, 255)
+         twelve successive masks: 0 px set; peak confidence 0.043
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 0]
+   ok    playwright-camera-mask-testing/smoke/person (2475 ms)
+         getUserMedia resolved: 640x480 at 15 fps
+         frames read at media times 0.93, 1.00, 1.07, 1.13, 1.20, 1.27, 1.33, 1.40, 1.47, 1.53, 1.60, 1.67 s
+         mask at 0.75: subject 31787 px, mask 30856 px, interior kept 100.0%, edge disagreement 8.2%
+         subject kept: 30010 of 31787 px are the feed's own pixels
+         ground replaced: 274567 of 275413 px are rgb(255, 0, 255)
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 0]
+   ok    playwright-camera-mask-testing/smoke/moving-subject (2230 ms)
+         frame  media s  subject x  subject px  mask px  interior  edge   slip
+             0    0.934      147.5        8027     7760    100.0%   5.6%   0.0%
+             1    1.000      160.0        8024     7735    100.0%   8.6%   8.1%
+             2    1.067      172.5        8027     7774    100.0%   5.9%   8.6%
+             3    1.134      184.5        8027     7676     99.9%   8.3%   7.1%
+             4    1.200      195.5        8027     7725    100.0%   8.7%   8.8%
+             5    1.267      204.5        8027     7674     99.9%   8.2%   8.8%
+             6    1.334      212.0        8024     7829    100.0%   5.6%   6.5%
+             7    1.400      217.0        8024     7799    100.0%   5.6%   0.8%
+             8    1.467      219.5        8027     7714     99.9%   8.0%   6.3%
+             9    1.534      219.5        8027     7714     99.9%   8.0%   0.0%
+            10    1.600      217.0        8024     7799    100.0%   5.6%   6.3%
+            11    1.667      212.0        8024     7829    100.0%   5.6%   0.8%
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 0]
+   ok    playwright-camera-mask-testing/smoke/green-ball (2154 ms)
+         getUserMedia resolved: 640x480 at 20 fps
+         live video 640x480: 307200 of 307200 px are green
+         px changed between successive frames: 1053, 1169, 1073, 1126, 1025, 1118, 10544, 1052, 1069, 1129, 1043
+         effect: 307200 px replaced, 0 px kept, of 307200
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 0]
+
+== E1: empty-scene is given the person fixture as its feed ==
+   skills/playwright-camera-mask-testing/smoke/kit.mjs
+   - '../fixtures/office-empty.png'
+   + '../fixtures/person-web.png'
+   FAIL  playwright-camera-mask-testing/smoke/empty-scene (2256 ms)
+         threw: phantom cutout: the mask is set somewhere
+         getUserMedia resolved: 640x480 at 15 fps
+         feed 640x480: brightness spread 40.5
+         mask at 0.75: 30856 of 307200 px set
+         composite: 276344 of 307200 px are rgb(255, 0, 255)
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+== E2: the cutoff is 0.04 in place of 0.75 ==
+   skills/playwright-camera-mask-testing/smoke/kit.mjs
+   - export const CUTOFF = 0.75;
+   + export const CUTOFF = 0.04;
+   FAIL  playwright-camera-mask-testing/smoke/empty-scene (2835 ms)
+         threw: phantom cutout: the mask is set somewhere
+         getUserMedia resolved: 1280x720 at 15 fps
+         feed 1280x720: brightness spread 69.5
+         mask at 0.04: 3 of 921600 px set
+         composite: 921597 of 921600 px are rgb(255, 0, 255)
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+== E3: person is given the empty office as its feed ==
+   skills/playwright-camera-mask-testing/smoke/kit.mjs
+   - export const PERSON = fileURLToPath(new URL('../fixtures/person-web.png'
+   + export const PERSON = fileURLToPath(new URL('../fixtures/office-empty.png'
+   FAIL  playwright-camera-mask-testing/smoke/person (2986 ms)
+         threw: the mask has holes in the subject
+         getUserMedia resolved: 1280x720 at 15 fps
+         frames read at media times 0.93, 1.00, 1.07, 1.13, 1.20, 1.27, 1.33, 1.40, 1.47, 1.53, 1.60, 1.67 s
+         mask at 0.75: subject 829273 px, mask 0 px, interior kept 0.0%, edge disagreement 13.7%
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+== E4: the page inverts the mask ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - const person = alpha / 255 >= CUTOFF;
+   + const person = alpha / 255 < CUTOFF;
+   FAIL  playwright-camera-mask-testing/smoke/person (2519 ms)
+         threw: the mask has holes in the subject
+         getUserMedia resolved: 640x480 at 15 fps
+         frames read at media times 1.00, 1.07, 1.13, 1.20, 1.27, 1.33, 1.40, 1.47, 1.53, 1.60, 1.67, 1.73 s
+         mask at 0.75: subject 31787 px, mask 276344 px, interior kept 0.0%, edge disagreement 882.3%
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+   FAIL  playwright-camera-mask-testing/smoke/empty-scene (3212 ms)
+         threw: phantom cutout: the mask is set somewhere
+         getUserMedia resolved: 1280x720 at 15 fps
+         feed 1280x720: brightness spread 69.5
+         mask at 0.75: 921600 of 921600 px set
+         composite: 0 of 921600 px are rgb(255, 0, 255)
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+== E5: the page keeps pixels that are not the feed's own (inverted colours) ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - person ? frame.data[at + channel] : REPLACEMENT[channel]
+   + person ? 255 - frame.data[at + channel] : REPLACEMENT[channel]
+   FAIL  playwright-camera-mask-testing/smoke/person (2573 ms)
+         threw: 30856 kept px are not the feed's own pixels
+         getUserMedia resolved: 640x480 at 15 fps
+         frames read at media times 1.00, 1.07, 1.13, 1.20, 1.27, 1.33, 1.40, 1.47, 1.53, 1.60, 1.67, 1.73 s
+         mask at 0.75: subject 31787 px, mask 30856 px, interior kept 100.0%, edge disagreement 8.2%
+         subject kept: 30010 of 31787 px are the feed's own pixels
+         ground replaced: 274567 of 275413 px are rgb(255, 0, 255)
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+== E6: the page leaves the background as it was ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - person ? frame.data[at + channel] : REPLACEMENT[channel]
+   + frame.data[at + channel]
+   FAIL  playwright-camera-mask-testing/smoke/person (2551 ms)
+         threw: the composite does not follow the mask
+         getUserMedia resolved: 640x480 at 15 fps
+         frames read at media times 1.00, 1.07, 1.13, 1.20, 1.27, 1.33, 1.40, 1.47, 1.53, 1.60, 1.67, 1.73 s
+         mask at 0.75: subject 31787 px, mask 30856 px, interior kept 100.0%, edge disagreement 8.2%
+         subject kept: 31787 of 31787 px are the feed's own pixels
+         ground replaced: 0 of 275413 px are rgb(255, 0, 255)
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+== E7: the page drops the mask on every other frame ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - const person = alpha / 255 >= CUTOFF;
+   + const person = painted % 2 === 0 && alpha / 255 >= CUTOFF;
+   FAIL  playwright-camera-mask-testing/smoke/moving-subject (2239 ms)
+         threw: frame 1: the mask keeps 0.0% of the interior; frame 1: mask and subject disagree on 23.5% at the edge; frames 0 to 1: the mask's size jumps 96.7% (flicker); frames 0 to 1: the edge moves 17.9% (edge crawl); frames 0 to 1: the mask slips over 96.7% of the subject (edge crawl); frames 1 to 2: the mask's size jumps 96.8% (flicker); frames 1 to 2: the edge moves 17.6% (edge crawl); frames 1 to 2: the mask slips over 96.8% of the subject (edge crawl); frame 3: the mask keeps 0.0% of the interior; frame 3: mask and subject disagree on 23.6% at the edge; frames 2 to 3: the mask's size jumps 96.8% (flicker); frames 2 to 3: the edge moves 17.7% (edge crawl); frames 2 to 3: the mask slips over 96.8% of the subject (edge crawl); frames 3 to 4: the mask's size jumps 96.2% (flicker); frames 3 to 4: the edge moves 14.9% (edge crawl); frames 3 to 4: the mask slips over 96.2% of the subject (edge crawl); frame 5: the mask keeps 0.0% of the interior; frame 5: mask and subject disagree on 23.6% at the edge; frames 4 to 5: the mask's size jumps 96.2% (flicker); frames 4 to 5: the edge moves 14.9% (edge crawl); frames 4 to 5: the mask slips over 96.2% of the subject (edge crawl); frames 5 to 6: the mask's size jumps 97.6% (flicker); frames 5 to 6: the edge moves 17.9% (edge crawl); frames 5 to 6: the mask slips over 97.6% of the subject (edge crawl); frame 7: the mask keeps 0.0% of the interior; frame 7: mask and subject disagree on 23.5% at the edge; frames 6 to 7: the mask's size jumps 97.6% (flicker); frames 6 to 7: the edge moves 17.9% (edge crawl); frames 6 to 7: the mask slips over 97.6% of the subject (edge crawl); frames 7 to 8: the mask's size jumps 96.1% (flicker); frames 7 to 8: the edge moves 15.4% (edge crawl); frames 7 to 8: the mask slips over 96.1% of the subject (edge crawl); frame 9: the mask keeps 0.0% of the interior; frame 9: mask and subject disagree on 23.6% at the edge; frames 8 to 9: the mask's size jumps 96.1% (flicker); frames 8 to 9: the edge moves 15.5% (edge crawl); frames 8 to 9: the mask slips over 96.1% of the subject (edge crawl); frames 9 to 10: the mask's size jumps 97.2% (flicker); frames 9 to 10: the edge moves 17.9% (edge crawl); frames 9 to 10: the mask slips over 97.2% of the subject (edge crawl); frame 11: the mask keeps 0.0% of the interior; frame 11: mask and subject disagree on 23.5% at the edge; frames 10 to 11: the mask's size jumps 97.2% (flicker); frames 10 to 11: the edge moves 17.9% (edge crawl); frames 10 to 11: the mask slips over 97.2% of the subject (edge crawl)
+         frame  media s  subject x  subject px  mask px  interior  edge   slip
+             0    0.934      147.5        8027     7760    100.0%   5.6%   0.0%
+             1    1.000      160.0        8024        0      0.0%  23.5%  96.7%
+             2    1.067      172.5        8027     7774    100.0%   5.9%  96.8%
+             3    1.134      184.5        8027        0      0.0%  23.6%  96.8%
+             4    1.200      195.5        8027     7725    100.0%   8.7%  96.2%
+             5    1.267      204.5        8027        0      0.0%  23.6%  96.2%
+             6    1.334      212.0        8024     7829    100.0%   5.6%  97.6%
+             7    1.400      217.0        8024        0      0.0%  23.5%  97.6%
+             8    1.467      219.5        8027     7714     99.9%   8.0%  96.1%
+             9    1.534      219.5        8027        0      0.0%  23.6%  96.1%
+            10    1.600      217.0        8024     7799    100.0%   5.6%  97.2%
+            11    1.667      212.0        8024        0      0.0%  23.5%  97.2%
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+== E8: the page draws the mask 32 px to the right on every other frame ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - softContext.drawImage(segmentationMask, 0, 0, width, height);
+   + softContext.drawImage(segmentationMask, painted % 2 ? 32 : 0, 0, width, height);
+   FAIL  playwright-camera-mask-testing/smoke/moving-subject (2245 ms)
+         threw: frame 1: the mask keeps 57.0% of the interior; frame 1: mask and subject disagree on 58.2% at the edge; frames 0 to 1: the edge moves 52.6% (edge crawl); frames 0 to 1: the mask slips over 88.5% of the subject (edge crawl); frames 1 to 2: the edge moves 52.3% (edge crawl); frames 1 to 2: the mask slips over 88.6% of the subject (edge crawl); frame 3: the mask keeps 56.2% of the interior; frame 3: mask and subject disagree on 58.5% at the edge; frames 2 to 3: the edge moves 52.6% (edge crawl); frames 2 to 3: the mask slips over 90.7% of the subject (edge crawl); frames 3 to 4: the edge moves 49.8% (edge crawl); frames 3 to 4: the mask slips over 90.0% of the subject (edge crawl); frame 5: the mask keeps 56.2% of the interior; frame 5: mask and subject disagree on 58.5% at the edge; frames 4 to 5: the edge moves 49.8% (edge crawl); frames 4 to 5: the mask slips over 89.9% of the subject (edge crawl); frames 5 to 6: the edge moves 52.9% (edge crawl); frames 5 to 6: the mask slips over 91.5% of the subject (edge crawl); frame 7: the mask keeps 56.8% of the interior; frame 7: mask and subject disagree on 59.3% at the edge; frames 6 to 7: the edge moves 53.7% (edge crawl); frames 6 to 7: the mask slips over 90.8% of the subject (edge crawl); frames 7 to 8: the edge moves 51.2% (edge crawl); frames 7 to 8: the mask slips over 87.9% of the subject (edge crawl); frame 9: the mask keeps 56.3% of the interior; frame 9: mask and subject disagree on 58.9% at the edge; frames 8 to 9: the edge moves 50.8% (edge crawl); frames 8 to 9: the mask slips over 89.0% of the subject (edge crawl); frames 9 to 10: the edge moves 53.3% (edge crawl); frames 9 to 10: the mask slips over 91.5% of the subject (edge crawl); frame 11: the mask keeps 57.2% of the interior; frame 11: mask and subject disagree on 59.3% at the edge; frames 10 to 11: the edge moves 53.7% (edge crawl); frames 10 to 11: the mask slips over 90.0% of the subject (edge crawl)
+         frame  media s  subject x  subject px  mask px  interior  edge   slip
+             0    0.934      147.5        8027     7760    100.0%   5.6%   0.0%
+             1    1.000      160.0        8024     7735     57.0%  58.2%  88.5%
+             2    1.067      172.5        8027     7774    100.0%   5.9%  88.6%
+             3    1.134      184.5        8027     7676     56.2%  58.5%  90.7%
+             4    1.200      195.5        8027     7725    100.0%   8.7%  90.0%
+             5    1.267      204.5        8027     7674     56.2%  58.5%  89.9%
+             6    1.333      212.0        8024     7829    100.0%   5.6%  91.5%
+             7    1.400      217.0        8024     7799     56.8%  59.3%  90.8%
+             8    1.467      219.5        8027     7714     99.9%   8.0%  87.9%
+             9    1.534      219.5        8027     7714     56.3%  58.9%  89.0%
+            10    1.600      217.0        8024     7799    100.0%   5.6%  91.5%
+            11    1.667      212.0        8024     7829     57.2%  59.3%  90.0%
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+== E9: the page draws the mask 16 px to the right on every other frame ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - softContext.drawImage(segmentationMask, 0, 0, width, height);
+   + softContext.drawImage(segmentationMask, painted % 2 ? 16 : 0, 0, width, height);
+   FAIL  playwright-camera-mask-testing/smoke/moving-subject (2322 ms)
+         threw: frame 1: the mask keeps 76.1% of the interior; frame 1: mask and subject disagree on 36.9% at the edge; frames 0 to 1: the edge moves 28.4% (edge crawl); frames 0 to 1: the mask slips over 56.2% of the subject (edge crawl); frames 1 to 2: the edge moves 28.7% (edge crawl); frames 1 to 2: the mask slips over 53.7% of the subject (edge crawl); frame 3: the mask keeps 75.7% of the interior; frame 3: mask and subject disagree on 36.6% at the edge; frames 2 to 3: the edge moves 28.3% (edge crawl); frames 2 to 3: the mask slips over 53.8% of the subject (edge crawl); frames 3 to 4: the edge moves 28.4% (edge crawl); frames 3 to 4: the mask slips over 53.8% of the subject (edge crawl); frame 5: the mask keeps 77.1% of the interior; frame 5: mask and subject disagree on 37.0% at the edge; frames 4 to 5: the edge moves 28.7% (edge crawl); frames 4 to 5: the mask slips over 50.2% of the subject (edge crawl); frames 5 to 6: the edge moves 31.4% (edge crawl); frames 5 to 6: the mask slips over 52.4% of the subject (edge crawl); frame 7: the mask keeps 76.3% of the interior; frame 7: mask and subject disagree on 35.9% at the edge; frames 6 to 7: the edge moves 30.3% (edge crawl); frames 6 to 7: the mask slips over 54.8% of the subject (edge crawl); frames 7 to 8: the edge moves 27.8% (edge crawl); frames 7 to 8: the mask slips over 52.8% of the subject (edge crawl); frame 9: the mask keeps 76.7% of the interior; frame 9: mask and subject disagree on 37.0% at the edge; frames 8 to 9: the edge moves 28.9% (edge crawl); frames 8 to 9: the mask slips over 50.5% of the subject (edge crawl); frames 9 to 10: the edge moves 31.4% (edge crawl); frames 9 to 10: the mask slips over 53.1% of the subject (edge crawl); frame 11: the mask keeps 76.0% of the interior; frame 11: mask and subject disagree on 35.6% at the edge; frames 10 to 11: the edge moves 30.0% (edge crawl); frames 10 to 11: the mask slips over 55.1% of the subject (edge crawl)
+         frame  media s  subject x  subject px  mask px  interior  edge   slip
+             0    1.000      160.0        8024     7735    100.0%   8.6%   0.0%
+             1    1.067      172.5        8027     7774     76.1%  36.9%  56.2%
+             2    1.134      184.5        8027     7676     99.9%   8.3%  53.7%
+             3    1.200      195.5        8027     7725     75.7%  36.6%  53.8%
+             4    1.267      204.5        8027     7674     99.9%   8.2%  53.8%
+             5    1.334      212.0        8024     7829     77.1%  37.0%  50.2%
+             6    1.400      217.0        8024     7799    100.0%   5.6%  52.4%
+             7    1.467      219.5        8027     7714     76.3%  35.9%  54.8%
+             8    1.534      219.5        8027     7714     99.9%   8.0%  52.8%
+             9    1.600      217.0        8024     7799     76.7%  37.0%  50.5%
+            10    1.667      212.0        8024     7829    100.0%   5.6%  53.1%
+            11    1.734      204.5        8027     7674     76.0%  35.6%  55.1%
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+== E10: the page draws the mask 8 px to the right on every other frame ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - softContext.drawImage(segmentationMask, 0, 0, width, height);
+   + softContext.drawImage(segmentationMask, painted % 2 ? 8 : 0, 0, width, height);
+   FAIL  playwright-camera-mask-testing/smoke/moving-subject (2246 ms)
+         threw: frame 1: the mask keeps 92.7% of the interior; frame 1: mask and subject disagree on 23.1% at the edge; frames 0 to 1: the edge moves 17.5% (edge crawl); frames 0 to 1: the mask slips over 22.9% of the subject (edge crawl); frames 1 to 2: the edge moves 17.2% (edge crawl); frames 1 to 2: the mask slips over 22.9% of the subject (edge crawl); frame 3: the mask keeps 92.5% of the interior; frame 3: mask and subject disagree on 22.9% at the edge; frames 2 to 3: the edge moves 17.0% (edge crawl); frames 2 to 3: the mask slips over 25.7% of the subject (edge crawl); frames 3 to 4: the edge moves 14.2% (edge crawl); frames 3 to 4: the mask slips over 25.5% of the subject (edge crawl); frame 5: the mask keeps 92.5% of the interior; frame 5: mask and subject disagree on 22.9% at the edge; frames 4 to 5: the edge moves 14.2% (edge crawl); frames 4 to 5: the mask slips over 25.5% of the subject (edge crawl); frames 5 to 6: the edge moves 17.3% (edge crawl); frames 5 to 6: the mask slips over 29.6% of the subject (edge crawl); frame 7: the mask keeps 93.0% of the interior; frame 7: mask and subject disagree on 23.9% at the edge; frames 6 to 7: the edge moves 18.3% (edge crawl); frames 6 to 7: the mask slips over 27.2% of the subject (edge crawl); frames 7 to 8: the edge moves 15.9% (edge crawl); frames 7 to 8: the mask slips over 24.4% of the subject (edge crawl); frame 9: the mask keeps 92.7% of the interior; frame 9: mask and subject disagree on 23.0% at the edge; frames 8 to 9: the edge moves 15.0% (edge crawl); frames 8 to 9: the mask slips over 26.7% of the subject (edge crawl); frames 9 to 10: the edge moves 17.4% (edge crawl); frames 9 to 10: the mask slips over 29.2% of the subject (edge crawl); frame 11: the mask keeps 93.4% of the interior; frame 11: mask and subject disagree on 23.9% at the edge; frames 10 to 11: the edge moves 18.2% (edge crawl); frames 10 to 11: the mask slips over 26.5% of the subject (edge crawl)
+         frame  media s  subject x  subject px  mask px  interior  edge   slip
+             0    0.934      147.5        8027     7760    100.0%   5.6%   0.0%
+             1    1.000      160.0        8024     7735     92.7%  23.1%  22.9%
+             2    1.067      172.5        8027     7774    100.0%   5.9%  22.9%
+             3    1.134      184.5        8027     7676     92.5%  22.9%  25.7%
+             4    1.200      195.5        8027     7725    100.0%   8.7%  25.5%
+             5    1.267      204.5        8027     7674     92.5%  22.9%  25.5%
+             6    1.334      212.0        8024     7829    100.0%   5.6%  29.6%
+             7    1.400      217.0        8024     7799     93.0%  23.9%  27.2%
+             8    1.467      219.5        8027     7714     99.9%   8.0%  24.4%
+             9    1.534      219.5        8027     7714     92.7%  23.0%  26.7%
+            10    1.600      217.0        8024     7799    100.0%   5.6%  29.2%
+            11    1.667      212.0        8024     7829     93.4%  23.9%  26.5%
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+== E11: the page draws the mask 32 px to the right on every frame (steady, wrong) ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - softContext.drawImage(segmentationMask, 0, 0, width, height);
+   + softContext.drawImage(segmentationMask, 32, 0, width, height);
+   FAIL  playwright-camera-mask-testing/smoke/moving-subject (2227 ms)
+         threw: frame 0: the mask keeps 57.0% of the interior; frame 0: mask and subject disagree on 58.9% at the edge; frame 1: the mask keeps 57.0% of the interior; frame 1: mask and subject disagree on 58.2% at the edge; frame 2: the mask keeps 57.2% of the interior; frame 2: mask and subject disagree on 58.9% at the edge; frame 3: the mask keeps 56.2% of the interior; frame 3: mask and subject disagree on 58.5% at the edge; frame 4: the mask keeps 56.9% of the interior; frame 4: mask and subject disagree on 58.7% at the edge; frame 5: the mask keeps 56.2% of the interior; frame 5: mask and subject disagree on 58.5% at the edge; frame 6: the mask keeps 57.2% of the interior; frame 6: mask and subject disagree on 59.3% at the edge; frame 7: the mask keeps 56.8% of the interior; frame 7: mask and subject disagree on 59.3% at the edge; frame 8: the mask keeps 56.3% of the interior; frame 8: mask and subject disagree on 58.9% at the edge; frame 9: the mask keeps 56.3% of the interior; frame 9: mask and subject disagree on 58.9% at the edge; frame 10: the mask keeps 56.8% of the interior; frame 10: mask and subject disagree on 59.3% at the edge; frame 11: the mask keeps 57.2% of the interior; frame 11: mask and subject disagree on 59.3% at the edge
+         frame  media s  subject x  subject px  mask px  interior  edge   slip
+             0    0.934      147.5        8027     7760     57.0%  58.9%   0.0%
+             1    1.000      160.0        8024     7735     57.0%  58.2%   8.1%
+             2    1.067      172.5        8027     7774     57.2%  58.9%   8.6%
+             3    1.134      184.5        8027     7676     56.2%  58.5%   7.1%
+             4    1.200      195.5        8027     7725     56.9%  58.7%   8.8%
+             5    1.267      204.5        8027     7674     56.2%  58.5%   8.8%
+             6    1.334      212.0        8024     7829     57.2%  59.3%   6.5%
+             7    1.400      217.0        8024     7799     56.8%  59.3%   0.8%
+             8    1.467      219.5        8027     7714     56.3%  58.9%   6.3%
+             9    1.534      219.5        8027     7714     56.3%  58.9%   0.0%
+            10    1.600      217.0        8024     7799     56.8%  59.3%   6.3%
+            11    1.667      212.0        8024     7829     57.2%  59.3%   0.8%
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+   FAIL  playwright-camera-mask-testing/smoke/person (2458 ms)
+         threw: the mask has holes in the subject
+         getUserMedia resolved: 640x480 at 15 fps
+         frames read at media times 0.93, 1.00, 1.07, 1.13, 1.20, 1.27, 1.33, 1.40, 1.47, 1.53, 1.60, 1.67 s
+         mask at 0.75: subject 31787 px, mask 30856 px, interior kept 57.1%, edge disagreement 58.7%
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+== E12: the moving feed does not move ==
+   skills/playwright-camera-mask-testing/smoke/kit.mjs
+   - x='120+120*sin(PI*t)'
+   + x='120'
+   FAIL  playwright-camera-mask-testing/smoke/moving-subject (2263 ms)
+         threw: the subject travelled 0.0 px; a moving read needs 20
+         frame  media s  subject x  subject px  mask px  interior  edge   slip
+             0    0.934      160.0        8024     7735    100.0%   8.6%   0.0%
+             1    1.000      160.0        8024     7735    100.0%   8.6%   0.0%
+             2    1.067      160.0        8024     7735    100.0%   8.6%   0.0%
+             3    1.134      160.0        8024     7735    100.0%   8.6%   0.0%
+             4    1.200      160.0        8024     7735    100.0%   8.6%   0.0%
+             5    1.267      160.0        8024     7735    100.0%   8.6%   0.0%
+             6    1.334      160.0        8024     7735    100.0%   8.6%   0.0%
+             7    1.400      160.0        8024     7735    100.0%   8.6%   0.0%
+             8    1.467      160.0        8024     7735    100.0%   8.6%   0.0%
+             9    1.534      160.0        8024     7735    100.0%   8.6%   0.0%
+            10    1.600      160.0        8024     7735    100.0%   8.6%   0.0%
+            11    1.667      160.0        8024     7735    100.0%   8.6%   0.0%
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+== E13: the fake-device flag is absent ==
+   skills/playwright-camera-mask-testing/smoke/kit.mjs
+   - '--use-fake-device-for-media-stream',
+   + (removed)
+   FAIL  playwright-camera-mask-testing/smoke/green-ball (159 ms)
+         threw: the camera did not start: NotFoundError: Requested device not found
+         unexpected error: pageerror: Requested device not found
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+== E14: person never writes its feed file ==
+   skills/playwright-camera-mask-testing/smoke/person.case.mjs
+   - note(generateFeed(ffmpeg, stillFeed(PERSON, FEED)));
+   + (removed)
+   FAIL  playwright-camera-mask-testing/smoke/person (160 ms)
+         threw: the camera did not start: NotFoundError: Requested device not found
+         unexpected error: pageerror: Requested device not found
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+== E15: the page stops repainting the frame after the first ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - feedContext.drawImage(video, 0, 0);
+   + if (painted === 0) feedContext.drawImage(video, 0, 0);
+   FAIL  playwright-camera-mask-testing/smoke/green-ball (1911 ms)
+         threw: two successive frames are the same
+         getUserMedia resolved: 640x480 at 20 fps
+         live video 640x480: 307200 of 307200 px are green
+         px changed between successive frames: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+== E16: the dead feed has even dimensions (a healthy feed in the must-fail case) ==
+   skills/playwright-camera-mask-testing/smoke/kit.mjs
+   - scale=641:481
+   + scale=640:480
+   ok    playwright-camera-mask-testing/smoke/broken/dead-feed (2038 ms)
+         getUserMedia resolved: 640x480; 12 frames read
+         frame read from the screenshot: 640x480, spread 40.5
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 0]
+
+== E17: the page draws the mask 4 px left and right by turns (2 px either way in a strip tile) ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - softContext.drawImage(segmentationMask, 0, 0, width, height);
+   + softContext.drawImage(segmentationMask, painted % 2 ? 4 : -4, 0, width, height);
+   FAIL  playwright-camera-mask-testing/smoke/moving-subject (2242 ms)
+         threw: frames 0 to 1: the mask slips over 22.9% of the subject (edge crawl); frames 1 to 2: the mask slips over 22.9% of the subject (edge crawl); frames 2 to 3: the mask slips over 25.7% of the subject (edge crawl); frames 3 to 4: the mask slips over 25.5% of the subject (edge crawl); frames 4 to 5: the mask slips over 25.5% of the subject (edge crawl); frames 5 to 6: the mask slips over 29.6% of the subject (edge crawl); frames 6 to 7: the mask slips over 27.2% of the subject (edge crawl); frames 7 to 8: the mask slips over 24.4% of the subject (edge crawl); frames 8 to 9: the mask slips over 26.7% of the subject (edge crawl); frames 9 to 10: the mask slips over 29.2% of the subject (edge crawl); frames 10 to 11: the mask slips over 26.5% of the subject (edge crawl)
+         frame  media s  subject x  subject px  mask px  interior  edge   slip
+             0    0.934      147.5        8027     7760     99.9%  12.3%   0.0%
+             1    1.000      160.0        8024     7735     98.9%  14.9%  22.9%
+             2    1.067      172.5        8027     7774     99.9%  12.3%  22.9%
+             3    1.134      184.5        8027     7676     99.3%  15.0%  25.7%
+             4    1.200      195.5        8027     7725     99.0%  11.4%  25.5%
+             5    1.267      204.5        8027     7674     99.3%  15.0%  25.5%
+             6    1.334      212.0        8024     7829     99.8%  13.0%  29.6%
+             7    1.400      217.0        8024     7799     99.3%  15.5%  27.2%
+             8    1.467      219.5        8027     7714     99.1%  12.9%  24.4%
+             9    1.534      219.5        8027     7714     99.4%  15.0%  26.7%
+            10    1.600      217.0        8024     7799     99.8%  12.7%  29.2%
+            11    1.667      212.0        8024     7829     99.3%  15.2%  26.5%
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+== E18: the page draws the mask 2 px left and right by turns (1 px either way in a strip tile) ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - softContext.drawImage(segmentationMask, 0, 0, width, height);
+   + softContext.drawImage(segmentationMask, painted % 2 ? 2 : -2, 0, width, height);
+   FAIL  playwright-camera-mask-testing/smoke/moving-subject (2237 ms)
+         threw: frames 5 to 6: the mask slips over 16.3% of the subject (edge crawl)
+         frame  media s  subject x  subject px  mask px  interior  edge   slip
+             0    0.934      147.5        8027     7760    100.0%   7.7%   0.0%
+             1    1.000      160.0        8024     7735     99.9%  11.1%  10.0%
+             2    1.067      172.5        8027     7774    100.0%   7.6%   9.9%
+             3    1.134      184.5        8027     7676     99.9%  10.2%  12.4%
+             4    1.200      195.5        8027     7725     99.9%   8.2%  12.2%
+             5    1.267      204.5        8027     7674     99.9%  10.1%  12.2%
+             6    1.334      212.0        8024     7829    100.0%   7.7%  16.3%
+             7    1.400      217.0        8024     7799     99.9%   9.7%  14.3%
+             8    1.467      219.5        8027     7714    100.0%   8.7%  11.3%
+             9    1.534      219.5        8027     7714     99.9%  10.3%  15.3%
+            10    1.600      217.0        8024     7799    100.0%   7.4%  16.0%
+            11    1.667      212.0        8024     7829     99.9%   9.5%  13.7%
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+== E19: the page draws the mask 6 px left and right by turns (3 px either way in a strip tile) ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - softContext.drawImage(segmentationMask, 0, 0, width, height);
+   + softContext.drawImage(segmentationMask, painted % 2 ? 6 : -6, 0, width, height);
+   FAIL  playwright-camera-mask-testing/smoke/moving-subject (2230 ms)
+         threw: frame 1: the mask keeps 96.6% of the interior; frames 0 to 1: the mask slips over 36.0% of the subject (edge crawl); frames 1 to 2: the mask slips over 36.0% of the subject (edge crawl); frame 3: the mask keeps 96.5% of the interior; frames 2 to 3: the mask slips over 39.0% of the subject (edge crawl); frames 3 to 4: the mask slips over 38.6% of the subject (edge crawl); frame 5: the mask keeps 96.5% of the interior; frames 4 to 5: the mask slips over 38.6% of the subject (edge crawl); frames 5 to 6: the mask slips over 42.8% of the subject (edge crawl); frame 7: mask and subject disagree on 20.3% at the edge; frames 6 to 7: the mask slips over 40.3% of the subject (edge crawl); frame 8: the mask keeps 96.5% of the interior; frames 7 to 8: the mask slips over 37.4% of the subject (edge crawl); frame 9: the mask keeps 96.7% of the interior; frames 8 to 9: the mask slips over 40.0% of the subject (edge crawl); frames 9 to 10: the mask slips over 42.5% of the subject (edge crawl); frame 11: mask and subject disagree on 20.1% at the edge; frames 10 to 11: the mask slips over 39.5% of the subject (edge crawl)
+         frame  media s  subject x  subject px  mask px  interior  edge   slip
+             0    0.934      147.5        8027     7760     98.8%  17.9%   0.0%
+             1    1.000      160.0        8024     7735     96.6%  19.5%  36.0%
+             2    1.067      172.5        8027     7774     98.9%  18.0%  36.0%
+             3    1.134      184.5        8027     7676     96.5%  19.3%  39.0%
+             4    1.200      195.5        8027     7725     97.1%  16.3%  38.6%
+             5    1.267      204.5        8027     7674     96.5%  19.3%  38.6%
+             6    1.334      212.0        8024     7829     98.5%  18.5%  42.8%
+             7    1.400      217.0        8024     7799     97.0%  20.3%  40.3%
+             8    1.467      219.5        8027     7714     96.5%  17.2%  37.4%
+             9    1.534      219.5        8027     7714     96.7%  19.5%  40.0%
+            10    1.600      217.0        8024     7799     98.5%  18.1%  42.5%
+            11    1.667      212.0        8024     7829     97.2%  20.1%  39.5%
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+== E20: the dead feed has even dimensions and one flat colour (a feed that plays and shows nothing) ==
+   skills/playwright-camera-mask-testing/smoke/kit.mjs
+   - scale=641:481
+   + scale=640:480,lutyuv=y=128:u=128:v=128
+   FAIL  playwright-camera-mask-testing/smoke/broken/dead-feed (2016 ms)
+         threw: the frame the page read is flat: nothing played
+         getUserMedia resolved: 640x480; 12 frames read
+         frame read from the screenshot: 640x480, spread 0.0
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+== E21: the shipped must-fail case, no edit ==
+   FAIL  playwright-camera-mask-testing/smoke/broken/dead-feed (10175 ms)
+         threw: dead feed: getUserMedia resolved (641x481) and the page read 0 of 12 frames in 10000 ms
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   [exit 1]
+
+27 case runs over 22 rows: 22 exited non-zero, 5 exited 0
+checkout after the last row: clean
+[exit 0]

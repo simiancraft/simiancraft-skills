@@ -1,0 +1,27 @@
+head: dc8ddd52791e7dfb1eb1a9bf3445d11085b777de; bun 1.4.4; Linux x86_64
+the checkout held two untracked files (loop-code.json, loop-review.json) that are not part of the commit; Biome counts them, so its file count is two more than a clean checkout's
+$ bun install --frozen-lockfile
+Checked 8 installs across 38 packages (no changes)
+$ bun run gate
+$ biome ci --error-on-warnings . && tsc --noEmit -p . && bun test
+Checked 326 files in 61ms. No fixes applied.
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+late CI: result=nothing names the checks this landing must pass: the config lists no requiredChecks and main requires no status checks (a repository that runs no checks says so with checks: 'none'), elapsed=0
+
+skills/burn-down-github-issues/lib/world-sweep.test.ts:
+world sweep: 43405 cases, 255 disabled events, stale Merging entries: 
+reconcile: 1117 world pairs
+
+skills/fix-github-issue/lib/pool.test.ts:
+
+refill threw: tracker unreachable
+
+refill threw: tracker unreachable
+
+ 1297 pass
+ 0 fail
+ 50421 expect() calls
+Ran 1297 tests across 61 files. [67.06s]
+[exit 0]
