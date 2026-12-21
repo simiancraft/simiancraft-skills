@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/webgl.mjs",
+    "skills/playwright-harness/smoke/webgl.test.ts",
+    "skills/playwright-harness/SKILL.md"
+  ],
+  "capture_commit": "cf23df7633ce76dde034863e773ef5bf9ea9134d",
+  "capture_method": "node 00292-2026-12-21-edits-under-unit-tests.mjs, from the root of a checkout",
+  "content_hash": "sha256:a1af9a8d0f0b13e33076f1a5ea208d4bd8c2d77e94a4aa0c5a1659335dc0a13e"
+}

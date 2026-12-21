@@ -1,0 +1,415 @@
+head: cf23df7633ce76dde034863e773ef5bf9ea9134d; node v22.22.1; groups GC
+cases, in order: webgl-default, webgl-angle, broken/webgl-software-as-hardware
+
+== G0 (expected ooF): no edit (control) ==
+   ok    playwright-harness/smoke/webgl-default
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   ok    playwright-harness/smoke/webgl-angle
+   UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   3 cases: 2 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended ooF
+
+== G1 (expected FFF): page: the rectangle is never drawn ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+   + (removed)
+   FAIL  playwright-harness/smoke/webgl-default
+   threw: the WebGL draw failed: readPixels in the rectangle is rgba(0, 0, 128, 255); expected rgba(0, 128, 0, 255) within 8
+   FAIL  playwright-harness/smoke/webgl-angle
+   threw: the WebGL draw failed: readPixels in the rectangle is rgba(0, 0, 128, 255); expected rgba(0, 128, 0, 255) within 8
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: the WebGL draw failed: readPixels in the rectangle is rgba(0, 0, 128, 255); expected rgba(0, 128, 0, 255) within 8
+   3 cases: 0 passed, 3 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended FFF
+
+== G2 (expected FFF): page: the canvas is never cleared ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - gl.clear(gl.COLOR_BUFFER_BIT);
+   + (removed)
+   FAIL  playwright-harness/smoke/webgl-default
+   threw: the WebGL draw failed: readPixels in the field is rgba(0, 0, 0, 0); expected rgba(0, 0, 128, 255) within 8
+   FAIL  playwright-harness/smoke/webgl-angle
+   threw: the WebGL draw failed: readPixels in the field is rgba(0, 0, 0, 0); expected rgba(0, 0, 128, 255) within 8
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: the WebGL draw failed: readPixels in the field is rgba(0, 0, 0, 0); expected rgba(0, 0, 128, 255) within 8
+   3 cases: 0 passed, 3 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended FFF
+
+== G3 (expected FFF): page: the canvas is cleared to black, not the field colour ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - gl.clearColor(${FIELD.map((value) => `${value} / 255`).join(', ')}, 1);
+   + gl.clearColor(0, 0, 0, 1);
+   FAIL  playwright-harness/smoke/webgl-default
+   threw: the WebGL draw failed: readPixels in the field is rgba(0, 0, 0, 255); expected rgba(0, 0, 128, 255) within 8
+   FAIL  playwright-harness/smoke/webgl-angle
+   threw: the WebGL draw failed: readPixels in the field is rgba(0, 0, 0, 255); expected rgba(0, 0, 128, 255) within 8
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: the WebGL draw failed: readPixels in the field is rgba(0, 0, 0, 255); expected rgba(0, 0, 128, 255) within 8
+   3 cases: 0 passed, 3 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended FFF
+
+== G4 (expected FFF): page: the fragment shader does not compile (out vec3 given a vec4) ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - precision mediump float; out vec4 colour;
+   + precision mediump float; out vec3 colour;
+   FAIL  playwright-harness/smoke/webgl-default
+   threw: the WebGL draw failed: a shader did not compile; the program did not link; gl.getError(): INVALID_OPERATION, INVALID_VALUE; readPixels in the rectangle is rgba(0, 0, 128, 255); expected rgba(0, 128, 0, 255) within 8
+   FAIL  playwright-harness/smoke/webgl-angle
+   threw: the WebGL draw failed: a shader did not compile; the program did not link; gl.getError(): INVALID_OPERATION, INVALID_VALUE; readPixels in the rectangle is rgba(0, 0, 128, 255); expected rgba(0, 128, 0, 255) within 8
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: the WebGL draw failed: a shader did not compile; the program did not link; gl.getError(): INVALID_OPERATION, INVALID_VALUE; readPixels in the rectangle is rgba(0, 0, 128, 255); expected rgba(0, 128, 0, 255) within 8
+   3 cases: 0 passed, 3 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended FFF
+
+== G5 (expected FFF): page: one more draw call with a mode that is no mode (both colours still right; only gl.getError() can tell) ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+   + gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+   + gl.drawArrays(0x9999, 0, 4);
+   FAIL  playwright-harness/smoke/webgl-default
+   threw: the WebGL draw failed: gl.getError(): INVALID_ENUM
+   FAIL  playwright-harness/smoke/webgl-angle
+   threw: the WebGL draw failed: gl.getError(): INVALID_ENUM
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: the WebGL draw failed: gl.getError(): INVALID_ENUM
+   3 cases: 0 passed, 3 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended FFF
+
+== G6 (expected FFF): page: the context is lost after the draw ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+   + gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+   + gl.getExtension('WEBGL_lose_context').loseContext();
+   FAIL  playwright-harness/smoke/webgl-default
+   threw: the WebGL draw failed: a shader did not compile; the program did not link; the context was lost; gl.getError(): CONTEXT_LOST_WEBGL; readPixels in the field is rgba(0, 0, 0, 0); expected rgba(0, 0, 128, 255) within 8; readPixels in the rectangle is rgba(0, 0, 0, 0); expected rgba(0, 128, 0, 255) within 8
+   FAIL  playwright-harness/smoke/webgl-angle
+   threw: the WebGL draw failed: a shader did not compile; the program did not link; the context was lost; gl.getError(): CONTEXT_LOST_WEBGL; readPixels in the field is rgba(0, 0, 0, 0); expected rgba(0, 0, 128, 255) within 8; readPixels in the rectangle is rgba(0, 0, 0, 0); expected rgba(0, 128, 0, 255) within 8
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: the WebGL draw failed: a shader did not compile; the program did not link; the context was lost; gl.getError(): CONTEXT_LOST_WEBGL; readPixels in the field is rgba(0, 0, 0, 0); expected rgba(0, 0, 128, 255) within 8; readPixels in the rectangle is rgba(0, 0, 0, 0); expected rgba(0, 128, 0, 255) within 8
+   3 cases: 0 passed, 3 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended FFF
+
+== G7 (expected FFF): page: the rectangle is drawn one half-canvas to the right ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - gl_Position = vec4(at, 0.0, 1.0);
+   + gl_Position = vec4(at + vec2(1.0, 0.0), 0.0, 1.0);
+   FAIL  playwright-harness/smoke/webgl-default
+   threw: the WebGL draw failed: readPixels in the rectangle is rgba(0, 0, 128, 255); expected rgba(0, 128, 0, 255) within 8
+   FAIL  playwright-harness/smoke/webgl-angle
+   threw: the WebGL draw failed: readPixels in the rectangle is rgba(0, 0, 128, 255); expected rgba(0, 128, 0, 255) within 8
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: the WebGL draw failed: readPixels in the rectangle is rgba(0, 0, 128, 255); expected rgba(0, 128, 0, 255) within 8
+   3 cases: 0 passed, 3 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended FFF
+
+== G8 (expected ooF): page: the rectangle is drawn a tenth of its size, still over the pixel read (two reads cannot tell its extent) ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - gl_Position = vec4(at, 0.0, 1.0);
+   + gl_Position = vec4(at * 0.1, 0.0, 1.0);
+   ok    playwright-harness/smoke/webgl-default
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   ok    playwright-harness/smoke/webgl-angle
+   UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   3 cases: 2 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended ooF
+
+== G9 (expected FFF): page: the canvas is drawn but fully transparent on the page (the page's readPixels is right; only the screenshot can tell) ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - canvas { display: block }
+   + canvas { display: block; opacity: 0 }
+   FAIL  playwright-harness/smoke/webgl-default
+   threw: canvas.png (200x120) pixel (10, 10) is rgb(255, 0, 255); expected rgb(0, 0, 128) within 8
+   FAIL  playwright-harness/smoke/webgl-angle
+   threw: canvas.png (200x120) pixel (10, 10) is rgb(255, 0, 255); expected rgb(0, 0, 128) within 8
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: canvas.png (200x120) pixel (10, 10) is rgb(255, 0, 255); expected rgb(0, 0, 128) within 8
+   3 cases: 0 passed, 3 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended FFF
+
+== G10 (expected FFF): page: the canvas is 300 wide ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - width="${CANVAS.width}"
+   + width="300"
+   FAIL  playwright-harness/smoke/webgl-default
+   threw: the canvas screenshot is 300x120; the page sizes it 200x120
+   FAIL  playwright-harness/smoke/webgl-angle
+   threw: the canvas screenshot is 300x120; the page sizes it 200x120
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: the canvas screenshot is 300x120; the page sizes it 200x120
+   3 cases: 0 passed, 3 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended FFF
+
+== G11 (expected FFF): page report switched off, and the rectangle is never drawn (the screenshot's turn) ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - const problems = drawProblems(drawn);
+   + const problems = [];
+   skills/playwright-harness/smoke/webgl.mjs
+   - gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+   + (removed)
+   FAIL  playwright-harness/smoke/webgl-default
+   threw: canvas.png (200x120) pixel (100, 60) is rgb(0, 0, 128); expected rgb(0, 128, 0) within 8
+   FAIL  playwright-harness/smoke/webgl-angle
+   threw: canvas.png (200x120) pixel (100, 60) is rgb(0, 0, 128); expected rgb(0, 128, 0) within 8
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: canvas.png (200x120) pixel (100, 60) is rgb(0, 0, 128); expected rgb(0, 128, 0) within 8
+   3 cases: 0 passed, 3 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended FFF
+
+== G12 (expected FFF): page report switched off, and neither clear nor draw happens (the screenshot's turn; the page is magenta) ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - const problems = drawProblems(drawn);
+   + const problems = [];
+   skills/playwright-harness/smoke/webgl.mjs
+   - gl.clear(gl.COLOR_BUFFER_BIT);
+   + (removed)
+   skills/playwright-harness/smoke/webgl.mjs
+   - gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+   + (removed)
+   FAIL  playwright-harness/smoke/webgl-default
+   threw: canvas.png (200x120) pixel (10, 10) is rgb(255, 0, 255); expected rgb(0, 0, 128) within 8
+   FAIL  playwright-harness/smoke/webgl-angle
+   threw: canvas.png (200x120) pixel (10, 10) is rgb(255, 0, 255); expected rgb(0, 0, 128) within 8
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: canvas.png (200x120) pixel (10, 10) is rgb(255, 0, 255); expected rgb(0, 0, 128) within 8
+   3 cases: 0 passed, 3 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended FFF
+
+== G13 (expected FFF): the screenshot reads are removed, and the rectangle is never drawn (the page report's turn) ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - shot.expectPixel(IN_FIELD[0], IN_FIELD[1], FIELD);
+   - shot.expectPixel(IN_RECTANGLE[0], IN_RECTANGLE[1], RECTANGLE);
+   + (removed)
+   skills/playwright-harness/smoke/webgl.mjs
+   - gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+   + (removed)
+   FAIL  playwright-harness/smoke/webgl-default
+   threw: the WebGL draw failed: readPixels in the rectangle is rgba(0, 0, 128, 255); expected rgba(0, 128, 0, 255) within 8
+   FAIL  playwright-harness/smoke/webgl-angle
+   threw: the WebGL draw failed: readPixels in the rectangle is rgba(0, 0, 128, 255); expected rgba(0, 128, 0, 255) within 8
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: the WebGL draw failed: readPixels in the rectangle is rgba(0, 0, 128, 255); expected rgba(0, 128, 0, 255) within 8
+   3 cases: 0 passed, 3 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended FFF
+
+== G14 (expected ooF): page: the report is made at once, not two frames later ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - requestAnimationFrame(() => requestAnimationFrame(() => { window.drawn = drawn; }));
+   + { window.drawn = drawn; };
+   ok    playwright-harness/smoke/webgl-default
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   ok    playwright-harness/smoke/webgl-angle
+   UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   3 cases: 2 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended ooF
+
+== C0 (expected ooF): no edit (control) ==
+   ok    playwright-harness/smoke/webgl-default
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   ok    playwright-harness/smoke/webgl-angle
+   UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   3 cases: 2 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended ooF
+
+== C1 (expected Foo): discriminator: SwiftShader is no longer a marker ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - export const SOFTWARE_MARKERS = ['SwiftShader', 'llvmpipe'];
+   + export const SOFTWARE_MARKERS = ['llvmpipe'];
+   FAIL  playwright-harness/smoke/webgl-default
+   threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as hardware; expected software
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   ok    playwright-harness/smoke/webgl-angle
+   UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+   ok    playwright-harness/smoke/broken/webgl-software-as-hardware
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   3 cases: 2 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended Foo
+
+== C2 (expected Foo): discriminator: a string that opens "ANGLE (" is called hardware before the markers are looked for ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - const marker = SOFTWARE_MARKERS.find(
+   + if (named.startsWith('ANGLE (')) return { kind: 'hardware' };
+   + const marker = SOFTWARE_MARKERS.find(
+   FAIL  playwright-harness/smoke/webgl-default
+   threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as hardware; expected software
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   ok    playwright-harness/smoke/webgl-angle
+   UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+   ok    playwright-harness/smoke/broken/webgl-software-as-hardware
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   3 cases: 2 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended Foo
+
+== C3 (expected ooF): discriminator: the markers are matched in their exact letter case only (both browsers here spell it SwiftShader) ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - named.toLowerCase().includes(each.toLowerCase())
+   + named.includes(each)
+   ok    playwright-harness/smoke/webgl-default
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   ok    playwright-harness/smoke/webgl-angle
+   UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   3 cases: 2 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended ooF
+
+== C4 (expected ooo): requireRenderer never refuses (only the must-fail case can tell) ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - if (verdict.kind === kind) return `discriminator: ${found}`;
+   + if (verdict.kind === kind || kind) return `discriminator: ${found}`;
+   ok    playwright-harness/smoke/webgl-default
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   ok    playwright-harness/smoke/webgl-angle
+   UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+   ok    playwright-harness/smoke/broken/webgl-software-as-hardware
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   3 cases: 3 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+   ended ooo
+
+== C5 (expected oFF): webgl-angle asks for software ==
+   skills/playwright-harness/smoke/webgl-angle.case.mjs
+   - requireRenderer(renderer, 'hardware')
+   + requireRenderer(renderer, 'software')
+   ok    playwright-harness/smoke/webgl-default
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   FAIL  playwright-harness/smoke/webgl-angle
+   threw: renderer "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)" classifies as hardware; expected software
+   UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   3 cases: 1 passed, 2 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended oFF
+
+== C6 (expected oFF): webgl-angle declares no launch arguments ==
+   skills/playwright-harness/smoke/webgl-angle.case.mjs
+   - launch: { args: ANGLE_ARGS },
+   + (removed)
+   ok    playwright-harness/smoke/webgl-default
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   FAIL  playwright-harness/smoke/webgl-angle
+   threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   3 cases: 1 passed, 2 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended oFF
+
+== C7 (expected o?F): launch: --use-gl=angle is left out ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - export const ANGLE_ARGS = ['--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist'];
+   + export const ANGLE_ARGS = ['--use-angle=gl', '--ignore-gpu-blocklist'];
+   ok    playwright-harness/smoke/webgl-default
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   ok    playwright-harness/smoke/webgl-angle
+   UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   3 cases: 2 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended ooF
+
+== C8 (expected o?F): launch: --use-angle=gl is left out ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - export const ANGLE_ARGS = ['--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist'];
+   + export const ANGLE_ARGS = ['--use-gl=angle', '--ignore-gpu-blocklist'];
+   ok    playwright-harness/smoke/webgl-default
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   ok    playwright-harness/smoke/webgl-angle
+   UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   3 cases: 2 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended ooF
+
+== C9 (expected o?F): launch: --ignore-gpu-blocklist is left out ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - export const ANGLE_ARGS = ['--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist'];
+   + export const ANGLE_ARGS = ['--use-gl=angle', '--use-angle=gl'];
+   ok    playwright-harness/smoke/webgl-default
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   ok    playwright-harness/smoke/webgl-angle
+   UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   3 cases: 2 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended ooF
+
+== C10 (expected oFF): launch: --disable-gpu is added to the documented arguments ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - export const ANGLE_ARGS = ['--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist'];
+   + export const ANGLE_ARGS = ['--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist', '--disable-gpu'];
+   ok    playwright-harness/smoke/webgl-default
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   FAIL  playwright-harness/smoke/webgl-angle
+   threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   3 cases: 1 passed, 2 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended oFF
+
+== C11 (expected oFF): launch: --use-angle=swiftshader in place of --use-angle=gl ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - export const ANGLE_ARGS = ['--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist'];
+   + export const ANGLE_ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist'];
+   ok    playwright-harness/smoke/webgl-default
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   FAIL  playwright-harness/smoke/webgl-angle
+   threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not
+   UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   3 cases: 1 passed, 2 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended oFF
+
+== C12 (expected FFF): the renderer read always answers no-debug-renderer-info ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'no-debug-renderer-info'; }`;
+   + return 'no-debug-renderer-info'; }`;
+   FAIL  playwright-harness/smoke/webgl-default
+   threw: renderer "no-debug-renderer-info" classifies as unnamed; expected software
+   UNMASKED_RENDERER_WEBGL: "no-debug-renderer-info"
+   FAIL  playwright-harness/smoke/webgl-angle
+   threw: renderer "no-debug-renderer-info" classifies as unnamed; expected hardware
+   UNMASKED_RENDERER_WEBGL: "no-debug-renderer-info"
+   FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware
+   threw: renderer "no-debug-renderer-info" classifies as unnamed; expected hardware
+   UNMASKED_RENDERER_WEBGL: "no-debug-renderer-info"
+   3 cases: 0 passed, 3 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended FFF
+
+== C13 (expected ???): the renderer read asks for the vendor, not the renderer (no expectation; what the vendor string does to each case) ==
+   skills/playwright-harness/smoke/webgl.mjs
+   - return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'no-debug-renderer-info'; }`;
+   + return x ? g.getParameter(x.UNMASKED_VENDOR_WEBGL) : 'no-debug-renderer-info'; }`;
+   FAIL  playwright-harness/smoke/webgl-default
+   threw: renderer "Google Inc. (Google)" classifies as hardware; expected software
+   UNMASKED_RENDERER_WEBGL: "Google Inc. (Google)"
+   ok    playwright-harness/smoke/webgl-angle
+   UNMASKED_RENDERER_WEBGL: "Google Inc. (NVIDIA Corporation)"
+   ok    playwright-harness/smoke/broken/webgl-software-as-hardware
+   UNMASKED_RENDERER_WEBGL: "Google Inc. (Google)"
+   3 cases: 2 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+   ended Foo
+
+29 rows; how they ended (webgl-default, webgl-angle, must-fail): ooF x8, FFF x13, Foo x3, ooo x1, oFF x4
+every row ended as expected
+[exit 0]

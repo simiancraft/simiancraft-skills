@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/webgl.mjs"
+  ],
+  "capture_commit": "cf23df7633ce76dde034863e773ef5bf9ea9134d",
+  "capture_method": "node 00292-2026-12-21-classifier-table.mjs, from the root of a checkout",
+  "content_hash": "sha256:cbe54b4cc058768f357780acc684dfdc8e21ddf398ec2cbf42d43e405b0ef825"
+}

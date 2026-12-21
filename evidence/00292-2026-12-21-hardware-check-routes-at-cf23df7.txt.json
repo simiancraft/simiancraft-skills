@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/",
+    "skills/playwright-harness/references/smoke-suite.md",
+    "skills/playwright-harness/SKILL.md"
+  ],
+  "capture_commit": "cf23df7633ce76dde034863e773ef5bf9ea9134d",
+  "capture_method": "bash 00292-2026-12-21-hardware-check-routes.sh <install>/node_modules 3, from the root of a checkout on a Linux host with a GPU and Mesa installed",
+  "content_hash": "sha256:f1ec7acb016269b530b0a9ebe6174c88a87eae71524201ec6110647e5cbba5b8"
+}

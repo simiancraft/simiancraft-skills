@@ -1,0 +1,135 @@
+head: cf23df7633ce76dde034863e773ef5bf9ea9134d; bun 1.4.4
+
+U0: no edit (control)
+   19 pass, 0 fail [exit 0]
+
+U1: discriminator: SwiftShader is no longer a marker   (webgl.mjs)
+   14 pass, 5 fail [exit 1]
+   failed: classifyRenderer > classifies both observed strings, which open the same way
+   failed: classifyRenderer > classifies the two examples the skill gives
+   failed: classifyRenderer > reads the markers in any letter case
+   failed: requireRenderer > resolves to the classification when it is the required one
+   failed: requireRenderer > refuses a software renderer as hardware, quoting the raw string
+
+U2: discriminator: llvmpipe is no longer a marker   (webgl.mjs)
+   17 pass, 2 fail [exit 1]
+   failed: classifyRenderer > finds llvmpipe, wrapped in ANGLE or not
+   failed: classifyRenderer > reads the markers in any letter case
+
+U3: discriminator: a string that opens "ANGLE (" is called hardware first   (webgl.mjs)
+   14 pass, 5 fail [exit 1]
+   failed: classifyRenderer > classifies both observed strings, which open the same way
+   failed: classifyRenderer > classifies the two examples the skill gives
+   failed: classifyRenderer > finds llvmpipe, wrapped in ANGLE or not
+   failed: requireRenderer > resolves to the classification when it is the required one
+   failed: requireRenderer > refuses a software renderer as hardware, quoting the raw string
+
+U4: discriminator: exact letter case only   (webgl.mjs)
+   18 pass, 1 fail [exit 1]
+   failed: classifyRenderer > reads the markers in any letter case
+
+U5: discriminator: no-debug-renderer-info counts as a renderer name   (webgl.mjs)
+   17 pass, 2 fail [exit 1]
+   failed: classifyRenderer > claims neither path when there is no renderer string
+   failed: requireRenderer > refuses a missing renderer string as either
+
+U6: discriminator: an empty string counts as a renderer name   (webgl.mjs)
+   18 pass, 1 fail [exit 1]
+   failed: classifyRenderer > claims neither path when there is no renderer string
+
+U7: discriminator: white space is not trimmed   (webgl.mjs)
+   18 pass, 1 fail [exit 1]
+   failed: classifyRenderer > claims neither path when there is no renderer string
+
+U8: discriminator: a value that is not a string is not turned away first   (webgl.mjs)
+   17 pass, 2 fail [exit 1]
+   failed: classifyRenderer > claims neither path when there is no renderer string
+   failed: requireRenderer > refuses a missing renderer string as either
+
+U9: requireRenderer never refuses   (webgl.mjs)
+   16 pass, 3 fail [exit 1]
+   failed: requireRenderer > refuses a software renderer as hardware, quoting the raw string
+   failed: requireRenderer > refuses a real adapter as software
+   failed: requireRenderer > refuses a missing renderer string as either
+
+U10: requireRenderer drops the sentence about ANGLE branding   (webgl.mjs)
+   18 pass, 1 fail [exit 1]
+   failed: requireRenderer > refuses a software renderer as hardware, quoting the raw string
+
+U11: requireRenderer does not quote the raw string   (webgl.mjs)
+   16 pass, 3 fail [exit 1]
+   failed: requireRenderer > refuses a software renderer as hardware, quoting the raw string
+   failed: requireRenderer > refuses a real adapter as software
+   failed: requireRenderer > refuses a missing renderer string as either
+
+U12: drawProblems: tolerance 9   (webgl.mjs)
+   15 pass, 4 fail [exit 1]
+   failed: drawProblems > allows a channel to be 8 away and no further
+   failed: drawProblems > reports a canvas that was never drawn
+   failed: drawProblems > reports a cleared canvas whose rectangle was not drawn
+   failed: drawProblems > reports a missing read
+
+U13: drawProblems: tolerance 7   (webgl.mjs)
+   15 pass, 4 fail [exit 1]
+   failed: drawProblems > allows a channel to be 8 away and no further
+   failed: drawProblems > reports a canvas that was never drawn
+   failed: drawProblems > reports a cleared canvas whose rectangle was not drawn
+   failed: drawProblems > reports a missing read
+
+U14: drawProblems: gl.getError() is not looked at   (webgl.mjs)
+   18 pass, 1 fail [exit 1]
+   failed: drawProblems > reports every failed step of the draw
+
+U15: drawProblems: a lost context is not looked at   (webgl.mjs)
+   18 pass, 1 fail [exit 1]
+   failed: drawProblems > reports every failed step of the draw
+
+U16: drawProblems: compile status is not looked at   (webgl.mjs)
+   18 pass, 1 fail [exit 1]
+   failed: drawProblems > reports every failed step of the draw
+
+U17: drawProblems: link status is not looked at   (webgl.mjs)
+   18 pass, 1 fail [exit 1]
+   failed: drawProblems > reports every failed step of the draw
+
+U18: drawProblems: alpha is not compared   (webgl.mjs)
+   19 pass, 0 fail [exit 0]
+
+U19: drawProblems: the rectangle colour is not compared   (webgl.mjs)
+   16 pass, 3 fail [exit 1]
+   failed: drawProblems > allows a channel to be 8 away and no further
+   failed: drawProblems > reports a canvas that was never drawn
+   failed: drawProblems > reports a cleared canvas whose rectangle was not drawn
+
+U20: launch: --ignore-gpu-blocklist is left out of the arguments   (webgl.mjs)
+   18 pass, 1 fail [exit 1]
+   failed: the documented recipe > is where the launch arguments come from
+
+U21: the renderer read asks for the vendor   (webgl.mjs)
+   18 pass, 1 fail [exit 1]
+   failed: the documented recipe > is where the renderer read comes from
+
+U22: SKILL.md: the launch line names another backend   (SKILL.md)
+   18 pass, 1 fail [exit 1]
+   failed: the documented recipe > is where the launch arguments come from
+
+U23: SKILL.md: llvmpipe is no longer named as a marker   (SKILL.md)
+   18 pass, 1 fail [exit 1]
+   failed: the documented recipe > names every software marker
+
+U24: page: the rectangle is never drawn (the unit tests do not run the page)   (webgl.mjs)
+   19 pass, 0 fail [exit 0]
+
+U25: page: the canvas is never cleared (the unit tests do not run the page)   (webgl.mjs)
+   19 pass, 0 fail [exit 0]
+
+U26: the screenshot reads are removed (the unit tests do not run a case)   (webgl.mjs)
+   19 pass, 0 fail [exit 0]
+
+26 edits: 22 made a unit test fail or hang, 4 passed every unit test
+edits no unit test noticed:
+  U18 (drawProblems: alpha is not compared)
+  U24 (page: the rectangle is never drawn (the unit tests do not run the page))
+  U25 (page: the canvas is never cleared (the unit tests do not run the page))
+  U26 (the screenshot reads are removed (the unit tests do not run a case))
+[exit 0]
