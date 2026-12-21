@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "before"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/pipeline.checks.test.ts"
+  ],
+  "capture_commit": "16a2cc66261e8b420820f2e296e1b5adbe6a5a97",
+  "capture_method": "the head's skills/fix-github-issue/lib/pipeline.checks.test.ts checked out over a checkout of main, then bun test skills/fix-github-issue/lib/pipeline.checks.test.ts",
+  "content_hash": "sha256:35dd78a08afaeb468440e3ebc7bb32ed23c32b4cbb8b1916bdd6a2da82231f9f"
+}

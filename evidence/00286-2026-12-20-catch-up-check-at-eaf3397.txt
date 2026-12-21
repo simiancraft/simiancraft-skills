@@ -1,0 +1,106 @@
+What the merge of main into the pull request's head brought, read from the commits with git alone.
+
+$ bun <evidence>/00286-2026-12-20-catch-up-check.ts ccbf142c23dd1341ec7a99a481af10c7de1f5f0b 516940e81206a900cc34fba433ba41fadd4f2754 16a2cc66261e8b420820f2e296e1b5adbe6a5a97 eaf3397f88cebaa814e66d3bba4c9541895a597f
+old base ccbf142c23dd1341ec7a99a481af10c7de1f5f0b
+old head 516940e81206a900cc34fba433ba41fadd4f2754
+new base 16a2cc66261e8b420820f2e296e1b5adbe6a5a97
+new head eaf3397f88cebaa814e66d3bba4c9541895a597f
+new head's parents: 516940e81206a900cc34fba433ba41fadd4f2754 16a2cc66261e8b420820f2e296e1b5adbe6a5a97
+old head is an ancestor of new head: yes
+new base is an ancestor of new head: yes
+
+$ git diff --numstat <old head> <new head>   (what the merge brought to the head)
+202	3	skills/burn-down-github-issues/lib/floor/floor.test.ts
+62	1	skills/burn-down-github-issues/lib/floor/floor.ts
+22	0	skills/burn-down-github-issues/lib/floor/incident.ts
+6	0	skills/burn-down-github-issues/references/floor.md
+
+$ git diff --numstat <old base> <new base>   (how the base moved)
+202	3	skills/burn-down-github-issues/lib/floor/floor.test.ts
+62	1	skills/burn-down-github-issues/lib/floor/floor.ts
+22	0	skills/burn-down-github-issues/lib/floor/incident.ts
+6	0	skills/burn-down-github-issues/references/floor.md
+
+incoming paths among lockfile, manifest, lint, type, test, and workflow configuration: 0
+
+$ the change: git diff --numstat <base> <head>, old pair then new pair
+2	0	skills/burn-down-github-issues/lib/pressure.test.ts
+2	0	skills/burn-down-github-issues/loop.ts
+6	2	skills/burn-down-github-issues/references/adopting.md
+1	0	skills/fix-github-issue/fix.ts
+21	0	skills/fix-github-issue/lib/config.ts
+2	0	skills/fix-github-issue/lib/context.ts
+132	1	skills/fix-github-issue/lib/pipeline.checks.test.ts
+47	0	skills/fix-github-issue/lib/pipeline.ts
+19	1	skills/fix-github-issue/references/pipeline.md
+--
+2	0	skills/burn-down-github-issues/lib/pressure.test.ts
+2	0	skills/burn-down-github-issues/loop.ts
+6	2	skills/burn-down-github-issues/references/adopting.md
+1	0	skills/fix-github-issue/fix.ts
+21	0	skills/fix-github-issue/lib/config.ts
+2	0	skills/fix-github-issue/lib/context.ts
+132	1	skills/fix-github-issue/lib/pipeline.checks.test.ts
+47	0	skills/fix-github-issue/lib/pipeline.ts
+19	1	skills/fix-github-issue/references/pipeline.md
+
+$ git diff <base> <head> | git patch-id --stable, old pair then new pair
+0c52e764cbdcff4c19e5d7f00e2846d00aa0368d
+0c52e764cbdcff4c19e5d7f00e2846d00aa0368d
+equal: yes
+
+$ the same, one file of the change at a time
+yes same patch  skills/burn-down-github-issues/lib/pressure.test.ts
+yes same patch  skills/burn-down-github-issues/loop.ts
+yes same patch  skills/burn-down-github-issues/references/adopting.md
+yes same patch  skills/fix-github-issue/fix.ts
+yes same patch  skills/fix-github-issue/lib/config.ts
+yes same patch  skills/fix-github-issue/lib/context.ts
+yes same patch  skills/fix-github-issue/lib/pipeline.checks.test.ts
+yes same patch  skills/fix-github-issue/lib/pipeline.ts
+yes same patch  skills/fix-github-issue/references/pipeline.md
+
+$ import closure at the new head, from each starting point, against the incoming files
+pipeline.ts alone (what the scenario scripts, the replay, and the single-edit run import): 27 files; incoming files among them: 0
+the two test files the focused run and the single-edit run execute: 49 files; incoming files among them: 0
+fix.ts (what the config fault run starts): 34 files; incoming files among them: 0
+the burndown driver, loop.ts (a file of the change that only the gate compiles and tests): 54 files; incoming files among them: 2 (skills/burn-down-github-issues/lib/floor/floor.ts, skills/burn-down-github-issues/lib/floor/incident.ts)
+
+$ the shortest chain of imports from each starting file to each incoming file it reaches
+burn-down-github-issues/loop.ts -> burn-down-github-issues/lib/floor/floor.ts
+burn-down-github-issues/loop.ts -> burn-down-github-issues/lib/floor/incident.ts
+starting files with no chain to any incoming file: fix-github-issue/lib/pipeline.ts, fix-github-issue/lib/pipeline.checks.test.ts, burn-down-github-issues/lib/pressure.test.ts, fix-github-issue/fix.ts
+
+$ same blob at the old head and the new head? (every file in the closures above, and the configuration)
+same: 67; different: 2
+DIFFERENT  skills/burn-down-github-issues/lib/floor/floor.ts
+DIFFERENT  skills/burn-down-github-issues/lib/floor/incident.ts
+
+$ the change's own files: blob at the old head, blob at the new head
+same       skills/burn-down-github-issues/lib/pressure.test.ts
+same       skills/burn-down-github-issues/loop.ts
+same       skills/burn-down-github-issues/references/adopting.md
+same       skills/fix-github-issue/fix.ts
+same       skills/fix-github-issue/lib/config.ts
+same       skills/fix-github-issue/lib/context.ts
+same       skills/fix-github-issue/lib/pipeline.checks.test.ts
+same       skills/fix-github-issue/lib/pipeline.ts
+same       skills/fix-github-issue/references/pipeline.md
+
+$ the files the text check reads (pipeline.md, pipeline.ts, pipeline.checks.test.ts): blob at the old head, blob at the new head
+same       skills/fix-github-issue/references/pipeline.md  138033521ed66ed476fc0372d8c85bc36641c5a8
+same       skills/fix-github-issue/lib/pipeline.ts  16e158dea5ee8d0275601235f5c90aeb2a0846df
+same       skills/fix-github-issue/lib/pipeline.checks.test.ts  2526520b1ef61ff962b229f2d304d95b8710f56c
+
+$ every line under skills/ that gives the refusal's wording or its time form, at the old head and at the new head
+lines at the old head: 29; lines at the new head: 29; the same lines in the same order: yes
+   2  skills/burn-down-github-issues/loop.ts
+   2  skills/burn-down-github-issues/references/adopting.md
+   1  skills/fix-github-issue/fix.ts
+   8  skills/fix-github-issue/lib/config.ts
+   2  skills/fix-github-issue/lib/context.ts
+   7  skills/fix-github-issue/lib/pipeline.checks.test.ts
+   4  skills/fix-github-issue/lib/pipeline.ts
+   3  skills/fix-github-issue/references/pipeline.md
+incoming files among them: 0
+exit code: 0

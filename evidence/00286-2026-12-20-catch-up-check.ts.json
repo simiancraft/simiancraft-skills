@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/references/adopting.md",
+    "skills/fix-github-issue/fix.ts",
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/fix-github-issue/lib/pipeline.checks.test.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/references/pipeline.md",
+    "skills/burn-down-github-issues/lib/floor/floor.ts",
+    "skills/burn-down-github-issues/lib/floor/incident.ts"
+  ],
+  "capture_commit": "eaf3397f88cebaa814e66d3bba4c9541895a597f",
+  "capture_method": "written by hand, from 00283-2026-12-20-catch-up-check.ts with the starting files of this change and a closing part on the refusal wording; run as bun 00286-2026-12-20-catch-up-check.ts <old base> <old head> <new base> <new head>",
+  "content_hash": "sha256:e50c7d6510affd1ff3500f8b4e1a8d0f57401931cf73cf5023c4d27c4d50130d"
+}

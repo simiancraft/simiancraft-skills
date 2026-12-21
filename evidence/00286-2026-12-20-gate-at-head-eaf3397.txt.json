@@ -1,0 +1,24 @@
+{
+  "scope_tags": [
+    "test",
+    "lint",
+    "types",
+    "deciding-command"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/references/adopting.md",
+    "skills/fix-github-issue/fix.ts",
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/fix-github-issue/lib/pipeline.checks.test.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/references/pipeline.md",
+    "skills/burn-down-github-issues/lib/floor/floor.ts",
+    "skills/burn-down-github-issues/lib/floor/incident.ts"
+  ],
+  "capture_commit": "eaf3397f88cebaa814e66d3bba4c9541895a597f",
+  "capture_method": "bun install --frozen-lockfile, then bun run gate, from the root of a checkout of the commit",
+  "content_hash": "sha256:dac123f52141c01eba2cca5536b3b2e828d3655f7f1d26f4b7ed8e3dceebc39f"
+}

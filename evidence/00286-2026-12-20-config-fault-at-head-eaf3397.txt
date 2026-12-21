@@ -1,0 +1,85 @@
+config-fault: fix.ts started once per stuckCheckMinutes value
+checkout commit: eaf3397f88cebaa814e66d3bba4c9541895a597f
+bun 1.4.4
+
+=== (knob absent)
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7
+123 |  */
+124 | function readBotLogin(): string {
+125 |   const proc = Bun.spawnSync(['gh', 'api', 'user', '--jq', '.login'], { stderr: 'pipe' });
+126 |   const login = proc.stdout.toString().trim();
+127 |   if (proc.exitCode !== 0 || !login) {
+128 |     throw new Error(
+exit code: 1
+output says the config is invalid: 0   names stuckCheckMinutes: 0
+
+=== stuckCheckMinutes: 30
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7
+123 |  */
+124 | function readBotLogin(): string {
+125 |   const proc = Bun.spawnSync(['gh', 'api', 'user', '--jq', '.login'], { stderr: 'pipe' });
+126 |   const login = proc.stdout.toString().trim();
+127 |   if (proc.exitCode !== 0 || !login) {
+128 |     throw new Error(
+exit code: 1
+output says the config is invalid: 0   names stuckCheckMinutes: 0
+
+=== stuckCheckMinutes: 0.5
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7
+123 |  */
+124 | function readBotLogin(): string {
+125 |   const proc = Bun.spawnSync(['gh', 'api', 'user', '--jq', '.login'], { stderr: 'pipe' });
+126 |   const login = proc.stdout.toString().trim();
+127 |   if (proc.exitCode !== 0 || !login) {
+128 |     throw new Error(
+exit code: 1
+output says the config is invalid: 0   names stuckCheckMinutes: 0
+
+=== stuckCheckMinutes: 0
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7
+config <work>/target-repo/fix-github-issue.config.ts is invalid:
+  - stuckCheckMinutes must be a positive number of minutes
+exit code: 1
+output says the config is invalid: 1   names stuckCheckMinutes: 1
+
+=== stuckCheckMinutes: -5
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7
+config <work>/target-repo/fix-github-issue.config.ts is invalid:
+  - stuckCheckMinutes must be a positive number of minutes
+exit code: 1
+output says the config is invalid: 1   names stuckCheckMinutes: 1
+
+=== stuckCheckMinutes: '30'
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7
+config <work>/target-repo/fix-github-issue.config.ts is invalid:
+  - stuckCheckMinutes must be a positive number of minutes
+exit code: 1
+output says the config is invalid: 1   names stuckCheckMinutes: 1
+
+=== stuckCheckMinutes: Number.NaN
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7
+config <work>/target-repo/fix-github-issue.config.ts is invalid:
+  - stuckCheckMinutes must be a positive number of minutes
+exit code: 1
+output says the config is invalid: 1   names stuckCheckMinutes: 1
+
+=== stuckCheckMinutes: Number.POSITIVE_INFINITY
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7
+config <work>/target-repo/fix-github-issue.config.ts is invalid:
+  - stuckCheckMinutes must be a positive number of minutes
+exit code: 1
+output says the config is invalid: 1   names stuckCheckMinutes: 1
+
+=== stuckCheckMinutes: null
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7
+config <work>/target-repo/fix-github-issue.config.ts is invalid:
+  - stuckCheckMinutes must be a positive number of minutes
+exit code: 1
+output says the config is invalid: 1   names stuckCheckMinutes: 1
+
+=== stuckCheckMinutes: true
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7
+config <work>/target-repo/fix-github-issue.config.ts is invalid:
+  - stuckCheckMinutes must be a positive number of minutes
+exit code: 1
+output says the config is invalid: 1   names stuckCheckMinutes: 1
