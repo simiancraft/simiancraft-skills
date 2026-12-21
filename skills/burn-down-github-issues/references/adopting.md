@@ -46,6 +46,7 @@ export default {
     portSpan: 1000,
     pathAliases: [{ prefix: '~/', dir: '.' }],
     sourceExtensions: ['.ts', '.tsx', '.js', '.jsx'],
+    platformExtensions: ['.web', '.native', '.ios', '.android'] /* optional; only where files have platform variants; see below */,
     alwaysInvalidates: ['package.json', 'bun.lock', '.github/workflows/' /* and more; see below */],
     releaseArtifacts: [] /* optional string[]; same pattern rules as alwaysInvalidates; see below */,
     ciCommand: 'bun run test:ci' /* optional; CI's deciding command when different from checkCommand; the prover always runs it */,
@@ -138,6 +139,7 @@ config. Do not hand-edit prose in `prompts/` to say your project's name.
 | `sizingScale` | where the point scale is written | a docs page | an issue template |
 | `pathAliases` | **check this**, alias to directory | `@/` to `src` | `~/` to `.` |
 | `sourceExtensions` | closure walk candidates | ts, tsx, js, jsx | same |
+| `platformExtensions` | optional; platform variants the closure walk follows | omit | `.web`, `.native`, `.ios`, `.android` |
 | `alwaysInvalidates` | see below | ORM schema and bundler config | app config and native build files |
 | `touchPaths` | mechanical merge-boundary classification | schema directory + workflows | migrations directory + workflows |
 | `sharedServices` | what an agent must not reset | database, message queue | database, a shared staging tenant |
@@ -172,6 +174,14 @@ filename comparison, so proofs stop being invalidated when they should be and a 
 merge. Read `tsconfig.json` `compilerOptions.paths` and transcribe it.
 Specifiers written with the extension tsc emits (`./web.js` for `web.ts`, as NodeNext requires)
 resolve to their TypeScript source on their own; no alias is needed for them.
+
+**`platformExtensions`, where one specifier names a different file on each platform.** Metro
+resolves `./resolve-image-uri` to `resolve-image-uri.web.ts` on web and to `resolve-image-uri.ts`
+on native. Without this key the walk reaches the plain file alone, so a base change to the web
+variant leaves a proof captured on web standing. List the platform extensions the bundler reads,
+each with its leading dot, and the walk follows an import to every variant on disk: a file with
+one of them set before its own extension, whether or not a plain file exists beside it. A
+repository without platform variants omits the key and the walk tries nothing extra.
 
 ### `alwaysInvalidates` deserves thought, not copying
 

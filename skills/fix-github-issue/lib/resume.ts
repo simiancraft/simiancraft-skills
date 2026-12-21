@@ -8,8 +8,10 @@
 
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { issueRefs } from '../../burn-down-github-issues/lib/refs.ts';
 import { claim, keepClaimed, liveGate, trackerIo } from '../../carve-github-issue/lib/claims.ts';
 import { liveClaim, readTree } from '../../carve-github-issue/lib/tree.ts';
+import { gateRunFault } from '../../prove-github-issue/lib/prove.ts';
 import { killAgentsOn, parseJsonFile, VERDICT_FILE } from './agent.ts';
 import type { Context } from './context.ts';
 import { PROOF_FILE } from './control-files.ts';
@@ -19,7 +21,9 @@ import {
   dirtyPaths,
   inFlight,
   keepsOut,
+  lockLane,
   removeLane,
+  unlockLane,
   worktreeEntries,
 } from './lane.ts';
 import {
@@ -30,7 +34,8 @@ import {
   type WorkerResult,
 } from './pipeline.ts';
 import { pool } from './pool.ts';
-import { isStopping, RunStopping, sh } from './shell.ts';
+import { isStopping, RunStopping, sh, yieldToStop } from './shell.ts';
+import { latestStep } from './work-markers.ts';
 
 /** A pull request a dead run left behind, with the worktree and verdict to resume it from. */
 export type Stranded = { issue: Issue; cwd: string; result: WorkerResult };
@@ -207,6 +212,35 @@ export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]): 
   const main = canonicalPath(ctx.repoRoot);
   const found: Stranded[] = [];
   const holders = new Map<number, string | null>();
+  type Pull = { body: string; title: string; headRefName: string; headRefOid: string };
+  let pulls: Pull[] | undefined;
+  let listFailed = false;
+  let listError: unknown;
+  const openPulls = (): Pull[] => {
+    if (listFailed) throw listError;
+    if (!pulls) {
+      try {
+        pulls = JSON.parse(
+          sh(ctx, [
+            'gh',
+            'pr',
+            'list',
+            '--state',
+            'open',
+            '--limit',
+            '5000',
+            '--json',
+            'body,title,headRefName,headRefOid',
+          ]),
+        ) as Pull[];
+      } catch (error) {
+        listFailed = true;
+        listError = error;
+        throw error;
+      }
+    }
+    return pulls;
+  };
 
   const entries = worktreeEntries(ctx);
   const seen = new Set<string>();
@@ -239,8 +273,23 @@ export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]): 
       continue;
     }
 
-    const verdict = strandedVerdict(dir);
+    const verdict = strandedVerdict(ctx, issue.number, dir);
     if (verdict?.verdict !== 'fixed' || !verdict.pr) {
+      let pull: Pull | undefined;
+      const judgement = judgeLane(ctx, issue.number, () => {
+        pull = openPulls().find((candidate) =>
+          issueRefs([candidate], 'owning').includes(issue.number),
+        );
+        return pull?.headRefOid ?? '';
+      });
+      if (judgement.kind === 'unreadable') {
+        ctx.log(`#${num}  ${judgement.reason}`);
+        continue;
+      }
+      if (judgement.kind === 'dirty' || (judgement.kind === 'off-head' && pull)) {
+        parkForInspection(ctx, issue.number, judgement.reason);
+        continue;
+      }
       ctx.log(`#${num}  stranded worktree has no usable verdict; leaving it for a human`);
       parkForInspection(
         ctx,
@@ -256,14 +305,42 @@ export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]): 
       ctx.log(`#${num}  stranded verdict names issue ${verdict.issue}; leaving it for a human`);
       continue;
     }
-    const view: { state: string; headRefOid: string } = JSON.parse(
-      sh(ctx, ['gh', 'pr', 'view', String(verdict.pr), '--json', 'state,headRefOid']),
-    );
-    if (view.state !== 'OPEN') continue;
-    if (view.headRefOid !== sh(ctx, ['git', 'rev-parse', 'HEAD'], dir)) {
-      ctx.log(
-        `#${num}  stranded worktree head is not the pull request head; leaving it for a human`,
-      );
+    let view: { state: string; headRefOid: string } | undefined;
+    const readHead = () => {
+      view = JSON.parse(
+        sh(ctx, ['gh', 'pr', 'view', String(verdict.pr), '--json', 'state,headRefOid']),
+      ) as { state: string; headRefOid: string };
+      return view.headRefOid;
+    };
+    const judgement = judgeLane(ctx, issue.number, readHead);
+    if (judgement.kind === 'unreadable') {
+      ctx.log(`#${num}  ${judgement.reason}`);
+      continue;
+    }
+    if (judgement.kind === 'no-lane') continue;
+    if (judgement.kind === 'dirty') {
+      // Review refuses dirty work at the head, but catch-up must never publish an off-head lane.
+      try {
+        const remoteHead = readHead();
+        if (view?.state !== 'OPEN') continue;
+        const head = sh(ctx, ['git', 'rev-parse', 'HEAD'], dir);
+        if (head !== remoteHead) {
+          parkForInspection(
+            ctx,
+            issue.number,
+            `Lane ${dir} HEAD ${head} differs from pull request head ${remoteHead}. A person inspects the lane before continuing.`,
+          );
+          continue;
+        }
+      } catch (error) {
+        if (error instanceof RunStopping || isStopping()) throw error;
+        ctx.log(`#${num}  stranded lane head could not be read: ${(error as Error).message}`);
+        continue;
+      }
+    }
+    if (view?.state !== 'OPEN') continue;
+    if (judgement.kind === 'off-head') {
+      parkForInspection(ctx, issue.number, judgement.reason);
       continue;
     }
     found.push({ issue, cwd: dir, result: verdict });
@@ -274,27 +351,54 @@ export function findStranded(ctx: Context, all: Issue[], skipLabels: string[]): 
  * The finished work a dead lane holds, as the pipeline reads it: the prover's ready pull request, or,
  * in a lane an older run left, the single worker's verdict. A coder's answer alone is not finished
  * work; the next attempt places itself from the issue's announcement instead.
+ *
+ * A `proved` is believed here on the terms `runProve` believes one, since this is the other way a
+ * proof reaches review: it must carry a passing record of the deciding command at the lane's head.
+ * The gated commit is the newest `coded` announcement's; with none, or with a read that fails, it
+ * is unknown, which owes a record.
  */
-function strandedVerdict(dir: string): WorkerResult | null {
+export function strandedVerdict(ctx: Context, issue: number, dir: string): WorkerResult | null {
   const proof = parseJsonFile<{
     issue: number;
     verdict: string;
     reason: string;
     pr?: number;
     branch?: string;
+    gateRun?: unknown;
     touches?: WorkerResult['touches'];
   }>(join(dir, PROOF_FILE));
   if (proof) {
-    return proof.verdict === 'proved'
-      ? {
-          issue: proof.issue,
-          verdict: 'fixed',
-          reason: proof.reason,
-          pr: proof.pr,
-          branch: proof.branch,
-          touches: proof.touches,
-        }
-      : null;
+    if (proof.verdict !== 'proved') return null;
+    let head: string;
+    try {
+      head = sh(ctx, ['git', 'rev-parse', 'HEAD'], dir);
+    } catch (error) {
+      if (error instanceof RunStopping || isStopping()) throw error;
+      ctx.log(
+        `#${issue}  stranded proof is not believed: the lane's head could not be read (${(error as Error).message.split('\n')[0]})`,
+      );
+      return null;
+    }
+    let gated = '';
+    try {
+      const step = latestStep(trackerIo(ctx).view(issue)?.comments ?? [], ctx.botLogin);
+      if (step?.kind === 'coded') gated = step.gated;
+    } catch (error) {
+      if (error instanceof RunStopping || isStopping()) throw error;
+    }
+    const fault = gateRunFault(ctx.project, head, gated, proof.gateRun);
+    if (fault) {
+      ctx.log(`#${issue}  stranded proof is not believed: ${fault}`);
+      return null;
+    }
+    return {
+      issue: proof.issue,
+      verdict: 'fixed',
+      reason: proof.reason,
+      pr: proof.pr,
+      branch: proof.branch,
+      touches: proof.touches,
+    };
   }
   return parseJsonFile<WorkerResult>(join(dir, VERDICT_FILE));
 }
@@ -326,6 +430,7 @@ export function parkForInspection(ctx: Context, issue: number, reason: string): 
       return;
     sendToDlq(ctx, issue, 'work', reason);
   } catch (error) {
+    if (error instanceof RunStopping || isStopping()) throw error;
     ctx.log(`#${issue}  could not record the dead letter: ${(error as Error).message}`);
   }
 }
@@ -383,20 +488,31 @@ export async function resumeStranded(
       // happened in, and the lane is removed whatever the outcome, unless nothing could be recorded.
       let keepLane = false;
       try {
+        // The dead run's lock is reclaimed here; a lock a person took since discovery is a throw.
+        if (!ctx.dryRun) lockLane(ctx, entry.cwd);
         await reviewAndLand(ctx, issue, entry.cwd, entry.result, maxPoints, say, ceiling);
       } catch (error) {
+        // A read can throw under a signal nobody has heard yet. Hear it before the throw is
+        // judged, so it settles as a stop; swallowed, because a throw out of here would skip
+        // keeping the lane.
+        await yieldToStop('record a throw').catch(() => {});
         keepLane = recordThrow(ctx, issue, error as Error, say, entry.result.pr).keepLane;
       } finally {
-        stopRenewing();
         try {
-          handle.release();
-        } catch (error) {
-          say(`could not release the claim: ${(error as Error).message}`);
+          stopRenewing();
+          try {
+            handle.release();
+          } catch (error) {
+            say(`could not release the claim: ${(error as Error).message}`);
+          }
+          inFlight.delete(issue.number);
+          // The same rule as any other exit: a revision that committed and died before its push has
+          // its only copy in this lane, and a resume must not be where that goes.
+          if (!ctx.dryRun && !keepLane) retireLane(ctx, issue.number, say);
+        } finally {
+          // On every exit, a retirement that threw included: the lane it left standing is let go.
+          if (!ctx.dryRun) unlockLane(ctx, entry.cwd);
         }
-        inFlight.delete(issue.number);
-        // The same rule as any other exit: a revision that committed and died before its push has
-        // its only copy in this lane, and a resume must not be where that goes.
-        if (!ctx.dryRun && !keepLane) retireLane(ctx, issue.number, say);
       }
     },
     (issue) => `#${issue.number}`,

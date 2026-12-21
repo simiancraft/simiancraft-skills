@@ -29,6 +29,7 @@ export type CodeVerdict =
   | 'needs-human'
   | 'out-of-band'
   | 'answered'
+  | 'proof-only'
   | 'failed';
 
 export type CodeResult = {
@@ -44,7 +45,7 @@ export type CodeResult = {
   sha?: string;
   /** The commit the check command passed on; the prover reruns the gate only on a head that differs. */
   gated?: string;
-  /** What the prover reads first: what changed, how to exercise it, what was not checked. */
+  /** What the prover reads first: what changed, how to exercise it, what was not checked; for `proof-only`, what must be shown. */
   handoff?: string;
   touches?: Touch[];
 };
@@ -68,6 +69,7 @@ const KNOWN: CodeVerdict[] = [
   'needs-human',
   'out-of-band',
   'answered',
+  'proof-only',
   'failed',
 ];
 const TOUCHES: Touch[] = ['code', 'data', 'migration', 'stored-string', 'ci'];
@@ -159,6 +161,19 @@ export async function runCode(
   }
   if (result.verdict === 'answered' && typeof result.answer !== 'string')
     return fail(issue.number, `answered without an answer; log ends: ${logTail(logPath)}`);
+  if (result.verdict === 'proof-only') {
+    // Only a first attempt has nothing coded: every other brief continues a branch that holds a change.
+    if (brief.kind !== 'first')
+      return fail(
+        issue.number,
+        `proof-only on branch ${brief.branch}, which already holds a change; log ends: ${logTail(logPath)}`,
+      );
+    if (typeof result.handoff !== 'string' || result.handoff.trim() === '')
+      return fail(
+        issue.number,
+        `proof-only without a hand-off saying what must be shown; log ends: ${logTail(logPath)}`,
+      );
+  }
   // A dry run's fixture seat writes an answer and pushes nothing; there is no remote fact to check.
   if (result.verdict === 'coded' && !ctx.dryRun) {
     const why =

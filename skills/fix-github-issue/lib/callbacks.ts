@@ -6,9 +6,17 @@
  * load-bearing (an interlock, a label, a pause) never depends on an agent following prose.
  */
 
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { children, killAgent, readResult, renderTemplate, runAgent, SETSID } from './agent.ts';
+import {
+  children,
+  freshScratch,
+  killAgent,
+  readResult,
+  renderTemplate,
+  runAgent,
+  SETSID,
+} from './agent.ts';
 import type { Context } from './context.ts';
 import type { Seat } from './engines.ts';
 import { RunStopping, yieldToStop } from './shell.ts';
@@ -129,10 +137,9 @@ export async function runCallbackPrompt(
   key: number,
   say: (message: string) => void,
 ): Promise<{ exitCode: number; verdict: CallbackVerdict | null }> {
-  const cwd = join(ctx.runDir, `callback-${name}-${key}-${process.pid}`);
+  let cwd: string | undefined;
   try {
-    rmSync(cwd, { recursive: true, force: true });
-    mkdirSync(cwd, { recursive: true });
+    cwd = freshScratch(ctx, `callback-${name}-${key}`);
     const prompt = renderTemplate(ctx, template, { ...vars, CALLBACK_FILE });
     const run = await runAgent(ctx, 'callback', key, cwd, seat, prompt);
     const answer = run.exitCode === 0 ? readResult<CallbackVerdict>(cwd, CALLBACK_FILE) : null;
@@ -150,6 +157,6 @@ export async function runCallbackPrompt(
     say(`${name}.md could not run: ${(error as Error).message}`);
     return { exitCode: -1, verdict: null };
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    if (cwd) rmSync(cwd, { recursive: true, force: true });
   }
 }

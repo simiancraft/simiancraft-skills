@@ -27,6 +27,7 @@ import { installStopHandler } from '${join(HERE, 'stop.ts')}';
 import { runAgentOnce } from '${join(HERE, 'agent.ts')}';
 import { createContext } from '${join(HERE, 'context.ts')}';
 import { catchUp, fixIssue } from '${join(HERE, 'pipeline.ts')}';
+import { refillingPool } from '${join(HERE, 'pool.ts')}';
 const io = new FakeTracker('loop-bot', [fakeIssue(1)]);
 const ctx = { botLogin: 'loop-bot', runId: 'host-1-1', dryRun: false, dryRunLog: [], project: { repo: 'o/r' }, log: () => {}, io } as never;
 installStopHandler((m) => console.log('LOG ' + m), () => console.log('BEFORE-EXIT'));
@@ -442,6 +443,165 @@ try {
     );
     expect(run.lines.some((l) => l.startsWith('RELEASED'))).toBe(false);
   }, 20_000);
+
+  it('releases the git lock on a lane that will not unwind before a second signal exits', async () => {
+    const root = mkdtempSync(join(scratch, 'held-'));
+    const dir = join(root, 'wt', 'issue-1');
+    const git = (...args: string[]) =>
+      Bun.spawnSync(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], {
+        cwd: root,
+      }).stdout.toString();
+    git('init', '-q', '-b', 'main');
+    git('commit', '-q', '--allow-empty', '-m', 'one');
+    git('worktree', 'add', '-q', '--detach', dir);
+    // Synchronous up to the wait, so neither signal is heard before the lock is held.
+    const run = await drive(
+      `
+      const { lockLane } = require(${JSON.stringify(join(HERE, 'lane.ts'))});
+      lockLane({ ...ctx, repoRoot: ${JSON.stringify(root)} }, ${JSON.stringify(dir)});
+      console.log(Bun.spawnSync(['git', 'worktree', 'list', '--porcelain'], { cwd: ${JSON.stringify(root)} }).stdout.toString().split('\\n').find((l) => l.startsWith('locked')));
+      await Bun.sleep(600_000);
+    `,
+      2,
+    );
+    expect(run.code).toBe(130);
+    expect(run.lines).toContain('locked loop host-1-1');
+    expect(git('worktree', 'list', '--porcelain')).toContain(`worktree ${dir}`);
+    expect(git('worktree', 'list', '--porcelain')).not.toContain('\nlocked');
+  }, 20_000);
+});
+
+describe('refillingPool under a signal, in a process of its own', () => {
+  type Moment = 'before the pool' | 'in the first worker' | 'as the worker settles' | 'in a refill';
+  // The read is a synchronous child that signals the driver and reads a moment longer, so the
+  // signal lands inside the read and nothing has heard it when the read returns. The refill is
+  // finite: its first answer is item 9, and every later answer is empty.
+  const lane = (signal: boolean, at: Moment, items: number[], size: number) => `
+    console.error = (...said) => console.log('ERROR ' + said.join(' '));
+    const at = ${JSON.stringify(at)};
+    const read = () => {
+      Bun.spawnSync(['sh', '-c', (${signal} ? 'kill -INT ' + process.pid + '; ' : '') + 'sleep 0.2']);
+      console.log('READ ' + isStopping());
+    };
+    let asks = 0;
+    if (at === 'before the pool') read();
+    await refillingPool(
+      ${JSON.stringify(items)},
+      ${size},
+      async (n) => {
+        console.log('WORK ' + n);
+        if (at === 'in the first worker' && n === 1) read();
+        await Bun.sleep(50);
+        if (at === 'as the worker settles' && n === 1) read();
+        console.log('DONE ' + n);
+      },
+      async () => {
+        asks++;
+        console.log('REFILL ' + asks);
+        if (at === 'in a refill' && asks === 1) read();
+        return asks === 1 ? [9] : [];
+      },
+    );
+    console.log('POOL RETURNED');
+  `;
+  const marked = (lines: string[], mark: string) =>
+    lines.filter((l) => l.startsWith(`${mark} `)).map((l) => Number(l.slice(mark.length + 1)));
+
+  const cases: {
+    name: string;
+    at: Moment;
+    items: number[];
+    size: number;
+    worked: number[];
+    asked: number[];
+    /** How often the control run asks: once after each settle, and once each time it is idle. */
+    asks: number;
+  }[] = [
+    {
+      name: 'before the first item is taken',
+      at: 'before the pool',
+      items: [1, 2],
+      size: 2,
+      worked: [],
+      asked: [],
+      asks: 4,
+    },
+    {
+      name: "inside the first worker's read, before the second start",
+      at: 'in the first worker',
+      items: [1, 2],
+      size: 2,
+      worked: [1],
+      asked: [],
+      asks: 4,
+    },
+    {
+      name: 'just before the only worker settles, before the refill that follows',
+      at: 'as the worker settles',
+      items: [1],
+      size: 1,
+      worked: [1],
+      asked: [],
+      asks: 3,
+    },
+    {
+      name: 'before an empty pool makes its idle ask',
+      at: 'before the pool',
+      items: [],
+      size: 1,
+      worked: [],
+      asked: [],
+      asks: 3,
+    },
+    {
+      name: 'inside a refill, before the item it returned starts',
+      at: 'in a refill',
+      items: [1],
+      size: 1,
+      worked: [1],
+      asked: [1],
+      asks: 3,
+    },
+  ];
+
+  for (const { name, at, items, size, worked, asked, asks } of cases) {
+    it(`hears a signal ${name}`, async () => {
+      const [stopped, control] = await Promise.all([
+        drive(lane(true, at, items, size), 0),
+        drive(lane(false, at, items, size), 0),
+      ]);
+
+      // The flag was still down when the read returned; only the gate's turn heard the signal.
+      expect(stopped.lines).toContain('READ false');
+      expect(marked(stopped.lines, 'WORK')).toEqual(worked);
+      expect(marked(stopped.lines, 'DONE')).toEqual(worked);
+      expect(marked(stopped.lines, 'REFILL')).toEqual(asked);
+      // The pool returns quietly, and only once its item in flight has settled.
+      expect(stopped.lines.indexOf('POOL RETURNED')).toBeGreaterThan(
+        stopped.lines.findLastIndex((l) => l.startsWith('DONE ')),
+      );
+      expect(stopped.lines.some((l) => l.startsWith('ERROR'))).toBe(false);
+      expect(stopped.lines).toContain('RELEASED true');
+      expect({ code: stopped.code, stderr: stopped.stderr }).toEqual({ code: 130, stderr: '' });
+
+      // Without the signal: every queued and replenished item runs once, and the last ask, the
+      // idle check, comes after the last settle.
+      const all = [...items, 9];
+      expect(control.lines).toContain('READ false');
+      expect(marked(control.lines, 'WORK').sort((a, b) => a - b)).toEqual(all);
+      expect(marked(control.lines, 'DONE').sort((a, b) => a - b)).toEqual(all);
+      expect(marked(control.lines, 'REFILL')).toEqual(
+        Array.from({ length: asks }, (_, i) => i + 1),
+      );
+      expect(control.lines.indexOf(`REFILL ${asks}`)).toBeGreaterThan(
+        control.lines.findLastIndex((l) => l.startsWith('DONE ')),
+      );
+      expect(control.lines.at(-2)).toBe('POOL RETURNED');
+      expect(control.lines.some((l) => l.startsWith('ERROR'))).toBe(false);
+      expect(control.lines).toContain('RELEASED true');
+      expect({ code: control.code, stderr: control.stderr }).toEqual({ code: 0, stderr: '' });
+    }, 20_000);
+  }
 });
 
 describe('staleStop', () => {

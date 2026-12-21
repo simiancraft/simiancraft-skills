@@ -14,10 +14,10 @@
  * is a seat short, and a panel short a seat decides nothing. A throw anywhere holds the issue.
  */
 
-import { mkdirSync, rmSync } from 'node:fs';
+import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { LeaseLostError, trackerIo } from '../../carve-github-issue/lib/claims.ts';
-import { readResult, renderPrompt, runAgent } from './agent.ts';
+import { freshScratch, readResult, renderPrompt, runAgent } from './agent.ts';
 import type { Context } from './context.ts';
 import { PANEL_JUDGMENT_FILE, PANEL_QUESTIONS_FILE, PANEL_REVIEW_FILE } from './control-files.ts';
 import { isFixture, isInstalled, type Seat, sameModel, seatLabel, seatMaker } from './engines.ts';
@@ -417,13 +417,6 @@ function comment(ctx: Context, issue: number, what: string, body: string): void 
   mutate(ctx, `${what} on #${issue}`, ['gh', 'issue', 'comment', String(issue), '--body', body]);
 }
 
-function scratch(ctx: Context, issue: number, role: string): string {
-  const cwd = join(ctx.runDir, `panel-${issue}-${role}-${process.pid}`);
-  rmSync(cwd, { recursive: true, force: true });
-  mkdirSync(cwd, { recursive: true });
-  return cwd;
-}
-
 /** Runs one panel turn in its own scratch directory and returns what it wrote, or null. */
 async function turn<T>(
   ctx: Context,
@@ -434,16 +427,23 @@ async function turn<T>(
   file: string,
   vars: Record<string, string>,
 ): Promise<T | null> {
-  const cwd = scratch(ctx, request.issue, tag);
-  const prompt = renderPrompt(
-    { ...ctx, promptsDirs: [...ctx.promptsDirs, PROMPTS] },
-    `${role}.md`,
-    { ISSUE: String(request.issue), TITLE: request.title, PANEL_SIZE: String(PANEL_SIZE), ...vars },
-  );
-  const run = await runAgent(ctx, role, request.issue, cwd, seat, prompt);
-  const answer = run.exitCode === 0 && !run.notRun ? readResult<T>(cwd, file) : null;
-  rmSync(cwd, { recursive: true, force: true });
-  return answer;
+  const cwd = freshScratch(ctx, `panel-${request.issue}-${tag}`);
+  try {
+    const prompt = renderPrompt(
+      { ...ctx, promptsDirs: [...ctx.promptsDirs, PROMPTS] },
+      `${role}.md`,
+      {
+        ISSUE: String(request.issue),
+        TITLE: request.title,
+        PANEL_SIZE: String(PANEL_SIZE),
+        ...vars,
+      },
+    );
+    const run = await runAgent(ctx, role, request.issue, cwd, seat, prompt);
+    return run.exitCode === 0 && !run.notRun ? readResult<T>(cwd, file) : null;
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
 }
 
 const listQuestions = (questions: PanelQuestion[]) =>

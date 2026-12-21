@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { CRASH, plantSentinel, recordTurns, scratchUse } from '../../../test/agent-scratch.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import type { ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
@@ -313,5 +314,50 @@ describe('the decision panel', () => {
     expect(receipt).toContain('(a) one (reviewers 1 and 3)');
     expect(receipt).toContain('(b) three (reviewer 2)');
     expect(receipt).not.toContain('\u2014');
+  });
+});
+
+describe("a panel seat's scratch directory", () => {
+  it('is made fresh for every turn, and removed however the turn ends', async () => {
+    const runs = join(scratch, 'runs');
+    const names = ['frame', 'judge', 'seat1', 'seat2', 'seat3'].map(
+      (tag) => `panel-${ISSUE}-${tag}`,
+    );
+    const theirs = names.map((name) => plantSentinel(runs, name));
+    const kinds: string[] = [];
+    const weigh = async () => {
+      const raiser = seat('fixture', {
+        framer: QUESTIONS,
+        judge: AGREED,
+        review: review(decide('Q1', 'Reuse it.', [FACT]), decide('Q2', 'No.')),
+      });
+      const others = [
+        seat('fixture2', { review: review(decide('Q1', 'Reuse it.'), decide('Q2', 'No.')) }),
+        seat('fixture', { review: review(decide('Q1', 'Reuse it.', [FACT]), decide('Q2', 'No.')) }),
+      ];
+      kinds.push((await weighHold(context(tracker(), others), request(raiser), deps)).kind);
+    };
+
+    // One framing turn, three reviews, and one judgment, each in a directory of its own.
+    const settled = [...(await recordTurns(weigh)), ...(await recordTurns(weigh))];
+    expect(kinds).toEqual(['proceed', 'proceed']);
+    expect(settled).toHaveLength(10);
+    expect(scratchUse(settled)).toEqual({ distinct: true, parents: [runs], names, left: [] });
+
+    // Seats that crash and an engine that cannot be started hold the issue and leave nothing behind.
+    const crashed = await recordTurns(weigh, () => CRASH);
+    const thrown = await recordTurns(weigh, () => {
+      throw new Error('engine unavailable');
+    });
+    expect(kinds).toEqual(['proceed', 'proceed', 'hold', 'hold']);
+    expect(crashed.length).toBeGreaterThan(0);
+    expect(thrown.length).toBeGreaterThan(0);
+    const all = [...settled, ...crashed, ...thrown];
+    expect(scratchUse(all)).toMatchObject({ distinct: true, parents: [runs], left: [] });
+
+    for (const sentinel of theirs) {
+      expect(all).not.toContain(sentinel.dir);
+      expect(sentinel.intact()).toBe(true);
+    }
   });
 });

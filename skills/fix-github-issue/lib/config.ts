@@ -40,6 +40,14 @@ export type ProjectConfig = {
   /** Extensions and index files the closure walk will try, in order. */
   sourceExtensions: string[];
   /**
+   * Platform extensions a bundler sets before a file's own when it resolves by platform
+   * (`'.web'`, `'.native'`, `'.ios'`, `'.android'`, as Metro reads `uri.web.ts` ahead of `uri.ts`).
+   * The closure walk follows an import to every such variant on disk, so a base change to any of
+   * them invalidates the proof. Each entry starts with '.'. Optional; a repository without
+   * platform variants omits it and the walk tries nothing extra.
+   */
+  platformExtensions?: string[];
+  /**
    * Paths whose change invalidates any proof in flight, whatever the pull request touched.
    * Prefix patterns, except that a pattern starting with '.' and carrying no '/' matches as a
    * filename suffix ('.schema.ts' catches files so named wherever they live).
@@ -113,6 +121,20 @@ export function agentCapFault(cap: unknown): string | null {
 export function ciCommandFault(command: unknown): string | null {
   if (command === undefined || (typeof command === 'string' && command.trim() !== '')) return null;
   return 'project.ciCommand must be a non-empty string when present';
+}
+
+/**
+ * Absent platform extensions leave the closure walk as it is; a supplied list must be single
+ * extensions with their leading dot, since `'web'` would name `uriweb.ts` and match no file.
+ */
+export function platformExtensionsFault(platforms: unknown): string | null {
+  if (
+    platforms === undefined ||
+    (Array.isArray(platforms) &&
+      platforms.every((platform) => typeof platform === 'string' && /^\.[^./]+$/.test(platform)))
+  )
+    return null;
+  return "project.platformExtensions must be an array of extensions such as '.web' when present";
 }
 
 /** The knobs the fix pipeline itself enforces. A driver may carry more; the pipeline reads these. */
@@ -423,6 +445,8 @@ export async function loadProjectConfig<K extends Knobs>(options: {
   if (project.releaseArtifacts !== undefined && !Array.isArray(project.releaseArtifacts)) {
     faults.push('project.releaseArtifacts must be an array when present');
   }
+  const platformFault = platformExtensionsFault(project.platformExtensions);
+  if (platformFault) faults.push(platformFault);
   const ciFault = ciCommandFault(project.ciCommand);
   if (ciFault) faults.push(ciFault);
   if (project.followBase !== undefined && typeof project.followBase !== 'boolean') {

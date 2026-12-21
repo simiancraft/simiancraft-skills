@@ -25,12 +25,92 @@ PR/issue comment by a URL that pins an immutable commit.
   the commit SHA instead:
 
   ```
-  https://raw.githubusercontent.com/{owner}/{repo}/<commit-sha>/evidence/NNNNN-<name>.ext
+  https://github.com/{owner}/{repo}/raw/<commit-sha>/evidence/NNNNN-<name>.ext
   ```
 
-  Capture the SHA right after the append push (`git rev-parse HEAD` on `__evidence_locker__`). A
-  blob addressed by commit SHA is fixed by git's own hashing, and the integrity protection below
-  keeps that commit reachable, so the reference cannot silently change.
+  The write below returns that commit SHA directly. A blob addressed by commit SHA is fixed by
+  git's own hashing, and the integrity protection below keeps that commit reachable, so the
+  reference cannot silently change.
+
+- **Use the `github.com/{owner}/{repo}/raw/<sha>/<path>` form, not bare
+  `raw.githubusercontent.com`.** On a **private** repo, `raw.githubusercontent.com` serves
+  nothing without a per-session `?token=` that only github.com mints; a browser `<img>` or a
+  pasted link carries no credentials for that domain, so every reference 404s for exactly the
+  reader it was written for. The `github.com/.../raw/...` form authenticates with the reader's
+  github.com session cookie and 302-redirects to a freshly tokened raw URL, and GitHub's
+  comment renderer passes github-owned image domains through un-proxied (no camo rewrite), so
+  the inline image loads. On a public repo the same form redirects to plain raw and works
+  identically, so it is the correct default everywhere; there is no case where bare
+  `raw.githubusercontent.com` is the better reference. Programmatic re-checks are unaffected
+  either way: `raw.githubusercontent.com` answers 200 to an `Authorization: token <PAT>`
+  header, and the contents API (`Accept: application/vnd.github.raw` with
+  `?ref=<commit-sha>`) serves the same bytes. (Observed on a private repo 2026-07-09: bare raw
+  URLs 404'd in the browser; the `/raw/` form rendered inline after a comment edit, with no
+  re-upload, because the pinned SHA and path are the same.)
+
+## Writing to the locker
+
+Write with the git-data API, so nothing is checked out and the working tree is never touched. Each
+write makes four writing calls: blob, tree, commit, then the ref. The **first** write is a root
+commit (no parents) that creates the orphan branch, and those four calls are all it makes.
+**Every later** write parents onto the current tip and carries the existing artifacts forward with
+`base_tree`, so it makes two reads before it writes, the branch tip and the tree that tip carries:
+six calls in all, of which four write.
+
+```bash
+repo=repos/{owner}/{repo}
+artifact_path=evidence/NNNNN-YYYY-MM-DD-kebab-description.ext
+blob=$(gh api "$repo/git/blobs" -f content="$(base64 -w0 < ARTIFACT)" -f encoding=base64 -q .sha)
+```
+
+Never name the variable `path`: zsh ties `path` to `PATH`, so assigning it clobbers command
+lookup and every subsequent `gh`/`base64` call fails with `command not found` (bit twice,
+2026-07-15). On macOS, `base64 -w0` is GNU-only; use `base64 -i FILE | tr -d '\n'`.
+
+A screenshot over roughly 100 KB overflows the argument list as `-f content="$(base64 ...)"`
+("argument list too long"). Write the blob body to a temp file and pass `--input FILE` instead.
+And zsh arrays are 1-indexed: a loop over `${files[$i]}` from `i=0` uploads an empty blob under a
+truncated name before it reaches the first real file (both bit 2026-10-08; run upload loops under
+`bash`, or iterate over the array itself).
+
+**First artifact (creates the orphan branch):**
+
+```bash
+tree=$(gh api "$repo/git/trees" -q .sha --input - <<JSON
+{ "tree": [ { "path": "$artifact_path", "mode": "100644", "type": "blob", "sha": "$blob" } ] }
+JSON
+)
+commit=$(gh api "$repo/git/commits" -q .sha --input - <<JSON
+{ "message": "evidence: $artifact_path", "tree": "$tree", "parents": [] }
+JSON
+)
+gh api "$repo/git/refs" -f ref="refs/heads/__evidence_locker__" -f sha="$commit"
+```
+
+**Every later artifact (append onto the tip):**
+
+```bash
+# Two reads: the branch tip, and the tree it carries.
+tip=$(gh api "$repo/branches/__evidence_locker__" -q .commit.sha)
+base_tree=$(gh api "$repo/git/commits/$tip" -q .tree.sha)
+# Three writes, after the blob above: tree, commit, then the ref.
+tree=$(gh api "$repo/git/trees" -q .sha --input - <<JSON
+{ "base_tree": "$base_tree", "tree": [ { "path": "$artifact_path", "mode": "100644", "type": "blob", "sha": "$blob" } ] }
+JSON
+)
+commit=$(gh api "$repo/git/commits" -q .sha --input - <<JSON
+{ "message": "evidence: $artifact_path", "tree": "$tree", "parents": ["$tip"] }
+JSON
+)
+gh api -X PATCH "$repo/git/refs/heads/__evidence_locker__" -f sha="$commit" -F force=false
+```
+
+The `commit` value is the SHA the inline URL pins:
+`github.com/{owner}/{repo}/raw/<commit>/<path>` (see the URL-form rule above). `base_tree` keeps prior artifacts in the
+tree, so an append never drops what is already there, and the ref move is a plain fast-forward
+(`force=false`), so it never trips the `non_fast_forward` protection. If you already have a clone, a
+throwaway orphan worktree works too; the API path is preferred because it needs no clone and cannot
+disturb the working tree.
 
 ## Two protections
 
@@ -199,12 +279,81 @@ that protection 2 touches the default branch:
 
 ## Pluggable backend
 
-One interface: "give me a durable, addressable URL for these bytes." Two adapters:
+One operation, `put(bytes) -> url`, and a reference that carries four guarantees. Any backend that
+provides them is a valid adapter; the rest of the skill (render, freshness, and judgement) only
+ever sees the URL.
 
-- **Default = the GitHub branch.** Zero setup; clone the skill and it works.
-- **Opt-in = a user/team-provided backend** (S3 bucket or similar). Also serves as the
-  per-artifact overflow valve when a single artifact cannot be brought under GitHub's
-  per-file limit.
+- **Immutable per bytes.** The URL resolves to those exact bytes for good; different bytes yield a
+  different URL. This is what lets a reference be pinned.
+- **Durable.** It never 404s: no expiry and no routine deletion (see the storage-lifetime stance).
+- **Reader-resolvable.** A second reader can fetch it, so its read access matches the repo's
+  visibility: public for a public repo, access-controlled for a private one.
+- **Re-checkable.** The manifest's `content_hash` verifies the bytes independent of the URL, so the
+  reference is tamper-evident whatever the backend.
+
+**Adapter 1, the GitHub branch (default).** Zero setup; clone the skill and it works. `put` is the
+append in "Writing to the locker"; the reference is the commit-SHA-pinned raw URL, and the
+integrity protection keeps it immutable and durable.
+
+**Adapter 2, an object store (opt-in, and the oversized-artifact overflow valve).** When one
+artifact cannot be brought under GitHub's per-file limit, or a team wants evidence off the repo,
+route that artifact to an S3-style bucket.
+
+> **Written but unverified.** This adapter is specified but not yet run against a live object store;
+> verification is deferred to a later phase. Adapter 1 above is the run-verified default. The
+> storage behaviour stated below is taken from the Amazon S3 documentation
+> ([Object Lock](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html),
+> [delete markers](https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeleteMarker.html),
+> [presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html),
+> and [GetObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html)), not from
+> a run.
+
+To meet the contract:
+
+- **Content-address the key** (`evidence/<sha256>/<filename>`) so the path names the bytes and a
+  repeated put of the same artifact is harmless. The key alone is not the reference. On a
+  versioned bucket a later put to the same key adds a newer version, and a delete that names no
+  version adds a delete marker, so a key-only URL can come to serve different bytes, or a 404.
+- **Pin the object version.** `put` returns a version ID, and the reference carries it:
+
+  ```
+  https://<bucket>.s3.<region>.amazonaws.com/evidence/<sha256>/<filename>?versionId=<version-id>
+  ```
+
+  This is the bucket's form of "pin the commit, not the branch". A read that names the version
+  returns that version, whatever has since been written or marked deleted at the key.
+- **Protect that version with Object Lock.** The bucket is versioned, and each evidence version
+  carries a legal hold or a retention period, set as the version is written or, for retention, as
+  the bucket's default. While the hold or the retention stands, a delete that names the version
+  is refused; this is the analog of the branch's deletion protection. (Retention in governance
+  mode still lets a principal holding the bypass permission delete; compliance mode lets nobody.)
+  Object Lock protects only the version it is placed on. It does not stop a newer version or a
+  delete marker at the same key, which is why the reference pins the version and never the bare
+  key. A legal hold has no end date; a retention period has one, and once it lapses the version
+  can be deleted, so use a legal hold, or extend the retention before it ends.
+- **Never expire it.** No lifecycle rule that deletes or transitions `evidence/` out of reach,
+  noncurrent versions included: a pinned version becomes noncurrent as soon as a newer one lands
+  at its key.
+- **Match read access to the repo, with a reference that does not expire.** A read that names a
+  version needs `s3:GetObjectVersion`, not `s3:GetObject`. For a public repo, a bucket policy
+  grants that action to everyone, so an outside reviewer can open the link. For a private repo,
+  a bucket policy grants it to the readers' own identities; the reference is the same versioned
+  URL, and each reader fetches it with their own credentials:
+
+  ```bash
+  aws s3api get-object --bucket <bucket> --key "evidence/<sha256>/<filename>" \
+    --version-id <version-id> <filename>
+  ```
+
+  A presigned URL is never the reference. It expires (after seven days at most, and sooner when
+  the credentials that signed it do), which breaks the durable guarantee. A reader may mint one
+  for their own viewing; do not put one in a comment. It follows that a private object does not
+  render inline, because an image fetch carries no AWS credentials: link it, and let the manifest's
+  `content_hash` confirm what the reader fetched.
+
+The manifest records `content_hash` either way, and the inline URL's host tells a reader which
+backend served it, so a mixed locker (most artifacts on the branch, a few oversized ones in the
+bucket) needs no special handling downstream.
 
 ## Size, growth, and limits
 
