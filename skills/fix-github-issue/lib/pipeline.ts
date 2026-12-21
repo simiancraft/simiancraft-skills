@@ -75,8 +75,10 @@ import {
   isStopping,
   mutate,
   RunStopping,
+  readThroughOutage,
   sh,
   stoppableSleep,
+  TransportFailure,
   yieldToStop,
 } from './shell.ts';
 import {
@@ -954,8 +956,9 @@ async function pullRequestMatchesReview(
         'headRefOid,baseRefName,headRefName,state',
       ]),
     );
+  const say = (message: string) => ctx.log(`#${issue}  ${message}`);
   const localHead = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
-  let view = read();
+  let view = await readThroughOutage(read, say);
   // A catch-up has just pushed this head, and the pull request's head can trail the push by a few
   // seconds. When the worktree already holds the expected commit, wait for GitHub to agree before
   // calling it a mismatch; a wrong head stays wrong after the wait.
@@ -966,7 +969,7 @@ async function pullRequestMatchesReview(
     tries++
   ) {
     await Bun.sleep(5_000);
-    view = read();
+    view = await readThroughOutage(read, say);
   }
 
   if (view.state !== 'OPEN') return `pull request is ${view.state}`;
@@ -1177,43 +1180,57 @@ export async function awaitGreenChecks(
     return null;
   };
   type Suite = { app: string; runs: number };
-  /** Suites GitHub has opened on the head that are not complete; null when they cannot be read. */
-  const openSuites = (sha: string): Suite[] | null => {
+  /**
+   * Suites GitHub has opened on the head that are not complete; null when they cannot be read. A
+   * tracker that could not be reached is not that: the read is made again like the rollup's, and
+   * one that outlasts the retries is thrown as the transport failure it is.
+   */
+  const openSuites = async (sha: string): Promise<Suite[] | null> => {
     try {
-      // Every page, one object to a line: first the page's own tally, then its open suites. A head
-      // can carry more suites than one page holds, and a read that stops short must not look like
-      // a head with nothing open, so the suites seen have to add up to the total GitHub reports.
-      const jq =
-        '{total: .total_count, seen: (.check_suites | length)}, (.check_suites[] | select(.status != "completed") | {app: (.app.slug // "unknown app"), runs: .latest_check_runs_count})';
-      const lines = io
-        .read([
-          'gh',
-          'api',
-          '--paginate',
-          `repos/${ctx.project.repo}/commits/${sha}/check-suites?per_page=100`,
-          '--jq',
-          jq,
-        ])
-        .split('\n')
-        .filter((line) => line.trim() !== '');
-      const rows = lines.map(
-        (line) => JSON.parse(line) as Partial<Suite> & { total?: number; seen?: number },
+      // Every page, whole, in one array. No `--jq`: under it gh runs a gateway's HTML error page
+      // through the JSON parser and prints the parse error with no status, and an outage has to
+      // arrive as one. A head can carry more suites than one page holds, and a read that stops
+      // short must not look like a head with nothing open, so the suites seen have to add up to
+      // the total GitHub reports.
+      const raw = await readThroughOutage(
+        () =>
+          io.read([
+            'gh',
+            'api',
+            '--paginate',
+            '--slurp',
+            `repos/${ctx.project.repo}/commits/${sha}/check-suites?per_page=100`,
+          ]),
+        say,
+        io,
+        deadline,
       );
-      const pages = rows.filter((row) => row.total !== undefined || row.seen !== undefined);
-      const suites = rows.filter((row) => !pages.includes(row));
+      // A page as GitHub documents it. The answer is held to it below: anything else throws or
+      // fails the count, and is suites that cannot be read.
+      type Page = {
+        total_count: number;
+        check_suites: {
+          status: string;
+          app: { slug: string } | null;
+          latest_check_runs_count: number;
+        }[];
+      };
+      const pages = JSON.parse(raw) as Page[];
       const whole =
         pages.length > 0 &&
-        pages.every(
-          (page) =>
-            Number.isFinite(page.total) &&
-            Number.isFinite(page.seen) &&
-            page.total === pages[0].total,
-        ) &&
-        pages.reduce((sum, page) => sum + (page.seen ?? 0), 0) === pages[0].total;
-      return whole && suites.every((s) => typeof s.app === 'string' && Number.isFinite(s.runs))
-        ? (suites as Suite[])
-        : null;
-    } catch {
+        pages.every((page) => page.total_count === pages[0].total_count) &&
+        pages.reduce((sum, page) => sum + page.check_suites.length, 0) === pages[0].total_count;
+      if (!whole) return null;
+      const open = pages
+        .flatMap((page) => page.check_suites)
+        .filter((suite) => suite.status !== 'completed')
+        .map((suite) => ({
+          app: suite.app?.slug ?? 'unknown app',
+          runs: suite.latest_check_runs_count,
+        }));
+      return open.every((s) => typeof s.app === 'string' && Number.isFinite(s.runs)) ? open : null;
+    } catch (error) {
+      if (error instanceof TransportFailure || error instanceof RunStopping) throw error;
       return null;
     }
   };
@@ -1236,7 +1253,15 @@ export async function awaitGreenChecks(
   }
   const expected = [...new Set([...authoritative, ...(expect?.names ?? [])])];
   for (;;) {
-    const raw = io.read(['gh', 'pr', 'view', String(pr), '--json', 'statusCheckRollup,headRefOid']);
+    // A read the tracker could not answer says nothing about the checks: it is made again with
+    // backoff, inside the checks deadline. One that outlasts the retries is thrown as a transport
+    // failure, which no queue takes (`recordThrow`).
+    const raw = await readThroughOutage(
+      () => io.read(['gh', 'pr', 'view', String(pr), '--json', 'statusCheckRollup,headRefOid']),
+      say,
+      io,
+      deadline,
+    );
     const view = JSON.parse(raw) as { statusCheckRollup: CheckNode[] | null; headRefOid: string };
     const rollup: CheckNode[] = view.statusCheckRollup ?? [];
     if (expect && view.headRefOid !== expect.sha) {
@@ -1302,7 +1327,7 @@ export async function awaitGreenChecks(
       if (gaveUp) return gaveUp;
       continue;
     }
-    const open = openSuites(expect.sha);
+    const open = await openSuites(expect.sha);
     const holding = open?.filter(holds) ?? [];
     for (const suite of open ?? []) {
       if (holds(suite) || passedOver.has(suite.app)) continue;
@@ -1915,10 +1940,10 @@ async function land(
   // The merge report can trail the merge by a few seconds; wait for it before calling it missing.
   const readMerged = () =>
     sh(ctx, ['gh', 'pr', 'view', String(pr), '--json', 'mergedAt', '--jq', '.mergedAt']);
-  let merged = readMerged();
+  let merged = await readThroughOutage(readMerged, say);
   for (let tries = 0; (!merged || merged === 'null') && tries < 6; tries++) {
     await Bun.sleep(5_000);
-    merged = readMerged();
+    merged = await readThroughOutage(readMerged, say);
   }
   if (!merged || merged === 'null') {
     try {
@@ -2964,6 +2989,15 @@ export function recordThrow(
       outcome: { outcome: 'stopped', reason: error.message.split('\n')[0] },
       keepLane: true,
     };
+  }
+  // Nor is a tracker that could not be reached, which says nothing about the work: no attempt is
+  // counted and no queue takes it, whichever lane the card was in. The record is the kept lane and
+  // the log, as for a stop.
+  if (error instanceof TransportFailure) {
+    say(
+      `${reason}. The tracker could not be reached, which is no failure of the work: nothing is counted or sent to a dead-letter queue, the lane is kept, and anything already pushed survives`,
+    );
+    return { outcome: { outcome: 'failed', reason }, keepLane: true };
   }
   say(reason);
   if (ctx.dryRun) return { outcome: { outcome: 'failed', reason }, keepLane: false };

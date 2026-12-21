@@ -40,7 +40,7 @@ commands rather than trusting a claim of green, and returns a verdict.
 | `handed-off` | a person is needed: a product decision, or access an agent lacks. Work the worker finds larger than its appraisal is `out-of-band`, which a driver hands to carving, not to a person |
 | `parked` | a pull request exists and a person owns the next call: the merge boundary refused it, or the issue changed under the review; the issue carries the reason |
 | `dlq` | a machine gave up: the issue carries `loop/dlq: <phase>` (work, review, or landing from this pipeline) and the reason that put it there |
-| `failed` | the worker or its confirmer failed with attempts remaining: the attempt is counted on the issue (`loop/attempts: N`) and the card goes back to Ready |
+| `failed` | the worker or its confirmer failed with attempts remaining: the attempt is counted on the issue (`loop/attempts: N`) and the card goes back to Ready. Also a step that threw because the tracker could not be reached: nothing is counted or written, and the lane is kept |
 | `left-alone` | the live gate refused the issue before a claim (a hold, a closed issue, a size over the ceiling); nothing was written |
 | `busy` | another run's claim on the issue stands; nothing was written, and the driver places the card for it |
 | `not-run` | a dry run reached a seat it does not run; nothing was tried, so nothing failed |
@@ -128,6 +128,24 @@ a failed smoke, the refresh cap, a refused line, or an unreported merge. The bur
 and carve queues are its own. Each queue is meant to be triaged differently
 (`burn-down-github-issues/references/state-machine.md`, "Dead letters"); today every one waits
 for a person, and the pull request carries the same label so the branch says what the issue says.
+
+A tracker that could not be reached is neither. When `gh` fails because the connection failed or
+timed out, the network had no way to the host, a host did not resolve, or the server answered with a
+5xx, the failure says nothing about the work. An answer that carries a status is judged by the
+status alone: a 422 whose detail quotes an outage is still a refusal. The status has to be printed
+to be read: under `--jq`, `gh api` answers a gateway's HTML error page with a JSON parse error and
+no status, which is not read as an outage, so the checks wait reads the pages of check suites whole
+(`--paginate --slurp`) and picks the open suites out itself. The landing's read-only polls
+(the checks wait's reads of the checks and of the check suites, the wait for the pull request to
+show the pushed head, and the wait for the merge report) make the read again with backoff, five
+seconds doubling to a minute, for up to five minutes of one outage; the checks wait also stops at
+`checksTimeoutMinutes`. A step that still throws such a failure, in any phase, counts no attempt and
+reaches no dead-letter queue: nothing is written on the issue, the lane is kept, and the outcome is
+`failed` with the error as its reason. Its record is the kept lane and the log, as for a stop. The
+live gate's read of an issue and of its comments throws such a failure as it came, so the last read
+before a merge cannot turn an outage into a missing issue or an ordinary error. Only what `gh`
+itself printed is read this way; a `git` command that could not reach the remote is still an
+ordinary thrown step.
 
 A reviewer rejection, whether `gather-more` or `block`, sends the work back for a revision rather
 than parking it. Both name something a worker can act on, so giving up on the first one throws away

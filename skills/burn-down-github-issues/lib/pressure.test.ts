@@ -7,15 +7,21 @@ import { join, resolve } from 'node:path';
 import { topLevelFunction } from '../../../test/source-shape.ts';
 import { allOpenIssues } from '../../appraise-github-issues/lib/appraise.ts';
 import { CARVE_DEFAULTS } from '../../carve-github-issue/lib/carve.ts';
-import { claim } from '../../carve-github-issue/lib/claims.ts';
+import { claim, liveGate, trackerIo } from '../../carve-github-issue/lib/claims.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import { readTree } from '../../carve-github-issue/lib/tree.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import { keepsOut } from '../../fix-github-issue/lib/lane.ts';
 import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
-import { awaitGreenChecks } from '../../fix-github-issue/lib/pipeline.ts';
+import { awaitGreenChecks, move, recordThrow } from '../../fix-github-issue/lib/pipeline.ts';
 import { judgeLane } from '../../fix-github-issue/lib/resume.ts';
-import { RunStopping } from '../../fix-github-issue/lib/shell.ts';
+import {
+  RunStopping,
+  readThroughOutage,
+  stoppableSleep,
+  TRANSPORT_WINDOW_MS,
+  TransportFailure,
+} from '../../fix-github-issue/lib/shell.ts';
 import { staleStop } from '../../fix-github-issue/lib/stale-stop.fixture.ts';
 import { placeByFacts } from './board-writer.ts';
 import { Carving, type CarvingDeps } from './carving.ts';
@@ -426,6 +432,8 @@ function loadFunctions(
     unlockLane: () => {},
     isStopping: () => false,
     RunStopping: class extends Error {},
+    TransportFailure: class extends Error {},
+    readThroughOutage: async (read: () => unknown) => read(),
     leaseLost: () => false,
     LeaseLostError: class extends Error {},
     holdLease: () => {},
@@ -1852,6 +1860,368 @@ describe('runtime moves and settlement', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  // The landing's polls beside the checks wait, run from source with the real retry on a clock the
+  // test owns. The stand-in `Bun` is the poll's own five second wait between reads.
+  const testClock = () => {
+    const state = { clock: 0 };
+    const io = {
+      now: () => state.clock,
+      sleep: async (ms: number) => {
+        // No poll here waits an hour: one that would never stop fails its test, not the run.
+        if (state.clock >= 3_600_000) throw new Error('still waiting after an hour on the clock');
+        state.clock += ms;
+      },
+    };
+    return {
+      state,
+      io,
+      Bun: { sleep: io.sleep },
+      readThroughOutage: (
+        read: () => unknown,
+        say: (message: string) => void,
+        _io?: unknown,
+        deadline?: number,
+      ) => readThroughOutage(read, say, io, deadline),
+    };
+  };
+  const unreachable = (argv: string[]) =>
+    new TransportFailure(
+      `${argv.join(' ')}\nerror connecting to api.github.com\ncheck your internet connection or https://githubstatus.com`,
+    );
+  const UNREACHABLE = 'down';
+  /** `pullRequestMatchesReview` over a scripted pull request read; the last entry repeats. */
+  const matchReview = (reads: Array<{ headRefOid: string } | typeof UNREACHABLE>) => {
+    const clock = testClock();
+    const seen = { asked: 0, said: [] as string[] };
+    const api = loadFunctions(pipeline, ['pullRequestMatchesReview'], {
+      sh: (_ctx: unknown, argv: string[]) => {
+        if (argv[0] === 'git') return 'h';
+        const next = reads[Math.min(seen.asked++, reads.length - 1)];
+        if (next === UNREACHABLE) throw unreachable(argv);
+        return JSON.stringify({
+          baseRefName: 'main',
+          headRefName: 'fix/x-1',
+          state: 'OPEN',
+          ...next,
+        });
+      },
+      dirtyPaths: () => [],
+      readThroughOutage: clock.readThroughOutage,
+      Bun: clock.Bun,
+    });
+    const ctx = { project: { baseBranch: 'main' }, log: (m: string) => seen.said.push(m) };
+    return {
+      clock: clock.state,
+      seen,
+      result: api.pullRequestMatchesReview(ctx, 7, 1, '/fake', 'h'),
+    };
+  };
+  it('the read that matches the pull request to the review is made again after an outage, and then matches', async () => {
+    const run = matchReview([UNREACHABLE, UNREACHABLE, { headRefOid: 'h' }]);
+    expect(await run.result).toBeNull();
+    expect(run.seen.asked).toBe(3);
+    expect(run.clock.clock).toBe(15_000);
+    expect(run.seen.said).toEqual([
+      '#1  the tracker could not be reached (error connecting to api.github.com); reading again in 5s',
+      '#1  the tracker could not be reached (error connecting to api.github.com); reading again in 10s',
+    ]);
+  });
+  it('an outage while the pull request still shows the head before the push is ridden out too', async () => {
+    const run = matchReview([{ headRefOid: 'before' }, UNREACHABLE, { headRefOid: 'h' }]);
+    expect(await run.result).toBeNull();
+    expect(run.seen.asked).toBe(3);
+    // Five seconds for the head to catch up, then five of backoff.
+    expect(run.clock.clock).toBe(10_000);
+  });
+  it('the match read throws a transport failure, never a mismatch, when the outage outlasts the window', async () => {
+    const run = matchReview([UNREACHABLE]);
+    await expect(run.result).rejects.toBeInstanceOf(TransportFailure);
+    expect(run.clock.clock).toBe(TRANSPORT_WINDOW_MS);
+  });
+
+  /** `land`, approved and past every gate, over a scripted read of the merge report; the last entry repeats. */
+  const landThenReadMerge = (reports: string[]) => {
+    const clock = testClock();
+    const seen = { asked: 0, written: [] as string[], unscheduled: 0, closed: 0 };
+    const sh = (_ctx: unknown, argv: string[]) => {
+      if (argv[1] === 'rev-parse') return argv.at(-1) === 'origin/main' ? 'A' : 'h';
+      if (argv.includes('mergedAt')) {
+        const next = reports[Math.min(seen.asked++, reports.length - 1)];
+        if (next === UNREACHABLE) throw unreachable(argv);
+        return next;
+      }
+      if (argv.includes('--disable-auto')) seen.unscheduled++;
+      if (argv.includes('mergeCommit')) return 'merge-sha';
+      if (argv.at(-1) === '.parents[0].sha') return 'A';
+      return '';
+    };
+    const api = loadFunctions(pipeline, ['land', 'landedOnUnseenBase'], {
+      DEFAULT_MAX_POINTS: 2,
+      MAX_BASE_REFRESHES: 2,
+      effectiveTouches: () => ['code'],
+      mergeAllowed: () => true,
+      boundaryWaived: () => false,
+      sh,
+      catchUp: () => null,
+      pullRequestMatchesReview: async () => null,
+      behindBase: () => [],
+      behindBeyondNoise: () => [],
+      requiresUpToDate: () => false,
+      fetchBase: () => 'A',
+      checksOn: () => ({ names: ['ci'], passed: ['ci'] }),
+      requiredStatusChecks: () => ['ci'],
+      awaitGreenChecks: async () => null,
+      move: noop,
+      liveGate: () => ({ ok: true }),
+      trackerIo: noop,
+      mutate: (_ctx: unknown, description: string) => seen.written.push(description),
+      followBase: noop,
+      removeWorktree: () => 0,
+      closeIssue: async () => {
+        seen.closed++;
+      },
+      readThroughOutage: clock.readThroughOutage,
+      Bun: clock.Bun,
+    });
+    const said: string[] = [];
+    const result = api.land(
+      context(new FakeTracker(bot)),
+      { number: 1 },
+      7,
+      ['code'],
+      { review: { decision: 'merge' }, reviewedSha: 'h' },
+      '/fake',
+      (m: string) => said.push(m),
+    );
+    return { clock: clock.state, seen, said, result };
+  };
+  it('the read of the merge report is made again after an outage, and the merge is recorded once', async () => {
+    const run = landThenReadMerge([UNREACHABLE, UNREACHABLE, '2026-09-20T00:00:00Z']);
+    expect(await run.result).toBe('merged');
+    expect(run.seen.asked).toBe(3);
+    expect(run.clock.clock).toBe(15_000);
+    expect(run.seen.written.filter((w) => w === 'merge PR #7')).toHaveLength(1);
+    expect(run.seen.unscheduled).toBe(0);
+    expect(run.seen.closed).toBe(1);
+    expect(run.said.filter((m) => m.includes('could not be reached'))).toHaveLength(2);
+  });
+  it('an outage while the merge report still trails the merge is ridden out too', async () => {
+    const run = landThenReadMerge(['null', UNREACHABLE, '2026-09-20T00:00:00Z']);
+    expect(await run.result).toBe('merged');
+    expect(run.seen.asked).toBe(3);
+    expect(run.clock.clock).toBe(10_000);
+    expect(run.seen.unscheduled).toBe(0);
+  });
+  it('the merge report read throws a transport failure when the outage outlasts the window: no queued merge is cancelled and no dead letter is returned', async () => {
+    const run = landThenReadMerge([UNREACHABLE]);
+    await expect(run.result).rejects.toBeInstanceOf(TransportFailure);
+    expect(run.clock.clock).toBe(TRANSPORT_WINDOW_MS);
+    expect(run.seen.written).toEqual(['merge PR #7']);
+    expect(run.seen.unscheduled).toBe(0);
+    expect(run.seen.closed).toBe(0);
+  });
+
+  it('a landing whose check suites answer 502 past the window throws a transport failure: no refusal is returned and nothing is written', async () => {
+    const clock = testClock();
+    const written: string[] = [];
+    const reads: string[] = [];
+    const sh = (_ctx: unknown, argv: string[]) => {
+      if (argv[1] === 'rev-parse') return argv.at(-1) === 'origin/main' ? 'A' : 'h';
+      if (argv[0] !== 'gh') return '';
+      reads.push(argv.slice(0, 3).join(' '));
+      if (argv.includes('statusCheckRollup,headRefOid'))
+        return JSON.stringify({
+          headRefOid: 'h',
+          statusCheckRollup: [{ name: 'ci', conclusion: 'SUCCESS' }],
+        });
+      throw new TransportFailure(`${argv.join(' ')}\ngh: Server Error (HTTP 502)`);
+    };
+    // The gate itself runs from source here, on the test's clock, with the real retry under it.
+    const api = loadFunctions(pipeline, ['land', 'landedOnUnseenBase', 'awaitGreenChecks'], {
+      DEFAULT_MAX_POINTS: 2,
+      MAX_BASE_REFRESHES: 2,
+      effectiveTouches: () => ['code'],
+      mergeAllowed: () => true,
+      boundaryWaived: () => false,
+      sh,
+      catchUp: () => null,
+      pullRequestMatchesReview: async () => null,
+      behindBase: () => [],
+      behindBeyondNoise: () => [],
+      requiresUpToDate: () => false,
+      fetchBase: () => 'A',
+      checksOn: () => ({ names: ['ci'], passed: ['ci'] }),
+      requiredStatusChecks: () => ['ci'],
+      move: noop,
+      mutate: (_ctx: unknown, description: string) => written.push(description),
+      stoppableSleep,
+      TransportFailure,
+      RunStopping,
+      readThroughOutage: clock.readThroughOutage,
+      Bun: clock.Bun,
+      Date: { now: clock.io.now },
+    });
+    const said: string[] = [];
+    await expect(
+      api.land(
+        context(new FakeTracker(bot)),
+        { number: 1 },
+        7,
+        ['code'],
+        { review: { decision: 'merge' }, reviewedSha: 'h' },
+        '/fake',
+        (m: string) => said.push(m),
+      ),
+    ).rejects.toBeInstanceOf(TransportFailure);
+    expect(clock.state.clock).toBe(TRANSPORT_WINDOW_MS);
+    expect(written).toEqual([]);
+    expect([...new Set(reads)]).toEqual(['gh pr view', 'gh api --paginate']);
+    expect(said.filter((m) => m.includes('refusing to merge'))).toEqual([]);
+  });
+
+  /**
+   * `land`, approved and green, as far as the last read before the merge: the real live gate over
+   * the production tracker, whose `gh` the test answers. What the gate throws is settled by the
+   * real `recordThrow` with the pull request known, as the frame around a landing settles it.
+   */
+  const landIntoTheGate = async (
+    repo: string,
+    gh: (argv: string[]) => { stdout: string } | { stderr: string },
+  ) => {
+    const ran: string[] = [];
+    const written: string[] = [];
+    const merged: string[] = [];
+    const said: string[] = [];
+    // A tracker with no `view` of its own is not a fake: `trackerIo` answers with the production one.
+    const ctx = {
+      ...context(new FakeTracker(bot)),
+      project: { repo, baseBranch: 'main', remote: 'origin', worktreeRoot: '../wt' },
+      io: { write: (op: { description: string }) => written.push(op.description) },
+    } as unknown as Context;
+    const issue = { number: 1, title: 'a landing at its last read' } as Issue;
+    const api = loadFunctions(pipeline, ['land', 'landedOnUnseenBase'], {
+      DEFAULT_MAX_POINTS: 2,
+      MAX_BASE_REFRESHES: 2,
+      effectiveTouches: () => ['code'],
+      mergeAllowed: () => true,
+      boundaryWaived: () => false,
+      sh: (_ctx: unknown, argv: string[]) =>
+        argv[1] === 'rev-parse' ? (argv.at(-1) === 'origin/main' ? 'A' : 'h') : '',
+      catchUp: () => null,
+      pullRequestMatchesReview: async () => null,
+      behindBase: () => [],
+      behindBeyondNoise: () => [],
+      requiresUpToDate: () => false,
+      fetchBase: () => 'A',
+      checksOn: () => ({ names: ['ci'], passed: ['ci'] }),
+      requiredStatusChecks: () => ['ci'],
+      awaitGreenChecks: async () => null,
+      move,
+      liveGate,
+      trackerIo,
+      mutate: (_ctx: unknown, description: string) => merged.push(description),
+    });
+    const spawned = spyOn(Bun, 'spawnSync').mockImplementation(((argv: string[]) => {
+      ran.push(argv.slice(0, 3).join(' '));
+      const answer = gh(argv);
+      return {
+        exitCode: 'stderr' in answer ? 1 : 0,
+        stdout: Buffer.from('stdout' in answer ? answer.stdout : ''),
+        stderr: Buffer.from('stderr' in answer ? answer.stderr : ''),
+      };
+    }) as unknown as typeof Bun.spawnSync);
+    try {
+      let thrown: Error | undefined;
+      try {
+        await api.land(
+          ctx,
+          issue,
+          7,
+          ['code'],
+          { review: { decision: 'merge' }, reviewedSha: 'h' },
+          '/fake',
+          (m: string) => said.push(m),
+        );
+      } catch (error) {
+        thrown = error as Error;
+      }
+      if (!thrown) throw new Error('the landing went past a gate that could not be read');
+      const recorded = recordThrow(ctx, issue, thrown, (m) => said.push(m), 7);
+      return { thrown, recorded, ran, written, merged, said };
+    } finally {
+      spawned.mockRestore();
+    }
+  };
+  /** The issue as `gh issue view` answers for it: open, alone, unlabelled, with no thread. */
+  const issueAsViewed = JSON.stringify({
+    number: 1,
+    title: 'a landing at its last read',
+    author: { login: 'someone' },
+    assignees: [],
+    body: '',
+    state: 'OPEN',
+    stateReason: null,
+    labels: [],
+    createdAt: '2026-09-20T00:00:00Z',
+    closedAt: null,
+    parent: null,
+    subIssues: [],
+    subIssuesSummary: { total: 0, completed: 0 },
+    blockedBy: [],
+    comments: [],
+    url: 'https://github.com/o/r/issues/1',
+  });
+  it('a host that does not resolve at the last read before the merge is no missing issue: the landing fails with its lane kept and nothing written', async () => {
+    const run = await landIntoTheGate('o/gate-unresolved', () => ({
+      stderr: 'gh: Could not resolve host: api.github.com',
+    }));
+    expect({
+      outcome: run.recorded.outcome.outcome,
+      keepLane: run.recorded.keepLane,
+      written: run.written,
+      merged: run.merged,
+    }).toEqual({ outcome: 'failed', keepLane: true, written: [], merged: [] });
+    expect(run.recorded.outcome.reason).toContain('The pipeline threw in F5');
+    expect(run.thrown).toBeInstanceOf(TransportFailure);
+    expect(run.thrown.message).not.toContain('does not exist');
+    expect(run.ran).toEqual(['gh issue view']);
+  });
+  it('a 502 on the comments of the issue at the last read before the merge is no ordinary failure: the landing fails with its lane kept and nothing written', async () => {
+    const run = await landIntoTheGate('o/gate-comments-502', (argv) =>
+      argv[1] === 'issue' ? { stdout: issueAsViewed } : { stderr: 'gh: HTTP 502' },
+    );
+    expect({
+      outcome: run.recorded.outcome.outcome,
+      keepLane: run.recorded.keepLane,
+      written: run.written,
+      merged: run.merged,
+    }).toEqual({ outcome: 'failed', keepLane: true, written: [], merged: [] });
+    expect(run.recorded.outcome.reason).toContain('The pipeline threw in F5');
+    expect(run.thrown).toBeInstanceOf(TransportFailure);
+    expect(run.thrown.message).toContain('gh: HTTP 502');
+    expect(run.ran).toEqual([
+      'gh issue view',
+      'gh api repos/o/gate-comments-502/issues/1/comments',
+    ]);
+  });
+  it('comments the tracker refuses at the last read before the merge are still a landing dead letter', async () => {
+    const run = await landIntoTheGate('o/gate-comments-403', (argv) =>
+      argv[1] === 'issue'
+        ? { stdout: issueAsViewed }
+        : { stderr: 'gh: Resource not accessible by integration (HTTP 403)' },
+    );
+    expect(run.thrown).not.toBeInstanceOf(TransportFailure);
+    expect(run.thrown.message).toContain('could not list the comments on #1');
+    expect(run.recorded.outcome.outcome).toBe('dlq');
+    expect(run.recorded.keepLane).toBe(false);
+    expect(run.written).toEqual([
+      'comment on #1',
+      'send #1 to the landing DLQ',
+      'label PR #7 loop/dlq: landing',
+    ]);
+    expect(run.merged).toEqual([]);
   });
 });
 

@@ -1,11 +1,41 @@
-import { afterEach, describe, expect, it } from 'bun:test';
+import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 import type { Context } from './context.ts';
 import { awaitGreenChecks, reviewedChecks } from './pipeline.ts';
-import { beginStop, RunStopping, resetStop } from './shell.ts';
+import {
+  beginStop,
+  RunStopping,
+  resetStop,
+  sh,
+  TRANSPORT_WINDOW_MS,
+  TransportFailure,
+} from './shell.ts';
 
 type Check = { name: string; conclusion: string };
 
 type Suite = { app: string; runs: number };
+
+/** A suite as the tracker lists it on a page of a head's check suites. */
+const listed = (status: string, app: string | null, runs: number) => ({
+  status,
+  app: app === null ? null : { slug: app },
+  latest_check_runs_count: runs,
+});
+/** A page of that list: the count GitHub reports for the whole head, and this page's suites. */
+const page = (total: number, suites: ReturnType<typeof listed>[]) => ({
+  total_count: total,
+  check_suites: suites,
+});
+/**
+ * What the check-suites read prints for a head with these suites open: every page in one array.
+ * One page here, and a completed suite beside the open ones, as on any head whose checks ran.
+ */
+const pagesOf = (open: Suite[]) =>
+  JSON.stringify([
+    page(open.length + 1, [
+      listed('completed', 'finished-ci', 1),
+      ...open.map((s) => listed('queued', s.app, s.runs)),
+    ]),
+  ]);
 
 /** A pull request whose checks appear on a schedule, on a clock the test owns. `openSuites` answers the check-suite read with the suites still open. */
 function world(
@@ -33,12 +63,9 @@ function world(
     },
     read: (argv: string[]) =>
       argv[1] === 'api'
-        ? ((raw) =>
-            typeof raw === 'string'
-              ? raw
-              : [{ total: raw.length, seen: raw.length }, ...raw]
-                  .map((row) => JSON.stringify(row))
-                  .join('\n'))(options.openSuites?.(clock) ?? [])
+        ? ((raw) => (typeof raw === 'string' ? raw : pagesOf(raw)))(
+            options.openSuites?.(clock) ?? [],
+          )
         : JSON.stringify({ headRefOid: 'landing', statusCheckRollup: schedule(clock) }),
   };
   return { ctx, io, waited: () => clock };
@@ -49,7 +76,11 @@ const suite = (app: string, runs: number): Suite => ({ app, runs });
 const EXPECT = { sha: 'landing', required: ['build'] };
 
 describe('the build gate', () => {
-  afterEach(resetStop);
+  let spawn: ReturnType<typeof spyOn> | undefined;
+  afterEach(() => {
+    resetStop();
+    spawn?.mockRestore();
+  });
 
   it('stops waiting within a second of a stop, so the lane can release its claim before the run exits', async () => {
     const w = world('required', () => [{ name: 'build', conclusion: '' }]);
@@ -165,18 +196,25 @@ describe('the build gate', () => {
     expect(w.waited()).toBeGreaterThanOrEqual(480_000);
   });
 
-  it('reads every page: a holding suite after thirty idle ones still holds', async () => {
+  it('reads every page: a holding suite on the page after thirty idle ones still holds', async () => {
     const idle = Array.from({ length: 30 }, (_, i) => suite(`idle-${i}`, 0));
     const w = world('required', () => [GREEN], {
       idleApps: idle.map((s) => s.app),
-      openSuites: () => [...idle, suite('page-two-ci', 1)],
+      openSuites: () =>
+        JSON.stringify([
+          page(
+            31,
+            idle.map((s) => listed('queued', s.app, s.runs)),
+          ),
+          page(31, [listed('in_progress', 'page-two-ci', 1)]),
+        ]),
     });
     expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain(
       'have not finished: page-two-ci,',
     );
   });
 
-  it('asks the tracker for every page of suites', async () => {
+  it('asks the tracker for every page of suites, whole: under --jq gh prints no status for an HTML error page', async () => {
     const w = world('required', () => [GREEN]);
     const asked: string[][] = [];
     const read = w.io.read;
@@ -186,23 +224,56 @@ describe('the build gate', () => {
     };
     await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io);
     const suites = asked.find((argv) => argv.some((a) => a.includes('/check-suites')));
-    expect(suites).toContain('--paginate');
+    expect(suites).toEqual([
+      'gh',
+      'api',
+      '--paginate',
+      '--slurp',
+      'repos/o/r/commits/landing/check-suites?per_page=100',
+    ]);
   });
 
-  const PAGE = '{"total":1,"seen":1}';
+  const DONE = listed('completed', 'finished-ci', 1);
   for (const [what, raw] of [
     ['not JSON', 'NaN'],
     ['nothing at all', ''],
-    ['a suite with no run count', `${PAGE}\n{"app":"x"}`],
-    ['a suite with no app', `${PAGE}\n{"runs":0}`],
-    ['fewer suites than GitHub counted', '{"total":40,"seen":30}'],
-    ['pages that disagree on the total', '{"total":2,"seen":1}\n{"total":3,"seen":1}'],
+    ['no page', '[]'],
+    ['one page that is not in a list of pages', JSON.stringify(page(1, [DONE]))],
+    ['a page with no list of suites', '[{"total_count":0}]'],
+    [
+      'a suite with no run count',
+      JSON.stringify([page(1, [{ status: 'queued', app: { slug: 'x' } }] as never)]),
+    ],
+    [
+      'a suite whose app has no name in text',
+      JSON.stringify([page(1, [{ ...listed('queued', 'x', 0), app: { slug: 7 } }] as never)]),
+    ],
+    ['fewer suites than GitHub counted', JSON.stringify([page(40, [DONE])])],
+    ['more suites than GitHub counted', JSON.stringify([page(1, [DONE, DONE])])],
+    ['pages that disagree on the total', JSON.stringify([page(2, [DONE]), page(3, [DONE])])],
   ] as const) {
     it(`waits on suite data it cannot read (${what}), and never assumes it complete`, async () => {
       const w = world('required', () => [GREEN], { openSuites: () => raw, idleApps: ['x'] });
       expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain('cannot be read');
     });
   }
+
+  it('passes over every completed suite, on every page, and lands with none open', async () => {
+    const w = world('required', () => [GREEN], {
+      openSuites: () => JSON.stringify([page(3, [DONE, DONE]), page(3, [DONE])]),
+    });
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toBeNull();
+    expect(w.waited()).toBe(0);
+  });
+
+  it('waits on an open suite whose app the tracker does not name, as an unknown app', async () => {
+    const w = world('required', () => [GREEN], {
+      openSuites: () => JSON.stringify([page(2, [DONE, listed('queued', null, 0)])]),
+    });
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain(
+      'have not finished: unknown app (no run in it;',
+    );
+  });
 
   const node = (name: string, conclusion: string) => ({ name, conclusion });
 
@@ -343,6 +414,259 @@ describe('the build gate', () => {
     expect(
       await awaitGreenChecks(w.ctx, 1, () => {}, { sha: 'another', required: ['build'] }, w.io),
     ).toContain('does not show the landing head');
+  });
+
+  /** The world's tracker, unreachable for the pull request read while `down` says so, as `sh` reports it. */
+  const outage = (w: ReturnType<typeof world>, down: (clock: number) => boolean) => {
+    const read = w.io.read;
+    const polls = { failed: 0 };
+    w.io.read = (argv) => {
+      if (argv[1] !== 'pr' || !down(w.waited())) return read(argv);
+      polls.failed += 1;
+      throw new TransportFailure(
+        `${argv.join(' ')}\nerror connecting to api.github.com\ncheck your internet connection or https://githubstatus.com`,
+      );
+    };
+    return polls;
+  };
+
+  it('reads again after a poll the tracker could not answer, and lands once the checks are green', async () => {
+    const w = world('required', (clock) =>
+      clock >= 180_000 ? [GREEN] : [{ name: 'build', conclusion: '' }],
+    );
+    // Unreachable for under a minute, mid-wait, while the build is still running.
+    const polls = outage(w, (clock) => clock >= 60_000 && clock < 110_000);
+    const said: string[] = [];
+    expect(await awaitGreenChecks(w.ctx, 1, (m) => said.push(m), EXPECT, w.io)).toBeNull();
+    expect(polls.failed).toBeGreaterThan(1);
+    expect(said.filter((m) => m.includes('could not be reached'))).toHaveLength(polls.failed);
+    expect(said).toContain(
+      'the tracker could not be reached (error connecting to api.github.com); reading again in 5s',
+    );
+  });
+
+  it('backs off between reads of an unreachable tracker: five seconds, doubling to a minute', async () => {
+    const w = world('required', () => [GREEN]);
+    outage(w, (clock) => clock < 240_000);
+    const at: number[] = [];
+    const read = w.io.read;
+    w.io.read = (argv) => {
+      if (argv[1] === 'pr') at.push(w.waited());
+      return read(argv);
+    };
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toBeNull();
+    expect(at).toEqual([0, 5_000, 15_000, 35_000, 75_000, 135_000, 195_000, 255_000]);
+  });
+
+  it('throws a transport failure, never a refusal, when the tracker stays unreachable past the window', async () => {
+    const w = world('required', () => [GREEN], { timeoutMinutes: 45 });
+    outage(w, () => true);
+    await expect(awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).rejects.toBeInstanceOf(
+      TransportFailure,
+    );
+    expect(w.waited()).toBe(TRANSPORT_WINDOW_MS);
+  });
+
+  it('counts the window from the first failed read of each outage, not across outages', async () => {
+    const w = world('required', (clock) =>
+      clock >= 9 * 60_000 ? [GREEN] : [{ name: 'build', conclusion: '' }],
+    );
+    // Two outages of four minutes each, a reachable minute between them: eight minutes unreachable in all.
+    outage(w, (clock) => clock < 240_000 || (clock >= 300_000 && clock < 540_000));
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toBeNull();
+  });
+
+  it('stops asking an unreachable tracker at the checks deadline, still with a transport failure', async () => {
+    const w = world('required', () => [GREEN], { timeoutMinutes: 2 });
+    outage(w, () => true);
+    await expect(awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).rejects.toBeInstanceOf(
+      TransportFailure,
+    );
+    expect(w.waited()).toBe(120_000);
+  });
+
+  it('throws any other failed read at once, without waiting', async () => {
+    const w = world('required', () => [GREEN]);
+    w.io.read = () => {
+      throw new Error('gh pr view 1\nno pull requests found');
+    };
+    await expect(awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).rejects.toThrow(
+      'no pull requests found',
+    );
+    expect(w.waited()).toBe(0);
+  });
+
+  it('stops waiting on an unreachable tracker within a second of a stop', async () => {
+    const w = world('required', () => [GREEN]);
+    outage(w, () => true);
+    const sleep = w.io.sleep;
+    w.io.sleep = async (ms) => {
+      await sleep(ms);
+      if (w.waited() >= 20_000) beginStop();
+    };
+    await expect(awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).rejects.toThrow(RunStopping);
+    expect(w.waited()).toBeLessThanOrEqual(21_000);
+  });
+
+  /** The same, for the check-suites read alone: the checks are green and readable throughout. */
+  const suitesOutage = (w: ReturnType<typeof world>, down: (clock: number) => boolean) => {
+    const read = w.io.read;
+    const seen = { at: [] as number[], asked: [] as string[][] };
+    w.io.read = (argv) => {
+      seen.asked.push(argv);
+      if (argv[1] !== 'api') return read(argv);
+      seen.at.push(w.waited());
+      if (!down(w.waited())) return read(argv);
+      throw new TransportFailure(`${argv.join(' ')}\ngh: Server Error (HTTP 502)`);
+    };
+    return seen;
+  };
+
+  it('reads the check suites again after a server error, with the same backoff, and lands once they answer', async () => {
+    const w = world('required', () => [GREEN]);
+    const seen = suitesOutage(w, (clock) => clock < 50_000);
+    const said: string[] = [];
+    expect(await awaitGreenChecks(w.ctx, 1, (m) => said.push(m), EXPECT, w.io)).toBeNull();
+    expect(seen.at).toEqual([0, 5_000, 15_000, 35_000, 75_000]);
+    expect(said).toEqual(
+      [5, 10, 20, 40].map(
+        (seconds) =>
+          `the tracker could not be reached (gh: Server Error (HTTP 502)); reading again in ${seconds}s`,
+      ),
+    );
+  });
+
+  it('throws a transport failure, never a refusal, when the check suites stay unreachable past the window', async () => {
+    const w = world('required', () => [GREEN], { timeoutMinutes: 45 });
+    const seen = suitesOutage(w, () => true);
+    const said: string[] = [];
+    await expect(
+      awaitGreenChecks(w.ctx, 1, (m) => said.push(m), EXPECT, w.io),
+    ).rejects.toBeInstanceOf(TransportFailure);
+    expect(w.waited()).toBe(TRANSPORT_WINDOW_MS);
+    expect(said.filter((m) => m.includes('cannot be read'))).toEqual([]);
+    // Nothing but the gate's two reads was sent to the tracker.
+    expect([...new Set(seen.asked.map((argv) => argv.slice(0, 3).join(' ')))]).toEqual([
+      'gh pr view',
+      'gh api --paginate',
+    ]);
+  });
+
+  it('stops asking for unreachable check suites at the checks deadline, still with a transport failure', async () => {
+    const w = world('required', () => [GREEN], { timeoutMinutes: 2 });
+    suitesOutage(w, () => true);
+    await expect(awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).rejects.toBeInstanceOf(
+      TransportFailure,
+    );
+    expect(w.waited()).toBe(120_000);
+  });
+
+  it('still waits on check suites the tracker refused to show, and refuses at the timeout', async () => {
+    const w = world('required', () => [GREEN]);
+    const read = w.io.read;
+    const at: number[] = [];
+    w.io.read = (argv) => {
+      if (argv[1] !== 'api') return read(argv);
+      at.push(w.waited());
+      throw new Error(`${argv.join(' ')}\ngh: Resource not accessible by integration (HTTP 403)`);
+    };
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toBe(
+      'the check suites of the landing head cannot be read, after 10 minutes',
+    );
+    expect(at.slice(0, 3)).toEqual([0, 15_000, 30_000]);
+  });
+
+  const HTML_503 =
+    '<html><head><title>503 Service Unavailable</title></head><body><center><h1>503 Service Unavailable</h1></center></body></html>';
+  /**
+   * The check-suites read made by the real `sh`, over a `gh` that answers a gateway's HTML error
+   * page as gh 2.108.0 was seen to: `gh: HTTP 503` when the pages are read whole, and under `--jq`
+   * a parse error with no status in it. The checks are green and readable throughout.
+   */
+  const gatewayOutage = (w: ReturnType<typeof world>, down: (clock: number) => boolean) => {
+    const answer = w.io.read;
+    const seen = { at: [] as number[], ran: [] as string[][] };
+    spawn = spyOn(Bun, 'spawnSync').mockImplementation(((argv: string[]) => {
+      seen.ran.push(argv);
+      seen.at.push(w.waited());
+      if (!down(w.waited()))
+        return { exitCode: 0, stdout: Buffer.from(answer(argv)), stderr: Buffer.from('') };
+      return {
+        exitCode: 1,
+        stdout: Buffer.from(`[${HTML_503}]`),
+        stderr: Buffer.from(
+          argv.includes('--jq')
+            ? "invalid character '<' looking for beginning of value\n"
+            : 'gh: HTTP 503\n',
+        ),
+      };
+    }) as unknown as typeof Bun.spawnSync);
+    w.io.read = (argv) => (argv[1] === 'api' ? sh(w.ctx, argv) : answer(argv));
+    return seen;
+  };
+  const SUITES_READ = [
+    'gh',
+    'api',
+    '--paginate',
+    '--slurp',
+    'repos/o/r/commits/landing/check-suites?per_page=100',
+  ];
+
+  it('reads the check suites again after a gateway answers with an HTML error page, and lands once they answer', async () => {
+    const w = world('required', () => [GREEN]);
+    const seen = gatewayOutage(w, (clock) => clock < 50_000);
+    const said: string[] = [];
+    expect(await awaitGreenChecks(w.ctx, 1, (m) => said.push(m), EXPECT, w.io)).toBeNull();
+    expect(seen.at).toEqual([0, 5_000, 15_000, 35_000, 75_000]);
+    expect(said).toEqual(
+      [5, 10, 20, 40].map(
+        (seconds) =>
+          `the tracker could not be reached (gh: HTTP 503); reading again in ${seconds}s`,
+      ),
+    );
+  });
+
+  it('throws a transport failure, never a refusal, when a gateway answers the check suites with an HTML error page past the window', async () => {
+    const w = world('required', () => [GREEN], { timeoutMinutes: 45 });
+    const seen = gatewayOutage(w, () => true);
+    const said: string[] = [];
+    const thrown = await awaitGreenChecks(w.ctx, 1, (m) => said.push(m), EXPECT, w.io).catch(
+      (error) => error,
+    );
+    expect(thrown).toBeInstanceOf(TransportFailure);
+    expect(thrown.message).toBe(`${SUITES_READ.join(' ')}\ngh: HTTP 503`);
+    expect(w.waited()).toBe(TRANSPORT_WINDOW_MS);
+    expect(said.filter((m) => m.includes('cannot be read'))).toEqual([]);
+    // No command was run but that read: nothing was written to the tracker.
+    expect(seen.ran.length).toBeGreaterThan(1);
+    expect(seen.ran.filter((argv) => argv.join(' ') !== SUITES_READ.join(' '))).toEqual([]);
+  });
+
+  it('ends a gateway outage on the check suites at a checks deadline inside the window, still with a transport failure', async () => {
+    const w = world('required', () => [GREEN], { timeoutMinutes: 0.5 });
+    gatewayOutage(w, () => true);
+    const said: string[] = [];
+    await expect(
+      awaitGreenChecks(w.ctx, 1, (m) => said.push(m), EXPECT, w.io),
+    ).rejects.toBeInstanceOf(TransportFailure);
+    expect(w.waited()).toBe(30_000);
+    expect(said.filter((m) => m.includes('cannot be read'))).toEqual([]);
+  });
+
+  it('a stop during the wait on unreachable check suites ends it as a stop, not as suites that cannot be read', async () => {
+    const w = world('required', () => [GREEN]);
+    suitesOutage(w, () => true);
+    const sleep = w.io.sleep;
+    w.io.sleep = async (ms) => {
+      await sleep(ms);
+      if (w.waited() >= 20_000) beginStop();
+    };
+    const said: string[] = [];
+    await expect(awaitGreenChecks(w.ctx, 1, (m) => said.push(m), EXPECT, w.io)).rejects.toThrow(
+      RunStopping,
+    );
+    expect(w.waited()).toBeLessThanOrEqual(21_000);
+    expect(said.filter((m) => m.includes('cannot be read'))).toEqual([]);
   });
 });
 

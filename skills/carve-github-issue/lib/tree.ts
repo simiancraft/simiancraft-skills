@@ -10,7 +10,7 @@ import { type Blocker, enrichBlockers } from '../../fix-github-issue/lib/blocker
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import { HOLD_LABELS } from '../../fix-github-issue/lib/labels.ts';
 import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
-import { api, sh } from '../../fix-github-issue/lib/shell.ts';
+import { api, sh, TransportFailure } from '../../fix-github-issue/lib/shell.ts';
 import { parseRecord, type Record } from './record.ts';
 
 export type Comment = {
@@ -207,7 +207,10 @@ type RawRestComment = {
   body?: string;
 };
 
-/** The production tracker. A 404 is a deleted issue, not an error. */
+/**
+ * The production tracker. A 404 is a deleted issue, not an error; a tracker that could not be
+ * reached is neither, and its failure is thrown as it came.
+ */
 export function ghIo(ctx: Context): TrackerIo {
   return {
     view(n) {
@@ -217,6 +220,9 @@ export function ghIo(ctx: Context): TrackerIo {
           sh(ctx, ['gh', 'issue', 'view', String(n), '--json', VIEW_FIELDS]),
         ) as RawView;
       } catch (error) {
+        // A tracker that did not answer says nothing about the issue: a host that did not resolve
+        // is not an issue that does not exist, and the command line in the message can hold a 404.
+        if (error instanceof TransportFailure) throw error;
         if (/could not resolve|not found|404/i.test((error as Error).message)) return null;
         throw error;
       }
@@ -234,6 +240,8 @@ export function ghIo(ctx: Context): TrackerIo {
         ]);
         rest = (JSON.parse(pages) as RawRestComment[][]).flat();
       } catch (error) {
+        // Thrown as it came: whatever settles the step must still tell an outage from a failure.
+        if (error instanceof TransportFailure) throw error;
         throw new Error(
           `could not list the comments on #${n} through the REST api, so its claims and records cannot be read: ${(error as Error).message.split('\n')[0]}`,
         );
