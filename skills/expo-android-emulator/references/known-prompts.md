@@ -9,7 +9,7 @@ sources:
   - https://docs.expo.dev/versions/latest/sdk/dev-client/ (showMenuAtLaunch, skipOnboarding, and toolsButton defaults)
   - https://docs.expo.dev/more/expo-cli/ (M in the terminal UI opens the menu; EXPO_NO_DEV_MENU defaults to 1 when the CLI is not interactive)
   - https://docs.maestro.dev/maestro-flows/flow-control-and-logic/conditions (runFlow with when and visible runs its commands only when the selector is visible, and is skipped otherwise)
-  - "adb shell input keyevent, dumpsys activity activities, uiautomator dump, logcat, and screenshots on emulator 37.3.10 (API 34 google_apis x86_64, booted headless), against a development build (expo-dev-client 58.0.23), a debug build without it (React Native 0.88.2), and Expo Go 58.0.7; Maestro 2.14.0 tapOn against each prompt; labels drift across versions, re-read the hierarchy to confirm"
+  - "adb shell input keyevent, dumpsys activity activities, uiautomator dump, logcat, and screenshots on emulator 37.3.10 (API 34 google_apis x86_64, booted headless), against a development build (expo-dev-client 58.0.23), a debug build without it (React Native 0.88.2), and Expo Go 58.0.7; Maestro 2.14.0 tapOn against each prompt, and runFlow with when and visible run with and without a wait for Metro's Bundled line, each bundle request held back 0, 8, and 20 seconds by a relay in front of Metro; labels drift across versions, re-read the hierarchy to confirm"
   - "adb shell am help (the trailing package argument) and adb shell pm help (query-activities), read on that emulator"
 ---
 
@@ -44,12 +44,21 @@ was not in the hierarchy. With no menu open, `- tapOn: "Close"` failed with
 front.
 
 In a Maestro flow, step 2 is `runFlow` with a `when: visible` condition, which runs its
-commands when the selector is visible and is skipped when it is not:
+commands when the selector is visible and is skipped when it is not. Step 1 is read on
+the host, from the Metro log, so the sequence is two flows with the wait between them.
+`launch.yaml` only starts the app:
 
 ```yaml
 appId: com.example.app
 ---
 - launchApp
+```
+
+`checks.yaml` has no `launchApp`, so it works on the app as the first flow left it:
+
+```yaml
+appId: com.example.app
+---
 - runFlow:
     when:
       visible: "This is the developer menu.*"
@@ -63,16 +72,36 @@ appId: com.example.app
 - assertVisible: "<text on your first screen>"
 ```
 
-The onboarding comes first because clearing it leaves the menu open underneath. That
-flow passed on the development build from each starting state tried: the menu open at
-the relaunch (the second step ran), nothing over the app (both steps skipped), and the
-onboarding with the menu (both ran). `Go home` is one of the menu's labels on the
-version walked; pick a label your own app does not use.
+Count the `Bundled` lines before the launch, launch, wait for a new one, then run the
+checks:
 
-That flow has no bundle wait between `launchApp` and the checks. It passed here with
-Metro bundling in 14 to 307 ms; whether a check can run ahead of the menu on a slower
-bundle was not walked. To take the timing out of it, launch first, wait for the
-`Bundled` line from the host, and run the checks and the assertion as a second flow.
+```bash
+before=$(grep -c 'Android Bundled' /tmp/metro.log)
+"$MAESTRO" test launch.yaml
+for i in $(seq 1 240); do                               # up to 60 seconds
+  [ "$(grep -c 'Android Bundled' /tmp/metro.log)" -gt "$before" ] && break
+  sleep 0.25
+done
+[ "$(grep -c 'Android Bundled' /tmp/metro.log)" -gt "$before" ] || exit 1   # no bundle
+"$MAESTRO" test checks.yaml
+```
+
+If no new line comes, the sequence stops before the checks; read the foreground activity
+again (`development-builds.md`, "Readiness"). The onboarding comes first in
+`checks.yaml` because clearing it leaves the menu open underneath. `Go home` is one of
+the menu's labels on the version walked; pick a label your own app does not use.
+
+The wait is what keeps the checks from running ahead of the menu. With `launchApp` and
+the checks in one flow and nothing between them, the flow passed while Metro bundled in
+14 to 350 ms. With each bundle request held back by a relay in front of Metro, for 8
+seconds and for 20, that one flow failed in all four runs: both conditional steps were
+skipped before the menu existed, and `assertVisible` then failed with
+`Assertion is false`. The menu was up when the flow ended at 8 seconds and came up after
+it ended at 20. From the same start, with the menu due at the relaunch, the sequence
+above passed in all six runs, two each at 0, 8, and 20 seconds, and the menu step ran
+every time. At 0 and at 8 seconds it also passed from the other two starting states:
+nothing over the app (both steps skipped) and the onboarding with the menu (both ran).
+Delays between 0 and 8 seconds were not tried.
 
 ## The developer menu
 

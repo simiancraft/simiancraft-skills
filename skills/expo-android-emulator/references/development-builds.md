@@ -257,9 +257,9 @@ parameters:
 So after a start that carries no link, the menu or the onboarding may be in front or
 may not, and a flow cannot assume either. Avoid the question where you can: open the
 link first and use `launchApp` with `stopApp: false`, or start the flow with `openLink`
-as above. Where a flow does restart the app, check for the onboarding and the menu
-before dismissing either, then assert the app's screen (`known-prompts.md`, "Check
-before dismissing").
+as above. Where a run does restart the app, wait for the bundle, check for the
+onboarding and the menu before dismissing either, then assert the app's screen
+(`known-prompts.md`, "Check before dismissing").
 
 To change the defaults for every launch instead of per link, `expo-dev-client`'s config
 plugin takes `showMenuAtLaunch`, `skipOnboarding`, and `toolsButton`; those are
