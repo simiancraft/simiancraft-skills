@@ -1187,43 +1187,48 @@ export async function awaitGreenChecks(
    */
   const openSuites = async (sha: string): Promise<Suite[] | null> => {
     try {
-      // Every page, one object to a line: first the page's own tally, then its open suites. A head
-      // can carry more suites than one page holds, and a read that stops short must not look like
-      // a head with nothing open, so the suites seen have to add up to the total GitHub reports.
-      const jq =
-        '{total: .total_count, seen: (.check_suites | length)}, (.check_suites[] | select(.status != "completed") | {app: (.app.slug // "unknown app"), runs: .latest_check_runs_count})';
+      // Every page, whole, in one array. No `--jq`: under it gh runs a gateway's HTML error page
+      // through the JSON parser and prints the parse error with no status, and an outage has to
+      // arrive as one. A head can carry more suites than one page holds, and a read that stops
+      // short must not look like a head with nothing open, so the suites seen have to add up to
+      // the total GitHub reports.
       const raw = await readThroughOutage(
         () =>
           io.read([
             'gh',
             'api',
             '--paginate',
+            '--slurp',
             `repos/${ctx.project.repo}/commits/${sha}/check-suites?per_page=100`,
-            '--jq',
-            jq,
           ]),
         say,
         io,
         deadline,
       );
-      const lines = raw.split('\n').filter((line) => line.trim() !== '');
-      const rows = lines.map(
-        (line) => JSON.parse(line) as Partial<Suite> & { total?: number; seen?: number },
-      );
-      const pages = rows.filter((row) => row.total !== undefined || row.seen !== undefined);
-      const suites = rows.filter((row) => !pages.includes(row));
+      // A page as GitHub documents it. The answer is held to it below: anything else throws or
+      // fails the count, and is suites that cannot be read.
+      type Page = {
+        total_count: number;
+        check_suites: {
+          status: string;
+          app: { slug: string } | null;
+          latest_check_runs_count: number;
+        }[];
+      };
+      const pages = JSON.parse(raw) as Page[];
       const whole =
         pages.length > 0 &&
-        pages.every(
-          (page) =>
-            Number.isFinite(page.total) &&
-            Number.isFinite(page.seen) &&
-            page.total === pages[0].total,
-        ) &&
-        pages.reduce((sum, page) => sum + (page.seen ?? 0), 0) === pages[0].total;
-      return whole && suites.every((s) => typeof s.app === 'string' && Number.isFinite(s.runs))
-        ? (suites as Suite[])
-        : null;
+        pages.every((page) => page.total_count === pages[0].total_count) &&
+        pages.reduce((sum, page) => sum + page.check_suites.length, 0) === pages[0].total_count;
+      if (!whole) return null;
+      const open = pages
+        .flatMap((page) => page.check_suites)
+        .filter((suite) => suite.status !== 'completed')
+        .map((suite) => ({
+          app: suite.app?.slug ?? 'unknown app',
+          runs: suite.latest_check_runs_count,
+        }));
+      return open.every((s) => typeof s.app === 'string' && Number.isFinite(s.runs)) ? open : null;
     } catch (error) {
       if (error instanceof TransportFailure || error instanceof RunStopping) throw error;
       return null;

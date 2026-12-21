@@ -36,6 +36,9 @@ describe('what a failed command says about the tracker', () => {
       'HTTP 502: Bad Gateway (https://api.github.com/graphql)',
       'gh: Server Error (HTTP 502)',
       'gh: Service unavailable (HTTP 503)',
+      // `gh api` with no `--jq`, answered with a gateway's HTML error page: the status and no message.
+      'gh: HTTP 502',
+      'gh: HTTP 503',
     ])
       expect([text, transportFailureIn(text)]).toEqual([text, true]);
   });
@@ -47,6 +50,9 @@ describe('what a failed command says about the tracker', () => {
       'HTTP 404: Not Found (https://api.github.com/repos/o/r/pulls/99999)',
       'HTTP 422: Validation Failed (https://api.github.com/repos/o/r/issues/1/labels)',
       'failed to parse jq expression (line 1, column 9): unexpected EOF',
+      // `gh api --jq` answered with a gateway's HTML error page: the body went to the JSON parser
+      // and no status was printed, so nothing here says outage. A poll reads without `--jq`.
+      "invalid character '<' looking for beginning of value",
     ])
       expect([text, transportFailureIn(text)]).toEqual([text, false]);
   });
@@ -93,6 +99,32 @@ describe('the retrying shell, on a gh command the tracker never answered', () =>
       expect(spy).toHaveBeenCalledTimes(1);
       spy.mockRestore();
     }
+  });
+
+  it('throws a transport failure for a gateway HTML error page on a gh api read that carries no --jq', () => {
+    const read = ['gh', 'api', '--paginate', '--slurp', 'repos/o/r/commits/h/check-suites'];
+    for (const status of ['502', '503']) {
+      spy = failing(`gh: HTTP ${status}\n`);
+      const error = thrownBy(read);
+      expect([status, error instanceof TransportFailure]).toEqual([status, true]);
+      expect(error.message).toBe(`${read.join(' ')}\ngh: HTTP ${status}`);
+      expect(spy).toHaveBeenCalledTimes(1);
+      spy.mockRestore();
+    }
+  });
+
+  it('throws an ordinary error for the same page under --jq, where gh prints a parse error and no status', () => {
+    spy = failing("invalid character '<' looking for beginning of value\n");
+    const error = thrownBy([
+      'gh',
+      'api',
+      '--paginate',
+      'repos/o/r/commits/h/check-suites',
+      '--jq',
+      '.',
+    ]);
+    expect(error).not.toBeInstanceOf(TransportFailure);
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
   it('throws an ordinary error for a refusal the server sent, even when its detail quotes an outage', () => {

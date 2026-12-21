@@ -132,7 +132,10 @@ for a person, and the pull request carries the same label so the branch says wha
 A tracker that could not be reached is neither. When `gh` fails because the connection failed or
 timed out, the network had no way to the host, a host did not resolve, or the server answered with a
 5xx, the failure says nothing about the work. An answer that carries a status is judged by the
-status alone: a 422 whose detail quotes an outage is still a refusal. The landing's read-only polls
+status alone: a 422 whose detail quotes an outage is still a refusal. The status has to be printed
+to be read: under `--jq`, `gh api` answers a gateway's HTML error page with a JSON parse error and
+no status, which is not read as an outage, so the checks wait reads the pages of check suites whole
+(`--paginate --slurp`) and picks the open suites out itself. The landing's read-only polls
 (the checks wait's reads of the checks and of the check suites, the wait for the pull request to
 show the pushed head, and the wait for the merge report) make the read again with backoff, five
 seconds doubling to a minute, for up to five minutes of one outage; the checks wait also stops at

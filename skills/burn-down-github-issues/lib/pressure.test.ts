@@ -1869,6 +1869,8 @@ describe('runtime moves and settlement', () => {
     const io = {
       now: () => state.clock,
       sleep: async (ms: number) => {
+        // No poll here waits an hour: one that would never stop fails its test, not the run.
+        if (state.clock >= 3_600_000) throw new Error('still waiting after an hour on the clock');
         state.clock += ms;
       },
     };
