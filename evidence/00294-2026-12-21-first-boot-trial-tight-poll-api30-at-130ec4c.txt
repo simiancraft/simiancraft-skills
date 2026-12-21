@@ -1,0 +1,59 @@
+== first-boot trial, tight poll; head 130ec4cacac1e41450e35d84626fdc03606f7ea7; 2026-12-21T10:42:05Z
+== paths printed as <checkout>, <scratch>, and <home>; carriage returns from adb stripped
+== AVD t30 on port 5788; files in its directory before the boot: config.ini userdata.img 
+the harness readiness block reads sys.boot_completed once every five seconds:
+    | $ADB wait-for-device
+    | for i in $(seq 1 48); do
+    |   [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 5
+    | done
+here the same read is made every 0.2 s, and the three settings lines of the block are left out:
+    | $ADB wait-for-device
+    | until [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do sleep 0.2; done
+the tight read ended; sys.boot_completed=1; API 30 x86; uptime 16.54 s
+
+---- recording 1 of this boot (uptime at the recorder's start: 16.55 s)
+Unable to open '/sdcard/flow.mp4': Operation not permitted
+[recipe status 1]
+    > 1:Unable to open '/sdcard/flow.mp4': Operation not permitted
+trial/flow-1.mp4: No such file or directory
+streams: 
+container: 
+[in#0 @ 0x650ff3763c80] Error opening input: No such file or directory
+Error opening input file trial/flow-1.mp4.
+Error opening input files: No such file or directory
+[frame sheet exit 254]
+
+---- recording 2 of this boot (uptime at the recorder's start: 26.91 s)
+/sdcard/flow.mp4: 1 file pulled, 0 skipped. 538.4 MB/s (2212261 bytes in 0.004s)
+[recipe status 0]
+    > 4:Encoder stopping; recorded 90 frames in 6 seconds
+trial/still-2.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+codec_name=h264
+width=1080
+height=2400
+nb_frames=90
+nb_read_frames=90
+streams: video data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=5.627011 size=2212261 
+[frame sheet exit 0]
+
+---- recording 3 of this boot (uptime at the recorder's start: 34.03 s)
+Warning: Activity not started, its current task has been brought to the front
+Warning: Activity not started, its current task has been brought to the front
+/sdcard/flow.mp4: 1 file pulled, 0 skipped. 160.8 MB/s (2832065 bytes in 0.017s)
+[recipe status 0]
+    > 4:Encoder stopping; recorded 87 frames in 6 seconds
+trial/still-3.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+codec_name=h264
+width=1080
+height=2400
+nb_frames=87
+nb_read_frames=87
+streams: video data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=5.296300 size=2832065 
+[frame sheet exit 0]
+
+$ <home>/Android/Sdk/platform-tools/adb -s emulator-5788 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]

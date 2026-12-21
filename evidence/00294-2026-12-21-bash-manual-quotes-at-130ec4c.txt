@@ -1,0 +1,10 @@
+== bash manual quotes; commit 130ec4cacac1e41450e35d84626fdc03606f7ea7; 2026-12-21T10:44:55Z
+== bash 5.3.9(1)-release; manual page of 290496 characters without white space; skills/android-emulator-flow-evidence/references/video.md blob a909cb1ba18467decef5c9062508531f4f0d69f7
+PASS (page, found: in) When job control is not in effect, asynchronous commands ignore SIGINT and SIGQUIT in addition to these inherited handlers.
+PASS (page, found: in) This option is on by default for interactive shells on systems that support it
+PASS (page, found: out) When job control is not in effect, asynchronous commands ignore SIGTERM
+PASS (file, found: in) When job control is not in effect, asynchronous commands ignore SIGINT and SIGQUIT in addition to these inherited handlers.
+PASS (file, found: in) "When job control is not in effect, asynchronous commands ignore SIGINT and SIGQUIT"
+PASS (file, found: in) Bash turns it on by default for interactive shells only
+PASS (file, found: out) When job control is not in effect, asynchronous commands ignore SIGTERM
+== 7 pass, 0 fail

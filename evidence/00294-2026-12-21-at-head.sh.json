@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md"
+  ],
+  "capture_commit": "130ec4cacac1e41450e35d84626fdc03606f7ea7",
+  "capture_method": "script; prints the commit and the lines of video.md a stored probe starts from, then runs the probe unchanged",
+  "content_hash": "sha256:7e029d0a9a60d538bcab4d81505af491ad9a95a623b5378e0fa4f002386e7562"
+}

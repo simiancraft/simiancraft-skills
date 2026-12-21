@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md",
+    "skills/android-emulator-harness/references/lifecycle.md"
+  ],
+  "capture_commit": "130ec4cacac1e41450e35d84626fdc03606f7ea7",
+  "capture_method": "bash 00294-2026-12-21-at-head.sh <checkout> 130ec4cacac1e41450e35d84626fdc03606f7ea7 00294-2026-12-21-sdcard-ready-watch.sh <port> <a never-booted API 30 google_apis x86 AVD> <empty dir>; the stored probe, unchanged; it boots the AVD itself and stops it by serial",
+  "content_hash": "sha256:a270d8fcf90e3f05fbb83608d2f09e25fc8fe022f1e66c280c26250bc455fdad"
+}

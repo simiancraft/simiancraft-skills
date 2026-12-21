@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md"
+  ],
+  "capture_commit": "130ec4cacac1e41450e35d84626fdc03606f7ea7",
+  "capture_method": "a list of links: every artifact link carried by the pull request body before this revision of the proof and not by the body after it, grouped by the commit of the evidence branch that stored the file",
+  "content_hash": "sha256:b1357ad1c72b9d62b94fc3e8cae21bc08a8b2edced6b737ee4901e8766bbe36e"
+}

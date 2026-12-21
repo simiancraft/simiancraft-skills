@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md"
+  ],
+  "capture_commit": "130ec4cacac1e41450e35d84626fdc03606f7ea7",
+  "capture_method": "sha256sum over the artifacts stored for this revision of the proof and the stored scripts they were made with; check with sha256sum -c in a directory holding the files",
+  "content_hash": "sha256:c3ff4e16a74571c3cac258f4200892913396d7e5efff73dedda09cf31b015246"
+}

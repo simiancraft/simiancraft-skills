@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "ci"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "130ec4cacac1e41450e35d84626fdc03606f7ea7",
+  "capture_method": "bun run gate in a checkout of 130ec4cacac1e41450e35d84626fdc03606f7ea7 after bun install --frozen-lockfile; two untracked JSON files that are not part of the change were present and Biome counted them; colour codes stripped and the checkout path printed as <checkout>",
+  "content_hash": "sha256:3c91d9e44de682a03d91fe42c7980b0c0565296e43f65a8bf6db2fc61f634691"
+}

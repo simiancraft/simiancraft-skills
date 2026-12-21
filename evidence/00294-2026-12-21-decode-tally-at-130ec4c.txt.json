@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md"
+  ],
+  "capture_commit": "130ec4cacac1e41450e35d84626fdc03606f7ea7",
+  "capture_method": "python3 -I 00294-2026-12-21-decode-tally.py over the recorder-probes, host-interrupt, no-limit-watch, and first-boot-trial transcripts captured at 130ec4cacac1e41450e35d84626fdc03606f7ea7; the stored script, unchanged",
+  "content_hash": "sha256:d9355c3ea487ac3c416065a055a411d0d899cd24eac44deeb8239bf6d8a816f1"
+}

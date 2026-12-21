@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md",
+    "skills/android-emulator-flow-evidence/references/screenshots.md",
+    "skills/android-emulator-flow-evidence/references/artifact-contract.md"
+  ],
+  "capture_commit": "130ec4cacac1e41450e35d84626fdc03606f7ea7",
+  "capture_method": "bash 00294-2026-12-21-recorder-probes.sh <checkout> <port> <empty dir> (API 36 google_apis x86_64; a new AVD in a directory of its own, booted once, used for nothing else; started once uptime passed 60 s, started from a process with SIGINT at its default disposition); the stored script, unchanged",
+  "content_hash": "sha256:5d83ff353e33ab2f99b25cfe0ce99ee2e2ce0b4924bbf2e9edab83b0396ff8b3"
+}

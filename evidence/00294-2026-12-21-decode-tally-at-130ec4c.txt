@@ -1,0 +1,22 @@
+== decode tally over the device transcripts captured at 130ec4cacac1e41450e35d84626fdc03606f7ea7; 2026-12-21T10:43:17Z
+$ python3 -I 00294-2026-12-21-decode-tally.py <the recorder-probes, host-interrupt, no-limit-watch, and first-boot-trial transcripts at 130ec4c>
+00294-2026-12-21-recorder-probes-api30-at-130ec4c.txt: 10 decoded, 10 with equal counts; 1 pull(s) that could not be opened
+00294-2026-12-21-recorder-probes-api34-at-130ec4c.txt: 10 decoded, 10 with equal counts; 1 pull(s) that could not be opened
+00294-2026-12-21-recorder-probes-api36-at-130ec4c.txt: 10 decoded, 10 with equal counts; 1 pull(s) that could not be opened
+00294-2026-12-21-host-interrupt-more-cases-api30-at-130ec4c.txt: 5 decoded, 5 with equal counts
+00294-2026-12-21-host-interrupt-more-cases-api34-at-130ec4c.txt: 5 decoded, 5 with equal counts
+00294-2026-12-21-host-interrupt-more-cases-api36-at-130ec4c.txt: 5 decoded, 5 with equal counts
+00294-2026-12-21-host-interrupt-probe-api30-at-130ec4c.txt: 5 decoded, 5 with equal counts
+00294-2026-12-21-host-interrupt-probe-api34-at-130ec4c.txt: 5 decoded, 5 with equal counts
+00294-2026-12-21-host-interrupt-probe-api36-at-130ec4c.txt: 5 decoded, 5 with equal counts
+00294-2026-12-21-no-limit-watch-api34-at-130ec4c.txt: 1 decoded, 1 with equal counts
+00294-2026-12-21-no-limit-watch-api36-at-130ec4c.txt: 1 decoded, 1 with equal counts
+00294-2026-12-21-first-boot-trial-api30-at-130ec4c.txt: 2 decoded, 2 with equal counts
+00294-2026-12-21-first-boot-trial-api34-at-130ec4c.txt: 2 decoded, 2 with equal counts
+00294-2026-12-21-first-boot-trial-api36-at-130ec4c.txt: 2 decoded, 2 with equal counts
+00294-2026-12-21-first-boot-trial-tight-poll-api30-at-130ec4c.txt: 2 decoded, 2 with equal counts
+00294-2026-12-21-first-boot-trial-tight-poll-api34-at-130ec4c.txt: 2 decoded, 2 with equal counts
+00294-2026-12-21-first-boot-trial-tight-poll-api36-at-130ec4c.txt: 2 decoded, 2 with equal counts
+
+total: 74 recordings decoded; 74 with nb_read_frames equal to nb_frames; 0 unequal; 3 pulls made before the stop could not be opened (expected; section F of the probes)
+first file of a first boot among them: 6 (the first-boot trial transcripts, one each)

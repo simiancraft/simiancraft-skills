@@ -1,0 +1,44 @@
+== at-head; 2026-12-21T10:37:19Z
+== commit of the checkout: 130ec4cacac1e41450e35d84626fdc03606f7ea7
+== expected:               130ec4cacac1e41450e35d84626fdc03606f7ea7
+== skills/android-emulator-flow-evidence/references/video.md: blob a909cb1ba18467decef5c9062508531f4f0d69f7; sha256 59b685b4340523f3890fc9f8500cdfc2040e6eefa5d9f6295e97701ed6fa8b1c; working file equal to the commit
+PASS line 32 holds: $ADB shell screenrecord --verbose /sdcard/flow.mp4 > rec.log 2>&1 &
+PASS line 33 holds: rec=$!
+PASS line 34 holds: for i in $(seq 1 50); do grep -q "Content area" rec.log && break; sleep 0.2; done
+PASS line 39 holds: $ADB shell pkill -INT screenrecord
+PASS line 40 holds: wait "$rec"
+PASS line 75 holds: (`kill -INT "$rec"`)
+PASS line 87 holds: `set -m`
+PASS the job line follows the start line (lines 32 and 33)
+== control: a line that is not in the file
+   matches for the control: 0 (0 is the right answer)
+== probe: 00294-2026-12-21-no-limit-watch.sh, sha256 3f5028e1a097ad05379ee48b5c05f447c4196e276d73200c1cdbc14383f41cf4; helper 00294-2026-12-21-lib.sh, sha256 d9b778af783cfcd95d57b970025f84614dc7413b8e4d82163bec0e0a76642c14
+== this shell at entry: SIGINT ignored: 0; the probe is run in the foreground
+== emulators attached to adb: 14
+
+== no-limit watch; 2026-12-21T10:37:19Z; API 34; bash 5.3.9(1)-release
+== paths printed as <scratch> and <home>
+== this script's own shell at entry: SIGINT ignored: 0; job control: off
+$ $ADB shell screenrecord --verbose --time-limit 0 /sdcard/p232-nl.mp4 > rec.log 2>&1 &
+host client: SIGINT ignored: 1
+[kill -INT "$rec" exit 0]
+5 s after the signal: host client running; pidof screenrecord prints '6086'
+60 s after the signal: host client running; pidof screenrecord prints '6086'
+120 s after the signal: host client running; pidof screenrecord prints '6086'
+170 s after the signal: host client running; pidof screenrecord prints '6086'
+185 s after the signal: host client running; pidof screenrecord prints '6086'
+201 s after the signal: host client running; pidof screenrecord prints '6086'
+$ <scratch>/bin/adb-5772 shell pkill -INT screenrecord
+[exit 0]
+[wait on the host client: status 0; 201 s after the signal]
+    > 5:Encoder stopping; recorded 8659 frames in 201 seconds
+/sdcard/p232-nl.mp4: 1 file pulled, 0 skipped. 399.7 MB/s (328556788 bytes in 0.784s)
+codec_name=h264
+width=1080
+height=2400
+nb_frames=8659
+nb_read_frames=8659
+streams: video data data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=200.803300 size=328556788 
+
+== the probe exited 0

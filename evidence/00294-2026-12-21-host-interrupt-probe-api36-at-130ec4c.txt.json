@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md"
+  ],
+  "capture_commit": "130ec4cacac1e41450e35d84626fdc03606f7ea7",
+  "capture_method": "bash 00294-2026-12-21-at-head.sh <checkout> 130ec4cacac1e41450e35d84626fdc03606f7ea7 00294-2026-12-21-host-interrupt-probe.sh <port> <empty dir> (API 36 google_apis x86_64; a new AVD in a directory of its own, booted once, used for nothing else but the more-cases probe that followed; started once uptime passed 60 s, started from a process with SIGINT at its default disposition); the stored probe, unchanged",
+  "content_hash": "sha256:f507817fa9c98761e7483539dd7fd28874b6bff1b970fdebbd6b432b6a08be40"
+}

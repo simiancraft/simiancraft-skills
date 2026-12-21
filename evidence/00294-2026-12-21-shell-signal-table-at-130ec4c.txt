@@ -1,0 +1,36 @@
+== at-head; 2026-12-21T10:36:31Z
+== commit of the checkout: 130ec4cacac1e41450e35d84626fdc03606f7ea7
+== expected:               130ec4cacac1e41450e35d84626fdc03606f7ea7
+== skills/android-emulator-flow-evidence/references/video.md: blob a909cb1ba18467decef5c9062508531f4f0d69f7; sha256 59b685b4340523f3890fc9f8500cdfc2040e6eefa5d9f6295e97701ed6fa8b1c; working file equal to the commit
+PASS line 32 holds: $ADB shell screenrecord --verbose /sdcard/flow.mp4 > rec.log 2>&1 &
+PASS line 33 holds: rec=$!
+PASS line 34 holds: for i in $(seq 1 50); do grep -q "Content area" rec.log && break; sleep 0.2; done
+PASS line 39 holds: $ADB shell pkill -INT screenrecord
+PASS line 40 holds: wait "$rec"
+PASS line 75 holds: (`kill -INT "$rec"`)
+PASS line 87 holds: `set -m`
+PASS the job line follows the start line (lines 32 and 33)
+== control: a line that is not in the file
+   matches for the control: 0 (0 is the right answer)
+== probe: 00294-2026-12-21-shell-signal-table.sh, sha256 edaf119a04b20a74ceca1812655e64df9eebf3aa64e147f9053301fe7f25c815; helper 00294-2026-12-21-lib.sh, sha256 d9b778af783cfcd95d57b970025f84614dc7413b8e4d82163bec0e0a76642c14
+== this shell at entry: SIGINT ignored: 0; the probe is run in the foreground
+== emulators attached to adb: 14
+
+== shell signal table; 2026-12-21T10:36:31Z; bash 5.3.9(1)-release; /bin/sh is dash
+A. a bash script
+    shell at entry ignores SIGINT: 0; its background job ignores SIGINT: 1; the job survived kill -INT
+B. a bash script that runs 'set -m' first
+    shell at entry ignores SIGINT: 0; its background job ignores SIGINT: 0; the job ended by kill -INT
+C. bash -c with the same text
+    shell at entry ignores SIGINT: 0; its background job ignores SIGINT: 1; the job survived kill -INT
+D. an sh script
+    shell at entry ignores SIGINT: 0; its background job ignores SIGINT: 1; the job survived kill -INT
+E. an sh script that runs 'set -m' first
+/tmp/tmp.xYEmPLKAi7/job.sh: 2: set: can't access tty; job control turned off
+    shell at entry ignores SIGINT: 0; its background job ignores SIGINT: 1; the job survived kill -INT
+F. a bash script started with & by another script
+    shell at entry ignores SIGINT: 1; its background job ignores SIGINT: 1; the job survived kill -INT
+G. the same, running 'set -m' first
+    shell at entry ignores SIGINT: 1; its background job ignores SIGINT: 1; the job survived kill -INT
+
+== the probe exited 0

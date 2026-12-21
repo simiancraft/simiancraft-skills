@@ -1,0 +1,26 @@
+== bun run gate; head 130ec4cacac1e41450e35d84626fdc03606f7ea7; captured 2026-12-21T10:35:13Z; bun 1.4.4
+== run after bun install --frozen-lockfile (exit 0, no changes). git status --short printed 2 lines: two untracked JSON files that are not part of the change; Biome's count of 373 files includes them (371 with nothing untracked).
+== colour codes stripped; the checkout path printed as <checkout>. This shell prints test totals and not a line per test; the stored transcript 00294-2026-12-21-gate-at-130ec4c.txt has a line per test at the same commit.
+$ bun run gate
+$ biome ci --error-on-warnings . && tsc --noEmit -p . && bun test
+Checked 373 files in 62ms. No fixes applied.
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+late CI: result=nothing names the checks this landing must pass: the config lists no requiredChecks and main requires no status checks (a repository that runs no checks says so with checks: 'none'), elapsed=0
+
+skills/burn-down-github-issues/lib/world-sweep.test.ts:
+world sweep: 43405 cases, 255 disabled events, stale Merging entries: 
+reconcile: 1117 world pairs
+
+skills/fix-github-issue/lib/pool.test.ts:
+
+refill threw: tracker unreachable
+
+refill threw: tracker unreachable
+
+ 1343 pass
+ 0 fail
+ 50551 expect() calls
+Ran 1343 tests across 64 files. [68.75s]
+[exit 0]
