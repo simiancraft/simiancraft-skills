@@ -1,0 +1,279 @@
+# Source check: each cited page fetched live with curl, then each quoted or stated documentation fact tested for the page's own words.
+# head 451113bb50eef922bbc19da7f26008bd06f8a2ca  files read with git show from the head; checkout printed as <checkout>, the home directory as ~
+# 2026-12-21T10:04:17Z  git version 2.53.0  curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.13  Python 3.14.4
+
+== 1. the 6 distinct URLs in the sources: blocks of the five files, fetched live (curl -sL, up to 3 tries)
+  cited: https://android.googlesource.com/platform/frameworks/av/+/refs/tags/android-14.0.0_r1/cmds/screenrecord/screenrecord.cpp   by ['references/video.md']
+  cited: https://developer.android.com/reference/android/view/WindowManager.LayoutParams   by ['SKILL.md']
+  cited: https://developer.android.com/studio/run/emulator-acceleration   by ['SKILL.md']
+  cited: https://developer.android.com/studio/run/emulator-console   by ['SKILL.md']
+  cited: https://developer.android.com/tools/adb   by ['SKILL.md', 'references/screenshots.md', 'references/video.md']
+  cited: https://jqlang.org/manual/   by ['references/flow-manifest.md']
+  the URLs this script tests: ['https://developer.android.com/tools/adb', 'https://developer.android.com/studio/run/emulator-acceleration', 'https://developer.android.com/studio/run/emulator-console', 'https://developer.android.com/reference/android/view/WindowManager.LayoutParams', 'https://jqlang.org/manual/']
+  cited but not tested here: ['https://android.googlesource.com/platform/frameworks/av/+/refs/tags/android-14.0.0_r1/cmds/screenrecord/screenrecord.cpp'];  tested but not cited: []
+  200  tries 1  bytes 367063  text characters 61856  https://developer.android.com/tools/adb  (200 0 https://developer.android.com/tools/adb)
+  200  tries 1  bytes 319746  text characters 27135  https://developer.android.com/studio/run/emulator-acceleration  (200 0 https://developer.android.com/studio/run/emulator-acceleration)
+  200  tries 1  bytes 404084  text characters 54710  https://developer.android.com/studio/run/emulator-console  (200 0 https://developer.android.com/studio/run/emulator-console)
+  200  tries 1  bytes 2527883  text characters 263164  https://developer.android.com/reference/android/view/WindowManager.LayoutParams  (200 0 https://developer.android.com/reference/android/view/WindowManager.LayoutParams)
+  200  tries 1  bytes 496215  text characters 111178  https://jqlang.org/manual/  (200 0 https://jqlang.org/manual/)
+
+== 2. sentences the skill puts in double quotes and attributes to the Android documentation
+  every double-quoted run longer than 25 characters in the bodies of the five files (JSON keys aside): 28
+    SKILL.md: "runs best if it can use your machine's hardware"
+    SKILL.md: "preventing it from appearing in screenshots or from being viewed on non-secure displays"
+    references/flow-manifest.md: "enter the credentials and tap Sign in"
+    references/flow-manifest.md: "screenshots/02-signed-in.png"
+    references/flow-manifest.md: "the home screen with the signed-in user's name"
+    references/flow-manifest.md: "enter the credentials and tap Sign in"
+    references/flow-manifest.md: "the home screen with the signed-in user's name"
+    references/flow-manifest.md: "screencap left an empty file; adb reported device 'emulator-5554' not found"
+    references/flow-manifest.md: "decoded 57 of 66 frames; ffprobe reported Invalid NAL unit size"
+    references/flow-manifest.md: "the recorder reached its 180-second limit before step 2"
+    references/flow-manifest.md: "BROKEN: the manifest names $path; the bundle has no such file"
+    references/flow-manifest.md: "^screenshots/0*\($i)-[^/]+[.]png$"
+    references/flow-manifest.md: "BROKEN: step \($i) points at \(.artifact)"
+    references/flow-manifest.md: "BROKEN: no step names screenshots/$file"
+    references/flow-manifest.md: "BROKEN: step \(.index) is verified with no artifact"
+    references/flow-manifest.md: "BROKEN: step \(.index) is verified and carries a gap"
+    references/flow-manifest.md: "BROKEN: videoGap is set and video is not null"
+    references/flow-manifest.md: "GAP: step \(.index) \(if .artifact then"
+    references/flow-manifest.md: "GAP: video: \(.videoGap //"
+    references/video.md: "Recording continues until Ctrl-C is hit or the time limit is reached."
+    references/video.md: "When job control is not in effect, asynchronous commands ignore SIGINT and SIGQUIT"
+    references/video.md: "select='not(mod(n,12))',scale=160:-1,tile=10x1"
+    references/video.md: "A recording can come back damaged"
+    references/video.md: "Default is 180. Set to 0 to remove the time limit"
+    references/video.md: "Audio is not recorded with the video file."
+    references/video.md: "Rotation of the screen during recording is not supported. If the screen does rotate during recording, some of the screen is cut off in the recording."
+    references/video.md: "Records the device's display to a .mp4 file"
+    references/video.md: "for recording the display of devices running Android 4.4 (API level 19) and higher"
+  (the rows below test the ones attributed to the Android documentation; the ones attributed to installed help or to this
+   skill's own examples are for the device transcripts, not this script)
+
+  FOUND      no audio
+             page: https://developer.android.com/tools/adb
+             tested: "Audio is not recorded with the video file."   in the skill at: references/video.md:[142]
+  FOUND      rotation
+             page: https://developer.android.com/tools/adb
+             tested: "Rotation of the screen during recording is not supported. If the screen does rotate during recording, some of the screen is cut off in the recording."   in the skill at: references/video.md:[153]
+  FOUND      API level
+             page: https://developer.android.com/tools/adb
+             tested: "for recording the display of devices running Android 4.4 (API level 19) and higher"   in the skill at: references/video.md:[193]
+  FOUND      a shell utility (video.md: "which the Android documentation describes as a shell utility")
+             page: https://developer.android.com/tools/adb
+             tested: "The screenrecord command is a shell utility for recording the display of devices running Android 4.4 (API level 19) and higher."   in the skill at: no file quotes it
+  FOUND      runs best
+             page: https://developer.android.com/studio/run/emulator-acceleration
+             tested: "runs best if it can use your machine's hardware"   in the skill at: SKILL.md:[16, 61]
+  FOUND      FLAG_SECURE
+             page: https://developer.android.com/reference/android/view/WindowManager.LayoutParams
+             tested: "preventing it from appearing in screenshots or from being viewed on non-secure displays"   in the skill at: SKILL.md:[77]
+
+== 3. documentation-attributed claims that are not direct quotes: the page's own sentence, then a test of a phrase from it
+  video.md:10 and :107 "the three-minute limit" / "The Android documentation still gives 180 as the maximum"
+  FOUND      time limit, option row
+             page: https://developer.android.com/tools/adb
+             tested: "Set the maximum recording time, in seconds. The default and maximum value is 180 (3 minutes)."   in the skill at: no file quotes it
+  FOUND      time limit, prose
+             page: https://developer.android.com/tools/adb
+             tested: "Otherwise, the recording stops automatically at three minutes or the time limit set by --time-limit"   in the skill at: no file quotes it
+  FOUND      maximum length
+             page: https://developer.android.com/tools/adb
+             tested: "with a maximum length of three minutes"   in the skill at: no file quotes it
+  video.md:10 "screenrecord writes MPEG-4"
+  FOUND      MPEG-4
+             page: https://developer.android.com/tools/adb
+             tested: "The utility records screen activity to an MPEG-4 file."   in the skill at: no file quotes it
+  video.md:10 "Control+C"
+  FOUND      Control+C
+             page: https://developer.android.com/tools/adb
+             tested: "Stop the screen recording by pressing Control+C."   in the skill at: no file quotes it
+  video.md:10 "adb pull" (retrieval)
+  FOUND      pull
+             page: https://developer.android.com/tools/adb
+             tested: "Then, run the pull command to download the video from the device to the host computer."   in the skill at: no file quotes it
+  screenshots.md:8 "screencap; exec-out for raw data"
+  FOUND      screencap
+             page: https://developer.android.com/tools/adb
+             tested: "The screencap command is a shell utility for taking a screenshot of a device display."   in the skill at: no file quotes it
+  FOUND      exec-out comment
+             page: https://developer.android.com/tools/adb
+             tested: "use 'exec-out' instead of 'shell' to get raw data"   in the skill at: no file quotes it
+  FOUND      exec-out command
+             page: https://developer.android.com/tools/adb
+             tested: "adb exec-out screencap -p > screen.png"   in the skill at: no file quotes it
+  FOUND      standard output
+             page: https://developer.android.com/tools/adb
+             tested: "if you omit the filename, screencap writes the image to standard output"   in the skill at: no file quotes it
+  the other limitations the page lists beside the two the skill quotes (printed for the reader; not counted):
+  FOUND      another listed limitation
+             page: https://developer.android.com/tools/adb
+             tested: "Video recording is not available for devices running Wear OS."   in the skill at: no file quotes it
+  FOUND      another listed limitation
+             page: https://developer.android.com/tools/adb
+             tested: "Some devices might not be able to record at their native display resolution."   in the skill at: no file quotes it
+    lines of the five files naming Wear OS: 0
+  SKILL.md "Device performance or frame rate": what the acceleration page says about software rendering
+  FOUND      pure software
+             page: https://developer.android.com/studio/run/emulator-acceleration
+             tested: "rather than running as pure software"   in the skill at: no file quotes it
+             page says: "While hardware acceleration is recommended for performance, you might need to use software mode if your computer is not compatible due to graphics driver support or missing system image requirements."
+             page says: "When you create an Android Virtual Device (AVD) in the AVD Manager, you can specify whether the emulator uses hardware or software rendering."
+             page says: "However, if you experience issues with graphics emulation, you might need to switch to software rendering."
+  FOUND      software mode
+             page: https://developer.android.com/studio/run/emulator-acceleration
+             tested: "you might need to use software mode if your computer is not compatible"   in the skill at: no file quotes it
+  the page's option list for -gpu, as text around "swiftshader" (the harness boots -gpu swiftshader_indirect):
+             page says: "swiftshader : Use software rendering with SwiftShader for GLES and Vulkan workloads."
+             page says: "swiftshader_indirect : Deprecated in version 36.4.9."
+  SKILL.md "A carrier, a radio, or a real place": calls, SMS, location, and sensor values "reach the emulator as simulated input from its console"
+  the page writes the call command as `gsm {call|accept|cancel|busy} phonenumber`; the literal string "gsm call" on the page:
+             "...sicalModel SMS sms send EmulatorController/sendSms GSM Call gsm call EmulatorController/sendPhone GSM Call phonenumber EmulatorC..."
+  FOUND      console command gsm call: the page's own description
+             page: https://developer.android.com/studio/run/emulator-console
+             tested: "call : Simulates an inbound phone call from phonenumber."   in the skill at: no file quotes it
+  FOUND      console command sms send: the page's own description
+             page: https://developer.android.com/studio/run/emulator-console
+             tested: "sms send sender-phone-number textmessage Generates an emulated incoming SMS."   in the skill at: no file quotes it
+  FOUND      console command geo fix: the page's own description
+             page: https://developer.android.com/studio/run/emulator-console
+             tested: "geo fix longitude latitude [altitude] [satellites] [velocity] : Sends a GPS fix to the emulator."   in the skill at: no file quotes it
+  FOUND      console command sensor set: the page's own description
+             page: https://developer.android.com/studio/run/emulator-console
+             tested: "sensor set sensor-name value-x:value-y:value-z : Sets the values for sensor-name."   in the skill at: no file quotes it
+  word-stem counts on the console page: {'simulat': 35, 'emulat': 121, 'fake': 5, 'mock': 1, 'virtual': 25}
+  the page on gsm:
+             page says: "For example, with GSM you can simulate inbound phone calls and establish and terminate data connections."
+             page says: "The Android system handles simulated calls exactly as it would actual calls."
+  the page on sms:
+             page says: "sensor set acceleration 2.23517e-07:9.77631:0.812348 SMS emulation sms send sender-phone-number textmessage Generates an emulated incoming SMS."
+             page says: "The following example sends the message "hi there" to the 4085555555 phone number: sms send 4085555555 hi there The console forwards the SMS message to the Android framework, which passes it to an app on the emulator that handles SMS, such as the Messages app."
+  the page on geo:
+             page says: "Geographic location Sets the geographic location reported to the apps running inside an emulator by sending a GPS fix to the emulator."
+             page says: "The emulator sets the location you enter by creating a mock location provider."
+  the page on sensor:
+             page says: "Manage sensors on the emulator These commands relate to which sensors are available in the AVD."
+             page says: "Besides using the sensor command, you can see and adjust the settings in the emulator in the Virtual sensors screen in the Accelerometer and Additional sensors tabs."
+
+== 4. jq manual (flow-manifest.md cites it for the check)
+  FOUND      https://jqlang.org/manual/ resolves with 111178 text characters
+    the manual mentions 'test(': True
+    the manual mentions 'strings': True
+    the manual mentions 'any(': True
+    the manual mentions 'has(': True
+    the manual mentions 'select(': True
+    the manual mentions '--arg': True
+
+== 5. controls (not counted in the tally)
+  FOUND      control 1: a true quote on its own page
+             page: https://developer.android.com/tools/adb
+             tested: "Audio is not recorded with the video file."   in the skill at: no file quotes it
+  NOT FOUND  control 2: the same with one word changed (video -> image)
+             page: https://developer.android.com/tools/adb
+             tested: "Audio is not recorded with the image file."   in the skill at: no file quotes it
+             nearest sentence on the page: "Limitations of the screenrecord utility: Audio is not recorded with the video file."
+  NOT FOUND  control 3: a true quote tested against the wrong page
+             page: https://developer.android.com/studio/run/emulator-acceleration
+             tested: "Audio is not recorded with the video file."   in the skill at: no file quotes it
+             nearest sentence on the page: "lavapipe : Use software rendering with Mesa 3D drivers."
+  controls behave as intended (FOUND, NOT FOUND, NOT FOUND): True
+
+== 6. host-side installed help the skill cites (host commands; no device is touched)
+$ ~/Android/Sdk/emulator/emulator -version   [exit 0]
+  Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+  Copyright (C) 2006-2024 The Android Open Source Project and many others.
+  This program is a derivative of the QEMU CPU emulator (www.qemu.org).
+$ ~/Android/Sdk/platform-tools/adb version   [exit 0]
+  Android Debug Bridge version 1.0.41
+  Version 37.0.3-16887417
+  Installed as /work/apps/android-sdk/platform-tools/adb
+$ ~/Android/Sdk/emulator/emulator -help-camera-back   [exit 0]
+  
+    Use -camera-back <mode> to control emulation of a camera facing back.
+    Valid values for <mode> are:
+  
+       emulated             -> camera will be emulated using software ('fake') camera emulation
+       webcam<N>            -> camera will be emulated using a webcamera connected to the host
+       environment          -> If the feature is enabled, camera will render a virtual scene that's defined in environment.ini file of the AVD
+       imagefile:<filename> -> Camera will render an image file.
+       videofile:<filename> -> Camera will render a video file.
+       image360:<filename>  -> Camera will render a panoramic image file.
+       none                 -> camera emulation will be disabled
+  
+  
+$ ~/Android/Sdk/emulator/emulator -help-netspeed   [exit 0]
+  
+    the Android emulator supports network throttling, i.e. slower network
+    bandwidth as well as higher connection latencies. this is done either through
+    skin configuration, or with '-netspeed <speed>' and '-netdelay <delay>'.
+  
+    the format of -netspeed is one of the following (numbers are kbits/s):
+  
+      -netspeed gsm          GSM/CD           (up: 1.8 KiB/s, down: 1.8 KiB/s)
+      -netspeed hscsd        HSCSD            (up: 1.8 KiB/s, down: 7.0 KiB/s)
+      -netspeed gprs         GPRS             (up: 3.5 KiB/s, down: 7.0 KiB/s)
+      -netspeed umts         UMTS/3G          (up: 46.9 KiB/s, down: 46.9 KiB/s)
+      -netspeed edge         EDGE/EGPRS       (up: 57.8 KiB/s, down: 57.8 KiB/s)
+      -netspeed hsdpa        HSDPA            (up: 703.1 KiB/s, down: 1706.5 KiB/s)
+      -netspeed lte          LTE              (up: 7080.1 KiB/s, down: 21118.2 KiB/s)
+      -netspeed evdo         EVDO             (up: 9155.3 KiB/s, down: 34179.7 KiB/s)
+      -netspeed 5g           no limit         (up: 0.0 KiB/s, down: 0.0 KiB/s)
+      -netspeed full         no limit         (up: 0.0 KiB/s, down: 0.0 KiB/s)
+  
+      -netspeed <num>        select both upload and download speed
+      -netspeed <up>:<down>  select individual up and down speed
+  
+    The format of -netdelay is one of the following (numbers are msec):
+  
+      -netdelay gsm          GSM/CD           (min 150, max 550)
+      -netdelay hscsd        HSCSD            (min 80, max 400)
+      -netdelay gprs         GPRS             (min 35, max 200)
+      -netdelay umts         UMTS/3G          (min 35, max 200)
+      -netdelay edge         EDGE/EGPRS       (min 80, max 400)
+      -netdelay hsdpa        HSDPA            (min 0, max 0)
+      -netdelay lte          LTE              (min 0, max 0)
+      -netdelay evdo         EVDO             (min 0, max 0)
+      -netdelay 5g           no latency       (min 0, max 0)
+      -netdelay none         no latency       (min 0, max 0)
+      -netdelay <num>        select exact latency
+      -netdelay <min>:<max>   select min and max latencies
+  
+    the emulator uses the following defaults:
+  
+      Default network speed   is 'full'
+      Default network latency is 'none'
+  
+  
+$ ~/Android/Sdk/emulator/emulator -help-gpu   [exit 0]
+  
+    Use -gpu <mode> to override the mode of GPU emulation indicated by the
+    AVD's hardware-qemu.inifile.
+  
+       auto (default)       -> Auto-select the renderer, recommended.
+       host                 -> Use the host system's GPU drivers.
+       software             -> Use default software renderer.
+       lavapipe             -> Use Lavapipe software renderer for Vulkan and
+                               auto-select software backend for GLES.
+       swiftshader          -> Use SwiftShader software renderer for GLES
+                               and Vulkan.
+       swangle              -> Use ANGLE with Swiftshader backend for GLES and
+                               Swiftshader for Vulkan.
+  
+  
+$ ~/Android/Sdk/platform-tools/adb help | grep -n -i -E 'get-serialno|exec-out|pull|emu '   [adb help exit 0]
+  63: pull [-a] [-z ALGORITHM] [-Z] REMOTE... LOCAL
+  85: emu COMMAND              run emulator console command
+  135: get-serialno             print <serial-number>
+  lines of adb help containing "exec-out": 0;  containing "screencap": 0;  total lines 172
+  how the skill words each of these:
+    SKILL.md:15: - "emulator -help-camera-back, -help-netspeed, and -help-gpu (the camera emulation modes, network throttling, and the renderer names)"
+    SKILL.md:61: (`-gpu swiftshader_indirect`; see **android-emulator-harness**
+    SKILL.md:68: camera, a host webcam, a virtual scene, or a file (`emulator -help-camera-back`). What
+    SKILL.md:73: emulated (`emulator -help-netspeed`). The app's handling of that input is proven; the
+    references/flow-manifest.md:7: - "adb help (get-serialno), adb emu avd name, and adb shell getprop ro.build.version.sdk on a booted emulator (the device fields)"
+    references/flow-manifest.md:48: - **`device`**: what the flow ran on. `serial` is `$ADB get-serialno`, `avd` is the first
+    references/flow-manifest.md:49: line of `$ADB emu avd name`, and `sdk` is `$ADB shell getprop ro.build.version.sdk`.
+    references/screenshots.md:8: - https://developer.android.com/tools/adb (screencap; exec-out for raw data)
+    references/screenshots.md:25: $ADB exec-out screencap -p > sign-in/screenshots/01-launch.png
+
+== tally (parts 2 to 4): FOUND 23  NOT FOUND 0

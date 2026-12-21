@@ -1,0 +1,169 @@
+# recorder source check; head 451113bb50eef922bbc19da7f26008bd06f8a2ca; 2026-12-21T10:03:16Z; curl 8.18.0
+
+== 1. what video.md says at the head
+the sources line that names the file:
+    14:  - "cmds/screenrecord/screenrecord.cpp in platform/frameworks/av at the tags android-11.0.0_r1, android-14.0.0_r1, and android-16.0.0_r1 (the --output-format option and its six values, absent from the usage text; FORMAT_MP4 as the default), for example https://android.googlesource.com/platform/frameworks/av/+/refs/tags/android-14.0.0_r1/cmds/screenrecord/screenrecord.cpp"
+the bullet:
+    162: - **MP4 is the default, and what the bundle takes.** The help says it "Records the
+    163:   device's display to a .mp4 file", and the files pulled here, all recorded with no
+    164:   format option, were H.264 in an MPEG-4 container. The file name does not choose the
+    165:   format: one recorded on the API 34 image under the name `flow.webm` was MPEG-4 all
+    166:   the same. MP4 is not the only format the recorder can write: its source at the
+    167:   Android 11, 14, and 16 release tags parses an `--output-format` option the help does
+    168:   not list (`mp4`, `h264`, `webm`, `3gpp`, `frames`, `raw-frames`; read in the source,
+    169:   not run here). The bundle's recording is MP4 (`artifact-contract.md`), so leave that
+    170:   option off. A GIF or a smaller file is a conversion on the host with a separate tool;
+    171:   see **asset-optimization**.
+the URL on the sources line: https://android.googlesource.com/platform/frameworks/av/+/refs/tags/android-14.0.0_r1/cmds/screenrecord/screenrecord.cpp
+  PASS  that URL answers (200)
+  PASS  the page it answers with names output-format (yes)
+
+== 2. the file at each tag the sources line names
+-- android-11.0.0_r1
+    sha256 2813018b4f59cf8fa11e26d8c73b7f2851c4412526ed8ba32ee8153cb2a019b7; 1218 lines
+    the long option table entry:
+        1061:        { "output-format",      required_argument,  NULL, 'o' },
+    the values compared with optarg:
+        1141:            if (strcmp(optarg, "mp4") == 0) {
+        1143:            } else if (strcmp(optarg, "h264") == 0) {
+        1145:            } else if (strcmp(optarg, "webm") == 0) {
+        1147:            } else if (strcmp(optarg, "3gpp") == 0) {
+        1149:            } else if (strcmp(optarg, "frames") == 0) {
+        1151:            } else if (strcmp(optarg, "raw-frames") == 0) {
+    the default:
+        112:} gOutputFormat = FORMAT_MP4;           // data format for output
+        1142:                gOutputFormat = FORMAT_MP4;
+        1144:                gOutputFormat = FORMAT_H264;
+        1146:                gOutputFormat = FORMAT_WEBM;
+        1148:                gOutputFormat = FORMAT_3GPP;
+        1150:                gOutputFormat = FORMAT_FRAMES;
+        1152:                gOutputFormat = FORMAT_RAW_FRAMES;
+    usage(): 32 lines; the options it lists: --size --bit-rate --bugreport --time-limit --display-id --verbose --help
+    usage() lines naming the limit:  " Set the video size, e.g. \"1280x720\". Default is the device's main\n"  " Set the maximum recording time, in seconds. Default / maximum is %d.\n"  " specify the physical display ID to record. Default is the primary display.\n"  "Recording continues until Ctrl-C is hit or the time limit is reached.\n"
+    usage() on the file kind: Records the device's display to a .mp4 file
+  PASS  the option table has one output-format entry (1)
+  PASS  the values are the six video.md lists, in this order (mp4 h264 webm 3gpp frames raw-frames)
+  PASS  the variable is declared with FORMAT_MP4 as its initial value (1)
+  PASS  usage() does not name output-format (0)
+  PASS  usage() names none of the other values (0)
+    where the time limit is read: 120 427 1042 1118 1119 1122
+    lines naming the WebM muxer or codec:
+        101:static const char* kMimeTypeAvc = "video/avc";
+        111:    FORMAT_MP4, FORMAT_H264, FORMAT_WEBM, FORMAT_3GPP, FORMAT_FRAMES, FORMAT_RAW_FRAMES
+        793:        case FORMAT_WEBM:
+        809:            } else if (gOutputFormat == FORMAT_WEBM) {
+        810:                muxer = AMediaMuxer_new(fd, AMEDIAMUXER_OUTPUT_FORMAT_WEBM);
+        1146:                gOutputFormat = FORMAT_WEBM;
+    lines naming the 3GPP muxer:
+        111:    FORMAT_MP4, FORMAT_H264, FORMAT_WEBM, FORMAT_3GPP, FORMAT_FRAMES, FORMAT_RAW_FRAMES
+        794:        case FORMAT_3GPP: {
+        812:                muxer = AMediaMuxer_new(fd, AMEDIAMUXER_OUTPUT_FORMAT_THREE_GPP);
+        1148:                gOutputFormat = FORMAT_3GPP;
+-- android-14.0.0_r1
+    sha256 288fe03f072e03a554d39609164069113633e874eb4061a9ac47d9da5ab64fb0; 1408 lines
+    the long option table entry:
+        1249:        { "output-format",      required_argument,  NULL, 'o' },
+    the values compared with optarg:
+        1334:            if (strcmp(optarg, "mp4") == 0) {
+        1336:            } else if (strcmp(optarg, "h264") == 0) {
+        1338:            } else if (strcmp(optarg, "webm") == 0) {
+        1340:            } else if (strcmp(optarg, "3gpp") == 0) {
+        1342:            } else if (strcmp(optarg, "frames") == 0) {
+        1344:            } else if (strcmp(optarg, "raw-frames") == 0) {
+    the default:
+        115:} gOutputFormat = FORMAT_MP4;           // data format for output
+        1335:                gOutputFormat = FORMAT_MP4;
+        1337:                gOutputFormat = FORMAT_H264;
+        1339:                gOutputFormat = FORMAT_WEBM;
+        1341:                gOutputFormat = FORMAT_3GPP;
+        1343:                gOutputFormat = FORMAT_FRAMES;
+        1345:                gOutputFormat = FORMAT_RAW_FRAMES;
+    usage(): 33 lines; the options it lists: --size --bit-rate --bugreport --time-limit --display-id --verbose --help
+    usage() lines naming the limit:  " Set the video size, e.g. \"1280x720\". Default is the device's main\n"  " Set the maximum recording time, in seconds. Default is %d. Set to 0\n"  " to remove the time limit.\n"  " specify the physical display ID to record. Default is the primary display.\n"  "Recording continues until Ctrl-C is hit or the time limit is reached.\n"
+    usage() on the file kind: Records the device's display to a .mp4 file
+  PASS  the option table has one output-format entry (1)
+  PASS  the values are the six video.md lists, in this order (mp4 h264 webm 3gpp frames raw-frames)
+  PASS  the variable is declared with FORMAT_MP4 as its initial value (1)
+  PASS  usage() does not name output-format (0)
+  PASS  usage() names none of the other values (0)
+    where the time limit is read: 123 566 1230 1311 1314
+    lines naming the WebM muxer or codec:
+        105:static const char* kMimeTypeAvc = "video/avc";
+        114:    FORMAT_MP4, FORMAT_H264, FORMAT_WEBM, FORMAT_3GPP, FORMAT_FRAMES, FORMAT_RAW_FRAMES
+        985:        case FORMAT_WEBM:
+        1001:            } else if (gOutputFormat == FORMAT_WEBM) {
+        1002:                muxer = AMediaMuxer_new(fd, AMEDIAMUXER_OUTPUT_FORMAT_WEBM);
+        1339:                gOutputFormat = FORMAT_WEBM;
+    lines naming the 3GPP muxer:
+        114:    FORMAT_MP4, FORMAT_H264, FORMAT_WEBM, FORMAT_3GPP, FORMAT_FRAMES, FORMAT_RAW_FRAMES
+        986:        case FORMAT_3GPP: {
+        1004:                muxer = AMediaMuxer_new(fd, AMEDIAMUXER_OUTPUT_FORMAT_THREE_GPP);
+        1341:                gOutputFormat = FORMAT_3GPP;
+-- android-16.0.0_r1
+    sha256 fbadd54121db7be6cc6ab7e797a725dcfa10867761e18c523c5424edc30d2208; 1435 lines
+    the long option table entry:
+        1266:        { "output-format",      required_argument,  NULL, 'o' },
+    the values compared with optarg:
+        1353:            if (strcmp(optarg, "mp4") == 0) {
+        1355:            } else if (strcmp(optarg, "h264") == 0) {
+        1357:            } else if (strcmp(optarg, "webm") == 0) {
+        1359:            } else if (strcmp(optarg, "3gpp") == 0) {
+        1361:            } else if (strcmp(optarg, "frames") == 0) {
+        1363:            } else if (strcmp(optarg, "raw-frames") == 0) {
+    the default:
+        115:} gOutputFormat = FORMAT_MP4;           // data format for output
+        1354:                gOutputFormat = FORMAT_MP4;
+        1356:                gOutputFormat = FORMAT_H264;
+        1358:                gOutputFormat = FORMAT_WEBM;
+        1360:                gOutputFormat = FORMAT_3GPP;
+        1362:                gOutputFormat = FORMAT_FRAMES;
+        1364:                gOutputFormat = FORMAT_RAW_FRAMES;
+    usage(): 35 lines; the options it lists: --size --bit-rate --bugreport --time-limit --display-id --verbose --version --help
+    usage() lines naming the limit:  " Set the video size, e.g. \"1280x720\". Default is the device's main\n"  " Set the maximum recording time, in seconds. Default is %d. Set to 0\n"  " to remove the time limit.\n"  " specify the physical display ID to record. Default is the primary display.\n"  "Recording continues until Ctrl-C is hit or the time limit is reached.\n"
+    usage() on the file kind: Records the device's display to a .mp4 file
+  PASS  the option table has one output-format entry (1)
+  PASS  the values are the six video.md lists, in this order (mp4 h264 webm 3gpp frames raw-frames)
+  PASS  the variable is declared with FORMAT_MP4 as its initial value (1)
+  PASS  usage() does not name output-format (0)
+  PASS  usage() names none of the other values (0)
+    where the time limit is read: 124 580 1247 1330 1333
+    lines naming the WebM muxer or codec:
+        105:static const char* kMimeTypeAvc = "video/avc";
+        114:    FORMAT_MP4, FORMAT_H264, FORMAT_WEBM, FORMAT_3GPP, FORMAT_FRAMES, FORMAT_RAW_FRAMES
+        1000:        case FORMAT_WEBM:
+        1016:            } else if (gOutputFormat == FORMAT_WEBM) {
+        1017:                muxer = AMediaMuxer_new(fd, AMEDIAMUXER_OUTPUT_FORMAT_WEBM);
+        1358:                gOutputFormat = FORMAT_WEBM;
+    lines naming the 3GPP muxer:
+        114:    FORMAT_MP4, FORMAT_H264, FORMAT_WEBM, FORMAT_3GPP, FORMAT_FRAMES, FORMAT_RAW_FRAMES
+        1001:        case FORMAT_3GPP: {
+        1019:                muxer = AMediaMuxer_new(fd, AMEDIAMUXER_OUTPUT_FORMAT_THREE_GPP);
+        1360:                gOutputFormat = FORMAT_3GPP;
+
+== 3. the commit the review linked
+  PASS  the file at 2c377d34 is the file at android-14.0.0_r1, byte for byte (288fe03f072e03a554d39609164069113633e874eb4061a9ac47d9da5ab64fb0)
+
+== 4. the frame formats and the time limit, in the android-14.0.0_r1 file
+(not something video.md states; read to set beside what the device runs showed)
+the loop that copies frames for the two frame formats, and the lines that read the limit:
+    1038:         while (!gStopRequested) {
+    123:static uint32_t gTimeLimitSec = kMaxTimeLimitSec;
+    566:    int64_t endWhenNsec = startWhenNsec + seconds_to_nanoseconds(gTimeLimitSec);
+    1230:        kVersionMajor, kVersionMinor, gBitRate / 1000000, gTimeLimitSec
+    1311:            gTimeLimitSec = (timeLimitSec == 0) ?
+    1314:                printf("Time limit set to %u seconds\n", gTimeLimitSec);
+where the functions start, to place those line numbers:
+    557:static status_t runEncoder(const sp<MediaCodec>& encoder, AMediaMuxer* muxer, FILE* rawFp,
+    846:static status_t recordScreen(const char* fileName) {
+    1087:static status_t notifyMediaScanner(const char* fileName) {
+    1200:static void usage() {
+    1237:int main(int argc, char* const argv[]) {
+the codec the encoder is configured with, whatever the format:
+    105:static const char* kMimeTypeAvc = "video/avc";
+    191:                gVideoWidth, gVideoHeight, kMimeTypeAvc, gBitRate / 1000000.0);
+    198:    format->setString(KEY_MIME, kMimeTypeAvc);
+    215:        codec = MediaCodec::CreateByType(looper, kMimeTypeAvc, true);
+    218:                    kMimeTypeAvc);
+    234:                kMimeTypeAvc, gVideoWidth, gVideoHeight, err);
+
+== tally: PASS 18  FAIL 0

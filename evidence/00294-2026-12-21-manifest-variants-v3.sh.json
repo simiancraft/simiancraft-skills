@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/flow-manifest.md",
+    "skills/android-emulator-flow-evidence/references/artifact-contract.md"
+  ],
+  "capture_commit": "451113bb50eef922bbc19da7f26008bd06f8a2ca",
+  "capture_method": "script",
+  "content_hash": "sha256:03bf5f51520db515f88065f8693c993df279af4acff000f4bd6352ad1652009e"
+}

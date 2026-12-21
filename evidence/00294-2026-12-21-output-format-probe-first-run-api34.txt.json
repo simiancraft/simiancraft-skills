@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md"
+  ],
+  "capture_commit": "451113bb50eef922bbc19da7f26008bd06f8a2ca",
+  "capture_method": "bash 00294-2026-12-21-output-format-probe.sh <port> <dir> (API 34 google_apis x86_64). The first version of the probe, which had no bounded stop: the two frame-format recorders did not end at --time-limit 1 and were each stopped by hand with adb shell pkill -INT screenrecord, the first about 224 seconds after it started; the transcript does not show the stop",
+  "content_hash": "sha256:270e81fec9ecd1234fcfe5de1b5b0c844cf757a7d698fbea0e5caeda94ba3275"
+}

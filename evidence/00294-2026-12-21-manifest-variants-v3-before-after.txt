@@ -1,0 +1,33 @@
+== earlier: == manifest check variants; head 5bd970e4c810699a5aac2dce43f3de4e91721c98   sha256 18c71f4078f99152
+== later:   == manifest check variants; head 451113bb50eef922bbc19da7f26008bd06f8a2ca   sha256 af4bf12eee2ebac9
+== cases in the earlier transcript: 56; in the later: 56
+case 40 differs: a named still that is a directory, nothing declared device-only
+    earlier:     output:   [no output]
+    later:       > BROKEN: the manifest names screenshots/02-network-and-internet.png; the bundle has no such file
+case 45 differs: the named recording is a directory holding a file, nothing declared device-only
+    earlier:     output:   [no output]
+    later:       > BROKEN: the manifest names video/flow.mp4; the bundle has no such file
+case 46 differs: a named still that is an empty directory, nothing declared device-only
+    earlier:     output:   [no output]
+    later:       > BROKEN: the manifest names screenshots/02-network-and-internet.png; the bundle has no such file
+case 50 differs: a named still that is a symbolic link to a directory, nothing declared device-only
+    earlier:     output:   [no output]
+    later:       > BROKEN: the manifest names screenshots/02-network-and-internet.png; the bundle has no such file
+case 55 differs: both named stills and the named recording are directories, nothing declared device-only
+    earlier:     output:   [no output]
+    later:       > BROKEN: the manifest names screenshots/01-settings.png; the bundle has no such file
+    later:       > BROKEN: the manifest names screenshots/02-network-and-internet.png; the bundle has no such file
+    later:       > BROKEN: the manifest names video/flow.mp4; the bundle has no such file
+case 56 differs: the screenshots directory itself named as a step's artifact, nothing declared device-only
+    later:       > BROKEN: the manifest names screenshots; the bundle has no such file
+== the same in 50 cases; different in 6: 40 45 46 50 55 56
+== among cases 01 to 44 (those of v2), different: 40
+== lines outside any case that differ:
+    earlier: == manifest check variants; head 5bd970e4c810699a5aac2dce43f3de4e91721c98; 2026-12-21T10:01:30Z; jq-1.8.1
+    later:   == manifest check variants; head 451113bb50eef922bbc19da7f26008bd06f8a2ca; 2026-12-21T10:01:33Z; jq-1.8.1
+    earlier:     | # 1. Every path the manifest names is a non-empty file in the bundle.
+    later:       | # 1. Every path the manifest names is a non-empty file in the bundle. Both tests are
+    later:       | #    needed: -s alone is true for a directory, and -f alone for an empty file.
+    earlier:     |     [ -s "$path" ] || echo "BROKEN: the manifest names $path; the bundle has no such file"
+    later:       |     [ -f "$path" ] && [ -s "$path" ] ||
+    later:       |       echo "BROKEN: the manifest names $path; the bundle has no such file"

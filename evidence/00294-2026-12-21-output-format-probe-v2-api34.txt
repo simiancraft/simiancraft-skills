@@ -1,0 +1,138 @@
+== output-format probe, version 2; 2026-12-21T09:59:30Z
+== paths printed as <scratch> and <home>; carriage returns from adb stripped
+== host: Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+== host: Android Debug Bridge version 1.0.41; ffprobe version 8.0.1-3ubuntu2
+== device: sdk 34, abi x86_64, release 14, build UE1A.230829.050, uptime 468.70 s
+
+---- A. the help on this image
+first non-empty line: Usage: screenrecord [options] <filename>
+lines of help: 28
+lines naming output-format: 0
+lines naming webm, h264, 3gpp, or frames: 0
+lines naming mp4: 1
+    > 3:Android screenrecord v1.3.  Records the device's display to a .mp4 file.
+the options the help lists: --size --bit-rate --bugreport --time-limit --display-id --verbose --help
+
+---- B. a moving screen: the Settings list, swiped up and down during each recording
+    > Status: ok
+    > Activity: com.android.settings/.homepage.SettingsHomepageActivity
+
+---- C. one recording per case (3 seconds each; 1 second for the two frame formats)
+-- no format option (what the recipe does)
+    $ adb shell screenrecord --time-limit 3  /sdcard/of-default.mp4
+    > [recorder exit 0]
+    the recorder returned after 3289 ms
+    ended without being stopped
+    on the device: -rw-rw---- 1 u0_a189 media_rw 2694952 2026-12-21 03:59 /sdcard/of-default.mp4
+    pull exit 0
+    host size: 2694952 bytes
+    file(1):   ISO Media, MP4 v2 [ISO 14496-14]
+    first 16 bytes: 00 00 00 18 66 74 79 70 6d 70 34 32 00 00 00 00 
+    ffprobe:   codec_name=h264 width=1080 height=2400 nb_read_frames=79 format_name=mov,mp4,m4a,3gp,3g2,mj2 TAG:major_brand=mp42 
+
+-- --output-format mp4
+    $ adb shell screenrecord --time-limit 3 --output-format mp4 /sdcard/of-mp4.mp4
+    > [recorder exit 0]
+    the recorder returned after 3297 ms
+    ended without being stopped
+    on the device: -rw-rw---- 1 u0_a189 media_rw 2585730 2026-12-21 03:59 /sdcard/of-mp4.mp4
+    pull exit 0
+    host size: 2585730 bytes
+    file(1):   ISO Media, MP4 v2 [ISO 14496-14]
+    first 16 bytes: 00 00 00 18 66 74 79 70 6d 70 34 32 00 00 00 00 
+    ffprobe:   codec_name=h264 width=1080 height=2400 nb_read_frames=77 format_name=mov,mp4,m4a,3gp,3g2,mj2 TAG:major_brand=mp42 
+
+-- --output-format h264
+    $ adb shell screenrecord --time-limit 3 --output-format h264 /sdcard/of-h264.h264
+    > [recorder exit 0]
+    the recorder returned after 3293 ms
+    ended without being stopped
+    on the device: -rw-rw---- 1 u0_a189 media_rw 2570354 2026-12-21 03:59 /sdcard/of-h264.h264
+    pull exit 0
+    host size: 2570354 bytes
+    file(1):   JVT NAL sequence, H.264 video, baseline @ L 50
+    first 16 bytes: 00 00 00 01 67 42 c0 32 8d 68 04 40 12 de 5e 42 
+    ffprobe:   codec_name=h264 width=1080 height=2400 nb_read_frames=77 format_name=h264 
+
+-- --output-format webm
+    $ adb shell screenrecord --time-limit 3 --output-format webm /sdcard/of-webm.webm
+    > Unable to start muxer (err=-10005)
+    > Encoder failed (err=-10005)
+    > [recorder exit 0]
+    the recorder returned after 122 ms
+    ended without being stopped
+    on the device: -rw-rw---- 1 u0_a189 media_rw 0 2026-12-21 04:00 /sdcard/of-webm.webm
+    pull exit 0
+    host size: 0 bytes
+    file(1):   empty
+    first 16 bytes: 
+    ffprobe:   [matroska,webm @ 0x577f8186b240] EBML header parsing failed ./of-webm.webm: Invalid data found when processing input 
+
+-- --output-format 3gpp
+    $ adb shell screenrecord --time-limit 3 --output-format 3gpp /sdcard/of-3gpp.3gp
+    > [recorder exit 0]
+    the recorder returned after 3286 ms
+    ended without being stopped
+    on the device: -rw-rw---- 1 u0_a189 media_rw 2550868 2026-12-21 04:00 /sdcard/of-3gpp.3gp
+    pull exit 0
+    host size: 2550868 bytes
+    file(1):   ISO Media, MP4 v2 [ISO 14496-14]
+    first 16 bytes: 00 00 00 18 66 74 79 70 6d 70 34 32 00 00 00 00 
+    ffprobe:   codec_name=h264 width=1080 height=2400 nb_read_frames=76 format_name=mov,mp4,m4a,3gp,3g2,mj2 TAG:major_brand=mp42 
+
+-- --output-format frames
+    $ adb shell screenrecord --time-limit 1 --output-format frames /sdcard/of-frames.bin
+    > [recorder exit 0]
+    the recorder returned after 7063 ms
+    still running 7 s after its start, with a limit of 1 s; stopped with pkill -INT
+    on the device: -rw-rw---- 1 u0_a189 media_rw 311040800 2026-12-21 04:00 /sdcard/of-frames.bin
+    not pulled: larger than 60 MB
+    first 16 bytes, read on the device: 10 a7 76 00 38 04 00 00 60 09 00 00 a8 0c 00 00 
+
+-- --output-format raw-frames
+    $ adb shell screenrecord --time-limit 1 --output-format raw-frames /sdcard/of-rawframes.bin
+    > [recorder exit 0]
+    the recorder returned after 7072 ms
+    still running 7 s after its start, with a limit of 1 s; stopped with pkill -INT
+    on the device: -rw-rw---- 1 u0_a189 media_rw 287712000 2026-12-21 04:00 /sdcard/of-rawframes.bin
+    not pulled: larger than 60 MB
+    first 16 bytes, read on the device: f0 f0 f3 f0 f0 f3 f0 f0 f3 f0 f0 f3 f0 f0 f3 f0 
+
+-- --output-format gif (not one of the six values)
+    $ adb shell screenrecord --time-limit 3 --output-format gif /sdcard/of-gif.gif
+    > Unknown format 'gif'
+    > [recorder exit 2]
+    the recorder returned after 37 ms
+    ended without being stopped
+    on the device: ls: /sdcard/of-gif.gif: No such file or directory
+    not pulled: no file
+
+-- --output-format webm with a file named .mp4
+    $ adb shell screenrecord --time-limit 3 --output-format webm /sdcard/of-named.mp4
+    > Unable to start muxer (err=-10005)
+    > Encoder failed (err=-10005)
+    > [recorder exit 0]
+    the recorder returned after 113 ms
+    ended without being stopped
+    on the device: -rw-rw---- 1 u0_a189 media_rw 0 2026-12-21 04:00 /sdcard/of-named.mp4
+    pull exit 0
+    host size: 0 bytes
+    file(1):   empty
+    first 16 bytes: 
+    ffprobe:   [mov,mp4,m4a,3gp,3g2,mj2 @ 0x579f698a1240] moov atom not found ./of-named.mp4: Invalid data found when processing input 
+
+-- no format option with a file named .webm
+    $ adb shell screenrecord --time-limit 3  /sdcard/of-named.webm
+    > [recorder exit 0]
+    the recorder returned after 3287 ms
+    ended without being stopped
+    on the device: -rw-rw---- 1 u0_a189 media_rw 2531204 2026-12-21 04:00 /sdcard/of-named.webm
+    pull exit 0
+    host size: 2531204 bytes
+    file(1):   ISO Media, MP4 v2 [ISO 14496-14]
+    first 16 bytes: 00 00 00 18 66 74 79 70 6d 70 34 32 00 00 00 00 
+    ffprobe:   codec_name=h264 width=1080 height=2400 nb_read_frames=76 format_name=mov,mp4,m4a,3gp,3g2,mj2 TAG:major_brand=mp42 
+
+---- D. afterwards
+recorders still running: 0
+files left under /sdcard/ by this probe: 0

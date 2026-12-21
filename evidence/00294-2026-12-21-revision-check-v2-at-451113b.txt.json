@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/flow-manifest.md",
+    "skills/android-emulator-flow-evidence/references/video.md"
+  ],
+  "capture_commit": "451113bb50eef922bbc19da7f26008bd06f8a2ca",
+  "capture_method": "bash 00294-2026-12-21-revision-check-v2.sh <checkout> 5bd970e4c810699a5aac2dce43f3de4e91721c98 451113bb50eef922bbc19da7f26008bd06f8a2ca",
+  "content_hash": "sha256:4183a648df0ccb7bc24a77470c624242cd1c2287bb66ec23c7ae6e690a81b714"
+}

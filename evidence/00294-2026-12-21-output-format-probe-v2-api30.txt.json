@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md"
+  ],
+  "capture_commit": "451113bb50eef922bbc19da7f26008bd06f8a2ca",
+  "capture_method": "bash 00294-2026-12-21-output-format-probe-v2.sh <port> <dir> (API 30 google_apis x86; the AVD of the flow walk)",
+  "content_hash": "sha256:a00b447f47c41524d0bd7ddce03326bb83a1b320e8a21c6afed938859bea29e1"
+}

@@ -1,0 +1,114 @@
+# revision check, version 2; reviewed 5bd970e4c810699a5aac2dce43f3de4e91721c98  head 451113bb50eef922bbc19da7f26008bd06f8a2ca
+# 2026-12-21T10:04:10Z  git version 2.53.0  Python 3.14.4
+
+== 1. extent: the whole tree, reviewed to head
+    4 added  2 removed  skills/android-emulator-flow-evidence/references/flow-manifest.md
+    11 added  4 removed  skills/android-emulator-flow-evidence/references/video.md
+    parents of the head: ['5bd970e4c810699a5aac2dce43f3de4e91721c98']
+  PASS  the files that differ are flow-manifest.md and video.md, and no others
+  PASS  the head is one commit on top of the reviewed commit
+    total: 15 added, 6 removed
+
+== 2. the other files of the change are the same blobs
+    same  3e3d7805583d  3e3d7805583d  skills/android-emulator-flow-evidence/SKILL.md
+    same  4477584f641d  4477584f641d  skills/android-emulator-flow-evidence/references/artifact-contract.md
+    DIFFERS  2ff864fb4cb3  7bd812a31a2a  skills/android-emulator-flow-evidence/references/flow-manifest.md
+    same  68f62509e328  68f62509e328  skills/android-emulator-flow-evidence/references/screenshots.md
+    DIFFERS  cd9955e1881e  a909cb1ba184  skills/android-emulator-flow-evidence/references/video.md
+    same  dea0bbc28b67  dea0bbc28b67  skills/android-emulator-harness/SKILL.md
+    same  37d53d77232b  37d53d77232b  README.md
+  PASS  SKILL.md, artifact-contract.md, screenshots.md, the harness SKILL.md, and README.md did not change
+
+== 3. the hunks
+    +++ b/skills/android-emulator-flow-evidence/references/flow-manifest.md
+    @@ -112 +112,2 @@ cd sign-in
+    @@ -115 +116,2 @@ jq -r '[.steps[].artifact, .video] | map(strings) | .[]' manifest.json |
+    +++ b/skills/android-emulator-flow-evidence/references/video.md
+    @@ -13,0 +14 @@ sources:
+    @@ -161,4 +162,10 @@ the capture; see "A recording can come back damaged" below.
+
+== 4. every fenced block of the five files, hashed at both commits
+  PASS  SKILL.md: 0 blocks at the reviewed commit, 0 at the head
+  PASS  artifact-contract.md: 1 blocks at the reviewed commit, 1 at the head
+    same     artifact-contract.md block 1 (no language): line 18 b40d7067c53e -> line 18 b40d7067c53e
+  PASS  flow-manifest.md: 3 blocks at the reviewed commit, 3 at the head
+    same     flow-manifest.md block 1 (json): line 20 92e204d3eb45 -> line 20 92e204d3eb45
+    same     flow-manifest.md block 2 (json): line 79 225a17fe41ad -> line 79 225a17fe41ad
+    CHANGED  flow-manifest.md block 3 (bash): line 109 a8b53ef0440b -> line 109 63558a539d6e
+  PASS  screenshots.md: 3 blocks at the reviewed commit, 3 at the head
+    same     screenshots.md block 1 (bash): line 23 31bc0a3f6544 -> line 23 31bc0a3f6544
+    same     screenshots.md block 2 (no language): line 50 7fe11be5bf36 -> line 50 7fe11be5bf36
+    same     screenshots.md block 3 (bash): line 63 5b61b2735727 -> line 63 5b61b2735727
+  PASS  video.md: 4 blocks at the reviewed commit, 4 at the head
+    same     video.md block 1 (bash): line 24 5de99d518bd2 -> line 25 5de99d518bd2
+    same     video.md block 2 (bash): line 30 bc0054a6a0d9 -> line 31 bc0054a6a0d9
+    same     video.md block 3 (bash): line 106 c62ae9e1d308 -> line 107 c62ae9e1d308
+    same     video.md block 4 (bash): line 121 57abf45e779a -> line 122 57abf45e779a
+    11 blocks; 1 changed
+  PASS  exactly one block changed text: the manifest check
+
+== 5. the added lines
+    15 added lines
+  PASS  every added character is ASCII (so no long dash)
+  PASS  no added line ends in white space
+    URL on an added line: https://android.googlesource.com/platform/frameworks/av/+/refs/tags/android-14.0.0_r1/cmds/screenrecord/screenrecord.cpp
+  PASS  the one URL added is on android.googlesource.com
+
+== 6. front matter
+    flow-manifest.md at the reviewed commit: line 1 is '---'; closes on line 9; 3 list entries
+    flow-manifest.md at the head commit: line 1 is '---'; closes on line 9; 3 list entries
+  PASS  flow-manifest.md still opens its front matter on line 1
+    video.md at the reviewed commit: line 1 is '---'; closes on line 14; 8 list entries
+    video.md at the head commit: line 1 is '---'; closes on line 15; 9 list entries
+  PASS  video.md still opens its front matter on line 1
+
+== 7. where the phrases are (line numbers; "none" when absent)
+    video.md: 'MP4 is the only output': reviewed [161]; head none
+  PASS    found 1 time(s) at the reviewed commit and 0 at the head, as the summary of the change says (1 and 0)
+    video.md: 'MP4 is the default, and what the bundle takes': reviewed none; head [162]
+  PASS    found 0 time(s) at the reviewed commit and 1 at the head, as the summary of the change says (0 and 1)
+    video.md: 'all recorded with no format option': reviewed none; head [163]
+  PASS    found 0 time(s) at the reviewed commit and 1 at the head, as the summary of the change says (0 and 1)
+    video.md: 'The file name does not choose the format': reviewed none; head [164]
+  PASS    found 0 time(s) at the reviewed commit and 1 at the head, as the summary of the change says (0 and 1)
+    video.md: 'MP4 is not the only format the recorder can write': reviewed none; head [166]
+  PASS    found 0 time(s) at the reviewed commit and 1 at the head, as the summary of the change says (0 and 1)
+    video.md: 'read in the source, not run here': reviewed none; head [168]
+  PASS    found 0 time(s) at the reviewed commit and 1 at the head, as the summary of the change says (0 and 1)
+    video.md: "The bundle's recording is MP4 (`artifact-contract.md`), so leave that option off": reviewed none; head [169]
+  PASS    found 0 time(s) at the reviewed commit and 1 at the head, as the summary of the change says (0 and 1)
+    video.md: "Records the device's display to a .mp4 file": reviewed [161]; head [162]
+  PASS    found 1 time(s) at the reviewed commit and 1 at the head, as the summary of the change says (1 and 1)
+    video.md: 'screenrecord.cpp': reviewed none; head [14]
+  PASS    found 0 time(s) at the reviewed commit and 1 at the head, as the summary of the change says (0 and 1)
+    flow-manifest.md: 'do [ -s "$path" ] || echo "BROKEN': reviewed [114]; head none
+  PASS    found 1 time(s) at the reviewed commit and 0 at the head, as the summary of the change says (1 and 0)
+    flow-manifest.md: '[ -f "$path" ] && [ -s "$path" ] ||': reviewed none; head [116]
+  PASS    found 0 time(s) at the reviewed commit and 1 at the head, as the summary of the change says (0 and 1)
+    flow-manifest.md: '-s alone is true for a directory, and -f alone for an empty file': reviewed none; head [113]
+  PASS    found 0 time(s) at the reviewed commit and 1 at the head, as the summary of the change says (0 and 1)
+    flow-manifest.md: 'BROKEN: the manifest names $path; the bundle has no such file': reviewed [115]; head [117]
+  PASS    found 1 time(s) at the reviewed commit and 1 at the head, as the summary of the change says (1 and 1)
+
+== 8. where the unchanged lines moved (for links pinned to line ranges)
+    flow-manifest.md: 173 lines at the reviewed commit, 175 at the head
+      lines 1 to 111 are unchanged, now lines 1 to 111 (moved by 0)
+      lines 112 to 112 became lines 112 to 113 (replace)
+      lines 113 to 114 are unchanged, now lines 114 to 115 (moved by 1)
+      lines 115 to 115 became lines 116 to 117 (replace)
+      lines 116 to 173 are unchanged, now lines 118 to 175 (moved by 2)
+    video.md: 197 lines at the reviewed commit, 204 at the head
+      lines 1 to 13 are unchanged, now lines 1 to 13 (moved by 0)
+      lines 14 to 13 became lines 14 to 14 (insert)
+      lines 14 to 160 are unchanged, now lines 15 to 161 (moved by 1)
+      lines 161 to 164 became lines 162 to 171 (replace)
+      lines 165 to 197 are unchanged, now lines 172 to 204 (moved by 7)
+
+== 9. the other file that names the format (unchanged in this revision)
+    artifact-contract.md:6:   - "formats are the capture tools' outputs: PNG (adb shell screencap -h: '-p: save the file as a png.' on the API 30 and API 34 images, '-p: outputs in png format.' on the API 36 image) and MP4 (adb shell screenrecord --help: 'Records the device's display to a .mp4 file'); the layout and naming below are conventions this skill 
+    artifact-contract.md:25:     flow.mp4             # optional; present only if a recording was made and decodes
+    artifact-contract.md:33: - **`video/`**: optional; the MP4 from `adb shell screenrecord` (`video.md`).
+    artifact-contract.md:41: - The recording is **MP4**, H.264 video with no audio track (`screenrecord`).
+    artifact-contract.md:78: - `video.md`: the MP4 recording and its constraints.
+
+== tally: PASS 27  FAIL 0

@@ -1,0 +1,572 @@
+== manifest check variants; head 5bd970e4c810699a5aac2dce43f3de4e91721c98; 2026-12-21T10:01:30Z; jq-1.8.1
+== paths printed as <checkout>, <scratch>, and <home>
+== the bundle is the one the flow walk left on the API 34 image; manifest sha256 0e40b530b9f5e4915afcfe48efed1b72bb08b59c8350d65a96e52ca81de96481
+== the block, as cut from flow-manifest.md:
+    | cd sign-in
+    | 
+    | # 1. Every path the manifest names is a non-empty file in the bundle.
+    | jq -r '[.steps[].artifact, .video] | map(strings) | .[]' manifest.json |
+    |   while read -r path; do
+    |     [ -s "$path" ] || echo "BROKEN: the manifest names $path; the bundle has no such file"
+    |   done
+    | 
+    | # 2. Every screenshot is named for its own step.
+    | jq -r '.steps[] | .index as $i | select(.artifact != null)
+    |   | select(.artifact | test("^screenshots/0*\($i)-[^/]+[.]png$") | not)
+    |   | "BROKEN: step \($i) points at \(.artifact)"' manifest.json
+    | 
+    | # 3. Every screenshot in the bundle is named by a step.
+    | [ -d screenshots ] && ls screenshots | while read -r file; do
+    |   jq -e --arg path "screenshots/$file" 'any(.steps[]; .artifact == $path)' \
+    |     manifest.json > /dev/null || echo "BROKEN: no step names screenshots/$file"
+    | done
+    | 
+    | # 4. No step is verified without an artifact or beside a gap, and a videoGap stands
+    | #    only beside a null video.
+    | jq -r '(.steps[] | select(.verified == true)
+    |     | (select(.artifact == null) | "BROKEN: step \(.index) is verified with no artifact"),
+    |       (select(.gap != null) | "BROKEN: step \(.index) is verified and carries a gap")),
+    |   (select(.videoGap != null and (has("video") and .video == null | not))
+    |     | "BROKEN: videoGap is set and video is not null")' manifest.json
+    | 
+    | # 5. What the manifest says is not proven.
+    | jq -r '(.steps[] | select(.verified != true)
+    |     | "GAP: step \(.index) \(if .artifact then "not proven" else "missing" end): \(.gap // "NO REASON GIVEN")"),
+    |   (select(has("video") and .video == null) | "GAP: video: \(.videoGap // "NO REASON GIVEN")"),
+    |   ((.deviceOnly // [])[] | "DEVICE ONLY: \(.)")' manifest.json
+
+######## the three step states and the three video cases
+---- case 01: as captured: both stills present, nobody has looked
+    manifest: as captured
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":false,"gap":"captured; nobody has opened the image yet"},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":false,"gap":"captured; nobody has opened the image yet"}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (849), video/flow.mp4 (466551), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > GAP: step 1 not proven: captured; nobody has opened the image yet
+    > GAP: step 2 not proven: captured; nobody has opened the image yet
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 02: after the look: both steps proven
+    manifest: every step verified, then: .
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (731), video/flow.mp4 (466551), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 03: both steps proven and nothing declared device-only
+    manifest: every step verified, then: del(.deviceOnly)
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: "(absent)"
+    bundle:   manifest.json (620), video/flow.mp4 (466551), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    output:   [no output]
+    under sh: the same output
+
+---- case 04: step 2 missing: artifact null with its reason, the file not kept
+    manifest: every step verified, then: .steps[1] |= (.artifact = null | .verified = false | .gap = "screencap left an empty file; adb reported device not found")
+    files:    rm screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":null,"verified":false,"gap":"screencap left an empty file; adb reported device not found"}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (771), video/flow.mp4 (466551), screenshots/01-settings.png (149139)
+    > GAP: step 2 missing: screencap left an empty file; adb reported device not found
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 05: step 2 captured, not proven: the image shows another screen
+    manifest: every step verified, then: .steps[1] |= (.verified = false | .gap = "the image shows the Settings home list; the tap did not land")
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":false,"gap":"the image shows the Settings home list; the tap did not land"}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (809), video/flow.mp4 (466551), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > GAP: step 2 not proven: the image shows the Settings home list; the tap did not land
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 06: recording attempted and unusable: video null with videoGap, the file not shipped
+    manifest: every step verified, then: .video = null | .videoGap = "decoded 57 of 66 frames; ffprobe reported Invalid NAL unit size"
+    files:    rm -r video
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    null  videoGap: "decoded 57 of 66 frames; ffprobe reported Invalid NAL unit size"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (800), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > GAP: video: decoded 57 of 66 frames; ffprobe reported Invalid NAL unit size
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 07: recording never attempted: the video key left out
+    manifest: every step verified, then: del(.video)
+    files:    rm -r video
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "(key absent)"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (702), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 08: video null with no videoGap
+    manifest: every step verified, then: .video = null
+    files:    rm -r video
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    null  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (719), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > GAP: video: NO REASON GIVEN
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 09: a step not proven with no gap sentence
+    manifest: every step verified, then: .steps[0].verified = false
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":false,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (732), video/flow.mp4 (466551), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > GAP: step 1 not proven: NO REASON GIVEN
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 10: step 2 missing and the recording unusable, together
+    manifest: every step verified, then: .steps[1] |= (.artifact = null | .verified = false | .gap = "screencap left an empty file") | .video = null | .videoGap = "the recorder reached its 180-second limit before step 2"
+    files:    rm screenshots/02-network-and-internet.png; rm -r video
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":null,"verified":false,"gap":"screencap left an empty file"}]
+    video:    null  videoGap: "the recorder reached its 180-second limit before step 2"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (801), screenshots/01-settings.png (149139)
+    > GAP: step 2 missing: screencap left an empty file
+    > GAP: video: the recorder reached its 180-second limit before step 2
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+######## a bundle that contradicts its manifest
+---- case 11: a named still removed from the bundle
+    manifest: every step verified, then: .
+    files:    rm screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (731), video/flow.mp4 (466551), screenshots/01-settings.png (149139)
+    > BROKEN: the manifest names screenshots/02-network-and-internet.png; the bundle has no such file
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 12: a named still that is an empty file
+    manifest: every step verified, then: .
+    files:    : > screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (731), video/flow.mp4 (466551), screenshots/02-network-and-internet.png (0), screenshots/01-settings.png (149139)
+    > BROKEN: the manifest names screenshots/02-network-and-internet.png; the bundle has no such file
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 13: two steps pointed at one file, the unused still left in place
+    manifest: every step verified, then: .steps[1].artifact = "screenshots/01-settings.png"
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/01-settings.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (719), video/flow.mp4 (466551), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > BROKEN: step 2 points at screenshots/01-settings.png
+    > BROKEN: no step names screenshots/02-network-and-internet.png
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 14: two steps pointed at one file, the unused still removed
+    manifest: every step verified, then: .steps[1].artifact = "screenshots/01-settings.png"
+    files:    rm screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/01-settings.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (719), video/flow.mp4 (466551), screenshots/01-settings.png (149139)
+    > BROKEN: step 2 points at screenshots/01-settings.png
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 15: a PNG in screenshots/ that no step names
+    manifest: every step verified, then: .
+    files:    cp screenshots/01-settings.png screenshots/03-extra.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (731), video/flow.mp4 (466551), screenshots/03-extra.png (149139), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > BROKEN: no step names screenshots/03-extra.png
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 16: an unnamed file whose name has a space
+    manifest: every step verified, then: .
+    files:    cp screenshots/01-settings.png 'screenshots/03 extra shot.png'
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (731), video/flow.mp4 (466551), screenshots/03 extra shot.png (149139), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > BROKEN: no step names screenshots/03 extra shot.png
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 17: the named recording removed
+    manifest: every step verified, then: .
+    files:    rm video/flow.mp4
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (731), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > BROKEN: the manifest names video/flow.mp4; the bundle has no such file
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 18: the named recording is an empty file
+    manifest: every step verified, then: .
+    files:    : > video/flow.mp4
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (731), video/flow.mp4 (0), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > BROKEN: the manifest names video/flow.mp4; the bundle has no such file
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 19: a step's artifact outside screenshots/
+    manifest: every step verified, then: .steps[1].artifact = "video/02-network-and-internet.png"
+    files:    mv screenshots/02-network-and-internet.png video/
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"video/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (725), video/02-network-and-internet.png (134471), video/flow.mp4 (466551), screenshots/01-settings.png (149139)
+    > BROKEN: step 2 points at video/02-network-and-internet.png
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 20: step 1 pointed at a file numbered 10
+    manifest: every step verified, then: .steps[0].artifact = "screenshots/10-settings.png"
+    files:    mv screenshots/01-settings.png screenshots/10-settings.png
+    steps:    [{"index":1,"artifact":"screenshots/10-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (731), video/flow.mp4 (466551), screenshots/10-settings.png (149139), screenshots/02-network-and-internet.png (134471)
+    > BROKEN: step 1 points at screenshots/10-settings.png
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 21: a step numbered 10 with a file numbered 10
+    manifest: every step verified, then: .steps[1].index = 10 | .steps[1].artifact = "screenshots/10-network-and-internet.png"
+    files:    mv screenshots/02-network-and-internet.png screenshots/10-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":10,"artifact":"screenshots/10-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (732), video/flow.mp4 (466551), screenshots/10-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 22: a step deleted from the manifest, its still left behind
+    manifest: every step verified, then: del(.steps[1])
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (497), video/flow.mp4 (466551), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > BROKEN: no step names screenshots/02-network-and-internet.png
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+######## what the check does not report (cases beyond the reference's own list)
+---- case 23: a step deleted from the manifest together with its still
+    manifest: every step verified, then: del(.steps[1])
+    files:    rm screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (497), video/flow.mp4 (466551), screenshots/01-settings.png (149139)
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 24: steps renumbered 1 and 3, the still renamed to match
+    manifest: every step verified, then: .steps[1].index = 3 | .steps[1].artifact = "screenshots/03-network-and-internet.png"
+    files:    mv screenshots/02-network-and-internet.png screenshots/03-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":3,"artifact":"screenshots/03-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (731), video/flow.mp4 (466551), screenshots/03-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 25: verified true on a step whose artifact is null
+    manifest: every step verified, then: .steps[1].artifact = null
+    files:    rm screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":null,"verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (694), video/flow.mp4 (466551), screenshots/01-settings.png (149139)
+    > BROKEN: step 2 is verified with no artifact
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 26: verified true together with a gap sentence
+    manifest: every step verified, then: .steps[1].gap = "the image shows the Settings home list"
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":"the image shows the Settings home list"}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (786), video/flow.mp4 (466551), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > BROKEN: step 2 is verified and carries a gap
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 27: extra files outside screenshots/: a recorder log at the root and a frame sheet in video/
+    manifest: every step verified, then: .
+    files:    echo log > rec.log; cp screenshots/01-settings.png video/sheet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   rec.log (4), manifest.json (731), video/sheet.png (149139), video/flow.mp4 (466551), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 28: a named recording that will not decode (cut to 1000 bytes)
+    manifest: every step verified, then: .
+    files:    head -c 1000 video/flow.mp4 > video/cut && mv video/cut video/flow.mp4
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (731), video/flow.mp4 (1000), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 29: every step missing and no screenshots/ directory
+    manifest: every step verified, then: .steps |= map(.artifact = null | .verified = false | .gap = "the emulator was not attached")
+    files:    rm -r screenshots
+    steps:    [{"index":1,"artifact":null,"verified":false,"gap":"the emulator was not attached"},{"index":2,"artifact":null,"verified":false,"gap":"the emulator was not attached"}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (763), video/flow.mp4 (466551)
+    > GAP: step 1 missing: the emulator was not attached
+    > GAP: step 2 missing: the emulator was not attached
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 30: a named still that is not an image (text saved under the .png name)
+    manifest: every step verified, then: .
+    files:    echo 'error: device not found' > screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (731), video/flow.mp4 (466551), screenshots/02-network-and-internet.png (24), screenshots/01-settings.png (149139)
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+######## added for the head that has check 4 (cases 01 to 30 are the earlier script's, unchanged)
+---- case 31: a videoGap beside a video path, the recording in place
+    manifest: every step verified, then: .videoGap = "kept for reference; the last second is cut off"
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "kept for reference; the last second is cut off"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (795), video/flow.mp4 (466551), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > BROKEN: videoGap is set and video is not null
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 32: a videoGap with no video key
+    manifest: every step verified, then: del(.video) | .videoGap = "never recorded"
+    files:    rm -r video
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "(key absent)"  videoGap: "never recorded"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (734), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > BROKEN: videoGap is set and video is not null
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 33: gap set to null beside verified true
+    manifest: every step verified, then: .steps[1].gap = null
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (750), video/flow.mp4 (466551), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 34: verified true with artifact null and a gap sentence
+    manifest: every step verified, then: .steps[1] |= (.artifact = null | .gap = "screencap left an empty file")
+    files:    rm screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":null,"verified":true,"gap":"screencap left an empty file"}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (739), video/flow.mp4 (466551), screenshots/01-settings.png (149139)
+    > BROKEN: step 2 is verified with no artifact
+    > BROKEN: step 2 is verified and carries a gap
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 35: a missing step whose gap is an empty string
+    manifest: every step verified, then: .steps[1] |= (.artifact = null | .verified = false | .gap = "")
+    files:    rm screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":null,"verified":false,"gap":""}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (712), video/flow.mp4 (466551), screenshots/01-settings.png (149139)
+    > GAP: step 2 missing: 
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 36: video null with a videoGap that is an empty string
+    manifest: every step verified, then: .video = null | .videoGap = ""
+    files:    rm -r video
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    null  videoGap: ""  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (737), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > GAP: video: 
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 37: verified true with artifact false
+    manifest: every step verified, then: .steps[1].artifact = false
+    files:    rm screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":false,"verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (695), video/flow.mp4 (466551), screenshots/01-settings.png (149139)
+    > jq: error (at manifest.json:28): boolean (false) cannot be matched, as it is not a string
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 38: verified true with artifact a number
+    manifest: every step verified, then: .steps[1].artifact = 7
+    files:    rm screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":7,"verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (691), video/flow.mp4 (466551), screenshots/01-settings.png (149139)
+    > jq: error (at manifest.json:28): number (7) cannot be matched, as it is not a string
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 39: verified given as the string "true"
+    manifest: every step verified, then: .steps[1].verified = "true"
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":"true","gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (733), video/flow.mp4 (466551), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > GAP: step 2 not proven: NO REASON GIVEN
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 40: a named still that is a directory, nothing declared device-only
+    manifest: every step verified, then: del(.deviceOnly)
+    files:    rm screenshots/02-network-and-internet.png; mkdir screenshots/02-network-and-internet.png; echo x > screenshots/02-network-and-internet.png/inner
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: "(absent)"
+    bundle:   manifest.json (620), video/flow.mp4 (466551), screenshots/02-network-and-internet.png/inner (2), screenshots/01-settings.png (149139)
+    output:   [no output]
+    under sh: the same output
+
+---- case 41: an empty steps list, the stills removed, nothing declared device-only
+    manifest: every step verified, then: .steps = [] | del(.deviceOnly)
+    files:    rm -r screenshots
+    steps:    []
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: "(absent)"
+    bundle:   manifest.json (164), video/flow.mp4 (466551)
+    output:   [no output]
+    under sh: the same output
+
+---- case 42: videoGap set to null beside a video path
+    manifest: every step verified, then: .videoGap = null
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (751), video/flow.mp4 (466551), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 43: verified true on a step with no artifact key at all
+    manifest: every step verified, then: .steps[1] |= del(.artifact)
+    files:    rm screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":null,"verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (670), video/flow.mp4 (466551), screenshots/01-settings.png (149139)
+    > BROKEN: step 2 is verified with no artifact
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+---- case 44: a step with no verified key and no gap
+    manifest: every step verified, then: .steps[1] |= del(.verified)
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":null,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: ["the real carrier and Wi-Fi state behind the rows on the Network & internet screen"]
+    bundle:   manifest.json (707), video/flow.mp4 (466551), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > GAP: step 2 not proven: NO REASON GIVEN
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+    under sh: the same output
+
+######## added for check 1 testing -f and -s (cases 01 to 44 are v2's, unchanged)
+---- case 45: the named recording is a directory holding a file, nothing declared device-only
+    manifest: every step verified, then: del(.deviceOnly)
+    files:    rm video/flow.mp4; mkdir video/flow.mp4; echo x > video/flow.mp4/inner
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: "(absent)"
+    bundle:   manifest.json (620), video/flow.mp4/inner (2), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    output:   [no output]
+    under sh: the same output
+
+---- case 46: a named still that is an empty directory, nothing declared device-only
+    manifest: every step verified, then: del(.deviceOnly)
+    files:    rm screenshots/02-network-and-internet.png; mkdir screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: "(absent)"
+    bundle:   manifest.json (620), video/flow.mp4 (466551), screenshots/01-settings.png (149139)
+    output:   [no output]
+    under sh: the same output
+
+---- case 47: a named still that is an empty file, nothing declared device-only
+    manifest: every step verified, then: del(.deviceOnly)
+    files:    : > screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: "(absent)"
+    bundle:   manifest.json (620), video/flow.mp4 (466551), screenshots/02-network-and-internet.png (0), screenshots/01-settings.png (149139)
+    > BROKEN: the manifest names screenshots/02-network-and-internet.png; the bundle has no such file
+    under sh: the same output
+
+---- case 48: a named still that is a symbolic link to a real PNG kept in video/, nothing declared device-only
+    manifest: every step verified, then: del(.deviceOnly)
+    files:    mv screenshots/02-network-and-internet.png video/kept.png; ln -s ../video/kept.png screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: "(absent)"
+    bundle:   manifest.json (620), video/kept.png (134471), video/flow.mp4 (466551), screenshots/01-settings.png (149139)
+    output:   [no output]
+    under sh: the same output
+
+---- case 49: a named still that is a symbolic link to nothing, nothing declared device-only
+    manifest: every step verified, then: del(.deviceOnly)
+    files:    rm screenshots/02-network-and-internet.png; ln -s ../video/absent.png screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: "(absent)"
+    bundle:   manifest.json (620), video/flow.mp4 (466551), screenshots/01-settings.png (149139)
+    > BROKEN: the manifest names screenshots/02-network-and-internet.png; the bundle has no such file
+    under sh: the same output
+
+---- case 50: a named still that is a symbolic link to a directory, nothing declared device-only
+    manifest: every step verified, then: del(.deviceOnly)
+    files:    rm screenshots/02-network-and-internet.png; ln -s ../video screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: "(absent)"
+    bundle:   manifest.json (620), video/flow.mp4 (466551), screenshots/01-settings.png (149139)
+    output:   [no output]
+    under sh: the same output
+
+---- case 51: a named still that is a symbolic link to an empty file, nothing declared device-only
+    manifest: every step verified, then: del(.deviceOnly)
+    files:    rm screenshots/02-network-and-internet.png; : > video/empty; ln -s ../video/empty screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: "(absent)"
+    bundle:   manifest.json (620), video/empty (0), video/flow.mp4 (466551), screenshots/01-settings.png (149139)
+    > BROKEN: the manifest names screenshots/02-network-and-internet.png; the bundle has no such file
+    under sh: the same output
+
+---- case 52: a named still that is a named pipe, nothing declared device-only
+    manifest: every step verified, then: del(.deviceOnly)
+    files:    rm screenshots/02-network-and-internet.png; mkfifo screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: "(absent)"
+    bundle:   manifest.json (620), video/flow.mp4 (466551), screenshots/01-settings.png (149139)
+    > BROKEN: the manifest names screenshots/02-network-and-internet.png; the bundle has no such file
+    under sh: the same output
+
+---- case 53: step 2 declared missing, a directory left at its old path, nothing declared device-only
+    manifest: every step verified, then: del(.deviceOnly) | .steps[1] |= (.artifact = null | .verified = false | .gap = "screencap left an empty file")
+    files:    rm screenshots/02-network-and-internet.png; mkdir screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":null,"verified":false,"gap":"screencap left an empty file"}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: "(absent)"
+    bundle:   manifest.json (629), video/flow.mp4 (466551), screenshots/01-settings.png (149139)
+    > BROKEN: no step names screenshots/02-network-and-internet.png
+    > GAP: step 2 missing: screencap left an empty file
+    under sh: the same output
+
+---- case 54: step 2 declared missing and its file removed, nothing declared device-only
+    manifest: every step verified, then: del(.deviceOnly) | .steps[1] |= (.artifact = null | .verified = false | .gap = "screencap left an empty file")
+    files:    rm screenshots/02-network-and-internet.png
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":null,"verified":false,"gap":"screencap left an empty file"}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: "(absent)"
+    bundle:   manifest.json (629), video/flow.mp4 (466551), screenshots/01-settings.png (149139)
+    > GAP: step 2 missing: screencap left an empty file
+    under sh: the same output
+
+---- case 55: both named stills and the named recording are directories, nothing declared device-only
+    manifest: every step verified, then: del(.deviceOnly)
+    files:    rm screenshots/01-settings.png screenshots/02-network-and-internet.png video/flow.mp4; mkdir screenshots/01-settings.png screenshots/02-network-and-internet.png video/flow.mp4
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots/02-network-and-internet.png","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: "(absent)"
+    bundle:   manifest.json (620)
+    output:   [no output]
+    under sh: the same output
+
+---- case 56: the screenshots directory itself named as a step's artifact, nothing declared device-only
+    manifest: every step verified, then: del(.deviceOnly) | .steps[1].artifact = "screenshots"
+    steps:    [{"index":1,"artifact":"screenshots/01-settings.png","verified":true,"gap":null},{"index":2,"artifact":"screenshots","verified":true,"gap":null}]
+    video:    "video/flow.mp4"  videoGap: "(absent)"  deviceOnly: "(absent)"
+    bundle:   manifest.json (592), video/flow.mp4 (466551), screenshots/02-network-and-internet.png (134471), screenshots/01-settings.png (149139)
+    > BROKEN: step 2 points at screenshots
+    > BROKEN: no step names screenshots/02-network-and-internet.png
+    under sh: the same output
+
+== the block run under sh (dash) gave the same output as under bash in 56 of 56 cases
+== 56 cases run

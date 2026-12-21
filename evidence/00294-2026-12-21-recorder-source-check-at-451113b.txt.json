@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md"
+  ],
+  "capture_commit": "451113bb50eef922bbc19da7f26008bd06f8a2ca",
+  "capture_method": "bash 00294-2026-12-21-recorder-source-check.sh <checkout> 451113bb50eef922bbc19da7f26008bd06f8a2ca <empty dir>",
+  "content_hash": "sha256:8691143e6a6fdf77d9f6b167ffa77ad6e07e0df2981a528b1d8d13560114d22b"
+}

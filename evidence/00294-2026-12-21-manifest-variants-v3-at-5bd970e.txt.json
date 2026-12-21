@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/flow-manifest.md",
+    "skills/android-emulator-flow-evidence/references/artifact-contract.md"
+  ],
+  "capture_commit": "5bd970e4c810699a5aac2dce43f3de4e91721c98",
+  "capture_method": "bash 00294-2026-12-21-manifest-variants-v3.sh <a checkout of 5bd970e> <the API 34 bundle of this capture, as captured> <empty dir>",
+  "content_hash": "sha256:18c71f4078f991527fd42ada222a5e4f8c96597659c9eba38f853ae0f3095736"
+}

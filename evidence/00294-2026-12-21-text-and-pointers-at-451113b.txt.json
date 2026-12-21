@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/SKILL.md",
+    "skills/android-emulator-flow-evidence/references/video.md",
+    "skills/android-emulator-flow-evidence/references/screenshots.md",
+    "skills/android-emulator-flow-evidence/references/flow-manifest.md",
+    "skills/android-emulator-flow-evidence/references/artifact-contract.md",
+    "skills/android-emulator-harness/SKILL.md",
+    "README.md"
+  ],
+  "capture_commit": "451113bb50eef922bbc19da7f26008bd06f8a2ca",
+  "capture_method": "bash 00294-2026-12-21-text-and-pointers.sh <checkout> 86eb4e2de7f462cb9e3a15bbc248e6877d653f0e 451113bb50eef922bbc19da7f26008bd06f8a2ca (the stored script, unchanged; its one FAIL is its own rule about URL hosts meeting the android.googlesource.com source line this commit adds)",
+  "content_hash": "sha256:30523f5ac02afcf7cb58c1445caae8a08b894ffb3fa537d1cbfd4fc7dc625271"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "flow",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/screenshots.md",
+    "skills/android-emulator-flow-evidence/references/artifact-contract.md"
+  ],
+  "capture_commit": "451113bb50eef922bbc19da7f26008bd06f8a2ca",
+  "capture_method": "adb exec-out screencap -p inside the flow walk (API 34 google_apis x86_64); the bundle's screenshots/01-settings.png",
+  "content_hash": "sha256:28cd22c04b1019e4a5fd747bc8cfe2d9222b919709775f734123535acef8ac1b"
+}
