@@ -2,7 +2,7 @@
 
 > Claude Code skills for the full arc of a change: farm to table, with receipts.
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Skills](https://img.shields.io/badge/skills-25-4c1) ![Agents](https://img.shields.io/badge/agents-4-4c1)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Skills](https://img.shields.io/badge/skills-27-4c1) ![Agents](https://img.shields.io/badge/agents-4-4c1)
 
 Curated Claude Code skills and agents from [simiancraft](https://github.com/simiancraft). Most skill collections are grab bags. This one has a spine: it carries a change through its whole life. Plan it, structure it, run it and watch it behave, and prove it on the pull request. No stage advances on narrative. Every gate is something you observed: a screenshot that came back from the emulator, a logcat line, a byte count that got smaller, a plan file that deleted itself when the work shipped.
 
@@ -72,6 +72,7 @@ The camera skills ship a person: a pre-framed human subject fixture fed to the e
 - **[`android-emulator-harness`](skills/android-emulator-harness/SKILL.md)**: the Android analog of Playwright for web. Boots an AVD headless under KVM on Linux/WSL, installs an APK, drives the UI with Maestro, and gates on logcat plus screenshots that come back for inspection.
 - **[`android-emulator-mask-testing`](skills/android-emulator-mask-testing/SKILL.md)**: gets a real person in front of the emulator camera so MediaPipe / ML Kit selfie segmentation produces an actual mask, then verifies background replacement, blur, and shader effects. Ships a pre-framed subject fixture.
 - **[`expo-android-emulator`](skills/expo-android-emulator/SKILL.md)**: launches an Expo / React Native app on the emulator; sits on top of `android-emulator-harness`. Tells a standalone build, a debug build that expects Metro, a development build, and Expo Go apart from what the APK and the device report, connects a development build to Metro with a launch link on the app's own scheme, and clears the recurring prompts that block automation.
+- **[`android-emulator-triage`](skills/android-emulator-triage/SKILL.md)**: a living failure catalog for the Android harness, organized by layer: build failures, app-native vs Expo / React Native runtime failures, and Maestro automation failures that all read "element not found". Each entry names the log that holds the cause, with logcat scoped to one reproduction and a rehearsal that tells a runtime crash from a failed selector.
 - **[`android-accessibility-audit`](skills/android-accessibility-audit/SKILL.md)**: audits the real accessibility tree route by route and returns counted findings: unnamed controls, touch targets under Material's 48dp, nested touchables that steal focus from the control inside them, and inputs announcing their placeholder instead of their label. Catches what static linting structurally cannot, and refuses to check what the tree cannot report.
 - **[`android-emulator-flow-evidence`](skills/android-emulator-flow-evidence/SKILL.md)**: captures proof of a flow already driven on the emulator: one checked screenshot per step, a recording made with `adb shell screenrecord`, and a manifest tying steps to artifacts that reports missing evidence as named gaps, plus an honest list of what emulator evidence cannot establish. Owns extraction, not publishing.
 

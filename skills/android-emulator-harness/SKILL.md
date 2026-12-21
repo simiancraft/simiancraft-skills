@@ -49,6 +49,11 @@ block has run in the current shell.
 6. **Tear down** (`references/lifecycle.md`): `adb -s <serial> emu kill`, targeted at one
    emulator.
 
+**When a step fails**, say which layer failed before changing anything:
+**android-emulator-triage** catalogs build, runtime (app-native and Expo / React
+Native), and Maestro automation failures, each with the log that holds its cause, and
+shows how to scope logcat to one reproduction.
+
 **The emulator's own chrome** (`references/emulator-ui.md`): the toolbar and the Extended
 controls window belong to the host window, not to the Android display, and `-no-window`
 removes them. For each toolbar button and Extended controls panel it lists, that file
@@ -187,6 +192,9 @@ Brittle; use only when `hierarchy` shows nothing tappable.
   build, a debug build that expects Metro, a development build, and Expo Go apart,
   connects a development build to Metro, and clears the prompts those launches raise.
   Overrides nothing; it takes over at the landing activity in section 3.
+- **android-emulator-triage**: the diagnostic companion, not a layer. A failure catalog
+  by build, runtime, and automation, with logcat scoped to one reproduction. Overrides
+  nothing; it reads the same logs the Assert step gates on.
 - (future) audio/voice (LiveKit): mic injection + real-time connectivity; its own
   empirical gotcha-hunt, same shape.
 
