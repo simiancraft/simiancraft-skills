@@ -1,0 +1,258 @@
+== flow walk; head 5bd970e4c810699a5aac2dce43f3de4e91721c98; 2026-12-21T09:23:06Z
+== paths printed as <checkout>, <scratch>, and <home>; carriage returns from adb stripped
+== host: Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+== host: Android Debug Bridge version 1.0.41; ffmpeg version 8.0.1-3ubuntu2; jq-1.8.1; Maestro 2.14.0
+== emulators attached to adb besides this one: 15 (other work on this host; never addressed)
+
+---- 1. readiness (android-emulator-harness references/lifecycle.md, 'Wait for readiness')
+    | $ADB wait-for-device
+    | for i in $(seq 1 48); do
+    |   [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 5
+    | done
+    | $ADB shell settings put global window_animation_scale 0   # determinism: kill animations
+    | $ADB shell settings put global transition_animation_scale 0
+    | $ADB shell settings put global animator_duration_scale 0
+$ <scratch>/bin/adb-5614 shell getprop sys.boot_completed
+1
+[exit 0]
+$ <scratch>/bin/adb-5614 shell getprop ro.build.version.sdk
+36
+[exit 0]
+$ <scratch>/bin/adb-5614 shell getprop ro.product.cpu.abi
+x86_64
+[exit 0]
+$ <scratch>/bin/adb-5614 shell getprop ro.boot.qemu.avd_name
+w36
+[exit 0]
+boots of this AVD so far: 1 per the emulator log; uptime 60.91 s
+
+---- 2. the recorder's own help (video.md, first block)
+    | $ADB shell screenrecord --help
+$ <scratch>/bin/adb-5614 shell screenrecord --help
+Usage: screenrecord [options] <filename>
+
+Android screenrecord v1.4.  Records the device's display to a .mp4 file.
+
+Options:
+--size WIDTHxHEIGHT
+    Set the video size, e.g. "1280x720".  Default is the device's main
+    display resolution (if supported), 1280x720 if not.  For best results,
+    use a size supported by the AVC encoder.
+--bit-rate RATE
+    Set the video bit rate, in bits per second.  Value may be specified as
+    bits or megabits, e.g. '4000000' is equivalent to '4M'.  Default 20Mbps.
+--bugreport
+    Add additional information, such as a timestamp overlay, that is helpful
+    in videos captured to illustrate bugs.
+--time-limit TIME
+    Set the maximum recording time, in seconds.  Default is 180. Set to 0
+    to remove the time limit.
+--display-id ID
+    specify the physical display ID to record. Default is the primary display.
+    see "dumpsys SurfaceFlinger --display-id" for valid display IDs.
+--verbose
+    Display interesting information on stdout.
+--version
+    Show Android screenrecord version.
+--help
+    Show this message.
+
+Recording continues until Ctrl-C is hit or the time limit is reached.
+
+[exit 0]
+
+---- 3. the drive (two steps; each still is taken after the Maestro assertion for its state)
+    | appId: com.android.settings
+    | ---
+    | - launchApp
+    | - assertVisible: "Network & internet"
+    | appId: com.android.settings
+    | ---
+    | - tapOn: "Network & internet"
+    | - assertVisible: "Airplane mode"
+    | t0=$(now)
+    | $MAESTRO test step1.yaml > maestro-1.log 2>&1; echo "[maestro step 1 exit $?]"
+    | mkdir -p open-network-settings/screenshots
+    | $ADB exec-out screencap -p > open-network-settings/screenshots/01-settings.png
+    | $MAESTRO test step2.yaml > maestro-2.log 2>&1; echo "[maestro step 2 exit $?]"
+    | $ADB exec-out screencap -p > open-network-settings/screenshots/02-network-and-internet.png
+    | echo "[the drive took $(( $(now) - t0 )) ms]"
+the two capture lines are the block under 'Capture with the harness's screenshot step' in screenshots.md:
+    | mkdir -p sign-in/screenshots
+    | $ADB exec-out screencap -p > sign-in/screenshots/01-launch.png
+
+---- 4. 'Start, drive, stop, pull' (video.md), as written with the declared changes
+    diff | 4c4
+    diff | < grep -q "Content area" rec.log || { cat rec.log; exit 1; }   # the recorder never set up
+    diff | ---
+    diff | > grep -q "Content area" rec.log || { cat rec.log; return 1; }   # the recorder never set up
+    diff | 6c6
+    diff | < # ... drive the flow (android-emulator-harness, step 4 of its loop) ...
+    diff | ---
+    diff | > . ./drive.sh
+    diff | 10,11c10,11
+    diff | < mkdir -p sign-in/video
+    diff | < $ADB pull /sdcard/flow.mp4 sign-in/video/flow.mp4
+    diff | ---
+    diff | > mkdir -p open-network-settings/video
+    diff | > $ADB pull /sdcard/flow.mp4 open-network-settings/video/flow.mp4
+    | $ADB shell screenrecord --verbose /sdcard/flow.mp4 > rec.log 2>&1 &
+    | rec=$!
+    | for i in $(seq 1 50); do grep -q "Content area" rec.log && break; sleep 0.2; done
+    | grep -q "Content area" rec.log || { cat rec.log; return 1; }   # the recorder never set up
+    | 
+    | . ./drive.sh
+    | 
+    | $ADB shell pkill -INT screenrecord   # the interrupt the help text calls Ctrl-C
+    | wait "$rec"                          # adb shell returns once the recorder has exited
+    | mkdir -p open-network-settings/video
+    | $ADB pull /sdcard/flow.mp4 open-network-settings/video/flow.mp4
+    | $ADB shell rm /sdcard/flow.mp4
+[maestro step 1 exit 1]
+[maestro step 2 exit 1]
+[the drive took 5027 ms]
+/sdcard/flow.mp4: 1 file pulled, 0 skipped. 91.9 MB/s (59841 bytes in 0.001s)
+[recipe ended with status 0; it ran 5488 ms from the recorder's start to the end of the pull]
+rec.log (the recorder's --verbose output):
+    > Display is 1080x2400 @60.00fps (orientation=ROTATION_0), layerStack=0
+    > Configuring recorder for 1080x2400 video/avc at 20.00Mbps
+    > Content area is 1080x2400 at offset x=0 y=0
+    > Encoder stopping; recorded 1 frames in 5 seconds
+    > Stopping encoder and muxer
+    > Executing: /system/bin/am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/flow.mp4
+    > Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }
+    > Broadcast completed: result=0
+$ <scratch>/bin/adb-5614 shell ls -l /sdcard/flow.mp4
+ls: /sdcard/flow.mp4: No such file or directory
+[exit 1]
+$ <scratch>/bin/adb-5614 shell pidof screenrecord
+[exit 1]
+
+---- 5. 'Check the file is an image before you look at it' (screenshots.md), for each still
+    | test -s open-network-settings/screenshots/01-settings.png && file open-network-settings/screenshots/01-settings.png
+open-network-settings/screenshots/01-settings.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+[exit 0]
+    | test -s open-network-settings/screenshots/02-network-and-internet.png && file open-network-settings/screenshots/02-network-and-internet.png
+open-network-settings/screenshots/02-network-and-internet.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+[exit 0]
+the comment line in the block: # sign-in/screenshots/01-launch.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+
+---- 6. 'Check the pulled file decodes' (video.md): the decode check, then the frame sheet
+    | ffprobe -v error -count_frames -select_streams v:0 \
+    |   -show_entries stream=codec_name,width,height,nb_frames,nb_read_frames \
+    |   -of default=nw=1 open-network-settings/video/flow.mp4
+    | # codec_name=h264
+    | # width=1080
+    | # height=2400
+    | # nb_frames=113
+    | # nb_read_frames=113
+codec_name=h264
+width=1080
+height=2400
+nb_frames=1
+nb_read_frames=1
+[exit 0]
+    | ffmpeg -v error -i open-network-settings/video/flow.mp4 \
+    |   -vf "select='not(mod(n,12))',scale=160:-1,tile=10x1" -frames:v 1 -update 1 sheet.png
+[exit 0]
+$ file sheet.png
+sheet.png: PNG image data, 1600 x 356, 8-bit/color RGB, non-interlaced
+[exit 0]
+also read, beyond the documented check:
+streams: video data data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=N/A size=59841 
+$ file open-network-settings/video/flow.mp4
+open-network-settings/video/flow.mp4: ISO Media, MP4 v2 [ISO 14496-14]
+[exit 0]
+
+---- 7. the device fields (flow-manifest.md, 'The fields')
+$ <scratch>/bin/adb-5614 get-serialno
+emulator-5614
+[exit 0]
+$ <scratch>/bin/adb-5614 emu avd name
+w36
+OK
+[exit 0]
+$ <scratch>/bin/adb-5614 shell getprop ro.build.version.sdk
+36
+[exit 0]
+
+---- 8. the manifest, written before anybody has opened a still (the 'Captured, not proven' state)
+{
+  "flow": "open-network-settings",
+  "device": {
+    "serial": "emulator-5614",
+    "avd": "w36",
+    "sdk": 36
+  },
+  "steps": [
+    {
+      "index": 1,
+      "action": "launch the Settings app",
+      "artifact": "screenshots/01-settings.png",
+      "expected": "the Settings home list with a Network & internet row",
+      "verified": false,
+      "gap": "captured; nobody has opened the image yet"
+    },
+    {
+      "index": 2,
+      "action": "tap Network & internet",
+      "artifact": "screenshots/02-network-and-internet.png",
+      "expected": "the Network & internet screen with an Airplane mode row",
+      "verified": false,
+      "gap": "captured; nobody has opened the image yet"
+    }
+  ],
+  "video": "video/flow.mp4",
+  "deviceOnly": [
+    "the real carrier and Wi-Fi state behind the rows on the Network & internet screen"
+  ]
+}
+
+---- 9. 'Check the bundle against its manifest' (flow-manifest.md), as written
+    | cd open-network-settings
+    | 
+    | # 1. Every path the manifest names is a non-empty file in the bundle.
+    | jq -r '[.steps[].artifact, .video] | map(strings) | .[]' manifest.json |
+    |   while read -r path; do
+    |     [ -s "$path" ] || echo "BROKEN: the manifest names $path; the bundle has no such file"
+    |   done
+    | 
+    | # 2. Every screenshot is named for its own step.
+    | jq -r '.steps[] | .index as $i | select(.artifact != null)
+    |   | select(.artifact | test("^screenshots/0*\($i)-[^/]+[.]png$") | not)
+    |   | "BROKEN: step \($i) points at \(.artifact)"' manifest.json
+    | 
+    | # 3. Every screenshot in the bundle is named by a step.
+    | [ -d screenshots ] && ls screenshots | while read -r file; do
+    |   jq -e --arg path "screenshots/$file" 'any(.steps[]; .artifact == $path)' \
+    |     manifest.json > /dev/null || echo "BROKEN: no step names screenshots/$file"
+    | done
+    | 
+    | # 4. No step is verified without an artifact or beside a gap, and a videoGap stands
+    | #    only beside a null video.
+    | jq -r '(.steps[] | select(.verified == true)
+    |     | (select(.artifact == null) | "BROKEN: step \(.index) is verified with no artifact"),
+    |       (select(.gap != null) | "BROKEN: step \(.index) is verified and carries a gap")),
+    |   (select(.videoGap != null and (has("video") and .video == null | not))
+    |     | "BROKEN: videoGap is set and video is not null")' manifest.json
+    | 
+    | # 5. What the manifest says is not proven.
+    | jq -r '(.steps[] | select(.verified != true)
+    |     | "GAP: step \(.index) \(if .artifact then "not proven" else "missing" end): \(.gap // "NO REASON GIVEN")"),
+    |   (select(has("video") and .video == null) | "GAP: video: \(.videoGap // "NO REASON GIVEN")"),
+    |   ((.deviceOnly // [])[] | "DEVICE ONLY: \(.)")' manifest.json
+output:
+    > GAP: step 1 not proven: captured; nobody has opened the image yet
+    > GAP: step 2 not proven: captured; nobody has opened the image yet
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+[end of output]
+
+---- 10. the bundle
+./manifest.json  849 bytes  sha256 2f783631c41dad4a458e1f5ee3460fac86b042a86c7be0ff45b9bde5afa8caf2
+./screenshots/01-settings.png  1376194 bytes  sha256 86f9a8380fce077392cb5d60f22d8a32f94fb4e6f26ff5b0dfa2f04c1b2fa458
+./screenshots/02-network-and-internet.png  1376194 bytes  sha256 86f9a8380fce077392cb5d60f22d8a32f94fb4e6f26ff5b0dfa2f04c1b2fa458
+./video/flow.mp4  59841 bytes  sha256 68f252efc6ed5d8b653559ab7023d5a70b9c8559bbe8072b4bf492dd2963e2ee
+working files left outside the bundle: check.sh decode.sh drive.sh maestro-1.log maestro-2.log readiness.sh rec.log recipe.raw recipe.sh sheet.png sheet.sh step1.yaml step2.yaml still.raw still.sh 
+maestro-1.log tail:  Device emulator-5614 was requested, but it is not connected. 
+maestro-2.log tail:  Device emulator-5614 was requested, but it is not connected. 

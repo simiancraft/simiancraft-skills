@@ -1,0 +1,352 @@
+# Text and pointer checks; every file is read from the two commits with git, not from the working tree.
+# base 86eb4e2de7f462cb9e3a15bbc248e6877d653f0e  head 5bd970e4c810699a5aac2dce43f3de4e91721c98  checkout printed as <checkout>
+# 2026-12-21T09:27:06Z  git version 2.53.0  Python 3.14.4  bash 5.3.9(1)-release
+
+
+== (a) extent of the change
+2	1	README.md
+102	0	skills/android-emulator-flow-evidence/SKILL.md
+78	0	skills/android-emulator-flow-evidence/references/artifact-contract.md
+173	0	skills/android-emulator-flow-evidence/references/flow-manifest.md
+88	0	skills/android-emulator-flow-evidence/references/screenshots.md
+197	0	skills/android-emulator-flow-evidence/references/video.md
+5	0	skills/android-emulator-harness/SKILL.md
+  files 7  added 645  removed 1
+  status per path (git diff --name-status):
+    M	README.md
+    A	skills/android-emulator-flow-evidence/SKILL.md
+    A	skills/android-emulator-flow-evidence/references/artifact-contract.md
+    A	skills/android-emulator-flow-evidence/references/flow-manifest.md
+    A	skills/android-emulator-flow-evidence/references/screenshots.md
+    A	skills/android-emulator-flow-evidence/references/video.md
+    M	skills/android-emulator-harness/SKILL.md
+  PASS  the changed paths are exactly README.md, the harness SKILL.md, and the five new files
+  PASS  no file under an ios-* skill changed (hits: [])
+  PASS  no file under android-emulator-mask-testing changed (hits: [])
+  PASS  no file under prove-work-on-github changed (hits: [])
+  PASS  no harness reference file changed (hits: [])
+  PASS  skills/android-emulator-flow-evidence/SKILL.md is absent at the base and present at the head
+  PASS  skills/android-emulator-flow-evidence/references/artifact-contract.md is absent at the base and present at the head
+  PASS  skills/android-emulator-flow-evidence/references/flow-manifest.md is absent at the base and present at the head
+  PASS  skills/android-emulator-flow-evidence/references/screenshots.md is absent at the base and present at the head
+  PASS  skills/android-emulator-flow-evidence/references/video.md is absent at the base and present at the head
+  harness SKILL.md numstat: added 5 removed 0
+  PASS  the harness SKILL.md diff removes no line
+  harness SKILL.md hunk headers and added lines:
+    @@ -55,0 +56,5 @@ trace the Wear OS toolbar buttons, or every control inside a panel.
+    +**Proof of a driven flow** is the companion skill **android-emulator-flow-evidence**: one
+    +checked screenshot per step (taken with step 5's screenshot command), a recording made
+    +with `adb shell screenrecord`, and a manifest tying each step to its artifact and naming
+    +every gap, plus what emulator evidence cannot establish.
+    +
+  mentions of android-emulator-mask-testing in the harness SKILL.md: base 2  head 2
+  PASS  the harness still names android-emulator-mask-testing as often as at the base
+  PASS  the harness SKILL.md has the same 10 headings at the base and the head
+
+== (b) README
+  headings matching "What's in here": [(48, "## What's in here")]
+  "#### Android" heading lines: [70]
+  README lines naming android-emulator-flow-evidence: [75]
+    75: - **[`android-emulator-flow-evidence`](skills/android-emulator-flow-evidence/SKILL.md)**: captures proof of a flow already driven on the emulator: one checked screenshot per step, a recording made with `adb shell screenrecord`, and a manifest tying steps to artifacts that reports missing evidence as named gaps, plus an honest list of what emulator evidence cannot establish. Owns extraction, not publishing.
+  next heading after "#### Android": line 77: #### iOS
+  the list under "#### Android" at the head:
+    72: - **[`android-emulator-harness`](skills/android-emulator-harness/SKILL.md)**: the Android ...
+    73: - **[`android-emulator-mask-testing`](skills/android-emulator-mask-testing/SKILL.md)**: ge...
+    74: - **[`android-accessibility-audit`](skills/android-accessibility-audit/SKILL.md)**: audits...
+    75: - **[`android-emulator-flow-evidence`](skills/android-emulator-flow-evidence/SKILL.md)**: ...
+  PASS  the one new bullet sits between "#### Android" and the next heading
+  PASS  "#### Android" comes after the "What's in here" heading
+  next "## " heading after "What's in here": line 116: ## Every skill names its ceiling
+  PASS  "#### Android" is inside the "What's in here" section
+  link target of the bullet: skills/android-emulator-flow-evidence/SKILL.md
+  PASS  the link target is skills/android-emulator-flow-evidence/SKILL.md and exists at the head
+  skills badge: base 24  head 25;  entries under skills/: base 24  head 25;  of those with a SKILL.md at the head: 25
+  PASS  the skills badge at the head equals the number of entries under skills/ at the head
+  agents badge: base 4  head 4
+  PASS  the agents badge is unchanged
+  README.md numstat: added 2 removed 1
+  README "The arc" row, line 35: | **Extract evidence** | artifacts a reviewer can consume: a contract-shaped bundle with a manifest, or a GIF embedded where the claim is made | [`ios-simulator-flow-evidence`](skills/ios-simulator-flow-evidence/SKILL.md), [`playwright-gif-capture`](skills/playwright-gif-capture/SKILL.md) |
+  NOTE  this row does not name android-emulator-flow-evidence
+
+== (c) both directions against the skill names
+  front matter name: of skills/android-emulator-flow-evidence/SKILL.md: android-emulator-flow-evidence
+  front matter name: of skills/android-emulator-harness/SKILL.md: android-emulator-harness
+  PASS  the new skill's name: equals its directory name
+  PASS  the harness's name: equals its directory name
+  harness SKILL.md lines naming android-emulator-flow-evidence at the head: [56] (at the base: 0)
+  PASS  the harness SKILL.md names android-emulator-flow-evidence
+  SKILL.md: lines naming android-emulator-harness: [10, 24, 29, 61, 77, 99]
+  PASS  SKILL.md names android-emulator-harness
+  references/artifact-contract.md: lines naming android-emulator-harness: []
+  NOTE  references/artifact-contract.md does not name android-emulator-harness (the link back is carried by SKILL.md and the other references)
+  references/flow-manifest.md: lines naming android-emulator-harness: [173]
+  PASS  references/flow-manifest.md names android-emulator-harness
+  references/screenshots.md: lines naming android-emulator-harness: [20, 30, 85]
+  PASS  references/screenshots.md names android-emulator-harness
+  references/video.md: lines naming android-emulator-harness: [36, 186, 193]
+  PASS  references/video.md names android-emulator-harness
+
+== (d) every pointer in the five new files resolves at the head
+  PASS  SKILL.md:29 **android-emulator-harness** `references/prerequisites.md` -> skills/android-emulator-harness/references/prerequisites.md
+  PASS  SKILL.md:61 **android-emulator-harness** `references/lifecycle.md` -> skills/android-emulator-harness/references/lifecycle.md
+  PASS  SKILL.md:77 **android-emulator-harness** `references/emulator-ui.md` -> skills/android-emulator-harness/references/emulator-ui.md
+  PASS  SKILL.md: `references/artifact-contract.md` -> skills/android-emulator-flow-evidence/references/artifact-contract.md
+  PASS  SKILL.md: `references/flow-manifest.md` -> skills/android-emulator-flow-evidence/references/flow-manifest.md
+  PASS  SKILL.md: `references/screenshots.md` -> skills/android-emulator-flow-evidence/references/screenshots.md
+  PASS  SKILL.md: `references/video.md` -> skills/android-emulator-flow-evidence/references/video.md
+  PASS  SKILL.md: **android-emulator-harness** -> skills/android-emulator-harness/SKILL.md
+  PASS  SKILL.md: **asset-optimization** -> skills/asset-optimization/SKILL.md
+  PASS  SKILL.md: **prove-work-on-github** -> skills/prove-work-on-github/SKILL.md
+  PASS  references/artifact-contract.md: `flow-manifest.md` -> skills/android-emulator-flow-evidence/references/flow-manifest.md
+  PASS  references/artifact-contract.md: `screenshots.md` -> skills/android-emulator-flow-evidence/references/screenshots.md
+  PASS  references/artifact-contract.md: `video.md` -> skills/android-emulator-flow-evidence/references/video.md
+  PASS  references/artifact-contract.md: **android-emulator-flow-evidence** -> skills/android-emulator-flow-evidence/SKILL.md
+  PASS  references/artifact-contract.md: **ios-simulator-flow-evidence** -> skills/ios-simulator-flow-evidence/SKILL.md
+  PASS  references/artifact-contract.md: **prove-work-on-github** -> skills/prove-work-on-github/SKILL.md
+  PASS  references/artifact-contract.md: unquoted mention flow-manifest.md -> skills/android-emulator-flow-evidence/references/flow-manifest.md
+  PASS  references/flow-manifest.md:173 **android-emulator-harness** `references/lifecycle.md` -> skills/android-emulator-harness/references/lifecycle.md
+  PASS  references/flow-manifest.md: `SKILL.md` -> skills/android-emulator-flow-evidence/SKILL.md
+  PASS  references/flow-manifest.md: `artifact-contract.md` -> skills/android-emulator-flow-evidence/references/artifact-contract.md
+  PASS  references/flow-manifest.md: `screenshots.md` -> skills/android-emulator-flow-evidence/references/screenshots.md
+  PASS  references/flow-manifest.md: `video.md` -> skills/android-emulator-flow-evidence/references/video.md
+  PASS  references/flow-manifest.md: **android-emulator-flow-evidence** -> skills/android-emulator-flow-evidence/SKILL.md
+  PASS  references/flow-manifest.md: **android-emulator-harness** -> skills/android-emulator-harness/SKILL.md
+  PASS  references/flow-manifest.md: **prove-work-on-github** -> skills/prove-work-on-github/SKILL.md
+  PASS  references/screenshots.md:30 **android-emulator-harness** `references/emulator-ui.md` -> skills/android-emulator-harness/references/emulator-ui.md
+  PASS  references/screenshots.md: `flow-manifest.md` -> skills/android-emulator-flow-evidence/references/flow-manifest.md
+  PASS  references/screenshots.md: `references/emulator-ui.md` is not a file of this skill; on line(s) [31, 86] the nearest bold name before it in the same paragraph or bullet is ['android-emulator-harness'], and skills/<that name>/references/emulator-ui.md exists
+  PASS  references/screenshots.md: `video.md` -> skills/android-emulator-flow-evidence/references/video.md
+  PASS  references/screenshots.md: **android-emulator-flow-evidence** -> skills/android-emulator-flow-evidence/SKILL.md
+  PASS  references/screenshots.md: **android-emulator-harness** -> skills/android-emulator-harness/SKILL.md
+  PASS  references/video.md:186 **android-emulator-harness** `references/emulator-ui.md` -> skills/android-emulator-harness/references/emulator-ui.md
+  PASS  references/video.md: `flow-manifest.md` -> skills/android-emulator-flow-evidence/references/flow-manifest.md
+  PASS  references/video.md: `references/emulator-ui.md` is not a file of this skill; on line(s) [186, 194] the nearest bold name before it in the same paragraph or bullet is ['android-emulator-harness'], and skills/<that name>/references/emulator-ui.md exists
+  PASS  references/video.md: `screenshots.md` -> skills/android-emulator-flow-evidence/references/screenshots.md
+  PASS  references/video.md: **android-emulator-flow-evidence** -> skills/android-emulator-flow-evidence/SKILL.md
+  PASS  references/video.md: **android-emulator-harness** -> skills/android-emulator-harness/SKILL.md
+  PASS  references/video.md: **asset-optimization** -> skills/asset-optimization/SKILL.md
+  front matter mentions of sibling files (sources: and summary: lines):
+  PASS  references/flow-manifest.md front matter: artifact-contract.md -> skills/android-emulator-flow-evidence/references/artifact-contract.md
+  step pointers into the harness loop:
+    references/flow-manifest.md:96: or `"the recorder reached its 180-second limit before step 2"`. Do not ship the
+    references/screenshots.md:20: Take each still exactly as **android-emulator-harness** does in its Assert step (step 5
+    references/video.md:36: # ... drive the flow (android-emulator-harness, step 4 of its loop) ...
+    references/video.md:193: - **android-emulator-harness**: driving the flow you are recording (step 4 of its loop),
+    skills/android-emulator-harness/SKILL.md:57: checked screenshot per step (taken with step 5's screenshot command), a recording made
+    harness headings: [(92, '## 4. Drive the UI with Maestro (preferred)')] [(152, '## 5. Assert')]
+  PASS  "step 4 of its loop" lands on one "## 4." heading that is about driving
+  PASS  "step 5" / "Assert step" lands on one "## 5." heading named Assert
+    screenshots.md capture lines: [(25, '$ADB exec-out screencap -p > sign-in/screenshots/01-launch.png')]
+    harness section 5 lines with screencap: ['- **SOFT (agent eyeballs), screenshot:** `adb exec-out screencap -p > shot.png`, then']
+  PASS  harness section 5 carries `adb exec-out screencap -p`
+  PASS  screenshots.md captures with `$ADB exec-out screencap -p >`
+  PASS  harness section 5 carries the logcat gate the new skill points at
+    harness "The loop" heading: [(37, '## The loop')]
+    lifecycle.md lines with -gpu swiftshader_indirect: [46, 59]
+  PASS  harness references/lifecycle.md carries -gpu swiftshader_indirect
+    lifecycle.md lines with -no-audio: [45]
+  PASS  harness references/lifecycle.md carries -no-audio
+    prerequisites.md lines defining ADB: [(38, 'SDK="$ANDROID_HOME"; EMU="$SDK/emulator/emulator"; ADB="$SDK/platform-tools/adb"')]
+  PASS  harness references/prerequisites.md defines $ADB in its variable block
+  PASS  harness references/lifecycle.md carries the emulator-<port> serial flow-manifest.md points at
+  what harness references/emulator-ui.md says about the recorders (context lines):
+    emulator-ui.md:19: ---
+    emulator-ui.md:165: mode and is the harness's capture. The console has its own, `$ADB emu screenrecord
+    emulator-ui.md:166: screenshot <host-dir>`, which writes `Screenshot_<number>.png` on the host; on emulator
+    emulator-ui.md:167: 37.3.10 that image follows the device's physical rotation even when the display has not
+    emulator-ui.md:186: | Record and Playback | `$ADB emu screenrecord start <file>.webm`, then `screenrecord stop`; or `$ADB shell screenrecord` on the device |
+    emulator-ui.md:187: | Snapshots | `$ADB emu avd snapshot list`, `save <name>`, `load <name>`, and `delete <name>` |
+    emulator-ui.md:188: | Google Play | none; the panel only displays a version |
+    emulator-ui.md:250:   directory. `adb shell screenrecord` writes MPEG-4 on the device, stops at three
+    emulator-ui.md:251:   minutes at most, and records no audio.
+    emulator-ui.md:252: - **Snapshots.** The harness boots with `-no-snapshot`, which neither loads nor saves
+  what references/video.md says about the time limit:
+    video.md:13:   - https://developer.android.com/tools/adb (screenrecord writes MPEG-4; Control+C; the three-minute limit; no audio; rotation during recording; adb pull)
+    video.md:50: - **Stop.** The help says "Recording continues until Ctrl-C is hit or the time limit is
+    video.md:82:   time limit, in every run on each of the three images; with the default limit that was
+    video.md:83:   about 177 seconds after the signal. With `--time-limit 0` on the API 34 and API 36
+    video.md:135: - **A time limit that depends on the image.** The default is 180 seconds on all three. On
+    video.md:136:   the API 30 image the help reads "Default / maximum is 180", and `--time-limit 200` or
+    video.md:137:   `--time-limit 0` exits 2 with `Time limit 200s outside acceptable range [1,180]`. On
+    video.md:138:   the API 34 and API 36 images the help reads "Default is 180. Set to 0 to remove the
+    video.md:139:   time limit", and both values were accepted. The Android documentation still gives 180
+  NOTE  emulator-ui.md says "stops at three minutes at most": True; video.md says the limit is removable with --time-limit 0 on API 34 and API 36: True. The two files differ on this point for those images.
+  PASS  emulator-ui.md covers the console recorder video.md points at (`$ADB emu screenrecord start <file>.webm`)
+  PASS  emulator-ui.md covers the toolbar and Extended controls the new skill points at
+
+== (e) house rules on added lines
+  added lines: 645
+  added lines with an em dash (U+2014): 0;  with an en dash (U+2013): 0
+  PASS  no added line carries an em dash
+    developer.android.com  https://developer.android.com/reference/android/view/WindowManager.LayoutParams   in ['SKILL.md']
+    developer.android.com  https://developer.android.com/studio/run/emulator-acceleration   in ['SKILL.md']
+    developer.android.com  https://developer.android.com/studio/run/emulator-console   in ['SKILL.md']
+    developer.android.com  https://developer.android.com/tools/adb   in ['SKILL.md', 'screenshots.md', 'video.md']
+    img.shields.io  https://img.shields.io/badge/agents-4-4c1   in ['README.md']
+    img.shields.io  https://img.shields.io/badge/license-MIT-blue   in ['README.md']
+    img.shields.io  https://img.shields.io/badge/skills-25-4c1   in ['README.md']
+    jqlang.org  https://jqlang.org/manual/   in ['flow-manifest.md']
+  URLs on hosts other than developer.android.com and jqlang.org: ['https://img.shields.io/badge/agents-4-4c1', 'https://img.shields.io/badge/license-MIT-blue', 'https://img.shields.io/badge/skills-25-4c1']
+  PASS  every URL on an added line is on developer.android.com or jqlang.org (the README badge on img.shields.io is the edited existing line)
+  project-specific name hits on added lines: 0
+  PASS  no added line outside README.md names a project, a framework, or a package id
+  added lines matching prior-art words (blog, stackoverflow, gist, write-up, prior art, credit to, inspired by): 0
+  sources: entries of the five new files:
+    SKILL.md: - "Installed tool output: adb shell screenrecord --help and adb shell screencap -h on the emulator, adb help, and emulator -help-<option>; each refere
+    SKILL.md: - "emulator -help-camera-back, -help-netspeed, and -help-gpu (the camera emulation modes, network throttling, and the renderer names)"
+    SKILL.md: - https://developer.android.com/tools/adb (screencap, screenrecord and its stated limitations)
+    SKILL.md: - https://developer.android.com/studio/run/emulator-console (gsm call, sms send, geo fix, and sensor set as simulated input)
+    SKILL.md: - https://developer.android.com/studio/run/emulator-acceleration (software rendering; "runs best if it can use your machine's hardware")
+    SKILL.md: - https://developer.android.com/reference/android/view/WindowManager.LayoutParams (FLAG_SECURE)
+    references/artifact-contract.md: - "formats are the capture tools' outputs: PNG (adb shell screencap -h: '-p: save the file as a png.' on the API 30 and API 34 images, '-p: outputs in
+    references/flow-manifest.md: - "the manifest is a convention this skill defines; its paths point at the formats in artifact-contract.md (PNG, MP4)"
+    references/flow-manifest.md: - "adb help (get-serialno), adb emu avd name, and adb shell getprop ro.build.version.sdk on a booted emulator (the device fields)"
+    references/flow-manifest.md: - "jq 1.8.1 on the host for the check; an external tool that is not part of the Android toolchain (https://jqlang.org/manual/)"
+    references/screenshots.md: - "adb shell screencap -h on a booted emulator (-p saves a PNG; with no file name the image goes to standard output)"
+    references/screenshots.md: - "file(1) on the captured PNGs, and screencap run while screenrecord was recording, on emulator 37.3.10 with google_apis images for API 30 (x86), API
+    references/screenshots.md: - https://developer.android.com/tools/adb (screencap; exec-out for raw data)
+    references/video.md: - "adb shell screenrecord --help on emulator 37.3.10 with google_apis images: v1.3 on API 30 (x86) and API 34 (x86_64), v1.4 on API 36 (x86_64)"
+    references/video.md: - "Runs on those three images, booted as the harness's lifecycle reference prescribes: recordings started with --verbose, stopped with pkill -INT on t
+    references/video.md: - "The host-side interrupt sent from bash 5.3.9 scripts with and without set -m, with the adb client's SigIgn mask read from /proc/<pid>/status; the s
+    references/video.md: - "man bash (5.3), SIGNALS: 'When job control is not in effect, asynchronous commands ignore SIGINT and SIGQUIT in addition to these inherited handler
+    references/video.md: - "The recipe run as the next command after the lifecycle readiness check on the first boot of newly created AVDs (three on API 30, one each on API 34
+    references/video.md: - "adb shell pkill --help (toybox) and the exit status of pkill, screenrecord, and adb pull in those runs"
+    references/video.md: - "ffprobe and ffmpeg 8.0.1 on the host for the decode check and the frame sheet; external tools that are not part of the Android toolchain"
+    references/video.md: - https://developer.android.com/tools/adb (screenrecord writes MPEG-4; Control+C; the three-minute limit; no audio; rotation during recording; adb pul
+
+== (f) the claim that layout and core fields match ios-simulator-flow-evidence
+  PASS  the iOS skill has references/flow-manifest.md and references/artifact-contract.md at the head
+  Android manifest example: top-level keys ['flow', 'device', 'steps', 'video', 'deviceOnly'];  step keys ['index', 'action', 'artifact', 'expected', 'verified'];  device keys ['serial', 'avd', 'sdk']
+  iOS manifest example:     top-level keys ['flow', 'device', 'steps', 'video', 'deviceOnly'];  step keys ['index', 'action', 'artifact', 'expected', 'verified'];  device keys ['udid', 'name']
+  Android bundle layout:
+    <flow-name>/
+      manifest.json          # the index; see flow-manifest.md
+      screenshots/
+        01-launch.png        # zero-padded step number + state label
+        02-signed-in.png
+      video/
+        flow.mp4             # optional; present only if a recording was made and decodes
+  iOS bundle layout:
+    <flow-name>/
+      manifest.json          # the index; see references/flow-manifest.md
+      screenshots/
+        01-launch.png        # zero-padded step index + state label
+        02-signed-in.png
+      video/
+        flow.mp4             # or flow.mov; optional, present only if recorded
+  PASS  the two layouts name the same directories and files (comments aside)
+  PASS  the two examples have the same top-level keys in the same order
+  PASS  the two examples have the same step keys in the same order
+  device keys shared: [];  Android only: ['avd', 'sdk', 'serial'];  iOS only: ['name', 'udid']
+  artifact-contract.md, the claim:
+    The layout and the core fields (`flow`, `steps[]` with `index`, `action`, `artifact`,
+    `expected`, and `verified`, then `video` and `deviceOnly`) match the bundle
+    **ios-simulator-flow-evidence** emits, so one consumer reads both. This bundle differs in
+    three places: `device` carries `serial`, `avd`, and `sdk`; an `artifact` or `video` may
+    be `null`; and `gap` and `videoGap` give the reason.
+  PASS  the claim names the core fields ['flow', 'steps', 'index', 'action', 'artifact', 'expected', 'verified', 'video', 'deviceOnly']
+  PASS  each core field the claim names is a key of the iOS example
+  occurrences of "gap" as a word in the two iOS references: 1
+  occurrences of "videoGap" as a word in the two iOS references: 0
+  occurrences of "null" as a word in the two iOS references: 0
+    iOS references (joined) line 98: flow.mp4             # or flow.mov; optional, present only if recorded
+    iOS references (joined) line 105: - **`video/`**: optional; the MP4 or MOV (`references/video.md`). A GIF appears here only if a
+  NOTE  the iOS layout comment allows flow.mov; the Android contract fixes MP4. The claim lists three differences and does not list this one.
+
+== (g) internal consistency of the five new files
+  fields listed under "The fields": ['flow', 'device', 'steps[]', 'index', 'action', 'artifact', 'expected', 'verified', 'gap', 'video', 'videoGap', 'deviceOnly']
+  keys of the JSON example: top ['flow', 'device', 'steps', 'video', 'deviceOnly']  step ['index', 'action', 'artifact', 'expected', 'verified']
+  PASS  every top-level key of the example is in the field list
+  PASS  every step key of the example is in the field list
+  listed fields that the complete example does not use: ['gap', 'videoGap']
+  JSON blocks in flow-manifest.md: 2
+  PASS  JSON block 1 parses; keys ['flow', 'device', 'steps', 'video', 'deviceOnly']
+  PASS  JSON block 2 parses; keys ['index', 'action', 'artifact', 'expected', 'verified', 'gap']
+  PASS  the "missing step" example has artifact null, verified false, and a gap sentence
+  `videoGap` appears in "The fields" list: True;  lines of flow-manifest.md naming videoGap: [61, 94, 129, 134, 135, 140, 172]
+  NOTE  `videoGap` is in the field list
+  the three-state table:
+    71: | State | `artifact` | `verified` | `gap` |
+    72: |---|---|---|---|
+    73: | Proven | a path to a file in the bundle | `true` | absent |
+    74: | Captured, not proven | a path to a file in the bundle | `false` | what the image shows instead, or that nobody has looked |
+    75: | Missing | `null` | `false` | why there is no file |
+  PASS  the table has a header and three rows of four cells
+  the check block, part 4 (what the manifest says is not proven):
+    # 4. No step is verified without an artifact or beside a gap, and a videoGap stands
+    #    only beside a null video.
+    jq -r '(.steps[] | select(.verified == true)
+        | (select(.artifact == null) | "BROKEN: step \(.index) is verified with no artifact"),
+          (select(.gap != null) | "BROKEN: step \(.index) is verified and carries a gap")),
+      (select(.videoGap != null and (has("video") and .video == null | not))
+        | "BROKEN: videoGap is set and video is not null")' manifest.json
+    
+    # 5. What the manifest says is not proven.
+    jq -r '(.steps[] | select(.verified != true)
+        | "GAP: step \(.index) \(if .artifact then "not proven" else "missing" end): \(.gap // "NO REASON GIVEN")"),
+      (select(has("video") and .video == null) | "GAP: video: \(.videoGap // "NO REASON GIVEN")"),
+      ((.deviceOnly // [])[] | "DEVICE ONLY: \(.)")' manifest.json
+  PASS  part 4 reports every step whose verified is not true (the table's rows 2 and 3)
+  PASS  part 4 words a step with a path "not proven" and a step with null "missing" (rows 2 and 3)
+  PASS  part 4 prints NO REASON GIVEN for an absent gap or videoGap
+  PASS  part 4 reports video only when the key is present and null (the "attempted and unusable" case), not when it is absent
+  PASS  part 4 prints one DEVICE ONLY line per deviceOnly entry and tolerates its absence
+  NOTE  nothing in the four parts tests the table's "Proven" row for a stray gap, or verified true with artifact null; the check reads verified alone
+  check 2 regex as written in jq: ^screenshots/0*\($i)-[^/]+[.]png$
+  naming rule lines:
+    references/screenshots.md:47: Use a zero-padded step number plus a state label, so a directory listing reads as the
+    references/artifact-contract.md:22: 01-launch.png        # zero-padded step number + state label
+    references/artifact-contract.md:31: - **`screenshots/`**: the per-step PNGs (`screenshots.md`), named `NN-label.png`, where
+    references/artifact-contract.md:32: `NN` is the step's `index` in the manifest.
+    references/artifact-contract.md:45: `NN-label` naming are conventions this skill defines.
+    references/flow-manifest.md:52: - **`index`**: the step's order, equal to the `NN` prefix of its screenshot.
+  check 2 regex tried in Python (the jq interpolation replaced by the index) against sample paths:
+    step  1  screenshots/01-launch.png          matches: True
+  PASS  step 1 with screenshots/01-launch.png is accepted by the regex
+    step  2  screenshots/02-signed-in.png       matches: True
+  PASS  step 2 with screenshots/02-signed-in.png is accepted by the regex
+    step  1  screenshots/1-launch.png           matches: True
+  PASS  step 1 with screenshots/1-launch.png is accepted by the regex
+    step  1  screenshots/001-launch.png         matches: True
+  PASS  step 1 with screenshots/001-launch.png is accepted by the regex
+    step 10  screenshots/10-done.png            matches: True
+  PASS  step 10 with screenshots/10-done.png is accepted by the regex
+    step  1  screenshots/10-done.png            matches: False
+  PASS  step 1 with screenshots/10-done.png is refused by the regex
+    step  2  screenshots/01-launch.png          matches: False
+  PASS  step 2 with screenshots/01-launch.png is refused by the regex
+    step  1  screenshots/01.png                 matches: False
+  PASS  step 1 with screenshots/01.png is refused by the regex
+    step  1  screenshots/01-launch.jpg          matches: False
+  PASS  step 1 with screenshots/01-launch.jpg is refused by the regex
+    step  1  shots/01-launch.png                matches: False
+  PASS  step 1 with shots/01-launch.png is refused by the regex
+    step  1  screenshots/sub/01-launch.png      matches: False
+  PASS  step 1 with screenshots/sub/01-launch.png is refused by the regex
+    step  1  screenshots/01-a/b.png             matches: False
+  PASS  step 1 with screenshots/01-a/b.png is refused by the regex
+  NOTE  the regex accepts an unpadded number (1-launch.png) and any amount of padding (001-); the naming rule says zero-padded and shows two digits. Padding width is not enforced by the check.
+  paths in the manifest example: ['screenshots/01-launch.png', 'screenshots/02-signed-in.png', 'video/flow.mp4']
+  PASS  screenshots/01-launch.png is in the contract's layout
+  PASS  screenshots/02-signed-in.png is in the contract's layout
+  PASS  video/flow.mp4 is in the contract's layout
+  PASS  example step 1 passes the regex with screenshots/01-launch.png
+  PASS  example step 2 passes the regex with screenshots/02-signed-in.png
+  the example flow directory used in command blocks, per file: {'SKILL.md': [], 'references/artifact-contract.md': [], 'references/flow-manifest.md': [], 'references/screenshots.md': ['sign-in'], 'references/video.md': ['sign-in']};  "flow" in the manifest example: sign-in
+  PASS  the manifest example's flow equals the directory the command blocks use
+  video.md lines writing or reading sign-in/video/flow.mp4: [41, 109, 122]
+  PASS  the recipe pulls to the path the manifest example names
+    flow-manifest.md:7: - "adb help (get-serialno), adb emu avd name, and adb shell getprop ro.build.version.sdk on a booted emulator (the device fields)"
+    flow-manifest.md:48: - **`device`**: what the flow ran on. `serial` is `$ADB get-serialno`, `avd` is the first
+    flow-manifest.md:49: line of `$ADB emu avd name`, and `sdk` is `$ADB shell getprop ro.build.version.sdk`.
+  PASS  each device field names the command that fills it
+  "What emulator evidence cannot establish" bullets in SKILL.md: ['Device performance or frame rate.', 'Sound.', 'A real camera or microphone.', 'A carrier, a radio, or a real place.', 'Anything outside the Android display.', 'A window marked secure, possibly.']
+  PASS  the list has six bullets
+  PASS  SKILL.md ties that list to the manifest's deviceOnly
+  SKILL.md: status complete;  lines 102
+  references/artifact-contract.md: status complete;  lines 78
+  references/flow-manifest.md: status complete;  lines 173
+  references/screenshots.md: status complete;  lines 88
+  references/video.md: status complete;  lines 197
+
+== tally: PASS 118  FAIL 0

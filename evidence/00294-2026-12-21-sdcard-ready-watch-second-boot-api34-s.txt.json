@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md"
+  ],
+  "capture_commit": "5bd970e4c810699a5aac2dce43f3de4e91721c98",
+  "capture_method": "bash 00294-2026-12-21-sdcard-ready-watch.sh <port> <an API 34 google_apis x86_64 AVD booted once before by the watch> <dir>",
+  "content_hash": "sha256:e1c091c42c35ff9a42340682eb5d2728763d493b505553b6a935383b4a48b001"
+}

@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md"
+  ],
+  "capture_commit": "5bd970e4c810699a5aac2dce43f3de4e91721c98",
+  "capture_method": "script",
+  "content_hash": "sha256:bb8b1019d4568b1b3e7264cc6d32082d78115f07b290891e94c13db02d66fc62"
+}

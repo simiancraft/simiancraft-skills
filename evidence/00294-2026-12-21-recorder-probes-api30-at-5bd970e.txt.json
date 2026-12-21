@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md",
+    "skills/android-emulator-flow-evidence/references/screenshots.md",
+    "skills/android-emulator-flow-evidence/references/artifact-contract.md"
+  ],
+  "capture_commit": "5bd970e4c810699a5aac2dce43f3de4e91721c98",
+  "capture_method": "bash 00294-2026-12-21-recorder-probes.sh <checkout> <port> <dir> (API 30 google_apis x86)",
+  "content_hash": "sha256:24b2b1e89c5ea5582d13f902e21a904f2cfe2372895ec9a21ca89c2dcf31d710"
+}

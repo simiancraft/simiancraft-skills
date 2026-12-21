@@ -1,0 +1,14 @@
+== sdcard ready watch; 2026-12-21T09:32:23Z; AVD u36 on port 5666
+== paths printed as <scratch> and <home>; carriage returns from adb stripped
+== files in the AVD directory before this boot: bootcompleted.ini cache.img cache.img.qcow2 config.ini emu-launch-params.txt emulator-user.ini encryptionkey.img encryptionkey.img.qcow2 hardware-qemu.ini initrd modem_simulator multiinstance.lock netsim.ini qemu-version.txt read-snapshot.txt tmpAdbCmds userdata-qemu.img userdata-qemu.img.qcow2 version_num.cache 
+== emulators attached to adb when this one starts: 8
+uptime 7.28 s: sys.boot_completed=0; touch /sdcard/p232-w exit 1; touch: '/sdcard/p232-w': No such file or directory
+uptime 18.54 s: sys.boot_completed=1; touch /sdcard/p232-w exit 1; touch: '/sdcard/p232-w': No such file or directory
+uptime 18.84 s: sys.boot_completed=1; touch /sdcard/p232-w exit 1; touch: '/sdcard/p232-w': Operation not permitted
+uptime 20.17 s: sys.boot_completed=1; touch /sdcard/p232-w exit 0
+last read: uptime 24.79 s: sys.boot_completed=1; touch exit 0
+API 36 x86_64
+$ <home>/Android/Sdk/platform-tools/adb -s emulator-5666 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]

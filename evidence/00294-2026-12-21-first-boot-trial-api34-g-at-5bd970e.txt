@@ -1,0 +1,55 @@
+== first-boot trial; head 5bd970e4c810699a5aac2dce43f3de4e91721c98; 2026-12-21T09:24:41Z
+== paths printed as <checkout>, <scratch>, and <home>; carriage returns from adb stripped
+== AVD g34 on port 5626; files in its directory before the boot: config.ini userdata.img 
+readiness block ended; sys.boot_completed=1; API 34 x86_64; uptime 25.35 s
+
+---- recording 1 of this boot (uptime at the recorder's start: 25.39 s)
+/sdcard/flow.mp4: 1 file pulled, 0 skipped. 31.9 MB/s (172512 bytes in 0.005s)
+[recipe status 0]
+    > 4:Encoder stopping; recorded 57 frames in 6 seconds
+trial/still-1.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+codec_name=h264
+width=1080
+height=2400
+nb_frames=57
+nb_read_frames=57
+streams: video data data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=4.957989 size=172512 
+[frame sheet exit 0]
+
+---- recording 2 of this boot (uptime at the recorder's start: 32.98 s)
+Warning: Activity not started, its current task has been brought to the front
+Warning: Activity not started, its current task has been brought to the front
+/sdcard/flow.mp4: 1 file pulled, 0 skipped. 112.6 MB/s (534272 bytes in 0.005s)
+[recipe status 0]
+    > 4:Encoder stopping; recorded 77 frames in 5 seconds
+trial/still-2.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+codec_name=h264
+width=1080
+height=2400
+nb_frames=77
+nb_read_frames=77
+streams: video data data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=4.797778 size=534272 
+[frame sheet exit 0]
+
+---- recording 3 of this boot (uptime at the recorder's start: 39.55 s)
+Warning: Activity not started, its current task has been brought to the front
+Warning: Activity not started, its current task has been brought to the front
+/sdcard/flow.mp4: 1 file pulled, 0 skipped. 216.1 MB/s (1439350 bytes in 0.006s)
+[recipe status 0]
+    > 4:Encoder stopping; recorded 87 frames in 5 seconds
+trial/still-3.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+codec_name=h264
+width=1080
+height=2400
+nb_frames=87
+nb_read_frames=87
+streams: video data data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=5.282022 size=1439350 
+[frame sheet exit 0]
+
+$ <home>/Android/Sdk/platform-tools/adb -s emulator-5626 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]

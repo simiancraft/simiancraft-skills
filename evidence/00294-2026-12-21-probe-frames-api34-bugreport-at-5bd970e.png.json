@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "flow",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md"
+  ],
+  "capture_commit": "5bd970e4c810699a5aac2dce43f3de4e91721c98",
+  "capture_method": "frames 0 and 30 of the --bugreport recording of the API 34 recorder probes, scaled and placed side by side with ffmpeg",
+  "content_hash": "sha256:2ce2b44b8fc8210ff77bae34599f4e539feba7e537b39fbbb26bc5407adad0fc"
+}

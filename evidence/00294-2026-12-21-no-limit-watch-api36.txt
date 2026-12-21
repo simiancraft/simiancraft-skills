@@ -1,0 +1,24 @@
+== no-limit watch; 2026-12-21T09:23:55Z; API 36; bash 5.3.9(1)-release
+== paths printed as <scratch> and <home>
+== this script's own shell at entry: SIGINT ignored: 0; job control: off
+$ $ADB shell screenrecord --verbose --time-limit 0 /sdcard/p232-nl.mp4 > rec.log 2>&1 &
+host client: SIGINT ignored: 1
+[kill -INT "$rec" exit 0]
+5 s after the signal: host client running; pidof screenrecord prints '4143'
+60 s after the signal: host client running; pidof screenrecord prints '4143'
+120 s after the signal: host client running; pidof screenrecord prints '4143'
+170 s after the signal: host client running; pidof screenrecord prints '4143'
+185 s after the signal: host client running; pidof screenrecord prints '4143'
+201 s after the signal: host client running; pidof screenrecord prints '4143'
+$ <scratch>/bin/adb-5638 shell pkill -INT screenrecord
+[exit 0]
+[wait on the host client: status 0; 201 s after the signal]
+    > 5:Encoder stopping; recorded 6212 frames in 201 seconds
+/sdcard/p232-nl.mp4: 1 file pulled, 0 skipped. 349.0 MB/s (263905383 bytes in 0.721s)
+codec_name=h264
+width=1080
+height=2400
+nb_frames=6212
+nb_read_frames=6212
+streams: video data data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=200.797533 size=263905383 

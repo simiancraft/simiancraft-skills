@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/flow-manifest.md",
+    "skills/android-emulator-flow-evidence/references/artifact-contract.md"
+  ],
+  "capture_commit": "5bd970e4c810699a5aac2dce43f3de4e91721c98",
+  "capture_method": "awk over the stored transcript of d0bdab0 and the one of this capture, then diff; the two commands are in the file's header",
+  "content_hash": "sha256:74e6b7c457c322b9debc87b68443576293a03f01fc881882c5f16a7031e9e684"
+}

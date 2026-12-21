@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md"
+  ],
+  "capture_commit": "5bd970e4c810699a5aac2dce43f3de4e91721c98",
+  "capture_method": "bash 00294-2026-12-21-first-boot-trial.sh <checkout> <port> <a never-booted API 34 google_apis x86_64 AVD> <dir>",
+  "content_hash": "sha256:12d61112b83fb6d588d7f24401b28663b1b363892165c347800a6a61dfea5b63"
+}

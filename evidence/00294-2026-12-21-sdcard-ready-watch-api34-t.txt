@@ -1,0 +1,14 @@
+== sdcard ready watch; 2026-12-21T09:31:08Z; AVD t34 on port 5664
+== paths printed as <scratch> and <home>; carriage returns from adb stripped
+== files in the AVD directory before this boot: config.ini userdata.img 
+== emulators attached to adb when this one starts: 8
+uptime 9.20 s: sys.boot_completed=0; touch /sdcard/p232-w exit 1; touch: '/sdcard/p232-w': No such file or directory
+uptime 19.30 s: sys.boot_completed=1; touch /sdcard/p232-w exit 1; touch: '/sdcard/p232-w': No such file or directory
+uptime 19.63 s: sys.boot_completed=1; touch /sdcard/p232-w exit 1; touch: '/sdcard/p232-w': Operation not permitted
+uptime 21.75 s: sys.boot_completed=1; touch /sdcard/p232-w exit 0
+last read: uptime 26.45 s: sys.boot_completed=1; touch exit 0
+API 34 x86_64
+$ <home>/Android/Sdk/platform-tools/adb -s emulator-5664 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]

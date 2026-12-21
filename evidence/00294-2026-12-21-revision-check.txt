@@ -1,0 +1,104 @@
+# Revision check; base 86eb4e2de7f462cb9e3a15bbc248e6877d653f0e  reviewed d0bdab00a9c400423f8ed18efd7568e2eb6c5ced  head 5bd970e4c810699a5aac2dce43f3de4e91721c98; checkout printed as <checkout>
+# 2026-12-21T09:26:37Z  git version 2.53.0  Python 3.14.4  bash 5.3.9(1)-release
+
+== 1. Extent of the revision (reviewed to head)
+  first-parent commits: 5bd970e4c810699a5aac2dce43f3de4e91721c98 docs(android-emulator-flow-evidence): state the job control condition on the host interrupt and narrow the manifest check's claims
+  numstat  +5 -2  skills/android-emulator-flow-evidence/references/artifact-contract.md
+  numstat  +28 -10  skills/android-emulator-flow-evidence/references/flow-manifest.md
+  numstat  +43 -9  skills/android-emulator-flow-evidence/references/video.md
+  PASS  only artifact-contract.md, flow-manifest.md, and video.md of the new skill differ
+  total  +76 -21
+  PASS  same blob at both commits: skills/android-emulator-flow-evidence/SKILL.md (3e3d7805583d)
+  PASS  same blob at both commits: skills/android-emulator-flow-evidence/references/screenshots.md (68f62509e328)
+  PASS  same blob at both commits: skills/android-emulator-harness/SKILL.md (dea0bbc28b67)
+  PASS  same blob at both commits: README.md (37d53d77232b)
+  base to head: 7 files, +645 -1
+    +2 -1  README.md
+    +102 -0  skills/android-emulator-flow-evidence/SKILL.md
+    +78 -0  skills/android-emulator-flow-evidence/references/artifact-contract.md
+    +173 -0  skills/android-emulator-flow-evidence/references/flow-manifest.md
+    +88 -0  skills/android-emulator-flow-evidence/references/screenshots.md
+    +197 -0  skills/android-emulator-flow-evidence/references/video.md
+    +5 -0  skills/android-emulator-harness/SKILL.md
+
+== 2. Fenced blocks of the five files, hashed at the reviewed commit and at the head
+  PASS  SKILL.md: 0 fenced blocks at both commits
+  PASS  references/artifact-contract.md: 1 fenced blocks at both commits
+    references/artifact-contract.md block 1 (no language, under "## The bundle layout"): b40d7067c53e then b40d7067c53e: same text
+  PASS  references/flow-manifest.md: 3 fenced blocks at both commits
+    references/flow-manifest.md block 1 (json, under "## The shape"): 92e204d3eb45 then 92e204d3eb45: same text
+    references/flow-manifest.md block 2 (json, under "## How missing evidence is reported"): 225a17fe41ad then 225a17fe41ad: same text
+    references/flow-manifest.md block 3 (bash, under "## Check the bundle against its manifest"): 641fbf402265 then a8b53ef0440b: CHANGED
+  PASS  references/screenshots.md: 3 fenced blocks at both commits
+    references/screenshots.md block 1 (bash, under "## Capture with the harness's screenshot step"): 31bc0a3f6544 then 31bc0a3f6544: same text
+    references/screenshots.md block 2 (no language, under "## Name shots so the sequence is the story"): 7fe11be5bf36 then 7fe11be5bf36: same text
+    references/screenshots.md block 3 (bash, under "## Check the file is an image before you look at it"): 5b61b2735727 then 5b61b2735727: same text
+  PASS  references/video.md: 4 fenced blocks at both commits
+    references/video.md block 1 (bash, under "# Video evidence"): 5de99d518bd2 then 5de99d518bd2: same text
+    references/video.md block 2 (bash, under "## Start, drive, stop, pull"): bc0054a6a0d9 then bc0054a6a0d9: same text
+    references/video.md block 3 (bash, under "## Check the pulled file decodes"): c62ae9e1d308 then c62ae9e1d308: same text
+    references/video.md block 4 (bash, under "# nb_read_frames=113"): 57abf45e779a then 57abf45e779a: same text
+  PASS  exactly one fenced block changed text (1); the walk and the probes run the others as before
+
+== 3. Lines the revision added
+  76 added lines
+  PASS  no long dash (U+2014 or U+2013) on an added line
+  PASS  no URL on an added line
+  PASS  no trailing white space on an added line
+  PASS  every added character is ASCII
+
+== 4. Where each phrase sits (white space collapsed, so a phrase may cross a line break; the line it starts on is given)
+  PASS  references/video.md: "**The other stop.**": reviewed [62], head absent
+  PASS  references/video.md: "The client exits 130 at once": reviewed [63], head absent
+  PASS  references/video.md: "**The other stop works only with job control.**": reviewed absent, head [73]
+  PASS  references/video.md: "stops the recorder only if the shell that started the job had job control on": reviewed absent, head [74]
+  PASS  references/video.md: "**In a plain bash script the signal does nothing.**": reviewed absent, head [80]
+  PASS  references/video.md: "there is no limit to reach": reviewed absent, head [84]
+  PASS  references/video.md: "**`set -m` is not always enough.**": reviewed absent, head [92]
+  PASS  references/video.md: "Prefer the on-device interrupt": reviewed [66], head [99]
+  PASS  references/video.md: "**On a first boot, `/sdcard/` may not be ready yet.**": reviewed absent, head [63]
+  PASS  references/video.md: "wait and start the recorder again": reviewed absent, head [69]
+  PASS  references/video.md: "was 2.6 MB": reviewed [126], head absent
+  PASS  references/video.md: "Size does not follow from duration": reviewed absent, head [157]
+  PASS  references/video.md: "only the first frame was inspected here": reviewed [135], head absent
+  PASS  references/video.md: "`03:01:13.255 f=30 (0)`": reviewed absent, head [169]
+  NOTE  references/video.md: "One recording of 23 came back damaged": reviewed absent, head absent
+  PASS  references/flow-manifest.md: "**`videoGap`**: required whenever `video` is `null`, and absent otherwise": reviewed absent, head [61]
+  PASS  references/flow-manifest.md: "and absent when it is": reviewed absent, head [58]
+  PASS  references/flow-manifest.md: "[ -d screenshots ] && ls screenshots | while read -r file; do": reviewed absent, head [124]
+  PASS  references/flow-manifest.md: "# 4. What the manifest says is not proven.": reviewed [125], head absent
+  PASS  references/flow-manifest.md: "# 5. What the manifest says is not proven.": reviewed absent, head [137]
+  PASS  references/flow-manifest.md: "is verified with no artifact": reviewed absent, head [132]
+  PASS  references/flow-manifest.md: "is verified and carries a gap": reviewed absent, head [133]
+  PASS  references/flow-manifest.md: "videoGap is set and video is not null": reviewed absent, head [135]
+  PASS  references/flow-manifest.md: "**No output** means every step is proven": reviewed [132], head absent
+  PASS  references/flow-manifest.md: "**No output** means every step the manifest lists is marked proven and names a file": reviewed absent, head [144]
+  PASS  references/flow-manifest.md: "or the manifest disagrees with itself": reviewed absent, head [146]
+  PASS  references/flow-manifest.md: "**Whether every step of the flow is listed.**": reviewed absent, head [157]
+  PASS  references/flow-manifest.md: "it prints nothing": reviewed absent, head [159]
+  PASS  references/artifact-contract.md: "the check that confirms the first two from the files themselves": reviewed [57], head absent
+  PASS  references/artifact-contract.md: "has a check for the first of these": reviewed absent, head [57]
+  PASS  references/artifact-contract.md: "Nothing in the files can confirm the second": reviewed absent, head [58]
+  PASS  references/artifact-contract.md: "'-p: outputs in png format.' on the API 36 image": reviewed absent, head [6]
+
+== 5. Front matter of the three changed files
+  PASS  references/artifact-contract.md at the reviewed commit: front matter closes on line 7, keys title, summary, status, sources; 1 sources
+  PASS  references/artifact-contract.md at the head commit: front matter closes on line 7, keys title, summary, status, sources; 1 sources
+  PASS  references/flow-manifest.md at the reviewed commit: front matter closes on line 9, keys title, summary, status, sources; 3 sources
+  PASS  references/flow-manifest.md at the head commit: front matter closes on line 9, keys title, summary, status, sources; 3 sources
+  PASS  references/video.md at the reviewed commit: front matter closes on line 11, keys title, summary, status, sources; 5 sources
+  PASS  references/video.md at the head commit: front matter closes on line 14, keys title, summary, status, sources; 8 sources
+
+== 6. The two facts taken from the bash manual, tested against the installed page (white space removed on both sides)
+  GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)
+  installed manual page: 3124 lines; last line: GNU Bash 5.3
+  PASS  video.md front matter: "When job control is not in effect, asynchronous commands ignore SIGINT and SIGQUIT in addition to these inherited handlers.": found
+  PASS  video.md body (the part quoted): "When job control is not in effect, asynchronous commands ignore SIGINT and SIGQUIT": found
+  PASS  "Bash turns it on by default for interactive shells only" rests on the -m entry of set: "This option is on by default for interactive shells on systems that support it": found
+  PASS  control: one word changed: "When job control is not in effect, asynchronous commands ignore SIGTERM and SIGQUIT": not found
+  the page says: Non-builtin commands bash executes have signal handlers set to the values inherited by the shell from its parent, unless trap sets them to be ignored, in which case the child process will ignore them as well. When job control is not in effect, asynchronous commands ignore SIGINT and SIGQUIT in addition to these inherited handlers. Commands run as a result of command substitution ignore the keyboard-generated job control signals SIGTTIN, SIGTTOU, and SIGTSTP.
+  the page says: -m Monitor mode. Job control is enabled. This option is on by default for interactive shells on systems that support it (see JOB CONTROL above). All processes run in a separate process group. When a background job completes, the shell prints a line containing its exit status.
+  PASS  video.md names its source as man bash (5.3), SIGNALS
+  the sentence sits under the manual heading: SIGNALS
+
+== 57 PASS, 0 FAIL

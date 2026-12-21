@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md"
+  ],
+  "capture_commit": "5bd970e4c810699a5aac2dce43f3de4e91721c98",
+  "capture_method": "bash 00294-2026-12-21-host-interrupt-more-cases.sh <port> <dir> (API 30 google_apis x86), started from a process with SIGINT at its default disposition",
+  "content_hash": "sha256:293cc33e1972c0213c9f76977f0be2b50bb2b9fa05c0934de70a17c0e44352eb"
+}

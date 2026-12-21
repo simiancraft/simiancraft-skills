@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md",
+    "skills/android-emulator-flow-evidence/references/screenshots.md",
+    "skills/android-emulator-flow-evidence/references/flow-manifest.md",
+    "skills/android-emulator-flow-evidence/references/artifact-contract.md"
+  ],
+  "capture_commit": "5bd970e4c810699a5aac2dce43f3de4e91721c98",
+  "capture_method": "bash 00294-2026-12-21-flow-walk.sh <checkout> <port> <empty dir> (API 34 google_apis x86_64); a void run: with sixteen emulators attached to adb, Maestro answered that the device was not connected, so nothing was driven",
+  "content_hash": "sha256:f659f3d49dfadf9101885ba485066767ff0ec0d1591e1cb8bf38cbbe6b998ace"
+}

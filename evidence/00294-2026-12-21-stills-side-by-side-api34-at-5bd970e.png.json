@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "flow",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/screenshots.md",
+    "skills/android-emulator-flow-evidence/references/artifact-contract.md"
+  ],
+  "capture_commit": "5bd970e4c810699a5aac2dce43f3de4e91721c98",
+  "capture_method": "ffmpeg scale=432:-1 and hstack over the bundle's two stills (API 34 google_apis x86_64); a reduction for reading inline",
+  "content_hash": "sha256:e5782be7d5f927d7ebd493f54e5ecd81766390d9dbcce857e18a7b573af5245a"
+}

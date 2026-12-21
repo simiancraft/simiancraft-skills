@@ -1,0 +1,12 @@
+== the stored manifest-variants.sh, unchanged, at d0bdab0 and at 5bd970e: the lines the check printed per case, compared
+== made with: awk '/^---- case/ {c=$3} /^    > / || /output:/ {print c, $0}' <transcript>   on each transcript, then diff
+== left (<): 00294-2026-12-21-manifest-variants.txt, captured at d0bdab00a9c400423f8ed18efd7568e2eb6c5ced (bundle of that capture)
+== right (>): 00294-2026-12-21-manifest-variants-at-5bd970e.txt, captured at 5bd970e4c810699a5aac2dce43f3de4e91721c98 (bundle of this capture)
+== output lines compared: 54 and 55
+45a46
+> 25:     > BROKEN: step 2 is verified with no artifact
+46a48
+> 26:     > BROKEN: step 2 is verified and carries a gap
+50d51
+< 29:     > ls: cannot access 'screenshots': No such file or directory
+== diff exit 1; lines that differ: 3

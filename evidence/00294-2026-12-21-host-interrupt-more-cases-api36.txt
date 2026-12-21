@@ -1,0 +1,98 @@
+== host interrupt, more cases; 2026-12-21T09:25:39Z; API 36; bash 5.3.9(1)-release; /bin/sh is dash; Version 37.0.3-16887417
+== paths printed as <scratch> and <home>
+== this script's own shell at entry: SIGINT ignored: 0
+== the case text, the same file for every case:
+    | ADB="<home>/Android/Sdk/platform-tools/adb -s emulator-5634"
+    | ign() { awk '/^SigIgn/ {print $2}' /proc/$1/status; }
+    | bit() { echo $(( (0x$1 >> 1) & 1 )); }
+    | e=$(ign $$)
+    | echo "the shell at entry: $(readlink /proc/$$/exe | sed 's#.*/##'); SIGINT ignored: $(bit $e); options $-; stdin is a terminal: $([ -t 0 ] && echo yes || echo no)"
+    | [ "${MON:-no}" = yes ] && set -m
+    | case $- in *m*) echo "job control (monitor) is on";; *) echo "job control (monitor) is off";; esac
+    | $ADB shell screenrecord --verbose --time-limit 25 /sdcard/p232-hi.mp4 > rec.log 2>&1 &
+    | rec=$!
+    | i=0; while [ $i -lt 50 ]; do grep -q "Content area" rec.log && break; sleep 0.2; i=$((i+1)); done
+    | $ADB shell input swipe 540 1600 540 800 300; $ADB shell input swipe 540 800 540 1600 300
+    | echo "host client process: $(cat /proc/$rec/comm); SIGINT ignored: $(bit $(ign $rec))"
+    | kill -INT "$rec"; echo "[kill -INT \"\$rec\" exit $?]"
+    | i=0; while [ $i -lt 50 ]; do kill -0 "$rec" 2>/dev/null || break; sleep 0.1; i=$((i+1)); done
+    | if kill -0 "$rec" 2>/dev/null; then echo "the host client is still running 5 s after the signal"; else echo "the host client was gone within $i tenths of a second"; fi
+    | echo "recorder on the device right after: pidof prints '$($ADB shell pidof screenrecord | tr -d '\r')'"
+    | wait "$rec"; echo "[wait on the host client: status $?]"
+    | i=0; while [ $i -lt 300 ]; do [ -z "$($ADB shell pidof screenrecord | tr -d '\r')" ] && break; sleep 0.1; i=$((i+1)); done
+    | echo "recorder gone after $i more polls of pidof"
+    | grep -n 'Time limit reached\|Encoder stopping' rec.log | sed 's/^/    > /'
+    | $ADB pull /sdcard/p232-hi.mp4 hi.mp4 > /dev/null; $ADB shell rm -f /sdcard/p232-hi.mp4
+
+---- case 6: bash -c with the text
+the shell at entry: bash; SIGINT ignored: 0; options hBc; stdin is a terminal: no
+job control (monitor) is off
+host client process: adb; SIGINT ignored: 1
+[kill -INT "$rec" exit 0]
+the host client is still running 5 s after the signal
+recorder on the device right after: pidof prints '5648'
+[wait on the host client: status 0]
+recorder gone after 0 more polls of pidof
+    > 5:Time limit reached
+    > 6:Encoder stopping; recorded 45 frames in 25 seconds
+/sdcard/p232-hi.mp4: 1 file pulled, 0 skipped. 318.4 MB/s (1860382 bytes in 0.006s)
+nb_frames=45 nb_read_frames=45 
+
+---- case 7: an sh script
+the shell at entry: dash; SIGINT ignored: 0; options ; stdin is a terminal: no
+job control (monitor) is off
+host client process: adb; SIGINT ignored: 1
+[kill -INT "$rec" exit 0]
+the host client is still running 5 s after the signal
+recorder on the device right after: pidof prints '5895'
+[wait on the host client: status 0]
+recorder gone after 0 more polls of pidof
+    > 5:Time limit reached
+    > 6:Encoder stopping; recorded 37 frames in 25 seconds
+/sdcard/p232-hi.mp4: 1 file pulled, 0 skipped. 318.7 MB/s (1685707 bytes in 0.005s)
+nb_frames=37 nb_read_frames=37 
+
+---- case 8: an sh script that runs 'set -m' first
+the shell at entry: dash; SIGINT ignored: 0; options ; stdin is a terminal: no
+./case.sh: 6: set: can't access tty; job control turned off
+job control (monitor) is off
+host client process: adb; SIGINT ignored: 1
+[kill -INT "$rec" exit 0]
+the host client is still running 5 s after the signal
+recorder on the device right after: pidof prints '6093'
+[wait on the host client: status 0]
+recorder gone after 0 more polls of pidof
+    > 5:Time limit reached
+    > 6:Encoder stopping; recorded 49 frames in 25 seconds
+/sdcard/p232-hi.mp4: 1 file pulled, 0 skipped. 246.5 MB/s (2022779 bytes in 0.008s)
+nb_frames=49 nb_read_frames=49 
+
+---- case 9: a bash script with 'set -m', started with & by another bash script
+    outer.sh | MON=yes bash ./case.sh &
+    outer.sh | wait $!
+the shell at entry: bash; SIGINT ignored: 1; options hB; stdin is a terminal: no
+job control (monitor) is on
+host client process: adb; SIGINT ignored: 1
+[kill -INT "$rec" exit 0]
+the host client is still running 5 s after the signal
+recorder on the device right after: pidof prints '6377'
+[wait on the host client: status 0]
+recorder gone after 0 more polls of pidof
+    > 5:Time limit reached
+    > 6:Encoder stopping; recorded 36 frames in 25 seconds
+/sdcard/p232-hi.mp4: 1 file pulled, 0 skipped. 380.8 MB/s (1578584 bytes in 0.004s)
+nb_frames=36 nb_read_frames=36 
+
+---- case 10: an interactive bash on a terminal (script -qec 'bash --norc --noprofile -i ./case.sh' /dev/null), nothing set by hand
+the shell at entry: bash; SIGINT ignored: 0; options himBH; stdin is a terminal: yes
+job control (monitor) is on
+host client process: adb; SIGINT ignored: 0
+[kill -INT "$rec" exit 0]
+the host client was gone within 1 tenths of a second
+recorder on the device right after: pidof prints ''
+[wait on the host client: status 130]
+recorder gone after 0 more polls of pidof
+/sdcard/p232-hi.mp4: 1 file pulled, 0 skipped. 212.1 MB/s (922336 bytes in 0.004s)
+nb_frames=19 nb_read_frames=19 
+
+== 5 cases run

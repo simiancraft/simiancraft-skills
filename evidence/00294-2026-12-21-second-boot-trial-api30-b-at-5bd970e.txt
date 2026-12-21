@@ -1,0 +1,55 @@
+== first-boot trial; head 5bd970e4c810699a5aac2dce43f3de4e91721c98; 2026-12-21T09:25:33Z
+== paths printed as <checkout>, <scratch>, and <home>; carriage returns from adb stripped
+== AVD b30 on port 5616; files in its directory before the boot: bootcompleted.ini cache.img cache.img.qcow2 config.ini emu-launch-params.txt emulator-user.ini encryptionkey.img encryptionkey.img.qcow2 hardware-qemu.ini multiinstance.lock qemu-version.txt read-snapshot.txt tmpAdbCmds userdata-qemu.img userdata-qemu.img.qcow2 userdata.img version_num.cache 
+readiness block ended; sys.boot_completed=1; API 30 x86; uptime 17.27 s
+
+---- recording 1 of this boot (uptime at the recorder's start: 17.29 s)
+/sdcard/flow.mp4: 1 file pulled, 0 skipped. 338.5 MB/s (1013017 bytes in 0.003s)
+[recipe status 0]
+    > 4:Encoder stopping; recorded 59 frames in 6 seconds
+trial/still-1.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+codec_name=h264
+width=1080
+height=2400
+nb_frames=59
+nb_read_frames=59
+streams: video data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=7.091878 size=1013017 
+[frame sheet exit 0]
+
+---- recording 2 of this boot (uptime at the recorder's start: 24.88 s)
+Warning: Activity not started, its current task has been brought to the front
+Warning: Activity not started, its current task has been brought to the front
+/sdcard/flow.mp4: 1 file pulled, 0 skipped. 411.7 MB/s (735196 bytes in 0.002s)
+[recipe status 0]
+    > 4:Encoder stopping; recorded 58 frames in 5 seconds
+trial/still-2.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+codec_name=h264
+width=1080
+height=2400
+nb_frames=58
+nb_read_frames=58
+streams: video data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=4.613078 size=735196 
+[frame sheet exit 0]
+
+---- recording 3 of this boot (uptime at the recorder's start: 31.33 s)
+Warning: Activity not started, its current task has been brought to the front
+Warning: Activity not started, its current task has been brought to the front
+/sdcard/flow.mp4: 1 file pulled, 0 skipped. 416.6 MB/s (741955 bytes in 0.002s)
+[recipe status 0]
+    > 4:Encoder stopping; recorded 48 frames in 5 seconds
+trial/still-3.png: PNG image data, 1080 x 2400, 8-bit/color RGBA, non-interlaced
+codec_name=h264
+width=1080
+height=2400
+nb_frames=48
+nb_read_frames=48
+streams: video data 
+container: format_name=mov,mp4,m4a,3gp,3g2,mj2 duration=4.612556 size=741955 
+[frame sheet exit 0]
+
+$ <home>/Android/Sdk/platform-tools/adb -s emulator-5616 emu kill
+OK: killing emulator, bye bye
+OK
+[exit 0]

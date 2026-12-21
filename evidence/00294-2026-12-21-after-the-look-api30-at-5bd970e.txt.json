@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/screenshots.md",
+    "skills/android-emulator-flow-evidence/references/flow-manifest.md"
+  ],
+  "capture_commit": "5bd970e4c810699a5aac2dce43f3de4e91721c98",
+  "capture_method": "bash 00294-2026-12-21-after-the-look.sh <checkout> <the API 30 google_apis x86 bundle> <reading 1> <reading 2>",
+  "content_hash": "sha256:ab6fe5dcdcf8e62ef3f476f779511462793b8a9c1f779d4b54893850a59b0d9c"
+}
