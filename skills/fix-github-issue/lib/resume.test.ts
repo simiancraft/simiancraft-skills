@@ -2,7 +2,6 @@ import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
-import { VERDICT_FILE } from './agent.ts';
 import { PIPELINE_DEFAULTS } from './config.ts';
 import type { Context } from './context.ts';
 import { PROOF_FILE, VERDICT_FILE } from './control-files.ts';
@@ -274,7 +273,9 @@ describe("a dead lane's proved answer is believed on the terms runProve believes
       spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
         if (args[0] !== 'gh') return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
         const pr = args[1] === 'pr' && args[2] === 'view';
-        const out = pr ? JSON.stringify({ state: 'OPEN', headRefOid: head }) : 'OPEN';
+        // The walk reads the open pull request list as JSON; no pull request owns these issues.
+        const list = args[1] === 'pr' && args[2] === 'list';
+        const out = pr ? JSON.stringify({ state: 'OPEN', headRefOid: head }) : list ? '[]' : 'OPEN';
         return { exitCode: 0, stdout: Buffer.from(out), stderr: Buffer.from('') };
       }) as typeof Bun.spawnSync);
     const walk = (issue: number, gateRun?: unknown) => {
