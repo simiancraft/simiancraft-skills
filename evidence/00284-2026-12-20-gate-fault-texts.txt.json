@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "live-gh"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/tree.ts"
+  ],
+  "capture_commit": "e0e070c23cc9b0d0374c9d3c722cbd5f51e33424",
+  "capture_method": "bash 00284-2026-12-20-gate-fault-texts.sh (with 00284-2026-12-20-gate-fault-server.ts beside the script; no checkout is read)",
+  "content_hash": "sha256:29acda55e9c20b8fcfe3e48987ef5b4379cac014a432b70aa39b07a25dd426fa"
+}

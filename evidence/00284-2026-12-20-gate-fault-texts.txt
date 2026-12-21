@@ -1,0 +1,23 @@
+gate-fault-texts: gh version 2.108.0 (2026-12-16)
+
+issue read answered 'missing':
+  $ gh issue view 7 --json number,title -R example-owner/example-repo
+  gh stderr | GraphQL: Could not resolve to an issue or pull request with the number of 7. (repository.issue)
+  exit code: 1
+
+issue read answered '404':
+  $ gh issue view 7 --json number,title -R example-owner/example-repo
+  gh stderr | HTTP 404: Not Found (https://api.github.com/graphql)
+  exit code: 1
+
+issue read answered '403':
+  $ gh issue view 7 --json number,title -R example-owner/example-repo
+  gh stderr | HTTP 403: Resource not accessible by integration (https://api.github.com/graphql)
+  exit code: 1
+
+comments read answered '403':
+  $ gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100
+  gh stderr | gh: Resource not accessible by integration (HTTP 403)
+  exit code: 1
+
+requests the local server answered: 4

@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/tree.ts"
+  ],
+  "capture_commit": "e0e070c23cc9b0d0374c9d3c722cbd5f51e33424",
+  "capture_method": "capture script, written for this proof; stored as run",
+  "content_hash": "sha256:6e04df36652aee8a4e1fa7706b259fa9fc01057aa58822445b66e9777fb11540"
+}
