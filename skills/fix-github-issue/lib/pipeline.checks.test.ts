@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import type { Context } from './context.ts';
 import { awaitGreenChecks, reviewedChecks } from './pipeline.ts';
-import { beginStop, RunStopping, resetStop } from './shell.ts';
+import {
+  beginStop,
+  RunStopping,
+  resetStop,
+  TRANSPORT_WINDOW_MS,
+  TransportFailure,
+} from './shell.ts';
 
 type Check = { name: string; conclusion: string };
 
@@ -343,6 +349,98 @@ describe('the build gate', () => {
     expect(
       await awaitGreenChecks(w.ctx, 1, () => {}, { sha: 'another', required: ['build'] }, w.io),
     ).toContain('does not show the landing head');
+  });
+
+  /** The world's tracker, unreachable for the pull request read while `down` says so, as `sh` reports it. */
+  const outage = (w: ReturnType<typeof world>, down: (clock: number) => boolean) => {
+    const read = w.io.read;
+    const polls = { failed: 0 };
+    w.io.read = (argv) => {
+      if (argv[1] !== 'pr' || !down(w.waited())) return read(argv);
+      polls.failed += 1;
+      throw new TransportFailure(
+        `${argv.join(' ')}\nerror connecting to api.github.com\ncheck your internet connection or https://githubstatus.com`,
+      );
+    };
+    return polls;
+  };
+
+  it('reads again after a poll the tracker could not answer, and lands once the checks are green', async () => {
+    const w = world('required', (clock) =>
+      clock >= 180_000 ? [GREEN] : [{ name: 'build', conclusion: '' }],
+    );
+    // Unreachable for under a minute, mid-wait, while the build is still running.
+    const polls = outage(w, (clock) => clock >= 60_000 && clock < 110_000);
+    const said: string[] = [];
+    expect(await awaitGreenChecks(w.ctx, 1, (m) => said.push(m), EXPECT, w.io)).toBeNull();
+    expect(polls.failed).toBeGreaterThan(1);
+    expect(said.filter((m) => m.includes('could not be reached'))).toHaveLength(polls.failed);
+    expect(said).toContain(
+      'the tracker could not be reached (error connecting to api.github.com); reading again in 5s',
+    );
+  });
+
+  it('backs off between reads of an unreachable tracker: five seconds, doubling to a minute', async () => {
+    const w = world('required', () => [GREEN]);
+    outage(w, (clock) => clock < 240_000);
+    const at: number[] = [];
+    const read = w.io.read;
+    w.io.read = (argv) => {
+      if (argv[1] === 'pr') at.push(w.waited());
+      return read(argv);
+    };
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toBeNull();
+    expect(at).toEqual([0, 5_000, 15_000, 35_000, 75_000, 135_000, 195_000, 255_000]);
+  });
+
+  it('throws a transport failure, never a refusal, when the tracker stays unreachable past the window', async () => {
+    const w = world('required', () => [GREEN], { timeoutMinutes: 45 });
+    outage(w, () => true);
+    await expect(awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).rejects.toBeInstanceOf(
+      TransportFailure,
+    );
+    expect(w.waited()).toBe(TRANSPORT_WINDOW_MS);
+  });
+
+  it('counts the window from the first failed read of each outage, not across outages', async () => {
+    const w = world('required', (clock) =>
+      clock >= 9 * 60_000 ? [GREEN] : [{ name: 'build', conclusion: '' }],
+    );
+    // Two outages of four minutes each, a reachable minute between them: eight minutes unreachable in all.
+    outage(w, (clock) => clock < 240_000 || (clock >= 300_000 && clock < 540_000));
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toBeNull();
+  });
+
+  it('stops asking an unreachable tracker at the checks deadline, still with a transport failure', async () => {
+    const w = world('required', () => [GREEN], { timeoutMinutes: 2 });
+    outage(w, () => true);
+    await expect(awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).rejects.toBeInstanceOf(
+      TransportFailure,
+    );
+    expect(w.waited()).toBe(120_000);
+  });
+
+  it('throws any other failed read at once, without waiting', async () => {
+    const w = world('required', () => [GREEN]);
+    w.io.read = () => {
+      throw new Error('gh pr view 1\nno pull requests found');
+    };
+    await expect(awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).rejects.toThrow(
+      'no pull requests found',
+    );
+    expect(w.waited()).toBe(0);
+  });
+
+  it('stops waiting on an unreachable tracker within a second of a stop', async () => {
+    const w = world('required', () => [GREEN]);
+    outage(w, () => true);
+    const sleep = w.io.sleep;
+    w.io.sleep = async (ms) => {
+      await sleep(ms);
+      if (w.waited() >= 20_000) beginStop();
+    };
+    await expect(awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).rejects.toThrow(RunStopping);
+    expect(w.waited()).toBeLessThanOrEqual(21_000);
   });
 });
 

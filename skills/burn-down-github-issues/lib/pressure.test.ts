@@ -426,6 +426,8 @@ function loadFunctions(
     unlockLane: () => {},
     isStopping: () => false,
     RunStopping: class extends Error {},
+    TransportFailure: class extends Error {},
+    readThroughOutage: async (read: () => unknown) => read(),
     leaseLost: () => false,
     LeaseLostError: class extends Error {},
     holdLease: () => {},

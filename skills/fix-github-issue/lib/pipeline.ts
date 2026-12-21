@@ -75,8 +75,10 @@ import {
   isStopping,
   mutate,
   RunStopping,
+  readThroughOutage,
   sh,
   stoppableSleep,
+  TransportFailure,
   yieldToStop,
 } from './shell.ts';
 import {
@@ -954,8 +956,9 @@ async function pullRequestMatchesReview(
         'headRefOid,baseRefName,headRefName,state',
       ]),
     );
+  const say = (message: string) => ctx.log(`#${issue}  ${message}`);
   const localHead = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
-  let view = read();
+  let view = await readThroughOutage(read, say);
   // A catch-up has just pushed this head, and the pull request's head can trail the push by a few
   // seconds. When the worktree already holds the expected commit, wait for GitHub to agree before
   // calling it a mismatch; a wrong head stays wrong after the wait.
@@ -966,7 +969,7 @@ async function pullRequestMatchesReview(
     tries++
   ) {
     await Bun.sleep(5_000);
-    view = read();
+    view = await readThroughOutage(read, say);
   }
 
   if (view.state !== 'OPEN') return `pull request is ${view.state}`;
@@ -1236,7 +1239,15 @@ export async function awaitGreenChecks(
   }
   const expected = [...new Set([...authoritative, ...(expect?.names ?? [])])];
   for (;;) {
-    const raw = io.read(['gh', 'pr', 'view', String(pr), '--json', 'statusCheckRollup,headRefOid']);
+    // A read the tracker could not answer says nothing about the checks: it is made again with
+    // backoff, inside the checks deadline. One that outlasts the retries is thrown as a transport
+    // failure, which no queue takes (`recordThrow`).
+    const raw = await readThroughOutage(
+      () => io.read(['gh', 'pr', 'view', String(pr), '--json', 'statusCheckRollup,headRefOid']),
+      say,
+      io,
+      deadline,
+    );
     const view = JSON.parse(raw) as { statusCheckRollup: CheckNode[] | null; headRefOid: string };
     const rollup: CheckNode[] = view.statusCheckRollup ?? [];
     if (expect && view.headRefOid !== expect.sha) {
@@ -1915,10 +1926,10 @@ async function land(
   // The merge report can trail the merge by a few seconds; wait for it before calling it missing.
   const readMerged = () =>
     sh(ctx, ['gh', 'pr', 'view', String(pr), '--json', 'mergedAt', '--jq', '.mergedAt']);
-  let merged = readMerged();
+  let merged = await readThroughOutage(readMerged, say);
   for (let tries = 0; (!merged || merged === 'null') && tries < 6; tries++) {
     await Bun.sleep(5_000);
-    merged = readMerged();
+    merged = await readThroughOutage(readMerged, say);
   }
   if (!merged || merged === 'null') {
     try {
@@ -2964,6 +2975,15 @@ export function recordThrow(
       outcome: { outcome: 'stopped', reason: error.message.split('\n')[0] },
       keepLane: true,
     };
+  }
+  // Nor is a tracker that could not be reached, which says nothing about the work: no attempt is
+  // counted and no queue takes it, whichever lane the card was in. The record is the kept lane and
+  // the log, as for a stop.
+  if (error instanceof TransportFailure) {
+    say(
+      `${reason}. The tracker could not be reached, which is no failure of the work: nothing is counted or sent to a dead-letter queue, the lane is kept, and anything already pushed survives`,
+    );
+    return { outcome: { outcome: 'failed', reason }, keepLane: true };
   }
   say(reason);
   if (ctx.dryRun) return { outcome: { outcome: 'failed', reason }, keepLane: false };

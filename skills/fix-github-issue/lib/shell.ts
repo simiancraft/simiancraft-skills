@@ -68,6 +68,37 @@ export const CONTENTION = [
   'API rate limit',
 ];
 
+/**
+ * Failures that mean the tracker could not be reached, not that the command is wrong: a connection
+ * that failed, was closed, or timed out, a host that did not resolve, or a server error. Read only
+ * in what `gh` itself printed: a hook or a test run under `git` can print any of these as its own
+ * text, and a failure of the work must stay one.
+ */
+export const TRANSPORT: RegExp[] = [
+  /error connecting to/i,
+  /\bconnection (reset|refused|timed out)\b/i,
+  /\b(ECONNRESET|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|ENOTFOUND)\b/,
+  /\bi\/o timeout\b/i,
+  /TLS handshake timeout/i,
+  /context deadline exceeded/i,
+  /Client\.Timeout exceeded/i,
+  /could not resolve host/i,
+  /\bno such host\b/i,
+  /"https?:\/\/[^"]+": (unexpected )?EOF\b/,
+  /\bHTTP 5\d\d\b/,
+];
+
+/** Whether what a command printed on failing says the tracker could not be reached. */
+export function transportFailureIn(text: string): boolean {
+  return TRANSPORT.some((pattern) => pattern.test(text));
+}
+
+/**
+ * Thrown by `sh` for a `gh` command the tracker never answered. It says nothing about the work, so
+ * a poll rides it out (`readThroughOutage`) and nothing settles it as a failure of the work.
+ */
+export class TransportFailure extends Error {}
+
 export function sh(ctx: Context, cmd: string[], cwd = ctx.repoRoot, attempts = 4): string {
   return shUntrimmed(ctx, cmd, cwd, attempts).trim();
 }
@@ -99,7 +130,52 @@ export function shUntrimmed(ctx: Context, cmd: string[], cwd = ctx.repoRoot, att
     // and GitHub's secondary limit lengthens the more you push against it.
     Bun.sleepSync(500 * 2 ** (attempt - 1));
   }
-  throw new Error(`${cmd.join(' ')}\n${lastError}`);
+  const message = `${cmd.join(' ')}\n${lastError}`;
+  // Judged on what gh printed alone: the command line can carry a comment body that quotes one.
+  if (cmd[0] === 'gh' && transportFailureIn(lastError)) throw new TransportFailure(message);
+  throw new Error(message);
+}
+
+/** How long a poll goes on asking a tracker that cannot be reached before the failure is its answer. */
+export const TRANSPORT_WINDOW_MS = 5 * 60_000;
+
+/**
+ * A read-only poll of the tracker that rides out a transport failure: the read is made again with
+ * backoff (five seconds, doubling to a minute) until it answers, for `TRANSPORT_WINDOW_MS` or
+ * until `deadline`, whichever is sooner. A failure that outlasts both is thrown as it came, still a
+ * `TransportFailure`; any other failure is thrown at once. Only for a read: a write the tracker
+ * answered with a server error may have been made, and asking again would make it twice.
+ */
+export async function readThroughOutage<T>(
+  read: () => T,
+  say: (message: string) => void,
+  io: { sleep: (ms: number) => Promise<void>; now: () => number } = {
+    sleep: (ms) => Bun.sleep(ms),
+    now: () => Date.now(),
+  },
+  deadline = Number.POSITIVE_INFINITY,
+): Promise<T> {
+  let since: number | null = null;
+  for (let retries = 0; ; retries++) {
+    try {
+      return read();
+    } catch (error) {
+      if (!(error instanceof TransportFailure)) throw error;
+      const now = io.now();
+      since ??= now;
+      const left = Math.min(since + TRANSPORT_WINDOW_MS, deadline) - now;
+      if (left <= 0) throw error;
+      const backoff = Math.min(5_000 * 2 ** retries, 60_000, left);
+      // The line that names the failure: gh follows it with advice, and the first line is the command.
+      const lines = error.message.trim().split('\n');
+      const why = lines.slice(1).find(transportFailureIn) ?? lines.at(-1);
+      say(
+        `the tracker could not be reached (${why}); reading again in ${Math.ceil(backoff / 1000)}s`,
+      );
+      // Slept a second at a time, like every wait here: a stop must not wait out the backoff.
+      await stoppableSleep(backoff, io.sleep);
+    }
+  }
 }
 
 /**
