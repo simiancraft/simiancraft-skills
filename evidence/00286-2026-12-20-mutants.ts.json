@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/pipeline.checks.test.ts"
+  ],
+  "capture_commit": "d08cf13732161606bf78b1875bdfc3ac7e2af755",
+  "capture_method": "written by hand; run as bun mutants.ts from the root of a scratch checkout",
+  "content_hash": "sha256:65618a706618a7cec7fcfe1859f22d1b123dff6a822f87b996dbb85217b0c1f3"
+}

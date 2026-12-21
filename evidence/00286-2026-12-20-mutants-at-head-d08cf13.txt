@@ -1,0 +1,54 @@
+checkout commit: d08cf13732161606bf78b1875bdfc3ac7e2af755 (a scratch checkout; the file is restored after each mutant)
+bun 1.4.4
+$ bun <evidence>/mutants.ts
+
+mutants: skills/fix-github-issue/lib/pipeline.ts, tests: skills/fix-github-issue/lib/pipeline.checks.test.ts skills/burn-down-github-issues/lib/pressure.test.ts
+M01  caught  the stuck refusal is never returned
+       (fail) the build gate > names a check that stays queued, with how long, instead of waiting out the checks timeout
+       (fail) the build gate > takes how long queued is stuck from stuckCheckMinutes
+       (fail) the build gate > names every stuck check, and not one that is running beside them
+       (fail) the build gate > counts a rerun from when it was queued, not from the run it replaced
+M02  caught  stuck only after more than the threshold (>= becomes >)
+       (fail) the build gate > names a check that stays queued, with how long, instead of waiting out the checks timeout
+       (fail) the build gate > takes how long queued is stuck from stuckCheckMinutes
+       (fail) the build gate > counts a rerun from when it was queued, not from the run it replaced
+M03  caught  the default is 45 minutes, not the constant
+       (fail) the build gate > names a check that stays queued, with how long, instead of waiting out the checks timeout
+M04  caught  the knob is ignored; always the default
+       (fail) the build gate > takes how long queued is stuck from stuckCheckMinutes
+       (fail) the build gate > names every stuck check, and not one that is running beside them
+       (fail) the build gate > counts a rerun from when it was queued, not from the run it replaced
+M05  caught  any unfinished status counts as queued (IN_PROGRESS, WAITING, PENDING too)
+       (fail) the build gate > names every stuck check, and not one that is running beside them
+       (fail) the build gate > does not call a check stuck that its provider started, or one held for a person or a concurrency rule
+       (fail) the build gate > lands when a queued check starts and passes inside the threshold
+M06  caught  a commit status with state PENDING counts as queued
+       (fail) the build gate > does not call a check stuck that its provider started, or one held for a person or a concurrency rule
+M07  survived  a QUEUED status is judged even when the node has a conclusion
+M08  caught  runs are told apart by name only (the details link is left out of the key)
+       (fail) the build gate > counts a rerun from when it was queued, not from the run it replaced
+M09  caught  the first sighting is never remembered (always now)
+       (fail) the build gate > names a check that stays queued, with how long, instead of waiting out the checks timeout
+       (fail) the build gate > takes how long queued is stuck from stuckCheckMinutes
+       (fail) the build gate > names every stuck check, and not one that is running beside them
+       (fail) the build gate > counts a rerun from when it was queued, not from the run it replaced
+M10  survived  a run that started or left the head is never forgotten
+M11  caught  elapsed minutes rounded up, not down
+       (fail) the build gate > names a check that stays queued, with how long, instead of waiting out the checks timeout
+       (fail) the build gate > takes how long queued is stuck from stuckCheckMinutes
+       (fail) the build gate > names every stuck check, and not one that is running beside them
+       (fail) the build gate > counts a rerun from when it was queued, not from the run it replaced
+M12  caught  the stuck refusal comes before the failed-checks refusal
+       (fail) the build gate > names a check that stays queued, with how long, instead of waiting out the checks timeout
+       (fail) the build gate > takes how long queued is stuck from stuckCheckMinutes
+       (fail) the build gate > names every stuck check, and not one that is running beside them
+M13  caught  the refusal leaves out the check names
+       (fail) the build gate > names a check that stays queued, with how long, instead of waiting out the checks timeout
+       (fail) the build gate > takes how long queued is stuck from stuckCheckMinutes
+       (fail) the build gate > names every stuck check, and not one that is running beside them
+       (fail) the build gate > counts a rerun from when it was queued, not from the run it replaced
+
+caught 11, survived 2, never ended 0, not applied 0
+exit code: 0
+seconds: 4
+git status --porcelain after: 0 lines
