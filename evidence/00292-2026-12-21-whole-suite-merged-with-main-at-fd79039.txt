@@ -1,0 +1,34 @@
+head: cf23df7633ce76dde034863e773ef5bf9ea9134d; main: fd79039c9a7e81ceda9aac997c78f6743b588934; tree of the two merged (git merge-tree --write-tree HEAD origin/main): 9d0b11c2740640de838717ba5946e68fefc9aec0; node v22.22.1
+conflicts: none (merge-tree exit 0)
+
+$ node skills/playwright-harness/smoke/run.mjs <full>/node_modules     (every installed case, in a copy of the merged tree)
+ok    playwright-camera-mask-testing/smoke/empty-scene (2808 ms)
+ok    playwright-camera-mask-testing/smoke/green-ball (1970 ms)
+ok    playwright-camera-mask-testing/smoke/moving-subject (2070 ms)
+ok    playwright-camera-mask-testing/smoke/person (2321 ms)
+ok    playwright-gif-capture/smoke/frame-by-frame (9329 ms)
+ok    playwright-gif-capture/smoke/record-video (2693 ms)
+ok    playwright-harness/smoke/data-page (149 ms)
+ok    playwright-harness/smoke/flow-custom-headers (224 ms)
+ok    playwright-harness/smoke/flow-form-submit (229 ms)
+ok    playwright-harness/smoke/flow-link-crawl (172 ms)
+ok    playwright-harness/smoke/flow-login-reuse (290 ms)
+ok    playwright-harness/smoke/flow-mobile-emulation (355 ms)
+ok    playwright-harness/smoke/flow-network-stub (182 ms)
+ok    playwright-harness/smoke/flow-port-probe (152 ms)
+ok    playwright-harness/smoke/flow-responsive-sweep (1780 ms)
+ok    playwright-harness/smoke/interactions-actions (713 ms)
+ok    playwright-harness/smoke/interactions-assertions (238 ms)
+ok    playwright-harness/smoke/interactions-locators (502 ms)
+ok    playwright-harness/smoke/interactions-patterns (6317 ms)
+ok    playwright-harness/smoke/interactions-waits (4282 ms)
+ok    playwright-harness/smoke/static-loose (197 ms)
+ok    playwright-harness/smoke/static-sub-path (334 ms)
+ok    playwright-harness/smoke/webgl-angle (418 ms)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+      discriminator: hardware
+ok    playwright-harness/smoke/webgl-default (167 ms)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      discriminator: software (marker SwiftShader)
+24 cases: 24 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]

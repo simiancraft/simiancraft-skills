@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/",
+    "skills/playwright-camera-mask-testing/smoke/",
+    "skills/playwright-gif-capture/smoke/"
+  ],
+  "capture_commit": "cf23df7633ce76dde034863e773ef5bf9ea9134d",
+  "capture_method": "git merge-tree --write-tree cf23df7633ce76dde034863e773ef5bf9ea9134d fd79039c9a7e81ceda9aac997c78f6743b588934; git archive <that tree> skills | tar -x -C <empty dir>; in that dir: node skills/playwright-harness/smoke/run.mjs <full>/node_modules (verdict, threw, renderer, and discriminator lines kept)",
+  "content_hash": "sha256:30a2fb9d3d1c3523c56afafd253496939f43cd28226649f5f67cb8b1215ac75b"
+}
