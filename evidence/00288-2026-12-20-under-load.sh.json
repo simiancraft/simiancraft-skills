@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["script"],
+  "covered_paths": ["skills/playwright-camera-mask-testing/smoke/", "skills/playwright-harness/smoke/run.mjs", "skills/playwright-harness/smoke/kit.mjs"],
+  "capture_commit": "23d947c5fbb440f149f5bc60bf0294db4d9d0932",
+  "capture_method": "capture script, stored as it ran",
+  "content_hash": "sha256:bfbb305cde31d42c831cfd9f6373eb096cc88d044d6956205a7c7ce839c0d598"
+}

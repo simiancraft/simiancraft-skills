@@ -1,0 +1,47 @@
+base 54fca03909766d5cef56d5e06f2cafe339eb8bfa
+head 23d947c5fbb440f149f5bc60bf0294db4d9d0932
+
+== files changed (status, added, removed) ==
+M	skills/playwright-camera-mask-testing/SKILL.md
+A	skills/playwright-camera-mask-testing/smoke/broken/dead-feed.case.mjs
+A	skills/playwright-camera-mask-testing/smoke/empty-scene.case.mjs
+A	skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+A	skills/playwright-camera-mask-testing/smoke/green-ball.case.mjs
+A	skills/playwright-camera-mask-testing/smoke/kit.mjs
+A	skills/playwright-camera-mask-testing/smoke/kit.test.ts
+A	skills/playwright-camera-mask-testing/smoke/moving-subject.case.mjs
+A	skills/playwright-camera-mask-testing/smoke/person.case.mjs
+M	skills/playwright-harness/references/smoke-suite.md
+10 files, 1229 lines added, 0 removed
+
+== paths the issue says to leave alone: blob at base, blob at head ==
+same  b31de6552b9e61b102bd09ff8fccd7a10a435b1e  b31de6552b9e61b102bd09ff8fccd7a10a435b1e  skills/playwright-camera-mask-testing/fixtures/person-web.png
+same  c627606ebc48fbead1289c13a84e76e62c29a548  c627606ebc48fbead1289c13a84e76e62c29a548  skills/playwright-camera-mask-testing/fixtures/office-empty.png
+same  76e9aaac7f5ff32a9e294cab20d8018e48a6d1a1  76e9aaac7f5ff32a9e294cab20d8018e48a6d1a1  skills/playwright-camera-mask-testing/fixtures/README.md
+same  c5d012d7083711bf87c01c75050b24ef5f187d77  c5d012d7083711bf87c01c75050b24ef5f187d77  skills/playwright-harness/smoke/run.mjs
+same  30cb12edcc7dba0e0937bb53afe5471863a8f29a  30cb12edcc7dba0e0937bb53afe5471863a8f29a  skills/playwright-harness/smoke/kit.mjs
+
+== changed paths that name gif or gpu (GIF tooling and GPU discrimination are out of scope) ==
+0
+tree of skills/playwright-gif-capture at base and head:
+a6e525c156083d968b9f7e6a22d796a847eb9d1e
+a6e525c156083d968b9f7e6a22d796a847eb9d1e
+
+== the flags and the still command, as SKILL.md documents them and as the kit builds them ==
+   ```js
+   args: [
+     '--use-fake-device-for-media-stream',
+     '--use-file-for-fake-video-capture=/tmp/person-web.y4m',
+     '--use-fake-ui-for-media-stream',
+     '--autoplay-policy=no-user-gesture-required',
+   ]
+   ffmpeg -loop 1 -i fixtures/person-web.png -t 2 -r 15 -pix_fmt yuv420p /tmp/person-web.y4m
+cameraFlags(): ["--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream","--autoplay-policy=no-user-gesture-required"]
+cameraFlags("/tmp/person-web.y4m"): ["--use-fake-device-for-media-stream","--use-file-for-fake-video-capture=/tmp/person-web.y4m","--use-fake-ui-for-media-stream","--autoplay-policy=no-user-gesture-required"]
+stillFeed: ffmpeg -loop 1 -i fixtures/person-web.png -t 2 -r 15 -pix_fmt yuv420p /tmp/person-web.y4m
+movingFeed: ffmpeg -loop 1 -framerate 15 -i fixtures/person-web.png -t 2 -r 15 -vf pad=880:480:120:0:color=0xcdd0d4,crop=640:480:x='120+120*sin(PI*t)':y=0 -pix_fmt yuv420p /tmp/subject.y4m
+deadFeed: ffmpeg -loop 1 -i fixtures/person-web.png -t 2 -r 15 -pix_fmt yuv420p -vf scale=641:481 /tmp/dead.y4m
+CUTOFF 0.75
+
+== added lines with a dash character U+2014 or U+2013 ==
+0

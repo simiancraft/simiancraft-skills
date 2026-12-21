@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test", "log"],
+  "covered_paths": ["skills/playwright-camera-mask-testing/smoke/", "skills/playwright-harness/smoke/run.mjs", "skills/playwright-harness/smoke/kit.mjs"],
+  "capture_commit": "23d947c5fbb440f149f5bc60bf0294db4d9d0932",
+  "capture_method": "output of the script of the same name (.sh, .mjs, or .py) on the locker, run from a checkout of the capture commit",
+  "content_hash": "sha256:d93d64f119ff9f91d27629c4040b9e5030ae5e2e0a6c0c158206ad0418d76e40"
+}

@@ -1,0 +1,180 @@
+
+== E0: no edit (control) ==
+   ok    playwright-camera-mask-testing/smoke/empty-scene (3123 ms)
+         feed 1280x720: brightness spread 69.5
+         mask at 0.75: 0 of 921600 px set
+         composite: 921600 of 921600 px are rgb(255, 0, 255)
+         twelve successive masks: 0 px set; peak confidence 0.043
+   [exit 0]
+   ok    playwright-camera-mask-testing/smoke/person (2468 ms)
+         mask at 0.75: subject 31787 px, mask 30856 px, interior kept 100.0%, edge disagreement 8.2%
+         subject kept: 30010 of 31787 px are the feed's own pixels
+         ground replaced: 274567 of 275413 px are rgb(255, 0, 255)
+   [exit 0]
+   ok    playwright-camera-mask-testing/smoke/moving-subject (2239 ms)
+   [exit 0]
+   ok    playwright-camera-mask-testing/smoke/green-ball (2165 ms)
+         live video 640x480: 307200 of 307200 px are green
+         px changed between successive frames: 1053, 1169, 1073, 1126, 1025, 1118, 10544, 1052, 1069, 1129, 1043
+         effect: 307200 px replaced, 0 px kept, of 307200
+   [exit 0]
+
+== E1: empty-scene is given the person fixture as its feed ==
+   skills/playwright-camera-mask-testing/smoke/kit.mjs
+   - '../fixtures/office-empty.png'
+   + '../fixtures/person-web.png'
+   FAIL  playwright-camera-mask-testing/smoke/empty-scene (2265 ms)
+         threw: phantom cutout: the mask is set somewhere
+         feed 640x480: brightness spread 40.5
+         mask at 0.75: 30856 of 307200 px set
+         composite: 276344 of 307200 px are rgb(255, 0, 255)
+   [exit 1]
+
+== E2: the cutoff is 0.04 in place of 0.75 ==
+   skills/playwright-camera-mask-testing/smoke/kit.mjs
+   - export const CUTOFF = 0.75;
+   + export const CUTOFF = 0.04;
+   FAIL  playwright-camera-mask-testing/smoke/empty-scene (2847 ms)
+         threw: phantom cutout: the mask is set somewhere
+         feed 1280x720: brightness spread 69.5
+         mask at 0.04: 3 of 921600 px set
+         composite: 921597 of 921600 px are rgb(255, 0, 255)
+   [exit 1]
+
+== E3: person is given the empty office as its feed ==
+   skills/playwright-camera-mask-testing/smoke/kit.mjs
+   - export const PERSON = fileURLToPath(new URL('../fixtures/person-web.png'
+   + export const PERSON = fileURLToPath(new URL('../fixtures/office-empty.png'
+   FAIL  playwright-camera-mask-testing/smoke/person (3048 ms)
+         threw: the mask has holes in the subject
+         mask at 0.75: subject 829273 px, mask 0 px, interior kept 0.0%, edge disagreement 13.7%
+   [exit 1]
+
+== E4: the page inverts the mask ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - const person = alpha / 255 >= CUTOFF;
+   + const person = alpha / 255 < CUTOFF;
+   FAIL  playwright-camera-mask-testing/smoke/person (2502 ms)
+         threw: the mask has holes in the subject
+         mask at 0.75: subject 31787 px, mask 276344 px, interior kept 0.0%, edge disagreement 882.3%
+   [exit 1]
+   FAIL  playwright-camera-mask-testing/smoke/empty-scene (3200 ms)
+         threw: phantom cutout: the mask is set somewhere
+         feed 1280x720: brightness spread 69.5
+         mask at 0.75: 921600 of 921600 px set
+         composite: 0 of 921600 px are rgb(255, 0, 255)
+   [exit 1]
+
+== E5: the page keeps pixels that are not the feed's own (inverted colours) ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - person ? frame.data[at + channel] : REPLACEMENT[channel]
+   + person ? 255 - frame.data[at + channel] : REPLACEMENT[channel]
+   FAIL  playwright-camera-mask-testing/smoke/person (2466 ms)
+         threw: 30856 kept px are not the feed's own pixels
+         mask at 0.75: subject 31787 px, mask 30856 px, interior kept 100.0%, edge disagreement 8.2%
+         subject kept: 30010 of 31787 px are the feed's own pixels
+         ground replaced: 274567 of 275413 px are rgb(255, 0, 255)
+   [exit 1]
+
+== E6: the page leaves the background as it was ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - person ? frame.data[at + channel] : REPLACEMENT[channel]
+   + frame.data[at + channel]
+   FAIL  playwright-camera-mask-testing/smoke/person (2475 ms)
+         threw: the composite does not follow the mask
+         mask at 0.75: subject 31787 px, mask 30856 px, interior kept 100.0%, edge disagreement 8.2%
+         subject kept: 31787 of 31787 px are the feed's own pixels
+         ground replaced: 0 of 275413 px are rgb(255, 0, 255)
+   [exit 1]
+
+== E7: the page drops the mask on every other frame ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - const person = alpha / 255 >= CUTOFF;
+   + const person = painted % 2 === 0 && alpha / 255 >= CUTOFF;
+   FAIL  playwright-camera-mask-testing/smoke/moving-subject (2244 ms)
+         threw: frame 1: the mask keeps 0.0% of the interior; frame 1: mask and subject disagree on 23.5% at the edge; frames 0 to 1: the mask's size jumps 96.7% (flicker); frames 0 to 1: the edge moves 17.9% (edge crawl); frames 1 to 2: the mask's size jumps 96.8% (flicker); frames 1 to 2: the edge moves 17.6% (edge crawl); frame 3: the mask keeps 0.0% of the interior; frame 3: mask and subject disagree on 23.6% at the edge; frames 2 to 3: the mask's size jumps 96.8% (flicker); frames 2 to 3: the edge moves 17.7% (edge crawl); frames 3 to 4: the mask's size jumps 96.2% (flicker); frames 3 to 4: the edge moves 14.9% (edge crawl); frame 5: the mask keeps 0.0% of the interior; frame 5: mask and s ...
+   [exit 1]
+
+== E8: the page draws the mask 32 px to the right on every other frame ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - softContext.drawImage(segmentationMask, 0, 0, width, height);
+   + softContext.drawImage(segmentationMask, painted % 2 ? 32 : 0, 0, width, height);
+   FAIL  playwright-camera-mask-testing/smoke/moving-subject (2239 ms)
+         threw: frame 1: the mask keeps 57.0% of the interior; frame 1: mask and subject disagree on 58.2% at the edge; frames 0 to 1: the edge moves 52.6% (edge crawl); frames 1 to 2: the edge moves 52.3% (edge crawl); frame 3: the mask keeps 56.2% of the interior; frame 3: mask and subject disagree on 58.5% at the edge; frames 2 to 3: the edge moves 52.6% (edge crawl); frames 3 to 4: the edge moves 49.8% (edge crawl); frame 5: the mask keeps 56.2% of the interior; frame 5: mask and subject disagree on 58.5% at the edge; frames 4 to 5: the edge moves 49.8% (edge crawl); frames 5 to 6: the edge moves 52.9% (edge crawl); frame 7: the mask keeps 56.8% of the interior; frame 7: mask and subject di ...
+   [exit 1]
+
+== E9: the page draws the mask 16 px to the right on every other frame ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - softContext.drawImage(segmentationMask, 0, 0, width, height);
+   + softContext.drawImage(segmentationMask, painted % 2 ? 16 : 0, 0, width, height);
+   FAIL  playwright-camera-mask-testing/smoke/moving-subject (2237 ms)
+         threw: frame 1: the mask keeps 76.5% of the interior; frame 1: mask and subject disagree on 36.3% at the edge; frames 0 to 1: the edge moves 30.7% (edge crawl); frames 1 to 2: the edge moves 30.4% (edge crawl); frame 3: the mask keeps 76.0% of the interior; frame 3: mask and subject disagree on 35.6% at the edge; frames 2 to 3: the edge moves 29.8% (edge crawl); frames 3 to 4: the edge moves 26.9% (edge crawl); frame 5: the mask keeps 76.0% of the interior; frame 5: mask and subject disagree on 35.6% at the edge; frames 4 to 5: the edge moves 26.9% (edge crawl); frames 5 to 6: the edge moves 30.0% (edge crawl); frame 7: the mask keeps 76.7% of the interior; frame 7: mask and subject di ...
+   [exit 1]
+
+== E10: the page draws the mask 8 px to the right on every other frame ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - softContext.drawImage(segmentationMask, 0, 0, width, height);
+   + softContext.drawImage(segmentationMask, painted % 2 ? 8 : 0, 0, width, height);
+   FAIL  playwright-camera-mask-testing/smoke/moving-subject (2236 ms)
+         threw: frame 1: the mask keeps 92.7% of the interior; frame 1: mask and subject disagree on 23.1% at the edge; frames 0 to 1: the edge moves 17.5% (edge crawl); frames 1 to 2: the edge moves 17.2% (edge crawl); frame 3: the mask keeps 92.5% of the interior; frame 3: mask and subject disagree on 22.9% at the edge; frames 2 to 3: the edge moves 17.0% (edge crawl); frames 3 to 4: the edge moves 14.2% (edge crawl); frame 5: the mask keeps 92.5% of the interior; frame 5: mask and subject disagree on 22.9% at the edge; frames 4 to 5: the edge moves 14.2% (edge crawl); frames 5 to 6: the edge moves 17.3% (edge crawl); frame 7: the mask keeps 93.0% of the interior; frame 7: mask and subject di ...
+   [exit 1]
+
+== E11: the page draws the mask 32 px to the right on every frame (steady, wrong) ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - softContext.drawImage(segmentationMask, 0, 0, width, height);
+   + softContext.drawImage(segmentationMask, 32, 0, width, height);
+   FAIL  playwright-camera-mask-testing/smoke/moving-subject (2240 ms)
+         threw: frame 0: the mask keeps 57.0% of the interior; frame 0: mask and subject disagree on 58.9% at the edge; frame 1: the mask keeps 57.0% of the interior; frame 1: mask and subject disagree on 58.2% at the edge; frame 2: the mask keeps 57.2% of the interior; frame 2: mask and subject disagree on 58.9% at the edge; frame 3: the mask keeps 56.2% of the interior; frame 3: mask and subject disagree on 58.5% at the edge; frame 4: the mask keeps 56.9% of the interior; frame 4: mask and subject disagree on 58.7% at the edge; frame 5: the mask keeps 56.2% of the interior; frame 5: mask and subject disagree on 58.5% at the edge; frame 6: the mask keeps 57.2% of the interior; frame 6: mask an ...
+   [exit 1]
+   FAIL  playwright-camera-mask-testing/smoke/person (2485 ms)
+         threw: the mask has holes in the subject
+         mask at 0.75: subject 31787 px, mask 30856 px, interior kept 57.1%, edge disagreement 58.7%
+   [exit 1]
+
+== E12: the moving feed does not move ==
+   skills/playwright-camera-mask-testing/smoke/kit.mjs
+   - x='120+120*sin(PI*t)'
+   + x='120'
+   FAIL  playwright-camera-mask-testing/smoke/moving-subject (2236 ms)
+         threw: the subject travelled 0.0 px; a moving read needs 20
+   [exit 1]
+
+== E13: the fake-device flag is absent ==
+   skills/playwright-camera-mask-testing/smoke/kit.mjs
+   - '--use-fake-device-for-media-stream',
+   + (removed)
+   FAIL  playwright-camera-mask-testing/smoke/green-ball (157 ms)
+         threw: the camera did not start: NotFoundError: Requested device not found
+         unexpected error: pageerror: Requested device not found
+   [exit 1]
+
+== E14: person never writes its feed file ==
+   skills/playwright-camera-mask-testing/smoke/person.case.mjs
+   - note(generateFeed(ffmpeg, stillFeed(PERSON, FEED)));
+   + (removed)
+   FAIL  playwright-camera-mask-testing/smoke/person (155 ms)
+         threw: the camera did not start: NotFoundError: Requested device not found
+         unexpected error: pageerror: Requested device not found
+   [exit 1]
+
+== E15: the page stops repainting the frame after the first ==
+   skills/playwright-camera-mask-testing/smoke/fixtures/camera/index.html
+   - feedContext.drawImage(video, 0, 0);
+   + if (painted === 0) feedContext.drawImage(video, 0, 0);
+   FAIL  playwright-camera-mask-testing/smoke/green-ball (1901 ms)
+         threw: two successive frames are the same
+         live video 640x480: 307200 of 307200 px are green
+         px changed between successive frames: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+   [exit 1]
+
+== E16: the dead feed has even dimensions (a healthy feed in the must-fail case) ==
+   skills/playwright-camera-mask-testing/smoke/kit.mjs
+   - scale=641:481
+   + scale=640:480
+   FAIL  playwright-camera-mask-testing/smoke/broken/dead-feed (1901 ms)
+         no screenshot was read
+   [exit 1]
+
+22 case runs over 17 rows: 18 exited non-zero, 4 exited 0
+checkout after the last row: clean
+script exit 0

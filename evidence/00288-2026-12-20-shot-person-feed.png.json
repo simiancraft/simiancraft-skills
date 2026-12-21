@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["frontend", "screenshot"],
+  "covered_paths": ["skills/playwright-camera-mask-testing/smoke/", "skills/playwright-harness/smoke/run.mjs", "skills/playwright-harness/smoke/kit.mjs"],
+  "capture_commit": "23d947c5fbb440f149f5bc60bf0294db4d9d0932",
+  "capture_method": "screenshot written by the first full run in 00288-2026-12-20-smoke-runs.txt",
+  "content_hash": "sha256:c8bf8970e723b0c745a0ef654e4161cf4b8fb590814f6f1167a8dcc7c50c21e1"
+}

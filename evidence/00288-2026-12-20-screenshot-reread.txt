@@ -1,0 +1,45 @@
+== green-ball ==
+green-ball-camera.png: 640x480 sha256 fd1e867db137ce0d
+green px (green leads red and blue by 60): 307200 of 307200
+
+== person ==
+person-feed.png: 640x480 sha256 c8bf8970e723b0c7
+person-mask.png: 640x480 sha256 139d0b92fcc01bf4
+person-out.png: 640x480 sha256 3ad15b2ee91f94aa
+subject 31787 px, mask 30856 px, interior kept 100.0%, edge disagreement 8.2%
+subject kept: 30010 of 31787
+ground replaced: 274567 of 275413
+kept px that differ from the feed by more than 2: 0
+px that are neither mask-white nor replaced: 0; both: 0
+mask px that are neither pure black nor pure white: 0
+
+== empty-scene ==
+empty-scene-feed.png: 1280x720 sha256 c51e6bdc77153754
+empty-scene-mask.png: 1280x720 sha256 7a5175f59992a076
+empty-scene-out.png: 1280x720 sha256 4f17a08ae09fb46e
+empty-scene-strip.png: 3840x360 sha256 45f63af914a1725c
+feed brightness spread 69.5
+mask px not exactly black: 0 of 921600
+composite px not exactly rgb(255, 0, 255): 0 of 921600
+strip lower half (twelve masks) px not exactly black: 0 of 691200
+strip upper half, brightness spread per tile: 68.3, 68.3, 68.3, 68.3, 68.3, 68.3, 68.3, 68.3, 68.3, 68.3, 68.3, 68.3
+
+== moving-subject ==
+moving-subject-strip.png: 3840x480 sha256 af539bd0d5cd25e3
+frame  subject x  subject px  mask px  interior  edge  mask/subject
+    0      147.5        8027     7760    100.0%   5.6%  0.9667
+    1      160.0        8024     7735    100.0%   8.6%  0.9640
+    2      172.5        8027     7774    100.0%   5.9%  0.9685
+    3      184.5        8027     7676     99.9%   8.3%  0.9563
+    4      195.5        8027     7725    100.0%   8.7%  0.9624
+    5      204.5        8027     7674     99.9%   8.2%  0.9560
+    6      212.0        8024     7829    100.0%   5.6%  0.9757
+    7      217.0        8024     7799    100.0%   5.6%  0.9720
+    8      219.5        8027     7714     99.9%   8.0%  0.9610
+    9      219.5        8027     7714     99.9%   8.0%  0.9610
+   10      217.0        8024     7799    100.0%   5.6%  0.9720
+   11      212.0        8024     7829    100.0%   5.6%  0.9757
+subject travel 72.0 tile px (limit: at least 20)
+largest jump in mask size between successive frames 2.0% of the subject (limit 8.0)
+largest jump in the edge figure between successive frames 3.0 points (limit 8.0)
+lowest interior and highest edge are in the table above (limits 97.0% and 20.0%)

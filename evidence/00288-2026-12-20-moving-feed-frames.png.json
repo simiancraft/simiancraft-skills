@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["media"],
+  "covered_paths": ["skills/playwright-camera-mask-testing/smoke/", "skills/playwright-harness/smoke/run.mjs", "skills/playwright-harness/smoke/kit.mjs"],
+  "capture_commit": "23d947c5fbb440f149f5bc60bf0294db4d9d0932",
+  "capture_method": "00288-2026-12-20-feed-generation.sh",
+  "content_hash": "sha256:1628109641bc79b31a24d71dac301140b6d631b1dec88835b1927f89643c9faa"
+}

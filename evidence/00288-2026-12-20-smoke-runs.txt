@@ -1,0 +1,242 @@
+head: 23d947c5fbb440f149f5bc60bf0294db4d9d0932
+node v22.22.1, bun 1.4.4, Linux x86_64
+installed: playwright 1.66.1
+installed: ffmpeg-static 5.3.0
+installed: @mediapipe/selfie_segmentation 0.1.1675465747
+
+== full run 1 ==
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules
+scratch: /tmp/pw-smoke-Y588KC
+link: /tmp/pw-smoke-Y588KC/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    playwright-camera-mask-testing/smoke/empty-scene (3068 ms)
+      ffmpeg -loop 1 -i <checkout>/skills/playwright-camera-mask-testing/fixtures/office-empty.png -t 2 -r 15 -pix_fmt yuv420p -> 1280x720 C420jpeg, 30 frames at 15 fps, 41.5 MB
+      getUserMedia resolved: 1280x720 at 15 fps
+      feed 1280x720: brightness spread 69.5
+      mask at 0.75: 0 of 921600 px set
+      composite: 921600 of 921600 px are rgb(255, 0, 255)
+      twelve successive masks: 0 px set; peak confidence 0.043
+      screenshot: /tmp/pw-smoke-Y588KC/playwright-camera-mask-testing/smoke/empty-scene/feed.png
+      screenshot: /tmp/pw-smoke-Y588KC/playwright-camera-mask-testing/smoke/empty-scene/mask.png
+      screenshot: /tmp/pw-smoke-Y588KC/playwright-camera-mask-testing/smoke/empty-scene/out.png
+      screenshot: /tmp/pw-smoke-Y588KC/playwright-camera-mask-testing/smoke/empty-scene/strip.png
+ok    playwright-camera-mask-testing/smoke/green-ball (2142 ms)
+      getUserMedia resolved: 640x480 at 20 fps
+      live video 640x480: 307200 of 307200 px are green
+      px changed between successive frames: 1053, 1169, 1073, 1126, 1025, 1118, 10544, 1052, 1069, 1129, 1043
+      effect: 307200 px replaced, 0 px kept, of 307200
+      screenshot: /tmp/pw-smoke-Y588KC/playwright-camera-mask-testing/smoke/green-ball/camera.png
+      screenshot: /tmp/pw-smoke-Y588KC/playwright-camera-mask-testing/smoke/green-ball/strip.png
+      screenshot: /tmp/pw-smoke-Y588KC/playwright-camera-mask-testing/smoke/green-ball/mask.png
+      screenshot: /tmp/pw-smoke-Y588KC/playwright-camera-mask-testing/smoke/green-ball/out.png
+ok    playwright-camera-mask-testing/smoke/moving-subject (2202 ms)
+      ffmpeg -loop 1 -framerate 15 -i <checkout>/skills/playwright-camera-mask-testing/fixtures/person-web.png -t 2 -r 15 -vf pad=880:480:120:0:color=0xcdd0d4,crop=640:480:x='120+120*sin(PI*t)':y=0 -pix_fmt yuv420p -> 640x480 C420jpeg, 30 frames at 15 fps, 13.8 MB
+      frame  media s  subject x  subject px  mask px  interior  edge
+          0    0.934      147.5        8027     7760    100.0%   5.6%
+          1    1.000      160.0        8024     7735    100.0%   8.6%
+          2    1.067      172.5        8027     7774    100.0%   5.9%
+          3    1.134      184.5        8027     7676     99.9%   8.3%
+          4    1.200      195.5        8027     7725    100.0%   8.7%
+          5    1.267      204.5        8027     7674     99.9%   8.2%
+          6    1.334      212.0        8024     7829    100.0%   5.6%
+          7    1.400      217.0        8024     7799    100.0%   5.6%
+          8    1.467      219.5        8027     7714     99.9%   8.0%
+          9    1.534      219.5        8027     7714     99.9%   8.0%
+         10    1.601      217.0        8024     7799    100.0%   5.6%
+         11    1.667      212.0        8024     7829    100.0%   5.6%
+      screenshot: /tmp/pw-smoke-Y588KC/playwright-camera-mask-testing/smoke/moving-subject/strip.png
+ok    playwright-camera-mask-testing/smoke/person (2452 ms)
+      ffmpeg -loop 1 -i <checkout>/skills/playwright-camera-mask-testing/fixtures/person-web.png -t 2 -r 15 -pix_fmt yuv420p -> 640x480 C420jpeg, 30 frames at 15 fps, 13.8 MB
+      getUserMedia resolved: 640x480 at 15 fps
+      frames read at media times 0.93, 1.00, 1.07, 1.13, 1.20, 1.27, 1.33, 1.40, 1.47, 1.53, 1.60, 1.67 s
+      mask at 0.75: subject 31787 px, mask 30856 px, interior kept 100.0%, edge disagreement 8.2%
+      subject kept: 30010 of 31787 px are the feed's own pixels
+      ground replaced: 274567 of 275413 px are rgb(255, 0, 255)
+      screenshot: /tmp/pw-smoke-Y588KC/playwright-camera-mask-testing/smoke/person/strip.png
+      screenshot: /tmp/pw-smoke-Y588KC/playwright-camera-mask-testing/smoke/person/feed.png
+      screenshot: /tmp/pw-smoke-Y588KC/playwright-camera-mask-testing/smoke/person/mask.png
+      screenshot: /tmp/pw-smoke-Y588KC/playwright-camera-mask-testing/smoke/person/out.png
+ok    playwright-harness/smoke/data-page (156 ms)
+      launch arg: navigator.userAgent is playwright-harness-smoke
+      context option: window.innerWidth is 320
+      root.png (160x80) pixel (80, 40) is rgb(200, 0, 100)
+      screenshot: /tmp/pw-smoke-Y588KC/playwright-harness/smoke/data-page/root.png
+ok    playwright-harness/smoke/static-loose (203 ms)
+      GET / -> 200
+      root.png (240x120) pixel (230, 110) is rgb(0, 90, 200)
+      screenshot: /tmp/pw-smoke-Y588KC/playwright-harness/smoke/static-loose/root.png
+ok    playwright-harness/smoke/static-sub-path (334 ms)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+      screenshot: /tmp/pw-smoke-Y588KC/playwright-harness/smoke/static-sub-path/root.png
+      screenshot: /tmp/pw-smoke-Y588KC/playwright-harness/smoke/static-sub-path/nested.png
+7 cases: 7 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]
+feed files left in the temporary directory by this script so far: 0
+
+== full run 2 ==
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules
+scratch: /tmp/pw-smoke-6SWxgb
+link: /tmp/pw-smoke-6SWxgb/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    playwright-camera-mask-testing/smoke/empty-scene (3407 ms)
+      ffmpeg -loop 1 -i <checkout>/skills/playwright-camera-mask-testing/fixtures/office-empty.png -t 2 -r 15 -pix_fmt yuv420p -> 1280x720 C420jpeg, 30 frames at 15 fps, 41.5 MB
+      getUserMedia resolved: 1280x720 at 15 fps
+      feed 1280x720: brightness spread 69.5
+      mask at 0.75: 0 of 921600 px set
+      composite: 921600 of 921600 px are rgb(255, 0, 255)
+      twelve successive masks: 0 px set; peak confidence 0.043
+      screenshot: /tmp/pw-smoke-6SWxgb/playwright-camera-mask-testing/smoke/empty-scene/feed.png
+      screenshot: /tmp/pw-smoke-6SWxgb/playwright-camera-mask-testing/smoke/empty-scene/mask.png
+      screenshot: /tmp/pw-smoke-6SWxgb/playwright-camera-mask-testing/smoke/empty-scene/out.png
+      screenshot: /tmp/pw-smoke-6SWxgb/playwright-camera-mask-testing/smoke/empty-scene/strip.png
+ok    playwright-camera-mask-testing/smoke/green-ball (2111 ms)
+      getUserMedia resolved: 640x480 at 20 fps
+      live video 640x480: 307200 of 307200 px are green
+      px changed between successive frames: 1053, 1169, 1073, 1126, 1025, 1118, 10544, 1052, 1069, 1129, 1043
+      effect: 307200 px replaced, 0 px kept, of 307200
+      screenshot: /tmp/pw-smoke-6SWxgb/playwright-camera-mask-testing/smoke/green-ball/camera.png
+      screenshot: /tmp/pw-smoke-6SWxgb/playwright-camera-mask-testing/smoke/green-ball/strip.png
+      screenshot: /tmp/pw-smoke-6SWxgb/playwright-camera-mask-testing/smoke/green-ball/mask.png
+      screenshot: /tmp/pw-smoke-6SWxgb/playwright-camera-mask-testing/smoke/green-ball/out.png
+ok    playwright-camera-mask-testing/smoke/moving-subject (2195 ms)
+      ffmpeg -loop 1 -framerate 15 -i <checkout>/skills/playwright-camera-mask-testing/fixtures/person-web.png -t 2 -r 15 -vf pad=880:480:120:0:color=0xcdd0d4,crop=640:480:x='120+120*sin(PI*t)':y=0 -pix_fmt yuv420p -> 640x480 C420jpeg, 30 frames at 15 fps, 13.8 MB
+      frame  media s  subject x  subject px  mask px  interior  edge
+          0    0.934      147.5        8027     7760    100.0%   5.6%
+          1    1.000      160.0        8024     7735    100.0%   8.6%
+          2    1.067      172.5        8027     7774    100.0%   5.9%
+          3    1.134      184.5        8027     7676     99.9%   8.3%
+          4    1.200      195.5        8027     7725    100.0%   8.7%
+          5    1.267      204.5        8027     7674     99.9%   8.2%
+          6    1.334      212.0        8024     7829    100.0%   5.6%
+          7    1.400      217.0        8024     7799    100.0%   5.6%
+          8    1.467      219.5        8027     7714     99.9%   8.0%
+          9    1.534      219.5        8027     7714     99.9%   8.0%
+         10    1.600      217.0        8024     7799    100.0%   5.6%
+         11    1.667      212.0        8024     7829    100.0%   5.6%
+      screenshot: /tmp/pw-smoke-6SWxgb/playwright-camera-mask-testing/smoke/moving-subject/strip.png
+ok    playwright-camera-mask-testing/smoke/person (2408 ms)
+      ffmpeg -loop 1 -i <checkout>/skills/playwright-camera-mask-testing/fixtures/person-web.png -t 2 -r 15 -pix_fmt yuv420p -> 640x480 C420jpeg, 30 frames at 15 fps, 13.8 MB
+      getUserMedia resolved: 640x480 at 15 fps
+      frames read at media times 0.93, 1.00, 1.07, 1.13, 1.20, 1.27, 1.33, 1.40, 1.47, 1.53, 1.60, 1.67 s
+      mask at 0.75: subject 31787 px, mask 30856 px, interior kept 100.0%, edge disagreement 8.2%
+      subject kept: 30010 of 31787 px are the feed's own pixels
+      ground replaced: 274567 of 275413 px are rgb(255, 0, 255)
+      screenshot: /tmp/pw-smoke-6SWxgb/playwright-camera-mask-testing/smoke/person/strip.png
+      screenshot: /tmp/pw-smoke-6SWxgb/playwright-camera-mask-testing/smoke/person/feed.png
+      screenshot: /tmp/pw-smoke-6SWxgb/playwright-camera-mask-testing/smoke/person/mask.png
+      screenshot: /tmp/pw-smoke-6SWxgb/playwright-camera-mask-testing/smoke/person/out.png
+ok    playwright-harness/smoke/data-page (142 ms)
+      launch arg: navigator.userAgent is playwright-harness-smoke
+      context option: window.innerWidth is 320
+      root.png (160x80) pixel (80, 40) is rgb(200, 0, 100)
+      screenshot: /tmp/pw-smoke-6SWxgb/playwright-harness/smoke/data-page/root.png
+ok    playwright-harness/smoke/static-loose (202 ms)
+      GET / -> 200
+      root.png (240x120) pixel (230, 110) is rgb(0, 90, 200)
+      screenshot: /tmp/pw-smoke-6SWxgb/playwright-harness/smoke/static-loose/root.png
+ok    playwright-harness/smoke/static-sub-path (335 ms)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+      screenshot: /tmp/pw-smoke-6SWxgb/playwright-harness/smoke/static-sub-path/root.png
+      screenshot: /tmp/pw-smoke-6SWxgb/playwright-harness/smoke/static-sub-path/nested.png
+7 cases: 7 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]
+feed files left in the temporary directory by this script so far: 0
+
+== run 1 against run 2, scratch names and durations removed ==
+37c37
+<          10    1.601      217.0        8024     7799    100.0%   5.6%
+---
+>          10    1.600      217.0        8024     7799    100.0%   5.6%
+
+== the must-fail directory ==
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules skills/playwright-camera-mask-testing/smoke/broken
+scratch: /tmp/pw-smoke-Wu9srK
+link: /tmp/pw-smoke-Wu9srK/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  playwright-camera-mask-testing/smoke/broken/dead-feed (10181 ms)
+      threw: dead feed: getUserMedia resolved (641x481) and the page read 0 of 12 frames in 10000 ms
+      ffmpeg -loop 1 -i <checkout>/skills/playwright-camera-mask-testing/fixtures/person-web.png -t 2 -r 15 -pix_fmt yuv420p -vf scale=641:481 -> 641x481 C420jpeg, 30 frames at 15 fps, 13.9 MB
+1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 1]
+feed files left in the temporary directory by this script so far: 0
+
+== an install that holds playwright and nothing else ==
+packages there: playwright playwright-core 
+$ node skills/playwright-harness/smoke/run.mjs <playwright-only>/node_modules
+scratch: /tmp/pw-smoke-eFOjnQ
+link: /tmp/pw-smoke-eFOjnQ/node_modules -> <playwright-only>/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  playwright-camera-mask-testing/smoke/empty-scene (79 ms)
+      threw: the camera cases need more than playwright in the install the run names; run `npm i ffmpeg-static @mediapipe/selfie_segmentation` there (Cannot find module 'ffmpeg-static')
+FAIL  playwright-camera-mask-testing/smoke/green-ball (56 ms)
+      threw: the camera cases need more than playwright in the install the run names; run `npm i ffmpeg-static @mediapipe/selfie_segmentation` there (Cannot find module 'ffmpeg-static')
+FAIL  playwright-camera-mask-testing/smoke/moving-subject (57 ms)
+      threw: the camera cases need more than playwright in the install the run names; run `npm i ffmpeg-static @mediapipe/selfie_segmentation` there (Cannot find module 'ffmpeg-static')
+FAIL  playwright-camera-mask-testing/smoke/person (56 ms)
+      threw: the camera cases need more than playwright in the install the run names; run `npm i ffmpeg-static @mediapipe/selfie_segmentation` there (Cannot find module 'ffmpeg-static')
+ok    playwright-harness/smoke/data-page (155 ms)
+      launch arg: navigator.userAgent is playwright-harness-smoke
+      context option: window.innerWidth is 320
+      root.png (160x80) pixel (80, 40) is rgb(200, 0, 100)
+      screenshot: /tmp/pw-smoke-eFOjnQ/playwright-harness/smoke/data-page/root.png
+ok    playwright-harness/smoke/static-loose (204 ms)
+      GET / -> 200
+      root.png (240x120) pixel (230, 110) is rgb(0, 90, 200)
+      screenshot: /tmp/pw-smoke-eFOjnQ/playwright-harness/smoke/static-loose/root.png
+ok    playwright-harness/smoke/static-sub-path (345 ms)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+      screenshot: /tmp/pw-smoke-eFOjnQ/playwright-harness/smoke/static-sub-path/root.png
+      screenshot: /tmp/pw-smoke-eFOjnQ/playwright-harness/smoke/static-sub-path/nested.png
+7 cases: 3 passed, 4 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 1]
+
+== the kit's unit tests ==
+$ bun test skills/playwright-camera-mask-testing/smoke/kit.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/playwright-camera-mask-testing/smoke/kit.test.ts:
+(pass) the camera launch flags > are the three documented flags in green-ball mode [0.05ms]
+(pass) the camera launch flags > add the capture file beside the fake device for a file-backed feed [0.02ms]
+(pass) the camera launch flags > name a feed file per run and per feed [0.03ms]
+(pass) the feed commands > make a still feed with the documented command [0.02ms]
+(pass) the feed commands > make a moving feed that slides the frame over ground of the fixture colour [0.06ms]
+(pass) the feed commands > make a dead feed by giving the still command odd dimensions [0.01ms]
+(pass) describeY4m > reads the size, rate, and chroma, and counts the frames from the file size [0.19ms]
+(pass) describeY4m > counts whole frames at odd dimensions, where the chroma planes round up [0.02ms]
+(pass) describeY4m > refuses a file that is not y4m [0.04ms]
+(pass) cameraTools > names the packages to install when the scratch link does not hold them [8.45ms]
+(pass) cameraTools > resolves the ffmpeg binary and the MediaPipe package through node_modules above [0.32ms]
+(pass) reading a screenshot > cuts a region out as packed RGB, dropping alpha [0.06ms]
+(pass) reading a screenshot > matches a colour within a tolerance on every channel [0.16ms]
+(pass) reading a screenshot > finds green where green leads both other channels [0.03ms]
+(pass) reading a screenshot > marks the pixels where two pictures differ on any channel [0.04ms]
+(pass) reading a screenshot > reads a flat frame as no spread and a varied one as wide [0.09ms]
+(pass) reading a screenshot > takes everything that is not the flat ground for the subject [0.04ms]
+(pass) readFrame > reads a mask that is the subject as a whole interior and no edge disagreement [0.31ms]
+(pass) readFrame > reads a hole in the middle of the mask as lost interior, not as edge [41.19ms]
+(pass) readFrame > reads a mask that overshoots or undershoots the outline as edge, not as interior [0.26ms]
+(pass) readFrame > gives the same read wherever the subject and its mask sit together [0.19ms]
+(pass) readFrame > reads an empty frame as no subject [0.08ms]
+(pass) motionFaults > passes a steady mask on a moving subject [0.13ms]
+(pass) motionFaults > refuses a subject that does not move [0.03ms]
+(pass) motionFaults > reports a mask that drops out for one frame as flicker, coming and going [0.05ms]
+(pass) motionFaults > reports an edge that wanders between successive frames as edge crawl [0.01ms]
+(pass) motionFaults > reports a mask that is steady and wrong at the edge [0.05ms]
+(pass) motionFaults > refuses a run in which a frame shows no subject [0.01ms]
+(pass) readStrip > reads each tile against its own frame, so a moving subject reads steady [15.80ms]
+(pass) readStrip > shows a mask that loses a slice in one tile only [14.20ms]
+
+ 30 pass
+ 0 fail
+ 51 expect() calls
+Ran 30 tests across 1 file. [90.00ms]
+[exit 0]

@@ -1,0 +1,22 @@
+head: 23d947c5fbb440f149f5bc60bf0294db4d9d0932
+ffmpeg-static: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg
+reader: ffprobe version 8.0.1-3ubuntu2 Copyright
+person: ffmpeg -loop 1 -i <checkout>/skills/playwright-camera-mask-testing/fixtures/person-web.png -t 2 -r 15 -pix_fmt yuv420p <out>/person.y4m [exit 0]
+empty-scene: ffmpeg -loop 1 -i <checkout>/skills/playwright-camera-mask-testing/fixtures/office-empty.png -t 2 -r 15 -pix_fmt yuv420p <out>/empty-scene.y4m [exit 0]
+moving-subject: ffmpeg -loop 1 -framerate 15 -i <checkout>/skills/playwright-camera-mask-testing/fixtures/person-web.png -t 2 -r 15 -vf pad=880:480:120:0:color=0xcdd0d4,crop=640:480:x='120+120*sin(PI*t)':y=0 -pix_fmt yuv420p <out>/moving-subject.y4m [exit 0]
+dead-feed: ffmpeg -loop 1 -i <checkout>/skills/playwright-camera-mask-testing/fixtures/person-web.png -t 2 -r 15 -pix_fmt yuv420p -vf scale=641:481 <out>/dead-feed.y4m [exit 0]
+
+person.y4m: YUV4MPEG2 W640 H480 F15:1 Ip A0:0 C420jpeg XYSCSS=420JPEG, 13824238 bytes
+  ffprobe: 640,480,yuv420p,15/1,30  (width,height,pix_fmt,rate,frames read)
+  distinct frames of 30 (by md5 of each decoded frame): 1
+empty-scene.y4m: YUV4MPEG2 W1280 H720 F15:1 Ip A4368:4369 C420jpeg XYSCSS=420JPEG, 41472245 bytes
+  ffprobe: 1280,720,yuv420p,15/1,30  (width,height,pix_fmt,rate,frames read)
+  distinct frames of 30 (by md5 of each decoded frame): 1
+moving-subject.y4m: YUV4MPEG2 W640 H480 F15:1 Ip A0:0 C420jpeg XYSCSS=420JPEG, 13824238 bytes
+  ffprobe: 640,480,yuv420p,15/1,30  (width,height,pix_fmt,rate,frames read)
+  distinct frames of 30 (by md5 of each decoded frame): 15
+dead-feed.y4m: YUV4MPEG2 W641 H481 F15:1 Ip A0:0 C420jpeg XYSCSS=420JPEG, 13891528 bytes
+  ffprobe: 641,481,yuv420p,15/1,30  (width,height,pix_fmt,rate,frames read)
+  distinct frames of 30 (by md5 of each decoded frame): 1
+
+contact sheet of moving-subject.y4m, frames 0, 2, 4, ... 28 (five per row, each 320x240): moving-feed-frames.png

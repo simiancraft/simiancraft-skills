@@ -1,0 +1,183 @@
+head: 23d947c5fbb440f149f5bc60bf0294db4d9d0932; processor 97 of 128; two spinning shells pinned to it
+
+-- run 1 --
+ok    playwright-camera-mask-testing/smoke/moving-subject (6107 ms)
+      frame  media s  subject x  subject px  mask px  interior  edge
+          0    2.402      108.0        8024     7681    100.0%   6.3%
+          1    2.612      100.5        8027     7763    100.0%   8.6%
+          2    2.805      115.5        8027     7727    100.0%   8.7%
+          3    3.006      147.5        8027     7760    100.0%   5.6%
+          4    3.136      172.5        8027     7774    100.0%   5.9%
+          5    3.340      204.5        8027     7674     99.9%   8.2%
+          6    3.537      219.5        8027     7714     99.9%   8.0%
+          7    3.670      217.0        8024     7799    100.0%   5.6%
+          8    3.869      195.5        8027     7725    100.0%   8.7%
+          9    4.070      160.0        8024     7735    100.0%   8.6%
+         10    4.273      135.5        8027     7729    100.0%   8.7%
+         11    4.402      115.5        8027     7727    100.0%   8.7%
+ok    playwright-camera-mask-testing/smoke/person (5885 ms)
+      getUserMedia resolved: 640x480 at 15 fps
+      frames read at media times 2.27, 2.40, 2.53, 2.73, 2.87, 3.00, 3.13, 3.33, 3.47, 3.60, 3.73, 3.87 s
+      mask at 0.75: subject 31787 px, mask 30856 px, interior kept 100.0%, edge disagreement 8.2%
+      subject kept: 30010 of 31787 px are the feed's own pixels
+      ground replaced: 274567 of 275413 px are rgb(255, 0, 255)
+ok    playwright-camera-mask-testing/smoke/empty-scene (9982 ms)
+      getUserMedia resolved: 1280x720 at 15 fps
+      feed 1280x720: brightness spread 69.5
+      mask at 0.75: 0 of 921600 px set
+      composite: 921600 of 921600 px are rgb(255, 0, 255)
+      twelve successive masks: 0 px set; peak confidence 0.043
+3 cases: 3 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]
+
+-- run 2 --
+ok    playwright-camera-mask-testing/smoke/moving-subject (6053 ms)
+      frame  media s  subject x  subject px  mask px  interior  edge
+          0    2.403      108.0        8024     7681    100.0%   6.3%
+          1    2.621      100.5        8027     7763    100.0%   8.6%
+          2    2.735      108.0        8024     7681    100.0%   6.3%
+          3    2.937      135.5        8027     7729    100.0%   8.7%
+          4    3.140      172.5        8027     7774    100.0%   5.9%
+          5    3.336      204.5        8027     7674     99.9%   8.2%
+          6    3.469      217.0        8024     7799    100.0%   5.6%
+          7    3.669      217.0        8024     7799    100.0%   5.6%
+          8    3.873      195.5        8027     7725    100.0%   8.7%
+          9    4.004      172.5        8027     7774    100.0%   5.9%
+         10    4.202      147.5        8027     7760    100.0%   5.6%
+         11    4.405      115.5        8027     7727    100.0%   8.7%
+ok    playwright-camera-mask-testing/smoke/person (6475 ms)
+      getUserMedia resolved: 640x480 at 15 fps
+      frames read at media times 2.47, 2.60, 2.80, 3.00, 3.20, 3.34, 3.54, 3.67, 3.87, 4.07, 4.27, 4.47 s
+      mask at 0.75: subject 31787 px, mask 30856 px, interior kept 100.0%, edge disagreement 8.2%
+      subject kept: 30010 of 31787 px are the feed's own pixels
+      ground replaced: 274567 of 275413 px are rgb(255, 0, 255)
+ok    playwright-camera-mask-testing/smoke/empty-scene (9848 ms)
+      getUserMedia resolved: 1280x720 at 15 fps
+      feed 1280x720: brightness spread 69.5
+      mask at 0.75: 0 of 921600 px set
+      composite: 921600 of 921600 px are rgb(255, 0, 255)
+      twelve successive masks: 0 px set; peak confidence 0.043
+3 cases: 3 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]
+
+-- run 3 --
+ok    playwright-camera-mask-testing/smoke/moving-subject (5950 ms)
+      frame  media s  subject x  subject px  mask px  interior  edge
+          0    2.336      115.5        8027     7727    100.0%   8.7%
+          1    2.545      100.5        8027     7763    100.0%   8.6%
+          2    2.741      108.0        8024     7681    100.0%   6.3%
+          3    2.869      124.5        8027     7680     99.9%   8.3%
+          4    3.080      160.0        8024     7735    100.0%   8.6%
+          5    3.271      195.5        8027     7725    100.0%   8.7%
+          6    3.406      212.0        8024     7829    100.0%   5.6%
+          7    3.605      219.5        8027     7714     99.9%   8.0%
+          8    3.738      212.0        8024     7829    100.0%   5.6%
+          9    3.940      184.5        8027     7676     99.9%   8.3%
+         10    4.068      160.0        8024     7735    100.0%   8.6%
+         11    4.269      135.5        8027     7729    100.0%   8.7%
+ok    playwright-camera-mask-testing/smoke/person (6181 ms)
+      getUserMedia resolved: 640x480 at 15 fps
+      frames read at media times 2.00, 2.20, 2.40, 2.60, 2.80, 3.01, 3.21, 3.40, 3.60, 3.80, 4.00, 4.20 s
+      mask at 0.75: subject 31787 px, mask 30856 px, interior kept 100.0%, edge disagreement 8.2%
+      subject kept: 30010 of 31787 px are the feed's own pixels
+      ground replaced: 274567 of 275413 px are rgb(255, 0, 255)
+ok    playwright-camera-mask-testing/smoke/empty-scene (10492 ms)
+      getUserMedia resolved: 1280x720 at 15 fps
+      feed 1280x720: brightness spread 69.5
+      mask at 0.75: 0 of 921600 px set
+      composite: 921600 of 921600 px are rgb(255, 0, 255)
+      twelve successive masks: 0 px set; peak confidence 0.043
+3 cases: 3 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]
+
+-- run 4 --
+ok    playwright-camera-mask-testing/smoke/moving-subject (5567 ms)
+      frame  media s  subject x  subject px  mask px  interior  edge
+          0    1.935      172.5        8027     7774    100.0%   5.9%
+          1    2.137      147.5        8027     7760    100.0%   5.6%
+          2    2.334      115.5        8027     7727    100.0%   8.7%
+          3    2.535      100.5        8027     7763    100.0%   8.6%
+          4    2.741      108.0        8024     7681    100.0%   6.3%
+          5    2.937      135.5        8027     7729    100.0%   8.7%
+          6    3.069      160.0        8024     7735    100.0%   8.6%
+          7    3.201      184.5        8027     7676     99.9%   8.3%
+          8    3.414      212.0        8024     7829    100.0%   5.6%
+          9    3.535      219.5        8027     7714     99.9%   8.0%
+         10    3.740      212.0        8024     7829    100.0%   5.6%
+         11    3.936      184.5        8027     7676     99.9%   8.3%
+ok    playwright-camera-mask-testing/smoke/person (5944 ms)
+      getUserMedia resolved: 640x480 at 15 fps
+      frames read at media times 2.07, 2.20, 2.40, 2.53, 2.74, 2.87, 3.07, 3.27, 3.40, 3.53, 3.74, 3.87 s
+      mask at 0.75: subject 31787 px, mask 30856 px, interior kept 100.0%, edge disagreement 8.2%
+      subject kept: 30010 of 31787 px are the feed's own pixels
+      ground replaced: 274567 of 275413 px are rgb(255, 0, 255)
+ok    playwright-camera-mask-testing/smoke/empty-scene (10276 ms)
+      getUserMedia resolved: 1280x720 at 15 fps
+      feed 1280x720: brightness spread 69.5
+      mask at 0.75: 0 of 921600 px set
+      composite: 921600 of 921600 px are rgb(255, 0, 255)
+      twelve successive masks: 0 px set; peak confidence 0.043
+3 cases: 3 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]
+
+-- run 5 --
+ok    playwright-camera-mask-testing/smoke/moving-subject (5839 ms)
+      frame  media s  subject x  subject px  mask px  interior  edge
+          0    2.337      115.5        8027     7727    100.0%   8.7%
+          1    2.471      103.0        8024     7709    100.0%   6.4%
+          2    2.670      103.0        8024     7709    100.0%   6.4%
+          3    2.869      124.5        8027     7680     99.9%   8.3%
+          4    3.070      160.0        8024     7735    100.0%   8.6%
+          5    3.268      195.5        8027     7725    100.0%   8.7%
+          6    3.400      212.0        8024     7829    100.0%   5.6%
+          7    3.535      219.5        8027     7714     99.9%   8.0%
+          8    3.668      217.0        8024     7799    100.0%   5.6%
+          9    3.877      195.5        8027     7725    100.0%   8.7%
+         10    4.001      172.5        8027     7774    100.0%   5.9%
+         11    4.202      147.5        8027     7760    100.0%   5.6%
+ok    playwright-camera-mask-testing/smoke/person (6220 ms)
+      getUserMedia resolved: 640x480 at 15 fps
+      frames read at media times 2.07, 2.27, 2.47, 2.68, 2.87, 3.08, 3.27, 3.47, 3.67, 3.87, 4.07, 4.27 s
+      mask at 0.75: subject 31787 px, mask 30856 px, interior kept 100.0%, edge disagreement 8.2%
+      subject kept: 30010 of 31787 px are the feed's own pixels
+      ground replaced: 274567 of 275413 px are rgb(255, 0, 255)
+ok    playwright-camera-mask-testing/smoke/empty-scene (10556 ms)
+      getUserMedia resolved: 1280x720 at 15 fps
+      feed 1280x720: brightness spread 69.5
+      mask at 0.75: 0 of 921600 px set
+      composite: 921600 of 921600 px are rgb(255, 0, 255)
+      twelve successive masks: 0 px set; peak confidence 0.043
+3 cases: 3 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]
+
+-- run 6 --
+ok    playwright-camera-mask-testing/smoke/moving-subject (6108 ms)
+      frame  media s  subject x  subject px  mask px  interior  edge
+          0    2.469      103.0        8024     7709    100.0%   6.4%
+          1    2.602      100.5        8027     7763    100.0%   8.6%
+          2    2.811      115.5        8027     7727    100.0%   8.7%
+          3    3.004      147.5        8027     7760    100.0%   5.6%
+          4    3.138      172.5        8027     7774    100.0%   5.9%
+          5    3.335      204.5        8027     7674     99.9%   8.2%
+          6    3.540      219.5        8027     7714     99.9%   8.0%
+          7    3.669      217.0        8024     7799    100.0%   5.6%
+          8    3.870      195.5        8027     7725    100.0%   8.7%
+          9    4.069      160.0        8024     7735    100.0%   8.6%
+         10    4.202      147.5        8027     7760    100.0%   5.6%
+         11    4.406      115.5        8027     7727    100.0%   8.7%
+ok    playwright-camera-mask-testing/smoke/person (5957 ms)
+      getUserMedia resolved: 640x480 at 15 fps
+      frames read at media times 2.27, 2.40, 2.53, 2.73, 2.87, 3.00, 3.13, 3.33, 3.47, 3.60, 3.73, 3.87 s
+      mask at 0.75: subject 31787 px, mask 30856 px, interior kept 100.0%, edge disagreement 8.2%
+      subject kept: 30010 of 31787 px are the feed's own pixels
+      ground replaced: 274567 of 275413 px are rgb(255, 0, 255)
+ok    playwright-camera-mask-testing/smoke/empty-scene (10942 ms)
+      getUserMedia resolved: 1280x720 at 15 fps
+      feed 1280x720: brightness spread 69.5
+      mask at 0.75: 0 of 921600 px set
+      composite: 921600 of 921600 px are rgb(255, 0, 255)
+      twelve successive masks: 0 px set; peak confidence 0.043
+3 cases: 3 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]
+
+6 of 6 runs exited 0
