@@ -1180,25 +1180,33 @@ export async function awaitGreenChecks(
     return null;
   };
   type Suite = { app: string; runs: number };
-  /** Suites GitHub has opened on the head that are not complete; null when they cannot be read. */
-  const openSuites = (sha: string): Suite[] | null => {
+  /**
+   * Suites GitHub has opened on the head that are not complete; null when they cannot be read. A
+   * tracker that could not be reached is not that: the read is made again like the rollup's, and
+   * one that outlasts the retries is thrown as the transport failure it is.
+   */
+  const openSuites = async (sha: string): Promise<Suite[] | null> => {
     try {
       // Every page, one object to a line: first the page's own tally, then its open suites. A head
       // can carry more suites than one page holds, and a read that stops short must not look like
       // a head with nothing open, so the suites seen have to add up to the total GitHub reports.
       const jq =
         '{total: .total_count, seen: (.check_suites | length)}, (.check_suites[] | select(.status != "completed") | {app: (.app.slug // "unknown app"), runs: .latest_check_runs_count})';
-      const lines = io
-        .read([
-          'gh',
-          'api',
-          '--paginate',
-          `repos/${ctx.project.repo}/commits/${sha}/check-suites?per_page=100`,
-          '--jq',
-          jq,
-        ])
-        .split('\n')
-        .filter((line) => line.trim() !== '');
+      const raw = await readThroughOutage(
+        () =>
+          io.read([
+            'gh',
+            'api',
+            '--paginate',
+            `repos/${ctx.project.repo}/commits/${sha}/check-suites?per_page=100`,
+            '--jq',
+            jq,
+          ]),
+        say,
+        io,
+        deadline,
+      );
+      const lines = raw.split('\n').filter((line) => line.trim() !== '');
       const rows = lines.map(
         (line) => JSON.parse(line) as Partial<Suite> & { total?: number; seen?: number },
       );
@@ -1216,7 +1224,8 @@ export async function awaitGreenChecks(
       return whole && suites.every((s) => typeof s.app === 'string' && Number.isFinite(s.runs))
         ? (suites as Suite[])
         : null;
-    } catch {
+    } catch (error) {
+      if (error instanceof TransportFailure || error instanceof RunStopping) throw error;
       return null;
     }
   };
@@ -1313,7 +1322,7 @@ export async function awaitGreenChecks(
       if (gaveUp) return gaveUp;
       continue;
     }
-    const open = openSuites(expect.sha);
+    const open = await openSuites(expect.sha);
     const holding = open?.filter(holds) ?? [];
     for (const suite of open ?? []) {
       if (holds(suite) || passedOver.has(suite.app)) continue;

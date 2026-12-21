@@ -70,13 +70,14 @@ export const CONTENTION = [
 
 /**
  * Failures that mean the tracker could not be reached, not that the command is wrong: a connection
- * that failed, was closed, or timed out, a host that did not resolve, or a server error. Read only
- * in what `gh` itself printed: a hook or a test run under `git` can print any of these as its own
- * text, and a failure of the work must stay one.
+ * that failed, was closed, or timed out, a network with no way to the host, or a host that did not
+ * resolve. Read only in what `gh` itself printed: a hook or a test run under `git` can print any of
+ * these as its own text, and a failure of the work must stay one.
  */
 export const TRANSPORT: RegExp[] = [
   /error connecting to/i,
   /\bconnection (reset|refused|timed out)\b/i,
+  /\b(network is unreachable|no route to host)\b/i,
   /\b(ECONNRESET|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|ENOTFOUND)\b/,
   /\bi\/o timeout\b/i,
   /TLS handshake timeout/i,
@@ -85,11 +86,23 @@ export const TRANSPORT: RegExp[] = [
   /could not resolve host/i,
   /\bno such host\b/i,
   /"https?:\/\/[^"]+": (unexpected )?EOF\b/,
-  /\bHTTP 5\d\d\b/,
 ];
 
-/** Whether what a command printed on failing says the tracker could not be reached. */
+/**
+ * The status of the answer the server gave, when `gh` printed one. `gh api` closes its line with it
+ * (`gh: Validation Failed (HTTP 422)`); every other command leads with it
+ * (`HTTP 422: Validation Failed (https://...)`), and the lines after are the server's own detail.
+ */
+const ANSWERED = /^gh: .*\(HTTP (\d{3})\)$|\bHTTP (\d{3})\b/m;
+
+/**
+ * Whether what a command printed on failing says the tracker could not be reached. An answer that
+ * carries a status is judged by the status alone, a server error (5xx) and nothing else: the text
+ * beside it is the server's, and a refusal (a 422, say) can quote an outage without being one.
+ */
 export function transportFailureIn(text: string): boolean {
+  const answered = ANSWERED.exec(text);
+  if (answered) return (answered[1] ?? answered[2]).startsWith('5');
   return TRANSPORT.some((pattern) => pattern.test(text));
 }
 

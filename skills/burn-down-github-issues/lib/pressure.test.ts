@@ -15,7 +15,13 @@ import { keepsOut } from '../../fix-github-issue/lib/lane.ts';
 import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
 import { awaitGreenChecks } from '../../fix-github-issue/lib/pipeline.ts';
 import { judgeLane } from '../../fix-github-issue/lib/resume.ts';
-import { RunStopping } from '../../fix-github-issue/lib/shell.ts';
+import {
+  RunStopping,
+  readThroughOutage,
+  stoppableSleep,
+  TRANSPORT_WINDOW_MS,
+  TransportFailure,
+} from '../../fix-github-issue/lib/shell.ts';
 import { staleStop } from '../../fix-github-issue/lib/stale-stop.fixture.ts';
 import { placeByFacts } from './board-writer.ts';
 import { Carving, type CarvingDeps } from './carving.ts';
@@ -1854,6 +1860,223 @@ describe('runtime moves and settlement', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  // The landing's polls beside the checks wait, run from source with the real retry on a clock the
+  // test owns. The stand-in `Bun` is the poll's own five second wait between reads.
+  const testClock = () => {
+    const state = { clock: 0 };
+    const io = {
+      now: () => state.clock,
+      sleep: async (ms: number) => {
+        state.clock += ms;
+      },
+    };
+    return {
+      state,
+      io,
+      Bun: { sleep: io.sleep },
+      readThroughOutage: (
+        read: () => unknown,
+        say: (message: string) => void,
+        _io?: unknown,
+        deadline?: number,
+      ) => readThroughOutage(read, say, io, deadline),
+    };
+  };
+  const unreachable = (argv: string[]) =>
+    new TransportFailure(
+      `${argv.join(' ')}\nerror connecting to api.github.com\ncheck your internet connection or https://githubstatus.com`,
+    );
+  const UNREACHABLE = 'down';
+  /** `pullRequestMatchesReview` over a scripted pull request read; the last entry repeats. */
+  const matchReview = (reads: Array<{ headRefOid: string } | typeof UNREACHABLE>) => {
+    const clock = testClock();
+    const seen = { asked: 0, said: [] as string[] };
+    const api = loadFunctions(pipeline, ['pullRequestMatchesReview'], {
+      sh: (_ctx: unknown, argv: string[]) => {
+        if (argv[0] === 'git') return 'h';
+        const next = reads[Math.min(seen.asked++, reads.length - 1)];
+        if (next === UNREACHABLE) throw unreachable(argv);
+        return JSON.stringify({
+          baseRefName: 'main',
+          headRefName: 'fix/x-1',
+          state: 'OPEN',
+          ...next,
+        });
+      },
+      dirtyPaths: () => [],
+      readThroughOutage: clock.readThroughOutage,
+      Bun: clock.Bun,
+    });
+    const ctx = { project: { baseBranch: 'main' }, log: (m: string) => seen.said.push(m) };
+    return {
+      clock: clock.state,
+      seen,
+      result: api.pullRequestMatchesReview(ctx, 7, 1, '/fake', 'h'),
+    };
+  };
+  it('the read that matches the pull request to the review is made again after an outage, and then matches', async () => {
+    const run = matchReview([UNREACHABLE, UNREACHABLE, { headRefOid: 'h' }]);
+    expect(await run.result).toBeNull();
+    expect(run.seen.asked).toBe(3);
+    expect(run.clock.clock).toBe(15_000);
+    expect(run.seen.said).toEqual([
+      '#1  the tracker could not be reached (error connecting to api.github.com); reading again in 5s',
+      '#1  the tracker could not be reached (error connecting to api.github.com); reading again in 10s',
+    ]);
+  });
+  it('an outage while the pull request still shows the head before the push is ridden out too', async () => {
+    const run = matchReview([{ headRefOid: 'before' }, UNREACHABLE, { headRefOid: 'h' }]);
+    expect(await run.result).toBeNull();
+    expect(run.seen.asked).toBe(3);
+    // Five seconds for the head to catch up, then five of backoff.
+    expect(run.clock.clock).toBe(10_000);
+  });
+  it('the match read throws a transport failure, never a mismatch, when the outage outlasts the window', async () => {
+    const run = matchReview([UNREACHABLE]);
+    await expect(run.result).rejects.toBeInstanceOf(TransportFailure);
+    expect(run.clock.clock).toBe(TRANSPORT_WINDOW_MS);
+  });
+
+  /** `land`, approved and past every gate, over a scripted read of the merge report; the last entry repeats. */
+  const landThenReadMerge = (reports: string[]) => {
+    const clock = testClock();
+    const seen = { asked: 0, written: [] as string[], unscheduled: 0, closed: 0 };
+    const sh = (_ctx: unknown, argv: string[]) => {
+      if (argv[1] === 'rev-parse') return argv.at(-1) === 'origin/main' ? 'A' : 'h';
+      if (argv.includes('mergedAt')) {
+        const next = reports[Math.min(seen.asked++, reports.length - 1)];
+        if (next === UNREACHABLE) throw unreachable(argv);
+        return next;
+      }
+      if (argv.includes('--disable-auto')) seen.unscheduled++;
+      if (argv.includes('mergeCommit')) return 'merge-sha';
+      if (argv.at(-1) === '.parents[0].sha') return 'A';
+      return '';
+    };
+    const api = loadFunctions(pipeline, ['land', 'landedOnUnseenBase'], {
+      DEFAULT_MAX_POINTS: 2,
+      MAX_BASE_REFRESHES: 2,
+      effectiveTouches: () => ['code'],
+      mergeAllowed: () => true,
+      boundaryWaived: () => false,
+      sh,
+      catchUp: () => null,
+      pullRequestMatchesReview: async () => null,
+      behindBase: () => [],
+      behindBeyondNoise: () => [],
+      requiresUpToDate: () => false,
+      fetchBase: () => 'A',
+      checksOn: () => ({ names: ['ci'], passed: ['ci'] }),
+      requiredStatusChecks: () => ['ci'],
+      awaitGreenChecks: async () => null,
+      move: noop,
+      liveGate: () => ({ ok: true }),
+      trackerIo: noop,
+      mutate: (_ctx: unknown, description: string) => seen.written.push(description),
+      followBase: noop,
+      removeWorktree: () => 0,
+      closeIssue: async () => {
+        seen.closed++;
+      },
+      readThroughOutage: clock.readThroughOutage,
+      Bun: clock.Bun,
+    });
+    const said: string[] = [];
+    const result = api.land(
+      context(new FakeTracker(bot)),
+      { number: 1 },
+      7,
+      ['code'],
+      { review: { decision: 'merge' }, reviewedSha: 'h' },
+      '/fake',
+      (m: string) => said.push(m),
+    );
+    return { clock: clock.state, seen, said, result };
+  };
+  it('the read of the merge report is made again after an outage, and the merge is recorded once', async () => {
+    const run = landThenReadMerge([UNREACHABLE, UNREACHABLE, '2026-09-20T00:00:00Z']);
+    expect(await run.result).toBe('merged');
+    expect(run.seen.asked).toBe(3);
+    expect(run.clock.clock).toBe(15_000);
+    expect(run.seen.written.filter((w) => w === 'merge PR #7')).toHaveLength(1);
+    expect(run.seen.unscheduled).toBe(0);
+    expect(run.seen.closed).toBe(1);
+    expect(run.said.filter((m) => m.includes('could not be reached'))).toHaveLength(2);
+  });
+  it('an outage while the merge report still trails the merge is ridden out too', async () => {
+    const run = landThenReadMerge(['null', UNREACHABLE, '2026-09-20T00:00:00Z']);
+    expect(await run.result).toBe('merged');
+    expect(run.seen.asked).toBe(3);
+    expect(run.clock.clock).toBe(10_000);
+    expect(run.seen.unscheduled).toBe(0);
+  });
+  it('the merge report read throws a transport failure when the outage outlasts the window: no queued merge is cancelled and no dead letter is returned', async () => {
+    const run = landThenReadMerge([UNREACHABLE]);
+    await expect(run.result).rejects.toBeInstanceOf(TransportFailure);
+    expect(run.clock.clock).toBe(TRANSPORT_WINDOW_MS);
+    expect(run.seen.written).toEqual(['merge PR #7']);
+    expect(run.seen.unscheduled).toBe(0);
+    expect(run.seen.closed).toBe(0);
+  });
+
+  it('a landing whose check suites answer 502 past the window throws a transport failure: no refusal is returned and nothing is written', async () => {
+    const clock = testClock();
+    const written: string[] = [];
+    const reads: string[] = [];
+    const sh = (_ctx: unknown, argv: string[]) => {
+      if (argv[1] === 'rev-parse') return argv.at(-1) === 'origin/main' ? 'A' : 'h';
+      if (argv[0] !== 'gh') return '';
+      reads.push(argv.slice(0, 3).join(' '));
+      if (argv.includes('statusCheckRollup,headRefOid'))
+        return JSON.stringify({
+          headRefOid: 'h',
+          statusCheckRollup: [{ name: 'ci', conclusion: 'SUCCESS' }],
+        });
+      throw new TransportFailure(`${argv.join(' ')}\ngh: Server Error (HTTP 502)`);
+    };
+    // The gate itself runs from source here, on the test's clock, with the real retry under it.
+    const api = loadFunctions(pipeline, ['land', 'landedOnUnseenBase', 'awaitGreenChecks'], {
+      DEFAULT_MAX_POINTS: 2,
+      MAX_BASE_REFRESHES: 2,
+      effectiveTouches: () => ['code'],
+      mergeAllowed: () => true,
+      boundaryWaived: () => false,
+      sh,
+      catchUp: () => null,
+      pullRequestMatchesReview: async () => null,
+      behindBase: () => [],
+      behindBeyondNoise: () => [],
+      requiresUpToDate: () => false,
+      fetchBase: () => 'A',
+      checksOn: () => ({ names: ['ci'], passed: ['ci'] }),
+      requiredStatusChecks: () => ['ci'],
+      move: noop,
+      mutate: (_ctx: unknown, description: string) => written.push(description),
+      stoppableSleep,
+      TransportFailure,
+      RunStopping,
+      readThroughOutage: clock.readThroughOutage,
+      Bun: clock.Bun,
+      Date: { now: clock.io.now },
+    });
+    const said: string[] = [];
+    await expect(
+      api.land(
+        context(new FakeTracker(bot)),
+        { number: 1 },
+        7,
+        ['code'],
+        { review: { decision: 'merge' }, reviewedSha: 'h' },
+        '/fake',
+        (m: string) => said.push(m),
+      ),
+    ).rejects.toBeInstanceOf(TransportFailure);
+    expect(clock.state.clock).toBe(TRANSPORT_WINDOW_MS);
+    expect(written).toEqual([]);
+    expect([...new Set(reads)]).toEqual(['gh pr view', 'gh api --paginate']);
+    expect(said.filter((m) => m.includes('refusing to merge'))).toEqual([]);
   });
 });
 

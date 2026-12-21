@@ -130,10 +130,12 @@ and carve queues are its own. Each queue is meant to be triaged differently
 for a person, and the pull request carries the same label so the branch says what the issue says.
 
 A tracker that could not be reached is neither. When `gh` fails because the connection failed or
-timed out, a host did not resolve, or the server answered with a 5xx, the failure says nothing about
-the work. The landing's read-only polls (the checks wait, the wait for the pull request to show the
-pushed head, and the wait for the merge report) make the read again with backoff, five seconds
-doubling to a minute, for up to five minutes of one outage; the checks wait also stops at
+timed out, the network had no way to the host, a host did not resolve, or the server answered with a
+5xx, the failure says nothing about the work. An answer that carries a status is judged by the
+status alone: a 422 whose detail quotes an outage is still a refusal. The landing's read-only polls
+(the checks wait's reads of the checks and of the check suites, the wait for the pull request to
+show the pushed head, and the wait for the merge report) make the read again with backoff, five
+seconds doubling to a minute, for up to five minutes of one outage; the checks wait also stops at
 `checksTimeoutMinutes`. A step that still throws such a failure, in any phase, counts no attempt and
 reaches no dead-letter queue: nothing is written on the issue, the lane is kept, and the outcome is
 `failed` with the error as its reason. Its record is the kept lane and the log, as for a stop. Only

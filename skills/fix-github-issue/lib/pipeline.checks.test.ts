@@ -442,6 +442,90 @@ describe('the build gate', () => {
     await expect(awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).rejects.toThrow(RunStopping);
     expect(w.waited()).toBeLessThanOrEqual(21_000);
   });
+
+  /** The same, for the check-suites read alone: the checks are green and readable throughout. */
+  const suitesOutage = (w: ReturnType<typeof world>, down: (clock: number) => boolean) => {
+    const read = w.io.read;
+    const seen = { at: [] as number[], asked: [] as string[][] };
+    w.io.read = (argv) => {
+      seen.asked.push(argv);
+      if (argv[1] !== 'api') return read(argv);
+      seen.at.push(w.waited());
+      if (!down(w.waited())) return read(argv);
+      throw new TransportFailure(`${argv.join(' ')}\ngh: Server Error (HTTP 502)`);
+    };
+    return seen;
+  };
+
+  it('reads the check suites again after a server error, with the same backoff, and lands once they answer', async () => {
+    const w = world('required', () => [GREEN]);
+    const seen = suitesOutage(w, (clock) => clock < 50_000);
+    const said: string[] = [];
+    expect(await awaitGreenChecks(w.ctx, 1, (m) => said.push(m), EXPECT, w.io)).toBeNull();
+    expect(seen.at).toEqual([0, 5_000, 15_000, 35_000, 75_000]);
+    expect(said).toEqual(
+      [5, 10, 20, 40].map(
+        (seconds) =>
+          `the tracker could not be reached (gh: Server Error (HTTP 502)); reading again in ${seconds}s`,
+      ),
+    );
+  });
+
+  it('throws a transport failure, never a refusal, when the check suites stay unreachable past the window', async () => {
+    const w = world('required', () => [GREEN], { timeoutMinutes: 45 });
+    const seen = suitesOutage(w, () => true);
+    const said: string[] = [];
+    await expect(
+      awaitGreenChecks(w.ctx, 1, (m) => said.push(m), EXPECT, w.io),
+    ).rejects.toBeInstanceOf(TransportFailure);
+    expect(w.waited()).toBe(TRANSPORT_WINDOW_MS);
+    expect(said.filter((m) => m.includes('cannot be read'))).toEqual([]);
+    // Nothing but the gate's two reads was sent to the tracker.
+    expect([...new Set(seen.asked.map((argv) => argv.slice(0, 3).join(' ')))]).toEqual([
+      'gh pr view',
+      'gh api --paginate',
+    ]);
+  });
+
+  it('stops asking for unreachable check suites at the checks deadline, still with a transport failure', async () => {
+    const w = world('required', () => [GREEN], { timeoutMinutes: 2 });
+    suitesOutage(w, () => true);
+    await expect(awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).rejects.toBeInstanceOf(
+      TransportFailure,
+    );
+    expect(w.waited()).toBe(120_000);
+  });
+
+  it('still waits on check suites the tracker refused to show, and refuses at the timeout', async () => {
+    const w = world('required', () => [GREEN]);
+    const read = w.io.read;
+    const at: number[] = [];
+    w.io.read = (argv) => {
+      if (argv[1] !== 'api') return read(argv);
+      at.push(w.waited());
+      throw new Error(`${argv.join(' ')}\ngh: Resource not accessible by integration (HTTP 403)`);
+    };
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toBe(
+      'the check suites of the landing head cannot be read, after 10 minutes',
+    );
+    expect(at.slice(0, 3)).toEqual([0, 15_000, 30_000]);
+  });
+
+  it('a stop during the wait on unreachable check suites ends it as a stop, not as suites that cannot be read', async () => {
+    const w = world('required', () => [GREEN]);
+    suitesOutage(w, () => true);
+    const sleep = w.io.sleep;
+    w.io.sleep = async (ms) => {
+      await sleep(ms);
+      if (w.waited() >= 20_000) beginStop();
+    };
+    const said: string[] = [];
+    await expect(awaitGreenChecks(w.ctx, 1, (m) => said.push(m), EXPECT, w.io)).rejects.toThrow(
+      RunStopping,
+    );
+    expect(w.waited()).toBeLessThanOrEqual(21_000);
+    expect(said.filter((m) => m.includes('cannot be read'))).toEqual([]);
+  });
 });
 
 describe('the checks a landing expects from the reviewed head', () => {
