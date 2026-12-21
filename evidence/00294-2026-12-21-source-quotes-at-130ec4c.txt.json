@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/SKILL.md",
+    "skills/android-emulator-flow-evidence/references/video.md",
+    "skills/android-emulator-flow-evidence/references/screenshots.md",
+    "skills/android-emulator-flow-evidence/references/flow-manifest.md",
+    "skills/android-emulator-flow-evidence/references/artifact-contract.md"
+  ],
+  "capture_commit": "130ec4cacac1e41450e35d84626fdc03606f7ea7",
+  "capture_method": "python3 -I 00294-2026-12-21-source-quotes.py <checkout> 130ec4cacac1e41450e35d84626fdc03606f7ea7; the stored script, unchanged",
+  "content_hash": "sha256:6dffb49a74fa7799f54e41bc0303e1d2bd7cac35f90580db76b08a80a2f39c2d"
+}

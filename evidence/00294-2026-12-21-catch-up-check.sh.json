@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/SKILL.md",
+    "skills/android-emulator-flow-evidence/references/video.md",
+    "skills/android-emulator-flow-evidence/references/screenshots.md",
+    "skills/android-emulator-flow-evidence/references/flow-manifest.md",
+    "skills/android-emulator-flow-evidence/references/artifact-contract.md",
+    "skills/android-emulator-harness/SKILL.md",
+    "README.md"
+  ],
+  "capture_commit": "130ec4cacac1e41450e35d84626fdc03606f7ea7",
+  "capture_method": "script",
+  "content_hash": "sha256:9e797bed4171141a1d052e9f7a8cf894b1301cbb299b8f034dfb1efa7edb5697"
+}

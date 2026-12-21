@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/SKILL.md",
+    "skills/android-emulator-flow-evidence/references/video.md",
+    "skills/android-emulator-flow-evidence/references/screenshots.md",
+    "skills/android-emulator-flow-evidence/references/flow-manifest.md",
+    "skills/android-emulator-flow-evidence/references/artifact-contract.md",
+    "skills/android-emulator-harness/SKILL.md",
+    "README.md"
+  ],
+  "capture_commit": "130ec4cacac1e41450e35d84626fdc03606f7ea7",
+  "capture_method": "bash 00294-2026-12-21-catch-up-check.sh <checkout> 86eb4e2de7f462cb9e3a15bbc248e6877d653f0e 451113bb50eef922bbc19da7f26008bd06f8a2ca 59deb0867a44230c55cda73b4962d72275ab32e7 130ec4cacac1e41450e35d84626fdc03606f7ea7 <dir of the stored 00294 scripts>",
+  "content_hash": "sha256:d289d355457c3cebbfc3f37399f33c03b5860752886cd8323e4dd5d10dda19b0"
+}

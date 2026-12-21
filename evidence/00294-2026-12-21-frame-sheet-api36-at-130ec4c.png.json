@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "flow",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md"
+  ],
+  "capture_commit": "130ec4cacac1e41450e35d84626fdc03606f7ea7",
+  "capture_method": "the ffmpeg frame sheet command of video.md over the pulled recording, run inside the flow walk (API 36 google_apis x86_64); a working file, not part of the bundle",
+  "content_hash": "sha256:97a83d0652f92464b6ec2939deed821e210671ddff7923ba2ff8fb66701daf3f"
+}

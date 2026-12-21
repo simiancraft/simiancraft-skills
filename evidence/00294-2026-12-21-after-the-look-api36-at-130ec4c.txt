@@ -1,0 +1,40 @@
+== after the look; head 130ec4cacac1e41450e35d84626fdc03606f7ea7; 2026-12-21T10:19:48Z; API 36
+== manifest before: sha256 af563d02cfb59b4da78c9479a4b2e77bb5a77005fe26c140e5b8e47744dd306b
+step 1: expected 'the Settings home list with a Network & internet row'
+        file screenshots/01-settings.png sha256 7a7855575c8fb16f6ec0626ae3ae62d3186f15d68960ba6e7fa29b54c738614c
+step 2: expected 'the Network & internet screen with an Airplane mode row'
+        file screenshots/02-network-and-internet.png sha256 73fb297e628fa2a1da0c9cf42602d4be3eb4e1e7f63ebcb1b832e7fc2b66bbce
+read by eye from still 1: the Settings list under a search bar, with a 'Network & internet' row; the status bar is drawn cut off
+read by eye from still 2: a screen titled 'Network & internet' with an 'Airplane mode' row; the status bar is drawn cut off
+== manifest after: sha256 62a6f6fd8977af84ce208afd2ee8ea76dfde3fc24314a20a526b6fb94121fe49
+{
+  "flow": "open-network-settings",
+  "device": {
+    "serial": "emulator-5744",
+    "avd": "a36",
+    "sdk": 36
+  },
+  "steps": [
+    {
+      "index": 1,
+      "action": "launch the Settings app",
+      "artifact": "screenshots/01-settings.png",
+      "expected": "the Settings home list with a Network & internet row",
+      "verified": true
+    },
+    {
+      "index": 2,
+      "action": "tap Network & internet",
+      "artifact": "screenshots/02-network-and-internet.png",
+      "expected": "the Network & internet screen with an Airplane mode row",
+      "verified": true
+    }
+  ],
+  "video": "video/flow.mp4",
+  "deviceOnly": [
+    "the real carrier and Wi-Fi state behind the rows on the Network & internet screen"
+  ]
+}
+== the check, as written, from the bundle's parent directory:
+    > DEVICE ONLY: the real carrier and Wi-Fi state behind the rows on the Network & internet screen
+[end of output]

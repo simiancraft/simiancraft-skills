@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "flow",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-flow-evidence/references/video.md"
+  ],
+  "capture_commit": "130ec4cacac1e41450e35d84626fdc03606f7ea7",
+  "capture_method": "adb shell screenrecord by the video.md recipe inside the flow walk (API 30 google_apis x86); the bundle's video/flow.mp4",
+  "content_hash": "sha256:ce94f0395cb1f009f6a1fe54901c17d0291652e6c8d3fac089744205045037dc"
+}

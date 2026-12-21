@@ -1,0 +1,113 @@
+# catch-up check; 2026-12-21T10:20:47Z; git version 2.53.0
+old base 86eb4e2de7f462cb9e3a15bbc248e6877d653f0e
+old head 451113bb50eef922bbc19da7f26008bd06f8a2ca
+new base 59deb0867a44230c55cda73b4962d72275ab32e7
+new head 130ec4cacac1e41450e35d84626fdc03606f7ea7
+
+== 1. the merge
+new head's parents: 451113bb50eef922bbc19da7f26008bd06f8a2ca 59deb0867a44230c55cda73b4962d72275ab32e7
+  PASS  first parent of the new head is the old head (451113bb50eef922bbc19da7f26008bd06f8a2ca)
+  PASS  second parent of the new head is the new base (59deb0867a44230c55cda73b4962d72275ab32e7)
+  PASS  the new head has two parents (3)
+
+== 2. incoming: git diff --numstat <old head> <new head>
+1	0	README.md
+6	4	agents/android-emulator-tester.md
+37	22	skills/android-emulator-harness/SKILL.md
+105	0	skills/expo-android-emulator/SKILL.md
+289	0	skills/expo-android-emulator/references/development-builds.md
+129	0	skills/expo-android-emulator/references/expo-go.md
+266	0	skills/expo-android-emulator/references/known-prompts.md
+134	0	skills/expo-android-emulator/references/launch-kinds.md
+2	2	skills/expo-developer-tools/SKILL.md
+4	2	skills/expo-developer-tools/references/opening.md
+incoming paths: 10
+  PASS  incoming paths among lockfile, package manifest, lint, type, and workflow configuration (0)
+  PASS  incoming paths under skills/android-emulator-flow-evidence/ (0)
+incoming paths the change also touches:
+    README.md
+    skills/android-emulator-harness/SKILL.md
+incoming paths under skills/android-emulator-harness/:
+    skills/android-emulator-harness/SKILL.md
+
+== 3. the change: git diff --numstat <base> <head>, old pair then new pair
+2	1	README.md
+102	0	skills/android-emulator-flow-evidence/SKILL.md
+78	0	skills/android-emulator-flow-evidence/references/artifact-contract.md
+175	0	skills/android-emulator-flow-evidence/references/flow-manifest.md
+88	0	skills/android-emulator-flow-evidence/references/screenshots.md
+204	0	skills/android-emulator-flow-evidence/references/video.md
+5	0	skills/android-emulator-harness/SKILL.md
+--
+1	0	README.md
+102	0	skills/android-emulator-flow-evidence/SKILL.md
+78	0	skills/android-emulator-flow-evidence/references/artifact-contract.md
+175	0	skills/android-emulator-flow-evidence/references/flow-manifest.md
+88	0	skills/android-emulator-flow-evidence/references/screenshots.md
+204	0	skills/android-emulator-flow-evidence/references/video.md
+5	0	skills/android-emulator-harness/SKILL.md
+per file, git diff <base> <head> -- <file> | git patch-id --stable, old pair against new pair:
+    DIFFERENT patch  README.md
+    same patch       skills/android-emulator-flow-evidence/SKILL.md
+    same patch       skills/android-emulator-flow-evidence/references/artifact-contract.md
+    same patch       skills/android-emulator-flow-evidence/references/flow-manifest.md
+    same patch       skills/android-emulator-flow-evidence/references/screenshots.md
+    same patch       skills/android-emulator-flow-evidence/references/video.md
+    same patch       skills/android-emulator-harness/SKILL.md
+  PASS  files whose patch is the same in both pairs (6)
+the one file whose patch differs, old pair:
+    -![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Skills](https://img.shields.io/badge/skills-24-4c1) ![Agents](https://img.shields.io
+    +![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Skills](https://img.shields.io/badge/skills-25-4c1) ![Agents](https://img.shields.io
+    +- **[`android-emulator-flow-evidence`](skills/android-emulator-flow-evidence/SKILL.md)**: captures proof of a flow already driven on the emulator: on
+new pair:
+    +- **[`android-emulator-flow-evidence`](skills/android-emulator-flow-evidence/SKILL.md)**: captures proof of a flow already driven on the emulator: on
+
+== 4. same blob at the old head and the new head?
+    same       skills/android-emulator-flow-evidence/SKILL.md
+    same       skills/android-emulator-flow-evidence/references/artifact-contract.md
+    same       skills/android-emulator-flow-evidence/references/flow-manifest.md
+    same       skills/android-emulator-flow-evidence/references/screenshots.md
+    same       skills/android-emulator-flow-evidence/references/video.md
+    same       skills/android-emulator-harness/references/apk.md
+    same       skills/android-emulator-harness/references/emulator-ui.md
+    same       skills/android-emulator-harness/references/lifecycle.md
+    same       skills/android-emulator-harness/references/prerequisites.md
+  PASS  the five files of the new skill and every file under skills/android-emulator-harness/references/ are the same blobs (9)
+  PASS  tree of skills/android-emulator-flow-evidence at the old head and at the new head (fd2769759824732f478eb1ec50f13cd7f24ff54e)
+    DIFFERENT  skills/android-emulator-harness/SKILL.md
+    DIFFERENT  README.md
+
+== 5. where the change's lines sit in the two files the merge edited
+at 451113b:
+    harness SKILL.md, '**Proof of a driven flow** is the companion skill **android-emulator-flow-evidence**': line 56 
+    harness SKILL.md, headings '## 4.' and '## 5.': lines 92:## 4. Drive the UI with Maestro (preferred);152:## 5. Assert;
+    harness SKILL.md, lines with 'exec-out screencap -p': 157 
+    README.md, the entry '- **[`android-emulator-flow-evidence`]': line 75 
+    README.md, entries between '#### Android' and '#### iOS': 4
+at 130ec4c:
+    harness SKILL.md, '**Proof of a driven flow** is the companion skill **android-emulator-flow-evidence**': line 58 
+    harness SKILL.md, headings '## 4.' and '## 5.': lines 99:## 4. Drive the UI with Maestro (preferred);163:## 5. Assert;
+    harness SKILL.md, lines with 'exec-out screencap -p': 168 
+    README.md, the entry '- **[`android-emulator-flow-evidence`]': line 76 
+    README.md, entries between '#### Android' and '#### iOS': 5
+  PASS  the harness paragraph of the change is the same text at both heads (01ea748fc7794ac0)
+  PASS  the README entry of the change is the same line at both heads (d1dea3d330924e9f)
+
+== 6. the skills badge against the directories under skills/
+    86eb4e2: badge 24; directories 24
+    451113b: badge 25; directories 25
+    59deb08: badge 25; directories 25
+    130ec4c: badge 25; directories 26
+  FAIL  the badge at the new head equals the directories under skills/ at the new head (got 25, expected 26)
+
+== 7. which stored scripts read a path the merge changed
+repository paths named in each stored script (file names with a slash or README.md):
+    00294-2026-12-21-first-boot-trial.sh: $HARNESS/references/lifecycle.md 
+    00294-2026-12-21-first-boot-trial-tight-poll.sh: $HARNESS/references/lifecycle.md 
+    00294-2026-12-21-flow-walk.sh: $HARNESS/references/lifecycle.md 
+    00294-2026-12-21-revision-check.sh: android-emulator-harness/SKILL.md README.md 
+    00294-2026-12-21-revision-check-v2.sh: android-emulator-harness/SKILL.md README.md 
+    00294-2026-12-21-text-and-pointers.sh: HARNESS_DIR + '/SKILL.md' README.md 
+scripts that name README.md or the harness SKILL.md: 00294-2026-12-21-revision-check.sh 00294-2026-12-21-revision-check-v2.sh 00294-2026-12-21-text-and-pointers.sh 
+
+== tally: PASS 10  FAIL 1

@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "ci"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "130ec4cacac1e41450e35d84626fdc03606f7ea7",
+  "capture_method": "bun run gate in a checkout of 130ec4cacac1e41450e35d84626fdc03606f7ea7 with nothing untracked, after bun install --frozen-lockfile; colour codes stripped and the checkout path printed as <checkout>",
+  "content_hash": "sha256:935e4ea6cc803b6355e2be2451953d8132b0ae4e01f57f186e3cfa03cf0fdf77"
+}
