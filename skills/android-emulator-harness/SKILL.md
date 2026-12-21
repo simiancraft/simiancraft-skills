@@ -53,6 +53,11 @@ removes them. For each toolbar button and Extended controls panel it lists, that
 gives the `adb` or console command that stands in, or says that nothing does. It does not
 trace the Wear OS toolbar buttons, or every control inside a panel.
 
+**Proof of a driven flow** is the companion skill **android-emulator-flow-evidence**: one
+checked screenshot per step (taken with step 5's screenshot command), a recording made
+with `adb shell screenrecord`, and a manifest tying each step to its artifact and naming
+every gap, plus what emulator evidence cannot establish.
+
 ## 3. Acquire + launch the app
 
 Get an APK, install it, and bring it to the foreground: `references/apk.md`. In short,
