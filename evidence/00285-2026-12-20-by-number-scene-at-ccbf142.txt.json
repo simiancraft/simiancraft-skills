@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["backend", "flow"],
+  "covered_paths": ["skills/burn-down-github-issues/lib/floor/floor.ts", "skills/burn-down-github-issues/lib/floor/incident.ts"],
+  "capture_commit": "ccbf142c23dd1341ec7a99a481af10c7de1f5f0b",
+  "capture_method": "SCENE_STATE=$(mktemp -d) PATH=<stand-ins>:$PATH bun 00285-2026-12-20-by-number-scene.ts",
+  "content_hash": "sha256:d0f139ae12a2ad9f7cc05ef0ba025e6ef18bd7aa925faeeb42d04d733afbecbb"
+}

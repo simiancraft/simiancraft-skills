@@ -1,0 +1,743 @@
+# The scene, run from the root of a checkout of 9edf0fb58999a80bb85cd7f6fd0dc4b85e1fc34a.
+# Set up: save 00285-2026-12-20-by-number-scene-stand-in-gh.sh as "gh" and 00285-2026-12-20-reported-scene-stand-in-walker.sh as
+# "claude" in an empty directory <stand-ins>, both executable. No tracker is reached and no model runs.
+$ SCENE_STATE=$(mktemp -d) PATH=<stand-ins>:$PATH bun 00285-2026-12-20-by-number-scene.ts
+
+checkout commit: 9edf0fb58999a80bb85cd7f6fd0dc4b85e1fc34a
+floor.ts blob:   5a5597a0f175e3533defd94f1070d4a170ffae39
+
+====================================================================================================
+S1: the incident is closed with its label left on, and the next walk verifies the merge
+====================================================================================================
+
+-- merge-up: pull request 7 ("move the page") is put on the floor
+
+-- walk 1 (full walk; the walker will answer absent; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - ⛔ Needs you: PR #7 move the page is still wrong and incident #41 is parked for you: fix it, close it, or lift its label to hand it back
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     walker-stand-in role=walker
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: 
+     incident #41 is already open for pull-request:7 and with a person; not working it again
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): []
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 1
+
+-- tracker: a person closes incident #41; its loop/parked label stays on
+
+-- walk 2 (full walk; the walker will answer present; environment answers 200)
+   | <clock>
+   | 
+   | - ✅ Verified: PR #7 move the page: present (exercise)
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - 🟢 Nothing needs you.
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     walker-stand-in role=walker
+   log lines naming an incident during this walk: none
+   newest ledger verdicts: liveness=intact, pull-request:7=present
+   owed('all'): []
+   line switch: go
+   RESULT "parked for you" lines in this readout: 0
+
+-- walk 3 (liveness only; environment answers 200)
+   | <clock>
+   | 
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - 🟢 Nothing needs you.
+   the floor printed this readout itself: no (a walk with no news prints nothing)
+   calls during this walk: none
+   log lines naming an incident during this walk: none
+   newest ledger verdicts: liveness=intact, pull-request:7=present
+   owed('all'): []
+   line switch: go
+   RESULT "parked for you" lines in this readout: 0
+
+-- walk 4 (full walk; environment answers 200)
+   | <clock>
+   | 
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - 🟢 Nothing needs you.
+   the floor printed this readout itself: no (a walk with no news prints nothing)
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+   log lines naming an incident during this walk: none
+   newest ledger verdicts: liveness=intact, pull-request:7=present
+   owed('all'): []
+   line switch: go
+   RESULT "parked for you" lines in this readout: 0
+
+====================================================================================================
+S2: the next walk verifies the merge while the incident is still open and parked
+====================================================================================================
+
+-- merge-up: pull request 7 ("move the page") is put on the floor
+
+-- walk 1 (full walk; the walker will answer absent; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - ⛔ Needs you: PR #7 move the page is still wrong and incident #41 is parked for you: fix it, close it, or lift its label to hand it back
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     walker-stand-in role=walker
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: 
+     incident #41 is already open for pull-request:7 and with a person; not working it again
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): []
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 1
+
+-- walk 2 (full walk; the walker will answer present; environment answers 200)
+   | <clock>
+   | 
+   | - ✅ Verified: PR #7 move the page: present (exercise)
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - 🟢 Nothing needs you.
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     walker-stand-in role=walker
+   log lines naming an incident during this walk: none
+   newest ledger verdicts: liveness=intact, pull-request:7=present
+   owed('all'): []
+   line switch: go
+   RESULT "parked for you" lines in this readout: 0
+
+====================================================================================================
+S3: the incident is closed with its label left on; the item is not walked again yet
+====================================================================================================
+
+-- merge-up: pull request 7 ("move the page") is put on the floor
+
+-- walk 1 (full walk; the walker will answer absent; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - ⛔ Needs you: PR #7 move the page is still wrong and incident #41 is parked for you: fix it, close it, or lift its label to hand it back
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     walker-stand-in role=walker
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: 
+     incident #41 is already open for pull-request:7 and with a person; not working it again
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): []
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 1
+
+-- tracker: a person closes incident #41; its loop/parked label stays on
+
+-- walk 2 (liveness only; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - 🟢 Nothing needs you.
+   the floor printed this readout itself: no (a walk with no news prints nothing)
+   calls during this walk: 
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: none
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): [pull-request:7]
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 0
+
+====================================================================================================
+S4: still wrong and the incident is still open and parked
+====================================================================================================
+
+-- merge-up: pull request 7 ("move the page") is put on the floor
+
+-- walk 1 (full walk; the walker will answer absent; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - ⛔ Needs you: PR #7 move the page is still wrong and incident #41 is parked for you: fix it, close it, or lift its label to hand it back
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     walker-stand-in role=walker
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: 
+     incident #41 is already open for pull-request:7 and with a person; not working it again
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): []
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 1
+
+-- walk 2 (full walk; the walker will answer absent; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - ⛔ Needs you: PR #7 move the page is still wrong and incident #41 is parked for you: fix it, close it, or lift its label to hand it back
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     walker-stand-in role=walker
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: none
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): []
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 1
+
+-- walk 3 (liveness only; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - ⛔ Needs you: PR #7 move the page is still wrong and incident #41 is parked for you: fix it, close it, or lift its label to hand it back
+   the floor printed this readout itself: no (a walk with no news prints nothing)
+   calls during this walk: 
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: none
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): []
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 1
+
+====================================================================================================
+S5: still wrong, and the tracker cannot be reached
+====================================================================================================
+
+-- merge-up: pull request 7 ("move the page") is put on the floor
+
+-- walk 1 (full walk; the walker will answer absent; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - ⛔ Needs you: PR #7 move the page is still wrong and incident #41 is parked for you: fix it, close it, or lift its label to hand it back
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     walker-stand-in role=walker
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: 
+     incident #41 is already open for pull-request:7 and with a person; not working it again
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): []
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 1
+
+-- tracker: every issue list and issue view now fails with "error connecting to api.github.com"
+
+-- walk 2 (liveness only; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - ⛔ Needs you: PR #7 move the page is still wrong and incident #41 is parked for you: fix it, close it, or lift its label to hand it back
+   the floor printed this readout itself: no (a walk with no news prints nothing)
+   calls during this walk: 
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: none
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): []
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 1
+
+====================================================================================================
+S6: still wrong; the incident stays open and a person lifts loop/parked to hand it back
+====================================================================================================
+
+-- merge-up: pull request 7 ("move the page") is put on the floor
+
+-- walk 1 (full walk; the walker will answer absent; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - ⛔ Needs you: PR #7 move the page is still wrong and incident #41 is parked for you: fix it, close it, or lift its label to hand it back
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     walker-stand-in role=walker
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: 
+     incident #41 is already open for pull-request:7 and with a person; not working it again
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): []
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 1
+
+-- tracker: a person lifts loop/parked from incident #41; it stays open
+
+-- walk 2 (liveness only; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - 🟢 Nothing needs you.
+   the floor printed this readout itself: no (a walk with no news prints nothing)
+   calls during this walk: 
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: none
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): [pull-request:7]
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 0
+
+====================================================================================================
+S7: the environment is down with its incident parked, then answers again
+====================================================================================================
+
+-- walk 1 (full walk; environment answers 503)
+   | <clock>
+   | 
+   | - 🩺 down: / 503 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - ⛔ Needs you: liveness is still wrong and incident #41 is parked for you: fix it, close it, or lift its label to hand it back
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-20 --json number,title,mergedAt,mergeCommit,files
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: 
+     incident #41 is already open for liveness and with a person; not working it again
+   newest ledger verdicts: liveness=down
+   owed('all'): []
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 1
+
+-- walk 2 (full walk; environment answers 200)
+   | <clock>
+   | 
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - 🟢 Nothing needs you.
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+   log lines naming an incident during this walk: none
+   newest ledger verdicts: liveness=intact
+   owed('all'): []
+   line switch: go
+   RESULT "parked for you" lines in this readout: 0
+
+====================================================================================================
+S8: parked while absent, then the environment rolls back to before the merge (a pending verdict)
+====================================================================================================
+
+-- merge-up: pull request 7 ("move the page") is put on the floor
+
+-- walk 1 (full walk; the walker will answer absent; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed 9aa365b4e8
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - ⛔ Needs you: PR #7 move the page is still wrong and incident #41 is parked for you: fix it, close it, or lift its label to hand it back
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     walker-stand-in role=walker
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: 
+     incident #41 is already open for pull-request:7 and with a person; not working it again
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): []
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 1
+
+-- environment: the deployed revision is now the commit before the merge
+
+-- walk 2 (full walk; the walker will answer absent; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending:
+   |   - PR #7 move the page: not yet deployed
+   |   - 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed 7b69b322ab
+   | - 🟢 Nothing needs you.
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+   log lines naming an incident during this walk: none
+   newest ledger verdicts: liveness=intact, pull-request:7=not-yet-deployed
+   owed('all'): [pull-request:7]
+   line switch: go
+   RESULT "parked for you" lines in this readout: 0
+
+====================================================================================================
+S9: still wrong; the incident stays open and parked, and a person edits its title
+====================================================================================================
+
+-- merge-up: pull request 7 ("move the page") is put on the floor
+
+-- walk 1 (full walk; the walker will answer absent; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - ⛔ Needs you: PR #7 move the page is still wrong and incident #41 is parked for you: fix it, close it, or lift its label to hand it back
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     walker-stand-in role=walker
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: 
+     incident #41 is already open for pull-request:7 and with a person; not working it again
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): []
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 1
+
+-- tracker: a person retitles incident #41; it stays open with loop/parked on
+
+-- walk 2 (liveness only; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - 🟢 Nothing needs you.
+   the floor printed this readout itself: no (a walk with no news prints nothing)
+   calls during this walk: 
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: none
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): [pull-request:7]
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 0
+
+====================================================================================================
+S10: still wrong; the incident stays open and parked, and 50 newer incidents are filed for other items
+====================================================================================================
+
+-- merge-up: pull request 7 ("move the page") is put on the floor
+
+-- walk 1 (full walk; the walker will answer absent; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - ⛔ Needs you: PR #7 move the page is still wrong and incident #41 is parked for you: fix it, close it, or lift its label to hand it back
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     walker-stand-in role=walker
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: 
+     incident #41 is already open for pull-request:7 and with a person; not working it again
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): []
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 1
+
+-- tracker: incidents #42 to #91 are open for other items, so #41 is the 51st newest open incident
+
+-- walk 2 (liveness only; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - 🟢 Nothing needs you.
+   the floor printed this readout itself: no (a walk with no news prints nothing)
+   calls during this walk: 
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: none
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): [pull-request:7]
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 0
+
+====================================================================================================
+S11: the title is edited as in S9, and the next walk is a full walk that finds the item still absent
+====================================================================================================
+
+-- merge-up: pull request 7 ("move the page") is put on the floor
+
+-- walk 1 (full walk; the walker will answer absent; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - ⛔ Needs you: PR #7 move the page is still wrong and incident #41 is parked for you: fix it, close it, or lift its label to hand it back
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     walker-stand-in role=walker
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: 
+     incident #41 is already open for pull-request:7 and with a person; not working it again
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): []
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 1
+
+-- tracker: a person retitles incident #41; it stays open with loop/parked on
+
+-- walk 2 (full walk; the walker will answer absent; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ PR #7 move the page is absent: the page is not at its new address
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - 🟢 Nothing needs you.
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     walker-stand-in role=walker
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+     walker-stand-in role=diagnose
+     gh label list --limit 200 --json name --jq .[].name -R o/floor
+     gh issue create --title floor: pull-request:7 is absent --body A walk of the running environment found `pull-request:7` **absent** at 2026-12-21T04:05:07.396Z. [the rest of the body is not recorded]
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: 
+     the diagnosis turn produced no usable answer; filing the incident without one
+     floor: incident for pull-request:7 failed: gh issue create --title floor: pull-request:7 is absent --body A walk of the running environment found `pull-request:7` **absent** at 2026-12-21T04:05:07.396Z. [...] stand-in gh: issue create is recorded and refused; the scene files nothing
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): [pull-request:7]
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 0
+
+====================================================================================================
+S12: the incident is closed, and another open, parked incident already names the same item
+====================================================================================================
+
+-- merge-up: pull request 7 ("move the page") is put on the floor
+
+-- walk 1 (full walk; the walker will answer absent; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - ⛔ Needs you: PR #7 move the page is still wrong and incident #41 is parked for you: fix it, close it, or lift its label to hand it back
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     walker-stand-in role=walker
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: 
+     incident #41 is already open for pull-request:7 and with a person; not working it again
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): []
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 1
+
+-- tracker: a person closes incident #41; its loop/parked label stays on
+
+-- tracker: incident #52 is open and parked for the same item (filed by another driver)
+
+-- walk 2 (liveness only; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - ⛔ Needs you: PR #7 move the page is still wrong and incident #52 is parked for you: fix it, close it, or lift its label to hand it back
+   the floor printed this readout itself: no (a walk with no news prints nothing)
+   calls during this walk: 
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: none
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): []
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 1
+
+-- walk 3 (full walk; the walker will answer absent; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - ⛔ Needs you: PR #7 move the page is still wrong and incident #52 is parked for you: fix it, close it, or lift its label to hand it back
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     walker-stand-in role=walker
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: none
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): []
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 1
+
+====================================================================================================
+S13: still wrong, and the incident can no longer be read by its number (deleted)
+====================================================================================================
+
+-- merge-up: pull request 7 ("move the page") is put on the floor
+
+-- walk 1 (full walk; the walker will answer absent; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - ⛔ Needs you: PR #7 move the page is still wrong and incident #41 is parked for you: fix it, close it, or lift its label to hand it back
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     walker-stand-in role=walker
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: 
+     incident #41 is already open for pull-request:7 and with a person; not working it again
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): []
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 1
+
+-- tracker: incident #41 is deleted: issue list answers without it and issue view 41 fails
+
+-- walk 2 (liveness only; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - 🟢 Nothing needs you.
+   the floor printed this readout itself: no (a walk with no news prints nothing)
+   calls during this walk: 
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: none
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): [pull-request:7]
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 0
+
+====================================================================================================
+S14: the title is edited, and later the retitled incident is closed with its label left on
+====================================================================================================
+
+-- merge-up: pull request 7 ("move the page") is put on the floor
+
+-- walk 1 (full walk; the walker will answer absent; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - ⛔ Needs you: PR #7 move the page is still wrong and incident #41 is parked for you: fix it, close it, or lift its label to hand it back
+   the floor printed this readout itself: yes
+   calls during this walk: 
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     walker-stand-in role=walker
+     gh pr list -R o/floor --state merged --base main --limit 100 --search merged:>=2026-12-21 --json number,title,mergedAt,mergeCommit,files
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: 
+     incident #41 is already open for pull-request:7 and with a person; not working it again
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): []
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 1
+
+-- tracker: a person retitles incident #41; it stays open with loop/parked on
+
+-- walk 2 (liveness only; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - 🟢 Nothing needs you.
+   the floor printed this readout itself: no (a walk with no news prints nothing)
+   calls during this walk: 
+     gh issue list --state open --label floor/incident --limit 50 --json number,title,labels -R o/floor
+   log lines naming an incident during this walk: none
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): [pull-request:7]
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 0
+
+-- tracker: a person closes incident #41; its loop/parked label stays on
+
+-- walk 3 (liveness only; environment answers 200)
+   | <clock>
+   | 
+   | - 🔄 Pending: 1 item(s) on the floor still owed a verdict
+   | - 🩺 up: / 200 Nms; deployed revision unknown
+   | - ⚠️ the merge line is paused until a walk finds the floor right again
+   | - 🟢 Nothing needs you.
+   the floor printed this readout itself: no (a walk with no news prints nothing)
+   calls during this walk: none
+   log lines naming an incident during this walk: none
+   newest ledger verdicts: liveness=intact, pull-request:7=absent
+   owed('all'): [pull-request:7]
+   line switch: pause
+   RESULT "parked for you" lines in this readout: 0
+
+====================================================================================================
+TALLY: scene | walk | "parked for you" lines
+====================================================================================================
+S1 | walk 1 | 1
+S1 | walk 2 | 0
+S1 | walk 3 | 0
+S1 | walk 4 | 0
+S2 | walk 1 | 1
+S2 | walk 2 | 0
+S3 | walk 1 | 1
+S3 | walk 2 | 0
+S4 | walk 1 | 1
+S4 | walk 2 | 1
+S4 | walk 3 | 1
+S5 | walk 1 | 1
+S5 | walk 2 | 1
+S6 | walk 1 | 1
+S6 | walk 2 | 0
+S7 | walk 1 | 1
+S7 | walk 2 | 0
+S8 | walk 1 | 1
+S8 | walk 2 | 0
+S9 | walk 1 | 1
+S9 | walk 2 | 0
+S10 | walk 1 | 1
+S10 | walk 2 | 0
+S11 | walk 1 | 1
+S11 | walk 2 | 0
+S12 | walk 1 | 1
+S12 | walk 2 | 1
+S12 | walk 3 | 1
+S13 | walk 1 | 1
+S13 | walk 2 | 0
+S14 | walk 1 | 1
+S14 | walk 2 | 0
+S14 | walk 3 | 0

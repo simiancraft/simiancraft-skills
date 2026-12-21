@@ -1,0 +1,213 @@
+# Fourteen mutants of the change at 8c50af0d31e7bc0b71c74b5e2ab0780a66792bbe, each run against the committed floor tests and against
+# the named rows of the scene. <scratch> is a second checkout of the head; M9 puts floor.ts back to
+# its content at 9edf0fb58999a80bb85cd7f6fd0dc4b85e1fc34a.
+$ bash 00285-2026-12-20-by-number-mutants.sh <scratch> 00285-2026-12-20-by-number-scene.ts <stand-ins>
+
+head: 8c50af0d31e7bc0b71c74b5e2ab0780a66792bbe
+tests as committed:
+   20 pass
+   0 fail
+
+== M1: the walk never refreshes ownership (the call removed)
+  edit: 1 file changed, 1 insertion(+), 1 deletion(-)
+   14 pass
+   6 fail
+  (fail) an item whose incident is parked for a person > drops the line for an incident closed with its label still on it
+  (fail) an item whose incident is parked for a person > drops the line in the same walk that finds the environment up again
+  (fail) an item whose incident is parked for a person > drops the line once the ledger shows it verified, without a tracker read
+  (fail) an item whose incident is parked for a person > drops the line once the tracker shows no open incident, and the drain waits on the item again
+  (fail) an item whose incident is parked for a person > keeps its "Needs you" line while it is still wrong and the incident is still parked
+  (fail) an item whose incident is parked for a person > keeps the line and stays out of the drain when only the title of its incident is edited
+  committed tests: killed
+  scene rows (S1|S2|S3), "parked for you" lines per walk:
+    S1 | walk 1 | 1
+    S1 | walk 2 | 1
+    S1 | walk 3 | 1
+    S1 | walk 4 | 1
+    S2 | walk 1 | 1
+    S2 | walk 2 | 1
+    S3 | walk 1 | 1
+    S3 | walk 2 | 1
+
+== M2: a verified item is kept (the newest-verdict test removed)
+  edit: 1 file changed, 1 insertion(+), 1 deletion(-)
+   17 pass
+   3 fail
+  (fail) an item whose incident is parked for a person > drops the line in the same walk that finds the environment up again
+  (fail) an item whose incident is parked for a person > drops the line once the ledger shows it verified, without a tracker read
+  (fail) an item whose incident is parked for a person > follows the ledger and the tracker as they stand now
+  committed tests: killed
+  scene rows (S1|S2|S7|S8), "parked for you" lines per walk:
+    S1 | walk 1 | 1
+    S1 | walk 2 | 0
+    S1 | walk 3 | 0
+    S1 | walk 4 | 0
+    S2 | walk 1 | 1
+    S2 | walk 2 | 1
+    S7 | walk 1 | 1
+    S7 | walk 2 | 1
+    S8 | walk 1 | 1
+    S8 | walk 2 | 1
+
+== M3: a closed incident is kept (the null test removed)
+  edit: 1 file changed, 1 insertion(+), 1 deletion(-)
+   17 pass
+   3 fail
+  (fail) an item whose incident is parked for a person > drops the line for an incident closed with its label still on it
+  (fail) an item whose incident is parked for a person > drops the line once the tracker shows no open incident, and the drain waits on the item again
+  (fail) an item whose incident is parked for a person > follows the ledger and the tracker as they stand now
+  committed tests: killed
+  scene rows (S3|S14), "parked for you" lines per walk:
+    S3 | walk 1 | 1
+    S3 | walk 2 | 1
+    S14 | walk 1 | 1
+    S14 | walk 2 | 1
+    S14 | walk 3 | 1
+
+== M4: a handed-back incident is kept (the withAPerson test removed)
+  edit: 1 file changed, 1 insertion(+), 1 deletion(-)
+   19 pass
+   1 fail
+  (fail) an item whose incident is parked for a person > follows the ledger and the tracker as they stand now
+  committed tests: killed
+  scene rows (S6), "parked for you" lines per walk:
+    S6 | walk 1 | 1
+    S6 | walk 2 | 1
+
+== M5: an unreadable tracker reads as no open incident (the catch answers null)
+  edit: 1 file changed, 1 insertion(+), 1 deletion(-)
+   20 pass
+   0 fail
+  committed tests: SURVIVED
+  scene rows (S5|S13), "parked for you" lines per walk:
+    S5 | walk 1 | 1
+    S5 | walk 2 | 0
+    S13 | walk 1 | 1
+    S13 | walk 2 | 0
+
+== M6: the pure function drops an unreadable item (undefined treated as null)
+  edit: 1 file changed, 1 insertion(+), 1 deletion(-)
+   18 pass
+   2 fail
+  (fail) an item whose incident is parked for a person > follows the ledger and the tracker as they stand now
+  (fail) an item whose incident is parked for a person > keeps the line when the tracker cannot be read
+  committed tests: killed
+  scene rows (S5|S13), "parked for you" lines per walk:
+    S5 | walk 1 | 1
+    S5 | walk 2 | 0
+    S13 | walk 1 | 1
+    S13 | walk 2 | 0
+
+== M7: what the walk itself repaired is read back too (the settled filter removed)
+  edit: 1 file changed, 1 insertion(+), 1 deletion(-)
+   20 pass
+   0 fail
+  committed tests: SURVIVED
+  scene rows (S1|S4), "parked for you" lines per walk:
+    S1 | walk 1 | 1
+    S1 | walk 2 | 0
+    S1 | walk 3 | 0
+    S1 | walk 4 | 0
+    S4 | walk 1 | 1
+    S4 | walk 2 | 1
+    S4 | walk 3 | 1
+
+== M8: ownership is refreshed after the readout is built, not before
+  edit: 1 file changed, 1 insertion(+), 1 deletion(-)
+   16 pass
+   4 fail
+  (fail) an item whose incident is parked for a person > drops the line for an incident closed with its label still on it
+  (fail) an item whose incident is parked for a person > drops the line in the same walk that finds the environment up again
+  (fail) an item whose incident is parked for a person > drops the line once the ledger shows it verified, without a tracker read
+  (fail) an item whose incident is parked for a person > drops the line once the tracker shows no open incident, and the drain waits on the item again
+  committed tests: killed
+  scene rows (S1), "parked for you" lines per walk:
+    S1 | walk 1 | 1
+    S1 | walk 2 | 1
+    S1 | walk 3 | 0
+    S1 | walk 4 | 0
+
+== M9: floor.ts as it was one commit earlier (9edf0fb58999a80bb85cd7f6fd0dc4b85e1fc34a): the incident is looked up by title again
+  edit: 1 file changed, 2 insertions(+), 9 deletions(-)
+   19 pass
+   1 fail
+  (fail) an item whose incident is parked for a person > keeps the line and stays out of the drain when only the title of its incident is edited
+  committed tests: killed
+  scene rows (S9|S10|S14), "parked for you" lines per walk:
+    S9 | walk 1 | 1
+    S9 | walk 2 | 0
+    S10 | walk 1 | 1
+    S10 | walk 2 | 0
+    S14 | walk 1 | 1
+    S14 | walk 2 | 0
+    S14 | walk 3 | 0
+
+== M10: a recorded number is ignored (the by-number branch answers by title)
+  edit: 1 file changed, 1 insertion(+), 3 deletions(-)
+   19 pass
+   1 fail
+  (fail) an item whose incident is parked for a person > keeps the line and stays out of the drain when only the title of its incident is edited
+  committed tests: killed
+  scene rows (S9|S10), "parked for you" lines per walk:
+    S9 | walk 1 | 1
+    S9 | walk 2 | 0
+    S10 | walk 1 | 1
+    S10 | walk 2 | 0
+
+== M11: an item with no number on record reads as no open incident (the title fallback removed)
+  edit: 1 file changed, 1 insertion(+), 3 deletions(-)
+   20 pass
+   0 fail
+  committed tests: SURVIVED
+  scene rows (S1|S3|S4|S9|S12), "parked for you" lines per walk:
+    S1 | walk 1 | 1
+    S1 | walk 2 | 0
+    S1 | walk 3 | 0
+    S1 | walk 4 | 0
+    S3 | walk 1 | 1
+    S3 | walk 2 | 0
+    S4 | walk 1 | 1
+    S4 | walk 2 | 1
+    S4 | walk 3 | 1
+    S9 | walk 1 | 1
+    S9 | walk 2 | 1
+    S12 | walk 1 | 1
+    S12 | walk 2 | 0
+    S12 | walk 3 | 1
+
+== M12: incidentByNumber answers for a closed incident (the state test removed)
+  edit: 1 file changed, 1 deletion(-)
+   19 pass
+   1 fail
+  (fail) an item whose incident is parked for a person > drops the line for an incident closed with its label still on it
+  committed tests: killed
+  scene rows (S3|S14), "parked for you" lines per walk:
+    S3 | walk 1 | 1
+    S3 | walk 2 | 1
+    S14 | walk 1 | 1
+    S14 | walk 2 | 1
+    S14 | walk 3 | 1
+
+== M13: incidentByNumber always reports a person (the label test removed)
+  edit: 1 file changed, 1 insertion(+), 1 deletion(-)
+   20 pass
+   0 fail
+  committed tests: SURVIVED
+  scene rows (S6), "parked for you" lines per walk:
+    S6 | walk 1 | 1
+    S6 | walk 2 | 1
+
+== M14: incidentByNumber never reports a person
+  edit: 1 file changed, 1 insertion(+), 1 deletion(-)
+   19 pass
+   1 fail
+  (fail) an item whose incident is parked for a person > keeps the line and stays out of the drain when only the title of its incident is edited
+  committed tests: killed
+  scene rows (S4|S9), "parked for you" lines per walk:
+    S4 | walk 1 | 1
+    S4 | walk 2 | 0
+    S4 | walk 3 | 0
+    S9 | walk 1 | 1
+    S9 | walk 2 | 0
+
+restored: 0 file(s) differ from the head

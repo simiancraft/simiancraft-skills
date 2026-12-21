@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["backend", "over-the-wire"],
+  "covered_paths": ["skills/burn-down-github-issues/lib/floor/incident.ts"],
+  "capture_commit": "8c50af0d31e7bc0b71c74b5e2ab0780a66792bbe",
+  "capture_method": "bun 00285-2026-12-20-by-number-tracker-read.ts simiancraft/simiancraft-skills 163 274 277 999999 (Part B with PRIVATE_TRACKER set)",
+  "content_hash": "sha256:a78f9a1b6b9a6a5561e0dfb63149233bae826c006c6b8ac7f2cb8b5d5e27a606"
+}

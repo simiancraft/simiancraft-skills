@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["script"],
+  "covered_paths": ["skills/burn-down-github-issues/lib/floor/floor.ts", "skills/burn-down-github-issues/lib/floor/incident.ts", "skills/burn-down-github-issues/lib/floor/floor.test.ts"],
+  "capture_commit": "8c50af0d31e7bc0b71c74b5e2ab0780a66792bbe",
+  "capture_method": "written for this proof; one edit a mutant, then bun test and the scene",
+  "content_hash": "sha256:2d8de365cc87d8fce57e651311237db99306d195c65d560a6580f709fa06708e"
+}

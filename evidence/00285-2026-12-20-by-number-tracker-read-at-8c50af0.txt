@@ -1,0 +1,26 @@
+# Reads of a real tracker by issue number, nothing written, from the root of a checkout of 8c50af0d31e7bc0b71c74b5e2ab0780a66792bbe.
+# PRIVATE_TRACKER named a private tracker on which the floor has filed incidents; its name and its
+# numbers are replaced in Part B, so Part B can be repeated only by a reader with such a tracker.
+$ bun 00285-2026-12-20-by-number-tracker-read.ts simiancraft/simiancraft-skills 163 274 277 999999
+
+checkout commit: 8c50af0d31e7bc0b71c74b5e2ab0780a66792bbe
+
+Part A: simiancraft/simiancraft-skills
+$ gh issue view 163 --json number,state,labels -R simiancraft/simiancraft-skills
+  exit 0: #163 OPEN [needs-decision, loop/panels: 1]
+  incidentByNumber(ctx, 163) = {"number":163,"withAPerson":true}
+$ gh issue view 274 --json number,state,labels -R simiancraft/simiancraft-skills
+  exit 0: #274 OPEN [loop/working, loop/reviews: 1, size: 1, loop/coded-by: anthropic]
+  incidentByNumber(ctx, 274) = {"number":274,"withAPerson":false}
+$ gh issue view 277 --json number,state,labels -R simiancraft/simiancraft-skills
+  exit 0: #277 CLOSED [size: 1, loop/coded-by: anthropic]
+  incidentByNumber(ctx, 277) = null
+$ gh issue view 999999 --json number,state,labels -R simiancraft/simiancraft-skills
+  exit 1: GraphQL: Could not resolve to an issue or pull request with the number of 999999. (repository.issue)
+  incidentByNumber(ctx, 999999) = throws (GraphQL: Could not resolve to an issue or pull request with the number of 999999. (repository.issue))
+
+Part B: the checkout's incidentByNumber against <a private tracker> (names and numbers replaced)
+closed issues labelled floor/incident: 9; of those, still carrying a person's label: 3
+  incident A: CLOSED [loop/parked, floor/incident] "floor: pull-request:<n> is absent" -> incidentByNumber(ctx, <n>) = null
+  incident B: CLOSED [loop/parked, floor/incident] "floor: pull-request:<n> is absent" -> incidentByNumber(ctx, <n>) = null
+  incident C: CLOSED [needs-human, floor/incident] "floor: pull-request:<n> is absent" -> incidentByNumber(ctx, <n>) = null

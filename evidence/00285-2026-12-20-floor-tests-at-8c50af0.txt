@@ -1,0 +1,32 @@
+# The floor tests at 8c50af0d31e7bc0b71c74b5e2ab0780a66792bbe, from the root of a checkout. CLAUDECODE is unset so each test prints its
+# own line; per-test timings are removed.
+$ bun test skills/burn-down-github-issues/lib/floor/floor.test.ts
+
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/floor/floor.test.ts:
+(pass) a walk that finds the environment down > pauses the line, runs on-walk-fail once per transition, and releases its own pause when up again
+(pass) a walk that finds the environment down > leaves a pause a person set alone, going in and coming out
+(pass) a walk that finds the environment down > is expected inside a quiet window: recorded, nothing paused or run
+(pass) a floor that seats only the callback > probes liveness, pauses and releases the line, and runs its callbacks
+(pass) a floor that seats only the callback > refuses a full walk at the step that needs a walker, and records no verdict for the item
+(pass) a walk against another URL > is a rehearsal: it reports, and writes neither the ledger nor the line
+(pass) an outage that began inside a quiet window > pauses the line on the first walk after the window closes
+(pass) an outage that runs into a quiet window > keeps the pause it already holds
+(pass) merge-up and classification > puts a merge on the floor with its issue, and records not-yet-deployed only when it changes
+(pass) an item whose incident is parked for a person > keeps its "Needs you" line while it is still wrong and the incident is still parked
+(pass) an item whose incident is parked for a person > drops the line once the ledger shows it verified, without a tracker read
+(pass) an item whose incident is parked for a person > drops the line in the same walk that finds the environment up again
+(pass) an item whose incident is parked for a person > drops the line once the tracker shows no open incident, and the drain waits on the item again
+(pass) an item whose incident is parked for a person > keeps the line when the tracker cannot be read
+(pass) an item whose incident is parked for a person > keeps the line and stays out of the drain when only the title of its incident is edited
+(pass) an item whose incident is parked for a person > drops the line for an incident closed with its label still on it
+(pass) an item whose incident is parked for a person > follows the ledger and the tracker as they stand now
+(pass) the cadence > is a number or a function of the floor state, and falls back when the function misbehaves
+(pass) the cadence > refuses a floor block without a base URL or with a bad cadence
+(pass) a merge the forge listed before the loop recorded it > takes the issue from the loop record, so the card can still move
+
+ 20 pass
+ 0 fail
+ 89 expect() calls
+Ran 20 tests across 1 file.
