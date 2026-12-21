@@ -1,0 +1,674 @@
+# Five processes ran at once, one per case group; their outputs follow in the order L, A, W, S, P.
+# Each was started from the root of a checkout as: node 00290-2026-12-21-break-it-controls.mjs <install>/node_modules <group letter>
+
+head: a2ef9cf655e5dc0b08c5f9ab9a9db866bafe3816; node v22.22.1; groups L
+
+== L0 (expected to pass): no edit (control) ==
+   ok    playwright-harness/smoke/interactions-locators (553 ms)
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== L1 (expected to fail): page: a second button is also named "Sign in" ==
+   skills/playwright-harness/smoke/fixtures/interactions/locators.html
+   - <button id="sign-up" class="target" type="button">Sign up</button>
+   + <button id="sign-up" class="target" type="button">Sign in</button>
+   FAIL  playwright-harness/smoke/interactions-locators (196 ms)
+         threw: getByRole('button', { name: 'Sign in' }) resolves: {"count":2,"id":null}; expected {"count":1,"id":"sign-in"}
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L2 (expected to fail): page: the Phone field is also labelled "Email" ==
+   skills/playwright-harness/smoke/fixtures/interactions/locators.html
+   - <label for="phone">Phone</label>
+   + <label for="phone">Email</label>
+   FAIL  playwright-harness/smoke/interactions-locators (237 ms)
+         threw: getByLabel('Email') resolves: {"count":2,"id":null}; expected {"count":1,"id":"email"}
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L3 (expected to fail): page: #send loses its data-testid ==
+   skills/playwright-harness/smoke/fixtures/interactions/locators.html
+   - data-testid="submit"
+   + (removed)
+   FAIL  playwright-harness/smoke/interactions-locators (257 ms)
+         threw: getByTestId('submit') resolves: {"count":0,"id":null}; expected {"count":1,"id":"send"}
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L4 (expected to fail): page: the greeting no longer says "Welcome back" ==
+   skills/playwright-harness/smoke/fixtures/interactions/locators.html
+   - >Welcome back</p>
+   + >Welcome</p>
+   FAIL  playwright-harness/smoke/interactions-locators (294 ms)
+         threw: getByText('Welcome back') resolves: {"count":0,"id":null}; expected {"count":1,"id":"greeting"}
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L5 (expected to fail): page: #panel holds a second .badge ==
+   skills/playwright-harness/smoke/fixtures/interactions/locators.html
+   - <span id="badge" class="target badge">New</span></div>
+   + <span id="badge" class="target badge">New</span><span class="badge">x</span></div>
+   FAIL  playwright-harness/smoke/interactions-locators (326 ms)
+         threw: locator('css=#panel .badge') resolves: {"count":2,"id":null}; expected {"count":1,"id":"badge"}
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L6 (expected to fail): page: the row named Grace is renamed, so the XPath finds nothing ==
+   skills/playwright-harness/smoke/fixtures/interactions/locators.html
+   - <td>Grace</td>
+   + <td>Hopper</td>
+   FAIL  playwright-harness/smoke/interactions-locators (353 ms)
+         threw: locator('xpath=//td[text()="Grace"]/following-sibling::td/button[text()="Edit"]') resolves: {"count":0,"id":null}; expected {"count":1,"id":"edit-grace"}
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L7 (expected to fail): page: the late target is never added ==
+   skills/playwright-harness/smoke/fixtures/interactions/locators.html
+   - document.getElementById('late-row').append(late);
+   + (removed)
+   FAIL  playwright-harness/smoke/interactions-locators (422 ms)
+         threw: the same locator for the late target, reused once the page has added it resolves: {"count":0,"id":null}; expected {"count":1,"id":"late"}
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L8 (expected to fail): page: the late target is there from the start ==
+   skills/playwright-harness/smoke/fixtures/interactions/locators.html
+   - <button id="add-late" type="button">Add one more</button>
+   + <button id="add-late" type="button">Add one more</button><button id="late" class="target" type="button">Late target</button>
+   FAIL  playwright-harness/smoke/interactions-locators (158 ms)
+         threw: getByRole('button', { name: 'Late target' }) count, before the page adds it: 1; expected 0
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L9 (expected to fail): case: getByRole is aimed at the decoy button ==
+   skills/playwright-harness/smoke/interactions-locators.case.mjs
+   - page.getByRole('button', { name: 'Sign in' }),
+   + page.getByRole('button', { name: 'Sign up' }),
+   FAIL  playwright-harness/smoke/interactions-locators (186 ms)
+         threw: getByRole('button', { name: 'Sign in' }) resolves: {"count":1,"id":"sign-up"}; expected {"count":1,"id":"sign-in"}
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L10 (expected to fail): case: getByText in place of getByRole, which also reaches the link of the same name ==
+   skills/playwright-harness/smoke/interactions-locators.case.mjs
+   - page.getByRole('button', { name: 'Sign in' }),
+   + page.getByText('Sign in'),
+   FAIL  playwright-harness/smoke/interactions-locators (196 ms)
+         threw: getByRole('button', { name: 'Sign in' }) resolves: {"count":2,"id":null}; expected {"count":1,"id":"sign-in"}
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L11 (expected to fail): case: getByLabel is aimed at the decoy field ==
+   skills/playwright-harness/smoke/interactions-locators.case.mjs
+   - page.getByLabel('Email'), 'email'
+   + page.getByLabel('Phone'), 'email'
+   FAIL  playwright-harness/smoke/interactions-locators (231 ms)
+         threw: getByLabel('Email') resolves: {"count":1,"id":"phone"}; expected {"count":1,"id":"email"}
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L12 (expected to fail): case: getByTestId is aimed at the decoy test id ==
+   skills/playwright-harness/smoke/interactions-locators.case.mjs
+   - page.getByTestId('submit'), 'send'
+   + page.getByTestId('cancel'), 'send'
+   FAIL  playwright-harness/smoke/interactions-locators (251 ms)
+         threw: getByTestId('submit') resolves: {"count":1,"id":"cancel"}; expected {"count":1,"id":"send"}
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L13 (expected to fail): case: getByText is aimed at the decoy copy ==
+   skills/playwright-harness/smoke/interactions-locators.case.mjs
+   - page.getByText('Welcome back'), 'greeting'
+   + page.getByText('See you soon'), 'greeting'
+   FAIL  playwright-harness/smoke/interactions-locators (293 ms)
+         threw: getByText('Welcome back') resolves: {"count":1,"id":"farewell"}; expected {"count":1,"id":"greeting"}
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L14 (expected to fail): case: the CSS locator drops its #panel scope ==
+   skills/playwright-harness/smoke/interactions-locators.case.mjs
+   - page.locator('css=#panel .badge'), 'badge'
+   + page.locator('css=.badge'), 'badge'
+   FAIL  playwright-harness/smoke/interactions-locators (331 ms)
+         threw: locator('css=#panel .badge') resolves: {"count":2,"id":null}; expected {"count":1,"id":"badge"}
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L15 (expected to fail): case: the chained locator drops its row ==
+   skills/playwright-harness/smoke/interactions-locators.case.mjs
+   - page.getByRole('row', { name: 'Ada' }).getByRole('button', { name: 'Edit' }),
+   + page.getByRole('button', { name: 'Edit' }),
+   FAIL  playwright-harness/smoke/interactions-locators (391 ms)
+         threw: getByRole('row', { name: 'Ada' }).getByRole('button', { name: 'Edit' }) resolves: {"count":2,"id":null}; expected {"count":1,"id":"edit-ada"}
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L16 (expected to fail): case: the resolved targets are never clicked (only the screenshot can tell) ==
+   skills/playwright-harness/smoke/interactions-locators.case.mjs
+   - await locator.click();
+   + (removed)
+   FAIL  playwright-harness/smoke/interactions-locators (288 ms)
+         threw: locators.png pixel (20, 75), inside #sign-in, is rgb(220, 220, 220); expected rgb(0, 128, 0) within 8
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L17 (expected to fail): page: every click also paints the decoy #cancel (only the screenshot can tell) ==
+   skills/playwright-harness/smoke/fixtures/interactions/locators.html
+   - event.target.closest('.target')?.classList.add('done');
+   + event.target.closest('.target')?.classList.add('done'); document.getElementById('cancel').classList.add('done');
+   FAIL  playwright-harness/smoke/interactions-locators (552 ms)
+         threw: locators.png pixel (124, 171), inside the decoy #cancel, is rgb(0, 128, 0); expected rgb(220, 220, 220) within 8
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+18 rows: 17 reported FAIL with exit 1, 1 passed with exit 0
+every row ended as expected
+
+head: a2ef9cf655e5dc0b08c5f9ab9a9db866bafe3816; node v22.22.1; groups A
+
+== A0 (expected to pass): no edit (control) ==
+   ok    playwright-harness/smoke/interactions-actions (782 ms)
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== A1 (expected to fail): case: pressSequentially in place of fill on #name ==
+   skills/playwright-harness/smoke/interactions-actions.case.mjs
+   - await control('name').fill('Ada Lovelace');
+   + await control('name').pressSequentially('Ada Lovelace');
+   FAIL  playwright-harness/smoke/interactions-actions (255 ms)
+         threw: #name after fill('Ada Lovelace'): "Ada LovelaceOld name"; expected "Ada Lovelace"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== A2 (expected to fail): case: fill in place of pressSequentially on #code ==
+   skills/playwright-harness/smoke/interactions-actions.case.mjs
+   - await control('code').pressSequentially('AB-12', { delay: 50 });
+   + await control('code').fill('AB-12');
+   FAIL  playwright-harness/smoke/interactions-actions (263 ms)
+         threw: the page saw: "AB-12 (0 keydowns)"; expected "AB-12 (5 keydowns)"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== A3 (expected to fail): case: selectOption('lg') in place of selectOption('md') ==
+   skills/playwright-harness/smoke/interactions-actions.case.mjs
+   - await control('size').selectOption('md');
+   + await control('size').selectOption('lg');
+   FAIL  playwright-harness/smoke/interactions-actions (521 ms)
+         threw: #size after selectOption('md'): "lg"; expected "md"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== A4 (expected to fail): case: selectOption by the label Small in place of Large ==
+   skills/playwright-harness/smoke/interactions-actions.case.mjs
+   - await control('size').selectOption({ label: 'Large' });
+   + await control('size').selectOption({ label: 'Small' });
+   FAIL  playwright-harness/smoke/interactions-actions (523 ms)
+         threw: #size after selectOption({ label: 'Large' }): "sm"; expected "lg"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== A5 (expected to fail): case: check() on #news is left out ==
+   skills/playwright-harness/smoke/interactions-actions.case.mjs
+   - await control('news').check();
+   + (removed)
+   FAIL  playwright-harness/smoke/interactions-actions (525 ms)
+         threw: #news after check(): false; expected true
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== A6 (expected to fail): case: uncheck() on #news is left out ==
+   skills/playwright-harness/smoke/interactions-actions.case.mjs
+   - await control('news').uncheck();
+   + (removed)
+   FAIL  playwright-harness/smoke/interactions-actions (549 ms)
+         threw: #news after uncheck(): true; expected false
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== A7 (expected to fail): case: check() is aimed at the other radio ==
+   skills/playwright-harness/smoke/interactions-actions.case.mjs
+   - await control('plan-team').check();
+   + await control('plan-free').check();
+   FAIL  playwright-harness/smoke/interactions-actions (579 ms)
+         threw: #plan-free and #plan-team after check() on #plan-team: [true,false]; expected [false,true]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== A8 (expected to fail): case: the uploaded file holds other text of the same length ==
+   skills/playwright-harness/smoke/interactions-actions.case.mjs
+   - writeFileSync(file, UPLOAD.text);
+   + writeFileSync(file, 'other text!');
+   FAIL  playwright-harness/smoke/interactions-actions (635 ms)
+         threw: the page saw, after setInputFiles of upload.txt: "upload.txt, 11 bytes: other text!"; expected "upload.txt, 11 bytes: eleven byte"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== A9 (expected to fail): case: setInputFiles is left out (the page never reports a file; a 30 s wait) ==
+   skills/playwright-harness/smoke/interactions-actions.case.mjs
+   - await control('upload').setInputFiles(file);
+   + (removed)
+   FAIL  playwright-harness/smoke/interactions-actions (30627 ms)
+         threw: locator.waitFor: Timeout 30000ms exceeded.
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== A10 (expected to fail): case: press('Tab') in place of press('Enter') ==
+   skills/playwright-harness/smoke/interactions-actions.case.mjs
+   - await control('tag').press('Enter');
+   + await control('tag').press('Tab');
+   FAIL  playwright-harness/smoke/interactions-actions (644 ms)
+         threw: the page saw, after press('Enter') on #tag: ""; expected "urgent"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== A11 (expected to fail): case: keyboard.press('Control+A') is left out, so Backspace removes one character ==
+   skills/playwright-harness/smoke/interactions-actions.case.mjs
+   - await page.keyboard.press('Control+A');
+   + (removed)
+   FAIL  playwright-harness/smoke/interactions-actions (638 ms)
+         threw: #tag after keyboard.press('Control+A') and press('Backspace'): "discard m"; expected ""
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== A12 (expected to fail): case: click() in place of dblclick() ==
+   skills/playwright-harness/smoke/interactions-actions.case.mjs
+   - await control('twice').dblclick();
+   + await control('twice').click();
+   FAIL  playwright-harness/smoke/interactions-actions (677 ms)
+         threw: the page saw, after dblclick() on #twice: ""; expected "double-clicked"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== A13 (expected to fail): case: hover() is left out ==
+   skills/playwright-harness/smoke/interactions-actions.case.mjs
+   - await control('hint').hover();
+   + (removed)
+   FAIL  playwright-harness/smoke/interactions-actions (678 ms)
+         threw: the page saw, after hover() on #hint: ""; expected "hovered"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== A14 (expected to fail): page: one readout is painted before any action (only the screenshot can tell) ==
+   skills/playwright-harness/smoke/fixtures/interactions/actions.html
+   - <output id="tag-seen" class="target"></output>
+   + <output id="tag-seen" class="target done"></output>
+   FAIL  playwright-harness/smoke/interactions-actions (230 ms)
+         threw: before.png pixel (247, 315), inside the readout #tag-seen, is rgb(0, 128, 0); expected rgb(220, 220, 220) within 8
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== A15 (expected to fail): page: #news ignores its change event, so the control changes and the readout does not ==
+   skills/playwright-harness/smoke/fixtures/interactions/actions.html
+   - at('news').addEventListener('change', () =>
+   + at('news').addEventListener('never', () =>
+   FAIL  playwright-harness/smoke/interactions-actions (568 ms)
+         threw: the page saw: ""; expected "checked"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+16 rows: 15 reported FAIL with exit 1, 1 passed with exit 0
+every row ended as expected
+
+head: a2ef9cf655e5dc0b08c5f9ab9a9db866bafe3816; node v22.22.1; groups W
+
+== W0 (expected to pass): no edit (control) ==
+   ok    playwright-harness/smoke/interactions-waits (4374 ms)
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== W1 (expected to fail): case: waitFor({ state: 'visible' }) is replaced by a promise that is already resolved ==
+   skills/playwright-harness/smoke/interactions-waits.case.mjs
+   - wait: () => at('panel').waitFor({ state: 'visible' }),
+   + wait: () => Promise.resolve(),
+   FAIL  playwright-harness/smoke/interactions-waits (192 ms)
+         threw: after #panel.waitFor({ state: 'visible' }), #panel isVisible: false; expected true
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== W2 (expected to fail): case: waitFor({ state: 'attached' }) is replaced by a resolved promise ==
+   skills/playwright-harness/smoke/interactions-waits.case.mjs
+   - wait: () => at('note').waitFor({ state: 'attached' }),
+   + wait: () => Promise.resolve(),
+   FAIL  playwright-harness/smoke/interactions-waits (964 ms)
+         threw: after #note.waitFor({ state: 'attached' }), #note count: 0; expected 1
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== W3 (expected to fail): case: waitFor({ state: 'hidden' }) is replaced by a resolved promise ==
+   skills/playwright-harness/smoke/interactions-waits.case.mjs
+   - wait: () => at('spinner').waitFor({ state: 'hidden' }),
+   + wait: () => Promise.resolve(),
+   FAIL  playwright-harness/smoke/interactions-waits (1751 ms)
+         threw: after #spinner.waitFor({ state: 'hidden' }), #spinner isVisible: true; expected false
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== W4 (expected to fail): case: #panel is waited for as 'attached', which it already is ==
+   skills/playwright-harness/smoke/interactions-waits.case.mjs
+   - wait: () => at('panel').waitFor({ state: 'visible' }),
+   + wait: () => at('panel').waitFor({ state: 'attached' }),
+   FAIL  playwright-harness/smoke/interactions-waits (200 ms)
+         threw: after #panel.waitFor({ state: 'visible' }), #panel isVisible: false; expected true
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== W5 (expected to fail): case: #note is waited for as 'hidden', which an absent element already is ==
+   skills/playwright-harness/smoke/interactions-waits.case.mjs
+   - wait: () => at('note').waitFor({ state: 'attached' }),
+   + wait: () => at('note').waitFor({ state: 'hidden' }),
+   FAIL  playwright-harness/smoke/interactions-waits (963 ms)
+         threw: after #note.waitFor({ state: 'attached' }), #note count: 0; expected 1
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== W6 (expected to fail): case: #spinner is waited for as 'visible', which it already is ==
+   skills/playwright-harness/smoke/interactions-waits.case.mjs
+   - wait: () => at('spinner').waitFor({ state: 'hidden' }),
+   + wait: () => at('spinner').waitFor({ state: 'visible' }),
+   FAIL  playwright-harness/smoke/interactions-waits (1745 ms)
+         threw: after #spinner.waitFor({ state: 'hidden' }), #spinner isVisible: true; expected false
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== W7 (expected to fail): page: /api/me.json answers with another name ==
+   skills/playwright-harness/smoke/fixtures/interactions/api/me.json
+   - "Ada Lovelace"
+   + "Grace Hopper"
+   FAIL  playwright-harness/smoke/interactions-waits (2831 ms)
+         threw: waitForResponse((r) => r.url().includes('/api/me') && r.ok()) resolved 315 ms after the click on "Load the profile" with: "200 /api/me.json {\"name\":\"Grace Hopper\"}"; expected "200 /api/me.json {\"name\":\"Ada Lovelace\"}"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== W8 (expected to fail): page: the profile request goes to a file that is not there (404, so r.ok() is false; a 30 s wait) ==
+   skills/playwright-harness/smoke/fixtures/interactions/waits.html
+   - fetch('api/me.json')
+   + fetch('api/you.json')
+   FAIL  playwright-harness/smoke/interactions-waits (32533 ms)
+         threw: page.waitForResponse: Timeout 30000ms exceeded while waiting for event "response"
+         unexpected error: console: Failed to load resource: the server responded with a status of 404 (File not found) (http://127.0.0.1:45699/api/you.json)
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== W9 (expected to fail): case: waitForFunction is replaced by a resolved promise ==
+   skills/playwright-harness/smoke/interactions-waits.case.mjs
+   - wait: () => page.waitForFunction(() => window.__ready === true),
+   + wait: () => Promise.resolve(),
+   FAIL  playwright-harness/smoke/interactions-waits (2844 ms)
+         threw: after waitForFunction(() => window.__ready === true), window.__ready === true: false; expected true
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== W10 (expected to fail): case: waitForURL is replaced by a resolved promise ==
+   skills/playwright-harness/smoke/interactions-waits.case.mjs
+   - wait: () => page.waitForURL('**/arrived.html'),
+   + wait: () => Promise.resolve(),
+   FAIL  playwright-harness/smoke/interactions-waits (3249 ms)
+         threw: after waitForURL('**/arrived.html'), the page path: "/waits.html"; expected "/arrived.html"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== W11 (expected to fail): case: waitForLoadState('load') in place of 'networkidle' ==
+   skills/playwright-harness/smoke/interactions-waits.case.mjs
+   - await page.waitForLoadState('networkidle');
+   + await page.waitForLoadState('load');
+   FAIL  playwright-harness/smoke/interactions-waits (3574 ms)
+         threw: after waitForLoadState('networkidle'), #fetched: "fetched 1 of 3"; expected "fetched 3 of 3"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== W12 (expected to fail): page: the spinner is never hidden (a 30 s wait) ==
+   skills/playwright-harness/smoke/fixtures/interactions/waits.html
+   - at('spinner').hidden = true;
+   + (removed)
+   FAIL  playwright-harness/smoke/interactions-waits (31714 ms)
+         threw: locator.waitFor: Timeout 30000ms exceeded.
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== W13 (expected to pass): page: every change comes 3000 ms after its click, not 300 ms ==
+   skills/playwright-harness/smoke/fixtures/interactions/waits.html
+   - setTimeout(change, 300)
+   + setTimeout(change, 3000)
+   ok    playwright-harness/smoke/interactions-waits (19976 ms)
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== W14 (expected to pass): page: every change comes 0 ms after its click ==
+   skills/playwright-harness/smoke/fixtures/interactions/waits.html
+   - setTimeout(change, 300)
+   + setTimeout(change, 0)
+   ok    playwright-harness/smoke/interactions-waits (1392 ms)
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+15 rows: 12 reported FAIL with exit 1, 3 passed with exit 0
+every row ended as expected
+
+head: a2ef9cf655e5dc0b08c5f9ab9a9db866bafe3816; node v22.22.1; groups S
+
+== S0 (expected to pass): no edit (control) ==
+   ok    playwright-harness/smoke/interactions-assertions (325 ms)
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== S1 (expected to fail): page: #fruits starts with a fourth item (count) ==
+   skills/playwright-harness/smoke/fixtures/interactions/assertions.html
+   - <li>Cherry</li>
+   + <li>Cherry</li><li>Fig</li>
+   FAIL  playwright-harness/smoke/interactions-assertions (160 ms)
+         threw: before the change, #fruits li count: 4; expected 3
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== S2 (expected to fail): page: one item carries the class the no-match count looks for (count) ==
+   skills/playwright-harness/smoke/fixtures/interactions/assertions.html
+   - <li>Apple</li>
+   + <li class="missing">Apple</li>
+   FAIL  playwright-harness/smoke/interactions-assertions (158 ms)
+         threw: before the change, #fruits .missing count: 1; expected 0
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== S3 (expected to fail): page: #concealed is not hidden at the start (isVisible) ==
+   skills/playwright-harness/smoke/fixtures/interactions/assertions.html
+   - <p id="concealed" class="target done" hidden>
+   + <p id="concealed" class="target done">
+   FAIL  playwright-harness/smoke/interactions-assertions (164 ms)
+         threw: before the change, #concealed isVisible: true; expected false
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== S4 (expected to fail): page: #shown is hidden at the start (isVisible) ==
+   skills/playwright-harness/smoke/fixtures/interactions/assertions.html
+   - <p id="shown" class="target">
+   + <p id="shown" class="target" hidden>
+   FAIL  playwright-harness/smoke/interactions-assertions (161 ms)
+         threw: before the change, #shown isVisible: false; expected true
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== S5 (expected to fail): page: the hidden part of #total reads otherwise (textContent) ==
+   skills/playwright-harness/smoke/fixtures/interactions/assertions.html
+   - <span hidden> (draft)</span>
+   + <span hidden> (final)</span>
+   FAIL  playwright-harness/smoke/interactions-assertions (168 ms)
+         threw: before the change, #total textContent: "Total: 3 (final)"; expected "Total: 3 (draft)"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== S6 (expected to fail): case: textContent in place of innerText on #total ==
+   skills/playwright-harness/smoke/interactions-assertions.case.mjs
+   - () => at('total').innerText(),
+   + () => at('total').textContent(),
+   FAIL  playwright-harness/smoke/interactions-assertions (165 ms)
+         threw: before the change, #total innerText: "Total: 3 (draft)"; expected "Total: 3"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== S7 (expected to fail): page: #guide points elsewhere (getAttribute) ==
+   skills/playwright-harness/smoke/fixtures/interactions/assertions.html
+   - href="docs/guide.html"
+   + href="docs/other.html"
+   FAIL  playwright-harness/smoke/interactions-assertions (165 ms)
+         threw: before the change, #guide getAttribute('href'): "docs/other.html"; expected "docs/guide.html"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== S8 (expected to fail): page: #guide has a target attribute (getAttribute on an attribute that is not set) ==
+   skills/playwright-harness/smoke/fixtures/interactions/assertions.html
+   - href="docs/guide.html"
+   + href="docs/guide.html" target="_blank"
+   FAIL  playwright-harness/smoke/interactions-assertions (175 ms)
+         threw: before the change, #guide getAttribute('target'): "_blank"; expected null
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== S9 (expected to fail): page: #terms starts checked (isChecked) ==
+   skills/playwright-harness/smoke/fixtures/interactions/assertions.html
+   - <input id="terms" type="checkbox" />
+   + <input id="terms" type="checkbox" checked />
+   FAIL  playwright-harness/smoke/interactions-assertions (174 ms)
+         threw: before the change, #terms isChecked: true; expected false
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== S10 (expected to fail): page: the change no longer checks #terms (isChecked) ==
+   skills/playwright-harness/smoke/fixtures/interactions/assertions.html
+   - at('terms').checked = true;
+   + (removed)
+   FAIL  playwright-harness/smoke/interactions-assertions (281 ms)
+         threw: after the change, #terms isChecked: false; expected true
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== S11 (expected to fail): page: #updates starts unchecked (isChecked) ==
+   skills/playwright-harness/smoke/fixtures/interactions/assertions.html
+   - <input id="updates" type="checkbox" checked />
+   + <input id="updates" type="checkbox" />
+   FAIL  playwright-harness/smoke/interactions-assertions (171 ms)
+         threw: before the change, #updates isChecked: false; expected true
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== S12 (expected to fail): page: #pay starts enabled (isEnabled) ==
+   skills/playwright-harness/smoke/fixtures/interactions/assertions.html
+   - type="button" disabled>Pay
+   + type="button">Pay
+   FAIL  playwright-harness/smoke/interactions-assertions (172 ms)
+         threw: before the change, #pay isEnabled: true; expected false
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== S13 (expected to fail): page: #change starts disabled (isEnabled; the case then cannot click it either) ==
+   skills/playwright-harness/smoke/fixtures/interactions/assertions.html
+   - <button id="change" type="button">
+   + <button id="change" type="button" disabled>
+   FAIL  playwright-harness/smoke/interactions-assertions (173 ms)
+         threw: before the change, #change isEnabled: false; expected true
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== S14 (expected to fail): case: getAttribute('value') in place of inputValue on #title ==
+   skills/playwright-harness/smoke/interactions-assertions.case.mjs
+   - ['#title inputValue', () => at('title').inputValue(), 'draft', 'final'],
+   + ['#title inputValue', () => at('title').getAttribute('value'), 'draft', 'final'],
+   FAIL  playwright-harness/smoke/interactions-assertions (289 ms)
+         threw: after the change, #title inputValue: "draft"; expected "final"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== S15 (expected to fail): case: inputValue in place of getAttribute('value') on #title ==
+   skills/playwright-harness/smoke/interactions-assertions.case.mjs
+   - () => at('title').getAttribute('value'), 'draft', 'draft'],
+   + () => at('title').inputValue(), 'draft', 'draft'],
+   FAIL  playwright-harness/smoke/interactions-assertions (285 ms)
+         threw: after the change, #title getAttribute('value'): "final"; expected "draft"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== S16 (expected to fail): case: #title is never filled (inputValue) ==
+   skills/playwright-harness/smoke/interactions-assertions.case.mjs
+   - await at('title').fill('final');
+   + (removed)
+   FAIL  playwright-harness/smoke/interactions-assertions (292 ms)
+         threw: after the change, #title inputValue: "draft"; expected "final"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== S17 (expected to fail): case: the select is never changed (inputValue on a select) ==
+   skills/playwright-harness/smoke/interactions-assertions.case.mjs
+   - await at('state').selectOption('closed');
+   + (removed)
+   FAIL  playwright-harness/smoke/interactions-assertions (296 ms)
+         threw: after the change, #state (a select) inputValue: "open"; expected "closed"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== S18 (expected to fail): page: #pay is not painted when it is enabled (only the screenshot can tell) ==
+   skills/playwright-harness/smoke/fixtures/interactions/assertions.html
+   - at('pay').classList.add('done');
+   + (removed)
+   FAIL  playwright-harness/smoke/interactions-assertions (332 ms)
+         threw: after.png pixel (188, 227), inside #pay, is rgb(220, 220, 220); expected rgb(0, 128, 0) within 8
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== S19 (expected to fail): case: the gate line loses its negation ==
+   skills/playwright-harness/smoke/interactions-assertions.case.mjs
+   - if (!(await locator.isVisible())) throw
+   + if (await locator.isVisible()) throw
+   FAIL  playwright-harness/smoke/interactions-assertions (317 ms)
+         threw: CTA missing
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+20 rows: 19 reported FAIL with exit 1, 1 passed with exit 0
+every row ended as expected
+
+head: a2ef9cf655e5dc0b08c5f9ab9a9db866bafe3816; node v22.22.1; groups P
+
+== P0 (expected to pass): no edit (control) ==
+   ok    playwright-harness/smoke/interactions-patterns (6390 ms)
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== P1 (expected to fail): case: the cover is lifted before the first attempt, so the first click lands ==
+   skills/playwright-harness/smoke/interactions-patterns.case.mjs
+   - await clickWithRetry(
+   - recorded(at('save'),
+   + await at('saving').evaluate((cover) => cover.remove());
+   + await clickWithRetry(
+   + recorded(at('save'),
+   FAIL  playwright-harness/smoke/interactions-patterns (349 ms)
+         threw: clickWithRetry on #save, attempts: ["clicked"]; expected ["TimeoutError","clicked"]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== P2 (expected to fail): case: the cover is never lifted, so no attempt lands ==
+   skills/playwright-harness/smoke/interactions-patterns.case.mjs
+   - recorded(at('save'), () => at('saving').evaluate((cover) => cover.remove())),
+   + recorded(at('save')),
+   FAIL  playwright-harness/smoke/interactions-patterns (6317 ms)
+         threw: locator.click: Timeout 2000ms exceeded.
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== P3 (expected to fail): recipe: the retry throws at its first failure ==
+   skills/playwright-harness/smoke/interactions-patterns.case.mjs
+   - if (i === tries - 1) throw e;
+   + throw e;
+   FAIL  playwright-harness/smoke/interactions-patterns (2335 ms)
+         threw: locator.click: Timeout 2000ms exceeded.
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== P4 (expected to fail): recipe: the retry swallows its last failure ==
+   skills/playwright-harness/smoke/interactions-patterns.case.mjs
+   - if (i === tries - 1) throw e;
+   + (removed)
+   FAIL  playwright-harness/smoke/interactions-patterns (6339 ms)
+         threw: clickWithRetry on #stuck with 2 tries: "returned"; expected "threw TimeoutError"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== P5 (expected to fail): page: the consent banner is never built ==
+   skills/playwright-harness/smoke/fixtures/interactions/patterns.html
+   - if (!localStorage.getItem('consent')) {
+   + if (false) {
+   FAIL  playwright-harness/smoke/interactions-patterns (160 ms)
+         threw: first visit, before the dismissal: {"banners":0,"consentButtons":0,"counted":"clicks: 0"}; expected {"banners":1,"consentButtons":1,"counted":"clicks: 0"}
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== P6 (expected to fail): page: the consent answer is not kept, so the second visit has a banner too ==
+   skills/playwright-harness/smoke/fixtures/interactions/patterns.html
+   - localStorage.setItem('consent', 'accepted');
+   + (removed)
+   FAIL  playwright-harness/smoke/interactions-patterns (273 ms)
+         threw: second visit, before the dismissal: {"banners":1,"consentButtons":1,"counted":"clicks: 0"}; expected {"banners":0,"consentButtons":0,"counted":"clicks: 0"}
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== P7 (expected to fail): recipe: the dismissal never clicks ==
+   skills/playwright-harness/smoke/interactions-patterns.case.mjs
+   - if (await consent.count())
+   + if (false)
+   FAIL  playwright-harness/smoke/interactions-patterns (232 ms)
+         threw: first visit, after the dismissal: {"banners":1,"consentButtons":1,"counted":"clicks: 0"}; expected {"banners":0,"consentButtons":0,"counted":"clicks: 1"}
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== P8 (expected to fail): page: the accepting button is named "OK", which the recipe does not look for ==
+   skills/playwright-harness/smoke/fixtures/interactions/patterns.html
+   - <button type="button">Accept all</button>
+   + <button type="button">OK</button>
+   FAIL  playwright-harness/smoke/interactions-patterns (162 ms)
+         threw: first visit, before the dismissal: {"banners":1,"consentButtons":0,"counted":"clicks: 0"}; expected {"banners":1,"consentButtons":1,"counted":"clicks: 0"}
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== P9 (expected to fail): page: one table cell reads 86 in place of 85 ==
+   skills/playwright-harness/smoke/fixtures/interactions/patterns.html
+   - <td>85</td>
+   + <td>86</td>
+   FAIL  playwright-harness/smoke/interactions-patterns (6343 ms)
+         threw: rows extracted from the table: [["Bolt M6","120","0.08"],["Washer","300","0.02"],["Hex nut","86","0.05"]]; expected [["Bolt M6","120","0.08"],["Washer","300","0.02"],["Hex nut","85","0.05"]]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== P10 (expected to fail): recipe: textContent in place of innerText ==
+   skills/playwright-harness/smoke/interactions-patterns.case.mjs
+   - td.innerText.trim()
+   + td.textContent.trim()
+   FAIL  playwright-harness/smoke/interactions-patterns (6389 ms)
+         threw: rows extracted from the table: [["Bolt M6","120","0.08"],["Washer (discontinued)","300","0.02"],["Hex nut","85","0.05"]]; expected [["Bolt M6","120","0.08"],["Washer","300","0.02"],["Hex nut","85","0.05"]]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== P11 (expected to fail): recipe: trim() is left out ==
+   skills/playwright-harness/smoke/interactions-patterns.case.mjs
+   - td.innerText.trim()
+   + td.innerText
+   ok    playwright-harness/smoke/interactions-patterns (6375 ms)
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== P12 (expected to fail): recipe: the rows are read from the whole table, heading row included ==
+   skills/playwright-harness/smoke/interactions-patterns.case.mjs
+   - page.locator('table tbody tr')
+   + page.locator('table tr')
+   FAIL  playwright-harness/smoke/interactions-patterns (6351 ms)
+         threw: rows extracted from the table: [[],["Bolt M6","120","0.08"],["Washer","300","0.02"],["Hex nut","85","0.05"]]; expected [["Bolt M6","120","0.08"],["Washer","300","0.02"],["Hex nut","85","0.05"]]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== P13 (expected to fail): page: #save does not count its click ==
+   skills/playwright-harness/smoke/fixtures/interactions/patterns.html
+   - saved();
+   + (removed)
+   FAIL  playwright-harness/smoke/interactions-patterns (2325 ms)
+         threw: what the page counted: "saves: 0"; expected "saves: 1"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+14 rows: 12 reported FAIL with exit 1, 2 passed with exit 0
+rows that did not end as expected:
+  P11 (recipe: trim() is left out): expected to fail, it passed
+

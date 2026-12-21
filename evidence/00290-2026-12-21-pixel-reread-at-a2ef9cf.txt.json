@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "frontend",
+    "screenshot"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/",
+    "skills/playwright-harness/references/interactions.md"
+  ],
+  "capture_commit": "a2ef9cf655e5dc0b08c5f9ab9a9db866bafe3816",
+  "capture_method": "python3 -I 00290-2026-12-21-pixel-reread.py 00290-2026-12-21-smoke-runs-at-a2ef9cf.txt <dir holding the ten screenshots as <case>-<name>.png>",
+  "content_hash": "sha256:4eb1e5a20cc13a219035431d6096e7279173fa95b2cc9ce8114cbfefdaf453f6"
+}

@@ -1,0 +1,49 @@
+head: a2ef9cf655e5dc0b08c5f9ab9a9db866bafe3816; processor 97 of 128
+
+== 8 runs at once ==
+at once, run 1 [exit 0]
+ok    locators (567 ms);ok    actions (739 ms);ok    waits (4293 ms);ok    assertions (270 ms);ok    patterns (6319 ms)
+    waits resolved after (ms): 780 775 776 310 343 321 753 
+at once, run 2 [exit 0]
+ok    locators (557 ms);ok    actions (743 ms);ok    waits (4310 ms);ok    assertions (272 ms);ok    patterns (6330 ms)
+    waits resolved after (ms): 779 776 777 313 344 322 753 
+at once, run 3 [exit 0]
+ok    locators (559 ms);ok    actions (730 ms);ok    waits (4300 ms);ok    assertions (274 ms);ok    patterns (6297 ms)
+    waits resolved after (ms): 780 776 778 309 344 316 754 
+at once, run 4 [exit 0]
+ok    locators (550 ms);ok    actions (741 ms);ok    waits (4294 ms);ok    assertions (270 ms);ok    patterns (6299 ms)
+    waits resolved after (ms): 779 775 776 309 344 320 753 
+at once, run 5 [exit 0]
+ok    locators (556 ms);ok    actions (741 ms);ok    waits (4295 ms);ok    assertions (270 ms);ok    patterns (6319 ms)
+    waits resolved after (ms): 779 776 777 312 342 316 754 
+at once, run 6 [exit 0]
+ok    locators (557 ms);ok    actions (739 ms);ok    waits (4312 ms);ok    assertions (273 ms);ok    patterns (6327 ms)
+    waits resolved after (ms): 779 779 778 321 343 318 753 
+at once, run 7 [exit 0]
+ok    locators (569 ms);ok    actions (738 ms);ok    waits (4312 ms);ok    assertions (272 ms);ok    patterns (6298 ms)
+    waits resolved after (ms): 779 778 779 324 344 319 751 
+at once, run 8 [exit 0]
+ok    locators (568 ms);ok    actions (729 ms);ok    waits (4317 ms);ok    assertions (268 ms);ok    patterns (6349 ms)
+    waits resolved after (ms): 781 777 779 324 343 319 752 
+at once: 8 of 8 runs exited 0
+
+== one processor shared with two spinning shells ==
+loaded, run 1 [exit 0]
+ok    locators (1156 ms);ok    actions (1285 ms);ok    waits (4772 ms);ok    assertions (690 ms);ok    patterns (6806 ms)
+    waits resolved after (ms): 791 781 788 331 352 349 746 
+loaded, run 2 [exit 0]
+ok    locators (1185 ms);ok    actions (1325 ms);ok    waits (4780 ms);ok    assertions (667 ms);ok    patterns (6795 ms)
+    waits resolved after (ms): 796 786 791 323 350 338 753 
+loaded, run 3 [exit 0]
+ok    locators (1188 ms);ok    actions (1266 ms);ok    waits (4669 ms);ok    assertions (741 ms);ok    patterns (6836 ms)
+    waits resolved after (ms): 798 777 792 319 354 350 747 
+loaded, run 4 [exit 0]
+ok    locators (1121 ms);ok    actions (1339 ms);ok    waits (4766 ms);ok    assertions (695 ms);ok    patterns (6802 ms)
+    waits resolved after (ms): 788 777 789 318 354 341 749 
+loaded, run 5 [exit 0]
+ok    locators (1111 ms);ok    actions (1301 ms);ok    waits (4801 ms);ok    assertions (687 ms);ok    patterns (6807 ms)
+    waits resolved after (ms): 797 786 789 337 348 343 756 
+loaded, run 6 [exit 0]
+ok    locators (1136 ms);ok    actions (1285 ms);ok    waits (4768 ms);ok    assertions (736 ms);ok    patterns (6837 ms)
+    waits resolved after (ms): 785 778 786 324 353 344 752 
+loaded: 6 of 6 runs exited 0

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/",
+    "skills/playwright-harness/references/interactions.md"
+  ],
+  "capture_commit": "a2ef9cf655e5dc0b08c5f9ab9a9db866bafe3816",
+  "capture_method": "node skills/playwright-harness/smoke/run.mjs <install>/node_modules 00290-2026-12-21-covered-click.case.mjs, from the root of a checkout",
+  "content_hash": "sha256:13530cd35d9dce89f89f21bc65fc85b9daa0c61f10a112355f65215e24526a5d"
+}

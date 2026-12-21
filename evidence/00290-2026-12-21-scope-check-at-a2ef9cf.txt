@@ -1,0 +1,93 @@
+base 6294940bd145759391e2fee35495d846e6cf3ebb
+head a2ef9cf655e5dc0b08c5f9ab9a9db866bafe3816 (parents: 7ebe22bf275a727aa6d91dd945de16708f53d0f5 6294940bd145759391e2fee35495d846e6cf3ebb)
+
+== 1. extent ==
+  13	0	skills/playwright-harness/references/smoke-suite.md
+  93	0	skills/playwright-harness/smoke/fixtures/interactions/actions.html
+  1	0	skills/playwright-harness/smoke/fixtures/interactions/api/me.json
+  31	0	skills/playwright-harness/smoke/fixtures/interactions/arrived.html
+  53	0	skills/playwright-harness/smoke/fixtures/interactions/assertions.html
+  63	0	skills/playwright-harness/smoke/fixtures/interactions/locators.html
+  100	0	skills/playwright-harness/smoke/fixtures/interactions/patterns.html
+  36	0	skills/playwright-harness/smoke/fixtures/interactions/style.css
+  64	0	skills/playwright-harness/smoke/fixtures/interactions/waits.html
+  99	0	skills/playwright-harness/smoke/interactions-actions.case.mjs
+  77	0	skills/playwright-harness/smoke/interactions-assertions.case.mjs
+  72	0	skills/playwright-harness/smoke/interactions-locators.case.mjs
+  126	0	skills/playwright-harness/smoke/interactions-patterns.case.mjs
+  110	0	skills/playwright-harness/smoke/interactions-waits.case.mjs
+  58	0	skills/playwright-harness/smoke/interactions.mjs
+  76	0	skills/playwright-harness/smoke/interactions.test.ts
+ok   all 16 changed files are under skills/playwright-harness/
+ok   no line is removed anywhere
+ok   15 files are new; references/smoke-suite.md is the one edited file
+ok   skills/playwright-harness/smoke/run.mjs is the same blob at both commits
+ok   skills/playwright-harness/smoke/kit.mjs is the same blob at both commits
+ok   skills/playwright-harness/smoke/kit.test.ts is the same blob at both commits
+ok   skills/playwright-harness/references/interactions.md is the same blob at both commits
+ok   skills/playwright-harness/SKILL.md is the same blob at both commits
+
+== 2. imports of the new scripts ==
+  interactions-actions.case.mjs: node:fs, node:path, ./interactions.mjs
+  interactions-assertions.case.mjs: ./interactions.mjs
+  interactions-locators.case.mjs: ./interactions.mjs
+  interactions-patterns.case.mjs: ./interactions.mjs
+  interactions-waits.case.mjs: ./interactions.mjs
+  interactions.mjs: node:path, node:url
+  interactions.test.ts: bun:test, node:fs, node:path, ./interactions.mjs
+ok   no new script imports playwright or @playwright/test itself; the page comes from the runner
+ok   @playwright/test is named nowhere outside comments
+ok   no case calls expect(
+ok   no case opens a second page or context
+ok   no case calls waitForTimeout(
+
+== 3. where each call the issue names is made (case: line numbers) ==
+ok   interactions-locators: getByRole(  lines 28, 30, 34, 39, 40, 53, 54
+ok   interactions-locators: getByLabel(  lines 43
+ok   interactions-locators: getByTestId(  lines 44
+ok   interactions-locators: getByText(  lines 45
+ok   interactions-locators: locator('css=  lines 46
+ok   interactions-actions: .fill(  lines 30, 78, 82
+ok   interactions-actions: .pressSequentially(  lines 35
+ok   interactions-actions: .selectOption(  lines 41, 44
+ok   interactions-actions: .check(  lines 54, 60
+ok   interactions-actions: .uncheck(  lines 57
+ok   interactions-actions: .setInputFiles(  lines 68
+ok   interactions-actions: .press(  lines 79, 83, 84, 86
+ok   interactions-waits: waitFor({ state: 'visible' })  lines 38, 40
+ok   interactions-waits: waitFor({ state: 'attached' })  lines 45, 47
+ok   interactions-waits: waitFor({ state: 'hidden' })  lines 52, 54
+ok   interactions-waits: page.waitForURL(  lines 87
+ok   interactions-waits: page.waitForLoadState(  lines 96
+ok   interactions-waits: page.waitForResponse(  lines 62
+ok   interactions-waits: page.waitForFunction(  lines 73
+ok   interactions-assertions: .count()  lines 20, 21
+ok   interactions-assertions: .isVisible()  lines 22, 23, 24, 70
+ok   interactions-assertions: .textContent()  lines 27
+ok   interactions-assertions: .getAttribute(  lines 34, 38, 45
+ok   interactions-assertions: .isChecked()  lines 39, 40
+ok   interactions-assertions: .isEnabled()  lines 41, 42
+ok   interactions-assertions: .inputValue()  lines 44, 46, 47
+ok   interactions-patterns: clickWithRetry(  lines 16, 98, 106
+ok   interactions-patterns: /accept|agree|got it/i  lines 37, 47
+ok   interactions-patterns: locator('table tbody tr').evaluateAll(  lines 115
+
+== 4. the three "Robust patterns" snippets, reference against case ==
+ok   the reference has 3 snippets under "Robust patterns"
+ok   snippet 1 (async function clickWithRetry(loc, tries = 3) {...) is in the patterns case as written
+ok   snippet 2 (const consent = page.getByRole('button', { name: /accept|agr...) is in the patterns case as written
+ok   snippet 3 (const rows = await page.locator('table tbody tr').evaluateAl...) is in the patterns case as written
+
+== 5. the document names files that exist ==
+ok   interactions-locators -> skills/playwright-harness/smoke/interactions-locators.case.mjs
+ok   interactions-actions -> skills/playwright-harness/smoke/interactions-actions.case.mjs
+ok   interactions-waits -> skills/playwright-harness/smoke/interactions-waits.case.mjs
+ok   interactions-assertions -> skills/playwright-harness/smoke/interactions-assertions.case.mjs
+ok   interactions-patterns -> skills/playwright-harness/smoke/interactions-patterns.case.mjs
+ok   5 cases named, 5 case files
+ok   smoke/fixtures/interactions/ is named and exists
+ok   smoke/interactions.mjs is named and exists
+ok   references/interactions.md is named and exists
+ok   added document lines with a dash character: 0
+
+every check holds

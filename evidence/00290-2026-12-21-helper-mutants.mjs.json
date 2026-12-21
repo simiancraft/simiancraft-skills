@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/interactions.mjs",
+    "skills/playwright-harness/smoke/interactions.test.ts"
+  ],
+  "capture_commit": "a2ef9cf655e5dc0b08c5f9ab9a9db866bafe3816",
+  "capture_method": "node 00290-2026-12-21-helper-mutants.mjs, from the root of a checkout",
+  "content_hash": "sha256:85ed044a4346a751f7a28e42228822efaa71d6c81cb5aa30bea026be868d00a7"
+}

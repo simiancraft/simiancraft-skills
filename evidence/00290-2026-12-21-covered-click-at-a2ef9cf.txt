@@ -1,0 +1,29 @@
+head: a2ef9cf655e5dc0b08c5f9ab9a9db866bafe3816
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules covered-click.case.mjs
+scratch: /tmp/pw-smoke-84KtJA
+link: /tmp/pw-smoke-84KtJA/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    <evidence>/covered-click (2242 ms)
+      #save: isVisible true, isEnabled true; topmost element at its centre: #saving
+      click({ timeout: 2000 }) on the covered #save: TimeoutError
+        | locator.click: Timeout 2000ms exceeded.
+        | Call log:
+        | waiting for locator('#save')
+        | locator resolved to <button id="save" type="button" class="target">Save</button>
+        | attempting click action
+        | 2 × waiting for element to be visible, enabled and stable
+        | element is visible, enabled and stable
+        | scrolling into view if needed
+        | done scrolling
+        | <div id="saving" class="cover">Saving</div> intercepts pointer events
+        | retrying click action
+        | waiting 20ms
+        | waiting 100ms
+        | 4 × waiting for element to be visible, enabled and stable
+        | waiting 500ms
+      the page counted: saves: 0
+      cover lifted; topmost element at the centre of #save: #save
+      click({ timeout: 2000 }) again: landed; the page counted: saves: 1
+      screenshot: /tmp/pw-smoke-84KtJA<evidence>/covered-click/after-second-click.png
+1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]
