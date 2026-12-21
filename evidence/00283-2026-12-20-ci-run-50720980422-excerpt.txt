@@ -1,0 +1,43 @@
+Excerpt of the log of CI run 50720980422, job "Lint, Typecheck, Test", which ran `bun run gate`.
+https://github.com/simiancraft/simiancraft-skills/actions/runs/50720980422/job/156512923070
+Conclusion: success. The run started when the pull request was marked ready for review. It checked out the pull request's
+merge commit f375497b134746648f4afb6602a018808d789a40,
+whose parents are main at 33c67302a9d59f94726d383b5e906da0525a76e7 and the head 306a5800bd460967a743ce6bf66d1540e53184ce.
+Main is already an ancestor of the head, so that commit's tree (6209052866a88e299408523af8c772d5080a1a29) is the head's own tree.
+Lines are as the log has them, with the job and step columns removed.
+
+$ gh run view 50720980422 --log | grep -E '<the patterns below>'
+
+== the checkout, Biome, and the test totals
+2026-12-21T03:24:59.6465042Z HEAD is now at f375497 Merge 306a5800bd460967a743ce6bf66d1540e53184ce into 33c67302a9d59f94726d383b5e906da0525a76e7
+2026-12-21T03:25:06.2883161Z Checked 308 files in 301ms. No fixes applied.
+2026-12-21T03:26:31.2474626Z  1188 pass
+2026-12-21T03:26:31.2474930Z  0 fail
+2026-12-21T03:26:31.2475266Z  50109 expect() calls
+2026-12-21T03:26:31.2475604Z Ran 1188 tests across 58 files. [84.44s]
+
+== the sixteen tests this change adds, and the one it rewrites
+2026-12-21T03:25:52.6968649Z (pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2008.77ms]
+2026-12-21T03:25:54.7227949Z (pass) what an agent started and left running > stops a child that called setsid before the cap fired [2025.85ms]
+2026-12-21T03:25:54.8304550Z (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [107.67ms]
+2026-12-21T03:25:54.9053699Z (pass) what an agent started and left running > stops a child left in the process group on exit, where no scope can be made [74.70ms]
+2026-12-21T03:25:55.0140998Z (pass) what an agent started and left running > stops a detached child that kept the agent's stdout open on the agent's exit, not at the cap [108.89ms]
+2026-12-21T03:25:55.1239157Z (pass) what an agent started and left running > stops a detached child that kept the agent's stderr open on the agent's exit, not at the cap [109.81ms]
+2026-12-21T03:25:55.1989693Z (pass) what an agent started and left running > stops a child in the process group that kept the agent's stdout open on the agent's exit, where no scope can be made [75.05ms]
+2026-12-21T03:25:55.2285129Z (pass) what an agent started and left running > hands the agent its arguments as written, though systemd-run expands variables by default [29.46ms]
+2026-12-21T03:25:55.2286694Z (pass) what an agent started and left running > names each run a unit of its own and leaves the command after systemd-run untouched [0.27ms]
+2026-12-21T03:25:55.2288627Z (pass) an agent whose driver runs as a service > reads the service that owns a process, and whose manager runs it, from its cgroup [0.23ms]
+2026-12-21T03:25:55.2290051Z (pass) an agent whose driver runs as a service > binds the scope to that service, with no ordering after it [0.06ms]
+2026-12-21T03:25:55.2291047Z (pass) an agent whose driver runs as a service > makes no scope where the service belongs to a manager that cannot be asked [0.02ms]
+2026-12-21T03:25:55.4908319Z (pass) an agent whose driver runs as a service > takes the agent and what it detached down when the service exits 1 by itself [261.75ms]
+2026-12-21T03:25:55.7524444Z (pass) an agent whose driver runs as a service > takes the agent and what it detached down when the service is killed with SIGKILL [261.54ms]
+2026-12-21T03:26:24.6371483Z (pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1816.93ms]
+2026-12-21T03:26:26.5112471Z (pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1874.08ms]
+2026-12-21T03:26:26.8425168Z (pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [331.32ms]
+
+== lines marked (skip) or (fail) in the whole log
+$ gh run view 50720980422 --log | grep -cE '\((skip|fail)\)'
+0
+
+== lines marked (pass) in the whole log
+1188

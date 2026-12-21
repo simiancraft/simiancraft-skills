@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["tests", "ci"],
+  "covered_paths": ["skills/fix-github-issue/lib/agent.ts", "skills/fix-github-issue/lib/agent.timeout.test.ts", "skills/fix-github-issue/lib/stopping.test.ts"],
+  "capture_commit": "306a5800bd460967a743ce6bf66d1540e53184ce",
+  "capture_method": "gh run view 50720980422 --log, filtered with grep; the run is bun run gate on the pull request's merge commit f375497b134746648f4afb6602a018808d789a40, whose tree is the capture commit's tree",
+  "content_hash": "sha256:5b915af191285b02bc8b750a77ae50bb140017bc89f9a70a0b99da0a16cc849b"
+}
