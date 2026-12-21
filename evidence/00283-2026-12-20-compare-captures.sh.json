@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "process",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/land.ts"
+  ],
+  "capture_commit": "50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab",
+  "capture_method": "written by hand; run as bash 00283-2026-12-20-compare-captures.sh <evidence commit>",
+  "content_hash": "sha256:f2cb3a32d8aa47fa12bd1ebaa2479acf6672eb9e7efb8555cf99aadc0d972b3f"
+}

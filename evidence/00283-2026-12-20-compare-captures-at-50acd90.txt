@@ -1,0 +1,16 @@
+The probe transcripts captured before the merge of main, against the ones captured after it at 50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab.
+
+$ bash compare-captures.sh 4c5bb72e0d5e646c8c4ff34900cb75451ec02423
+57 lines compared, 0 differ: probe-detached-before-at-269e2ca.txt against probe-detached-before-at-33c6730.txt
+57 lines compared, 0 differ: probe-detached-after-at-81d5e03.txt against probe-detached-after-at-50acd90.txt
+57 lines compared, 0 differ: probe-detached-no-user-manager-at-81d5e03.txt against probe-detached-no-user-manager-at-50acd90.txt
+28 lines compared, 0 differ: probe-stop-before-and-after.txt against probe-stop-before-and-after-at-50acd90.txt
+28 lines compared, 0 differ: probe-driver-ended-before-and-after.txt against probe-driver-ended-before-and-after-at-50acd90.txt
+12 lines compared, 0 differ: probe-driver-plain-before-and-after.txt against probe-driver-plain-before-and-after-at-50acd90.txt
+12 lines compared, 0 differ: probe-engine-claude-before-and-after.txt against probe-engine-claude-before-and-after-at-50acd90.txt
+6 lines compared, 0 differ: probe-engine-codex-at-81d5e03.txt against probe-engine-codex-at-50acd90.txt
+lines that differ in all: 0
+
+== the mutation check, every line, commit ids replaced
+diff exit code: 0
+exit code: 0
