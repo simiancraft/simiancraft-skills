@@ -135,15 +135,20 @@ network. Each y4m is generated when its case runs and removed when it ends.
 | `green-ball` | Chromium's synthetic feed | `getUserMedia` resolves; the live video is green; each of twelve successive frames differs from the one before; the composite follows the mask |
 | `person` | `person-web.png`, the documented still command | the mask's interior has no holes and it ends at the subject's edge; kept pixels are the feed's own; the ground is replaced |
 | `empty-scene` | `office-empty.png`, same command | the office is in the frame; not one mask pixel is set in the frame or in any of the twelve before it; the replacement covers the whole composite |
-| `moving-subject` | `person-web.png` sliding sideways, 120 px either way | per frame, in time order: where the subject is, the mask's size, the share of the subject's interior it keeps, and its disagreement at the edge; a jump in size between successive frames is flicker, a jump in the edge figure is edge crawl |
+| `moving-subject` | `person-web.png` sliding sideways, 120 px either way | per frame, in time order: where the subject is, the mask's size, the share of the subject's interior it keeps, its disagreement at the edge, and how far it slipped against the subject since the frame before; a jump in size between successive frames is flicker, a jump in the edge figure or a slip is edge crawl |
 
 Each mask is read against where the subject is **in its own frame** (whatever is not the
 fixture's flat ground), so the subject's motion moves nothing and what remains is the mask's own
-instability. The limits in `moving-subject` are measured on this fixture and this model with room
-to spare; they bound a stable mask, they do not tune one.
+instability. Successive masks are also laid over one another where their subjects are (the later
+one slid back by as far as the subject's centre moved), and the area on which they differ is the
+slip: a mask that shifts from one side of the subject to the other keeps the same edge figure,
+and only the slip shows it. The limits in `moving-subject` are measured on this fixture and this
+model with room to spare; they bound a stable mask, they do not tune one.
 
 `smoke/broken/dead-feed` must fail: its y4m has odd dimensions, so `getUserMedia` resolves, no
-error is raised anywhere, and no frame ever plays. Run it by path to see a dead feed fail a run:
+error is raised anywhere, and no frame ever plays. That is its only reason to fail: past the open
+it reads a frame from a screenshot, so the same case on an even-sized feed passes. Run it by path
+to see a dead feed fail a run:
 
 ```bash
 node skills/playwright-harness/smoke/run.mjs /path/to/that-install/node_modules skills/playwright-camera-mask-testing/smoke/broken

@@ -1,7 +1,8 @@
 import { afterAll, describe, expect, it } from 'bun:test';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { decodePng } from '../../playwright-harness/smoke/kit.mjs';
 import {
   cameraFlags,
   cameraTools,
@@ -9,14 +10,16 @@ import {
   deadFeed,
   describeY4m,
   differs,
-  type FrameRead,
   feedFile,
   GROUND,
   greenIn,
+  MOTION_LIMITS,
   matching,
   motionFaults,
   movingFeed,
+  outlineChange,
   type Picture,
+  type RunRead,
   readFrame,
   readStrip,
   region,
@@ -253,17 +256,40 @@ describe('readFrame', () => {
   });
 });
 
+describe('outlineChange', () => {
+  const [width, height] = [40, 40];
+  const mask = box(width, height, [10, 10, 30, 30]);
+
+  it('reads a mask that moved as far as its subject did as no change', () => {
+    expect(outlineChange(mask, box(width, height, [15, 10, 35, 30]), width, 5)).toBe(0);
+    expect(outlineChange(mask, box(width, height, [4, 10, 24, 30]), width, -6)).toBe(0);
+    expect(outlineChange(mask, mask, width, 0)).toBe(0);
+  });
+
+  it('counts both sides of a mask that moved further than its subject', () => {
+    // The subject moved 5 px and the mask 7: a 2 px band differs on each side, 20 rows tall.
+    expect(outlineChange(mask, box(width, height, [17, 10, 37, 30]), width, 5)).toBe(2 * 2 * 20);
+  });
+
+  it('leaves out the columns that slide in from outside the picture', () => {
+    const atTheEdge = box(width, height, [30, 10, 40, 30]);
+    const cutOff = box(width, height, [35, 10, 40, 30]);
+    expect(outlineChange(atTheEdge, cutOff, width, 5)).toBe(0);
+  });
+});
+
 describe('motionFaults', () => {
-  const limits = { travel: 20, interior: 0.97, edge: 0.2, flicker: 0.08, crawl: 0.08 };
+  const limits = MOTION_LIMITS;
   /** A steady mask on a subject that travels 5 px a frame. */
-  const steady: FrameRead[] = Array.from({ length: 6 }, (_, index) => ({
+  const steady: RunRead[] = Array.from({ length: 6 }, (_, index) => ({
     subject: 8000,
     mask: 7700 + (index % 2) * 60,
     centre: 100 + index * 5,
     interior: 0.999,
     edge: 0.06 + (index % 2) * 0.02,
+    slip: index === 0 ? 0 : 0.07,
   }));
-  const withFrame = (index: number, change: Partial<FrameRead>): FrameRead[] =>
+  const withFrame = (index: number, change: Partial<RunRead>): RunRead[] =>
     steady.map((frame, at) => (at === index ? { ...frame, ...change } : frame));
 
   it('passes a steady mask on a moving subject', () => {
@@ -288,6 +314,12 @@ describe('motionFaults', () => {
     expect(motionFaults(withFrame(2, { edge: 0.18 }), limits)).toEqual([
       'frames 1 to 2: the edge moves 10.0% (edge crawl)',
       'frames 2 to 3: the edge moves 10.0% (edge crawl)',
+    ]);
+  });
+
+  it('reports a mask that slips against the subject as edge crawl, whatever the edge figure', () => {
+    expect(motionFaults(withFrame(4, { slip: 0.27 }), limits)).toEqual([
+      'frames 3 to 4: the mask slips over 27.0% of the subject (edge crawl)',
     ]);
   });
 
@@ -342,5 +374,69 @@ describe('readStrip', () => {
     );
     expect(frames.filter(({ edge }) => edge > 0)).toHaveLength(1);
     expect(frames[5]!.mask).toBe(30 * 12);
+  });
+
+  it('reads no slip in a mask that travels with its subject', () => {
+    const frames = readStrip(
+      strip(() => true),
+      2,
+    );
+    expect(frames.map(({ slip }) => slip)).toEqual(Array.from({ length: TILES }, () => 0));
+  });
+
+  it('reads the slice a mask loses as slip, going and coming back', () => {
+    const frames = readStrip(
+      strip((tile, x) => tile !== 5 || x >= 10),
+      2,
+    );
+    expect(frames.map(({ slip }) => slip)).toEqual(
+      Array.from({ length: TILES }, (_, tile) => (tile === 5 || tile === 6 ? 120 / 480 : 0)),
+    );
+  });
+});
+
+// A strip screenshot kept from a live moving-subject run (headless Chromium 161, MediaPipe Selfie
+// Segmentation 0.1.1675465747): twelve frames of the person fixture sliding sideways, each above
+// the mask the model gave it.
+describe('the strip from a live moving-subject run', () => {
+  const live = decodePng(
+    readFileSync(new URL('./fixtures/moving-subject-strip.png', import.meta.url)),
+  );
+  const tileHeight = live.height / 2;
+  /** The same strip with every mask drawn `shift(tile)` pixels to the right of where it was. */
+  const withMasksShifted = (shift: (tile: number) => number) => ({
+    ...live,
+    pixel(x: number, y: number) {
+      if (y < tileHeight) return live.pixel(x, y);
+      const tile = Math.floor(x / TILE_WIDTH);
+      const from = (x % TILE_WIDTH) - shift(tile);
+      const inTile = from >= 0 && from < TILE_WIDTH;
+      return inTile ? live.pixel(tile * TILE_WIDTH + from, y) : [0, 0, 0, 255];
+    },
+  });
+  const pairs = Array.from({ length: TILES - 1 }, (_, index) => index + 1);
+
+  it('is a stable mask: nothing slips by more than 9% of the subject', () => {
+    const frames = readStrip(live, 3);
+    expect(motionFaults(frames, MOTION_LIMITS)).toEqual([]);
+    const slips = frames.map(({ slip }) => slip);
+    expect(Math.max(...slips)).toBeGreaterThan(0.08);
+    expect(Math.max(...slips)).toBeLessThan(0.09);
+  });
+
+  it('fails every pair of frames when the masks shift two pixels left and right by turns', () => {
+    const frames = readStrip(
+      withMasksShifted((tile) => (tile % 2 === 0 ? 2 : -2)),
+      3,
+    );
+    const slips = frames.slice(1).map(({ slip }) => slip);
+    expect(Math.min(...slips)).toBeGreaterThan(0.24);
+    expect(Math.max(...slips)).toBeLessThan(0.31);
+    const faults = motionFaults(frames, MOTION_LIMITS);
+    expect(faults).toHaveLength(pairs.length);
+    for (const index of pairs)
+      expect(faults[index - 1]).toStartWith(`frames ${index - 1} to ${index}: the mask slips over`);
+    // The slip is the only read that sees it: every other limit holds on the shifted strip.
+    expect(motionFaults(frames, { ...MOTION_LIMITS, slip: 1 })).toEqual([]);
   });
 });

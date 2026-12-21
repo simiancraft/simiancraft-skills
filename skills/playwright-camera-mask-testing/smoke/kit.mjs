@@ -365,18 +365,64 @@ export function readFrame(subject, mask, width, depth) {
 }
 
 /**
+ * How many pixels two successive masks differ on once the later one is slid back `slide` pixels,
+ * which puts a subject that moved `slide` pixels to the right where it was the frame before. The
+ * columns that slide in from outside the picture are not compared: nothing was seen there.
+ * @param {Uint8Array} before the earlier frame's mask
+ * @param {Uint8Array} after the later frame's mask
+ * @param {number} width
+ * @param {number} slide how far right the subject moved between the two frames
+ * @returns {number}
+ */
+export function outlineChange(before, after, width, slide) {
+  let differ = 0;
+  for (let at = 0; at < before.length; at++) {
+    const from = (at % width) + slide;
+    if (from >= 0 && from < width && before[at] !== after[at + slide]) differ += 1;
+  }
+  return differ;
+}
+
+/**
+ * A frame's read as one of a run in time order. `slip` is how much of the mask moved against the
+ * subject since the frame before: the area on which the two masks differ once their subjects are
+ * laid over one another, over the subject's area. The first frame has none before it and reads 0.
+ * @typedef {FrameRead & { slip: number }} RunRead
+ */
+
+/**
  * What a run of frames must hold to: the subject travels at least `travel` pixels; every mask
  * keeps `interior` of the core and disagrees on at most `edge`; and from one frame to the next the
- * mask's size changes by at most `flicker` and the edge figure by at most `crawl`.
- * @typedef {{ travel: number, interior: number, edge: number, flicker: number, crawl: number }} Limits
+ * mask's size changes by at most `flicker`, the edge figure by at most `crawl`, and the mask
+ * slips against the subject by at most `slip`.
+ * @typedef {{ travel: number, interior: number, edge: number, flicker: number, crawl: number, slip: number }} Limits
  */
+
+/**
+ * The limits the moving-subject case holds its run to. Measured on the person fixture and the
+ * landscape model with room to spare; they bound a stable mask, not a tuned one. The slip limit
+ * sits between what live runs read (under 10%, most of it the half pixel the subject's centre is
+ * rounded by) and what a mask drawn two tile pixels left and right on alternate frames reads
+ * (over 22%).
+ * @type {Limits}
+ */
+export const MOTION_LIMITS = {
+  travel: 20,
+  interior: 0.97,
+  edge: 0.2,
+  flicker: 0.08,
+  crawl: 0.08,
+  slip: 0.16,
+};
 
 /**
  * The reasons a time-ordered run of frame reads is not a stable mask on a moving subject; an
  * empty list is a pass. Each mask is measured against its own frame's subject, so motion alone
  * moves nothing: a flicker is the mask's size jumping between successive frames or its interior
- * opening, and edge crawl is the edge figure wandering between successive frames.
- * @param {FrameRead[]} frames in time order
+ * opening, and edge crawl is the edge figure wandering between successive frames, or the mask
+ * slipping against the subject. The slip is what the edge figure cannot show: an outline that
+ * moves from one side of the subject to the other is as wrong after as before.
+ * @param {RunRead[]} frames in time order
  * @param {Limits} limits
  * @returns {string[]}
  */
@@ -409,23 +455,36 @@ export function motionFaults(frames, limits) {
     const crawl = Math.abs(frame.edge - before.edge);
     if (crawl > limits.crawl)
       faults.push(`frames ${index - 1} to ${index}: the edge moves ${percent(crawl)} (edge crawl)`);
+    if (frame.slip > limits.slip)
+      faults.push(
+        `frames ${index - 1} to ${index}: the mask slips over ${percent(frame.slip)} of the subject (edge crawl)`,
+      );
   });
   return faults;
 }
 
 /**
  * Reads every tile of a strip screenshot: the frame in the tile's upper half says where the
- * subject is, and the mask in its lower half is read against that.
+ * subject is, and the mask in its lower half is read against that. Each mask is also compared
+ * with the one before it, slid by as far as the subject's centre moved (to the nearest pixel;
+ * the feed slides sideways), so what is counted is the mask moving against the subject.
  * @param {{ width: number, height: number, pixel: (x: number, y: number) => number[] }} strip
  * @param {number} depth
- * @returns {FrameRead[]}
+ * @returns {RunRead[]}
  */
 export function readStrip(strip, depth) {
   const tileHeight = strip.height / 2;
+  /** @type {{ mask: Uint8Array, centre: number } | undefined} */
+  let before;
   return Array.from({ length: TILES }, (_, tile) => {
     const frame = region(strip, tile * TILE_WIDTH, 0, TILE_WIDTH, tileHeight);
-    const mask = region(strip, tile * TILE_WIDTH, tileHeight, TILE_WIDTH, tileHeight);
-    return readFrame(subjectIn(frame), matching(mask, [255, 255, 255], 127), TILE_WIDTH, depth);
+    const stencil = region(strip, tile * TILE_WIDTH, tileHeight, TILE_WIDTH, tileHeight);
+    const mask = matching(stencil, [255, 255, 255], 127);
+    const read = readFrame(subjectIn(frame), mask, TILE_WIDTH, depth);
+    const slide = before ? Math.round(read.centre - before.centre) : 0;
+    const moved = before ? outlineChange(before.mask, mask, TILE_WIDTH, slide) : 0;
+    before = { mask, centre: read.centre };
+    return { ...read, slip: read.subject > 0 ? moved / read.subject : 0 };
   });
 }
 
