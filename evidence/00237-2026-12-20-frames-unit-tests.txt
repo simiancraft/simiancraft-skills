@@ -1,0 +1,25 @@
+$ bun test skills/playwright-gif-capture/smoke/frames.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/playwright-gif-capture/smoke/frames.test.ts:
+(pass) resolveFfmpeg > uses ffmpeg-static when it resolves from a directory below the install [10.74ms]
+(pass) resolveFfmpeg > uses the ffmpeg on the PATH when the package is not installed [0.97ms]
+(pass) resolveFfmpeg > refuses, naming the install to make, when there is no ffmpeg either way [0.38ms]
+(pass) parsePpm > reads each image of a stream as a frame of its own size [0.58ms]
+(pass) parsePpm > reads no frames from an empty stream [0.02ms]
+(pass) parsePpm > refuses a stream cut short, and bytes that are not PPM [0.07ms]
+(pass) a frame > refuses pixels that do not fill its size, and a read outside it [0.07ms]
+(pass) a frame > shares a fingerprint only with the same image [0.27ms]
+(pass) centroid > finds the count and the mean position of the matching pixels [0.26ms]
+(pass) centroid > is undefined when nothing matches [0.04ms]
+(pass) centroid > reads an image whose pixels carry an alpha channel, as a screenshot does [0.02ms]
+(pass) readGif > reads the size, the colour table, each frame delay, and a loop count of forever [0.28ms]
+(pass) readGif > reads a finite loop count, and none when the GIF plays once [0.20ms]
+(pass) readGif > steps over local colour tables, other extensions, and a frame with no delay block [0.05ms]
+(pass) readGif > refuses a file cut short, an unknown block, and bytes that are not a GIF [0.07ms]
+
+ 15 pass
+ 0 fail
+ 28 expect() calls
+Ran 15 tests across 1 file. [23.00ms]
+exit 0

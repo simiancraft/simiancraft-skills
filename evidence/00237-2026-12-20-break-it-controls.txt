@@ -1,0 +1,451 @@
+=== control 1: the hook ignores the time it is given
+--- a/skills/playwright-gif-capture/smoke/fixtures/animation/index.html
++++ b/skills/playwright-gif-capture/smoke/fixtures/animation/index.html
+@@ -62 +62 @@
+-        draw(time);
++        draw(0);
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules skills/playwright-gif-capture/smoke
+scratch: /tmp/pw-smoke-k38ZAG
+link: /tmp/pw-smoke-k38ZAG/node_modules -> /tmp/pw-prove-237/with-static/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  playwright-gif-capture/smoke/frame-by-frame (4653 ms)
+      threw: two captured frames are the same image
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      hook: 32 calls, at 0, 0.0625, 0.125, 0.1875 ... 1.9375 s
+      frames: 1 distinct of 32, in /tmp/pw-smoke-k38ZAG/playwright-gif-capture/smoke/frame-by-frame/baseline/frames
+ok    playwright-gif-capture/smoke/record-video (2755 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      recorded-page.png (960x540) pixel (10, 10) is rgb(16, 24, 72)
+      recorded-page.png: 40000 block pixels, centred on row 269.5
+      video: /tmp/pw-smoke-k38ZAG/playwright-gif-capture/smoke/record-video/video/page@338b8f2f20a4a9097df8004521cb28dc.webm, 0 bytes before the context closed, 39954 bytes after
+      video: 49 frames, the block in 49 of them, at 24 distinct places spanning 580 px of its 600 px track
+      encode: ffmpeg -y -i /tmp/pw-smoke-k38ZAG/playwright-gif-capture/smoke/record-video/video/page@338b8f2f20a4a9097df8004521cb28dc.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-k38ZAG/playwright-gif-capture/smoke/record-video/recorded.gif
+      gif: 235157 bytes, 720x405, 256 colours, 49 frames, delays 6 and 7 cs, loop 0
+      gif: 49 frames, the block in 49 of them, at 24 distinct places spanning 580 px of its 600 px track
+      contact sheet: /tmp/pw-smoke-k38ZAG/playwright-gif-capture/smoke/record-video/recorded-frames.png
+      screenshot: /tmp/pw-smoke-k38ZAG/playwright-gif-capture/smoke/record-video/recorded-page.png
+2 cases: 1 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit 1
+
+=== control 2: the hook eases its clock, so equal steps in time are unequal steps in angle
+--- a/skills/playwright-gif-capture/smoke/fixtures/animation/index.html
++++ b/skills/playwright-gif-capture/smoke/fixtures/animation/index.html
+@@ -27 +27 @@
+-        const angle = (2 * Math.PI * time) / PERIOD;
++        const angle = 2 * Math.PI * (time / PERIOD) ** 2;
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules skills/playwright-gif-capture/smoke
+scratch: /tmp/pw-smoke-m6Wutn
+link: /tmp/pw-smoke-m6Wutn/node_modules -> /tmp/pw-prove-237/with-static/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  playwright-gif-capture/smoke/frame-by-frame (4892 ms)
+      threw: frames are not evenly spaced: turns of 0.36 to 22.13 degrees, expected 11.25
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      hook: 32 calls, at 0, 0.0625, 0.125, 0.1875 ... 1.9375 s
+      frames: 32 distinct of 32, in /tmp/pw-smoke-m6Wutn/playwright-gif-capture/smoke/frame-by-frame/baseline/frames
+      frames: 32, the ball turns 0.36 to 22.13 degrees between each pair, wrap included (one step is 11.25)
+ok    playwright-gif-capture/smoke/record-video (2809 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      recorded-page.png (960x540) pixel (10, 10) is rgb(16, 24, 72)
+      recorded-page.png: 40000 block pixels, centred on row 269.5
+      video: /tmp/pw-smoke-m6Wutn/playwright-gif-capture/smoke/record-video/video/page@c9f982c384a195c0904d896ed0a144c1.webm, 0 bytes before the context closed, 39954 bytes after
+      video: 49 frames, the block in 49 of them, at 24 distinct places spanning 580 px of its 600 px track
+      encode: ffmpeg -y -i /tmp/pw-smoke-m6Wutn/playwright-gif-capture/smoke/record-video/video/page@c9f982c384a195c0904d896ed0a144c1.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-m6Wutn/playwright-gif-capture/smoke/record-video/recorded.gif
+      gif: 235157 bytes, 720x405, 256 colours, 49 frames, delays 6 and 7 cs, loop 0
+      gif: 49 frames, the block in 49 of them, at 24 distinct places spanning 580 px of its 600 px track
+      contact sheet: /tmp/pw-smoke-m6Wutn/playwright-gif-capture/smoke/record-video/recorded-frames.png
+      screenshot: /tmp/pw-smoke-m6Wutn/playwright-gif-capture/smoke/record-video/recorded-page.png
+2 cases: 1 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit 1
+
+=== control 3: the page has no render hook
+--- a/skills/playwright-gif-capture/smoke/fixtures/animation/index.html
++++ b/skills/playwright-gif-capture/smoke/fixtures/animation/index.html
+@@ -60 +60 @@
+-      window.__renderAtTime = (time) => {
++      window.__renderAt = (time) => {
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules skills/playwright-gif-capture/smoke
+scratch: /tmp/pw-smoke-O4fler
+link: /tmp/pw-smoke-O4fler/node_modules -> /tmp/pw-prove-237/with-static/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  playwright-gif-capture/smoke/frame-by-frame (4557 ms)
+      threw: the hook was not stepped 32 times, 0.0625 s apart: []
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      hook: 0 calls, at  ... undefined s
+ok    playwright-gif-capture/smoke/record-video (2768 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      recorded-page.png (960x540) pixel (10, 10) is rgb(16, 24, 72)
+      recorded-page.png: 40000 block pixels, centred on row 269.5
+      video: /tmp/pw-smoke-O4fler/playwright-gif-capture/smoke/record-video/video/page@29c4fe38c10198f46ab022d850661f64.webm, 0 bytes before the context closed, 40707 bytes after
+      video: 49 frames, the block in 49 of them, at 30 distinct places spanning 600 px of its 600 px track
+      encode: ffmpeg -y -i /tmp/pw-smoke-O4fler/playwright-gif-capture/smoke/record-video/video/page@29c4fe38c10198f46ab022d850661f64.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-O4fler/playwright-gif-capture/smoke/record-video/recorded.gif
+      gif: 247863 bytes, 720x405, 256 colours, 49 frames, delays 6 and 7 cs, loop 0
+      gif: 49 frames, the block in 49 of them, at 30 distinct places spanning 600 px of its 600 px track
+      contact sheet: /tmp/pw-smoke-O4fler/playwright-gif-capture/smoke/record-video/recorded-frames.png
+      screenshot: /tmp/pw-smoke-O4fler/playwright-gif-capture/smoke/record-video/recorded-page.png
+2 cases: 1 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit 1
+
+=== control 4: the hook draws something different each time it is called
+--- a/skills/playwright-gif-capture/smoke/fixtures/animation/index.html
++++ b/skills/playwright-gif-capture/smoke/fixtures/animation/index.html
+@@ -53,0 +54,2 @@
++        context.fillStyle = `rgb(${Math.floor(Math.random() * 256)}, 0, 0)`;
++        context.fillRect(1, 1, 2, 2);
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules skills/playwright-gif-capture/smoke
+scratch: /tmp/pw-smoke-7xNdsS
+link: /tmp/pw-smoke-7xNdsS/node_modules -> /tmp/pw-prove-237/with-static/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  playwright-gif-capture/smoke/frame-by-frame (10548 ms)
+      threw: a second capture gave different frames
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      hook: 32 calls, at 0, 0.0625, 0.125, 0.1875 ... 1.9375 s
+      frames: 32 distinct of 32, in /tmp/pw-smoke-7xNdsS/playwright-gif-capture/smoke/frame-by-frame/baseline/frames
+      frames: 32, the ball turns 11.22 to 11.28 degrees between each pair, wrap included (one step is 11.25)
+      quarter-period.png (960x540) pixel (480, 450) is rgb(255, 200, 0)
+      quarter-period.png (960x540) pixel (480, 270) is rgb(240, 240, 240)
+      quarter-period.png (960x540) pixel (660, 270) is rgb(77, 29, 108)
+      encode: ffmpeg -y -framerate 16 -i /tmp/pw-smoke-7xNdsS/playwright-gif-capture/smoke/frame-by-frame/baseline/frames/f%04d.png -vf "scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-7xNdsS/playwright-gif-capture/smoke/frame-by-frame/baseline/baseline.gif
+      gif: 668759 bytes, 720x405, 256 colours, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0
+      gif frames: 32, the ball turns 11.21 to 11.30 degrees between each pair, wrap included (one step is 11.25)
+      contact sheet: /tmp/pw-smoke-7xNdsS/playwright-gif-capture/smoke/frame-by-frame/baseline-frames.png
+      browser: the ball turned 112.2 degrees between two reads 500 ms apart
+      screenshot: /tmp/pw-smoke-7xNdsS/playwright-gif-capture/smoke/frame-by-frame/quarter-period.png
+      screenshot: /tmp/pw-smoke-7xNdsS/playwright-gif-capture/smoke/frame-by-frame/loop-playing-1.png
+      screenshot: /tmp/pw-smoke-7xNdsS/playwright-gif-capture/smoke/frame-by-frame/loop-playing-2.png
+ok    playwright-gif-capture/smoke/record-video (2803 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      recorded-page.png (960x540) pixel (10, 10) is rgb(16, 24, 72)
+      recorded-page.png: 40000 block pixels, centred on row 269.5
+      video: /tmp/pw-smoke-7xNdsS/playwright-gif-capture/smoke/record-video/video/page@a04c3c3a3132f3ebab950d77b54bbd69.webm, 0 bytes before the context closed, 40823 bytes after
+      video: 49 frames, the block in 49 of them, at 25 distinct places spanning 580 px of its 600 px track
+      encode: ffmpeg -y -i /tmp/pw-smoke-7xNdsS/playwright-gif-capture/smoke/record-video/video/page@a04c3c3a3132f3ebab950d77b54bbd69.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-7xNdsS/playwright-gif-capture/smoke/record-video/recorded.gif
+      gif: 220367 bytes, 720x405, 256 colours, 49 frames, delays 6 and 7 cs, loop 0
+      gif: 49 frames, the block in 49 of them, at 25 distinct places spanning 580 px of its 600 px track
+      contact sheet: /tmp/pw-smoke-7xNdsS/playwright-gif-capture/smoke/record-video/recorded-frames.png
+      screenshot: /tmp/pw-smoke-7xNdsS/playwright-gif-capture/smoke/record-video/recorded-page.png
+2 cases: 1 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit 1
+
+=== control 5: the fixture logs a console error
+--- a/skills/playwright-gif-capture/smoke/fixtures/animation/index.html
++++ b/skills/playwright-gif-capture/smoke/fixtures/animation/index.html
+@@ -64,0 +65 @@
++      console.error('injected by the control');
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules skills/playwright-gif-capture/smoke
+scratch: /tmp/pw-smoke-OVCwpk
+link: /tmp/pw-smoke-OVCwpk/node_modules -> /tmp/pw-prove-237/with-static/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  playwright-gif-capture/smoke/frame-by-frame (10561 ms)
+      unexpected error: console: injected by the control (http://127.0.0.1:39015/)
+      unexpected error: console: injected by the control (http://127.0.0.1:39015/)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      hook: 32 calls, at 0, 0.0625, 0.125, 0.1875 ... 1.9375 s
+      frames: 32 distinct of 32, in /tmp/pw-smoke-OVCwpk/playwright-gif-capture/smoke/frame-by-frame/baseline/frames
+      frames: 32, the ball turns 11.22 to 11.28 degrees between each pair, wrap included (one step is 11.25)
+      quarter-period.png (960x540) pixel (480, 450) is rgb(255, 200, 0)
+      quarter-period.png (960x540) pixel (480, 270) is rgb(240, 240, 240)
+      quarter-period.png (960x540) pixel (660, 270) is rgb(77, 29, 108)
+      encode: ffmpeg -y -framerate 16 -i /tmp/pw-smoke-OVCwpk/playwright-gif-capture/smoke/frame-by-frame/baseline/frames/f%04d.png -vf "scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-OVCwpk/playwright-gif-capture/smoke/frame-by-frame/baseline/baseline.gif
+      gif: 661853 bytes, 720x405, 256 colours, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0
+      gif frames: 32, the ball turns 11.21 to 11.30 degrees between each pair, wrap included (one step is 11.25)
+      contact sheet: /tmp/pw-smoke-OVCwpk/playwright-gif-capture/smoke/frame-by-frame/baseline-frames.png
+      browser: the ball turned 112.2 degrees between two reads 500 ms apart
+      reproducible: a second capture in /tmp/pw-smoke-OVCwpk/playwright-gif-capture/smoke/frame-by-frame/again/frames gave the same pixels, frame for frame, and its encode the same GIF, byte for byte
+      screenshot: /tmp/pw-smoke-OVCwpk/playwright-gif-capture/smoke/frame-by-frame/quarter-period.png
+      screenshot: /tmp/pw-smoke-OVCwpk/playwright-gif-capture/smoke/frame-by-frame/loop-playing-1.png
+      screenshot: /tmp/pw-smoke-OVCwpk/playwright-gif-capture/smoke/frame-by-frame/loop-playing-2.png
+ok    playwright-gif-capture/smoke/record-video (2788 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      recorded-page.png (960x540) pixel (10, 10) is rgb(16, 24, 72)
+      recorded-page.png: 40000 block pixels, centred on row 269.5
+      video: /tmp/pw-smoke-OVCwpk/playwright-gif-capture/smoke/record-video/video/page@a6eac94d9e30d97a874768bc1d345c8a.webm, 0 bytes before the context closed, 41732 bytes after
+      video: 49 frames, the block in 49 of them, at 25 distinct places spanning 580 px of its 600 px track
+      encode: ffmpeg -y -i /tmp/pw-smoke-OVCwpk/playwright-gif-capture/smoke/record-video/video/page@a6eac94d9e30d97a874768bc1d345c8a.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-OVCwpk/playwright-gif-capture/smoke/record-video/recorded.gif
+      gif: 223284 bytes, 720x405, 256 colours, 49 frames, delays 6 and 7 cs, loop 0
+      gif: 49 frames, the block in 49 of them, at 25 distinct places spanning 580 px of its 600 px track
+      contact sheet: /tmp/pw-smoke-OVCwpk/playwright-gif-capture/smoke/record-video/recorded-frames.png
+      screenshot: /tmp/pw-smoke-OVCwpk/playwright-gif-capture/smoke/record-video/recorded-page.png
+2 cases: 1 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit 1
+
+=== control 6: the fixture paints the pivot the wrong colour
+--- a/skills/playwright-gif-capture/smoke/fixtures/animation/index.html
++++ b/skills/playwright-gif-capture/smoke/fixtures/animation/index.html
+@@ -50 +50 @@
+-        context.fillStyle = 'rgb(240, 240, 240)';
++        context.fillStyle = 'rgb(200, 40, 40)';
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules skills/playwright-gif-capture/smoke
+scratch: /tmp/pw-smoke-RVzkPZ
+link: /tmp/pw-smoke-RVzkPZ/node_modules -> /tmp/pw-prove-237/with-static/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  playwright-gif-capture/smoke/frame-by-frame (5017 ms)
+      threw: quarter-period.png (960x540) pixel (480, 270) is rgb(200, 40, 40); expected rgb(240, 240, 240) within 8
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      hook: 32 calls, at 0, 0.0625, 0.125, 0.1875 ... 1.9375 s
+      frames: 32 distinct of 32, in /tmp/pw-smoke-RVzkPZ/playwright-gif-capture/smoke/frame-by-frame/baseline/frames
+      frames: 32, the ball turns 11.22 to 11.28 degrees between each pair, wrap included (one step is 11.25)
+      quarter-period.png (960x540) pixel (480, 450) is rgb(255, 200, 0)
+      screenshot: /tmp/pw-smoke-RVzkPZ/playwright-gif-capture/smoke/frame-by-frame/quarter-period.png
+ok    playwright-gif-capture/smoke/record-video (2804 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      recorded-page.png (960x540) pixel (10, 10) is rgb(16, 24, 72)
+      recorded-page.png: 40000 block pixels, centred on row 269.5
+      video: /tmp/pw-smoke-RVzkPZ/playwright-gif-capture/smoke/record-video/video/page@c181477fb363fc8eed25aac6c4b6be78.webm, 0 bytes before the context closed, 39479 bytes after
+      video: 48 frames, the block in 48 of them, at 29 distinct places spanning 580 px of its 600 px track
+      encode: ffmpeg -y -i /tmp/pw-smoke-RVzkPZ/playwright-gif-capture/smoke/record-video/video/page@c181477fb363fc8eed25aac6c4b6be78.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-RVzkPZ/playwright-gif-capture/smoke/record-video/recorded.gif
+      gif: 235728 bytes, 720x405, 256 colours, 48 frames, delays 6 and 7 cs, loop 0
+      gif: 48 frames, the block in 48 of them, at 29 distinct places spanning 580 px of its 600 px track
+      contact sheet: /tmp/pw-smoke-RVzkPZ/playwright-gif-capture/smoke/record-video/recorded-frames.png
+      screenshot: /tmp/pw-smoke-RVzkPZ/playwright-gif-capture/smoke/record-video/recorded-page.png
+2 cases: 1 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit 1
+
+=== control 7: the capture covers half a period
+--- a/skills/playwright-gif-capture/smoke/baseline.mjs
++++ b/skills/playwright-gif-capture/smoke/baseline.mjs
+@@ -16 +16 @@ export const FPS = 16;
+-export const FRAMES = 32;
++export const FRAMES = 16;
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules skills/playwright-gif-capture/smoke
+scratch: /tmp/pw-smoke-fmBHpo
+link: /tmp/pw-smoke-fmBHpo/node_modules -> /tmp/pw-prove-237/with-static/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  playwright-gif-capture/smoke/frame-by-frame (2422 ms)
+      threw: 16 frames at 16 fps is not the 2 s period
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      hook: 16 calls, at 0, 0.0625, 0.125, 0.1875 ... 0.9375 s
+ok    playwright-gif-capture/smoke/record-video (2751 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      recorded-page.png (960x540) pixel (10, 10) is rgb(16, 24, 72)
+      recorded-page.png: 40000 block pixels, centred on row 269.5
+      video: /tmp/pw-smoke-fmBHpo/playwright-gif-capture/smoke/record-video/video/page@919c1ece0b3f2a74cc2b5a43e13b27ec.webm, 0 bytes before the context closed, 39416 bytes after
+      video: 48 frames, the block in 48 of them, at 30 distinct places spanning 580 px of its 600 px track
+      encode: ffmpeg -y -i /tmp/pw-smoke-fmBHpo/playwright-gif-capture/smoke/record-video/video/page@919c1ece0b3f2a74cc2b5a43e13b27ec.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-fmBHpo/playwright-gif-capture/smoke/record-video/recorded.gif
+      gif: 238105 bytes, 720x405, 256 colours, 48 frames, delays 6 and 7 cs, loop 0
+      gif: 48 frames, the block in 48 of them, at 30 distinct places spanning 580 px of its 600 px track
+      contact sheet: /tmp/pw-smoke-fmBHpo/playwright-gif-capture/smoke/record-video/recorded-frames.png
+      screenshot: /tmp/pw-smoke-fmBHpo/playwright-gif-capture/smoke/record-video/recorded-page.png
+2 cases: 1 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit 1
+
+=== control 8: the encode is given half the capture frame rate
+--- a/skills/playwright-gif-capture/smoke/baseline.mjs
++++ b/skills/playwright-gif-capture/smoke/baseline.mjs
+@@ -82 +82 @@ export async function makeBaseline({ page, url, ffmpeg, dir }) {
+-  const input = ['-framerate', String(FPS), '-i', frames.pattern];
++  const input = ['-framerate', String(FPS / 2), '-i', frames.pattern];
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules skills/playwright-gif-capture/smoke
+scratch: /tmp/pw-smoke-kogKJv
+link: /tmp/pw-smoke-kogKJv/node_modules -> /tmp/pw-prove-237/with-static/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  playwright-gif-capture/smoke/frame-by-frame (5022 ms)
+      threw: the GIF plays 401 cs in delays of 13, 12, 13, 12, 13, 12, 13, 12, 13, 12, 13, 12, 13, 12, 13, 12, 13, 12, 13, 12, 13, 12, 13, 12, 13, 12, 13, 12, 13, 12, 13, 13; one period is 200 cs
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      hook: 32 calls, at 0, 0.0625, 0.125, 0.1875 ... 1.9375 s
+      frames: 32 distinct of 32, in /tmp/pw-smoke-kogKJv/playwright-gif-capture/smoke/frame-by-frame/baseline/frames
+      frames: 32, the ball turns 11.22 to 11.28 degrees between each pair, wrap included (one step is 11.25)
+      quarter-period.png (960x540) pixel (480, 450) is rgb(255, 200, 0)
+      quarter-period.png (960x540) pixel (480, 270) is rgb(240, 240, 240)
+      quarter-period.png (960x540) pixel (660, 270) is rgb(77, 29, 108)
+      encode: ffmpeg -y -framerate 8 -i /tmp/pw-smoke-kogKJv/playwright-gif-capture/smoke/frame-by-frame/baseline/frames/f%04d.png -vf "scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-kogKJv/playwright-gif-capture/smoke/frame-by-frame/baseline/baseline.gif
+      gif: 661853 bytes, 720x405, 256 colours, 32 frames, delays 12 and 13 cs (401 cs in all), loop 0
+      screenshot: /tmp/pw-smoke-kogKJv/playwright-gif-capture/smoke/frame-by-frame/quarter-period.png
+ok    playwright-gif-capture/smoke/record-video (2806 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      recorded-page.png (960x540) pixel (10, 10) is rgb(16, 24, 72)
+      recorded-page.png: 40000 block pixels, centred on row 269.5
+      video: /tmp/pw-smoke-kogKJv/playwright-gif-capture/smoke/record-video/video/page@6e168ad74098fcc9c613b0a5a01d8623.webm, 0 bytes before the context closed, 39954 bytes after
+      video: 49 frames, the block in 49 of them, at 24 distinct places spanning 580 px of its 600 px track
+      encode: ffmpeg -y -i /tmp/pw-smoke-kogKJv/playwright-gif-capture/smoke/record-video/video/page@6e168ad74098fcc9c613b0a5a01d8623.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-kogKJv/playwright-gif-capture/smoke/record-video/recorded.gif
+      gif: 235157 bytes, 720x405, 256 colours, 49 frames, delays 6 and 7 cs, loop 0
+      gif: 49 frames, the block in 49 of them, at 24 distinct places spanning 580 px of its 600 px track
+      contact sheet: /tmp/pw-smoke-kogKJv/playwright-gif-capture/smoke/record-video/recorded-frames.png
+      screenshot: /tmp/pw-smoke-kogKJv/playwright-gif-capture/smoke/record-video/recorded-page.png
+2 cases: 1 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit 1
+
+=== control 9: the encode is told not to loop (-loop -1)
+--- a/skills/playwright-gif-capture/smoke/baseline.mjs
++++ b/skills/playwright-gif-capture/smoke/baseline.mjs
+@@ -66 +66 @@ export function paletteGif({ ffmpeg, input, lead = '', out }) {
+-  runFfmpeg(ffmpeg, ['-y', ...input, '-vf', filter, '-loop', '0', out]);
++  runFfmpeg(ffmpeg, ['-y', ...input, '-vf', filter, '-loop', '-1', out]);
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules skills/playwright-gif-capture/smoke
+scratch: /tmp/pw-smoke-sz75Qa
+link: /tmp/pw-smoke-sz75Qa/node_modules -> /tmp/pw-prove-237/with-static/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  playwright-gif-capture/smoke/frame-by-frame (5059 ms)
+      threw: the GIF's loop count is null; -loop 0 writes 0, repeat forever
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      hook: 32 calls, at 0, 0.0625, 0.125, 0.1875 ... 1.9375 s
+      frames: 32 distinct of 32, in /tmp/pw-smoke-sz75Qa/playwright-gif-capture/smoke/frame-by-frame/baseline/frames
+      frames: 32, the ball turns 11.22 to 11.28 degrees between each pair, wrap included (one step is 11.25)
+      quarter-period.png (960x540) pixel (480, 450) is rgb(255, 200, 0)
+      quarter-period.png (960x540) pixel (480, 270) is rgb(240, 240, 240)
+      quarter-period.png (960x540) pixel (660, 270) is rgb(77, 29, 108)
+      encode: ffmpeg -y -framerate 16 -i /tmp/pw-smoke-sz75Qa/playwright-gif-capture/smoke/frame-by-frame/baseline/frames/f%04d.png -vf "scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-sz75Qa/playwright-gif-capture/smoke/frame-by-frame/baseline/baseline.gif
+      gif: 661834 bytes, 720x405, 256 colours, 32 frames, delays 6 and 7 cs (200 cs in all), loop null
+      screenshot: /tmp/pw-smoke-sz75Qa/playwright-gif-capture/smoke/frame-by-frame/quarter-period.png
+FAIL  playwright-gif-capture/smoke/record-video (2498 ms)
+      threw: the GIF's loop count is null; -loop 0 writes 0, repeat forever
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      recorded-page.png (960x540) pixel (10, 10) is rgb(16, 24, 72)
+      recorded-page.png: 40000 block pixels, centred on row 269.5
+      video: /tmp/pw-smoke-sz75Qa/playwright-gif-capture/smoke/record-video/video/page@b0f440e06bd615a67956c06023c51857.webm, 0 bytes before the context closed, 39416 bytes after
+      video: 48 frames, the block in 48 of them, at 30 distinct places spanning 580 px of its 600 px track
+      encode: ffmpeg -y -i /tmp/pw-smoke-sz75Qa/playwright-gif-capture/smoke/record-video/video/page@b0f440e06bd615a67956c06023c51857.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-sz75Qa/playwright-gif-capture/smoke/record-video/recorded.gif
+      gif: 238086 bytes, 720x405, 256 colours, 48 frames, delays 6 and 7 cs, loop null
+      screenshot: /tmp/pw-smoke-sz75Qa/playwright-gif-capture/smoke/record-video/recorded-page.png
+2 cases: 0 passed, 2 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit 1
+
+=== control 10: the encode drops the palettegen and paletteuse chain
+--- a/skills/playwright-gif-capture/smoke/baseline.mjs
++++ b/skills/playwright-gif-capture/smoke/baseline.mjs
+@@ -65 +65 @@ export function paletteGif({ ffmpeg, input, lead = '', out }) {
+-  const filter = `${lead}scale=${GIF_WIDTH}:-1:flags=lanczos,${PALETTE}`;
++  const filter = `${lead}scale=${GIF_WIDTH}:-1:flags=lanczos`;
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules skills/playwright-gif-capture/smoke
+scratch: /tmp/pw-smoke-vrC0Bx
+link: /tmp/pw-smoke-vrC0Bx/node_modules -> /tmp/pw-prove-237/with-static/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  playwright-gif-capture/smoke/frame-by-frame (5199 ms)
+      threw: gif frame 0: the ball covers 2665 px at 179.9 px from the centre; the fixture draws 5027 px at 180
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      hook: 32 calls, at 0, 0.0625, 0.125, 0.1875 ... 1.9375 s
+      frames: 32 distinct of 32, in /tmp/pw-smoke-vrC0Bx/playwright-gif-capture/smoke/frame-by-frame/baseline/frames
+      frames: 32, the ball turns 11.22 to 11.28 degrees between each pair, wrap included (one step is 11.25)
+      quarter-period.png (960x540) pixel (480, 450) is rgb(255, 200, 0)
+      quarter-period.png (960x540) pixel (480, 270) is rgb(240, 240, 240)
+      quarter-period.png (960x540) pixel (660, 270) is rgb(77, 29, 108)
+      encode: ffmpeg -y -framerate 16 -i /tmp/pw-smoke-vrC0Bx/playwright-gif-capture/smoke/frame-by-frame/baseline/frames/f%04d.png -vf "scale=720:-1:flags=lanczos" -loop 0 /tmp/pw-smoke-vrC0Bx/playwright-gif-capture/smoke/frame-by-frame/baseline/baseline.gif
+      gif: 3954506 bytes, 720x405, 256 colours, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0
+      screenshot: /tmp/pw-smoke-vrC0Bx/playwright-gif-capture/smoke/frame-by-frame/quarter-period.png
+ok    playwright-gif-capture/smoke/record-video (2705 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      recorded-page.png (960x540) pixel (10, 10) is rgb(16, 24, 72)
+      recorded-page.png: 40000 block pixels, centred on row 269.5
+      video: /tmp/pw-smoke-vrC0Bx/playwright-gif-capture/smoke/record-video/video/page@840bd105947efbd126c72066bb31f904.webm, 0 bytes before the context closed, 38919 bytes after
+      video: 49 frames, the block in 49 of them, at 24 distinct places spanning 590 px of its 600 px track
+      encode: ffmpeg -y -i /tmp/pw-smoke-vrC0Bx/playwright-gif-capture/smoke/record-video/video/page@840bd105947efbd126c72066bb31f904.webm -vf "fps=16,scale=720:-1:flags=lanczos" -loop 0 /tmp/pw-smoke-vrC0Bx/playwright-gif-capture/smoke/record-video/recorded.gif
+      gif: 86467 bytes, 720x405, 256 colours, 49 frames, delays 6 and 7 cs, loop 0
+      gif: 49 frames, the block in 49 of them, at 24 distinct places spanning 590 px of its 600 px track
+      contact sheet: /tmp/pw-smoke-vrC0Bx/playwright-gif-capture/smoke/record-video/recorded-frames.png
+      screenshot: /tmp/pw-smoke-vrC0Bx/playwright-gif-capture/smoke/record-video/recorded-page.png
+2 cases: 1 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit 1
+
+=== control 11: the CSS animation is paused
+--- a/skills/playwright-gif-capture/smoke/fixtures/animation/css.html
++++ b/skills/playwright-gif-capture/smoke/fixtures/animation/css.html
+@@ -21,0 +22 @@
++        animation-play-state: paused;
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules skills/playwright-gif-capture/smoke
+scratch: /tmp/pw-smoke-3S62d4
+link: /tmp/pw-smoke-3S62d4/node_modules -> /tmp/pw-prove-237/with-static/node_modules holds a playwright package
+import('playwright'): resolves
+ok    playwright-gif-capture/smoke/frame-by-frame (10593 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      hook: 32 calls, at 0, 0.0625, 0.125, 0.1875 ... 1.9375 s
+      frames: 32 distinct of 32, in /tmp/pw-smoke-3S62d4/playwright-gif-capture/smoke/frame-by-frame/baseline/frames
+      frames: 32, the ball turns 11.22 to 11.28 degrees between each pair, wrap included (one step is 11.25)
+      quarter-period.png (960x540) pixel (480, 450) is rgb(255, 200, 0)
+      quarter-period.png (960x540) pixel (480, 270) is rgb(240, 240, 240)
+      quarter-period.png (960x540) pixel (660, 270) is rgb(77, 29, 108)
+      encode: ffmpeg -y -framerate 16 -i /tmp/pw-smoke-3S62d4/playwright-gif-capture/smoke/frame-by-frame/baseline/frames/f%04d.png -vf "scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-3S62d4/playwright-gif-capture/smoke/frame-by-frame/baseline/baseline.gif
+      gif: 661853 bytes, 720x405, 256 colours, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0
+      gif frames: 32, the ball turns 11.21 to 11.30 degrees between each pair, wrap included (one step is 11.25)
+      contact sheet: /tmp/pw-smoke-3S62d4/playwright-gif-capture/smoke/frame-by-frame/baseline-frames.png
+      browser: the ball turned 112.2 degrees between two reads 500 ms apart
+      reproducible: a second capture in /tmp/pw-smoke-3S62d4/playwright-gif-capture/smoke/frame-by-frame/again/frames gave the same pixels, frame for frame, and its encode the same GIF, byte for byte
+      screenshot: /tmp/pw-smoke-3S62d4/playwright-gif-capture/smoke/frame-by-frame/quarter-period.png
+      screenshot: /tmp/pw-smoke-3S62d4/playwright-gif-capture/smoke/frame-by-frame/loop-playing-1.png
+      screenshot: /tmp/pw-smoke-3S62d4/playwright-gif-capture/smoke/frame-by-frame/loop-playing-2.png
+FAIL  playwright-gif-capture/smoke/record-video (2334 ms)
+      threw: no real motion in the video: 33 frames, the block in 33 of them, at 1 distinct places spanning 0 px of its 600 px track
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      recorded-page.png (960x540) pixel (10, 10) is rgb(16, 24, 72)
+      recorded-page.png: 40000 block pixels, centred on row 269.5
+      video: /tmp/pw-smoke-3S62d4/playwright-gif-capture/smoke/record-video/video/page@8106de5b9ec40b9715d2214a786073e2.webm, 0 bytes before the context closed, 11098 bytes after
+      screenshot: /tmp/pw-smoke-3S62d4/playwright-gif-capture/smoke/record-video/recorded-page.png
+2 cases: 1 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit 1
+
+=== control 12: the recording context is never closed before the WebM is read
+--- a/skills/playwright-gif-capture/smoke/record-video.case.mjs
++++ b/skills/playwright-gif-capture/smoke/record-video.case.mjs
+@@ -72 +72 @@ export default {
+-    await recording.close(); // the video finalizes on context close
++    // (control) the context is left open
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules skills/playwright-gif-capture/smoke
+scratch: /tmp/pw-smoke-aBoPGF
+link: /tmp/pw-smoke-aBoPGF/node_modules -> /tmp/pw-prove-237/with-static/node_modules holds a playwright package
+import('playwright'): resolves
+ok    playwright-gif-capture/smoke/frame-by-frame (10545 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      hook: 32 calls, at 0, 0.0625, 0.125, 0.1875 ... 1.9375 s
+      frames: 32 distinct of 32, in /tmp/pw-smoke-aBoPGF/playwright-gif-capture/smoke/frame-by-frame/baseline/frames
+      frames: 32, the ball turns 11.22 to 11.28 degrees between each pair, wrap included (one step is 11.25)
+      quarter-period.png (960x540) pixel (480, 450) is rgb(255, 200, 0)
+      quarter-period.png (960x540) pixel (480, 270) is rgb(240, 240, 240)
+      quarter-period.png (960x540) pixel (660, 270) is rgb(77, 29, 108)
+      encode: ffmpeg -y -framerate 16 -i /tmp/pw-smoke-aBoPGF/playwright-gif-capture/smoke/frame-by-frame/baseline/frames/f%04d.png -vf "scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-aBoPGF/playwright-gif-capture/smoke/frame-by-frame/baseline/baseline.gif
+      gif: 661853 bytes, 720x405, 256 colours, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0
+      gif frames: 32, the ball turns 11.21 to 11.30 degrees between each pair, wrap included (one step is 11.25)
+      contact sheet: /tmp/pw-smoke-aBoPGF/playwright-gif-capture/smoke/frame-by-frame/baseline-frames.png
+      browser: the ball turned 112.2 degrees between two reads 500 ms apart
+      reproducible: a second capture in /tmp/pw-smoke-aBoPGF/playwright-gif-capture/smoke/frame-by-frame/again/frames gave the same pixels, frame for frame, and its encode the same GIF, byte for byte
+      screenshot: /tmp/pw-smoke-aBoPGF/playwright-gif-capture/smoke/frame-by-frame/quarter-period.png
+      screenshot: /tmp/pw-smoke-aBoPGF/playwright-gif-capture/smoke/frame-by-frame/loop-playing-1.png
+      screenshot: /tmp/pw-smoke-aBoPGF/playwright-gif-capture/smoke/frame-by-frame/loop-playing-2.png
+FAIL  playwright-gif-capture/smoke/record-video (2206 ms)
+      threw: the recording is not a WebM: no EBML header
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      recorded-page.png (960x540) pixel (10, 10) is rgb(16, 24, 72)
+      recorded-page.png: 40000 block pixels, centred on row 269.5
+      video: /tmp/pw-smoke-aBoPGF/playwright-gif-capture/smoke/record-video/video/page@f1cdb3f989f49dd700895eba7a708060.webm, 0 bytes before the context closed, 0 bytes after
+      screenshot: /tmp/pw-smoke-aBoPGF/playwright-gif-capture/smoke/record-video/recorded-page.png
+2 cases: 1 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit 1
+
+=== control 13: only the page is closed before the WebM is read, not the context
+--- a/skills/playwright-gif-capture/smoke/record-video.case.mjs
++++ b/skills/playwright-gif-capture/smoke/record-video.case.mjs
+@@ -72 +72 @@ export default {
+-    await recording.close(); // the video finalizes on context close
++    await page.close(); // (control) the context is left open
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules skills/playwright-gif-capture/smoke
+scratch: /tmp/pw-smoke-zUVEUV
+link: /tmp/pw-smoke-zUVEUV/node_modules -> /tmp/pw-prove-237/with-static/node_modules holds a playwright package
+import('playwright'): resolves
+ok    playwright-gif-capture/smoke/frame-by-frame (10624 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      hook: 32 calls, at 0, 0.0625, 0.125, 0.1875 ... 1.9375 s
+      frames: 32 distinct of 32, in /tmp/pw-smoke-zUVEUV/playwright-gif-capture/smoke/frame-by-frame/baseline/frames
+      frames: 32, the ball turns 11.22 to 11.28 degrees between each pair, wrap included (one step is 11.25)
+      quarter-period.png (960x540) pixel (480, 450) is rgb(255, 200, 0)
+      quarter-period.png (960x540) pixel (480, 270) is rgb(240, 240, 240)
+      quarter-period.png (960x540) pixel (660, 270) is rgb(77, 29, 108)
+      encode: ffmpeg -y -framerate 16 -i /tmp/pw-smoke-zUVEUV/playwright-gif-capture/smoke/frame-by-frame/baseline/frames/f%04d.png -vf "scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-zUVEUV/playwright-gif-capture/smoke/frame-by-frame/baseline/baseline.gif
+      gif: 661853 bytes, 720x405, 256 colours, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0
+      gif frames: 32, the ball turns 11.21 to 11.30 degrees between each pair, wrap included (one step is 11.25)
+      contact sheet: /tmp/pw-smoke-zUVEUV/playwright-gif-capture/smoke/frame-by-frame/baseline-frames.png
+      browser: the ball turned 112.2 degrees between two reads 500 ms apart
+      reproducible: a second capture in /tmp/pw-smoke-zUVEUV/playwright-gif-capture/smoke/frame-by-frame/again/frames gave the same pixels, frame for frame, and its encode the same GIF, byte for byte
+      screenshot: /tmp/pw-smoke-zUVEUV/playwright-gif-capture/smoke/frame-by-frame/quarter-period.png
+      screenshot: /tmp/pw-smoke-zUVEUV/playwright-gif-capture/smoke/frame-by-frame/loop-playing-1.png
+      screenshot: /tmp/pw-smoke-zUVEUV/playwright-gif-capture/smoke/frame-by-frame/loop-playing-2.png
+ok    playwright-gif-capture/smoke/record-video (2792 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (/tmp/pw-prove-237/with-static/node_modules/ffmpeg-static/ffmpeg)
+      recorded-page.png (960x540) pixel (10, 10) is rgb(16, 24, 72)
+      recorded-page.png: 40000 block pixels, centred on row 269.5
+      video: /tmp/pw-smoke-zUVEUV/playwright-gif-capture/smoke/record-video/video/page@de61153e0efbd0296d87259b68e875e7.webm, 0 bytes before the context closed, 39094 bytes after
+      video: 49 frames, the block in 49 of them, at 25 distinct places spanning 590 px of its 600 px track
+      encode: ffmpeg -y -i /tmp/pw-smoke-zUVEUV/playwright-gif-capture/smoke/record-video/video/page@de61153e0efbd0296d87259b68e875e7.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-zUVEUV/playwright-gif-capture/smoke/record-video/recorded.gif
+      gif: 218883 bytes, 720x405, 256 colours, 49 frames, delays 6 and 7 cs, loop 0
+      gif: 49 frames, the block in 49 of them, at 25 distinct places spanning 590 px of its 600 px track
+      contact sheet: /tmp/pw-smoke-zUVEUV/playwright-gif-capture/smoke/record-video/recorded-frames.png
+      screenshot: /tmp/pw-smoke-zUVEUV/playwright-gif-capture/smoke/record-video/recorded-page.png
+2 cases: 2 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit 0
+

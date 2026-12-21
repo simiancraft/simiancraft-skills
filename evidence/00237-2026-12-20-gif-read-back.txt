@@ -1,0 +1,108 @@
+$ python3 -I read_gif.py baseline.gif --orbit
+file: 661853 bytes, sha256 c150847baf3ab2ea22bd957c0d52ce3d24edd4584d6c97af087910fc28138035
+NETSCAPE2.0 block at byte 784; the sub-block after it: 03 01 00 00 00
+size: 720x405, frames: 32, loop: 0
+durations (ms): [60, 70], total 2000 ms
+yellow shape centre per frame (x, y), in GIF pixels, angle, turn since the frame before:
+  frame  0: ( 494.5,  202.0)     -0.00 deg   11.23  (from the last frame)
+  frame  1: ( 491.9,  228.3)     11.22 deg   11.23
+  frame  2: ( 484.2,  253.7)     22.52 deg   11.30
+  frame  3: ( 471.8,  277.0)     33.73 deg   11.22
+  frame  4: ( 455.0,  297.5)     45.00 deg   11.27
+  frame  5: ( 434.5,  314.2)     56.25 deg   11.25
+  frame  6: ( 411.1,  326.7)     67.51 deg   11.26
+  frame  7: ( 385.9,  334.3)     78.73 deg   11.22
+  frame  8: ( 359.5,  337.0)     90.00 deg   11.27
+  frame  9: ( 333.1,  334.3)    101.27 deg   11.27
+  frame 10: ( 307.9,  326.7)    112.48 deg   11.21
+  frame 11: ( 284.5,  314.3)    123.75 deg   11.27
+  frame 12: ( 264.0,  297.5)    135.00 deg   11.25
+  frame 13: ( 247.2,  277.0)    146.26 deg   11.26
+  frame 14: ( 234.8,  253.7)    157.48 deg   11.22
+  frame 15: ( 227.1,  228.3)    168.77 deg   11.29
+  frame 16: ( 224.5,  202.0)   -179.99 deg   11.23
+  frame 17: ( 227.1,  175.7)   -168.76 deg   11.23
+  frame 18: ( 234.8,  150.3)   -157.47 deg   11.29
+  frame 19: ( 247.2,  127.0)   -146.26 deg   11.21
+  frame 20: ( 264.0,  106.6)   -135.01 deg   11.25
+  frame 21: ( 284.5,   89.8)   -123.76 deg   11.25
+  frame 22: ( 307.9,   77.3)   -112.49 deg   11.27
+  frame 23: ( 333.1,   69.7)   -101.26 deg   11.23
+  frame 24: ( 359.5,   67.0)    -90.01 deg   11.25
+  frame 25: ( 385.9,   69.7)    -78.73 deg   11.28
+  frame 26: ( 411.1,   77.3)    -67.51 deg   11.22
+  frame 27: ( 434.5,   89.8)    -56.24 deg   11.27
+  frame 28: ( 455.0,  106.5)    -45.00 deg   11.24
+  frame 29: ( 471.8,  127.0)    -33.75 deg   11.25
+  frame 30: ( 484.2,  150.3)    -22.53 deg   11.22
+  frame 31: ( 491.9,  175.7)    -11.23 deg   11.30
+turns: least 11.21, most 11.30 degrees over 32 pairs, wrap included
+
+$ identify -format "%T " baseline.gif    # ImageMagick: each frame delay, in centiseconds
+6 7 6 6 6 7 6 6 6 7 6 6 6 7 6 6 6 7 6 6 6 7 6 6 6 7 6 6 6 7 6 6 
+$ identify -verbose baseline.gif | grep -m1 Iterations
+  Iterations: 0
+
+$ python3 -I read_gif.py recorded.gif
+file: 255567 bytes, sha256 5fb66306be8de5c4804d4a406622a2bf43487e1fd31f1341641fe27450443b65
+NETSCAPE2.0 block at byte 784; the sub-block after it: 03 01 00 00 00
+size: 720x405, frames: 48, loop: 0
+durations (ms): [60, 70], total 3000 ms
+yellow shape centre per frame (x, y), in GIF pixels:
+  frame  0: ( 149.5,  202.0)
+  frame  1: ( 172.0,  202.0)
+  frame  2: ( 187.0,  202.0)
+  frame  3: ( 224.5,  202.0)
+  frame  4: ( 262.0,  202.0)
+  frame  5: ( 277.0,  202.0)
+  frame  6: ( 314.5,  202.0)
+  frame  7: ( 329.5,  202.0)
+  frame  8: ( 367.0,  202.0)
+  frame  9: ( 382.0,  202.0)
+  frame 10: ( 419.5,  202.0)
+  frame 11: ( 442.0,  202.0)
+  frame 12: ( 472.0,  202.0)
+  frame 13: ( 509.5,  202.0)
+  frame 14: ( 532.0,  202.0)
+  frame 15: ( 562.0,  202.0)
+  frame 16: ( 584.5,  202.0)
+  frame 17: ( 547.0,  202.0)
+  frame 18: ( 532.0,  202.0)
+  frame 19: ( 494.5,  202.0)
+  frame 20: ( 457.0,  202.0)
+  frame 21: ( 442.0,  202.0)
+  frame 22: ( 404.5,  202.0)
+  frame 23: ( 389.5,  202.0)
+  frame 24: ( 352.0,  202.0)
+  frame 25: ( 337.0,  202.0)
+  frame 26: ( 299.5,  202.0)
+  frame 27: ( 277.0,  202.0)
+  frame 28: ( 247.0,  202.0)
+  frame 29: ( 209.5,  202.0)
+  frame 30: ( 187.0,  202.0)
+  frame 31: ( 157.0,  202.0)
+  frame 32: ( 134.5,  202.0)
+  frame 33: ( 157.0,  202.0)
+  frame 34: ( 157.0,  202.0)
+  frame 35: ( 157.0,  202.0)
+  frame 36: ( 157.0,  202.0)
+  frame 37: ( 157.0,  202.0)
+  frame 38: ( 157.0,  202.0)
+  frame 39: ( 157.0,  202.0)
+  frame 40: ( 157.0,  202.0)
+  frame 41: ( 157.0,  202.0)
+  frame 42: ( 157.0,  202.0)
+  frame 43: ( 157.0,  202.0)
+  frame 44: ( 157.0,  202.0)
+  frame 45: ( 157.0,  202.0)
+  frame 46: ( 157.0,  202.0)
+  frame 47: ( 157.0,  202.0)
+the shape sits at one x from frame 33 to frame 47: 15 frames, 940 ms of the 3000 ms loop
+
+$ identify -verbose recorded.gif | grep -m1 Iterations
+  Iterations: 0
+
+$ ffprobe -v error -show_entries stream=codec_name,avg_frame_rate:format=duration -of default=nw=1 page@4fd8f2a75766504f24ff53407e3ba39f.webm
+codec_name=vp9
+avg_frame_rate=25/1
+duration=3.000000

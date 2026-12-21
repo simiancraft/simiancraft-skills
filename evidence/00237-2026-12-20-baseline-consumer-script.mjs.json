@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "media"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/baseline.mjs",
+    "skills/playwright-gif-capture/smoke/frames.mjs"
+  ],
+  "capture_commit": "e4cf28baf8402882ed36331cd5c2d04101a34824",
+  "capture_method": "the script that produced baseline-consumer.txt",
+  "content_hash": "sha256:78f0e74cf0e4bcc2a45a8624c5741873af7b2a00d614be2c5be925c6d355e452"
+}

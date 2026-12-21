@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "test",
+    "smoke-run"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/frame-by-frame.case.mjs",
+    "skills/playwright-gif-capture/smoke/baseline.mjs",
+    "skills/playwright-gif-capture/smoke/frames.mjs",
+    "skills/playwright-gif-capture/smoke/fixtures/animation/index.html",
+    "skills/playwright-gif-capture/smoke/record-video.case.mjs",
+    "skills/playwright-gif-capture/smoke/fixtures/animation/css.html",
+    "skills/playwright-gif-capture/SKILL.md"
+  ],
+  "capture_commit": "e4cf28baf8402882ed36331cd5c2d04101a34824",
+  "capture_method": "`node skills/playwright-harness/smoke/run.mjs <install>/node_modules`, every installed case, first of two fresh runs (playwright 1.66.1, headless Chromium 161.0.8219.4, ffmpeg-static 7.0.2); checkout path redacted",
+  "content_hash": "sha256:126d2c3635796cb994255ca911a00a9d523e1f8c989ee240138fe96707dd8a02"
+}

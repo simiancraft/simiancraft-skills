@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "test",
+    "control"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/frame-by-frame.case.mjs",
+    "skills/playwright-gif-capture/smoke/baseline.mjs",
+    "skills/playwright-gif-capture/smoke/frames.mjs",
+    "skills/playwright-gif-capture/smoke/fixtures/animation/index.html",
+    "skills/playwright-gif-capture/smoke/record-video.case.mjs",
+    "skills/playwright-gif-capture/smoke/fixtures/animation/css.html"
+  ],
+  "capture_commit": "e4cf28baf8402882ed36331cd5c2d04101a34824",
+  "capture_method": "the script that produced break-it-controls.txt",
+  "content_hash": "sha256:5ec2c32f7bc123805dbb53c0807aa3083ed1de217a2a3b45a46e5751a7114da0"
+}

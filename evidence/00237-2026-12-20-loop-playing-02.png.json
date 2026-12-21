@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "media",
+    "smoke-run"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/frame-by-frame.case.mjs",
+    "skills/playwright-gif-capture/smoke/baseline.mjs",
+    "skills/playwright-gif-capture/smoke/frames.mjs",
+    "skills/playwright-gif-capture/smoke/fixtures/animation/index.html"
+  ],
+  "capture_commit": "e4cf28baf8402882ed36331cd5c2d04101a34824",
+  "capture_method": "frame-by-frame case, baseline.gif open in Chromium, second read 500 ms later, first of two runs of `node skills/playwright-harness/smoke/run.mjs <install>/node_modules` (playwright 1.66.1, headless Chromium 161.0.8219.4, ffmpeg-static 7.0.2); the file is copied unchanged from that run's scratch directory",
+  "content_hash": "sha256:3ee9343eaf029beeb664caa508b98d2778a20ac23c9a08ae2f541cc69ddfa099"
+}

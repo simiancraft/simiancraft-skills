@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "media",
+    "smoke-run"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/record-video.case.mjs",
+    "skills/playwright-gif-capture/smoke/baseline.mjs",
+    "skills/playwright-gif-capture/smoke/frames.mjs",
+    "skills/playwright-gif-capture/smoke/fixtures/animation/css.html"
+  ],
+  "capture_commit": "e4cf28baf8402882ed36331cd5c2d04101a34824",
+  "capture_method": "record-video case, first of two runs of `node skills/playwright-harness/smoke/run.mjs <install>/node_modules` (playwright 1.66.1, headless Chromium 161.0.8219.4, ffmpeg-static 7.0.2); the file is copied unchanged from that run's scratch directory; not re-encoded",
+  "content_hash": "sha256:5fb66306be8de5c4804d4a406622a2bf43487e1fd31f1341641fe27450443b65"
+}

@@ -1,0 +1,9 @@
+scratch: /tmp/pw-smoke-nazcjp
+link: /tmp/pw-smoke-nazcjp/node_modules -> /tmp/pw-prove-237/no-static/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  playwright-gif-capture/smoke/frame-by-frame (78 ms)
+      threw: no ffmpeg: ffmpeg-static does not resolve from /tmp/pw-smoke-nazcjp/playwright-gif-capture/smoke/frame-by-frame, and none is on the PATH; run `npm i ffmpeg-static` in the install the run was given
+FAIL  playwright-gif-capture/smoke/record-video (61 ms)
+      threw: no ffmpeg: ffmpeg-static does not resolve from /tmp/pw-smoke-nazcjp/playwright-gif-capture/smoke/record-video, and none is on the PATH; run `npm i ffmpeg-static` in the install the run was given
+2 cases: 0 passed, 2 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+exit 1

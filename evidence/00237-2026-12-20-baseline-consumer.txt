@@ -1,0 +1,9 @@
+$ node consumer.mjs <checkout>/skills/playwright-gif-capture/smoke 46237
+ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers
+chromium: 161.0.8219.4
+directory: /tmp/pw-prove-237-consumer-gNStDM
+frames: 32 files, f0000.png to f0031.png
+frames digest (sha256 of the sha256sum listing): 56793c45711f3f27d9ec422a240c17dd0bbcfa7467da693cbf2080d579288aa7
+baseline.gif: 661853 bytes, sha256 c150847baf3ab2ea22bd957c0d52ce3d24edd4584d6c97af087910fc28138035
+command: ffmpeg -y -framerate 16 -i /tmp/pw-prove-237-consumer-gNStDM/frames/f%04d.png -vf "scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-prove-237-consumer-gNStDM/baseline.gif
+exit 0

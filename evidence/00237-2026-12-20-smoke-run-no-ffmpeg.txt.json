@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "smoke-run",
+    "control"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/frames.mjs",
+    "skills/playwright-gif-capture/SKILL.md"
+  ],
+  "capture_commit": "e4cf28baf8402882ed36331cd5c2d04101a34824",
+  "capture_method": "`PATH=<a directory holding only node and python3> node skills/playwright-harness/smoke/run.mjs <install>/node_modules skills/playwright-gif-capture/smoke` against an install with playwright and no ffmpeg-static",
+  "content_hash": "sha256:1e91076715063e0709b5fd445cc8d0fb27b3493359e61d10eb9114c57e1c1d7c"
+}

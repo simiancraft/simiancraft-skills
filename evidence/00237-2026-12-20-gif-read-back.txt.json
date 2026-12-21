@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "test",
+    "media"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/frame-by-frame.case.mjs",
+    "skills/playwright-gif-capture/smoke/baseline.mjs",
+    "skills/playwright-gif-capture/smoke/frames.mjs",
+    "skills/playwright-gif-capture/smoke/fixtures/animation/index.html",
+    "skills/playwright-gif-capture/smoke/record-video.case.mjs",
+    "skills/playwright-gif-capture/smoke/fixtures/animation/css.html"
+  ],
+  "capture_commit": "e4cf28baf8402882ed36331cd5c2d04101a34824",
+  "capture_method": "Pillow 12.1.1 (gif-read-back-script.py), ImageMagick identify, and ffprobe 8.0.1 over the stored baseline.gif, recorded.gif, and recorded-video.webm",
+  "content_hash": "sha256:bca9373ecfb6e15120a61413be613cabc49a7e526af37f58a4447539a869d017"
+}

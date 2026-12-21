@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "test",
+    "media"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/frame-by-frame.case.mjs",
+    "skills/playwright-gif-capture/smoke/baseline.mjs",
+    "skills/playwright-gif-capture/smoke/frames.mjs",
+    "skills/playwright-gif-capture/smoke/fixtures/animation/index.html"
+  ],
+  "capture_commit": "e4cf28baf8402882ed36331cd5c2d04101a34824",
+  "capture_method": "sha256sum over baseline.gif and over the sha256sum listing of the 32 frame files, for each of the seven baselines made across four processes",
+  "content_hash": "sha256:7ba43649e62184d7316c1b455f4d683237f3c9b1d95c954fc0e191996bf888aa"
+}

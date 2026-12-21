@@ -1,0 +1,30 @@
+# Every baseline made at e4cf28baf8402882ed36331cd5c2d04101a34824 on one host: the GIF's sha256, and a digest of its 32 frame files
+# (the digest is: cd <frames> && sha256sum f*.png | sha256sum)
+
+## run 1, ffmpeg-static 7.0.2, first make (/tmp/pw-smoke-DU0DQe/playwright-gif-capture/smoke/frame-by-frame/baseline)
+baseline.gif  661853 bytes  c150847baf3ab2ea22bd957c0d52ce3d24edd4584d6c97af087910fc28138035
+frames        32 files      56793c45711f3f27d9ec422a240c17dd0bbcfa7467da693cbf2080d579288aa7
+
+## run 1, ffmpeg-static 7.0.2, second make (/tmp/pw-smoke-DU0DQe/playwright-gif-capture/smoke/frame-by-frame/again)
+baseline.gif  661853 bytes  c150847baf3ab2ea22bd957c0d52ce3d24edd4584d6c97af087910fc28138035
+frames        32 files      56793c45711f3f27d9ec422a240c17dd0bbcfa7467da693cbf2080d579288aa7
+
+## run 2, ffmpeg-static 7.0.2, first make (/tmp/pw-smoke-4ZyiUx/playwright-gif-capture/smoke/frame-by-frame/baseline)
+baseline.gif  661853 bytes  c150847baf3ab2ea22bd957c0d52ce3d24edd4584d6c97af087910fc28138035
+frames        32 files      56793c45711f3f27d9ec422a240c17dd0bbcfa7467da693cbf2080d579288aa7
+
+## run 2, ffmpeg-static 7.0.2, second make (/tmp/pw-smoke-4ZyiUx/playwright-gif-capture/smoke/frame-by-frame/again)
+baseline.gif  661853 bytes  c150847baf3ab2ea22bd957c0d52ce3d24edd4584d6c97af087910fc28138035
+frames        32 files      56793c45711f3f27d9ec422a240c17dd0bbcfa7467da693cbf2080d579288aa7
+
+## system ffmpeg 8.0.1, first make (/tmp/pw-smoke-o7NbfN/playwright-gif-capture/smoke/frame-by-frame/baseline)
+baseline.gif  661853 bytes  c150847baf3ab2ea22bd957c0d52ce3d24edd4584d6c97af087910fc28138035
+frames        32 files      56793c45711f3f27d9ec422a240c17dd0bbcfa7467da693cbf2080d579288aa7
+
+## system ffmpeg 8.0.1, second make (/tmp/pw-smoke-o7NbfN/playwright-gif-capture/smoke/frame-by-frame/again)
+baseline.gif  661853 bytes  c150847baf3ab2ea22bd957c0d52ce3d24edd4584d6c97af087910fc28138035
+frames        32 files      56793c45711f3f27d9ec422a240c17dd0bbcfa7467da693cbf2080d579288aa7
+
+## standalone consumer, ffmpeg-static 7.0.2 (/tmp/pw-prove-237-consumer-gNStDM)
+baseline.gif  661853 bytes  c150847baf3ab2ea22bd957c0d52ce3d24edd4584d6c97af087910fc28138035
+frames        32 files      56793c45711f3f27d9ec422a240c17dd0bbcfa7467da693cbf2080d579288aa7

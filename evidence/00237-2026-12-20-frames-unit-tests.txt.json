@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/frames.mjs",
+    "skills/playwright-gif-capture/smoke/frames.test.ts"
+  ],
+  "capture_commit": "e4cf28baf8402882ed36331cd5c2d04101a34824",
+  "capture_method": "bun test skills/playwright-gif-capture/smoke/frames.test.ts (bun 1.4.4); checkout path redacted",
+  "content_hash": "sha256:d2de180df1f45acf066921c7d68f96c5e36fd34ae4e6a3cdd8f1ccbab28b1fa3"
+}
