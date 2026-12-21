@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "process",
+    "probe-script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "306a5800bd460967a743ce6bf66d1540e53184ce",
+  "capture_method": "written for this capture",
+  "content_hash": "sha256:ab9e37b4bfa2cdb4ba33c519bde9efea290f4f9de755e0cd74b27fe70978c3bf"
+}

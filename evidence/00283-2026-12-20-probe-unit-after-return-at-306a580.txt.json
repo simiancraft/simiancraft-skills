@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "process",
+    "before",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "306a5800bd460967a743ce6bf66d1540e53184ce",
+  "capture_method": "bun 00283-2026-12-20-probe-unit-after-return.ts 20 at 33c67302a9d5, 3829ea5f87db, and the capture commit",
+  "content_hash": "sha256:fe67f74fda98df8c1789bf8e5ae4a686194b4b8932e45c919920eeaaa0f5665d"
+}

@@ -1,0 +1,34 @@
+A driver service that ends, at the head (306a5800bd460967a743ce6bf66d1540e53184ce).
+Host: Linux, systemd 259, bun 1.4.4, a user systemd manager answering.
+<checkout> stands for the checkout path and <probes> for the directory holding the probe files. Probe files are the ones stored as 00283-2026-12-20-<name>, unchanged.
+
+$ bash probe-driver-killed-v2.sh <checkout> <probes> kill
+probe-driver-killed-v2 (kill) at 306a5800bd460967a743ce6bf66d1540e53184ce
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: false
+RESULT 3 s after the driver got SIGKILL: detached child running: false
+exit code: 0
+
+$ bash probe-driver-killed-v2.sh <checkout> <probes> exit
+probe-driver-killed-v2 (exit) at 306a5800bd460967a743ce6bf66d1540e53184ce
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after the driver exited 1 by itself: driver running: false
+RESULT 3 s after the driver exited 1 by itself: agent running: false
+RESULT 3 s after the driver exited 1 by itself: detached child running: false
+exit code: 0
+
+$ bash probe-driver-killed-v2.sh <checkout> <probes> stop
+probe-driver-killed-v2 (stop) at 306a5800bd460967a743ce6bf66d1540e53184ce
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after systemctl --user stop of the driver's service returned: driver running: false
+RESULT 3 s after systemctl --user stop of the driver's service returned: agent running: false
+RESULT 3 s after systemctl --user stop of the driver's service returned: detached child running: false
+exit code: 0
+

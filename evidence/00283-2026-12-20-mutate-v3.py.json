@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests",
+    "probe-script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts",
+    "skills/fix-github-issue/lib/stopping.test.ts"
+  ],
+  "capture_commit": "306a5800bd460967a743ce6bf66d1540e53184ce",
+  "capture_method": "written for this capture; mutate-v2.py with M6 rewritten against the new text and M17 to M20 appended",
+  "content_hash": "sha256:8ffe25e0d355f3e0193b6e302e22fb91369afd180702460acdf35e1406e7fe50"
+}

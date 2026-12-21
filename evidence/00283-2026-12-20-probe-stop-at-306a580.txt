@@ -1,0 +1,35 @@
+A stop while a command is in flight, at the head (306a5800bd460967a743ce6bf66d1540e53184ce).
+Host: Linux, systemd 259, bun 1.4.4, a user systemd manager answering.
+<checkout> stands for the checkout path and <probes> for the directory holding the probe files. Probe files are the ones stored as 00283-2026-12-20-<name>, unchanged.
+Each block is one process, run from the root of the checkout.
+
+$ bun probe-stop.ts stop-daemon
+probe-stop stop-daemon at 306a5800bd460967a743ce6bf66d1540e53184ce
+detail agent argv: ["sh","-c","( setsid sh -c 'echo $$ > child.pid; exec sleep 300' > /dev/null 2>&1 & ); while [ ! -s child.pid ]; do sleep 0.02; done; sleep 300"]
+RESULT stop-daemon before the stop: agent in loop-9279-worker-<8 hex>.scope, child in loop-9279-worker-<8 hex>.scope, a session of its own
+detail stop-daemon shutdownAgents() returned after 0.3 s
+RESULT stop-daemon shutdownAgents() reported survivors: 0
+RESULT stop-daemon agent still running when shutdownAgents() returned: false
+RESULT stop-daemon child still running when shutdownAgents() returned: false
+detail stop-daemon the lane unwound 0.3 s after the stop began
+RESULT stop-daemon runAgent threw RunStopping
+RESULT stop-daemon child still running after the lane unwound: false
+detail stop-daemon driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1797822797004.log)
+detail stop-daemon driver log: #9279  worker was stopped with the run (exit 143); nothing is settled from it
+exit code: 0
+
+$ bun probe-stop.ts stop-daemon-ignores-term
+probe-stop stop-daemon-ignores-term at 306a5800bd460967a743ce6bf66d1540e53184ce
+detail agent argv: ["sh","-c","( setsid sh -c 'trap \"\" TERM; echo $$ > child.pid; while :; do sleep 1; done' > /dev/null 2>&1 & ); while [ ! -s child.pid ]; do sleep 0.02; done; sleep 300"]
+RESULT stop-daemon-ignores-term before the stop: agent in loop-9279-worker-<8 hex>.scope, child in loop-9279-worker-<8 hex>.scope, a session of its own
+detail stop-daemon-ignores-term shutdownAgents() returned after 10.2 s
+RESULT stop-daemon-ignores-term shutdownAgents() reported survivors: 0
+RESULT stop-daemon-ignores-term agent still running when shutdownAgents() returned: false
+RESULT stop-daemon-ignores-term child still running when shutdownAgents() returned: false
+detail stop-daemon-ignores-term the lane unwound 10.2 s after the stop began
+RESULT stop-daemon-ignores-term runAgent threw RunStopping
+RESULT stop-daemon-ignores-term child still running after the lane unwound: false
+detail stop-daemon-ignores-term driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1797822797530.log)
+detail stop-daemon-ignores-term driver log: #9279  worker was stopped with the run (exit 143); nothing is settled from it
+exit code: 0
+

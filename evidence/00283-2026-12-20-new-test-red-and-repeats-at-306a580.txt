@@ -1,0 +1,478 @@
+The head's stopping.test.ts run over the parent's agent.ts.
+
+A checkout at 3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc with one file taken from the head:
+  git checkout 306a5800bd460967a743ce6bf66d1540e53184ce -- skills/fix-github-issue/lib/stopping.test.ts
+Then the describe that holds the new test, five times. Below that, the same describe at the head, twenty times.
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering.
+<checkout> stands for the checkout path, <tmp> for the temporary directory.
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 1 of 5, agent.ts at 3829ea5
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1773.47ms]
+537 |           stdout: 'ignore',
+538 |           stderr: 'ignore',
+539 |         });
+540 |         expect(await appeared('stopped.json')).toBe(true);
+541 |         const stopped = JSON.parse(read('stopped.json'));
+542 |         expect({ survivors: stopped.survivors, childRunning: stopped.childRunning }).toEqual({
+                                                                                           ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "childRunning": false,
++   "childRunning": true,
+    "survivors": 0,
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/stopping.test.ts:542:86)
+(fail) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [471.52ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [337.97ms]
+
+ 2 pass
+ 14 filtered out
+ 1 fail
+ 9 expect() calls
+Ran 3 tests across 1 file. [2.63s]
+exit code: 1
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 2 of 5, agent.ts at 3829ea5
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1771.63ms]
+537 |           stdout: 'ignore',
+538 |           stderr: 'ignore',
+539 |         });
+540 |         expect(await appeared('stopped.json')).toBe(true);
+541 |         const stopped = JSON.parse(read('stopped.json'));
+542 |         expect({ survivors: stopped.survivors, childRunning: stopped.childRunning }).toEqual({
+                                                                                           ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "childRunning": false,
++   "childRunning": true,
+    "survivors": 0,
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/stopping.test.ts:542:86)
+(fail) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [468.55ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [338.92ms]
+
+ 2 pass
+ 14 filtered out
+ 1 fail
+ 9 expect() calls
+Ran 3 tests across 1 file. [2.63s]
+exit code: 1
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 3 of 5, agent.ts at 3829ea5
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1778.88ms]
+537 |           stdout: 'ignore',
+538 |           stderr: 'ignore',
+539 |         });
+540 |         expect(await appeared('stopped.json')).toBe(true);
+541 |         const stopped = JSON.parse(read('stopped.json'));
+542 |         expect({ survivors: stopped.survivors, childRunning: stopped.childRunning }).toEqual({
+                                                                                           ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "childRunning": false,
++   "childRunning": true,
+    "survivors": 0,
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/stopping.test.ts:542:86)
+(fail) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [469.32ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [337.91ms]
+
+ 2 pass
+ 14 filtered out
+ 1 fail
+ 9 expect() calls
+Ran 3 tests across 1 file. [2.63s]
+exit code: 1
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 4 of 5, agent.ts at 3829ea5
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1780.19ms]
+537 |           stdout: 'ignore',
+538 |           stderr: 'ignore',
+539 |         });
+540 |         expect(await appeared('stopped.json')).toBe(true);
+541 |         const stopped = JSON.parse(read('stopped.json'));
+542 |         expect({ survivors: stopped.survivors, childRunning: stopped.childRunning }).toEqual({
+                                                                                           ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "childRunning": false,
++   "childRunning": true,
+    "survivors": 0,
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/stopping.test.ts:542:86)
+(fail) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [470.96ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [338.59ms]
+
+ 2 pass
+ 14 filtered out
+ 1 fail
+ 9 expect() calls
+Ran 3 tests across 1 file. [2.65s]
+exit code: 1
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 5 of 5, agent.ts at 3829ea5
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1773.00ms]
+537 |           stdout: 'ignore',
+538 |           stderr: 'ignore',
+539 |         });
+540 |         expect(await appeared('stopped.json')).toBe(true);
+541 |         const stopped = JSON.parse(read('stopped.json'));
+542 |         expect({ survivors: stopped.survivors, childRunning: stopped.childRunning }).toEqual({
+                                                                                           ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "childRunning": false,
++   "childRunning": true,
+    "survivors": 0,
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/stopping.test.ts:542:86)
+(fail) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [469.01ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [348.27ms]
+
+ 2 pass
+ 14 filtered out
+ 1 fail
+ 9 expect() calls
+Ran 3 tests across 1 file. [2.64s]
+exit code: 1
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 1 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1790.14ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1921.42ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [339.40ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.11s]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 2 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1792.61ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1924.72ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [340.64ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.11s]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 3 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1803.57ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1924.11ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [341.82ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.13s]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 4 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1789.44ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1926.51ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [350.41ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.12s]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 5 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1795.36ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1923.01ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [337.83ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.11s]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 6 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1794.89ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1924.12ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [351.04ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.12s]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 7 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1797.95ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1924.37ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [329.67ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.10s]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 8 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1798.53ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1922.45ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [339.90ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.11s]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 9 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1812.07ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1922.51ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [339.09ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.12s]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 10 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1813.92ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1923.83ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [338.76ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.12s]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 11 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1791.58ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1922.61ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [339.26ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.11s]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 12 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1783.86ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1924.00ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [340.62ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.09s]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 13 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1790.75ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1920.63ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [349.20ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.12s]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 14 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1790.99ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1925.54ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [349.48ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.12s]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 15 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1788.68ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1922.37ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [339.59ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.10s]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 16 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1787.64ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1923.16ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [339.29ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.09s]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 17 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1789.94ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1922.94ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [344.31ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.10s]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 18 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1797.42ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1921.55ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [349.39ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.12s]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 19 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1791.06ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1923.03ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [339.24ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.10s]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts -t "what an agent detached"   # run 20 of 20, at the head
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1792.92ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1920.49ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [337.75ms]
+
+ 3 pass
+ 14 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 3 tests across 1 file. [4.10s]
+exit code: 0
+

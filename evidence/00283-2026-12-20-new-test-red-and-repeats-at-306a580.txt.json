@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests",
+    "before",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/stopping.test.ts"
+  ],
+  "capture_commit": "306a5800bd460967a743ce6bf66d1540e53184ce",
+  "capture_method": "bun test skills/fix-github-issue/lib/stopping.test.ts -t \"what an agent detached\": five times in a checkout at 3829ea5f87db with stopping.test.ts taken from the capture commit, then twenty times at the capture commit",
+  "content_hash": "sha256:c2ccfe040c821dd35eddecaf12ec7af1299070e8f5b2ced27d450bd9fb8c6a5a"
+}

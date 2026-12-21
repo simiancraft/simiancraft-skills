@@ -1,0 +1,15 @@
+A driver that is no service of its own, killed with SIGKILL, at the head (306a5800bd460967a743ce6bf66d1540e53184ce).
+Host: Linux, systemd 259, bun 1.4.4, a user systemd manager answering.
+<checkout> stands for the checkout path and <probes> for the directory holding the probe files. Probe files are the ones stored as 00283-2026-12-20-<name>, unchanged.
+
+$ bash probe-driver-plain.sh <checkout> <probes>
+probe-driver-plain at 306a5800bd460967a743ce6bf66d1540e53184ce
+RESULT before: agent shares the driver's cgroup: false
+RESULT before: detached child shares the driver's cgroup: false
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: true
+RESULT 3 s after the driver got SIGKILL: detached child running: true
+detail the probe killed process group 1844666 itself
+detail the probe killed process group 1844669 itself
+exit code: 0
+

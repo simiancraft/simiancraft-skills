@@ -1,0 +1,17 @@
+A driver service whose main process is killed with SIGKILL while the command has a detached child that ignores SIGTERM, at the head (306a5800bd460967a743ce6bf66d1540e53184ce).
+Host: Linux, systemd 259, bun 1.4.4, a user systemd manager answering.
+<checkout> stands for the checkout path and <probes> for the directory holding the probe files. Probe files are the ones stored as 00283-2026-12-20-<name>, unchanged.
+
+$ bash probe-driver-killed-v2.sh <checkout> <probes> kill-ignores-term
+probe-driver-killed-v2 (kill-ignores-term) at 306a5800bd460967a743ce6bf66d1540e53184ce
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: false
+RESULT 3 s after the driver got SIGKILL: detached child running: true
+RESULT detached child gone within 120 s of the SIGKILL: true
+detail detached child last seen running about 90 s after the SIGKILL
+RESULT detached child gone after: 80 s or more
+exit code: 0
+

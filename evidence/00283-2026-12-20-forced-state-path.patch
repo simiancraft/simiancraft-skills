@@ -1,0 +1,13 @@
+diff --git a/skills/fix-github-issue/lib/agent.ts b/skills/fix-github-issue/lib/agent.ts
+index 032270c..33c0963 100644
+--- a/skills/fix-github-issue/lib/agent.ts
++++ b/skills/fix-github-issue/lib/agent.ts
+@@ -293,7 +293,7 @@ function scopePopulated(unit: string): boolean {
+   const property = (name: string) =>
+     new RegExp(`^${name}=(.*)$`, 'm').exec(shown.stdout.toString())?.[1] ?? '';
+   const cgroup = property('ControlGroup');
+-  if (cgroup) {
++  if (cgroup === 'never read') {
+     try {
+       return /^populated 1$/m.test(readFileSync(`/sys/fs/cgroup${cgroup}/cgroup.events`, 'utf8'));
+     } catch {

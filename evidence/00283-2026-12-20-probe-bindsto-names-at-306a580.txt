@@ -1,0 +1,20 @@
+What systemd-run does with a BindsTo= name it cannot find. Rerun on the capture day of the head (306a5800bd460967a743ce6bf66d1540e53184ce); no file of the checkout is run.
+Host: Linux, systemd 259.
+
+$ bash probe-bindsto-names.sh
+== BindsTo= names a unit the user manager does not have
+$ systemd-run --user --scope --quiet --collect --expand-environment=no --property=BindsTo=probe279-nosuch-<6 hex>.service true
+Failed to start transient scope unit: Unit probe279-nosuch-<6 hex>.service not found.
+RESULT exit code: 1
+
+== the service is named with an escape, as systemd-escape writes a hyphen
+RESULT the last element of /proc/<pid>/cgroup for a process in it: probe279-esc\x2d<6 hex>.service
+$ systemd-run --user --scope --quiet --collect --expand-environment=no --property=BindsTo=<that name> true
+Failed to start transient scope unit: Unit probe279-escx2d<6 hex>.service not found.
+RESULT exit code: 1
+
+== a service with a plain name, for comparison
+$ systemd-run --user --scope --quiet --collect --expand-environment=no --property=BindsTo=probe279-plain-<6 hex>.service true
+RESULT exit code: 0
+exit code: 0
+
