@@ -55,8 +55,11 @@ prove. It lives at the bundle root as `manifest.json` (`artifact-contract.md`).
   - **`expected`**: the concrete state the step should produce.
   - **`verified`**: `true` only when someone opened the artifact and saw `expected`
     (`screenshots.md`).
-  - **`gap`**: required whenever `verified` is not `true`; the reason, in a sentence.
+  - **`gap`**: required whenever `verified` is not `true`, and absent when it is; the
+    reason, in a sentence.
 - **`video`**: the bundle-relative path to the recording; see the three cases below.
+- **`videoGap`**: required whenever `video` is `null`, and absent otherwise; the reason
+  the recording is unusable, in a sentence.
 - **`deviceOnly`**: the parts of the flow an emulator cannot establish (the list in
   `SKILL.md`). Naming them keeps the bundle from implying coverage it does not have.
 
@@ -100,7 +103,8 @@ that does not show the state is not.
 ## Check the bundle against its manifest
 
 Run from the bundle root. The first three checks find a bundle that contradicts its
-manifest; the last prints the gaps the manifest declares.
+manifest, the fourth a manifest that contradicts itself, and the last prints the gaps
+the manifest declares.
 
 ```bash
 cd sign-in
@@ -117,28 +121,42 @@ jq -r '.steps[] | .index as $i | select(.artifact != null)
   | "BROKEN: step \($i) points at \(.artifact)"' manifest.json
 
 # 3. Every screenshot in the bundle is named by a step.
-ls screenshots | while read -r file; do
+[ -d screenshots ] && ls screenshots | while read -r file; do
   jq -e --arg path "screenshots/$file" 'any(.steps[]; .artifact == $path)' \
     manifest.json > /dev/null || echo "BROKEN: no step names screenshots/$file"
 done
 
-# 4. What the manifest says is not proven.
+# 4. No step is verified without an artifact or beside a gap, and a videoGap stands
+#    only beside a null video.
+jq -r '(.steps[] | select(.verified == true)
+    | (select(.artifact == null) | "BROKEN: step \(.index) is verified with no artifact"),
+      (select(.gap != null) | "BROKEN: step \(.index) is verified and carries a gap")),
+  (select(.videoGap != null and (has("video") and .video == null | not))
+    | "BROKEN: videoGap is set and video is not null")' manifest.json
+
+# 5. What the manifest says is not proven.
 jq -r '(.steps[] | select(.verified != true)
     | "GAP: step \(.index) \(if .artifact then "not proven" else "missing" end): \(.gap // "NO REASON GIVEN")"),
   (select(has("video") and .video == null) | "GAP: video: \(.videoGap // "NO REASON GIVEN")"),
   ((.deviceOnly // [])[] | "DEVICE ONLY: \(.)")' manifest.json
 ```
 
-- **No output** means every step is proven, the paths resolve, and nothing is declared
-  device-only.
-- **A `BROKEN` line** means the bundle and its manifest disagree. Fix the bundle or the
-  manifest before handing it on; a consumer cannot tell which one is wrong.
+- **No output** means every step the manifest lists is marked proven and names a file,
+  the paths resolve, no gap is declared, and nothing is declared device-only.
+- **A `BROKEN` line** means the bundle and its manifest disagree, or the manifest
+  disagrees with itself. Fix the bundle or the manifest before handing it on; a consumer
+  cannot tell which one is wrong.
 - **A `GAP` or `DEVICE ONLY` line** is the honest report. It travels with the bundle, and
   whoever presents the evidence carries it forward. `NO REASON GIVEN` means a gap was
   recorded without its `gap` sentence; write it.
 
-The check reads only what the manifest and the directory say. It cannot tell whether a
-PNG shows the expected state; that is the look `verified` records.
+The check reads only what the manifest and the directory say, so two things stay with
+whoever wrote the manifest:
+
+- **Whether a PNG shows the expected state.** That is the look `verified` records.
+- **Whether every step of the flow is listed.** A step deleted from the manifest is
+  reported only if its screenshot is left behind. Deleted together with its screenshot,
+  or renumbered around with the files renamed to match, it prints nothing.
 
 ## Why it earns its place
 

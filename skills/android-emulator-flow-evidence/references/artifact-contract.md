@@ -3,7 +3,7 @@ title: Artifact contract
 summary: the directory layout, names, and formats of the flow-evidence bundle this skill emits, the seam the publishing skill reads
 status: complete
 sources:
-  - "formats are the capture tools' outputs: PNG (adb shell screencap -h: '-p: save the file as a png') and MP4 (adb shell screenrecord --help: 'Records the device's display to a .mp4 file'); the layout and naming below are conventions this skill defines"
+  - "formats are the capture tools' outputs: PNG (adb shell screencap -h: '-p: save the file as a png.' on the API 30 and API 34 images, '-p: outputs in png format.' on the API 36 image) and MP4 (adb shell screenrecord --help: 'Records the device's display to a .mp4 file'); the layout and naming below are conventions this skill defines"
 ---
 
 # Artifact contract
@@ -54,7 +54,10 @@ The formats come from the capture tools. The layout, the directory names, and th
   state; it does not mean a tool compared pixels.
 - `deviceOnly` lists what the emulator could not establish.
 
-`flow-manifest.md` has the check that confirms the first two from the files themselves.
+`flow-manifest.md` has a check for the first of these: it reports a path that does not
+resolve and a `null` with no reason. Nothing in the files can confirm the second; a step
+left out of the manifest together with its screenshot leaves no trace, so that one rests
+on whoever wrote the manifest.
 
 The layout and the core fields (`flow`, `steps[]` with `index`, `action`, `artifact`,
 `expected`, and `verified`, then `video` and `deviceOnly`) match the bundle

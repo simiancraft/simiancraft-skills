@@ -5,6 +5,9 @@ status: complete
 sources:
   - "adb shell screenrecord --help on emulator 37.3.10 with google_apis images: v1.3 on API 30 (x86) and API 34 (x86_64), v1.4 on API 36 (x86_64)"
   - "Runs on those three images, booted as the harness's lifecycle reference prescribes: recordings started with --verbose, stopped with pkill -INT on the device or with SIGINT to the host adb client, pulled with adb pull, and decoded on the host"
+  - "The host-side interrupt sent from bash 5.3.9 scripts with and without set -m, with the adb client's SigIgn mask read from /proc/<pid>/status; the same for a sleep job under bash -c and under sh (dash)"
+  - "man bash (5.3), SIGNALS: 'When job control is not in effect, asynchronous commands ignore SIGINT and SIGQUIT in addition to these inherited handlers.'"
+  - "The recipe run as the next command after the lifecycle readiness check on the first boot of newly created AVDs (three on API 30, one each on API 34 and API 36), and on a second boot of one API 30 AVD"
   - "adb shell pkill --help (toybox) and the exit status of pkill, screenrecord, and adb pull in those runs"
   - "ffprobe and ffmpeg 8.0.1 on the host for the decode check and the frame sheet; external tools that are not part of the Android toolchain"
   - https://developer.android.com/tools/adb (screenrecord writes MPEG-4; Control+C; the three-minute limit; no audio; rotation during recording; adb pull)
@@ -57,14 +60,43 @@ $ADB shell rm /sdcard/flow.mp4
 - **Write to shared storage.** `/sdcard/` is writable by the shell user. A path the shell
   cannot write (`/data/flow.mp4`) and a directory that does not exist both end the
   recorder at once with exit 1 and the `Unable to open` line.
+- **On a first boot, `/sdcard/` may not be ready yet.** Run as the next command after the
+  lifecycle readiness check on the first boot of a newly created AVD, the recorder
+  printed `Unable to open '/sdcard/flow.mp4': Operation not permitted` and the recipe
+  exited 1: on three of three API 30 AVDs and on the one API 34 AVD tried, 17 to 19
+  seconds after the device started. It recorded at once on the one API 36 AVD and on a
+  second boot of an API 30 AVD, and on every AVD when started again ten seconds later.
+  When the reason is `Operation not permitted` on a path under `/sdcard/`, wait and
+  start the recorder again.
 - **Remove the device copy** after the pull, so the next run cannot pull a stale file.
 
-**The other stop.** A SIGINT to the host `adb` client (`kill -INT "$rec"`) also ended the
-recorder and left a file that decoded in full, once on each image. The client exits 130
-at once; on the API 30 and API 36 images the recorder was still running when it had. So
-there is no exit to wait on, and the closing `--verbose` lines never arrive: poll
-`$ADB shell pidof screenrecord` until it prints nothing before the pull. Prefer the
-on-device interrupt.
+**The other stop works only with job control.** A SIGINT to the host `adb` client
+(`kill -INT "$rec"`) stops the recorder only if the shell that started the job had job
+control on. Bash turns it on by default for interactive shells only, and `man bash`
+says "When job control is not in effect, asynchronous commands ignore SIGINT and
+SIGQUIT". So in a script the client the recipe starts with `&` runs with SIGINT
+ignored, which its `SigIgn` mask in `/proc/<pid>/status` showed on each image.
+
+- **In a plain bash script the signal does nothing.** `kill` exits 0, the client was
+  still running five seconds later, and it exited 0 only when the recorder reached its
+  time limit, in every run on each of the three images; with the default limit that was
+  about 177 seconds after the signal. With `--time-limit 0` on the API 34 and API 36
+  images there is no limit to reach. `bash -c` text and an `sh` (dash) script start a
+  `&` job the same way (seen with a `sleep` job, not with `adb`).
+- **After `set -m` in a bash script, run before the recorder starts, it stops the
+  recorder.** On each image the client exited 130 within a few milliseconds of the
+  signal and the recorder was gone about a quarter of a second after it, leaving a file
+  that decoded in full. The client exits first, so there is no exit to wait on and the
+  closing `--verbose` lines never arrive: poll `$ADB shell pidof screenrecord` until it
+  prints nothing before the pull.
+- **`set -m` is not always enough.** A bash script that was itself started with SIGINT
+  ignored still started the client with SIGINT ignored after `set -m`, on each image,
+  and the signal did nothing; a script that another script starts with `&` is in that
+  state (seen with a `sleep` job). In `sh` (dash) with no terminal, `set -m` printed
+  `set: can't access tty; job control turned off` and the `sleep` job still ignored the
+  signal.
+
+Prefer the on-device interrupt; it does not depend on the shell that runs it.
 
 ## Check the pulled file decodes
 
@@ -122,8 +154,9 @@ the capture; see "A recording can come back damaged" below.
   the screen is cut off in the recording."
 - **One display, at its own size.** The default is the main display at its native
   resolution and 20 Mbps; `--verbose` printed
-  `Configuring recorder for 1080x2400 video/avc at 20.00Mbps` on each image, and a
-  six-second recording of scrolling was 2.6 MB. `--size` and `--bit-rate` change both
+  `Configuring recorder for 1080x2400 video/avc at 20.00Mbps` on each image. Size does
+  not follow from duration: about six seconds of scrolling came to 9.0 MB on the API 30
+  image, 12.2 MB on API 34, and 0.5 MB on API 36. `--size` and `--bit-rate` change both
   (from the help; not run here).
 - **MP4 is the only output.** The help says it "Records the device's display to a .mp4
   file", and the files pulled here were H.264 in an MPEG-4 container; one recorded on the
@@ -132,7 +165,8 @@ the capture; see "A recording can come back damaged" below.
 - **`--bugreport` adds a title frame.** On the API 34 image the first frame of a
   `--bugreport` recording was a text card naming the recorder version, the start time,
   the build description, and the OpenGL renderer. The help also promises a timestamp
-  overlay; only the first frame was inspected here.
+  overlay: frame 30 of one such recording on that image carried
+  `03:01:13.255 f=30 (0)` along its top edge, drawn over the status bar.
 
 ## A recording can come back damaged
 
