@@ -1,0 +1,32 @@
+head: 039958f22ee9e422d99fd3f5d364abaf02b8693a; node v22.22.1
+
+== one extra draw call that leaves INVALID_ENUM; the case as it is ==
+   edited copy, line 111:    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+   edited copy, line 112:    gl.drawArrays(0x9999, 0, 4);
+   edited copy, line 192-  const problems = drawProblems(drawn);
+scratch: <copy>/pw-smoke-ZTQfM1
+link: <copy>/pw-smoke-ZTQfM1/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  playwright-harness/smoke/webgl-default (115 ms)
+      threw: the WebGL draw failed: gl.getError(): INVALID_ENUM
+      launch: chromium.launch({ headless: true }), no GPU arguments
+1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 1]
+
+== the same extra draw call; the page report switched off ==
+   edited copy, line 111:    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+   edited copy, line 112:    gl.drawArrays(0x9999, 0, 4);
+   edited copy, line 192-  const problems = [];
+scratch: <copy>/pw-smoke-ILKNI3
+link: <copy>/pw-smoke-ILKNI3/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    playwright-harness/smoke/webgl-default (205 ms)
+      launch: chromium.launch({ headless: true }), no GPU arguments
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      canvas.png (200x120) pixel (10, 10) is rgb(0, 0, 128)
+      canvas.png (200x120) pixel (100, 60) is rgb(0, 128, 0)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      discriminator: software (marker SwiftShader)
+      screenshot: <copy>/pw-smoke-ILKNI3/playwright-harness/smoke/webgl-default/canvas.png
+1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]

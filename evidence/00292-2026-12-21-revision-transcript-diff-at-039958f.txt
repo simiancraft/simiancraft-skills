@@ -1,0 +1,235 @@
+earlier wording: a software renderer cannot pass the hardware check, ANGLE branding or not
+later wording:   a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+lines holding the earlier wording in the earlier transcripts: 34; in the later transcripts: 4
+lines holding the later wording in the earlier transcripts: 0; in the later transcripts: 51
+later transcripts that still hold the earlier wording, with the count of such lines:
+  00292-2026-12-21-revision-check-at-039958f.txt:4
+
+######## pass 1: as stored ########
+== break-it-controls: 415 lines earlier, 415 later; only in the earlier 15, only in the later 15 ==
+   earlier:    threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or 
+   later:      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the har
+   earlier:    threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or 
+   later:      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the har
+   earlier:    threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or 
+   later:      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the har
+   earlier:    threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or 
+   later:      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the har
+   earlier:    threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or 
+   later:      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the har
+   earlier:    threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or 
+   later:      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the har
+   earlier:    threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or 
+   later:      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the har
+   earlier:    threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or 
+   later:      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the har
+   earlier:    threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or 
+   later:      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the har
+   earlier:    threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or 
+   later:      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the har
+   earlier:    threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or 
+   later:      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the har
+   earlier:    threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or 
+   later:      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the har
+   earlier:    threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or 
+   later:      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the har
+   earlier:    threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or 
+   later:      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the har
+   earlier:    threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or 
+   later:      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the har
+   -- the differing lines, by the case that printed them (lines outside a case count as 'no case') --
+        15 earlier no case
+        15 later no case
+== catch-up-check: no later transcript ==
+== classifier-table: 82 lines earlier, 82 later; only in the earlier 4, only in the later 4 ==
+   earlier:    requireRenderer(string, 'hardware'): refused (expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not)
+   later:      requireRenderer(string, 'hardware'): refused (expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not)
+   earlier:    requireRenderer(string, 'hardware'): refused (expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not)
+   later:      requireRenderer(string, 'hardware'): refused (expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not)
+   earlier:    requireRenderer(string, 'hardware'): refused (expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not)
+   later:      requireRenderer(string, 'hardware'): refused (expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not)
+   earlier:    requireRenderer(string, 'hardware'): refused (expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not)
+   later:      requireRenderer(string, 'hardware'): refused (expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not)
+   -- the differing lines, by the case that printed them (lines outside a case count as 'no case') --
+         4 earlier no case
+         4 later no case
+== command-line: 39 lines earlier, 39 later; only in the earlier 0, only in the later 0 ==
+== edits-under-unit-tests: no later transcript ==
+== gate: no later transcript ==
+== gl-error-and-the-error-gate: 32 lines earlier, 32 later; only in the earlier 0, only in the later 0 ==
+== hardware-check-routes: 159 lines earlier, 159 later; only in the earlier 11, only in the later 11 ==
+   earlier: [playwright-harness/smoke/broken/webgl-software-as-hardware]      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a softw
+   later:   [playwright-harness/smoke/broken/webgl-software-as-hardware]      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a rende
+   earlier: [playwright-harness/smoke/webgl-angle]      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pa
+   later:   [playwright-harness/smoke/webgl-angle]      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a docum
+   earlier: [playwright-harness/smoke/webgl-angle]      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pa
+   later:   [playwright-harness/smoke/webgl-angle]      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a docum
+   earlier: [playwright-harness/smoke/webgl-angle]      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pa
+   later:   [playwright-harness/smoke/webgl-angle]      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a docum
+   earlier: [playwright-harness/smoke/broken/webgl-software-as-hardware]      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a softw
+   later:   [playwright-harness/smoke/broken/webgl-software-as-hardware]      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a rende
+   earlier: [playwright-harness/smoke/broken/webgl-software-as-hardware]      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a softw
+   later:   [playwright-harness/smoke/broken/webgl-software-as-hardware]      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a rende
+   earlier: [playwright-harness/smoke/webgl-angle]      threw: renderer "ANGLE (Mesa, llvmpipe (LLVM 22.1.2 256 bits), OpenGL ES 3.2)" classifies as software (marker llvmpipe); expected hardware; a software renderer cannot pass the hardware check, ANGLE brandi
+   later:   [playwright-harness/smoke/webgl-angle]      threw: renderer "ANGLE (Mesa, llvmpipe (LLVM 22.1.2 256 bits), OpenGL ES 3.2)" classifies as software (marker llvmpipe); expected hardware; a renderer that holds a documented software marker cannot pass t
+   earlier: [playwright-harness/smoke/webgl-angle]      threw: renderer "ANGLE (Mesa, llvmpipe (LLVM 22.1.2 256 bits), OpenGL ES 3.2)" classifies as software (marker llvmpipe); expected hardware; a software renderer cannot pass the hardware check, ANGLE brandi
+   later:   [playwright-harness/smoke/webgl-angle]      threw: renderer "ANGLE (Mesa, llvmpipe (LLVM 22.1.2 256 bits), OpenGL ES 3.2)" classifies as software (marker llvmpipe); expected hardware; a renderer that holds a documented software marker cannot pass t
+   earlier: [playwright-harness/smoke/webgl-angle]      threw: renderer "ANGLE (Mesa, llvmpipe (LLVM 22.1.2 256 bits), OpenGL ES 3.2)" classifies as software (marker llvmpipe); expected hardware; a software renderer cannot pass the hardware check, ANGLE brandi
+   later:   [playwright-harness/smoke/webgl-angle]      threw: renderer "ANGLE (Mesa, llvmpipe (LLVM 22.1.2 256 bits), OpenGL ES 3.2)" classifies as software (marker llvmpipe); expected hardware; a renderer that holds a documented software marker cannot pass t
+   earlier: [playwright-harness/smoke/broken/webgl-software-as-hardware]      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a softw
+   later:   [playwright-harness/smoke/broken/webgl-software-as-hardware]      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a rende
+   earlier: [playwright-harness/smoke/broken/webgl-software-as-hardware]      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a softw
+   later:   [playwright-harness/smoke/broken/webgl-software-as-hardware]      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a rende
+   -- the differing lines, by the case that printed them (lines outside a case count as 'no case') --
+         5 earlier playwright-harness/smoke/broken/webgl-software-as-hardware
+         6 earlier playwright-harness/smoke/webgl-angle
+         5 later playwright-harness/smoke/broken/webgl-software-as-hardware
+         6 later playwright-harness/smoke/webgl-angle
+== other-launches: 62 lines earlier, 62 later; only in the earlier 3, only in the later 3 ==
+   earlier: [<probes>/other-launches]      requireRenderer(string, 'hardware') refuses it: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a
+   later:   [<probes>/other-launches]      requireRenderer(string, 'hardware') refuses it: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a
+   earlier: [<probes>/other-launches]      requireRenderer(string, 'hardware') refuses it: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a
+   later:   [<probes>/other-launches]      requireRenderer(string, 'hardware') refuses it: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a
+   earlier: [<probes>/other-launches]      requireRenderer(string, 'hardware') refuses it: renderer "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)" classifies as software (marker llvmpipe); expected hardware; a software 
+   later:   [<probes>/other-launches]      requireRenderer(string, 'hardware') refuses it: renderer "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)" classifies as software (marker llvmpipe); expected hardware; a renderer 
+   -- the differing lines, by the case that printed them (lines outside a case count as 'no case') --
+         3 earlier <probes>/other-launches
+         3 later <probes>/other-launches
+== pixel-census: 25 lines earlier, 25 later; only in the earlier 0, only in the later 0 ==
+== smoke-runs: 373 lines earlier, 373 later; only in the earlier 15, only in the later 15 ==
+   earlier: [playwright-harness/smoke/broken/webgl-software-as-hardware]      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a softw
+   later:   [playwright-harness/smoke/broken/webgl-software-as-hardware]      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a rende
+   earlier: [playwright-camera-mask-testing/smoke/person]      frames read at media times 1.00, 1.07, 1.13, 1.20, 1.27, 1.33, 1.40, 1.47, 1.53, 1.60, 1.67, N s
+   later:   [playwright-camera-mask-testing/smoke/person]      frames read at media times 0.93, 1.00, 1.07, 1.13, 1.20, 1.27, 1.33, 1.40, 1.47, 1.53, 1.60, N s
+   earlier: [playwright-gif-capture/smoke/record-video]      video: <scratch>/playwright-gif-capture/smoke/record-video/video/page@fec358d252bd5848381d58e17f3f1748.webm, 0 bytes before the context closed, 41269 bytes after
+   earlier: [playwright-gif-capture/smoke/record-video]      video: 48 frames, the block in 48 of them, at 29 distinct places spanning 600 px of its 600 px track
+   earlier: [playwright-gif-capture/smoke/record-video]      encode: ffmpeg -y -i <scratch>/playwright-gif-capture/smoke/record-video/video/page@fec358d252bd5848381d58e17f3f1748.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=2
+   earlier: [playwright-gif-capture/smoke/record-video]      gif: 255567 bytes, 720x405, 256 colours, 48 frames, delays 6 and 7 cs, loop 0
+   earlier: [playwright-gif-capture/smoke/record-video]      gif: 48 frames, the block in 48 of them, at 29 distinct places spanning 600 px of its 600 px track
+   later:   [playwright-gif-capture/smoke/record-video]      video: <scratch>/playwright-gif-capture/smoke/record-video/video/page@af0b397ec64905776ceebea17cd81a63.webm, 0 bytes before the context closed, 39416 bytes after
+   later:   [playwright-gif-capture/smoke/record-video]      video: 48 frames, the block in 48 of them, at 30 distinct places spanning 580 px of its 600 px track
+   later:   [playwright-gif-capture/smoke/record-video]      encode: ffmpeg -y -i <scratch>/playwright-gif-capture/smoke/record-video/video/page@af0b397ec64905776ceebea17cd81a63.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=2
+   later:   [playwright-gif-capture/smoke/record-video]      gif: 238105 bytes, 720x405, 256 colours, 48 frames, delays 6 and 7 cs, loop 0
+   later:   [playwright-gif-capture/smoke/record-video]      gif: 48 frames, the block in 48 of them, at 30 distinct places spanning 580 px of its 600 px track
+   earlier: [playwright-harness/smoke/flow-link-crawl]      crawled 5 of 7 links: /ok live; /missing BROKEN 404; http://127.0.0.1:35034/ BROKEN ERR; /get-only BROKEN 405; /moved live
+   later:   [playwright-harness/smoke/flow-link-crawl]      crawled 5 of 7 links: /ok live; /missing BROKEN 404; http://127.0.0.1:52006/ BROKEN ERR; /get-only BROKEN 405; /moved live
+   earlier: [playwright-harness/smoke/flow-login-reuse]      first context: http://127.0.0.1:45381/dashboard, 1 login, state holds [session]
+   earlier: [playwright-harness/smoke/flow-login-reuse]      second context: http://127.0.0.1:45381/dashboard, "Signed in as test@example.com", 1 login, asked [GET /dashboard]
+   later:   [playwright-harness/smoke/flow-login-reuse]      first context: http://127.0.0.1:34369/dashboard, 1 login, state holds [session]
+   later:   [playwright-harness/smoke/flow-login-reuse]      second context: http://127.0.0.1:34369/dashboard, "Signed in as test@example.com", 1 login, asked [GET /dashboard]
+   earlier: [playwright-harness/smoke/flow-login-reuse]      context without the state: http://127.0.0.1:45381/login
+   later:   [playwright-harness/smoke/flow-login-reuse]      context without the state: http://127.0.0.1:34369/login
+   earlier: [playwright-harness/smoke/flow-port-probe]      probed 52384, 40789: up is [40789]
+   earlier: [playwright-harness/smoke/flow-port-probe]      52384 is down, 40789 is the flow site
+   earlier: [playwright-harness/smoke/flow-port-probe]      GET http://127.0.0.1:40789 -> 200, title "Flow site"
+   later:   [playwright-harness/smoke/flow-port-probe]      probed 45992, 43827: up is [43827]
+   later:   [playwright-harness/smoke/flow-port-probe]      45992 is down, 43827 is the flow site
+   later:   [playwright-harness/smoke/flow-port-probe]      GET http://127.0.0.1:43827 -> 200, title "Flow site"
+   earlier: [playwright-harness/smoke/static-sub-path]      nested: 200 /base-path/, 404 /_app/app.js, 404 /static/style.css
+   later:   [playwright-harness/smoke/static-sub-path]      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+   -- the differing lines, by the case that printed them (lines outside a case count as 'no case') --
+         1 earlier playwright-camera-mask-testing/smoke/person
+         5 earlier playwright-gif-capture/smoke/record-video
+         1 earlier playwright-harness/smoke/broken/webgl-software-as-hardware
+         1 earlier playwright-harness/smoke/flow-link-crawl
+         3 earlier playwright-harness/smoke/flow-login-reuse
+         3 earlier playwright-harness/smoke/flow-port-probe
+         1 earlier playwright-harness/smoke/static-sub-path
+         1 later playwright-camera-mask-testing/smoke/person
+         5 later playwright-gif-capture/smoke/record-video
+         1 later playwright-harness/smoke/broken/webgl-software-as-hardware
+         1 later playwright-harness/smoke/flow-link-crawl
+         3 later playwright-harness/smoke/flow-login-reuse
+         3 later playwright-harness/smoke/flow-port-probe
+         1 later playwright-harness/smoke/static-sub-path
+== transcript-diff: no later transcript ==
+== under-load: 36 lines earlier, 36 later; only in the earlier 0, only in the later 0 ==
+== unit-tests: 31 lines earlier, 31 later; only in the earlier 2, only in the later 2 ==
+   earlier: (pass) classifyRenderer > finds llvmpipe, wrapped in ANGLE or not [N ms]
+   earlier: (pass) classifyRenderer > reads the markers in any letter case [N ms]
+   later:   (pass) classifyRenderer > finds llvmpipe, wrapped in ANGLE or not
+   later:   (pass) classifyRenderer > reads the markers in any letter case
+   -- the differing lines, by the case that printed them (lines outside a case count as 'no case') --
+         2 earlier no case
+         2 later no case
+
+lines that differ across all pairs: 100
+
+== screenshots: <name>.png stored earlier against <name>-at-039958f.png ==
+shot-webgl-angle-canvas.png: e4132713e6afc7a8 e4132713e6afc7a8 same bytes
+shot-webgl-default-canvas.png: e4132713e6afc7a8 e4132713e6afc7a8 same bytes
+shot-webgl-software-as-hardware-canvas.png: e4132713e6afc7a8 e4132713e6afc7a8 same bytes
+screenshots with the same bytes: 3; with different bytes: 0
+
+######## pass 2: the later transcripts with the sentence put back to its earlier wording ########
+== break-it-controls: 415 lines earlier, 415 later; only in the earlier 0, only in the later 0 ==
+== catch-up-check: no later transcript ==
+== classifier-table: 82 lines earlier, 82 later; only in the earlier 0, only in the later 0 ==
+== command-line: 39 lines earlier, 39 later; only in the earlier 0, only in the later 0 ==
+== edits-under-unit-tests: no later transcript ==
+== gate: no later transcript ==
+== gl-error-and-the-error-gate: 32 lines earlier, 32 later; only in the earlier 0, only in the later 0 ==
+== hardware-check-routes: 159 lines earlier, 159 later; only in the earlier 0, only in the later 0 ==
+== other-launches: 62 lines earlier, 62 later; only in the earlier 0, only in the later 0 ==
+== pixel-census: 25 lines earlier, 25 later; only in the earlier 0, only in the later 0 ==
+== smoke-runs: 373 lines earlier, 373 later; only in the earlier 14, only in the later 14 ==
+   earlier: [playwright-camera-mask-testing/smoke/person]      frames read at media times 1.00, 1.07, 1.13, 1.20, 1.27, 1.33, 1.40, 1.47, 1.53, 1.60, 1.67, N s
+   later:   [playwright-camera-mask-testing/smoke/person]      frames read at media times 0.93, 1.00, 1.07, 1.13, 1.20, 1.27, 1.33, 1.40, 1.47, 1.53, 1.60, N s
+   earlier: [playwright-gif-capture/smoke/record-video]      video: <scratch>/playwright-gif-capture/smoke/record-video/video/page@fec358d252bd5848381d58e17f3f1748.webm, 0 bytes before the context closed, 41269 bytes after
+   earlier: [playwright-gif-capture/smoke/record-video]      video: 48 frames, the block in 48 of them, at 29 distinct places spanning 600 px of its 600 px track
+   earlier: [playwright-gif-capture/smoke/record-video]      encode: ffmpeg -y -i <scratch>/playwright-gif-capture/smoke/record-video/video/page@fec358d252bd5848381d58e17f3f1748.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=2
+   earlier: [playwright-gif-capture/smoke/record-video]      gif: 255567 bytes, 720x405, 256 colours, 48 frames, delays 6 and 7 cs, loop 0
+   earlier: [playwright-gif-capture/smoke/record-video]      gif: 48 frames, the block in 48 of them, at 29 distinct places spanning 600 px of its 600 px track
+   later:   [playwright-gif-capture/smoke/record-video]      video: <scratch>/playwright-gif-capture/smoke/record-video/video/page@af0b397ec64905776ceebea17cd81a63.webm, 0 bytes before the context closed, 39416 bytes after
+   later:   [playwright-gif-capture/smoke/record-video]      video: 48 frames, the block in 48 of them, at 30 distinct places spanning 580 px of its 600 px track
+   later:   [playwright-gif-capture/smoke/record-video]      encode: ffmpeg -y -i <scratch>/playwright-gif-capture/smoke/record-video/video/page@af0b397ec64905776ceebea17cd81a63.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=2
+   later:   [playwright-gif-capture/smoke/record-video]      gif: 238105 bytes, 720x405, 256 colours, 48 frames, delays 6 and 7 cs, loop 0
+   later:   [playwright-gif-capture/smoke/record-video]      gif: 48 frames, the block in 48 of them, at 30 distinct places spanning 580 px of its 600 px track
+   earlier: [playwright-harness/smoke/flow-link-crawl]      crawled 5 of 7 links: /ok live; /missing BROKEN 404; http://127.0.0.1:35034/ BROKEN ERR; /get-only BROKEN 405; /moved live
+   later:   [playwright-harness/smoke/flow-link-crawl]      crawled 5 of 7 links: /ok live; /missing BROKEN 404; http://127.0.0.1:52006/ BROKEN ERR; /get-only BROKEN 405; /moved live
+   earlier: [playwright-harness/smoke/flow-login-reuse]      first context: http://127.0.0.1:45381/dashboard, 1 login, state holds [session]
+   earlier: [playwright-harness/smoke/flow-login-reuse]      second context: http://127.0.0.1:45381/dashboard, "Signed in as test@example.com", 1 login, asked [GET /dashboard]
+   later:   [playwright-harness/smoke/flow-login-reuse]      first context: http://127.0.0.1:34369/dashboard, 1 login, state holds [session]
+   later:   [playwright-harness/smoke/flow-login-reuse]      second context: http://127.0.0.1:34369/dashboard, "Signed in as test@example.com", 1 login, asked [GET /dashboard]
+   earlier: [playwright-harness/smoke/flow-login-reuse]      context without the state: http://127.0.0.1:45381/login
+   later:   [playwright-harness/smoke/flow-login-reuse]      context without the state: http://127.0.0.1:34369/login
+   earlier: [playwright-harness/smoke/flow-port-probe]      probed 52384, 40789: up is [40789]
+   earlier: [playwright-harness/smoke/flow-port-probe]      52384 is down, 40789 is the flow site
+   earlier: [playwright-harness/smoke/flow-port-probe]      GET http://127.0.0.1:40789 -> 200, title "Flow site"
+   later:   [playwright-harness/smoke/flow-port-probe]      probed 45992, 43827: up is [43827]
+   later:   [playwright-harness/smoke/flow-port-probe]      45992 is down, 43827 is the flow site
+   later:   [playwright-harness/smoke/flow-port-probe]      GET http://127.0.0.1:43827 -> 200, title "Flow site"
+   earlier: [playwright-harness/smoke/static-sub-path]      nested: 200 /base-path/, 404 /_app/app.js, 404 /static/style.css
+   later:   [playwright-harness/smoke/static-sub-path]      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+   -- the differing lines, by the case that printed them (lines outside a case count as 'no case') --
+         1 earlier playwright-camera-mask-testing/smoke/person
+         5 earlier playwright-gif-capture/smoke/record-video
+         1 earlier playwright-harness/smoke/flow-link-crawl
+         3 earlier playwright-harness/smoke/flow-login-reuse
+         3 earlier playwright-harness/smoke/flow-port-probe
+         1 earlier playwright-harness/smoke/static-sub-path
+         1 later playwright-camera-mask-testing/smoke/person
+         5 later playwright-gif-capture/smoke/record-video
+         1 later playwright-harness/smoke/flow-link-crawl
+         3 later playwright-harness/smoke/flow-login-reuse
+         3 later playwright-harness/smoke/flow-port-probe
+         1 later playwright-harness/smoke/static-sub-path
+== transcript-diff: no later transcript ==
+== under-load: 36 lines earlier, 36 later; only in the earlier 0, only in the later 0 ==
+== unit-tests: 31 lines earlier, 31 later; only in the earlier 2, only in the later 2 ==
+   earlier: (pass) classifyRenderer > finds llvmpipe, wrapped in ANGLE or not [N ms]
+   earlier: (pass) classifyRenderer > reads the markers in any letter case [N ms]
+   later:   (pass) classifyRenderer > finds llvmpipe, wrapped in ANGLE or not
+   later:   (pass) classifyRenderer > reads the markers in any letter case
+   -- the differing lines, by the case that printed them (lines outside a case count as 'no case') --
+         2 earlier no case
+         2 later no case
+
+lines that differ across all pairs: 32
+
+== screenshots: <name>.png stored earlier against <name>-at-039958f.png ==
+shot-webgl-angle-canvas.png: e4132713e6afc7a8 e4132713e6afc7a8 same bytes
+shot-webgl-default-canvas.png: e4132713e6afc7a8 e4132713e6afc7a8 same bytes
+shot-webgl-software-as-hardware-canvas.png: e4132713e6afc7a8 e4132713e6afc7a8 same bytes
+screenshots with the same bytes: 3; with different bytes: 0
+[exit 0]

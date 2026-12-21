@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/",
+    "skills/playwright-harness/references/smoke-suite.md",
+    "skills/playwright-harness/SKILL.md"
+  ],
+  "capture_commit": "039958f22ee9e422d99fd3f5d364abaf02b8693a",
+  "capture_method": "probe case run by 00292-2026-12-21-softpipe-route.sh; written for this capture",
+  "content_hash": "sha256:c22fbc371312a9b7a0a1cd607dde8fcc3a94547b61fa09791dec25faf1e8e196"
+}

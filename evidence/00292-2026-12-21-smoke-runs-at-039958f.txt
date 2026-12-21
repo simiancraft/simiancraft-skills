@@ -1,0 +1,373 @@
+head: 039958f22ee9e422d99fd3f5d364abaf02b8693a; node v22.22.1; Linux x86_64
+GPU: NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 620.73.04
+DISPLAY=:0 WAYLAND_DISPLAY=wayland-0 XDG_SESSION_TYPE=wayland
+playwright-only install: └─┬ playwright@1.66.1   └── playwright-core@1.66.1  
+
+$ node skills/playwright-harness/smoke/run.mjs <playwright-only>/node_modules skills/playwright-harness/smoke/webgl-default.case.mjs skills/playwright-harness/smoke/webgl-angle.case.mjs
+scratch: /tmp/pw-smoke-cptERQ
+link: /tmp/pw-smoke-cptERQ/node_modules -> <playwright-only>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    playwright-harness/smoke/webgl-default (208 ms)
+      launch: chromium.launch({ headless: true }), no GPU arguments
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      canvas.png (200x120) pixel (10, 10) is rgb(0, 0, 128)
+      canvas.png (200x120) pixel (100, 60) is rgb(0, 128, 0)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      discriminator: software (marker SwiftShader)
+      screenshot: /tmp/pw-smoke-cptERQ/playwright-harness/smoke/webgl-default/canvas.png
+ok    playwright-harness/smoke/webgl-angle (417 ms)
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"] })
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      canvas.png (200x120) pixel (10, 10) is rgb(0, 0, 128)
+      canvas.png (200x120) pixel (100, 60) is rgb(0, 128, 0)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+      discriminator: hardware
+      screenshot: /tmp/pw-smoke-cptERQ/playwright-harness/smoke/webgl-angle/canvas.png
+2 cases: 2 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]
+
+$ node skills/playwright-harness/smoke/run.mjs <playwright-only>/node_modules skills/playwright-harness/smoke/broken/webgl-software-as-hardware.case.mjs
+scratch: /tmp/pw-smoke-6aCgLM
+link: /tmp/pw-smoke-6aCgLM/node_modules -> <playwright-only>/node_modules holds a playwright package
+import('playwright'): resolves
+FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware (200 ms)
+      threw: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not
+      launch: chromium.launch({ headless: true }), no GPU arguments
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      canvas.png (200x120) pixel (10, 10) is rgb(0, 0, 128)
+      canvas.png (200x120) pixel (100, 60) is rgb(0, 128, 0)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      screenshot: /tmp/pw-smoke-6aCgLM/playwright-harness/smoke/broken/webgl-software-as-hardware/canvas.png
+1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 1]
+
+$ node skills/playwright-harness/smoke/run.mjs <full>/node_modules     (every installed case)
+scratch: /tmp/pw-smoke-0DqfeH
+link: /tmp/pw-smoke-0DqfeH/node_modules -> <full>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    playwright-camera-mask-testing/smoke/empty-scene (3023 ms)
+      getUserMedia resolved: 1280x720 at 15 fps
+      feed 1280x720: brightness spread 69.5
+      mask at 0.75: 0 of 921600 px set
+      composite: 921600 of 921600 px are rgb(255, 0, 255)
+      twelve successive masks: 0 px set; peak confidence 0.043
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-camera-mask-testing/smoke/empty-scene/feed.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-camera-mask-testing/smoke/empty-scene/mask.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-camera-mask-testing/smoke/empty-scene/out.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-camera-mask-testing/smoke/empty-scene/strip.png
+ok    playwright-camera-mask-testing/smoke/green-ball (2113 ms)
+      getUserMedia resolved: 640x480 at 20 fps
+      live video 640x480: 307200 of 307200 px are green
+      px changed between successive frames: 1053, 1169, 1073, 1126, 1025, 1118, 10544, 1052, 1069, 1129, 1043
+      effect: 307200 px replaced, 0 px kept, of 307200
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-camera-mask-testing/smoke/green-ball/camera.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-camera-mask-testing/smoke/green-ball/strip.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-camera-mask-testing/smoke/green-ball/mask.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-camera-mask-testing/smoke/green-ball/out.png
+ok    playwright-camera-mask-testing/smoke/moving-subject (2184 ms)
+      frame  media s  subject x  subject px  mask px  interior  edge   slip
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-camera-mask-testing/smoke/moving-subject/strip.png
+ok    playwright-camera-mask-testing/smoke/person (2432 ms)
+      getUserMedia resolved: 640x480 at 15 fps
+      frames read at media times 0.93, 1.00, 1.07, 1.13, 1.20, 1.27, 1.33, 1.40, 1.47, 1.53, 1.60, 1.67 s
+      mask at 0.75: subject 31787 px, mask 30856 px, interior kept 100.0%, edge disagreement 8.2%
+      subject kept: 30010 of 31787 px are the feed's own pixels
+      ground replaced: 274567 of 275413 px are rgb(255, 0, 255)
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-camera-mask-testing/smoke/person/strip.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-camera-mask-testing/smoke/person/feed.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-camera-mask-testing/smoke/person/mask.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-camera-mask-testing/smoke/person/out.png
+ok    playwright-gif-capture/smoke/frame-by-frame (10551 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (<full>/node_modules/ffmpeg-static/ffmpeg)
+      hook: 32 calls, at 0, 0.0625, 0.125, 0.1875 ... 1.9375 s
+      frames: 32 distinct of 32, in /tmp/pw-smoke-0DqfeH/playwright-gif-capture/smoke/frame-by-frame/baseline/frames
+      frames: 32, the ball turns 11.22 to 11.28 degrees between each pair, wrap included (one step is 11.25)
+      quarter-period.png (960x540) pixel (480, 450) is rgb(255, 200, 0)
+      quarter-period.png (960x540) pixel (480, 270) is rgb(240, 240, 240)
+      quarter-period.png (960x540) pixel (660, 270) is rgb(77, 29, 108)
+      encode: ffmpeg -y -framerate 16 -i /tmp/pw-smoke-0DqfeH/playwright-gif-capture/smoke/frame-by-frame/baseline/frames/f%04d.png -vf "scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-0DqfeH/playwright-gif-capture/smoke/frame-by-frame/baseline/baseline.gif
+      gif: 661853 bytes, 720x405, 256 colours, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0
+      gif frames: 32, the ball turns 11.21 to 11.30 degrees between each pair, wrap included (one step is 11.25)
+      contact sheet: /tmp/pw-smoke-0DqfeH/playwright-gif-capture/smoke/frame-by-frame/baseline-frames.png
+      browser: the ball turned 112.2 degrees between two reads 500 ms apart
+      reproducible: a second capture in /tmp/pw-smoke-0DqfeH/playwright-gif-capture/smoke/frame-by-frame/again/frames gave the same pixels, frame for frame, and its encode the same GIF, byte for byte
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-gif-capture/smoke/frame-by-frame/quarter-period.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-gif-capture/smoke/frame-by-frame/loop-playing-1.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-gif-capture/smoke/frame-by-frame/loop-playing-2.png
+ok    playwright-gif-capture/smoke/record-video (2785 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (<full>/node_modules/ffmpeg-static/ffmpeg)
+      recorded-page.png (960x540) pixel (10, 10) is rgb(16, 24, 72)
+      recorded-page.png: 40000 block pixels, centred on row 269.5
+      video: /tmp/pw-smoke-0DqfeH/playwright-gif-capture/smoke/record-video/video/page@af0b397ec64905776ceebea17cd81a63.webm, 0 bytes before the context closed, 39416 bytes after
+      video: 48 frames, the block in 48 of them, at 30 distinct places spanning 580 px of its 600 px track
+      encode: ffmpeg -y -i /tmp/pw-smoke-0DqfeH/playwright-gif-capture/smoke/record-video/video/page@af0b397ec64905776ceebea17cd81a63.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-0DqfeH/playwright-gif-capture/smoke/record-video/recorded.gif
+      gif: 238105 bytes, 720x405, 256 colours, 48 frames, delays 6 and 7 cs, loop 0
+      gif: 48 frames, the block in 48 of them, at 30 distinct places spanning 580 px of its 600 px track
+      contact sheet: /tmp/pw-smoke-0DqfeH/playwright-gif-capture/smoke/record-video/recorded-frames.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-gif-capture/smoke/record-video/recorded-page.png
+ok    playwright-harness/smoke/data-page (155 ms)
+      launch arg: navigator.userAgent is playwright-harness-smoke
+      context option: window.innerWidth is 320
+      root.png (160x80) pixel (80, 40) is rgb(200, 0, 100)
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/data-page/root.png
+ok    playwright-harness/smoke/flow-custom-headers (243 ms)
+      set on the context: X-Automated-By, Authorization
+      route.request().headers(): authorization, x-automated-by
+      the server's parsed headers: authorization, x-automated-by; names on the wire: Authorization, X-Automated-By
+      echoed: x-automated-by: playwright, authorization: Bearer flow-smoke
+      echo.png (480x386) pixel (470, 4) is rgb(60, 40, 120)
+      default context: []
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/flow-custom-headers/echo.png
+ok    playwright-harness/smoke/flow-form-submit (226 ms)
+      in flight: status reads "Sending", success signals on the page: 0
+      after the answer: "Thank you, Ada Lovelace. Your message was received."
+      the site received [{"name":"Ada Lovelace","email":"ada@example.com","message":"Hello."}]
+      result.png (360x61) pixel (350, 50) is rgb(0, 110, 90)
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/flow-form-submit/result.png
+ok    playwright-harness/smoke/flow-link-crawl (175 ms)
+      crawled 5 of 7 links: /ok live; /missing BROKEN 404; http://127.0.0.1:52006/ BROKEN ERR; /get-only BROKEN 405; /moved live
+      request log: HEAD /ok, HEAD /missing, HEAD /get-only, HEAD /moved, HEAD /ok
+      /get-only: HEAD 405, GET 200 ok() true
+      /moved: followed -> 200 /ok ok() true; unfollowed -> 302 location /ok ok() false
+      /missing-root-relative: never crawled; asked directly -> 404
+      /missing-protocol-relative: never crawled; asked directly -> 404
+      links.png (480x150) pixel (470, 4) is rgb(250, 240, 200)
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/flow-link-crawl/links.png
+ok    playwright-harness/smoke/flow-login-reuse (285 ms)
+      first context: http://127.0.0.1:34369/dashboard, 1 login, state holds [session]
+      second context: http://127.0.0.1:34369/dashboard, "Signed in as test@example.com", 1 login, asked [GET /dashboard]
+      second-context.png (360x61) pixel (350, 50) is rgb(0, 110, 90)
+      context without the state: http://127.0.0.1:34369/login
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/flow-login-reuse/second-context.png
+ok    playwright-harness/smoke/flow-mobile-emulation (389 ms)
+      descriptor: DPR 3, hasTouch true, viewport 390x664
+      page: DPR 3, maxTouchPoints 1, ontouchstart true, innerWidth 390
+      page user agent: Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+      server saw user agent: Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+      tap: "touchstart with 1 touch"
+      screenshot: 1170x3735, panel rows [[0],[1],[2]]
+      default context: DPR 1, maxTouchPoints 0, ontouchstart false, tap: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/flow-mobile-emulation/iphone-13.png
+ok    playwright-harness/smoke/flow-network-stub (181 ms)
+      unstubbed: [Alpha, Bravo, Charlie], empty state visible false, API calls 1
+      stubbed with []: "No items yet", list items 0, API calls 1
+      empty-state.png (360x61) pixel (350, 50) is rgb(150, 90, 0)
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/flow-network-stub/empty-state.png
+ok    playwright-harness/smoke/flow-port-probe (172 ms)
+      probed 45992, 43827: up is [43827]
+      45992 is down, 43827 is the flow site
+      GET http://127.0.0.1:43827 -> 200, title "Flow site"
+      target.png (1280x45) pixel (4, 4) is rgb(30, 30, 46)
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/flow-port-probe/target.png
+ok    playwright-harness/smoke/flow-responsive-sweep (1782 ms)
+      desktop 1440x900: screenshot 1440x900, panel rows [[0,1,2]], max-width 1023px false, max-width 599px false
+      tablet 768x1024: screenshot 768x1024, panel rows [[0,1],[2]], max-width 1023px true, max-width 599px false
+      mobile 375x812: screenshot 375x1245, panel rows [[0],[1],[2]], max-width 1023px true, max-width 599px true
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/flow-responsive-sweep/desktop.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/flow-responsive-sweep/tablet.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/flow-responsive-sweep/mobile.png
+ok    playwright-harness/smoke/interactions-actions (749 ms)
+      before.png pixel (264, 27), inside the readout #name-seen, is rgb(220, 220, 220)
+      before.png pixel (259, 75), inside the readout #code-seen, is rgb(220, 220, 220)
+      before.png pixel (137, 123), inside the readout #size-seen, is rgb(220, 220, 220)
+      before.png pixel (128, 171), inside the readout #news-seen, is rgb(220, 220, 220)
+      before.png pixel (159, 219), inside the readout #plan-seen, is rgb(220, 220, 220)
+      before.png pixel (340, 267), inside the readout #upload-seen, is rgb(220, 220, 220)
+      before.png pixel (247, 315), inside the readout #tag-seen, is rgb(220, 220, 220)
+      before.png pixel (139, 363), inside the readout #twice-seen, is rgb(220, 220, 220)
+      before.png pixel (320, 363), inside the readout #hint-seen, is rgb(220, 220, 220)
+      #name before fill: "Old name"
+      #name after fill('Ada Lovelace'): "Ada Lovelace"
+      the page saw: "Ada Lovelace (0 keydowns)"
+      #code after pressSequentially('AB-12'): "AB-12"
+      the page saw: "AB-12 (5 keydowns)"
+      #size before selectOption: "sm"
+      #size after selectOption('md'): "md"
+      the page saw: "md (Medium)"
+      #size after selectOption({ label: 'Large' }): "lg"
+      the page saw: "lg (Large)"
+      #news before check: false
+      #news after check(): true
+      the page saw: "checked"
+      #news after uncheck(): false
+      the page saw: "unchecked"
+      #plan-free and #plan-team after check() on #plan-team: [false,true]
+      the page saw: "team"
+      the page saw, after setInputFiles of upload.txt: "upload.txt, 11 bytes: eleven byte"
+      the page saw, after press('Enter') on #tag: "urgent"
+      #tag after the page took the tag: ""
+      #tag after keyboard.press('Control+A') and press('Backspace'): ""
+      the page saw, after dblclick() on #twice: "double-clicked"
+      the page saw, after hover() on #hint: "hovered"
+      after.png pixel (264, 27), inside the readout #name-seen, is rgb(0, 128, 0)
+      after.png pixel (259, 75), inside the readout #code-seen, is rgb(0, 128, 0)
+      after.png pixel (137, 123), inside the readout #size-seen, is rgb(0, 128, 0)
+      after.png pixel (128, 171), inside the readout #news-seen, is rgb(0, 128, 0)
+      after.png pixel (159, 219), inside the readout #plan-seen, is rgb(0, 128, 0)
+      after.png pixel (340, 267), inside the readout #upload-seen, is rgb(0, 128, 0)
+      after.png pixel (247, 315), inside the readout #tag-seen, is rgb(0, 128, 0)
+      after.png pixel (139, 363), inside the readout #twice-seen, is rgb(0, 128, 0)
+      after.png pixel (350, 363), inside the readout #hint-seen, is rgb(0, 128, 0)
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/interactions-actions/before.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/interactions-actions/after.png
+ok    playwright-harness/smoke/interactions-assertions (269 ms)
+      before the change, #fruits li count: 3
+      before the change, #fruits .missing count: 0
+      before the change, #shown isVisible: true
+      before the change, #concealed isVisible: false
+      before the change, #absent isVisible: false
+      before the change, #total textContent: "Total: 3 (draft)"
+      before the change, #total innerText: "Total: 3"
+      before the change, #guide getAttribute('href'): "docs/guide.html"
+      before the change, #guide getAttribute('target'): null
+      before the change, #terms isChecked: false
+      before the change, #updates isChecked: true
+      before the change, #pay isEnabled: false
+      before the change, #change isEnabled: true
+      before the change, #title inputValue: "draft"
+      before the change, #title getAttribute('value'): "draft"
+      before the change, #body (a textarea) inputValue: "draft body"
+      before the change, #state (a select) inputValue: "open"
+      before.png pixel (20, 113), inside #shown, is rgb(220, 220, 220)
+      before.png pixel (188, 209), inside #pay, is rgb(220, 220, 220)
+      after the change, #fruits li count: 4
+      after the change, #fruits .missing count: 0
+      after the change, #shown isVisible: true
+      after the change, #concealed isVisible: true
+      after the change, #absent isVisible: false
+      after the change, #total textContent: "Total: 4 (draft)"
+      after the change, #total innerText: "Total: 4"
+      after the change, #guide getAttribute('href'): "docs/guide-v2.html"
+      after the change, #guide getAttribute('target'): null
+      after the change, #terms isChecked: true
+      after the change, #updates isChecked: false
+      after the change, #pay isEnabled: true
+      after the change, #change isEnabled: true
+      after the change, #title inputValue: "final"
+      after the change, #title getAttribute('value'): "draft"
+      after the change, #body (a textarea) inputValue: "final body"
+      after the change, #state (a select) inputValue: "closed"
+      after.png pixel (124, 131), inside #concealed, is rgb(0, 128, 0)
+      after.png pixel (188, 227), inside #pay, is rgb(0, 128, 0)
+      the gate on #pay, which is visible: "passed"
+      the gate on #absent: "threw CTA missing"
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/interactions-assertions/before.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/interactions-assertions/after.png
+ok    playwright-harness/smoke/interactions-locators (504 ms)
+      getByRole('button', { name: 'Late target' }) count, before the page adds it: 0
+      getByRole('button', { name: 'Sign in' }) resolves: {"count":1,"id":"sign-in"}
+      getByLabel('Email') resolves: {"count":1,"id":"email"}
+      getByTestId('submit') resolves: {"count":1,"id":"send"}
+      getByText('Welcome back') resolves: {"count":1,"id":"greeting"}
+      locator('css=#panel .badge') resolves: {"count":1,"id":"badge"}
+      locator('xpath=//td[text()="Grace"]/following-sibling::td/button[text()="Edit"]') resolves: {"count":1,"id":"edit-grace"}
+      getByRole('row', { name: 'Ada' }).getByRole('button', { name: 'Edit' }) resolves: {"count":1,"id":"edit-ada"}
+      the same locator for the late target, reused once the page has added it resolves: {"count":1,"id":"late"}
+      locators.png pixel (20, 75), inside #sign-in, is rgb(0, 128, 0)
+      locators.png pixel (68, 123), inside #email, is rgb(0, 128, 0)
+      locators.png pixel (20, 171), inside #send, is rgb(0, 128, 0)
+      locators.png pixel (20, 27), inside #greeting, is rgb(0, 128, 0)
+      locators.png pixel (20, 219), inside #badge, is rgb(0, 128, 0)
+      locators.png pixel (71, 301), inside #edit-grace, is rgb(0, 128, 0)
+      locators.png pixel (71, 263), inside #edit-ada, is rgb(0, 128, 0)
+      locators.png pixel (128, 345), inside #late, is rgb(0, 128, 0)
+      locators.png pixel (157, 27), inside the decoy #farewell, is rgb(220, 220, 220)
+      locators.png pixel (124, 75), inside the decoy #sign-up, is rgb(220, 220, 220)
+      locators.png pixel (228, 75), inside the decoy #sign-in-link, is rgb(220, 220, 220)
+      locators.png pixel (361, 123), inside the decoy #phone, is rgb(220, 220, 220)
+      locators.png pixel (124, 171), inside the decoy #cancel, is rgb(220, 220, 220)
+      locators.png pixel (124, 219), inside the decoy #badge-outside, is rgb(220, 220, 220)
+      locators.png pixel (171, 263), inside the decoy #remove-ada, is rgb(220, 220, 220)
+      locators.png pixel (171, 301), inside the decoy #remove-grace, is rgb(220, 220, 220)
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/interactions-locators/locators.png
+ok    playwright-harness/smoke/interactions-patterns (6299 ms)
+      first visit, before the dismissal: {"banners":1,"consentButtons":1,"counted":"clicks: 0"}
+      first-visit.png pixel (4, 327), inside #banner, is rgb(200, 0, 100)
+      first visit, after the dismissal: {"banners":0,"consentButtons":0,"counted":"clicks: 1"}
+      second visit, before the dismissal: {"banners":0,"consentButtons":0,"counted":"clicks: 0"}
+      second visit, after the dismissal: {"banners":0,"consentButtons":0,"counted":"clicks: 0"}
+      covered.png pixel (20, 27), inside the cover on #save, is rgb(200, 120, 0)
+      a click attempt failed: locator.click: Timeout 2000ms exceeded.
+      clickWithRetry on #save, attempts: ["TimeoutError","clicked"]
+      what the page counted: "saves: 1"
+      a click attempt failed: locator.click: Timeout 2000ms exceeded.
+      a click attempt failed: locator.click: Timeout 2000ms exceeded.
+      clickWithRetry on #stuck with 2 tries: "threw TimeoutError"
+      clickWithRetry on #stuck, attempts: ["TimeoutError","TimeoutError"]
+      what the page counted: "stuck clicks: 0"
+      rows extracted from the table: [["Bolt M6","120","0.08"],["Washer","300","0.02"],["Hex nut","85","0.05"]]
+      second-visit.png pixel (4, 327), inside the place #banner had on the first visit, is rgb(255, 255, 255)
+      second-visit.png pixel (20, 27), inside #save, is rgb(0, 128, 0)
+      second-visit.png pixel (192, 27), inside the cover on #stuck, is rgb(200, 120, 0)
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/interactions-patterns/first-visit.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/interactions-patterns/covered.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/interactions-patterns/second-visit.png
+ok    playwright-harness/smoke/interactions-waits (4296 ms)
+      before #panel.waitFor({ state: 'visible' }), #panel isVisible: false
+      #panel.waitFor({ state: 'visible' }) resolved; the click on "Show the panel" and the wait together took 780 ms
+      after #panel.waitFor({ state: 'visible' }), #panel isVisible: true
+      before #note.waitFor({ state: 'attached' }), #note count: 0
+      #note.waitFor({ state: 'attached' }) resolved; the click on "Attach the note" and the wait together took 775 ms
+      after #note.waitFor({ state: 'attached' }), #note count: 1
+      before #spinner.waitFor({ state: 'hidden' }), #spinner isVisible: true
+      #spinner.waitFor({ state: 'hidden' }) resolved; the click on "Hide the spinner" and the wait together took 777 ms
+      after #spinner.waitFor({ state: 'hidden' }), #spinner isVisible: false
+      before waitForResponse((r) => r.url().includes('/api/me') && r.ok()), #profile textContent: ""
+      waitForResponse((r) => r.url().includes('/api/me') && r.ok()) (the click on "Load the profile" and the wait together took 313 ms) resolved with: "200 /api/me.json {\"name\":\"Ada Lovelace\"}"
+      after waitForResponse((r) => r.url().includes('/api/me') && r.ok()), #profile textContent: "Ada Lovelace"
+      before waitForFunction(() => window.__ready === true), window.__ready === true: false
+      waitForFunction(() => window.__ready === true) resolved; the click on "Prepare" and the wait together took 343 ms
+      after waitForFunction(() => window.__ready === true), window.__ready === true: true
+      waits.png pixel (136, 27), inside #panel, is rgb(0, 128, 0)
+      waits.png pixel (134, 75), inside #note, is rgb(0, 128, 0)
+      waits.png pixel (136, 171), inside #profile, is rgb(0, 128, 0)
+      waits.png pixel (91, 219), inside #ready, is rgb(0, 128, 0)
+      waits.png pixel (141, 123), inside the place #spinner left, is rgb(255, 255, 255)
+      before waitForURL('**/arrived.html'), the page path: "/waits.html"
+      waitForURL('**/arrived.html') resolved; the click on "Leave" and the wait together took 317 ms
+      after waitForURL('**/arrived.html'), the page path: "/arrived.html"
+      waitForLoadState('networkidle'), called with no click once waitForURL had resolved, took 752 ms
+      what the page had fetched at its load event: "fetched 0 of 3 at load"
+      after waitForLoadState('networkidle'), #fetched: "fetched 3 of 3"
+      arrived.png pixel (20, 27), inside #fetched, is rgb(0, 128, 0)
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/interactions-waits/waits.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/interactions-waits/arrived.png
+ok    playwright-harness/smoke/static-loose (196 ms)
+      GET / -> 200
+      root.png (240x120) pixel (230, 110) is rgb(0, 90, 200)
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/static-loose/root.png
+ok    playwright-harness/smoke/static-sub-path (350 ms)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/static-sub-path/root.png
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/static-sub-path/nested.png
+ok    playwright-harness/smoke/webgl-angle (404 ms)
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"] })
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      canvas.png (200x120) pixel (10, 10) is rgb(0, 0, 128)
+      canvas.png (200x120) pixel (100, 60) is rgb(0, 128, 0)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+      discriminator: hardware
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/webgl-angle/canvas.png
+ok    playwright-harness/smoke/webgl-default (164 ms)
+      launch: chromium.launch({ headless: true }), no GPU arguments
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      canvas.png (200x120) pixel (10, 10) is rgb(0, 0, 128)
+      canvas.png (200x120) pixel (100, 60) is rgb(0, 128, 0)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      discriminator: software (marker SwiftShader)
+      screenshot: /tmp/pw-smoke-0DqfeH/playwright-harness/smoke/webgl-default/canvas.png
+24 cases: 24 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]
+
+$ node skills/playwright-harness/smoke/run.mjs <playwright-only>/node_modules skills/playwright-harness/smoke/broken     (the must-fail cases)
+FAIL  playwright-harness/smoke/broken/console-error (166 ms)
+FAIL  playwright-harness/smoke/broken/missing-expected-error (145 ms)
+FAIL  playwright-harness/smoke/broken/page-error (149 ms)
+FAIL  playwright-harness/smoke/broken/sub-path-extra-404 (362 ms)
+FAIL  playwright-harness/smoke/broken/webgl-software-as-hardware (162 ms)
+FAIL  playwright-harness/smoke/broken/wrong-screenshot (141 ms)
+6 cases: 0 passed, 6 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 1]

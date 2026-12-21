@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/",
+    "skills/playwright-harness/references/smoke-suite.md",
+    "skills/playwright-harness/SKILL.md"
+  ],
+  "capture_commit": "039958f22ee9e422d99fd3f5d364abaf02b8693a",
+  "capture_method": "ARGS='<launch arguments>' node skills/playwright-harness/smoke/run.mjs <install>/node_modules 00292-2026-12-21-other-launches.case.mjs, once per launch named in the transcript, from the root of a checkout on a Linux host with a GPU and Mesa installed; the scratch, link, import, and screenshot-path lines are left out",
+  "content_hash": "sha256:1935234ba78441548f9d273aa864ffaebc0f9e0d2b4d999a6ecf48ecb0da3d9a"
+}

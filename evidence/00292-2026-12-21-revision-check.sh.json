@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/"
+  ],
+  "capture_commit": "039958f22ee9e422d99fd3f5d364abaf02b8693a",
+  "capture_method": "bash 00292-2026-12-21-revision-check.sh 3e70095848491ba18e5e2d56f36ea379a6d69dad 039958f22ee9e422d99fd3f5d364abaf02b8693a, inside any clone that has both commits",
+  "content_hash": "sha256:998dd7d964e9b5d4acc4a8d26d1710ae0d7c9d0afb17f7e66f4fbab25b0c5afd"
+}

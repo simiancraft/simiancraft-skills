@@ -1,0 +1,116 @@
+reviewed: 3e70095848491ba18e5e2d56f36ea379a6d69dad
+head:     039958f22ee9e422d99fd3f5d364abaf02b8693a
+bun 1.4.4
+
+== 1. extent ==
+commits from reviewed to head (first parent): 1; parents of head: 3e70095848491ba18e5e2d56f36ea379a6d69dad 
+files changed (added, removed, path):
+  11	6	skills/playwright-harness/references/smoke-suite.md
+  4	2	skills/playwright-harness/smoke/webgl-angle.case.mjs
+  1	1	skills/playwright-harness/smoke/webgl.mjs
+  1	1	skills/playwright-harness/smoke/webgl.test.ts
+changed paths outside skills/playwright-harness/: 0
+files under skills/playwright-harness/ at head: 58; same blob as at reviewed: 54
+SKILL.md blob: 4cc93bc at reviewed, 4cc93bc at head
+
+== 2. the five WebGL script files, with comments removed (bun build --no-bundle) ==
+smoke/webgl-angle.case.mjs: 9 lines without comments; sha256 30a328b10a0bfe99 at reviewed, 30a328b10a0bfe99 at head: SAME statements
+smoke/webgl.mjs: 131 lines without comments; sha256 d5719f42f36dc9b8 at reviewed, 0f34e96dbe6f51be at head: DIFFERENT statements
+    reviewed:   const why = kind === "hardware" && verdict.kind === "software" ? "; a software renderer cannot pass the hardware check, ANGLE branding or not" : "";
+    head:       const why = kind === "hardware" && verdict.kind === "software" ? "; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not" : "";
+smoke/webgl.test.ts: 129 lines without comments; sha256 534258919f701855 at reviewed, ecd2fbfe8d576d66 at head: DIFFERENT statements
+    reviewed:     expect(() => requireRenderer(SWIFTSHADER, "hardware")).toThrow(`renderer "${SWIFTSHADER}" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not`);
+    head:         expect(() => requireRenderer(SWIFTSHADER, "hardware")).toThrow(`renderer "${SWIFTSHADER}" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not`);
+smoke/webgl-default.case.mjs: 8 lines without comments; sha256 03b436c1a3b37fb1 at reviewed, 03b436c1a3b37fb1 at head: SAME statements
+smoke/broken/webgl-software-as-hardware.case.mjs: 8 lines without comments; sha256 39e66d910cebed75 at reviewed, 39e66d910cebed75 at head: SAME statements
+
+== 3. every changed line (git diff -U0), per file ==
+--- skills/playwright-harness/references/smoke-suite.md
+  @@ -157,6 +157,11 @@ pixels it read, the raw renderer string, and how the discriminator classified it
+  -`webgl-angle` needs a host with a GPU that launch can reach. Anywhere else the browser falls back
+  -to a software renderer, the case fails quoting the string it got, and the run exits 1; that is the
+  -hardware check refusing a software path, not a fault in the suite. The discriminator reads only
+  -the two documented markers: `hardware` means the string names a renderer and holds neither, so a
+  -software renderer under some other name would not be caught. The draw is one both paths render; a
+  -canvas that is empty on the software path and drawn under ANGLE is not exercised here.
+  +`webgl-angle` needs a host with a GPU that launch can reach. What happens anywhere else depends on
+  +how far the launch gets. If the case reaches the discriminator and the renderer string holds
+  +`SwiftShader` or `llvmpipe`, the case fails quoting the string it got and the run exits 1; that is
+  +the hardware check refusing a software path, not a fault in the suite. The case can also fail
+  +before it reads a renderer string at all: on one Linux host started with only its Xwayland display
+  +(`WAYLAND_DISPLAY` unset), the navigation never finished and the case failed on Playwright's
+  +30 second timeout, quoting no renderer; the run still exits 1, and the cause was not investigated.
+  +The discriminator reads only the two documented markers: `hardware` means the string names a
+  +renderer and holds neither, so a software renderer under some other name would not be caught, and
+  +a host that falls back to one would pass this case. The draw is one both paths render; a canvas
+  +that is empty on the software path and drawn under ANGLE is not exercised here.
+--- skills/playwright-harness/smoke/webgl-angle.case.mjs
+  @@ -2,2 +2,4 @@
+  -// real adapter. This case needs a host with a GPU the launch can reach; on any other host the
+  -// renderer is still a software one, the hardware check refuses it, and the case fails.
+  +// real adapter. This case needs a host with a GPU the launch can reach. On another host, if the
+  +// case gets as far as a renderer string and that string holds a documented software marker, the
+  +// hardware check refuses it and the case fails. It can also fail earlier, with no renderer string
+  +// read (a navigation timeout has been seen), so a failure here does not always quote a renderer.
+--- skills/playwright-harness/smoke/webgl.mjs
+  @@ -48 +48 @@ export function requireRenderer(renderer, kind) {
+  -      ? '; a software renderer cannot pass the hardware check, ANGLE branding or not'
+  +      ? '; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not'
+--- skills/playwright-harness/smoke/webgl.test.ts
+  @@ -79 +79 @@ describe('requireRenderer', () => {
+  -      `renderer "${SWIFTSHADER}" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not`,
+  +      `renderer "${SWIFTSHADER}" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not`,
+
+== 4. where fixed phrases sit under skills/playwright-harness/ at each commit (presence only) ==
+"a software renderer cannot pass the hardware check"
+  reviewed: smoke/webgl.mjs:48 smoke/webgl.test.ts:79 
+  head    : none
+"a renderer that holds a documented software marker cannot pass the hardware check"
+  reviewed: none
+  head    : smoke/webgl.mjs:48 smoke/webgl.test.ts:79 
+"on any other host the"
+  reviewed: smoke/webgl-angle.case.mjs:2 
+  head    : none
+"still a software one"
+  reviewed: smoke/webgl-angle.case.mjs:3 
+  head    : none
+"depends on"
+  reviewed: references/smoke-suite.md:185 
+  head    : references/smoke-suite.md:157 references/smoke-suite.md:190 
+"before it reads a renderer string at all"
+  reviewed: none
+  head    : references/smoke-suite.md:161 
+"would pass this case"
+  reviewed: none
+  head    : references/smoke-suite.md:166 
+"does not always quote a renderer"
+  reviewed: none
+  head    : smoke/webgl-angle.case.mjs:5 
+a line that says the browser falls back to a software renderer anywhere else ("Anywhere else the browser falls back"):
+  reviewed: references/smoke-suite.md:157 
+  head    : none
+
+== 5. the text at head ==
+references/smoke-suite.md lines 157 to 167:
+     157	`webgl-angle` needs a host with a GPU that launch can reach. What happens anywhere else depends on
+     158	how far the launch gets. If the case reaches the discriminator and the renderer string holds
+     159	`SwiftShader` or `llvmpipe`, the case fails quoting the string it got and the run exits 1; that is
+     160	the hardware check refusing a software path, not a fault in the suite. The case can also fail
+     161	before it reads a renderer string at all: on one Linux host started with only its Xwayland display
+     162	(`WAYLAND_DISPLAY` unset), the navigation never finished and the case failed on Playwright's
+     163	30 second timeout, quoting no renderer; the run still exits 1, and the cause was not investigated.
+     164	The discriminator reads only the two documented markers: `hardware` means the string names a
+     165	renderer and holds neither, so a software renderer under some other name would not be caught, and
+     166	a host that falls back to one would pass this case. The draw is one both paths render; a canvas
+     167	that is empty on the software path and drawn under ANGLE is not exercised here.
+smoke/webgl-angle.case.mjs lines 1 to 5:
+       1	// The documented ANGLE relaunch: the same known draw is visible, and the renderer string names a
+       2	// real adapter. This case needs a host with a GPU the launch can reach. On another host, if the
+       3	// case gets as far as a renderer string and that string holds a documented software marker, the
+       4	// hardware check refuses it and the case fails. It can also fail earlier, with no renderer string
+       5	// read (a navigation timeout has been seen), so a failure here does not always quote a renderer.
+smoke/webgl.mjs, the refusal sentence:
+  48:      ? '; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not'
+smoke/webgl.test.ts, the expected sentence:
+  79:      `renderer "${SWIFTSHADER}" classifies as software (marker SwiftShader); expected hardware; a renderer that holds a documented software marker cannot pass the hardware check, ANGLE branding or not`,
+[exit 0]

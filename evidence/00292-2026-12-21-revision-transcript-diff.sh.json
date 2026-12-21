@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/",
+    "skills/playwright-harness/references/smoke-suite.md",
+    "skills/playwright-harness/SKILL.md"
+  ],
+  "capture_commit": "039958f22ee9e422d99fd3f5d364abaf02b8693a",
+  "capture_method": "bash 00292-2026-12-21-revision-transcript-diff.sh <dir> 3e70095 039958f, with 00292-2026-12-21-transcript-diff.sh beside it, where <dir> holds the 00292-2026-12-21- transcripts and screenshots stored at both commits (the softpipe screenshot and the comparison transcripts themselves left out)",
+  "content_hash": "sha256:f92a47d3d6f72680816d82d203884e18f37baedd302b242ece5ad08d1c9c8c0e"
+}

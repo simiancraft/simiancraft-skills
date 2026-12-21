@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/",
+    "skills/playwright-harness/references/smoke-suite.md",
+    "skills/playwright-harness/SKILL.md"
+  ],
+  "capture_commit": "039958f22ee9e422d99fd3f5d364abaf02b8693a",
+  "capture_method": "bash 00292-2026-12-21-softpipe-route.sh <install>/node_modules 5 <dir for the screenshot>, with 00292-2026-12-21-unmarked-software.case.mjs beside it, from the root of a checkout on a Linux host with a GPU and Mesa installed",
+  "content_hash": "sha256:ac2579d7cab32e8f4bba7db513dba567f8fb44a650cb21d402fc8e5225cab7ca"
+}

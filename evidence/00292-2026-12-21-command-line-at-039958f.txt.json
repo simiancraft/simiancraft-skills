@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/",
+    "skills/playwright-harness/references/smoke-suite.md",
+    "skills/playwright-harness/SKILL.md"
+  ],
+  "capture_commit": "039958f22ee9e422d99fd3f5d364abaf02b8693a",
+  "capture_method": "SHIPPED=webgl-angle node skills/playwright-harness/smoke/run.mjs <install>/node_modules 00292-2026-12-21-command-line.case.mjs, then the same with SHIPPED=webgl-default, from the root of a checkout (Linux)",
+  "content_hash": "sha256:735e5282b5d01ea5ab2787e403ea7afe0f2ec2c85bf8195fe0758ae7b290334f"
+}
