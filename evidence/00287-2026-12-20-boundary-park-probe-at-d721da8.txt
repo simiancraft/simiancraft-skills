@@ -1,0 +1,72 @@
+boundary-park-probe: the patch applied to a checkout, then the probe cases run
+checkout commit: d721da88390b1044a714a9350e911e93a95329d9
+files changed by the patch:  M skills/burn-down-github-issues/lib/pressure.test.ts
+bun 1.4.4
+
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts -t "probe 287"
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+
+probe 287 | 1. code-only, the worker and the reviewer both say code and stored-string
+  land() returned: {"park":"autoMerge is code-only and the change touches code, stored-string","approved":{"pr":7,"sha":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","touches":["code","stored-string"]}}
+  writes before it returned: ["park PR #7 (autoMerge: code-only, touches code, stored-string)"]
+  the park reason reads as a boundary park (BOUNDARY_PARK): true
+  standingApproval over [approvedComment(approved), the park note]: {"pr":7,"sha":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","touches":["code","stored-string"]}
+(pass) probe 287 the boundary park in the real land() > 1. code-only, the worker and the reviewer both say code and stored-string [2.68ms]
+
+probe 287 | 2. code-only, the worker says code, the reviewer adds ci
+  land() returned: {"park":"autoMerge is code-only and the change touches code, ci","approved":{"pr":7,"sha":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","touches":["code","ci"]}}
+  writes before it returned: ["park PR #7 (autoMerge: code-only, touches code, ci)"]
+  the park reason reads as a boundary park (BOUNDARY_PARK): true
+  standingApproval over [approvedComment(approved), the park note]: {"pr":7,"sha":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","touches":["code","ci"]}
+(pass) probe 287 the boundary park in the real land() > 2. code-only, the worker says code, the reviewer adds ci [0.82ms]
+
+probe 287 | 3. never, both say code
+  land() returned: {"park":"autoMerge is never and the change touches code","approved":{"pr":7,"sha":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","touches":["code"]}}
+  writes before it returned: ["park PR #7 (autoMerge: never, touches code)"]
+  the park reason reads as a boundary park (BOUNDARY_PARK): true
+  standingApproval over [approvedComment(approved), the park note]: {"pr":7,"sha":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","touches":["code"]}
+(pass) probe 287 the boundary park in the real land() > 3. never, both say code [0.77ms]
+
+probe 287 | 4. code-only, the worker stated no classification
+  land() returned: {"park":"autoMerge is code-only and the change touches categories nobody stated"}
+  writes before it returned: ["park PR #7 (autoMerge: code-only, touches unstated)"]
+  the park reason reads as a boundary park (BOUNDARY_PARK): true
+  standingApproval over [approvedComment(approved), the park note]: null
+(pass) probe 287 the boundary park in the real land() > 4. code-only, the worker stated no classification [0.56ms]
+
+probe 287 | 5. never, the reviewer stated no classification
+  land() returned: {"park":"autoMerge is never and the change touches categories nobody stated"}
+  writes before it returned: ["park PR #7 (autoMerge: never, touches unstated)"]
+  the park reason reads as a boundary park (BOUNDARY_PARK): true
+  standingApproval over [approvedComment(approved), the park note]: null
+(pass) probe 287 the boundary park in the real land() > 5. never, the reviewer stated no classification [0.57ms]
+
+probe 287 | 6. code-only, both say code (the boundary lets it through)
+  land() returned: "THREW PAST THE BOUNDARY"
+  writes before it returned: []
+  the park reason reads as a boundary park (BOUNDARY_PARK): null
+  standingApproval over [approvedComment(approved), the park note]: null
+(pass) probe 287 the boundary park in the real land() > 6. code-only, both say code (the boundary lets it through) [0.60ms]
+
+probe 287 | 7. as 1, cleared by a person for this issue (--land)
+  land() returned: "THREW PAST THE BOUNDARY"
+  writes before it returned: ["note the boundary waiver on PR #7"]
+  the park reason reads as a boundary park (BOUNDARY_PARK): null
+  standingApproval over [approvedComment(approved), the park note]: null
+(pass) probe 287 the boundary park in the real land() > 7. as 1, cleared by a person for this issue (--land) [3.00ms]
+
+probe 287 | 8. as 1, cleared by a person for another issue
+  land() returned: {"park":"autoMerge is code-only and the change touches code, stored-string","approved":{"pr":7,"sha":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","touches":["code","stored-string"]}}
+  writes before it returned: ["park PR #7 (autoMerge: code-only, touches code, stored-string)"]
+  the park reason reads as a boundary park (BOUNDARY_PARK): true
+  standingApproval over [approvedComment(approved), the park note]: {"pr":7,"sha":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","touches":["code","stored-string"]}
+(pass) probe 287 the boundary park in the real land() > 8. as 1, cleared by a person for another issue [0.65ms]
+
+ 8 pass
+ 187 filtered out
+ 0 fail
+ 8 expect() calls
+Ran 8 tests across 1 file. [32.00ms]
+exit code: 0

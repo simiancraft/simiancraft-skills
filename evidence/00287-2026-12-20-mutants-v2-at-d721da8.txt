@@ -1,0 +1,96 @@
+mutants: one edit at a time, then the four focused test files, whole
+checkout commit: d721da88390b1044a714a9350e911e93a95329d9
+bun 1.4.4
+tests: bun test skills/fix-github-issue/lib/land.test.ts skills/fix-github-issue/lib/pipeline.checks.test.ts skills/burn-down-github-issues/lib/pressure.test.ts skills/burn-down-github-issues/lib/world-sweep.test.ts
+
+id    file         result       what the edit removes or changes
+M01   land.ts      killed       standingApproval: a newer step of another kind is passed over, so an older approval beneath it stands
+        first failing test: (fail) standingApproval: the approval --land may land on without proving or reviewing again > does not stand once a commit was coded, or a proof refused, after it
+        failing tests: 1
+M02   land.ts      killed       standingApproval: the author test is dropped (any account can write the record)
+        first failing test: (fail) standingApproval: the approval --land may land on without proving or reviewing again > takes no record but the bot's own
+        failing tests: 1
+M03   land.ts      killed       standingApproval: the pull request test is dropped (a record naming another pull request stands)
+        first failing test: (fail) standingApproval: the approval --land may land on without proving or reviewing again > refuses a record for another pull request, a short commit, or a kind nobody defined
+        failing tests: 1
+M04   land.ts      killed       standingApproval: an abbreviated commit of 7 to 40 characters is accepted
+        first failing test: (fail) standingApproval: the approval --land may land on without proving or reviewing again > refuses a record for another pull request, a short commit, or a kind nobody defined
+        failing tests: 1
+M05   land.ts      killed       standingApproval: a classification of an unknown kind is accepted
+        first failing test: (fail) standingApproval: the approval --land may land on without proving or reviewing again > refuses a record for another pull request, a short commit, or a kind nobody defined
+        failing tests: 1
+M06   pipeline.ts  killed       approvedAtHead: the lane HEAD is not compared with the approved commit
+        first failing test: (fail) runtime moves and settlement > a person's --land of a head whose approval still stands > does not stand, and says why, when anything moved since the approval
+        failing tests: 1
+M07   pipeline.ts  killed       approvedAtHead: the pull request's head is not compared with the approved commit
+        first failing test: (fail) runtime moves and settlement > a person's --land of a head whose approval still stands > does not stand, and says why, when anything moved since the approval
+        failing tests: 1
+M08   pipeline.ts  killed       approvedAtHead: a draft pull request is not refused
+        first failing test: (fail) runtime moves and settlement > a person's --land of a head whose approval still stands > does not stand, and says why, when anything moved since the approval
+        failing tests: 1
+M09   pipeline.ts  killed       approvedAtHead: checks that are not green are not refused
+        first failing test: (fail) runtime moves and settlement > a person's --land of a head whose approval still stands > does not stand, and says why, when anything moved since the approval
+        failing tests: 1
+M10   pipeline.ts  killed       approvedAtHead: the first look judges by the newest run (bestRun false)
+        first failing test: (fail) runtime moves and settlement > a person's --land of a head whose approval still stands > stands when the lane and the pull request hold the approved commit, ready, with green checks
+        failing tests: 3
+M11   pipeline.ts  killed       approvedAtHead: the first look may wait 30 minutes, not zero
+        first failing test: (fail) runtime moves and settlement > a person's --land of a head whose approval still stands > stands when the lane and the pull request hold the approved commit, ready, with green checks
+        failing tests: 1
+M12   pipeline.ts  killed       awaitGreenChecks: the best-run rule applies to every landing
+        first failing test: (fail) the build gate > still refuses at once on a check that failed, whatever else its name carries
+        failing tests: 1
+M13   pipeline.ts  killed       awaitGreenChecks: the best-run rule never applies
+        first failing test: (fail) runtime moves and settlement > a person's --land of a head whose approval still stands > lands on the approval while a second run of a passed check is still going: the suite is waited out, and the run ending in failure changes nothing
+        failing tests: 8
+M14a  pipeline.ts  survived     land: every landing asks for the best-run rule (bestRun true)
+M14b  pipeline.ts  killed       land: a person's --land does not ask for the best-run rule (bestRun false)
+        first failing test: (fail) runtime moves and settlement > a person's --land of a head whose approval still stands > lands on the approval while a second run of a passed check is still going: the suite is waited out, and the run ending in failure changes nothing
+        failing tests: 1
+M15a  pipeline.ts  survived     land: the boundary park never carries an approval
+M15b  pipeline.ts  survived     land: the boundary park carries an approval even with no classification
+M16   pipeline.ts  killed       reviewAndLand: the standing approval is the review on every pass, not only the first
+        first failing test: (fail) runtime moves and settlement > a person's --land of a head whose approval still stands > is the review once: a base that moved into the work at the merge gate is reproved and reviewed
+        failing tests: 1
+M17   pipeline.ts  killed       reviewAndLand: the approval record is written after the park note, not before
+        first failing test: (fail) runtime moves and settlement > a person's --land of a head whose approval still stands > records the approval the boundary parked before the park itself, so the next --land can land on it
+        failing tests: 1
+M18   pipeline.ts  killed       redriveIssue: the fast path is tried on a plain resume, not only under --land
+        first failing test: (fail) runtime moves and settlement > a person's --land of a head whose approval still stands > is asked only of a landing: a pull request that merely lost its driver is proved again
+        failing tests: 4
+M19   pipeline.ts  killed       review: a standing approval is not returned; a reviewer runs
+        first failing test: (fail) runtime moves and settlement > a person's --land of a head whose approval still stands > lands on the approval with no catch-up before a review, no reviewer, and no card back in review
+        failing tests: 6
+M20   machine.ts   killed       machine: E1 RESUMED has no edge to Approved on a standing approval
+        first failing test: (fail) intervention and recovery at every lane > every lane of a machine phase answers a failure, and the driver makes no move the chart lacks
+        failing tests: 1
+M21   pipeline.ts  killed       reviewAndLand: the approval record is never written
+        first failing test: (fail) runtime moves and settlement > a person's --land of a head whose approval still stands > records the approval the boundary parked before the park itself, so the next --land can land on it
+        failing tests: 1
+M22   pipeline.ts  killed       reviewAndLand: the first pass still catches up before the review when an approval stands
+        first failing test: (fail) runtime moves and settlement > a person's --land of a head whose approval still stands > lands on the approval with no catch-up before a review, no reviewer, and no card back in review
+        failing tests: 4
+M23   pipeline.ts  killed       reviewAndLand: the approval a park carries is dropped before the record
+        first failing test: (fail) runtime moves and settlement > a person's --land of a head whose approval still stands > records the approval the boundary parked before the park itself, so the next --land can land on it
+        failing tests: 1
+M24   pipeline.ts  killed       approvedAtHead: the first look reads the check suites again (skipSuites false)
+        first failing test: (fail) runtime moves and settlement > a person's --land of a head whose approval still stands > stands when the lane and the pull request hold the approved commit, ready, with green checks
+        failing tests: 3
+M25   pipeline.ts  killed       awaitGreenChecks: skipSuites is never honoured
+        first failing test: (fail) runtime moves and settlement > a person's --land of a head whose approval still stands > lands on the approval while a second run of a passed check is still going: the suite is waited out, and the run ending in failure changes nothing
+        failing tests: 3
+M26   pipeline.ts  killed       awaitGreenChecks: every caller leaves the check suites unread
+        first failing test: (fail) runtime moves and settlement > a person's --land of a head whose approval still stands > lands on the approval while a second run of a passed check is still going: the suite is waited out, and the run ending in failure changes nothing
+        failing tests: 34
+M27   pipeline.ts  killed       land: the landing's own checks gate leaves the check suites unread (skipSuites true)
+        first failing test: (fail) runtime moves and settlement > a person's --land of a head whose approval still stands > lands on the approval while a second run of a passed check is still going: the suite is waited out, and the run ending in failure changes nothing
+        failing tests: 3
+M28   pipeline.ts  killed       awaitGreenChecks: with skipSuites, an expected check that is missing no longer refuses
+        first failing test: (fail) the build gate > the first look of a standing approval, which has no time to wait and reads no suite > still refuses at once on a check no run passed, failed or unfinished, and on an expected check not there
+        failing tests: 1
+M29   pipeline.ts  killed       awaitGreenChecks: with skipSuites, a name that was only skipped or cancelled no longer refuses
+        first failing test: (fail) the build gate > the first look of a standing approval, which has no time to wait and reads no suite > still refuses at once on a check no run passed, failed or unfinished, and on an expected check not there
+        failing tests: 1
+
+killed 28, survived 3, never ended 0, not applied 0
+modified files under skills/ after the pass: 0
