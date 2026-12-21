@@ -275,6 +275,35 @@ export function killAgent(proc: Started, escalateMs = 10_000): void {
   setTimeout(() => signal('SIGKILL'), escalateMs).unref();
 }
 
+/**
+ * Whether a scope still holds a process, read from its cgroup. The unit's state does not say: a
+ * scope systemd is itself stopping (its service was told to stop) is `deactivating`, which
+ * `is-active` reports as not active, while a process that ignores SIGTERM runs on inside it. Where
+ * the cgroup's own count cannot be read (an older hierarchy), a unit that is neither `inactive` nor
+ * `failed` is taken to hold one. A manager that does not answer establishes nothing, and the scope
+ * is then not counted.
+ */
+function scopePopulated(unit: string): boolean {
+  if (!SYSTEMCTL) return false;
+  const shown = Bun.spawnSync(
+    [SYSTEMCTL, '--user', 'show', '--property=ActiveState', '--property=ControlGroup', unit],
+    { stdout: 'pipe', stderr: 'ignore', timeout: 5000 },
+  );
+  if (shown.exitCode !== 0) return false;
+  const property = (name: string) =>
+    new RegExp(`^${name}=(.*)$`, 'm').exec(shown.stdout.toString())?.[1] ?? '';
+  const cgroup = property('ControlGroup');
+  if (cgroup) {
+    try {
+      return /^populated 1$/m.test(readFileSync(`/sys/fs/cgroup${cgroup}/cgroup.events`, 'utf8'));
+    } catch {
+      // no such file: the cgroup went between the two reads, or this hierarchy keeps no count
+    }
+  }
+  const state = property('ActiveState');
+  return state !== '' && state !== 'inactive' && state !== 'failed';
+}
+
 /** Whether anything the agent started is still running: a member of its scope, or of its group. */
 function leftRunning(proc: Started): boolean {
   try {
@@ -283,13 +312,7 @@ function leftRunning(proc: Started): boolean {
   } catch {
     // no such group
   }
-  if (!proc.scope || !SYSTEMCTL) return false;
-  const active = Bun.spawnSync([SYSTEMCTL, '--user', 'is-active', '--quiet', proc.scope], {
-    stdout: 'ignore',
-    stderr: 'ignore',
-    timeout: 5000,
-  });
-  return active.exitCode === 0;
+  return proc.scope ? scopePopulated(proc.scope) : false;
 }
 
 /**
