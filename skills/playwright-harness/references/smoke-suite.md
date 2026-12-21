@@ -163,7 +163,7 @@ before it reads a renderer string at all: on one Linux host started with only it
 30 second timeout, quoting no renderer; the run still exits 1, and the cause was not investigated.
 The discriminator reads only the two documented markers: `hardware` means the string names a
 renderer and holds neither, so a software renderer under some other name would not be caught, and
-a host that falls back to one would pass this case. The draw is one both paths render; a canvas
+such a string would pass the renderer check. The draw is one both paths render; a canvas
 that is empty on the software path and drawn under ANGLE is not exercised here.
 
 `smoke/broken/` holds cases that must fail, one per way the gate can bite: an undeclared page
