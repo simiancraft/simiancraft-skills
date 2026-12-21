@@ -1,0 +1,102 @@
+Mutation check of skills/fix-github-issue/lib/agent.ts at 3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc.
+Host: Linux, systemd 259, bun 1.4.4, a user systemd manager answering.
+
+$ python3 mutate-v2.py
+mutation check at 3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc
+tests run for each mutant: bun test skills/fix-github-issue/lib/agent.timeout.test.ts skills/fix-github-issue/lib/stopping.test.ts
+
+unmutated: exit code 0; 40 pass, 0 fail
+
+M1: runAgentOnce gives the agent no scope
+  exit code 1; 36 pass, 4 fail; took 97 s
+  KILLED BY  what an agent started and left running > stops a child that called setsid before the cap fired
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stdout open on the agent's exit, not at the cap
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stderr open on the agent's exit, not at the cap
+
+M2: systemd-run is not told --expand-environment=no
+  exit code 1; 32 pass, 8 fail; took 51 s
+  KILLED BY  what an agent started and left running > stops a child that called setsid before the cap fired
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stdout open on the agent's exit, not at the cap
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stderr open on the agent's exit, not at the cap
+  KILLED BY  what an agent started and left running > hands the agent its arguments as written, though systemd-run expands variables by default
+  KILLED BY  what an agent started and left running > names each run a unit of its own and leaves the command after systemd-run untouched
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor
+  KILLED BY  a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own
+
+M3: runAgentOnce does not call stopLeftovers after the agent exits
+  exit code 1; 35 pass, 5 fail; took 106 s
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own
+  KILLED BY  what an agent started and left running > stops a child left in the process group on exit, where no scope can be made
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stdout open on the agent's exit, not at the cap
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stderr open on the agent's exit, not at the cap
+  KILLED BY  what an agent started and left running > stops a child in the process group that kept the agent's stdout open on the agent's exit, where no scope can be made
+
+M4: signalStarted signals the process group and not the scope
+  exit code 1; 34 pass, 6 fail; took 133 s
+  KILLED BY  what an agent started and left running > stops a child that called setsid before the cap fired
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stdout open on the agent's exit, not at the cap
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stderr open on the agent's exit, not at the cap
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor
+  KILLED BY  a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own
+
+M5: killAgent signals the process group and not the scope
+  exit code 0; 40 pass, 0 fail; took 13 s
+  SURVIVED   no test failed
+
+M6: leftRunning looks at the process group and never at the scope
+  exit code 1; 36 pass, 4 fail; took 73 s
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stdout open on the agent's exit, not at the cap
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stderr open on the agent's exit, not at the cap
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor
+
+M7: stopLeftovers sends SIGTERM and never SIGKILL
+  exit code 0; 40 pass, 0 fail; took 13 s
+  SURVIVED   no test failed
+
+M8: shutdownAgents escalates with SIGKILL to the process group and not the scope
+  exit code 0; 40 pass, 0 fail; took 13 s
+  SURVIVED   no test failed
+
+M9: stopLeftovers starts when both output pipes have closed, not on the exit
+  exit code 1; 37 pass, 3 fail; took 103 s
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stdout open on the agent's exit, not at the cap
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stderr open on the agent's exit, not at the cap
+  KILLED BY  what an agent started and left running > stops a child in the process group that kept the agent's stdout open on the agent's exit, where no scope can be made
+
+M10: shutdownAgents waits for the exit of the process it started and for nothing that process left
+  exit code 1; 39 pass, 1 fail; took 11 s
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor
+
+M11: a scope is not bound to the service that owns the driver
+  exit code 1; 37 pass, 3 fail; took 23 s
+  KILLED BY  an agent whose driver runs as a service > binds the scope to that service, with no ordering after it
+  KILLED BY  an agent whose driver runs as a service > takes the agent and what it detached down when the service exits 1 by itself
+  KILLED BY  an agent whose driver runs as a service > takes the agent and what it detached down when the service is killed with SIGKILL
+
+M12: scopeAvailable does not refuse a driver in another manager's service
+  exit code 0; 40 pass, 0 fail; took 13 s
+  SURVIVED   no test failed
+
+M13: shutdownAgents always reports no survivor
+  exit code 0; 40 pass, 0 fail; took 13 s
+  SURVIVED   no test failed
+
+M14: shutdownAgents does not ask again after SIGKILL before it counts
+  exit code 0; 40 pass, 0 fail; took 13 s
+  SURVIVED   no test failed
+
+M15: a child driver that has exited keeps the long grace for what it left
+  exit code 0; 40 pass, 0 fail; took 13 s
+  SURVIVED   no test failed
+
+M16: owningService calls every service this user's manager's own
+  exit code 1; 39 pass, 1 fail; took 13 s
+  KILLED BY  an agent whose driver runs as a service > reads the service that owns a process, and whose manager runs it, from its cgroup
+
+file restored: yes
+exit code: 0
+$ git status --short

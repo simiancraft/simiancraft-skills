@@ -1,0 +1,19 @@
+What systemd-run answers to the scope flags of agent.ts at 3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc when the bound service cannot be found by name.
+Host: Linux, systemd 259. No file of the checkout is run; the flags are those of SCOPE_FLAGS and scopeFlags() in agent.ts.
+
+$ bash probe-bindsto-names.sh
+== BindsTo= names a unit the user manager does not have
+$ systemd-run --user --scope --quiet --collect --expand-environment=no --property=BindsTo=probe279-nosuch-<6 hex>.service true
+Failed to start transient scope unit: Unit probe279-nosuch-<6 hex>.service not found.
+RESULT exit code: 1
+
+== the service is named with an escape, as systemd-escape writes a hyphen
+RESULT the last element of /proc/<pid>/cgroup for a process in it: probe279-esc\x2d<6 hex>.service
+$ systemd-run --user --scope --quiet --collect --expand-environment=no --property=BindsTo=<that name> true
+Failed to start transient scope unit: Unit probe279-escx2d<6 hex>.service not found.
+RESULT exit code: 1
+
+== a service with a plain name, for comparison
+$ systemd-run --user --scope --quiet --collect --expand-environment=no --property=BindsTo=probe279-plain-<6 hex>.service true
+RESULT exit code: 0
+exit code: 0
