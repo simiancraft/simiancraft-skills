@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test-strength"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "3403ba4b714229288a7aa38edc7449a6bdb0da77",
+  "capture_method": "bun run 00284-2026-12-20-empty-pages-probe.ts, from the root of a scratch checkout of the capture commit: once unedited, once with the line '        pages.length > 0 &&' removed from openSuites in skills/fix-github-issue/lib/pipeline.ts, then the file restored",
+  "content_hash": "sha256:b63889ca3c6797d562f4068106e9aa62e50c4c007b750804bed6185850dc3805"
+}

@@ -1,0 +1,27 @@
+empty-pages-probe at 3403ba4b714229288a7aa38edc7449a6bdb0da77
+
+=== unedited
+pages.length > 0 present in openSuites: true
+an array of no pages ("[]"):
+  said: ["the check suites of the landing head cannot be read; waiting"]
+  returned: "the check suites of the landing head cannot be read, after 0.1 minutes"
+an empty answer (""):
+  said: ["the check suites of the landing head cannot be read; waiting"]
+  returned: "the check suites of the landing head cannot be read, after 0.1 minutes"
+one page, no suites, total 0 ("[{\"total_count\":0,\"check_suites\":[]}]"):
+  said: []
+  returned: null
+
+=== with pages.length > 0 removed (M40)
+pages.length > 0 present in openSuites: false
+an array of no pages ("[]"):
+  said: ["the check suites of the landing head cannot be read; waiting"]
+  returned: "the check suites of the landing head cannot be read, after 0.1 minutes"
+an empty answer (""):
+  said: ["the check suites of the landing head cannot be read; waiting"]
+  returned: "the check suites of the landing head cannot be read, after 0.1 minutes"
+one page, no suites, total 0 ("[{\"total_count\":0,\"check_suites\":[]}]"):
+  said: []
+  returned: null
+
+files under skills/ left modified: 0

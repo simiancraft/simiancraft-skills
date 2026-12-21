@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "behaviour",
+    "live-gh"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "3403ba4b714229288a7aa38edc7449a6bdb0da77",
+  "capture_method": "REAL_GH=<path of a gh 2.46.0> SCENARIOS=O bash 00284-2026-12-20-checks-wait-run-v3.sh . ; run from a checkout of f745c21 and then from a checkout of the capture commit, the two outputs joined by a line of #",
+  "content_hash": "sha256:e747a5e02fdbfacb464525574de28ef91ebca2415fdd0f40c892f5994d1fac60"
+}

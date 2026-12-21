@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "behaviour",
+    "live-api"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "3403ba4b714229288a7aa38edc7449a6bdb0da77",
+  "capture_method": "bun run 00284-2026-12-20-suites-live-read.ts simiancraft/simiancraft-skills 282 d8f0192603f9e6360b38844651683c5e9e5e22ce 'Lint, Typecheck, Test' <the four apps the repository config lists in idleCheckSuiteApps, comma separated> (from the root of a checkout of the capture commit; read-only, against the real API)",
+  "content_hash": "sha256:5eaaab03930a4aff27924060def273b9a10474bd6d922c1b40555c295ccbc4ea"
+}

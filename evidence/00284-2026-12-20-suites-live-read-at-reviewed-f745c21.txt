@@ -1,0 +1,37 @@
+suites-live-read: the checkout's awaitGreenChecks against simiancraft/simiancraft-skills, pull request 282, head d8f0192603f9e6360b38844651683c5e9e5e22ce
+checkout commit: f745c21130877b85b77544639479bf44c8a425e4
+gh version 2.108.0 (2026-12-16)
+
+=== 1. as the landing reads it (idle apps: expo, simiancraft-banana-bot, codecov, claude)
+  [+ 1s] read: gh pr view 282 --json statusCheckRollup,headRefOid
+          679 bytes; rollup: Lint, Typecheck, Test (SKIPPED), Lint, Typecheck, Test (SUCCESS)
+  [+ 1s] read: gh api --paginate repos/simiancraft/simiancraft-skills/commits/d8f0192603f9e6360b38844651683c5e9e5e22ce/check-suites?per_page=100 --jq <filter>
+          139 bytes; 5 line(s)
+  [+ 1s] the expo check suite is open with no run in it, and the config lists expo in idleCheckSuiteApps; not waiting on it
+  [+ 1s] the simiancraft-banana-bot check suite is open with no run in it, and the config lists simiancraft-banana-bot in idleCheckSuiteApps; not waiting on it
+  [+ 1s] the codecov check suite is open with no run in it, and the config lists codecov in idleCheckSuiteApps; not waiting on it
+  [+ 1s] the claude check suite is open with no run in it, and the config lists claude in idleCheckSuiteApps; not waiting on it
+  [+ 1s] returned null (the checks are green)
+
+=== 2. no app named idle, checks timeout six seconds
+  [+ 0s] read: gh pr view 282 --json statusCheckRollup,headRefOid
+          679 bytes; rollup: Lint, Typecheck, Test (SKIPPED), Lint, Typecheck, Test (SUCCESS)
+  [+ 1s] read: gh api --paginate repos/simiancraft/simiancraft-skills/commits/d8f0192603f9e6360b38844651683c5e9e5e22ce/check-suites?per_page=100 --jq <filter>
+          139 bytes; 5 line(s)
+  [+ 1s] check suite(s) on the landing head have not finished: expo (no run in it; an app that runs nothing here belongs in idleCheckSuiteApps), simiancraft-banana-bot (no run in it; an app that runs nothing here belongs in idleCheckSuiteApps), codecov (no run in it; an app that runs nothing here belongs in idleCheckSuiteApps), claude (no run in it; an app that runs nothing here belongs in idleCheckSuiteApps); waiting
+  [+ 7s] read: gh pr view 282 --json statusCheckRollup,headRefOid
+          679 bytes; rollup: Lint, Typecheck, Test (SKIPPED), Lint, Typecheck, Test (SUCCESS)
+  [+ 7s] read: gh api --paginate repos/simiancraft/simiancraft-skills/commits/d8f0192603f9e6360b38844651683c5e9e5e22ce/check-suites?per_page=100 --jq <filter>
+          139 bytes; 5 line(s)
+  [+ 7s] returned "check suite(s) on the landing head have not finished: expo (no run in it; an app that runs nothing here belongs in idleCheckSuiteApps), simiancraft-banana-bot (no run in it; an app that runs nothing here belongs in idleCheckSuiteApps), codecov (no run in it; an app that runs nothing here belongs in idleCheckSuiteApps), claude (no run in it; an app that runs nothing here belongs in idleCheckSuiteApps), after 0.1 minutes"
+
+=== 3. as case 1, with per_page=1 in the check-suites read
+  [+ 1s] read: gh pr view 282 --json statusCheckRollup,headRefOid
+          679 bytes; rollup: Lint, Typecheck, Test (SKIPPED), Lint, Typecheck, Test (SUCCESS)
+  [+ 2s] read: gh api --paginate repos/simiancraft/simiancraft-skills/commits/d8f0192603f9e6360b38844651683c5e9e5e22ce/check-suites?per_page=1 --jq <filter>
+          244 bytes; 10 line(s)
+  [+ 2s] the expo check suite is open with no run in it, and the config lists expo in idleCheckSuiteApps; not waiting on it
+  [+ 2s] the simiancraft-banana-bot check suite is open with no run in it, and the config lists simiancraft-banana-bot in idleCheckSuiteApps; not waiting on it
+  [+ 2s] the codecov check suite is open with no run in it, and the config lists codecov in idleCheckSuiteApps; not waiting on it
+  [+ 2s] the claude check suite is open with no run in it, and the config lists claude in idleCheckSuiteApps; not waiting on it
+  [+ 2s] returned null (the checks are green)

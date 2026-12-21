@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "3403ba4b714229288a7aa38edc7449a6bdb0da77",
+  "capture_method": "capture script, written for this proof; stored as run",
+  "content_hash": "sha256:94488dc5e2769c0e21ef4da731e238f4296fc4d292932569eb69a38597f326b0"
+}

@@ -1,0 +1,205 @@
+gh-live-faults-v3: the real gh under arranged faults, read by the checkout's sh
+checkout commit: 3403ba4b714229288a7aa38edc7449a6bdb0da77
+modified or untracked files under skills/ in the checkout: 0
+gh version 2.108.0 (2026-12-16)
+bun 1.4.4
+IPv6 default routes on this machine: 0
+NO_HOST_ADDRESS: <NO_HOST_ADDRESS>
+
+##### part 1: gh pr view 1 --json statusCheckRollup,headRefOid
+
+=== connection faults
+1. the host name does not resolve (GH_HOST=tracker-outage.invalid)
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | error connecting to tracker-outage.invalid
+  gh stderr | check your internet connection or https://githubstatus.com
+
+2. the connection is refused (HTTPS_PROXY=http://127.0.0.1:1)
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | Post "https://api.github.com/graphql": proxyconnect tcp: dial tcp 127.0.0.1:1: connect: connection refused
+
+3. the proxy name does not resolve (HTTPS_PROXY=http://proxy-outage.invalid:3128)
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | error connecting to proxy-outage.invalid
+  gh stderr | check your internet connection or https://githubstatus.com
+
+4. the server closes the connection without answering
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | Post "https://api.github.com/graphql": EOF
+
+5. the server accepts the connection and then says nothing (GH_HOST=127.0.0.1:<port>)
+  thrown: TransportFailure   (gh ran for about 10 s)
+  command: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | Post "https://127.0.0.1:<port>/api/graphql": net/http: TLS handshake timeout
+
+6. the connection attempt is never answered (HTTPS_PROXY=http://192.0.2.1:3128)
+  thrown: TransportFailure   (gh ran for about 30 s)
+  command: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | Post "https://api.github.com/graphql": proxyconnect tcp: dial tcp 192.0.2.1:3128: i/o timeout
+
+=== server errors
+7. the server answers 500
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | HTTP 500: Server Error (https://api.github.com/graphql)
+
+8. the server answers 502
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | HTTP 502: Server Error (https://api.github.com/graphql)
+
+9. the server answers 502 with an HTML body, as a gateway does
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | HTTP 502: 502 Bad Gateway (https://api.github.com/graphql)
+
+10. the server answers 503
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | HTTP 503: Service unavailable (https://api.github.com/graphql)
+
+11. the server answers 504
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | HTTP 504: We couldn't respond to your request in time. Sorry about that. (https://api.github.com/graphql)
+
+=== controls: failures that are answers, not outages
+12. the server answers 404
+  thrown: Error   (gh ran for about 0 s)
+  command: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | HTTP 404: Not Found (https://api.github.com/graphql)
+
+13. the server answers 401
+  thrown: Error   (gh ran for about 0 s)
+  command: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | HTTP 401: Bad credentials (https://api.github.com/graphql)
+  gh stderr | Try authenticating with:  gh auth login -h github.com
+
+14. the server answers 422
+  thrown: Error   (gh ran for about 0 s)
+  command: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | HTTP 422: Validation Failed (https://api.github.com/graphql)
+  gh stderr | No commits between main and main
+
+15. the server answers 422, and the error text it sends back quotes an outage
+  thrown: Error   (gh ran for about 0 s)
+  command: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | HTTP 422: Validation Failed (https://api.github.com/graphql)
+  gh stderr | error connecting to api.github.com: connection refused, HTTP 502
+
+=== a network with no way to the address (new in v2)
+16. the network has no route to the address (HTTPS_PROXY=http://[2001:db8::1]:3128)
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | Post "https://api.github.com/graphql": proxyconnect tcp: dial tcp [2001:db8::1]:3128: connect: network is unreachable
+
+17. no host holds the address on an attached network (HTTPS_PROXY=http://<NO_HOST_ADDRESS>:3128)
+  thrown: TransportFailure   (gh ran for about 3 s)
+  command: gh pr view 1 --json statusCheckRollup,headRefOid
+  gh stderr | Post "https://api.github.com/graphql": proxyconnect tcp: dial tcp <NO_HOST_ADDRESS>:3128: connect: no route to host
+
+##### part 2: the check-suites read, as this checkout builds it (the command line is printed with each case)
+
+=== connection faults
+S1. the host name does not resolve (GH_HOST=tracker-outage.invalid)
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100
+  gh stderr | error connecting to tracker-outage.invalid
+  gh stderr | check your internet connection or https://githubstatus.com
+
+S2. the connection is refused (HTTPS_PROXY=http://127.0.0.1:1)
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100
+  gh stderr | Get "https://api.github.com/repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100": proxyconnect tcp: dial tcp 127.0.0.1:1: connect: connection refused
+
+S3. the server closes the connection without answering
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100
+  gh stderr | Get "https://api.github.com/repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100": EOF
+
+S4. the network has no route to the address (HTTPS_PROXY=http://[2001:db8::1]:3128)
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100
+  gh stderr | Get "https://api.github.com/repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100": proxyconnect tcp: dial tcp [2001:db8::1]:3128: connect: network is unreachable
+
+S5. no host holds the address on an attached network (HTTPS_PROXY=http://<NO_HOST_ADDRESS>:3128)
+  thrown: TransportFailure   (gh ran for about 3 s)
+  command: gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100
+  gh stderr | Get "https://api.github.com/repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100": proxyconnect tcp: dial tcp <NO_HOST_ADDRESS>:3128: connect: no route to host
+
+=== server errors with a JSON body
+S6. the server answers 500
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100
+  gh stderr | gh: Server Error (HTTP 500)
+
+S7. the server answers 502
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100
+  gh stderr | gh: Server Error (HTTP 502)
+
+S8. the server answers 503
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100
+  gh stderr | gh: Service unavailable (HTTP 503)
+
+S9. the server answers 504
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100
+  gh stderr | gh: We couldn't respond to your request in time. Sorry about that. (HTTP 504)
+
+=== server errors with an HTML body, as a gateway sends
+S10. the server answers 502 with an HTML body
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100
+  gh stderr | gh: HTTP 502
+
+S11. the server answers 503 with an HTML body
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100
+  gh stderr | gh: HTTP 503
+
+=== controls: failures that are answers, not outages
+S12. the server answers 404
+  thrown: Error   (gh ran for about 0 s)
+  command: gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100
+  gh stderr | gh: Not Found (HTTP 404)
+
+S13. the server answers 401
+  thrown: Error   (gh ran for about 0 s)
+  command: gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100
+  gh stderr | gh: Bad credentials (HTTP 401)
+
+S14. the server answers 403
+  thrown: Error   (gh ran for about 0 s)
+  command: gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100
+  gh stderr | gh: Resource not accessible by integration (HTTP 403)
+
+S15. the server answers 422
+  thrown: Error   (gh ran for about 0 s)
+  command: gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100
+  gh stderr | gh: Validation Failed (HTTP 422)
+
+S16. the server answers 422, and the error text it sends back quotes an outage
+  thrown: Error   (gh ran for about 0 s)
+  command: gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100
+  gh stderr | gh: Validation Failed (HTTP 422)
+
+=== pages (new in v3)
+S17. the first page answers 200 with a next link; the second page is a 503 with an HTML body
+  thrown: TransportFailure   (gh ran for about 0 s)
+  command: gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100
+  gh stderr | gh: HTTP 503
+
+S18. one page answers 200
+  command: gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100
+  returned: [{"total_count":1,"check_suites":[{"id":1,"node_id":"CS_1","head_branch":"a-branch","head_sha":"1111111111111111111111111111111111111111","status":"completed","conclusion":"success","app":{"id":1,"slug":"github-actions","name":"github-actions"},"latest_check_runs_count":1}]}]
+
+S19. two pages answer 200
+  command: gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100
+  returned: [{"total_count":2,"check_suites":[{"id":1,"node_id":"CS_1","head_branch":"a-branch","head_sha":"1111111111111111111111111111111111111111","status":"completed","conclusion":"success","app":{"id":1,"slug":"github-actions","name":"github-actions"},"latest_check_runs_count":1}]},{"total_count":2,"check_
+

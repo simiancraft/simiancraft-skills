@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "behaviour",
+    "live-gh"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "33c67302a9d59f94726d383b5e906da0525a76e7",
+  "capture_method": "bash 00284-2026-12-20-checks-wait-run-v3.sh . (from the root of a checkout of the capture commit, with 00284-2026-12-20-checks-wait-probe.ts and 00284-2026-12-20-gh-fault-server-v3.ts beside the script)",
+  "content_hash": "sha256:1d09f29e247df84ffad27ffbdc2c6fa1b94414dfee180c36972eee6bd33501ac"
+}
