@@ -403,26 +403,69 @@ describe('a stop and a child that is itself a driver', () => {
 });
 
 describe('a stop and what an agent detached', () => {
-  it.skipIf(!scopeAvailable())(
-    "takes down a child that left the agent's process group for a session of its own",
-    async () => {
-      const unit = scopeUnit(1, 'worker');
-      const pidFile = join(scratch, 'detached.pid');
-      const proc = Bun.spawn(
-        [
-          'setsid',
-          ...inScope(unit, [
+  /**
+   * An agent in a scope of its own, tied to no service, registered as the driver registers one. It
+   * starts `detached` in a session of its own and then waits; the pid returned is the detached
+   * child's.
+   */
+  const agentWith = async (detached: string) => {
+    const unit = scopeUnit(1, 'worker');
+    const pidFile = join(scratch, `detached-${unit}.pid`);
+    const proc = Bun.spawn(
+      [
+        'setsid',
+        ...inScope(
+          unit,
+          [
             'sh',
             '-c',
-            `setsid sh -c 'echo $$ > ${pidFile}; exec sleep 60' > /dev/null 2>&1 & while :; do sleep 0.05; done`,
-          ]),
-        ],
-        { stdout: 'ignore', stderr: 'ignore' },
-      );
-      children.add(Object.assign(proc, { scope: unit }));
-      const detached = () => Number(existsSync(pidFile) ? readFileSync(pidFile, 'utf8') : '');
-      while (!detached()) await Bun.sleep(10);
-      const pid = detached();
+            `setsid sh -c 'echo $$ > ${pidFile}; ${detached}' > /dev/null 2>&1 & while :; do sleep 0.05; done`,
+          ],
+          null,
+        ),
+      ],
+      { stdout: 'ignore', stderr: 'ignore' },
+    );
+    children.add(Object.assign(proc, { scope: unit }));
+    const pid = () => Number(existsSync(pidFile) ? readFileSync(pidFile, 'utf8') : '');
+    while (!pid()) await Bun.sleep(10);
+    return pid();
+  };
+
+  /** Whether a process is running: a zombie has ended and only waits to be reaped. */
+  const running = (pid: number) => {
+    try {
+      const stat = readFileSync(`/proc/${pid}/stat`, 'utf8');
+      return stat.slice(stat.lastIndexOf(')') + 2).split(' ')[0] !== 'Z';
+    } catch {
+      return false;
+    }
+  };
+
+  it.skipIf(!scopeAvailable(null))(
+    'has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor',
+    async () => {
+      // Its trap is set before its pid is written, so the SIGTERM cannot arrive ahead of the trap.
+      const pid = await agentWith('trap "" TERM; while :; do sleep 0.05; done');
+      const began = Date.now();
+      // A grace long enough to tell the two apart: the agent itself dies of the SIGTERM at once, so
+      // a stop that counted only the agent would be back in a fraction of this, well before any
+      // SIGKILL, with this child still running.
+      const survivors = await shutdownAgents(1500);
+      // Read once, at the return, with no wait.
+      const alive = running(pid);
+      if (alive) process.kill(pid, 'SIGKILL');
+      expect(alive).toBe(false);
+      expect(survivors).toBe(0);
+      expect(Date.now() - began).toBeGreaterThanOrEqual(1500);
+    },
+    20_000,
+  );
+
+  it.skipIf(!scopeAvailable(null))(
+    "takes down a child that left the agent's process group for a session of its own",
+    async () => {
+      const pid = await agentWith('exec sleep 60');
       await shutdownAgents(300);
       // Asked for a moment: a killed process is a zombie until it is reaped.
       let alive = true;

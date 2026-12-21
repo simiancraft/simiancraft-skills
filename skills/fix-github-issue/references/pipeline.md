@@ -396,10 +396,20 @@ process group (`setsid`), and where the user's systemd manager will make one, it
 transient scope of its own (`systemd-run --user --scope`), a cgroup named
 `loop-<issue>-<role>-<random>.scope`. A kill signals the scope and the group. When the agent ends,
 however it ends, whatever is still running in either gets SIGTERM, then SIGKILL after ten seconds,
-and the lane waits for that. The scope is what reaches a process that left the group: an emulator
-booted in the background, or a server under a `setsid` of its own. Where no scope can be made (no
-systemd, or no user manager answering), only the group is addressed, and a process that detached
-from it outlives the agent.
+and the lane waits for that. That starts on the agent's exit, not when its output ends, so a
+process that kept the agent's output open is stopped then and does not hold the lane until the cap.
+A stop of the run waits the same way: it returns once each agent's scope and group are empty, and
+what it reports as having survived SIGKILL counts those too. The scope is what reaches a process
+that left the group: an emulator booted in the background, or a server under a `setsid` of its own.
+Where no scope can be made (no systemd, or no user manager answering), only the group is addressed,
+and a process that detached from it outlives the agent.
+
+A driver run as a systemd service is contained by that service: when the service ends, even by
+SIGKILL, systemd takes down what is left in it. A scope is outside the service, so where the
+driver's service belongs to the user's own manager each agent's scope is bound to it (`BindsTo=`)
+and is stopped when the service ends. Where the service belongs to another manager (a system
+service), the scope cannot be bound, so none is made and only the group is addressed; run the
+driver as a user service to have both.
 
 Two consequences follow. A daemon that lanes share (an adb server, a Gradle daemon) dies with the
 agent that happened to start it, so start it before the run where lanes must share one. A process

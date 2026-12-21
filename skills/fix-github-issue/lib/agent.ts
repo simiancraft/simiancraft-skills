@@ -135,8 +135,45 @@ export const SETSID = Bun.which('setsid');
  */
 const SYSTEMD_RUN = Bun.which('systemd-run');
 const SYSTEMCTL = Bun.which('systemctl');
-/** Whether agents are given a scope, held in an object so a test can run the process-group fallback; nothing else changes it. */
-export const agentScope = { use: true };
+
+/** The service a process runs in, and whether this user's own systemd manager is the one running it. */
+export type OwningService = { service: string; ours: boolean };
+
+/**
+ * The service that owns a process, read from its `/proc/<pid>/cgroup`; null when it runs in none
+ * (a login session, a terminal's scope, a host with no systemd). The deepest unit on the path is
+ * the owner, and it is `ours` when it sits under `user@<uid>.service`: that manager is the one
+ * `systemd-run --user` asks, so it is the only one that can tie a scope to the service.
+ */
+export function owningService(cgroup: string, uid: number): OwningService | null {
+  const lines = cgroup.split('\n');
+  const line =
+    lines.find((l) => l.startsWith('0::')) ?? lines.find((l) => /^\d+:name=systemd:/.test(l));
+  if (!line) return null;
+  const path = line.split(':').slice(2).join(':').split('/').filter(Boolean);
+  const at = path.findLastIndex((part) => /\.(service|scope)$/.test(part));
+  const unit = path[at];
+  if (!unit?.endsWith('.service')) return null;
+  return { service: unit, ours: path.slice(0, at).includes(`user@${uid}.service`) };
+}
+
+function ownOwningService(): OwningService | null {
+  try {
+    return owningService(readFileSync('/proc/self/cgroup', 'utf8'), process.getuid?.() ?? -1);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Whether agents are given a scope, and the service this driver runs in, held in an object so a
+ * test can run the process-group fallback or stand in for a driver no service owns; nothing else
+ * changes it.
+ */
+export const agentScope: { use: boolean; owner: OwningService | null } = {
+  use: true,
+  owner: ownOwningService(),
+};
 
 /**
  * systemd-run's own flags for a scope. Expansion is off because systemd-run otherwise rewrites
@@ -146,13 +183,28 @@ export const agentScope = { use: true };
 const SCOPE_FLAGS = ['--user', '--scope', '--quiet', '--collect', '--expand-environment=no'];
 
 /**
+ * A driver run as a service is contained by it: when the service ends, however it ends, systemd
+ * takes down what is left in its cgroup, and an agent in a scope of its own has left that cgroup.
+ * `BindsTo=` gives the scope the same end: it is stopped when the service stops, exits, or is
+ * killed. No `After=` beside it: with that ordering a stop of the service takes the agents down
+ * first and signals the driver last, and the driver would settle each of those exits as a failure
+ * before it heard that the run was stopping.
+ */
+function scopeFlags(owner: OwningService | null): string[] {
+  return owner ? [...SCOPE_FLAGS, `--property=BindsTo=${owner.service}`] : SCOPE_FLAGS;
+}
+
+/**
  * Whether a scope can be made now. Asked by making one, before each agent: a host can have the
  * tools and no user manager to answer them (a container with no user session, say), and an agent
- * started through a systemd-run that fails would fail with it.
+ * started through a systemd-run that fails would fail with it. A driver in a service that another
+ * manager runs (a system service) gets none: the scope could not be tied to that service, and an
+ * agent moved out of it would outlive it.
  */
-export function scopeAvailable(): boolean {
+export function scopeAvailable(owner: OwningService | null = agentScope.owner): boolean {
   if (!agentScope.use || !SYSTEMD_RUN || !SYSTEMCTL) return false;
-  const probe = Bun.spawnSync([SYSTEMD_RUN, ...SCOPE_FLAGS, 'true'], {
+  if (owner && !owner.ours) return false;
+  const probe = Bun.spawnSync([SYSTEMD_RUN, ...scopeFlags(owner), 'true'], {
     stdout: 'ignore',
     stderr: 'ignore',
     timeout: 5000,
@@ -170,8 +222,12 @@ export function scopeUnit(issue: number, role: string): string {
  * The argv that runs `argv` in that scope. systemd-run joins the scope and then becomes the
  * command, so the pid the driver holds is still the agent's, and still leads its setsid group.
  */
-export function inScope(unit: string, argv: string[]): string[] {
-  return [SYSTEMD_RUN ?? 'systemd-run', ...SCOPE_FLAGS, `--unit=${unit}`, '--', ...argv];
+export function inScope(
+  unit: string,
+  argv: string[],
+  owner: OwningService | null = agentScope.owner,
+): string[] {
+  return [SYSTEMD_RUN ?? 'systemd-run', ...scopeFlags(owner), `--unit=${unit}`, '--', ...argv];
 }
 
 type Started = { pid: number; kill: () => void; scope?: string };
@@ -258,6 +314,8 @@ export async function stopLeftovers(proc: Started, graceMs = 10_000): Promise<vo
  * Takes every running agent down and waits for it, so a driver's signal handler can release its
  * locks only once nothing it started is still running with its approval gates bypassed. SIGTERM
  * first; whatever is still alive after `graceMs` gets SIGKILL; whatever survives that is reported.
+ * An agent's own exit is not the end of it: what it started and left in its scope or its group is
+ * waited for, killed, and counted the same way.
  */
 export async function shutdownAgents(graceMs = 10_000): Promise<number> {
   // First, and before anything is awaited: the kills below must not be settled as failures.
@@ -266,25 +324,30 @@ export async function shutdownAgents(graceMs = 10_000): Promise<number> {
   if (running.length === 0) return 0;
   // Watched, not polled: a child's `exitCode` is not updated unless something awaits its exit, so a
   // loop that reads it alone learns nothing and waits out the whole grace.
-  const left = new Map(running.map((proc) => [proc, true]));
+  const exited = new Set<(typeof running)[number]>();
   // A driver of this collection gets the longer grace: it is unwinding its own lanes and releasing
   // its claims, and a SIGKILL at an agent's pace would leave those standing until they expire. The
-  // escalation inside killAgent runs on the same clock, or it would cut that short.
-  const graceFor = (proc: { ownDriver?: true }) =>
-    proc.ownDriver ? Math.max(graceMs, DRIVER_GRACE_MS) : graceMs;
+  // escalation inside killAgent runs on the same clock, or it would cut that short. Once it has
+  // exited, what it left behind is owed an agent's grace and no more.
+  const graceFor = (proc: (typeof running)[number]) =>
+    proc.ownDriver && !exited.has(proc) ? Math.max(graceMs, DRIVER_GRACE_MS) : graceMs;
   for (const proc of running) {
     void Promise.resolve((proc as { exited?: Promise<number> }).exited).then(() =>
-      left.set(proc, false),
+      exited.add(proc),
     );
     killAgent(proc, graceFor(proc));
   }
   const started = Date.now();
-  const waiting = () =>
-    running.filter((proc) => left.get(proc) === true && Date.now() - started < graceFor(proc));
-  while (waiting().length > 0) await Bun.sleep(100);
-  for (const proc of running) {
-    if (left.get(proc) === false) continue;
+  let left = running;
+  const stillLeft = () => {
+    left = left.filter((proc) => !exited.has(proc) || leftRunning(proc));
+    return left;
+  };
+  while (stillLeft().some((proc) => Date.now() - started < graceFor(proc))) await Bun.sleep(100);
+  for (const proc of left) {
     signalStarted(proc, 'SIGKILL');
+    // The pid is signalled only while the agent holds it: after its exit the number may be reused.
+    if (exited.has(proc)) continue;
     try {
       process.kill(proc.pid, 'SIGKILL');
     } catch {
@@ -292,8 +355,11 @@ export async function shutdownAgents(graceMs = 10_000): Promise<number> {
     }
   }
   await Bun.sleep(200);
+  // SIGKILL is not refused, but a process is not gone the moment it is sent: asked for two seconds
+  // more, so what is counted is what survived the kill and not what had yet to be reaped.
+  for (let checks = 0; checks < 36 && stillLeft().length > 0; checks++) await Bun.sleep(50);
   for (const proc of running) children.delete(proc);
-  return running.filter((proc) => left.get(proc) === true).length;
+  return left.length;
 }
 
 /**
@@ -531,14 +597,17 @@ export async function runAgentOnce(
     logPath,
     `${new Date().toISOString()} ${role} on #${issue} via ${seatLabel(seat)}${scope ? ` in ${scope}` : ''}\n`,
   );
+  // Killed or finished, once the agent is gone what it detached and left running goes with it.
+  // Started on the agent's exit and not on the end of its output: a child that inherited those
+  // pipes holds them open, and waiting for them first would hold the lane until the cap.
+  const leftovers = proc.exited.then(() => stopLeftovers(proc));
   const [output] = await Promise.all([
     pump(proc.stdout, logPath),
     pump(proc.stderr, logPath, 'stderr: '),
   ]);
   const exited = await proc.exited;
   clearTimeout(timeout);
-  // Killed or finished, the agent is gone: what it detached and left running goes with it.
-  await stopLeftovers(proc);
+  await leftovers;
   // The driver killed it, so whatever code the engine chose on its way down says nothing: every
   // seat distrusts a non-zero exit, and that is the branch a killed run belongs in.
   const exitCode = timedOut && exited === 0 ? TIMED_OUT_EXIT : exited;

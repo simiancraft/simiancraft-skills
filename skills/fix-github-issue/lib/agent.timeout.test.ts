@@ -9,6 +9,7 @@ import {
   agentScope,
   agentTimeout,
   inScope,
+  owningService,
   runAgent,
   SETSID,
   scopeAvailable,
@@ -22,7 +23,7 @@ import {
   type ProjectConfig,
 } from './config.ts';
 import { createContext } from './context.ts';
-import { VERDICT_FILE } from './control-files.ts';
+import { LAST_MESSAGE_FILE, VERDICT_FILE } from './control-files.ts';
 import { fixIssue } from './pipeline.ts';
 
 const HERE = import.meta.dir;
@@ -150,37 +151,45 @@ describe('an agent killed at the cap', () => {
     expect(lines.some((l) => /verdict: (fixed|coded)/.test(l))).toBe(false);
   }, 20_000);
 
-  it('keeps the answer of an agent that exited in time, though something it started held its output past the cap', async () => {
-    const script = join(scratch, 'leaves-a-child.ts');
-    writeFileSync(
-      script,
-      "Bun.spawn(['sleep', '5'], { stdout: 'inherit', stderr: 'inherit' }).unref(); process.exit(0);",
-    );
-    const engines = (await import('./engines.ts')).ENGINES as Record<
-      string,
-      { command: (cwd: string, prompt: string, model?: string) => string[] }
-    >;
-    const original = engines.fixture.command;
-    engines.fixture.command = () => ['bun', script];
-    try {
-      const cwd = join(scratch, 'wt', 'issue-8');
-      mkdirSync(cwd, { recursive: true });
-      const lines: string[] = [];
-      const run = await runAgent(
-        context(lines, false),
-        'worker',
-        8,
-        cwd,
-        { engine: 'fixture', model: 'unused' },
-        'prompt',
+  // What an agent leaves running is stopped on its exit, so only what no signal reaches can still
+  // hold its output at the cap: here, a child in a session of its own on a host that makes no scope.
+  it.skipIf(!SETSID)(
+    'keeps the answer of an agent that exited in time, though something it detached held its output past the cap',
+    async () => {
+      const script = join(scratch, 'leaves-a-child.ts');
+      writeFileSync(
+        script,
+        "Bun.spawn(['setsid', 'sleep', '2'], { stdout: 'inherit', stderr: 'inherit' }).unref(); process.exit(0);",
       );
-      expect(run.exitCode).toBe(0);
-      expect(run.timedOut).toBeUndefined();
-      expect(lines.some((l) => /left a process holding its output/.test(l))).toBe(true);
-    } finally {
-      engines.fixture.command = original;
-    }
-  }, 20_000);
+      const engines = (await import('./engines.ts')).ENGINES as Record<
+        string,
+        { command: (cwd: string, prompt: string, model?: string) => string[] }
+      >;
+      const original = engines.fixture.command;
+      engines.fixture.command = () => ['bun', script];
+      agentScope.use = false;
+      try {
+        const cwd = join(scratch, 'wt', 'issue-8');
+        mkdirSync(cwd, { recursive: true });
+        const lines: string[] = [];
+        const run = await runAgent(
+          context(lines, false),
+          'worker',
+          8,
+          cwd,
+          { engine: 'fixture', model: 'unused' },
+          'prompt',
+        );
+        expect(run.exitCode).toBe(0);
+        expect(run.timedOut).toBeUndefined();
+        expect(lines.some((l) => /left a process holding its output/.test(l))).toBe(true);
+      } finally {
+        engines.fixture.command = original;
+        agentScope.use = true;
+      }
+    },
+    20_000,
+  );
 
   it('keeps the shipped cap at forty-five minutes', () => {
     expect(AGENT_TIMEOUT_MS).toBe(45 * 60 * 1000);
@@ -188,6 +197,17 @@ describe('an agent killed at the cap', () => {
 });
 
 describe('what an agent started and left running', () => {
+  // These agents are tied to no service, wherever the tests run: the runner may itself be a service
+  // of this user's manager, of another manager, or of none, and the cases below are about the scope
+  // alone. The tie to a service has a describe of its own.
+  const owner = agentScope.owner;
+  beforeAll(() => {
+    agentScope.owner = null;
+  });
+  afterAll(() => {
+    agentScope.owner = owner;
+  });
+
   /** The fixture engine replaced by `argv`, run as the worker on `issue` under a cap long enough for the child to start. */
   const runAs = async (issue: number, argv: string[], capMs = 2000) => {
     const engines = (await import('./engines.ts')).ENGINES as Record<
@@ -217,9 +237,13 @@ describe('what an agent started and left running', () => {
     }
   };
 
-  /** A child that reports its pid and its session, then sleeps: `detach` puts it in a session of its own first. */
-  const child = (detach: boolean) =>
-    `${detach ? 'setsid ' : ''}sh -c 'ps -o sid= -p $$ > child.sid; echo $$ > child.pid; exec sleep 60' > /dev/null 2>&1 &`;
+  /**
+   * A child that reports its pid and its session, then sleeps: `detach` puts it in a session of its
+   * own first, and `output` says where its output goes, which is nowhere unless a case has it keep
+   * one of the agent's pipes.
+   */
+  const child = (detach: boolean, output = '> /dev/null 2>&1') =>
+    `${detach ? 'setsid ' : ''}sh -c 'ps -o sid= -p $$ > child.sid; echo $$ > child.pid; exec sleep 60' ${output} &`;
   const started = (cwd: string) => ({
     pid: Number(readFileSync(join(cwd, 'child.pid'), 'utf8')),
     sid: Number(readFileSync(join(cwd, 'child.sid'), 'utf8')),
@@ -240,7 +264,7 @@ describe('what an agent started and left running', () => {
     return false;
   };
 
-  it.skipIf(!scopeAvailable())(
+  it.skipIf(!scopeAvailable(null))(
     'stops a child that called setsid before the cap fired',
     async () => {
       const { run, cwd } = await runAs(21, [
@@ -257,7 +281,7 @@ describe('what an agent started and left running', () => {
     20_000,
   );
 
-  it.skipIf(!scopeAvailable())(
+  it.skipIf(!scopeAvailable(null))(
     'stops a child that called setsid when the agent exits on its own',
     async () => {
       const { run, cwd, lines } = await runAs(22, [
@@ -296,7 +320,56 @@ describe('what an agent started and left running', () => {
     20_000,
   );
 
-  it.skipIf(!scopeAvailable())(
+  it.skipIf(!scopeAvailable(null)).each([
+    ['stdout', '2> /dev/null', 25],
+    ['stderr', '> /dev/null', 26],
+  ])(
+    "stops a detached child that kept the agent's %s open on the agent's exit, not at the cap",
+    async (_pipe, output, issue) => {
+      const began = Date.now();
+      const { run, cwd, lines } = await runAs(
+        issue,
+        ['sh', '-c', `${child(true, output)} ${waitForChild}; echo the answer; exit 0`],
+        30_000,
+      );
+      // The cap is thirty seconds and the child sleeps for sixty: neither was waited for.
+      expect(Date.now() - began).toBeLessThan(10_000);
+      expect(run.exitCode).toBe(0);
+      expect(run.timedOut).toBeUndefined();
+      expect(lines.some((l) => /exceeded|left a process holding its output/.test(l))).toBe(false);
+      expect(readFileSync(run.logPath, 'utf8')).toContain('the answer\n');
+      expect(readFileSync(join(cwd, LAST_MESSAGE_FILE), 'utf8')).toBe('the answer\n');
+      const { pid, sid } = started(cwd);
+      expect(sid).toBe(pid);
+      expect(await gone(pid)).toBe(true);
+    },
+    40_000,
+  );
+
+  it.skipIf(!SETSID)(
+    "stops a child in the process group that kept the agent's stdout open on the agent's exit, where no scope can be made",
+    async () => {
+      agentScope.use = false;
+      try {
+        const began = Date.now();
+        const { run, cwd } = await runAs(
+          28,
+          ['sh', '-c', `${child(false, '2> /dev/null')} ${waitForChild}; echo the answer; exit 0`],
+          30_000,
+        );
+        expect(Date.now() - began).toBeLessThan(10_000);
+        expect(run.exitCode).toBe(0);
+        expect(run.timedOut).toBeUndefined();
+        expect(readFileSync(join(cwd, LAST_MESSAGE_FILE), 'utf8')).toBe('the answer\n');
+        expect(await gone(started(cwd).pid)).toBe(true);
+      } finally {
+        agentScope.use = true;
+      }
+    },
+    40_000,
+  );
+
+  it.skipIf(!scopeAvailable(null))(
     'hands the agent its arguments as written, though systemd-run expands variables by default',
     async () => {
       // biome-ignore lint/suspicious/noTemplateCurlyInString: a shell variable, written as a prompt would carry it.
@@ -324,7 +397,150 @@ describe('what an agent started and left running', () => {
     expect(argv.slice(0, argv.indexOf('--'))).toEqual(
       expect.arrayContaining(['--user', '--scope', '--expand-environment=no', `--unit=${unit}`]),
     );
+    expect(argv.some((flag) => flag.includes('BindsTo'))).toBe(false);
   });
+});
+
+describe('an agent whose driver runs as a service', () => {
+  const USER_SERVICE =
+    '0::/user.slice/user-1000.slice/user@1000.service/app.slice/burn-down.service\n';
+
+  it('reads the service that owns a process, and whose manager runs it, from its cgroup', () => {
+    expect(owningService(USER_SERVICE, 1000)).toEqual({ service: 'burn-down.service', ours: true });
+    // Another user's manager, and the system's: `systemd-run --user` asks neither.
+    expect(owningService(USER_SERVICE, 1001)).toEqual({
+      service: 'burn-down.service',
+      ours: false,
+    });
+    expect(owningService('0::/system.slice/runner.service\n', 1000)).toEqual({
+      service: 'runner.service',
+      ours: false,
+    });
+    // No service: a terminal's scope, a login session, an agent's own scope, the root, nothing.
+    for (const none of [
+      '0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-term-1234.scope\n',
+      '0::/user.slice/user-1000.slice/session-3.scope\n',
+      '0::/user.slice/user-1000.slice/user@1000.service/app.slice/loop-279-worker-0a1b2c3d.scope\n',
+      '0::/\n',
+      '',
+    ])
+      expect(owningService(none, 1000)).toBeNull();
+    // A cgroup the service made beneath itself is still the service's.
+    expect(
+      owningService(
+        '0::/user.slice/user-1000.slice/user@1000.service/app.slice/a.service/sub\n',
+        1000,
+      ),
+    ).toEqual({ service: 'a.service', ours: true });
+    // The older layout names the systemd hierarchy among several.
+    expect(
+      owningService(
+        '12:pids:/x\n1:name=systemd:/user.slice/user-1000.slice/user@1000.service/b.service\n',
+        1000,
+      ),
+    ).toEqual({ service: 'b.service', ours: true });
+  });
+
+  it('binds the scope to that service, with no ordering after it', () => {
+    const argv = inScope('loop-1-worker-00000000.scope', ['true'], {
+      service: 'burn-down.service',
+      ours: true,
+    });
+    const flags = argv.slice(0, argv.indexOf('--'));
+    expect(flags).toContain('--property=BindsTo=burn-down.service');
+    expect(flags.some((flag) => flag.includes('After='))).toBe(false);
+  });
+
+  it('makes no scope where the service belongs to a manager that cannot be asked', () => {
+    expect(scopeAvailable({ service: 'runner.service', ours: false })).toBe(false);
+  });
+
+  /** Whether a process is running: a zombie has ended and only waits to be reaped. */
+  const running = (pid: number) => {
+    try {
+      const stat = readFileSync(`/proc/${pid}/stat`, 'utf8');
+      return stat.slice(stat.lastIndexOf(')') + 2).split(' ')[0] !== 'Z';
+    } catch {
+      return false;
+    }
+  };
+
+  it.skipIf(!scopeAvailable(null)).each([
+    ['exits 1 by itself', 'process.exit(1)'],
+    ['is killed with SIGKILL', "process.kill(process.pid, 'SIGKILL')"],
+  ])(
+    'takes the agent and what it detached down when the service %s',
+    async (_how, end) => {
+      const dir = mkdtempSync(join(scratch, 'service-'));
+      // A driver in miniature, run as a service of this user's manager: it reads its own cgroup as
+      // a driver does, starts one agent with a detached child the way runAgentOnce does, and ends
+      // without stopping either.
+      writeFileSync(
+        join(dir, 'driver.ts'),
+        `import { writeFileSync, existsSync } from 'node:fs';
+import { agentScope, inScope, scopeUnit, SETSID } from ${JSON.stringify(join(HERE, 'agent.ts'))};
+const unit = scopeUnit(27, 'worker');
+writeFileSync('owner.json', JSON.stringify(agentScope.owner));
+Bun.spawn(
+  [SETSID ?? 'setsid', ...inScope(unit, ['sh', '-c', "setsid sh -c 'echo $$ > child.pid; exec sleep 60' > /dev/null 2>&1 & echo $$ > agent.pid; exec sleep 60"])],
+  { stdout: 'ignore', stderr: 'ignore' },
+);
+while (!existsSync('agent.pid') || !existsSync('child.pid')) await Bun.sleep(20);
+await Bun.sleep(200);
+writeFileSync('ending', '');
+${end};
+`,
+      );
+      const service = `loop-test-driver-${crypto.randomUUID().slice(0, 8)}.service`;
+      const launched = Bun.spawnSync(
+        [
+          'systemd-run',
+          '--user',
+          '--quiet',
+          '--collect',
+          `--unit=${service}`,
+          `--working-directory=${dir}`,
+          `--setenv=PATH=${process.env.PATH}`,
+          process.execPath,
+          join(dir, 'driver.ts'),
+        ],
+        { stdout: 'ignore', stderr: 'pipe' },
+      );
+      expect(launched.stderr.toString()).toBe('');
+      const pidIn = (file: string) => Number(readFileSync(join(dir, file), 'utf8'));
+      for (let checks = 0; checks < 200 && !existsSync(join(dir, 'ending')); checks++)
+        await Bun.sleep(50);
+      expect(existsSync(join(dir, 'ending'))).toBe(true);
+      const agent = pidIn('agent.pid');
+      const detached = pidIn('child.pid');
+      try {
+        expect(JSON.parse(readFileSync(join(dir, 'owner.json'), 'utf8'))).toEqual({
+          service,
+          ours: true,
+        });
+        // Nothing here stops them: only the service's end can, through the scope bound to it.
+        let left = [agent, detached].filter(running);
+        for (let checks = 0; checks < 100 && left.length > 0; checks++) {
+          await Bun.sleep(50);
+          left = left.filter(running);
+        }
+        expect(left).toEqual([]);
+      } finally {
+        for (const pid of [agent, detached]) {
+          try {
+            process.kill(-pid, 'SIGKILL');
+          } catch {
+            // gone, as it should be
+          }
+        }
+        Bun.spawnSync(['systemctl', '--user', 'reset-failed', service], {
+          stdout: 'ignore',
+          stderr: 'ignore',
+        });
+      }
+    },
+    30_000,
+  );
 });
 
 describe('the cap a config sets', () => {
