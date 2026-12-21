@@ -1,0 +1,60 @@
+# What the operator sees at the head: the board line, the pulse, and the watch event pattern.
+# The script is 00118-2026-12-20-status-probe.ts, stored on the evidence branch; it is run by path from a directory outside
+# the checkout, printed as <evidence>. Captured 2026-12-20 from the root of a clean checkout of the commit. The temporary
+# directory is printed as <tmp>; clock stamps are local time.
+$ git rev-parse HEAD
+e04b334b141ea90f5a49387dd83d86a3b468a08e
+$ bun <evidence>/00118-2026-12-20-status-probe.ts
+
+--- no switch file: a card is marked, then the pulse
+holdForDispatch('#11') -> true
+🎫 #11  🟢 Ready  🟢 active  ⏱ 18:23:44 12/20/2026  first card
+
+💓 pulse  🟢 active  ⏱ 18:23:44 12/20/2026  🟢 1 ready
+   🎫 #11  🟢 Ready  🟢 active  ⏱ 18:23:44 12/20/2026  first card
+
+
+--- the file is written "finish" with a reason on the second line; a worker seam asks
+🏁 line finishing: planned restart at noon
+holdForDispatch('#12') -> false
+lineFinishing() -> true
+🎫 #11  🟢 Ready  🏁 finishing 0s  ⏱ 18:23:44 12/20/2026  first card
+
+💓 pulse  🏁 finishing 0s (planned restart at noon)  ⏱ 18:23:44 12/20/2026  🟢 1 ready
+   🎫 #11  🟢 Ready  🏁 finishing 0s  ⏱ 18:23:44 12/20/2026  first card
+
+
+--- the merge seam asks while the file reads "finish": it holds, and the probe writes "go" on the first poll
+waitForGo('the merge queue') returned after 1 poll(s)
+
+--- the file now reads "go": a worker seam asks again, a card is marked, then the pulse
+holdForDispatch('#13') -> false
+lineFinishing() -> true
+🎫 #11  🟢 Ready  🏁 finishing 0s  ⏱ 18:23:44 12/20/2026  first card
+
+💓 pulse  🏁 finishing 0s (planned restart at noon)  ⏱ 18:23:44 12/20/2026  🟢 1 ready
+   🎫 #11  🟢 Ready  🏁 finishing 0s  ⏱ 18:23:44 12/20/2026  first card
+
+lineState().state -> finishing; reason -> planned restart at noon
+
+--- the file is written "pause": the merge seam holds, a worker seam still refuses
+waitForGo held for 1 poll(s); lineState().state -> finishing
+
+--- every line the hold logged, and whether the watch.ts event pattern matches it
+shown   line is finishing; refusing #12; card left where it is
+shown   line is finishing (planned restart at noon); holding the merge queue until <tmp>/line-switch says go
+HIDDEN  line is go again; resuming the merge queue
+shown   line is finishing; refusing #13; card left where it is
+shown   line is finishing (lunch); holding the merge queue until <tmp>/line-switch says go
+HIDDEN  line is go again; resuming the merge queue
+
+--- a second hold that is not silenced, over a file reading "finish": the console line it prints on its second poll
+🏁 finishing 0s  holding the merge queue  ⏱ 18:23:44 12/20/2026
+waitForGo('the merge queue') returned after 2 poll(s)
+
+--- every console line above that carries the finishing flag, against the same pattern with and without its new "finishing" entry
+with: shown   without: HIDDEN  🏁 line finishing: planned restart at noon
+with: shown   without: HIDDEN  🎫 #11  🟢 Ready  🏁 finishing 0s  ⏱ 18:23:44 12/20/2026  first card
+with: shown   without: HIDDEN  💓 pulse  🏁 finishing 0s (planned restart at noon)  ⏱ 18:23:44 12/20/2026  🟢 1 ready
+with: shown   without: HIDDEN  🏁 finishing 0s  holding the merge queue  ⏱ 18:23:44 12/20/2026
+[exit 0]

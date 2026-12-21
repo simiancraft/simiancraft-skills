@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.source.test.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/lib/line.ts",
+    "skills/burn-down-github-issues/watch.ts",
+    "test/source-shape.ts"
+  ],
+  "capture_commit": "e04b334b141ea90f5a49387dd83d86a3b468a08e",
+  "capture_method": "written by hand; the script that produced 00118-2026-12-20-line-endings-at-e04b334.txt",
+  "content_hash": "sha256:c752ded9ac301150287d18a126bf58070640049d864e2d3931d444b1ece6b232"
+}

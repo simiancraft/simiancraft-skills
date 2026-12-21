@@ -1,0 +1,24 @@
+{
+  "scope_tags": [
+    "code",
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/line.ts",
+    "skills/burn-down-github-issues/lib/line.fixture.ts",
+    "skills/burn-down-github-issues/lib/line.test.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/status.ts",
+    "skills/burn-down-github-issues/watch.ts",
+    "skills/burn-down-github-issues/lib/machine.ts",
+    "skills/burn-down-github-issues/lib/machine.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts",
+    "skills/burn-down-github-issues/status.test.ts",
+    "skills/burn-down-github-issues/references/operating.md",
+    "skills/burn-down-github-issues/references/state-machine.md"
+  ],
+  "capture_commit": "e04b334b141ea90f5a49387dd83d86a3b468a08e",
+  "capture_method": "bun install --frozen-lockfile; bun test skills/burn-down-github-issues/lib/line.test.ts skills/burn-down-github-issues/lib/pressure.test.ts skills/burn-down-github-issues/lib/machine.test.ts skills/burn-down-github-issues/loop.source.test.ts skills/burn-down-github-issues/status.test.ts skills/burn-down-github-issues/lib/floor/floor.test.ts",
+  "content_hash": "sha256:25de9fc18370a4512a5a9e3dcf58fab23970f2ed4567e15588c45c4adbf17857"
+}

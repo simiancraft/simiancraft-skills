@@ -1,0 +1,188 @@
+# What the change touched and what it left alone, read from the two commits with git.
+# The script is 00118-2026-12-20-scope-check.sh, stored on the evidence branch; it is run by path, printed as <evidence>.
+# Captured 2026-12-20. The base is main at the commit last merged into the branch.
+$ bash <evidence>/00118-2026-12-20-scope-check.sh 7e78adc60e0872ac5c6c37fb5589e1b732c49d8a e04b334b141ea90f5a49387dd83d86a3b468a08e
+base: 7e78adc60e0872ac5c6c37fb5589e1b732c49d8a
+head: e04b334b141ea90f5a49387dd83d86a3b468a08e
+  ok    the base is an ancestor of the head
+
+1. The branch's own commits (first parent), oldest last
+  e04b334b141ea90f5a49387dd83d86a3b468a08e test(burndown): read resumePull by its tokens in the finish admission source test
+  13ef236f6afbeb2c621e3ee98d6512ef9eee9df8 Merge commit '7e78adc60e0872ac5c6c37fb5589e1b732c49d8a' into fix/finish-worker-dispatch-107
+  25b3648303bf64b1ece521ffb9baa912ed4afc54 test(burndown): admit the git-lane resume harness through holdForDispatch
+  31ca7f40b3a66a1bf650f7338a189462ef182065 Merge commit '0063b7ffed8908f914539d837c64c797d04a711f' into fix/finish-worker-dispatch-107
+  3183b18e9ab91c15eccd011e54bf604c79286963 Merge branch 'main' into fix/finish-worker-dispatch-107
+  a62eb67723e4c4575514d23cbb885006a68faf1d feat(burndown): refuse worker dispatch on finish
+
+2. Files that differ between the base and the head
+  36	0	skills/burn-down-github-issues/lib/line.fixture.ts
+  129	0	skills/burn-down-github-issues/lib/line.test.ts
+  74	0	skills/burn-down-github-issues/lib/line.ts
+  23	1	skills/burn-down-github-issues/lib/machine.test.ts
+  13	2	skills/burn-down-github-issues/lib/machine.ts
+  18	2	skills/burn-down-github-issues/lib/pressure.test.ts
+  24	0	skills/burn-down-github-issues/loop.source.test.ts
+  12	51	skills/burn-down-github-issues/loop.ts
+  19	0	skills/burn-down-github-issues/references/operating.md
+  6	2	skills/burn-down-github-issues/references/state-machine.md
+  23	0	skills/burn-down-github-issues/status.test.ts
+  10	5	skills/burn-down-github-issues/status.ts
+  1	0	skills/burn-down-github-issues/watch.ts
+  ok    every changed file is under skills/burn-down-github-issues/
+
+3. What the issue says must not be touched
+  ok    unchanged  7b9eb6892126  skills/fix-github-issue/lib/pool.ts
+  ok    unchanged  4d1b039dc87f  skills/fix-github-issue/lib/resume.ts
+  ok    unchanged  786b6d692476  skills/fix-github-issue/lib/shell.ts
+  ok    unchanged  b5d751b84ae3  skills/burn-down-github-issues/lib/carving.ts
+  ok    unchanged  0bb4d49ac2f0  skills/burn-down-github-issues/lib/floor
+  ok    unchanged  1f221aa4e5c2  skills/burn-down-github-issues/lib/lanes.ts
+  ok    unchanged  28d39667e54d  skills/burn-down-github-issues/lib/run-scope.ts
+  ok    unchanged  af4a5107f19f  skills/burn-down-github-issues/lib/simulate.ts
+  ok    unchanged  0bf074e392b5  skills/appraise-github-issues/lib
+  ok    unchanged  d76ccc6f9bbe  burn-down-github-issues.config.ts
+  ok    unchanged  1bcbed3d52c4  package.json
+  ok    unchanged  cc8c1696fb35  .github/workflows/ci.yml
+  ok    same text  7379f1c29d5ad35a  (123 lines)  loop.ts: sizeTheWindow
+  ok    same text  af957387be11c3b9  (7 lines)  loop.ts: the mayMerge block (still calls waitForGo)
+  ok    same text  c948720d4d7601cf  (32 lines)  loop.ts: selectResumable
+  ok    same text  cb141870084503ab  (65 lines)  loop.ts: selectCandidates
+  ok    same text  2b03cf0c56529f09  (33 lines)  loop.ts: configuration loading
+  ok    same text  492ef625f2f8b467  (11 lines)  machine.test.ts: the list of seam events
+
+4. Every hunk of loop.ts (zero context)
+  @@ -28 +28 @@ import { RunScope } from './lib/run-scope.ts';
+  -import { existsSync, readFileSync } from 'node:fs';
+  +import { readFileSync } from 'node:fs';
+  @@ -109 +109 @@ import { type FloorConfigInput, resolveFloor } from './lib/floor/config.ts';
+  -import { FLOOR_PAUSE, Floor } from './lib/floor/floor.ts';
+  +import { Floor } from './lib/floor/floor.ts';
+  @@ -110,0 +111 @@ import { INCIDENT_LABEL } from './lib/floor/incident.ts';
+  +import { createLine } from './lib/line.ts';
+  @@ -114,10 +115 @@ import { issueRefs } from './lib/refs.ts';
+  -import {
+  -  configureStatus,
+  -  elapsed,
+  -  lineState,
+  -  mark,
+  -  pulse,
+  -  setLine,
+  -  stamp,
+  -  startPulse,
+  -} from './status.ts';
+  +import { configureStatus, mark, pulse, startPulse } from './status.ts';
+  @@ -430,37 +422,6 @@ const FLOOR_DIR = resolve(REPO_ROOT, PROJECT.worktreeRoot, 'floor');
+  -const SWITCH_POLL_MS = 30 * 1000;
+  -function readSwitch(): { state: 'go' | 'pause'; reason: string } {
+  -  if (!existsSync(SWITCH_FILE)) return { state: 'go', reason: '' };
+  -  const [first = '', ...rest] = readFileSync(SWITCH_FILE, 'utf8').split('\n');
+  -  const word = first.trim().toLowerCase();
+  -  return { state: word === 'go' ? 'go' : 'pause', reason: rest.join(' ').trim() || first.trim() };
+  -}
+  -/**
+  - * Holds until the switch says go. The log gets one line per pause; the operator board gets the
+  - * elapsed pause on every poll, so a paused line is never mistaken for a quiet one.
+  - */
+  -async function waitForGo(where: string, passFloorPause = false): Promise<void> {
+  -  let announced = false;
+  -  for (;;) {
+  -    // A paused line holds a card for as long as it takes; a stop ends the hold, and the lane with it.
+  -    if (isStopping()) throw new RunStopping(`the run is stopping; no longer holding ${where}`);
+  -    const sw = readSwitch();
+  -    // An incident's fix is the merge that clears the floor's own pause; a person's pause still holds it.
+  -    if (sw.state === 'go' || (passFloorPause && sw.reason.startsWith(FLOOR_PAUSE))) {
+  -      if (sw.state === 'go') setLine('active');
+  -      if (announced) log(`line is go again; resuming ${where}`);
+  -      return;
+  -    }
+  -    setLine('paused', sw.reason);
+  -    if (!announced) {
+  -      log(
+  -        `line is paused (${sw.reason || 'no reason given'}); holding ${where} until ${SWITCH_FILE} says go`,
+  -      );
+  -      announced = true;
+  -    } else if (!SILENT) {
+  -      console.log(`⏸️ paused ${elapsed(lineState().since)}  holding ${where}  ⏱ ${stamp()}`);
+  -    }
+  -    await stoppableSleep(SWITCH_POLL_MS);
+  -  }
+  -}
+  +const { holdForDispatch, waitForGo } = createLine({
+  +  switchFile: SWITCH_FILE,
+  +  log,
+  +  sleep: stoppableSleep,
+  +  silent: () => SILENT,
+  +});
+  @@ -1191 +1152 @@ async function resumePull({
+  -  await waitForGo(`#${issue.number}`);
+  +  if (!(await holdForDispatch(`#${issue.number}`))) return;
+  @@ -1815 +1776 @@ async function main(): Promise<void> {
+  -      await waitForGo(`#${issue.number}`);
+  +      if (!(await holdForDispatch(`#${issue.number}`))) return;
+
+5. Where loop.ts asks the line, at the base and at the head
+  base:
+    805:    await waitForGo(
+    1191:  await waitForGo(`#${issue.number}`);
+    1602:    await waitForGo('appraisal');
+    1748:    await waitForGo('appraisal');
+    1815:      await waitForGo(`#${issue.number}`);
+  head:
+    422:const { holdForDispatch, waitForGo } = createLine({
+    766:    await waitForGo(
+    1152:  if (!(await holdForDispatch(`#${issue.number}`))) return;
+    1563:    await waitForGo('appraisal');
+    1709:    await waitForGo('appraisal');
+    1776:      if (!(await holdForDispatch(`#${issue.number}`))) return;
+
+6. lib/line.ts at the head: its imports, and any stop or kill
+  1:import { existsSync, readFileSync } from 'node:fs';
+  2:import { isStopping, RunStopping } from '../../fix-github-issue/lib/shell.ts';
+  3:import { elapsed, type LineState, lineState, setLine, stamp } from '../status.ts';
+  ok    lib/line.ts names no beginStop, kill, or signal
+  ok    lib/line.ts imports nothing from lib/floor
+  the floor pause prefix: lib/line.ts line 47 writes the literal; lib/floor/floor.ts has: export const FLOOR_PAUSE = 'floor:';
+
+7. The word: added lines anywhere in the change that say 'drain' (any case)
+  +finish kills no child and cancels no admitted work. It is unrelated to `--floor drain`, which
+  ok    no added TypeScript line says drain
+
+8. The documents at the head
+  ok    skills/burn-down-github-issues/references/operating.md:136  has: ## When the line is finishing
+  ok    skills/burn-down-github-issues/references/operating.md:110  has: ## When the line is paused
+  ok    skills/burn-down-github-issues/references/operating.md:139  has: Unlike a signal stop
+  ok    skills/burn-down-github-issues/references/operating.md:140  has: `--floor drain`
+  ok    skills/burn-down-github-issues/references/operating.md:147  has: The start-of-run stranded resume does not refuse yet.
+  ok    skills/burn-down-github-issues/references/operating.md:148  has: Appraisal does not refuse yet.
+  ok    skills/burn-down-github-issues/references/operating.md:149  has: The knife does not refuse yet.
+  ok    skills/burn-down-github-issues/references/operating.md:151  has: Merges still hold on `finish` until a person writes `go`
+  ok    skills/burn-down-github-issues/references/operating.md:152  has: #53
+  ok    skills/burn-down-github-issues/references/operating.md:153  has: write `go` before restarting
+  ok    skills/burn-down-github-issues/references/state-machine.md:33  has: line:   active | paused | finishing
+  ok    skills/burn-down-github-issues/references/state-machine.md:46  has: `FINISH` enters `line.finishing` from either `active` or `paused`; it has no exit
+  ok    the base's operating.md has no finishing section
+  operating.md between the base and the head: 0 line(s) removed, in 1 hunk(s) starting at +136,19
+
+9. The machine at the head
+  101:     line: {
+  102:       initial: 'active',
+  103:       states: {
+  104:         active: {
+  105:           on: {
+  106:             PAUSE: { target: 'line.paused', actions: ['banner'] },
+  107:             FINISH: { target: 'line.finishing', actions: ['banner'] },
+  108:           },
+  109:         },
+  110:         finishing: {},
+  111:         paused: {
+  112:           on: {
+  113:             GO: { target: 'line.active', actions: ['clearBanner'] },
+  114:             FINISH: { target: 'line.finishing', actions: ['banner'] },
+  115:           },
+  116:         },
+  117:       },
+  118:     },
+  ok    no changed line of machine.ts carries a lineActive guard
+
+CHECKS: 37; failed: 0
+[exit 0]

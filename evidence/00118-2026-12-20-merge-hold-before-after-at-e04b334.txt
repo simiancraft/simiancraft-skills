@@ -1,0 +1,92 @@
+# The merge hold asked once per switch-file content, at main (7e78adc60e0872ac5c6c37fb5589e1b732c49d8a) and at the head
+# (e04b334b141ea90f5a49387dd83d86a3b468a08e). The script is 00118-2026-12-20-merge-probe.ts, stored on the evidence branch; it is run by path
+# from a directory outside the checkout, printed as <evidence>. Captured 2026-12-20 from the root of a clean checkout of
+# each commit. The temporary directory is printed as <tmp>.
+
+================ main
+$ bun <evidence>/00118-2026-12-20-merge-probe.ts
+file (absent)  incident merge: false  ->  passed at once; status while holding: (never held); status at return: active
+file "go"  incident merge: false  ->  passed at once; status while holding: (never held); status at return: active
+file "Go \n"  incident merge: false  ->  passed at once; status while holding: (never held); status at return: active
+file "pause"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+      log   line is paused (pause); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+file "pause\nlunch"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+      log   line is paused (lunch); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+file "pause\nfloor: liveness is down"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+      log   line is paused (floor: liveness is down); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+file "pause\nfloor: liveness is down"  incident merge: true  ->  passed at once; status while holding: (never held); status at return: active
+file "pause\nlunch"  incident merge: true  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+      log   line is paused (lunch); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+file "stop"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+      log   line is paused (stop); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+file ""  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+      log   line is paused (no reason given); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+file "finish"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+      log   line is paused (finish); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+file "FINISH"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+      log   line is paused (FINISH); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+file " finish \nplanned restart"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+      log   line is paused (planned restart); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+file "finish"  incident merge: true  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+      log   line is paused (finish); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+[exit 0]
+
+================ the head
+$ bun <evidence>/00118-2026-12-20-merge-probe.ts
+file (absent)  incident merge: false  ->  passed at once; status while holding: (never held); status at return: active
+file "go"  incident merge: false  ->  passed at once; status while holding: (never held); status at return: active
+file "Go \n"  incident merge: false  ->  passed at once; status while holding: (never held); status at return: active
+file "pause"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+      log   line is paused (pause); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+file "pause\nlunch"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+      log   line is paused (lunch); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+file "pause\nfloor: liveness is down"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+      log   line is paused (floor: liveness is down); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+file "pause\nfloor: liveness is down"  incident merge: true  ->  passed at once; status while holding: (never held); status at return: active
+file "pause\nlunch"  incident merge: true  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+      log   line is paused (lunch); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+file "stop"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+      log   line is paused (stop); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+file ""  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+      log   line is paused (no reason given); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+file "finish"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: finishing; status at return: finishing
+      log   line is finishing (finish); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+file "FINISH"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: finishing; status at return: finishing
+      log   line is finishing (FINISH); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+file " finish \nplanned restart"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: finishing; status at return: finishing
+      log   line is finishing (planned restart); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+file "finish"  incident merge: true  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: finishing; status at return: finishing
+      log   line is finishing (finish); holding the merge queue until <tmp>/line-switch says go
+      log   line is go again; resuming the merge queue
+[exit 0]
+
+================ rows (lines starting "file") that differ between main and the head
+  < file "finish"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+  < file "FINISH"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+  < file " finish \nplanned restart"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+  < file "finish"  incident merge: true  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: paused; status at return: active
+  > file "finish"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: finishing; status at return: finishing
+  > file "FINISH"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: finishing; status at return: finishing
+  > file " finish \nplanned restart"  incident merge: false  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: finishing; status at return: finishing
+  > file "finish"  incident merge: true  ->  held for 1 poll(s), until the probe wrote "go"; status while holding: finishing; status at return: finishing
+rows: 14; rows whose answer line differs: 4
+rows where one side held and the other passed: 0

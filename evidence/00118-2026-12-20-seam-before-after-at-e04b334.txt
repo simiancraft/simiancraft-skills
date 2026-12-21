@@ -1,0 +1,248 @@
+# The two worker dispatch bodies of loop.ts, run at main (7e78adc60e0872ac5c6c37fb5589e1b732c49d8a) and at the head (e04b334b141ea90f5a49387dd83d86a3b468a08e).
+# The script is 00118-2026-12-20-seam-probe.ts, stored on the evidence branch; it is run by path from a directory outside the
+# checkout, printed as <evidence>. Captured 2026-12-20; each run is its own process, started from the root of a clean
+# checkout of the commit. The temporary directory is printed as <tmp>.
+
+================ ready / finish / base (7e78adc60e0872ac5c6c37fb5589e1b732c49d8a)
+$ bun <evidence>/00118-2026-12-20-seam-probe.ts ready finish
+line hold: readSwitch and waitForGo cut from loop.ts (no lib/line.ts in this checkout)
+seam: ready; word written mid-run: finish; three items, one at a time; switch file absent at the start
+body under test, first line: await waitForGo(`#${issue.number}`);
+  #1 DISPATCHED (worker stand-in started)
+    the probe writes "finish" while #1 is in flight
+    #1 finishes
+⏸️ line paused: finish
+    log   line is paused (finish); holding #2 until <tmp>/line-switch says go
+    poll 1: the hold slept; the probe now writes "go"
+🟢 line active again
+    log   line is go again; resuming #2
+  #2 DISPATCHED (worker stand-in started)
+  #3 DISPATCHED (worker stand-in started)
+  the switch file already reads "go" before the late arrival
+  the refill offers #4
+  #4 DISPATCHED (worker stand-in started)
+
+RESULT dispatched: [1, 2, 3, 4]
+RESULT polls of the hold: 1
+RESULT log lines saying "refusing": 0
+RESULT log lines saying "holding": 1
+RESULT reached past the hold: (nothing but the dispatches above)
+RESULT status line state at the end: active
+RESULT run stopping: false
+[exit 0]
+
+================ ready / finish / head (e04b334b141ea90f5a49387dd83d86a3b468a08e)
+$ bun <evidence>/00118-2026-12-20-seam-probe.ts ready finish
+line hold: createLine from lib/line.ts
+seam: ready; word written mid-run: finish; three items, one at a time; switch file absent at the start
+body under test, first line: if (!(await holdForDispatch(`#${issue.number}`))) return;
+  #1 DISPATCHED (worker stand-in started)
+    the probe writes "finish" while #1 is in flight
+    #1 finishes
+🏁 line finishing: finish
+    log   line is finishing; refusing #2; card left where it is
+    log   line is finishing; refusing #3; card left where it is
+  the probe writes "go" over "finish" before the late arrival
+  the refill offers #4
+    log   line is finishing; refusing #4; card left where it is
+
+RESULT dispatched: [1]
+RESULT polls of the hold: 0
+RESULT log lines saying "refusing": 3
+RESULT log lines saying "holding": 0
+RESULT reached past the hold: (nothing but the dispatches above)
+RESULT status line state at the end: finishing
+RESULT run stopping: false
+[exit 0]
+
+================ ready / pause / base (7e78adc60e0872ac5c6c37fb5589e1b732c49d8a)
+$ bun <evidence>/00118-2026-12-20-seam-probe.ts ready pause
+line hold: readSwitch and waitForGo cut from loop.ts (no lib/line.ts in this checkout)
+seam: ready; word written mid-run: pause; three items, one at a time; switch file absent at the start
+body under test, first line: await waitForGo(`#${issue.number}`);
+  #1 DISPATCHED (worker stand-in started)
+    the probe writes "pause" while #1 is in flight
+    #1 finishes
+⏸️ line paused: pause
+    log   line is paused (pause); holding #2 until <tmp>/line-switch says go
+    poll 1: the hold slept; the probe now writes "go"
+🟢 line active again
+    log   line is go again; resuming #2
+  #2 DISPATCHED (worker stand-in started)
+  #3 DISPATCHED (worker stand-in started)
+  the switch file already reads "go" before the late arrival
+  the refill offers #4
+  #4 DISPATCHED (worker stand-in started)
+
+RESULT dispatched: [1, 2, 3, 4]
+RESULT polls of the hold: 1
+RESULT log lines saying "refusing": 0
+RESULT log lines saying "holding": 1
+RESULT reached past the hold: (nothing but the dispatches above)
+RESULT status line state at the end: active
+RESULT run stopping: false
+[exit 0]
+
+================ ready / pause / head (e04b334b141ea90f5a49387dd83d86a3b468a08e)
+$ bun <evidence>/00118-2026-12-20-seam-probe.ts ready pause
+line hold: createLine from lib/line.ts
+seam: ready; word written mid-run: pause; three items, one at a time; switch file absent at the start
+body under test, first line: if (!(await holdForDispatch(`#${issue.number}`))) return;
+  #1 DISPATCHED (worker stand-in started)
+    the probe writes "pause" while #1 is in flight
+    #1 finishes
+⏸️ line paused: pause
+    log   line is paused (pause); holding #2 until <tmp>/line-switch says go
+    poll 1: the hold slept; the probe now writes "go"
+🟢 line active again
+    log   line is go again; resuming #2
+  #2 DISPATCHED (worker stand-in started)
+  #3 DISPATCHED (worker stand-in started)
+  the switch file already reads "go" before the late arrival
+  the refill offers #4
+  #4 DISPATCHED (worker stand-in started)
+
+RESULT dispatched: [1, 2, 3, 4]
+RESULT polls of the hold: 1
+RESULT log lines saying "refusing": 0
+RESULT log lines saying "holding": 1
+RESULT reached past the hold: (nothing but the dispatches above)
+RESULT status line state at the end: active
+RESULT run stopping: false
+[exit 0]
+
+================ resume / finish / base (7e78adc60e0872ac5c6c37fb5589e1b732c49d8a)
+$ bun <evidence>/00118-2026-12-20-seam-probe.ts resume finish
+line hold: readSwitch and waitForGo cut from loop.ts (no lib/line.ts in this checkout)
+seam: resume; word written mid-run: finish; three items, one at a time; switch file absent at the start
+body under test, first line: await waitForGo(`#${issue.number}`);
+  #1 DISPATCHED (worker stand-in started)
+    the probe writes "finish" while #1 is in flight
+    #1 finishes
+⏸️ line paused: finish
+    log   line is paused (finish); holding #2 until <tmp>/line-switch says go
+    poll 1: the hold slept; the probe now writes "go"
+🟢 line active again
+    log   line is go again; resuming #2
+  #2 DISPATCHED (worker stand-in started)
+  #3 DISPATCHED (worker stand-in started)
+  the switch file already reads "go" before the late arrival
+  one more pull request, #4, offered after the pool settled
+  #4 DISPATCHED (worker stand-in started)
+
+RESULT dispatched: [1, 2, 3, 4]
+RESULT polls of the hold: 1
+RESULT log lines saying "refusing": 0
+RESULT log lines saying "holding": 1
+RESULT reached past the hold: claimHolder #1; judgeLane #1; lastObjection #1; redriveIssue #1; claimHolder #2; judgeLane #2; lastObjection #2; redriveIssue #2; claimHolder #3; judgeLane #3; lastObjection #3; redriveIssue #3; claimHolder #4; judgeLane #4; lastObjection #4; redriveIssue #4
+RESULT status line state at the end: active
+RESULT run stopping: false
+[exit 0]
+
+================ resume / finish / head (e04b334b141ea90f5a49387dd83d86a3b468a08e)
+$ bun <evidence>/00118-2026-12-20-seam-probe.ts resume finish
+line hold: createLine from lib/line.ts
+seam: resume; word written mid-run: finish; three items, one at a time; switch file absent at the start
+body under test, first line: if (!(await holdForDispatch(`#${issue.number}`))) return;
+  #1 DISPATCHED (worker stand-in started)
+    the probe writes "finish" while #1 is in flight
+    #1 finishes
+🏁 line finishing: finish
+    log   line is finishing; refusing #2; card left where it is
+    log   line is finishing; refusing #3; card left where it is
+  the probe writes "go" over "finish" before the late arrival
+  one more pull request, #4, offered after the pool settled
+    log   line is finishing; refusing #4; card left where it is
+
+RESULT dispatched: [1]
+RESULT polls of the hold: 0
+RESULT log lines saying "refusing": 3
+RESULT log lines saying "holding": 0
+RESULT reached past the hold: claimHolder #1; judgeLane #1; lastObjection #1; redriveIssue #1
+RESULT status line state at the end: finishing
+RESULT run stopping: false
+[exit 0]
+
+================ resume / pause / base (7e78adc60e0872ac5c6c37fb5589e1b732c49d8a)
+$ bun <evidence>/00118-2026-12-20-seam-probe.ts resume pause
+line hold: readSwitch and waitForGo cut from loop.ts (no lib/line.ts in this checkout)
+seam: resume; word written mid-run: pause; three items, one at a time; switch file absent at the start
+body under test, first line: await waitForGo(`#${issue.number}`);
+  #1 DISPATCHED (worker stand-in started)
+    the probe writes "pause" while #1 is in flight
+    #1 finishes
+⏸️ line paused: pause
+    log   line is paused (pause); holding #2 until <tmp>/line-switch says go
+    poll 1: the hold slept; the probe now writes "go"
+🟢 line active again
+    log   line is go again; resuming #2
+  #2 DISPATCHED (worker stand-in started)
+  #3 DISPATCHED (worker stand-in started)
+  the switch file already reads "go" before the late arrival
+  one more pull request, #4, offered after the pool settled
+  #4 DISPATCHED (worker stand-in started)
+
+RESULT dispatched: [1, 2, 3, 4]
+RESULT polls of the hold: 1
+RESULT log lines saying "refusing": 0
+RESULT log lines saying "holding": 1
+RESULT reached past the hold: claimHolder #1; judgeLane #1; lastObjection #1; redriveIssue #1; claimHolder #2; judgeLane #2; lastObjection #2; redriveIssue #2; claimHolder #3; judgeLane #3; lastObjection #3; redriveIssue #3; claimHolder #4; judgeLane #4; lastObjection #4; redriveIssue #4
+RESULT status line state at the end: active
+RESULT run stopping: false
+[exit 0]
+
+================ resume / pause / head (e04b334b141ea90f5a49387dd83d86a3b468a08e)
+$ bun <evidence>/00118-2026-12-20-seam-probe.ts resume pause
+line hold: createLine from lib/line.ts
+seam: resume; word written mid-run: pause; three items, one at a time; switch file absent at the start
+body under test, first line: if (!(await holdForDispatch(`#${issue.number}`))) return;
+  #1 DISPATCHED (worker stand-in started)
+    the probe writes "pause" while #1 is in flight
+    #1 finishes
+⏸️ line paused: pause
+    log   line is paused (pause); holding #2 until <tmp>/line-switch says go
+    poll 1: the hold slept; the probe now writes "go"
+🟢 line active again
+    log   line is go again; resuming #2
+  #2 DISPATCHED (worker stand-in started)
+  #3 DISPATCHED (worker stand-in started)
+  the switch file already reads "go" before the late arrival
+  one more pull request, #4, offered after the pool settled
+  #4 DISPATCHED (worker stand-in started)
+
+RESULT dispatched: [1, 2, 3, 4]
+RESULT polls of the hold: 1
+RESULT log lines saying "refusing": 0
+RESULT log lines saying "holding": 1
+RESULT reached past the hold: claimHolder #1; judgeLane #1; lastObjection #1; redriveIssue #1; claimHolder #2; judgeLane #2; lastObjection #2; redriveIssue #2; claimHolder #3; judgeLane #3; lastObjection #3; redriveIssue #3; claimHolder #4; judgeLane #4; lastObjection #4; redriveIssue #4
+RESULT status line state at the end: active
+RESULT run stopping: false
+[exit 0]
+
+================ RESULT lines, main against the head, per scenario
+ready / finish: 10 differing RESULT line(s) (lines starting < are main, > are the head)
+    < RESULT dispatched: [1, 2, 3, 4]
+    < RESULT polls of the hold: 1
+    < RESULT log lines saying "refusing": 0
+    < RESULT log lines saying "holding": 1
+    > RESULT dispatched: [1]
+    > RESULT polls of the hold: 0
+    > RESULT log lines saying "refusing": 3
+    > RESULT log lines saying "holding": 0
+    < RESULT status line state at the end: active
+    > RESULT status line state at the end: finishing
+ready / pause: 0 differing RESULT line(s) (lines starting < are main, > are the head)
+resume / finish: 12 differing RESULT line(s) (lines starting < are main, > are the head)
+    < RESULT dispatched: [1, 2, 3, 4]
+    < RESULT polls of the hold: 1
+    < RESULT log lines saying "refusing": 0
+    < RESULT log lines saying "holding": 1
+    < RESULT reached past the hold: claimHolder #1; judgeLane #1; lastObjection #1; redriveIssue #1; claimHolder #2; judgeLane #2; lastObjection #2; redriveIssue #2; claimHolder #3; judgeLane #3; lastObjection #3; redriveIssue #3; claimHolder #4; judgeLane #4; lastObjection #4; redriveIssue #4
+    < RESULT status line state at the end: active
+    > RESULT dispatched: [1]
+    > RESULT polls of the hold: 0
+    > RESULT log lines saying "refusing": 3
+    > RESULT log lines saying "holding": 0
+    > RESULT reached past the hold: claimHolder #1; judgeLane #1; lastObjection #1; redriveIssue #1
+    > RESULT status line state at the end: finishing
+resume / pause: 0 differing RESULT line(s) (lines starting < are main, > are the head)

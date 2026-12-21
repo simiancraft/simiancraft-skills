@@ -1,0 +1,240 @@
+# loop.source.test.ts under LF and CRLF line endings: at the head (e04b334b141ea90f5a49387dd83d86a3b468a08e), at the head's
+# parent (13ef236f6afbeb2c621e3ee98d6512ef9eee9df8, the branch before the finish admission case was rewritten), and at main
+# (7e78adc60e0872ac5c6c37fb5589e1b732c49d8a). The script is 00118-2026-12-20-line-endings.sh, stored beside this file; it is run by path from a
+# directory outside the checkout, printed as <evidence>. Captured 2026-12-20; each run is in its own scratch checkout of the
+# commit, because the script rewrites tracked files in place and restores them.
+
+================ the head (e04b334b141ea90f5a49387dd83d86a3b468a08e)
+$ bash <evidence>/00118-2026-12-20-line-endings.sh
+commit: e04b334b141ea90f5a49387dd83d86a3b468a08e
+bun: 1.4.4
+files the test reads as text:
+   skills/burn-down-github-issues/lib/board-writer.ts
+   skills/burn-down-github-issues/lib/line.ts
+   skills/burn-down-github-issues/loop.ts
+   skills/burn-down-github-issues/watch.ts
+   skills/carve-github-issue/carve.ts
+   skills/fix-github-issue/fix.ts
+
+== 1. as committed
+   skills/burn-down-github-issues/loop.ts: 1824 lines, 0 ending CR LF
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 0; 14 pass, 0 fail
+
+== 2. loop.ts rewritten with CRLF line endings
+   skills/burn-down-github-issues/loop.ts: 1824 lines, 1824 ending CR LF
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 0; 14 pass, 0 fail
+
+== 3. every file the test reads rewritten with CRLF line endings
+   skills/burn-down-github-issues/lib/board-writer.ts: 341 lines, 341 ending CR LF
+   skills/burn-down-github-issues/lib/line.ts: 74 lines, 74 ending CR LF
+   skills/burn-down-github-issues/loop.ts: 1824 lines, 1824 ending CR LF
+   skills/burn-down-github-issues/watch.ts: 208 lines, 208 ending CR LF
+   skills/carve-github-issue/carve.ts: 275 lines, 275 ending CR LF
+   skills/fix-github-issue/fix.ts: 476 lines, 476 ending CR LF
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 0; 14 pass, 0 fail
+
+== 4. controls: one edit to loop.ts at a time; the finish admission case must fail
+
+-- C1 (LF)  resumePull reads the claim holder before it asks the hold
+   +  const holder = claimHolder(ctx, issue.number, new Map());
+   -  const holder = claimHolder(ctx, issue.number, new Map());
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+   CAUGHT by the finish admission case
+
+-- C2 (LF)  resumePull asks the hold and ignores a refusal
+   -  if (!(await holdForDispatch(`#${issue.number}`))) return;
+   +  await holdForDispatch(`#${issue.number}`);
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+   CAUGHT by the finish admission case
+
+-- C3 (LF)  resumePull holds with waitForGo, the line before the change
+   -  if (!(await holdForDispatch(`#${issue.number}`))) return;
+   +  await waitForGo(`#${issue.number}`);
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+   CAUGHT by the finish admission case
+
+-- C4 (LF)  resumePull logs before it asks the hold
+   +  log(`resuming #${issue.number}`);
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+   CAUGHT by the finish admission case
+
+-- C5 (LF)  the Ready callback asks the hold and ignores a refusal
+   -      if (!(await holdForDispatch(`#${issue.number}`))) return;
+   +      await holdForDispatch(`#${issue.number}`);
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+   CAUGHT by the finish admission case
+
+-- C6 (LF)  the merge seam calls the dispatch hold
+   -    await waitForGo(
+   -      'the merge queue',
+   +    await holdForDispatch(
+   +      "the merge queue",
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+   CAUGHT by the finish admission case
+
+-- C1 (CRLF)  resumePull reads the claim holder before it asks the hold
+   +  const holder = claimHolder(ctx, issue.number, new Map());
+   -  const holder = claimHolder(ctx, issue.number, new Map());
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+   CAUGHT by the finish admission case
+
+-- C2 (CRLF)  resumePull asks the hold and ignores a refusal
+   -  if (!(await holdForDispatch(`#${issue.number}`))) return;
+   +  await holdForDispatch(`#${issue.number}`);
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+   CAUGHT by the finish admission case
+
+-- C3 (CRLF)  resumePull holds with waitForGo, the line before the change
+   -  if (!(await holdForDispatch(`#${issue.number}`))) return;
+   +  await waitForGo(`#${issue.number}`);
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+   CAUGHT by the finish admission case
+
+-- C4 (CRLF)  resumePull logs before it asks the hold
+   +  log(`resuming #${issue.number}`);
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+   CAUGHT by the finish admission case
+
+-- C5 (CRLF)  the Ready callback asks the hold and ignores a refusal
+   -      if (!(await holdForDispatch(`#${issue.number}`))) return;
+   +      await holdForDispatch(`#${issue.number}`);
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+   CAUGHT by the finish admission case
+
+-- C6 (CRLF)  the merge seam calls the dispatch hold
+   -    await waitForGo(
+   -      'the merge queue',
+   +    await holdForDispatch(
+   +      "the merge queue",
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+   CAUGHT by the finish admission case
+
+SUMMARY as committed: exit 0; CRLF loop.ts: exit 0; CRLF in every file read: exit 0; controls not caught: 0
+tree after the pass: 0 changed entries
+[exit 0]
+
+================ the head's parent (13ef236f6afbeb2c621e3ee98d6512ef9eee9df8)
+$ bash <evidence>/00118-2026-12-20-line-endings.sh
+commit: 13ef236f6afbeb2c621e3ee98d6512ef9eee9df8
+bun: 1.4.4
+files the test reads as text:
+   skills/burn-down-github-issues/lib/board-writer.ts
+   skills/burn-down-github-issues/lib/line.ts
+   skills/burn-down-github-issues/loop.ts
+   skills/burn-down-github-issues/watch.ts
+   skills/carve-github-issue/carve.ts
+   skills/fix-github-issue/fix.ts
+
+== 1. as committed
+   skills/burn-down-github-issues/loop.ts: 1824 lines, 0 ending CR LF
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 0; 14 pass, 0 fail
+
+== 2. loop.ts rewritten with CRLF line endings
+   skills/burn-down-github-issues/loop.ts: 1824 lines, 1824 ending CR LF
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+
+== 3. every file the test reads rewritten with CRLF line endings
+   skills/burn-down-github-issues/lib/board-writer.ts: 341 lines, 341 ending CR LF
+   skills/burn-down-github-issues/lib/line.ts: 74 lines, 74 ending CR LF
+   skills/burn-down-github-issues/loop.ts: 1824 lines, 1824 ending CR LF
+   skills/burn-down-github-issues/watch.ts: 208 lines, 208 ending CR LF
+   skills/carve-github-issue/carve.ts: 275 lines, 275 ending CR LF
+   skills/fix-github-issue/fix.ts: 476 lines, 476 ending CR LF
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+
+== 4. controls: one edit to loop.ts at a time; the finish admission case must fail
+
+-- C1 (LF)  resumePull reads the claim holder before it asks the hold
+   +  const holder = claimHolder(ctx, issue.number, new Map());
+   -  const holder = claimHolder(ctx, issue.number, new Map());
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+   CAUGHT by the finish admission case
+
+-- C2 (LF)  resumePull asks the hold and ignores a refusal
+   -  if (!(await holdForDispatch(`#${issue.number}`))) return;
+   +  await holdForDispatch(`#${issue.number}`);
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+   CAUGHT by the finish admission case
+
+-- C3 (LF)  resumePull holds with waitForGo, the line before the change
+   -  if (!(await holdForDispatch(`#${issue.number}`))) return;
+   +  await waitForGo(`#${issue.number}`);
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+   CAUGHT by the finish admission case
+
+-- C4 (LF)  resumePull logs before it asks the hold
+   +  log(`resuming #${issue.number}`);
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+   CAUGHT by the finish admission case
+
+-- C5 (LF)  the Ready callback asks the hold and ignores a refusal
+   -      if (!(await holdForDispatch(`#${issue.number}`))) return;
+   +      await holdForDispatch(`#${issue.number}`);
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+   CAUGHT by the finish admission case
+
+-- C6 (LF)  the merge seam calls the dispatch hold
+   -    await waitForGo(
+   -      'the merge queue',
+   +    await holdForDispatch(
+   +      "the merge queue",
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 1; 13 pass, 1 fail
+     (fail) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch
+   CAUGHT by the finish admission case
+
+   the unedited run already fails under CRLF, so a control there would show nothing; no CRLF controls run
+
+SUMMARY as committed: exit 0; CRLF loop.ts: exit 1; CRLF in every file read: exit 1; controls not caught: 0
+tree after the pass: 0 changed entries
+[exit 0]
+
+================ main (7e78adc60e0872ac5c6c37fb5589e1b732c49d8a)
+$ bash <evidence>/00118-2026-12-20-line-endings.sh
+commit: 7e78adc60e0872ac5c6c37fb5589e1b732c49d8a
+bun: 1.4.4
+files the test reads as text:
+   skills/burn-down-github-issues/lib/board-writer.ts
+   skills/burn-down-github-issues/loop.ts
+   skills/carve-github-issue/carve.ts
+   skills/fix-github-issue/fix.ts
+
+== 1. as committed
+   skills/burn-down-github-issues/loop.ts: 1863 lines, 0 ending CR LF
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 0; 12 pass, 0 fail
+
+== 2. loop.ts rewritten with CRLF line endings
+   skills/burn-down-github-issues/loop.ts: 1863 lines, 1863 ending CR LF
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 0; 12 pass, 0 fail
+
+== 3. every file the test reads rewritten with CRLF line endings
+   skills/burn-down-github-issues/lib/board-writer.ts: 341 lines, 341 ending CR LF
+   skills/burn-down-github-issues/loop.ts: 1863 lines, 1863 ending CR LF
+   skills/carve-github-issue/carve.ts: 275 lines, 275 ending CR LF
+   skills/fix-github-issue/fix.ts: 476 lines, 476 ending CR LF
+   bun test skills/burn-down-github-issues/loop.source.test.ts: exit 0; 12 pass, 0 fail
+
+== 4. controls: one edit to loop.ts at a time; the finish admission case must fail
+   this commit's test file has no finish admission case; no controls run
+
+SUMMARY as committed: exit 0; CRLF loop.ts: exit 0; CRLF in every file read: exit 0; controls not caught: 0
+tree after the pass: 0 changed entries
+[exit 0]
