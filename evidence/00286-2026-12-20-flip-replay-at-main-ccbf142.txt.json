@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "behaviour",
+    "before"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "ccbf142c23dd1341ec7a99a481af10c7de1f5f0b",
+  "capture_method": "bun 00286-2026-12-20-flip-replay.ts 00286-2026-12-20-flip-polls-pr-286.jsonl from the root of a checkout of main",
+  "content_hash": "sha256:55c2233186616c8ece0e0f604fe4d1c8906fb472a9231ea5398f62786ff15169"
+}

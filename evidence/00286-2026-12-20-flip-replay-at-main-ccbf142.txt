@@ -1,0 +1,36 @@
+checkout commit: ccbf142c23dd1341ec7a99a481af10c7de1f5f0b
+bun 1.4.4
+recorded answers file sha256: 99ebc1a91f48d5eae6841e552842c7038bbb7156f47a3d9f6f7a4c6bacda6845
+$ bun <evidence>/flip-replay.ts <evidence>/flip-polls-pr-286.jsonl
+
+recorded answers: 13
+
+part 1: the recorded answers (a line is printed when it differs from the one before)
+  at 0.6s  head d08cf1373216  "Lint, Typecheck, Test" status="COMPLETED" conclusion="SKIPPED" detailsUrl=present (/simiancraft/simiancraft-skills/actions/runs/<id>/job/<id>)
+  at 8.4s  head d08cf1373216  "Lint, Typecheck, Test" status="QUEUED" conclusion="" detailsUrl=present (/simiancraft/simiancraft-skills/actions/runs/<id>/job/<id>) | "Lint, Typecheck, Test" status="COMPLETED" conclusion="SKIPPED" detailsUrl=present (/simiancraft/simiancraft-skills/actions/runs/<id>/job/<id>)
+  at 14.7s  head d08cf1373216  "Lint, Typecheck, Test" status="IN_PROGRESS" conclusion="" detailsUrl=present (/simiancraft/simiancraft-skills/actions/runs/<id>/job/<id>) | "Lint, Typecheck, Test" status="COMPLETED" conclusion="SKIPPED" detailsUrl=present (/simiancraft/simiancraft-skills/actions/runs/<id>/job/<id>)
+
+answers showing a QUEUED check run: 4
+keys of the QUEUED node as gh printed it: __typename, completedAt, conclusion, detailsUrl, name, startedAt, status, workflowName
+its conclusion is the empty string: true
+
+part 2: recorded answers handed to awaitGreenChecks
+
+(a) the first QUEUED answer, repeated: default threshold
+  knobs: {"checksTimeoutMinutes":45}
+  returned: checks still unfinished: Lint, Typecheck, Test, after 45 minutes
+  clock minutes passed: 45
+  first status line: checks still unfinished: Lint, Typecheck, Test; waiting
+
+(a) the first QUEUED answer, repeated: stuckCheckMinutes 5
+  knobs: {"checksTimeoutMinutes":45,"stuckCheckMinutes":5}
+  returned: checks still unfinished: Lint, Typecheck, Test, after 45 minutes
+  clock minutes passed: 45
+  first status line: checks still unfinished: Lint, Typecheck, Test; waiting
+
+(b) the last recorded answer, repeated
+  knobs: {"checksTimeoutMinutes":20,"stuckCheckMinutes":5}
+  returned: checks still unfinished: Lint, Typecheck, Test, after 20 minutes
+  clock minutes passed: 20
+  first status line: checks still unfinished: Lint, Typecheck, Test; waiting
+exit code: 0
