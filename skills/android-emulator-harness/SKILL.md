@@ -47,6 +47,12 @@ block has run in the current shell.
 6. **Tear down** (`references/lifecycle.md`): `adb -s <serial> emu kill`, targeted at one
    emulator.
 
+**The emulator's own chrome** (`references/emulator-ui.md`): the toolbar and the Extended
+controls window belong to the host window, not to the Android display, and `-no-window`
+removes them. For each toolbar button and Extended controls panel it lists, that file
+gives the `adb` or console command that stands in, or says that nothing does. It does not
+trace the Wear OS toolbar buttons, or every control inside a panel.
+
 ## 3. Acquire + launch the app
 
 Get an APK, install it, and bring it to the foreground: `references/apk.md`. In short,
