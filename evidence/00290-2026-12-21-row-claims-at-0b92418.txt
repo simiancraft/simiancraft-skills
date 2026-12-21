@@ -1,0 +1,87 @@
+head 0b92418205486900e0a501352573d007fa1b7b24
+transcript first line: head: 0b92418205486900e0a501352573d007fa1b7b24; node v22.22.1; Linux x86_64
+
+== locators ==
+ok   the locators row says: "each must resolve exactly one element with the intended id"
+ok   8 locators printed {"count":1,"id":...}: sign-in, email, send, greeting, badge, edit-grace, edit-ada, late
+ok   the locators row says: "the screenshot shows the eight clicked targets painted and the eight decoys not"
+ok   8 pixel lines read a painted target, the same eight ids in the same order
+ok   8 pixel lines read an unpainted decoy, the eight ids of the case's DECOYS list: farewell, sign-up, sign-in-link, phone, cancel, badge-outside, remove-ada, remove-grace
+ok   no id is both a target and a decoy
+ok   the locators row says: "the page also holds eight decoys, spread over seven of the eight targets (the late target has none of its own)"
+     (which decoy sits in which row is read from the live page by locator-neighbours.case.mjs)
+
+== actions ==
+     fill: control reads 1, readout reads 1
+     pressSequentially: control reads 1, readout reads 1
+     selectOption: control reads 1, readout reads 1
+     selectOption: control reads 1, readout reads 1
+     check: control reads 1, readout reads 1
+     uncheck: control reads 1, readout reads 1
+     check: control reads 1, readout reads 1
+     setInputFiles: control reads 0, readout reads 1
+     press: control reads 1, readout reads 1
+     keyboard.press: control reads 1, readout reads 0
+     dblclick: control reads 0, readout reads 1
+     hover: control reads 0, readout reads 1
+ok   the actions row says: "for `fill`, `pressSequentially`, `selectOption`, `check`, and `uncheck` the control's live value is read back, and so is the page's own readout"
+ok   fill: 1 use, each followed by one control read and one readout read
+ok   pressSequentially: 1 use, each followed by one control read and one readout read
+ok   selectOption: 2 uses, each followed by one control read and one readout read
+ok   check: 2 uses, each followed by one control read and one readout read
+ok   uncheck: 1 use, each followed by one control read and one readout read
+ok   the actions row says: "`setInputFiles`, `dblclick`, and `hover` are confirmed by that readout alone"
+ok   setInputFiles: one readout read, no control read
+ok   dblclick: one readout read, no control read
+ok   hover: one readout read, no control read
+ok   the actions row says: "`press('Enter')` by the readout and the field the page then empties"
+ok   press('Enter'): one readout read, then one read of the field
+ok   the actions row says: "`keyboard.press('Control+A')` by the field a `Backspace` after it leaves empty"
+ok   keyboard.press('Control+A'): one read of the field, no readout read
+ok   the actions row says: "no keystrokes for `fill`, one per character for `pressSequentially`"
+ok   the two keystroke readouts: "Ada Lovelace (0 keydowns)" and "AB-12 (5 keydowns)"
+
+== waits ==
+ok   the waits row says: "each started before a click whose button acts 300 ms later"
+ok   the case calls drive() six times
+ok   the only click() in the case is inside drive(), second in a Promise.all whose first entry starts the wait
+ok   6 printed lines give a time for a click and a wait together: 781, 776, 781, 322, 345, 319 ms
+ok   the waits row says: "then `waitForLoadState('networkidle')`, which has no click of its own: it is called once `waitForURL` has resolved"
+ok   1 printed line gives a time for networkidle alone (753 ms), directly after the read that follows waitForURL
+ok   in the source it follows the last drive() call, with no click between
+ok   the waits row says: "records that it had fetched none by then, and must show all three when the wait resolves"
+ok   printed: "fetched 0 of 3 at load", then "fetched 3 of 3"
+ok   the waits row says: "the time printed for each of the six click-triggered waits covers the click and the wait together, not the wait alone"
+ok   the clock is read before Promise.all and again after it settles
+ok   six states are printed before their click and six after
+
+== assertions ==
+     count: #fruits li 3 -> 4; #fruits .missing 0 -> 0
+     isVisible: #shown true -> true; #concealed false -> true; #absent false -> false
+     textContent: #total "Total: 3 (draft)" -> "Total: 4 (draft)"
+     innerText: #total "Total: 3" -> "Total: 4"
+     getAttribute('href'): #guide "docs/guide.html" -> "docs/guide-v2.html"
+     getAttribute('target'): #guide null -> null
+     isChecked: #terms false -> true; #updates true -> false
+     isEnabled: #pay false -> true; #change true -> true
+     inputValue: #title "draft" -> "final"; #body (a textarea) "draft body" -> "final body"; #state (a select) "open" -> "closed"
+     getAttribute('value'): #title "draft" -> "draft"
+ok   the assertions row says: "every read made before and after the page changes"
+ok   17 reads are printed before the change and the same 17 after it
+ok   the assertions row says: "`count`, `isVisible`, `getAttribute`, `isChecked`, and `isEnabled` are each read where they answer one way and where they answer the other"
+ok   count answers 0 and more than 0
+ok   isVisible answers true and false
+ok   isChecked answers true and false
+ok   isEnabled answers true and false
+ok   getAttribute answers a string for an attribute that is set and null for one that is not
+ok   the assertions row says: "`textContent` and `innerText` are both read on `#total` alone, where a hidden span makes them differ"
+ok   each is read on #total only: "Total: 3 (draft)" against "Total: 3"
+ok   the assertions row says: "`inputValue` is read on three controls that all hold a value"
+ok   inputValue is read on 3 controls and never answers an empty string
+ok   each of the three moves between the two reads
+ok   the assertions row says: "while `getAttribute('value')`, read on `#title` only, stays as written"
+ok   getAttribute('value') is read on #title only: "draft" before and after
+ok   the assertions row says: "the gate-and-throw line passes on a visible element and throws on an absent one"
+ok   printed: "passed" on #pay, "threw CTA missing" on #absent
+
+every check holds

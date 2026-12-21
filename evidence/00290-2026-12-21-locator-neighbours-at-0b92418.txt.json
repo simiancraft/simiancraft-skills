@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/",
+    "skills/playwright-harness/references/interactions.md"
+  ],
+  "capture_commit": "0b92418205486900e0a501352573d007fa1b7b24",
+  "capture_method": "node skills/playwright-harness/smoke/run.mjs <install>/node_modules 00290-2026-12-21-locator-neighbours.case.mjs, from the root of a checkout",
+  "content_hash": "sha256:e5438cf8a37e436b8fc50f3da6302cdd7d6bada081f896f88c42926804b569c4"
+}

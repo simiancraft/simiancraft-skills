@@ -1,0 +1,20 @@
+head: 0b92418205486900e0a501352573d007fa1b7b24; node v22.22.1
+
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules locator-neighbours.case.mjs
+scratch: /tmp/pw-smoke-4XVMyL
+link: /tmp/pw-smoke-4XVMyL/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    <evidence>/locator-neighbours (242 ms)
+      row: target #greeting; decoys #farewell
+      row: target #sign-in; decoys #sign-up, #sign-in-link
+      row: target #email; decoys #phone
+      row: target #send; decoys #cancel
+      row: target #badge; decoys #badge-outside
+      row: target #edit-ada; decoys #remove-ada
+      row: target #edit-grace; decoys #remove-grace
+      row: target #late; decoys (none)
+      .target elements on the page: 16; targets 8, decoys 8
+      targets that share a row with a decoy: 7; targets with no decoy in their row: #late
+      screenshot: /tmp/pw-smoke-4XVMyL<evidence>/locator-neighbours/rows.png
+1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]

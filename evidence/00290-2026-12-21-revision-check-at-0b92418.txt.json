@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "scope",
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/"
+  ],
+  "capture_commit": "0b92418205486900e0a501352573d007fa1b7b24",
+  "capture_method": "node 00290-2026-12-21-revision-check.mjs 6294940bd145759391e2fee35495d846e6cf3ebb a2ef9cf655e5dc0b08c5f9ab9a9db866bafe3816 0b92418205486900e0a501352573d007fa1b7b24, from the root of a checkout",
+  "content_hash": "sha256:b9e279c725c4762824234d2c4ee18c8d687d573093b3f2424a97f3b62f14b38b"
+}

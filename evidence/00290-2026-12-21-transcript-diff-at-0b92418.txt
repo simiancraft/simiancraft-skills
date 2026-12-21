@@ -1,0 +1,26 @@
+$ bash transcript-diff.sh 00290-2026-12-21-smoke-runs-at-a2ef9cf.txt 00290-2026-12-21-smoke-runs-at-0b92418.txt
+earlier: head: a2ef9cf655e5dc0b08c5f9ab9a9db866bafe3816; node v22.22.1; Linux x86_64
+later:   head: 0b92418205486900e0a501352573d007fa1b7b24; node v22.22.1; Linux x86_64
+lines compared: 177 earlier, 177 later
+
+== lines that differ once the varying figures are taken out ==
+earlier:       #panel.waitFor({ state: 'visible' }) resolved N ms after the click on "Show the panel"
+later:         #panel.waitFor({ state: 'visible' }) resolved; the click on "Show the panel" and the wait together took N ms
+earlier:       #note.waitFor({ state: 'attached' }) resolved N ms after the click on "Attach the note"
+later:         #note.waitFor({ state: 'attached' }) resolved; the click on "Attach the note" and the wait together took N ms
+earlier:       #spinner.waitFor({ state: 'hidden' }) resolved N ms after the click on "Hide the spinner"
+later:         #spinner.waitFor({ state: 'hidden' }) resolved; the click on "Hide the spinner" and the wait together took N ms
+earlier:       waitForResponse((r) => r.url().includes('/api/me') && r.ok()) resolved N ms after the click on "Load the profile" with: "200 /api/me.json {\"name\":\"Ada Lovelace\"}"
+later:         waitForResponse((r) => r.url().includes('/api/me') && r.ok()) (the click on "Load the profile" and the wait together took N ms) resolved with: "200 /api/me.json {\"name\":\"Ada Lovelace\"}"
+earlier:       waitForFunction(() => window.__ready === true) resolved N ms after the click on "Prepare"
+later:         waitForFunction(() => window.__ready === true) resolved; the click on "Prepare" and the wait together took N ms
+earlier:       waitForURL('**/arrived.html') resolved N ms after the click on "Leave"
+later:         waitForURL('**/arrived.html') resolved; the click on "Leave" and the wait together took N ms
+earlier:       waitForLoadState('networkidle') resolved N ms after waitForURL
+later:         waitForLoadState('networkidle'), called with no click once waitForURL had resolved, took N ms
+
+lines only in the earlier transcript: 7
+lines only in the later transcript:   7
+pixel lines: 49 earlier, 49 later; differing: 0
+lines of the waits case that differ: 14
+lines of any other case that differ: 0

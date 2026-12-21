@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/",
+    "skills/playwright-harness/references/interactions.md"
+  ],
+  "capture_commit": "0b92418205486900e0a501352573d007fa1b7b24",
+  "capture_method": "node skills/playwright-harness/smoke/run.mjs <install>/node_modules 00290-2026-12-21-wait-timing.case.mjs, twice, from the root of a checkout",
+  "content_hash": "sha256:ff6d28bf29ca70b22fd537e6097e840d6d91c7bb7e9c6199337d14833476568b"
+}

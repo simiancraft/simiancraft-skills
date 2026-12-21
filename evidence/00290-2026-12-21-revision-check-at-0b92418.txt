@@ -1,0 +1,98 @@
+base     6294940bd145759391e2fee35495d846e6cf3ebb
+reviewed a2ef9cf655e5dc0b08c5f9ab9a9db866bafe3816
+head     0b92418205486900e0a501352573d007fa1b7b24 (parent: a2ef9cf655e5dc0b08c5f9ab9a9db866bafe3816)
+bun 1.4.4
+
+== 1. extent of the revision (reviewed to head) ==
+  +4 -4  skills/playwright-harness/references/smoke-suite.md
+  +2 -1  skills/playwright-harness/smoke/fixtures/interactions/actions.html
+  +2 -1  skills/playwright-harness/smoke/fixtures/interactions/locators.html
+  +10 -6  skills/playwright-harness/smoke/interactions-actions.case.mjs
+  +5 -2  skills/playwright-harness/smoke/interactions-assertions.case.mjs
+  +4 -3  skills/playwright-harness/smoke/interactions-locators.case.mjs
+  +21 -12  skills/playwright-harness/smoke/interactions-waits.case.mjs
+  7 files, 48 lines added, 29 removed
+ok   all 7 are under skills/playwright-harness/
+ok   every one is an edit; no file is added, removed, or renamed
+ok   the head is one commit on top of the reviewed commit
+
+== 2. the files of the whole change (base to head), and which the revision left as the same blob ==
+  edited     skills/playwright-harness/references/smoke-suite.md
+ok   references/smoke-suite.md: edited by the revision
+  edited     skills/playwright-harness/smoke/fixtures/interactions/actions.html
+ok   smoke/fixtures/interactions/actions.html: edited by the revision
+  same blob  skills/playwright-harness/smoke/fixtures/interactions/api/me.json
+ok   smoke/fixtures/interactions/api/me.json: untouched by the revision
+  same blob  skills/playwright-harness/smoke/fixtures/interactions/arrived.html
+ok   smoke/fixtures/interactions/arrived.html: untouched by the revision
+  same blob  skills/playwright-harness/smoke/fixtures/interactions/assertions.html
+ok   smoke/fixtures/interactions/assertions.html: untouched by the revision
+  edited     skills/playwright-harness/smoke/fixtures/interactions/locators.html
+ok   smoke/fixtures/interactions/locators.html: edited by the revision
+  same blob  skills/playwright-harness/smoke/fixtures/interactions/patterns.html
+ok   smoke/fixtures/interactions/patterns.html: untouched by the revision
+  same blob  skills/playwright-harness/smoke/fixtures/interactions/style.css
+ok   smoke/fixtures/interactions/style.css: untouched by the revision
+  same blob  skills/playwright-harness/smoke/fixtures/interactions/waits.html
+ok   smoke/fixtures/interactions/waits.html: untouched by the revision
+  edited     skills/playwright-harness/smoke/interactions-actions.case.mjs
+ok   smoke/interactions-actions.case.mjs: edited by the revision
+  edited     skills/playwright-harness/smoke/interactions-assertions.case.mjs
+ok   smoke/interactions-assertions.case.mjs: edited by the revision
+  edited     skills/playwright-harness/smoke/interactions-locators.case.mjs
+ok   smoke/interactions-locators.case.mjs: edited by the revision
+  same blob  skills/playwright-harness/smoke/interactions-patterns.case.mjs
+ok   smoke/interactions-patterns.case.mjs: untouched by the revision
+  edited     skills/playwright-harness/smoke/interactions-waits.case.mjs
+ok   smoke/interactions-waits.case.mjs: edited by the revision
+  same blob  skills/playwright-harness/smoke/interactions.mjs
+ok   smoke/interactions.mjs: untouched by the revision
+  same blob  skills/playwright-harness/smoke/interactions.test.ts
+ok   smoke/interactions.test.ts: untouched by the revision
+ok   skills/playwright-harness/smoke/run.mjs is the same blob at the base and at the head
+ok   skills/playwright-harness/smoke/kit.mjs is the same blob at the base and at the head
+ok   skills/playwright-harness/references/interactions.md is the same blob at the base and at the head
+ok   skills/playwright-harness/SKILL.md is the same blob at the base and at the head
+
+== 3. each edited script with its comments taken out ==
+  smoke/interactions-actions.case.mjs: 62 printed lines at the reviewed commit, 62 at the head; 0 differ
+ok   the statements are the same; only comments were edited
+  smoke/interactions-assertions.case.mjs: 60 printed lines at the reviewed commit, 60 at the head; 0 differ
+ok   the statements are the same; only comments were edited
+  smoke/interactions-locators.case.mjs: 54 printed lines at the reviewed commit, 54 at the head; 0 differ
+ok   the statements are the same; only comments were edited
+  smoke/interactions-waits.case.mjs: 82 printed lines at the reviewed commit, 82 at the head; 4 differ
+    - const took = `${Date.now() - started} ms after the click on "${button}"`;
+    - confirm(`${recipe} resolved ${took} with`, resolved, signal);
+    - note(`${recipe} resolved ${took}`);
+    - note(`waitForLoadState('networkidle') resolved ${Date.now() - started} ms after waitForURL`);
+    + const took = `the click on "${button}" and the wait together took ${Date.now() - started} ms`;
+    + confirm(`${recipe} (${took}) resolved with`, resolved, signal);
+    + note(`${recipe} resolved; ${took}`);
+    + note(`waitForLoadState('networkidle'), called with no click once waitForURL had resolved, took ${Date.now() - started} ms`);
+ok   all 4 differing statements build or print the timing sentence (4 forms); no other statement differs
+ok   with the text of every template literal blanked, the two printed scripts are identical
+
+== 4. each edited page with its HTML comments taken out ==
+ok   smoke/fixtures/interactions/actions.html: identical once HTML comments are emptied (1 comment at each commit)
+ok   smoke/fixtures/interactions/locators.html: identical once HTML comments are emptied (1 comment at each commit)
+
+== 5. the document ==
+ok   references/smoke-suite.md has 153 lines at both commits
+  line 124 differs: | `interactions-locators` | ... (341 characters at the reviewed commit, 435 at the head)
+  line 125 differs: | `interactions-actions` | `... (398 characters at the reviewed commit, 739 at the head)
+  line 126 differs: | `interactions-waits` | `wa... (282 characters at the reviewed commit, 695 at the head)
+  line 127 differs: | `interactions-assertions` ... (420 characters at the reviewed commit, 853 at the head)
+ok   the four lines that differ are the locators, actions, waits, and assertions rows
+ok   the patterns row is the same line at both commits
+
+== 6. wording left behind ==
+ok   added lines with a dash character: 0 of 48
+ok   "ms after the click": on 1 lines under skills/ at the reviewed commit, on 0 at the head
+ok   "ms after waitForURL": on 1 lines under skills/ at the reviewed commit, on 0 at the head
+ok   "beside a decoy it must not reach": on 1 lines under skills/ at the reviewed commit, on 0 at the head
+ok   "each control's live value is read back": on 1 lines under skills/ at the reviewed commit, on 0 at the head
+ok   "something that has the property and something that lacks it": on 1 lines under skills/ at the reviewed commit, on 0 at the head
+ok   "the page changes 300 ms after each click": on 1 lines under skills/ at the reviewed commit, on 0 at the head
+
+every check holds

@@ -1,0 +1,107 @@
+head: 0b92418205486900e0a501352573d007fa1b7b24; bun 1.4.4
+
+== M0: no edit (control) ==
+   7 pass, 0 fail [exit 0]
+
+== M1: confirm never throws ==
+   - if (got !== wanted) throw
+   + if (false) throw
+   6 pass, 1 fail [exit 1]
+   (fail) confirm > throws on any other value, naming both, and notes nothing
+
+== M2: confirm compares as strings, not JSON ==
+   - JSON.stringify(actual), JSON.stringify(expected)
+   + String(actual), String(expected)
+   4 pass, 3 fail [exit 1]
+   (fail) confirm > notes a value that is the expected one
+   (fail) confirm > compares rows by value
+   (fail) confirm > throws on any other value, naming both, and notes nothing
+
+== M3: confirm notes nothing ==
+   - note(`${label}: ${got}`);
+   + (removed)
+   5 pass, 2 fail [exit 1]
+   (fail) confirm > notes a value that is the expected one
+   (fail) confirm > compares rows by value
+
+== M4: confirm notes before it compares ==
+   - if (got !== wanted) throw new Error(`${label}: ${got}; expected ${wanted}`); /       note(`${label}: ${got}`);
+   + note(`${label}: ${got}`); /       if (got !== wanted) throw new Error(`${label}: ${got}; expected ${wanted}`);
+   6 pass, 1 fail [exit 1]
+   (fail) confirm > throws on any other value, naming both, and notes nothing
+
+== M5: the inset is 5 ==
+   - const INSET = 4;
+   + const INSET = 5;
+   5 pass, 2 fail [exit 1]
+   (fail) paint > reads the pixel just inside the corner of the box and notes it by target
+   (fail) paint > allows a channel to be 8 away and no further
+
+== M6: the tolerance is 9 ==
+   - const TOLERANCE = 8;
+   + const TOLERANCE = 9;
+   6 pass, 1 fail [exit 1]
+   (fail) paint > allows a channel to be 8 away and no further
+
+== M7: the tolerance is 7 ==
+   - const TOLERANCE = 8;
+   + const TOLERANCE = 7;
+   6 pass, 1 fail [exit 1]
+   (fail) paint > allows a channel to be 8 away and no further
+
+== M8: a channel exactly at the tolerance fails ==
+   - > TOLERANCE)
+   + >= TOLERANCE)
+   6 pass, 1 fail [exit 1]
+   (fail) paint > allows a channel to be 8 away and no further
+
+== M9: x is floored, not rounded ==
+   - Math.round(box.x)
+   + Math.floor(box.x)
+   6 pass, 1 fail [exit 1]
+   (fail) paint > reads the pixel just inside the corner of the box and notes it by target
+
+== M10: y is ceiled, not rounded ==
+   - Math.round(box.y)
+   + Math.ceil(box.y)
+   6 pass, 1 fail [exit 1]
+   (fail) paint > reads the pixel just inside the corner of the box and notes it by target
+
+== M11: only the red channel is compared ==
+   - seen.some((value, channel) =>
+   + seen.slice(0, 1).some((value, channel) =>
+   6 pass, 1 fail [exit 1]
+   (fail) paint > allows a channel to be 8 away and no further
+
+== M12: a missing box is not refused ==
+   - if (!box) throw new Error(`${label} has no box; it is not rendered`);
+   + if (!box) return;
+   6 pass, 1 fail [exit 1]
+   (fail) paint > throws for a target that has no box
+
+== M13: paint notes nothing ==
+   - note(read);
+   + (removed)
+   6 pass, 1 fail [exit 1]
+   (fail) paint > reads the pixel just inside the corner of the box and notes it by target
+
+== M14: paint never throws on colour ==
+   - throw new Error(`${read}; expected
+   + note(`${read}; expected
+   6 pass, 1 fail [exit 1]
+   (fail) paint > allows a channel to be 8 away and no further
+
+== M15: the note names the full path, not the file ==
+   - basename(shot.path)
+   + shot.path
+   6 pass, 1 fail [exit 1]
+   (fail) paint > reads the pixel just inside the corner of the box and notes it by target
+
+== M16: the alpha channel is kept in the note ==
+   - .slice(0, 3);
+   + ;
+   5 pass, 2 fail [exit 1]
+   (fail) paint > reads the pixel just inside the corner of the box and notes it by target
+   (fail) paint > allows a channel to be 8 away and no further
+
+16 mutants: 16 failed a test, 0 passed every test

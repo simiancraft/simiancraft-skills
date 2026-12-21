@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/",
+    "skills/playwright-harness/references/interactions.md"
+  ],
+  "capture_commit": "0b92418205486900e0a501352573d007fa1b7b24",
+  "capture_method": "bash 00290-2026-12-21-transcript-diff.sh 00290-2026-12-21-smoke-runs-at-a2ef9cf.txt 00290-2026-12-21-smoke-runs-at-0b92418.txt",
+  "content_hash": "sha256:e8bd4a17e9bf46b5ccf9da3b2943a37a9b488a68863c7f04dab6f1c671432bce"
+}

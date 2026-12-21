@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/",
+    "skills/playwright-harness/references/smoke-suite.md"
+  ],
+  "capture_commit": "0b92418205486900e0a501352573d007fa1b7b24",
+  "capture_method": "node 00290-2026-12-21-row-claims.mjs 0b92418205486900e0a501352573d007fa1b7b24 00290-2026-12-21-smoke-runs-at-0b92418.txt, from the root of a checkout",
+  "content_hash": "sha256:bc49d1aeb5708bcdd4b3d6cc57d9a48d4da6059ea913a9a8b2cae15a41c85e9d"
+}

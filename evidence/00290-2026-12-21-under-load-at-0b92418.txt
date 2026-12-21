@@ -1,0 +1,49 @@
+head: 0b92418205486900e0a501352573d007fa1b7b24; processor 97 of 128
+
+== 8 runs at once ==
+at once, run 1 [exit 0]
+ok    locators (556 ms);ok    actions (745 ms);ok    waits (4311 ms);ok    assertions (262 ms);ok    patterns (6350 ms)
+    printed times (ms), six click-and-wait totals then networkidle: 780 777 777 314 345 318 752 
+at once, run 2 [exit 0]
+ok    locators (575 ms);ok    actions (745 ms);ok    waits (4311 ms);ok    assertions (267 ms);ok    patterns (6331 ms)
+    printed times (ms), six click-and-wait totals then networkidle: 780 776 778 324 345 318 753 
+at once, run 3 [exit 0]
+ok    locators (567 ms);ok    actions (730 ms);ok    waits (4307 ms);ok    assertions (281 ms);ok    patterns (6318 ms)
+    printed times (ms), six click-and-wait totals then networkidle: 781 778 778 309 344 318 753 
+at once, run 4 [exit 0]
+ok    locators (548 ms);ok    actions (735 ms);ok    waits (4307 ms);ok    assertions (262 ms);ok    patterns (6335 ms)
+    printed times (ms), six click-and-wait totals then networkidle: 781 776 777 309 344 318 752 
+at once, run 5 [exit 0]
+ok    locators (565 ms);ok    actions (749 ms);ok    waits (4298 ms);ok    assertions (269 ms);ok    patterns (6302 ms)
+    printed times (ms), six click-and-wait totals then networkidle: 779 777 775 314 344 319 754 
+at once, run 6 [exit 0]
+ok    locators (565 ms);ok    actions (751 ms);ok    waits (4304 ms);ok    assertions (274 ms);ok    patterns (6319 ms)
+    printed times (ms), six click-and-wait totals then networkidle: 779 778 777 309 345 319 754 
+at once, run 7 [exit 0]
+ok    locators (581 ms);ok    actions (716 ms);ok    waits (4308 ms);ok    assertions (244 ms);ok    patterns (6305 ms)
+    printed times (ms), six click-and-wait totals then networkidle: 779 777 778 315 344 321 752 
+at once, run 8 [exit 0]
+ok    locators (584 ms);ok    actions (739 ms);ok    waits (4299 ms);ok    assertions (268 ms);ok    patterns (6318 ms)
+    printed times (ms), six click-and-wait totals then networkidle: 779 776 777 310 345 324 753 
+at once: 8 of 8 runs exited 0
+
+== one processor shared with two spinning shells ==
+loaded, run 1 [exit 0]
+ok    locators (1145 ms);ok    actions (1270 ms);ok    waits (4784 ms);ok    assertions (704 ms);ok    patterns (6799 ms)
+    printed times (ms), six click-and-wait totals then networkidle: 790 787 793 333 359 352 750 
+loaded, run 2 [exit 0]
+ok    locators (1105 ms);ok    actions (1304 ms);ok    waits (4761 ms);ok    assertions (645 ms);ok    patterns (6827 ms)
+    printed times (ms), six click-and-wait totals then networkidle: 801 779 792 328 344 358 749 
+loaded, run 3 [exit 0]
+ok    locators (1154 ms);ok    actions (1297 ms);ok    waits (4772 ms);ok    assertions (753 ms);ok    patterns (6789 ms)
+    printed times (ms), six click-and-wait totals then networkidle: 793 783 787 337 350 340 752 
+loaded, run 4 [exit 0]
+ok    locators (1276 ms);ok    actions (1306 ms);ok    waits (4797 ms);ok    assertions (698 ms);ok    patterns (6801 ms)
+    printed times (ms), six click-and-wait totals then networkidle: 792 785 786 325 357 355 748 
+loaded, run 5 [exit 0]
+ok    locators (1177 ms);ok    actions (1281 ms);ok    waits (4750 ms);ok    assertions (695 ms);ok    patterns (6767 ms)
+    printed times (ms), six click-and-wait totals then networkidle: 795 782 786 328 351 346 753 
+loaded, run 6 [exit 0]
+ok    locators (1130 ms);ok    actions (1273 ms);ok    waits (4796 ms);ok    assertions (605 ms);ok    patterns (6794 ms)
+    printed times (ms), six click-and-wait totals then networkidle: 799 785 791 331 352 358 752 
+loaded: 6 of 6 runs exited 0
