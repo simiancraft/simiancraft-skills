@@ -137,3 +137,27 @@ describe('the work phase takes on what the run made eligible', () => {
     );
   });
 });
+
+describe('finish admission stays at each worker item', () => {
+  it('refuses before any resume inspection or worker dispatch', () => {
+    const resume = flat(topLevelFunction(source, 'async function resumePull('));
+    // The refusal is the body's first statement: it follows the signature's opening brace.
+    expect(resume).toContain(
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: the string quotes loop.ts source, placeholder included.
+      flat('}): Promise<void> { if (!(await holdForDispatch(`#${issue.number}`))) return;'),
+    );
+    expect(resume.indexOf('holdForDispatch')).toBeLessThan(resume.indexOf('lastObjection('));
+    expect(resume.indexOf('holdForDispatch')).toBeLessThan(resume.indexOf('redriveIssue('));
+    expect(source).toMatch(
+      /async \(issue\) => \{\s*if \(!\(await holdForDispatch\(`#\$\{issue.number\}`\)\)\) return;[\s\S]*?const result = await fixIssue/,
+    );
+    expect(source).toMatch(/await waitForGo\(\s*'the merge queue',/);
+  });
+
+  it('has no stop mutation or child cancellation in the line policy', () => {
+    const line = readFileSync(join(import.meta.dir, 'lib/line.ts'), 'utf8');
+    expect(line).not.toMatch(/beginStop|\.kill\(|killAgent/);
+    const watch = readFileSync(join(import.meta.dir, 'watch.ts'), 'utf8');
+    expect(watch).toContain("'finishing'");
+  });
+});
