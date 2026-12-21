@@ -112,6 +112,19 @@ A `data:` page needs no server: `await page.goto('data:text/html,...')`.
 | `static-loose` | a loose fixture directory served by `python3 -m http.server`; an element screenshot is read back |
 | `static-sub-path` | one build served at the root (every asset 200, page styled and hydrated) and under a sub-path (the `/_app/...` and `/static/...` requests 404, page unstyled and unhydrated); the collected errors must be exactly the 404s for those two URLs |
 
+Five more run `references/interactions.md`, one per section, on the pages in
+`smoke/fixtures/interactions/`. They use raw `playwright` only and assert by hand, as that
+reference does. `smoke/interactions.mjs` holds the two checks they share; each check prints what
+it read, so the run output carries the values and not only `ok`.
+
+| Case | What it runs |
+|---|---|
+| `interactions-locators` | `getByRole`, `getByLabel`, `getByTestId`, `getByText`, a CSS and an XPath `locator`, a chained locator, and a locator made before its element exists; each must resolve exactly one element with the intended id, beside a decoy it must not reach; the screenshot shows the clicked targets painted and the decoys not |
+| `interactions-actions` | `fill`, `pressSequentially`, `selectOption` by value and by label, `check` and `uncheck`, `setInputFiles`, `press`, `keyboard.press`, `dblclick`, and `hover`; each control's live value is read back, and so is the page's own readout of the events it received (no keystrokes for `fill`, one per character for `pressSequentially`, the uploaded file's name, size, and text) |
+| `interactions-waits` | `waitFor` for `visible`, `attached`, and `hidden`, `waitForResponse`, `waitForFunction`, `waitForURL`, and `waitForLoadState('networkidle')`; the page changes 300 ms after each click, and the state is read before the click and again once the wait resolves |
+| `interactions-assertions` | `count`, `isVisible`, `textContent`, `innerText`, `getAttribute`, `isChecked`, `isEnabled`, and `inputValue`, each on something that has the property and something that lacks it, before and after the page changes; `inputValue` follows `fill` and `selectOption` while `getAttribute('value')` stays as written; the gate-and-throw line passes on a visible element and throws on an absent one |
+| `interactions-patterns` | the three robust patterns as written: `clickWithRetry` fails its first attempt on a covered button and lands its second, and throws when every try fails; the consent dismissal clicks a banner away on a first visit and does nothing on a visit with no banner; the table extraction returns the fixture's exact rows |
+
 `smoke/broken/` holds cases that must fail, one per way the gate can bite: an undeclared page
 error, an undeclared console error, a screenshot whose pixels are wrong, a declared error that
 never happens, and one 404 more than `static-sub-path` declares. They are not discovered. Run

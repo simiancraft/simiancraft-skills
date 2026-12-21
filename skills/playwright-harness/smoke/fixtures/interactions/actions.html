@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Actions fixture</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Each control has a readout the page writes from the events it received, and paints when
+         it does; the case reads the control and the readout. -->
+    <div class="row">
+      <label for="name">Name</label>
+      <input id="name" value="Old name" />
+      <output id="name-seen" class="target"></output>
+    </div>
+    <div class="row">
+      <label for="code">Code</label>
+      <input id="code" />
+      <output id="code-seen" class="target"></output>
+    </div>
+    <div class="row">
+      <label for="size">Size</label>
+      <select id="size">
+        <option value="sm">Small</option>
+        <option value="md">Medium</option>
+        <option value="lg">Large</option>
+      </select>
+      <output id="size-seen" class="target"></output>
+    </div>
+    <div class="row">
+      <label><input id="news" type="checkbox" /> Newsletter</label>
+      <output id="news-seen" class="target"></output>
+    </div>
+    <div class="row">
+      <label><input id="plan-free" type="radio" name="plan" value="free" checked /> Free</label>
+      <label><input id="plan-team" type="radio" name="plan" value="team" /> Team</label>
+      <output id="plan-seen" class="target"></output>
+    </div>
+    <div class="row">
+      <label for="upload">Upload</label>
+      <input id="upload" type="file" />
+      <output id="upload-seen" class="target"></output>
+    </div>
+    <div class="row">
+      <label for="tag">Tag</label>
+      <input id="tag" />
+      <output id="tag-seen" class="target"></output>
+    </div>
+    <div class="row">
+      <button id="twice" type="button">Double-click me</button>
+      <output id="twice-seen" class="target"></output>
+      <span id="hint">Hover me</span>
+      <output id="hint-seen" class="target"></output>
+    </div>
+    <script>
+      const at = (id) => document.getElementById(id);
+      const seen = (id, text) => {
+        at(`${id}-seen`).textContent = text;
+        at(`${id}-seen`).classList.add('done');
+      };
+
+      // Keystrokes are counted apart from the value, which tells typing from setting.
+      for (const id of ['name', 'code']) {
+        let keydowns = 0;
+        at(id).addEventListener('keydown', () => {
+          keydowns += 1;
+        });
+        at(id).addEventListener('input', () => seen(id, `${at(id).value} (${keydowns} keydowns)`));
+      }
+      at('size').addEventListener('change', () =>
+        seen('size', `${at('size').value} (${at('size').selectedOptions[0].label})`),
+      );
+      at('news').addEventListener('change', () =>
+        seen('news', at('news').checked ? 'checked' : 'unchecked'),
+      );
+      for (const plan of document.querySelectorAll('[name=plan]'))
+        plan.addEventListener('change', () => seen('plan', plan.value));
+      at('upload').addEventListener('change', async () => {
+        const [file] = at('upload').files;
+        seen('upload', `${file.name}, ${file.size} bytes: ${await file.text()}`);
+      });
+      const tags = [];
+      at('tag').addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter') return;
+        tags.push(at('tag').value);
+        at('tag').value = '';
+        seen('tag', tags.join(', '));
+      });
+      at('twice').addEventListener('dblclick', () => seen('twice', 'double-clicked'));
+      at('hint').addEventListener('mouseenter', () => seen('hint', 'hovered'));
+    </script>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Arrived fixture</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="row">
+      <output id="fetched" class="target">fetched 0 of 3</output>
+      <output id="at-load" class="target"></output>
+    </div>
+    <script>
+      // The page is not finished at its load event: it starts three requests then, each 100 ms
+      // after the one before answered. The network is idle only once the third has answered.
+      const WANTED = 3;
+      let fetched = 0;
+      const fetchNext = async () => {
+        await fetch('api/me.json');
+        fetched += 1;
+        document.getElementById('fetched').textContent = `fetched ${fetched} of ${WANTED}`;
+        if (fetched < WANTED) setTimeout(fetchNext, 100);
+        else document.getElementById('fetched').classList.add('done');
+      };
+      addEventListener('load', () => {
+        document.getElementById('at-load').textContent = `fetched ${fetched} of ${WANTED} at load`;
+        fetchNext();
+      });
+    </script>
+  </body>
+</html>

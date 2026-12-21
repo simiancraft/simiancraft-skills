@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Locators fixture</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Every intended target sits beside a decoy that a looser locator would also reach. -->
+    <div class="row">
+      <p id="greeting" class="target">Welcome back</p>
+      <p id="farewell" class="target">See you soon</p>
+    </div>
+    <div class="row">
+      <button id="sign-in" class="target" type="button">Sign in</button>
+      <button id="sign-up" class="target" type="button">Sign up</button>
+      <a id="sign-in-link" class="target" href="#sign-in">Sign in</a>
+    </div>
+    <div class="row">
+      <label for="email">Email</label>
+      <input id="email" class="target" type="email" />
+      <label for="phone">Phone</label>
+      <input id="phone" class="target" type="tel" />
+    </div>
+    <div class="row">
+      <button id="send" class="target" type="button" data-testid="submit">Send</button>
+      <button id="cancel" class="target" type="button" data-testid="cancel">Cancel</button>
+    </div>
+    <div class="row">
+      <div id="panel"><span id="badge" class="target badge">New</span></div>
+      <span id="badge-outside" class="target badge">Old</span>
+    </div>
+    <table>
+      <tbody>
+        <tr>
+          <td>Ada</td>
+          <td><button id="edit-ada" class="target" type="button">Edit</button></td>
+          <td><button id="remove-ada" class="target" type="button">Remove</button></td>
+        </tr>
+        <tr>
+          <td>Grace</td>
+          <td><button id="edit-grace" class="target" type="button">Edit</button></td>
+          <td><button id="remove-grace" class="target" type="button">Remove</button></td>
+        </tr>
+      </tbody>
+    </table>
+    <div id="late-row" class="row">
+      <button id="add-late" type="button">Add one more</button>
+    </div>
+    <script>
+      // A click paints the target it landed on, so the screenshot shows which elements were reached.
+      document.addEventListener('click', (event) => {
+        event.target.closest('.target')?.classList.add('done');
+      });
+      document.getElementById('add-late').addEventListener('click', () => {
+        const late = document.createElement('button');
+        Object.assign(late, { id: 'late', className: 'target', type: 'button' });
+        late.textContent = 'Late target';
+        document.getElementById('late-row').append(late);
+      });
+    </script>
+  </body>
+</html>
