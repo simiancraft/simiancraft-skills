@@ -1,0 +1,37 @@
+checkout commit: eaf3397f88cebaa814e66d3bba4c9541895a597f
+modified or untracked files under skills/: 0
+bun 1.4.4
+recorded answers: 00286-2026-12-20-flip-polls-pr-286-at-eaf3397.jsonl (recorded while this pull request left draft at eaf3397), sha256 44451bffb1b98a4d2010f8865121614eccff5a1dbc083462197db59b99c5f689
+$ bun <evidence>/00286-2026-12-20-flip-replay.ts <evidence>/00286-2026-12-20-flip-polls-pr-286-at-eaf3397.jsonl
+
+recorded answers: 18
+
+part 1: the recorded answers (a line is printed when it differs from the one before)
+  at 0.5s  head eaf3397f88ce  "Lint, Typecheck, Test" status="COMPLETED" conclusion="SUCCESS" detailsUrl=present (/simiancraft/simiancraft-skills/actions/runs/<id>/job/<id>)
+  at 8.3s  head eaf3397f88ce  "Lint, Typecheck, Test" status="QUEUED" conclusion="" detailsUrl=present (/simiancraft/simiancraft-skills/actions/runs/<id>/job/<id>) | "Lint, Typecheck, Test" status="COMPLETED" conclusion="SUCCESS" detailsUrl=present (/simiancraft/simiancraft-skills/actions/runs/<id>/job/<id>)
+  at 22.3s  head eaf3397f88ce  "Lint, Typecheck, Test" status="IN_PROGRESS" conclusion="" detailsUrl=present (/simiancraft/simiancraft-skills/actions/runs/<id>/job/<id>) | "Lint, Typecheck, Test" status="COMPLETED" conclusion="SUCCESS" detailsUrl=present (/simiancraft/simiancraft-skills/actions/runs/<id>/job/<id>)
+
+answers showing a QUEUED check run: 9
+keys of the QUEUED node as gh printed it: __typename, completedAt, conclusion, detailsUrl, name, startedAt, status, workflowName
+its conclusion is the empty string: true
+
+part 2: recorded answers handed to awaitGreenChecks
+
+(a) the first QUEUED answer, repeated: default threshold
+  knobs: {"checksTimeoutMinutes":45}
+  returned: check(s) stuck in queued, never started while this landing watched: Lint, Typecheck, Test (30 minutes); a check queued for stuckCheckMinutes (30) is not waited on to the checks timeout
+  clock minutes passed: 30
+  first status line: checks still unfinished: Lint, Typecheck, Test; waiting
+
+(a) the first QUEUED answer, repeated: stuckCheckMinutes 5
+  knobs: {"checksTimeoutMinutes":45,"stuckCheckMinutes":5}
+  returned: check(s) stuck in queued, never started while this landing watched: Lint, Typecheck, Test (5 minutes); a check queued for stuckCheckMinutes (5) is not waited on to the checks timeout
+  clock minutes passed: 5
+  first status line: checks still unfinished: Lint, Typecheck, Test; waiting
+
+(b) the last recorded answer, repeated
+  knobs: {"checksTimeoutMinutes":20,"stuckCheckMinutes":5}
+  returned: checks still unfinished: Lint, Typecheck, Test, after 20 minutes
+  clock minutes passed: 20
+  first status line: checks still unfinished: Lint, Typecheck, Test; waiting
+exit code: 0

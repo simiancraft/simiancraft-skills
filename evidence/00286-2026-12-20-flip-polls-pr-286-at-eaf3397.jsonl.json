@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "eaf3397f88cebaa814e66d3bba4c9541895a597f",
+  "capture_method": "bash 00286-2026-12-20-flip-polls.sh simiancraft/simiancraft-skills 286 <output>, started three seconds before the pull request was marked ready at the commit (script stored with the first proof, unchanged)",
+  "content_hash": "sha256:44451bffb1b98a4d2010f8865121614eccff5a1dbc083462197db59b99c5f689"
+}
