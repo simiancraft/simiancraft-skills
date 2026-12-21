@@ -297,9 +297,23 @@ const RESUME_PR = (() => {
   return REDRIVE || LAND ? PULLS.find((pr) => pr.state === 'OPEN' && !pr.merged) : undefined;
 })();
 
+// A person driving one issue may raise the ceiling for that issue alone: a sized-over pull
+// request that already exists still has to be caught up, re-reviewed, and landed by someone.
+const MAX_POINTS = (() => {
+  const raw = opt('max-points');
+  if (raw === undefined) return CONFIG.maxPoints;
+  const parsed = Number(raw);
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    console.error(`--max-points expects a positive integer, got '${raw}'`);
+    process.exit(1);
+  }
+  return parsed;
+})();
+
 // `--land` waives the merge boundary and nothing else, so everything it needs is checked before
-// anything is written, labels and board included: the one pull request it will land, and a park the
-// boundary wrote. Then only the park comes off, on the issue and that pull request.
+// anything is written, labels and board included: the one pull request it will land, a park the
+// boundary wrote, and a size the ceiling allows. Then only the park comes off, on the issue and
+// that pull request.
 if (LAND) {
   if (!RESUME_PR) {
     console.error(
@@ -335,6 +349,7 @@ if (LAND) {
     issue.labels.map((l) => l.name),
     comments,
     parkedAt,
+    MAX_POINTS,
   );
   if (blocker) {
     console.error(`--land refuses #${ISSUE_NUMBER}: ${blocker}`);
@@ -361,19 +376,6 @@ if (LAND) {
 
 // The labels the pipeline writes have to exist before it writes one; creating them is idempotent.
 ensureLabels(ctx);
-
-// A person driving one issue may raise the ceiling for that issue alone: a sized-over pull
-// request that already exists still has to be caught up, re-reviewed, and landed by someone.
-const MAX_POINTS = (() => {
-  const raw = opt('max-points');
-  if (raw === undefined) return CONFIG.maxPoints;
-  const parsed = Number(raw);
-  if (!Number.isInteger(parsed) || parsed <= 0) {
-    console.error(`--max-points expects a positive integer, got '${raw}'`);
-    process.exit(1);
-  }
-  return parsed;
-})();
 
 // Where the facts put the card before anything runs; the pipeline moves it from here.
 const placed = placeByFacts({

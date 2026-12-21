@@ -4,6 +4,8 @@
  * dead letter, a park because the issue changed under the review, or a park with no reason found.
  */
 
+import { pointsOf } from '../../carve-github-issue/lib/tree.ts';
+import { ceilingFor } from './labels.ts';
 import { noteText } from './note.ts';
 
 /** The reason the merge boundary writes when it parks an approved change (`pipeline.ts`, land). */
@@ -17,12 +19,14 @@ const NOTE_AFTER_LABEL_MS = 10 * 60 * 1000;
  * names, `comments` its comments oldest first, and `parkedAt` when `loop/parked` was last added.
  * Every park writes its reason and then the label, so the reason in force is the newest comment
  * at or before that moment; it has to be the boundary's. A boundary note within ten minutes after
- * the label is also read as its reason, since the label has been seen to land first.
+ * the label is also read as its reason, since the label has been seen to land first. `ceiling` is
+ * the run's point ceiling, which the live gate still holds a landing to.
  */
 export function landBlocker(
   labels: string[],
   comments: Array<{ body: string; createdAt: string }>,
   parkedAt: string | null,
+  ceiling: number,
 ): string | null {
   const dlq = labels.find((name) => name === 'loop/dlq' || name.startsWith('loop/dlq:'));
   if (dlq)
@@ -47,6 +51,12 @@ export function landBlocker(
   // A park for a missing classification is not waivable: the landing would only park it again.
   if (/categories nobody stated/.test(reason.body)) {
     return 'the boundary parked it because no classification was stated, which --land never waives; use --redrive so the change is classified';
+  }
+  // The live gate refuses a size over the ceiling, and it runs after the park is lifted: asked
+  // here, with the gate's own comparison, a land it would refuse leaves the park in place.
+  const points = pointsOf(labels.map((name) => ({ name })));
+  if (points !== null && points > ceilingFor(labels, points, ceiling)) {
+    return `it is sized ${points}, over the ceiling of ${ceiling}; --land does not raise the ceiling, so give --max-points ${points} with it`;
   }
   return null;
 }
