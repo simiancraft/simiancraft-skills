@@ -1,0 +1,45 @@
+head: 360228f1f632dd33204b19451f6284e08f44caeb
+
+8 recipe sections in flows.md; 8 mapped to a case
+
+## Find the target without hardcoding -> flow-port-probe.case.mjs: 8 of 9 recipe lines are in the case as written
+   not as written: const PORTS = [3000, 3001, 4321, 5173, 8080, 8081];
+
+## Log in once, reuse the session -> flow-login-reuse.case.mjs: 3 of 9 recipe lines are in the case as written
+   not as written: await page.getByLabel('Email').fill(process.env.E2E_USER ?? 'test@example.com');
+   not as written: await page.getByLabel('Password').fill(process.env.E2E_PASS ?? 'password123');
+   not as written: await page.context().storageState({ path: '/tmp/pw-auth.json' });
+   not as written: const ctx = await browser.newContext({ storageState: '/tmp/pw-auth.json' });
+   not as written: const page = await ctx.newPage();
+   not as written: await page.goto(`${TARGET_URL}/dashboard`);
+
+## Fill and submit a form, verify the result -> flow-form-submit.case.mjs: 1 of 6 recipe lines are in the case as written
+   not as written: await page.getByLabel('Name').fill('Ada Lovelace');
+   not as written: await page.getByLabel('Email').fill('ada@example.com');
+   not as written: await page.getByLabel('Message').fill('Hello.');
+   not as written: await page.getByRole('button', { name: /send|submit/i }).click();
+   not as written: await page.getByText(/thank you|received/i).waitFor();
+
+## Responsive sweep -> flow-responsive-sweep.case.mjs: 7 of 8 recipe lines are in the case as written
+   not as written: await page.screenshot({ path: `/tmp/pw-${v.name}.png`, fullPage: true });
+
+## Mobile device emulation -> flow-mobile-emulation.case.mjs: 0 of 3 recipe lines are in the case as written
+   not as written: import { chromium, devices } from 'playwright';
+   not as written: const ctx = await browser.newContext({ ...devices['iPhone 13'] });
+   not as written: const page = await ctx.newPage();
+
+## Crawl for broken links -> flow-link-crawl.case.mjs: 7 of 8 recipe lines are in the case as written
+   not as written: console.log(broken.length ? broken : 'all links ok');
+
+## Stub the network for a deterministic UI state -> flow-network-stub.case.mjs: 2 of 2 recipe lines are in the case as written
+
+## Tag automated traffic or inject an auth header -> flow-custom-headers.case.mjs: 2 of 4 recipe lines are in the case as written
+   not as written: const ctx = await browser.newContext({
+   not as written: ...(process.env.AUTH_HEADER ? { Authorization: process.env.AUTH_HEADER } : {}),
+
+30 recipe lines held as written; 19 not
+
+shipped-cases table rows named flow-*: flow-custom-headers, flow-form-submit, flow-link-crawl, flow-login-reuse, flow-mobile-emulation, flow-network-stub, flow-port-probe, flow-responsive-sweep
+flow-*.case.mjs files:                 flow-custom-headers, flow-form-submit, flow-link-crawl, flow-login-reuse, flow-mobile-emulation, flow-network-stub, flow-port-probe, flow-responsive-sweep
+the table and the files name the same eight cases
+[exit 0]

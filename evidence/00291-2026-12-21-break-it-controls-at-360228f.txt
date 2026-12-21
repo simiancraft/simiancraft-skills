@@ -1,0 +1,778 @@
+eight runs of break-it-controls.mjs at one head, one per group, in the order P, L, F, R, M, C, N, H:
+$ node break-it-controls.mjs <install>/node_modules <group letter>
+
+######## group P ########
+head: 360228f1f632dd33204b19451f6284e08f44caeb; node v22.22.1; groups P
+
+== P0 (expected to pass): no edit (control) ==
+   ok    playwright-harness/smoke/flow-port-probe
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== P1 (expected to fail): case: the probe reports a refused connection as up ==
+   skills/playwright-harness/smoke/flow-port-probe.case.mjs
+   - s.on('error', () => done(false));
+   + s.on('error', () => done(true));
+   FAIL  playwright-harness/smoke/flow-port-probe
+         threw: the probe reported [34630, 36185]; only 36185 is up
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== P2 (expected to fail): case: the probe reports an accepted connection as down ==
+   skills/playwright-harness/smoke/flow-port-probe.case.mjs
+   - s.on('connect', () => done(true));
+   + s.on('connect', () => done(false));
+   FAIL  playwright-harness/smoke/flow-port-probe
+         threw: the probe reported []; only 36541 is up
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== P3 (expected to fail): site: the port it calls down is one that listens (the anchor's own port) ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - downPort = holder.localPort;
+   + downPort = anchored.port;
+   FAIL  playwright-harness/smoke/flow-port-probe
+         threw: the probe reported [34197, 33101]; only 33101 is up
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== P4 (expected to fail): page: the home page has another title ==
+   skills/playwright-harness/smoke/fixtures/flows/index.html
+   - <title>Flow site</title>
+   + <title>Some other site</title>
+   FAIL  playwright-harness/smoke/flow-port-probe
+         threw: the detected port does not serve the flow site
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== P5 (expected to fail): page: the header is another colour (only the screenshot can tell) ==
+   skills/playwright-harness/smoke/fixtures/flows/index.html
+   - background: rgb(30, 30, 46);
+   + background: rgb(90, 30, 46);
+   FAIL  playwright-harness/smoke/flow-port-probe
+         threw: target.png (1280x45) pixel (4, 4) is rgb(90, 30, 46); expected rgb(30, 30, 46) within 8
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== P6 (expected to pass): case: the probe gives up after 5 ms, not 300 ms ==
+   skills/playwright-harness/smoke/flow-port-probe.case.mjs
+   - setTimeout(() => done(false), 300);
+   + setTimeout(() => done(false), 5);
+   ok    playwright-harness/smoke/flow-port-probe
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+7 rows: 5 reported FAIL with exit 1, 2 passed with exit 0
+every row ended as expected
+
+######## group L ########
+head: 360228f1f632dd33204b19451f6284e08f44caeb; node v22.22.1; groups L
+
+== L0 (expected to pass): no edit (control) ==
+   ok    playwright-harness/smoke/flow-login-reuse
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== L1 (expected to fail): site: the dashboard is served without a session ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - if (!session || !sessions.has(session))
+   - return { status: 302, headers: { location: '/login' } };
+   + (removed)
+   FAIL  playwright-harness/smoke/flow-login-reuse
+         threw: the dashboard opened without a session; the reuse proves nothing
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L2 (expected to fail): case: the second context is made without the saved state ==
+   skills/playwright-harness/smoke/flow-login-reuse.case.mjs
+   - await newContext({ storageState: state });
+   + await newContext();
+   FAIL  playwright-harness/smoke/flow-login-reuse
+         threw: the second context did not start signed in
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L3 (expected to fail): site: an accepted login is not counted ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - logins += 1;
+   + (removed)
+   FAIL  playwright-harness/smoke/flow-login-reuse
+         threw: the site accepted 0 logins; expected 1
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L4 (expected to fail): site: opening the dashboard counts as a login ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - return page('dashboard', { email: ACCOUNT.email });
+   + {
+   + logins += 1;
+   + return page('dashboard', { email: ACCOUNT.email });
+   + }
+   FAIL  playwright-harness/smoke/flow-login-reuse
+         threw: the site accepted 2 logins; expected 1
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L5 (expected to fail): site: the dashboard names another account ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - return page('dashboard', { email: ACCOUNT.email });
+   + return page('dashboard', { email: 'someone-else@example.com' });
+   FAIL  playwright-harness/smoke/flow-login-reuse
+         threw: the second context did not start signed in
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L6 (expected to fail): site: the login sets no cookie (a 30 s wait) ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - , 'set-cookie': `session=${session}; Path=/; HttpOnly`
+   + (removed)
+   FAIL  playwright-harness/smoke/flow-login-reuse
+         threw: page.waitForURL: Timeout 30000ms exceeded.
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1] (over 20 s)
+
+== L7 (expected to fail): site: the session cookie lasts only for the request path /login, so the dashboard never receives it (a 30 s wait) ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - Path=/; HttpOnly
+   + Path=/login; HttpOnly
+   FAIL  playwright-harness/smoke/flow-login-reuse
+         threw: page.waitForURL: Timeout 30000ms exceeded.
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1] (over 20 s)
+
+== L8 (expected to pass): site: any password is accepted (the case signs in with the right one only) ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - form.get('email') !== ACCOUNT.email || form.get('password') !== ACCOUNT.password
+   + form.get('email') !== ACCOUNT.email
+   ok    playwright-harness/smoke/flow-login-reuse
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== L9 (expected to fail): case: the wrong password is typed (a 30 s wait) ==
+   skills/playwright-harness/smoke/flow-login-reuse.case.mjs
+   - fill(ACCOUNT.password);
+   + fill('not-the-password');
+   FAIL  playwright-harness/smoke/flow-login-reuse
+         threw: page.waitForURL: Timeout 30000ms exceeded.
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1] (over 20 s)
+
+== L10 (expected to fail): page: the identity banner is another colour (only the screenshot can tell) ==
+   skills/playwright-harness/smoke/fixtures/flows/dashboard.html
+   - background: rgb(0, 110, 90);
+   + background: rgb(90, 110, 90);
+   FAIL  playwright-harness/smoke/flow-login-reuse
+         threw: second-context.png (360x61) pixel (350, 50) is rgb(90, 110, 90); expected rgb(0, 110, 90) within 8
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== L11 (expected to fail): site: every session is honoured, saved or not (any cookie named session opens the dashboard) ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - if (!session || !sessions.has(session))
+   + if (!session)
+   ok    playwright-harness/smoke/flow-login-reuse
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+12 rows: 9 reported FAIL with exit 1, 3 passed with exit 0
+rows that did not end as expected:
+  L11 (site: every session is honoured, saved or not (any cookie named session opens the dashboard)): expected to fail, it passed
+
+######## group F ########
+head: 360228f1f632dd33204b19451f6284e08f44caeb; node v22.22.1; groups F
+
+== F0 (expected to pass): no edit (control) ==
+   ok    playwright-harness/smoke/flow-form-submit
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== F1 (expected to fail): page: the success text is shown as soon as the form is sent ==
+   skills/playwright-harness/smoke/fixtures/flows/contact.html
+   - result.textContent = 'Sending';
+   + result.textContent = 'Thank you. Your message was received.';
+   FAIL  playwright-harness/smoke/flow-form-submit
+         threw: the success signal showed before the site answered
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== F2 (expected to fail): site: an answer is never held back ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - await held.get(path)?.until;
+   + (removed)
+   FAIL  playwright-harness/smoke/flow-form-submit
+         threw: the success signal showed before the site answered
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== F3 (expected to fail): page: the answer never changes the page (a 30 s wait) ==
+   skills/playwright-harness/smoke/fixtures/flows/contact.html
+   - result.textContent = `Thank you, ${name}. Your message was received.`;
+   + result.textContent = 'Done.';
+   FAIL  playwright-harness/smoke/flow-form-submit
+         threw: locator.waitFor: Timeout 30000ms exceeded.
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1] (over 20 s)
+
+== F4 (expected to fail): site: what it records is not what it was sent ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - contacts.push(contact);
+   + contacts.push({ ...contact, name: 'someone else' });
+   FAIL  playwright-harness/smoke/flow-form-submit
+         threw: the site did not receive the form as it was filled
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== F5 (expected to fail): page: the message field is sent under another name ==
+   skills/playwright-harness/smoke/fixtures/flows/contact.html
+   - <textarea name="message">
+   + <textarea name="note">
+   FAIL  playwright-harness/smoke/flow-form-submit
+         threw: the site did not receive the form as it was filled
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== F6 (expected to fail): page: the result is not painted when done (only the screenshot can tell) ==
+   skills/playwright-harness/smoke/fixtures/flows/contact.html
+   - result.dataset.state = 'done';
+   + (removed)
+   FAIL  playwright-harness/smoke/flow-form-submit
+         threw: result.png (360x61) pixel (350, 50) is rgb(120, 120, 120); expected rgb(0, 110, 90) within 8
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== F7 (expected to fail): case: the Message field is never filled ==
+   skills/playwright-harness/smoke/flow-form-submit.case.mjs
+   - await page.getByLabel('Message').fill(FILLED.message);
+   + (removed)
+   FAIL  playwright-harness/smoke/flow-form-submit
+         threw: the site did not receive the form as it was filled
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== F8 (expected to fail): page: the button is named "Go", which the recipe does not look for (a 30 s wait) ==
+   skills/playwright-harness/smoke/fixtures/flows/contact.html
+   - <button type="submit">Send</button>
+   + <button type="submit">Go</button>
+   FAIL  playwright-harness/smoke/flow-form-submit
+         threw: page.waitForRequest: Timeout 30000ms exceeded while waiting for event "request"
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1] (over 20 s)
+
+== F9 (expected to pass): page: the success text says "received" and never "thank you" ==
+   skills/playwright-harness/smoke/fixtures/flows/contact.html
+   - result.textContent = `Thank you, ${name}. Your message was received.`;
+   + result.textContent = `Message received, ${name}.`;
+   ok    playwright-harness/smoke/flow-form-submit
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+10 rows: 8 reported FAIL with exit 1, 2 passed with exit 0
+every row ended as expected
+
+######## group R ########
+head: 360228f1f632dd33204b19451f6284e08f44caeb; node v22.22.1; groups R
+
+== R0 (expected to pass): no edit (control) ==
+   ok    playwright-harness/smoke/flow-responsive-sweep
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== R1 (expected to fail): page: the lower breakpoint is at 99 px, not 599 px ==
+   skills/playwright-harness/smoke/fixtures/flows/index.html
+   - @media (max-width: 599px)
+   + @media (max-width: 99px)
+   FAIL  playwright-harness/smoke/flow-responsive-sweep
+         threw: the mobile screenshot shows [[0,1],[2]]; expected [[0],[1],[2]]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== R2 (expected to fail): page: the upper breakpoint is at 767 px, not 1023 px (the tablet is 768 px wide) ==
+   skills/playwright-harness/smoke/fixtures/flows/index.html
+   - @media (max-width: 1023px)
+   + @media (max-width: 767px)
+   FAIL  playwright-harness/smoke/flow-responsive-sweep
+         threw: the tablet screenshot shows [[0,1,2]]; expected [[0,1],[2]]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== R3 (expected to pass): page: the upper breakpoint is at 768 px (the tablet is still under it) ==
+   skills/playwright-harness/smoke/fixtures/flows/index.html
+   - @media (max-width: 1023px)
+   + @media (max-width: 768px)
+   ok    playwright-harness/smoke/flow-responsive-sweep
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== R4 (expected to fail): page: the upper breakpoint is at 1440 px (the desktop falls under it) ==
+   skills/playwright-harness/smoke/fixtures/flows/index.html
+   - @media (max-width: 1023px)
+   + @media (max-width: 1440px)
+   FAIL  playwright-harness/smoke/flow-responsive-sweep
+         threw: the desktop screenshot shows [[0,1],[2]]; expected [[0,1,2]]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== R5 (expected to fail): case: the screenshots are not full-page ==
+   skills/playwright-harness/smoke/flow-responsive-sweep.case.mjs
+   - await screenshot(page, v.name, { fullPage: true });
+   + await screenshot(page, v.name);
+   FAIL  playwright-harness/smoke/flow-responsive-sweep
+         threw: the mobile screenshot shows [[0],[1]]; expected [[0],[1],[2]]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== R6 (expected to fail): runner: screenshot drops its third argument ==
+   skills/playwright-harness/smoke/run.mjs
+   - await target.screenshot({ ...options, path });
+   + await target.screenshot({ path });
+   FAIL  playwright-harness/smoke/flow-responsive-sweep
+         threw: the mobile screenshot shows [[0],[1]]; expected [[0],[1],[2]]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== R7 (expected to fail): page: the first two panels change places ==
+   skills/playwright-harness/smoke/fixtures/flows/index.html
+   - <section id="one">One</section>
+   - <section id="two">Two</section>
+   + <section id="two">Two</section>
+   + <section id="one">One</section>
+   FAIL  playwright-harness/smoke/flow-responsive-sweep
+         threw: the desktop screenshot shows [[1,0,2]]; expected [[0,1,2]]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== R8 (expected to fail): page: the third panel is not shown under the lower breakpoint ==
+   skills/playwright-harness/smoke/fixtures/flows/index.html
+   - grid-template-columns: 1fr;
+   - }
+   + grid-template-columns: 1fr;
+   + }
+   + #three {
+   + display: none;
+   + }
+   FAIL  playwright-harness/smoke/flow-responsive-sweep
+         threw: the mobile screenshot shows [[0],[1]]; expected [[0],[1],[2]]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== R9 (expected to fail): page: the second panel is another green ==
+   skills/playwright-harness/smoke/fixtures/flows/index.html
+   - background: rgb(40, 160, 60);
+   + background: rgb(40, 160, 90);
+   FAIL  playwright-harness/smoke/flow-responsive-sweep
+         threw: the desktop screenshot shows [[0,2]]; expected [[0,1,2]]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== R10 (expected to fail): page: each panel is at least 500 px wide, so the page overflows sideways (the full-page screenshot comes out wider than the viewport) ==
+   skills/playwright-harness/smoke/fixtures/flows/index.html
+   - height: 400px;
+   + height: 400px;
+   + min-width: 500px;
+   FAIL  playwright-harness/smoke/flow-responsive-sweep
+         threw: the desktop screenshot is 1500 wide; the viewport is 1440
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== R11 (expected to pass): page: the panel text is 200 px tall and clipped at every width (a breakage the column read does not see) ==
+   skills/playwright-harness/smoke/fixtures/flows/index.html
+   - box-sizing: border-box;
+   - color: white;
+   - }
+   - #one
+   + box-sizing: border-box;
+   + color: white;
+   + font-size: 200px;
+   + overflow: hidden;
+   + }
+   + #one
+   ok    playwright-harness/smoke/flow-responsive-sweep
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== R12 (expected to pass): page: no viewport meta tag (a resized desktop viewport does not read it) ==
+   skills/playwright-harness/smoke/fixtures/flows/index.html
+   - <meta name="viewport" content="width=device-width, initial-scale=1" />
+   + (removed)
+   ok    playwright-harness/smoke/flow-responsive-sweep
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== R13 (expected to fail): case: the mobile viewport is 700 px wide ==
+   skills/playwright-harness/smoke/flow-responsive-sweep.case.mjs
+   - { name: 'mobile', width: 375, height: 812 }
+   + { name: 'mobile', width: 700, height: 812 }
+   FAIL  playwright-harness/smoke/flow-responsive-sweep
+         threw: the mobile screenshot shows [[0,1],[2]]; expected [[0],[1],[2]]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+14 rows: 10 reported FAIL with exit 1, 4 passed with exit 0
+every row ended as expected
+
+######## group M ########
+head: 360228f1f632dd33204b19451f6284e08f44caeb; node v22.22.1; groups M
+
+== M0 (expected to pass): no edit (control) ==
+   ok    playwright-harness/smoke/flow-mobile-emulation
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== M1 (expected to fail): case: the context takes the descriptor's viewport only ==
+   skills/playwright-harness/smoke/flow-mobile-emulation.case.mjs
+   - await newContext({ ...iPhone });
+   + await newContext({ viewport: iPhone.viewport });
+   FAIL  playwright-harness/smoke/flow-mobile-emulation
+         threw: the page reports DPR 1; the descriptor says 3
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== M2 (expected to fail): case: the context has no touch ==
+   skills/playwright-harness/smoke/flow-mobile-emulation.case.mjs
+   - await newContext({ ...iPhone });
+   + await newContext({ ...iPhone, hasTouch: false });
+   FAIL  playwright-harness/smoke/flow-mobile-emulation
+         threw: the page reports no touch
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== M3 (expected to fail): case: the context has another user agent ==
+   skills/playwright-harness/smoke/flow-mobile-emulation.case.mjs
+   - await newContext({ ...iPhone });
+   + await newContext({ ...iPhone, userAgent: 'Mozilla/5.0 (X11; Linux x86_64)' });
+   FAIL  playwright-harness/smoke/flow-mobile-emulation
+         threw: the page or the server did not see the iPhone user agent
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== M4 (expected to fail): case: the context has a device scale factor of 2 ==
+   skills/playwright-harness/smoke/flow-mobile-emulation.case.mjs
+   - await newContext({ ...iPhone });
+   + await newContext({ ...iPhone, deviceScaleFactor: 2 });
+   FAIL  playwright-harness/smoke/flow-mobile-emulation
+         threw: the page reports DPR 2; the descriptor says 3
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== M5 (expected to fail): case: the descriptor is devices['Pixel 5'] ==
+   skills/playwright-harness/smoke/flow-mobile-emulation.case.mjs
+   - devices['iPhone 13'];
+   + devices['Pixel 5'];
+   FAIL  playwright-harness/smoke/flow-mobile-emulation
+         threw: the page reports DPR 2.75; the descriptor says 2.75
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== M6 (expected to pass): case: the descriptor is devices['iPhone 13 Pro Max'] (the checks are against the descriptor read, plus a ratio of 3 and the word iPhone) ==
+   skills/playwright-harness/smoke/flow-mobile-emulation.case.mjs
+   - devices['iPhone 13'];
+   + devices['iPhone 13 Pro Max'];
+   ok    playwright-harness/smoke/flow-mobile-emulation
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== M7 (expected to fail): page: the button listens for click, not touchstart ==
+   skills/playwright-harness/smoke/fixtures/flows/index.html
+   - addEventListener('touchstart', (event) => {
+   + addEventListener('click', (event) => {
+   FAIL  playwright-harness/smoke/flow-mobile-emulation
+         threw: the tap was not a touch
+         unexpected error: pageerror: Cannot read properties of undefined (reading 'length')
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== M8 (expected to fail): page: no viewport meta tag (a phone context lays the page out 980 px wide) ==
+   skills/playwright-harness/smoke/fixtures/flows/index.html
+   - <meta name="viewport" content="width=device-width, initial-scale=1" />
+   + (removed)
+   FAIL  playwright-harness/smoke/flow-mobile-emulation
+         threw: the page is 980 wide; the descriptor says 390
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== M9 (expected to fail): page: the lower breakpoint is at 99 px, so the phone shows two columns ==
+   skills/playwright-harness/smoke/fixtures/flows/index.html
+   - @media (max-width: 599px)
+   + @media (max-width: 99px)
+   FAIL  playwright-harness/smoke/flow-mobile-emulation
+         threw: the phone shows [[0,1],[2]]; expected one column
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== M10 (expected to fail): runner: screenshot drops its third argument ==
+   skills/playwright-harness/smoke/run.mjs
+   - await target.screenshot({ ...options, path });
+   + await target.screenshot({ path });
+   FAIL  playwright-harness/smoke/flow-mobile-emulation
+         threw: the phone shows [[0],[1]]; expected one column
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== M11 (expected to fail): case: the control context is a phone too ==
+   skills/playwright-harness/smoke/flow-mobile-emulation.case.mjs
+   - await page.goto(`${site.url}/`, { waitUntil: 'load' });
+   - const plain = await read(page);
+   + await page.goto(`${site.url}/`, { waitUntil: 'load' });
+   + const plain = await read(phone);
+   FAIL  playwright-harness/smoke/flow-mobile-emulation
+         threw: the default context already reports phone metrics; the read proves nothing
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== M12 (expected to pass): case: the context is not marked mobile (isMobile: false; ratio, touch, and user agent stay) ==
+   skills/playwright-harness/smoke/flow-mobile-emulation.case.mjs
+   - await newContext({ ...iPhone });
+   + await newContext({ ...iPhone, isMobile: false });
+   ok    playwright-harness/smoke/flow-mobile-emulation
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+13 rows: 10 reported FAIL with exit 1, 3 passed with exit 0
+every row ended as expected
+
+######## group C ########
+head: 360228f1f632dd33204b19451f6284e08f44caeb; node v22.22.1; groups C
+
+== C0 (expected to pass): no edit (control) ==
+   ok    playwright-harness/smoke/flow-link-crawl
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== C1 (expected to fail): site: /get-only accepts HEAD ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - if (path === '/get-only' && method === 'HEAD')
+   - return { status: 405, headers: { allow: 'GET' } };
+   + (removed)
+   FAIL  playwright-harness/smoke/flow-link-crawl
+         threw: the crawl flagged [{"url":"http://127.0.0.1:<port>/missing","status":404},{"url":"http://127.0.0.1:<port>/","status":"ERR"}]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== C2 (expected to fail): site: /moved answers 200 itself ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - if (path === '/moved') return { status: 302, headers: { location: '/ok' } };
+   + if (path === '/moved') return { html: '<!doctype html><p>ok</p>' };
+   FAIL  playwright-harness/smoke/flow-link-crawl
+         threw: the crawl did not follow the redirect
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== C3 (expected to fail): site: /moved redirects to a page that is not there ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - if (path === '/moved') return { status: 302, headers: { location: '/ok' } };
+   + if (path === '/moved') return { status: 302, headers: { location: '/gone' } };
+   FAIL  playwright-harness/smoke/flow-link-crawl
+         threw: the crawl flagged [{"url":"http://127.0.0.1:<port>/missing","status":404},{"url":"http://127.0.0.1:<port>/","status":"ERR"},{"url":"http://127.0.0.1:<port>/get-only","status":405},{"url":"http://127.0.0.1:<port>/moved","status":404}]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== C4 (expected to fail): page: the root-relative link is written as an absolute one ==
+   skills/playwright-harness/smoke/fixtures/flows/links.html
+   - <a href="/missing-root-relative">
+   + <a href="{{origin}}/missing-root-relative">
+   FAIL  playwright-harness/smoke/flow-link-crawl
+         threw: the crawl flagged [{"url":"http://127.0.0.1:<port>/missing","status":404},{"url":"http://127.0.0.1:<port>/","status":"ERR"},{"url":"http://127.0.0.1:<port>/get-only","status":405},{"url":"http://127.0.0.1:<port>/missing-root-relative","status":404}]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== C5 (expected to fail): page: the protocol-relative link is written as an absolute one ==
+   skills/playwright-harness/smoke/fixtures/flows/links.html
+   - <a href="//127.0.0.1:{{port}}/missing-protocol-relative">
+   + <a href="http://127.0.0.1:{{port}}/missing-protocol-relative">
+   FAIL  playwright-harness/smoke/flow-link-crawl
+         threw: the crawl flagged [{"url":"http://127.0.0.1:<port>/missing","status":404},{"url":"http://127.0.0.1:<port>/","status":"ERR"},{"url":"http://127.0.0.1:<port>/get-only","status":405},{"url":"http://127.0.0.1:<port>/missing-protocol-relative","status":404}]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== C6 (expected to fail): site: /ok is not there ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - if (path === '/ok' || path === '/get-only')
+   + if (path === '/get-only')
+   FAIL  playwright-harness/smoke/flow-link-crawl
+         threw: the crawl flagged [{"url":"http://127.0.0.1:<port>/ok","status":404},{"url":"http://127.0.0.1:<port>/missing","status":404},{"url":"http://127.0.0.1:<port>/","status":"ERR"},{"url":"http://127.0.0.1:<port>/get-only","status":405},{"url":"http://127.0.0.1:<port>/moved","status":404}]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== C7 (expected to fail): site: /get-only is not there for GET either ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - if (path === '/ok' || path === '/get-only')
+   + if (path === '/ok')
+   FAIL  playwright-harness/smoke/flow-link-crawl
+         threw: the HEAD-rejecting link is not live to GET either
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== C8 (expected to fail): page: the refused link points at the site itself ==
+   skills/playwright-harness/smoke/fixtures/flows/links.html
+   - <a href="http://127.0.0.1:{{downPort}}/">
+   + <a href="http://127.0.0.1:{{port}}/">
+   FAIL  playwright-harness/smoke/flow-link-crawl
+         threw: the crawl flagged [{"url":"http://127.0.0.1:<port>/missing","status":404},{"url":"http://127.0.0.1:<port>/get-only","status":405}]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== C9 (expected to fail): case: the selector takes every link ==
+   skills/playwright-harness/smoke/flow-link-crawl.case.mjs
+   - page.locator('a[href^="http"]')
+   + page.locator('a[href]')
+   FAIL  playwright-harness/smoke/flow-link-crawl
+         threw: the crawl flagged [{"url":"http://127.0.0.1:<port>/missing","status":404},{"url":"http://127.0.0.1:<port>/","status":"ERR"},{"url":"http://127.0.0.1:<port>/get-only","status":405},{"url":"http://127.0.0.1:<port>/missing-root-relative","status":404},{"url":"http://127.0.0.1:<port>/missing-protocol-relative","status":404}]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== C10 (expected to fail): case: the recipe's catch is left out, so a refused connection throws ==
+   skills/playwright-harness/smoke/flow-link-crawl.case.mjs
+   - await page.request.head(url).catch(() => null);
+   + await page.request.head(url);
+   FAIL  playwright-harness/smoke/flow-link-crawl
+         threw: apiRequestContext.head: connect ECONNREFUSED 127.0.0.1:<port>
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== C11 (expected to fail): site: /missing is there ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - if (path === '/moved')
+   + if (path === '/missing') return { html: '<!doctype html><p>ok</p>' };
+   + if (path === '/moved')
+   FAIL  playwright-harness/smoke/flow-link-crawl
+         threw: the crawl flagged [{"url":"http://127.0.0.1:<port>/","status":"ERR"},{"url":"http://127.0.0.1:<port>/get-only","status":405}]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== C12 (expected to fail): case: the crawl asks with GET, which /get-only answers ==
+   skills/playwright-harness/smoke/flow-link-crawl.case.mjs
+   - await page.request.head(url).catch(() => null);
+   + await page.request.get(url).catch(() => null);
+   FAIL  playwright-harness/smoke/flow-link-crawl
+         threw: the crawl flagged [{"url":"http://127.0.0.1:<port>/missing","status":404},{"url":"http://127.0.0.1:<port>/","status":"ERR"}]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== C13 (expected to fail): case: the crawl does not follow redirects ==
+   skills/playwright-harness/smoke/flow-link-crawl.case.mjs
+   - await page.request.head(url).catch(() => null);
+   + await page.request.head(url, { maxRedirects: 0 }).catch(() => null);
+   FAIL  playwright-harness/smoke/flow-link-crawl
+         threw: the crawl flagged [{"url":"http://127.0.0.1:<port>/missing","status":404},{"url":"http://127.0.0.1:<port>/","status":"ERR"},{"url":"http://127.0.0.1:<port>/get-only","status":405},{"url":"http://127.0.0.1:<port>/moved","status":302}]
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== C14 (expected to fail): page: the list is another colour (only the screenshot can tell) ==
+   skills/playwright-harness/smoke/fixtures/flows/links.html
+   - background: rgb(250, 240, 200);
+   + background: rgb(250, 200, 200);
+   FAIL  playwright-harness/smoke/flow-link-crawl
+         threw: links.png (480x150) pixel (470, 4) is rgb(250, 200, 200); expected rgb(250, 240, 200) within 8
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== C15 (expected to fail): site: /moved redirects with 301 in place of 302 (the case pins 302 for the unfollowed read) ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - if (path === '/moved') return { status: 302, headers: { location: '/ok' } };
+   + if (path === '/moved') return { status: 301, headers: { location: '/ok' } };
+   FAIL  playwright-harness/smoke/flow-link-crawl
+         threw: the unfollowed redirect did not fail ok()
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+16 rows: 15 reported FAIL with exit 1, 1 passed with exit 0
+every row ended as expected
+
+######## group N ########
+head: 360228f1f632dd33204b19451f6284e08f44caeb; node v22.22.1; groups N
+
+== N0 (expected to pass): no edit (control) ==
+   ok    playwright-harness/smoke/flow-network-stub
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== N1 (expected to fail): page: the list stays shown when it is empty ==
+   skills/playwright-harness/smoke/fixtures/flows/items.html
+   - list.hidden = items.length === 0;
+   + list.hidden = false;
+   FAIL  playwright-harness/smoke/flow-network-stub
+         threw: the stubbed page still lists items
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== N2 (expected to fail): case: the route pattern matches another path (a 30 s wait) ==
+   skills/playwright-harness/smoke/flow-network-stub.case.mjs
+   - await page.route('**/api/items', (route) =>
+   + await page.route('**/api/other', (route) =>
+   FAIL  playwright-harness/smoke/flow-network-stub
+         threw: locator.waitFor: Timeout 30000ms exceeded.
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1] (over 20 s)
+
+== N3 (expected to fail): case: the route is fulfilled with one item (a 30 s wait) ==
+   skills/playwright-harness/smoke/flow-network-stub.case.mjs
+   - body: '[]' }),
+   + body: '["Delta"]' }),
+   FAIL  playwright-harness/smoke/flow-network-stub
+         threw: locator.waitFor: Timeout 30000ms exceeded.
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1] (over 20 s)
+
+== N4 (expected to fail): case: the route lets the request through (a 30 s wait) ==
+   skills/playwright-harness/smoke/flow-network-stub.case.mjs
+   - route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
+   + route.continue(),
+   FAIL  playwright-harness/smoke/flow-network-stub
+         threw: locator.waitFor: Timeout 30000ms exceeded.
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1] (over 20 s)
+
+== N5 (expected to fail): site: the API answers [] itself (a 30 s wait) ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - if (path === '/api/items') return { json: ITEMS };
+   + if (path === '/api/items') return { json: [] };
+   FAIL  playwright-harness/smoke/flow-network-stub
+         threw: locator.waitFor: Timeout 30000ms exceeded.
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1] (over 20 s)
+
+== N6 (expected to fail): page: the empty state reads otherwise (a 30 s wait) ==
+   skills/playwright-harness/smoke/fixtures/flows/items.html
+   - <p id="empty" hidden>No items yet</p>
+   + <p id="empty" hidden>Nothing here</p>
+   FAIL  playwright-harness/smoke/flow-network-stub
+         threw: locator.waitFor: Timeout 30000ms exceeded.
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1] (over 20 s)
+
+== N7 (expected to fail): page: the empty state is shown whatever the API answers ==
+   skills/playwright-harness/smoke/fixtures/flows/items.html
+   - document.getElementById('empty').hidden = items.length > 0;
+   + document.getElementById('empty').hidden = false;
+   ok    playwright-harness/smoke/flow-network-stub
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== N8 (expected to fail): page: the empty state is another colour (only the screenshot can tell) ==
+   skills/playwright-harness/smoke/fixtures/flows/items.html
+   - background: rgb(150, 90, 0);
+   + background: rgb(150, 90, 90);
+   FAIL  playwright-harness/smoke/flow-network-stub
+         threw: empty-state.png (360x61) pixel (350, 50) is rgb(150, 90, 90); expected rgb(150, 90, 0) within 8
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== N9 (expected to fail): page: the page asks the API twice ==
+   skills/playwright-harness/smoke/fixtures/flows/items.html
+   - fetch('/api/items')
+   + fetch('/api/items');
+   + fetch('/api/items')
+   FAIL  playwright-harness/smoke/flow-network-stub
+         threw: the unstubbed page does not list what the API answers
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== N10 (expected to fail): page: the list is never filled ==
+   skills/playwright-harness/smoke/fixtures/flows/items.html
+   - for (const item of items) list.append(Object.assign(document.createElement('li'), { textContent: item }));
+   + (removed)
+   FAIL  playwright-harness/smoke/flow-network-stub
+         threw: locator.waitFor: Timeout 30000ms exceeded.
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1] (over 20 s)
+
+11 rows: 9 reported FAIL with exit 1, 2 passed with exit 0
+rows that did not end as expected:
+  N7 (page: the empty state is shown whatever the API answers): expected to fail, it passed
+
+######## group H ########
+head: 360228f1f632dd33204b19451f6284e08f44caeb; node v22.22.1; groups H
+
+== H0 (expected to pass): no edit (control) ==
+   ok    playwright-harness/smoke/flow-custom-headers
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== H1 (expected to fail): case: X-Automated-By is not set on the context ==
+   skills/playwright-harness/smoke/flow-custom-headers.case.mjs
+   - 'X-Automated-By': 'playwright',
+   + (removed)
+   FAIL  playwright-harness/smoke/flow-custom-headers
+         threw: route.request().headers() did not see the extra headers under lowercase keys
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== H2 (expected to fail): case: Authorization is not set on the context ==
+   skills/playwright-harness/smoke/flow-custom-headers.case.mjs
+   - Authorization: AUTH,
+   + (removed)
+   FAIL  playwright-harness/smoke/flow-custom-headers
+         threw: route.request().headers() did not see the extra headers under lowercase keys
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== H3 (expected to fail): site: the echo keeps the header names as they were sent ==
+   skills/playwright-harness/smoke/flow-site.mjs
+   - return { json: { headers: request.headers, wire } };
+   + return {
+   + json: {
+   + headers: Object.fromEntries(wire.map((name, index) => [name, request.rawHeaders[index * 2 + 1]])),
+   + wire,
+   + },
+   + };
+   FAIL  playwright-harness/smoke/flow-custom-headers
+         threw: the server did not see the extra headers under lowercase keys
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== H4 (expected to fail): page: the page shows the header names only ==
+   skills/playwright-harness/smoke/fixtures/flows/headers.html
+   - .map(([name, value]) => `${name}: ${value}`)
+   + .map(([name]) => name)
+   FAIL  playwright-harness/smoke/flow-custom-headers
+         threw: the page does not show the echoed header
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== H5 (expected to fail): page: the echo is another colour (only the screenshot can tell) ==
+   skills/playwright-harness/smoke/fixtures/flows/headers.html
+   - background: rgb(60, 40, 120);
+   + background: rgb(60, 90, 120);
+   FAIL  playwright-harness/smoke/flow-custom-headers
+         threw: echo.png (480x386) pixel (470, 4) is rgb(60, 90, 120); expected rgb(60, 40, 120) within 8
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== H6 (expected to pass): case: the header is set in lowercase to begin with (the case reads lowercase keys; it does not gate on the names on the wire) ==
+   skills/playwright-harness/smoke/flow-custom-headers.case.mjs
+   - 'X-Automated-By': 'playwright',
+   + 'x-automated-by': 'playwright',
+   ok    playwright-harness/smoke/flow-custom-headers
+   1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 0]
+
+== H7 (expected to fail): case: the control context has the headers too ==
+   skills/playwright-harness/smoke/flow-custom-headers.case.mjs
+   - page.waitForResponse('**/api/echo'),
+   - page.goto(`${site.url}/headers`, { waitUntil: 'load' }),
+   + tagged.waitForResponse('**/api/echo'),
+   + tagged.goto(`${site.url}/headers`, { waitUntil: 'load' }),
+   FAIL  playwright-harness/smoke/flow-custom-headers
+         threw: a context without the option sent the headers
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+== H8 (expected to fail): case: the header has another value ==
+   skills/playwright-harness/smoke/flow-custom-headers.case.mjs
+   - 'X-Automated-By': 'playwright',
+   + 'X-Automated-By': 'someone',
+   FAIL  playwright-harness/smoke/flow-custom-headers
+         threw: route.request().headers() did not see the extra headers under lowercase keys
+   1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4) [exit 1]
+
+9 rows: 7 reported FAIL with exit 1, 2 passed with exit 0
+every row ended as expected

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/",
+    "skills/playwright-harness/references/flows.md",
+    "skills/playwright-harness/references/smoke-suite.md"
+  ],
+  "capture_commit": "360228f1f632dd33204b19451f6284e08f44caeb",
+  "capture_method": "node 00291-2026-12-21-break-it-controls.mjs <install>/node_modules <group letter>, once per group P, L, F, R, M, C, N, H, from the root of a checkout",
+  "content_hash": "sha256:459e973344c341f961e69f65b1a2dc08abf3bfec3452efc58adaad797ddd9d4b"
+}

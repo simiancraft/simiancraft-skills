@@ -1,0 +1,214 @@
+head: 360228f1f632dd33204b19451f6284e08f44caeb; node v22.22.1; Linux x86_64
+playwright-only install: └─┬ playwright@1.66.1   └── playwright-core@1.66.1  
+
+$ node skills/playwright-harness/smoke/run.mjs <playwright-only>/node_modules skills/playwright-harness/smoke/flow-*.case.mjs
+scratch: /tmp/pw-smoke-0MPoB8
+link: /tmp/pw-smoke-0MPoB8/node_modules -> <playwright-only>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    playwright-harness/smoke/flow-custom-headers (280 ms)
+      set on the context: X-Automated-By, Authorization
+      route.request().headers(): authorization, x-automated-by
+      the server's parsed headers: authorization, x-automated-by; names on the wire: Authorization, X-Automated-By
+      echoed: x-automated-by: playwright, authorization: Bearer flow-smoke
+      echo.png (480x386) pixel (470, 4) is rgb(60, 40, 120)
+      default context: []
+      screenshot: /tmp/pw-smoke-0MPoB8/playwright-harness/smoke/flow-custom-headers/echo.png
+ok    playwright-harness/smoke/flow-form-submit (223 ms)
+      in flight: status reads "Sending", success signals on the page: 0
+      after the answer: "Thank you, Ada Lovelace. Your message was received."
+      the site received [{"name":"Ada Lovelace","email":"ada@example.com","message":"Hello."}]
+      result.png (360x61) pixel (350, 50) is rgb(0, 110, 90)
+      screenshot: /tmp/pw-smoke-0MPoB8/playwright-harness/smoke/flow-form-submit/result.png
+ok    playwright-harness/smoke/flow-link-crawl (190 ms)
+      crawled 5 of 7 links: /ok live; /missing BROKEN 404; http://127.0.0.1:55126/ BROKEN ERR; /get-only BROKEN 405; /moved live
+      request log: HEAD /ok, HEAD /missing, HEAD /get-only, HEAD /moved, HEAD /ok
+      /get-only: HEAD 405, GET 200 ok() true
+      /moved: followed -> 200 /ok ok() true; unfollowed -> 302 location /ok ok() false
+      /missing-root-relative: never crawled; asked directly -> 404
+      /missing-protocol-relative: never crawled; asked directly -> 404
+      links.png (480x150) pixel (470, 4) is rgb(250, 240, 200)
+      screenshot: /tmp/pw-smoke-0MPoB8/playwright-harness/smoke/flow-link-crawl/links.png
+ok    playwright-harness/smoke/flow-login-reuse (289 ms)
+      first context: http://127.0.0.1:34161/dashboard, 1 login, state holds [session]
+      second context: http://127.0.0.1:34161/dashboard, "Signed in as test@example.com", 1 login, asked [GET /dashboard]
+      second-context.png (360x61) pixel (350, 50) is rgb(0, 110, 90)
+      context without the state: http://127.0.0.1:34161/login
+      screenshot: /tmp/pw-smoke-0MPoB8/playwright-harness/smoke/flow-login-reuse/second-context.png
+ok    playwright-harness/smoke/flow-mobile-emulation (371 ms)
+      descriptor: DPR 3, hasTouch true, viewport 390x664
+      page: DPR 3, maxTouchPoints 1, ontouchstart true, innerWidth 390
+      page user agent: Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+      server saw user agent: Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+      tap: "touchstart with 1 touch"
+      screenshot: 1170x3735, panel rows [[0],[1],[2]]
+      default context: DPR 1, maxTouchPoints 0, ontouchstart false, tap: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+      screenshot: /tmp/pw-smoke-0MPoB8/playwright-harness/smoke/flow-mobile-emulation/iphone-13.png
+ok    playwright-harness/smoke/flow-network-stub (197 ms)
+      unstubbed: [Alpha, Bravo, Charlie], empty state visible false, API calls 1
+      stubbed with []: "No items yet", list items 0, API calls 1
+      empty-state.png (360x61) pixel (350, 50) is rgb(150, 90, 0)
+      screenshot: /tmp/pw-smoke-0MPoB8/playwright-harness/smoke/flow-network-stub/empty-state.png
+ok    playwright-harness/smoke/flow-port-probe (154 ms)
+      probed 52990, 34513: up is [34513]
+      52990 is down, 34513 is the flow site
+      GET http://127.0.0.1:34513 -> 200, title "Flow site"
+      target.png (1280x45) pixel (4, 4) is rgb(30, 30, 46)
+      screenshot: /tmp/pw-smoke-0MPoB8/playwright-harness/smoke/flow-port-probe/target.png
+ok    playwright-harness/smoke/flow-responsive-sweep (1787 ms)
+      desktop 1440x900: screenshot 1440x900, panel rows [[0,1,2]], max-width 1023px false, max-width 599px false
+      tablet 768x1024: screenshot 768x1024, panel rows [[0,1],[2]], max-width 1023px true, max-width 599px false
+      mobile 375x812: screenshot 375x1245, panel rows [[0],[1],[2]], max-width 1023px true, max-width 599px true
+      screenshot: /tmp/pw-smoke-0MPoB8/playwright-harness/smoke/flow-responsive-sweep/desktop.png
+      screenshot: /tmp/pw-smoke-0MPoB8/playwright-harness/smoke/flow-responsive-sweep/tablet.png
+      screenshot: /tmp/pw-smoke-0MPoB8/playwright-harness/smoke/flow-responsive-sweep/mobile.png
+8 cases: 8 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]
+cp: cannot stat '1170x3735, panel rows [[0],[1],[2]]': No such file or directory
+
+$ node skills/playwright-harness/smoke/run.mjs <full>/node_modules     (every installed case)
+scratch: /tmp/pw-smoke-srxlDf
+link: /tmp/pw-smoke-srxlDf/node_modules -> <full>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    playwright-camera-mask-testing/smoke/empty-scene (3083 ms)
+      getUserMedia resolved: 1280x720 at 15 fps
+      feed 1280x720: brightness spread 69.5
+      mask at 0.75: 0 of 921600 px set
+      composite: 921600 of 921600 px are rgb(255, 0, 255)
+      twelve successive masks: 0 px set; peak confidence 0.043
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-camera-mask-testing/smoke/empty-scene/feed.png
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-camera-mask-testing/smoke/empty-scene/mask.png
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-camera-mask-testing/smoke/empty-scene/out.png
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-camera-mask-testing/smoke/empty-scene/strip.png
+ok    playwright-camera-mask-testing/smoke/green-ball (2090 ms)
+      getUserMedia resolved: 640x480 at 20 fps
+      live video 640x480: 307200 of 307200 px are green
+      px changed between successive frames: 1104, 1053, 1169, 1073, 1126, 1025, 1118, 10544, 1052, 1069, 1129
+      effect: 307200 px replaced, 0 px kept, of 307200
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-camera-mask-testing/smoke/green-ball/camera.png
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-camera-mask-testing/smoke/green-ball/strip.png
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-camera-mask-testing/smoke/green-ball/mask.png
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-camera-mask-testing/smoke/green-ball/out.png
+ok    playwright-camera-mask-testing/smoke/moving-subject (2191 ms)
+      frame  media s  subject x  subject px  mask px  interior  edge   slip
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-camera-mask-testing/smoke/moving-subject/strip.png
+ok    playwright-camera-mask-testing/smoke/person (2443 ms)
+      getUserMedia resolved: 640x480 at 15 fps
+      frames read at media times 0.93, 1.00, 1.07, 1.13, 1.20, 1.27, 1.33, 1.40, 1.47, 1.53, 1.60, 1.67 s
+      mask at 0.75: subject 31787 px, mask 30856 px, interior kept 100.0%, edge disagreement 8.2%
+      subject kept: 30010 of 31787 px are the feed's own pixels
+      ground replaced: 274567 of 275413 px are rgb(255, 0, 255)
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-camera-mask-testing/smoke/person/strip.png
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-camera-mask-testing/smoke/person/feed.png
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-camera-mask-testing/smoke/person/mask.png
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-camera-mask-testing/smoke/person/out.png
+ok    playwright-gif-capture/smoke/frame-by-frame (10542 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (<full>/node_modules/ffmpeg-static/ffmpeg)
+      hook: 32 calls, at 0, 0.0625, 0.125, 0.1875 ... 1.9375 s
+      frames: 32 distinct of 32, in /tmp/pw-smoke-srxlDf/playwright-gif-capture/smoke/frame-by-frame/baseline/frames
+      frames: 32, the ball turns 11.22 to 11.28 degrees between each pair, wrap included (one step is 11.25)
+      quarter-period.png (960x540) pixel (480, 450) is rgb(255, 200, 0)
+      quarter-period.png (960x540) pixel (480, 270) is rgb(240, 240, 240)
+      quarter-period.png (960x540) pixel (660, 270) is rgb(77, 29, 108)
+      encode: ffmpeg -y -framerate 16 -i /tmp/pw-smoke-srxlDf/playwright-gif-capture/smoke/frame-by-frame/baseline/frames/f%04d.png -vf "scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-srxlDf/playwright-gif-capture/smoke/frame-by-frame/baseline/baseline.gif
+      gif: 661853 bytes, 720x405, 256 colours, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0
+      gif frames: 32, the ball turns 11.21 to 11.30 degrees between each pair, wrap included (one step is 11.25)
+      contact sheet: /tmp/pw-smoke-srxlDf/playwright-gif-capture/smoke/frame-by-frame/baseline-frames.png
+      browser: the ball turned 112.2 degrees between two reads 500 ms apart
+      reproducible: a second capture in /tmp/pw-smoke-srxlDf/playwright-gif-capture/smoke/frame-by-frame/again/frames gave the same pixels, frame for frame, and its encode the same GIF, byte for byte
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-gif-capture/smoke/frame-by-frame/quarter-period.png
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-gif-capture/smoke/frame-by-frame/loop-playing-1.png
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-gif-capture/smoke/frame-by-frame/loop-playing-2.png
+ok    playwright-gif-capture/smoke/record-video (2780 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (<full>/node_modules/ffmpeg-static/ffmpeg)
+      recorded-page.png (960x540) pixel (10, 10) is rgb(16, 24, 72)
+      recorded-page.png: 40000 block pixels, centred on row 269.5
+      video: /tmp/pw-smoke-srxlDf/playwright-gif-capture/smoke/record-video/video/page@1ef7f93012d869b3ba2e3654719ddb19.webm, 0 bytes before the context closed, 39954 bytes after
+      video: 49 frames, the block in 49 of them, at 24 distinct places spanning 580 px of its 600 px track
+      encode: ffmpeg -y -i /tmp/pw-smoke-srxlDf/playwright-gif-capture/smoke/record-video/video/page@1ef7f93012d869b3ba2e3654719ddb19.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 /tmp/pw-smoke-srxlDf/playwright-gif-capture/smoke/record-video/recorded.gif
+      gif: 235157 bytes, 720x405, 256 colours, 49 frames, delays 6 and 7 cs, loop 0
+      gif: 49 frames, the block in 49 of them, at 24 distinct places spanning 580 px of its 600 px track
+      contact sheet: /tmp/pw-smoke-srxlDf/playwright-gif-capture/smoke/record-video/recorded-frames.png
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-gif-capture/smoke/record-video/recorded-page.png
+ok    playwright-harness/smoke/data-page (156 ms)
+      launch arg: navigator.userAgent is playwright-harness-smoke
+      context option: window.innerWidth is 320
+      root.png (160x80) pixel (80, 40) is rgb(200, 0, 100)
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-harness/smoke/data-page/root.png
+ok    playwright-harness/smoke/flow-custom-headers (247 ms)
+      set on the context: X-Automated-By, Authorization
+      route.request().headers(): authorization, x-automated-by
+      the server's parsed headers: authorization, x-automated-by; names on the wire: Authorization, X-Automated-By
+      echoed: x-automated-by: playwright, authorization: Bearer flow-smoke
+      echo.png (480x386) pixel (470, 4) is rgb(60, 40, 120)
+      default context: []
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-harness/smoke/flow-custom-headers/echo.png
+ok    playwright-harness/smoke/flow-form-submit (239 ms)
+      in flight: status reads "Sending", success signals on the page: 0
+      after the answer: "Thank you, Ada Lovelace. Your message was received."
+      the site received [{"name":"Ada Lovelace","email":"ada@example.com","message":"Hello."}]
+      result.png (360x61) pixel (350, 50) is rgb(0, 110, 90)
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-harness/smoke/flow-form-submit/result.png
+ok    playwright-harness/smoke/flow-link-crawl (175 ms)
+      crawled 5 of 7 links: /ok live; /missing BROKEN 404; http://127.0.0.1:51756/ BROKEN ERR; /get-only BROKEN 405; /moved live
+      request log: HEAD /ok, HEAD /missing, HEAD /get-only, HEAD /moved, HEAD /ok
+      /get-only: HEAD 405, GET 200 ok() true
+      /moved: followed -> 200 /ok ok() true; unfollowed -> 302 location /ok ok() false
+      /missing-root-relative: never crawled; asked directly -> 404
+      /missing-protocol-relative: never crawled; asked directly -> 404
+      links.png (480x150) pixel (470, 4) is rgb(250, 240, 200)
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-harness/smoke/flow-link-crawl/links.png
+ok    playwright-harness/smoke/flow-login-reuse (287 ms)
+      first context: http://127.0.0.1:42747/dashboard, 1 login, state holds [session]
+      second context: http://127.0.0.1:42747/dashboard, "Signed in as test@example.com", 1 login, asked [GET /dashboard]
+      second-context.png (360x61) pixel (350, 50) is rgb(0, 110, 90)
+      context without the state: http://127.0.0.1:42747/login
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-harness/smoke/flow-login-reuse/second-context.png
+ok    playwright-harness/smoke/flow-mobile-emulation (382 ms)
+      descriptor: DPR 3, hasTouch true, viewport 390x664
+      page: DPR 3, maxTouchPoints 1, ontouchstart true, innerWidth 390
+      page user agent: Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+      server saw user agent: Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+      tap: "touchstart with 1 touch"
+      screenshot: 1170x3735, panel rows [[0],[1],[2]]
+      default context: DPR 1, maxTouchPoints 0, ontouchstart false, tap: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-harness/smoke/flow-mobile-emulation/iphone-13.png
+ok    playwright-harness/smoke/flow-network-stub (188 ms)
+      unstubbed: [Alpha, Bravo, Charlie], empty state visible false, API calls 1
+      stubbed with []: "No items yet", list items 0, API calls 1
+      empty-state.png (360x61) pixel (350, 50) is rgb(150, 90, 0)
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-harness/smoke/flow-network-stub/empty-state.png
+ok    playwright-harness/smoke/flow-port-probe (171 ms)
+      probed 33056, 44103: up is [44103]
+      33056 is down, 44103 is the flow site
+      GET http://127.0.0.1:44103 -> 200, title "Flow site"
+      target.png (1280x45) pixel (4, 4) is rgb(30, 30, 46)
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-harness/smoke/flow-port-probe/target.png
+ok    playwright-harness/smoke/flow-responsive-sweep (1781 ms)
+      desktop 1440x900: screenshot 1440x900, panel rows [[0,1,2]], max-width 1023px false, max-width 599px false
+      tablet 768x1024: screenshot 768x1024, panel rows [[0,1],[2]], max-width 1023px true, max-width 599px false
+      mobile 375x812: screenshot 375x1245, panel rows [[0],[1],[2]], max-width 1023px true, max-width 599px true
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-harness/smoke/flow-responsive-sweep/desktop.png
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-harness/smoke/flow-responsive-sweep/tablet.png
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-harness/smoke/flow-responsive-sweep/mobile.png
+ok    playwright-harness/smoke/static-loose (198 ms)
+      GET / -> 200
+      root.png (240x120) pixel (230, 110) is rgb(0, 90, 200)
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-harness/smoke/static-loose/root.png
+ok    playwright-harness/smoke/static-sub-path (336 ms)
+      root: 200 /, 200 /static/style.css, 200 /_app/app.js
+      root.png (240x120) pixel (230, 110) is rgb(0, 128, 0)
+      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+      nested.png (1264x18) pixel (1254, 16) is rgb(255, 255, 255)
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-harness/smoke/static-sub-path/root.png
+      screenshot: /tmp/pw-smoke-srxlDf/playwright-harness/smoke/static-sub-path/nested.png
+17 cases: 17 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]
+
+$ node skills/playwright-harness/smoke/run.mjs <playwright-only>/node_modules skills/playwright-harness/smoke/broken     (the must-fail cases)
+FAIL  playwright-harness/smoke/broken/console-error (170 ms)
+FAIL  playwright-harness/smoke/broken/missing-expected-error (146 ms)
+FAIL  playwright-harness/smoke/broken/page-error (150 ms)
+FAIL  playwright-harness/smoke/broken/sub-path-extra-404 (346 ms)
+FAIL  playwright-harness/smoke/broken/wrong-screenshot (136 ms)
+5 cases: 0 passed, 5 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 1]

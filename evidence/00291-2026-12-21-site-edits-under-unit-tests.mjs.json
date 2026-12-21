@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/flow-site.mjs",
+    "skills/playwright-harness/smoke/flow-site.test.ts"
+  ],
+  "capture_commit": "360228f1f632dd33204b19451f6284e08f44caeb",
+  "capture_method": "node 00291-2026-12-21-site-edits-under-unit-tests.mjs, from the root of a checkout",
+  "content_hash": "sha256:087723cb6f002fd01e07faa37f934c10c0292c31c9305a42c35dba8d074fb1bf"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/references/flows.md",
+    "skills/playwright-harness/smoke/flow-site.mjs"
+  ],
+  "capture_commit": "360228f1f632dd33204b19451f6284e08f44caeb",
+  "capture_method": "node 00291-2026-12-21-probe-timeout.mjs, from the root of a checkout",
+  "content_hash": "sha256:1a39b3abef3aa54729c5434f37094f90a61f737ac123db6ac9c4f8f55fc2af37"
+}

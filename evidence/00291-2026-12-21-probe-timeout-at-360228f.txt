@@ -1,0 +1,22 @@
+head: 360228f1f632dd33204b19451f6284e08f44caeb; node v22.22.1; Python 3.14.4; Linux 7.0.0-48-generic
+
+the probe, as flows.md has it:
+    const probe = (port) => new Promise((res) => {
+      const s = net.connect(port, '127.0.0.1');
+      const done = (v) => { clearTimeout(t); s.destroy(); res(v); };
+      const t = setTimeout(() => done(false), 300);
+      s.on('connect', () => done(true));
+      s.on('error', () => done(false));
+    });
+
+a port that accepts: a plain connection sees connect after 1 ms
+    probe(port), five times: true in 1 ms; true in 0 ms; true in 0 ms; true in 0 ms; true in 0 ms
+
+a port that refuses: a plain connection sees error ECONNREFUSED after 1 ms
+    probe(port), five times: false in 0 ms; false in 0 ms; false in 0 ms; false in 0 ms; false in 0 ms
+
+a port that neither accepts nor refuses: a plain connection sees no connect and no error after 2002 ms
+    probe(port), five times: false in 301 ms; false in 299 ms; false in 300 ms; false in 300 ms; false in 301 ms
+
+every probe answered as expected (true, false, false)
+[exit 0]

@@ -1,0 +1,133 @@
+head: 360228f1f632dd33204b19451f6284e08f44caeb; bun 1.4.4
+
+U0: no edit (control)
+   20 pass, 0 fail [exit 0]
+
+U1: the dashboard is served without a session
+   19 pass, 1 fail [exit 1]
+   failed: the flow site > opens the dashboard to a session it issued and to no other
+
+U2: any cookie named session opens the dashboard
+   19 pass, 1 fail [exit 1]
+   failed: the flow site > opens the dashboard to a session it issued and to no other
+
+U3: an accepted login is not counted
+   18 pass, 2 fail [exit 1]
+   failed: the flow site > counts a login only when the account matches
+   failed: the flow site > opens the dashboard to a session it issued and to no other
+
+U4: any password is accepted
+   19 pass, 1 fail [exit 1]
+   failed: the flow site > counts a login only when the account matches
+
+U5: the login sets no cookie
+   18 pass, 2 fail [exit 1]
+   failed: the flow site > counts a login only when the account matches
+   failed: the flow site > opens the dashboard to a session it issued and to no other
+
+U6: an answer is never held back
+   19 pass, 1 fail [exit 1]
+   failed: the flow site > keeps an answer back until the hold is released
+
+U7: a contact is recorded with another name
+   19 pass, 1 fail [exit 1]
+   failed: the flow site > keeps an answer back until the hold is released
+
+U8: /get-only accepts HEAD
+   19 pass, 1 fail [exit 1]
+   failed: the flow site > rejects HEAD on the one path that answers only GET
+
+U9: /moved answers 200 itself
+   19 pass, 1 fail [exit 1]
+   failed: the flow site > answers /moved with a redirect to a live page
+
+U10: /moved redirects to a page that is not there
+   19 pass, 1 fail [exit 1]
+   failed: the flow site > answers /moved with a redirect to a live page
+
+U11: /ok is not there
+   16 pass, 4 fail [exit 1]
+   failed: the flow site > keeps an answer back until the hold is released
+   failed: the flow site > rejects HEAD on the one path that answers only GET
+   failed: the flow site > answers /moved with a redirect to a live page
+   failed: withFlowSite > hands the work a running site and resolves to what the work returns
+
+U12: the port called down is one that listens
+   19 pass, 1 fail [exit 1]
+   failed: the flow site > holds a port down while its own port is up
+
+U13: the API answers [] itself
+   19 pass, 1 fail [exit 1]
+   failed: the flow site > answers the items and echoes request headers under lowercase keys
+
+U14: the echo keeps the header names as sent
+   19 pass, 1 fail [exit 1]
+   failed: the flow site > answers the items and echoes request headers under lowercase keys
+
+U15: the echo lists header values where it says names
+   19 pass, 1 fail [exit 1]
+   failed: the flow site > answers the items and echoes request headers under lowercase keys
+
+U16: the request log keeps no headers
+   19 pass, 1 fail [exit 1]
+   failed: the flow site > logs each request with its method, path, and headers, in arrival order
+
+U17: the request log is written after the answer, not on arrival
+   18 pass, 2 fail [exit 1]
+   failed: the flow site > keeps an answer back until the hold is released
+   failed: the flow site > stops with a connection open and an answer held
+
+U18: stop does not release a held answer
+   20 pass, 0 fail [exit 0]
+
+U19: stop does not close open connections
+   19 pass, 1 fail [exit 1]
+   failed: the flow site > stops with a connection open and an answer held
+
+U20: withFlowSite does not stop the site
+   19 pass, 1 fail [exit 1]
+   failed: withFlowSite > stops the site when the work throws
+
+U21: panelRows takes a colour within 9 of a panel
+   19 pass, 1 fail [exit 1]
+   failed: panelRows > takes a colour within 8 of a panel on every channel, and no further
+
+U22: panelRows takes a colour within 7 of a panel
+   19 pass, 1 fail [exit 1]
+   failed: panelRows > takes a colour within 8 of a panel on every channel, and no further
+
+U23: panelRows samples every pixel whatever the step
+   19 pass, 1 fail [exit 1]
+   failed: panelRows > samples every step-th pixel each way
+
+U24: panelRows lists a panel once per pixel met
+   14 pass, 6 fail [exit 1]
+   failed: panelRows > reads three panels side by side as one row
+   failed: panelRows > reads two panels above one as two rows
+   failed: panelRows > reads stacked panels as one row each
+   failed: panelRows > passes over pixels of no panel colour, between panels and inside one
+   failed: panelRows > takes a colour within 8 of a panel on every channel, and no further
+   failed: panelRows > samples every step-th pixel each way
+
+U25: panelRows repeats a row for every line of pixels
+   14 pass, 6 fail [exit 1]
+   failed: panelRows > reads three panels side by side as one row
+   failed: panelRows > reads two panels above one as two rows
+   failed: panelRows > reads stacked panels as one row each
+   failed: panelRows > passes over pixels of no panel colour, between panels and inside one
+   failed: panelRows > takes a colour within 8 of a panel on every channel, and no further
+   failed: panelRows > samples every step-th pixel each way
+
+U26: a page keeps its {{name}} marks unfilled
+   18 pass, 2 fail [exit 1]
+   failed: the flow site > opens the dashboard to a session it issued and to no other
+   failed: the flow site > writes its own origin and its down port into the links page
+
+U27: the site answers may be cached (no cache-control)
+   20 pass, 0 fail [exit 0]
+
+27 edits: 25 made a unit test fail or hang, 2 passed every unit test
+edits no unit test noticed:
+  U18 (stop does not release a held answer)
+  U27 (the site answers may be cached (no cache-control))
+[exit 0]
