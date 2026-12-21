@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/webgl.mjs",
+    "skills/playwright-harness/smoke/webgl-default.case.mjs",
+    "skills/playwright-harness/smoke/run.mjs"
+  ],
+  "capture_commit": "cf23df7633ce76dde034863e773ef5bf9ea9134d",
+  "capture_method": "bash 00292-2026-12-21-gl-error-and-the-error-gate.sh <install>/node_modules, from the root of a checkout",
+  "content_hash": "sha256:05d14b534d85ed44b3c9646444906c9ee5fd4e4ad091c5eaebde1295467041e6"
+}
