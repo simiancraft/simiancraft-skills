@@ -141,9 +141,11 @@ show the pushed head, and the wait for the merge report) make the read again wit
 seconds doubling to a minute, for up to five minutes of one outage; the checks wait also stops at
 `checksTimeoutMinutes`. A step that still throws such a failure, in any phase, counts no attempt and
 reaches no dead-letter queue: nothing is written on the issue, the lane is kept, and the outcome is
-`failed` with the error as its reason. Its record is the kept lane and the log, as for a stop. Only
-what `gh` itself printed is read this way; a `git` command that could not reach the remote is still
-an ordinary thrown step.
+`failed` with the error as its reason. Its record is the kept lane and the log, as for a stop. The
+live gate's read of an issue and of its comments throws such a failure as it came, so the last read
+before a merge cannot turn an outage into a missing issue or an ordinary error. Only what `gh`
+itself printed is read this way; a `git` command that could not reach the remote is still an
+ordinary thrown step.
 
 A reviewer rejection, whether `gather-more` or `block`, sends the work back for a revision rather
 than parking it. Both name something a worker can act on, so giving up on the first one throws away
