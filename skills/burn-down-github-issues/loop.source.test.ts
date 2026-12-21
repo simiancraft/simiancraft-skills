@@ -140,11 +140,11 @@ describe('the work phase takes on what the run made eligible', () => {
 
 describe('finish admission stays at each worker item', () => {
   it('refuses before any resume inspection or worker dispatch', () => {
-    const start = source.indexOf('async function resumePull(');
-    // The function ends at the first line that is a lone closing brace, past a multi-line parameter list.
-    const resume = source.slice(start, source.indexOf('\n}\n', start));
-    expect(resume).toMatch(
-      /\{\n {2}if \(!\(await holdForDispatch\(`#\$\{issue.number\}`\)\)\) return;/,
+    const resume = flat(topLevelFunction(source, 'async function resumePull('));
+    // The refusal is the body's first statement: it follows the signature's opening brace.
+    expect(resume).toContain(
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: the string quotes loop.ts source, placeholder included.
+      flat('}): Promise<void> { if (!(await holdForDispatch(`#${issue.number}`))) return;'),
     );
     expect(resume.indexOf('holdForDispatch')).toBeLessThan(resume.indexOf('lastObjection('));
     expect(resume.indexOf('holdForDispatch')).toBeLessThan(resume.indexOf('redriveIssue('));
