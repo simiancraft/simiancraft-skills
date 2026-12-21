@@ -247,16 +247,26 @@ stands still. The wait remembers when it first saw each check run queued, and on
 queued for `stuckCheckMinutes` (30 by default) the landing goes to `loop/dlq: landing` at once,
 naming each stuck check with how long it sat (`check(s) stuck in queued, never started while this
 landing watched: <check> (<M> minutes)`, or `(<S> seconds)` when it sat less than a minute). The time
-is counted from the landing's first sight of the check queued, not from the check's creation, so it
-is a floor on how long the check has waited. A run that starts is forgotten, and counted afresh if
-it is queued again. A rerun is counted afresh only where the wait can see that it is one: the wait
-knows a run by its name and its details link, or by its place among the checks of its name when it
-has no link, so a rerun under a new link starts a new count, and a rerun that keeps the name and the
-link (or, with no link, the place) is indistinguishable from the run it replaced and inherits that
-run's time. Only a check run whose status is `queued` is judged this way: a commit status's
-`PENDING` cannot tell a queued job from a running one, and a run that is `waiting` or `pending` is
-held by a person's approval or a concurrency rule. The loop does not ask the provider what became of
-the job and does not rerun the check; that is a person's, at the provider.
+is counted from the landing's first sight of the run queued, not from the check's creation, so it
+is a floor on how long that run has waited, wherever the wait can tell one run from the next. A run
+that starts is forgotten, and counted afresh if it is queued again. The wait knows a run from poll
+to poll by three things: its name; its details link, or its place among the checks of its name when
+it has no link; and its start time, which a GitHub Actions run already carries while it is still
+queued (a start time `gh` prints as year 1, or one that is no date, counts as none). A
+replacement that changes any of the three is counted from the poll that first shows it: a rerun
+under a new link, and equally a rerun under the same link, or in the same place, with a start time
+of its own. A place or a shared link says which run is which only while the list holds: when a name
+carries fewer checks than at the poll before, one has gone and the wait cannot say which, so every
+queued run of that name with no start time is counted afresh instead of taking the time of the run
+whose place it moved into. One replacement is left that the wait cannot see: a run that takes the
+name, the link or place, and the start time (or the lack of one) of the run before it, with no
+fewer checks under the name. It inherits that run's time, and for it the reported time is not a
+floor: it is how long the wait has seen a run queued under that name and link, which can be longer
+than the replacement has existed, and the landing can be refused that much early. Only a check run
+whose status is `queued` is judged this way: a commit status's `PENDING` cannot tell a queued job
+from a running one, and a run that is `waiting` or `pending` is held by a person's approval or a
+concurrency rule. The loop does not ask the provider what became of the job and does not rerun the
+check; that is a person's, at the provider.
 
 ## Staying current, and when proof goes stale
 

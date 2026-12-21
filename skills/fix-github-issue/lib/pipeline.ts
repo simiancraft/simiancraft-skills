@@ -1152,6 +1152,7 @@ export async function awaitGreenChecks(
     conclusion?: string;
     state?: string;
     detailsUrl?: string;
+    startedAt?: string;
   };
   // A check that ran and was satisfied. SKIPPED and CANCELLED are neither this nor a failure: no
   // verdict was reached, and a name whose every node is one of those has not been checked at all.
@@ -1182,10 +1183,21 @@ export async function awaitGreenChecks(
   // provider that never picked it up.
   const stuckAfterMs = (ctx.knobs.stuckCheckMinutes ?? DEFAULT_STUCK_CHECK_MINUTES) * 60_000;
   let queuedSince = new Map<string, number>();
+  /** How many nodes each name carried at the last poll that was judged. */
+  let listed = new Map<string, number>();
+  // A check run's start time, as milliseconds, or nothing when the rollup gives none it can use:
+  // `gh` prints year 1 for a run that has none. A GitHub Actions run already has one while it is
+  // still queued, and a rerun has its own, so it tells a replacement from the run it replaced.
+  const startOf = (c: CheckNode): string => {
+    const at = c.startedAt ? Date.parse(c.startedAt) : Number.NaN;
+    return Number.isFinite(at) && at > 0 ? String(at) : '';
+  };
   /** The check runs queued for `stuckCheckMinutes` of this wait, each by name with how long. */
   const stuckInQueue = (rollup: CheckNode[]): string[] => {
     const now = io.now();
     const seen = new Map<string, number>();
+    const count = new Map<string, number>();
+    for (const c of rollup) count.set(nameOf(c), (count.get(nameOf(c)) ?? 0) + 1);
     const nth = new Map<string, number>();
     const stuck: string[] = [];
     for (const c of rollup) {
@@ -1193,11 +1205,17 @@ export async function awaitGreenChecks(
       const place = nth.get(name) ?? 0;
       nth.set(name, place + 1);
       if (c.status !== 'QUEUED' || c.conclusion) continue;
-      // The same run from poll to poll by its name and its details link, which is usually the
-      // run's own page; by its place among the nodes of its name when it has none. A rerun that
-      // keeps both cannot be told from the run it replaced, and keeps that run's first sighting.
-      const key = `${name}\u0000${c.detailsUrl || `#${place}`}`;
-      const since = queuedSince.get(key) ?? now;
+      // The same run from poll to poll by three things: its name; its details link, which is
+      // usually the run's own page, or its place among the nodes of its name when it has none; and
+      // its start time. A replacement that changes any of them is counted from this poll.
+      const started = startOf(c);
+      const key = `${name}\u0000${c.detailsUrl || `#${place}`}\u0000${started}`;
+      // A name that carries fewer nodes than at the last poll has lost one, and neither a place
+      // nor a link two runs share says which: a run with no start time is then counted afresh,
+      // not handed the time of the run whose key it now holds. What is left cannot be told apart:
+      // a replacement that keeps all three, in a list no shorter, keeps the first sighting.
+      const lostOne = (count.get(name) ?? 0) < (listed.get(name) ?? 0);
+      const since = lostOne && !started ? now : (queuedSince.get(key) ?? now);
       seen.set(key, since);
       const sat = now - since;
       if (sat >= stuckAfterMs) {
@@ -1211,6 +1229,7 @@ export async function awaitGreenChecks(
       }
     }
     queuedSince = seen;
+    listed = count;
     return stuck;
   };
   const wait = async (why: string, ms: number): Promise<string | null> => {

@@ -10,7 +10,13 @@ import {
   TransportFailure,
 } from './shell.ts';
 
-type Check = { name: string; conclusion: string; status?: string; detailsUrl?: string };
+type Check = {
+  name: string;
+  conclusion: string;
+  status?: string;
+  detailsUrl?: string;
+  startedAt?: string;
+};
 
 type Suite = { app: string; runs: number };
 
@@ -81,6 +87,10 @@ const run = (name: string, status: string, id = 1): Check => ({
   conclusion: '',
   detailsUrl: `https://checks.example/runs/${id}`,
 });
+
+/** Start times as the rollup gives them: a run's own, and that of a run that replaced it. */
+const CREATED = '2026-01-01T00:00:00Z';
+const REPLACED = '2026-01-01T00:04:00Z';
 
 const EXPECT = { sha: 'landing', required: ['build'] };
 
@@ -497,12 +507,14 @@ describe('the build gate', () => {
     expect(w.waited()).toBe(9 * 60_000);
   });
 
-  it('cannot tell a rerun that keeps its name and details link from the run it replaced, nor one with no link in the same place', async () => {
+  it('cannot tell a rerun that keeps its name, its details link or place, and its start time from the run it replaced', async () => {
     // What the rollup shows for such a rerun is the same node on every poll, so the replacement
     // inherits the first sighting: stuck at five minutes of the wait, not five from the rerun.
     for (const same of [
       run('deploy-preview', 'QUEUED'),
       { name: 'deploy-preview', status: 'QUEUED', conclusion: '' },
+      { ...run('deploy-preview', 'QUEUED'), startedAt: CREATED },
+      { name: 'deploy-preview', status: 'QUEUED', conclusion: '', startedAt: CREATED },
     ]) {
       const w = world('required', () => [GREEN, same], { timeoutMinutes: 120, stuckMinutes: 5 });
       expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain(
@@ -510,6 +522,105 @@ describe('the build gate', () => {
       );
       expect(w.waited()).toBe(5 * 60_000);
     }
+  });
+
+  // A replacement at minute four, three ways: under the link of the run it replaced, with no link
+  // in that run's place, and under a link of its own. Each carries its own start time.
+  const replacements: Array<[string, (clock: number) => Check]> = [
+    ['a reused link', () => run('deploy-preview', 'QUEUED')],
+    ['no link', () => ({ name: 'deploy-preview', status: 'QUEUED', conclusion: '' })],
+    ['a new link', (clock) => run('deploy-preview', 'QUEUED', clock < 4 * 60_000 ? 1 : 2)],
+  ];
+  const replacedAtFour = (queued: (clock: number) => Check, clock: number): Check => ({
+    ...queued(clock),
+    startedAt: clock < 4 * 60_000 ? CREATED : REPLACED,
+  });
+
+  it('does not refuse a replacement at minute four that passes at minute six, whatever link it carries', async () => {
+    for (const [, queued] of replacements) {
+      const w = world(
+        'required',
+        (clock) => [
+          GREEN,
+          clock < 6 * 60_000
+            ? replacedAtFour(queued, clock)
+            : { ...replacedAtFour(queued, clock), status: 'COMPLETED', conclusion: 'SUCCESS' },
+        ],
+        { timeoutMinutes: 120, stuckMinutes: 5 },
+      );
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toBeNull();
+      expect(w.waited()).toBe(6 * 60_000);
+    }
+  });
+
+  it('counts a replacement that changed only its start time from when it replaced the run before it', async () => {
+    for (const [, queued] of replacements) {
+      const w = world('required', (clock) => [GREEN, replacedAtFour(queued, clock)], {
+        timeoutMinutes: 120,
+        stuckMinutes: 5,
+      });
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain(
+        'deploy-preview (5 minutes)',
+      );
+      expect(w.waited()).toBe(9 * 60_000);
+    }
+  });
+
+  it('does not hand a run the time of a namesake that left the list, when only its place says which it is', async () => {
+    // Two queued runs of one name with no link: the second is listed from minute three, and the
+    // first leaves at minute four, so the second moves into its place. No start time, and the one
+    // `gh` prints for a run that has none: neither tells the two apart.
+    for (const startedAt of [undefined, '0001-01-01T00:00:00Z']) {
+      const linkless = { name: 'deploy-preview', status: 'QUEUED', conclusion: '', startedAt };
+      const w = world(
+        'required',
+        (clock) => [
+          GREEN,
+          ...(clock < 4 * 60_000 ? [linkless] : []),
+          ...(clock >= 3 * 60_000 ? [linkless] : []),
+        ],
+        { timeoutMinutes: 120, stuckMinutes: 5 },
+      );
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain(
+        'deploy-preview (5 minutes)',
+      );
+      expect(w.waited()).toBe(9 * 60_000);
+    }
+  });
+
+  it('does not refuse the run left when a namesake leaves the list, if it passes two minutes on', async () => {
+    const linkless = { name: 'deploy-preview', status: 'QUEUED', conclusion: '' };
+    const w = world(
+      'required',
+      (clock) => [
+        GREEN,
+        ...(clock < 4 * 60_000 ? [linkless] : []),
+        ...(clock < 3 * 60_000
+          ? []
+          : [clock < 6 * 60_000 ? linkless : { name: 'deploy-preview', conclusion: 'SUCCESS' }]),
+      ],
+      { timeoutMinutes: 120, stuckMinutes: 5 },
+    );
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toBeNull();
+    expect(w.waited()).toBe(6 * 60_000);
+  });
+
+  it('keeps the count of a run its start time identifies when a namesake leaves the list', async () => {
+    const w = world(
+      'required',
+      (clock) => [
+        GREEN,
+        { ...run('deploy-preview', 'QUEUED', 1), startedAt: CREATED },
+        ...(clock < 4 * 60_000
+          ? [{ ...run('deploy-preview', 'QUEUED', 2), startedAt: REPLACED }]
+          : []),
+      ],
+      { timeoutMinutes: 120, stuckMinutes: 5 },
+    );
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain(
+      'deploy-preview (5 minutes)',
+    );
+    expect(w.waited()).toBe(5 * 60_000);
   });
 
   it('still refuses at once on a failed check beside a queued one', async () => {
