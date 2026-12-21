@@ -143,10 +143,35 @@ it read, so the run output carries the values and not only `ok`.
 | `interactions-assertions` | `count`, `isVisible`, `textContent`, `innerText`, `getAttribute`, `isChecked`, `isEnabled`, and `inputValue`, every read made before and after the page changes; `count`, `isVisible`, `getAttribute`, `isChecked`, and `isEnabled` are each read where they answer one way and where they answer the other (a match and no match, shown and hidden or absent, an attribute set and one not set, checked and unchecked, enabled and disabled); `textContent` and `innerText` are both read on `#total` alone, where a hidden span makes them differ; `inputValue` is read on three controls that all hold a value (an input, a textarea, and a select) and follows `fill` and `selectOption`, while `getAttribute('value')`, read on `#title` only, stays as written; the gate-and-throw line passes on a visible element and throws on an absent one |
 | `interactions-patterns` | the three robust patterns as written: `clickWithRetry` fails its first attempt on a covered button and lands its second, and throws when every try fails; the consent dismissal clicks a banner away on a first visit and does nothing on a visit with no banner; the table extraction returns the fixture's exact rows |
 
+Two more run the "WebGL / GPU caveat" section of `SKILL.md`, one per launch. `smoke/webgl.mjs`
+holds what they share: one small known draw (a green rectangle on a blue field, on a magenta page,
+so a canvas that was never drawn shows as neither colour), the ANGLE launch arguments and the
+renderer read as that section writes them, and its discriminator. Each case prints its launch, the
+pixels it read, the raw renderer string, and how the discriminator classified it.
+
+| Case | What it runs |
+|---|---|
+| `webgl-default` | the default launch: the draw compiles, links, and leaves no `gl.getError()`; both colours are read back by the page's `readPixels` and from a screenshot of the canvas; the renderer string holds `SwiftShader` or `llvmpipe`, so the discriminator says `software`, whether or not the string opens `ANGLE (` |
+| `webgl-angle` | the documented relaunch (`--use-gl=angle --use-angle=gl --ignore-gpu-blocklist`): the same draw, read back the same two ways; the renderer string holds neither marker, so the discriminator says `hardware` |
+
+`webgl-angle` needs a host with a GPU that launch can reach. What happens anywhere else depends on
+how far the launch gets. If the case reaches the discriminator and the renderer string holds
+`SwiftShader` or `llvmpipe`, the case fails quoting the string it got and the run exits 1; that is
+the hardware check refusing a software path, not a fault in the suite. The case can also fail
+before it reads a renderer string at all: on one Linux host started with only its Xwayland display
+(`WAYLAND_DISPLAY` unset), the navigation never finished and the case failed on Playwright's
+30 second timeout, quoting no renderer; the run still exits 1, and the cause was not investigated.
+The discriminator reads only the two documented markers: `hardware` means the string names a
+renderer and holds neither, so a software renderer under some other name would not be caught, and
+such a string would pass the renderer check. The draw is one both paths render; a canvas
+that is empty on the software path and drawn under ANGLE is not exercised here.
+
 `smoke/broken/` holds cases that must fail, one per way the gate can bite: an undeclared page
 error, an undeclared console error, a screenshot whose pixels are wrong, a declared error that
-never happens, and one 404 more than `static-sub-path` declares. They are not discovered. Run
-them by path to see the gate fail a run:
+never happens, and one 404 more than `static-sub-path` declares. One more fails on a check of its
+own: `webgl-software-as-hardware` draws cleanly on the default launch and asks the hardware check
+to accept its renderer, which it refuses. They are not discovered. Run them by path to see the
+gate fail a run:
 
 ```bash
 node skills/playwright-harness/smoke/run.mjs /path/to/an-install/node_modules skills/playwright-harness/smoke/broken
