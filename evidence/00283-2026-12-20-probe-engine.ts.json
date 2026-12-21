@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "process",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/engines.ts"
+  ],
+  "capture_commit": "81d5e0316b9ed6e304bd65d8d71b773ddbb59217",
+  "capture_method": "written for this proof; run as: bun probe-engine.ts <engine>:<model>, from the root of a checkout at any commit",
+  "content_hash": "sha256:937ddfe66c933604ab569bc919966d6da412de795f5fab40fd5381dc7beb05bc"
+}

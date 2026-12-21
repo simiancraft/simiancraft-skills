@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "process",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/stop.ts"
+  ],
+  "capture_commit": "81d5e0316b9ed6e304bd65d8d71b773ddbb59217",
+  "capture_method": "written for this proof; run as: bash probe-driver-killed.sh <checkout> <directory holding probe-stop.ts> kill|exit",
+  "content_hash": "sha256:a38d6e3cddc169a2024882a892515aff771d3144844e7ab6670cbb1af1ae5c77"
+}

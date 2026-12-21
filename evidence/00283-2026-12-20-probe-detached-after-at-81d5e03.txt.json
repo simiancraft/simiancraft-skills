@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "process",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "81d5e0316b9ed6e304bd65d8d71b773ddbb59217",
+  "capture_method": "bun 00283-2026-12-20-probe-detached.ts, from the root of a checkout at the capture commit",
+  "content_hash": "sha256:7f39dec345872cb882aa7a0fdff001622917ac12aeb171a1f50c81c55ee2e87a"
+}

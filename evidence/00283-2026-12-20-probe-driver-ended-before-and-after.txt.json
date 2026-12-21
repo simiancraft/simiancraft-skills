@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "process",
+    "before",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/stop.ts"
+  ],
+  "capture_commit": "81d5e0316b9ed6e304bd65d8d71b773ddbb59217",
+  "capture_method": "bash 00283-2026-12-20-probe-driver-killed.sh with kill and with exit, against checkouts at 269e2ca5154cb77b25e38a6513c78cbcfa641109 and at the capture commit",
+  "content_hash": "sha256:27c59b3c69d9ec6b0d750c85bac878f720af0ac6556395abc4e74607d3a973b6"
+}

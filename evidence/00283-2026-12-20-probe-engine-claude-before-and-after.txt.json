@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "process",
+    "before",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/engines.ts"
+  ],
+  "capture_commit": "81d5e0316b9ed6e304bd65d8d71b773ddbb59217",
+  "capture_method": "bun 00283-2026-12-20-probe-engine.ts claude:claude-haiku-5-5, at 269e2ca5154cb77b25e38a6513c78cbcfa641109 and at the capture commit",
+  "content_hash": "sha256:612e82e3d86d1d9016eff18be978b82edb59115d45336b9c7b327f0f7ad93290"
+}

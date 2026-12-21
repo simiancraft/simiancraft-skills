@@ -1,0 +1,64 @@
+A stop of the run while an agent has a detached child: main (269e2ca5154cb77b25e38a6513c78cbcfa641109) first, then the head (81d5e0316b9ed6e304bd65d8d71b773ddbb59217).
+Host: Linux, systemd 259, bun 1.4.4, a user systemd manager answering.
+The name of the cgroup the probe itself ran in is replaced with a placeholder; pids and unit names are as printed.
+Where a child survives, the time to "the lane unwound" includes the probe's own two-second wait on that child.
+Each block is one process: $ bun probe-stop.ts <case>, run from the root of the checkout named on its first line.
+
+probe-stop stop-daemon at 269e2ca5154cb77b25e38a6513c78cbcfa641109
+detail agent argv: ["sh","-c","( setsid sh -c 'echo $$ > child.pid; exec sleep 300' > /dev/null 2>&1 & ); while [ ! -s child.pid ]; do sleep 0.02; done; sleep 300"]
+RESULT stop-daemon before the stop: agent in <the cgroup the probe itself ran in>, child in <the cgroup the probe itself ran in>, a session of its own
+detail stop-daemon shutdownAgents() returned after 0.3 s
+RESULT stop-daemon shutdownAgents() reported survivors: 0
+RESULT stop-daemon agent still running when shutdownAgents() returned: false
+RESULT stop-daemon child still running when shutdownAgents() returned: true
+detail stop-daemon the lane unwound 2.3 s after the stop began
+RESULT stop-daemon runAgent threw RunStopping
+RESULT stop-daemon child still running after the lane unwound: true
+detail stop-daemon the probe killed pid 4146441 itself
+detail stop-daemon driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1797817529077.log)
+detail stop-daemon driver log: #9279  worker was stopped with the run (exit 143); nothing is settled from it
+exit code: 0
+
+probe-stop stop-daemon-ignores-term at 269e2ca5154cb77b25e38a6513c78cbcfa641109
+detail agent argv: ["sh","-c","( setsid sh -c 'trap \"\" TERM; echo $$ > child.pid; while :; do sleep 1; done' > /dev/null 2>&1 & ); while [ ! -s child.pid ]; do sleep 0.02; done; sleep 300"]
+RESULT stop-daemon-ignores-term before the stop: agent in <the cgroup the probe itself ran in>, child in <the cgroup the probe itself ran in>, a session of its own
+detail stop-daemon-ignores-term shutdownAgents() returned after 0.3 s
+RESULT stop-daemon-ignores-term shutdownAgents() reported survivors: 0
+RESULT stop-daemon-ignores-term agent still running when shutdownAgents() returned: false
+RESULT stop-daemon-ignores-term child still running when shutdownAgents() returned: true
+detail stop-daemon-ignores-term the lane unwound 2.3 s after the stop began
+RESULT stop-daemon-ignores-term runAgent threw RunStopping
+RESULT stop-daemon-ignores-term child still running after the lane unwound: true
+detail stop-daemon-ignores-term the probe killed pid 4149925 itself
+detail stop-daemon-ignores-term driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1797817533578.log)
+detail stop-daemon-ignores-term driver log: #9279  worker was stopped with the run (exit 143); nothing is settled from it
+exit code: 0
+
+probe-stop stop-daemon at 81d5e0316b9ed6e304bd65d8d71b773ddbb59217
+detail agent argv: ["sh","-c","( setsid sh -c 'echo $$ > child.pid; exec sleep 300' > /dev/null 2>&1 & ); while [ ! -s child.pid ]; do sleep 0.02; done; sleep 300"]
+RESULT stop-daemon before the stop: agent in loop-9279-worker-<8 hex>.scope, child in loop-9279-worker-<8 hex>.scope, a session of its own
+detail stop-daemon shutdownAgents() returned after 0.3 s
+RESULT stop-daemon shutdownAgents() reported survivors: 0
+RESULT stop-daemon agent still running when shutdownAgents() returned: false
+RESULT stop-daemon child still running when shutdownAgents() returned: false
+detail stop-daemon the lane unwound 0.3 s after the stop began
+RESULT stop-daemon runAgent threw RunStopping
+RESULT stop-daemon child still running after the lane unwound: false
+detail stop-daemon driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1797817538082.log)
+detail stop-daemon driver log: #9279  worker was stopped with the run (exit 143); nothing is settled from it
+exit code: 0
+
+probe-stop stop-daemon-ignores-term at 81d5e0316b9ed6e304bd65d8d71b773ddbb59217
+detail agent argv: ["sh","-c","( setsid sh -c 'trap \"\" TERM; echo $$ > child.pid; while :; do sleep 1; done' > /dev/null 2>&1 & ); while [ ! -s child.pid ]; do sleep 0.02; done; sleep 300"]
+RESULT stop-daemon-ignores-term before the stop: agent in loop-9279-worker-<8 hex>.scope, child in loop-9279-worker-<8 hex>.scope, a session of its own
+detail stop-daemon-ignores-term shutdownAgents() returned after 0.3 s
+RESULT stop-daemon-ignores-term shutdownAgents() reported survivors: 0
+RESULT stop-daemon-ignores-term agent still running when shutdownAgents() returned: false
+RESULT stop-daemon-ignores-term child still running when shutdownAgents() returned: true
+detail stop-daemon-ignores-term the lane unwound 10.1 s after the stop began
+RESULT stop-daemon-ignores-term runAgent threw RunStopping
+RESULT stop-daemon-ignores-term child still running after the lane unwound: false
+detail stop-daemon-ignores-term driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1797817538597.log)
+detail stop-daemon-ignores-term driver log: #9279  worker was stopped with the run (exit 143); nothing is settled from it
+exit code: 0
+

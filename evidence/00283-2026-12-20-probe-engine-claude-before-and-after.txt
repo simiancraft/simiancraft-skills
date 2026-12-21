@@ -1,0 +1,37 @@
+A real engine CLI as the agent (claude), asked to start one detached child: main (269e2ca5154cb77b25e38a6513c78cbcfa641109) first, then the head (81d5e0316b9ed6e304bd65d8d71b773ddbb59217).
+Host: Linux, systemd 259, bun 1.4.4, a user systemd manager answering.
+The name of the cgroup the probe itself ran in is replaced with a placeholder; pids and unit names are as printed. The home directory is replaced with ~.
+
+$ bun probe-engine.ts claude:claude-haiku-5-5    (at main)
+probe-engine claude:claude-haiku-5-5 at 269e2ca5154cb77b25e38a6513c78cbcfa641109
+detail engine version: 2.1.353 (Claude Code)
+detail prompt: "Run exactly this one shell command, once, in the current directory, and change nothing in it:\n\n( setsid sh -c 'echo $$ > child.pid; exec sleep 600' > /dev/null 2>&1 & ); sleep 1; cat child.pid\n\nThen reply with the single word done and nothing else."
+RESULT while the agent runs: the engine is in <the cgroup the probe itself ran in>
+RESULT while the agent runs: the child is in <the cgroup the probe itself ran in>
+RESULT while the agent runs: the child shares the engine's session: false; its process group: false
+detail runAgent took 6.7 s
+RESULT run: exitCode 0, timedOut false
+detail agent log header: <time> worker on #9279 via claude:claude-haiku-5-5
+detail agent log: done
+detail agent log: 
+detail agent log: exit code: 0
+detail driver log: running worker on #9279 via claude:claude-haiku-5-5 (log: <scratch>/runs/9279-worker-1797817672211.log)
+RESULT child still running after runAgent returned: true
+detail survivor: pid 4181370 in <the cgroup the probe itself ran in>
+detail the probe killed pid 4181370 itself
+
+$ bun probe-engine.ts claude:claude-haiku-5-5    (at the head)
+probe-engine claude:claude-haiku-5-5 at 81d5e0316b9ed6e304bd65d8d71b773ddbb59217
+detail engine version: 2.1.353 (Claude Code)
+detail prompt: "Run exactly this one shell command, once, in the current directory, and change nothing in it:\n\n( setsid sh -c 'echo $$ > child.pid; exec sleep 600' > /dev/null 2>&1 & ); sleep 1; cat child.pid\n\nThen reply with the single word done and nothing else."
+RESULT while the agent runs: the engine is in loop-9279-worker-<8 hex>.scope
+RESULT while the agent runs: the child is in loop-9279-worker-<8 hex>.scope
+RESULT while the agent runs: the child shares the engine's session: false; its process group: false
+detail runAgent took 6.6 s
+RESULT run: exitCode 0, timedOut false
+detail agent log header: <time> worker on #9279 via claude:claude-haiku-5-5 in loop-9279-worker-<8 hex>.scope
+detail agent log: done
+detail agent log: 
+detail agent log: exit code: 0
+detail driver log: running worker on #9279 via claude:claude-haiku-5-5 (log: <scratch>/runs/9279-worker-1797817661390.log)
+RESULT child still running after runAgent returned: false

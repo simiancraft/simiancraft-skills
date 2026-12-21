@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "process",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/stop.ts"
+  ],
+  "capture_commit": "81d5e0316b9ed6e304bd65d8d71b773ddbb59217",
+  "capture_method": "written for this proof; run as: bun probe-stop.ts <case>, from the root of a checkout at any commit",
+  "content_hash": "sha256:c4082b21e3fcfc441858b585226bc1a458c46289523b3b9715e0ae528d5779f8"
+}
