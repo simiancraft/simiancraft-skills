@@ -1,0 +1,156 @@
+# Probe: the "Check before dismissing" flow when the bundle is slow (2 trials per delay; delays in seconds: 0 8 20)
+# Commit under proof: 0d7fc1b45397077e16fa187b26b73b1f873cee06   date: 2026-12-21T08:47Z
+# Emulator Android emulator version 37.3.10.0 (build_id 16970787); serial emulator-5594; image 34 x86_64 sdk_gphone64_x86_64-userdebug; adb Version 37.0.3-16887417; Maestro 2.14.0
+# $ADB and $MAESTRO are wrappers that add this run's serial. Paths are printed as <samples>, <scratch>, <home>, and <checkout>; the host's LAN address as <lan-address>.
+X-React-Native-Project-Root: <samples>/dev
+Success
+The link names the relay (port 46252), which passes every request to Metro (port 46251) and holds back each bundle request by the delay.
+Starting state of every trial: pm clear, the link with all three parameters, first screen up; so the menu is due at the next start that carries no link.
+
+## delay 0 s: the flow as written (launchApp, two conditional steps, assertVisible)
+   A.0.1 before: onboarding=0 menu=0 tools=0 first-screen=1
+      (void run 1: Maestro never reached the device; run again)
+      Launch app "com.example.sampledev"... COMPLETED
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Tap on "Close"... COMPLETED
+      Run flow when "Go home" is visible... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0, 20.018 s after the flow started]  onboarding=0 menu=0 tools=1 first-screen=1
+      Bundled lines in the Metro log during the flow: 1
+      the next 12 s, read twice a second:
+      + 24.0 s  onboarding=0 menu=0 tools=1 first-screen=1
+   A.0.1 result: flow passed; in the end onboarding=0 menu=0 tools=1 first-screen=1
+   A.0.2 before: onboarding=0 menu=0 tools=0 first-screen=1
+      Launch app "com.example.sampledev"... COMPLETED
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Tap on "Close"... COMPLETED
+      Run flow when "Go home" is visible... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0, 14.416 s after the flow started]  onboarding=0 menu=0 tools=1 first-screen=1
+      Bundled lines in the Metro log during the flow: 1
+      the next 12 s, read twice a second:
+      + 18.3 s  onboarding=0 menu=0 tools=1 first-screen=1
+   A.0.2 result: flow passed; in the end onboarding=0 menu=0 tools=1 first-screen=1
+
+## delay 0 s: the two-flow split (launchApp; wait for the Bundled line from the host; then the checks and the assertion)
+   B.0.1 before: onboarding=0 menu=0 tools=0 first-screen=1
+      Launch app "com.example.sampledev"... COMPLETED
+      [maestro exit 0, 3.953 s after the flow started]  onboarding=0 menu=1 tools=0 first-screen=0
+   Bundled count rose 5 -> 6 after about 0.25 s: Android Bundled 17ms index.js (1 module)
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Tap on "Close"... COMPLETED
+      Run flow when "Go home" is visible... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0, 19.932 s after the flow started]  onboarding=0 menu=0 tools=1 first-screen=1
+   B.0.1 result: second flow passed; five seconds later onboarding=0 menu=0 tools=1 first-screen=1
+   B.0.2 before: onboarding=0 menu=0 tools=0 first-screen=1
+      Launch app "com.example.sampledev"... COMPLETED
+      [maestro exit 0, 3.863 s after the flow started]  onboarding=0 menu=1 tools=0 first-screen=0
+   Bundled count rose 7 -> 8 after about 0.25 s: Android Bundled 18ms index.js (1 module)
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Tap on "Close"... COMPLETED
+      Run flow when "Go home" is visible... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0, 19.964 s after the flow started]  onboarding=0 menu=0 tools=1 first-screen=1
+   B.0.2 result: second flow passed; five seconds later onboarding=0 menu=0 tools=1 first-screen=1
+
+## delay 8 s: the flow as written (launchApp, two conditional steps, assertVisible)
+   A.8.1 before: onboarding=0 menu=0 tools=0 first-screen=1
+      Launch app "com.example.sampledev"... COMPLETED
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Run flow when "Go home" is visible... SKIPPED
+      Assert that "Open up App.js to start working on your app!" is visible... FAILED
+      Assertion is false: "Open up App.js to start working on your app!" is visible
+      [maestro exit 1, 20.994 s after the flow started]  onboarding=0 menu=1 tools=0 first-screen=0
+      Bundled lines in the Metro log during the flow: 1
+      the next 20 s, read twice a second:
+      + 24.9 s  onboarding=0 menu=1 tools=0 first-screen=0
+   A.8.1 result: flow FAILED; in the end onboarding=0 menu=1 tools=0 first-screen=0
+   A.8.2 before: onboarding=0 menu=0 tools=0 first-screen=1
+      Launch app "com.example.sampledev"... COMPLETED
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Run flow when "Go home" is visible... SKIPPED
+      Assert that "Open up App.js to start working on your app!" is visible... FAILED
+      Assertion is false: "Open up App.js to start working on your app!" is visible
+      [maestro exit 1, 21.026 s after the flow started]  onboarding=0 menu=1 tools=0 first-screen=0
+      Bundled lines in the Metro log during the flow: 1
+      the next 20 s, read twice a second:
+      + 24.9 s  onboarding=0 menu=1 tools=0 first-screen=0
+   A.8.2 result: flow FAILED; in the end onboarding=0 menu=1 tools=0 first-screen=0
+
+## delay 8 s: the two-flow split (launchApp; wait for the Bundled line from the host; then the checks and the assertion)
+   B.8.1 before: onboarding=0 menu=0 tools=0 first-screen=1
+      Launch app "com.example.sampledev"... COMPLETED
+      [maestro exit 0, 3.838 s after the flow started]  onboarding=0 menu=0 tools=1 first-screen=0
+   Bundled count rose 13 -> 14 after about 5.75 s: Android Bundled 16ms index.js (1 module)
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Tap on "Close"... COMPLETED
+      Run flow when "Go home" is visible... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0, 24.871 s after the flow started]  onboarding=0 menu=0 tools=1 first-screen=1
+   B.8.1 result: second flow passed; five seconds later onboarding=0 menu=0 tools=1 first-screen=1
+   B.8.2 before: onboarding=0 menu=0 tools=0 first-screen=1
+      Launch app "com.example.sampledev"... COMPLETED
+      [maestro exit 0, 4.008 s after the flow started]  onboarding=0 menu=0 tools=1 first-screen=0
+   Bundled count rose 15 -> 16 after about 6 s: Android Bundled 15ms index.js (1 module)
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Tap on "Close"... COMPLETED
+      Run flow when "Go home" is visible... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0, 25.371 s after the flow started]  onboarding=0 menu=0 tools=1 first-screen=1
+   B.8.2 result: second flow passed; five seconds later onboarding=0 menu=0 tools=1 first-screen=1
+
+## delay 20 s: the flow as written (launchApp, two conditional steps, assertVisible)
+   A.20.1 before: onboarding=0 menu=0 tools=0 first-screen=1
+      Launch app "com.example.sampledev"... COMPLETED
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Run flow when "Go home" is visible... SKIPPED
+      Assert that "Open up App.js to start working on your app!" is visible... FAILED
+      Assertion is false: "Open up App.js to start working on your app!" is visible
+      [maestro exit 1, 21.162 s after the flow started]  onboarding=0 menu=0 tools=1 first-screen=0
+      Bundled lines in the Metro log during the flow: 0
+      the next 32 s, read twice a second:
+      + 25.2 s  onboarding=0 menu=0 tools=0 first-screen=0
+      + 27.7 s  onboarding=0 menu=1 tools=0 first-screen=0
+   A.20.1 result: flow FAILED; in the end onboarding=0 menu=1 tools=0 first-screen=0
+   A.20.2 before: onboarding=0 menu=0 tools=0 first-screen=1
+      Launch app "com.example.sampledev"... COMPLETED
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Run flow when "Go home" is visible... SKIPPED
+      Assert that "Open up App.js to start working on your app!" is visible... FAILED
+      Assertion is false: "Open up App.js to start working on your app!" is visible
+      [maestro exit 1, 20.844 s after the flow started]  onboarding=0 menu=0 tools=1 first-screen=0
+      Bundled lines in the Metro log during the flow: 0
+      the next 32 s, read twice a second:
+      + 24.8 s  onboarding=0 menu=0 tools=1 first-screen=0
+      + 27.2 s  onboarding=0 menu=1 tools=0 first-screen=0
+   A.20.2 result: flow FAILED; in the end onboarding=0 menu=1 tools=0 first-screen=0
+
+## delay 20 s: the two-flow split (launchApp; wait for the Bundled line from the host; then the checks and the assertion)
+   B.20.1 before: onboarding=0 menu=0 tools=0 first-screen=1
+      Launch app "com.example.sampledev"... COMPLETED
+      [maestro exit 0, 4.052 s after the flow started]  onboarding=0 menu=0 tools=1 first-screen=0
+   Bundled count rose 21 -> 22 after about 17.5 s: Android Bundled 16ms index.js (1 module)
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Tap on "Close"... COMPLETED
+      Run flow when "Go home" is visible... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0, 37.386 s after the flow started]  onboarding=0 menu=0 tools=1 first-screen=1
+   B.20.1 result: second flow passed; five seconds later onboarding=0 menu=0 tools=1 first-screen=1
+   B.20.2 before: onboarding=0 menu=0 tools=0 first-screen=1
+      Launch app "com.example.sampledev"... COMPLETED
+      [maestro exit 0, 3.982 s after the flow started]  onboarding=0 menu=0 tools=1 first-screen=0
+   Bundled count rose 23 -> 24 after about 17.75 s: Android Bundled 16ms index.js (1 module)
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Tap on "Close"... COMPLETED
+      Run flow when "Go home" is visible... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0, 37.154 s after the flow started]  onboarding=0 menu=0 tools=1 first-screen=1
+   B.20.2 result: second flow passed; five seconds later onboarding=0 menu=0 tools=1 first-screen=1
+
+## Relay log (milliseconds since the epoch, what was done, the request line)
+   bundle requests held: 24
+   1797842860354 held 0 ms GET /index.bundle?platform=android&dev=true&hot=false&lazy=t
+   1797842873822 held 0 ms GET /index.bundle?platform=android&dev=true&hot=false&lazy=t
+   1797842902273 held 0 ms GET /index.bundle?platform=android&dev=true&hot=false&lazy=t
+   1797842910843 held 0 ms GET /index.bundle?platform=android&dev=true&hot=false&lazy=t

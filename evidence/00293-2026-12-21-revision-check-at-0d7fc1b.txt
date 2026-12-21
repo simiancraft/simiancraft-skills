@@ -1,0 +1,350 @@
+# Revision check; every file is read from the named commits with git, not from the working tree.
+# reviewed 7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545  merge 2a5728d2f229409a1807af0e566d51fb499b879a  head 0d7fc1b45397077e16fa187b26b73b1f873cee06  locker 92b5e76bfacf8c02bee3470a02bdcb4a53697207
+# 2026-12-21T08:43:33Z  git version 2.53.0  Python 3.14.4  bash 5.3.9(1)-release
+# Phrase checks in part C show presence or absence of fixed words on a line; they do not show that a sentence is true.
+
+
+== A. parents, what the catch-up merge brought, and whether the change's files moved in it
+  head 0d7fc1b45397077e16fa187b26b73b1f873cee06 parents: ['2a5728d2f229409a1807af0e566d51fb499b879a']
+  merge 2a5728d2f229409a1807af0e566d51fb499b879a parents: ['7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545', '86eb4e2de7f462cb9e3a15bbc248e6877d653f0e']
+  PASS  the head has one parent, the merge commit
+  PASS  the reviewed commit is one of the merge's two parents
+  git diff --name-only reviewed merge (6 files, what the other parent 86eb4e2de7f4 brought):
+      skills/playwright-harness/references/smoke-suite.md
+      skills/playwright-harness/smoke/broken/webgl-software-as-hardware.case.mjs
+      skills/playwright-harness/smoke/webgl-angle.case.mjs
+      skills/playwright-harness/smoke/webgl-default.case.mjs
+      skills/playwright-harness/smoke/webgl.mjs
+      skills/playwright-harness/smoke/webgl.test.ts
+  merge-base of the reviewed commit and the other parent: fd79039c9a7e81ceda9aac997c78f6743b588934
+  files of the change as reviewed (git diff --name-only merge-base reviewed): 9
+  file | blob at reviewed | blob at merge | same
+    README.md | 2bb772c382ab | 2bb772c382ab | True
+  PASS  README.md is the same blob at the reviewed commit and at the merge
+    agents/android-emulator-tester.md | d2568bb9adbd | d2568bb9adbd | True
+  PASS  agents/android-emulator-tester.md is the same blob at the reviewed commit and at the merge
+    skills/android-emulator-harness/SKILL.md | 1153fbdcf223 | 1153fbdcf223 | True
+  PASS  skills/android-emulator-harness/SKILL.md is the same blob at the reviewed commit and at the merge
+    skills/expo-android-emulator/SKILL.md | 49974f8050b6 | 49974f8050b6 | True
+  PASS  skills/expo-android-emulator/SKILL.md is the same blob at the reviewed commit and at the merge
+    skills/expo-android-emulator/references/development-builds.md | 7328d6169d19 | 7328d6169d19 | True
+  PASS  skills/expo-android-emulator/references/development-builds.md is the same blob at the reviewed commit and at the merge
+    skills/expo-android-emulator/references/expo-go.md | e49fdd469662 | e49fdd469662 | True
+  PASS  skills/expo-android-emulator/references/expo-go.md is the same blob at the reviewed commit and at the merge
+    skills/expo-android-emulator/references/known-prompts.md | 826e4f88a1d8 | 826e4f88a1d8 | True
+  PASS  skills/expo-android-emulator/references/known-prompts.md is the same blob at the reviewed commit and at the merge
+    skills/expo-android-emulator/references/launch-kinds.md | 265bcbd71cbe | 265bcbd71cbe | True
+  PASS  skills/expo-android-emulator/references/launch-kinds.md is the same blob at the reviewed commit and at the merge
+    skills/expo-developer-tools/SKILL.md | e0f7877f5fe4 | e0f7877f5fe4 | True
+  PASS  skills/expo-developer-tools/SKILL.md is the same blob at the reviewed commit and at the merge
+    skills/expo-developer-tools/references/opening.md | f59d9c37dd12 | f59d9c37dd12 | True
+  PASS  skills/expo-developer-tools/references/opening.md is the same blob at the reviewed commit and at the merge
+  PASS  no incoming file is one of those 10 files: overlap []
+  patch id of merge-base..reviewed: ['c34434c3d0047a910b103419b18dc3114bc19b0b']; of other-parent..merge: ['c34434c3d0047a910b103419b18dc3114bc19b0b']
+  PASS  the change's patch id is the same on both sides of the merge
+
+== B. the revision: git diff --numstat merge head
+6	4	agents/android-emulator-tester.md
+7	4	skills/android-emulator-harness/SKILL.md
+12	5	skills/expo-android-emulator/SKILL.md
+69	11	skills/expo-android-emulator/references/development-builds.md
+4	1	skills/expo-android-emulator/references/expo-go.md
+61	4	skills/expo-android-emulator/references/known-prompts.md
+  files 6; added 159; removed 29; commits merge..head 1
+  subject: docs(expo-android-emulator): make menu handling conditional and narrow the scheme claim
+  PASS  every file of the revision is Markdown: extensions ['md']
+  files of the change the revision did not touch (4):
+  PASS  README.md: same blob at the reviewed commit and at the head (2bb772c382ab)
+  PASS  skills/expo-android-emulator/references/launch-kinds.md: same blob at the reviewed commit and at the head (265bcbd71cbe)
+  PASS  skills/expo-developer-tools/SKILL.md: same blob at the reviewed commit and at the head (e0f7877f5fe4)
+  PASS  skills/expo-developer-tools/references/opening.md: same blob at the reviewed commit and at the head (f59d9c37dd12)
+
+== C. the five review points: fixed phrases, with the lines (and region: front matter, prose, code) at the reviewed commit and at the head
+   expectation: gone = on some line at the reviewed commit and on none at the head; new = the reverse; kept = on both
+
+  -- point 1. reverse mapping: cleanup after the session, and only this session's mapping
+  PASS  references/development-builds.md | '"$ADB" reverse --remove-all' | reviewed [85 code] | head absent | gone (expected gone)
+  PASS  references/development-builds.md | 'reverse --remove-all' | reviewed [16 front, 85 code] | head [17 front, 278 prose] | kept (expected kept)
+  PASS  references/development-builds.md | '"$ADB" reverse --remove tcp:<port>' | reviewed absent | head [273 code] | new (expected new)
+  PASS  references/development-builds.md | '## When the session is over' | reviewed absent | head [268 prose] | new (expected new)
+  PASS  references/development-builds.md | 'not part of the setup' | reviewed absent | head [90 prose] | new (expected new)
+  PASS  references/development-builds.md | 'so it is not the cleanup for one port' | reviewed absent | head [279 prose] | new (expected new)
+  PASS  references/development-builds.md | 'and remove the reverse mapping afterward' | reviewed absent | head [3 front] | new (expected new)
+  PASS  references/development-builds.md | 'reverse --remove, reverse --remove-all' | reviewed absent | head [17 front] | new (expected new)
+
+  -- point 2. the menu at a relaunch is conditional on prior state; check, dismiss, assert
+  PASS  references/development-builds.md | 'opened the developer menu over it' | reviewed [213 prose] | head absent | gone (expected gone)
+  PASS  references/development-builds.md | 'the project reloads with the developer menu open' | reviewed [217 prose] | head absent | gone (expected gone)
+  PASS  references/development-builds.md | 'depended on what the build had already shown' | reviewed absent | head [238 prose] | new (expected new)
+  PASS  references/development-builds.md | '| Before the relaunch | Over the project at the relaunch |' | reviewed absent | head [242 prose] | new (expected new)
+  PASS  references/development-builds.md | 'a flow cannot assume either' | reviewed absent | head [258 prose] | new (expected new)
+  PASS  references/development-builds.md | "do not wait longer on the app's selector" | reviewed absent | head [225 prose] | new (expected new)
+  PASS  references/development-builds.md | 'A link that carries the three automation parameters showed neither.' | reviewed absent | head [228 prose] | new (expected new)
+  PASS  references/known-prompts.md | 'what a relaunch from the launcher, or a plain Maestro `launchApp`, produced' | reviewed [79 prose] | head absent | gone (expected gone)
+  PASS  references/known-prompts.md | '- **Clear:** Back, or `- tapOn: "Close"`.' | reviewed [80 prose] | head absent | gone (expected gone)
+  PASS  references/known-prompts.md | '## Check before dismissing' | reviewed absent | head [29 prose] | new (expected new)
+  PASS  references/known-prompts.md | 'it is conditional on what the build has already shown' | reviewed absent | head [126 prose] | new (expected new)
+  PASS  references/known-prompts.md | '- **Clear:** only after recognizing it: Back, or `- tapOn: "Close"`.' | reviewed absent | head [136 prose] | new (expected new)
+  PASS  references/known-prompts.md | 'visible: "This is the developer menu.*"' | reviewed absent | head [55 code] | new (expected new)
+  PASS  references/known-prompts.md | 'visible: "Go home"' | reviewed absent | head [60 code] | new (expected new)
+  PASS  references/known-prompts.md | 'whether a check can run ahead of the menu on a slower bundle was not walked' | reviewed absent | head [73 prose] | new (expected new)
+  PASS  SKILL.md | "and then on a selector from the app's own first screen" | reviewed [53 prose] | head absent | gone (expected gone)
+  PASS  SKILL.md | '**Clear what is in the way**' | reviewed [55 prose] | head absent | gone (expected gone)
+  PASS  SKILL.md | 'Do not wait on a selector from the app yet' | reviewed absent | head [54 prose] | new (expected new)
+  PASS  SKILL.md | '**Check what is in the way, clear it, then assert the first screen**' | reviewed absent | head [57 prose] | new (expected new)
+  PASS  SKILL.md | 'Never dismiss blind.' | reviewed absent | head [75 prose] | new (expected new)
+  PASS  harness SKILL.md | 'restarts a development build with its developer menu open' | reviewed [146 prose] | head absent | gone (expected gone)
+  PASS  harness SKILL.md | 'depending on what the build has already shown' | reviewed absent | head [147 prose] | new (expected new)
+  PASS  harness SKILL.md | "checks for either before dismissing it, then asserts the app's screen" | reviewed absent | head [149 prose] | new (expected new)
+  PASS  harness SKILL.md | '`references/known-prompts.md`' | reviewed [86 prose] | head [86 prose, 151 prose] | kept (expected kept)
+
+  -- point 3. the assertVisible placeholder
+  PASS  references/development-builds.md | '<text or id from your first screen>' | reviewed [183 code] | head absent | gone (expected gone)
+  PASS  references/expo-go.md | '<text or id from your first screen>' | reviewed [101 code] | head absent | gone (expected gone)
+  PASS  references/development-builds.md | '- assertVisible: "<text on your first screen>"' | reviewed absent | head [191 code] | new (expected new)
+  PASS  references/expo-go.md | '- assertVisible: "<text on your first screen>"' | reviewed absent | head [101 code] | new (expected new)
+  PASS  references/known-prompts.md | '- assertVisible: "<text on your first screen>"' | reviewed absent | head [63 code] | new (expected new)
+  PASS  references/development-builds.md | 'id: "<testID on your first screen>"' | reviewed absent | head [199 code] | new (expected new)
+  PASS  references/development-builds.md | 'shorthand for the `text` selector' | reviewed absent | head [194 prose] | new (expected new)
+  PASS  references/expo-go.md | 'To assert by `testID`, use the `id` field' | reviewed absent | head [104 prose] | new (expected new)
+  PASS  references/development-builds.md | 'https://docs.maestro.dev/reference/commands-available/assertvisible' | reviewed absent | head [16 front] | new (expected new)
+
+  -- point 4. the tester file: the duplicate launch fork becomes a pointer
+  PASS  agents/android-emulator-tester.md | 'Standalone or dev-client?' | reviewed [63 prose] | head absent | gone (expected gone)
+  PASS  agents/android-emulator-tester.md | 'topResumedActivity' | reviewed [64 prose] | head absent | gone (expected gone)
+  PASS  agents/android-emulator-tester.md | 'self-contained, done' | reviewed [65 prose] | head absent | gone (expected gone)
+  PASS  agents/android-emulator-tester.md | 'DevLauncherActivity' | reviewed [65 prose] | head absent | gone (expected gone)
+  PASS  agents/android-emulator-tester.md | 'What kind of launch?' | reviewed absent | head [63 prose] | new (expected new)
+  PASS  agents/android-emulator-tester.md | '**expo-android-emulator**' | reviewed absent | head [64 prose] | new (expected new)
+  PASS  agents/android-emulator-tester.md | '`references/launch-kinds.md`' | reviewed absent | head [64 prose] | new (expected new)
+  PASS  agents/android-emulator-tester.md | 'dumpsys activity activities | grep ResumedActivity' | reviewed absent | head [67 prose] | new (expected new)
+  PASS  agents/android-emulator-tester.md | 'launch-type fork (standalone vs dev-client+Metro)' | reviewed [34 prose] | head [34 prose] | kept (expected kept)
+
+  -- point 5. the scheme claim
+  PASS  references/development-builds.md | 'the sample that set none answered only to `exp+<slug>`' | reviewed [137 prose] | head absent | gone (expected gone)
+  PASS  references/development-builds.md | 'Read what a build registers' | reviewed [138 prose] | head absent | gone (expected gone)
+  PASS  references/development-builds.md | 'on those two app-specific schemes and on no other' | reviewed absent | head [141 prose] | new (expected new)
+  PASS  references/development-builds.md | 'declared `exp+<slug>` and no scheme of its own' | reviewed absent | head [143 prose] | new (expected new)
+  PASS  references/development-builds.md | '`expo-dev-launcher` for both samples' | reviewed absent | head [144 prose] | new (expected new)
+  PASS  references/development-builds.md | '`https` for every sample, release builds included' | reviewed absent | head [145 prose] | new (expected new)
+  PASS  references/development-builds.md | 'No launch link was sent on either of those' | reviewed absent | head [145 prose] | new (expected new)
+  PASS  references/development-builds.md | 'Read what a build declares' | reviewed absent | head [146 prose] | new (expected new)
+
+  -- point 1, by position
+    reviewed line 16 (front) under '(none)': - "adb help (reverse, reverse --list, reverse --remove-all), adb shell am help (start -W, the intent arguments
+    reviewed line 85 (code) under '## Reach Metro from the emulator': "$ADB" reverse --remove-all
+    head line 17 (front) under '(none)': - "adb help (reverse, reverse --list, reverse --remove, reverse --remove-all), adb shell am help (start -W, th
+    head line 278 (prose) under '## When the session is over': mapping made beside it was still listed afterward. `reverse --remove-all` removes every
+  PASS  `reverse --remove-all` is inside no fenced block of development-builds.md at the head
+  PASS  at the reviewed commit it was inside a fenced block under "## Reach Metro from the emulator"
+  PASS  `"$ADB" reverse --remove tcp:<port>` is in a fenced block under "## When the session is over": [273 code]
+    head heading lines: "## Reach Metro from the emulator" 69, "## Open it" None, "## What a relaunch does" 231, "## When the session is over" 268, "## See also" 283
+  PASS  "When the session is over" sits after "What a relaunch does" and before "See also"
+    fenced blocks under "## Reach Metro from the emulator" at the head:
+        (line 83) "$ADB" reverse tcp:<port> tcp:<port>     # prints the port
+        (line 83) "$ADB" reverse --list                    # host-19 tcp:<port> tcp:<port>   (the first field varies)
+
+== D. fenced code blocks at the reviewed commit and at the head (sha256 of the block body, first 12 hex digits)
+   unchanged = a block with the same body at both commits; changed = same heading and language, other body;
+   removed and new = no counterpart under that heading. A walk at the reviewed commit ran the unchanged blocks as they still stand.
+
+  skills/expo-android-emulator/SKILL.md: blocks reviewed 0, head 0; unchanged 0, changed 0, removed 0, new 0
+
+  skills/expo-android-emulator/references/launch-kinds.md: blocks reviewed 2, head 2; unchanged 2, changed 0, removed 0, new 0
+    unchanged  6641810c9ceb  [bash] reviewed line 40 -> head line 40  4 lines  under '## Before the install: read the APK'
+    unchanged  1db21a2b6c03  [bash] reviewed line 60 -> head line 60  1 lines  under '## Before the install: read the APK'
+
+  skills/expo-android-emulator/references/development-builds.md: blocks reviewed 8, head 10; unchanged 6, changed 2, removed 0, new 2
+    unchanged  1220b8b6e87e  [bash] reviewed line 46 -> head line 47  6 lines  under '## Start Metro and check it is yours'
+    unchanged  dea8e270ab0f  [bash] reviewed line 100 -> head line 104  5 lines  under '### Ask the dev server for it'
+    unchanged  602f07ddfff6  [bash] reviewed line 140 -> head line 148  2 lines  under '### Or build it'
+    unchanged  1e1e56382e24  [bash] reviewed line 146 -> head line 154  2 lines  under '### Or build it'
+    unchanged  99eb7a3ae014  [bash] reviewed line 160 -> head line 168  3 lines  under '### Open it'
+    unchanged  edb4100fdbfd  [bash] reviewed line 193 -> head line 212  2 lines  under '## Readiness'
+    changed    [bash] under '## Reach Metro from the emulator': reviewed line 82 9687dc074f32 -> head line 83 7ab8032fdf3e
+        - "$ADB" reverse --remove-all
+    changed    [yaml] under '### Open it': reviewed line 179 11f2dd8c5dcd -> head line 187 24938cdf5f09
+        - - assertVisible: "<text or id from your first screen>"
+        + - assertVisible: "<text on your first screen>"
+    new        abbf3f261370  [yaml] head line 197 under '### Open it'  2 lines
+        + - assertVisible:
+        +     id: "<testID on your first screen>"
+    new        2fb841cf4607  [bash] head line 272 under '## When the session is over'  2 lines
+        + "$ADB" reverse --remove tcp:<port>       # prints nothing
+        + "$ADB" reverse --list                    # the mapping is gone; any other is still listed
+
+  skills/expo-android-emulator/references/expo-go.md: blocks reviewed 4, head 4; unchanged 3, changed 1, removed 0, new 0
+    unchanged  683c1d0f97c8  [bash] reviewed line 43 -> head line 43  2 lines  under '## Get the matching Expo Go'
+    unchanged  8e2c7262179c  [bash] reviewed line 60 -> head line 60  1 lines  under '## Serve and open the project'
+    unchanged  0137ca5c863b  [bash] reviewed line 68 -> head line 68  6 lines  under '## Serve and open the project'
+    changed    [yaml] under '## Driving it with Maestro': reviewed line 97 d917eb453c8c -> head line 97 9f0e9d3f4745
+        - - assertVisible: "<text or id from your first screen>"
+        + - assertVisible: "<text on your first screen>"
+
+  skills/expo-android-emulator/references/known-prompts.md: blocks reviewed 3, head 4; unchanged 3, changed 0, removed 0, new 1
+    unchanged  7810f226576d  [bash] reviewed line 32 -> head line 81  1 lines  under '## The developer menu'
+    unchanged  fbb94c525068  [bash] reviewed line 124 -> head line 181  2 lines  under '## The red "Unable to load script" screen'
+    unchanged  d20f4f02bbca  [bash] reviewed line 161 -> head line 218  1 lines  under '## The "Open with" chooser'
+    new        729aa9648ba1  [yaml] head line 49 under '## Check before dismissing'  14 lines
+        + appId: com.example.app
+        + ---
+        + - launchApp
+        + - runFlow:
+        +     when:
+        +       visible: "This is the developer menu.*"
+        +     commands:
+        +       - tapOn: "Continue"
+        + - runFlow:
+        +     when:
+        +       visible: "Go home"
+        +     commands:
+        +       - tapOn: "Close"
+        + - assertVisible: "<text on your first screen>"
+
+  skills/android-emulator-harness/SKILL.md: blocks reviewed 2, head 2; unchanged 2, changed 0, removed 0, new 0
+    unchanged  20576dc91ff1  [yaml] reviewed line 109 -> head line 109  9 lines  under '## 4. Drive the UI with Maestro (preferred)'
+    unchanged  c17176eff16f  [bash] reviewed line 123 -> head line 123  2 lines  under '## 4. Drive the UI with Maestro (preferred)'
+
+  totals over the six files: {'unchanged': 16, 'changed': 3, 'removed': 0, 'new': 3}
+
+== E. the pinned transcripts (read from the locker commit) beside the revised text
+  read evidence/00293-2026-12-21-relaunch-probe.txt at 92b5e76bfacf: 82 lines, sha256 c29460a44f3cf153
+      # Probe: the developer menu after a relaunch from the launcher, by starting state, 3 trials each (expo-dev-client 58.0.23)
+      # Commit under proof: 7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545   date: 2026-12-21T07:59Z
+      # Emulator Android emulator version 37.3.10.0 (build_id 16970787); serial emulator-5584; image 34 x86_64 sdk_gphone64_x86_64-userdebug; adb Version 37.0.3-16887417; Maestro 2.14.0
+  The probe script prints one state line per change over ten one-second reads after the bundle line, so a single "+ 1 s" line is a state that held for the ten reads.
+
+  scenario | prior-state reads (before the relaunch) | reads at the relaunch | front activity lines
+    S1: pm clear; the link with all three parameters; then force-stop and the launcher intent
+        prior: onboarding=0 menu=0 tools=0 first-screen=1 in 3 of 3
+        relaunch: onboarding=0 menu=1 tools=0 first-screen=0 in 3 of 3
+        bundle line arrived: yes; front=com.example.sampledev/.MainActivity  (3 relaunches)
+    S1b: the same state, a second relaunch in a row (no pm clear between)
+        prior: none printed
+        relaunch: onboarding=0 menu=0 tools=1 first-screen=1 in 1 of 1
+        bundle line arrived: yes; front=com.example.sampledev/.MainActivity  (1 relaunches)
+    S2: pm clear; the link with NO parameters (onboarding and menu up, left as they are); then force-stop and the launcher intent
+        prior: onboarding=1 menu=1 tools=0 first-screen=0 in 3 of 3
+        relaunch: onboarding=1 menu=1 tools=0 first-screen=0 in 3 of 3
+        bundle line arrived: yes; front=com.example.sampledev/.MainActivity  (3 relaunches)
+    S3: pm clear; the link with NO parameters; tapOn Continue, Back; then force-stop and the launcher intent
+        prior: onboarding=0 menu=0 tools=1 first-screen=1 in 3 of 3
+        relaunch: onboarding=0 menu=0 tools=1 first-screen=1 in 3 of 3
+        bundle line arrived: yes; front=com.example.sampledev/.MainActivity  (3 relaunches)
+    S4: pm clear; the link with only __expo_disable_onboarding=1 (menu opens at this first load); Back; then force-stop and the launcher intent
+        prior: onboarding=0 menu=1 tools=0 first-screen=0 in 3 of 3
+        relaunch: onboarding=0 menu=0 tools=1 first-screen=1 in 3 of 3
+        bundle line arrived: yes; front=com.example.sampledev/.MainActivity  (3 relaunches)
+    S5: pm clear; the launcher intent with no link at all (first start after a clear, Metro up)
+        prior: none printed
+        relaunch: onboarding=0 menu=0 tools=0 first-screen=0 in 1 of 1
+        bundle line arrived: NO; front=com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity  (1 relaunches)
+    S6: state S1, then a plain Maestro launchApp
+        prior: none printed
+        relaunch: onboarding=0 menu=1 tools=0 first-screen=0 in 1 of 1
+        bundle line arrived: yes; front=com.example.sampledev/.MainActivity  (1 relaunches)
+        Launch app "com.example.sampledev"... COMPLETED
+    S7: state S2 (onboarding never dismissed), then a plain Maestro launchApp
+        prior: none printed
+        relaunch: onboarding=1 menu=1 tools=0 first-screen=0 in 1 of 1
+        bundle line arrived: yes; front=com.example.sampledev/.MainActivity  (1 relaunches)
+        Launch app "com.example.sampledev"... COMPLETED
+
+  the table under "What a relaunch does" at the head: 5 rows, starting at line 242
+  Row order against scenario order (S1, S1b, S2, S3, S4) is paired by reading the two descriptions; the verdict is computed by the rule printed with each row.
+  PASS  the table has five rows: 5
+
+    row 1: opened by a link with all three parameters, so neither the onboarding nor the menu had been shown  ->  the developer menu; the app's nodes absent
+        scenario S1: pm clear; the link with all three parameters; then force-stop and the launcher intent
+        prior reads: onboarding=0 menu=0 tools=0 first-screen=1 in 3 of 3   rule: neither shown before: prior onboarding=0 and menu=0
+        relaunch reads: onboarding=0 menu=1 tools=0 first-screen=0 in 3 of 3   rule: onboarding=0, menu=1, first-screen=0 at every relaunch
+  PASS  row 1 prior state holds in 3 of 3 trials of S1
+  PASS  row 1 result holds in 3 of 3 relaunches of S1
+
+    row 2: the same build, relaunched once more  ->  nothing; the first screen, with the tools button
+        scenario S1b: the same state, a second relaunch in a row (no pm clear between)
+        prior reads: none printed   rule: prior state is the relaunch of S1 (menu up); no separate prior read is printed
+        relaunch reads: onboarding=0 menu=0 tools=1 first-screen=1 in 1 of 1   rule: onboarding=0, menu=0, tools=1, first-screen=1 at every relaunch
+        the state S1b started from is the last S1 relaunch read: onboarding=0 menu=1 tools=0 first-screen=0
+  PASS  row 2 result holds in 1 of 1 relaunches of S1b
+
+    row 3: opened by a link with no parameters, onboarding left up  ->  the onboarding and the menu again
+        scenario S2: pm clear; the link with NO parameters (onboarding and menu up, left as they are); then force-stop and the launcher intent
+        prior reads: onboarding=1 menu=1 tools=0 first-screen=0 in 3 of 3   rule: onboarding left up before: prior onboarding=1
+        relaunch reads: onboarding=1 menu=1 tools=0 first-screen=0 in 3 of 3   rule: onboarding=1 and menu=1 at every relaunch
+  PASS  row 3 prior state holds in 3 of 3 trials of S2
+  PASS  row 3 result holds in 3 of 3 relaunches of S2
+
+    row 4: the onboarding cleared with `Continue`, the menu closed with Back  ->  nothing; the first screen, with the tools button
+        scenario S3: pm clear; the link with NO parameters; tapOn Continue, Back; then force-stop and the launcher intent
+        prior reads: onboarding=0 menu=0 tools=1 first-screen=1 in 3 of 3   rule: cleared before: prior onboarding=0 and menu=0
+        relaunch reads: onboarding=0 menu=0 tools=1 first-screen=1 in 3 of 3   rule: onboarding=0, menu=0, tools=1, first-screen=1 at every relaunch
+  PASS  row 4 prior state holds in 3 of 3 trials of S3
+  PASS  row 4 result holds in 3 of 3 relaunches of S3
+
+    row 5: opened by a link with only `__expo_disable_onboarding=1`, which showed the menu; closed with Back  ->  nothing; the first screen, with the tools button
+        scenario S4: pm clear; the link with only __expo_disable_onboarding=1 (menu opens at this first load); Back; then force-stop and the launcher intent
+        prior reads: onboarding=0 menu=1 tools=0 first-screen=0 in 3 of 3   rule: the link showed the menu and no onboarding: prior onboarding=0 and menu=1
+        relaunch reads: onboarding=0 menu=0 tools=1 first-screen=1 in 3 of 3   rule: onboarding=0, menu=0, tools=1, first-screen=1 at every relaunch
+  PASS  row 5 prior state holds in 3 of 3 trials of S4
+  PASS  row 5 result holds in 3 of 3 relaunches of S4
+
+  sentences beside the table, and the scenario lines they rest on (read by eye; the lines are printed so a reader can do the same):
+    (a) the launchApp bullet:
+      development-builds.md:253: `launchApp` in a flow is the first case, with the same dependence on what the build
+      development-builds.md:254: has shown: from the first row it reloaded the project with the developer menu open,
+      development-builds.md:255: and run again it reloaded the project with nothing over it.
+        S6 (state S1, plain launchApp): onboarding=0 menu=1 tools=0 first-screen=0 in 1 of 1;  S7 (onboarding never dismissed, plain launchApp): onboarding=1 menu=1 tools=0 first-screen=0 in 1 of 1
+        `Launch app` lines in the probe transcript: 2 (S6 and S7). No scenario runs launchApp a second time in a row, so "run again it reloaded the project with nothing over it" has no line in this transcript; S1b is the same step done with the launcher intent.
+  PASS  S6: a plain launchApp from the first row's state shows the menu and no first screen
+    (b) known-prompts.md, "whether the menu had been closed or left open", and "An onboarding left up came back":
+      known-prompts.md:132: carried that parameter. Once the menu had been shown with no onboarding left over
+      known-prompts.md:133: it, the next relaunch loaded the project with no menu, whether the menu had been
+      known-prompts.md:134: closed or left open. An onboarding left up came back, with the menu, at the next
+      known-prompts.md:135: relaunch. The cases are tabled in `development-builds.md`, "What a relaunch does".
+        left open: S1b starts from the S1 relaunch (menu=1, not closed): onboarding=0 menu=0 tools=1 first-screen=1 in 1 of 1
+        closed with Back: S3 onboarding=0 menu=0 tools=1 first-screen=1 in 3 of 3; S4 onboarding=0 menu=0 tools=1 first-screen=1 in 3 of 3
+        onboarding left up: S2 onboarding=1 menu=1 tools=0 first-screen=0 in 3 of 3; S7 onboarding=1 menu=1 tools=0 first-screen=0 in 1 of 1
+    (c) known-prompts.md, "at a link without `__expo_disable_auto_launch=1`":
+        S4 after the link (only __expo_disable_onboarding=1): onboarding=0 menu=1 tools=0 first-screen=0 in 3 of 3; S2 after the link (no parameters): onboarding=1 menu=1 tools=0 first-screen=0 in 3 of 3
+    (d) development-builds.md, "A link that carries the three automation parameters showed neither.":
+        S1 after the link: onboarding=0 menu=0 tools=0 first-screen=1 in 3 of 3
+  PASS  S1: after the link with all three parameters, onboarding=0 and menu=0 in every trial
+    (e) not in any row: S5, a first start with no link after pm clear:
+        bundle line arrived: NO; front=com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity; onboarding=0 menu=0 tools=0 first-screen=0 in 1 of 1
+
+  read evidence/00293-2026-12-21-apk-reads.txt at 92b5e76bfacf: 82 lines, sha256 4c0e428f9b5bd551
+  sample APKs listed with a sha256: ['plain-release.apk', 'plain-debug-8081.apk', 'plain-debug-46231.apk', 'dev-debug.apk', 'twin-release.apk', 'noscheme-debug.apk']
+  android:scheme values per APK, from the "Schemes each build registers" part:
+      plain-release.apk: ['https']
+      plain-debug-8081.apk: ['https']
+      plain-debug-46231.apk: NO scheme read in the transcript
+      dev-debug.apk: ['exp+sample-dev', 'expo-dev-launcher', 'https', 'sampleapp']
+      twin-release.apk: ['https', 'sampleapp']
+      noscheme-debug.apk: ['exp+sample-noscheme', 'expo-dev-launcher', 'https']
+  PASS  `expo-dev-launcher` is printed for both development builds and for no other APK: ['dev-debug.apk', 'noscheme-debug.apk']
+  PASS  `https` is printed for every APK whose schemes were read (5 of the 6 sample APKs)
+  NOTE  sample APKs with no scheme read: ['plain-debug-46231.apk']; "every sample" in the text covers the 5 that were read
+  PASS  release builds are among them: ['plain-release.apk', 'twin-release.apk']
+  PASS  the sample that set no scheme declares exp+<slug>, expo-dev-launcher, and https, and nothing else: ['exp+sample-noscheme', 'expo-dev-launcher', 'https']
+  PASS  the sample that set a scheme declares exp+<slug> and its own scheme: ['exp+sample-dev', 'expo-dev-launcher', 'https', 'sampleapp']
+
+  read evidence/00293-2026-12-21-launch-link.txt at 92b5e76bfacf: 302 lines, sha256 e285b9523e208b88
+  `am start` lines that carry a link, by scheme (line numbers, and whether the next lines say the intent could not be resolved):
+      exp+sample-dev://  8 sent: line 54 started, line 74 started, line 108 started, line 119 started, line 137 started, line 163 started, line 194 started, line 295 started
+      expo-development-client://  1 sent: line 182 unable to resolve
+      nosuchscheme://  1 sent: line 187 unable to resolve
+      sampleapp://  3 sent: line 148 started, line 247 started, line 284 started
+  PASS  no link was sent on expo-dev-launcher or https in launch-link.txt
+  PASS  the schemes on which a link started an activity: ['exp+sample-dev', 'sampleapp']
+  NOTE  links were also sent on ['expo-development-client', 'nosuchscheme'], which nothing registers; `am start` answered "unable to resolve Intent" for each. "on no other" in the text is about links that opened.
+  the same scan over every 00293 .txt transcript at the locker commit (schemes after `-d` on am start lines, and after openLink):
+      exp://  in 4 transcripts: ['expo-go-menu.txt', 'expo-go.txt', 'source-quotes.txt', 'text-and-pointers.txt']
+      exp+sample-dev://  in 8 transcripts: ['launch-link-api36.txt', 'launch-link.txt', 'logbox-api36.txt', 'logbox.txt', 'menu-and-prompts-api36.txt', 'menu-and-prompts.txt', 'relaunch-api36.txt', 'relaunch.txt']
+      expo-development-client://  in 2 transcripts: ['launch-link-api36.txt', 'launch-link.txt']
+      nosuchscheme://  in 2 transcripts: ['launch-link-api36.txt', 'launch-link.txt']
+      sampleapp://  in 2 transcripts: ['launch-link-api36.txt', 'launch-link.txt']
+  PASS  no transcript sent a link on expo-dev-launcher, https, or the no-scheme sample's exp+sample-noscheme
+  NOTE  no link was opened on the no-scheme sample at all; the text says that sample "declared" its scheme, which is what the manifest read shows.
+
+== tally: 101 PASS, 0 FAIL

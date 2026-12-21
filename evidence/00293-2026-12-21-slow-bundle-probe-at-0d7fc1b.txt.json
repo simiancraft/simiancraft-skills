@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/references/known-prompts.md"
+  ],
+  "capture_commit": "0d7fc1b45397077e16fa187b26b73b1f873cee06",
+  "capture_method": "PORT=<port> MPORT=<Metro port> LANE=<checkout> SCRATCH=<dir> bash 00293-2026-12-21-slow-bundle-probe.sh 2 0 8 20 (API 34 google_apis x86_64)",
+  "content_hash": "sha256:8110a0c26245d18e3fac5b24eb35693981b1b3cda9e1b60b0d052d81295d4ada"
+}

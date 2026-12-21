@@ -1,0 +1,325 @@
+# Walk of the revision's text: reverse mapping, check before dismissing, the two-flow split, and assertVisible by text and by id (3 trials per starting state)
+# Commit under proof: 0d7fc1b45397077e16fa187b26b73b1f873cee06   date: 2026-12-21T08:46Z
+# Emulator Android emulator version 37.3.10.0 (build_id 16970787); serial emulator-5590; image 34 x86_64 sdk_gphone64_x86_64-userdebug; adb Version 37.0.3-16887417; Maestro 2.14.0
+# $ADB and $MAESTRO are wrappers that add this run's serial. Paths are printed as <samples>, <scratch>, <home>, and <checkout>; the host's LAN address as <lan-address>.
+# Reviewed commit, for the before side of part 1: 7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545
+X-React-Native-Project-Root: <samples>/dev
+Success
+   reverse --list before anything: 
+
+## 1. The reverse mapping: the setup block, then a localhost link
+--- the setup block at the head (skills/expo-android-emulator/references/development-builds.md, "Reach Metro from the emulator"), <port> written as 46231:
+   | "$ADB" reverse tcp:46231 tcp:46231     # prints the port
+   | "$ADB" reverse --list                    # host-19 tcp:46231 tcp:46231   (the first field varies)
+--- the same block at the reviewed commit:
+   | "$ADB" reverse tcp:46231 tcp:46231     # prints the port
+   | "$ADB" reverse --list                    # host-19 tcp:46231 tcp:46231   (the first field varies)
+   | "$ADB" reverse --remove-all
+
+1a. the reviewed commit's block, then the localhost link (cleared build):
+   + . <scratch>/flows-5590/setup-reviewed.sh
+   ++ <scratch>/bin/adb-5590 reverse tcp:46231 tcp:46231
+   46231
+   ++ <scratch>/bin/adb-5590 reverse --list
+   host-19 tcp:46231 tcp:46231
+   
+   ++ <scratch>/bin/adb-5590 reverse --remove-all
+   Status: ok
+   Activity: com.example.sampledev/expo.modules.devlauncher.launcher.errors.DevLauncherErrorActivity
+   front: com.example.sampledev/expo.modules.devlauncher.launcher.errors.DevLauncherErrorActivity; bundle lines 0 -> 0; onboarding=0 menu=0 tools=0 first-screen=0
+   com.example.sampledev | TextView | text='There was a problem loading the project.' desc='' id='' bounds=[21,170][817,221]
+   com.example.sampledev | TextView | text='java.net.ConnectException: Failed to connect to localhost/127.0.0.1:46231&#10;&#9;at okhttp3.internal.connection.RealConnection.connectSocket(RealConnection.kt:297)&#10;&#9;at okhttp3.internal.connection.RealConnection.connect(RealConnection.kt:207)&#10;&#9;at okhttp3.internal.connection.ExchangeFinder.findConnection(ExchangeFinder.kt:226)&#10;&#9;at okhttp3.internal.connection.ExchangeFinder.findHealthyConnection(ExchangeFinder.kt:106)&#10;&#9;at okhttp3.internal.connection.ExchangeFinder.find(ExchangeFinder.kt:74)&#10;&#9;at okhttp3.internal.connection.RealCall.initExchange$okhttp(RealCall.kt:255)&#10;&#9;at okhttp3.internal.connection.ConnectInterceptor.intercept(ConnectInterceptor.kt:32)&#10;&#9;at okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)&#10;&#9;at okhttp3.internal.cache.CacheInterceptor.intercept(CacheInterceptor.kt:95)&#10;&#9;at okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)&#10;&#9;at okhttp3.internal.http.BridgeInterceptor.intercept(BridgeInterceptor.kt:83)&#10;&#9;at okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)&#10;&#9;at okhttp3.internal.http.RetryAndFollowUpInterceptor.intercept(RetryAndFollowUpInterceptor.kt:76)&#10;&#9;at okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)&#10;&#9;at expo.modules.kotlin.devtools.ExpoNetworkInspectOkHttpAppInterceptor.intercept(ExpoNetworkInspectOkHttpInterceptors.kt:64)&#10;&#9;at okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)&#10;&#9;at okhttp3.internal.connection.RealCall.getResponseWithInterceptorChain$okhttp(RealCall.kt:201)&#10;&#9;at okhttp3.internal.connection.RealCall$AsyncCall.run(RealCall.kt:517)&#10;&#9;at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)&#10;&#9;at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)&#10;&#9;at java.lang.Thread.run(Thread.java:1012)&#10;Caused by: java.net.ConnectException: failed to connect to localhost/127.0.0.1 (port 46231) from /:: (port 48654): connect failed: ECONNREFUSED (Connection refused)&#10;&#9;at libcore.io.IoBridge.connect(IoBridge.java:187)&#10;&#9;at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)&#10;&#9;at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)&#10;&#9;at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)&#10;&#9;at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)&#10;&#9;at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)&#10;&#9;at java.net.Socket.connect(Socket.java:646)&#10;&#9;at okhttp3.internal.platform.Platform.connectSocket(Platform.kt:128)&#10;&#9;at okhttp3.internal.connection.RealConnection.connectSocket(RealConnection.kt:295)&#10;&#9;... 20 more&#10;Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)&#10;&#9;at libcore.io.Linux.connect(Native Method)&#10;&#9;at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)&#10;&#9;at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)&#10;&#9;at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)&#10;&#9;at libcore.io.IoBridge.connectErrno(IoBridge.java:201)&#10;&#9;at libcore.io.IoBridge.connect(IoBridge.java:179)&#10;&#9;... 28 more&#10;' desc='' id='' bounds=[63,350][1080,2046]
+   CHECK pass: 1a: with the reviewed block, the localhost link reaches the error activity (DevLauncherErrorActivity)
+
+1b. the head's block, then the same localhost link (cleared build):
+   + . <scratch>/flows-5590/setup-head.sh
+   ++ <scratch>/bin/adb-5590 reverse tcp:46231 tcp:46231
+   46231
+   ++ <scratch>/bin/adb-5590 reverse --list
+   host-19 tcp:46231 tcp:46231
+   
+   Status: ok
+   Activity: com.example.sampledev/.MainActivity
+   Bundled count rose 0 -> 1 after about 0.75 s: Android Bundled 317ms index.js (716 modules)
+   front: com.example.sampledev/.MainActivity; onboarding=0 menu=0 tools=0 first-screen=1
+   CHECK pass: 1b: with the head's block, the localhost link loads the first screen (1)
+
+## 2. When the session is over: remove this session's mapping only
+
+$ "$ADB" reverse tcp:46235 tcp:46235     # a second mapping, standing in for another tool's
+46235
+[exit 0]
+
+$ "$ADB" reverse --list
+host-19 tcp:46231 tcp:46231
+host-19 tcp:46235 tcp:46235
+
+[exit 0]
+--- the block at the head (skills/expo-android-emulator/references/development-builds.md, "When the session is over"), <port> written as 46231:
+   | "$ADB" reverse --remove tcp:46231       # prints nothing
+   | "$ADB" reverse --list                    # the mapping is gone; any other is still listed
+
+$ "$ADB" reverse --remove tcp:46231
+[exit 0; 0 bytes printed]
+   CHECK pass: 2: reverse --remove prints nothing and exits 0 (0/0)
+
+$ "$ADB" reverse --list
+host-19 tcp:46235 tcp:46235
+
+[exit 0]
+   CHECK pass: 2: only the other mapping is still listed (tcp:46235)
+
+$ "$ADB" reverse --remove tcp:46231     # a second time: the mapping is not there
+adb: error: listener 'tcp:46231' not found
+[exit 1]
+   CHECK pass: 2: removing a mapping that is not there exits non-zero with the quoted message (1/adb: error: listener 'tcp:46231' not found)
+
+2b. the localhost link again, now that this session's mapping is gone (cleared build):
+   front: com.example.sampledev/expo.modules.devlauncher.launcher.errors.DevLauncherErrorActivity
+   CHECK pass: 2b: after the removal the localhost link no longer loads (DevLauncherErrorActivity)
+
+2c. control: reverse --remove-all with two mappings in place
+
+$ "$ADB" reverse --list
+host-19 tcp:46235 tcp:46235
+host-19 tcp:46231 tcp:46231
+
+[exit 0]
+
+$ "$ADB" reverse --remove-all
+[exit 0]
+
+$ "$ADB" reverse --list
+
+[exit 0]
+   CHECK pass: 2c: reverse --remove-all removed the other mapping too (0)
+
+## 3. Check before dismissing: the flow as written, by starting state
+--- the flow at the head (skills/expo-android-emulator/references/known-prompts.md, "Check before dismissing"); appId written as com.example.sampledev and the placeholder as the sample's first-screen text:
+   | appId: com.example.sampledev
+   | ---
+   | - launchApp
+   | - runFlow:
+   |     when:
+   |       visible: "This is the developer menu.*"
+   |     commands:
+   |       - tapOn: "Continue"
+   | - runFlow:
+   |     when:
+   |       visible: "Go home"
+   |     commands:
+   |       - tapOn: "Close"
+   | - assertVisible: "Open up App.js to start working on your app!"
+
+3a. cleared build opened by the link with all three parameters, then the flow (the text: the second step runs)
+   3a.1 before: onboarding=0 menu=0 tools=0 first-screen=1
+      (void run 1: Maestro answered "Device ... was requested, but it is not connected" before any step; run again)
+      (void run 2: Maestro answered "Device ... was requested, but it is not connected" before any step; run again)
+      Launch app "com.example.sampledev"... COMPLETED
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Tap on "Close"... COMPLETED
+      Run flow when "Go home" is visible... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   CHECK pass: 3a.1: passes; onboarding step skipped, menu step ran; first screen up (0/SKIPPED COMPLETED/1)
+   3a.2 before: onboarding=0 menu=0 tools=0 first-screen=1
+      Launch app "com.example.sampledev"... COMPLETED
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Tap on "Close"... COMPLETED
+      Run flow when "Go home" is visible... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   CHECK pass: 3a.2: passes; onboarding step skipped, menu step ran; first screen up (0/SKIPPED COMPLETED/1)
+   3a.3 before: onboarding=0 menu=0 tools=0 first-screen=1
+      Launch app "com.example.sampledev"... COMPLETED
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Tap on "Close"... COMPLETED
+      Run flow when "Go home" is visible... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   CHECK pass: 3a.3: passes; onboarding step skipped, menu step ran; first screen up (0/SKIPPED COMPLETED/1)
+
+3b. the flow again with nothing cleared (the text: both steps skipped)
+   3b.1 before: onboarding=0 menu=0 tools=1 first-screen=1
+      Launch app "com.example.sampledev"... COMPLETED
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Run flow when "Go home" is visible... SKIPPED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   CHECK pass: 3b.1: passes; both steps skipped; first screen up (0/SKIPPED SKIPPED/1)
+   3b.2 before: onboarding=0 menu=0 tools=1 first-screen=1
+      Launch app "com.example.sampledev"... COMPLETED
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Run flow when "Go home" is visible... SKIPPED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   CHECK pass: 3b.2: passes; both steps skipped; first screen up (0/SKIPPED SKIPPED/1)
+   3b.3 before: onboarding=0 menu=0 tools=1 first-screen=1
+      Launch app "com.example.sampledev"... COMPLETED
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Run flow when "Go home" is visible... SKIPPED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   CHECK pass: 3b.3: passes; both steps skipped; first screen up (0/SKIPPED SKIPPED/1)
+
+3c. cleared build opened by a link with no parameters, onboarding and menu left up, then the flow (the text: both steps run)
+   3c.1 before: onboarding=1 menu=1 tools=0 first-screen=0
+      Launch app "com.example.sampledev"... COMPLETED
+      Tap on "Continue"... COMPLETED
+      Run flow when "This is the developer menu.*" is visible... COMPLETED
+      Tap on "Close"... COMPLETED
+      Run flow when "Go home" is visible... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   CHECK pass: 3c.1: passes; both steps ran; first screen up (0/COMPLETED COMPLETED/1)
+   3c.2 before: onboarding=1 menu=1 tools=0 first-screen=0
+      Launch app "com.example.sampledev"... COMPLETED
+      Tap on "Continue"... COMPLETED
+      Run flow when "This is the developer menu.*" is visible... COMPLETED
+      Tap on "Close"... COMPLETED
+      Run flow when "Go home" is visible... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   CHECK pass: 3c.2: passes; both steps ran; first screen up (0/COMPLETED COMPLETED/1)
+   3c.3 before: onboarding=1 menu=1 tools=0 first-screen=0
+      Launch app "com.example.sampledev"... COMPLETED
+      Tap on "Continue"... COMPLETED
+      Run flow when "This is the developer menu.*" is visible... COMPLETED
+      Tap on "Close"... COMPLETED
+      Run flow when "Go home" is visible... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   CHECK pass: 3c.3: passes; both steps ran; first screen up (0/COMPLETED COMPLETED/1)
+
+3d. not in the text: cleared build, no link at all, then the flow (the build has no project to reload)
+      Launch app "com.example.sampledev"... COMPLETED
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Run flow when "Go home" is visible... SKIPPED
+      Assert that "Open up App.js to start working on your app!" is visible... FAILED
+      Assertion is false: "Open up App.js to start working on your app!" is visible
+      [maestro exit 1]  after: onboarding=0 menu=0 tools=0 first-screen=0
+   front: com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+
+## 4. Controls: what the file says failed when the check was skipped
+4a. menu due at the relaunch (state of 3a), launchApp straight to assertVisible:
+      Launch app "com.example.sampledev"... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... FAILED
+      Assertion is false: "Open up App.js to start working on your app!" is visible
+      [maestro exit 1]  after: onboarding=0 menu=1 tools=0 first-screen=0
+   CHECK pass: 4a.1: the unchecked flow fails with the menu up (failed/1)
+      Launch app "com.example.sampledev"... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... FAILED
+      Assertion is false: "Open up App.js to start working on your app!" is visible
+      [maestro exit 1]  after: onboarding=0 menu=1 tools=0 first-screen=0
+   CHECK pass: 4a.2: the unchecked flow fails with the menu up (failed/1)
+      Launch app "com.example.sampledev"... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... FAILED
+      Assertion is false: "Open up App.js to start working on your app!" is visible
+      [maestro exit 1]  after: onboarding=0 menu=1 tools=0 first-screen=0
+   CHECK pass: 4a.3: the unchecked flow fails with the menu up (failed/1)
+
+4b. no menu open: tapOn Close
+   (Back sent with the menu of 4a open, which closes it)
+   before: onboarding=0 menu=0 tools=1 first-screen=1
+      Tap on "Close"... FAILED
+      Element not found: Text matching regex: Close
+      [maestro exit 1]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   CHECK pass: 4b: tapOn Close with no menu fails with Element not found (failed/found)
+
+4c. no menu open: the Back key
+   before: front=com.example.sampledev/.MainActivity; onboarding=0 menu=0 tools=1 first-screen=1
+
+$ "$ADB" shell input keyevent 4
+[exit 0]
+   after: front=com.google.android.apps.nexuslauncher/.NexusLauncherActivity; onboarding=0 menu=0 tools=0 first-screen=0
+   CHECK pass: 4c: Back with no menu open leaves the app (another package is in front) (0)
+
+## 5. The two-flow split the file offers: launch, wait for the Bundled line from the host, then the checks and the assertion
+--- second flow (the flow above without its launchApp line):
+   | appId: com.example.sampledev
+   | ---
+   | - runFlow:
+   |     when:
+   |       visible: "This is the developer menu.*"
+   |     commands:
+   |       - tapOn: "Continue"
+   | - runFlow:
+   |     when:
+   |       visible: "Go home"
+   |     commands:
+   |       - tapOn: "Close"
+   | - assertVisible: "Open up App.js to start working on your app!"
+   5a.1 menu due at the relaunch; first flow (launchApp):
+      Launch app "com.example.sampledev"... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=1 tools=0 first-screen=0
+   Bundled count rose 23 -> 24 after about 0.25 s: Android Bundled 16ms index.js (1 module)
+   5a.1 second flow:
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Tap on "Close"... COMPLETED
+      Run flow when "Go home" is visible... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   CHECK pass: 5a.1: split form passes with the menu step run (0/SKIPPED COMPLETED/1)
+   5a.2 menu due at the relaunch; first flow (launchApp):
+      Launch app "com.example.sampledev"... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=1 tools=0 first-screen=0
+   Bundled count rose 25 -> 26 after about 0.25 s: Android Bundled 15ms index.js (1 module)
+   5a.2 second flow:
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Tap on "Close"... COMPLETED
+      Run flow when "Go home" is visible... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   CHECK pass: 5a.2: split form passes with the menu step run (0/SKIPPED COMPLETED/1)
+   5a.3 menu due at the relaunch; first flow (launchApp):
+      Launch app "com.example.sampledev"... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=1 tools=0 first-screen=0
+   Bundled count rose 27 -> 28 after about 0.25 s: Android Bundled 17ms index.js (1 module)
+   5a.3 second flow:
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Tap on "Close"... COMPLETED
+      Run flow when "Go home" is visible... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   CHECK pass: 5a.3: split form passes with the menu step run (0/SKIPPED COMPLETED/1)
+   5b nothing over the app; first flow (launchApp):
+      Launch app "com.example.sampledev"... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   Bundled count rose 28 -> 29 after about 0.25 s: Android Bundled 18ms index.js (1 module)
+   5b second flow:
+      Run flow when "This is the developer menu.*" is visible... SKIPPED
+      Run flow when "Go home" is visible... SKIPPED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   CHECK pass: 5b: split form passes with both steps skipped (0/SKIPPED SKIPPED/1)
+
+## 6. assertVisible by text and by id (the sample button has testID err and the title Log error)
+   com.example.sampledev | Button | text='' desc='LOG ERROR' id='err' bounds=[422,1133][659,1226]
+   com.example.sampledev | TextView | text='LOG ERROR' desc='' id='' bounds=[443,1154][638,1205]
+   bare-err:
+   | - assertVisible: "err"
+      Assert that "err" is visible... FAILED
+      Assertion is false: "err" is visible
+      [maestro exit 1]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   id-err:
+   | - assertVisible:
+   |     id: "err"
+      Assert that id: err is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   bare-title:
+   | - assertVisible: "Log error"
+      Assert that "Log error" is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   id-title:
+   | - assertVisible:
+   |     id: "Log error"
+      Assert that id: Log error is visible... FAILED
+      Assertion is false: id: Log error is visible
+      [maestro exit 1]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   CHECK pass: 6: the bare string "err" fails (failed)
+   CHECK pass: 6: id: "err" passes (0)
+   (not stated in the text) the bare string "Log error": maestro exit 0; id: "Log error": maestro exit 1
+
+## Tally
+   checks passed: 27; checks failed: 0; Maestro runs that never reached the device and were run again: 2
+   Bundled times in this run's Metro log (ms): 14 14 15 15 15 15 15 15 15 15 15 16 16 16 16 16 17 17 17 17 17 18 18 18 18 18 19 21 317 

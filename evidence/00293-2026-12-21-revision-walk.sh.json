@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/references/development-builds.md",
+    "skills/expo-android-emulator/references/known-prompts.md",
+    "skills/expo-android-emulator/references/expo-go.md",
+    "skills/expo-android-emulator/SKILL.md",
+    "skills/android-emulator-harness/SKILL.md"
+  ],
+  "capture_commit": "0d7fc1b45397077e16fa187b26b73b1f873cee06",
+  "capture_method": "script; sources 00293-2026-12-21-lib.sh",
+  "content_hash": "sha256:89a013d8afce0061aed4378fe70c30757674f0d15ac6951346dddfb71427c5b2"
+}

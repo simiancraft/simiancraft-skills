@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/references/known-prompts.md"
+  ],
+  "capture_commit": "0d7fc1b45397077e16fa187b26b73b1f873cee06",
+  "capture_method": "script; a TCP relay that holds back bundle requests",
+  "content_hash": "sha256:efe72b532bf77005681a9c9c66e3488c2c52f9d39702143d232a9172b1307e6c"
+}

@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/references/development-builds.md"
+  ],
+  "capture_commit": "0d7fc1b45397077e16fa187b26b73b1f873cee06",
+  "capture_method": "script",
+  "content_hash": "sha256:e278ad4eb5fa3f2866d7081b91b5d5af079aa395b76238d39db8d4df1b743208"
+}
