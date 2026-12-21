@@ -1,7 +1,8 @@
 // references/interactions.md, "Address elements": each documented way of addressing an element
-// resolves the one intended element on a page that puts a decoy beside it. Every resolved target
-// is clicked, the page paints what was clicked, and the screenshot must show the targets painted
-// and the decoys not.
+// resolves the one intended element, on a page that also holds eight decoys. The decoys are spread
+// over seven of the eight targets; the late target has none of its own. Every resolved target is
+// clicked, the page paints what was clicked, and the screenshot must show the eight targets
+// painted and the eight decoys not.
 
 import { checks, DONE, FIXTURE, IDLE } from './interactions.mjs';
 

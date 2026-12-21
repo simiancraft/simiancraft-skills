@@ -2,7 +2,9 @@
 // the known state of a controlled page, then the new state after the page and the script change
 // it. The yes-or-no reads are each made on an element that answers yes and on one that answers
 // no, the count on a match and on no match, and the attribute on one that is set and one that is
-// not, so a read that always answered the same way would fail. Nothing here comes from
+// not, so one of those reads that always answered the same way would fail. The two text reads
+// have no such pair: both are made on #total alone, where a hidden span makes them differ. Nor
+// has inputValue: it is read on three controls that all hold a value. Nothing here comes from
 // @playwright/test.
 
 import { checks, DONE, FIXTURE, IDLE } from './interactions.mjs';
@@ -40,7 +42,8 @@ export default {
       ['#updates isChecked', () => at('updates').isChecked(), true, false],
       ['#pay isEnabled', () => at('pay').isEnabled(), false, true],
       ['#change isEnabled', () => at('change').isEnabled(), true, true],
-      // The live value moves with fill and selectOption; the value attribute stays as written.
+      // The live value moves with fill and selectOption; the value attribute, read on #title
+      // only, stays as written.
       ['#title inputValue', () => at('title').inputValue(), 'draft', 'final'],
       ["#title getAttribute('value')", () => at('title').getAttribute('value'), 'draft', 'draft'],
       ['#body (a textarea) inputValue', () => at('body').inputValue(), 'draft body', 'final body'],

@@ -1,7 +1,11 @@
-// references/interactions.md, "Act": each documented action changes the control it is aimed at,
-// and the page, which writes a readout from the events it received, saw the change the way the
-// reference says it happens (set at once, or typed key by key). The screenshot must show every
-// readout unpainted before the actions and painted after them.
+// references/interactions.md, "Act": each documented action is confirmed by what it leaves on the
+// page, which writes a readout from the events it received. For fill, pressSequentially,
+// selectOption, check, and uncheck the control's live value is read back beside the readout, and
+// for the first two the readout tells set at once from typed key by key. The upload, the
+// double-click, and the hover are confirmed by the readout alone; press('Enter') by the readout
+// and the field the page then empties; keyboard.press('Control+A') by the field a Backspace after
+// it leaves empty. The screenshot must show every readout unpainted before the actions and painted
+// after them.
 
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -62,7 +66,7 @@ export default {
     confirm('#plan-free and #plan-team after check() on #plan-team', plans, [false, true]);
     confirm('the page saw', await seen('plan'), 'team');
 
-    // setInputFiles: the page reads the file it was handed.
+    // setInputFiles: the page reads the file it was handed; only its readout is read here.
     const file = join(scratch, UPLOAD.name);
     writeFileSync(file, UPLOAD.text);
     await control('upload').setInputFiles(file);
@@ -88,7 +92,7 @@ export default {
       '',
     );
 
-    // dblclick and hover.
+    // dblclick and hover: each is confirmed by the event the page received, nothing else.
     await control('twice').dblclick();
     confirm('the page saw, after dblclick() on #twice', await seen('twice'), 'double-clicked');
     await control('hint').hover();

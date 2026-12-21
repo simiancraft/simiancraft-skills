@@ -1,7 +1,10 @@
-// references/interactions.md, "Wait on conditions, never the clock": each documented wait is
-// started on a page still in its old state, a button is clicked, the page changes 300 ms later,
-// and the state is read again once the wait has resolved. A wait that returned early would be
-// read in the old state and fail the case.
+// references/interactions.md, "Wait on conditions, never the clock". Six of the documented waits
+// are triggered by a click: the wait is started on a page still in its old state, a button is
+// clicked, the button acts 300 ms later, and the state is read again once the wait and the click
+// have both settled. The seventh, waitForLoadState('networkidle'), has no click of its own: it is
+// called once waitForURL has resolved, on a page that starts its requests at its load event. A
+// wait that returned early would be read in the old state, or with requests still to come, and
+// fail the case.
 
 import { checks, DONE, FIXTURE, PAGE } from './interactions.mjs';
 
@@ -18,7 +21,9 @@ export default {
     /**
      * One wait: read the old state, start the wait, click the button that changes the page, and
      * read the new state once the wait has resolved. The wait is started first and settled with
-     * the click, so a response cannot arrive before something is waiting for it.
+     * the click, so a response cannot arrive before something is waiting for it. The time printed
+     * runs from before the wait is started until the wait and the click have both settled; it is
+     * the two together, not the wait alone and not the time since the click.
      */
     const drive = async ({ recipe, button, wait, signal, read: [what, reading], change }) => {
       confirm(`before ${recipe}, ${what}`, await reading(), change[0]);
@@ -27,9 +32,9 @@ export default {
         wait(),
         page.getByRole('button', { name: button }).click(),
       ]);
-      const took = `${Date.now() - started} ms after the click on "${button}"`;
-      if (signal) confirm(`${recipe} resolved ${took} with`, resolved, signal);
-      else note(`${recipe} resolved ${took}`);
+      const took = `the click on "${button}" and the wait together took ${Date.now() - started} ms`;
+      if (signal) confirm(`${recipe} (${took}) resolved with`, resolved, signal);
+      else note(`${recipe} resolved; ${took}`);
       confirm(`after ${recipe}, ${what}`, await reading(), change[1]);
     };
 
@@ -89,12 +94,16 @@ export default {
       change: ['/waits.html', '/arrived.html'],
     });
 
-    // waitForLoadState('networkidle'): waitForURL has already waited for the load event, and at
-    // that event arrived.html had fetched nothing; it starts its requests then. The network is
-    // idle only after the last of them, so the page must by then show them all.
+    // waitForLoadState('networkidle'): not one of the click-triggered waits above. Nothing is
+    // clicked for it; it is called once waitForURL has resolved. waitForURL has already waited for
+    // the load event, and at that event arrived.html had fetched nothing; it starts its requests
+    // then. The network is idle only after the last of them, so the page must by then show them
+    // all. The time printed is this wait alone.
     const started = Date.now();
     await page.waitForLoadState('networkidle');
-    note(`waitForLoadState('networkidle') resolved ${Date.now() - started} ms after waitForURL`);
+    note(
+      `waitForLoadState('networkidle'), called with no click once waitForURL had resolved, took ${Date.now() - started} ms`,
+    );
     confirm(
       'what the page had fetched at its load event',
       await at('at-load').textContent(),
