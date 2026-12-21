@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Animation fixture: a CSS animation with no hook</title>
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        background: rgb(16, 24, 72);
+      }
+      /* The block crosses the track and comes back once a second, on the browser's own clock:
+         nothing on the page can set its time, so only a real-time recording captures it. */
+      #block {
+        position: absolute;
+        top: 170px;
+        left: 80px;
+        width: 200px;
+        height: 200px;
+        background: rgb(255, 200, 0);
+        animation: slide 1s linear infinite alternate;
+      }
+      @keyframes slide {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(600px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="block"></div>
+  </body>
+</html>
