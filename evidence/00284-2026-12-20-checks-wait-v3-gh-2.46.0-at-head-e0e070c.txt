@@ -1,0 +1,22 @@
+checks-wait-run-v3: the checks wait through an unreachable tracker
+checkout commit: e0e070c23cc9b0d0374c9d3c722cbd5f51e33424
+modified or untracked files under skills/ in the checkout: 0
+bun 1.4.4
+the gh that makes the check-suites read: gh version 2.46.0 (2025-12-13 Ubuntu 2.46.0-4)
+scenarios: O
+
+=== O. green checks; one page, one completed suite, and the checks timeout is 30 seconds (pull request plan: green; check-suites plan: ok1)
+checks timeout: 0.5 minute(s)
+awaitGreenChecks(pull request 9, landing head 1111111, required: build):
+  [+ 0s] the check suites of the landing head cannot be read; waiting
+  [+15s] the check suites of the landing head cannot be read; waiting
+  [+30s] returned "the check suites of the landing head cannot be read, after 0.5 minutes"
+exit code: 0
+tracker calls, in order:
+  READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/example-repo   (poll 1: green)
+  READ  gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100   (real gh; suites read 1, server mode: ok1)
+  READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/example-repo   (poll 2: green)
+  READ  gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100   (real gh; suites read 2, server mode: ok1)
+  READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/example-repo   (poll 3: green)
+  READ  gh api --paginate --slurp repos/example-owner/example-repo/commits/1111111111111111111111111111111111111111/check-suites?per_page=100   (real gh; suites read 3, server mode: ok1)
+pull request reads: 3   check-suites reads: 3   writes: 0   unhandled: 0

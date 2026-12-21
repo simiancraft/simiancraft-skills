@@ -1,0 +1,27 @@
+live-gate-run: the last read before a merge, through a tracker that cannot answer
+checkout commit: e0e070c23cc9b0d0374c9d3c722cbd5f51e33424
+modified or untracked files under skills/ in the checkout: 0
+bun 1.4.4
+the gh that makes every read: gh version 2.46.0 (2025-12-13 Ubuntu 2.46.0-4)
+scenarios: A
+
+=== A. every read answers (issue #7; faults: none)
+liveGate(the production tracker, issue #7):
+  THREW Error: gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | Unknown JSON field: "stateReason" | Available fields: |   assignees |   author |   body |   closed |   closedAt |   comments |   createdAt |   id |   labels |   milestone |   number |   projectCards |   projectItems |   reactionGroups |   state |   title |   updatedAt |   url
+recordThrow(the error, card in F5, pull request 9):
+  said: The pipeline threw in F5: gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | Unknown JSON field: "stateReason" | Available fields: |   assignees |   author |   body
+  log: comment on #7
+  log: send #7 to the landing DLQ
+  log: label PR #9 loop/dlq: landing
+  said: to the landing DLQ: The pipeline threw in F5: gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | Unknown JSON field: "stateReason" | Available fields: |   assignees |   author |   body
+  outcome: dlq
+  reason: landing dead letter: The pipeline threw in F5: gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | Unknown JSON field: "stateReason" | Available fields: |   assignees |   author |   body
+  keepLane: false
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=ok)
+  WRITE gh issue comment 7 --body <!-- loop-note --> Moved to the landing dead-letter queue.  The pipeline threw in F5: g ...
+  WRITE gh issue edit 7 --add-label loop/dlq: landing -R example-owner/example-repo  ...
+  WRITE gh pr edit 9 --add-label loop/dlq: landing -R example-owner/example-repo  ...
+requests the local server answered: 0
+reads: 1   writes: 3   unhandled: 0

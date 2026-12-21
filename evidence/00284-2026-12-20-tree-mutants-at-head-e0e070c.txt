@@ -1,0 +1,59 @@
+mutants: one edit each, at e0e070c23cc9b0d0374c9d3c722cbd5f51e33424
+bun 1.4.4
+focused files: skills/carve-github-issue/lib/carve.test.ts, skills/burn-down-github-issues/lib/pressure.test.ts, skills/fix-github-issue/lib/pipeline.failures.test.ts
+unedited: focused run exits 0, 0 failing test(s)
+
+whole suite for mutants the focused files do not catch: run
+
+T1  issue read: the rethrow of a transport failure removed (the catch as it was at 3403ba4)  [tree.ts]
+  focused run: CAUGHT, 2 failing test(s), exit 1
+    (fail) runtime moves and settlement > a host that does not resolve at the last read before the merge is no missing issue: the landing fails with its lane kept and nothing written
+    (fail) the production tracker read > a tracker that could not be reached is not a deleted issue: the read throws the transport failure
+
+T2  comments read: the rethrow of a transport failure removed (the catch as it was at 3403ba4)  [tree.ts]
+  focused run: CAUGHT, 2 failing test(s), exit 1
+    (fail) runtime moves and settlement > a 502 on the comments of the issue at the last read before the merge is no ordinary failure: the landing fails with its lane kept and nothing written
+    (fail) the production tracker read > comments the tracker could not be reached for throw the transport failure as it came
+
+T3  issue read: the rethrow moved after the missing-issue match  [tree.ts]
+  focused run: CAUGHT, 2 failing test(s), exit 1
+    (fail) runtime moves and settlement > a host that does not resolve at the last read before the merge is no missing issue: the landing fails with its lane kept and nothing written
+    (fail) the production tracker read > a tracker that could not be reached is not a deleted issue: the read throws the transport failure
+
+T4  issue read: the missing-issue match removed, so a missing issue throws  [tree.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the production tracker read > an issue the tracker says is not there is a deleted issue, not an error
+
+T5  issue read: every error rethrown before the missing-issue match  [tree.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the production tracker read > an issue the tracker says is not there is a deleted issue, not an error
+
+T6  issue read: the rethrow inverted (everything but a transport failure rethrown)  [tree.ts]
+  focused run: CAUGHT, 3 failing test(s), exit 1
+    (fail) runtime moves and settlement > a host that does not resolve at the last read before the merge is no missing issue: the landing fails with its lane kept and nothing written
+    (fail) the production tracker read > an issue the tracker says is not there is a deleted issue, not an error
+    (fail) the production tracker read > a tracker that could not be reached is not a deleted issue: the read throws the transport failure
+
+T7  comments read: every error rethrown as it came, none wrapped  [tree.ts]
+  focused run: CAUGHT, 2 failing test(s), exit 1
+    (fail) runtime moves and settlement > comments the tracker refuses at the last read before the merge are still a landing dead letter
+    (fail) the production tracker read > comments the tracker refused are still a thread that cannot be read, and no transport failure
+
+T8  comments read: the rethrow inverted (a transport failure wrapped, anything else thrown as it came)  [tree.ts]
+  focused run: CAUGHT, 4 failing test(s), exit 1
+    (fail) runtime moves and settlement > a 502 on the comments of the issue at the last read before the merge is no ordinary failure: the landing fails with its lane kept and nothing written
+    (fail) runtime moves and settlement > comments the tracker refuses at the last read before the merge are still a landing dead letter
+    (fail) the production tracker read > comments the tracker could not be reached for throw the transport failure as it came
+    (fail) the production tracker read > comments the tracker refused are still a thread that cannot be read, and no transport failure
+
+T9  comments read: a transport failure thrown again as a new TransportFailure with the wrapped message  [tree.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the production tracker read > comments the tracker could not be reached for throw the transport failure as it came
+
+T10  issue read: a transport failure thrown again as a plain Error with the same message  [tree.ts]
+  focused run: CAUGHT, 2 failing test(s), exit 1
+    (fail) runtime moves and settlement > a host that does not resolve at the last read before the merge is no missing issue: the landing fails with its lane kept and nothing written
+    (fail) the production tracker read > a tracker that could not be reached is not a deleted issue: the read throws the transport failure
+
+10 mutants: 10 caught by the focused files, 0 caught only by the whole suite, 0 never ended, 0 survived the whole suite
+files under skills/ left modified: 0

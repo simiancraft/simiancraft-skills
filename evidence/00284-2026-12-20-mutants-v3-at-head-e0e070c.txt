@@ -1,0 +1,293 @@
+mutants: one edit each, at e0e070c23cc9b0d0374c9d3c722cbd5f51e33424
+bun 1.4.4
+focused files: skills/fix-github-issue/lib/pipeline.checks.test.ts, skills/fix-github-issue/lib/pipeline.failures.test.ts, skills/fix-github-issue/lib/shell.test.ts, skills/burn-down-github-issues/lib/pressure.test.ts
+unedited: focused run exits 0, 0 failing test(s)
+
+whole suite for mutants the focused files do not catch: not run
+
+M01  recordThrow: the transport branch never taken  [pipeline.ts]
+  focused run: CAUGHT, 3 failing test(s), exit 1
+    (fail) runtime moves and settlement > a host that does not resolve at the last read before the merge is no missing issue: the landing fails with its lane kept and nothing written
+    (fail) runtime moves and settlement > a 502 on the comments of the issue at the last read before the merge is no ordinary failure: the landing fails with its lane kept and nothing written
+    (fail) a step that threw because the tracker could not be reached > reaches no queue and counts no attempt, whichever lane the card was in: nothing is read or written, and the lane is kept
+
+M02  awaitGreenChecks: the rollup read made once, not through readThroughOutage  [pipeline.ts]
+  focused run: CAUGHT, 6 failing test(s), exit 1
+    (fail) the build gate > reads again after a poll the tracker could not answer, and lands once the checks are green
+    (fail) the build gate > backs off between reads of an unreachable tracker: five seconds, doubling to a minute
+    (fail) the build gate > throws a transport failure, never a refusal, when the tracker stays unreachable past the window
+    (fail) the build gate > counts the window from the first failed read of each outage, not across outages
+    (fail) the build gate > stops asking an unreachable tracker at the checks deadline, still with a transport failure
+    (fail) the build gate > stops waiting on an unreachable tracker within a second of a stop
+
+M03  awaitGreenChecks: the rollup read not bounded by the checks deadline  [pipeline.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the build gate > stops asking an unreachable tracker at the checks deadline, still with a transport failure
+
+M04a  pullRequestMatchesReview: the first read made once, not through readThroughOutage  [pipeline.ts]
+  focused run: CAUGHT, 2 failing test(s), exit 1
+    (fail) runtime moves and settlement > the read that matches the pull request to the review is made again after an outage, and then matches
+    (fail) runtime moves and settlement > the match read throws a transport failure, never a mismatch, when the outage outlasts the window
+
+M04b  pullRequestMatchesReview: the read after a trailing head made once, not through readThroughOutage  [pipeline.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) runtime moves and settlement > an outage while the pull request still shows the head before the push is ridden out too
+
+M05a  land: the first mergedAt read made once, not through readThroughOutage  [pipeline.ts]
+  focused run: CAUGHT, 2 failing test(s), exit 1
+    (fail) runtime moves and settlement > the read of the merge report is made again after an outage, and the merge is recorded once
+    (fail) runtime moves and settlement > the merge report read throws a transport failure when the outage outlasts the window: no queued merge is cancelled and no dead letter is returned
+
+M05b  land: the mergedAt read after a null report made once, not through readThroughOutage  [pipeline.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) runtime moves and settlement > an outage while the merge report still trails the merge is ridden out too
+
+M06  sh: classed on the whole message, command line included  [shell.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the retrying shell, on a gh command the tracker never answered > judges what gh printed, not the command line: a comment body quoting an outage is not one
+
+M07  sh: any command classed, not only gh  [shell.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the retrying shell, on a gh command the tracker never answered > leaves a failure of any other command as it was, whatever it printed: a hook under git can print anything
+
+M08  the window is fifty minutes, not five  [shell.ts]
+  focused run: CAUGHT, 4 failing test(s), exit 1
+    (fail) runtime moves and settlement > a landing whose check suites answer 502 past the window throws a transport failure: no refusal is returned and nothing is written
+    (fail) the build gate > throws a transport failure, never a refusal, when the tracker stays unreachable past the window
+    (fail) the build gate > throws a transport failure, never a refusal, when the check suites stay unreachable past the window
+    (fail) the build gate > throws a transport failure, never a refusal, when a gateway answers the check suites with an HTML error page past the window
+
+M09  the backoff is capped at two minutes, not one  [shell.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the build gate > backs off between reads of an unreachable tracker: five seconds, doubling to a minute
+
+M10  the backoff starts at ten seconds, not five  [shell.ts]
+  focused run: CAUGHT, 9 failing test(s), exit 1
+    (fail) runtime moves and settlement > the read that matches the pull request to the review is made again after an outage, and then matches
+    (fail) runtime moves and settlement > an outage while the pull request still shows the head before the push is ridden out too
+    (fail) runtime moves and settlement > the read of the merge report is made again after an outage, and the merge is recorded once
+    (fail) runtime moves and settlement > an outage while the merge report still trails the merge is ridden out too
+    (fail) the build gate > reads again after a poll the tracker could not answer, and lands once the checks are green
+    (fail) the build gate > backs off between reads of an unreachable tracker: five seconds, doubling to a minute
+    (fail) the build gate > reads the check suites again after a server error, with the same backoff, and lands once they answer
+    (fail) the build gate > reads the check suites again after a gateway answers with an HTML error page, and lands once they answer
+    ... and 1 more
+
+M11  the window restarts at every failed read  [shell.ts]
+  focused run: CAUGHT, 6 failing test(s), exit 1
+    (fail) runtime moves and settlement > the match read throws a transport failure, never a mismatch, when the outage outlasts the window
+    (fail) runtime moves and settlement > the merge report read throws a transport failure when the outage outlasts the window: no queued merge is cancelled and no dead letter is returned
+    (fail) runtime moves and settlement > a landing whose check suites answer 502 past the window throws a transport failure: no refusal is returned and nothing is written
+    (fail) the build gate > throws a transport failure, never a refusal, when the tracker stays unreachable past the window
+    (fail) the build gate > throws a transport failure, never a refusal, when the check suites stay unreachable past the window
+    (fail) the build gate > throws a transport failure, never a refusal, when a gateway answers the check suites with an HTML error page past the window
+
+M12  readThroughOutage: every failure is read again, not only a transport failure  [shell.ts]
+  focused run: CAUGHT, 3 failing test(s), exit 1
+    (fail) the build gate > throws any other failed read at once, without waiting
+    (fail) the build gate > still waits on check suites the tracker refused to show, and refuses at the timeout
+    (fail) a read made through an outage, by the retrying shell > throws a refusal that quotes an outage at once: one read, no wait
+
+M13  readThroughOutage: the backoff is one sleep a stop cannot end  [shell.ts]
+  focused run: CAUGHT, 2 failing test(s), exit 1
+    (fail) the build gate > stops waiting on an unreachable tracker within a second of a stop
+    (fail) the build gate > a stop during the wait on unreachable check suites ends it as a stop, not as suites that cannot be read
+
+M14  readThroughOutage: the window is not capped by the deadline  [shell.ts]
+  focused run: CAUGHT, 3 failing test(s), exit 1
+    (fail) the build gate > stops asking an unreachable tracker at the checks deadline, still with a transport failure
+    (fail) the build gate > stops asking for unreachable check suites at the checks deadline, still with a transport failure
+    (fail) the build gate > ends a gateway outage on the check suites at a checks deadline inside the window, still with a transport failure
+
+M15  the status rule: a 5xx answer is not a transport failure  [shell.ts]
+  focused run: CAUGHT, 7 failing test(s), exit 1
+    (fail) runtime moves and settlement > a 502 on the comments of the issue at the last read before the merge is no ordinary failure: the landing fails with its lane kept and nothing written
+    (fail) the build gate > reads the check suites again after a gateway answers with an HTML error page, and lands once they answer
+    (fail) the build gate > throws a transport failure, never a refusal, when a gateway answers the check suites with an HTML error page past the window
+    (fail) the build gate > ends a gateway outage on the check suites at a checks deadline inside the window, still with a transport failure
+    (fail) what a failed command says about the tracker > reads a connection that failed, timed out, or met a server error as a transport failure
+    (fail) what a failed command says about the tracker > judges an answer by its status alone: a refusal that quotes an outage is still a refusal
+    (fail) the retrying shell, on a gh command the tracker never answered > throws a transport failure for a gateway HTML error page on a gh api read that carries no --jq
+
+M16  the status rule: any answered status is a transport failure  [shell.ts]
+  focused run: CAUGHT, 6 failing test(s), exit 1
+    (fail) runtime moves and settlement > comments the tracker refuses at the last read before the merge are still a landing dead letter
+    (fail) what a failed command says about the tracker > reads an answer the tracker did give as no transport failure
+    (fail) what a failed command says about the tracker > judges an answer by its status alone: a refusal that quotes an outage is still a refusal
+    (fail) the retrying shell, on a gh command the tracker never answered > throws an ordinary error for a refusal the server sent, even when its detail quotes an outage
+    (fail) the retrying shell, on a gh command the tracker never answered > judges what gh printed, not the command line: a comment body quoting an outage is not one
+    (fail) a read made through an outage, by the retrying shell > throws a refusal that quotes an outage at once: one read, no wait
+
+M17  TRANSPORT: the "error connecting to" pattern removed  [shell.ts]
+  focused run: CAUGHT, 4 failing test(s), exit 1
+    (fail) runtime moves and settlement > the read that matches the pull request to the review is made again after an outage, and then matches
+    (fail) the build gate > reads again after a poll the tracker could not answer, and lands once the checks are green
+    (fail) what a failed command says about the tracker > reads a connection that failed, timed out, or met a server error as a transport failure
+    (fail) the retrying shell, on a gh command the tracker never answered > throws a transport failure carrying the command and what gh printed, without asking again itself
+
+M18  TRANSPORT: the EOF pattern takes any EOF, with no quoted URL  [shell.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) what a failed command says about the tracker > reads an answer the tracker did give as no transport failure
+
+M19  recordThrow: the transport settlement does not keep the lane  [pipeline.ts]
+  focused run: CAUGHT, 3 failing test(s), exit 1
+    (fail) runtime moves and settlement > a host that does not resolve at the last read before the merge is no missing issue: the landing fails with its lane kept and nothing written
+    (fail) runtime moves and settlement > a 502 on the comments of the issue at the last read before the merge is no ordinary failure: the landing fails with its lane kept and nothing written
+    (fail) a step that threw because the tracker could not be reached > reaches no queue and counts no attempt, whichever lane the card was in: nothing is read or written, and the lane is kept
+
+M20  the status rule skipped: the text patterns alone decide  [shell.ts]
+  focused run: CAUGHT, 9 failing test(s), exit 1
+    (fail) runtime moves and settlement > a 502 on the comments of the issue at the last read before the merge is no ordinary failure: the landing fails with its lane kept and nothing written
+    (fail) the build gate > reads the check suites again after a gateway answers with an HTML error page, and lands once they answer
+    (fail) the build gate > throws a transport failure, never a refusal, when a gateway answers the check suites with an HTML error page past the window
+    (fail) the build gate > ends a gateway outage on the check suites at a checks deadline inside the window, still with a transport failure
+    (fail) what a failed command says about the tracker > reads a connection that failed, timed out, or met a server error as a transport failure
+    (fail) what a failed command says about the tracker > judges an answer by its status alone: a refusal that quotes an outage is still a refusal
+    (fail) the retrying shell, on a gh command the tracker never answered > throws a transport failure for a gateway HTML error page on a gh api read that carries no --jq
+    (fail) the retrying shell, on a gh command the tracker never answered > throws an ordinary error for a refusal the server sent, even when its detail quotes an outage
+    ... and 1 more
+
+M21  the status rule: a 4xx answer is a transport failure too  [shell.ts]
+  focused run: CAUGHT, 6 failing test(s), exit 1
+    (fail) runtime moves and settlement > comments the tracker refuses at the last read before the merge are still a landing dead letter
+    (fail) what a failed command says about the tracker > reads an answer the tracker did give as no transport failure
+    (fail) what a failed command says about the tracker > judges an answer by its status alone: a refusal that quotes an outage is still a refusal
+    (fail) the retrying shell, on a gh command the tracker never answered > throws an ordinary error for a refusal the server sent, even when its detail quotes an outage
+    (fail) the retrying shell, on a gh command the tracker never answered > judges what gh printed, not the command line: a comment body quoting an outage is not one
+    (fail) a read made through an outage, by the retrying shell > throws a refusal that quotes an outage at once: one read, no wait
+
+M22  ANSWERED: the closing status of a `gh: ... (HTTP ddd)` line is not read; the first HTTP ddd in the text decides  [shell.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) what a failed command says about the tracker > judges an answer by its status alone: a refusal that quotes an outage is still a refusal
+
+M23  TRANSPORT: the "network is unreachable | no route to host" pattern removed  [shell.ts]
+  focused run: CAUGHT, 3 failing test(s), exit 1
+    (fail) what a failed command says about the tracker > reads a connection that failed, timed out, or met a server error as a transport failure
+    (fail) the retrying shell, on a gh command the tracker never answered > throws a transport failure for a dial that found no way to the host
+    (fail) a read made through an outage, by the retrying shell > reads again after a dial that found no way to the host, and returns the answer once there is one
+
+M24  TRANSPORT: only "network is unreachable" kept  [shell.ts]
+  focused run: CAUGHT, 3 failing test(s), exit 1
+    (fail) what a failed command says about the tracker > reads a connection that failed, timed out, or met a server error as a transport failure
+    (fail) the retrying shell, on a gh command the tracker never answered > throws a transport failure for a dial that found no way to the host
+    (fail) a read made through an outage, by the retrying shell > reads again after a dial that found no way to the host, and returns the answer once there is one
+
+M25  TRANSPORT: only "no route to host" kept  [shell.ts]
+  focused run: CAUGHT, 3 failing test(s), exit 1
+    (fail) what a failed command says about the tracker > reads a connection that failed, timed out, or met a server error as a transport failure
+    (fail) the retrying shell, on a gh command the tracker never answered > throws a transport failure for a dial that found no way to the host
+    (fail) a read made through an outage, by the retrying shell > reads again after a dial that found no way to the host, and returns the answer once there is one
+
+M26  openSuites: the check-suites read made once, not through readThroughOutage  [pipeline.ts]
+  focused run: CAUGHT, 8 failing test(s), exit 1
+    (fail) runtime moves and settlement > a landing whose check suites answer 502 past the window throws a transport failure: no refusal is returned and nothing is written
+    (fail) the build gate > reads the check suites again after a server error, with the same backoff, and lands once they answer
+    (fail) the build gate > throws a transport failure, never a refusal, when the check suites stay unreachable past the window
+    (fail) the build gate > stops asking for unreachable check suites at the checks deadline, still with a transport failure
+    (fail) the build gate > reads the check suites again after a gateway answers with an HTML error page, and lands once they answer
+    (fail) the build gate > throws a transport failure, never a refusal, when a gateway answers the check suites with an HTML error page past the window
+    (fail) the build gate > ends a gateway outage on the check suites at a checks deadline inside the window, still with a transport failure
+    (fail) the build gate > a stop during the wait on unreachable check suites ends it as a stop, not as suites that cannot be read
+
+M27  openSuites: the check-suites read not bounded by the checks deadline  [pipeline.ts]
+  focused run: CAUGHT, 2 failing test(s), exit 1
+    (fail) the build gate > stops asking for unreachable check suites at the checks deadline, still with a transport failure
+    (fail) the build gate > ends a gateway outage on the check suites at a checks deadline inside the window, still with a transport failure
+
+M28  openSuites: the catch swallows every error, a transport failure and a stop included  [pipeline.ts]
+  focused run: CAUGHT, 6 failing test(s), exit 1
+    (fail) runtime moves and settlement > a landing whose check suites answer 502 past the window throws a transport failure: no refusal is returned and nothing is written
+    (fail) the build gate > throws a transport failure, never a refusal, when the check suites stay unreachable past the window
+    (fail) the build gate > stops asking for unreachable check suites at the checks deadline, still with a transport failure
+    (fail) the build gate > throws a transport failure, never a refusal, when a gateway answers the check suites with an HTML error page past the window
+    (fail) the build gate > ends a gateway outage on the check suites at a checks deadline inside the window, still with a transport failure
+    (fail) the build gate > a stop during the wait on unreachable check suites ends it as a stop, not as suites that cannot be read
+
+M29  openSuites: the catch swallows a transport failure (only a stop is thrown on)  [pipeline.ts]
+  focused run: CAUGHT, 5 failing test(s), exit 1
+    (fail) runtime moves and settlement > a landing whose check suites answer 502 past the window throws a transport failure: no refusal is returned and nothing is written
+    (fail) the build gate > throws a transport failure, never a refusal, when the check suites stay unreachable past the window
+    (fail) the build gate > stops asking for unreachable check suites at the checks deadline, still with a transport failure
+    (fail) the build gate > throws a transport failure, never a refusal, when a gateway answers the check suites with an HTML error page past the window
+    (fail) the build gate > ends a gateway outage on the check suites at a checks deadline inside the window, still with a transport failure
+
+M30  openSuites: the catch swallows a stop (only a transport failure is thrown on)  [pipeline.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the build gate > a stop during the wait on unreachable check suites ends it as a stop, not as suites that cannot be read
+
+M31  openSuites: the argv carries --jq again (the pages passed through a filter)  [pipeline.ts]
+  focused run: CAUGHT, 4 failing test(s), exit 1
+    (fail) the build gate > asks the tracker for every page of suites, whole: under --jq gh prints no status for an HTML error page
+    (fail) the build gate > reads the check suites again after a gateway answers with an HTML error page, and lands once they answer
+    (fail) the build gate > throws a transport failure, never a refusal, when a gateway answers the check suites with an HTML error page past the window
+    (fail) the build gate > ends a gateway outage on the check suites at a checks deadline inside the window, still with a transport failure
+
+M32  openSuites: the argv without --slurp  [pipeline.ts]
+  focused run: CAUGHT, 2 failing test(s), exit 1
+    (fail) the build gate > asks the tracker for every page of suites, whole: under --jq gh prints no status for an HTML error page
+    (fail) the build gate > throws a transport failure, never a refusal, when a gateway answers the check suites with an HTML error page past the window
+
+M33  openSuites: pages may disagree on the total  [pipeline.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the build gate > waits on suite data it cannot read (pages that disagree on the total), and never assumes it complete
+
+M34  openSuites: the suites seen need not add up to the total  [pipeline.ts]
+  focused run: CAUGHT, 2 failing test(s), exit 1
+    (fail) the build gate > waits on suite data it cannot read (fewer suites than GitHub counted), and never assumes it complete
+    (fail) the build gate > waits on suite data it cannot read (more suites than GitHub counted), and never assumes it complete
+
+M35  openSuites: completed suites are not filtered out  [pipeline.ts]
+  focused run: CAUGHT, 15 failing test(s), exit 1
+    (fail) the build gate > waits for a check suite that has a run in it
+    (fail) the build gate > passes over a listed app whose suite has no run in it, and says so once per app
+    (fail) the build gate > holds for a listed app once its suite has a run, when that run registers while the gate still waits
+    (fail) the build gate > passes over every completed suite, on every page, and lands with none open
+    (fail) the build gate > waits on an open suite whose app the tracker does not name, as an unknown app
+    (fail) the build gate > waits out a cancelled required check instead of refusing at once, and lands when its rerun passes
+    (fail) the build gate > lands on a required check that passed beside a skipped node of the same name
+    (fail) the build gate > lands past a job that is skipped on every pull request by design, though the reviewed head carried it
+    ... and 7 more
+
+M36  openSuites: the filter inverted (only completed suites are kept)  [pipeline.ts]
+  focused run: CAUGHT, 19 failing test(s), exit 1
+    (fail) the build gate > waits for a check suite that has a run in it
+    (fail) the build gate > waits out a suite with no run in it that nobody wrote down, and names the knob
+    (fail) the build gate > passes over a listed app whose suite has no run in it, and says so once per app
+    (fail) the build gate > holds for a listed app once its suite has a run, when that run registers while the gate still waits
+    (fail) the build gate > reads every page: a holding suite on the page after thirty idle ones still holds
+    (fail) the build gate > waits on suite data it cannot read (a suite with no run count), and never assumes it complete
+    (fail) the build gate > waits on suite data it cannot read (a suite whose app has no name in text), and never assumes it complete
+    (fail) the build gate > passes over every completed suite, on every page, and lands with none open
+    ... and 11 more
+
+M37  openSuites: the run count need not be a number  [pipeline.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the build gate > waits on suite data it cannot read (a suite with no run count), and never assumes it complete
+
+M38  openSuites: the app need not be text  [pipeline.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the build gate > waits on suite data it cannot read (a suite whose app has no name in text), and never assumes it complete
+
+M39  openSuites: a suite with no app gets no "unknown app" name  [pipeline.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the build gate > waits on an open suite whose app the tracker does not name, as an unknown app
+
+M40  openSuites: an answer with no page is not refused by the page count  [pipeline.ts]
+  focused run: not caught (exit 0)
+M41  openSuites: a read that is not whole is used all the same  [pipeline.ts]
+  focused run: CAUGHT, 4 failing test(s), exit 1
+    (fail) the build gate > waits on suite data it cannot read (no page), and never assumes it complete
+    (fail) the build gate > waits on suite data it cannot read (fewer suites than GitHub counted), and never assumes it complete
+    (fail) the build gate > waits on suite data it cannot read (more suites than GitHub counted), and never assumes it complete
+    (fail) the build gate > waits on suite data it cannot read (pages that disagree on the total), and never assumes it complete
+
+M42  openSuites: a suite whose app is null throws (no optional chaining)  [pipeline.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the build gate > waits on an open suite whose app the tracker does not name, as an unknown app
+
+M43  openSuites: only the first page is read for open suites  [pipeline.ts]
+  focused run: CAUGHT, 1 failing test(s), exit 1
+    (fail) the build gate > reads every page: a holding suite on the page after thirty idle ones still holds
+
+45 mutants: 44 caught by the focused files, 0 caught only by the whole suite, 0 never ended, 1 not caught by the focused files (M40)
+files under skills/ left modified: 0

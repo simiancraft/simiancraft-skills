@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "behaviour",
+    "live-api"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/tree.ts"
+  ],
+  "capture_commit": "3403ba4b714229288a7aa38edc7449a6bdb0da77",
+  "capture_method": "bun run 00284-2026-12-20-view-live-read.ts simiancraft/simiancraft-skills 999999 276 (from the root of a checkout of the capture commit; read-only, against the real API)",
+  "content_hash": "sha256:2009bb69a622ea71d90c6556e44d390572e4b5e8cb421616c48f155e078c71d9"
+}

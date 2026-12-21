@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "behaviour",
+    "live-gh"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/tree.ts",
+    "skills/carve-github-issue/lib/claims.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "e0e070c23cc9b0d0374c9d3c722cbd5f51e33424",
+  "capture_method": "REAL_GH=<a gh 2.46.0> SCENARIOS=A bash 00284-2026-12-20-live-gate-run.sh . (from the root of a checkout of the capture commit, with 00284-2026-12-20-live-gate-probe.ts and 00284-2026-12-20-gate-fault-server.ts beside the script)",
+  "content_hash": "sha256:253e51e93c6409469af7bba28b8a53fa1e5ed6e6a9468677bf8a63bdd57efb74"
+}

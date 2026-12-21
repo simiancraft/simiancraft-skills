@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "test-strength"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/tree.ts"
+  ],
+  "capture_commit": "e0e070c23cc9b0d0374c9d3c722cbd5f51e33424",
+  "capture_method": "WHOLE_SUITE=1 bun run 00284-2026-12-20-tree-mutants.ts (from the root of a scratch checkout of the capture commit)",
+  "content_hash": "sha256:db2ff7fa551e55bc05b1847be0e925124fa5c60618174d21bf75977eac501e96"
+}

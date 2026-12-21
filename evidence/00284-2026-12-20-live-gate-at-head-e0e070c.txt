@@ -1,0 +1,354 @@
+live-gate-run: the last read before a merge, through a tracker that cannot answer
+checkout commit: e0e070c23cc9b0d0374c9d3c722cbd5f51e33424
+modified or untracked files under skills/ in the checkout: 0
+bun 1.4.4
+the gh that makes every read: gh version 2.108.0 (2026-12-16)
+scenarios: A B C D E F G H I J K L M N O P Q R S T U V
+
+=== A. every read answers (issue #7; faults: none)
+liveGate(the production tracker, issue #7):
+  returned ok: the landing goes on to the merge
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=ok)
+  READ  gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100   (real gh; comments=ok)
+requests the local server answered: 2
+reads: 2   writes: 0   unhandled: 0
+
+=== B. every read answers; the issue is blocked by the open issue #2 (issue #7; faults: issue=blocked)
+liveGate(the production tracker, issue #7):
+  returned a refusal (left-alone): it is blocked by #2, which is open
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=blocked)
+  READ  gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100   (real gh; comments=ok)
+  READ  gh api graphql -f query=<query> -f owner=example-owner -f name=example-repo   (real gh; blockers=ok)
+  READ  gh issue view 2 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=blocked)
+  READ  gh api repos/example-owner/example-repo/issues/2/comments --paginate --slurp -X GET -f per_page=100   (real gh; comments=ok)
+  READ  gh api graphql -f query=<query> -f owner=example-owner -f name=example-repo   (real gh; blockers=ok)
+requests the local server answered: 6
+reads: 6   writes: 0   unhandled: 0
+
+=== C. issue read: the host name does not resolve (issue #7; faults: issue=dns)
+liveGate(the production tracker, issue #7):
+  THREW TransportFailure: gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | error connecting to tracker-outage.invalid | check your internet connection or https://githubstatus.com
+recordThrow(the error, card in F5, pull request 9):
+  said: The pipeline threw in F5: gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | error connecting to tracker-outage.invalid | check your internet connection or https://githubstatus.com. The tracker could not be reached, which is no failure of the work: nothing is counted or sent to a dead-letter queue, the lane is kept, and anything already pushed survives
+  outcome: failed
+  reason: The pipeline threw in F5: gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | error connecting to tracker-outage.invalid | check your internet connection or https://githubstatus.com
+  keepLane: true
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=dns)
+requests the local server answered: 0
+reads: 1   writes: 0   unhandled: 0
+
+=== D. issue read: the host name does not resolve; the issue's number is 404 (issue #404; faults: issue=dns)
+liveGate(the production tracker, issue #404):
+  THREW TransportFailure: gh issue view 404 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | error connecting to tracker-outage.invalid | check your internet connection or https://githubstatus.com
+recordThrow(the error, card in F5, pull request 9):
+  said: The pipeline threw in F5: gh issue view 404 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | error connecting to tracker-outage.invalid | check your internet connection or https://githubstatus.com. The tracker could not be reached, which is no failure of the work: nothing is counted or sent to a dead-letter queue, the lane is kept, and anything already pushed survives
+  outcome: failed
+  reason: The pipeline threw in F5: gh issue view 404 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | error connecting to tracker-outage.invalid | check your internet connection or https://githubstatus.com
+  keepLane: true
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 404 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=dns)
+requests the local server answered: 0
+reads: 1   writes: 0   unhandled: 0
+
+=== E. issue read: 502 with an HTML body; the issue's number is 1404 (issue #1404; faults: issue=html502)
+liveGate(the production tracker, issue #1404):
+  THREW TransportFailure: gh issue view 1404 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | HTTP 502: 502 Bad Gateway (https://api.github.com/graphql)
+recordThrow(the error, card in F5, pull request 9):
+  said: The pipeline threw in F5: gh issue view 1404 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | HTTP 502: 502 Bad Gateway (https://api.github.com/graphql). The tracker could not be reached, which is no failure of the work: nothing is counted or sent to a dead-letter queue, the lane is kept, and anything already pushed survives
+  outcome: failed
+  reason: The pipeline threw in F5: gh issue view 1404 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | HTTP 502: 502 Bad Gateway (https://api.github.com/graphql)
+  keepLane: true
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 1404 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=html502)
+requests the local server answered: 1
+reads: 1   writes: 0   unhandled: 0
+
+=== F. issue read: the connection is refused; the issue's number is 4041 (issue #4041; faults: issue=refused)
+liveGate(the production tracker, issue #4041):
+  THREW TransportFailure: gh issue view 4041 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | Post "https://api.github.com/graphql": proxyconnect tcp: dial tcp 127.0.0.1:1: connect: connection refused
+recordThrow(the error, card in F5, pull request 9):
+  said: The pipeline threw in F5: gh issue view 4041 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | Post "https://api.github.com/graphql": proxyconnect tcp: dial tcp 127.0.0.1:1: connect: connection refused. The tracker could not be reached, which is no failure of the work: nothing is counted or sent to a dead-letter queue, the lane is kept, and anything already pushed survives
+  outcome: failed
+  reason: The pipeline threw in F5: gh issue view 4041 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | Post "https://api.github.com/graphql": proxyconnect tcp: dial tcp 127.0.0.1:1: connect: connection refused
+  keepLane: true
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 4041 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=refused)
+requests the local server answered: 0
+reads: 1   writes: 0   unhandled: 0
+
+=== G. issue read: 502 with a JSON body (issue #7; faults: issue=502)
+liveGate(the production tracker, issue #7):
+  THREW TransportFailure: gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | HTTP 502: Server Error (https://api.github.com/graphql)
+recordThrow(the error, card in F5, pull request 9):
+  said: The pipeline threw in F5: gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | HTTP 502: Server Error (https://api.github.com/graphql). The tracker could not be reached, which is no failure of the work: nothing is counted or sent to a dead-letter queue, the lane is kept, and anything already pushed survives
+  outcome: failed
+  reason: The pipeline threw in F5: gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | HTTP 502: Server Error (https://api.github.com/graphql)
+  keepLane: true
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=502)
+requests the local server answered: 1
+reads: 1   writes: 0   unhandled: 0
+
+=== H. issue read: 502 whose message is 'upstream not found' (a message written for this probe) (issue #7; faults: issue=notfound502)
+liveGate(the production tracker, issue #7):
+  THREW TransportFailure: gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | HTTP 502: upstream not found (https://api.github.com/graphql)
+recordThrow(the error, card in F5, pull request 9):
+  said: The pipeline threw in F5: gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | HTTP 502: upstream not found (https://api.github.com/graphql). The tracker could not be reached, which is no failure of the work: nothing is counted or sent to a dead-letter queue, the lane is kept, and anything already pushed survives
+  outcome: failed
+  reason: The pipeline threw in F5: gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | HTTP 502: upstream not found (https://api.github.com/graphql)
+  keepLane: true
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=notfound502)
+requests the local server answered: 1
+reads: 1   writes: 0   unhandled: 0
+
+=== I. issue read answers; comments read: 502 with a JSON body (issue #7; faults: comments=502)
+liveGate(the production tracker, issue #7):
+  THREW TransportFailure: gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100 | gh: Server Error (HTTP 502)
+recordThrow(the error, card in F5, pull request 9):
+  said: The pipeline threw in F5: gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100 | gh: Server Error (HTTP 502). The tracker could not be reached, which is no failure of the work: nothing is counted or sent to a dead-letter queue, the lane is kept, and anything already pushed survives
+  outcome: failed
+  reason: The pipeline threw in F5: gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100 | gh: Server Error (HTTP 502)
+  keepLane: true
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=ok)
+  READ  gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100   (real gh; comments=502)
+requests the local server answered: 2
+reads: 2   writes: 0   unhandled: 0
+
+=== J. issue read answers; comments read: 502 with an HTML body (issue #7; faults: comments=html502)
+liveGate(the production tracker, issue #7):
+  THREW TransportFailure: gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100 | gh: HTTP 502
+recordThrow(the error, card in F5, pull request 9):
+  said: The pipeline threw in F5: gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100 | gh: HTTP 502. The tracker could not be reached, which is no failure of the work: nothing is counted or sent to a dead-letter queue, the lane is kept, and anything already pushed survives
+  outcome: failed
+  reason: The pipeline threw in F5: gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100 | gh: HTTP 502
+  keepLane: true
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=ok)
+  READ  gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100   (real gh; comments=html502)
+requests the local server answered: 2
+reads: 2   writes: 0   unhandled: 0
+
+=== K. issue read answers; comments read: the connection is closed without an answer (issue #7; faults: comments=close)
+liveGate(the production tracker, issue #7):
+  THREW TransportFailure: gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100 | Get "https://api.github.com/repos/example-owner/example-repo/issues/7/comments?per_page=100": EOF
+recordThrow(the error, card in F5, pull request 9):
+  said: The pipeline threw in F5: gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100 | Get "https://api.github.com/repos/example-owner/example-repo/issues/7/comments?per_page=100": EOF. The tracker could not be reached, which is no failure of the work: nothing is counted or sent to a dead-letter queue, the lane is kept, and anything already pushed survives
+  outcome: failed
+  reason: The pipeline threw in F5: gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100 | Get "https://api.github.com/repos/example-owner/example-repo/issues/7/comments?per_page=100": EOF
+  keepLane: true
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=ok)
+  READ  gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100   (real gh; comments=close)
+requests the local server answered: 2
+reads: 2   writes: 0   unhandled: 0
+
+=== L. issue read answers; comments read: the host name does not resolve (issue #7; faults: comments=dns)
+liveGate(the production tracker, issue #7):
+  THREW TransportFailure: gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100 | error connecting to tracker-outage.invalid | check your internet connection or https://githubstatus.com
+recordThrow(the error, card in F5, pull request 9):
+  said: The pipeline threw in F5: gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100 | error connecting to tracker-outage.invalid | check your internet connection or https://githubstatus.com. The tracker could not be reached, which is no failure of the work: nothing is counted or sent to a dead-letter queue, the lane is kept, and anything already pushed survives
+  outcome: failed
+  reason: The pipeline threw in F5: gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100 | error connecting to tracker-outage.invalid | check your internet connection or https://githubstatus.com
+  keepLane: true
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=ok)
+  READ  gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100   (real gh; comments=dns)
+requests the local server answered: 1
+reads: 2   writes: 0   unhandled: 0
+
+=== M. issue read answers; comments read: 503 with an HTML body (issue #7; faults: comments=html503)
+liveGate(the production tracker, issue #7):
+  THREW TransportFailure: gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100 | gh: HTTP 503
+recordThrow(the error, card in F5, pull request 9):
+  said: The pipeline threw in F5: gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100 | gh: HTTP 503. The tracker could not be reached, which is no failure of the work: nothing is counted or sent to a dead-letter queue, the lane is kept, and anything already pushed survives
+  outcome: failed
+  reason: The pipeline threw in F5: gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100 | gh: HTTP 503
+  keepLane: true
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=ok)
+  READ  gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100   (real gh; comments=html503)
+requests the local server answered: 2
+reads: 2   writes: 0   unhandled: 0
+
+=== N. issue read answers; comments read: 403 (not an outage) (issue #7; faults: comments=403)
+liveGate(the production tracker, issue #7):
+  THREW Error: could not list the comments on #7 through the REST api, so its claims and records cannot be read: gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100
+recordThrow(the error, card in F5, pull request 9):
+  said: The pipeline threw in F5: could not list the comments on #7 through the REST api, so its claims and records cannot be read: gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100
+  log: comment on #7
+  log: send #7 to the landing DLQ
+  log: label PR #9 loop/dlq: landing
+  said: to the landing DLQ: The pipeline threw in F5: could not list the comments on #7 through the REST api, so its claims and records cannot be read: gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100
+  outcome: dlq
+  reason: landing dead letter: The pipeline threw in F5: could not list the comments on #7 through the REST api, so its claims and records cannot be read: gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100
+  keepLane: false
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=ok)
+  READ  gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100   (real gh; comments=403)
+  WRITE gh issue comment 7 --body <!-- loop-note --> Moved to the landing dead-letter queue.  The pipeline threw in F5: c ...
+  WRITE gh issue edit 7 --add-label loop/dlq: landing -R example-owner/example-repo  ...
+  WRITE gh pr edit 9 --add-label loop/dlq: landing -R example-owner/example-repo  ...
+requests the local server answered: 2
+reads: 2   writes: 3   unhandled: 0
+
+=== O. issue read: GitHub's answer for a number that is no issue (not an outage) (issue #7; faults: issue=missing)
+liveGate(the production tracker, issue #7):
+  THREW Error: #7 does not exist
+recordThrow(the error, card in F5, pull request 9):
+  said: The pipeline threw in F5: #7 does not exist
+  log: comment on #7
+  log: send #7 to the landing DLQ
+  log: label PR #9 loop/dlq: landing
+  said: to the landing DLQ: The pipeline threw in F5: #7 does not exist
+  outcome: dlq
+  reason: landing dead letter: The pipeline threw in F5: #7 does not exist
+  keepLane: false
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=missing)
+  WRITE gh issue comment 7 --body <!-- loop-note --> Moved to the landing dead-letter queue.  The pipeline threw in F5: # ...
+  WRITE gh issue edit 7 --add-label loop/dlq: landing -R example-owner/example-repo  ...
+  WRITE gh pr edit 9 --add-label loop/dlq: landing -R example-owner/example-repo  ...
+requests the local server answered: 1
+reads: 1   writes: 3   unhandled: 0
+
+=== P. issue read: 404 (not an outage) (issue #7; faults: issue=404)
+liveGate(the production tracker, issue #7):
+  THREW Error: #7 does not exist
+recordThrow(the error, card in F5, pull request 9):
+  said: The pipeline threw in F5: #7 does not exist
+  log: comment on #7
+  log: send #7 to the landing DLQ
+  log: label PR #9 loop/dlq: landing
+  said: to the landing DLQ: The pipeline threw in F5: #7 does not exist
+  outcome: dlq
+  reason: landing dead letter: The pipeline threw in F5: #7 does not exist
+  keepLane: false
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=404)
+  WRITE gh issue comment 7 --body <!-- loop-note --> Moved to the landing dead-letter queue.  The pipeline threw in F5: # ...
+  WRITE gh issue edit 7 --add-label loop/dlq: landing -R example-owner/example-repo  ...
+  WRITE gh pr edit 9 --add-label loop/dlq: landing -R example-owner/example-repo  ...
+requests the local server answered: 1
+reads: 1   writes: 3   unhandled: 0
+
+=== Q. issue read: 403 (not an outage) (issue #7; faults: issue=403)
+liveGate(the production tracker, issue #7):
+  THREW Error: gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | HTTP 403: Resource not accessible by integration (https://api.github.com/graphql)
+recordThrow(the error, card in F5, pull request 9):
+  said: The pipeline threw in F5: gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | HTTP 403: Resource not accessible by integration (https://api.github.com/graphql)
+  log: comment on #7
+  log: send #7 to the landing DLQ
+  log: label PR #9 loop/dlq: landing
+  said: to the landing DLQ: The pipeline threw in F5: gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | HTTP 403: Resource not accessible by integration (https://api.github.com/graphql)
+  outcome: dlq
+  reason: landing dead letter: The pipeline threw in F5: gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url | HTTP 403: Resource not accessible by integration (https://api.github.com/graphql)
+  keepLane: false
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=403)
+  WRITE gh issue comment 7 --body <!-- loop-note --> Moved to the landing dead-letter queue.  The pipeline threw in F5: g ...
+  WRITE gh issue edit 7 --add-label loop/dlq: landing -R example-owner/example-repo  ...
+  WRITE gh pr edit 9 --add-label loop/dlq: landing -R example-owner/example-repo  ...
+requests the local server answered: 1
+reads: 1   writes: 3   unhandled: 0
+
+=== R. the issue is blocked by #2; the read of the blockers' state reasons: 502 (issue #7; faults: issue=blocked blockers=502)
+liveGate(the production tracker, issue #7):
+  log: could not read blocker state reasons for #2: gh api graphql -f query=query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { i2: issue(number: 2) { number state stateReason } } } -f owner=example-owner -f name=example-repo | gh: Server Error (HTTP 502)
+  log: could not read blocker state reasons for #2: gh api graphql -f query=query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { i2: issue(number: 2) { number state stateReason } } } -f owner=example-owner -f name=example-repo | gh: Server Error (HTTP 502)
+  returned a refusal (left-alone): it is blocked by #2, which is open
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=blocked)
+  READ  gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100   (real gh; comments=ok)
+  READ  gh api graphql -f query=<query> -f owner=example-owner -f name=example-repo   (real gh; blockers=502)
+  READ  gh issue view 2 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=blocked)
+  READ  gh api repos/example-owner/example-repo/issues/2/comments --paginate --slurp -X GET -f per_page=100   (real gh; comments=ok)
+  READ  gh api graphql -f query=<query> -f owner=example-owner -f name=example-repo   (real gh; blockers=502)
+requests the local server answered: 6
+reads: 6   writes: 0   unhandled: 0
+
+=== S. the issue is blocked by #2; the read of the blockers' state reasons: the host name does not resolve (issue #7; faults: issue=blocked blockers=dns)
+liveGate(the production tracker, issue #7):
+  log: could not read blocker state reasons for #2: gh api graphql -f query=query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { i2: issue(number: 2) { number state stateReason } } } -f owner=example-owner -f name=example-repo | error connecting to tracker-outage.invalid | check your internet connection or https://githubstatus.com
+  log: could not read blocker state reasons for #2: gh api graphql -f query=query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { i2: issue(number: 2) { number state stateReason } } } -f owner=example-owner -f name=example-repo | error connecting to tracker-outage.invalid | check your internet connection or https://githubstatus.com
+  returned a refusal (left-alone): it is blocked by #2, which is open
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=blocked)
+  READ  gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100   (real gh; comments=ok)
+  READ  gh api graphql -f query=<query> -f owner=example-owner -f name=example-repo   (real gh; blockers=dns)
+  READ  gh issue view 2 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=blocked)
+  READ  gh api repos/example-owner/example-repo/issues/2/comments --paginate --slurp -X GET -f per_page=100   (real gh; comments=ok)
+  READ  gh api graphql -f query=<query> -f owner=example-owner -f name=example-repo   (real gh; blockers=dns)
+requests the local server answered: 4
+reads: 6   writes: 0   unhandled: 0
+
+=== T. the issue is blocked by #2, which is closed and completed; every read answers (issue #7; faults: issue=blockeddone)
+liveGate(the production tracker, issue #7):
+  returned ok: the landing goes on to the merge
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=blockeddone)
+  READ  gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100   (real gh; comments=ok)
+  READ  gh api graphql -f query=<query> -f owner=example-owner -f name=example-repo   (real gh; blockers=ok)
+  READ  gh issue view 2 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=blockeddone)
+  READ  gh api repos/example-owner/example-repo/issues/2/comments --paginate --slurp -X GET -f per_page=100   (real gh; comments=ok)
+requests the local server answered: 5
+reads: 5   writes: 0   unhandled: 0
+
+=== U. the issue is blocked by #2, which is closed and completed; the read of the blockers' state reasons: 502 (issue #7; faults: issue=blockeddone blockers=502)
+liveGate(the production tracker, issue #7):
+  log: could not read blocker state reasons for #2: gh api graphql -f query=query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { i2: issue(number: 2) { number state stateReason } } } -f owner=example-owner -f name=example-repo | gh: Server Error (HTTP 502)
+  returned ok: the landing goes on to the merge
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 7 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=blockeddone)
+  READ  gh api repos/example-owner/example-repo/issues/7/comments --paginate --slurp -X GET -f per_page=100   (real gh; comments=ok)
+  READ  gh api graphql -f query=<query> -f owner=example-owner -f name=example-repo   (real gh; blockers=502)
+  READ  gh issue view 2 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=blockeddone)
+  READ  gh api repos/example-owner/example-repo/issues/2/comments --paginate --slurp -X GET -f per_page=100   (real gh; comments=ok)
+requests the local server answered: 5
+reads: 5   writes: 0   unhandled: 0
+
+=== V. issue read: 403 (not an outage); the issue's number is 404 (issue #404; faults: issue=403)
+liveGate(the production tracker, issue #404):
+  THREW Error: #404 does not exist
+recordThrow(the error, card in F5, pull request 9):
+  said: The pipeline threw in F5: #404 does not exist
+  log: comment on #404
+  log: send #404 to the landing DLQ
+  log: label PR #9 loop/dlq: landing
+  said: to the landing DLQ: The pipeline threw in F5: #404 does not exist
+  outcome: dlq
+  reason: landing dead letter: The pipeline threw in F5: #404 does not exist
+  keepLane: false
+exit code: 0
+tracker calls, in order:
+  READ  gh issue view 404 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R example-owner/example-repo   (real gh; issue=403)
+  WRITE gh issue comment 404 --body <!-- loop-note --> Moved to the landing dead-letter queue.  The pipeline threw in F5: ...
+  WRITE gh issue edit 404 --add-label loop/dlq: landing -R example-owner/example-repo  ...
+  WRITE gh pr edit 9 --add-label loop/dlq: landing -R example-owner/example-repo  ...
+requests the local server answered: 1
+reads: 1   writes: 3   unhandled: 0

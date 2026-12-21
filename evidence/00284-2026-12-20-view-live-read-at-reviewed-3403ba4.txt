@@ -1,0 +1,14 @@
+checkout commit: 3403ba4b714229288a7aa38edc7449a6bdb0da77
+gh version 2.108.0 (2026-12-16)
+view-live-read against simiancraft/simiancraft-skills
+view(999999):
+  ran: gh issue view 999999 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R simiancraft/simiancraft-skills
+       exit 1; stderr: GraphQL: Could not resolve to an issue or pull request with the number of 999999. (repository.issue)
+  returned null (a deleted or missing issue)
+view(276):
+  ran: gh issue view 276 --json number,title,author,assignees,body,state,stateReason,labels,createdAt,closedAt,parent,subIssues,subIssuesSummary,blockedBy,comments,url -R simiancraft/simiancraft-skills
+       exit 0; stderr: (none)
+  ran: gh api repos/simiancraft/simiancraft-skills/issues/276/comments --paginate --slurp -X GET -f per_page=100
+       exit 0; stderr: (none)
+  returned a node: number 276, state OPEN, 7 comment(s), 0 sub-issue(s)
+exit code: 0

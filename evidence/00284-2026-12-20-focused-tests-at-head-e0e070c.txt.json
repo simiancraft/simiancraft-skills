@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/carve-github-issue/lib/tree.ts"
+  ],
+  "capture_commit": "e0e070c23cc9b0d0374c9d3c722cbd5f51e33424",
+  "capture_method": "bun test skills/fix-github-issue/lib/pipeline.checks.test.ts skills/fix-github-issue/lib/shell.test.ts skills/burn-down-github-issues/lib/pressure.test.ts skills/fix-github-issue/lib/pipeline.failures.test.ts skills/carve-github-issue/lib/carve.test.ts",
+  "content_hash": "sha256:83bbe992ed0f0707f0149e9af7cdb5ded7c00ad7fe3b85a780b4d1351d88d5a8"
+}

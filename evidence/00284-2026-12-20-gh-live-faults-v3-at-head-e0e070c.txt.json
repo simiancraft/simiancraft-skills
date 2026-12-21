@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "behaviour",
+    "live-gh"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "e0e070c23cc9b0d0374c9d3c722cbd5f51e33424",
+  "capture_method": "NO_HOST_ADDRESS=<an address no host holds on an attached network> bash 00284-2026-12-20-gh-live-faults-v3.sh . (from the root of a checkout of the capture commit, with gh-fault-server-v3.ts and gh-live-classify-v3.ts beside the script; the address is printed as <NO_HOST_ADDRESS>)",
+  "content_hash": "sha256:1111d1062dfa8bdc3281bf5c47fa395274d621f0b475738139fa5692d36fa24b"
+}
