@@ -3,7 +3,7 @@ title: Build failures
 summary: nothing reaches the device; how to read a failed Gradle build, the failures walked (no SDK location, a compile error, a JavaScript bundle that will not build), the JDK and missing android directory cases from the documentation, a failed EAS build, and an APK that builds and will not install
 status: complete
 sources:
-  - "./gradlew assembleDebug and assembleRelease output (Gradle 9.4.1, Kotlin 2.3.0, launched under JDK 17) on one sample project (Expo SDK 58.1.4, React Native 0.88.2), with three failures induced one at a time: ANDROID_HOME unset with no local.properties, a type error appended to MainActivity.kt, and a syntax error appended to App.js (built release, then debug and launched against Metro)"
+  - "./gradlew assembleDebug and assembleRelease output (Gradle 9.4.1, Kotlin 2.3.0, launched under JDK 17) on one sample project (Expo SDK 58.1.4, React Native 0.88.2), with three failures induced one at a time: ANDROID_HOME unset with no local.properties, a type error appended to MainActivity.kt, and a syntax error appended to App.js (built release, then debug and launched against Metro). The compile error was built twice, and the two logs order its lines differently"
   - "./gradlew --version (the Launcher JVM and Daemon JVM lines)"
   - https://docs.gradle.org/current/userguide/command_line_interface.html (--stacktrace, --info, --debug, --scan, --console=plain)
   - https://docs.gradle.org/current/userguide/build_scans.html (a Build Scan sends build metadata to the Build Scan Service; the terms prompt)
@@ -11,7 +11,7 @@ sources:
   - https://developer.android.com/build/jdks (JAVA_HOME decides which JDK runs Gradle from the command line; Android Gradle Plugin 8.x requires JDK 17)
   - https://docs.expo.dev/workflow/continuous-native-generation/ (prebuild creates the android and ios directories; they are added to .gitignore in a new project; --clean)
   - https://docs.expo.dev/more/expo-cli/ (run:android runs prebuild once when the native directory is absent)
-  - https://docs.expo.dev/build-reference/troubleshooting/ (failed build phases on the build page; verifying locally; the JavaScript bundle phase and npx expo export)
+  - https://docs.expo.dev/build-reference/troubleshooting/ (failed build phases on the build page, and 'Often, the earliest phase with errors will contain the most useful information'; verifying locally; the JavaScript bundle phase and npx expo export)
 ---
 
 # Build failures
@@ -43,7 +43,8 @@ two parts worth reading:
   (`Execution failed for task ':app:compileDebugKotlin'.`) or, for a failure before any
   task ran, the build file and line under `* Where:`.
 - **The cause is above that block,** in the output of the task itself, next to the
-  `> Task :<name> FAILED` line. The block's own detail was often a wrapper
+  `> Task :<name> FAILED` line: on either side of it, so read a few lines both ways. The
+  block's own detail was often a wrapper
   (`Compilation error. See log for more details`,
   `Process 'command 'node'' finished with non-zero exit value 1`).
 
@@ -85,8 +86,11 @@ e: file:///<project>/android/app/src/main/java/.../MainActivity.kt:62:25 Initial
 ```
 
 The `e:` line is the cause: file, line, column, and message. `* What went wrong:` named
-only the task. **Next check:** `grep -n "^e: " build.log` lists every compile error in
-the run.
+only the task. The order above is one build's. A second build of the same error, also
+logged with `> build.log 2>&1`, put the `e:` line directly below
+`> Task :app:compileDebugKotlin FAILED`, so look for it near the failed task and not on
+a fixed side. **Next check:**
+`grep -n "^e: " build.log` lists every compile error in the run, wherever it landed.
 
 ### The JavaScript bundle will not build
 
@@ -138,13 +142,16 @@ top of the files that are there. The three routes to a build from there are list
 
 ## A failed EAS build
 
-The log is on the build's page, split into phases. Expo's guidance: expand the failed
-phases, and trust the earliest phase with errors, since it "will contain the most
-useful information". The Gradle phase holds the same output described above, so read it
-the same way. To take EAS out of the question, Expo documents building the same variant
-on your own machine (`npx expo run:android --variant release`); a build that fails
-there too is a project failure, not a service one. Finding a build and its artifact is
-the harness `references/apk.md`, "An EAS artifact".
+The log is on the build's page, split into phases. Expo's guidance is to expand the
+failed phases, and it names where to start: "Often, the earliest phase with errors will
+contain the most useful information and any subsequent failed phase will have cascaded
+from the first." That is a starting point, in Expo's own word "often", and not a
+verdict; when the earliest failed phase does not explain the failure, read the later
+ones. The Gradle phase holds the same output described above, so read it the same way.
+To take EAS out of the question, Expo documents building the same variant on your own
+machine (`npx expo run:android --variant release`); a build that fails there too is a
+project failure, not a service one. Finding a build and its artifact is the harness
+`references/apk.md`, "An EAS artifact".
 
 ## It builds and will not install
 

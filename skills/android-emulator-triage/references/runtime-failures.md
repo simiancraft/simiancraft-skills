@@ -4,6 +4,7 @@ summary: the app installed and launched, then crashed, froze, or showed an error
 status: complete
 sources:
   - "adb logcat (the default buffers and -b crash), adb shell pidof, dumpsys activity activities, and uiautomator dump output on emulator 37.3.10 (API 34 google_apis x86_64, booted headless), adb 37.0.3"
+  - "adb shell am force-stop of the running sample (am help: 'Completely stop the given application package.') on a second, shorter walk on the same emulator version and image: no line in the crash buffer, no pid, and the launcher in front"
   - "One sample app (Expo SDK 58.1.4, React Native 0.88.2) built debug and release, with buttons that throw from a press handler, call TurboModuleRegistry.getEnforcing on a module that is not there, log through console, and spin the JavaScript thread for 30 seconds; Metro from Expo CLI in CI mode"
   - "Induced failures: adb shell am crash (am help: 'Induce a VM crash in the specified package or process'), run-as <package> kill -SEGV <pid> on the debug build, and run-as <package> kill -STOP <pid> followed by a tap for the ANR. The ANR and the native crash are the system's real reports of an artificial cause"
   - https://developer.android.com/topic/performance/vitals/crash (a crash is an unexpected exit caused by an unhandled exception or signal)
@@ -39,12 +40,43 @@ to the reproduction"), reproduce, then:
 | `Fatal signal`, and a block with `>>> <package> <<<` | a native crash | "Native crash" |
 | `ANR in <package>` | the main thread stopped answering | "ANR" |
 | `android:id/aerr_close` in the hierarchy | a system crash or ANR dialog is in front | "The system's dialogs" |
-| `E ReactNativeJS` lines, an empty crash buffer | a JavaScript error the app survived | "Expo / React Native runtime" |
+| `E ReactNativeJS` lines, an empty crash buffer | a JavaScript error with no crash record | "Is the app still there?" below, then "Expo / React Native runtime" |
 | `rn_redbox` ids, with `Unable to load script` or `Unable to download JS bundle` | a debug build that got no bundle | "The bundle did not load" |
-| nothing | the app is alive and said nothing | "A blocked JavaScript thread", then `references/automation-failures.md` |
+| nothing | no matching record in the retained window | "Is the app still there?" below |
 
 A crash for some other package in the window is not yours; the `Process:` line and the
 `>>> <package> <<<` line say whose it is.
+
+### Is the app still there?
+
+An empty read is the absence of a matching record in the window the device still
+holds. It is not a statement about the process: a Maestro run clears the records from
+before its flow, and a process stopped with `am force-stop` left no line in the crash
+buffer at all. Before concluding that the app survived, read the package's pid and the
+foreground activity, after the reproduction:
+
+```bash
+"$ADB" shell pidof -s "$PKG"                                       # nothing, exit 1: no process has the package
+"$ADB" shell dumpsys activity activities | grep ResumedActivity    # the activity in front now
+```
+
+| The two reads show | It is | Next |
+|---|---|---|
+| a pid, and the app's own activity in front | an app that is there now, with no failure in the retained window | "A blocked JavaScript thread", then `references/automation-failures.md` |
+| no pid, or another package in front | an app that left without a record in the window | the system's lines about the process, below |
+| a pid that is not the one taken before | a process replaced in between | a flow's `launchApp` does that, and so does a crash followed by a relaunch; once a flow has cleared the log, neither read says which |
+
+For an app that left with no crash record, the system still wrote about the process:
+
+```bash
+grep -E "Killing [0-9]+:$PKG/|Process $PKG .* has died" window.log
+```
+
+A forced stop printed `Killing <pid>:<package>/... : stop <package> ...`, and a crash
+printed `Process <package> (pid <pid>) has died`. For a Maestro flow, read the flow's
+`device-logcat.txt` as well (`references/logging.md`, "Maestro's debug output").
+`references/logging.md`, "An empty read is not a live app", has the observations behind
+each row.
 
 ## App-native runtime
 
@@ -119,7 +151,8 @@ The system raises a dialog over a failed app, and it changes what the other read
   `Showing crash dialog for package <package>`. While it was up the crashed process was
   still listed (`pidof -s` printed its pid), and after a relaunch the foreground read
   named the app's activity while the dump held the dialog's nodes and none of the app's.
-  So a live pid and the right activity do not rule a crash out; the crash buffer does.
+  So a live pid and the right activity do not rule a crash out; the record in the crash
+  buffer is what showed it.
 - **`<App name> isn't responding`**, with `Close app` (`android:id/aerr_close`) and
   `Wait` (`android:id/aerr_wait`): the ANR dialog.
 

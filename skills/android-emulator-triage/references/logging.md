@@ -1,12 +1,13 @@
 ---
 title: Where the logs live, and scoping logcat to one reproduction
-summary: bound a logcat read by time, process, and buffer around a reproduction; which line each hard failure writes and who writes it; a rehearsal that tells a runtime crash from a failed selector; Maestro's debug output, the Gradle log, the Metro log, and the bug report, indexed by layer
+summary: bound a logcat read by time, process, and buffer around a reproduction; which line each hard failure writes and who writes it; a rehearsal that tells a runtime crash from a failed selector; why an empty read is not a live app, and the pid and foreground reads that say whether it is; Maestro's debug output, the Gradle log, the Metro log, and the bug report, indexed by layer
 status: complete
 sources:
   - "adb logcat --help read on a booted emulator (-b and its buffers, -c, -d, -t and -T TIME, --pid, -s, -e, -g, the filterspec, and the formats)"
-  - "adb shell am help (crash: 'Induce a VM crash in the specified package or process'), adb shell pidof --help, and adb help (bugreport [PATH], -s SERIAL)"
+  - "adb shell am help (crash: 'Induce a VM crash in the specified package or process'; force-stop: 'Completely stop the given application package.'), adb shell pidof --help, and adb help (bugreport [PATH], -s SERIAL)"
   - "maestro --help and maestro test --help (--device before the command, --debug-output, --flatten-debug-output), Maestro 2.14.0"
   - "Output on one walk: adb 37.0.3 and emulator 37.3.10 booted headless on an API 34 google_apis x86_64 image; Maestro 2.14.0; one sample app (Expo SDK 58.1.4, React Native 0.88.2) built debug and release. The crashes read here were induced: am crash, an error thrown from a press handler, run-as kill -SEGV on the debug build, and run-as kill -STOP followed by a tap for the ANR"
+  - "Output on a second, shorter walk for the pid and liveness reads (emulator 37.3.10 on the same image, Maestro 2.14.0, the release build of the sample): the scope and read blocks around a running app crashed with am crash, a launch from not running, and a launch followed by am crash; am force-stop of the running app; the rehearsal's two runs with pidof and dumpsys activity activities read before and after"
   - https://developer.android.com/tools/logcat (the buffers, the crash buffer, the filter expression format, and the priorities)
   - https://developer.android.com/topic/performance/vitals/crash (an app crashes on an unhandled exception or signal; logcat once the crash reproduces)
   - https://developer.android.com/topic/performance/anrs/diagnose-and-fix-anrs (the input dispatch ANR and its 5 second default)
@@ -47,6 +48,8 @@ PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction;
 
 "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
 "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+PID_NOW="$("$ADB" shell pidof -s "$PKG")"             # after it; empty when no process has the package
+"$ADB" shell dumpsys activity activities | grep ResumedActivity    # the activity in front now
 ```
 
 - **Take the time from the device.** `-t TIME` is compared with the log's own
@@ -63,6 +66,18 @@ PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction;
   run; a time bound gets the same window and keeps what led up to it.
 - **Take the pid first.** After a crash `pidof -s` printed nothing and exited 1, so a
   pid read afterward is no pid at all.
+- **A launch has no pid before it.** When the reproduction starts the app, `PID` is
+  empty, and `--pid=` with an empty value failed with `logcat: pid  out of range.` and
+  exit 1. The two reads into files take no pid and are complete either way.
+  "Read the window" falls back to `PID_NOW` and skips the `--pid` read when both are
+  empty, which is an app that started and died inside the window. Its pid is still in
+  the files: on the system's `Start proc <pid>:<package>/...` line in `window.log`, and
+  on the `Process: <package>, PID: <pid>` line in `crash.log`. In a script under
+  `set -e`, the exit 1 of a `pidof -s` that finds nothing stopped the script at the
+  assignment; write `pidof -s "$PKG" || true` inside the substitution there.
+- **Read the pid and the foreground again afterward.** The last two lines of the block
+  are what say whether the app is still there; no log read does
+  ("An empty read is not a live app").
 - **A Maestro run clears the log itself.** A marker line and a `FATAL EXCEPTION`, both
   written before `maestro test` started, were gone from `logcat -d` and from
   `-b crash` when the run ended, 2 of 2 on Maestro 2.14.0; the earliest line left was
@@ -75,9 +90,14 @@ PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction;
 ```bash
 grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
 grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
-"$ADB" logcat -d -t "$T0" --pid="$PID"                         # only what the app itself wrote
+APP_PID="${PID:-$PID_NOW}"                                     # a launch has no pid before it
+[ -z "$APP_PID" ] || "$ADB" logcat -d -t "$T0" --pid="$APP_PID"   # only what the app itself wrote
 "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
 ```
+
+The `--pid` read runs only with a pid to give it: the one from before the reproduction
+or, for a launch, the one from after. With neither it is skipped, and the two greps
+above it still read the whole window and the whole crash buffer.
 
 The last line is a filterspec: `-s` silences every tag, then each `<tag>:<priority>`
 lets one back in at that priority and above (`V`, `D`, `I`, `W`, `E`, `F`). `-e EXPR`
@@ -104,7 +124,8 @@ Three consequences, each seen on the walk:
   what the app said; never use an empty `--pid` read to rule out an ANR.
 - **The crash buffer is the shortest read.** After a reproduction with no crash,
   `"$ADB" logcat -b crash -d -t "$T0"` printed nothing at all. An ANR is not there; grep
-  the full window for `ANR in`.
+  the full window for `ANR in`. Nothing printed is not the same as nothing happened
+  ("An empty read is not a live app").
 
 JavaScript's console reaches logcat too, on debug and release builds alike:
 `console.error` as `E ReactNativeJS: <message>` and `console.log` as
@@ -137,11 +158,15 @@ Run it as it is, then run it again with a crash induced in the middle of the wai
 T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"
 "$MAESTRO" --device <serial> test wait.yaml                       # run 1: a selector that is not there
 "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: "
+"$ADB" shell pidof -s com.android.settings
+"$ADB" shell dumpsys activity activities | grep ResumedActivity
 
 T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"
 ( sleep 12; "$ADB" shell am crash com.android.settings ) &        # run 2: the app dies mid-wait
 "$MAESTRO" --device <serial> test wait.yaml
 "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: "
+"$ADB" shell pidof -s com.android.settings
+"$ADB" shell dumpsys activity activities | grep ResumedActivity
 ```
 
 | Read | Run 1: failed selector | Run 2: runtime crash |
@@ -149,9 +174,11 @@ T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"
 | Maestro's exit code | 1 | 1 |
 | Maestro's failed step | the `extendedWaitUntil` step | the same step |
 | The crash buffer since `T0` | no output | `FATAL EXCEPTION: main` and `Process: com.android.settings, PID: <pid>` |
+| `pidof -s` after the flow | a pid | nothing, exit 1 |
+| The foreground after the flow | `com.android.settings/.Settings` | the launcher's activity |
 
 Maestro's own output does not separate the two; it reports what it could not find, not
-why. The crash buffer does, and the `Process:` line says whose crash it was. The same
+why. The crash record does, and its `Process:` line says whose crash it was. The same
 held on the sample app with no induced crash: a flow whose tap threw an uncaught error
 in a release build printed `Tap on id: throw-js... COMPLETED`, then
 `Assertion is false: id: ready is visible`, and listed a wrong selector first among its
@@ -159,8 +186,42 @@ possible causes, while the crash buffer held the `FATAL EXCEPTION` for the app's
 package. A flow with a selector that never existed printed
 `Element not found: Id matching regex: no-such-id` and left the crash buffer empty.
 
-When the crash buffer is empty, the app is alive, and the question becomes what is on
-screen: `references/automation-failures.md`.
+### An empty read is not a live app
+
+Run 1's empty crash buffer means one thing: the retained window since `T0` holds no
+matching record. It does not show that the app survived, for three reasons:
+
+- **The window may not reach back to `T0`.** A Maestro run clears the log when its flow
+  starts ("Scope logcat to the reproduction"), so a crash between `T0` and the start of
+  the flow leaves nothing to read, and a busy device can push old lines out
+  ("A reproduction longer than the buffer").
+- **A process can go without a crash record.** After `am force-stop` of the running
+  sample, the crash buffer since `T0` was empty and the window had no `FATAL EXCEPTION`,
+  `Fatal signal`, or `ANR in` line; `pidof -s` printed nothing and the launcher was in
+  front. What the window did hold was the system's `Force stopping <package>` line and
+  its `Killing <pid>:<package>/... : stop <package> ...` line.
+- **The pid can change with no crash.** With Settings already running before run 1, the
+  pid after the flow was not the one from before it, and nothing had crashed; the flow
+  begins with `launchApp`, which started a new process.
+
+So after the reproduction, and before concluding that the app survived or going on to
+the selector, read the two things a log cannot show:
+
+```bash
+"$ADB" shell pidof -s "$PKG"                                       # nothing, exit 1: no process has the package
+"$ADB" shell dumpsys activity activities | grep ResumedActivity    # the activity in front now
+```
+
+| After the reproduction | It means |
+|---|---|
+| A pid, the app's own activity in front, and no record in either read | the app is there; the question becomes what is on screen: `references/automation-failures.md` |
+| No pid, or another package in front | the app left, with or without a record: `references/runtime-failures.md` |
+| A pid that is not the one from before | the process was replaced in between; a flow's `launchApp` does that, and so does a crash followed by a relaunch |
+
+The pid and the activity do not clear the app alone either: the system's crash dialog
+keeps both (`references/runtime-failures.md`, "The system's dialogs"). The empty read,
+the pid, the activity, and a hierarchy with the app's nodes in it together are what
+send a failed step to `references/automation-failures.md`.
 
 ## A reproduction longer than the buffer
 

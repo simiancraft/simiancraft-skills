@@ -57,7 +57,8 @@ can find it (`references/logging.md`, "Maestro's debug output").
 grep -cE "FATAL EXCEPTION|Fatal signal|ANR in" <debug folder>/<flow>/logs/device-logcat.txt
 ```
 
-Zero means no crash was logged during the flow, and you stay in this file. (An ANR's
+Zero means no crash was logged during the flow. It does not yet mean the app is alive;
+step 3 reads the pid and what is in front before any selector work. (An ANR's
 block can land after a short flow has ended; `references/runtime-failures.md`, "ANR".)
 Anything else is `references/runtime-failures.md`. The demonstration that
 this one read separates the two is in `references/logging.md`, "The example: a runtime
@@ -93,6 +94,7 @@ A window over the app hides the app's nodes or covers the control. Read what is 
 front before reading the selector:
 
 ```bash
+"$ADB" shell pidof -s com.example.app        # nothing, exit 1: no process has the package
 "$ADB" shell dumpsys activity activities | grep ResumedActivity
 "$MAESTRO" --device <serial> hierarchy | grep -oE '"(text|resource-id|accessibilityText)" : "[^"]+"' | sort -u
 ```
@@ -104,7 +106,7 @@ front before reading the selector:
 | A runtime permission dialog | the foreground read names `GrantPermissionsActivity` | **android-emulator-harness** `references/apk.md`, "Permission grants" |
 | The red screen of a debug build | `rn_redbox` resource ids | `references/runtime-failures.md`, "The bundle did not load" |
 | LogBox, the developer menu, its onboarding, a development build's error screen, the "Open with" chooser | each one's texts and activity | **expo-android-emulator** `references/known-prompts.md` |
-| Another app, or the launcher | the foreground read names another package | the app left the foreground; go back to step 1 |
+| Another app, or the launcher | the foreground read names another package, or `pidof -s` prints nothing | the app left, with or without a crash record: `references/logging.md`, "An empty read is not a live app" |
 
 With a system dialog up, the foreground read named the app's own activity in two cases
 (the ANR dialog, and a crash dialog after a relaunch) and the launcher in a third, so

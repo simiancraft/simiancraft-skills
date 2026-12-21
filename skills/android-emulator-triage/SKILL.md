@@ -20,6 +20,7 @@ status: complete
 sources:
   - "Installed tool output: adb logcat --help, adb shell am help, adb help, maestro --help and maestro test --help, and ./gradlew output; each reference file carries the per-command provenance"
   - "One walk on emulator 37.3.10 (API 34 google_apis x86_64, booted headless) with adb 37.0.3, Maestro 2.14.0, Gradle 9.4.1 under JDK 17, and one sample app (Expo SDK 58.1.4, React Native 0.88.2) built debug and release; every failure read there was induced on purpose, and each reference says how"
+  - "A second, shorter walk on the same emulator version, image, and Maestro version for the pid and liveness reads; references/logging.md says what it covered"
   - https://developer.android.com/tools/logcat
   - https://developer.android.com/topic/performance/vitals/crash
 ---
@@ -58,9 +59,9 @@ One failure per layer, from symptom to evidence to next check:
 
 | Layer | Symptom | The evidence | Next check |
 |---|---|---|---|
-| Build | `./gradlew assembleDebug` exits 1 | `e: file:///...MainActivity.kt:62:25 ...` above `> Task :app:compileDebugKotlin FAILED` | `grep -n "^e: " build.log` |
+| Build | `./gradlew assembleDebug` exits 1 | `e: file:///...MainActivity.kt:62:25 ...` next to `> Task :app:compileDebugKotlin FAILED` (the line above it in one build, the line below in another) | `grep -n "^e: " build.log` |
 | Runtime | the app is gone after a tap | `FATAL EXCEPTION` and `Process: <your package>` in the crash buffer since the tap | the first frame of your code under it |
-| Automation | `Element not found: Id matching regex: ...` | no crash line in the flow's device log; the saved hierarchy has no such `resource-id` | read the current id from the hierarchy |
+| Automation | `Element not found: Id matching regex: ...` | no crash line in the flow's device log, the app's process and activity still there afterward; the saved hierarchy has no such `resource-id` | read the current id from the hierarchy |
 
 ## Read the logs first
 
@@ -69,18 +70,22 @@ Every layer has a log that names the cause, and none of them is a screenshot.
 output, logcat bounded to one reproduction, the crash buffer, the Metro log, Maestro's
 debug folder, and the bug report that carries ANR traces and tombstones.
 
-The read most worth learning is the scoped one. Take the device's time and the app's
-pid before the reproduction, then read only what came after:
+The read most worth learning is the scoped one. Take the device's time before the
+reproduction, then read only what came after:
 
 ```bash
 T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"
 # ... reproduce ...
-"$ADB" logcat -b crash -d -t "$T0"     # empty: nothing crashed. Otherwise: whose crash, and why
+"$ADB" logcat -b crash -d -t "$T0"     # output: whose crash, and why
+# no output: no crash record in the retained window since T0; not yet a live app
 ```
 
-That one read is what separates a runtime crash from a failed selector, which Maestro
-reports in the same words; `references/logging.md` has a rehearsal that shows it on the
-Settings app.
+A record in that read is what separates a runtime crash from a failed selector, which
+Maestro reports in the same words; `references/logging.md` has a rehearsal that shows
+it on the Settings app. An empty read says only that the retained window holds no
+matching record. Read the package's pid and the foreground activity after the
+reproduction before concluding the app survived and turning to the selector
+(`references/logging.md`, "An empty read is not a live app").
 
 ## Rules
 
@@ -94,6 +99,9 @@ Settings app.
   crash writes no `FATAL EXCEPTION`, and an ANR is not in the crash buffer.
 - A live process and the right foreground activity do not rule out a crash; the
   system's crash dialog keeps both.
+- An empty crash read does not rule a crash out either. It means no matching record in
+  the retained window; the package's pid and the foreground activity, read after the
+  reproduction, say whether the app is still there.
 - Read the log before clearing a dialog or restarting the app, and remember that a
   Maestro run clears the device log when it starts.
 - The line texts, tags, and timings here were read from the versions in the `sources:`
