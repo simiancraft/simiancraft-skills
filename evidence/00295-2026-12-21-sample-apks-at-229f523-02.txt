@@ -1,0 +1,6 @@
+# The two APK files every device capture at 229f523bfefa75d2276d4c575e64f5d3ed6b1b72 installed (sha256sum, run 2026-12-21 after the captures; the files were not written in between)
+# Replaces 00295-2026-12-21-sample-apks-at-229f523.txt, whose first line says the read was made before the captures. Compare with 00295-2026-12-21-sample.txt
+00f765102e54f5d1c986eab4104086cfd8554b123fe0afcfe1cd23cdc0acb1df  triage-debug-46233.apk
+f1c38d390e0e54bf21bdbd3b3087ee7b9ba117ab4b833768579f526fab093588  triage-release.apk
+2026-12-21 04:27:40.012623470 -0600 triage-debug-46233.apk
+2026-12-21 04:27:40.019623464 -0600 triage-release.apk
