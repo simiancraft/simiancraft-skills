@@ -1,0 +1,174 @@
+rerun-in-the-wild: a passing run and an unfinished run under one check name, on public pull request heads
+checkout at the head: d721da88390b1044a714a9350e911e93a95329d9
+checkout at the reviewed commit: db95248be95b269196c87d1a44a2a8b259587c6c
+gh version 2.108.0 (2026-12-16)
+bun 1.4.4
+captured: 2026-12-21T05:03:45Z
+Every call to GitHub below is a read (gh search, gh pr view, gh api GET).
+
+$ gh search prs --checks pending --state open --sort updated --limit 100 --json repository,number
+pull requests listed: 100
+$ gh pr view <n> -R <repository> --json headRefOid,statusCheckRollup,url   (once per pull request listed)
+heads read: 100
+check run nodes read: 701
+of them unfinished (status not COMPLETED): 408
+heads with a check name carried by more than one check run: 21
+heads with a passing run and an unfinished run under one check name: 2
+of those, heads with nothing else in the way (the prefilter in the header): 0
+
+the heads with a passing and an unfinished run under one name, and the names:
+  kubernetes-sigs/azurefile-csi-driver pull 3578, head 2dd2166a2a54a60b9f3859a26ea6a60cae9aa25c: "Build", "Check for spelling errors"
+  TetsujiAoyagi/SampleGameForOneStarMakerFramework pull 318, head 38891df2039168e7b4aad48e7eade50773f3939c: "pr-base"
+
+the check runs under the first such name and the suites on the head, read at once (at most eight heads):
+
+  TetsujiAoyagi/SampleGameForOneStarMakerFramework pull 318, head 38891df2039168e7b4aad48e7eade50773f3939c, check name "pr-base", read at 05:03:53Z
+    check run 156549026772  status queued  conclusion null  suite 137079243568  app github-actions  started 2026-12-21T05:03:45Z  completed null
+    check run 156548842447  status completed  conclusion success  suite 137079085971  app github-actions  started 2026-12-21T05:03:23Z  completed 2026-12-21T05:03:26Z
+    suite 137079075018  app cursor  status queued  conclusion null  latest_check_runs_count 0
+    suite 137079075390  app claude  status queued  conclusion null  latest_check_runs_count 0
+    suite 137079081087  app github-actions  status in_progress  conclusion null  latest_check_runs_count 3
+    suite 137079085683  app github-actions  status in_progress  conclusion null  latest_check_runs_count 8
+    suite 137079085971  app github-actions  status completed  conclusion success  latest_check_runs_count 1
+    suite 137079243568  app github-actions  status queued  conclusion null  latest_check_runs_count 1
+    suites of the passing run(s) under the name: 137079085971
+    suites of the unfinished run(s) under the name: 137079243568
+    an unfinished run under the name is in a suite no passing run under the name is in: true
+    and that suite is listed as not completed on the head: true
+
+  kubernetes-sigs/azurefile-csi-driver pull 3578, head 2dd2166a2a54a60b9f3859a26ea6a60cae9aa25c, check name "Build", read at 05:03:57Z
+    check run 156548933975  status completed  conclusion success  suite 137079164454  app github-actions  started 2026-12-21T05:03:37Z  completed 2026-12-21T05:03:52Z
+    check run 156548933797  status in_progress  conclusion null  suite 137079164263  app github-actions  started 2026-12-21T05:03:38Z  completed null
+    check run 156548933730  status in_progress  conclusion null  suite 137079164194  app github-actions  started 2026-12-21T05:03:36Z  completed null
+    check run 156548933632  status in_progress  conclusion null  suite 137079164211  app github-actions  started 2026-12-21T05:03:34Z  completed null
+    check run 156548914298  status in_progress  conclusion null  suite 137079147135  app github-actions  started 2026-12-21T05:03:33Z  completed null
+    check run 156548914237  status in_progress  conclusion null  suite 137079147294  app github-actions  started 2026-12-21T05:03:31Z  completed null
+    check run 156548913952  status completed  conclusion success  suite 137079147191  app github-actions  started 2026-12-21T05:03:34Z  completed 2026-12-21T05:03:47Z
+    suite 137079145442  app netlify  status queued  conclusion null  latest_check_runs_count 0
+    suite 137079146048  app kubernetes-prow  status queued  conclusion null  latest_check_runs_count 0
+    suite 137079147135  app github-actions  status in_progress  conclusion null  latest_check_runs_count 1
+    suite 137079147191  app github-actions  status completed  conclusion success  latest_check_runs_count 1
+    suite 137079147208  app github-actions  status in_progress  conclusion null  latest_check_runs_count 1
+    suite 137079147222  app github-actions  status in_progress  conclusion null  latest_check_runs_count 1
+    suite 137079147266  app github-actions  status in_progress  conclusion null  latest_check_runs_count 1
+    suite 137079147294  app github-actions  status in_progress  conclusion null  latest_check_runs_count 1
+    suite 137079164095  app github-actions  status in_progress  conclusion null  latest_check_runs_count 1
+    suite 137079164125  app github-actions  status completed  conclusion success  latest_check_runs_count 1
+    suite 137079164194  app github-actions  status in_progress  conclusion null  latest_check_runs_count 1
+    suite 137079164211  app github-actions  status in_progress  conclusion null  latest_check_runs_count 1
+    suite 137079164261  app github-actions  status completed  conclusion success  latest_check_runs_count 1
+    suite 137079164263  app github-actions  status in_progress  conclusion null  latest_check_runs_count 1
+    suite 137079164454  app github-actions  status completed  conclusion success  latest_check_runs_count 1
+    suite 137079164541  app github-actions  status in_progress  conclusion null  latest_check_runs_count 1
+    suite 137079170878  app github-actions  status in_progress  conclusion null  latest_check_runs_count 1
+    suites of the passing run(s) under the name: 137079147191, 137079164454
+    suites of the unfinished run(s) under the name: 137079147135, 137079147294, 137079164194, 137079164211, 137079164263
+    an unfinished run under the name is in a suite no passing run under the name is in: true
+    and that suite is listed as not completed on the head: true
+
+tally of those heads: read at once 2; unfinished run still unfinished at that read 2; unfinished run in another suite 2; that suite not completed 2
+
+==================================================================
+THROUGH THE GATE: TetsujiAoyagi/SampleGameForOneStarMakerFramework pull 318, head 38891df2039168e7b4aad48e7eade50773f3939c, check name "pr-base"   (at 05:03:59Z)
+
+--- through the checkout at d721da8, no idle apps named
+##### TetsujiAoyagi/SampleGameForOneStarMakerFramework, pull request 318, head 38891df2039168e7b4aad48e7eade50773f3939c
+required check: "pr-base"; idle apps: []
+names with more than one node: 1
+--- 3. awaitGreenChecks, bestRun unset
+  expect: {"sha":"38891df203...","names":[],"passedAtReview":[],"required":["pr-base"]}
+  returned "checks still unfinished: pr-base, Analyze (actions), Analyze (csharp), Analyze (python), harness-tests, dotnet-offline-tests (ContentResolutionOfflineTests), dotnet-offline-tests (InputSystemOfflineTests), dotnet-offline-tests (SceneKernelOfflineTests), dotnet-offline-tests (ScriptCommandOfflineTests), after 0 minutes"
+--- 3. awaitGreenChecks, bestRun: true
+  expect: {"sha":"38891df203...","names":[],"passedAtReview":[],"required":["pr-base"],"bestRun":true}
+  returned "checks still unfinished: Analyze (actions), Analyze (csharp), Analyze (python), harness-tests, dotnet-offline-tests (ContentResolutionOfflineTests), dotnet-offline-tests (InputSystemOfflineTests), dotnet-offline-tests (SceneKernelOfflineTests), dotnet-offline-tests (ScriptCommandOfflineTests), after 0 minutes"
+--- 3. awaitGreenChecks, bestRun: true, skipSuites: true
+  expect: {"sha":"38891df203...","names":[],"passedAtReview":[],"required":["pr-base"],"bestRun":true,"skipSuites":true}
+  returned "checks still unfinished: Analyze (actions), Analyze (csharp), Analyze (python), harness-tests, dotnet-offline-tests (ContentResolutionOfflineTests), dotnet-offline-tests (InputSystemOfflineTests), dotnet-offline-tests (SceneKernelOfflineTests), dotnet-offline-tests (ScriptCommandOfflineTests), after 0 minutes"
+--- through the checkout at d721da8, idle apps: claude,cursor
+required check: "pr-base"; idle apps: ["claude","cursor"]
+--- 3. awaitGreenChecks, bestRun unset
+  returned "checks still unfinished: pr-base, Analyze (actions), Analyze (csharp), Analyze (python), harness-tests, dotnet-offline-tests (ContentResolutionOfflineTests), dotnet-offline-tests (SceneKernelOfflineTests), after 0 minutes"
+--- 3. awaitGreenChecks, bestRun: true
+  returned "checks still unfinished: Analyze (actions), Analyze (csharp), Analyze (python), harness-tests, dotnet-offline-tests (ContentResolutionOfflineTests), dotnet-offline-tests (SceneKernelOfflineTests), after 0 minutes"
+--- 3. awaitGreenChecks, bestRun: true, skipSuites: true
+  returned "checks still unfinished: Analyze (actions), Analyze (csharp), harness-tests, dotnet-offline-tests (ContentResolutionOfflineTests), dotnet-offline-tests (SceneKernelOfflineTests), after 0 minutes"
+
+--- through the checkout at db95248, no idle apps named
+##### TetsujiAoyagi/SampleGameForOneStarMakerFramework, pull request 318, head 38891df2039168e7b4aad48e7eade50773f3939c
+required check: "pr-base"; idle apps: []
+names with more than one node: 1
+--- 3. awaitGreenChecks, bestRun unset
+  expect: {"sha":"38891df203...","names":[],"passedAtReview":[],"required":["pr-base"]}
+  returned "checks still unfinished: Analyze (actions), pr-base, Analyze (csharp), harness-tests, dotnet-offline-tests (SceneKernelOfflineTests), after 0 minutes"
+--- 3. awaitGreenChecks, bestRun: true
+  expect: {"sha":"38891df203...","names":[],"passedAtReview":[],"required":["pr-base"],"bestRun":true}
+  returned "checks still unfinished: Analyze (actions), Analyze (csharp), harness-tests, dotnet-offline-tests (SceneKernelOfflineTests), after 0 minutes"
+--- 3. awaitGreenChecks, bestRun: true, skipSuites: true
+  expect: {"sha":"38891df203...","names":[],"passedAtReview":[],"required":["pr-base"],"bestRun":true,"skipSuites":true}
+  returned "checks still unfinished: Analyze (actions), Analyze (csharp), harness-tests, dotnet-offline-tests (SceneKernelOfflineTests), after 0 minutes"
+--- through the checkout at db95248, idle apps: claude,cursor
+required check: "pr-base"; idle apps: ["claude","cursor"]
+--- 3. awaitGreenChecks, bestRun unset
+  returned "checks still unfinished: Analyze (actions), Analyze (csharp), harness-tests, dotnet-offline-tests (SceneKernelOfflineTests), after 0 minutes"
+--- 3. awaitGreenChecks, bestRun: true
+  returned "checks still unfinished: Analyze (actions), Analyze (csharp), harness-tests, dotnet-offline-tests (SceneKernelOfflineTests), after 0 minutes"
+--- 3. awaitGreenChecks, bestRun: true, skipSuites: true
+  returned "checks still unfinished: Analyze (actions), Analyze (csharp), harness-tests, dotnet-offline-tests (SceneKernelOfflineTests), after 0 minutes"
+the check runs under the name once more, after the reads (at 05:04:10Z):
+  check run 156549026772  status completed  conclusion success  suite 137079243568
+  check run 156548842447  status completed  conclusion success  suite 137079085971
+
+==================================================================
+THROUGH THE GATE: kubernetes-sigs/azurefile-csi-driver pull 3578, head 2dd2166a2a54a60b9f3859a26ea6a60cae9aa25c, check name "Build"   (at 05:04:11Z)
+
+--- through the checkout at d721da8, no idle apps named
+##### kubernetes-sigs/azurefile-csi-driver, pull request 3578, head 2dd2166a2a54a60b9f3859a26ea6a60cae9aa25c
+required check: "Build"; idle apps: []
+names with more than one node: 4
+--- 3. awaitGreenChecks, bestRun unset
+  expect: {"sha":"2dd2166a2a...","names":[],"passedAtReview":[],"required":["Build"]}
+  returned "checks still unfinished: Analyze (go), Build, Build, Go Lint, Go Lint, Build, Build, Build, build (1.16.x, windows-latest), build (1.16.x, windows-latest), pull-azurefile-csi-driver-e2e-capz, pull-azurefile-csi-driver-e2e-capz-windows-2022-hostprocess, pull-azurefile-csi-driver-e2e-migration, pull-azurefile-csi-driver-external-e2e-nfs, pull-azurefile-csi-driver-external-e2e-smb, pull-azurefile-csi-driver-sanity, pull-azurefile-csi-driver-unit, pull-azurefile-csi-driver-verify, pull-azurefile-csi-driver-windows-build, tide, after 0 minutes"
+--- 3. awaitGreenChecks, bestRun: true
+  expect: {"sha":"2dd2166a2a...","names":[],"passedAtReview":[],"required":["Build"],"bestRun":true}
+  returned "checks still unfinished: Analyze (go), Go Lint, Go Lint, build (1.16.x, windows-latest), build (1.16.x, windows-latest), pull-azurefile-csi-driver-e2e-capz, pull-azurefile-csi-driver-e2e-capz-windows-2022-hostprocess, pull-azurefile-csi-driver-e2e-migration, pull-azurefile-csi-driver-external-e2e-nfs, pull-azurefile-csi-driver-external-e2e-smb, pull-azurefile-csi-driver-sanity, pull-azurefile-csi-driver-unit, pull-azurefile-csi-driver-verify, pull-azurefile-csi-driver-windows-build, tide, after 0 minutes"
+--- 3. awaitGreenChecks, bestRun: true, skipSuites: true
+  expect: {"sha":"2dd2166a2a...","names":[],"passedAtReview":[],"required":["Build"],"bestRun":true,"skipSuites":true}
+  returned "checks still unfinished: Analyze (go), Go Lint, Go Lint, build (1.16.x, windows-latest), build (1.16.x, windows-latest), pull-azurefile-csi-driver-e2e-capz, pull-azurefile-csi-driver-e2e-capz-windows-2022-hostprocess, pull-azurefile-csi-driver-e2e-migration, pull-azurefile-csi-driver-external-e2e-nfs, pull-azurefile-csi-driver-external-e2e-smb, pull-azurefile-csi-driver-sanity, pull-azurefile-csi-driver-unit, pull-azurefile-csi-driver-verify, pull-azurefile-csi-driver-windows-build, tide, after 0 minutes"
+--- through the checkout at d721da8, idle apps: kubernetes-prow,netlify
+required check: "Build"; idle apps: ["kubernetes-prow","netlify"]
+--- 3. awaitGreenChecks, bestRun unset
+  returned "checks still unfinished: Analyze (go), Build, Build, Go Lint, Go Lint, Build, Build, Build, build (1.16.x, windows-latest), build (1.16.x, windows-latest), pull-azurefile-csi-driver-e2e-capz, pull-azurefile-csi-driver-e2e-capz-windows-2022-hostprocess, pull-azurefile-csi-driver-e2e-migration, pull-azurefile-csi-driver-external-e2e-nfs, pull-azurefile-csi-driver-external-e2e-smb, pull-azurefile-csi-driver-sanity, pull-azurefile-csi-driver-unit, pull-azurefile-csi-driver-verify, pull-azurefile-csi-driver-windows-build, tide, after 0 minutes"
+--- 3. awaitGreenChecks, bestRun: true
+  returned "checks still unfinished: Analyze (go), Go Lint, Go Lint, build (1.16.x, windows-latest), build (1.16.x, windows-latest), pull-azurefile-csi-driver-e2e-capz, pull-azurefile-csi-driver-e2e-capz-windows-2022-hostprocess, pull-azurefile-csi-driver-e2e-migration, pull-azurefile-csi-driver-external-e2e-nfs, pull-azurefile-csi-driver-external-e2e-smb, pull-azurefile-csi-driver-sanity, pull-azurefile-csi-driver-unit, pull-azurefile-csi-driver-verify, pull-azurefile-csi-driver-windows-build, tide, after 0 minutes"
+--- 3. awaitGreenChecks, bestRun: true, skipSuites: true
+  returned "checks still unfinished: Analyze (go), Go Lint, Go Lint, build (1.16.x, windows-latest), build (1.16.x, windows-latest), pull-azurefile-csi-driver-e2e-capz, pull-azurefile-csi-driver-e2e-capz-windows-2022-hostprocess, pull-azurefile-csi-driver-e2e-migration, pull-azurefile-csi-driver-external-e2e-nfs, pull-azurefile-csi-driver-external-e2e-smb, pull-azurefile-csi-driver-sanity, pull-azurefile-csi-driver-unit, pull-azurefile-csi-driver-verify, pull-azurefile-csi-driver-windows-build, tide, after 0 minutes"
+
+--- through the checkout at db95248, no idle apps named
+##### kubernetes-sigs/azurefile-csi-driver, pull request 3578, head 2dd2166a2a54a60b9f3859a26ea6a60cae9aa25c
+required check: "Build"; idle apps: []
+names with more than one node: 4
+--- 3. awaitGreenChecks, bestRun unset
+  expect: {"sha":"2dd2166a2a...","names":[],"passedAtReview":[],"required":["Build"]}
+  returned "checks still unfinished: Analyze (go), Build, Build, Go Lint, Go Lint, Build, Build, Build, build (1.16.x, windows-latest), build (1.16.x, windows-latest), pull-azurefile-csi-driver-e2e-capz, pull-azurefile-csi-driver-e2e-capz-windows-2022-hostprocess, pull-azurefile-csi-driver-e2e-migration, pull-azurefile-csi-driver-external-e2e-nfs, pull-azurefile-csi-driver-external-e2e-smb, pull-azurefile-csi-driver-sanity, pull-azurefile-csi-driver-unit, pull-azurefile-csi-driver-verify, pull-azurefile-csi-driver-windows-build, tide, after 0 minutes"
+--- 3. awaitGreenChecks, bestRun: true
+  expect: {"sha":"2dd2166a2a...","names":[],"passedAtReview":[],"required":["Build"],"bestRun":true}
+  returned "checks still unfinished: Analyze (go), Go Lint, Go Lint, build (1.16.x, windows-latest), build (1.16.x, windows-latest), pull-azurefile-csi-driver-e2e-capz, pull-azurefile-csi-driver-e2e-capz-windows-2022-hostprocess, pull-azurefile-csi-driver-e2e-migration, pull-azurefile-csi-driver-external-e2e-nfs, pull-azurefile-csi-driver-external-e2e-smb, pull-azurefile-csi-driver-sanity, pull-azurefile-csi-driver-unit, pull-azurefile-csi-driver-verify, pull-azurefile-csi-driver-windows-build, tide, after 0 minutes"
+--- 3. awaitGreenChecks, bestRun: true, skipSuites: true
+  expect: {"sha":"2dd2166a2a...","names":[],"passedAtReview":[],"required":["Build"],"bestRun":true,"skipSuites":true}
+  returned "checks still unfinished: Analyze (go), Go Lint, Go Lint, build (1.16.x, windows-latest), build (1.16.x, windows-latest), pull-azurefile-csi-driver-e2e-capz, pull-azurefile-csi-driver-e2e-capz-windows-2022-hostprocess, pull-azurefile-csi-driver-e2e-migration, pull-azurefile-csi-driver-external-e2e-nfs, pull-azurefile-csi-driver-external-e2e-smb, pull-azurefile-csi-driver-sanity, pull-azurefile-csi-driver-unit, pull-azurefile-csi-driver-verify, pull-azurefile-csi-driver-windows-build, tide, after 0 minutes"
+--- through the checkout at db95248, idle apps: kubernetes-prow,netlify
+required check: "Build"; idle apps: ["kubernetes-prow","netlify"]
+--- 3. awaitGreenChecks, bestRun unset
+  returned "checks still unfinished: Analyze (go), Build, Build, Go Lint, Go Lint, Build, Build, Build, build (1.16.x, windows-latest), build (1.16.x, windows-latest), pull-azurefile-csi-driver-e2e-capz, pull-azurefile-csi-driver-e2e-capz-windows-2022-hostprocess, pull-azurefile-csi-driver-e2e-migration, pull-azurefile-csi-driver-external-e2e-nfs, pull-azurefile-csi-driver-external-e2e-smb, pull-azurefile-csi-driver-sanity, pull-azurefile-csi-driver-unit, pull-azurefile-csi-driver-verify, pull-azurefile-csi-driver-windows-build, tide, after 0 minutes"
+--- 3. awaitGreenChecks, bestRun: true
+  returned "checks still unfinished: Analyze (go), Go Lint, Go Lint, build (1.16.x, windows-latest), build (1.16.x, windows-latest), pull-azurefile-csi-driver-e2e-capz, pull-azurefile-csi-driver-e2e-capz-windows-2022-hostprocess, pull-azurefile-csi-driver-e2e-migration, pull-azurefile-csi-driver-external-e2e-nfs, pull-azurefile-csi-driver-external-e2e-smb, pull-azurefile-csi-driver-sanity, pull-azurefile-csi-driver-unit, pull-azurefile-csi-driver-verify, pull-azurefile-csi-driver-windows-build, tide, after 0 minutes"
+--- 3. awaitGreenChecks, bestRun: true, skipSuites: true
+  returned "checks still unfinished: Analyze (go), Go Lint, Go Lint, build (1.16.x, windows-latest), build (1.16.x, windows-latest), pull-azurefile-csi-driver-e2e-capz, pull-azurefile-csi-driver-e2e-capz-windows-2022-hostprocess, pull-azurefile-csi-driver-e2e-migration, pull-azurefile-csi-driver-external-e2e-nfs, pull-azurefile-csi-driver-external-e2e-smb, pull-azurefile-csi-driver-sanity, pull-azurefile-csi-driver-unit, pull-azurefile-csi-driver-verify, pull-azurefile-csi-driver-windows-build, tide, after 0 minutes"
+the check runs under the name once more, after the reads (at 05:04:23Z):
+  check run 156548933975  status completed  conclusion success  suite 137079164454
+  check run 156548933797  status in_progress  conclusion null  suite 137079164263
+  check run 156548933730  status in_progress  conclusion null  suite 137079164194
+  check run 156548933632  status in_progress  conclusion null  suite 137079164211
+  check run 156548914298  status in_progress  conclusion null  suite 137079147135
+  check run 156548914237  status in_progress  conclusion null  suite 137079147294
+  check run 156548913952  status completed  conclusion success  suite 137079147191

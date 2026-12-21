@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "code",
+    "cli",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/land.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/fix.ts",
+    "skills/burn-down-github-issues/lib/machine.ts",
+    "skills/fix-github-issue/lib/land.test.ts",
+    "skills/fix-github-issue/lib/pipeline.checks.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/burn-down-github-issues/lib/world-sweep.test.ts"
+  ],
+  "capture_commit": "d721da88390b1044a714a9350e911e93a95329d9",
+  "capture_method": "bash 00287-2026-12-20-two-runs-one-head.sh",
+  "content_hash": "sha256:640e1a9186cad7ab4703c7bf074371536dee419cd0f83a0f5e5ff509faa73f25"
+}

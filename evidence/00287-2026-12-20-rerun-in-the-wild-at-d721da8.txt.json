@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "code",
+    "cli",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/land.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/fix.ts",
+    "skills/burn-down-github-issues/lib/machine.ts",
+    "skills/fix-github-issue/lib/land.test.ts",
+    "skills/fix-github-issue/lib/pipeline.checks.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/burn-down-github-issues/lib/world-sweep.test.ts"
+  ],
+  "capture_commit": "d721da88390b1044a714a9350e911e93a95329d9",
+  "capture_method": "bash 00287-2026-12-20-rerun-in-the-wild.sh (see the script header for its arguments)",
+  "content_hash": "sha256:b302264d7cf84abbf128e5b517f70c5598291e43b1dcf72231e74651dd745dd0"
+}

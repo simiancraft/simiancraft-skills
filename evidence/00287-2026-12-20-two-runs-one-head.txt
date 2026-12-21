@@ -1,0 +1,43 @@
+two-runs-one-head: check suites, workflow runs, and check runs of one commit
+gh version 2.108.0 (2026-12-16)
+captured: 2026-12-21T04:59:39Z
+Every call to GitHub below is a read (gh api GET).
+
+##### commit db95248be95b269196c87d1a44a2a8b259587c6c
+$ gh api repos/simiancraft/simiancraft-skills/commits/db95248be95b269196c87d1a44a2a8b259587c6c/check-suites
+total_count 6
+  suite 137069416942  app expo  status queued  conclusion null  latest_check_runs_count 0  created 2026-12-21T04:30:50Z  updated 2026-12-21T04:30:50Z
+  suite 137069417434  app simiancraft-banana-bot  status queued  conclusion null  latest_check_runs_count 0  created 2026-12-21T04:30:50Z  updated 2026-12-21T04:30:50Z
+  suite 137069417972  app codecov  status queued  conclusion null  latest_check_runs_count 0  created 2026-12-21T04:30:50Z  updated 2026-12-21T04:30:50Z
+  suite 137069418462  app claude  status queued  conclusion null  latest_check_runs_count 0  created 2026-12-21T04:30:50Z  updated 2026-12-21T04:30:50Z
+  suite 137070374175  app github-actions  status completed  conclusion skipped  latest_check_runs_count 1  created 2026-12-21T04:33:55Z  updated 2026-12-21T04:34:04Z
+  suite 137073870493  app github-actions  status completed  conclusion success  latest_check_runs_count 1  created 2026-12-21T04:45:45Z  updated 2026-12-21T04:47:34Z
+$ gh api repos/simiancraft/simiancraft-skills/actions/runs/50728971399
+  run 50728971399  workflow CI  event pull_request  attempt 1  check_suite_id 137070374175  status completed  conclusion skipped  head db95248be95b269196c87d1a44a2a8b259587c6c  created 2026-12-21T04:33:55Z  updated 2026-12-21T04:34:04Z
+$ gh api repos/simiancraft/simiancraft-skills/actions/runs/50730342652
+  run 50730342652  workflow CI  event pull_request  attempt 1  check_suite_id 137073870493  status completed  conclusion success  head db95248be95b269196c87d1a44a2a8b259587c6c  created 2026-12-21T04:45:45Z  updated 2026-12-21T04:47:34Z
+$ gh api repos/simiancraft/simiancraft-skills/commits/db95248be95b269196c87d1a44a2a8b259587c6c/check-runs
+total_count 2
+  check run "Lint, Typecheck, Test"  status completed  conclusion success  suite 137073870493  started 2026-12-21T04:45:53Z  completed 2026-12-21T04:47:34Z
+  check run "Lint, Typecheck, Test"  status completed  conclusion skipped  suite 137070374175  started 2026-12-21T04:33:56Z  completed 2026-12-21T04:33:56Z
+$ gh api repos/simiancraft/simiancraft-skills/commits/db95248be95b269196c87d1a44a2a8b259587c6c/check-runs?filter=all
+total_count 2
+  check run "Lint, Typecheck, Test"  status completed  conclusion success  suite 137073870493  started 2026-12-21T04:45:53Z  completed 2026-12-21T04:47:34Z
+  check run "Lint, Typecheck, Test"  status completed  conclusion skipped  suite 137070374175  started 2026-12-21T04:33:56Z  completed 2026-12-21T04:33:56Z
+
+##### commit d721da88390b1044a714a9350e911e93a95329d9
+$ gh api repos/simiancraft/simiancraft-skills/commits/d721da88390b1044a714a9350e911e93a95329d9/check-suites
+total_count 5
+  suite 137076783177  app expo  status queued  conclusion null  latest_check_runs_count 0  created 2026-12-21T04:55:34Z  updated 2026-12-21T04:55:34Z
+  suite 137076783551  app simiancraft-banana-bot  status queued  conclusion null  latest_check_runs_count 0  created 2026-12-21T04:55:34Z  updated 2026-12-21T04:55:34Z
+  suite 137076783934  app codecov  status queued  conclusion null  latest_check_runs_count 0  created 2026-12-21T04:55:34Z  updated 2026-12-21T04:55:34Z
+  suite 137076784288  app claude  status queued  conclusion null  latest_check_runs_count 0  created 2026-12-21T04:55:34Z  updated 2026-12-21T04:55:34Z
+  suite 137076800733  app github-actions  status completed  conclusion skipped  latest_check_runs_count 1  created 2026-12-21T04:55:37Z  updated 2026-12-21T04:55:39Z
+$ gh api repos/simiancraft/simiancraft-skills/actions/runs/50731458041
+  run 50731458041  workflow CI  event pull_request  attempt 1  check_suite_id 137076800733  status completed  conclusion skipped  head d721da88390b1044a714a9350e911e93a95329d9  created 2026-12-21T04:55:37Z  updated 2026-12-21T04:55:39Z
+$ gh api repos/simiancraft/simiancraft-skills/commits/d721da88390b1044a714a9350e911e93a95329d9/check-runs
+total_count 1
+  check run "Lint, Typecheck, Test"  status completed  conclusion skipped  suite 137076800733  started 2026-12-21T04:55:38Z  completed 2026-12-21T04:55:38Z
+$ gh api repos/simiancraft/simiancraft-skills/commits/d721da88390b1044a714a9350e911e93a95329d9/check-runs?filter=all
+total_count 1
+  check run "Lint, Typecheck, Test"  status completed  conclusion skipped  suite 137076800733  started 2026-12-21T04:55:38Z  completed 2026-12-21T04:55:38Z
