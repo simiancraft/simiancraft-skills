@@ -1,0 +1,28 @@
+Excerpt of the log of CI run 50712246202, job "Lint, Typecheck, Test", which ran `bun run gate`.
+https://github.com/simiancraft/simiancraft-skills/actions/runs/50712246202/job/156485154599
+Conclusion: success. The run started when the pull request was marked ready for review. It checked out the pull request's
+merge commit 5df9fa7d417bfafbbd9bf150d590d5003ea0c9db,
+whose parents are main at 33c67302a9d59f94726d383b5e906da0525a76e7 and the head 50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab.
+Main is already a parent of the head, so that commit's tree (19efa17fe576f70a13b34d9b471c4edab5213ff2) is the head's own tree.
+Lines are as the log has them, with the job and step columns removed.
+
+$ gh run view 50712246202 --log | grep -E '<the patterns below>'
+
+== the checkout, Biome, and the test totals
+2026-12-21T02:09:27.5148282Z HEAD is now at 5df9fa7 Merge 50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab into 33c67302a9d59f94726d383b5e906da0525a76e7
+2026-12-21T02:09:30.9516168Z Checked 308 files in 324ms. No fixes applied.
+2026-12-21T02:10:57.4434530Z  1178 pass
+2026-12-21T02:10:57.4434725Z  0 fail
+2026-12-21T02:10:57.4434924Z  50057 expect() calls
+2026-12-21T02:10:57.4435177Z Ran 1178 tests across 58 files. [86.03s]
+
+== the six tests this change adds
+2026-12-21T02:10:19.8360111Z (pass) what an agent started and left running > stops a child that called setsid before the cap fired [2077.90ms]
+2026-12-21T02:10:19.9420286Z (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [106.03ms]
+2026-12-21T02:10:20.0170936Z (pass) what an agent started and left running > stops a child left in the process group on exit, where no scope can be made [75.02ms]
+2026-12-21T02:10:20.1014858Z (pass) what an agent started and left running > hands the agent its arguments as written, though systemd-run expands variables by default [84.39ms]
+2026-12-21T02:10:20.1016361Z (pass) what an agent started and left running > names each run a unit of its own and leaves the command after systemd-run untouched [0.23ms]
+2026-12-21T02:10:46.3050824Z (pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [330.96ms]
+
+== lines marked (skip) or (fail) in the whole log: 0
+== lines marked (pass) in the whole log: 1178
