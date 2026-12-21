@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Contact</title>
+    <style>
+      body {
+        margin: 0;
+        font: 16px sans-serif;
+      }
+      form {
+        display: grid;
+        gap: 8px;
+        width: 320px;
+        padding: 16px;
+      }
+      #result {
+        width: 360px;
+        height: 60px;
+        margin: 0;
+        padding: 12px;
+        box-sizing: border-box;
+        background: rgb(120, 120, 120);
+        color: white;
+      }
+      #result[data-state='done'] {
+        background: rgb(0, 110, 90);
+      }
+    </style>
+  </head>
+  <body>
+    <form id="contact">
+      <h1>Contact</h1>
+      <label>Name <input name="name" /></label>
+      <label>Email <input name="email" type="email" /></label>
+      <label>Message <textarea name="message"></textarea></label>
+      <button type="submit">Send</button>
+    </form>
+    <p id="result" role="status" data-state="idle">Not sent</p>
+    <script>
+      const result = document.getElementById('result');
+      document.getElementById('contact').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        result.dataset.state = 'sending';
+        result.textContent = 'Sending';
+        const response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(event.target))),
+        });
+        const { name } = await response.json();
+        result.dataset.state = 'done';
+        result.textContent = `Thank you, ${name}. Your message was received.`;
+      });
+    </script>
+  </body>
+</html>
