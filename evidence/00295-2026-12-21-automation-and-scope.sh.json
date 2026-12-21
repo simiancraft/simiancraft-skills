@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "script",
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/references/automation-failures.md",
+    "skills/android-emulator-triage/references/logging.md"
+  ],
+  "capture_commit": "729af919d746482abdf6908ef2f80cac1a1f5ba5",
+  "capture_method": "capture script",
+  "content_hash": "sha256:25147e1c5eeba0894b275dab4c0f87448c62da4919dfd77783d60cabdfc79c02"
+}

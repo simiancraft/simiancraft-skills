@@ -1,0 +1,28 @@
+# SKILL.md, 'Read the logs first': the scoped crash-buffer read
+# commit under proof: 729af919d746482abdf6908ef2f80cac1a1f5ba5; captured 2026-12-21T10:52Z
+# device: emulator-5642, an AVD made for this run (API 34 google_apis x86_64, pixel_6, -no-window)
+# emulator version 37.3.10.0; Android Debug Bridge version 1.0.41; Maestro 2.14.0
+# $ADB runs the installed adb with -s emulator-5642; $MAESTRO runs the installed Maestro and repeats a start that never reached the device.
+# Paths print as <checkout>, <scratch>, and ~. Blocks marked '  | ' are cut from the named file at the commit; '<serial>' and 'com.example.app' in them are filled in, and nothing else is changed unless a line says so.
+
+===== nothing goes wrong: the reproduce line is 'sleep 3'
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"
+  | sleep 3
+  | "$ADB" logcat -b crash -d -t "$T0"     # empty: nothing crashed. Otherwise: whose crash, and why
+  ---- output
+  ---- [exit 0]
+bytes the read printed: 0
+
+===== a crash is sent in: the reproduce line is the activity manager's crash command
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"
+  | "$ADB" shell am crash com.android.settings; sleep 3
+  | "$ADB" logcat -b crash -d -t "$T0"     # empty: nothing crashed. Otherwise: whose crash, and why
+  ---- output
+--------- beginning of crash
+12-21 04:52:45.629  7317  7317 E AndroidRuntime: FATAL EXCEPTION: main
+12-21 04:52:45.629  7317  7317 E AndroidRuntime: Process: com.android.settings, PID: 7317
+12-21 04:52:45.629  7317  7317 E AndroidRuntime: android.app.RemoteServiceException$CrashedByAdbException: shell-induced crash
+12-21 04:52:45.629  7317  7317 E AndroidRuntime: 	at android.app.ActivityThread.throwRemoteServiceException(ActivityThread.java:2090)
+12-21 04:52:45.629  7317  7317 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mthrowRemoteServiceException(Unknown Source:0)
+12-21 04:52:45.629  7317  7317 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2369)
+12-21 04:52:45.629  7317  7317 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)

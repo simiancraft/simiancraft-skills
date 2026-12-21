@@ -1,0 +1,98 @@
+# The sample app behind the runtime and automation receipts of pull request 295
+# Package com.example.sampleplain. Two APKs, built once from one source and used by every device capture.
+
+## SHA-256 of the APKs the captures installed
+00f765102e54f5d1c986eab4104086cfd8554b123fe0afcfe1cd23cdc0acb1df  triage-debug-46233.apk
+f1c38d390e0e54bf21bdbd3b3087ee7b9ba117ab4b833768579f526fab093588  triage-release.apk
+
+## How they were built (Gradle 9.4.1 under JDK 17, from the android/ directory that 'expo prebuild' made)
+bunx create-expo-app@latest <dir> --template blank --no-install    # then app.json and App.js as below, and: bun install
+CI=1 bunx expo prebuild -p android --no-install
+./gradlew --no-daemon -PreactNativeArchitectures=x86_64 -PreactNativeDevServerPort=46233 assembleDebug assembleRelease
+# the debug APK asks Metro at 10.0.2.2:46233; the prebuild template signs the release APK with the debug key
+
+## package.json dependencies
+  expo ~58.1.4
+  expo-status-bar ~58.0.6
+  react 19.3.0
+  react-native 0.88.2
+
+## app.json
+{
+  "expo": {
+    "name": "SamplePlain",
+    "slug": "sample-plain",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "com.example.sampleplain"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}
+## App.js
+import { Pressable, StyleSheet, Text, TurboModuleRegistry, View } from 'react-native';
+
+function Button({ id, label, onPress }) {
+  return (
+    <Pressable testID={id} accessibilityRole="button" onPress={onPress} style={styles.button}>
+      <Text>{label}</Text>
+    </Pressable>
+  );
+}
+
+export default function App() {
+  return (
+    <View style={styles.container}>
+      <Text testID="ready">Triage sample ready</Text>
+      <Button
+        id="throw-js"
+        label="Throw JS error"
+        onPress={() => {
+          throw new Error('triage sample: thrown from a press handler');
+        }}
+      />
+      <Button
+        id="missing-module"
+        label="Call missing native module"
+        onPress={() => {
+          TurboModuleRegistry.getEnforcing('TriageMissingModule');
+        }}
+      />
+      <Button
+        id="console-error"
+        label="Log console.error"
+        onPress={() => {
+          console.error('triage sample: console.error line');
+          console.log('triage sample: console.log line');
+        }}
+      />
+      <Button
+        id="block-js"
+        label="Block JS thread"
+        onPress={() => {
+          const t = Date.now();
+          while (Date.now() - t < 30000) {}
+        }}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  button: { padding: 16, margin: 8, borderWidth: 1 },
+});

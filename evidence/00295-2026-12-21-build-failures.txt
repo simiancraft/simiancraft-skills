@@ -1,0 +1,107 @@
+# Build failures: the documented read, on four builds of one sample project
+# commit under proof: 729af919d746482abdf6908ef2f80cac1a1f5ba5; captured 2026-12-21T10:39Z
+# sample: Expo "expo": "~58.1.4", "react-native": "0.88.2"; openjdk version "17.0.21.1" 2026-11-17
+# Two environment variables make the block's plain './gradlew assembleDebug' build one ABI and
+# leave no daemon: ORG_GRADLE_PROJECT_reactNativeArchitectures=x86_64 and
+# GRADLE_OPTS=-Dorg.gradle.daemon=false. No project file is changed for that.
+# Paths print as <checkout>, <scratch>, and ~.
+
+===== the JVM read from 'The wrong JDK' (no build is run under a wrong JDK here either)
+  | ./gradlew --version | grep -E "JVM"
+  | # Launcher JVM:  17.0.21.1 (...)
+  | # Daemon JVM:    /usr/lib/jvm/java-17-openjdk-amd64 (no Daemon JVM specified, using current Java home)
+  ---- output
+Launcher JVM:  17.0.21.1 (Ubuntu 17.0.21.1+2-1-26.04.1-Ubuntu)
+Daemon JVM:    /usr/lib/jvm/java-17-openjdk-amd64 (no Daemon JVM specified, using current Java home)
+  ---- [exit 0]
+
+===== 1. no SDK location: ANDROID_HOME and ANDROID_SDK_ROOT unset, no local.properties
+
+===== 1. block output
+  | ./gradlew assembleDebug > build.log 2>&1; echo "exit $?"      # in the android/ directory
+  | grep -nE "^e: | FAILED$|^\* What went wrong|^BUILD (FAILED|SUCCESSFUL)" build.log
+  ---- output
+exit 1
+110:* What went wrong:
+128:BUILD FAILED in 9s
+  ---- [exit 0]
+  (took 9 s)
+$ grep -nE "^\* (Where|What went wrong)|^Build file|SDK location not found" build.log | cut -c1-200
+107:* Where:
+108:Build file '<scratch>/sample/android/build.gradle' line: 25
+110:* What went wrong:
+114:      > SDK location not found. Define a valid SDK location with an ANDROID_HOME environment variable or by setting the sdk.dir path in your project's local properties file at '<scratch>/samp
+[exit 0]
+$ grep -c "> Task .* FAILED" build.log
+0
+[exit 1]
+
+===== 2. a compile error: one line appended to MainActivity.kt
+
+===== 2. block output
+  | ./gradlew assembleDebug > build.log 2>&1; echo "exit $?"      # in the android/ directory
+  | grep -nE "^e: | FAILED$|^\* What went wrong|^BUILD (FAILED|SUCCESSFUL)" build.log
+  ---- output
+exit 1
+395:> Task :app:compileDebugKotlin FAILED
+396:e: file://<scratch>/sample/android/app/src/main/java/com/example/sampleplain/MainActivity.kt:62:25 Initializer type mismatch: expected 'Int', actual 'String'.
+405:* What went wrong:
+422:BUILD FAILED in 19s
+  ---- [exit 0]
+  (took 20 s)
+      (the next check the SKILL.md table and this section name)
+$ grep -n "^e: " build.log
+396:e: file://<scratch>/sample/android/app/src/main/java/com/example/sampleplain/MainActivity.kt:62:25 Initializer type mismatch: expected 'Int', actual 'String'.
+[exit 0]
+$ grep -nE "> Task :app:compileDebugKotlin|^Execution failed|Compilation error" build.log
+395:> Task :app:compileDebugKotlin FAILED
+406:Execution failed for task ':app:compileDebugKotlin'.
+408:   > Compilation error. See log for more details
+[exit 0]
+
+===== 3. a JavaScript syntax error: one line appended to App.js, release build
+
+===== 3. block output
+      (the block's task name is changed to assembleRelease for this build)
+  | ./gradlew assembleRelease > build.log 2>&1; echo "exit $?"      # in the android/ directory
+  | grep -nE "^e: | FAILED$|^\* What went wrong|^BUILD (FAILED|SUCCESSFUL)" build.log
+  ---- output
+exit 1
+255:> Task :app:createBundleReleaseJsAndAssets FAILED
+280:* What went wrong:
+296:BUILD FAILED in 17s
+  ---- [exit 0]
+  (took 17 s)
+$ grep -nE "BundleReleaseJsAndAssets|Android Bundling failed|SyntaxError|finished with non-zero exit value" build.log | cut -c1-200
+255:> Task :app:createBundleReleaseJsAndAssets FAILED
+258:Android Bundling failed 378ms index.js (592 modules)
+259: ERROR  SyntaxError: <scratch>/sample/App.js: Unexpected token (53:15)
+266:SyntaxError: SyntaxError: <scratch>/sample/App.js: Unexpected token (53:15)
+281:Execution failed for task ':app:createBundleReleaseJsAndAssets'.
+282:> Process 'command 'node'' finished with non-zero exit value 1
+[exit 0]
+
+===== 4. the same source, debug build
+
+===== 4. block output
+  | ./gradlew assembleDebug > build.log 2>&1; echo "exit $?"      # in the android/ directory
+  | grep -nE "^e: | FAILED$|^\* What went wrong|^BUILD (FAILED|SUCCESSFUL)" build.log
+  ---- output
+exit 0
+385:BUILD SUCCESSFUL in 15s
+  ---- [exit 0]
+  (took 16 s)
+      (how many lines of this build name a bundle task)
+$ grep -ciE "bundle.*JsAndAssets" build.log
+0
+[exit 1]
+
+===== restored
+$ git -C "$PROJ" status --short 2>/dev/null | head -5; cmp "$K" "$W/MainActivity.kt.keep" && cmp ../App.js "$W/App.js.keep" && echo "both source files are back to their bytes"
+ M App.js
+ M app.json
+ M package.json
+?? bun.lock
+?? gradle-233.log
+both source files are back to their bytes
+[exit 0]

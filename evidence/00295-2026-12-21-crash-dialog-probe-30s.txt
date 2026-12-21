@@ -1,0 +1,75 @@
+# The crash dialog: second crash 30 s after the first, third about 20 s after the second
+# commit under proof: 729af919d746482abdf6908ef2f80cac1a1f5ba5; captured 2026-12-21T10:46Z
+# device: emulator-5648, an AVD made for this run (API 34 google_apis x86_64, pixel_6, -no-window)
+# emulator version 37.3.10.0; Android Debug Bridge version 1.0.41; Maestro 2.14.0
+# $ADB runs the installed adb with -s emulator-5648; $MAESTRO runs the installed Maestro and repeats a start that never reached the device.
+# Paths print as <checkout>, <scratch>, and ~. Blocks marked '  | ' are cut from the named file at the commit; '<serial>' and 'com.example.app' in them are filled in, and nothing else is changed unless a line says so.
+$ "$ADB" install -r "$REL" 2>&1 | tail -n 1
+Success
+[exit 0]
+
+===== crash 1
+   crashes of the package in the crash buffer, by time: 04:46:51.238 
+   'Showing crash dialog' lines so far: 0
+   dialog nodes: 
+   pidof: []
+   topResumedActivity=ActivityRecord{7c3475e u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+
+===== crash 2, 30 s later (waitid may find the app's first screen or not, the crash is sent either way)
+   crashes of the package in the crash buffer, by time: 04:46:51.238 04:47:26.487 
+   'Showing crash dialog' lines so far: 1
+   dialog nodes: text='SamplePlain keeps stopping' desc='' id='android:id/alertTitle' [133,1068][947,1131];text='App info' desc='' id='android:id/aerr_app_info' [70,1170][1010,1296];text='Close app' desc='' id='android:id/aerr_close' [70,1296][1010,1422];
+   pidof: [5779]
+   topResumedActivity=ActivityRecord{7c3475e u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+
+===== with the dialog up: launch the app again, then the foreground read and the first nodes of the dump
+topResumedActivity=ActivityRecord{6e2d13f u0 com.example.sampleplain/.MainActivity t10}
+android | text='' desc='' id='android:id/content' [70,1021][1010,1443]
+android | text='' desc='' id='android:id/parentPanel' [70,1021][1010,1443]
+android | text='' desc='' id='android:id/topPanel' [70,1021][1010,1131]
+android | text='' desc='' id='android:id/title_template' [70,1021][1010,1131]
+android | text='SamplePlain keeps stopping' desc='' id='android:id/alertTitle' [133,1068][947,1131]
+android | text='' desc='' id='android:id/customPanel' [70,1131][1010,1443]
+
+===== clear it by its text, as 'The system's dialogs' says
+  | appId: com.example.sampleplain
+  | ---
+  | - tapOn: "Close app"
+$ "$MAESTRO" --device $SERIAL test close.yaml --debug-output ./dbg-close --flatten-debug-output | grep -E "COMPLETED|FAILED|not found"
+Tap on "Close app"... COMPLETED
+[exit 0]
+$ nodes | grep -c aerr_
+0
+[exit 1]
+
+===== crash 3, about 20 s after crash 2
+   crashes of the package in the crash buffer, by time: 04:48:04.817 
+   'Showing crash dialog' lines so far: 0
+   dialog nodes: 
+   pidof: []
+   topResumedActivity=ActivityRecord{7c3475e u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+
+===== the platform source for the interval (android-14.0.0_r1)
+ActivityManagerConstants.java: 2223 lines
+AppErrors.java: 1182 lines
+$ grep -nE "MIN_CRASH_INTERVAL" ActivityManagerConstants.java | cut -c1-160
+115:    static final String KEY_MIN_CRASH_INTERVAL = "min_crash_interval";
+191:    private static final int DEFAULT_MIN_CRASH_INTERVAL = 2 * 60 * 1000;
+576:    public static int MIN_CRASH_INTERVAL = DEFAULT_MIN_CRASH_INTERVAL;
+1467:            MIN_CRASH_INTERVAL = mParser.getInt(KEY_MIN_CRASH_INTERVAL,
+1468:                    DEFAULT_MIN_CRASH_INTERVAL);
+2094:        pw.print("  "); pw.print(KEY_MIN_CRASH_INTERVAL); pw.print("=");
+2095:        pw.println(MIN_CRASH_INTERVAL);
+[exit 0]
+$ grep -nE "MIN_CRASH_INTERVAL|data.repeating|shouldThottle|Showing crash dialog|SHOW_FIRST_CRASH_DIALOG" AppErrors.java | cut -c1-180
+896:                && now < crashTime + ActivityManagerConstants.MIN_CRASH_INTERVAL;
+951:                    && now < crashTimePersistent + ActivityManagerConstants.MIN_CRASH_INTERVAL) {
+952:                data.repeating = true;
+1045:                        Settings.Global.SHOW_FIRST_CRASH_DIALOG, 0) != 0;
+1048:                        Settings.Secure.SHOW_FIRST_CRASH_DIALOG_DEV_OPTION,
+1055:                final boolean shouldThottle = crashShowErrorTime != null
+1056:                        && now < crashShowErrorTime + ActivityManagerConstants.MIN_CRASH_INTERVAL;
+1058:                        && !crashSilenced && !shouldThottle
+1059:                        && (showFirstCrash || showFirstCrashDevOption || data.repeating)) {
+1060:                    Slog.i(TAG, "Showing crash dialog for package " + packageName + " u" + userId);
+[exit 0]

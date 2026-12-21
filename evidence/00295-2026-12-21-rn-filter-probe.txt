@@ -1,0 +1,30 @@
+# React Native's documented logcat filter over a launch that wrote only unknown:ReactNative lines
+# commit under proof: 729af919d746482abdf6908ef2f80cac1a1f5ba5; captured 2026-12-21T10:50Z
+# device: emulator-5644, an AVD made for this run (API 34 google_apis x86_64, pixel_6, -no-window)
+# emulator version 37.3.10.0; Android Debug Bridge version 1.0.41; Maestro 2.14.0
+# $ADB runs the installed adb with -s emulator-5644; $MAESTRO runs the installed Maestro and repeats a start that never reached the device.
+# Paths print as <checkout>, <scratch>, and ~. Blocks marked '  | ' are cut from the named file at the commit; '<serial>' and 'com.example.app' in them are filled in, and nothing else is changed unless a line says so.
+$ "$ADB" install -r "$DBG" 2>&1 | tail -n 1
+Success
+[exit 0]
+$ ss -ltn | grep -c ":46233 "
+0
+[exit 1]
+$ T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"; echo "T0=$T0"
+T0=12-21 04:50:38.000
+[exit 0]
+$ "$ADB" logcat -d -t "$T0" > window.log; wc -l < window.log
+777
+[exit 0]
+      (the filter as React Native's page gives it, bounded to the window)
+$ "$ADB" logcat -d -t "$T0" "*:S" ReactNative:V ReactNativeJS:V | grep -vc "^--------- beginning"
+0
+[exit 1]
+      (what the window holds)
+$ grep -oE " [VDIWEF] [A-Za-z:.]*ReactNative[A-Za-z]*" window.log | sort | uniq -c
+     31  E unknown:ReactNative
+      2  W unknown:ReactNative
+[exit 0]
+$ grep -c "unknown:ReactNative" window.log
+33
+[exit 0]
