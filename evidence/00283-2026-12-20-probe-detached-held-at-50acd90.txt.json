@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "process",
+    "before"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc",
+  "capture_method": "bun 00283-2026-12-20-probe-detached-v2.ts held at 50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab",
+  "content_hash": "sha256:25cb9d58c6f8ffb82931707e5a7964a47be58cc51a913a120f61449f30536067"
+}

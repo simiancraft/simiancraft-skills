@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "process",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc",
+  "capture_method": "XDG_RUNTIME_DIR=/nonexistent DBUS_SESSION_BUS_ADDRESS= bun 00283-2026-12-20-probe-detached.ts at the capture commit",
+  "content_hash": "sha256:1c27829b46e0a17e424f98cdd13b57d3856838e14fb34e9f2bb031c7becffa18"
+}

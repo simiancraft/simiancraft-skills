@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "process",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc",
+  "capture_method": "written for this proof; run as: bun probe-detached-v2.ts [held], from the root of a checkout",
+  "content_hash": "sha256:565b374ffe8d38542191dd938b77b95181273792cd7236f5e9c74f79a888a72d"
+}

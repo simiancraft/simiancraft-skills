@@ -1,0 +1,26 @@
+A driver started as a plain process, not the main process of a service of its own, and killed with SIGKILL:
+main (33c67302a9d59f94726d383b5e906da0525a76e7) and the head (3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc).
+Host: Linux, systemd 259, bun 1.4.4, a user systemd manager answering.
+The probe itself ran inside a service of the user's systemd manager; that service's name is replaced with <the service the probe ran in>. Pids and unit names are as printed.
+Each block is: $ bash probe-driver-plain.sh <checkout> <directory holding probe-stop.ts>
+
+probe-driver-plain at 33c67302a9d59f94726d383b5e906da0525a76e7
+RESULT before: agent shares the driver's cgroup: true
+RESULT before: detached child shares the driver's cgroup: true
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: true
+RESULT 3 s after the driver got SIGKILL: detached child running: true
+detail the probe killed process group 1161995 itself
+detail the probe killed process group 1161997 itself
+exit code: 0
+
+probe-driver-plain at 3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc
+RESULT before: agent shares the driver's cgroup: false
+RESULT before: detached child shares the driver's cgroup: false
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: true
+RESULT 3 s after the driver got SIGKILL: detached child running: true
+detail the probe killed process group 1162539 itself
+detail the probe killed process group 1162541 itself
+exit code: 0
+

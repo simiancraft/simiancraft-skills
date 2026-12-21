@@ -1,0 +1,28 @@
+A driver that runs as a systemd user service and is killed with SIGKILL while the command it started has a
+detached child that ignores SIGTERM: main (33c67302a9d59f94726d383b5e906da0525a76e7), then the head (3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc). The child is watched for 120 s.
+Host: Linux, systemd 259, bun 1.4.4, a user systemd manager answering.
+Each block is: $ bash probe-driver-killed-v2.sh <checkout> <directory holding probe-stop-v2.ts> kill-ignores-term
+
+probe-driver-killed-v2 (kill-ignores-term) at 33c67302a9d59f94726d383b5e906da0525a76e7
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in probe279-driver-<8 hex>.service
+RESULT before: detached child in probe279-driver-<8 hex>.service
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: false
+RESULT 3 s after the driver got SIGKILL: detached child running: true
+RESULT detached child gone within 120 s of the SIGKILL: true
+detail detached child last seen running about 90 s after the SIGKILL
+RESULT detached child gone after: 80 s or more
+exit code: 0
+
+probe-driver-killed-v2 (kill-ignores-term) at 3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: false
+RESULT 3 s after the driver got SIGKILL: detached child running: true
+RESULT detached child gone within 120 s of the SIGKILL: true
+detail detached child last seen running about 90 s after the SIGKILL
+RESULT detached child gone after: 80 s or more
+exit code: 0

@@ -1,0 +1,36 @@
+systemctl --user stop of a service whose main process is a driver with a SIGTERM handler: main (33c67302a9d59f94726d383b5e906da0525a76e7), then the head (3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc).
+Host: Linux, systemd 259, bun 1.4.4, a user systemd manager answering.
+Each block is: $ bash probe-service-stop.sh <checkout> 10
+
+probe-service-stop at 33c67302a9d59f94726d383b5e906da0525a76e7, 10 trials
+detail trial 1: the command ran in probe279-stop-<8 hex>.service; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 2: the command ran in probe279-stop-<8 hex>.service; running when the driver's SIGTERM handler ran: true; running 0.5 s after the stop returned: false
+detail trial 3: the command ran in probe279-stop-<8 hex>.service; running when the driver's SIGTERM handler ran: true; running 0.5 s after the stop returned: false
+detail trial 4: the command ran in probe279-stop-<8 hex>.service; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 5: the command ran in probe279-stop-<8 hex>.service; running when the driver's SIGTERM handler ran: true; running 0.5 s after the stop returned: false
+detail trial 6: the command ran in probe279-stop-<8 hex>.service; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 7: the command ran in probe279-stop-<8 hex>.service; running when the driver's SIGTERM handler ran: true; running 0.5 s after the stop returned: false
+detail trial 8: the command ran in probe279-stop-<8 hex>.service; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 9: the command ran in probe279-stop-<8 hex>.service; running when the driver's SIGTERM handler ran: true; running 0.5 s after the stop returned: false
+detail trial 10: the command ran in probe279-stop-<8 hex>.service; running when the driver's SIGTERM handler ran: true; running 0.5 s after the stop returned: false
+RESULT the command ran in: probe279-stop-<8 hex>.service
+RESULT trials in which the command was still running when the driver's SIGTERM handler ran: 6 of 10
+RESULT trials in which it was already gone: 4 of 10
+exit code: 0
+
+probe-service-stop at 3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc, 10 trials
+detail trial 1: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 2: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 3: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 4: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 5: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 6: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 7: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 8: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 9: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 10: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+RESULT the command ran in: loop-9279-worker-<8 hex>.scope
+RESULT trials in which the command was still running when the driver's SIGTERM handler ran: 0 of 10
+RESULT trials in which it was already gone: 10 of 10
+exit code: 0
+

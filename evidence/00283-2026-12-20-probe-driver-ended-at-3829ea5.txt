@@ -1,0 +1,82 @@
+A driver that runs as a systemd user service and ends without stopping the command it started:
+main (33c67302a9d59f94726d383b5e906da0525a76e7), the reviewed commit (50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab), and the head (3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc); killed with SIGKILL, exiting 1 by itself,
+and stopped by systemctl --user stop (main and the head).
+Host: Linux, systemd 259, bun 1.4.4, a user systemd manager answering.
+Each block is: $ bash probe-driver-killed-v2.sh <checkout> <directory holding probe-stop-v2.ts> kill|exit|stop
+
+probe-driver-killed-v2 (kill) at 33c67302a9d59f94726d383b5e906da0525a76e7
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in probe279-driver-<8 hex>.service
+RESULT before: detached child in probe279-driver-<8 hex>.service
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: false
+RESULT 3 s after the driver got SIGKILL: detached child running: false
+exit code: 0
+
+probe-driver-killed-v2 (kill) at 50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: true
+RESULT 3 s after the driver got SIGKILL: detached child running: true
+detail the probe killed process group 1185713 itself
+detail the probe killed process group 1185715 itself
+exit code: 0
+
+probe-driver-killed-v2 (kill) at 3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: false
+RESULT 3 s after the driver got SIGKILL: detached child running: false
+exit code: 0
+
+probe-driver-killed-v2 (exit) at 33c67302a9d59f94726d383b5e906da0525a76e7
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in probe279-driver-<8 hex>.service
+RESULT before: detached child in probe279-driver-<8 hex>.service
+RESULT 3 s after the driver exited 1 by itself: driver running: false
+RESULT 3 s after the driver exited 1 by itself: agent running: false
+RESULT 3 s after the driver exited 1 by itself: detached child running: false
+exit code: 0
+
+probe-driver-killed-v2 (exit) at 50acd90b523efd8ef2ec5dfb6b36d7d0a16a6bab
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after the driver exited 1 by itself: driver running: false
+RESULT 3 s after the driver exited 1 by itself: agent running: true
+RESULT 3 s after the driver exited 1 by itself: detached child running: true
+detail the probe killed process group 1187332 itself
+detail the probe killed process group 1187334 itself
+exit code: 0
+
+probe-driver-killed-v2 (exit) at 3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after the driver exited 1 by itself: driver running: false
+RESULT 3 s after the driver exited 1 by itself: agent running: false
+RESULT 3 s after the driver exited 1 by itself: detached child running: false
+exit code: 0
+
+probe-driver-killed-v2 (stop) at 33c67302a9d59f94726d383b5e906da0525a76e7
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in probe279-driver-<8 hex>.service
+RESULT before: detached child in probe279-driver-<8 hex>.service
+RESULT 3 s after systemctl --user stop of the driver's service returned: driver running: false
+RESULT 3 s after systemctl --user stop of the driver's service returned: agent running: false
+RESULT 3 s after systemctl --user stop of the driver's service returned: detached child running: false
+exit code: 0
+
+probe-driver-killed-v2 (stop) at 3829ea5f87db40c7d1f2d2fc162d5d561a1af6fc
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after systemctl --user stop of the driver's service returned: driver running: false
+RESULT 3 s after systemctl --user stop of the driver's service returned: agent running: false
+RESULT 3 s after systemctl --user stop of the driver's service returned: detached child running: false
+exit code: 0
+
