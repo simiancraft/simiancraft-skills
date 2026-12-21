@@ -1143,6 +1143,11 @@ export async function awaitGreenChecks(
     required?: string[];
     /** A person's `--land`: a check stands on its best completed run on this head, not its newest. */
     bestRun?: boolean;
+    /**
+     * The first look of a standing approval (`approvedAtHead`): answer on the checks the head
+     * carries, and leave the suites GitHub still has open on it to the landing's own wait.
+     */
+    skipSuites?: boolean;
   },
   /** The tracker read and the wait, replaceable so a test neither shells out nor sleeps. */
   io: {
@@ -1339,6 +1344,11 @@ export async function awaitGreenChecks(
       if (gaveUp) return gaveUp;
       continue;
     }
+    // Asked ahead of a landing, with no time to wait: nothing the head carries is failed or
+    // unfinished, and every expected check is there. A suite still open is then a later run under
+    // names that already passed, or a check still to register, and both are the landing's to wait
+    // on and to judge.
+    if (expect.skipSuites) return null;
     const open = await openSuites(expect.sha);
     const holding = open?.filter(holds) ?? [];
     for (const suite of open ?? []) {
@@ -3076,8 +3086,10 @@ export function recordThrow(
  * (`standingApproval`), at the commit the lane and the pull request both still hold; the pull
  * request is ready; and that head's checks are green as they stand, each judged by its best
  * completed run. A head that moved, a draft, or a check with no passing run keeps the usual path,
- * whose proof and ready flip are what start a new run. The base is not asked about here: the merge
- * gate catches up, and sends a base that moved into the work back to be reproved.
+ * whose proof and ready flip are what start a new run. A check suite still open on the head does
+ * not: the merge gate waits for it and judges whatever registers in it, on the approval. The base
+ * is not asked about here either: the merge gate catches up, and sends a base that moved into the
+ * work back to be reproved.
  */
 async function approvedAtHead(
   ctx: Context,
@@ -3102,7 +3114,8 @@ async function approvedAtHead(
   if (view.headRefOid !== sha) return no(`the pull request moved past ${at}, the approved commit`);
   if (view.isDraft) return no('the pull request is a draft');
   // One look, no wait: with no time left the gate answers at once, and only a head whose checks
-  // are green as they stand lands on the approval.
+  // are green as they stand lands on the approval. The suites are not read: one still open would
+  // answer "not finished" at once, and the landing waits for it with the whole checks timeout.
   const none = ctx.knobs.checks === 'none';
   const carried = none ? { names: [], passed: [] } : checksOn(ctx, sha);
   const notGreen = await awaitGreenChecks(
@@ -3115,6 +3128,7 @@ async function approvedAtHead(
       passedAtReview: carried.passed,
       required: none ? [] : requiredStatusChecks(ctx),
       bestRun: true,
+      skipSuites: true,
     },
   );
   if (notGreen) return no(`the checks of ${at} are not green (${notGreen})`);

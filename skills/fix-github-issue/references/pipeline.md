@@ -197,18 +197,21 @@ request, the commit the reviewer read, and the classification the boundary judge
 that record, with no return to draft, no prover, and no reviewer, when all of these hold: the record
 is the newest `loop-step` on the issue (nothing was coded, and no proof refused, after it); the lane
 and the pull request both still hold that commit; the pull request is ready; and that head's checks
-are green as they stand. Each of those turns would only re-establish what the record says, and the
-ready flip after them starts another full CI run on an unchanged head. The base is left to the merge
-gate: movement outside the work is merged in and the approval stands, and movement into the work
-sends the proof back to be reacquired and the head to be reviewed, as on any landing. Anything else
-(a park written before the record existed, a head that moved, a draft, a check with no passing run)
-is re-proved and re-reviewed, whose ready flip is what starts a new run.
+are green as they stand, on one look with no wait. A check suite GitHub still has open on the head
+is not part of that look: the merge gate waits for it on the approval, and judges whatever
+registers in it. Each of those turns would only re-establish what the record says, and the ready
+flip after them starts another full CI run on an unchanged head. The base is left to the merge gate:
+movement outside the work is merged in and the approval stands, and movement into the work sends the
+proof back to be reacquired and the head to be reviewed, as on any landing. Anything else (a park
+written before the record existed, a head that moved, a draft, a check with no passing run) is
+re-proved and re-reviewed, whose ready flip is what starts a new run.
 
 On a `--land`, each check is judged by its best completed run on the head: a name a run passed under
 has passed, whatever a newer run under that name did or is still doing. A second run on an unchanged
 head that lost its runner is no verdict on a change the first run passed. A check no run passed is
-judged as on any landing, and so is a check suite GitHub still has open on the head, which is waited
-on. Every other landing still refuses at once on any failed run.
+judged as on any landing, and so is a check suite GitHub still has open on the head: the merge gate
+waits for it to finish, and a check that first registers in it and fails refuses the merge. Every
+other landing still refuses at once on any failed run.
 
 A lease that cannot be renewed is a lease running out. A renewal that fails is tried again every
 minute; when the last confirmed expiry is about to pass, the run marks the lease lost, stops the
