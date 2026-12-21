@@ -1,0 +1,187 @@
+# The developer menu and the launch prompts on a development build: known-prompts.md
+# Commit under proof: 0a77f2194cb5cb7121463c8d1508a3664eb4dee1   date: 2026-12-21T09:26Z
+# Emulator Android emulator version 37.3.10.0 (build_id 16970787); serial emulator-5570; image 34 x86_64 sdk_gphone64_x86_64-userdebug; adb Version 37.0.3-16887417; Maestro 2.14.0
+# $ADB and $MAESTRO are wrappers that add this run's serial. Paths are printed as <samples>, <scratch>, <home>, and <checkout>; the host's LAN address as <lan-address>.
+
+## Start: project loaded by a link with the three parameters
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46232&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1' com.example.sampledev" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: com.example.sampledev/.MainActivity
+[exit 0]
+   at return of am start: front=com.example.sampledev/.MainActivity, Android Bundled lines=9 (was 9)
+   Bundled count rose 9 -> 10 after about 0.5 s: Android Bundled 42ms index.js (1 module)
+   then: front=com.example.sampledev/.MainActivity
+   com.example.sampledev | LinearLayout | text='' desc='' id='com.example.sampledev:id/action_bar_root' bounds=[0,0][1080,2400]
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | TextView | text='Open up App.js to start working on your app!' desc='' id='' bounds=[175,1081][904,1132]
+   com.example.sampledev | Button | text='' desc='LOG ERROR' id='err' bounds=[422,1133][659,1226]
+   com.example.sampledev | TextView | text='LOG ERROR' desc='' id='' bounds=[443,1154][638,1205]
+   com.example.sampledev | Button | text='' desc='THROW' id='throw' bounds=[454,1226][627,1319]
+   com.example.sampledev | TextView | text='THROW' desc='' id='' bounds=[475,1247][606,1298]
+   (7 nodes with a text, a description, or an id)
+
+## Open the menu with the menu key
+
+$ "$ADB" shell input keyevent 82
+[exit 0]
+   front=com.example.sampledev/.MainActivity; first-screen text in the hierarchy: 0
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | ImageView | text='' desc='App Icon' id='' bounds=[63,1022][179,1138]
+   com.example.sampledev | TextView | text='SampleDev' desc='' id='' bounds=[221,1027][445,1078]
+   com.example.sampledev | TextView | text='Runtime version: exposdk:58.0.0' desc='' id='' bounds=[221,1089][749,1134]
+   com.example.sampledev | View | text='' desc='Close' id='' bounds=[949,1060][991,1102]
+   com.example.sampledev | View | text='' desc='Reload' id='' bounds=[105,1259][158,1312]
+   com.example.sampledev | TextView | text='Reload' desc='' id='' bounds=[179,1263][292,1308]
+   com.example.sampledev | View | text='' desc='Home' id='' bounds=[592,1259][645,1312]
+   com.example.sampledev | TextView | text='Go home' desc='' id='' bounds=[666,1263][816,1308]
+   com.example.sampledev | TextView | text='TOOLS' desc='' id='' bounds=[63,1453][158,1494]
+   com.example.sampledev | View | text='' desc='Performance monitor' id='' bounds=[105,1594][158,1647]
+   com.example.sampledev | TextView | text='Toggle performance monitor' desc='' id='' bounds=[179,1598][642,1643]
+   com.example.sampledev | View | text='' desc='Element inspector' id='' bounds=[105,1763][158,1816]
+   com.example.sampledev | TextView | text='Toggle element inspector' desc='' id='' bounds=[179,1767][591,1812]
+   com.example.sampledev | View | text='' desc='DevTools' id='' bounds=[105,1932][158,1985]
+   com.example.sampledev | TextView | text='Open DevTools' desc='' id='' bounds=[179,1936][427,1981]
+   com.example.sampledev | View | text='' desc='React Native dev menu' id='' bounds=[105,2101][158,2154]
+   com.example.sampledev | TextView | text='Open React Native dev menu' desc='' id='' bounds=[179,2105][653,2150]
+   com.example.sampledev | View | text='' desc='Fast Refresh' id='' bounds=[105,2270][158,2323]
+   com.example.sampledev | TextView | text='Fast Refresh' desc='' id='' bounds=[179,2274][382,2319]
+   (20 nodes with a text, a description, or an id)
+   (screenshot menu-open.png, 108928 bytes)
+
+## Close with Back
+
+$ "$ADB" shell input keyevent 4
+[exit 0]
+   front=com.example.sampledev/.MainActivity; first-screen text in the hierarchy: 1
+
+## Open, then a second menu key
+
+$ "$ADB" shell input keyevent 82
+[exit 0]
+   Close node present: 1
+
+$ "$ADB" shell input keyevent 82
+[exit 0]
+   Close node present: 0; first-screen text: 1
+
+## Open, then tapOn Close from Maestro
+
+$ "$ADB" shell input keyevent 82
+[exit 0]
+
+$ cat close.yaml
+appId: com.example.sampledev
+---
+- tapOn: "Close"
+$ "$MAESTRO" test close.yaml
+> Flow close
+Tap on "Close"... COMPLETED
+[exit 0]
+   Close node present: 0; first-screen text: 1
+
+## First-launch onboarding: pm clear, then a link with NO parameters
+
+$ "$ADB" shell pm clear com.example.sampledev
+Success
+[exit 0]
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46232' com.example.sampledev" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: com.example.sampledev/.MainActivity
+[exit 0]
+   at return of am start: front=com.example.sampledev/.MainActivity, Android Bundled lines=10 (was 10)
+   Bundled count rose 10 -> 11 after about 0.5 s: Android Bundled 19ms index.js (1 module)
+   then: front=com.example.sampledev/.MainActivity
+   front=com.example.sampledev/.MainActivity; first-screen text in the hierarchy: 0
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | ImageView | text='' desc='App Icon' id='' bounds=[63,1681][179,1797]
+   com.example.sampledev | TextView | text='SampleDev' desc='' id='' bounds=[221,1686][445,1737]
+   com.example.sampledev | TextView | text='Runtime version: exposdk:58.0.0' desc='' id='' bounds=[221,1748][749,1793]
+   com.example.sampledev | View | text='' desc='Close' id='' bounds=[949,1719][991,1761]
+   com.example.sampledev | TextView | text='This is the developer menu. It gives you access to useful tools in your development builds.' desc='' id='' bounds=[105,1881][975,1971]
+   com.example.sampledev | TextView | text='You can press ⌘ + m on macOS or Ctrl + m on other platforms to get back to it at any time.' desc='' id='' bounds=[105,1992][975,2082]
+   com.example.sampledev | TextView | text='Continue' desc='' id='' bounds=[464,2145][617,2190]
+   (8 nodes with a text, a description, or an id)
+   (screenshot onboarding.png, 107990 bytes)
+
+$ cat continue.yaml
+appId: com.example.sampledev
+---
+- tapOn: "Continue"
+$ "$MAESTRO" test continue.yaml
+> Flow continue
+Tap on "Continue"... COMPLETED
+[exit 0]
+   after Continue:
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | ImageView | text='' desc='App Icon' id='' bounds=[63,1022][179,1138]
+   com.example.sampledev | TextView | text='SampleDev' desc='' id='' bounds=[221,1027][445,1078]
+   com.example.sampledev | TextView | text='Runtime version: exposdk:58.0.0' desc='' id='' bounds=[221,1089][749,1134]
+   com.example.sampledev | View | text='' desc='Close' id='' bounds=[949,1060][991,1102]
+   com.example.sampledev | View | text='' desc='Reload' id='' bounds=[105,1259][158,1312]
+   com.example.sampledev | TextView | text='Reload' desc='' id='' bounds=[179,1263][292,1308]
+   com.example.sampledev | View | text='' desc='Home' id='' bounds=[592,1259][645,1312]
+   com.example.sampledev | TextView | text='Go home' desc='' id='' bounds=[666,1263][816,1308]
+   com.example.sampledev | TextView | text='TOOLS' desc='' id='' bounds=[63,1453][158,1494]
+   com.example.sampledev | View | text='' desc='Performance monitor' id='' bounds=[105,1594][158,1647]
+   com.example.sampledev | TextView | text='Toggle performance monitor' desc='' id='' bounds=[179,1598][642,1643]
+   com.example.sampledev | View | text='' desc='Element inspector' id='' bounds=[105,1763][158,1816]
+   com.example.sampledev | TextView | text='Toggle element inspector' desc='' id='' bounds=[179,1767][591,1812]
+   com.example.sampledev | View | text='' desc='DevTools' id='' bounds=[105,1932][158,1985]
+   com.example.sampledev | TextView | text='Open DevTools' desc='' id='' bounds=[179,1936][427,1981]
+   com.example.sampledev | View | text='' desc='React Native dev menu' id='' bounds=[105,2101][158,2154]
+   com.example.sampledev | TextView | text='Open React Native dev menu' desc='' id='' bounds=[179,2105][653,2150]
+   com.example.sampledev | View | text='' desc='Fast Refresh' id='' bounds=[105,2270][158,2323]
+   com.example.sampledev | TextView | text='Fast Refresh' desc='' id='' bounds=[179,2274][382,2319]
+   (20 nodes with a text, a description, or an id)
+
+$ "$ADB" shell input keyevent 4
+[exit 0]
+   after Back: Close node present: 0; first-screen text: 1
+   com.example.sampledev | LinearLayout | text='' desc='' id='com.example.sampledev:id/action_bar_root' bounds=[0,0][1080,2400]
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | ImageView | text='' desc='Tools' id='' bounds=[937,205][1005,273]
+   com.example.sampledev | TextView | text='Open up App.js to start working on your app!' desc='' id='' bounds=[175,1081][904,1132]
+   com.example.sampledev | Button | text='' desc='LOG ERROR' id='err' bounds=[422,1133][659,1226]
+   com.example.sampledev | TextView | text='LOG ERROR' desc='' id='' bounds=[443,1154][638,1205]
+   com.example.sampledev | Button | text='' desc='THROW' id='throw' bounds=[454,1226][627,1319]
+   com.example.sampledev | TextView | text='THROW' desc='' id='' bounds=[475,1247][606,1298]
+   (8 nodes with a text, a description, or an id)
+
+## Is onboarding shown again? force-stop, the same link with no parameters
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46232' com.example.sampledev" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: com.example.sampledev/.MainActivity
+[exit 0]
+   at return of am start: front=com.example.sampledev/.MainActivity, Android Bundled lines=11 (was 11)
+   Bundled count rose 11 -> 12 after about 0.5 s: Android Bundled 21ms index.js (1 module)
+   then: front=com.example.sampledev/.MainActivity
+   onboarding sentence present: 0; Close node present: 0; first-screen text: 1
+
+## The tools button: a link with onboarding and auto-launch disabled but the button left on
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46232&__expo_disable_auto_launch=1&__expo_disable_onboarding=1' com.example.sampledev" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: com.example.sampledev/.MainActivity
+[exit 0]
+   at return of am start: front=com.example.sampledev/.MainActivity, Android Bundled lines=12 (was 12)
+   Bundled count rose 12 -> 13 after about 0.5 s: Android Bundled 15ms index.js (1 module)
+   then: front=com.example.sampledev/.MainActivity
+   com.example.sampledev | LinearLayout | text='' desc='' id='com.example.sampledev:id/action_bar_root' bounds=[0,0][1080,2400]
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | ImageView | text='' desc='Tools' id='' bounds=[937,205][1005,273]
+   com.example.sampledev | TextView | text='Tools' desc='' id='' bounds=[937,334][1005,368]
+   com.example.sampledev | TextView | text='Open up App.js to start working on your app!' desc='' id='' bounds=[175,1081][904,1132]
+   com.example.sampledev | Button | text='' desc='LOG ERROR' id='err' bounds=[422,1133][659,1226]
+   com.example.sampledev | TextView | text='LOG ERROR' desc='' id='' bounds=[443,1154][638,1205]
+   com.example.sampledev | Button | text='' desc='THROW' id='throw' bounds=[454,1226][627,1319]
+   com.example.sampledev | TextView | text='THROW' desc='' id='' bounds=[475,1247][606,1298]
+   (9 nodes with a text, a description, or an id)
+   (screenshot tools-button.png, 54413 bytes)
+
+## Each parameter alone, after pm clear (what does each one prevent?)
+   __expo_disable_onboarding=1    onboarding sentence=0  menu Close node=1  Tools button=0  first-screen text=0
+   __expo_disable_auto_launch=1   onboarding sentence=0  menu Close node=0  Tools button=1  first-screen text=1
+   __expo_disable_fab=1           onboarding sentence=1  menu Close node=1  Tools button=0  first-screen text=0

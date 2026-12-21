@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/references/known-prompts.md"
+  ],
+  "capture_commit": "0a77f2194cb5cb7121463c8d1508a3664eb4dee1",
+  "capture_method": "PORT=<port> MPORT=<Metro port> LANE=<checkout> SCRATCH=<dir> bash 00293-2026-12-21-dev-client.sh logbox (API 34), first run; one Maestro start never reached the device",
+  "content_hash": "sha256:40bcbab435cd60371e004460057876d1ca519dbe56d9ec452c8e7797b79cc7f6"
+}

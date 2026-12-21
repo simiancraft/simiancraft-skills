@@ -1,0 +1,65 @@
+# A debug build without expo-dev-client, with Metro serving: launch-kinds.md and known-prompts.md
+# Commit under proof: 0a77f2194cb5cb7121463c8d1508a3664eb4dee1   date: 2026-12-21T09:26Z
+# Emulator Android emulator version 37.3.10.0 (build_id 16970787); serial emulator-5572; image 34 x86_64 sdk_gphone64_x86_64-userdebug; adb Version 37.0.3-16887417; Maestro 2.14.0
+# $ADB and $MAESTRO are wrappers that add this run's serial. Paths are printed as <samples>, <scratch>, <home>, and <checkout>; the host's LAN address as <lan-address>.
+# Expo CLI 58.1.26; expo 58.1.4; react-native 0.88.2; expo-dev-client in package.json: 0
+
+## Start Metro for the project without expo-dev-client, as expo-go.md writes it (--go), <port> = 46231
+
+$ CI=1 bunx expo start --go --port 46231 > <scratch>/metro-plain.log 2>&1 &
+[exit 0]
+
+$ curl -si "http://localhost:46231/status" | grep -i x-react-native-project-root
+X-React-Native-Project-Root: <samples>/plain
+[exit 0]
+
+## The debug build made with -PreactNativeDevServerPort=46231, launched from the launcher, no adb reverse
+Success
+
+$ "$ADB" reverse --list
+
+[exit 0]
+
+$ "$ADB" shell monkey -p com.example.sampleplain -c android.intent.category.LAUNCHER 1 2>&1 | tail -1
+## Network stats: elapsed time=20ms (0ms mobile, 0ms wifi, 20ms not connected)
+[exit 0]
+   just after the launcher intent: front=, Android Bundled lines=0 (was 0)
+   Bundled count rose 0 -> 1 after about 1.25 s: Android Bundled 321ms index.js (716 modules)
+   front=com.example.sampleplain/.MainActivity; first-screen text in the hierarchy: 1
+   com.example.sampleplain | LinearLayout | text='' desc='' id='com.example.sampleplain:id/action_bar_root' bounds=[0,0][1080,2400]
+   com.example.sampleplain | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampleplain | TextView | text='Open up App.js to start working on your app!' desc='' id='' bounds=[175,1174][904,1225]
+   (3 nodes with a text, a description, or an id)
+   (screenshot debug-loaded.png, 32776 bytes)
+
+## The menu key on the debug build
+
+$ "$ADB" shell input keyevent 82
+[exit 0]
+   front=com.example.sampleplain/.MainActivity
+   com.example.sampleplain | FrameLayout | text='' desc='' id='android:id/content' bounds=[70,717][1010,1748]
+   com.example.sampleplain | LinearLayout | text='' desc='' id='android:id/parentPanel' bounds=[70,717][1010,1748]
+   com.example.sampleplain | LinearLayout | text='' desc='' id='android:id/topPanel' bounds=[70,717][1010,845]
+   com.example.sampleplain | TextView | text='React Native Dev Menu' desc='' id='' bounds=[70,717][1010,824]
+   com.example.sampleplain | View | text='' desc='' id='android:id/titleDividerNoCustom' bounds=[70,824][1010,845]
+   com.example.sampleplain | FrameLayout | text='' desc='' id='android:id/contentPanel' bounds=[70,845][1010,1748]
+   com.example.sampleplain | ListView | text='' desc='' id='android:id/select_dialog_listview' bounds=[70,845][1010,1748]
+   com.example.sampleplain | TextView | text='Reload' desc='' id='android:id/text1' bounds=[70,845][1010,971]
+   com.example.sampleplain | TextView | text='Open DevTools' desc='' id='android:id/text1' bounds=[70,971][1010,1097]
+   com.example.sampleplain | TextView | text='Change Bundle Location' desc='' id='android:id/text1' bounds=[70,1097][1010,1223]
+   com.example.sampleplain | TextView | text='Toggle Element Inspector' desc='' id='android:id/text1' bounds=[70,1223][1010,1349]
+   com.example.sampleplain | TextView | text='Disable Fast Refresh' desc='' id='android:id/text1' bounds=[70,1349][1010,1475]
+   com.example.sampleplain | TextView | text='Show Perf Monitor' desc='' id='android:id/text1' bounds=[70,1475][1010,1601]
+   com.example.sampleplain | TextView | text='Settings' desc='' id='android:id/text1' bounds=[70,1601][1010,1727]
+   (14 nodes with a text, a description, or an id)
+   (screenshot rn-dev-menu.png, 76922 bytes)
+
+## Close with Back
+
+$ "$ADB" shell input keyevent 4
+[exit 0]
+   dialog title present: 0; first-screen text: 1
+
+## The build that asks 8081, with Metro on 46231 only (the red screen), then cleared by the documented remedy
+Success
+   front=com.example.sampleplain/.MainActivity; rn_redbox_stack=1 rn_redbox_dismiss_button=1 rn_redbox_reload_button=1; first-screen text=0

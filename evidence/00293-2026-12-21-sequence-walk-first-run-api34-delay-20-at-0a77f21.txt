@@ -1,0 +1,171 @@
+# Walk of the "Check before dismissing" sequence as written: launch.yaml, the host wait for a new Bundled line, checks.yaml (2 trials per starting state; bundle requests held back, in seconds: 20)
+# Commit under proof: 0a77f2194cb5cb7121463c8d1508a3664eb4dee1   date: 2026-12-21T09:24Z
+# Emulator Android emulator version 37.3.10.0 (build_id 16970787); serial emulator-5582; image 34 x86_64 sdk_gphone64_x86_64-userdebug; adb Version 37.0.3-16887417; Maestro 2.14.0
+# $ADB and $MAESTRO are wrappers that add this run's serial. Paths are printed as <samples>, <scratch>, <home>, and <checkout>; the host's LAN address as <lan-address>.
+X-React-Native-Project-Root: <samples>/dev
+Success
+4eeb27ff490802b52623176bc3af14d95c5ab45875774fdb485e6a0b1006ac70  <samples>/apks/dev-debug.apk
+
+## The three blocks of "Check before dismissing" in skills/expo-android-emulator/references/known-prompts.md at the commit, as cut
+--- block 1:
+   | appId: com.example.app
+   | ---
+   | - launchApp
+--- block 2:
+   | appId: com.example.app
+   | ---
+   | - runFlow:
+   |     when:
+   |       visible: "This is the developer menu.*"
+   |     commands:
+   |       - tapOn: "Continue"
+   | - runFlow:
+   |     when:
+   |       visible: "Go home"
+   |     commands:
+   |       - tapOn: "Close"
+   | - assertVisible: "<text on your first screen>"
+--- block 3:
+   | before=$(grep -c 'Android Bundled' /tmp/metro.log)
+   | "$MAESTRO" test launch.yaml
+   | for i in $(seq 1 240); do                               # up to 60 seconds
+   |   [ "$(grep -c 'Android Bundled' /tmp/metro.log)" -gt "$before" ] && break
+   |   sleep 0.25
+   | done
+   | [ "$(grep -c 'Android Bundled' /tmp/metro.log)" -gt "$before" ] || exit 1   # no bundle
+   | "$MAESTRO" test checks.yaml
+--- written in: appId com.example.sampledev in blocks 1 and 2; the first-screen text "Open up App.js to start working on your app!" in block 2; the Metro log path in block 3. Nothing else.
+   lines changed against the file: launch.yaml 1, checks.yaml 2, the bash block 3
+--- the control, not in the file: launch.yaml with the steps of checks.yaml appended (one flow, no wait):
+   | appId: com.example.sampledev
+   | ---
+   | - launchApp
+   | - runFlow:
+   |     when:
+   |       visible: "This is the developer menu.*"
+   |     commands:
+   |       - tapOn: "Continue"
+   | - runFlow:
+   |     when:
+   |       visible: "Go home"
+   |     commands:
+   |       - tapOn: "Close"
+   | - assertVisible: "Open up App.js to start working on your app!"
+The block is run as its own process (bash, from a file) in the directory holding the two flows, with MAESTRO exported.
+The link names the relay (port 46247), which passes every request to Metro (port 46246) and holds back each bundle request by the delay.
+
+## delay 20 s: the sequence, menu due at the relaunch (pm clear, the link with all three parameters, first screen up)
+   menu-due.20.1 before: onboarding=0 menu=0 tools=0 first-screen=1
+      (void run 1: Maestro answered "Device ... was requested, but it is not connected"; the trial is run again)
+   menu-due.20.1 before: onboarding=0 menu=0 tools=0 first-screen=1
+         Launch app "com.example.sampledev"... COMPLETED
+         Run flow when "This is the developer menu.*" is visible... SKIPPED
+         Tap on "Close"... COMPLETED
+         Run flow when "Go home" is visible... COMPLETED
+         Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [the block exit 0, 39.2 s after it started; Bundled lines gained 1]  after: onboarding=0 menu=0 tools=1 first-screen=1
+      CHECK pass: menu-due.20.1: the sequence exits 0 (0)
+      CHECK pass: menu-due.20.1: onboarding step, menu step (SKIPPED COMPLETED)
+      CHECK pass: menu-due.20.1: assertVisible (COMPLETED)
+      CHECK FAIL: menu-due.20.1: the first screen with nothing over it afterward (got onboarding=0 menu=0 tools=1 first-screen=1, the text says onboarding=0 menu=0 tools=0 first-screen=1)
+   then the sequence again, nothing cleared (nothing over the app):
+   nothing-over.20.1 before: onboarding=0 menu=0 tools=1 first-screen=1
+         Launch app "com.example.sampledev"... COMPLETED
+         Run flow when "This is the developer menu.*" is visible... SKIPPED
+         Run flow when "Go home" is visible... SKIPPED
+         Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [the block exit 0, 36.8 s after it started; Bundled lines gained 1]  after: onboarding=0 menu=0 tools=1 first-screen=1
+      CHECK pass: nothing-over.20.1: the sequence exits 0 (0)
+      CHECK pass: nothing-over.20.1: onboarding step, menu step (SKIPPED SKIPPED)
+      CHECK pass: nothing-over.20.1: assertVisible (COMPLETED)
+      CHECK FAIL: nothing-over.20.1: the first screen with nothing over it afterward (got onboarding=0 menu=0 tools=1 first-screen=1, the text says onboarding=0 menu=0 tools=0 first-screen=1)
+   menu-due.20.2 before: onboarding=0 menu=0 tools=0 first-screen=1
+         Launch app "com.example.sampledev"... COMPLETED
+         Run flow when "This is the developer menu.*" is visible... SKIPPED
+         Tap on "Close"... COMPLETED
+         Run flow when "Go home" is visible... COMPLETED
+         Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [the block exit 0, 38.3 s after it started; Bundled lines gained 1]  after: onboarding=0 menu=0 tools=1 first-screen=1
+      CHECK pass: menu-due.20.2: the sequence exits 0 (0)
+      CHECK pass: menu-due.20.2: onboarding step, menu step (SKIPPED COMPLETED)
+      CHECK pass: menu-due.20.2: assertVisible (COMPLETED)
+      CHECK FAIL: menu-due.20.2: the first screen with nothing over it afterward (got onboarding=0 menu=0 tools=1 first-screen=1, the text says onboarding=0 menu=0 tools=0 first-screen=1)
+   then the sequence again, nothing cleared (nothing over the app):
+   nothing-over.20.2 before: onboarding=0 menu=0 tools=1 first-screen=1
+         Launch app "com.example.sampledev"... COMPLETED
+         Run flow when "This is the developer menu.*" is visible... SKIPPED
+         Run flow when "Go home" is visible... SKIPPED
+         Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [the block exit 0, 34.9 s after it started; Bundled lines gained 1]  after: onboarding=0 menu=0 tools=1 first-screen=1
+      CHECK pass: nothing-over.20.2: the sequence exits 0 (0)
+      CHECK pass: nothing-over.20.2: onboarding step, menu step (SKIPPED SKIPPED)
+      CHECK pass: nothing-over.20.2: assertVisible (COMPLETED)
+      CHECK FAIL: nothing-over.20.2: the first screen with nothing over it afterward (got onboarding=0 menu=0 tools=1 first-screen=1, the text says onboarding=0 menu=0 tools=0 first-screen=1)
+
+## delay 20 s: the sequence, onboarding and menu left up (pm clear, a link with no parameters)
+   onboarding.20.1 before: onboarding=1 menu=1 tools=0 first-screen=0
+         Launch app "com.example.sampledev"... COMPLETED
+         Tap on "Continue"... COMPLETED
+         Run flow when "This is the developer menu.*" is visible... COMPLETED
+         Tap on "Close"... COMPLETED
+         Run flow when "Go home" is visible... COMPLETED
+         Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [the block exit 0, 34.8 s after it started; Bundled lines gained 1]  after: onboarding=0 menu=0 tools=1 first-screen=1
+      CHECK pass: onboarding.20.1: the sequence exits 0 (0)
+      CHECK pass: onboarding.20.1: onboarding step, menu step (COMPLETED COMPLETED)
+      CHECK pass: onboarding.20.1: assertVisible (COMPLETED)
+      CHECK FAIL: onboarding.20.1: the first screen with nothing over it afterward (got onboarding=0 menu=0 tools=1 first-screen=1, the text says onboarding=0 menu=0 tools=0 first-screen=1)
+   onboarding.20.2 before: onboarding=1 menu=1 tools=0 first-screen=0
+      (void run 1: Maestro answered "Device ... was requested, but it is not connected"; the trial is run again)
+   onboarding.20.2 before: onboarding=1 menu=1 tools=0 first-screen=0
+         Launch app "com.example.sampledev"... COMPLETED
+         Tap on "Continue"... COMPLETED
+         Run flow when "This is the developer menu.*" is visible... COMPLETED
+         Tap on "Close"... COMPLETED
+         Run flow when "Go home" is visible... COMPLETED
+         Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [the block exit 0, 33.9 s after it started; Bundled lines gained 1]  after: onboarding=0 menu=0 tools=1 first-screen=1
+      CHECK pass: onboarding.20.2: the sequence exits 0 (0)
+      CHECK pass: onboarding.20.2: onboarding step, menu step (COMPLETED COMPLETED)
+      CHECK pass: onboarding.20.2: assertVisible (COMPLETED)
+      CHECK FAIL: onboarding.20.2: the first screen with nothing over it afterward (got onboarding=0 menu=0 tools=1 first-screen=1, the text says onboarding=0 menu=0 tools=0 first-screen=1)
+
+## delay 20 s: control, launchApp and the checks in one flow with nothing between them, menu due at the relaunch
+   one-flow.20.1 before: onboarding=0 menu=0 tools=0 first-screen=1
+         Launch app "com.example.sampledev"... COMPLETED
+         Run flow when "This is the developer menu.*" is visible... SKIPPED
+         Run flow when "Go home" is visible... SKIPPED
+         Assert that "Open up App.js to start working on your app!" is visible... FAILED
+         Assertion is false: "Open up App.js to start working on your app!" is visible
+      [maestro exit 1, 24.9 s after the flow started; Bundled lines gained during the flow 0]  at the end: onboarding=0 menu=0 tools=1 first-screen=0
+      the next 32 s, read twice a second:
+         + 27.7 s  onboarding=0 menu=1 tools=0 first-screen=0
+      CHECK pass: one-flow.20.1: with the bundle held back the one flow fails (failed)
+      CHECK pass: one-flow.20.1: both conditional steps skipped (SKIPPED SKIPPED)
+      CHECK pass: one-flow.20.1: Assertion is false (printed)
+      menu when the flow ended: menu=0; menu 32 s later: menu=1
+      CHECK pass: one-flow.20.1: the menu is up afterward, over the app (menu=1)
+   one-flow.20.2 before: onboarding=0 menu=0 tools=0 first-screen=1
+         Launch app "com.example.sampledev"... COMPLETED
+         Run flow when "This is the developer menu.*" is visible... SKIPPED
+         Run flow when "Go home" is visible... SKIPPED
+         Assert that "Open up App.js to start working on your app!" is visible... FAILED
+         Assertion is false: "Open up App.js to start working on your app!" is visible
+      [maestro exit 1, 23.2 s after the flow started; Bundled lines gained during the flow 0]  at the end: onboarding=0 menu=0 tools=1 first-screen=0
+      the next 32 s, read twice a second:
+         + 26.0 s  onboarding=0 menu=1 tools=0 first-screen=0
+      CHECK pass: one-flow.20.2: with the bundle held back the one flow fails (failed)
+      CHECK pass: one-flow.20.2: both conditional steps skipped (SKIPPED SKIPPED)
+      CHECK pass: one-flow.20.2: Assertion is false (printed)
+      menu when the flow ended: menu=0; menu 32 s later: menu=1
+      CHECK pass: one-flow.20.2: the menu is up afterward, over the app (menu=1)
+
+## Metro's Bundled lines in this walk
+   18 lines; bundle times from 15 to 419 ms
+
+## Relay log
+   bundle request lines: 18
+        18 held 20000 ms
+
+## Tally
+   checks passed: 26; checks failed: 6; void Maestro runs (run again): 2

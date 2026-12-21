@@ -1,0 +1,42 @@
+# The "Open it" flow and the nested id assertion of development-builds.md, cut from the file at the commit (2 trials)
+# Commit under proof: 0a77f2194cb5cb7121463c8d1508a3664eb4dee1   date: 2026-12-21T09:33Z
+# Emulator Android emulator version 37.3.10.0 (build_id 16970787); serial emulator-5584; image 34 x86_64 sdk_gphone64_x86_64-userdebug; adb Version 37.0.3-16887417; Maestro 2.14.0
+# $ADB and $MAESTRO are wrappers that add this run's serial. Paths are printed as <samples>, <scratch>, <home>, and <checkout>; the host's LAN address as <lan-address>.
+Success
+
+## The two blocks as they stand in the file (the fifth and sixth fenced blocks under "The launch link")
+   | appId: com.example.app
+   | ---
+   | - openLink: "exp+my-app://?__expo_url=http%3A%2F%2F10.0.2.2%3A8081&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1"
+   | - assertVisible: "<text on your first screen>"
+   ---
+   | - assertVisible:
+   |     id: "<testID on your first screen>"
+
+## Written in: appId com.example.sampledev; scheme exp+sample-dev; port 46260; the first-screen text; the testID err
+   | appId: com.example.sampledev
+   | ---
+   | - openLink: "exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46260&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1"
+   | - assertVisible: "Open up App.js to start working on your app!"
+   | - assertVisible:
+   |     id: "err"
+
+   trial 1, the first block alone, from a cleared build:
+      Open exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46260&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=0 first-screen=1
+   trial 1, the first block followed by the second, from a cleared build:
+      Open exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46260&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      Assert that id: err is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=0 first-screen=1
+
+   trial 2, the first block alone, from a cleared build:
+      Open exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46260&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=0 first-screen=1
+   trial 2, the first block followed by the second, from a cleared build:
+      Open exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46260&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+      Assert that id: err is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=0 first-screen=1

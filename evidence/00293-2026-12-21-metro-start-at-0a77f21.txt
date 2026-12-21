@@ -1,0 +1,34 @@
+# Metro for the development build: development-builds.md, 'Start Metro and check it is yours'
+# Commit under proof: 0a77f2194cb5cb7121463c8d1508a3664eb4dee1   date: 2026-12-21T09:24Z
+# Emulator Android emulator version 37.3.10.0 (build_id 16970787); serial emulator-5570; image 34 x86_64 sdk_gphone64_x86_64-userdebug; adb Version 37.0.3-16887417; Maestro 2.14.0
+# $ADB and $MAESTRO are wrappers that add this run's serial. Paths are printed as <samples>, <scratch>, <home>, and <checkout>; the host's LAN address as <lan-address>.
+# Expo CLI 58.1.26; expo 58.1.4; expo-dev-client 58.0.23; react-native 0.88.2; node v22.22.1; bun 1.4.4
+
+## The block as it stands in the file, with <port> = 46232 and the log at <scratch>/metro-dev.log instead of /tmp/metro.log
+CI=1 bunx expo start --dev-client --port 46232 > <scratch>/metro-dev.log 2>&1 &
+for i in $(seq 1 60); do
+  curl -s "http://localhost:46232/status" | grep -q packager-status:running && break; sleep 1
+done
+curl -si "http://localhost:46232/status" | grep -i x-react-native-project-root
+# X-React-Native-Project-Root: /path/to/your/project
+
+## Before: is anything serving on the port?
+
+$ curl -s -m 3 http://localhost:46232/status; echo
+
+[exit 0]
+
+## Run it in the project root (the sample with expo-dev-client)
+X-React-Native-Project-Root: <samples>/dev
+[the block returned after 1365 ms]
+
+$ curl -s http://localhost:46232/status; echo
+packager-status:running
+[exit 0]
+
+## The Metro log so far
+Starting project at <samples>/dev
+Metro is running in CI mode, reloads are disabled. Remove CI=true to enable watch mode.
+Starting Metro Bundler
+Waiting on http://localhost:46232
+Logs for your project will appear below.

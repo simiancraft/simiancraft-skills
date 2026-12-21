@@ -1,0 +1,113 @@
+# Revision check, second version; every file is read from the named commits with git, not from the working tree.
+# main 86eb4e2de7f462cb9e3a15bbc248e6877d653f0e
+# reviewed first 7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545
+# reviewed second 0d7fc1b45397077e16fa187b26b73b1f873cee06
+# head 0a77f2194cb5cb7121463c8d1508a3664eb4dee1
+# 2026-12-21T09:26Z  git version 2.53.0  python 3.14.4
+# Phrase checks in part C show presence or absence of fixed words; they do not show that a sentence is true.
+
+== A. the commits
+  parents of the head: ['0d7fc1b45397077e16fa187b26b73b1f873cee06']
+  PASS  the head has one parent, the commit reviewed second
+  PASS  main is an ancestor of the head
+    5 added   5 removed  skills/android-emulator-harness/SKILL.md
+    3 added   3 removed  skills/expo-android-emulator/references/development-builds.md
+   40 added  11 removed  skills/expo-android-emulator/references/known-prompts.md
+  in all: 3 files, 48 added, 19 removed
+  PASS  the commit changes three files: known-prompts.md, development-builds.md, and the harness SKILL.md
+  PASS  every changed file is Markdown
+  files that differ between main and the head: 10
+    same blob as at the commit reviewed second  README.md
+    same blob as at the commit reviewed second  agents/android-emulator-tester.md
+    CHANGED by the head commit  skills/android-emulator-harness/SKILL.md
+    same blob as at the commit reviewed second  skills/expo-android-emulator/SKILL.md
+    CHANGED by the head commit  skills/expo-android-emulator/references/development-builds.md
+    same blob as at the commit reviewed second  skills/expo-android-emulator/references/expo-go.md
+    CHANGED by the head commit  skills/expo-android-emulator/references/known-prompts.md
+    same blob as at the commit reviewed second  skills/expo-android-emulator/references/launch-kinds.md
+    same blob as at the commit reviewed second  skills/expo-developer-tools/SKILL.md
+    same blob as at the commit reviewed second  skills/expo-developer-tools/references/opening.md
+  PASS  of the ten files of the change, seven are the same blobs at the commit reviewed second and at the head
+
+== B. fenced code blocks (sha256 of the block body, first 12 hex digits)
+  skills/expo-android-emulator/SKILL.md: 0 blocks at the commit reviewed first, 0 at the commit reviewed second, 0 at the head
+  skills/expo-android-emulator/references/launch-kinds.md: 2 blocks at the commit reviewed first, 2 at the commit reviewed second, 2 at the head
+    6641810c9ceb  line  40  bash  ## Before the install: read the APK          | "$AAPT2" dump badging app.apk | grep -c '^applicat | same at all three
+    1db21a2b6c03  line  60  bash  ## Before the install: read the APK          | "$ADB" pull "$("$ADB" shell pm path "$PKG" | head  | same at all three
+  skills/expo-android-emulator/references/development-builds.md: 8 blocks at the commit reviewed first, 10 at the commit reviewed second, 10 at the head
+    1220b8b6e87e  line  47  bash  ## Start Metro and check it is yours         | CI=1 bunx expo start --dev-client --port <port> >  | same at all three
+    7ab8032fdf3e  line  83  bash  ## Reach Metro from the emulator             | "$ADB" reverse tcp:<port> tcp:<port>     # prints  | same as at the commit reviewed second; not at the first
+    dea8e270ab0f  line 104  bash  ## The launch link                           | curl -s "http://localhost:<port>/_expo/open?platfo | same at all three
+    602f07ddfff6  line 148  bash  ## The launch link                           | "$AAPT2" dump xmltree --file AndroidManifest.xml a | same at all three
+    1e1e56382e24  line 154  bash  ## The launch link                           | node -e 'console.log(encodeURIComponent(process.ar | same at all three
+    99eb7a3ae014  line 168  bash  ## The launch link                           | "$ADB" shell "am start -W -a android.intent.action | same at all three
+    24938cdf5f09  line 187  yaml  ## The launch link                           | appId: com.example.app                             | same as at the commit reviewed second; not at the first
+    abbf3f261370  line 197  yaml  ## The launch link                           | - assertVisible:                                   | same as at the commit reviewed second; not at the first
+    edb4100fdbfd  line 212  bash  ## Readiness                                 | grep -c 'Android Bundled' /tmp/metro.log     # cou | same at all three
+    2fb841cf4607  line 272  bash  ## When the session is over                  | "$ADB" reverse --remove tcp:<port>       # prints  | same as at the commit reviewed second; not at the first
+  skills/expo-android-emulator/references/expo-go.md: 4 blocks at the commit reviewed first, 4 at the commit reviewed second, 4 at the head
+    683c1d0f97c8  line  43  bash  ## Get the matching Expo Go                  | bunx expo-go download android <sdk-version>     #  | same at all three
+    8e2c7262179c  line  60  bash  ## Serve and open the project                | CI=1 bunx expo start --go --port <port> > /tmp/met | same at all three
+    0137ca5c863b  line  68  bash  ## Serve and open the project                | curl -s "http://localhost:<port>/_expo/open?platfo | same at all three
+    9f0e9d3f4745  line  97  yaml  ## Driving it with Maestro                   | appId: host.exp.exponent                           | same as at the commit reviewed second; not at the first
+  skills/expo-android-emulator/references/known-prompts.md: 3 blocks at the commit reviewed first, 4 at the commit reviewed second, 6 at the head
+    072f4842fe1e  line  51  yaml  ## Check before dismissing                   | appId: com.example.app                             | NOT at either reviewed commit
+    a0a919598dc0  line  59  yaml  ## Check before dismissing                   | appId: com.example.app                             | NOT at either reviewed commit
+    7110d0bd6eb0  line  78  bash  ## Check before dismissing                   | before=$(grep -c 'Android Bundled' /tmp/metro.log) | NOT at either reviewed commit
+    7810f226576d  line 110  bash  ## The developer menu                        | "$ADB" shell input keyevent 82                     | same at all three
+    fbb94c525068  line 210  bash  ## The red "Unable to load script" screen    | "$ADB" logcat -d | grep -E "Unable to load script| | same at all three
+    d20f4f02bbca  line 247  bash  ## The "Open with" chooser                   | "$ADB" shell cmd package query-activities --brief  | same at all three
+    729aa9648ba1  (was line 49) yaml  ## Check before dismissing                   | appId: com.example.app                             | at the commit reviewed second, GONE at the head
+  skills/android-emulator-harness/SKILL.md: 2 blocks at the commit reviewed first, 2 at the commit reviewed second, 2 at the head
+    20576dc91ff1  line 109  yaml  ## 4. Drive the UI with Maestro (preferred)  | # flows/smoke.yaml                                 | same at all three
+    c17176eff16f  line 123  bash  ## 4. Drive the UI with Maestro (preferred)  | $MAESTRO test flows/smoke.yaml --format junit --ou | same at all three
+  totals over the six files:
+     3  NOT at either reviewed commit
+     1  at the commit reviewed second, gone at the head
+     5  same as at the commit reviewed second; not at the first
+    16  same at all three
+  PASS  "Check before dismissing" had one fenced block at the commit reviewed second and has three at the head (1, 3)
+  PASS  the three are yaml, yaml, bash, in that order
+  PASS  block 1 (launch.yaml) is the appId, the separator, and launchApp only
+  PASS  block 2 (checks.yaml) has no launchApp
+  PASS  block 1 followed by the steps of block 2 is, line for line, the one flow printed at the commit reviewed second
+  PASS  block 3 runs launch.yaml, then checks.yaml
+  PASS  block 3 exits 1 before checks.yaml when the count did not rise
+  block 3 at the head:
+    | before=$(grep -c 'Android Bundled' /tmp/metro.log)
+    | "$MAESTRO" test launch.yaml
+    | for i in $(seq 1 240); do                               # up to 60 seconds
+    |   [ "$(grep -c 'Android Bundled' /tmp/metro.log)" -gt "$before" ] && break
+    |   sleep 0.25
+    | done
+    | [ "$(grep -c 'Android Bundled' /tmp/metro.log)" -gt "$before" ] || exit 1   # no bundle
+    | "$MAESTRO" test checks.yaml
+
+== C. phrases of the review point (line numbers; none = on no line)
+  PASS  known-prompts.md | 'slower bundle was not walked' | reviewed second: [73] | head: none | gone (expected gone)
+  PASS  known-prompts.md | 'That flow has no bundle wait' | reviewed second: [72] | head: none | gone (expected gone)
+  PASS  known-prompts.md | '14 to 307 ms' | reviewed second: [73] | head: none | gone (expected gone)
+  PASS  known-prompts.md | 'so the sequence is two flows with the wait between them' | reviewed second: none | head: [48] | new (expected new)
+  PASS  known-prompts.md | 'that one flow failed in all four runs' | reviewed second: none | head: [97] | new (expected new)
+  PASS  known-prompts.md | 'passed in all six runs, two each at 0, 8, and 20 seconds' | reviewed second: none | head: [101] | new (expected new)
+  PASS  known-prompts.md | 'Delays between 0 and 8 seconds were not tried' | reviewed second: none | head: [104] | new (expected new)
+  PASS  known-prompts.md | 'If no new line comes, the sequence stops before the checks' | reviewed second: none | head: [89] | new (expected new)
+  PASS  known-prompts.md | 'held back 0, 8, and 20 seconds by a relay in front of Metro' | reviewed second: none | head: [12] | new (expected new)
+  PASS  known-prompts.md | 'The onboarding comes first' | reviewed second: [66] | head: [90] | both (expected both)
+  PASS  known-prompts.md | 'pick a label your own app does not use' | reviewed second: [70] | head: [92] | both (expected both)
+  PASS  development-builds.md | 'Where a flow does restart the app, check for the' | reviewed second: [260] | head: none | gone (expected gone)
+  PASS  development-builds.md | 'Where a run does restart the app, wait for the bundle, check for the' | reviewed second: none | head: [260] | new (expected new)
+  PASS  harness SKILL.md | 'A flow that does restart a development build checks for either' | reviewed second: [148] | head: none | gone (expected gone)
+  PASS  harness SKILL.md | 'A run that does restart a development build waits for the bundle, checks for either' | reviewed second: none | head: [148] | new (expected new)
+  PASS  harness SKILL.md | 'adb shell input keyevent 82' | reviewed second: [83] | head: [83] | both (expected both)
+
+== D. the added lines
+  added lines: 48
+  PASS  no added line carries an em dash or an en dash
+  PASS  no added line names the sample or a port of the walks
+  added lines that carry `development-builds.md`, "Readiness": 1
+  added lines that carry `known-prompts.md`, "Check before: 1
+  PASS  the section the new text points to, "Readiness" in development-builds.md, is a heading at the head
+  PASS  "Check before dismissing" is a heading of known-prompts.md at the head
+
+== tally: 32 PASS, 0 FAIL

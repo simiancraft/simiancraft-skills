@@ -1,0 +1,82 @@
+# APK reads: launch-kinds.md, 'Before the install: read the APK', on each sample APK
+# Commit under proof: 0a77f2194cb5cb7121463c8d1508a3664eb4dee1   date: 2026-12-21T09:24Z
+# Emulator Android emulator version 37.3.10.0 (build_id 16970787); serial emulator-5572; image 34 x86_64 sdk_gphone64_x86_64-userdebug; adb Version 37.0.3-16887417; Maestro 2.14.0
+# $ADB and $MAESTRO are wrappers that add this run's serial. Paths are printed as <samples>, <scratch>, <home>, and <checkout>; the host's LAN address as <lan-address>.
+# aapt2: Android Asset Packaging Tool (aapt) 2.20-15087165
+
+## The block as it stands in the file at the commit
+"$AAPT2" dump badging app.apk | grep -c '^application-debuggable'    # 1 = a debug build
+unzip -l app.apk | grep -c 'assets/index.android.bundle'             # 1 = JavaScript is embedded
+"$AAPT2" dump xmltree --file AndroidManifest.xml app.apk \
+  | grep -c 'expo.modules.devlauncher.launcher.DevLauncherActivity'  # 1 = expo-dev-client is in the build
+
+## Sample APKs (sha256, package, version)
+471253645481d89a3e0853c493d5d5e026cb5aa4ee9210ffde9290aa566d29b6  plain-release.apk
+   package: name='com.example.sampleplain' versionCode='1' versionName='1.0.0' platformBuildVersionName='17' plat
+44f30c416003c49f8612f6d7019c647aaed8edabb80e32a9d04bda65241dd177  plain-debug-8081.apk
+   package: name='com.example.sampleplain' versionCode='1' versionName='1.0.0' platformBuildVersionName='17' plat
+1e4379ba5d00b2aa31d5b67e0d030317b2ac5021f6cc46192e1514049747d14d  plain-debug-46231.apk
+   package: name='com.example.sampleplain' versionCode='1' versionName='1.0.0' platformBuildVersionName='17' plat
+4eeb27ff490802b52623176bc3af14d95c5ab45875774fdb485e6a0b1006ac70  dev-debug.apk
+   package: name='com.example.sampledev' versionCode='1' versionName='1.0.0' platformBuildVersionName='17' platfo
+e6a8f630c296ca927a65ab99cb37d45cf6e1740b064278d61e699d8b58060a9d  twin-release.apk
+   package: name='com.example.sampletwin' versionCode='1' versionName='1.0.0' platformBuildVersionName='17' platf
+04fe290c68af461220313f1d66ac632f611ac7f83a3d78676d5c9e99db4a2f93  noscheme-debug.apk
+   package: name='com.example.samplenoscheme' versionCode='1' versionName='1.0.0' platformBuildVersionName='17' p
+
+## The block, run with app.apk linked to each sample in turn
+sample                 | debuggable | embedded bundle | dev launcher activity
+plain-release          | 0          | 1               | 0                    
+plain-debug-8081       | 1          | 0               | 0                    
+plain-debug-46231      | 1          | 0               | 0                    
+dev-debug              | 1          | 0               | 1                    
+twin-release           | 0          | 1               | 0                    
+noscheme-debug         | 1          | 0               | 1                    
+
+The file's table: standalone 0 1 0; debug build 1 0 0; development build 1 0 1.
+
+## Schemes each build registers (development-builds.md, 'Or build it')
+
+dev-debug.apk
+
+$ "$AAPT2" dump xmltree --file AndroidManifest.xml app.apk | grep 'android:scheme' | sed -E "s/^ +//" | sort | uniq -c
+      1 A: http://schemas.android.com/apk/res/android:scheme(0x01010027)="exp+sample-dev" (Raw: "exp+sample-dev")
+      1 A: http://schemas.android.com/apk/res/android:scheme(0x01010027)="expo-dev-launcher" (Raw: "expo-dev-launcher")
+      1 A: http://schemas.android.com/apk/res/android:scheme(0x01010027)="https" (Raw: "https")
+      1 A: http://schemas.android.com/apk/res/android:scheme(0x01010027)="sampleapp" (Raw: "sampleapp")
+[exit 0]
+
+noscheme-debug.apk
+
+$ "$AAPT2" dump xmltree --file AndroidManifest.xml app.apk | grep 'android:scheme' | sed -E "s/^ +//" | sort | uniq -c
+      1 A: http://schemas.android.com/apk/res/android:scheme(0x01010027)="exp+sample-noscheme" (Raw: "exp+sample-noscheme")
+      1 A: http://schemas.android.com/apk/res/android:scheme(0x01010027)="expo-dev-launcher" (Raw: "expo-dev-launcher")
+      1 A: http://schemas.android.com/apk/res/android:scheme(0x01010027)="https" (Raw: "https")
+[exit 0]
+
+plain-debug-8081.apk
+
+$ "$AAPT2" dump xmltree --file AndroidManifest.xml app.apk | grep 'android:scheme' | sed -E "s/^ +//" | sort | uniq -c
+      1 A: http://schemas.android.com/apk/res/android:scheme(0x01010027)="https" (Raw: "https")
+[exit 0]
+
+plain-release.apk
+
+$ "$AAPT2" dump xmltree --file AndroidManifest.xml app.apk | grep 'android:scheme' | sed -E "s/^ +//" | sort | uniq -c
+      1 A: http://schemas.android.com/apk/res/android:scheme(0x01010027)="https" (Raw: "https")
+[exit 0]
+
+twin-release.apk
+
+$ "$AAPT2" dump xmltree --file AndroidManifest.xml app.apk | grep 'android:scheme' | sed -E "s/^ +//" | sort | uniq -c
+      1 A: http://schemas.android.com/apk/res/android:scheme(0x01010027)="https" (Raw: "https")
+      1 A: http://schemas.android.com/apk/res/android:scheme(0x01010027)="sampleapp" (Raw: "sampleapp")
+[exit 0]
+
+## Expo Go APKs, for contrast (not one of the three table rows)
+Expo-Go-58.0.7.apk
+   package: name='host.exp.exponent' versionCode='472' versionName='58.0.7' platformBuildVersionName='17' platfor
+   three reads: 0 0 0 
+Expo-Go-59.0.2.apk
+   package: name='host.exp.exponent' versionCode='475' versionName='59.0.2' platformBuildVersionName='17' platfor
+   three reads: 0 0 0 

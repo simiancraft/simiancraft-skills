@@ -1,0 +1,56 @@
+# Probe: an exp:// link sent into a used Expo Go 58.0.7, by state, 4 trials each
+# Commit under proof: 0a77f2194cb5cb7121463c8d1508a3664eb4dee1   date: 2026-12-21T09:30Z
+# Emulator Android emulator version 37.3.10.0 (build_id 16970787); serial emulator-5572; image 34 x86_64 sdk_gphone64_x86_64-userdebug; adb Version 37.0.3-16887417; Maestro 2.14.0
+# $ADB and $MAESTRO are wrappers that add this run's serial. Paths are printed as <samples>, <scratch>, <home>, and <checkout>; the host's LAN address as <lan-address>.
+X-React-Native-Project-Root: <samples>/plain
+Success
+link: exp://10.0.2.2:46231?__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1
+
+## A: pm clear, then the link
+   A1 pm clear                                  am start named host.exp.exponent/.experience.ExperienceActivity Bundled line: 1  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+   A2 pm clear                                  am start named host.exp.exponent/.experience.ExperienceActivity Bundled line: 1  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+   A3 pm clear                                  am start named host.exp.exponent/.experience.ExperienceActivity Bundled line: 1  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+   A4 pm clear                                  am start named host.exp.exponent/.experience.ExperienceActivity Bundled line: 1  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+
+## B: project already open, the link again (no stop)
+   B1 project open                              am start named host.exp.exponent/.LauncherActivity              Bundled line: 0  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+   B2 project open                              am start named host.exp.exponent/.LauncherActivity              Bundled line: 0  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+   B3 project open                              am start named host.exp.exponent/.LauncherActivity              Bundled line: 0  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+   B4 project open                              am start named host.exp.exponent/.LauncherActivity              Bundled line: 0  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+
+## C: am force-stop, the link as the next command
+   C1 force-stop, at once                       am start named host.exp.exponent/.LauncherActivity              Bundled line: 0  front after: com.google.android.apps.nexuslauncher/.NexusLauncherActivity first screen: 0  crash lines: 0
+   C2 force-stop, at once                       am start named host.exp.exponent/.experience.ExperienceActivity Bundled line: 1  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+   C3 force-stop, at once                       am start named host.exp.exponent/.LauncherActivity              Bundled line: 0  front after: com.google.android.apps.nexuslauncher/.NexusLauncherActivity first screen: 0  crash lines: 0
+   C4 force-stop, at once                       am start named host.exp.exponent/.experience.ExperienceActivity Bundled line: 1  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+
+## D: am force-stop, 5 seconds, the link
+   D1 force-stop, 5 s                           am start named host.exp.exponent/.experience.ExperienceActivity Bundled line: 1  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+   D2 force-stop, 5 s                           am start named host.exp.exponent/.experience.ExperienceActivity Bundled line: 1  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+   D3 force-stop, 5 s                           am start named host.exp.exponent/.experience.ExperienceActivity Bundled line: 1  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+   D4 force-stop, 5 s                           am start named host.exp.exponent/.experience.ExperienceActivity Bundled line: 1  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+
+## E: Home key, 2 seconds, the link
+   E1 Home key                                  am start named host.exp.exponent/.experience.ExperienceActivity Bundled line: 0  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+   E2 Home key                                  am start named host.exp.exponent/.experience.ExperienceActivity Bundled line: 0  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+   E3 Home key                                  am start named host.exp.exponent/.experience.ExperienceActivity Bundled line: 0  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+   E4 Home key                                  am start named host.exp.exponent/.experience.ExperienceActivity Bundled line: 0  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+
+## F: after a failed open, the same link sent again without any stop (only when C or D failed last)
+   F1 force-stop, at once                       am start named host.exp.exponent/.LauncherActivity              Bundled line: 0  front after: com.google.android.apps.nexuslauncher/.NexusLauncherActivity first screen: 0  crash lines: 0
+   F2 the link again                            am start named host.exp.exponent/.experience.ExperienceActivity Bundled line: 1  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+   F3 the link again                            am start named host.exp.exponent/.LauncherActivity              Bundled line: 0  front after: host.exp.exponent/.experience.ExperienceActivity     first screen: 1  crash lines: 0
+
+## Last 12 logcat lines naming Expo Go's launcher or experience activity after a force-stop open
+12-21 03:35:04.939   544   947 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=exp://10.0.2.2:46231/... flg=0x10000000 cmp=host.exp.exponent/.LauncherActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_P
+12-21 03:35:04.942   544  2299 W WindowManager: Failed to deliver inset control state change to w=Window{3b005a5 u0 host.exp.exponent/host.exp.exponent.experience.ExperienceActivity EXITING}
+12-21 03:35:04.951   544   565 W WindowManager: Failed to deliver inset control state change to w=Window{3b005a5 u0 host.exp.exponent/host.exp.exponent.experience.ExperienceActivity EXITING}
+12-21 03:35:05.029   544  2299 D CoreBackPreview: Window{23e580b u0 host.exp.exponent/host.exp.exponent.LauncherActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@
+12-21 03:35:05.031   544  2294 W WindowManager: Failed to deliver inset control state change to w=Window{3b005a5 u0 host.exp.exponent/host.exp.exponent.experience.ExperienceActivity EXITING}
+12-21 03:35:05.097   544   561 I ActivityTaskManager: Displayed host.exp.exponent/.LauncherActivity for user 0: +158ms
+12-21 03:35:05.097   544   561 V WindowManager: Sent Transition #99 createdAt=12-21 03:35:04.936 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=70 displayId=0 isRunning=true baseIntent=Inte
+12-21 03:35:05.099   544  2294 W WindowManager: Exception thrown during dispatchAppVisibility Window{3b005a5 u0 host.exp.exponent/host.exp.exponent.experience.ExperienceActivity EXITING}
+12-21 03:35:05.125   893   942 V WindowManagerShell: Transition requested: android.os.BinderProxy@c333c1e TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=70 displayId=0 isRunning=false baseIntent=Inten
+12-21 03:35:05.132   544   561 V WindowManager: Sent Transition #100 createdAt=12-21 03:35:05.124 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=70 displayId=0 isRunning=false baseIntent=I
+12-21 03:35:05.135   544  2294 D CoreBackPreview: Window{23e580b u0 host.exp.exponent/host.exp.exponent.LauncherActivity}: Setting back callback null
+12-21 03:35:05.136   544   974 W InputManager-JNI: Input channel object '23e580b host.exp.exponent/host.exp.exponent.LauncherActivity (client)' was disposed without first being removed with the input manager!

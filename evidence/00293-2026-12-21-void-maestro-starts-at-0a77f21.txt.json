@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/references/known-prompts.md"
+  ],
+  "capture_commit": "0a77f2194cb5cb7121463c8d1508a3664eb4dee1",
+  "capture_method": "the log the Maestro wrapper appends to, one line per start that never reached the device; local paths replaced",
+  "content_hash": "sha256:9bdecc17130c64276464fd7755e1ab33a92722e2e6d7381623e198d89042498f"
+}

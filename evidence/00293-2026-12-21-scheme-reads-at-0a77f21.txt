@@ -1,0 +1,45 @@
+# Scheme reads on the six sample APKs; commit under proof: 0a77f2194cb5cb7121463c8d1508a3664eb4dee1; aapt2 Android Asset Packaging Tool (aapt) 2.20-15087165
+# The read, as the file writes it at the commit:
+#   line 149:  "$AAPT2" dump xmltree --file AndroidManifest.xml app.apk | grep 'android:scheme'
+
+## plain-release.apk  sha256 471253645481d89a3e0853c493d5d5e026cb5aa4ee9210ffde9290aa566d29b6
+      1 A: http://schemas.android.com/apk/res/android:scheme="https" (Raw: "https")
+   where each scheme sits:
+      https                  queries > intent > data
+
+## plain-debug-8081.apk  sha256 44f30c416003c49f8612f6d7019c647aaed8edabb80e32a9d04bda65241dd177
+      1 A: http://schemas.android.com/apk/res/android:scheme="https" (Raw: "https")
+   where each scheme sits:
+      https                  queries > intent > data
+
+## plain-debug-46231.apk  sha256 1e4379ba5d00b2aa31d5b67e0d030317b2ac5021f6cc46192e1514049747d14d
+      1 A: http://schemas.android.com/apk/res/android:scheme="https" (Raw: "https")
+   where each scheme sits:
+      https                  queries > intent > data
+
+## dev-debug.apk  sha256 4eeb27ff490802b52623176bc3af14d95c5ab45875774fdb485e6a0b1006ac70
+      1 A: http://schemas.android.com/apk/res/android:scheme="exp+sample-dev" (Raw: "exp+sample-dev")
+      1 A: http://schemas.android.com/apk/res/android:scheme="expo-dev-launcher" (Raw: "expo-dev-launcher")
+      1 A: http://schemas.android.com/apk/res/android:scheme="https" (Raw: "https")
+      1 A: http://schemas.android.com/apk/res/android:scheme="sampleapp" (Raw: "sampleapp")
+   where each scheme sits:
+      https                  queries > intent > data
+      sampleapp              application > activity[com.example.sampledev.MainActivity] > intent-filter > data
+      exp+sample-dev         application > activity[com.example.sampledev.MainActivity] > intent-filter > data
+      expo-dev-launcher      application > activity[expo.modules.devlauncher.compose.AuthActivity] > intent-filter > data
+
+## noscheme-debug.apk  sha256 04fe290c68af461220313f1d66ac632f611ac7f83a3d78676d5c9e99db4a2f93
+      1 A: http://schemas.android.com/apk/res/android:scheme="exp+sample-noscheme" (Raw: "exp+sample-noscheme")
+      1 A: http://schemas.android.com/apk/res/android:scheme="expo-dev-launcher" (Raw: "expo-dev-launcher")
+      1 A: http://schemas.android.com/apk/res/android:scheme="https" (Raw: "https")
+   where each scheme sits:
+      https                  queries > intent > data
+      exp+sample-noscheme    application > activity[com.example.samplenoscheme.MainActivity] > intent-filter > data
+      expo-dev-launcher      application > activity[expo.modules.devlauncher.compose.AuthActivity] > intent-filter > data
+
+## twin-release.apk  sha256 e6a8f630c296ca927a65ab99cb37d45cf6e1740b064278d61e699d8b58060a9d
+      1 A: http://schemas.android.com/apk/res/android:scheme="https" (Raw: "https")
+      1 A: http://schemas.android.com/apk/res/android:scheme="sampleapp" (Raw: "sampleapp")
+   where each scheme sits:
+      https                  queries > intent > data
+      sampleapp              application > activity[com.example.sampletwin.MainActivity] > intent-filter > data

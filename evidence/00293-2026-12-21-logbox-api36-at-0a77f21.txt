@@ -1,0 +1,250 @@
+# LogBox on a development build: known-prompts.md, 'LogBox'
+# Commit under proof: 0a77f2194cb5cb7121463c8d1508a3664eb4dee1   date: 2026-12-21T09:33Z
+# Emulator Android emulator version 37.3.10.0 (build_id 16970787); serial emulator-5574; image 36 x86_64 sdk_gphone64_x86_64-userdebug; adb Version 37.0.3-16887417; Maestro 2.14.0
+# $ADB and $MAESTRO are wrappers that add this run's serial. Paths are printed as <samples>, <scratch>, <home>, and <checkout>; the host's LAN address as <lan-address>.
+# The sample's App.js calls console.warn once on mount, console.error from a button (testID err), and throws from a button (testID throw).
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46264&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1' com.example.sampledev" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: com.example.sampledev/.MainActivity
+[exit 0]
+   at return of am start: front=com.example.sampledev/.MainActivity, Android Bundled lines=0 (was 0)
+   Bundled count rose 0 -> 1 after about 0.75 s: Android Bundled 324ms index.js (716 modules)
+   then: front=com.example.sampledev/.MainActivity
+
+## console.warn on mount
+   WARN lines in the Metro log: 1 (was 0):  WARN  sample warning from the app
+   com.example.sampledev | LinearLayout | text='' desc='' id='com.example.sampledev:id/action_bar_root' bounds=[0,0][1080,2400]
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | TextView | text='Open up App.js to start working on your app!' desc='' id='' bounds=[175,1081][904,1132]
+   com.example.sampledev | Button | text='' desc='LOG ERROR' id='err' bounds=[422,1133][659,1226]
+   com.example.sampledev | TextView | text='LOG ERROR' desc='' id='' bounds=[443,1154][638,1205]
+   com.example.sampledev | Button | text='' desc='THROW' id='throw' bounds=[454,1226][627,1319]
+   com.example.sampledev | TextView | text='THROW' desc='' id='' bounds=[475,1247][606,1298]
+   (7 nodes with a text, a description, or an id)
+   (screenshot logbox-warn.png, 38457 bytes)
+
+## console.error from the button
+
+$ "$ADB" shell wm size
+Physical size: 1080x2400
+[exit 0]
+   (adb tap at 540 1179 on the node matching resource-id="err")
+   ERROR lines in the Metro log: 1 (was 0):  ERROR  sample error from the app
+   com.example.sampledev | LinearLayout | text='' desc='' id='com.example.sampledev:id/action_bar_root' bounds=[0,0][1080,2400]
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | TextView | text='Open up App.js to start working on your app!' desc='' id='' bounds=[175,1081][904,1132]
+   com.example.sampledev | Button | text='' desc='LOG ERROR' id='err' bounds=[422,1133][659,1226]
+   com.example.sampledev | TextView | text='LOG ERROR' desc='' id='' bounds=[443,1154][638,1205]
+   com.example.sampledev | Button | text='' desc='THROW' id='throw' bounds=[454,1226][627,1319]
+   com.example.sampledev | TextView | text='THROW' desc='' id='' bounds=[475,1247][606,1298]
+   com.example.sampledev | ViewGroup | text='' desc='!, sample error from the app' id='' bounds=[26,2146][1054,2271]
+   com.example.sampledev | TextView | text='!' desc='' id='' bounds=[73,2185][100,2233]
+   com.example.sampledev | TextView | text='sample error from the app' desc='' id='' bounds=[160,2180][957,2240]
+   (10 nodes with a text, a description, or an id)
+   (screenshot logbox-toast.png, 50277 bytes)
+
+## Tap the toast, then tapOn Dismiss from Maestro
+   (adb tap at 540 2208 on the node matching sample error from the app)
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | TextView | text='Log 1 of 1' desc='' id='' bounds=[445,164][634,217]
+   com.example.sampledev | TextView | text='Console Error' desc='' id='' bounds=[31,280][1048,354]
+   com.example.sampledev | TextView | text='sample error from the app' desc='' id='' bounds=[0,367][1080,447]
+   com.example.sampledev | TextView | text='Source' desc='' id='' bounds=[31,486][1048,539]
+   com.example.sampledev | TextView | text='\u200e  10 |&lt;View style={styles.container}&gt;' desc='' id='' bounds=[52,604][1027,657]
+   com.example.sampledev | TextView | text='\u200e  11 |  &lt;Text&gt;Open up App.js to start working on your app!&lt;/Text&gt;' desc='' id='' bounds=[52,657][1027,710]
+   com.example.sampledev | TextView | text='\u200e     |                                                                     ^' desc='' id='' bounds=[52,763][1027,816]
+   com.example.sampledev | TextView | text='\u200e  15 |&lt;/View&gt;' desc='' id='' bounds=[52,922][1027,975]
+   com.example.sampledev | ViewGroup | text='' desc='App.js (12:74)' id='' bounds=[26,1004][1054,1098]
+   com.example.sampledev | TextView | text='App.js (12:74)' desc='' id='' bounds=[26,1030][1054,1072]
+   com.example.sampledev | TextView | text='Call Stack' desc='' id='' bounds=[31,1165][1048,1218]
+   com.example.sampledev | ViewGroup | text='' desc='Button.props.onPress, App.js:12:74' id='' bounds=[39,1244][1041,1355]
+   com.example.sampledev | TextView | text='Button.props.onPress' desc='' id='' bounds=[65,1254][1015,1302]
+   com.example.sampledev | TextView | text='App.js:12:74' desc='' id='' bounds=[65,1302][1015,1344]
+   com.example.sampledev | ViewGroup | text='' desc='dispatchResponderEvent, ReactNativeResponder.js:400:21' id='' bounds=[39,1355][1041,1466]
+   com.example.sampledev | TextView | text='dispatchResponderEvent' desc='' id='' bounds=[65,1365][1015,1413]
+   com.example.sampledev | TextView | text='ReactNativeResponder.js:400:21' desc='' id='' bounds=[65,1413][1015,1455]
+   com.example.sampledev | ViewGroup | text='' desc='processResponderEvent, ReactNativeResponder.js:722:31' id='' bounds=[39,1466][1041,1577]
+   com.example.sampledev | TextView | text='processResponderEvent' desc='' id='' bounds=[65,1476][1015,1524]
+   com.example.sampledev | TextView | text='ReactNativeResponder.js:722:31' desc='' id='' bounds=[65,1524][1015,1566]
+   com.example.sampledev | ViewGroup | text='' desc='dispatchNativeEvent, dispatchNativeEvent.js:45:24' id='' bounds=[39,1577][1041,1688]
+   com.example.sampledev | TextView | text='dispatchNativeEvent' desc='' id='' bounds=[65,1587][1015,1635]
+   com.example.sampledev | TextView | text='dispatchNativeEvent.js:45:24' desc='' id='' bounds=[65,1635][1015,1677]
+   com.example.sampledev | ViewGroup | text='' desc='See 11 more frames' id='' bounds=[39,1688][376,1767]
+   com.example.sampledev | TextView | text='See 11 more frames' desc='' id='' bounds=[39,1688][376,1767]
+   com.example.sampledev | ViewGroup | text='' desc='Dismiss' id='' bounds=[0,2211][360,2337]
+   com.example.sampledev | TextView | text='Dismiss' desc='' id='' bounds=[114,2247][245,2300]
+   com.example.sampledev | ViewGroup | text='' desc='Minimize' id='' bounds=[360,2211][720,2337]
+   com.example.sampledev | TextView | text='Minimize' desc='' id='' bounds=[465,2247][614,2300]
+   com.example.sampledev | ViewGroup | text='' desc='Copy' id='' bounds=[720,2211][1080,2337]
+   com.example.sampledev | TextView | text='Copy' desc='' id='' bounds=[858,2247][942,2300]
+   com.example.sampledev | View | text='' desc='' id='android:id/statusBarBackground' bounds=[0,0][1080,63]
+   (33 nodes with a text, a description, or an id)
+   (screenshot logbox-full.png, 195086 bytes)
+
+$ cat dismiss.yaml
+appId: com.example.sampledev
+---
+- tapOn: "Dismiss"
+$ "$MAESTRO" test dismiss.yaml
+> Flow dismiss
+Tap on "Dismiss"... COMPLETED
+[exit 0]
+   com.example.sampledev | LinearLayout | text='' desc='' id='com.example.sampledev:id/action_bar_root' bounds=[0,0][1080,2400]
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | TextView | text='Open up App.js to start working on your app!' desc='' id='' bounds=[175,1081][904,1132]
+   com.example.sampledev | Button | text='' desc='LOG ERROR' id='err' bounds=[422,1133][659,1226]
+   com.example.sampledev | TextView | text='LOG ERROR' desc='' id='' bounds=[443,1154][638,1205]
+   com.example.sampledev | Button | text='' desc='THROW' id='throw' bounds=[454,1226][627,1319]
+   com.example.sampledev | TextView | text='THROW' desc='' id='' bounds=[475,1247][606,1298]
+   (7 nodes with a text, a description, or an id)
+
+## An uncaught error from the button
+   (adb tap at 540 1272 on the node matching resource-id="throw")
+   front=com.example.sampledev/.MainActivity
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | TextView | text='Log 1 of 1' desc='' id='' bounds=[445,164][634,217]
+   com.example.sampledev | TextView | text='Uncaught Error' desc='' id='' bounds=[31,280][1048,354]
+   com.example.sampledev | TextView | text='sample thrown error' desc='' id='' bounds=[0,367][1080,447]
+   com.example.sampledev | TextView | text='Source' desc='' id='' bounds=[31,486][1048,539]
+   com.example.sampledev | TextView | text='\u200e  11 |    &lt;Text&gt;Open up App.js to start working on your app!&lt;/Text&gt;' desc='' id='' bounds=[52,604][1027,657]
+   com.example.sampledev | TextView | text='\u200e     |                                                                         ^' desc='' id='' bounds=[52,763][1027,816]
+   com.example.sampledev | TextView | text='\u200e  15 |  &lt;/View&gt;' desc='' id='' bounds=[52,869][1027,922]
+   com.example.sampledev | TextView | text='\u200e  16 |);' desc='' id='' bounds=[52,922][1027,975]
+   com.example.sampledev | ViewGroup | text='' desc='App.js (13:76)' id='' bounds=[26,1004][1054,1098]
+   com.example.sampledev | TextView | text='App.js (13:76)' desc='' id='' bounds=[26,1030][1054,1072]
+   com.example.sampledev | TextView | text='Call Stack' desc='' id='' bounds=[31,1165][1048,1218]
+   com.example.sampledev | ViewGroup | text='' desc='Button.props.onPress, App.js:13:76' id='' bounds=[39,1244][1041,1355]
+   com.example.sampledev | TextView | text='Button.props.onPress' desc='' id='' bounds=[65,1254][1015,1302]
+   com.example.sampledev | TextView | text='App.js:13:76' desc='' id='' bounds=[65,1302][1015,1344]
+   com.example.sampledev | ViewGroup | text='' desc='dispatchResponderEvent, ReactNativeResponder.js:400:21' id='' bounds=[39,1355][1041,1466]
+   com.example.sampledev | TextView | text='dispatchResponderEvent' desc='' id='' bounds=[65,1365][1015,1413]
+   com.example.sampledev | TextView | text='ReactNativeResponder.js:400:21' desc='' id='' bounds=[65,1413][1015,1455]
+   com.example.sampledev | ViewGroup | text='' desc='processResponderEvent, ReactNativeResponder.js:722:31' id='' bounds=[39,1466][1041,1577]
+   com.example.sampledev | TextView | text='processResponderEvent' desc='' id='' bounds=[65,1476][1015,1524]
+   com.example.sampledev | TextView | text='ReactNativeResponder.js:722:31' desc='' id='' bounds=[65,1524][1015,1566]
+   com.example.sampledev | ViewGroup | text='' desc='dispatchNativeEvent, dispatchNativeEvent.js:45:24' id='' bounds=[39,1577][1041,1688]
+   com.example.sampledev | TextView | text='dispatchNativeEvent' desc='' id='' bounds=[65,1587][1015,1635]
+   com.example.sampledev | TextView | text='dispatchNativeEvent.js:45:24' desc='' id='' bounds=[65,1635][1015,1677]
+   com.example.sampledev | ViewGroup | text='' desc='See 7 more frames' id='' bounds=[39,1688][358,1767]
+   com.example.sampledev | TextView | text='See 7 more frames' desc='' id='' bounds=[39,1688][358,1767]
+   com.example.sampledev | ViewGroup | text='' desc='Dismiss' id='' bounds=[0,2211][360,2337]
+   com.example.sampledev | TextView | text='Dismiss' desc='' id='' bounds=[114,2247][245,2300]
+   com.example.sampledev | ViewGroup | text='' desc='Minimize' id='' bounds=[360,2211][720,2337]
+   com.example.sampledev | TextView | text='Minimize' desc='' id='' bounds=[465,2247][614,2300]
+   com.example.sampledev | ViewGroup | text='' desc='Copy' id='' bounds=[720,2211][1080,2337]
+   com.example.sampledev | TextView | text='Copy' desc='' id='' bounds=[858,2247][942,2300]
+   com.example.sampledev | View | text='' desc='' id='android:id/statusBarBackground' bounds=[0,0][1080,63]
+   (33 nodes with a text, a description, or an id)
+   (screenshot logbox-throw.png, 184482 bytes)
+
+$ cat dismiss.yaml
+appId: com.example.sampledev
+---
+- tapOn: "Dismiss"
+$ "$MAESTRO" test dismiss.yaml
+> Flow dismiss
+Tap on "Dismiss"... COMPLETED
+[exit 0]
+   first-screen text in the hierarchy: 1
+
+## Two logs: the error button, then the throw button
+   (adb tap at 540 1179 on the node matching resource-id="err")
+   (adb tap at 540 1272 on the node matching resource-id="throw")
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | TextView | text='Log 2 of 2' desc='' id='' bounds=[445,164][634,217]
+   com.example.sampledev | TextView | text='Uncaught Error' desc='' id='' bounds=[31,280][1048,354]
+   com.example.sampledev | TextView | text='sample thrown error' desc='' id='' bounds=[0,367][1080,447]
+   com.example.sampledev | TextView | text='Source' desc='' id='' bounds=[31,486][1048,539]
+   com.example.sampledev | TextView | text='\u200e  11 |    &lt;Text&gt;Open up App.js to start working on your app!&lt;/Text&gt;' desc='' id='' bounds=[52,604][1027,657]
+   com.example.sampledev | TextView | text='\u200e     |                                                                         ^' desc='' id='' bounds=[52,763][1027,816]
+   com.example.sampledev | TextView | text='\u200e  15 |  &lt;/View&gt;' desc='' id='' bounds=[52,869][1027,922]
+   com.example.sampledev | TextView | text='\u200e  16 |);' desc='' id='' bounds=[52,922][1027,975]
+   com.example.sampledev | ViewGroup | text='' desc='App.js (13:76)' id='' bounds=[26,1004][1054,1098]
+   com.example.sampledev | TextView | text='App.js (13:76)' desc='' id='' bounds=[26,1030][1054,1072]
+   com.example.sampledev | TextView | text='Call Stack' desc='' id='' bounds=[31,1165][1048,1218]
+   com.example.sampledev | ViewGroup | text='' desc='Button.props.onPress, App.js:13:76' id='' bounds=[39,1244][1041,1355]
+   com.example.sampledev | TextView | text='Button.props.onPress' desc='' id='' bounds=[65,1254][1015,1302]
+   com.example.sampledev | TextView | text='App.js:13:76' desc='' id='' bounds=[65,1302][1015,1344]
+   com.example.sampledev | ViewGroup | text='' desc='dispatchResponderEvent, ReactNativeResponder.js:400:21' id='' bounds=[39,1355][1041,1466]
+   com.example.sampledev | TextView | text='dispatchResponderEvent' desc='' id='' bounds=[65,1365][1015,1413]
+   com.example.sampledev | TextView | text='ReactNativeResponder.js:400:21' desc='' id='' bounds=[65,1413][1015,1455]
+   com.example.sampledev | ViewGroup | text='' desc='processResponderEvent, ReactNativeResponder.js:722:31' id='' bounds=[39,1466][1041,1577]
+   com.example.sampledev | TextView | text='processResponderEvent' desc='' id='' bounds=[65,1476][1015,1524]
+   com.example.sampledev | TextView | text='ReactNativeResponder.js:722:31' desc='' id='' bounds=[65,1524][1015,1566]
+   com.example.sampledev | ViewGroup | text='' desc='dispatchNativeEvent, dispatchNativeEvent.js:45:24' id='' bounds=[39,1577][1041,1688]
+   com.example.sampledev | TextView | text='dispatchNativeEvent' desc='' id='' bounds=[65,1587][1015,1635]
+   com.example.sampledev | TextView | text='dispatchNativeEvent.js:45:24' desc='' id='' bounds=[65,1635][1015,1677]
+   com.example.sampledev | ViewGroup | text='' desc='See 7 more frames' id='' bounds=[39,1688][358,1767]
+   com.example.sampledev | TextView | text='See 7 more frames' desc='' id='' bounds=[39,1688][358,1767]
+   com.example.sampledev | ViewGroup | text='' desc='Dismiss' id='' bounds=[0,2211][360,2337]
+   com.example.sampledev | TextView | text='Dismiss' desc='' id='' bounds=[114,2247][245,2300]
+   com.example.sampledev | ViewGroup | text='' desc='Minimize' id='' bounds=[360,2211][720,2337]
+   com.example.sampledev | TextView | text='Minimize' desc='' id='' bounds=[465,2247][614,2300]
+   com.example.sampledev | ViewGroup | text='' desc='Copy' id='' bounds=[720,2211][1080,2337]
+   com.example.sampledev | TextView | text='Copy' desc='' id='' bounds=[858,2247][942,2300]
+   com.example.sampledev | View | text='' desc='' id='android:id/statusBarBackground' bounds=[0,0][1080,63]
+   (33 nodes with a text, a description, or an id)
+
+$ cat dismiss.yaml
+appId: com.example.sampledev
+---
+- tapOn: "Dismiss"
+$ "$MAESTRO" test dismiss.yaml
+> Flow dismiss
+Tap on "Dismiss"... COMPLETED
+[exit 0]
+   after the first Dismiss:
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | TextView | text='Log 1 of 1' desc='' id='' bounds=[445,164][634,217]
+   com.example.sampledev | TextView | text='Console Error' desc='' id='' bounds=[31,280][1048,354]
+   com.example.sampledev | TextView | text='sample error from the app' desc='' id='' bounds=[0,367][1080,447]
+   com.example.sampledev | TextView | text='Source' desc='' id='' bounds=[31,486][1048,539]
+   com.example.sampledev | TextView | text='\u200e  10 |&lt;View style={styles.container}&gt;' desc='' id='' bounds=[52,604][1027,657]
+   com.example.sampledev | TextView | text='\u200e  11 |  &lt;Text&gt;Open up App.js to start working on your app!&lt;/Text&gt;' desc='' id='' bounds=[52,657][1027,710]
+   com.example.sampledev | TextView | text='\u200e     |                                                                     ^' desc='' id='' bounds=[52,763][1027,816]
+   com.example.sampledev | TextView | text='\u200e  15 |&lt;/View&gt;' desc='' id='' bounds=[52,922][1027,975]
+   com.example.sampledev | ViewGroup | text='' desc='App.js (12:74)' id='' bounds=[26,1004][1054,1098]
+   com.example.sampledev | TextView | text='App.js (12:74)' desc='' id='' bounds=[26,1030][1054,1072]
+   com.example.sampledev | TextView | text='Call Stack' desc='' id='' bounds=[31,1165][1048,1218]
+   com.example.sampledev | ViewGroup | text='' desc='Button.props.onPress, App.js:12:74' id='' bounds=[39,1244][1041,1355]
+   com.example.sampledev | TextView | text='Button.props.onPress' desc='' id='' bounds=[65,1254][1015,1302]
+   com.example.sampledev | TextView | text='App.js:12:74' desc='' id='' bounds=[65,1302][1015,1344]
+   com.example.sampledev | ViewGroup | text='' desc='dispatchResponderEvent, ReactNativeResponder.js:400:21' id='' bounds=[39,1355][1041,1466]
+   com.example.sampledev | TextView | text='dispatchResponderEvent' desc='' id='' bounds=[65,1365][1015,1413]
+   com.example.sampledev | TextView | text='ReactNativeResponder.js:400:21' desc='' id='' bounds=[65,1413][1015,1455]
+   com.example.sampledev | ViewGroup | text='' desc='processResponderEvent, ReactNativeResponder.js:722:31' id='' bounds=[39,1466][1041,1577]
+   com.example.sampledev | TextView | text='processResponderEvent' desc='' id='' bounds=[65,1476][1015,1524]
+   com.example.sampledev | TextView | text='ReactNativeResponder.js:722:31' desc='' id='' bounds=[65,1524][1015,1566]
+   com.example.sampledev | ViewGroup | text='' desc='dispatchNativeEvent, dispatchNativeEvent.js:45:24' id='' bounds=[39,1577][1041,1688]
+   com.example.sampledev | TextView | text='dispatchNativeEvent' desc='' id='' bounds=[65,1587][1015,1635]
+   com.example.sampledev | TextView | text='dispatchNativeEvent.js:45:24' desc='' id='' bounds=[65,1635][1015,1677]
+   com.example.sampledev | ViewGroup | text='' desc='See 11 more frames' id='' bounds=[39,1688][376,1767]
+   com.example.sampledev | TextView | text='See 11 more frames' desc='' id='' bounds=[39,1688][376,1767]
+   com.example.sampledev | ViewGroup | text='' desc='Dismiss' id='' bounds=[0,2211][360,2337]
+   com.example.sampledev | TextView | text='Dismiss' desc='' id='' bounds=[114,2247][245,2300]
+   com.example.sampledev | ViewGroup | text='' desc='Minimize' id='' bounds=[360,2211][720,2337]
+   com.example.sampledev | TextView | text='Minimize' desc='' id='' bounds=[465,2247][614,2300]
+   com.example.sampledev | ViewGroup | text='' desc='Copy' id='' bounds=[720,2211][1080,2337]
+   com.example.sampledev | TextView | text='Copy' desc='' id='' bounds=[858,2247][942,2300]
+   com.example.sampledev | View | text='' desc='' id='android:id/statusBarBackground' bounds=[0,0][1080,63]
+   (33 nodes with a text, a description, or an id)
+
+$ cat dismiss.yaml
+appId: com.example.sampledev
+---
+- tapOn: "Dismiss"
+$ "$MAESTRO" test dismiss.yaml
+> Flow dismiss
+Tap on "Dismiss"... COMPLETED
+[exit 0]
+   after the second Dismiss:
+   first-screen text in the hierarchy: 1
+   com.example.sampledev | LinearLayout | text='' desc='' id='com.example.sampledev:id/action_bar_root' bounds=[0,0][1080,2400]
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | TextView | text='Open up App.js to start working on your app!' desc='' id='' bounds=[175,1081][904,1132]
+   com.example.sampledev | Button | text='' desc='LOG ERROR' id='err' bounds=[422,1133][659,1226]
+   com.example.sampledev | TextView | text='LOG ERROR' desc='' id='' bounds=[443,1154][638,1205]
+   com.example.sampledev | Button | text='' desc='THROW' id='throw' bounds=[454,1226][627,1319]
+   com.example.sampledev | TextView | text='THROW' desc='' id='' bounds=[475,1247][606,1298]
+   (7 nodes with a text, a description, or an id)

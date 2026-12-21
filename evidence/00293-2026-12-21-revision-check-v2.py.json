@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/SKILL.md",
+    "skills/expo-android-emulator/references/launch-kinds.md",
+    "skills/expo-android-emulator/references/development-builds.md",
+    "skills/expo-android-emulator/references/expo-go.md",
+    "skills/expo-android-emulator/references/known-prompts.md",
+    "skills/android-emulator-harness/SKILL.md",
+    "agents/android-emulator-tester.md"
+  ],
+  "capture_commit": "0a77f2194cb5cb7121463c8d1508a3664eb4dee1",
+  "capture_method": "script",
+  "content_hash": "sha256:6c8b1ab582a61d294aa733c23b79b81861c6976850a3170e3850b26ba1a30768"
+}

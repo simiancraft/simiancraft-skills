@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/references/development-builds.md",
+    "skills/expo-android-emulator/references/known-prompts.md",
+    "skills/expo-android-emulator/references/expo-go.md"
+  ],
+  "capture_commit": "0a77f2194cb5cb7121463c8d1508a3664eb4dee1",
+  "capture_method": "PORT=<emulator port> MPORT=<Metro port> LANE=<checkout> SCRATCH=<dir> bash 00293-2026-12-21-revision-walk-v2.sh 3 (API 34 google_apis x86_64)",
+  "content_hash": "sha256:88905372281ee232be8ac5f65c3a5e6f9cac72e570f83028a5612f03a6d84624"
+}

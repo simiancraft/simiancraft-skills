@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/references/known-prompts.md"
+  ],
+  "capture_commit": "0a77f2194cb5cb7121463c8d1508a3664eb4dee1",
+  "capture_method": "the wrapper the second runs call as $MAESTRO; the home directory is printed as <home> and the serial as <port>",
+  "content_hash": "sha256:542150e10713c8d09e7f3b9e952d05a642b66e206d03ff249549d17ce2842231"
+}

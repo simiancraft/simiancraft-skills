@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "flow"
+  ],
+  "covered_paths": [
+    "skills/expo-android-emulator/references/known-prompts.md",
+    "skills/expo-android-emulator/references/development-builds.md",
+    "skills/android-emulator-harness/SKILL.md"
+  ],
+  "capture_commit": "0a77f2194cb5cb7121463c8d1508a3664eb4dee1",
+  "capture_method": "script, first version; its fourth check expected no tools button, which was the script's mistake",
+  "content_hash": "sha256:ca1f9d8cb5bb9522e01b1a6a324df9c0c3be41836ce4e3c95fb5273ba4da3810"
+}

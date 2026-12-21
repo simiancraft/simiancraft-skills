@@ -1,0 +1,164 @@
+# Walk: the reverse mapping kept and removed by port, the unchecked controls of "Check before dismissing", and assertVisible by text and by id (3 trials per control)
+# Commit under proof: 0a77f2194cb5cb7121463c8d1508a3664eb4dee1   date: 2026-12-21T09:24Z
+# Emulator Android emulator version 37.3.10.0 (build_id 16970787); serial emulator-5584; image 34 x86_64 sdk_gphone64_x86_64-userdebug; adb Version 37.0.3-16887417; Maestro 2.14.0
+# $ADB and $MAESTRO are wrappers that add this run's serial. Paths are printed as <samples>, <scratch>, <home>, and <checkout>; the host's LAN address as <lan-address>.
+# Reviewed commit, for the before side of part 1: 7fee0ae41516ba5fbf1d6275e3851c6b0e1fb545
+X-React-Native-Project-Root: <samples>/dev
+Success
+   reverse --list before anything: 
+
+## 1. The reverse mapping: the setup block, then a localhost link
+--- the setup block at the head (skills/expo-android-emulator/references/development-builds.md, "Reach Metro from the emulator"), <port> written as 46250:
+   | "$ADB" reverse tcp:46250 tcp:46250     # prints the port
+   | "$ADB" reverse --list                    # host-19 tcp:46250 tcp:46250   (the first field varies)
+--- the same block at the reviewed commit:
+   | "$ADB" reverse tcp:46250 tcp:46250     # prints the port
+   | "$ADB" reverse --list                    # host-19 tcp:46250 tcp:46250   (the first field varies)
+   | "$ADB" reverse --remove-all
+
+1a. the reviewed commit's block, then the localhost link (cleared build):
+   + . <scratch>/flows-5584/setup-reviewed.sh
+   ++ <scratch>/bin/adb-5584 reverse tcp:46250 tcp:46250
+   46250
+   ++ <scratch>/bin/adb-5584 reverse --list
+   host-19 tcp:46250 tcp:46250
+   
+   ++ <scratch>/bin/adb-5584 reverse --remove-all
+   Status: ok
+   Activity: com.example.sampledev/expo.modules.devlauncher.launcher.errors.DevLauncherErrorActivity
+   front: com.example.sampledev/expo.modules.devlauncher.launcher.errors.DevLauncherErrorActivity; bundle lines 0 -> 0; onboarding=0 menu=0 tools=0 first-screen=0
+   com.example.sampledev | TextView | text='There was a problem loading the project.' desc='' id='' bounds=[21,170][817,221]
+   com.example.sampledev | TextView | text='java.net.ConnectException: Failed to connect to localhost/127.0.0.1:46250&#10;&#9;at okhttp3.internal.connection.RealConnection.connectSocket(RealConnection.kt:297)&#10;&#9;at okhttp3.internal.connection.RealConnection.connect(RealConnection.kt:207)&#10;&#9;at okhttp3.internal.connection.ExchangeFinder.findConnection(ExchangeFinder.kt:226)&#10;&#9;at okhttp3.internal.connection.ExchangeFinder.findHealthyConnection(ExchangeFinder.kt:106)&#10;&#9;at okhttp3.internal.connection.ExchangeFinder.find(ExchangeFinder.kt:74)&#10;&#9;at okhttp3.internal.connection.RealCall.initExchange$okhttp(RealCall.kt:255)&#10;&#9;at okhttp3.internal.connection.ConnectInterceptor.intercept(ConnectInterceptor.kt:32)&#10;&#9;at okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)&#10;&#9;at okhttp3.internal.cache.CacheInterceptor.intercept(CacheInterceptor.kt:95)&#10;&#9;at okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)&#10;&#9;at okhttp3.internal.http.BridgeInterceptor.intercept(BridgeInterceptor.kt:83)&#10;&#9;at okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)&#10;&#9;at okhttp3.internal.http.RetryAndFollowUpInterceptor.intercept(RetryAndFollowUpInterceptor.kt:76)&#10;&#9;at okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)&#10;&#9;at expo.modules.kotlin.devtools.ExpoNetworkInspectOkHttpAppInterceptor.intercept(ExpoNetworkInspectOkHttpInterceptors.kt:64)&#10;&#9;at okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:109)&#10;&#9;at okhttp3.internal.connection.RealCall.getResponseWithInterceptorChain$okhttp(RealCall.kt:201)&#10;&#9;at okhttp3.internal.connection.RealCall$AsyncCall.run(RealCall.kt:517)&#10;&#9;at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)&#10;&#9;at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)&#10;&#9;at java.lang.Thread.run(Thread.java:1012)&#10;Caused by: java.net.ConnectException: failed to connect to localhost/127.0.0.1 (port 46250) from /:: (port 51838): connect failed: ECONNREFUSED (Connection refused)&#10;&#9;at libcore.io.IoBridge.connect(IoBridge.java:187)&#10;&#9;at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)&#10;&#9;at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)&#10;&#9;at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)&#10;&#9;at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)&#10;&#9;at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)&#10;&#9;at java.net.Socket.connect(Socket.java:646)&#10;&#9;at okhttp3.internal.platform.Platform.connectSocket(Platform.kt:128)&#10;&#9;at okhttp3.internal.connection.RealConnection.connectSocket(RealConnection.kt:295)&#10;&#9;... 20 more&#10;Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)&#10;&#9;at libcore.io.Linux.connect(Native Method)&#10;&#9;at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)&#10;&#9;at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)&#10;&#9;at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)&#10;&#9;at libcore.io.IoBridge.connectErrno(IoBridge.java:201)&#10;&#9;at libcore.io.IoBridge.connect(IoBridge.java:179)&#10;&#9;... 28 more&#10;' desc='' id='' bounds=[63,350][1080,2046]
+   CHECK pass: 1a: with the reviewed block, the localhost link reaches the error activity (DevLauncherErrorActivity)
+
+1b. the head's block, then the same localhost link (cleared build):
+   + . <scratch>/flows-5584/setup-head.sh
+   ++ <scratch>/bin/adb-5584 reverse tcp:46250 tcp:46250
+   46250
+   ++ <scratch>/bin/adb-5584 reverse --list
+   host-19 tcp:46250 tcp:46250
+   
+   Status: ok
+   Activity: com.example.sampledev/.MainActivity
+   Bundled count rose 0 -> 1 after about 0.75 s: Android Bundled 375ms index.js (716 modules)
+   front: com.example.sampledev/.MainActivity; onboarding=0 menu=0 tools=0 first-screen=1
+   CHECK pass: 1b: with the head's block, the localhost link loads the first screen (1)
+
+## 2. When the session is over: remove this session's mapping only
+
+$ "$ADB" reverse tcp:46254 tcp:46254     # a second mapping, standing in for another tool's
+46254
+[exit 0]
+
+$ "$ADB" reverse --list
+host-19 tcp:46250 tcp:46250
+host-19 tcp:46254 tcp:46254
+
+[exit 0]
+--- the block at the head (skills/expo-android-emulator/references/development-builds.md, "When the session is over"), <port> written as 46250:
+   | "$ADB" reverse --remove tcp:46250       # prints nothing
+   | "$ADB" reverse --list                    # the mapping is gone; any other is still listed
+
+$ "$ADB" reverse --remove tcp:46250
+[exit 0; 0 bytes printed]
+   CHECK pass: 2: reverse --remove prints nothing and exits 0 (0/0)
+
+$ "$ADB" reverse --list
+host-19 tcp:46254 tcp:46254
+
+[exit 0]
+   CHECK pass: 2: only the other mapping is still listed (tcp:46254)
+
+$ "$ADB" reverse --remove tcp:46250     # a second time: the mapping is not there
+adb: error: listener 'tcp:46250' not found
+[exit 1]
+   CHECK pass: 2: removing a mapping that is not there exits non-zero with the quoted message (1/adb: error: listener 'tcp:46250' not found)
+
+2b. the localhost link again, now that this session's mapping is gone (cleared build):
+   front: com.example.sampledev/expo.modules.devlauncher.launcher.errors.DevLauncherErrorActivity
+   CHECK pass: 2b: after the removal the localhost link no longer loads (DevLauncherErrorActivity)
+
+2c. control: reverse --remove-all with two mappings in place
+
+$ "$ADB" reverse --list
+host-19 tcp:46254 tcp:46254
+host-19 tcp:46250 tcp:46250
+
+[exit 0]
+
+$ "$ADB" reverse --remove-all
+[exit 0]
+
+$ "$ADB" reverse --list
+
+[exit 0]
+   CHECK pass: 2c: reverse --remove-all removed the other mapping too (0)
+
+## 4. Controls: what the file says failed when the check was skipped
+4a. menu due at the relaunch (state of 3a), launchApp straight to assertVisible:
+      Launch app "com.example.sampledev"... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... FAILED
+      Assertion is false: "Open up App.js to start working on your app!" is visible
+      [maestro exit 1]  after: onboarding=0 menu=1 tools=0 first-screen=0
+   CHECK pass: 4a.1: the unchecked flow fails with the menu up (failed/1)
+      Launch app "com.example.sampledev"... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... FAILED
+      Assertion is false: "Open up App.js to start working on your app!" is visible
+      [maestro exit 1]  after: onboarding=0 menu=1 tools=0 first-screen=0
+   CHECK pass: 4a.2: the unchecked flow fails with the menu up (failed/1)
+      Launch app "com.example.sampledev"... COMPLETED
+      Assert that "Open up App.js to start working on your app!" is visible... FAILED
+      Assertion is false: "Open up App.js to start working on your app!" is visible
+      [maestro exit 1]  after: onboarding=0 menu=1 tools=0 first-screen=0
+   CHECK pass: 4a.3: the unchecked flow fails with the menu up (failed/1)
+
+4b. no menu open: tapOn Close
+   (Back sent with the menu of 4a open, which closes it)
+   before: onboarding=0 menu=0 tools=1 first-screen=1
+      Tap on "Close"... FAILED
+      Element not found: Text matching regex: Close
+      [maestro exit 1]  after: onboarding=0 menu=0 tools=1 first-screen=1
+   CHECK pass: 4b: tapOn Close with no menu fails with Element not found (failed/found)
+
+4c. no menu open: the Back key
+   before: front=com.example.sampledev/.MainActivity; onboarding=0 menu=0 tools=1 first-screen=1
+
+$ "$ADB" shell input keyevent 4
+[exit 0]
+   after: front=com.google.android.apps.nexuslauncher/.NexusLauncherActivity; onboarding=0 menu=0 tools=0 first-screen=0
+   CHECK pass: 4c: Back with no menu open leaves the app (another package is in front) (0)
+   (cleared build opened by the link with all three parameters) onboarding=0 menu=0 tools=0 first-screen=1
+
+## 6. assertVisible by text and by id (the sample button has testID err and the title Log error)
+   before: onboarding=0 menu=0 tools=0 first-screen=1
+   com.example.sampledev | Button | text='' desc='LOG ERROR' id='err' bounds=[422,1133][659,1226]
+   com.example.sampledev | TextView | text='LOG ERROR' desc='' id='' bounds=[443,1154][638,1205]
+   bare-err:
+   | - assertVisible: "err"
+      Assert that "err" is visible... FAILED
+      Assertion is false: "err" is visible
+      [maestro exit 1]  after: onboarding=0 menu=0 tools=0 first-screen=1
+   id-err:
+   | - assertVisible:
+   |     id: "err"
+      Assert that id: err is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=0 first-screen=1
+   bare-title:
+   | - assertVisible: "Log error"
+      Assert that "Log error" is visible... COMPLETED
+      [maestro exit 0]  after: onboarding=0 menu=0 tools=0 first-screen=1
+   id-title:
+   | - assertVisible:
+   |     id: "Log error"
+      (void run 1: Maestro answered "Device ... was requested, but it is not connected" before any step; run again)
+      (void run 2: Maestro answered "Device ... was requested, but it is not connected" before any step; run again)
+      Assert that id: Log error is visible... FAILED
+      Assertion is false: id: Log error is visible
+      [maestro exit 1]  after: onboarding=0 menu=0 tools=0 first-screen=1
+   CHECK pass: 6: the bare string "err" fails (failed)
+   CHECK pass: 6: id: "err" passes (0)
+   (not stated in the text) the bare string "Log error": maestro exit 0; id: "Log error": maestro exit 1
+
+## Tally
+   checks passed: 14; checks failed: 0; Maestro runs that never reached the device and were run again: 2
+   Bundled times in this run's Metro log (ms): 16 16 22 25 25 27 27 375 

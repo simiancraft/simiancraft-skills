@@ -1,0 +1,223 @@
+# Source check: each cited page fetched live with curl, then each quoted or stated documentation fact tested for the page's own words.
+# base 86eb4e2de7f462cb9e3a15bbc248e6877d653f0e  head 0a77f2194cb5cb7121463c8d1508a3664eb4dee1  files read with git show from the head
+# 2026-12-21T09:24:49Z  git version 2.53.0  curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.13  Python 3.14.4
+
+== 1. the 20 distinct URLs in the sources: blocks, fetched live (curl -L, up to 3 tries)
+  200  tries 1  redirects 0  https://developer.android.com/studio/run/emulator-networking-address   cited by DB
+  200  tries 1  redirects 0  https://docs.expo.dev/debugging/tools/   cited by KP
+       Markdown form read: https://docs.expo.dev/debugging/tools.md  (12446 bytes)
+  200  tries 1  redirects 0  https://docs.expo.dev/develop/development-builds/development-workflows/   cited by DB,KP
+       Markdown form read: https://docs.expo.dev/develop/development-builds/development-workflows.md  (11947 bytes)
+  200  tries 1  redirects 0  https://docs.expo.dev/develop/development-builds/faq/   cited by LK,EG
+       Markdown form read: https://docs.expo.dev/develop/development-builds/faq.md  (8811 bytes)
+  200  tries 1  redirects 0  https://docs.expo.dev/develop/development-builds/introduction/   cited by S,DB
+       Markdown form read: https://docs.expo.dev/develop/development-builds/introduction.md  (20758 bytes)
+  200  tries 1  redirects 0  https://docs.expo.dev/develop/development-builds/use-development-builds/   cited by DB
+       Markdown form read: https://docs.expo.dev/develop/development-builds/use-development-builds.md  (4480 bytes)
+  200  tries 1  redirects 0  https://docs.expo.dev/get-started/set-up-your-environment/   cited by EG
+       Markdown form read: https://docs.expo.dev/get-started/set-up-your-environment.md  (63263 bytes)
+  200  tries 1  redirects 0  https://docs.expo.dev/guides/local-app-development/   cited by LK,DB
+       Markdown form read: https://docs.expo.dev/guides/local-app-development.md  (10013 bytes)
+  200  tries 1  redirects 0  https://docs.expo.dev/linking/into-your-app/   cited by EG
+       Markdown form read: https://docs.expo.dev/linking/into-your-app.md  (8806 bytes)
+  200  tries 1  redirects 0  https://docs.expo.dev/linking/overview/   cited by EG
+       Markdown form read: https://docs.expo.dev/linking/overview.md  (7830 bytes)
+  200  tries 1  redirects 0  https://docs.expo.dev/more/expo-cli/   cited by S,LK,DB,EG,KP
+       Markdown form read: https://docs.expo.dev/more/expo-cli.md  (47555 bytes)
+  200  tries 1  redirects 0  https://docs.expo.dev/versions/latest/sdk/dev-client/   cited by LK,DB,KP
+       Markdown form read: https://docs.expo.dev/versions/latest/sdk/dev-client.md  (8213 bytes)
+  200  tries 1  redirects 0  https://docs.expo.dev/workflow/android-studio-emulator/   cited by EG
+       Markdown form read: https://docs.expo.dev/workflow/android-studio-emulator.md  (18016 bytes)
+  200  tries 1  redirects 0  https://docs.maestro.dev/get-started/supported-platform/react-native   cited by EG
+       Markdown form read: https://docs.maestro.dev/get-started/supported-platform/react-native.md  (6069 bytes)
+  200  tries 1  redirects 0  https://docs.maestro.dev/maestro-flows/flow-control-and-logic/conditions   cited by KP
+       Markdown form read: https://docs.maestro.dev/maestro-flows/flow-control-and-logic/conditions.md  (8643 bytes)
+  200  tries 1  redirects 0  https://docs.maestro.dev/reference/commands-available/assertvisible   cited by DB
+       Markdown form read: https://docs.maestro.dev/reference/commands-available/assertvisible.md  (4571 bytes)
+  200  tries 1  redirects 0  https://docs.maestro.dev/reference/commands-available/launchapp   cited by DB
+       Markdown form read: https://docs.maestro.dev/reference/commands-available/launchapp.md  (7128 bytes)
+  200  tries 1  redirects 0  https://docs.maestro.dev/reference/commands-available/openlink   cited by DB
+       Markdown form read: https://docs.maestro.dev/reference/commands-available/openlink.md  (5541 bytes)
+  200  tries 1  redirects 0  https://reactnative.dev/docs/debugging   cited by LK,KP
+  200  tries 1  redirects 0  https://reactnative.dev/docs/running-on-device   cited by DB
+  20 of 20 answered 200
+  Redirects were read with curl (num_redirects and url_effective above); the GitHub API cannot read other hosts.
+  The Markdown form of an Expo page carries a block addressed to automated readers; it is page content and was not acted on.
+
+== 2. the table: id | kind | file:line at the head | page | tested words | result
+   kind Q = a sentence the file puts in double quotes and credits to documentation; F = a stated documentation fact, tested by the page's own sentence
+  Q1 | Q | references/launch-kinds.md:30 | docs.expo.dev/develop/development-builds/faq/ | 'is shipped with the app itself' | found (md, exact case)
+  Q2 | Q | references/launch-kinds.md:31 | docs.expo.dev/develop/development-builds/faq/ | 'is live reloaded from your local machine' | found (md, exact case)
+  Q3 | Q | references/launch-kinds.md:116 | reactnative.dev/docs/debugging | 'are disabled in release (production) builds' | found (html, exact case)
+  Q4 | Q | references/development-builds.md:37 | docs.expo.dev/guides/local-app-development/ | 'compiles and installs the native binary on your device or emulator, then starts the Metro bundler' | found (md, exact case)
+  Q5 | Q | references/development-builds.md:76 | developer.android.com/studio/run/emulator-networking-address | 'Special alias to your host loopback interface' | found (html, exact case)
+  Q6 | Q | references/expo-go.md:112 | docs.expo.dev/develop/development-builds/faq/ | 'comes with a fixed set of native libraries built in' | found (md, exact case)
+  Q7 | Q | references/expo-go.md:92 | docs.maestro.dev/get-started/supported-platform/react-native | 'you cannot use `launchApp` with a custom `appId` because your app runs inside the Expo container' | found (md, exact case)
+  F1 | F | references/known-prompts.md:6 | docs.expo.dev/debugging/tools/ | 'adb shell input keyevent 82' | found (md, exact case)
+  F2 | F | references/known-prompts.md:114 | reactnative.dev/docs/debugging | 'adb shell input keyevent 82' | found (html, exact case)
+  F3 | F | references/known-prompts.md:115 | docs.expo.dev/debugging/tools/ | 'Press Cmd ⌘ + M or Ctrl + M.' | found (md, exact case)
+  F4 | F | references/known-prompts.md:115 | reactnative.dev/docs/debugging | 'Cmd ⌘ + M (macOS) or Ctrl + M (Windows and Linux)' | found (html, exact case)
+  F5 | F | references/known-prompts.md:115 | docs.expo.dev/debugging/tools/ | 'you can open this menu by pressing M in the terminal where Expo CLI has started the development server' | found (md, exact case)
+  F6 | F | references/known-prompts.md:10 | docs.expo.dev/more/expo-cli/ | '| M | Open the dev menu on any connected native device (web not supported). |' | found (md, exact case)
+  F7 | F | references/development-builds.md:59 | docs.expo.dev/more/expo-cli/ | '`--port`: Port to start the dev server on' | found (md, exact case)
+  F8 | F | references/development-builds.md:59 | docs.expo.dev/more/expo-cli/ | 'to automatically use the first available port. Default: **8081**.' | found (md, exact case)
+  F9 | F | references/development-builds.md:56 | docs.expo.dev/more/expo-cli/ | '`--dev-client`: Always launch the app in a development build.' | found (md, exact case)
+  F10 | F | references/expo-go.md:64 | docs.expo.dev/more/expo-cli/ | '`--go`: Always launch the app in Expo Go.' | found (md, exact case)
+  F11 | F | references/development-builds.md:57 | docs.expo.dev/more/expo-cli/ | 'automatically launches the app in a development build if `expo-dev-client` is installed in the project. Otherwise, it launches the app in Expo Go.' | found (md, exact case)
+  F12 | F | references/development-builds.md:60 | docs.expo.dev/more/expo-cli/ | 'When enabled, the CLI will disable interactive functionality, skip optional prompts, and fail on non-optional prompts.' | found (md, exact case)
+  F13 | F | references/known-prompts.md:10 | docs.expo.dev/more/expo-cli/ | 'Defaults to `1` when Expo CLI is not interactive, such as in CI or without a TTY.' | found (md, exact case)
+  F14 | F | references/development-builds.md:114 | docs.expo.dev/develop/development-builds/development-workflows/ | 'Expo CLI does this by default when it is not interactive, such as in CI or without a TTY.' | found (md, exact case)
+  F15 | F | references/development-builds.md:102 | docs.expo.dev/more/expo-cli/ | 'The dev server exposes `/_expo/open` so external tools' | found (md, exact case)
+  F16 | F | references/development-builds.md:112 | docs.expo.dev/more/expo-cli/ | '| `GET` | Dry run: returns the deep link as JSON.' | found (md, exact case)
+  F17 | F | references/development-builds.md:119 | docs.expo.dev/more/expo-cli/ | '| `POST` | Opens the project locally' | found (md, exact case)
+  F18 | F | references/development-builds.md:119 | docs.expo.dev/more/expo-cli/ | 'equivalent to pressing I / A / W in the **Terminal UI**' | found (md, exact case)
+  F19 | F | references/development-builds.md:105 | docs.expo.dev/more/expo-cli/ | '`platform` (or `expo-platform` header): `ios`, `android`, or `web`.' | found (md, exact case)
+  F20 | F | references/expo-go.md:69 | docs.expo.dev/more/expo-cli/ | '`expo`: force the Expo Go deep link (`exp://' | found (md, exact case)
+  F21 | F | references/development-builds.md:112 | docs.expo.dev/more/expo-cli/ | '`url`: the deep link' | found (md, exact case)
+  F22 | F | references/development-builds.md:113 | docs.expo.dev/more/expo-cli/ | '`appId`: the iOS bundle identifier or Android package name resolved from the project config (or native files).' | found (md, exact case)
+  F23 | F | references/development-builds.md:130 | docs.expo.dev/develop/development-builds/development-workflows/ | 'In SDK 58 and later, the URL has the following form:' | found (md, exact case)
+  F24 | F | references/development-builds.md:130 | docs.expo.dev/develop/development-builds/development-workflows/ | '{scheme}://?__expo_url={manifestUrl}' | found (md, exact case)
+  F25 | F | references/development-builds.md:131 | docs.expo.dev/develop/development-builds/development-workflows/ | 'SDK 57 and earlier support only the legacy form `{scheme}://expo-development-client/?url={manifestUrl}`.' | found (md, exact case)
+  F26 | F | references/development-builds.md:133 | docs.expo.dev/develop/development-builds/development-workflows/ | 'parameters placed next to `url` keep working in SDK 58 and later' | found (md, exact case)
+  F27 | F | references/development-builds.md:139 | docs.expo.dev/develop/development-builds/development-workflows/ | 'defaults to `exp+{slug}` where' | found (md, exact case)
+  F28 | F | references/development-builds.md:139 | docs.expo.dev/develop/development-builds/development-workflows/ | 'is the value set in the app config' | found (md, exact case)
+  F29 | F | references/development-builds.md:159 | docs.expo.dev/develop/development-builds/development-workflows/ | '| `__expo_disable_onboarding=1` | Skips the onboarding screen that appears on the first launch of a development build after installation. |' | found (md, exact case)
+  F30 | F | references/development-builds.md:160 | docs.expo.dev/develop/development-builds/development-workflows/ | '| `__expo_disable_auto_launch=1` | Prevents the dev menu from opening when the app starts, for this launch. |' | found (md, exact case)
+  F31 | F | references/development-builds.md:161 | docs.expo.dev/develop/development-builds/development-workflows/ | '| `__expo_disable_fab=1` | Hides the Tools button (the floating button that opens the dev menu) for this launch. |' | found (md, exact case)
+  F32 | F | references/development-builds.md:161 | docs.expo.dev/develop/development-builds/development-workflows/ | '`__expo_disable_fab` and `__expo_disable_auto_launch` apply to the launched process only and never change the saved dev menu settings.' | found (md, exact case)
+  F33 | F | references/development-builds.md:162 | docs.expo.dev/develop/development-builds/development-workflows/ | 'Onboarding stays dismissed' | NOT FOUND
+        nearest on the page ('onboarding'): | `__expo_disable_onboarding=1` | Skips the onboarding screen that appears on the first launch of a development build after installation. |
+        nearest on the page ('onboarding'): > SDK 57 and earlier support only the legacy form `{scheme}://expo-development-client/?url={manifestUrl}`. The legacy form and its `disableOnboarding=1`, `disableFab=1`, and `disableAutoLaunch=1` parameters placed next to `url` keep working in SDK 58 and later
+        nearest on the page ('onboarding'): When launching a development build with automation, such as in a CI/CD workflow, an end-to-end test, or an agent loop, add `__expo_disable_onboarding=1`, `__expo_disable_fab=1`, and `__expo_disable_auto_launch=1` to the launch URL. Set `EXPO_NO_DEV_MENU=1` whe
+  F34 | F | references/development-builds.md:162 | docs.expo.dev/more/expo-cli/ | 'Onboarding stays dismissed.' | found (md, exact case)
+  F35 | F | references/development-builds.md:162 | docs.expo.dev/develop/development-builds/development-workflows/ | 'The legacy form and its `disableOnboarding=1`, `disableFab=1`, and `disableAutoLaunch=1` parameters placed next to `url`' | found (md, exact case)
+  F36 | F | references/development-builds.md:134 | docs.expo.dev/develop/development-builds/development-workflows/ | 'Avoid using `expo-development-client` in your app-specific deep links in the path, as it is a reserved path used for launching an updated URL.' | found (md, exact case)
+  F37 | F | references/development-builds.md:233 | docs.expo.dev/versions/latest/sdk/dev-client/ | '| `launchMode` | `"most-recent"` |' | found (md, exact case)
+  F38 | F | references/development-builds.md:9 | docs.expo.dev/versions/latest/sdk/dev-client/ | '| `addGeneratedScheme` | `true` | By default, `expo-dev-client` will register a custom URL scheme to open a project.' | found (md, exact case)
+  F39 | F | references/known-prompts.md:156 | docs.expo.dev/versions/latest/sdk/dev-client/ | '| `showMenuAtLaunch` | `true` | Show the developer menu immediately after launching the app. |' | found (md, exact case)
+  F40 | F | references/development-builds.md:265 | docs.expo.dev/versions/latest/sdk/dev-client/ | '| `skipOnboarding` | `false` | Skip the onboarding screen that shows in the dev menu on the first launch of the app. |' | found (md, exact case)
+  F41 | F | references/development-builds.md:265 | docs.expo.dev/versions/latest/sdk/dev-client/ | '| `toolsButton` | `true` | Whether to show the floating tools button by default.' | found (md, exact case)
+  F42 | F | references/launch-kinds.md:55 | docs.expo.dev/versions/latest/sdk/dev-client/ | '| `embeddedBundle` | `false` | Whether to enable loading an embedded JavaScript bundle from the launcher.' | found (md, exact case)
+  F43 | F | references/development-builds.md:39 | docs.expo.dev/more/expo-cli/ | '`--no-bundler`: Skip starting the dev server.' | found (md, exact case)
+  F44 | F | references/development-builds.md:39 | docs.expo.dev/more/expo-cli/ | '`-d, --device [device]`: Device name or ID to build the app on.' | found (md, exact case)
+  F45 | F | references/development-builds.md:39 | docs.expo.dev/more/expo-cli/ | '`-p, --port <port>`: Port to start the development server.' | found (md, exact case)
+  F46 | F | references/launch-kinds.md:11 | docs.expo.dev/more/expo-cli/ | '##### `debug` variant' | found (md, exact case)
+  F47 | F | references/launch-kinds.md:11 | docs.expo.dev/more/expo-cli/ | '##### `debugOptimized` variant' | found (md, exact case)
+  F48 | F | references/launch-kinds.md:11 | docs.expo.dev/more/expo-cli/ | '##### `release` variant' | found (md, exact case)
+  F49 | F | references/development-builds.md:40 | docs.expo.dev/versions/latest/sdk/dev-client/ | 'set `developmentClient` to `true` on a build profile in your **eas.json**' | found (md, exact case)
+  F50 | F | references/development-builds.md:40 | docs.expo.dev/develop/development-builds/introduction/ | 'developmentClient' | NOT FOUND
+        nearest on the page ('eas.json'): Run `npx expo install expo-dev-client`. Check that eas-cli is installed and that I am logged in. Create an eas.json with a development profile if the project has none. For an iOS Simulator build, set `ios.simulator` to true on that profile first. Then stop and
+        nearest on the page ('eas.json'): Run `npx expo install expo-dev-client`. Check that eas-cli is installed and that I am logged in. Create an eas.json with a development profile if the project has none. For an iOS Simulator build, set `ios.simulator` to true on that profile first. Then stop and
+        nearest on the page ('eas.json'): If your project doesn't have an **eas.json** yet, the EAS CLI will prompt you to create one with a default `development` profile.
+  F51 | F | references/development-builds.md:13 | reactnative.dev/docs/running-on-device | 'adb reverse tcp:8081 tcp:8081' | found (html, exact case)
+  F52 | F | references/development-builds.md:252 | docs.maestro.dev/reference/commands-available/launchapp | 'as `stopApp` defaults to `true`' | found (md, exact case)
+  F53 | F | references/development-builds.md:15 | docs.maestro.dev/reference/commands-available/openlink | 'Opens a URL or deep link on the target device.' | found (md, exact case)
+  F54 | F | references/expo-go.md:95 | docs.maestro.dev/get-started/supported-platform/react-native | '- openLink: exp://127.0.0.1:19000' | found (md, exact case)
+  F55 | F | references/expo-go.md:94 | docs.maestro.dev/get-started/supported-platform/react-native | 'Instead, use the `openLink` command with your development URL.' | found (md, exact case)
+  F56 | F | references/expo-go.md:7 | docs.expo.dev/get-started/set-up-your-environment/ | 'play.google.com/store/apps/details?id=host.exp.exponent' | found (md, exact case)
+  F57 | F | references/expo-go.md:39 | docs.expo.dev/get-started/set-up-your-environment/ | 'press A to open the Android Emulator. Expo CLI will install Expo Go automatically.' | found (md, exact case)
+  F58 | F | references/expo-go.md:40 | docs.expo.dev/workflow/android-studio-emulator/ | 'npx expo start --android' | found (md, exact case)
+  F59 | F | references/expo-go.md:40 | docs.expo.dev/more/expo-cli/ | '--android' | NOT FOUND
+        nearest on the page ('npx expo start'): - [Start a server](https://docs.expo.dev/more/expo-cli.md#develop) for developing your app: `npx expo start`.
+        nearest on the page ('npx expo start'): npx expo start
+        nearest on the page ('npx expo start'): > You can also run `npx expo` as an alias to `npx expo start`.
+  F60 | F | references/expo-go.md:44 | docs.expo.dev/workflow/android-studio-emulator/ | 'npx expo-go download android latest' | found (md, exact case)
+  F61 | F | references/expo-go.md:44 | docs.expo.dev/workflow/android-studio-emulator/ | 'by passing an SDK version, or use `latest` for the latest SDK version' | found (md, exact case)
+  F62 | F | references/expo-go.md:44 | docs.expo.dev/workflow/android-studio-emulator/ | 'This command downloads the Expo Go app to the current directory' | found (md, exact case)
+  F63 | F | references/expo-go.md:65 | docs.expo.dev/linking/into-your-app/ | 'By default, Expo Go uses the `exp://` scheme.' | found (md, exact case)
+  F64 | F | references/expo-go.md:11 | docs.expo.dev/linking/overview/ | 'Support for incoming links in Expo Go is limited.' | found (md, exact case)
+  F65 | F | references/expo-go.md:116 | docs.expo.dev/linking/overview/ | "We recommend using Development builds to test your app's linking strategies." | found (md, exact case)
+  F66 | F | references/known-prompts.md:146 | docs.expo.dev/develop/development-builds/development-workflows/ | 'the onboarding screen that appears on the first launch of a development build after installation' | found (md, exact case)
+  F67 | F | references/known-prompts.md:197 | reactnative.dev/docs/debugging | 'When an unrecoverable error occurs, such as a JavaScript syntax error, LogBox will open with the location of the error.' | found (html, exact case)
+  F68 | F | references/known-prompts.md:198 | reactnative.dev/docs/debugging | 'In this state, LogBox is not dismissable since your code cannot be executed.' | found (html, exact case)
+  F69 | F | references/known-prompts.md:180 | reactnative.dev/docs/debugging | 'LogBox is an in-app tool that displays when warnings or errors are logged by your app.' | found (html, exact case)
+  F70 | F | references/launch-kinds.md:8 | docs.expo.dev/develop/development-builds/faq/ | 'Expo Go is a pre-built native app' | found (md, exact case)
+  F71 | F | references/expo-go.md:113 | docs.expo.dev/develop/development-builds/faq/ | "it can't be changed after you install it" | found (md, exact case)
+  F72 | F | references/expo-go.md:114 | docs.expo.dev/develop/development-builds/faq/ | 'To add new native libraries or change things like your app name and icon, you need to build your own native app (a development build).' | found (md, exact case)
+  F73 | F | references/launch-kinds.md:10 | docs.expo.dev/guides/local-app-development/ | 'then a debug build of your project will include the `expo-dev-client` UI and tooling, and we call these development builds' | found (md, exact case)
+  F74 | F | references/launch-kinds.md:9 | docs.expo.dev/versions/latest/sdk/dev-client/ | '`expo-dev-client` adds various useful development tools to your debug builds:' | found (md, exact case)
+  F75 | F | references/launch-kinds.md:9 | docs.expo.dev/versions/latest/sdk/dev-client/ | 'A configurable launcher UI' | found (md, exact case)
+  F76 | F | references/development-builds.md:24 | docs.expo.dev/develop/development-builds/use-development-builds/ | "If you launch the development build from your device's Home screen, you will see your launcher screen" | found (md, exact case)
+  F77 | F | references/expo-go.md:85 | docs.expo.dev/develop/development-builds/development-workflows/ | 'The same parameters work on Expo Go launch URLs, for example `exp://192.168.1.10:8081?__expo_disable_auto_launch=1`.' | found (md, exact case)
+  F78 | F | references/known-prompts.md:6 | docs.expo.dev/debugging/tools/ | 'EXPO_NO_DEV_MENU=1 npx expo start' | found (md, exact case)
+  F79 | F | references/known-prompts.md:8 | docs.expo.dev/develop/development-builds/development-workflows/ | 'Set `EXPO_NO_DEV_MENU=1` when you start Expo CLI to add these parameters to every launch URL, QR code, and redirect for that session.' | found (md, exact case)
+  F80 | F | references/development-builds.md:6 | docs.expo.dev/develop/development-builds/introduction/ | '`npx expo run:android`' | found (md, exact case)
+  F81 | F | references/development-builds.md:6 | docs.expo.dev/develop/development-builds/introduction/ | 'Start the development server with `npx expo start` once the build is installed.' | found (md, exact case)
+  F82 | F | SKILL.md:17 | docs.expo.dev/develop/development-builds/introduction/ | 'It includes the `expo-dev-client` library, which augments the built-in React Native development tooling.' | found (md, exact case)
+  F83 | F | references/development-builds.md:12 | developer.android.com/studio/run/emulator-networking-address | '(127.0.0.1 on your development machine)' | found (html, exact case)
+  F84 | F | references/known-prompts.md:117 | reactnative.dev/docs/debugging | 'are disabled in release (production) builds' | found (html, exact case)
+  F85 | F | references/expo-go.md:37 | docs.expo.dev/workflow/android-studio-emulator/ | 'to install the matching version of Expo Go' | found (md, exact case)
+  F86 | F | references/expo-go.md:37 | docs.expo.dev/workflow/android-studio-emulator/ | 'How do I install a specific version of Expo Go?' | found (md, exact case)
+  F87 | F | references/development-builds.md:194 | docs.maestro.dev/reference/commands-available/assertvisible | 'You can specify the selector as a single string (shorthand for the `text` property) or as a YAML object with multiple properties.' | found (md, exact case)
+  F88 | F | references/development-builds.md:16 | docs.maestro.dev/reference/commands-available/assertvisible | '| `id` | The ID of the element. |' | found (md, exact case)
+  F89 | F | references/development-builds.md:194 | docs.maestro.dev/reference/commands-available/assertvisible | '| `text` | The text content of the element. |' | found (md, exact case)
+  F90 | F | references/development-builds.md:195 | docs.maestro.dev/reference/commands-available/assertvisible | 'or as a YAML object with multiple properties' | found (md, exact case)
+  F91 | F | references/development-builds.md:195 | docs.maestro.dev/reference/commands-available/assertvisible | 'testID' | NOT FOUND
+        nearest on the page ('ID of the element'): | `id` | The ID of the element. |
+  F92 | F | references/expo-go.md:104 | docs.maestro.dev/reference/commands-available/assertvisible | 'This example asserts that an element containing the text `My Button` is visible on the screen.' | found (md, exact case)
+  F93 | F | references/known-prompts.md:11 | docs.maestro.dev/maestro-flows/flow-control-and-logic/conditions | '| `visible` | Executed if the element matching the selector is visible.' | found (md, exact case)
+  F94 | F | references/known-prompts.md:47 | docs.maestro.dev/maestro-flows/flow-control-and-logic/conditions | 'If the condition inside the `when` block evaluates to `true`, Maestro executes the command; otherwise, Maestro simply skips that command and moves on to the next one.' | found (md, exact case)
+  F95 | F | references/known-prompts.md:46 | docs.maestro.dev/maestro-flows/flow-control-and-logic/conditions | 'You combine `runFlow` and `when`:' | found (md, exact case)
+  F96 | F | references/known-prompts.md:65 | docs.maestro.dev/maestro-flows/flow-control-and-logic/conditions | 'You can use the `commands` list to define multiple actions inline.' | found (md, exact case)
+  F97 | F | references/known-prompts.md:64 | docs.maestro.dev/maestro-flows/flow-control-and-logic/conditions | 'regular expression' | NOT FOUND
+        nearest on the page ('Selectors'): | `visible` | Executed if the element matching the selector is visible. The element must be defined using one or more [Selectors](https://docs.maestro.dev/reference/selectors.md). |
+        nearest on the page ('Selectors'): | `notVisible` | Executed if the element matching the selector is **not** visible. The element must be defined using one or more [Selectors](https://docs.maestro.dev/reference/selectors.md). |
+        nearest on the page ('Selectors'): Relying on unstable UI states for conditions can lead to flaky tests. Ensure your `visible` selectors are unique and reliable.
+  F98 | F | references/expo-go.md:104 | docs.maestro.dev/get-started/supported-platform/react-native | 'The best practice is to use the `testID` property, which Maestro maps to a unique `id`.' | found (md, exact case)
+
+== 3. sweep: flags and keys the files name, on every cited page (Markdown form when read, else stripped HTML; exact case, white space kept)
+  '--android': on 2 of 20 pages: ['docs.expo.dev/linking/into-your-app/', 'docs.expo.dev/workflow/android-studio-emulator/']
+  'developmentClient': on 2 of 20 pages: ['docs.expo.dev/get-started/set-up-your-environment/', 'docs.expo.dev/versions/latest/sdk/dev-client/']
+  'expo-go download': on 1 of 20 pages: ['docs.expo.dev/workflow/android-studio-emulator/']
+  'runtime=expo': on 0 of 20 pages: []
+  '19000': on 2 of 20 pages: ['docs.expo.dev/more/expo-cli/', 'docs.maestro.dev/get-started/supported-platform/react-native']
+  'keyevent 82': on 2 of 20 pages: ['docs.expo.dev/debugging/tools/', 'reactnative.dev/docs/debugging']
+  '__expo_disable_': on 2 of 20 pages: ['docs.expo.dev/develop/development-builds/development-workflows/', 'docs.expo.dev/versions/latest/sdk/dev-client/']
+  'debugOptimized': on 2 of 20 pages: ['docs.expo.dev/guides/local-app-development/', 'docs.expo.dev/more/expo-cli/']
+  'adb reverse': on 1 of 20 pages: ['reactnative.dev/docs/running-on-device']
+  'testID': on 1 of 20 pages: ['docs.maestro.dev/get-started/supported-platform/react-native']
+  'regular expression': on 0 of 20 pages: []
+  '7 seconds': on 1 of 20 pages: ['docs.maestro.dev/reference/commands-available/assertvisible']
+  'shorthand': on 2 of 20 pages: ['docs.maestro.dev/reference/commands-available/assertvisible', 'docs.maestro.dev/reference/commands-available/openlink']
+  'optional: true': on 1 of 20 pages: ['docs.maestro.dev/maestro-flows/flow-control-and-logic/conditions']
+  'regex': on 1 of 20 pages: ['reactnative.dev/docs/debugging']
+
+== 4. controls
+  C1 | a true quote on its page | docs.expo.dev/develop/development-builds/faq/ | 'is shipped with the app itself' | found (md, exact case) | as expected
+  C2 | the same quote with one word changed | docs.expo.dev/develop/development-builds/faq/ | 'is shipped with the application itself' | NOT FOUND | as expected
+  C3 | the true quote tested against the wrong page | reactnative.dev/docs/debugging | 'is shipped with the app itself' | NOT FOUND | as expected
+
+== 5. the installed adb: version and the reverse lines of `adb help` (the non-URL source the revision added)
+  Android Debug Bridge version 1.0.41
+  Version 37.0.3-16887417
+  Installed as <sdk>/platform-tools/adb
+  Running on Linux 7.0.0-48-generic (x86_64)
+  adb help line 43:  reverse --list           list all reverse socket connections from device
+  adb help line 44:  reverse [--no-rebind] REMOTE LOCAL
+  adb help line 45:      reverse socket connection using:
+  adb help line 50:  reverse --remove REMOTE  remove specific reverse socket connection
+  adb help line 51:  reverse --remove-all     remove all reverse socket connections from device
+  'reverse --remove REMOTE' in adb help: lines [50]
+  'reverse --remove-all' in adb help: lines [51]
+  'reverse --list' in adb help: lines [43]
+  development-builds.md lines at the head with `reverse --remove`: [17, 273, 277, 278]
+      - "adb help (reverse, reverse --list, reverse --remove, reverse --remove-all), adb shell am help (start -W, the intent arguments, the trailing package), and adb shell pm help (query-activities), read 
+      "$ADB" reverse --remove tcp:<port>       # prints nothing
+      `reverse --remove` takes the device-side port and removes that single mapping; a second
+      mapping made beside it was still listed afterward. `reverse --remove-all` removes every
+
+== tally: 20 of 20 URLs answered 200; quoted sentences found 7 of 7; stated facts found 93 of 98; NOT FOUND rows 5; case-insensitive-only matches 0; controls as expected 3 of 3; rows whose file phrase was not located 0
+
+Where the text says more than the page, or differs
+  1. [F33] references/development-builds.md:162  file: 'onboarding stays dismissed once skipped'  page docs.expo.dev/develop/development-builds/development-workflows/: 'Onboarding stays dismissed' NOT FOUND. the workflows page does not carry this sentence; see F34
+  2. [F50] references/development-builds.md:40  file: 'a build profile with `developmentClient: true`'  page docs.expo.dev/develop/development-builds/introduction/: 'developmentClient' NOT FOUND. the introduction page names a development profile in eas.json, not the developmentClient key; the dev-client page (also cited by this file) carries it, see F49
+  3. [F59] references/expo-go.md:40  file: '(or start it with `--android`)'  page docs.expo.dev/more/expo-cli/: '--android' NOT FOUND. the Expo CLI page, which the file cites for the launch target, does not print the --android flag; the Android Studio Emulator page does (F58), as the command that opens the app to install the required Expo Go
+  4. [F91] references/development-builds.md:195  file: 'misses a `testID` that differs from the label'  page docs.maestro.dev/reference/commands-available/assertvisible: 'testID' NOT FOUND. the assertVisible page never uses the word testID and has no example with id; it lists id as "The ID of the element". That a React Native testID is what Maestro reads as id, and that the bare string misses it, rest on the file's own sample run, not on this page; the React Native page, which expo-go.md cites and this file does not, carries the mapping (F98)
+  5. [F97] references/known-prompts.md:64  file: 'visible: "This is the developer menu.*"'  page docs.maestro.dev/maestro-flows/flow-control-and-logic/conditions: 'regular expression' NOT FOUND. the flow's first condition ends in `.*`, which works only if the text selector is read as a regular expression; neither the conditions page nor the assertVisible page says so, and the Selectors page they link to is not among the cited sources
+  6. [F60, found (md, exact case)] references/expo-go.md:44  the file writes the command as `bunx expo-go download android <sdk-version>`; the page prints `npx expo-go download android latest` and says an SDK version may be passed (F61). The runner and the argument differ from the printed example; the argument form is documented in words.
+  7. [F54, found (md, exact case)] references/expo-go.md:95  the page's example is `exp://127.0.0.1:19000`; the file says that port is not Expo CLI's default, and the Expo CLI page gives 8081 (F8). The file's own flow uses 10.0.2.2 and 8081.
+  8. [F11, found (md, exact case)] references/development-builds.md:57  the file says a project without expo-dev-client targets Expo Go "by default"; the page says so for `npx expo start`. For GET /_expo/open the page describes `runtime` `default` as falling back to a disambiguation page when the project has both; the file asks with runtime=expo.
+  9. [F17, found (md, exact case)] references/development-builds.md:119  the file says POST "takes no device serial"; the page lists only the `platform` and `runtime` query parameters, which is consistent, but no sentence on the page says a serial cannot be given.
+  10. [F66, found (md, exact case)] references/known-prompts.md:146  the file says onboarding is documented "for the first launch after installation" of "a development build or Expo Go"; the page sentence names a development build only. The dev-client page says "on the first launch of the app" (F40).
+  11. [F7, found (md, exact case)] references/development-builds.md:59  the file says "Every link below must carry the same port"; that is the file's own instruction, not a page sentence.
+  12. [F30, found (md, exact case)] references/development-builds.md:160  the file words the three parameters as skips, keeps closed, and hides; the page adds "for this launch" to the last two, which the file carries as "apply to the launched process only" (F32).

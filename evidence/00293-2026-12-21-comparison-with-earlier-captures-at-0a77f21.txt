@@ -1,0 +1,117 @@
+# Each new transcript (captured at 0a77f2194cb5cb7121463c8d1508a3664eb4dee1) beside the stored transcript of the same script from the earlier capture.
+# Earlier transcripts are read from the evidence branch at 739af39d97cbdd87d151e1ffd4f05d291db7be3a (captured at 7fee0ae or 0d7fc1b, as their headers say).
+# Fields replaced on both sides before comparing: times, dates, commit ids, ports, serials, bounds, process and record ids, byte sizes, counts of Bundled lines.
+== apk-reads: 83 lines in the earlier transcript, 83 in the new one; after normalising, 0 lines only in the earlier and 0 only in the new
+== landing-api34: 219 lines in the earlier transcript, 219 in the new one; after normalising, 0 lines only in the earlier and 0 only in the new
+== landing-api36: 219 lines in the earlier transcript, 213 in the new one; after normalising, 16 lines only in the earlier and 10 only in the new
+   -   +  <n> ms  com.example.sampledev/.MainActivity
+   -   +  <n> ms  com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+   -   (18 reads, 2 distinct runs of one component)
+   +   +  <n> ms  com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+   +   (18 reads, 1 distinct runs of one component)
+   -   +  <n> ms  com.example.sampledev/.MainActivity
+   -   +  <n> ms  com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+   -   (18 reads, 2 distinct runs of one component)
+   +   +  <n> ms  com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+   +   (18 reads, 1 distinct runs of one component)
+   -   +  <n> ms  com.example.sampledev/.MainActivity
+   -   +  <n> ms  com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+   -   (18 reads, 2 distinct runs of one component)
+   +   +  <n> ms  com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+   +   (18 reads, 1 distinct runs of one component)
+   -   +  <n> ms  com.example.sampledev/.MainActivity
+   -   +  <n> ms  com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+   -   (18 reads, 2 distinct runs of one component)
+   +   +  <n> ms  com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+   +   (18 reads, 1 distinct runs of one component)
+   -   +    <n> ms  com.example.sampledev/.MainActivity
+   -   +  <n> ms
+   -   +  <n> ms  com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+   -
+   +   +  <n> ms  com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+   +
+== metro-start: 35 lines in the earlier transcript, 35 in the new one; after normalising, 0 lines only in the earlier and 0 only in the new
+== launch-link: 303 lines in the earlier transcript, 303 in the new one; after normalising, 1 lines only in the earlier and 1 only in the new
+   -   com.example.sampledev | TextView | text='java.net.ConnectException: Failed to connect to localhost/127.0.0.1:<mport>&#10;&#9;at okhttp3.internal.connection.RealConnection.connectSocket(RealConnection.kt:297)&#10;&#9;at okhttp3.internal.connection.RealConnection.connect(RealConnection.kt:207)&#10
+   +   com.example.sampledev | TextView | text='java.net.ConnectException: Failed to connect to localhost/127.0.0.1:<mport>&#10;&#9;at okhttp3.internal.connection.RealConnection.connectSocket(RealConnection.kt:297)&#10;&#9;at okhttp3.internal.connection.RealConnection.connect(RealConnection.kt:207)&#10
+== launch-link-api36: 303 lines in the earlier transcript, 303 in the new one; after normalising, 1 lines only in the earlier and 1 only in the new
+   -   com.example.sampledev | TextView | text='java.net.ConnectException: Failed to connect to localhost/127.0.0.1:<mport>&#10;&#9;at okhttp3.internal.connection.RealConnection.connectSocket(RealConnection.kt:297)&#10;&#9;at okhttp3.internal.connection.RealConnection.connect(RealConnection.kt:207)&#10
+   +   com.example.sampledev | TextView | text='java.net.ConnectException: Failed to connect to localhost/127.0.0.1:<mport>&#10;&#9;at okhttp3.internal.connection.RealConnection.connectSocket(RealConnection.kt:297)&#10;&#9;at okhttp3.internal.connection.RealConnection.connect(RealConnection.kt:207)&#10
+== menu-and-prompts: 188 lines in the earlier transcript, 188 in the new one; after normalising, 0 lines only in the earlier and 0 only in the new
+== menu-and-prompts-api36: 188 lines in the earlier transcript, 188 in the new one; after normalising, 2 lines only in the earlier and 2 only in the new
+   -   at return of am start: front=com.example.sampledev/.MainActivity, Android Bundled lines=<a> (was <b>)
+   +   at return of am start: front=, Android Bundled lines=<a> (was <b>)
+   -   at return of am start: front=com.example.sampledev/.MainActivity, Android Bundled lines=<a> (was <b>)
+   +   at return of am start: front=, Android Bundled lines=<a> (was <b>)
+== logbox (second run): 251 lines in the earlier transcript, 251 in the new one; after normalising, 1 lines only in the earlier and 1 only in the new
+   -   WARN lines in the Metro log: 17 (was 16):  WARN  sample warning from the app
+   +   WARN lines in the Metro log: 1 (was 0):  WARN  sample warning from the app
+== logbox-api36 (second run): 251 lines in the earlier transcript, 251 in the new one; after normalising, 1 lines only in the earlier and 1 only in the new
+   -   WARN lines in the Metro log: 17 (was 16):  WARN  sample warning from the app
+   +   WARN lines in the Metro log: 1 (was 0):  WARN  sample warning from the app
+== relaunch (second run): 131 lines in the earlier transcript, 145 in the new one; after normalising, 9 lines only in the earlier and 23 only in the new
+   -   front=com.example.sampledev/.MainActivity; first-screen text: 1; Close node: 0
+   -   com.example.sampledev | LinearLayout | text='' desc='' id='com.example.sampledev:id/action_bar_root' bounds=<b>
+   +   front=com.example.sampledev/.MainActivity; first-screen text: 0; Close node: 1
+   -   com.example.sampledev | ImageView | text='' desc='Tools' id='' bounds=<b>
+   -   com.example.sampledev | TextView | text='Tools' desc='' id='' bounds=<b>
+   -   com.example.sampledev | TextView | text='Open up App.js to start working on your app!' desc='' id='' bounds=<b>
+   -   com.example.sampledev | Button | text='' desc='LOG ERROR' id='err' bounds=<b>
+   -   com.example.sampledev | TextView | text='LOG ERROR' desc='' id='' bounds=<b>
+   -   com.example.sampledev | Button | text='' desc='THROW' id='throw' bounds=<b>
+   -   com.example.sampledev | TextView | text='THROW' desc='' id='' bounds=<b>
+   +   com.example.sampledev | ImageView | text='' desc='App Icon' id='' bounds=<b>
+   +   com.example.sampledev | TextView | text='SampleDev' desc='' id='' bounds=<b>
+   +   com.example.sampledev | TextView | text='Runtime version: exposdk:58.0.0' desc='' id='' bounds=<b>
+   +   com.example.sampledev | View | text='' desc='Close' id='' bounds=<b>
+   +   com.example.sampledev | View | text='' desc='Reload' id='' bounds=<b>
+   +   com.example.sampledev | TextView | text='Reload' desc='' id='' bounds=<b>
+   +   com.example.sampledev | View | text='' desc='Home' id='' bounds=<b>
+   +   com.example.sampledev | TextView | text='Go home' desc='' id='' bounds=<b>
+   +   com.example.sampledev | TextView | text='TOOLS' desc='' id='' bounds=<b>
+   +   com.example.sampledev | View | text='' desc='Performance monitor' id='' bounds=<b>
+   +   com.example.sampledev | TextView | text='Toggle performance monitor' desc='' id='' bounds=<b>
+   +   com.example.sampledev | View | text='' desc='Element inspector' id='' bounds=<b>
+   +   com.example.sampledev | TextView | text='Toggle element inspector' desc='' id='' bounds=<b>
+   +   com.example.sampledev | View | text='' desc='DevTools' id='' bounds=<b>
+   +   com.example.sampledev | TextView | text='Open DevTools' desc='' id='' bounds=<b>
+   +   com.example.sampledev | View | text='' desc='React Native dev menu' id='' bounds=<b>
+   +   com.example.sampledev | TextView | text='Open React Native dev menu' desc='' id='' bounds=<b>
+   +   com.example.sampledev | View | text='' desc='Fast Refresh' id='' bounds=<b>
+   +   com.example.sampledev | TextView | text='Fast Refresh' desc='' id='' bounds=<b>
+   +   com.example.sampledev | TextView | text='SampleDev' desc='' id='' bounds=<b>
+   +   com.example.sampledev | TextView | text='http://10.0.2.2:<mport>' desc='' id='' bounds=<b>
+   +   com.example.sampledev | View | text='' desc='Chevron' id='' bounds=<b>
+== relaunch-api36 (second run): 131 lines in the earlier transcript, 134 in the new one; after normalising, 0 lines only in the earlier and 3 only in the new
+   +   com.example.sampledev | TextView | text='SampleDev' desc='' id='' bounds=<b>
+   +   com.example.sampledev | TextView | text='http://10.0.2.2:<mport>' desc='' id='' bounds=<b>
+   +   com.example.sampledev | View | text='' desc='Chevron' id='' bounds=<b>
+== relaunch-probe: 83 lines in the earlier transcript, 83 in the new one; after normalising, 0 lines only in the earlier and 0 only in the new
+== debug-build-with-metro: 66 lines in the earlier transcript, 66 in the new one; after normalising, 0 lines only in the earlier and 0 only in the new
+== expo-go: 231 lines in the earlier transcript, 231 in the new one; after normalising, 1 lines only in the earlier and 1 only in the new
+   -Activity: host.exp.exponent/.experience.ErrorActivity
+   +Activity: host.exp.exponent/.experience.ExperienceActivity
+== expo-go-menu: 68 lines in the earlier transcript, 68 in the new one; after normalising, 0 lines only in the earlier and 0 only in the new
+== expo-go-reopen: 57 lines in the earlier transcript, 57 in the new one; after normalising, 10 lines only in the earlier and 10 only in the new
+   -<logcat stamp> W WindowManager: Failed to deliver inset control state change to w=Window{76bc195 u0 host.exp.exponent/host.exp.exponent.experience.ExperienceActivity EXITING}
+   -<logcat stamp> W WindowManager: Failed to deliver inset control state change to w=Window{76bc195 u0 host.exp.exponent/host.exp.exponent.experience.ExperienceActivity EXITING}
+   -<logcat stamp> D CoreBackPreview: Window{62ad575 u0 host.exp.exponent/host.exp.exponent.LauncherActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@
+   -<logcat stamp> W WindowManager: Failed to deliver inset control state change to w=Window{76bc195 u0 host.exp.exponent/host.exp.exponent.experience.ExperienceActivity EXITING}
+   +<logcat stamp> W WindowManager: Failed to deliver inset control state change to w=Window{3b005a5 u0 host.exp.exponent/host.exp.exponent.experience.ExperienceActivity EXITING}
+   +<logcat stamp> W WindowManager: Failed to deliver inset control state change to w=Window{3b005a5 u0 host.exp.exponent/host.exp.exponent.experience.ExperienceActivity EXITING}
+   +<logcat stamp> D CoreBackPreview: Window{23e580b u0 host.exp.exponent/host.exp.exponent.LauncherActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@
+   +<logcat stamp> W WindowManager: Failed to deliver inset control state change to w=Window{3b005a5 u0 host.exp.exponent/host.exp.exponent.experience.ExperienceActivity EXITING}
+   -<logcat stamp> V WindowManager: Sent Transition #93 createdAt=12-21 <clock> via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=66 displayId=0 isRunning=true baseIntent=Inte
+   -<logcat stamp> W WindowManager: Exception thrown during dispatchAppVisibility Window{76bc195 u0 host.exp.exponent/host.exp.exponent.experience.ExperienceActivity EXITING}
+   -<logcat stamp> V WindowManagerShell: Transition requested: android.os.BinderProxy@9e73569 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=66 displayId=0 isRunning=false baseIntent=Inten
+   -<logcat stamp> V WindowManager: Sent Transition #94 createdAt=12-21 <clock> via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=66 displayId=0 isRunning=false baseIntent=In
+   -<logcat stamp> D CoreBackPreview: Window{62ad575 u0 host.exp.exponent/host.exp.exponent.LauncherActivity}: Setting back callback null
+   -<logcat stamp> W InputManager-JNI: Input channel object '62ad575 host.exp.exponent/host.exp.exponent.LauncherActivity (client)' was disposed without first being removed with the input manager!
+   +<logcat stamp> V WindowManager: Sent Transition #99 createdAt=12-21 <clock> via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=70 displayId=0 isRunning=true baseIntent=Inte
+   +<logcat stamp> W WindowManager: Exception thrown during dispatchAppVisibility Window{3b005a5 u0 host.exp.exponent/host.exp.exponent.experience.ExperienceActivity EXITING}
+   +<logcat stamp> V WindowManagerShell: Transition requested: android.os.BinderProxy@c333c1e TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=70 displayId=0 isRunning=false baseIntent=Inten
+   +<logcat stamp> V WindowManager: Sent Transition #100 createdAt=12-21 <clock> via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=70 displayId=0 isRunning=false baseIntent=I
+   +<logcat stamp> D CoreBackPreview: Window{23e580b u0 host.exp.exponent/host.exp.exponent.LauncherActivity}: Setting back callback null
+   +<logcat stamp> W InputManager-JNI: Input channel object '23e580b host.exp.exponent/host.exp.exponent.LauncherActivity (client)' was disposed without first being removed with the input manager!
+== open-flow: 43 lines in the earlier transcript, 43 in the new one; after normalising, 0 lines only in the earlier and 0 only in the new
+== scheme-reads: 46 lines in the earlier transcript, 46 in the new one; after normalising, 0 lines only in the earlier and 0 only in the new

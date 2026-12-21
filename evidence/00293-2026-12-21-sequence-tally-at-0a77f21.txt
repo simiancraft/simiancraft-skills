@@ -1,0 +1,110 @@
+== the sequence (launch.yaml, the wait, checks.yaml)
+API | delay s | starting state | trials | exit 0 | steps as the text says | assertVisible completed | first screen up, no onboarding, no menu | seconds per run
+34 | 0 | menu-due | 2 | 2 | 2 (SKIPPED COMPLETED) | 2 | 2 | 18.4, 18.2
+34 | 0 | nothing-over | 2 | 2 | 2 (SKIPPED SKIPPED) | 2 | 2 | 15.0, 15.0
+34 | 0 | onboarding | 2 | 2 | 2 (COMPLETED COMPLETED) | 2 | 2 | 14.4, 14.9
+34 | 8 | menu-due | 2 | 2 | 2 (SKIPPED COMPLETED) | 2 | 2 | 26.1, 26.0
+34 | 8 | nothing-over | 2 | 2 | 2 (SKIPPED SKIPPED) | 2 | 2 | 22.4, 22.3
+34 | 8 | onboarding | 2 | 2 | 2 (COMPLETED COMPLETED) | 2 | 2 | 22.0, 22.1
+34 | 20 | menu-due | 2 | 2 | 2 (SKIPPED COMPLETED) | 2 | 2 | 38.5, 38.8
+34 | 20 | nothing-over | 2 | 2 | 2 (SKIPPED SKIPPED) | 2 | 2 | 35.0, 35.0
+34 | 20 | onboarding | 2 | 2 | 2 (COMPLETED COMPLETED) | 2 | 2 | 34.4, 34.5
+36 | 0 | menu-due | 2 | 2 | 2 (SKIPPED COMPLETED) | 2 | 2 | 20.6, 18.4
+36 | 0 | nothing-over | 2 | 2 | 2 (SKIPPED SKIPPED) | 2 | 2 | 15.1, 15.2
+36 | 0 | onboarding | 2 | 2 | 2 (COMPLETED COMPLETED) | 2 | 2 | 14.1, 14.5
+36 | 8 | menu-due | 2 | 2 | 2 (SKIPPED COMPLETED) | 2 | 2 | 25.9, 25.6
+36 | 8 | nothing-over | 2 | 2 | 2 (SKIPPED SKIPPED) | 2 | 2 | 22.5, 22.5
+36 | 8 | onboarding | 2 | 2 | 2 (COMPLETED COMPLETED) | 2 | 2 | 21.7, 22.0
+   in all: 30 of 30 runs of the sequence passed with the steps the text names
+   tools button after the sequence: {'tools=1': 30}
+== the control (one flow: launchApp, the two conditional steps, assertVisible)
+API | delay s | trials | flow failed | steps | Assertion is false printed | menu when the flow ended | menu afterward | seconds per run
+34 | 0 | 2 | 0 | SKIPPED COMPLETED; SKIPPED COMPLETED | 0 | n/a; n/a | n/a; n/a | 16.5, 16.6
+34 | 8 | 2 | 2 | SKIPPED SKIPPED; SKIPPED SKIPPED | 2 | menu=1; menu=1 | menu=1; menu=1 | 23.5, 23.7
+34 | 20 | 2 | 2 | SKIPPED SKIPPED; SKIPPED SKIPPED | 2 | menu=0; menu=0 | menu=1; menu=1 | 23.4, 23.4
+36 | 0 | 2 | 0 | SKIPPED COMPLETED; SKIPPED COMPLETED | 0 | n/a; n/a | n/a; n/a | 16.5, 16.6
+36 | 8 | 2 | 2 | SKIPPED SKIPPED; SKIPPED SKIPPED | 2 | menu=1; menu=1 | menu=1; menu=1 | 23.6, 23.6
+== lines of each transcript: closing tally, bundle times, relay, and the no-line cases
+   00293-2026-12-21-sequence-walk-api34-delay-0-at-0a77f21.txt: Void Maestro starts logged by the wrapper before this walk: 0
+   00293-2026-12-21-sequence-walk-api34-delay-0-at-0a77f21.txt: [the block exit 1, 65.5 s after it started]  flows it ran: launch yes, checks (Assert lines) 0
+   00293-2026-12-21-sequence-walk-api34-delay-0-at-0a77f21.txt: CHECK pass: no-line-static: the block exits 1 (1)
+   00293-2026-12-21-sequence-walk-api34-delay-0-at-0a77f21.txt: CHECK pass: no-line-static: checks.yaml was not run (0)
+   00293-2026-12-21-sequence-walk-api34-delay-0-at-0a77f21.txt: [the block exit 1, 65.4 s after it started; Bundled lines gained 0]  flows it ran: launch yes, checks (Assert lines) 0
+   00293-2026-12-21-sequence-walk-api34-delay-0-at-0a77f21.txt: CHECK pass: no-line-unreachable: the block exits 1 (1)
+   00293-2026-12-21-sequence-walk-api34-delay-0-at-0a77f21.txt: CHECK pass: no-line-unreachable: checks.yaml was not run (0)
+   00293-2026-12-21-sequence-walk-api34-delay-0-at-0a77f21.txt: topResumedActivity=ActivityRecord{<id> u0 com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity t<n>}
+   00293-2026-12-21-sequence-walk-api34-delay-0-at-0a77f21.txt: ResumedActivity: ActivityRecord{<id> u0 com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity t<n>}
+   00293-2026-12-21-sequence-walk-api34-delay-0-at-0a77f21.txt: 17 lines; bundle times from 15 to 357 ms
+   00293-2026-12-21-sequence-walk-api34-delay-0-at-0a77f21.txt: 17 held 0 ms
+   00293-2026-12-21-sequence-walk-api34-delay-0-at-0a77f21.txt: checks passed: 32; checks failed: 0; Maestro starts that never reached the device and were started again by the wrapper: 0
+   00293-2026-12-21-sequence-walk-api34-delay-0-at-0a77f21.txt: commit 0a77f2194cb5cb7121463c8d1508a3664eb4dee1, API 34
+   00293-2026-12-21-sequence-walk-api34-delay-8-at-0a77f21.txt: Void Maestro starts logged by the wrapper before this walk: 0
+   00293-2026-12-21-sequence-walk-api34-delay-8-at-0a77f21.txt: 14 lines; bundle times from 16 to 338 ms
+   00293-2026-12-21-sequence-walk-api34-delay-8-at-0a77f21.txt: 14 held 8000 ms
+   00293-2026-12-21-sequence-walk-api34-delay-8-at-0a77f21.txt: checks passed: 32; checks failed: 0; Maestro starts that never reached the device and were started again by the wrapper: 0
+   00293-2026-12-21-sequence-walk-api34-delay-8-at-0a77f21.txt: commit 0a77f2194cb5cb7121463c8d1508a3664eb4dee1, API 34
+   00293-2026-12-21-sequence-walk-api34-delay-20-at-0a77f21.txt: Void Maestro starts logged by the wrapper before this walk: 0
+   00293-2026-12-21-sequence-walk-api34-delay-20-at-0a77f21.txt: 14 lines; bundle times from 16 to 372 ms
+   00293-2026-12-21-sequence-walk-api34-delay-20-at-0a77f21.txt: 14 held 20000 ms
+   00293-2026-12-21-sequence-walk-api34-delay-20-at-0a77f21.txt: checks passed: 32; checks failed: 0; Maestro starts that never reached the device and were started again by the wrapper: 0
+   00293-2026-12-21-sequence-walk-api34-delay-20-at-0a77f21.txt: commit 0a77f2194cb5cb7121463c8d1508a3664eb4dee1, API 34
+   00293-2026-12-21-sequence-walk-api36-delay-0-8-at-0a77f21.txt: Void Maestro starts logged by the wrapper before this walk: 0
+   00293-2026-12-21-sequence-walk-api36-delay-0-8-at-0a77f21.txt: 28 lines; bundle times from 15 to 343 ms
+   00293-2026-12-21-sequence-walk-api36-delay-0-8-at-0a77f21.txt: 14 held 0 ms
+   00293-2026-12-21-sequence-walk-api36-delay-0-8-at-0a77f21.txt: 14 held 8000 ms
+   00293-2026-12-21-sequence-walk-api36-delay-0-8-at-0a77f21.txt: checks passed: 60; checks failed: 0; Maestro starts that never reached the device and were started again by the wrapper: 0
+   00293-2026-12-21-sequence-walk-api36-delay-0-8-at-0a77f21.txt: commit 0a77f2194cb5cb7121463c8d1508a3664eb4dee1, API 36
+
+#### the first runs (first version of the walk script)
+== the sequence (launch.yaml, the wait, checks.yaml)
+API | delay s | starting state | trials | exit 0 | steps as the text says | assertVisible completed | first screen up, no onboarding, no menu | seconds per run
+34 | 0 | menu-due | 2 | 2 | 2 (SKIPPED COMPLETED) | 2 | 2 | 20.6, 21.6
+34 | 0 | nothing-over | 2 | 2 | 2 (SKIPPED SKIPPED) | 2 | 2 | 16.4, 15.6
+34 | 0 | onboarding | 2 | 2 | 2 (COMPLETED COMPLETED) | 2 | 2 | 14.6, 14.5
+34 | 8 | menu-due | 2 | 2 | 2 (SKIPPED COMPLETED) | 2 | 2 | 28.9, 28.7
+34 | 8 | nothing-over | 2 | 1 | 1 (SKIPPED SKIPPED) | 1 | 2 | 63.6, 22.8
+34 | 8 | onboarding | 2 | 2 | 2 (COMPLETED COMPLETED) | 2 | 2 | 24.2, 23.5
+34 | 20 | menu-due | 2 | 2 | 2 (SKIPPED COMPLETED) | 2 | 2 | 39.2, 38.3
+34 | 20 | nothing-over | 2 | 2 | 2 (SKIPPED SKIPPED) | 2 | 2 | 36.8, 34.9
+34 | 20 | onboarding | 2 | 2 | 2 (COMPLETED COMPLETED) | 2 | 2 | 34.8, 33.9
+36 | 0 | menu-due | 2 | 2 | 2 (SKIPPED COMPLETED) | 2 | 2 | 20.4, 21.3
+36 | 0 | nothing-over | 2 | 2 | 2 (SKIPPED SKIPPED) | 2 | 2 | 16.1, 15.4
+36 | 0 | onboarding | 2 | 2 | 2 (COMPLETED COMPLETED) | 2 | 2 | 14.2, 14.4
+36 | 8 | menu-due | 2 | 2 | 2 (SKIPPED COMPLETED) | 2 | 2 | 27.0, 29.0
+36 | 8 | nothing-over | 2 | 2 | 2 (SKIPPED SKIPPED) | 2 | 2 | 22.6, 22.5
+36 | 8 | onboarding | 2 | 2 | 2 (COMPLETED COMPLETED) | 2 | 2 | 21.8, 22.0
+   in all: 29 of 30 runs of the sequence passed with the steps the text names
+   tools button after the sequence: {'tools=1': 30}
+== the control (one flow: launchApp, the two conditional steps, assertVisible)
+API | delay s | trials | flow failed | steps | Assertion is false printed | menu when the flow ended | menu afterward | seconds per run
+34 | 0 | 2 | 0 | SKIPPED COMPLETED; SKIPPED COMPLETED | 0 | n/a; n/a | n/a; n/a | 18.1, 16.8
+34 | 8 | 2 | 2 | SKIPPED SKIPPED; SKIPPED SKIPPED | 2 | menu=1; menu=1 | menu=1; menu=1 | 23.3, 25.6
+34 | 20 | 2 | 2 | SKIPPED SKIPPED; SKIPPED SKIPPED | 2 | menu=0; menu=0 | menu=1; menu=1 | 24.9, 23.2
+36 | 0 | 2 | 0 | SKIPPED COMPLETED; SKIPPED COMPLETED | 0 | n/a; n/a | n/a; n/a | 17.3, 17.1
+36 | 8 | 2 | 2 | SKIPPED SKIPPED; SKIPPED SKIPPED | 2 | menu=1; menu=1 | menu=1; menu=1 | 24.0, 23.5
+== lines of each transcript: closing tally, bundle times, relay, and the no-line cases
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-0-at-0a77f21.txt: [the block exit 1, 62.8 s after it started]  flows it ran: launch no, checks (Assert lines) 0
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-0-at-0a77f21.txt: CHECK pass: no-line-static: the block exits 1 (1)
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-0-at-0a77f21.txt: CHECK pass: no-line-static: checks.yaml was not run (0)
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-0-at-0a77f21.txt: [the block exit 1, 65.6 s after it started; Bundled lines gained 0]  flows it ran: launch yes, checks (Assert lines) 0
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-0-at-0a77f21.txt: CHECK pass: no-line-unreachable: the block exits 1 (1)
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-0-at-0a77f21.txt: CHECK pass: no-line-unreachable: checks.yaml was not run (0)
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-0-at-0a77f21.txt: topResumedActivity=ActivityRecord{<id> u0 com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity t<n>}
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-0-at-0a77f21.txt: ResumedActivity: ActivityRecord{<id> u0 com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity t<n>}
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-0-at-0a77f21.txt: 19 lines; bundle times from 15 to 390 ms
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-0-at-0a77f21.txt: 19 held 0 ms
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-0-at-0a77f21.txt: checks passed: 26; checks failed: 6; void Maestro runs (run again): 3
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-0-at-0a77f21.txt: commit 0a77f2194cb5cb7121463c8d1508a3664eb4dee1, API 34
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-8-at-0a77f21.txt: 17 lines; bundle times from 16 to 350 ms
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-8-at-0a77f21.txt: 17 held 8000 ms
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-8-at-0a77f21.txt: checks passed: 23; checks failed: 9; void Maestro runs (run again): 3
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-8-at-0a77f21.txt: commit 0a77f2194cb5cb7121463c8d1508a3664eb4dee1, API 34
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-20-at-0a77f21.txt: 18 lines; bundle times from 15 to 419 ms
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-20-at-0a77f21.txt: 18 held 20000 ms
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-20-at-0a77f21.txt: checks passed: 26; checks failed: 6; void Maestro runs (run again): 2
+   00293-2026-12-21-sequence-walk-first-run-api34-delay-20-at-0a77f21.txt: commit 0a77f2194cb5cb7121463c8d1508a3664eb4dee1, API 34
+   00293-2026-12-21-sequence-walk-first-run-api36-delay-0-8-at-0a77f21.txt: 32 lines; bundle times from 15 to 350 ms
+   00293-2026-12-21-sequence-walk-first-run-api36-delay-0-8-at-0a77f21.txt: 18 held 0 ms
+   00293-2026-12-21-sequence-walk-first-run-api36-delay-0-8-at-0a77f21.txt: 14 held 8000 ms
+   00293-2026-12-21-sequence-walk-first-run-api36-delay-0-8-at-0a77f21.txt: checks passed: 48; checks failed: 12; void Maestro runs (run again): 4
+   00293-2026-12-21-sequence-walk-first-run-api36-delay-0-8-at-0a77f21.txt: commit 0a77f2194cb5cb7121463c8d1508a3664eb4dee1, API 36

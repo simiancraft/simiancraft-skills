@@ -1,0 +1,485 @@
+# Text and pointer checks; every file is read from the two commits with git, not from the working tree.
+# base 86eb4e2de7f462cb9e3a15bbc248e6877d653f0e  head 0a77f2194cb5cb7121463c8d1508a3664eb4dee1  checkout printed as <checkout>
+# 2026-12-21T09:24:47Z  git version 2.53.0  Python 3.14.4  bash 5.3.9(1)-release
+
+
+== (a) git diff --numstat base head
+2	1	README.md
+6	4	agents/android-emulator-tester.md
+37	22	skills/android-emulator-harness/SKILL.md
+105	0	skills/expo-android-emulator/SKILL.md
+289	0	skills/expo-android-emulator/references/development-builds.md
+129	0	skills/expo-android-emulator/references/expo-go.md
+266	0	skills/expo-android-emulator/references/known-prompts.md
+134	0	skills/expo-android-emulator/references/launch-kinds.md
+2	2	skills/expo-developer-tools/SKILL.md
+4	2	skills/expo-developer-tools/references/opening.md
+  files changed: 10; new at the head (absent at the base): ['skills/expo-android-emulator/SKILL.md', 'skills/expo-android-emulator/references/development-builds.md', 'skills/expo-android-emulator/references/expo-go.md', 'skills/expo-android-emulator/references/known-prompts.md', 'skills/expo-android-emulator/references/launch-kinds.md']
+  commits base..head: 4
+
+== (b) every `references/<x>.md` mention in the changed files resolves at the head
+  PASS  README.md:106 -> skills/burn-down-github-issues/references/floor.md  (its own Markdown link target)
+  PASS  agents/android-emulator-tester.md:64 -> skills/expo-android-emulator/references/launch-kinds.md  (bold name in the same clause)
+  PASS  skills/android-emulator-harness/SKILL.md:31 -> skills/android-emulator-harness/references/prerequisites.md  (the file's own skill)
+  PASS  skills/android-emulator-harness/SKILL.md:40 -> skills/android-emulator-harness/references/lifecycle.md  (the file's own skill)
+  PASS  skills/android-emulator-harness/SKILL.md:42 -> skills/android-emulator-harness/references/lifecycle.md  (the file's own skill)
+  PASS  skills/android-emulator-harness/SKILL.md:49 -> skills/android-emulator-harness/references/lifecycle.md  (the file's own skill)
+  PASS  skills/android-emulator-harness/SKILL.md:52 -> skills/android-emulator-harness/references/emulator-ui.md  (the file's own skill)
+  PASS  skills/android-emulator-harness/SKILL.md:60 -> skills/android-emulator-harness/references/apk.md  (the file's own skill)
+  PASS  skills/android-emulator-harness/SKILL.md:69 -> skills/expo-android-emulator/references/launch-kinds.md  (bold name in the same clause)
+  PASS  skills/android-emulator-harness/SKILL.md:69 -> skills/android-emulator-harness/references/apk.md  (the file's own skill)
+  PASS  skills/android-emulator-harness/SKILL.md:77 -> skills/expo-android-emulator/references/development-builds.md  ("there" after it)
+  PASS  skills/android-emulator-harness/SKILL.md:79 -> skills/expo-android-emulator/references/expo-go.md  ("there" after it)
+  PASS  skills/android-emulator-harness/SKILL.md:86 -> skills/expo-android-emulator/references/known-prompts.md  (bold name in the same clause)
+  PASS  skills/android-emulator-harness/SKILL.md:151 -> skills/expo-android-emulator/references/expo-go.md  (bold name in the same clause)
+  PASS  skills/android-emulator-harness/SKILL.md:151 -> skills/expo-android-emulator/references/development-builds.md  (bold name in the same clause)
+  PASS  skills/android-emulator-harness/SKILL.md:152 -> skills/expo-android-emulator/references/known-prompts.md  (bold name in the same clause)
+  PASS  skills/android-emulator-harness/SKILL.md:180 -> skills/android-emulator-harness/references/lifecycle.md  (the file's own skill)
+  PASS  skills/expo-android-emulator/SKILL.md:34 -> skills/android-emulator-harness/references/prerequisites.md  (bold name in the same clause)
+  PASS  skills/expo-android-emulator/SKILL.md:35 -> skills/android-emulator-harness/references/apk.md  (the word "harness" directly before)
+  PASS  skills/expo-android-emulator/SKILL.md:44 -> skills/expo-android-emulator/references/launch-kinds.md  (the file's own skill)
+  PASS  skills/expo-android-emulator/SKILL.md:50 -> skills/expo-android-emulator/references/development-builds.md  (the file's own skill)
+  PASS  skills/expo-android-emulator/SKILL.md:51 -> skills/expo-android-emulator/references/expo-go.md  (the file's own skill)
+  PASS  skills/expo-android-emulator/SKILL.md:54 -> skills/expo-android-emulator/references/development-builds.md  (the file's own skill)
+  PASS  skills/expo-android-emulator/SKILL.md:58 -> skills/expo-android-emulator/references/known-prompts.md  (the file's own skill)
+  PASS  skills/expo-android-emulator/SKILL.md:98 -> skills/expo-android-emulator/references/launch-kinds.md  (the file's own skill)
+  PASS  skills/expo-android-emulator/SKILL.md:100 -> skills/expo-android-emulator/references/development-builds.md  (the file's own skill)
+  PASS  skills/expo-android-emulator/SKILL.md:102 -> skills/expo-android-emulator/references/expo-go.md  (the file's own skill)
+  PASS  skills/expo-android-emulator/SKILL.md:104 -> skills/expo-android-emulator/references/known-prompts.md  (the file's own skill)
+  PASS  skills/expo-android-emulator/references/development-builds.md:32 -> skills/android-emulator-harness/references/apk.md  (bold name in the same clause)
+  PASS  skills/expo-android-emulator/references/development-builds.md:288 -> skills/android-emulator-harness/references/apk.md  (bold name in the same clause)
+  PASS  skills/expo-android-emulator/references/expo-go.md:129 -> skills/expo-ios-simulator/references/expo-go.md  (bold name in the same clause)
+  PASS  skills/expo-android-emulator/references/known-prompts.md:138 -> skills/expo-developer-tools/references/dev-menu.md  (bold name in the same clause)
+  PASS  skills/expo-android-emulator/references/known-prompts.md:138 -> skills/expo-developer-tools/references/react-native-devtools.md  (bold name in the same clause)
+  PASS  skills/expo-android-emulator/references/known-prompts.md:258 -> skills/android-emulator-harness/references/apk.md  (bold name in the same clause)
+  PASS  skills/expo-android-emulator/references/known-prompts.md:264 -> skills/expo-developer-tools/references/opening.md  (bold name in the same clause)
+  PASS  skills/expo-android-emulator/references/known-prompts.md:264 -> skills/expo-developer-tools/references/dev-menu.md  (bold name in the same clause)
+  PASS  skills/expo-android-emulator/references/known-prompts.md:266 -> skills/expo-ios-simulator/references/known-prompts.md  (bold name in the same clause)
+  PASS  skills/expo-android-emulator/references/launch-kinds.md:18 -> skills/android-emulator-harness/references/apk.md  (bold name in the same clause)
+  PASS  skills/expo-android-emulator/references/launch-kinds.md:38 -> skills/android-emulator-harness/references/apk.md  (the word "harness" directly before)
+  PASS  skills/expo-android-emulator/references/launch-kinds.md:83 -> skills/android-emulator-harness/references/apk.md  (the word "harness" directly before)
+  PASS  skills/expo-android-emulator/references/launch-kinds.md:133 -> skills/android-emulator-harness/references/apk.md  (bold name in the same clause)
+  PASS  skills/expo-developer-tools/SKILL.md:34 -> skills/expo-developer-tools/references/opening.md  (the file's own skill)
+  PASS  skills/expo-developer-tools/SKILL.md:35 -> skills/expo-developer-tools/references/dev-menu.md  (the file's own skill)
+  PASS  skills/expo-developer-tools/SKILL.md:36 -> skills/expo-developer-tools/references/react-native-devtools.md  (the file's own skill)
+  PASS  skills/expo-developer-tools/SKILL.md:37 -> skills/expo-developer-tools/references/rozenite.md  (the file's own skill)
+  PASS  skills/expo-developer-tools/SKILL.md:38 -> skills/expo-developer-tools/references/techniques.md  (the file's own skill)
+  PASS  skills/expo-developer-tools/references/opening.md:33 -> skills/ios-simulator/references/simulator-ui.md  (bold name in the same clause)
+  PASS  skills/expo-developer-tools/references/opening.md:34 -> skills/expo-ios-simulator/references/known-prompts.md  (bold name in the same clause)
+  PASS  skills/expo-developer-tools/references/opening.md:36 -> skills/expo-android-emulator/references/known-prompts.md  (bold name in the same clause)
+  mentions checked: 49
+
+== (b2) bare `<x>.md` sibling mentions in files under a references/ folder resolve at the head
+  PASS  skills/expo-android-emulator/references/development-builds.md:164 -> skills/expo-android-emulator/references/known-prompts.md
+  PASS  skills/expo-android-emulator/references/development-builds.md:180 -> skills/expo-android-emulator/references/known-prompts.md
+  PASS  skills/expo-android-emulator/references/development-builds.md:223 -> skills/expo-android-emulator/references/known-prompts.md
+  PASS  skills/expo-android-emulator/references/development-builds.md:228 -> skills/expo-android-emulator/references/known-prompts.md
+  PASS  skills/expo-android-emulator/references/development-builds.md:262 -> skills/expo-android-emulator/references/known-prompts.md
+  PASS  skills/expo-android-emulator/references/development-builds.md:285 -> skills/expo-android-emulator/references/launch-kinds.md
+  PASS  skills/expo-android-emulator/references/development-builds.md:286 -> skills/expo-android-emulator/references/known-prompts.md
+  PASS  skills/expo-android-emulator/references/development-builds.md:287 -> skills/expo-android-emulator/references/expo-go.md
+  PASS  skills/expo-android-emulator/references/expo-go.md:57 -> skills/expo-android-emulator/references/development-builds.md
+  PASS  skills/expo-android-emulator/references/expo-go.md:78 -> skills/expo-android-emulator/references/development-builds.md
+  PASS  skills/expo-android-emulator/references/expo-go.md:86 -> skills/expo-android-emulator/references/known-prompts.md
+  PASS  skills/expo-android-emulator/references/expo-go.md:105 -> skills/expo-android-emulator/references/development-builds.md
+  PASS  skills/expo-android-emulator/references/expo-go.md:122 -> skills/expo-android-emulator/references/development-builds.md
+  PASS  skills/expo-android-emulator/references/expo-go.md:126 -> skills/expo-android-emulator/references/launch-kinds.md
+  PASS  skills/expo-android-emulator/references/expo-go.md:127 -> skills/expo-android-emulator/references/development-builds.md
+  PASS  skills/expo-android-emulator/references/expo-go.md:128 -> skills/expo-android-emulator/references/known-prompts.md
+  PASS  skills/expo-android-emulator/references/known-prompts.md:26 -> skills/expo-android-emulator/references/development-builds.md
+  PASS  skills/expo-android-emulator/references/known-prompts.md:36 -> skills/expo-android-emulator/references/development-builds.md
+  PASS  skills/expo-android-emulator/references/known-prompts.md:90 -> skills/expo-android-emulator/references/development-builds.md
+  PASS  skills/expo-android-emulator/references/known-prompts.md:164 -> skills/expo-android-emulator/references/development-builds.md
+  PASS  skills/expo-android-emulator/references/known-prompts.md:168 -> skills/expo-android-emulator/references/development-builds.md
+  PASS  skills/expo-android-emulator/references/known-prompts.md:214 -> skills/expo-android-emulator/references/development-builds.md
+  PASS  skills/expo-android-emulator/references/known-prompts.md:229 -> skills/expo-android-emulator/references/development-builds.md
+  PASS  skills/expo-android-emulator/references/known-prompts.md:235 -> skills/expo-android-emulator/references/expo-go.md
+  PASS  skills/expo-android-emulator/references/known-prompts.md:246 -> skills/expo-android-emulator/references/development-builds.md
+  PASS  skills/expo-android-emulator/references/known-prompts.md:262 -> skills/expo-android-emulator/references/development-builds.md
+  PASS  skills/expo-android-emulator/references/known-prompts.md:263 -> skills/expo-android-emulator/references/launch-kinds.md
+  PASS  skills/expo-android-emulator/references/launch-kinds.md:75 -> skills/expo-android-emulator/references/expo-go.md
+  PASS  skills/expo-android-emulator/references/launch-kinds.md:76 -> skills/expo-android-emulator/references/expo-go.md
+  PASS  skills/expo-android-emulator/references/launch-kinds.md:77 -> skills/expo-android-emulator/references/expo-go.md
+  PASS  skills/expo-android-emulator/references/launch-kinds.md:78 -> skills/expo-android-emulator/references/development-builds.md
+  PASS  skills/expo-android-emulator/references/launch-kinds.md:79 -> skills/expo-android-emulator/references/development-builds.md
+  PASS  skills/expo-android-emulator/references/launch-kinds.md:81 -> skills/expo-android-emulator/references/known-prompts.md
+  PASS  skills/expo-android-emulator/references/launch-kinds.md:108 -> skills/expo-android-emulator/references/known-prompts.md
+  PASS  skills/expo-android-emulator/references/launch-kinds.md:110 -> skills/expo-android-emulator/references/known-prompts.md
+  PASS  skills/expo-android-emulator/references/launch-kinds.md:130 -> skills/expo-android-emulator/references/development-builds.md
+  PASS  skills/expo-android-emulator/references/launch-kinds.md:131 -> skills/expo-android-emulator/references/expo-go.md
+  PASS  skills/expo-android-emulator/references/launch-kinds.md:132 -> skills/expo-android-emulator/references/known-prompts.md
+  PASS  skills/expo-developer-tools/references/opening.md:25 -> skills/expo-developer-tools/references/dev-menu.md
+  PASS  skills/expo-developer-tools/references/opening.md:41 -> skills/expo-developer-tools/references/dev-menu.md
+  mentions checked: 40
+
+== (c) every bold **hyphenated-lowercase-name** in the changed files is a directory under skills/ at the head
+  v2: a bold name inside a file under agents/ that is no skill directory is looked up as agents/<name>.md
+  PASS  android-accessibility-audit  (1 mentions; first README.md:75)
+  PASS  android-emulator-harness  (12 mentions; first README.md:72)
+  PASS  android-emulator-mask-testing  (4 mentions; first README.md:73)
+  PASS  android-emulator-tester  (README agent entry; link agents/android-emulator-tester.md exists at the head)
+  PASS  android-kotlin-expert  (README agent entry; link agents/android-kotlin-expert.md exists at the head)
+  PASS  android-kotlin-expert  (1 mentions, all under agents/; first agents/android-emulator-tester.md:95; agents/android-kotlin-expert.md exists at the head)
+  PASS  appraise-github-issues  (1 mentions; first README.md:101)
+  PASS  asset-optimization  (1 mentions; first README.md:91)
+  PASS  burn-down-github-issues  (1 mentions; first README.md:99)
+  PASS  carve-github-issue  (1 mentions; first README.md:105)
+  PASS  code-github-issue  (1 mentions; first README.md:103)
+  PASS  emoji-readout  (1 mentions; first README.md:107)
+  PASS  expo-android-emulator  (14 mentions; first README.md:74)
+  PASS  expo-developer-tools  (6 mentions; first README.md:87)
+  PASS  expo-ios-simulator  (7 mentions; first README.md:80)
+  PASS  fix-github-issue  (1 mentions; first README.md:102)
+  PASS  how-to-plan  (1 mentions; first README.md:52)
+  PASS  ios-simulator  (3 mentions; first README.md:79)
+  PASS  ios-simulator-flow-evidence  (1 mentions; first README.md:82)
+  PASS  ios-simulator-triage  (1 mentions; first README.md:81)
+  PASS  mobile-accessibility  (3 mentions; first README.md:86)
+  PASS  playwright-camera-mask-testing  (1 mentions; first README.md:67)
+  PASS  playwright-gif-capture  (1 mentions; first README.md:68)
+  PASS  playwright-harness  (1 mentions; first README.md:66)
+  PASS  prove-github-issue  (1 mentions; first README.md:104)
+  PASS  prove-work-on-github  (1 mentions; first README.md:95)
+  PASS  review-security-expert  (README agent entry; link agents/review-security-expert.md exists at the head)
+  PASS  review-software-architect  (README agent entry; link agents/review-software-architect.md exists at the head)
+  PASS  zone-composer  (1 mentions; first README.md:56)
+
+== (d) every quoted section name used as a pointer is a heading (or bold lead) in the file it names
+  PASS  skills/expo-android-emulator/SKILL.md:54 "Readiness" in skills/expo-android-emulator/references/development-builds.md: heading at skills/expo-android-emulator/references/development-builds.md:205
+  PASS  skills/expo-android-emulator/references/development-builds.md:228 "Check before dismissing" in skills/expo-android-emulator/references/known-prompts.md: heading at skills/expo-android-emulator/references/known-prompts.md:29
+  PASS  skills/expo-android-emulator/references/development-builds.md:262 "Check before dismissing" in skills/expo-android-emulator/references/known-prompts.md: heading at skills/expo-android-emulator/references/known-prompts.md:29
+  PASS  skills/expo-android-emulator/references/expo-go.md:57 "Start Metro and check it is yours" in skills/expo-android-emulator/references/development-builds.md: heading at skills/expo-android-emulator/references/development-builds.md:43
+  PASS  skills/expo-android-emulator/references/expo-go.md:78 "Reach Metro from the emulator" in skills/expo-android-emulator/references/development-builds.md: heading at skills/expo-android-emulator/references/development-builds.md:69
+  PASS  skills/expo-android-emulator/references/expo-go.md:105 "Open it" in skills/expo-android-emulator/references/development-builds.md: heading at skills/expo-android-emulator/references/development-builds.md:166
+  PASS  skills/expo-android-emulator/references/known-prompts.md:26 "The launch link" in skills/expo-android-emulator/references/development-builds.md: heading at skills/expo-android-emulator/references/development-builds.md:98
+  PASS  skills/expo-android-emulator/references/known-prompts.md:36 "Readiness" in skills/expo-android-emulator/references/development-builds.md: heading at skills/expo-android-emulator/references/development-builds.md:205
+  PASS  skills/expo-android-emulator/references/known-prompts.md:90 "Readiness" in skills/expo-android-emulator/references/development-builds.md: heading at skills/expo-android-emulator/references/development-builds.md:205
+  PASS  skills/expo-android-emulator/references/known-prompts.md:164 "What a relaunch does" in skills/expo-android-emulator/references/development-builds.md: heading at skills/expo-android-emulator/references/development-builds.md:231
+  PASS  skills/expo-android-emulator/references/known-prompts.md:168 "What a relaunch does" in skills/expo-android-emulator/references/development-builds.md: heading at skills/expo-android-emulator/references/development-builds.md:231
+  PASS  skills/expo-android-emulator/references/known-prompts.md:214 "Start Metro and check it is yours" in skills/expo-android-emulator/references/development-builds.md: heading at skills/expo-android-emulator/references/development-builds.md:43
+  PASS  skills/expo-android-emulator/references/known-prompts.md:229 "Reach Metro from the emulator" in skills/expo-android-emulator/references/development-builds.md: heading at skills/expo-android-emulator/references/development-builds.md:69
+  PASS  skills/expo-android-emulator/references/known-prompts.md:246 "Open it" in skills/expo-android-emulator/references/development-builds.md: heading at skills/expo-android-emulator/references/development-builds.md:166
+  PASS  skills/expo-android-emulator/references/known-prompts.md:258 "Permission grants" in skills/android-emulator-harness/references/apk.md: heading at skills/android-emulator-harness/references/apk.md:174
+  PASS  skills/expo-android-emulator/references/known-prompts.md:258 "Hand off at the landing activity" in skills/android-emulator-harness/references/apk.md: heading at skills/android-emulator-harness/references/apk.md:250
+  PASS  skills/expo-android-emulator/references/launch-kinds.md:18 "Hand off at the landing activity" in skills/android-emulator-harness/references/apk.md: heading at skills/android-emulator-harness/references/apk.md:250
+  pointers checked: 17
+
+== (e) reciprocal pointers at the head
+  PASS  skills/android-emulator-harness/SKILL.md names expo-android-emulator: lines [13, 45, 68, 85, 150, 181]
+  PASS  skills/android-emulator-harness/SKILL.md names references/launch-kinds.md: lines [69]
+  PASS  skills/android-emulator-harness/SKILL.md names references/development-builds.md: lines [77, 151]
+  PASS  skills/android-emulator-harness/SKILL.md names references/expo-go.md: lines [79, 151]
+  PASS  skills/android-emulator-harness/SKILL.md names references/known-prompts.md: lines [86, 152]
+  (the harness names four reference files of the new skill; the brief asked for three)
+  PASS  skills/expo-android-emulator/SKILL.md names android-emulator-harness: lines [11, 23, 26, 33, 64, 89]
+  NOTE  skills/expo-android-emulator/SKILL.md: lines with the full name android-emulator-harness [11, 23, 26, 33, 64, 89]; lines with the word "harness" [11, 23, 26, 33, 35, 36, 64, 89]
+  PASS  skills/expo-android-emulator/SKILL.md points at the harness in some form
+  NOTE  skills/expo-android-emulator/references/development-builds.md: lines with the full name android-emulator-harness [31, 288]; lines with the word "harness" [27, 31, 40, 288]
+  PASS  skills/expo-android-emulator/references/development-builds.md points at the harness in some form
+  NOTE  skills/expo-android-emulator/references/expo-go.md: lines with the full name android-emulator-harness []; lines with the word "harness" [21]
+  PASS  skills/expo-android-emulator/references/expo-go.md points at the harness in some form
+  NOTE  skills/expo-android-emulator/references/known-prompts.md: lines with the full name android-emulator-harness [257]; lines with the word "harness" [257]
+  PASS  skills/expo-android-emulator/references/known-prompts.md points at the harness in some form
+  NOTE  skills/expo-android-emulator/references/launch-kinds.md: lines with the full name android-emulator-harness [18, 133]; lines with the word "harness" [17, 18, 38, 70, 83, 102, 133]
+  PASS  skills/expo-android-emulator/references/launch-kinds.md points at the harness in some form
+  PASS  skills/expo-developer-tools/SKILL.md names expo-android-emulator: lines [26]
+  PASS  skills/expo-developer-tools/references/opening.md names expo-android-emulator: lines [35, 42]
+  PASS  skills/expo-developer-tools/references/opening.md names references/known-prompts.md: lines [34, 36]
+  PASS  skills/expo-android-emulator/references/known-prompts.md names expo-developer-tools: lines [137, 264]
+  PASS  skills/expo-android-emulator/references/known-prompts.md names references/opening.md: lines [264]
+  PASS  skills/expo-developer-tools/references/opening.md exists at the head
+  PASS  skills/expo-android-emulator/references/known-prompts.md names references/dev-menu.md: lines [138, 264]
+  PASS  skills/expo-developer-tools/references/dev-menu.md exists at the head
+  PASS  skills/expo-android-emulator/references/known-prompts.md names references/react-native-devtools.md: lines [138]
+  PASS  skills/expo-developer-tools/references/react-native-devtools.md exists at the head
+  PASS  skills/expo-android-emulator/SKILL.md names expo-developer-tools: lines [91]
+  README: "What's in here" heading lines [48]; "#### Android" lines [70]; entry lines [74]
+  next heading after "#### Android": line 77 (#### iOS); "What's in here" ends before line 116
+  PASS  README entry sits under "#### Android" inside "What's in here"
+  PASS  README link target skills/expo-android-emulator/SKILL.md exists at the head
+  entry: - **[`expo-android-emulator`](skills/expo-android-emulator/SKILL.md)**: launches an Expo / React Native app on the emulator; sits on top of `android-emulator-ha ...
+  PASS  front matter name of the new SKILL.md: expo-android-emulator
+
+== (f) `adb shell input keyevent 82` is still printed
+  PASS  skills/android-emulator-harness/SKILL.md lines [83]
+      **The dev menu.** `adb shell input keyevent 82` opens the React Native / Expo developer
+  PASS  skills/expo-developer-tools/references/opening.md lines [22, 35]
+      | Android emulator (or device over USB) | `Cmd + M` / `Ctrl + M`, or `adb shell input keyevent 82` |
+      - **Android emulator**: `adb shell input keyevent 82`. See **expo-android-emulator**
+  PASS  skills/expo-android-emulator/references/known-prompts.md lines [6, 111]
+      - https://docs.expo.dev/debugging/tools/ (opening the developer menu on Android; adb shell input keyevent 82; keeping the menu closed at launch)
+      "$ADB" shell input keyevent 82
+  at the base, skills/android-emulator-harness/SKILL.md lines: [78]
+
+== (g) lines removed from the harness SKILL.md, and where each command or phrase sits at the head
+  removed lines: 22; added lines: 37
+    -   camera/segmentation). Validated on Linux/WSL with KVM, Maestro 2.x, and JDK 17.
+    -    `adb install`, then the launch-type fork.
+    - **Launch-type fork (check the landing activity):**
+    - `$ADB shell dumpsys activity activities | grep topResumedActivity`
+    - - `.MainActivity` → standalone, JS embedded. Done.
+    - - `…DevLauncherActivity` → an Expo **dev** build; needs Metro. Start it
+    -   (`bunx expo start` in the app dir), `adb reverse tcp:8081 tcp:8081`, then open the
+    -   dev-client launch URL. The URL is your app's own custom scheme with the
+    -   `expo-development-client` host (not literally `expo-development-client://`, and not a
+    -   bare Metro URL):
+    -   `adb shell am start -a android.intent.action.VIEW -d "<your-app-scheme>://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081"`
+    -   (with `adb reverse` in place use `localhost`; without it, url-encode `http://10.0.2.2:8081`).
+    -   Prefer a **preview/standalone** build for unattended runs to avoid this entirely.
+    - 
+    - **The dev menu.** Open the React Native / Expo developer menu with
+    - `adb shell input keyevent 82` (or `Cmd+M` / `Ctrl+M`); it exposes the performance monitor, the
+    - element inspector, and Open DevTools. The menu and React Native DevTools are identical to iOS; see
+    - **expo-developer-tools** for what each item and panel does and how to read it.
+    - **Expo Go caveat:** you cannot `launchApp` a custom `appId` in Expo Go; use
+    - `openLink: exp://10.0.2.2:8081` instead (the host-loopback alias from inside the
+    - emulator; `127.0.0.1` only reaches host Metro after `adb reverse tcp:8081 tcp:8081`).
+    - A preview/standalone or dev build takes plain `launchApp`.
+  phrase | in removed lines | harness SKILL.md at base | at head: file:lines
+    'topResumedActivity' | 1 | base lines [66] | android-emulator-harness/references/apk.md:[263, 269, 270]
+  PASS  removed phrase 'topResumedActivity' is still findable at the head (1 files)
+    'ResumedActivity' | 1 | base lines [66] | expo-android-emulator/references/launch-kinds.md:[70]; android-emulator-harness/references/apk.md:[259, 262, 263, 264, 267, 269, 270]
+  PASS  removed phrase 'ResumedActivity' is still findable at the head (2 files)
+    'DevLauncherActivity' | 1 | base lines [68] | android-emulator-harness/SKILL.md:[74]; expo-android-emulator/references/development-builds.md:[251]; expo-android-emulator/references/launch-kinds.md:[44, 78, 99]
+  PASS  removed phrase 'DevLauncherActivity' is still findable at the head (3 files)
+    'expo-development-client' | 2 | base lines [71, 73] | expo-android-emulator/references/development-builds.md:[8, 131, 134, 136]
+  PASS  removed phrase 'expo-development-client' is still findable at the head (1 files)
+    'adb reverse' | 3 | base lines [69, 74, 140] | android-emulator-harness/SKILL.md:[75]; expo-android-emulator/SKILL.md:[7]; expo-android-emulator/references/development-builds.md:[3, 13]; expo-android-emulator/references/expo-go.md:[79]; expo-android-emulator/references/known-prompts.md:[228]
+  PASS  removed phrase 'adb reverse' is still findable at the head (5 files)
+    '" reverse' | 0 | base lines [] | expo-android-emulator/references/development-builds.md:[77, 84, 85, 273, 274]
+    '10.0.2.2' | 2 | base lines [74, 139] | android-emulator-harness/SKILL.md:[75]; expo-android-emulator/SKILL.md:[7]; expo-android-emulator/references/development-builds.md:[3, 12, 76, 80, 116, 152, 155, 190]; expo-android-emulator/references/expo-go.md:[72, 78, 79, 100]; expo-android-emulator/references/known-prompts.md:[212]; expo-android-emulator/references/launch-kinds.md:[120]
+  PASS  removed phrase '10.0.2.2' is still findable at the head (6 files)
+    'keyevent 82' | 1 | base lines [78] | android-emulator-harness/SKILL.md:[83]; expo-android-emulator/references/known-prompts.md:[6, 111, 132]
+  PASS  removed phrase 'keyevent 82' is still findable at the head (2 files)
+    'openLink' | 1 | base lines [139] | expo-android-emulator/references/development-builds.md:[190, 259]; expo-android-emulator/references/expo-go.md:[12, 94, 100]
+  PASS  removed phrase 'openLink' is still findable at the head (2 files)
+    'exp://' | 1 | base lines [139] | android-emulator-harness/SKILL.md:[78]; expo-android-emulator/SKILL.md:[51, 103]; expo-android-emulator/references/expo-go.md:[10, 65, 70, 72, 79, 82, 83, 100]; expo-android-emulator/references/launch-kinds.md:[28]; expo-developer-tools/references/dev-menu.md:[17]
+  PASS  removed phrase 'exp://' is still findable at the head (5 files)
+    'launchApp' | 2 | base lines [106, 138, 141] | android-emulator-harness/SKILL.md:[113, 146, 152]; expo-android-emulator/references/development-builds.md:[252, 253, 259]; expo-android-emulator/references/expo-go.md:[12, 21, 92, 108]; expo-android-emulator/references/known-prompts.md:[41, 54, 57, 94, 160]
+  PASS  removed phrase 'launchApp' is still findable at the head (4 files)
+    'bunx expo start' | 1 | base lines [69] | expo-android-emulator/references/development-builds.md:[48]; expo-android-emulator/references/expo-go.md:[61]
+  PASS  removed phrase 'bunx expo start' is still findable at the head (2 files)
+    'am start' | 1 | base lines [73] | expo-android-emulator/SKILL.md:[72]; expo-android-emulator/references/development-builds.md:[169, 176, 207]; expo-android-emulator/references/expo-go.md:[72]; expo-android-emulator/references/known-prompts.md:[242, 245]; android-emulator-harness/references/apk.md:[247]
+  PASS  removed phrase 'am start' is still findable at the head (5 files)
+    'Cmd+M' | 1 | base lines [78] | android-emulator-harness/SKILL.md:[84]; expo-android-emulator/references/known-prompts.md:[115]
+  PASS  removed phrase 'Cmd+M' is still findable at the head (2 files)
+    'performance monitor' | 1 | base lines [78] | expo-android-emulator/references/known-prompts.md:[123]; expo-developer-tools/references/dev-menu.md:[3, 6, 23, 29, 51]
+  PASS  removed phrase 'performance monitor' is still findable at the head (2 files)
+    'element inspector' | 1 | base lines [79] | expo-android-emulator/references/known-prompts.md:[124]; expo-developer-tools/references/dev-menu.md:[3, 6, 24, 39]
+  PASS  removed phrase 'element inspector' is still findable at the head (2 files)
+    'Open DevTools' | 1 | base lines [79] | expo-android-emulator/references/known-prompts.md:[124, 127]; expo-developer-tools/references/dev-menu.md:[25, 50]
+  PASS  removed phrase 'Open DevTools' is still findable at the head (2 files)
+
+== (h) must-not-touch paths, and the harness headings
+  changed files: README.md, agents/android-emulator-tester.md, skills/android-emulator-harness/SKILL.md, skills/expo-android-emulator/SKILL.md, skills/expo-android-emulator/references/development-builds.md, skills/expo-android-emulator/references/expo-go.md, skills/expo-android-emulator/references/known-prompts.md, skills/expo-android-emulator/references/launch-kinds.md, skills/expo-developer-tools/SKILL.md, skills/expo-developer-tools/references/opening.md
+  PASS  nothing changed under skills/expo-ios-simulator/: []
+  PASS  nothing changed under skills/ios-simulator/: []
+  PASS  nothing changed under skills/ios-simulator-flow-evidence/: []
+  PASS  nothing changed under skills/ios-simulator-triage/: []
+  PASS  nothing changed under skills/android-emulator-mask-testing/: []
+  PASS  nothing changed under skills/android-emulator-harness/references/: []
+  PASS  nothing changed under skills/expo-developer-tools/references/dev-menu.md: []
+  PASS  nothing changed under skills/expo-developer-tools/references/react-native-devtools.md: []
+  PASS  nothing changed under skills/mobile-accessibility/: []
+  v2: files changed under agents/: ['agents/android-emulator-tester.md']  (the first version required none; the review asked for the tester file)
+  PASS  under agents/, the tester file and no other changed
+  harness SKILL.md headings: base 9, head 9
+      # Android Emulator Harness (headless, WSL/Linux, Maestro-driven)
+      ## Before anything
+      ## The loop
+      ## 3. Acquire + launch the app
+      ## 4. Drive the UI with Maestro (preferred)
+      ## 5. Assert
+      ## What the emulator CAN and CANNOT validate
+      ## Specializations that layer on this base
+      ## Source-of-truth priority
+  PASS  harness SKILL.md has the same heading list at base and head
+  PASS  harness mentions of android-emulator-mask-testing: base 2, head 2
+  PASS  harness mentions of expo-developer-tools: base 1, head 1
+  PASS  harness mentions of references/prerequisites.md: base 1, head 1
+  PASS  harness mentions of references/lifecycle.md: base 4, head 4
+  PASS  harness mentions of references/emulator-ui.md: base 1, head 1
+  PASS  harness mentions of references/apk.md: base 1, head 2
+
+== (i) dashes on added lines (U+2014 em, U+2013 en)
+  added lines: 974
+  PASS  added lines with an em dash: 0
+  PASS  added lines with an en dash: 0
+
+== (j) project-agnostic: sample nouns in the five new files, and the placeholders used
+  PASS  'sampledev': []
+  PASS  'sampleplain': []
+  PASS  'sampletwin': []
+  PASS  'samplenoscheme': []
+  PASS  'sample-dev': []
+  PASS  'sample-plain': []
+  PASS  'sampleapp': []
+  PASS  'SampleDev': []
+  PASS  '46231': []
+  PASS  '/tmp/issue-231': []
+  PASS  'issue-231': []
+  placeholder 'com.example': 4 lines: ['references/development-builds.md:109', 'references/development-builds.md:188', 'references/known-prompts.md:52', 'references/known-prompts.md:60']
+  placeholder 'my-app': 3 lines: ['references/development-builds.md:107', 'references/development-builds.md:108', 'references/development-builds.md:190']
+  placeholder '192.168.': 2 lines: ['references/development-builds.md:108', 'references/expo-go.md:70']
+  placeholder '/path/to/your/project': 1 lines: ['references/development-builds.md:53']
+  4 or 5 digit numbers in SKILL.md: []
+  4 or 5 digit numbers in references/development-builds.md: ['3132', '8081']
+  4 or 5 digit numbers in references/expo-go.md: ['8081']
+  4 or 5 digit numbers in references/known-prompts.md: ['1054', '1080', '2146', '2271', '2400', '8081']
+  4 or 5 digit numbers in references/launch-kinds.md: ['8081']
+
+== (k) sources: every URL in the sources: blocks of the five new files, by host; URLs in the body listed apart
+  URLs in the body (examples inside commands and sample output, not sources):
+      http://10.0.2.2:8081  ['references/development-builds.md:152']
+      http://10.0.2.2:<port  ['references/development-builds.md:155']
+      http://localhost:<port  ['references/development-builds.md:50', 'references/development-builds.md:52', 'references/development-builds.md:105', 'references/expo-go.md:69']
+  URLs in the sources: blocks:
+    developer.android.com  https://developer.android.com/studio/run/emulator-networking-address  (1 mentions)
+    docs.expo.dev  https://docs.expo.dev/debugging/tools/  (1 mentions)
+    docs.expo.dev  https://docs.expo.dev/develop/development-builds/development-workflows/  (2 mentions)
+    docs.expo.dev  https://docs.expo.dev/develop/development-builds/faq/  (2 mentions)
+    docs.expo.dev  https://docs.expo.dev/develop/development-builds/introduction/  (2 mentions)
+    docs.expo.dev  https://docs.expo.dev/develop/development-builds/use-development-builds/  (1 mentions)
+    docs.expo.dev  https://docs.expo.dev/get-started/set-up-your-environment/  (1 mentions)
+    docs.expo.dev  https://docs.expo.dev/guides/local-app-development/  (2 mentions)
+    docs.expo.dev  https://docs.expo.dev/linking/into-your-app/  (1 mentions)
+    docs.expo.dev  https://docs.expo.dev/linking/overview/  (1 mentions)
+    docs.expo.dev  https://docs.expo.dev/more/expo-cli/  (5 mentions)
+    docs.expo.dev  https://docs.expo.dev/versions/latest/sdk/dev-client/  (3 mentions)
+    docs.expo.dev  https://docs.expo.dev/workflow/android-studio-emulator/  (1 mentions)
+    docs.maestro.dev  https://docs.maestro.dev/get-started/supported-platform/react-native  (1 mentions)
+    docs.maestro.dev  https://docs.maestro.dev/maestro-flows/flow-control-and-logic/conditions  (1 mentions)
+    docs.maestro.dev  https://docs.maestro.dev/reference/commands-available/assertvisible  (1 mentions)
+    docs.maestro.dev  https://docs.maestro.dev/reference/commands-available/launchapp  (1 mentions)
+    docs.maestro.dev  https://docs.maestro.dev/reference/commands-available/openlink  (1 mentions)
+    reactnative.dev  https://reactnative.dev/docs/debugging  (2 mentions)
+    reactnative.dev  https://reactnative.dev/docs/running-on-device  (1 mentions)
+  distinct URLs: 20; hosts: developer.android.com (1), docs.expo.dev (12), docs.maestro.dev (5), reactnative.dev (2)
+  PASS  host developer.android.com is one of ['developer.android.com', 'docs.expo.dev', 'docs.maestro.dev', 'reactnative.dev']
+  PASS  host docs.expo.dev is one of ['developer.android.com', 'docs.expo.dev', 'docs.maestro.dev', 'reactnative.dev']
+  PASS  host docs.maestro.dev is one of ['developer.android.com', 'docs.expo.dev', 'docs.maestro.dev', 'reactnative.dev']
+  PASS  host reactnative.dev is one of ['developer.android.com', 'docs.expo.dev', 'docs.maestro.dev', 'reactnative.dev']
+  entries of each sources: block that are not URLs (tool output), and skill names inside any sources: block:
+      SKILL.md: - "Output of the installed tools on one walk: Expo SDK 58.1.4 (Expo CLI 58.1.26, expo-dev-client 58.0.23, React Native 0.88.2), Expo Go 58.0.7 and 59.0.2, Maestro 2.14.0, adb 37.0.3, and emulator 37.3
+      SKILL.md: - "the reference files below carry the per-command provenance (Expo, React Native, Android, and Maestro documentation, and which output was observed)"
+  PASS  skills/expo-android-emulator/SKILL.md: skill names inside its sources: block: []
+      references/development-builds.md: - "adb help (reverse, reverse --list, reverse --remove, reverse --remove-all), adb shell am help (start -W, the intent arguments, the trailing package), and adb shell pm help (query-activities), read 
+      references/development-builds.md: - "Output of Expo CLI 58.1.26 for one sample project (expo start --dev-client --port, GET /status, GET /_expo/open, the Metro log) and of adb, am, and Maestro 2.14.0 against its development build (exp
+  PASS  skills/expo-android-emulator/references/development-builds.md: skill names inside its sources: block: []
+      references/expo-go.md: - "Output of bunx expo-go download android, aapt2 dump badging on the downloaded APKs, GET /_expo/open on Expo CLI 58.1.26, and adb, am, uiautomator, and Maestro 2.14.0 against Expo Go 58.0.7 and 59.0
+  PASS  skills/expo-android-emulator/references/expo-go.md: skill names inside its sources: block: []
+      references/known-prompts.md: - "adb shell input keyevent, dumpsys activity activities, uiautomator dump, logcat, and screenshots on emulator 37.3.10 (API 34 google_apis x86_64, booted headless), against a development build (expo-
+      references/known-prompts.md: - "adb shell am help (the trailing package argument) and adb shell pm help (query-activities), read on that emulator"
+  PASS  skills/expo-android-emulator/references/known-prompts.md: skill names inside its sources: block: []
+      references/launch-kinds.md: - "aapt2 dump badging and dump xmltree, and unzip -l, on three APKs built from one sample project with ./gradlew assembleDebug and assembleRelease (Expo SDK 58, React Native 0.88): a release build, a 
+      references/launch-kinds.md: - "adb shell dumpsys activity activities, dumpsys package, pm path, adb pull, uiautomator dump, and logcat on emulator 37.3.10 (API 34 google_apis x86_64, booted headless), after installing and launch
+  PASS  skills/expo-android-emulator/references/launch-kinds.md: skill names inside its sources: block: []
+  PASS  word 'blog' (whole word) in the five new files: []
+  PASS  word 'gist' (whole word) in the five new files: []
+  PASS  word 'stackoverflow' (whole word) in the five new files: []
+  PASS  word 'stack overflow' (whole word) in the five new files: []
+  PASS  word 'medium.com' (whole word) in the five new files: []
+  PASS  word 'github.com' (whole word) in the five new files: []
+  PASS  word 'reddit' (whole word) in the five new files: []
+  PASS  word 'youtube' (whole word) in the five new files: []
+  PASS  word 'dev.to' (whole word) in the five new files: []
+  PASS  word 'tutorial' (whole word) in the five new files: []
+
+== (l) directories under skills/ at the head against the README badge
+  base: 24 directories, badge 24; head: 25 directories, badge 25
+  PASS  head badge number equals the directory count at the head
+  directories at the head that hold a SKILL.md: 25
+
+== (m) fenced code blocks in the five new files (count, language, first line, sha256 of the block body)
+  skills/expo-android-emulator/SKILL.md: 0 blocks, 105 lines, file sha256 f19f1e50cc461bad
+  skills/expo-android-emulator/references/development-builds.md: 10 blocks, 289 lines, file sha256 2f5ddaf9dd75a896
+      line 47 [bash] 1220b8b6e87e325c  6 lines
+      line 83 [bash] 7ab8032fdf3e1e6f  2 lines
+      line 104 [bash] dea8e270ab0f8b55  5 lines
+      line 148 [bash] 602f07ddfff61352  2 lines
+      line 154 [bash] 1e1e56382e24fede  2 lines
+      line 168 [bash] 99eb7a3ae014bb8f  3 lines
+      line 187 [yaml] 24938cdf5f09987d  4 lines
+      line 197 [yaml] abbf3f2613703bde  2 lines
+      line 212 [bash] edb4100fdbfdfd1a  2 lines
+      line 272 [bash] 2fb841cf4607ce12  2 lines
+  skills/expo-android-emulator/references/expo-go.md: 4 blocks, 129 lines, file sha256 e773c65bfd43aa42
+      line 43 [bash] 683c1d0f97c8e3b1  2 lines
+      line 60 [bash] 8e2c7262179c720c  1 lines
+      line 68 [bash] 0137ca5c863b29b5  6 lines
+      line 97 [yaml] 9f0e9d3f4745706f  4 lines
+  skills/expo-android-emulator/references/known-prompts.md: 6 blocks, 266 lines, file sha256 9e2c4705646e76c4
+      line 51 [yaml] 072f4842fe1e83cc  3 lines
+      line 59 [yaml] a0a919598dc0c30d  13 lines
+      line 78 [bash] 7110d0bd6eb067a3  8 lines
+      line 110 [bash] 7810f226576d92d7  1 lines
+      line 210 [bash] fbb94c5250689e85  2 lines
+      line 247 [bash] d20f4f02bbca77b3  1 lines
+  skills/expo-android-emulator/references/launch-kinds.md: 2 blocks, 134 lines, file sha256 62bc3ee49226ccda
+      line 40 [bash] 6641810c9ceb56af  4 lines
+      line 60 [bash] 1db21a2b6c03b655  1 lines
+
+== (n) the two new section names: headings, and every mention of either name at the head
+  PASS  "Check before dismissing" is a heading in skills/expo-android-emulator/references/known-prompts.md: line 29
+    at the base the file exists: False; at the revision parent the heading line is 29
+  PASS  "When the session is over" is a heading in skills/expo-android-emulator/references/development-builds.md: line 268
+    at the base the file exists: False; at the revision parent the heading line is 268
+  quoted mentions of "Check before dismissing" in all 162 Markdown files at the head: 3
+  PASS  skills/expo-android-emulator/references/development-builds.md:228 "Check before dismissing" -> skills/expo-android-emulator/references/known-prompts.md (names the file `known-prompts.md`): heading line 29
+  PASS  skills/expo-android-emulator/references/development-builds.md:262 "Check before dismissing" -> skills/expo-android-emulator/references/known-prompts.md (names the file `known-prompts.md`): heading line 29
+  PASS  skills/expo-android-emulator/references/known-prompts.md:166 "Check before dismissing" -> skills/expo-android-emulator/references/known-prompts.md (no file named beside it, so the same file): heading line 29
+  quoted mentions of "When the session is over" in all 162 Markdown files at the head: 1
+  PASS  skills/expo-android-emulator/references/development-builds.md:89 "When the session is over" -> skills/expo-android-emulator/references/development-builds.md (no file named beside it, so the same file): heading line 268
+  which of the pointing files quote a section name, and which point at the file only:
+    skills/expo-android-emulator/SKILL.md: quotes {'Check before dismissing': 0, 'When the session is over': 0}; lines naming known-prompts.md [58, 104]; lines naming development-builds.md [50, 54, 100]
+    skills/android-emulator-harness/SKILL.md: quotes {'Check before dismissing': 0, 'When the session is over': 0}; lines naming known-prompts.md [86, 152]; lines naming development-builds.md [77, 151]
+    agents/android-emulator-tester.md: quotes {'Check before dismissing': 0, 'When the session is over': 0}; lines naming known-prompts.md []; lines naming development-builds.md []
+    skills/expo-android-emulator/references/known-prompts.md: quotes {'Check before dismissing': 1, 'When the session is over': 0}; lines naming known-prompts.md [266]; lines naming development-builds.md [26, 36, 90, 164, 168, 214, 229, 246, 262]
+    skills/expo-android-emulator/references/development-builds.md: quotes {'Check before dismissing': 2, 'When the session is over': 1}; lines naming known-prompts.md [164, 180, 223, 228, 262, 286]; lines naming development-builds.md []
+    skills/expo-android-emulator/references/expo-go.md: quotes {'Check before dismissing': 0, 'When the session is over': 0}; lines naming known-prompts.md [86, 128]; lines naming development-builds.md [57, 78, 105, 122, 127]
+    skills/expo-android-emulator/references/launch-kinds.md: quotes {'Check before dismissing': 0, 'When the session is over': 0}; lines naming known-prompts.md [81, 108, 110, 132]; lines naming development-builds.md [78, 79, 130]
+  PASS  skills/expo-android-emulator/SKILL.md names references/known-prompts.md (the file that holds "Check before dismissing"): lines [58, 104]
+  PASS  skills/android-emulator-harness/SKILL.md names references/known-prompts.md (the file that holds "Check before dismissing"): lines [86, 152]
+
+== (n2) quoted section names in parentheses with no file beside them are headings or bold leads of the same file (five new files)
+  PASS  skills/expo-android-emulator/references/development-builds.md:89 ("When the session is over"): heading at line 268
+  PASS  skills/expo-android-emulator/references/known-prompts.md:33 ("The developer menu open at launch"): heading at line 152
+  PASS  skills/expo-android-emulator/references/known-prompts.md:166 ("Check before dismissing"): heading at line 29
+  pointers checked: 3
+
+== (o) the tester file: its launch decision points at the new skill, and the landing read matches the harness
+  'expo-android-emulator': base lines []; head lines [64]
+  'references/launch-kinds.md': base lines []; head lines [64]
+  'grep ResumedActivity': base lines []; head lines [67]
+  'topResumedActivity': base lines [64]; head lines []
+  'self-contained, done': base lines [65]; head lines []
+  'DevLauncherActivity': base lines [65]; head lines []
+  'Standalone or dev-client?': base lines [63]; head lines []
+  'What kind of launch?': base lines []; head lines [63]
+  PASS  the tester file names expo-android-emulator at the head
+  PASS  the tester file names references/launch-kinds.md at the head
+  PASS  skills/expo-android-emulator/references/launch-kinds.md exists at the head
+  PASS  topResumedActivity is gone from the tester file
+  PASS  "self-contained, done" is gone from the tester file
+  PASS  `grep ResumedActivity` is the read in the tester file
+  harness lines with `grep ResumedActivity`: SKILL.md []; references/apk.md [259, 262]
+  PASS  the harness prints `grep ResumedActivity` as its landing read (in references/apk.md)
+  the read as the tester file prints it: 'dumpsys activity activities | grep ResumedActivity'
+  PASS  that command text, from `dumpsys` to the grep, is on a line of references/apk.md
+  launch-kinds.md lines with ResumedActivity: [70]; with topResumedActivity: []
+  `git grep -n topResumedActivity` over the whole tree at the head: 3 lines
+      skills/android-emulator-harness/references/apk.md:263:#   topResumedActivity=ActivityRecord{... u0 com.example.app/.MainActivity t8}
+      skills/android-emulator-harness/references/apk.md:269:line reads `topResumedActivity=` on API 34 and API 36 and `mResumedActivity:` on API 30,
+      skills/android-emulator-harness/references/apk.md:270:so a grep for `topResumedActivity` prints nothing on the oldest image.
+  tester front matter skills line: skills:
+  - android-emulator-harness          # base: boot, install, drive, assert, teardown; ALWAYS
+  NOTE  expo-android-emulator in that front matter list: False (reported, not required)
+  NOTE  tester line 34 still reads: launch-type fork (standalone vs dev-client+Metro), Maestro driving, the logcat/
+
+== (p) dashes on added lines of the revision alone (revision-parent..head), beside (i) which covers base..head
+  revision parent 0d7fc1b45397077e16fa187b26b73b1f873cee06; files: ['skills/android-emulator-harness/SKILL.md', 'skills/expo-android-emulator/references/development-builds.md', 'skills/expo-android-emulator/references/known-prompts.md']
+  added lines: 48
+  PASS  added lines with an em dash: 0
+  PASS  added lines with an en dash: 0
+
+== tally: 250 PASS, 0 FAIL

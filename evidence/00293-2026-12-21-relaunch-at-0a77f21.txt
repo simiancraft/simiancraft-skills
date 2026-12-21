@@ -1,0 +1,144 @@
+# What a relaunch does: development-builds.md, 'What a relaunch does', then Metro stopped
+# Commit under proof: 0a77f2194cb5cb7121463c8d1508a3664eb4dee1   date: 2026-12-21T09:41Z
+# Emulator Android emulator version 37.3.10.0 (build_id 16970787); serial emulator-5584; image 34 x86_64 sdk_gphone64_x86_64-userdebug; adb Version 37.0.3-16887417; Maestro 2.14.0
+# $ADB and $MAESTRO are wrappers that add this run's serial. Paths are printed as <samples>, <scratch>, <home>, and <checkout>; the host's LAN address as <lan-address>.
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46300&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1' com.example.sampledev" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: com.example.sampledev/.MainActivity
+[exit 0]
+   at return of am start: front=com.example.sampledev/.MainActivity, Android Bundled lines=1 (was 1)
+   Bundled count rose 1 -> 2 after about 0.75 s: Android Bundled 17ms index.js (1 module)
+   then: front=com.example.sampledev/.MainActivity
+   first-screen text: 1; Close node: 0
+
+## Stopped and started again from the launcher, Metro up
+
+$ "$ADB" shell am force-stop com.example.sampledev
+[exit 0]
+
+$ "$ADB" shell monkey -p com.example.sampledev -c android.intent.category.LAUNCHER 1 2>&1 | tail -1
+## Network stats: elapsed time=8ms (0ms mobile, 0ms wifi, 8ms not connected)
+[exit 0]
+   Bundled count rose 2 -> 3 after about 1.25 s: Android Bundled 18ms index.js (1 module)
+   front=com.example.sampledev/.MainActivity; first-screen text: 0; Close node: 1
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | ImageView | text='' desc='App Icon' id='' bounds=[63,1022][179,1138]
+   com.example.sampledev | TextView | text='SampleDev' desc='' id='' bounds=[221,1027][445,1078]
+   com.example.sampledev | TextView | text='Runtime version: exposdk:58.0.0' desc='' id='' bounds=[221,1089][749,1134]
+   com.example.sampledev | View | text='' desc='Close' id='' bounds=[949,1060][991,1102]
+   com.example.sampledev | View | text='' desc='Reload' id='' bounds=[105,1259][158,1312]
+   com.example.sampledev | TextView | text='Reload' desc='' id='' bounds=[179,1263][292,1308]
+   com.example.sampledev | View | text='' desc='Home' id='' bounds=[592,1259][645,1312]
+   com.example.sampledev | TextView | text='Go home' desc='' id='' bounds=[666,1263][816,1308]
+   com.example.sampledev | TextView | text='TOOLS' desc='' id='' bounds=[63,1453][158,1494]
+   com.example.sampledev | View | text='' desc='Performance monitor' id='' bounds=[105,1594][158,1647]
+   com.example.sampledev | TextView | text='Toggle performance monitor' desc='' id='' bounds=[179,1598][642,1643]
+   com.example.sampledev | View | text='' desc='Element inspector' id='' bounds=[105,1763][158,1816]
+   com.example.sampledev | TextView | text='Toggle element inspector' desc='' id='' bounds=[179,1767][591,1812]
+   com.example.sampledev | View | text='' desc='DevTools' id='' bounds=[105,1932][158,1985]
+   com.example.sampledev | TextView | text='Open DevTools' desc='' id='' bounds=[179,1936][427,1981]
+   com.example.sampledev | View | text='' desc='React Native dev menu' id='' bounds=[105,2101][158,2154]
+   com.example.sampledev | TextView | text='Open React Native dev menu' desc='' id='' bounds=[179,2105][653,2150]
+   com.example.sampledev | View | text='' desc='Fast Refresh' id='' bounds=[105,2270][158,2323]
+   com.example.sampledev | TextView | text='Fast Refresh' desc='' id='' bounds=[179,2274][382,2319]
+   (20 nodes with a text, a description, or an id)
+   (screenshot relaunch-menu.png, 109250 bytes)
+
+## A plain Maestro launchApp
+
+$ cat launch.yaml
+appId: com.example.sampledev
+---
+- launchApp
+$ "$MAESTRO" test launch.yaml
+> Flow launch
+Launch app "com.example.sampledev"... COMPLETED
+[exit 0]
+   Bundled count rose 3 -> 4 after about 0.25 s: Android Bundled 21ms index.js (1 module)
+   front=com.example.sampledev/.MainActivity; first-screen text: 1; Close node: 0
+
+## The link first, then launchApp with stopApp: false
+
+$ "$ADB" shell "am start -W -a android.intent.action.VIEW -d 'exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46300&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1' com.example.sampledev" | grep -E 'Status|Activity|Error|Warning'
+Status: ok
+Activity: com.example.sampledev/.MainActivity
+[exit 0]
+   at return of am start: front=com.example.sampledev/.MainActivity, Android Bundled lines=4 (was 4)
+   Bundled count rose 4 -> 5 after about 0.5 s: Android Bundled 21ms index.js (1 module)
+   then: front=com.example.sampledev/.MainActivity
+
+$ cat launch-nostop.yaml
+appId: com.example.sampledev
+---
+- launchApp:
+    stopApp: false
+- assertVisible: "Open up App.js to start working on your app!"
+$ "$MAESTRO" test launch-nostop.yaml
+> Flow launch-nostop
+Launch app "com.example.sampledev" without stopping app... COMPLETED
+Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+[exit 0]
+   Close node: 0
+
+## A flow that starts with openLink (the file's Maestro example, with this sample's scheme and port)
+
+$ cat openlink.yaml
+appId: com.example.sampledev
+---
+- openLink: "exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46300&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1"
+- assertVisible: "Open up App.js to start working on your app!"
+$ "$MAESTRO" test openlink.yaml
+> Flow openlink
+Open exp+sample-dev://?__expo_url=http%3A%2F%2F10.0.2.2%3A46300&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1... COMPLETED
+Assert that "Open up App.js to start working on your app!" is visible... COMPLETED
+[exit 0]
+   Close node: 0
+
+## Metro stopped, then force-stop and the launcher intent
+
+$ kill 1509328   # the process listening on 46300
+[exit 0]
+
+$ curl -s -m 3 http://localhost:46300/status; echo
+
+[exit 0]
+   +  450 ms  com.example.sampledev/.MainActivity
+   +  870 ms  com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity
+
+$ resumed
+    topResumedActivity=ActivityRecord{<id> u0 com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity t<n>}
+  ResumedActivity: ActivityRecord{<id> u0 com.example.sampledev/expo.modules.devlauncher.launcher.DevLauncherActivity t<n>}
+[exit 0]
+   com.example.sampledev | LinearLayout | text='' desc='' id='com.example.sampledev:id/action_bar_root' bounds=[0,0][1080,2400]
+   com.example.sampledev | FrameLayout | text='' desc='' id='android:id/content' bounds=[0,0][1080,2400]
+   com.example.sampledev | ImageView | text='' desc='App Icon' id='' bounds=[63,191][179,307]
+   com.example.sampledev | TextView | text='SampleDev' desc='' id='' bounds=[221,196][445,247]
+   com.example.sampledev | TextView | text='Development Build' desc='' id='' bounds=[221,258][526,303]
+   com.example.sampledev | View | text='' desc='User' id='' bounds=[928,218][991,281]
+   com.example.sampledev | TextView | text='DEVELOPMENT SERVERS' desc='' id='' bounds=[63,475][424,516]
+   com.example.sampledev | TextView | text='INFO' desc='' id='' bounds=[916,433][1042,559]
+   com.example.sampledev | TextView | text='Start a local development server with:' desc='' id='' bounds=[105,600][634,639]
+   com.example.sampledev | TextView | text='npx expo start' desc='' id='' bounds=[147,723][455,771]
+   com.example.sampledev | TextView | text='Then, select the local server when it appears here.' desc='' id='' bounds=[105,855][809,894]
+   com.example.sampledev | TextView | text='http://' desc='' id='' bounds=[147,978][243,1021]
+   com.example.sampledev | TextView | text='Connect' desc='' id='' bounds=[469,1126][612,1171]
+   com.example.sampledev | TextView | text='Or' desc='' id='' bounds=[105,1255][975,1294]
+   com.example.sampledev | TextView | text='Fetch development servers' desc='' id='' bounds=[147,1382][588,1427]
+   com.example.sampledev | View | text='' desc='Download' id='' bounds=[880,1378][933,1431]
+   com.example.sampledev | TextView | text='RECENTLY OPENED' desc='' id='' bounds=[63,1620][348,1661]
+   com.example.sampledev | TextView | text='RESET' desc='' id='' bounds=[907,1578][1033,1704]
+   com.example.sampledev | TextView | text='SampleDev' desc='' id='' bounds=[179,1745][403,1796]
+   com.example.sampledev | TextView | text='http://10.0.2.2:46260' desc='' id='' bounds=[179,1807][476,1846]
+   com.example.sampledev | View | text='' desc='Chevron' id='' bounds=[922,1769][975,1822]
+   com.example.sampledev | TextView | text='SampleDev' desc='' id='' bounds=[179,1941][403,1992]
+   com.example.sampledev | TextView | text='http://10.0.2.2:46300' desc='' id='' bounds=[179,2003][477,2042]
+   com.example.sampledev | View | text='' desc='Chevron' id='' bounds=[922,1965][975,2018]
+   com.example.sampledev | View | text='' desc='Home' id='' bounds=[163,2203][226,2266]
+   com.example.sampledev | TextView | text='Home' desc='' id='' bounds=[152,2277][237,2316]
+   com.example.sampledev | View | text='' desc='Updates' id='' bounds=[509,2203][572,2266]
+   com.example.sampledev | TextView | text='Updates' desc='' id='' bounds=[481,2277][599,2316]
+   com.example.sampledev | View | text='' desc='Settings' id='' bounds=[855,2203][918,2266]
+   com.example.sampledev | TextView | text='Settings' desc='' id='' bounds=[828,2277][944,2316]
+   (30 nodes with a text, a description, or an id)
+   (screenshot metro-down-launcher.png, 146055 bytes)
