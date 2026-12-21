@@ -1194,12 +1194,20 @@ export async function awaitGreenChecks(
       nth.set(name, place + 1);
       if (c.status !== 'QUEUED' || c.conclusion) continue;
       // The same run from poll to poll by its name and its details link, which is usually the
-      // run's own page; by its place among the nodes of its name when it has none.
+      // run's own page; by its place among the nodes of its name when it has none. A rerun that
+      // keeps both cannot be told from the run it replaced, and keeps that run's first sighting.
       const key = `${name}\u0000${c.detailsUrl || `#${place}`}`;
       const since = queuedSince.get(key) ?? now;
       seen.set(key, since);
-      if (now - since >= stuckAfterMs) {
-        stuck.push(`${name} (${Math.floor((now - since) / 60_000)} minutes)`);
+      const sat = now - since;
+      if (sat >= stuckAfterMs) {
+        // Whole minutes; whole seconds under a minute, so a threshold set below one minute does
+        // not report a check that sat thirty seconds as queued for 0 minutes.
+        const howLong =
+          sat < 60_000
+            ? `${Math.floor(sat / 1000)} seconds`
+            : `${Math.floor(sat / 60_000)} minutes`;
+        stuck.push(`${name} (${howLong})`);
       }
     }
     queuedSince = seen;

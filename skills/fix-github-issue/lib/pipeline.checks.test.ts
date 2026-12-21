@@ -426,6 +426,17 @@ describe('the build gate', () => {
     expect(w.waited()).toBe(5 * 60_000);
   });
 
+  it('reports how long in seconds when a check is stuck inside a minute', async () => {
+    const w = world('required', () => [GREEN, run('deploy-preview', 'QUEUED')], {
+      timeoutMinutes: 120,
+      stuckMinutes: 0.5,
+    });
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toStartWith(
+      'check(s) stuck in queued, never started while this landing watched: deploy-preview (30 seconds); a check queued for stuckCheckMinutes (0.5)',
+    );
+    expect(w.waited()).toBe(30_000);
+  });
+
   it('names every stuck check, and not one that is running beside them', async () => {
     const w = world(
       'required',
@@ -474,7 +485,7 @@ describe('the build gate', () => {
     expect(w.waited()).toBe(9 * 60_000);
   });
 
-  it('counts a rerun from when it was queued, not from the run it replaced', async () => {
+  it('counts a rerun whose details link changed from when it was queued, not from the run it replaced', async () => {
     const w = world(
       'required',
       (clock) => [GREEN, run('deploy-preview', 'QUEUED', clock < 4 * 60_000 ? 1 : 2)],
@@ -484,6 +495,21 @@ describe('the build gate', () => {
       'deploy-preview (5 minutes)',
     );
     expect(w.waited()).toBe(9 * 60_000);
+  });
+
+  it('cannot tell a rerun that keeps its name and details link from the run it replaced, nor one with no link in the same place', async () => {
+    // What the rollup shows for such a rerun is the same node on every poll, so the replacement
+    // inherits the first sighting: stuck at five minutes of the wait, not five from the rerun.
+    for (const same of [
+      run('deploy-preview', 'QUEUED'),
+      { name: 'deploy-preview', status: 'QUEUED', conclusion: '' },
+    ]) {
+      const w = world('required', () => [GREEN, same], { timeoutMinutes: 120, stuckMinutes: 5 });
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain(
+        'deploy-preview (5 minutes)',
+      );
+      expect(w.waited()).toBe(5 * 60_000);
+    }
   });
 
   it('still refuses at once on a failed check beside a queued one', async () => {

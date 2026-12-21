@@ -246,13 +246,17 @@ waiting out `checksTimeoutMinutes` on it only delays the same dead letter while 
 stands still. The wait remembers when it first saw each check run queued, and once one has stayed
 queued for `stuckCheckMinutes` (30 by default) the landing goes to `loop/dlq: landing` at once,
 naming each stuck check with how long it sat (`check(s) stuck in queued, never started while this
-landing watched: <check> (<M> minutes)`). The time is counted from the landing's first sight of the
-check queued, not from the check's creation, so it is a floor on how long the check has waited. A
-run that starts, or is replaced by a rerun, is counted afresh. Only a check run whose status is
-`queued` is judged this way: a commit status's `PENDING` cannot tell a queued job from a running
-one, and a run that is `waiting` or `pending` is held by a person's approval or a concurrency rule.
-The loop does not ask the provider what became of the job and does not rerun the check; that is a
-person's, at the provider.
+landing watched: <check> (<M> minutes)`, or `(<S> seconds)` when it sat less than a minute). The time
+is counted from the landing's first sight of the check queued, not from the check's creation, so it
+is a floor on how long the check has waited. A run that starts is forgotten, and counted afresh if
+it is queued again. A rerun is counted afresh only where the wait can see that it is one: the wait
+knows a run by its name and its details link, or by its place among the checks of its name when it
+has no link, so a rerun under a new link starts a new count, and a rerun that keeps the name and the
+link (or, with no link, the place) is indistinguishable from the run it replaced and inherits that
+run's time. Only a check run whose status is `queued` is judged this way: a commit status's
+`PENDING` cannot tell a queued job from a running one, and a run that is `waiting` or `pending` is
+held by a person's approval or a concurrency rule. The loop does not ask the provider what became of
+the job and does not rerun the check; that is a person's, at the provider.
 
 ## Staying current, and when proof goes stale
 
