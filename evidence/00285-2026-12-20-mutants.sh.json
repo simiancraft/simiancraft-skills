@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["script"],
+  "covered_paths": ["skills/burn-down-github-issues/lib/floor/floor.ts", "skills/burn-down-github-issues/lib/floor/floor.test.ts"],
+  "capture_commit": "9edf0fb58999a80bb85cd7f6fd0dc4b85e1fc34a",
+  "capture_method": "written for this proof; eight single-edit mutants of floor.ts",
+  "content_hash": "sha256:7c4b9dbf5d2a891f3473ce5d813548652b5e014f9b30c5ddc3d2d548a116dd25"
+}

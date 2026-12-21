@@ -1,0 +1,29 @@
+$ bun test skills/burn-down-github-issues/lib/floor/floor.test.ts
+# at 9edf0fb58999a80bb85cd7f6fd0dc4b85e1fc34a; the checkout path is printed as <checkout>
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/floor/floor.test.ts:
+(pass) a walk that finds the environment down > pauses the line, runs on-walk-fail once per transition, and releases its own pause when up again [24.24ms]
+(pass) a walk that finds the environment down > leaves a pause a person set alone, going in and coming out [12.13ms]
+(pass) a walk that finds the environment down > is expected inside a quiet window: recorded, nothing paused or run [2.68ms]
+(pass) a floor that seats only the callback > probes liveness, pauses and releases the line, and runs its callbacks [12.45ms]
+(pass) a floor that seats only the callback > refuses a full walk at the step that needs a walker, and records no verdict for the item [10.43ms]
+(pass) a walk against another URL > is a rehearsal: it reports, and writes neither the ledger nor the line [0.69ms]
+(pass) an outage that began inside a quiet window > pauses the line on the first walk after the window closes [10.55ms]
+(pass) an outage that runs into a quiet window > keeps the pause it already holds [3.20ms]
+(pass) merge-up and classification > puts a merge on the floor with its issue, and records not-yet-deployed only when it changes [12.16ms]
+(pass) an item whose incident is parked for a person > keeps its "Needs you" line while it is still wrong and the incident is still parked [5.03ms]
+(pass) an item whose incident is parked for a person > drops the line once the ledger shows it verified, without a tracker read [4.86ms]
+(pass) an item whose incident is parked for a person > drops the line in the same walk that finds the environment up again [5.54ms]
+(pass) an item whose incident is parked for a person > drops the line once the tracker shows no open incident, and the drain waits on the item again [4.76ms]
+(pass) an item whose incident is parked for a person > keeps the line when the tracker cannot be read [5.05ms]
+(pass) an item whose incident is parked for a person > follows the ledger and the tracker as they stand now [0.16ms]
+(pass) the cadence > is a number or a function of the floor state, and falls back when the function misbehaves [0.11ms]
+(pass) the cadence > refuses a floor block without a base URL or with a bad cadence [0.08ms]
+(pass) a merge the forge listed before the loop recorded it > takes the issue from the loop record, so the card can still move [0.19ms]
+
+ 18 pass
+ 0 fail
+ 79 expect() calls
+Ran 18 tests across 1 file. [131.00ms]
+[exit 0]

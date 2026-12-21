@@ -1,0 +1,24 @@
+# Reads of a real tracker, lists only, from the root of a checkout of 9edf0fb58999a80bb85cd7f6fd0dc4b85e1fc34a.
+# PRIVATE_TRACKER named a private tracker on which the floor has filed incidents; its name and its
+# numbers are replaced in Part B, so Part B can be repeated only by a reader with such a tracker.
+$ bun 00285-2026-12-20-tracker-read.ts simiancraft/simiancraft-skills 'size: 1'
+
+Part A: simiancraft/simiancraft-skills, label 'size: 1'
+$ gh issue list -R simiancraft/simiancraft-skills --state closed --label 'size: 1' --limit 5 --json number,state,labels
+  #277 CLOSED [size: 1, loop/coded-by: anthropic]
+  #230 CLOSED [loop/reviews: 1, loop/attempts: 1, size: 1, loop/coded-by: anthropic]
+  #201 CLOSED [size: 1, loop/coded-by: anthropic]
+  #200 CLOSED [loop/reviews: 1, size: 1, loop/coded-by: anthropic]
+  #189 CLOSED [loop/reviews: 1, size: 1, loop/coded-by: anthropic]
+$ gh issue list -R simiancraft/simiancraft-skills --state open --label 'size: 1' --limit 50 --json number,title,labels
+  rows: 11: #274 #273 #188 #165 #149 #148 #145 #143 #140 #110 #45
+  states of those rows: OPEN x11
+  closed issues above that the open list returned: 0
+  every row carries the label: true
+
+Part B: the checkout's openIncidentFor against <a private tracker> (names and numbers replaced)
+checkout commit: 9edf0fb58999a80bb85cd7f6fd0dc4b85e1fc34a
+closed issues labelled floor/incident: 9; of those, still carrying a person's label: 3
+  incident A: CLOSED [loop/parked, floor/incident] "floor: pull-request:<n> is absent" -> openIncidentFor(ctx, 'pull-request:<n>') = null
+  incident B: CLOSED [loop/parked, floor/incident] "floor: pull-request:<n> is absent" -> openIncidentFor(ctx, 'pull-request:<n>') = null
+  incident C: CLOSED [needs-human, floor/incident] "floor: pull-request:<n> is absent" -> openIncidentFor(ctx, 'pull-request:<n>') = null

@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test", "mutation"],
+  "covered_paths": ["skills/burn-down-github-issues/lib/floor/floor.ts", "skills/burn-down-github-issues/lib/floor/floor.test.ts"],
+  "capture_commit": "9edf0fb58999a80bb85cd7f6fd0dc4b85e1fc34a",
+  "capture_method": "bash 00285-2026-12-20-mutants.sh <scratch> 00285-2026-12-20-reported-scene.ts <stand-ins>",
+  "content_hash": "sha256:a2bf647e8a66218a4dd85f5861db69d8e2d8d81a9f92a8b03de317501bdd555c"
+}

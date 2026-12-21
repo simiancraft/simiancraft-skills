@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test"],
+  "covered_paths": ["skills/burn-down-github-issues/lib/floor/floor.ts", "skills/burn-down-github-issues/lib/floor/floor.test.ts"],
+  "capture_commit": "9edf0fb58999a80bb85cd7f6fd0dc4b85e1fc34a",
+  "capture_method": "bun test skills/burn-down-github-issues/lib/floor/floor.test.ts",
+  "content_hash": "sha256:a84edf1419d7a4a74e909014e87e5686599fb6dea19b19cadcfdf968de9160c7"
+}

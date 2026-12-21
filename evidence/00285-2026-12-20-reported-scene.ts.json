@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["script"],
+  "covered_paths": ["skills/burn-down-github-issues/lib/floor/floor.ts", "skills/burn-down-github-issues/lib/floor/incident.ts"],
+  "capture_commit": "9edf0fb58999a80bb85cd7f6fd0dc4b85e1fc34a",
+  "capture_method": "written for this proof; drives Floor.put, walkOnce, and owed against a stand-in tracker and walker",
+  "content_hash": "sha256:de7559ccfd924135430cdf8c71a9551e3d8d9769ac05d6dd8a130fc7470cbd01"
+}

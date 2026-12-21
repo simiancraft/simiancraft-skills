@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["script"],
+  "covered_paths": ["skills/burn-down-github-issues/lib/floor/floor.ts", "skills/burn-down-github-issues/lib/floor/incident.ts"],
+  "capture_commit": "9edf0fb58999a80bb85cd7f6fd0dc4b85e1fc34a",
+  "capture_method": "written for this proof; writes a prepared walk verdict, runs no model",
+  "content_hash": "sha256:5d56248c99138d3cc6f7a59256e6a48b9d2e6a37241ae48cac524ed4d75962ff"
+}

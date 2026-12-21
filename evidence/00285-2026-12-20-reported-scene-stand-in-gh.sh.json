@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["script"],
+  "covered_paths": ["skills/burn-down-github-issues/lib/floor/floor.ts", "skills/burn-down-github-issues/lib/floor/incident.ts"],
+  "capture_commit": "9edf0fb58999a80bb85cd7f6fd0dc4b85e1fc34a",
+  "capture_method": "written for this proof; answers issue list and pr list from a JSON file",
+  "content_hash": "sha256:432a02c2b0fd27698bdb696ec58f08fda1a9b12b7c932d70adb48ae748b7d598"
+}
