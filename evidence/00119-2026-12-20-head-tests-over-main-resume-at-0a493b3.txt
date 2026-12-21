@@ -1,0 +1,364 @@
+The head's test file run over main's production file: which of the tests depend on the change.
+Checkout: 0a493b39ffc9dccbd891424b223d155d3985f235, with skills/fix-github-issue/lib/resume.ts replaced by its content at main (7e78adc60e0872ac5c6c37fb5589e1b732c49d8a).
+The checkout's absolute path is printed as <checkout>.
+
+$ git checkout 7e78adc60e0872ac5c6c37fb5589e1b732c49d8a -- skills/fix-github-issue/lib/resume.ts
+$ bun test skills/fix-github-issue/lib/resume.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/resume.test.ts:
+(pass) judgeLane > does not read a head for a missing or dirty lane [6.76ms]
+(pass) judgeLane > recognizes the head and leaves an unpushed revision unpublished [28.46ms]
+(pass) judgeLane > leaves a failed tracker read pending and tries again next time [11.85ms]
+(pass) judgeLane > names a failed local git read and never reads the tracker [5.20ms]
+(pass) judgeLane > names a failed HEAD read [6.24ms]
+(pass) claimHolder fails closed on a failed read and propagates a stop [0.39ms]
+(pass) records dirty and off-head reasons in the work dead letter [4.97ms]
+(pass) a dead lane's proved answer is believed on the terms runProve believes one > refuses one with no passing record of the command it owes, and resumes one that has it or owes none [12.57ms]
+(pass) a dead lane's proved answer is believed on the terms runProve believes one > fails closed when the announcement cannot be read, without throwing out of the walk, and still hears a stop [7.82ms]
+(pass) a dead lane's proved answer is believed on the terms runProve believes one > keeps the route of an answer that is not proved, and of an older lane's single-worker verdict [5.03ms]
+(pass) a dead lane's proved answer is believed on the terms runProve believes one > parks the refused one as a lane with no usable verdict, and hands the believed one to the resume [167.57ms]
+(pass) findStranded > leaves a lane without a verdict to the live run that claims it [93.64ms]
+(pass) findStranded > still parks an unclaimed lane without a verdict for a person [101.39ms]
+(pass) findStranded > parks a lane listed twice once: two registrations resolving to one directory are one lane [113.94ms]
+(pass) findStranded > neither resumes nor parks a lane whose directory is gone [115.16ms]
+(pass) findStranded > reads protection again when it comes to resume a lane, and claims nothing for one locked since [11.28ms]
+(pass) findStranded > claims nothing to resume a lane whose directory has gone since discovery [4.84ms]
+(pass) findStranded > neither resumes nor parks a lane git has locked: a person holds it [132.86ms]
+595 |               parked(
+596 |                 s,
+597 |                 `An earlier run died with this issue's lane at ${s.dir} and left no usable verdict. A person inspects the lane and the pull request, if any.`,
+598 |               );
+599 |           }
+600 |           expect(calls).toBe(dirty && !usable ? 0 : 1);
+                              ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:600:25)
+(fail) findStranded > judges usable=false, dirty=false, offHead=false without pushing [166.84ms]
+557 |     headRefName: 'fix/work',
+558 |     headRefOid: oid,
+559 |   });
+560 |   function parked(s: ReturnType<typeof setup>, reason: string) {
+561 |     expect(s.io.view(s.number)?.labels.map((l) => l.name)).toContain('loop/dlq: work');
+562 |     expect(s.io.view(s.number)?.comments.at(-1)?.body).toContain(reason);
+                                                             ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "fdbbb61be56dba429ac69589fae4a8d73afe8d5e"
+Received: "<!-- loop-note -->\nMoved to the work dead-letter queue.\n\nAn earlier run died with this issue's lane at <checkout>/.resume-test-RWBwT0/repo/wt/issue-101 and left no usable verdict. A person inspects the lane and the pull request, if any.\n\nRemove the `loop/dlq: work` label, or run the fix command with `--redrive`, to put it back with a fresh budget."
+
+      at parked (<checkout>/skills/fix-github-issue/lib/resume.test.ts:562:56)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:592:15)
+(fail) findStranded > judges usable=false, dirty=false, offHead=true without pushing [177.33ms]
+557 |     headRefName: 'fix/work',
+558 |     headRefOid: oid,
+559 |   });
+560 |   function parked(s: ReturnType<typeof setup>, reason: string) {
+561 |     expect(s.io.view(s.number)?.labels.map((l) => l.name)).toContain('loop/dlq: work');
+562 |     expect(s.io.view(s.number)?.comments.at(-1)?.body).toContain(reason);
+                                                             ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "unfinished.txt"
+Received: "<!-- loop-note -->\nMoved to the work dead-letter queue.\n\nAn earlier run died with this issue's lane at <checkout>/.resume-test-RWBwT0/repo/wt/issue-102 and left no usable verdict. A person inspects the lane and the pull request, if any.\n\nRemove the `loop/dlq: work` label, or run the fix command with `--redrive`, to put it back with a fresh budget."
+
+      at parked (<checkout>/skills/fix-github-issue/lib/resume.test.ts:562:56)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:590:35)
+(fail) findStranded > judges usable=false, dirty=true, offHead=false without pushing [184.22ms]
+557 |     headRefName: 'fix/work',
+558 |     headRefOid: oid,
+559 |   });
+560 |   function parked(s: ReturnType<typeof setup>, reason: string) {
+561 |     expect(s.io.view(s.number)?.labels.map((l) => l.name)).toContain('loop/dlq: work');
+562 |     expect(s.io.view(s.number)?.comments.at(-1)?.body).toContain(reason);
+                                                             ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "unfinished.txt"
+Received: "<!-- loop-note -->\nMoved to the work dead-letter queue.\n\nAn earlier run died with this issue's lane at <checkout>/.resume-test-RWBwT0/repo/wt/issue-103 and left no usable verdict. A person inspects the lane and the pull request, if any.\n\nRemove the `loop/dlq: work` label, or run the fix command with `--redrive`, to put it back with a fresh budget."
+
+      at parked (<checkout>/skills/fix-github-issue/lib/resume.test.ts:562:56)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:590:35)
+(fail) findStranded > judges usable=false, dirty=true, offHead=true without pushing [200.12ms]
+612 |         reads(
+613 |           () => {
+614 |             expect(
+615 |               findStranded(s.context, [s.issue, next.issue], []).map((f) => f.issue.number),
+616 |             ).toEqual([next.number]);
+617 |             expect(s.io.writes).toEqual([]);
+                                      ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   {
++     "argv": [
++       "gh",
++       "issue",
++       "comment",
++       "104",
++       "--body",
++       
++ "<!-- loop-note -->
++ Moved to the work dead-letter queue.
++ 
++ An earlier run died with this issue's lane at <checkout>/.resume-test-RWBwT0/repo/wt/issue-104 and left no usable verdict. A person inspects the lane and the pull request, if any.
++ 
++ Remove the `loop/dlq: work` label, or run the fix command with `--redrive`, to put it back with a fresh budget."
++ ,
++     ],
++     "description": "comment on #104",
++   },
++   {
++     "argv": [
++       "gh",
++       "issue",
++       "edit",
++       "104",
++       "--add-label",
++       "loop/dlq: work",
++     ],
++     "description": "send #104 to the work DLQ",
++   },
++ ]
+
+- Expected  - 1
++ Received  + 31
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:617:33)
+      at reads (<checkout>/skills/fix-github-issue/lib/resume.test.ts:548:14)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:612:9)
+(fail) findStranded > isolates failed reads and retries next walk, usable=false, dirty=false [231.26ms]
+557 |     headRefName: 'fix/work',
+558 |     headRefOid: oid,
+559 |   });
+560 |   function parked(s: ReturnType<typeof setup>, reason: string) {
+561 |     expect(s.io.view(s.number)?.labels.map((l) => l.name)).toContain('loop/dlq: work');
+562 |     expect(s.io.view(s.number)?.comments.at(-1)?.body).toContain(reason);
+                                                             ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "02a44e3e53ca0978c667255ce239dfdd2dd55463"
+Received: "<!-- loop-note -->\nMoved to the work dead-letter queue.\n\nAn earlier run died with this issue's lane at <checkout>/.resume-test-RWBwT0/repo/wt/issue-106 and left no usable verdict. A person inspects the lane and the pull request, if any.\n\nRemove the `loop/dlq: work` label, or run the fix command with `--redrive`, to put it back with a fresh budget."
+
+      at parked (<checkout>/skills/fix-github-issue/lib/resume.test.ts:562:56)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:644:11)
+      at reads (<checkout>/skills/fix-github-issue/lib/resume.test.ts:548:14)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:637:7)
+(fail) findStranded > isolates a failed dead-letter write, usable=false [475.13ms]
+(pass) findStranded > leaves a live claim untouched, usable=false [252.82ms]
+(pass) findStranded > leaves a unreadable claim untouched, usable=false [262.62ms]
+(pass) findStranded > leaves a stop claim untouched, usable=false [131.43ms]
+701 |         const s = setup(usable);
+702 |         if (dirty) writeFileSync(join(s.dir, 'unfinished.txt'), 'work');
+703 |         const stop = new RunStopping('stop');
+704 |         reads(
+705 |           () => {
+706 |             expect(() => findStranded(s.context, [s.issue], [])).toThrow(stop);
+                                                                       ^
+error: expect(received).toThrow(expected)
+
+Expected message: "stop"
+
+Received function did not throw
+Received value: []
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:706:66)
+      at reads (<checkout>/skills/fix-github-issue/lib/resume.test.ts:548:14)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:704:9)
+(fail) findStranded > propagates a stopped PR read, usable=false, dirty=false [290.63ms]
+(pass) findStranded > judges usable=true, dirty=false, offHead=false without pushing [303.88ms]
+556 |     title: '',
+557 |     headRefName: 'fix/work',
+558 |     headRefOid: oid,
+559 |   });
+560 |   function parked(s: ReturnType<typeof setup>, reason: string) {
+561 |     expect(s.io.view(s.number)?.labels.map((l) => l.name)).toContain('loop/dlq: work');
+                                                                 ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "loop/dlq: work"
+Received: []
+
+      at parked (<checkout>/skills/fix-github-issue/lib/resume.test.ts:561:60)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:592:15)
+(fail) findStranded > judges usable=true, dirty=false, offHead=true without pushing [322.58ms]
+(pass) findStranded > judges usable=true, dirty=true, offHead=false without pushing [322.45ms]
+556 |     title: '',
+557 |     headRefName: 'fix/work',
+558 |     headRefOid: oid,
+559 |   });
+560 |   function parked(s: ReturnType<typeof setup>, reason: string) {
+561 |     expect(s.io.view(s.number)?.labels.map((l) => l.name)).toContain('loop/dlq: work');
+                                                                 ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "loop/dlq: work"
+Received: []
+
+      at parked (<checkout>/skills/fix-github-issue/lib/resume.test.ts:561:60)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:592:15)
+(fail) findStranded > judges usable=true, dirty=true, offHead=true without pushing [343.95ms]
+620 |           },
+621 |           (args) => {
+622 |             if (args[2] === 'view' && args[3] === String(next.number + 1000))
+623 |               return { state: 'OPEN', headRefOid: head };
+624 |             attempts++;
+625 |             throw new Error('tracker offline');
+                                                   ^
+error: tracker offline
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:625:46)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:540:52)
+      at shUntrimmed (<checkout>/skills/fix-github-issue/lib/shell.ts:89:22)
+      at sh (<checkout>/skills/fix-github-issue/lib/shell.ts:72:10)
+      at findStranded (<checkout>/skills/fix-github-issue/lib/resume.ts:264:7)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:615:15)
+      at reads (<checkout>/skills/fix-github-issue/lib/resume.test.ts:548:14)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:612:9)
+(fail) findStranded > isolates failed reads and retries next walk, usable=true, dirty=false [213.16ms]
+620 |           },
+621 |           (args) => {
+622 |             if (args[2] === 'view' && args[3] === String(next.number + 1000))
+623 |               return { state: 'OPEN', headRefOid: head };
+624 |             attempts++;
+625 |             throw new Error('tracker offline');
+                                                   ^
+error: tracker offline
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:625:46)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:540:52)
+      at shUntrimmed (<checkout>/skills/fix-github-issue/lib/shell.ts:89:22)
+      at sh (<checkout>/skills/fix-github-issue/lib/shell.ts:72:10)
+      at findStranded (<checkout>/skills/fix-github-issue/lib/resume.ts:264:7)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:615:15)
+      at reads (<checkout>/skills/fix-github-issue/lib/resume.test.ts:548:14)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:612:9)
+(fail) findStranded > isolates failed reads and retries next walk, usable=true, dirty=true [237.93ms]
+637 |       reads(
+638 |         () => {
+639 |           expect(
+640 |             findStranded(s.context, [s.issue, next.issue], []).map((f) => f.issue.number),
+641 |           ).toEqual([next.number]);
+642 |           expect(s.logs.join('\n')).toContain('could not record the dead letter');
+                                          ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "could not record the dead letter"
+Received: "#120  stranded worktree head is not the pull request head; leaving it for a human\n  leaving <checkout>/.resume-test-RWBwT0/repo/wt/issue-5: it is not verifiably this repository's worktree: git sees no checkout there"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:642:37)
+      at reads (<checkout>/skills/fix-github-issue/lib/resume.test.ts:548:14)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:637:7)
+(fail) findStranded > isolates a failed dead-letter write, usable=true [437.22ms]
+(pass) findStranded > leaves a live claim untouched, usable=true [434.45ms]
+(pass) findStranded > leaves a unreadable claim untouched, usable=true [456.04ms]
+(pass) findStranded > leaves a stop claim untouched, usable=true [302.88ms]
+(pass) findStranded > propagates a stopped PR read, usable=true, dirty=false [312.61ms]
+(pass) findStranded > propagates a stopped PR read, usable=true, dirty=true [333.72ms]
+720 |     s.io.issues.set(next.number, fakeIssue(next.number));
+721 |     let calls = 0;
+722 |     reads(
+723 |       () => {
+724 |         expect(findStranded(s.context, [s.issue, next.issue], [])).toEqual([]);
+725 |         expect(calls).toBe(1);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:725:23)
+      at reads (<checkout>/skills/fix-github-issue/lib/resume.test.ts:548:14)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:722:5)
+(fail) findStranded > lists once per walk and picks the first owning PR, ignoring passing mentions [541.64ms]
+744 |     let calls = 0;
+745 |     reads(
+746 |       () => {
+747 |         for (let i = 0; i < 2; i++)
+748 |           expect(findStranded(s.context, [s.issue, next.issue], [])).toEqual([]);
+749 |         expect(calls).toBe(2);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 2
+Received: 0
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:749:23)
+      at reads (<checkout>/skills/fix-github-issue/lib/resume.test.ts:548:14)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:745:5)
+(fail) findStranded > caches a failed list only for this walk [1114.33ms]
+771 |           calls++;
+772 |           if (missing) throw new Error('must not read');
+773 |           return [];
+774 |         },
+775 |       );
+776 |       expect(calls).toBe(missing ? 0 : 1);
+                          ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:776:21)
+(fail) findStranded > keeps the old park for no PR and leaves a listed lane whose directory is gone alone [570.01ms]
+800 |           stdout: Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)),
+801 |           stderr: Buffer.from(''),
+802 |         };
+803 |       }) as typeof Bun.spawnSync);
+804 |       try {
+805 |         expect(() => findStranded(s.context, [s.issue], [])).toThrow(stop);
+                                                                   ^
+error: expect(received).toThrow(expected)
+
+Expected message: "stop"
+
+Received function did not throw
+Received value: []
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:805:62)
+(fail) findStranded > propagates a stop during the park's issue read and writes no dead letter, offHead=false [585.43ms]
+800 |           stdout: Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)),
+801 |           stderr: Buffer.from(''),
+802 |         };
+803 |       }) as typeof Bun.spawnSync);
+804 |       try {
+805 |         expect(() => findStranded(s.context, [s.issue], [])).toThrow(stop);
+                                                                   ^
+error: expect(received).toThrow(expected)
+
+Expected message: "stop"
+
+Received function did not throw
+Received value: []
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/resume.test.ts:805:62)
+(fail) findStranded > propagates a stop during the park's issue read and writes no dead letter, offHead=true [593.61ms]
+(pass) findStranded > leaves a mismatched verdict and a closed PR alone [1898.72ms]
+
+17 tests failed:
+(fail) findStranded > judges usable=false, dirty=false, offHead=false without pushing [166.84ms]
+(fail) findStranded > judges usable=false, dirty=false, offHead=true without pushing [177.33ms]
+(fail) findStranded > judges usable=false, dirty=true, offHead=false without pushing [184.22ms]
+(fail) findStranded > judges usable=false, dirty=true, offHead=true without pushing [200.12ms]
+(fail) findStranded > isolates failed reads and retries next walk, usable=false, dirty=false [231.26ms]
+(fail) findStranded > isolates a failed dead-letter write, usable=false [475.13ms]
+(fail) findStranded > propagates a stopped PR read, usable=false, dirty=false [290.63ms]
+(fail) findStranded > judges usable=true, dirty=false, offHead=true without pushing [322.58ms]
+(fail) findStranded > judges usable=true, dirty=true, offHead=true without pushing [343.95ms]
+(fail) findStranded > isolates failed reads and retries next walk, usable=true, dirty=false [213.16ms]
+(fail) findStranded > isolates failed reads and retries next walk, usable=true, dirty=true [237.93ms]
+(fail) findStranded > isolates a failed dead-letter write, usable=true [437.22ms]
+(fail) findStranded > lists once per walk and picks the first owning PR, ignoring passing mentions [541.64ms]
+(fail) findStranded > caches a failed list only for this walk [1114.33ms]
+(fail) findStranded > keeps the old park for no PR and leaves a listed lane whose directory is gone alone [570.01ms]
+(fail) findStranded > propagates a stop during the park's issue read and writes no dead letter, offHead=false [585.43ms]
+(fail) findStranded > propagates a stop during the park's issue read and writes no dead letter, offHead=true [593.61ms]
+
+ 29 pass
+ 17 fail
+ 159 expect() calls
+Ran 46 tests across 1 file. [12.57s]
+exit code: 1

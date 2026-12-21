@@ -1,0 +1,60 @@
+Focused tests of the startup walk, at the head.
+Commit: 0a493b39ffc9dccbd891424b223d155d3985f235 (clean checkout)
+The checkout's absolute path is printed as <checkout>.
+
+$ bun test skills/fix-github-issue/lib/resume.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/resume.test.ts:
+(pass) judgeLane > does not read a head for a missing or dirty lane [7.00ms]
+(pass) judgeLane > recognizes the head and leaves an unpushed revision unpublished [28.83ms]
+(pass) judgeLane > leaves a failed tracker read pending and tries again next time [11.47ms]
+(pass) judgeLane > names a failed local git read and never reads the tracker [5.42ms]
+(pass) judgeLane > names a failed HEAD read [5.80ms]
+(pass) claimHolder fails closed on a failed read and propagates a stop [0.42ms]
+(pass) records dirty and off-head reasons in the work dead letter [5.08ms]
+(pass) a dead lane's proved answer is believed on the terms runProve believes one > refuses one with no passing record of the command it owes, and resumes one that has it or owes none [13.37ms]
+(pass) a dead lane's proved answer is believed on the terms runProve believes one > fails closed when the announcement cannot be read, without throwing out of the walk, and still hears a stop [7.05ms]
+(pass) a dead lane's proved answer is believed on the terms runProve believes one > keeps the route of an answer that is not proved, and of an older lane's single-worker verdict [5.16ms]
+(pass) a dead lane's proved answer is believed on the terms runProve believes one > parks the refused one as a lane with no usable verdict, and hands the believed one to the resume [173.58ms]
+(pass) findStranded > leaves a lane without a verdict to the live run that claims it [95.28ms]
+(pass) findStranded > still parks an unclaimed lane without a verdict for a person [105.89ms]
+(pass) findStranded > parks a lane listed twice once: two registrations resolving to one directory are one lane [116.98ms]
+(pass) findStranded > neither resumes nor parks a lane whose directory is gone [113.62ms]
+(pass) findStranded > reads protection again when it comes to resume a lane, and claims nothing for one locked since [11.57ms]
+(pass) findStranded > claims nothing to resume a lane whose directory has gone since discovery [4.53ms]
+(pass) findStranded > neither resumes nor parks a lane git has locked: a person holds it [131.13ms]
+(pass) findStranded > judges usable=false, dirty=false, offHead=false without pushing [169.55ms]
+(pass) findStranded > judges usable=false, dirty=false, offHead=true without pushing [183.15ms]
+(pass) findStranded > judges usable=false, dirty=true, offHead=false without pushing [181.34ms]
+(pass) findStranded > judges usable=false, dirty=true, offHead=true without pushing [198.99ms]
+(pass) findStranded > isolates failed reads and retries next walk, usable=false, dirty=false [433.14ms]
+(pass) findStranded > isolates a failed dead-letter write, usable=false [479.13ms]
+(pass) findStranded > leaves a live claim untouched, usable=false [247.73ms]
+(pass) findStranded > leaves a unreadable claim untouched, usable=false [257.38ms]
+(pass) findStranded > leaves a stop claim untouched, usable=false [130.99ms]
+(pass) findStranded > propagates a stopped PR read, usable=false, dirty=false [141.44ms]
+(pass) findStranded > judges usable=true, dirty=false, offHead=false without pushing [305.37ms]
+(pass) findStranded > judges usable=true, dirty=false, offHead=true without pushing [319.00ms]
+(pass) findStranded > judges usable=true, dirty=true, offHead=false without pushing [331.93ms]
+(pass) findStranded > judges usable=true, dirty=true, offHead=true without pushing [343.17ms]
+(pass) findStranded > isolates failed reads and retries next walk, usable=true, dirty=false [728.26ms]
+(pass) findStranded > isolates failed reads and retries next walk, usable=true, dirty=true [784.77ms]
+(pass) findStranded > isolates a failed dead-letter write, usable=true [838.34ms]
+(pass) findStranded > leaves a live claim untouched, usable=true [434.86ms]
+(pass) findStranded > leaves a unreadable claim untouched, usable=true [451.51ms]
+(pass) findStranded > leaves a stop claim untouched, usable=true [301.36ms]
+(pass) findStranded > propagates a stopped PR read, usable=true, dirty=false [320.62ms]
+(pass) findStranded > propagates a stopped PR read, usable=true, dirty=true [324.04ms]
+(pass) findStranded > lists once per walk and picks the first owning PR, ignoring passing mentions [543.27ms]
+(pass) findStranded > caches a failed list only for this walk [1118.57ms]
+(pass) findStranded > keeps the old park for no PR and leaves a listed lane whose directory is gone alone [1149.39ms]
+(pass) findStranded > propagates a stop during the park's issue read and writes no dead letter, offHead=false [411.63ms]
+(pass) findStranded > propagates a stop during the park's issue read and writes no dead letter, offHead=true [434.37ms]
+(pass) findStranded > leaves a mismatched verdict and a closed PR alone [1947.33ms]
+
+ 46 pass
+ 0 fail
+ 200 expect() calls
+Ran 46 tests across 1 file. [14.40s]
+exit code: 0

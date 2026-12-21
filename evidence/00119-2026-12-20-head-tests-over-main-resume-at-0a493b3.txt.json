@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/resume.test.ts"
+  ],
+  "capture_commit": "0a493b39ffc9dccbd891424b223d155d3985f235",
+  "capture_method": "git checkout 7e78adc60e0872ac5c6c37fb5589e1b732c49d8a -- skills/fix-github-issue/lib/resume.ts; bun test skills/fix-github-issue/lib/resume.test.ts",
+  "content_hash": "sha256:e74d9c92addf1727cf8dcd29614eae198dc0ccd70e5afc8663d317fd05b938e3"
+}

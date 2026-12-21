@@ -1,0 +1,192 @@
+Outcomes of the startup walk, case by case, at the head.
+Commit: 0a493b39ffc9dccbd891424b223d155d3985f235, plus the probe patch (00119-2026-12-20-walk-outcomes-probe.patch), which adds two printing
+tests to skills/fix-github-issue/lib/resume.test.ts and changes no production file.
+The probe uses the test file's own fixtures: real git repositories in a temporary directory, a
+FakeTracker for writes and claims, and stubbed gh reads. Nothing here touched a live tracker.
+Printed in place of run-specific values: <scratch> (the temporary directory), <pull-request-head>
+(the commit the stubbed pull request reports), <lane-head> (the lane's own commit when it differs),
+and <checkout>.
+
+$ git apply 00119-2026-12-20-walk-outcomes-probe.patch
+$ bun test skills/fix-github-issue/lib/resume.test.ts -t "probe 93"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/resume.test.ts:
+PROBE| case 01: no usable verdict, clean, at the pull request head; pull request open
+PROBE|   findStranded: not returned
+PROBE|   pull request reads: 1
+PROBE|   labels after: ["loop/dlq: work"]
+PROBE|   comments after: 1
+PROBE|     > <!-- loop-note -->
+PROBE|     > Moved to the work dead-letter queue.
+PROBE|     > An earlier run died with this issue's lane at <scratch>/repo/wt/issue-100 and left no usable verdict. A person inspects the lane and the pull request, if any.
+PROBE|     > Remove the `loop/dlq: work` label, or run the fix command with `--redrive`, to put it back with a fresh budget.
+PROBE|   log: #100  stranded worktree has no usable verdict; leaving it for a human
+PROBE|   log:   comment on #100
+PROBE|   log:   send #100 to the work DLQ
+PROBE|   remote refs unchanged: true
+PROBE| 
+PROBE| case 02: no usable verdict, clean, one unpushed commit; pull request open
+PROBE|   findStranded: not returned
+PROBE|   pull request reads: 1
+PROBE|   labels after: ["loop/dlq: work"]
+PROBE|   comments after: 1
+PROBE|     > <!-- loop-note -->
+PROBE|     > Moved to the work dead-letter queue.
+PROBE|     > Lane <scratch>/repo/wt/issue-101 HEAD <lane-head> differs from pull request head <pull-request-head>. A person inspects the lane before continuing.
+PROBE|     > Remove the `loop/dlq: work` label, or run the fix command with `--redrive`, to put it back with a fresh budget.
+PROBE|   log:   comment on #101
+PROBE|   log:   send #101 to the work DLQ
+PROBE|   remote refs unchanged: true
+PROBE| 
+PROBE| case 03: no usable verdict, uncommitted work, at the pull request head; pull request open
+PROBE|   findStranded: not returned
+PROBE|   pull request reads: 0
+PROBE|   labels after: ["loop/dlq: work"]
+PROBE|   comments after: 1
+PROBE|     > <!-- loop-note -->
+PROBE|     > Moved to the work dead-letter queue.
+PROBE|     > Lane <scratch>/repo/wt/issue-102 holds uncommitted work: ?? unfinished.txt
+PROBE|     > Remove the `loop/dlq: work` label, or run the fix command with `--redrive`, to put it back with a fresh budget.
+PROBE|   log:   comment on #102
+PROBE|   log:   send #102 to the work DLQ
+PROBE|   remote refs unchanged: true
+PROBE| 
+PROBE| case 04: no usable verdict, uncommitted work, one unpushed commit; pull request open
+PROBE|   findStranded: not returned
+PROBE|   pull request reads: 0
+PROBE|   labels after: ["loop/dlq: work"]
+PROBE|   comments after: 1
+PROBE|     > <!-- loop-note -->
+PROBE|     > Moved to the work dead-letter queue.
+PROBE|     > Lane <scratch>/repo/wt/issue-103 holds uncommitted work: ?? unfinished.txt
+PROBE|     > Remove the `loop/dlq: work` label, or run the fix command with `--redrive`, to put it back with a fresh budget.
+PROBE|   log:   comment on #103
+PROBE|   log:   send #103 to the work DLQ
+PROBE|   remote refs unchanged: true
+PROBE| 
+PROBE| case 05: usable verdict, clean, at the pull request head; pull request open
+PROBE|   findStranded: returned for the resume
+PROBE|   pull request reads: 1
+PROBE|   labels after: []
+PROBE|   comments after: 0
+PROBE|   remote refs unchanged: true
+PROBE| 
+PROBE| case 06: usable verdict, clean, one unpushed commit; pull request open
+PROBE|   findStranded: not returned
+PROBE|   pull request reads: 1
+PROBE|   labels after: ["loop/dlq: work"]
+PROBE|   comments after: 1
+PROBE|     > <!-- loop-note -->
+PROBE|     > Moved to the work dead-letter queue.
+PROBE|     > Lane <scratch>/repo/wt/issue-105 HEAD <lane-head> differs from pull request head <pull-request-head>. A person inspects the lane before continuing.
+PROBE|     > Remove the `loop/dlq: work` label, or run the fix command with `--redrive`, to put it back with a fresh budget.
+PROBE|   log:   comment on #105
+PROBE|   log:   send #105 to the work DLQ
+PROBE|   remote refs unchanged: true
+PROBE| 
+PROBE| case 07: usable verdict, uncommitted work, at the pull request head; pull request open
+PROBE|   findStranded: returned for the resume
+PROBE|   pull request reads: 1
+PROBE|   labels after: []
+PROBE|   comments after: 0
+PROBE|   remote refs unchanged: true
+PROBE| 
+PROBE| case 08: usable verdict, uncommitted work, one unpushed commit; pull request open
+PROBE|   findStranded: not returned
+PROBE|   pull request reads: 1
+PROBE|   labels after: ["loop/dlq: work"]
+PROBE|   comments after: 1
+PROBE|     > <!-- loop-note -->
+PROBE|     > Moved to the work dead-letter queue.
+PROBE|     > Lane <scratch>/repo/wt/issue-107 HEAD <lane-head> differs from pull request head <pull-request-head>. A person inspects the lane before continuing.
+PROBE|     > Remove the `loop/dlq: work` label, or run the fix command with `--redrive`, to put it back with a fresh budget.
+PROBE|   log:   comment on #107
+PROBE|   log:   send #107 to the work DLQ
+PROBE|   remote refs unchanged: true
+PROBE| 
+PROBE| case 09: no usable verdict, clean, at the pushed head; no open pull request
+PROBE|   findStranded: not returned
+PROBE|   pull request reads: 1
+PROBE|   labels after: ["loop/dlq: work"]
+PROBE|   comments after: 1
+PROBE|     > <!-- loop-note -->
+PROBE|     > Moved to the work dead-letter queue.
+PROBE|     > An earlier run died with this issue's lane at <scratch>/repo/wt/issue-108 and left no usable verdict. A person inspects the lane and the pull request, if any.
+PROBE|     > Remove the `loop/dlq: work` label, or run the fix command with `--redrive`, to put it back with a fresh budget.
+PROBE|   log: #108  stranded worktree has no usable verdict; leaving it for a human
+PROBE|   log:   comment on #108
+PROBE|   log:   send #108 to the work DLQ
+PROBE|   remote refs unchanged: true
+PROBE| 
+PROBE| case 10: no usable verdict, clean, one unpushed commit; no open pull request
+PROBE|   findStranded: not returned
+PROBE|   pull request reads: 1
+PROBE|   labels after: ["loop/dlq: work"]
+PROBE|   comments after: 1
+PROBE|     > <!-- loop-note -->
+PROBE|     > Moved to the work dead-letter queue.
+PROBE|     > An earlier run died with this issue's lane at <scratch>/repo/wt/issue-109 and left no usable verdict. A person inspects the lane and the pull request, if any.
+PROBE|     > Remove the `loop/dlq: work` label, or run the fix command with `--redrive`, to put it back with a fresh budget.
+PROBE|   log: #109  stranded worktree has no usable verdict; leaving it for a human
+PROBE|   log:   comment on #109
+PROBE|   log:   send #109 to the work DLQ
+PROBE|   remote refs unchanged: true
+PROBE| 
+PROBE| case 11: no usable verdict, clean; the pull request list read fails
+PROBE|   findStranded: not returned
+PROBE|   pull request reads: 1
+PROBE|   labels after: []
+PROBE|   comments after: 0
+PROBE|   log: #110  Pull request head could not be read: tracker offline
+PROBE|   remote refs unchanged: true
+PROBE| 
+PROBE| case 12: usable verdict, clean; the pull request read fails
+PROBE|   findStranded: not returned
+PROBE|   pull request reads: 1
+PROBE|   labels after: []
+PROBE|   comments after: 0
+PROBE|   log: #111  Pull request head could not be read: tracker offline
+PROBE|   remote refs unchanged: true
+PROBE| 
+PROBE| case 13: usable verdict, uncommitted work; the pull request read fails
+PROBE|   findStranded: not returned
+PROBE|   pull request reads: 1
+PROBE|   labels after: []
+PROBE|   comments after: 0
+PROBE|   log: #112  stranded lane head could not be read: tracker offline
+PROBE|   remote refs unchanged: true
+PROBE| 
+PROBE| case 14: usable verdict, clean, one unpushed commit; the pull request is closed
+PROBE|   findStranded: not returned
+PROBE|   pull request reads: 1
+PROBE|   labels after: []
+PROBE|   comments after: 0
+PROBE|   remote refs unchanged: true
+PROBE| 
+PROBE| case 15: usable verdict, uncommitted work, one unpushed commit; the pull request is merged
+PROBE|   findStranded: not returned
+PROBE|   pull request reads: 1
+PROBE|   labels after: []
+PROBE|   comments after: 0
+PROBE|   remote refs unchanged: true
+PROBE| 
+(pass) findStranded > probe 93 > probe 93 outcomes of the walk [1443.84ms]
+PROBE| case reconcile, dirty lane, no pull request; a stop during the dead letter's issue read
+PROBE|   reconcile: THREW the stop itself
+PROBE|   tracker writes: 0
+PROBE|   log: reconcile: #115 has uncommitted work and no pull request; leaving it for inspection
+PROBE| 
+PROBE| case reconcile, dirty lane, no pull request; a failure during the dead letter's issue read
+PROBE|   reconcile: returned
+PROBE|   tracker writes: 0
+PROBE|   log: reconcile: #116 has uncommitted work and no pull request; leaving it for inspection
+PROBE|   log: #116  could not record the dead letter: tracker offline
+PROBE| 
+(pass) findStranded > probe 93 > probe 93 a stop or a failure during the dead letter read, under reconcile [51.92ms]
+
+ 2 pass
+ 46 filtered out
+ 0 fail
+ 15 expect() calls
+Ran 2 tests across 1 file. [1.54s]

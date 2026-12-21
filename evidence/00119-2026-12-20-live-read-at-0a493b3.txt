@@ -1,0 +1,25 @@
+The walk's two tracker reads, made read-only against the live repository.
+Checkout: 0a493b39ffc9dccbd891424b223d155d3985f235. Script: 00119-2026-12-20-live-read.ts. Captured 2026-12-21 UTC; the list is a moving
+target, so a later run prints a different list. No pull request text is printed.
+
+$ bun 00119-2026-12-20-live-read.ts simiancraft/simiancraft-skills 93
+$ gh pr list --state open --limit 5000 --json body,title,headRefName,headRefOid -R simiancraft/simiancraft-skills
+open pull requests: 12
+keys of each row: body, headRefName, headRefOid, title
+every headRefOid is a 40-character commit: true
+$ gh pr list --state open --limit 5000 --json number,createdAt,headRefOid -R simiancraft/simiancraft-skills
+second read (numbers and dates) lists the same heads in the same order: true
+listed newest first by creation date: true
+numbers in list order: 280 278 268 251 169 151 123 120 119 118 113 29
+
+issue #93: 1 open pull request(s) mention it; 1 own it
+  owner in list order: #119 fix/judge-stranded-lanes-93 0a493b39ffc9dccbd891424b223d155d3985f235
+the walk's choice (first owner): #119, head 0a493b39ffc9dccbd891424b223d155d3985f235
+$ gh pr view 119 --json state,headRefOid -R simiancraft/simiancraft-skills
+{"headRefOid":"0a493b39ffc9dccbd891424b223d155d3985f235","state":"OPEN"}
+list head equals view head: true
+this checkout's HEAD: 0a493b39ffc9dccbd891424b223d155d3985f235
+a clean lane here would be judged: clean-at-head
+
+issues owned by more than one open pull request (where "first" decides): 0
+exit code: 0

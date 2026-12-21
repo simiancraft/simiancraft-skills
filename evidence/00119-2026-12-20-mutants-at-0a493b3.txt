@@ -1,0 +1,110 @@
+Mutation run over skills/fix-github-issue/lib/resume.ts at the head: one rule changed at a time, the focused test file run, the file
+restored. KILLED means at least one test failed under the mutant.
+Commit: 0a493b39ffc9dccbd891424b223d155d3985f235 (clean checkout). Script: 00119-2026-12-20-mutants.ts.
+
+$ bun 00119-2026-12-20-mutants.ts
+$ bun test skills/fix-github-issue/lib/resume.test.ts   (once per mutant; the file is restored after each)
+unmutated: 46 pass, 0 fail
+
+M01  KILLED  no verdict: neither a dirty nor an off-head lane takes the answer's reason
+     42 pass, 4 fail
+     (fail) findStranded > judges usable=false, dirty=false, offHead=true without pushing
+     (fail) findStranded > judges usable=false, dirty=true, offHead=false without pushing
+     (fail) findStranded > judges usable=false, dirty=true, offHead=true without pushing
+     (fail) findStranded > isolates a failed dead-letter write, usable=false
+
+M02  KILLED  no verdict: an off-head lane no longer takes the answer's reason
+     44 pass, 2 fail
+     (fail) findStranded > judges usable=false, dirty=false, offHead=true without pushing
+     (fail) findStranded > isolates a failed dead-letter write, usable=false
+
+M03  KILLED  no verdict: a dirty lane no longer takes the answer's reason
+     44 pass, 2 fail
+     (fail) findStranded > judges usable=false, dirty=true, offHead=false without pushing
+     (fail) findStranded > judges usable=false, dirty=true, offHead=true without pushing
+
+M04  KILLED  no verdict: a clean lane with no open pull request is parked as off-head
+     44 pass, 2 fail
+     (fail) a dead lane's proved answer is believed on the terms runProve believes one > parks the refused one as a lane with no usable verdict, and hands the believed one to the resume
+     (fail) findStranded > keeps the old park for no PR and leaves a listed lane whose directory is gone alone
+
+M05  KILLED  no verdict: a failed list read falls through to the park
+     44 pass, 2 fail
+     (fail) findStranded > isolates failed reads and retries next walk, usable=false, dirty=false
+     (fail) findStranded > caches a failed list only for this walk
+
+M06  KILLED  owner is any pull request that mentions the issue, not one that owns it
+     45 pass, 1 fail
+     (fail) findStranded > lists once per walk and picks the first owning PR, ignoring passing mentions
+
+M07  KILLED  the last owning pull request is taken, not the first
+     45 pass, 1 fail
+     (fail) findStranded > lists once per walk and picks the first owning PR, ignoring passing mentions
+
+M08  KILLED  the open pull request list is read again for every lane
+     45 pass, 1 fail
+     (fail) findStranded > lists once per walk and picks the first owning PR, ignoring passing mentions
+
+M09  KILLED  a failed list read is tried again for every lane in the same walk
+     45 pass, 1 fail
+     (fail) findStranded > caches a failed list only for this walk
+
+M10  KILLED  usable verdict, dirty: the head comparison is skipped, so an off-head lane is returned
+     45 pass, 1 fail
+     (fail) findStranded > judges usable=true, dirty=true, offHead=true without pushing
+
+M11  KILLED  usable verdict, dirty: a pull request that is not open is no longer skipped
+     45 pass, 1 fail
+     (fail) findStranded > leaves a mismatched verdict and a closed PR alone
+
+M12  KILLED  usable verdict, clean: a pull request that is not open is no longer skipped
+     45 pass, 1 fail
+     (fail) findStranded > leaves a mismatched verdict and a closed PR alone
+
+M13  KILLED  usable verdict, off-head: a log line instead of the dead letter (the behaviour on main)
+     44 pass, 2 fail
+     (fail) findStranded > judges usable=true, dirty=false, offHead=true without pushing
+     (fail) findStranded > isolates a failed dead-letter write, usable=true
+
+M14  KILLED  usable verdict, off-head: the lane is returned
+     44 pass, 2 fail
+     (fail) findStranded > judges usable=true, dirty=false, offHead=true without pushing
+     (fail) findStranded > isolates a failed dead-letter write, usable=true
+
+M15  KILLED  usable verdict, dirty: a stop during the head read is swallowed
+     45 pass, 1 fail
+     (fail) findStranded > propagates a stopped PR read, usable=true, dirty=true
+
+M16  KILLED  parkForInspection swallows a stop (the behaviour on main)
+     44 pass, 2 fail
+     (fail) findStranded > propagates a stop during the park's issue read and writes no dead letter, offHead=false
+     (fail) findStranded > propagates a stop during the park's issue read and writes no dead letter, offHead=true
+
+M17  KILLED  usable verdict, dirty, off-head: the reason names neither commit
+     45 pass, 1 fail
+     (fail) findStranded > judges usable=true, dirty=true, offHead=true without pushing
+
+M18  KILLED  the claim guard is bypassed
+     41 pass, 5 fail
+     (fail) findStranded > leaves a lane without a verdict to the live run that claims it
+     (fail) findStranded > leaves a live claim untouched, usable=false
+     (fail) findStranded > leaves a unreadable claim untouched, usable=false
+     (fail) findStranded > leaves a live claim untouched, usable=true
+     (fail) findStranded > leaves a unreadable claim untouched, usable=true
+
+M19  KILLED  usable verdict, dirty at the head: the lane is not returned
+     45 pass, 1 fail
+     (fail) findStranded > judges usable=true, dirty=true, offHead=false without pushing
+
+M20  KILLED  no verdict, clean at the head: the dead letter's sentence is shortened
+     45 pass, 1 fail
+     (fail) findStranded > judges usable=false, dirty=false, offHead=false without pushing
+
+M21  KILLED  usable verdict: a failed pull request read is treated as a closed pull request without a log line
+     45 pass, 1 fail
+     (fail) findStranded > isolates failed reads and retries next walk, usable=true, dirty=false
+
+mutants: 21; killed: 21; survived or not applied: 0
+file restored: true
+exit code: 0
+git status --short afterwards: 0 line(s)

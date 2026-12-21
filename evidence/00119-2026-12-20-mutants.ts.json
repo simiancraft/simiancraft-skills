@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/resume.test.ts"
+  ],
+  "capture_commit": "0a493b39ffc9dccbd891424b223d155d3985f235",
+  "capture_method": "written for this capture",
+  "content_hash": "sha256:b8d9c38cc22e37459f01f74bf4686e72c2ed79785ef7580453f8fa415f906435"
+}

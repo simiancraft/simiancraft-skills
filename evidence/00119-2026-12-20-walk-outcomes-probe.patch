@@ -1,0 +1,154 @@
+diff --git a/skills/fix-github-issue/lib/resume.test.ts b/skills/fix-github-issue/lib/resume.test.ts
+index 78388a4..4ef81b5 100644
+--- a/skills/fix-github-issue/lib/resume.test.ts
++++ b/skills/fix-github-issue/lib/resume.test.ts
+@@ -11,6 +11,7 @@ import {
+   findStranded,
+   judgeLane,
+   parkForInspection,
++  reconcile,
+   resumeStranded,
+   strandedVerdict,
+ } from './resume.ts';
+@@ -714,6 +715,141 @@ describe('findStranded', () => {
+     }
+   }
+ 
++  describe('probe 93', () => {
++    const out = (line: string) => console.log(`PROBE| ${line}`);
++    const generic = (s: ReturnType<typeof setup>, args: string[]) =>
++      args[2] === 'list' ? [pull(s.number)] : { state: 'OPEN', headRefOid: head };
++    const offline = () => {
++      throw new Error('tracker offline');
++    };
++    function observe(
++      name: string,
++      shape: { usable: boolean; dirty: boolean; offHead: boolean },
++      reply: (s: ReturnType<typeof setup>, args: string[]) => unknown = generic,
++    ) {
++      const s = setup(shape.usable);
++      if (shape.offHead) {
++        writeFileSync(join(s.dir, 'revision.txt'), 'revision');
++        git(s.dir, 'add', 'revision.txt');
++        git(s.dir, 'commit', '-q', '-m', 'revision');
++      }
++      const localHead = git(s.dir, 'rev-parse', 'HEAD');
++      if (shape.dirty) writeFileSync(join(s.dir, 'unfinished.txt'), 'work');
++      const scrub = (text: string) =>
++        text
++          .replaceAll(scratch, '<scratch>')
++          .replaceAll(head, '<pull-request-head>')
++          .replaceAll(localHead, '<lane-head>');
++      const before = git(repo, 'ls-remote', 'origin');
++      let prReads = 0;
++      let result: string;
++      try {
++        const found = reads(
++          () => findStranded(s.context, [s.issue], []),
++          (args) => {
++            prReads++;
++            return reply(s, args);
++          },
++        );
++        result = found.length > 0 ? 'returned for the resume' : 'not returned';
++      } catch (error) {
++        result = `THREW out of the walk: ${scrub((error as Error).message).split('\n')[0]}`;
++      }
++      const view = s.io.view(s.number);
++      out(`case ${name}`);
++      out(`  findStranded: ${result}`);
++      out(`  pull request reads: ${prReads}`);
++      out(`  labels after: ${JSON.stringify(view?.labels.map((l) => l.name) ?? [])}`);
++      const comments = view?.comments ?? [];
++      out(`  comments after: ${comments.length}`);
++      for (const comment of comments)
++        for (const line of scrub(comment.body).split('\n')) if (line.trim()) out(`    > ${line}`);
++      for (const line of s.logs) out(`  log: ${scrub(line).split('\n')[0]}`);
++      out(`  remote refs unchanged: ${git(repo, 'ls-remote', 'origin') === before}`);
++      out('');
++    }
++
++    it('probe 93 outcomes of the walk', () => {
++      let n = 0;
++      for (const usable of [false, true])
++        for (const dirty of [false, true])
++          for (const offHead of [false, true]) {
++            n++;
++            observe(
++              `${String(n).padStart(2, '0')}: ${usable ? 'usable verdict' : 'no usable verdict'}, ${dirty ? 'uncommitted work' : 'clean'}, ${offHead ? 'one unpushed commit' : 'at the pull request head'}; pull request open`,
++              { usable, dirty, offHead },
++            );
++          }
++      observe(
++        '09: no usable verdict, clean, at the pushed head; no open pull request',
++        { usable: false, dirty: false, offHead: false },
++        () => [],
++      );
++      observe(
++        '10: no usable verdict, clean, one unpushed commit; no open pull request',
++        { usable: false, dirty: false, offHead: true },
++        () => [],
++      );
++      observe(
++        '11: no usable verdict, clean; the pull request list read fails',
++        { usable: false, dirty: false, offHead: false },
++        offline,
++      );
++      observe(
++        '12: usable verdict, clean; the pull request read fails',
++        { usable: true, dirty: false, offHead: false },
++        offline,
++      );
++      observe(
++        '13: usable verdict, uncommitted work; the pull request read fails',
++        { usable: true, dirty: true, offHead: false },
++        offline,
++      );
++      observe(
++        '14: usable verdict, clean, one unpushed commit; the pull request is closed',
++        { usable: true, dirty: false, offHead: true },
++        () => ({ state: 'CLOSED', headRefOid: head }),
++      );
++      observe(
++        '15: usable verdict, uncommitted work, one unpushed commit; the pull request is merged',
++        { usable: true, dirty: true, offHead: true },
++        () => ({ state: 'MERGED', headRefOid: head }),
++      );
++    });
++
++    it('probe 93 a stop or a failure during the dead letter read, under reconcile', () => {
++      for (const kind of ['stop', 'failure']) {
++        const s = setup();
++        writeFileSync(join(s.dir, 'unfinished.txt'), 'work');
++        const thrown = kind === 'stop' ? new RunStopping('stop') : new Error('tracker offline');
++        const original = Bun.spawnSync;
++        const spy = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) => {
++          if (args[0] !== 'gh') return original(args, opts as Parameters<typeof Bun.spawnSync>[1]);
++          throw thrown;
++        }) as typeof Bun.spawnSync);
++        let result: string;
++        try {
++          reconcile(s.context, new Set());
++          result = 'returned';
++        } catch (error) {
++          result = `THREW ${error === thrown ? `the ${kind} itself` : (error as Error).message}`;
++        } finally {
++          spy.mockRestore();
++        }
++        out(
++          `case reconcile, dirty lane, no pull request; a ${kind} during the dead letter's issue read`,
++        );
++        out(`  reconcile: ${result}`);
++        out(`  tracker writes: ${s.io.writes.length}`);
++        // The walk also passes the lanes of the cases above, which this case's tracker does not hold.
++        for (const line of s.logs.filter((entry) => entry.includes(`#${s.number}`)))
++          out(`  log: ${line.replaceAll(scratch, '<scratch>').split('\n')[0]}`);
++        out('');
++        rmSync(join(s.dir, 'unfinished.txt'));
++      }
++    });
++  });
++
+   it('lists once per walk and picks the first owning PR, ignoring passing mentions', () => {
+     const s = setup();
+     const next = setup();

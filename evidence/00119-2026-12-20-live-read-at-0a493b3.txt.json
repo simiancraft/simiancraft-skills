@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/burn-down-github-issues/lib/refs.ts"
+  ],
+  "capture_commit": "0a493b39ffc9dccbd891424b223d155d3985f235",
+  "capture_method": "bun 00119-2026-12-20-live-read.ts simiancraft/simiancraft-skills 93",
+  "content_hash": "sha256:5f1fce5b3a024ab4f0688b275d0babe27f145b0aef62f11c3e7aedbc9a01bf34"
+}

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/resume.test.ts"
+  ],
+  "capture_commit": "0a493b39ffc9dccbd891424b223d155d3985f235",
+  "capture_method": "bun 00119-2026-12-20-mutants.ts",
+  "content_hash": "sha256:fd5fb450041cb2c05a1c6fe860f61fb9380c609c2df41d0d61f786faa78b3421"
+}

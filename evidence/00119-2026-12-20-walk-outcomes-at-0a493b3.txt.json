@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/resume.test.ts"
+  ],
+  "capture_commit": "0a493b39ffc9dccbd891424b223d155d3985f235",
+  "capture_method": "git apply 00119-2026-12-20-walk-outcomes-probe.patch; bun test skills/fix-github-issue/lib/resume.test.ts -t \"probe 93\"",
+  "content_hash": "sha256:4935af6beabb7d3fdf96f5f0a8d8e0b9a6b6813784de48f7ac4bfb63cdae6a56"
+}

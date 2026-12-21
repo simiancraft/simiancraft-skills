@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/resume.ts",
+    "skills/fix-github-issue/lib/resume.test.ts"
+  ],
+  "capture_commit": "0a493b39ffc9dccbd891424b223d155d3985f235",
+  "capture_method": "git diff of the probe tests added to skills/fix-github-issue/lib/resume.test.ts",
+  "content_hash": "sha256:8c52c48dab0bf712d81b85ede86d9e954812d40a85719c6e9429885ece12cc05"
+}
