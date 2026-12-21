@@ -1,0 +1,82 @@
+# bun 00113-2026-12-20-callers-probe.ts, run from the root of a checkout of the base (a340ba651a9dbbabc4d7690968b4f474aa43b38c, main) and then of the head (7a258b9cf25d2a0681c697ac8d4b0c9b28649ec7).
+# Captured 2026-12-21T00:54:14Z on Linux x86_64 with Bun 1.4.4. Checkout paths are printed as <checkout>; temporary directories as <scratch>.
+
+######## base: a340ba651a9dbbabc4d7690968b4f474aa43b38c
+$ bun 00113-2026-12-20-callers-probe.ts
+isStopping=false  (no stop yet)
+n1  runCallback, executable form
+      returned {"ran":true,"found":["on-test"],"exitCode":0}
+      callback file exists: true; logged: ["on-test exited 0"]
+n2  runCallback, prompt form that cannot be read
+      THREW Error: EISDIR: illegal operation on a directory, read
+      callback file exists: false; logged: []
+n3  runSizeCallback, prompt form that cannot be read
+      THREW Error: EISDIR: illegal operation on a directory, read
+      callback file exists: false; logged: ["size callback on-size for 3 points"]
+isStopping=true  (beginStop called)
+s1  runCallback, executable form
+      returned {"ran":true,"found":["on-test"],"exitCode":0}
+      callback file exists: true; logged: ["on-test exited 0"]
+s2  runCallback, executable and prompt forms
+      returned {"ran":true,"found":["on-test","on-test.md"],"exitCode":0,"prompt":"PROMPT TEXT\n"}
+      callback file exists: true; logged: ["on-test exited 0"]
+s3  runCallback, prompt form only
+      returned {"ran":false,"found":["on-test.md"],"prompt":"PROMPT TEXT\n"}
+      callback file exists: false; logged: []
+s4  runCallback, no slot
+      returned {"ran":false,"found":[]}
+      callback file exists: false; logged: []
+s5  runCallback, a file of that name that is not executable
+      returned {"ran":false,"found":[]}
+      callback file exists: false; logged: []
+s6  runSizeCallback, executable on-size
+      returned {"name":"on-size","executable":{"exitCode":0}}
+      callback file exists: true; logged: ["size callback on-size for 3 points","on-size exited 0"]
+s7  runCarveCallback, executable on-carve-pass
+      returned {"ran":true,"found":["on-carve-pass"],"exitCode":0}
+      callback file exists: true; logged: ["on-carve-pass exited 0"]
+s8  Floor.slot (real method, receiver built by hand), executable on-walk
+      THREW RunStopping: the floor is stopping
+      callback file exists: true; logged: ["floor: on-walk exited 0"]
+calls: 11; returned: 8; threw RunStopping: 1; threw something else: 2
+exit code: 0
+
+######## head: 7a258b9cf25d2a0681c697ac8d4b0c9b28649ec7
+$ bun 00113-2026-12-20-callers-probe.ts
+isStopping=false  (no stop yet)
+n1  runCallback, executable form
+      returned {"ran":true,"found":["on-test"],"exitCode":0}
+      callback file exists: true; logged: ["on-test exited 0"]
+n2  runCallback, prompt form that cannot be read
+      THREW Error: EISDIR: illegal operation on a directory, read
+      callback file exists: false; logged: []
+n3  runSizeCallback, prompt form that cannot be read
+      THREW Error: EISDIR: illegal operation on a directory, read
+      callback file exists: false; logged: ["size callback on-size for 3 points"]
+isStopping=true  (beginStop called)
+s1  runCallback, executable form
+      THREW RunStopping: the run is stopping; not begun: callback on-test
+      callback file exists: false; logged: []
+s2  runCallback, executable and prompt forms
+      THREW RunStopping: the run is stopping; not begun: callback on-test
+      callback file exists: false; logged: []
+s3  runCallback, prompt form only
+      returned {"ran":false,"found":["on-test.md"],"prompt":"PROMPT TEXT\n"}
+      callback file exists: false; logged: []
+s4  runCallback, no slot
+      returned {"ran":false,"found":[]}
+      callback file exists: false; logged: []
+s5  runCallback, a file of that name that is not executable
+      returned {"ran":false,"found":[]}
+      callback file exists: false; logged: []
+s6  runSizeCallback, executable on-size
+      THREW RunStopping: the run is stopping; not begun: callback on-size
+      callback file exists: false; logged: ["size callback on-size for 3 points"]
+s7  runCarveCallback, executable on-carve-pass
+      THREW RunStopping: the run is stopping; not begun: callback on-carve-pass
+      callback file exists: false; logged: []
+s8  Floor.slot (real method, receiver built by hand), executable on-walk
+      THREW RunStopping: the run is stopping; not begun: callback on-walk
+      callback file exists: false; logged: []
+calls: 11; returned: 4; threw RunStopping: 5; threw something else: 2
+exit code: 0

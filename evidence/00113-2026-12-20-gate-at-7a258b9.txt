@@ -1,0 +1,28 @@
+# The deciding command, bun run gate, at 7a258b9cf25d2a0681c697ac8d4b0c9b28649ec7 (the pull request head).
+# Captured 2026-12-21T00:54:08Z on Linux x86_64 with Bun 1.4.4. Checkout paths are printed as <checkout>; temporary directories as <scratch>.
+# Run from 2026-12-21T00:47:40Z to 2026-12-21T00:48:47Z in a checkout of that commit with no other file in it; exit code 0.
+$ bun install --frozen-lockfile
+Checked 8 installs across 38 packages (no changes)
+$ bun run gate
+$ biome ci --error-on-warnings . && tsc --noEmit -p . && bun test
+Checked 308 files in 56ms. No fixes applied.
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/world-sweep.test.ts:
+world sweep: 43405 cases, 255 disabled events, stale Merging entries: 
+reconcile: 1117 world pairs
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+late CI: result=nothing names the checks this landing must pass: the config lists no requiredChecks and main requires no status checks (a repository that runs no checks says so with checks: 'none'), elapsed=0
+
+skills/fix-github-issue/lib/pool.test.ts:
+
+refill threw: tracker unreachable
+
+refill threw: tracker unreachable
+
+ 1166 pass
+ 0 fail
+ 50030 expect() calls
+Ran 1166 tests across 58 files. [65.90s]
+exit code: 0

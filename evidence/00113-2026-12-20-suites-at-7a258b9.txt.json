@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code", "test"],
+  "covered_paths": ["skills/fix-github-issue/lib/stopping.test.ts", "skills/fix-github-issue/lib/stop.test.ts", "skills/carve-github-issue/lib/claims.test.ts", "skills/burn-down-github-issues/lib/pressure.test.ts", "skills/fix-github-issue/lib/callbacks.ts"],
+  "capture_commit": "7a258b9cf25d2a0681c697ac8d4b0c9b28649ec7",
+  "capture_method": "env -u CLAUDECODE bun test on the four suites, then ten runs of stop.test.ts -t 'callback process starts'",
+  "content_hash": "sha256:7556d7c7205e778a855c3a563027ccc8742a69fd0046f6dd06b6bfbb20d1e70a"
+}

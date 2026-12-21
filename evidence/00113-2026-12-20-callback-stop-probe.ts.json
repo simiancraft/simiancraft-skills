@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code", "process", "stop"],
+  "covered_paths": ["skills/fix-github-issue/lib/callbacks.ts", "skills/fix-github-issue/lib/shell.ts", "skills/fix-github-issue/lib/stop.ts"],
+  "capture_commit": "7a258b9cf25d2a0681c697ac8d4b0c9b28649ec7",
+  "capture_method": "script; run with bun from the root of a checkout",
+  "content_hash": "sha256:e98a462e5d54306de9fe740adfc0860057f4db4117b13bdd71d06e2199d28541"
+}

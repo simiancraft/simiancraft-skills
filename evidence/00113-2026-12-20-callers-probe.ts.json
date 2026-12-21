@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code", "stop"],
+  "covered_paths": ["skills/fix-github-issue/lib/callbacks.ts", "skills/appraise-github-issues/lib/callbacks.ts", "skills/carve-github-issue/lib/callbacks.ts", "skills/burn-down-github-issues/lib/floor/floor.ts", "skills/fix-github-issue/lib/shell.ts"],
+  "capture_commit": "7a258b9cf25d2a0681c697ac8d4b0c9b28649ec7",
+  "capture_method": "script; run with bun from the root of a checkout",
+  "content_hash": "sha256:87d2641a940876ffe51edb4d2dd878e2d83cf6857a0aca3e848d91c46fc37454"
+}
