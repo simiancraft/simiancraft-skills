@@ -8,6 +8,8 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
+    "allowJs": true,
+    "checkJs": true,
     "types": ["bun"]
   },
   "include": ["skills/**/*.ts", "test/**/*.ts", "burn-down-github-issues.config.ts"]

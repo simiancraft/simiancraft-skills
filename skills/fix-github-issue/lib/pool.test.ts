@@ -84,12 +84,17 @@ describe('refillingPool', () => {
   it('starts nothing and asks for nothing once the run is stopping, and waits for items in flight', async () => {
     const worked: number[] = [];
     let asks = 0;
+    // Each start yields to a stop first, so 1 stops the run only once 2 is in flight.
+    const second = Promise.withResolvers<void>();
     await refillingPool(
       [1, 2, 3],
       2,
       async (n) => {
-        await tick(1);
-        if (n === 1) beginStop();
+        if (n === 2) second.resolve();
+        if (n === 1) {
+          await second.promise;
+          beginStop();
+        }
         await tick(3);
         worked.push(n);
       },

@@ -17,8 +17,8 @@
  * lands before the label that would hide the issue from selection.
  */
 
-import { existsSync, mkdirSync, rmSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, rmSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { isTrunk, leaseLost, trackerIo } from '../../carve-github-issue/lib/claims.ts';
 import { liveClaim, readTree, type Tree } from '../../carve-github-issue/lib/tree.ts';
 import {
@@ -572,9 +572,41 @@ export async function appraiseIssue(
   }
   const base = readBase(ctx, say);
 
-  const cwd = join(ctx.runDir, `appraise-${issue.number}-${process.pid}`);
-  rmSync(cwd, { recursive: true, force: true });
-  mkdirSync(cwd, { recursive: true });
+  const cwd = freshScratch(ctx, `appraise-${issue.number}`);
+  try {
+    return await appraiseIn(cwd, ctx, issue, options, {
+      say,
+      cap,
+      confirmer,
+      io,
+      before,
+      base,
+    });
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}
+
+/**
+ * The appraiser's turn and everything applied from it, in the scratch directory `appraiseIssue`
+ * made for this call. Some returns below still remove it themselves; the caller's `finally` removes
+ * it however this ends, a throw and an unusable answer included.
+ */
+async function appraiseIn(
+  cwd: string,
+  ctx: Context,
+  issue: Issue,
+  options: Parameters<typeof appraiseIssue>[2],
+  read: {
+    say: (message: string) => void;
+    cap: number;
+    confirmer: Seat | undefined;
+    io: ReturnType<typeof trackerIo>;
+    before: Tree;
+    base: string | null;
+  },
+): Promise<AppraisalOutcome> {
+  const { say, cap, confirmer, io, before, base } = read;
 
   const prompt = renderPrompt(ctx, 'appraise.md', {
     ISSUE: String(issue.number),
@@ -600,7 +632,7 @@ export async function appraiseIssue(
   }
   const checked = validateAppraisal(readResult<unknown>(cwd, APPRAISAL_FILE), issue.number);
   if (!checked.ok) {
-    say(`appraiser's answer is unusable (${checked.why}); scratch kept at ${cwd}`);
+    say(`appraiser's answer is unusable (${checked.why})`);
     return countFailedAppraisal(
       ctx,
       issue,

@@ -26,7 +26,13 @@ import {
   gitFilesSince,
 } from '../../appraise-github-issues/lib/freshness.ts';
 import { stampingSince, wroteStampHere } from '../../appraise-github-issues/lib/stamp.ts';
-import { logTail, readResult, renderPrompt, runAgent } from '../../fix-github-issue/lib/agent.ts';
+import {
+  freshScratch,
+  logTail,
+  readResult,
+  renderPrompt,
+  runAgent,
+} from '../../fix-github-issue/lib/agent.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
 import {
   CARVING_FILE,
@@ -1244,63 +1250,64 @@ async function runCarver(
 ): Promise<
   { ok: true; carving: Carving } | { ok: false; why: string; logPath: string | null; notRun?: true }
 > {
-  const cwd = join(k.ctx.runDir, `carve-${k.trunk}-${process.pid}`);
-  rmSync(cwd, { recursive: true, force: true });
-  mkdirSync(cwd, { recursive: true });
-  const vars = {
-    ISSUE: String(k.trunk),
-    TITLE: tree.issue.title,
-    POINTS: String(pointsOf(tree.issue.labels) ?? 'unsized'),
-    CEILING: String(k.knobs.ceiling),
-    SCALE: k.ctx.knobs.pointScale.join(', '),
-    MAX_CHILDREN: String(k.knobs.maxChildren),
-    DEPTH: String(tree.depth),
-    MAX_DEPTH: String(k.knobs.maxDepth),
-    GENERATION: String(tree.generation),
-    TRIGGER: trigger,
-    CHILDREN: describeChildren(tree),
-    ANCESTORS: tree.ancestors.length
-      ? `Ancestors: ${tree.ancestors.map((a) => `#${a.number}`).join(', ')}; read each one's newest carving record.`
-      : 'It has no parent.',
-    PREVIOUS_LEDGER: ledger
-      ? `The previous ledger, statuses re-derived from the tree:\n\n\`\`\`json\n${JSON.stringify(ledger, null, 2)}\n\`\`\``
-      : 'There is no previous carving of this issue.',
-    FEEDBACK: feedback
-      ? `## The confirmer's case against your last answer\n\nAnswer it in this round, or change your cut.\n\n${feedback}`
-      : '',
-    SEAMS_PATH,
-    CARVING_FILE,
-  };
-  const prompt = renderPrompt(k.ctx, mode === 'carve' ? 'carve.md' : 'revisit.md', vars);
-  let turnPrompt = prompt;
-  for (let repair = 0; ; repair++) {
-    const run = await runAgent(k.ctx, 'carver', k.trunk, cwd, k.knobs.seats.carver, turnPrompt);
-    // A dry run rehearses everything up to the first seat it does not run; that is not a failed turn.
-    if (run.notRun)
-      return { ok: false, why: 'dry run: the carver was not run', logPath: null, notRun: true };
-    if (run.exitCode !== 0)
-      return { ok: false, why: `carver exited ${run.exitCode}`, logPath: run.logPath };
-    const raw = readResult<unknown>(cwd, CARVING_FILE);
-    if (raw === null && k.ctx.dryRun)
-      return { ok: false, why: 'dry run; no carver ran', logPath: null };
-    const checked = validateCarving(raw, {
-      mode,
-      knobs: k.knobs,
-      tree,
-      scale: k.ctx.knobs.pointScale,
-    });
-    if (!checked.ok) {
-      if (repair === 1)
-        return {
-          ok: false,
-          why: `carver's answer is invalid: ${checked.faults.join('; ')}`,
-          logPath: run.logPath,
-        };
-      turnPrompt = prompt + repairPrompt(cwd, CARVING_FILE, raw, checked.faults);
-      continue;
+  const cwd = freshScratch(k.ctx, `carve-${k.trunk}`);
+  try {
+    const vars = {
+      ISSUE: String(k.trunk),
+      TITLE: tree.issue.title,
+      POINTS: String(pointsOf(tree.issue.labels) ?? 'unsized'),
+      CEILING: String(k.knobs.ceiling),
+      SCALE: k.ctx.knobs.pointScale.join(', '),
+      MAX_CHILDREN: String(k.knobs.maxChildren),
+      DEPTH: String(tree.depth),
+      MAX_DEPTH: String(k.knobs.maxDepth),
+      GENERATION: String(tree.generation),
+      TRIGGER: trigger,
+      CHILDREN: describeChildren(tree),
+      ANCESTORS: tree.ancestors.length
+        ? `Ancestors: ${tree.ancestors.map((a) => `#${a.number}`).join(', ')}; read each one's newest carving record.`
+        : 'It has no parent.',
+      PREVIOUS_LEDGER: ledger
+        ? `The previous ledger, statuses re-derived from the tree:\n\n\`\`\`json\n${JSON.stringify(ledger, null, 2)}\n\`\`\``
+        : 'There is no previous carving of this issue.',
+      FEEDBACK: feedback
+        ? `## The confirmer's case against your last answer\n\nAnswer it in this round, or change your cut.\n\n${feedback}`
+        : '',
+      SEAMS_PATH,
+      CARVING_FILE,
+    };
+    const prompt = renderPrompt(k.ctx, mode === 'carve' ? 'carve.md' : 'revisit.md', vars);
+    let turnPrompt = prompt;
+    for (let repair = 0; ; repair++) {
+      const run = await runAgent(k.ctx, 'carver', k.trunk, cwd, k.knobs.seats.carver, turnPrompt);
+      // A dry run rehearses everything up to the first seat it does not run; that is not a failed turn.
+      if (run.notRun)
+        return { ok: false, why: 'dry run: the carver was not run', logPath: null, notRun: true };
+      if (run.exitCode !== 0)
+        return { ok: false, why: `carver exited ${run.exitCode}`, logPath: run.logPath };
+      const raw = readResult<unknown>(cwd, CARVING_FILE);
+      if (raw === null && k.ctx.dryRun)
+        return { ok: false, why: 'dry run; no carver ran', logPath: null };
+      const checked = validateCarving(raw, {
+        mode,
+        knobs: k.knobs,
+        tree,
+        scale: k.ctx.knobs.pointScale,
+      });
+      if (!checked.ok) {
+        if (repair === 1)
+          return {
+            ok: false,
+            why: `carver's answer is invalid: ${checked.faults.join('; ')}`,
+            logPath: run.logPath,
+          };
+        turnPrompt = prompt + repairPrompt(cwd, CARVING_FILE, raw, checked.faults);
+        continue;
+      }
+      return { ok: true, carving: checked.carving };
     }
+  } finally {
     rmSync(cwd, { recursive: true, force: true });
-    return { ok: true, carving: checked.carving };
   }
 }
 
@@ -1316,57 +1323,63 @@ async function runConfirmer(
   | { ok: true; confirmation: Confirmation }
   | { ok: false; why: string; logPath: string | null; notRun?: true }
 > {
-  const cwd = join(k.ctx.runDir, `confirm-carve-${k.trunk}-${process.pid}`);
-  rmSync(cwd, { recursive: true, force: true });
-  mkdirSync(cwd, { recursive: true });
-  const chosen =
-    carving.cuts && carving.chosen !== undefined
-      ? { ...carving, cuts: [carving.cuts[carving.chosen]], chosen: 0 }
-      : carving;
-  const prompt = renderPrompt(k.ctx, 'confirm-carve.md', {
-    ISSUE: String(k.trunk),
-    TITLE: tree.issue.title,
-    MODE: mode,
-    VERDICT: carving.verdict,
-    ROUND: String(round),
-    MAX_ROUNDS: String(k.knobs.maxCarveRounds),
-    CHILDREN: describeChildren(tree),
-    PREVIOUS_LEDGER: ledger ? `\`\`\`json\n${JSON.stringify(ledger)}\n\`\`\`` : 'none',
-    CARVING: JSON.stringify(chosen, null, 2),
-    CARVER_REPLY: reply ? `The carver's reply to your last case:\n\n${reply}` : '',
-    SEAMS_PATH,
-    CONFIRMATION_FILE,
-  });
-  let turnPrompt = prompt;
-  for (let repair = 0; ; repair++) {
-    const run = await runAgent(
-      k.ctx,
-      'confirmer',
-      k.trunk,
-      cwd,
-      k.knobs.seats.confirmer,
-      turnPrompt,
-    );
-    if (run.notRun)
-      return { ok: false, why: 'dry run: the confirmer was not run', logPath: null, notRun: true };
-    if (run.exitCode !== 0)
-      return { ok: false, why: `confirmer exited ${run.exitCode}`, logPath: run.logPath };
-    const raw = readResult<unknown>(cwd, CONFIRMATION_FILE);
-    if (raw === null && k.ctx.dryRun)
-      return { ok: false, why: 'dry run; no confirmer ran', logPath: null };
-    const checked = validateConfirmation(raw, mode);
-    if (!checked.ok) {
-      if (repair === 1)
+  const cwd = freshScratch(k.ctx, `confirm-carve-${k.trunk}`);
+  try {
+    const chosen =
+      carving.cuts && carving.chosen !== undefined
+        ? { ...carving, cuts: [carving.cuts[carving.chosen]], chosen: 0 }
+        : carving;
+    const prompt = renderPrompt(k.ctx, 'confirm-carve.md', {
+      ISSUE: String(k.trunk),
+      TITLE: tree.issue.title,
+      MODE: mode,
+      VERDICT: carving.verdict,
+      ROUND: String(round),
+      MAX_ROUNDS: String(k.knobs.maxCarveRounds),
+      CHILDREN: describeChildren(tree),
+      PREVIOUS_LEDGER: ledger ? `\`\`\`json\n${JSON.stringify(ledger)}\n\`\`\`` : 'none',
+      CARVING: JSON.stringify(chosen, null, 2),
+      CARVER_REPLY: reply ? `The carver's reply to your last case:\n\n${reply}` : '',
+      SEAMS_PATH,
+      CONFIRMATION_FILE,
+    });
+    let turnPrompt = prompt;
+    for (let repair = 0; ; repair++) {
+      const run = await runAgent(
+        k.ctx,
+        'confirmer',
+        k.trunk,
+        cwd,
+        k.knobs.seats.confirmer,
+        turnPrompt,
+      );
+      if (run.notRun)
         return {
           ok: false,
-          why: `confirmer's answer is invalid: ${checked.faults.join('; ')}`,
-          logPath: run.logPath,
+          why: 'dry run: the confirmer was not run',
+          logPath: null,
+          notRun: true,
         };
-      turnPrompt = prompt + repairPrompt(cwd, CONFIRMATION_FILE, raw, checked.faults);
-      continue;
+      if (run.exitCode !== 0)
+        return { ok: false, why: `confirmer exited ${run.exitCode}`, logPath: run.logPath };
+      const raw = readResult<unknown>(cwd, CONFIRMATION_FILE);
+      if (raw === null && k.ctx.dryRun)
+        return { ok: false, why: 'dry run; no confirmer ran', logPath: null };
+      const checked = validateConfirmation(raw, mode);
+      if (!checked.ok) {
+        if (repair === 1)
+          return {
+            ok: false,
+            why: `confirmer's answer is invalid: ${checked.faults.join('; ')}`,
+            logPath: run.logPath,
+          };
+        turnPrompt = prompt + repairPrompt(cwd, CONFIRMATION_FILE, raw, checked.faults);
+        continue;
+      }
+      return { ok: true, confirmation: checked.confirmation };
     }
+  } finally {
     rmSync(cwd, { recursive: true, force: true });
-    return { ok: true, confirmation: checked.confirmation };
   }
 }
 

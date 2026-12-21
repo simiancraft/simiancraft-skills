@@ -74,7 +74,9 @@ in its whole-change form (see the honest limits below for what "whole-change" co
 3. **Closure**: from the change's own files, follow `import`/`from`/`require` (including dynamic
    imports with literal specifiers) transitively, resolving the project's path aliases, until the
    graph is exhausted or a size cap is hit. At the cap, stop computing and call the proof stale;
-   the conservative answer is the cheap one.
+   the conservative answer is the cheap one. Where a bundler resolves one specifier to a different
+   file on each platform (`uri.web.ts` beside `uri.ts`), follow every variant: the proof exercised
+   whichever one its platform resolved.
 4. **Intersect** incoming against the closure. A non-empty intersection means reacquire; an empty
    one means the movement did not reach what this proof covers.
 

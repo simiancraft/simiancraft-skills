@@ -7,7 +7,7 @@
  */
 
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, extname, join } from 'node:path';
 import type { Context } from './context.ts';
 import { sh, shUntrimmed } from './shell.ts';
 
@@ -82,6 +82,20 @@ const isFileIn = (cwd: string, file: string): boolean => {
   return existsSync(abs) && statSync(abs).isFile();
 };
 
+/**
+ * The platform variants of a resolution candidate: each `platformExtensions` entry set before the
+ * candidate's own extension (`uri.ts` to `uri.web.ts`, `uri.ios.ts`). A bundler that resolves by
+ * platform tries these ahead of the plain file, so one specifier names a different file on each
+ * platform. Empty where the project declares no platforms or the candidate carries no extension.
+ */
+function platformVariants(ctx: Pick<Context, 'project'>, candidate: string): string[] {
+  const platforms: readonly string[] = ctx.project.platformExtensions ?? [];
+  const extension = extname(candidate);
+  if (platforms.length === 0 || extension === '') return [];
+  const stem = candidate.slice(0, -extension.length);
+  return platforms.map((platform) => `${stem}${platform}${extension}`);
+}
+
 /** Resolves an import specifier to a repository-relative file, or null when it leaves the tree. */
 export function resolveSpecifier(
   ctx: Pick<Context, 'project'>,
@@ -96,16 +110,38 @@ export function resolveSpecifier(
 }
 
 /**
+ * Every repository-relative file an import specifier can reach on some platform: each platform
+ * variant on disk of any candidate, then the file `resolveSpecifier` finds. Where no plain file
+ * exists (`button.ios.tsx` beside `button.android.tsx`), the variants are all the import reaches.
+ * Variants of every candidate count, not only of those tried before the plain file: bundlers
+ * disagree on whether a platform's extensions are all tried first (`uri.web.tsx` ahead of
+ * `uri.ts`), and a variant too many costs a reproof where one too few lets a stale proof stand.
+ */
+export function resolveSpecifierOnEveryPlatform(
+  ctx: Pick<Context, 'project'>,
+  cwd: string,
+  fromFile: string,
+  specifier: string,
+): string[] {
+  const candidates = resolutionCandidates(ctx, fromFile, specifier);
+  const variants = candidates
+    .flatMap((candidate) => platformVariants(ctx, candidate))
+    .filter((variant) => isFileIn(cwd, variant));
+  const plain = candidates.find((candidate) => isFileIn(cwd, candidate));
+  return plain === undefined ? variants : [...variants, plain];
+}
+
+/**
  * The specifiers a source file imports. `import\s*\(` comes before `import` in the alternation, so
  * dynamic imports with a literal specifier are followed too; string-built paths remain invisible,
- * as documented.
+ * as documented. A call may put whitespace before its parenthesis (`require ("./shared")`).
  */
 function importSpecifiers(cwd: string, file: string): string[] {
   const abs = join(cwd, file);
   if (!existsSync(abs)) return [];
   return [
     ...readFileSync(abs, 'utf8').matchAll(
-      /(?:from|import\s*\(|import|require\()\s*['"]([^'"]+)['"]/g,
+      /(?:from|import\s*\(|import|require\s*\()\s*['"]([^'"]+)['"]/g,
     ),
   ].map((match) => match[1]);
 }
@@ -114,7 +150,9 @@ function importSpecifiers(cwd: string, file: string): string[] {
  * Every module the given files reach by following imports, transitively, plus the files themselves.
  *
  * This is what an artifact actually covers. A check-command receipt or a rendered frame depends on the
- * whole graph beneath the component, not on the handful of files the diff happens to edit.
+ * whole graph beneath the component, not on the handful of files the diff happens to edit. An import
+ * is followed to every platform variant of its target, since a proof captured on one platform
+ * exercised that platform's file and the closure cannot tell which platform that was.
  */
 export function importClosure(
   ctx: Pick<Context, 'project'>,
@@ -131,8 +169,9 @@ export function importClosure(
     if (!ctx.project.sourceExtensions.some((ext) => file.endsWith(ext))) continue;
 
     for (const specifier of importSpecifiers(cwd, file)) {
-      const resolved = resolveSpecifier(ctx, cwd, file, specifier);
-      if (resolved && !seen.has(resolved)) queue.push(resolved);
+      for (const resolved of resolveSpecifierOnEveryPlatform(ctx, cwd, file, specifier)) {
+        if (!seen.has(resolved)) queue.push(resolved);
+      }
     }
   }
   return seen;
@@ -140,10 +179,10 @@ export function importClosure(
 
 /**
  * The files among `arrivals`, absent from this tree, that an import in `closure` would resolve to
- * once they arrive: a candidate the resolver tries before the file the import reaches today, or any
- * candidate of an import that reaches nothing today. A file the base adds can take over an import
- * the change never edited (`./config` reaching a new `config.ts` ahead of `config/index.ts`), and
- * no closure of the tree before the merge contains it.
+ * once they arrive: a candidate the resolver tries before the file the import reaches today, a
+ * platform variant of any candidate, or any candidate of an import that reaches nothing today. A
+ * file the base adds can take over an import the change never edited (`./config` reaching a new
+ * `config.ts` ahead of `config/index.ts`), and no closure of the tree before the merge contains it.
  */
 function shadowingArrivals(
   ctx: Pick<Context, 'project'>,
@@ -157,7 +196,13 @@ function shadowingArrivals(
   for (const file of closure) {
     if (!ctx.project.sourceExtensions.some((ext) => file.endsWith(ext))) continue;
     for (const specifier of importSpecifiers(cwd, file)) {
-      for (const candidate of resolutionCandidates(ctx, file, specifier)) {
+      const candidates = resolutionCandidates(ctx, file, specifier);
+      for (const candidate of candidates) {
+        for (const variant of platformVariants(ctx, candidate)) {
+          if (pending.has(variant)) found.add(variant);
+        }
+      }
+      for (const candidate of candidates) {
         if (isFileIn(cwd, candidate)) break; // what the import reaches today; later candidates never win
         if (pending.has(candidate)) found.add(candidate);
       }
