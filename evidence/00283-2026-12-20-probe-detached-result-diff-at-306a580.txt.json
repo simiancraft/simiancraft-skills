@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["process", "before", "after"],
+  "covered_paths": ["skills/fix-github-issue/lib/agent.ts"],
+  "capture_commit": "306a5800bd460967a743ce6bf66d1540e53184ce",
+  "capture_method": "diff of the RESULT lines of 00283-2026-12-20-probe-detached-before-at-33c6730-02.txt and 00283-2026-12-20-probe-detached-after-at-306a580.txt",
+  "content_hash": "sha256:ea9a65ad2e9927a2d1fc3300f434ffda6220af0cb978ca08970ecaf444e91ec4"
+}
