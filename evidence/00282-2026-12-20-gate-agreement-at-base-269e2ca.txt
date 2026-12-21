@@ -1,0 +1,115 @@
+# From the root of a checkout of 269e2ca5154cb77b25e38a6513c78cbcfa641109:
+$ bun 00282-2026-12-20-gate-agreement-probe.ts
+agree     labels [] ceiling 1  land: passes  gate: passes
+agree     labels [] ceiling 2  land: passes  gate: passes
+agree     labels [] ceiling 3  land: passes  gate: passes
+agree     labels [] ceiling 5  land: passes  gate: passes
+agree     labels [] ceiling 8  land: passes  gate: passes
+agree     labels ["loop/work-whole"] ceiling 1  land: passes  gate: passes
+agree     labels ["loop/work-whole"] ceiling 2  land: passes  gate: passes
+agree     labels ["loop/work-whole"] ceiling 3  land: passes  gate: passes
+agree     labels ["loop/work-whole"] ceiling 5  land: passes  gate: passes
+agree     labels ["loop/work-whole"] ceiling 8  land: passes  gate: passes
+agree     labels ["size: 1"] ceiling 1  land: passes  gate: passes
+agree     labels ["size: 1"] ceiling 2  land: passes  gate: passes
+agree     labels ["size: 1"] ceiling 3  land: passes  gate: passes
+agree     labels ["size: 1"] ceiling 5  land: passes  gate: passes
+agree     labels ["size: 1"] ceiling 8  land: passes  gate: passes
+agree     labels ["size: 1","loop/work-whole"] ceiling 1  land: passes  gate: passes
+agree     labels ["size: 1","loop/work-whole"] ceiling 2  land: passes  gate: passes
+agree     labels ["size: 1","loop/work-whole"] ceiling 3  land: passes  gate: passes
+agree     labels ["size: 1","loop/work-whole"] ceiling 5  land: passes  gate: passes
+agree     labels ["size: 1","loop/work-whole"] ceiling 8  land: passes  gate: passes
+DISAGREE  labels ["size: 2"] ceiling 1  land: passes  gate: "it is sized 2, over the ceiling of 1"
+agree     labels ["size: 2"] ceiling 2  land: passes  gate: passes
+agree     labels ["size: 2"] ceiling 3  land: passes  gate: passes
+agree     labels ["size: 2"] ceiling 5  land: passes  gate: passes
+agree     labels ["size: 2"] ceiling 8  land: passes  gate: passes
+agree     labels ["size: 2","loop/work-whole"] ceiling 1  land: passes  gate: passes
+agree     labels ["size: 2","loop/work-whole"] ceiling 2  land: passes  gate: passes
+agree     labels ["size: 2","loop/work-whole"] ceiling 3  land: passes  gate: passes
+agree     labels ["size: 2","loop/work-whole"] ceiling 5  land: passes  gate: passes
+agree     labels ["size: 2","loop/work-whole"] ceiling 8  land: passes  gate: passes
+DISAGREE  labels ["size: 3"] ceiling 1  land: passes  gate: "it is sized 3, over the ceiling of 1"
+DISAGREE  labels ["size: 3"] ceiling 2  land: passes  gate: "it is sized 3, over the ceiling of 2"
+agree     labels ["size: 3"] ceiling 3  land: passes  gate: passes
+agree     labels ["size: 3"] ceiling 5  land: passes  gate: passes
+agree     labels ["size: 3"] ceiling 8  land: passes  gate: passes
+agree     labels ["size: 3","loop/work-whole"] ceiling 1  land: passes  gate: passes
+agree     labels ["size: 3","loop/work-whole"] ceiling 2  land: passes  gate: passes
+agree     labels ["size: 3","loop/work-whole"] ceiling 3  land: passes  gate: passes
+agree     labels ["size: 3","loop/work-whole"] ceiling 5  land: passes  gate: passes
+agree     labels ["size: 3","loop/work-whole"] ceiling 8  land: passes  gate: passes
+DISAGREE  labels ["size: 5"] ceiling 1  land: passes  gate: "it is sized 5, over the ceiling of 1"
+DISAGREE  labels ["size: 5"] ceiling 2  land: passes  gate: "it is sized 5, over the ceiling of 2"
+DISAGREE  labels ["size: 5"] ceiling 3  land: passes  gate: "it is sized 5, over the ceiling of 3"
+agree     labels ["size: 5"] ceiling 5  land: passes  gate: passes
+agree     labels ["size: 5"] ceiling 8  land: passes  gate: passes
+agree     labels ["size: 5","loop/work-whole"] ceiling 1  land: passes  gate: passes
+agree     labels ["size: 5","loop/work-whole"] ceiling 2  land: passes  gate: passes
+agree     labels ["size: 5","loop/work-whole"] ceiling 3  land: passes  gate: passes
+agree     labels ["size: 5","loop/work-whole"] ceiling 5  land: passes  gate: passes
+agree     labels ["size: 5","loop/work-whole"] ceiling 8  land: passes  gate: passes
+DISAGREE  labels ["size: 8"] ceiling 1  land: passes  gate: "it is sized 8, over the ceiling of 1"
+DISAGREE  labels ["size: 8"] ceiling 2  land: passes  gate: "it is sized 8, over the ceiling of 2"
+DISAGREE  labels ["size: 8"] ceiling 3  land: passes  gate: "it is sized 8, over the ceiling of 3"
+DISAGREE  labels ["size: 8"] ceiling 5  land: passes  gate: "it is sized 8, over the ceiling of 5"
+agree     labels ["size: 8"] ceiling 8  land: passes  gate: passes
+agree     labels ["size: 8","loop/work-whole"] ceiling 1  land: passes  gate: passes
+agree     labels ["size: 8","loop/work-whole"] ceiling 2  land: passes  gate: passes
+agree     labels ["size: 8","loop/work-whole"] ceiling 3  land: passes  gate: passes
+agree     labels ["size: 8","loop/work-whole"] ceiling 5  land: passes  gate: passes
+agree     labels ["size: 8","loop/work-whole"] ceiling 8  land: passes  gate: passes
+DISAGREE  labels ["size: 13"] ceiling 1  land: passes  gate: "it is sized 13, over the ceiling of 1"
+DISAGREE  labels ["size: 13"] ceiling 2  land: passes  gate: "it is sized 13, over the ceiling of 2"
+DISAGREE  labels ["size: 13"] ceiling 3  land: passes  gate: "it is sized 13, over the ceiling of 3"
+DISAGREE  labels ["size: 13"] ceiling 5  land: passes  gate: "it is sized 13, over the ceiling of 5"
+DISAGREE  labels ["size: 13"] ceiling 8  land: passes  gate: "it is sized 13, over the ceiling of 8"
+agree     labels ["size: 13","loop/work-whole"] ceiling 1  land: passes  gate: passes
+agree     labels ["size: 13","loop/work-whole"] ceiling 2  land: passes  gate: passes
+agree     labels ["size: 13","loop/work-whole"] ceiling 3  land: passes  gate: passes
+agree     labels ["size: 13","loop/work-whole"] ceiling 5  land: passes  gate: passes
+agree     labels ["size: 13","loop/work-whole"] ceiling 8  land: passes  gate: passes
+DISAGREE  labels ["size:3"] ceiling 1  land: passes  gate: "it is sized 3, over the ceiling of 1"
+DISAGREE  labels ["size:3"] ceiling 2  land: passes  gate: "it is sized 3, over the ceiling of 2"
+agree     labels ["size:3"] ceiling 3  land: passes  gate: passes
+agree     labels ["size:3"] ceiling 5  land: passes  gate: passes
+agree     labels ["size:3"] ceiling 8  land: passes  gate: passes
+agree     labels ["size:3","loop/work-whole"] ceiling 1  land: passes  gate: passes
+agree     labels ["size:3","loop/work-whole"] ceiling 2  land: passes  gate: passes
+agree     labels ["size:3","loop/work-whole"] ceiling 3  land: passes  gate: passes
+agree     labels ["size:3","loop/work-whole"] ceiling 5  land: passes  gate: passes
+agree     labels ["size:3","loop/work-whole"] ceiling 8  land: passes  gate: passes
+DISAGREE  labels ["size: 1","size: 3"] ceiling 1  land: passes  gate: "it is sized 3, over the ceiling of 1"
+DISAGREE  labels ["size: 1","size: 3"] ceiling 2  land: passes  gate: "it is sized 3, over the ceiling of 2"
+agree     labels ["size: 1","size: 3"] ceiling 3  land: passes  gate: passes
+agree     labels ["size: 1","size: 3"] ceiling 5  land: passes  gate: passes
+agree     labels ["size: 1","size: 3"] ceiling 8  land: passes  gate: passes
+agree     labels ["size: 1","size: 3","loop/work-whole"] ceiling 1  land: passes  gate: passes
+agree     labels ["size: 1","size: 3","loop/work-whole"] ceiling 2  land: passes  gate: passes
+agree     labels ["size: 1","size: 3","loop/work-whole"] ceiling 3  land: passes  gate: passes
+agree     labels ["size: 1","size: 3","loop/work-whole"] ceiling 5  land: passes  gate: passes
+agree     labels ["size: 1","size: 3","loop/work-whole"] ceiling 8  land: passes  gate: passes
+DISAGREE  labels ["size: 5","size: 2"] ceiling 1  land: passes  gate: "it is sized 5, over the ceiling of 1"
+DISAGREE  labels ["size: 5","size: 2"] ceiling 2  land: passes  gate: "it is sized 5, over the ceiling of 2"
+DISAGREE  labels ["size: 5","size: 2"] ceiling 3  land: passes  gate: "it is sized 5, over the ceiling of 3"
+agree     labels ["size: 5","size: 2"] ceiling 5  land: passes  gate: passes
+agree     labels ["size: 5","size: 2"] ceiling 8  land: passes  gate: passes
+agree     labels ["size: 5","size: 2","loop/work-whole"] ceiling 1  land: passes  gate: passes
+agree     labels ["size: 5","size: 2","loop/work-whole"] ceiling 2  land: passes  gate: passes
+agree     labels ["size: 5","size: 2","loop/work-whole"] ceiling 3  land: passes  gate: passes
+agree     labels ["size: 5","size: 2","loop/work-whole"] ceiling 5  land: passes  gate: passes
+agree     labels ["size: 5","size: 2","loop/work-whole"] ceiling 8  land: passes  gate: passes
+agree     labels ["size: large"] ceiling 1  land: passes  gate: passes
+agree     labels ["size: large"] ceiling 2  land: passes  gate: passes
+agree     labels ["size: large"] ceiling 3  land: passes  gate: passes
+agree     labels ["size: large"] ceiling 5  land: passes  gate: passes
+agree     labels ["size: large"] ceiling 8  land: passes  gate: passes
+agree     labels ["size: large","loop/work-whole"] ceiling 1  land: passes  gate: passes
+agree     labels ["size: large","loop/work-whole"] ceiling 2  land: passes  gate: passes
+agree     labels ["size: large","loop/work-whole"] ceiling 3  land: passes  gate: passes
+agree     labels ["size: large","loop/work-whole"] ceiling 5  land: passes  gate: passes
+agree     labels ["size: large","loop/work-whole"] ceiling 8  land: passes  gate: passes
+
+110 cases, 0 refused by the land, 22 disagreements, 0 hints that did not pass
+exit code: 1

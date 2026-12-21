@@ -1,0 +1,89 @@
+# With a scratch checkout of d8f0192603f9e6360b38844651683c5e9e5e22ce, after bun install --frozen-lockfile in it:
+$ bash 00282-2026-12-20-fix-wiring-mutants.sh <scratch-checkout> 00282-2026-12-20-land-e2e-harness.sh
+fix-wiring-mutants at d8f0192603f9e6360b38844651683c5e9e5e22ce
+
+=== F1: landBlocker is given the config ceiling, not the --max-points one
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ bun run gate
+$ biome ci --error-on-warnings . && tsc --noEmit -p . && bun test
+ 1172 pass
+ 0 fail
+Ran 1172 tests across 58 files. [<time>]
+exit code: 0
+$ bash land-e2e.sh <checkout>   (scenario lines that carry the outcome)
+=== A. sized 3, ceiling 2 (the config's): --land
+  issue #7 labels: ["loop/parked","size: 3"]
+  pull request #9 labels: ["loop/parked"]
+--land refuses #7: it is sized 3, over the ceiling of 2; --land does not raise the ceiling, so give --max-points 3 with it
+exit code: 1
+writes: 0   unhandled: 0   agents run: 0
+  issue #7 labels: ["loop/parked","size: 3"]
+  pull request #9 labels: ["loop/parked"]
+=== A2. the same command again, on the state A left
+--land refuses #7: it is sized 3, over the ceiling of 2; --land does not raise the ceiling, so give --max-points 3 with it
+exit code: 1
+writes: 0   unhandled: 0   agents run: 0
+  issue #7 labels: ["loop/parked","size: 3"]
+  pull request #9 labels: ["loop/parked"]
+=== B. sized 3 and blocked by open issue #5, ceiling raised for this issue: --land --max-points 3
+  issue #7 labels: ["loop/parked","size: 3"]
+  pull request #9 labels: ["loop/parked"]
+--land refuses #7: it is sized 3, over the ceiling of 2; --land does not raise the ceiling, so give --max-points 3 with it
+exit code: 1
+writes: 0   unhandled: 0   agents run: 0
+  issue #7 labels: ["loop/parked","size: 3"]
+  pull request #9 labels: ["loop/parked"]
+=== C. sized 3, a malformed ceiling: --land --max-points abc
+  issue #7 labels: ["loop/parked","size: 3"]
+  pull request #9 labels: ["loop/parked"]
+exit code: 1
+writes: 0   unhandled: 0   agents run: 0
+  issue #7 labels: ["loop/parked","size: 3"]
+  pull request #9 labels: ["loop/parked"]
+
+=== F2: the refusal is acted on after the two labels are lifted
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+$ bun run gate
+$ biome ci --error-on-warnings . && tsc --noEmit -p . && bun test
+ 1172 pass
+ 0 fail
+Ran 1172 tests across 58 files. [<time>]
+exit code: 0
+$ bash land-e2e.sh <checkout>   (scenario lines that carry the outcome)
+=== A. sized 3, ceiling 2 (the config's): --land
+  issue #7 labels: ["loop/parked","size: 3"]
+  pull request #9 labels: ["loop/parked"]
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+--land refuses #7: it is sized 3, over the ceiling of 2; --land does not raise the ceiling, so give --max-points 3 with it
+exit code: 1
+writes: 2   unhandled: 0   agents run: 0
+  issue #7 labels: ["size: 3"]
+  pull request #9 labels: []
+=== A2. the same command again, on the state A left
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+--land refuses #7: it is not parked; there is no boundary to land past
+exit code: 1
+writes: 2   unhandled: 0   agents run: 0
+  issue #7 labels: ["size: 3"]
+  pull request #9 labels: []
+=== B. sized 3 and blocked by open issue #5, ceiling raised for this issue: --land --max-points 3
+  issue #7 labels: ["loop/parked","size: 3"]
+  pull request #9 labels: ["loop/parked"]
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  #7  left alone: it is blocked by #5, which is open
+exit code: 0
+writes: 2   unhandled: 0   agents run: 0
+  issue #7 labels: ["size: 3"]
+  pull request #9 labels: []
+=== C. sized 3, a malformed ceiling: --land --max-points abc
+  issue #7 labels: ["loop/parked","size: 3"]
+  pull request #9 labels: ["loop/parked"]
+exit code: 1
+writes: 0   unhandled: 0   agents run: 0
+  issue #7 labels: ["loop/parked","size: 3"]
+  pull request #9 labels: ["loop/parked"]
+
+fix.ts restored: 0 modified files

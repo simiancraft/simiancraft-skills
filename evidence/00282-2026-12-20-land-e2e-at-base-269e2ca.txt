@@ -1,0 +1,132 @@
+# From the root of a checkout of 269e2ca5154cb77b25e38a6513c78cbcfa641109:
+$ bash 00282-2026-12-20-land-e2e-harness.sh .
+land-e2e: fix.ts --land against a stand-in tracker
+checkout commit: 269e2ca5154cb77b25e38a6513c78cbcfa641109
+modified or untracked files under skills/ in the checkout: 0
+bun 1.4.4
+
+=== A. sized 3, ceiling 2 (the config's): --land
+tracker state before:
+  issue #7 labels: ["loop/parked","size: 3"]
+  pull request #9 labels: ["loop/parked"]
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS  #7  left alone: it is sized 3, over the ceiling of 2
+
+left-alone
+HH:MM:SS  it is sized 3, over the ceiling of 2
+exit code: 0
+tracker calls, in order:
+  READ  gh api user --jq .login
+  READ  gh issue view 7 --json number\,title\,createdAt\,labels\,parent\,subIssuesSummary\,blockedBy\,state -R example-owner/land-fixture
+  READ  gh pr list --state all --limit 200 --json number\,isDraft\,mergedAt\,headRefName\,body\,title\,state -R example-owner/land-fixture
+  READ  gh issue view 7 --json comments --jq \[.comments\[\]\ \|\ \{\ body\,\ createdAt\ \}\] -R example-owner/land-fixture
+  READ  gh api repos/example-owner/land-fixture/issues/7/events --paginate --jq .\[\]\ \|\ select\(.event\ ==\ \"labeled\"\ and\ .label.name\ ==\ \"loop/parked\"\)\ \|\ .created_at
+  WRITE gh issue edit 7 --remove-label loop/parked -R example-owner/land-fixture
+  WRITE gh pr edit 9 --remove-label loop/parked -R example-owner/land-fixture
+  READ  gh label list --limit 200 --json name --jq .\[\].name -R example-owner/land-fixture
+  READ  gh issue view 7 --json comments --jq \[.comments\[\]\ \|\ select\(.body\ \|\ test\(\"dead-letter\ queue\|parked\|Parked\"\)\)\]\ \|\ last\ \|\ .body\ //\ \"\" -R example-owner/land-fixture
+  READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+  READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+writes: 2   unhandled: 0   agents run: 0
+tracker state after:
+  issue #7 labels: ["size: 3"]
+  pull request #9 labels: []
+
+=== A2. the same command again, on the state A left
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+--land refuses #7: it is not parked; there is no boundary to land past
+exit code: 1
+tracker calls, in order:
+  READ  gh api user --jq .login
+  READ  gh issue view 7 --json number\,title\,createdAt\,labels\,parent\,subIssuesSummary\,blockedBy\,state -R example-owner/land-fixture
+  READ  gh pr list --state all --limit 200 --json number\,isDraft\,mergedAt\,headRefName\,body\,title\,state -R example-owner/land-fixture
+  READ  gh issue view 7 --json comments --jq \[.comments\[\]\ \|\ \{\ body\,\ createdAt\ \}\] -R example-owner/land-fixture
+  READ  gh api repos/example-owner/land-fixture/issues/7/events --paginate --jq .\[\]\ \|\ select\(.event\ ==\ \"labeled\"\ and\ .label.name\ ==\ \"loop/parked\"\)\ \|\ .created_at
+writes: 0   unhandled: 0   agents run: 0
+tracker state after:
+  issue #7 labels: ["size: 3"]
+  pull request #9 labels: []
+
+=== B. sized 3 and blocked by open issue #5, ceiling raised for this issue: --land --max-points 3
+tracker state before:
+  issue #7 labels: ["loop/parked","size: 3"]
+  pull request #9 labels: ["loop/parked"]
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land --max-points 3
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS  #7  left alone: it is blocked by #5, which is open
+
+left-alone
+HH:MM:SS  it is blocked by #5, which is open
+exit code: 0
+tracker calls, in order:
+  READ  gh api user --jq .login
+  READ  gh issue view 7 --json number\,title\,createdAt\,labels\,parent\,subIssuesSummary\,blockedBy\,state -R example-owner/land-fixture
+  READ  gh api graphql -f query=query\(\$owner:\ String\!\,\ \$name:\ String\!\)\ \{\ repository\(owner:\ \$owner\,\ name:\ \$name\)\ \{\ i5:\ issue\(number:\ 5\)\ \{\ number\ state\ stateReason\ \}\ \}\ \} -f owner=example-owner -f name=land-fixture
+  READ  gh pr list --state all --limit 200 --json number\,isDraft\,mergedAt\,headRefName\,body\,title\,state -R example-owner/land-fixture
+  READ  gh issue view 7 --json comments --jq \[.comments\[\]\ \|\ \{\ body\,\ createdAt\ \}\] -R example-owner/land-fixture
+  READ  gh api repos/example-owner/land-fixture/issues/7/events --paginate --jq .\[\]\ \|\ select\(.event\ ==\ \"labeled\"\ and\ .label.name\ ==\ \"loop/parked\"\)\ \|\ .created_at
+  WRITE gh issue edit 7 --remove-label loop/parked -R example-owner/land-fixture
+  WRITE gh pr edit 9 --remove-label loop/parked -R example-owner/land-fixture
+  READ  gh label list --limit 200 --json name --jq .\[\].name -R example-owner/land-fixture
+  READ  gh issue view 7 --json comments --jq \[.comments\[\]\ \|\ select\(.body\ \|\ test\(\"dead-letter\ queue\|parked\|Parked\"\)\)\]\ \|\ last\ \|\ .body\ //\ \"\" -R example-owner/land-fixture
+  READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+  READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+  READ  gh api graphql -f query=query\(\$owner:\ String\!\,\ \$name:\ String\!\)\ \{\ repository\(owner:\ \$owner\,\ name:\ \$name\)\ \{\ i5:\ issue\(number:\ 5\)\ \{\ number\ state\ stateReason\ \}\ \}\ \} -f owner=example-owner -f name=land-fixture
+  READ  gh issue view 5 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+  READ  gh api repos/example-owner/land-fixture/issues/5/comments --paginate --slurp -X GET -f per_page=100
+writes: 2   unhandled: 0   agents run: 0
+tracker state after:
+  issue #7 labels: ["size: 3"]
+  pull request #9 labels: []
+
+=== C. sized 3, a malformed ceiling: --land --max-points abc
+tracker state before:
+  issue #7 labels: ["loop/parked","size: 3"]
+  pull request #9 labels: ["loop/parked"]
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land --max-points abc
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+--max-points expects a positive integer, got 'abc'
+exit code: 1
+tracker calls, in order:
+  READ  gh api user --jq .login
+  READ  gh issue view 7 --json number\,title\,createdAt\,labels\,parent\,subIssuesSummary\,blockedBy\,state -R example-owner/land-fixture
+  READ  gh pr list --state all --limit 200 --json number\,isDraft\,mergedAt\,headRefName\,body\,title\,state -R example-owner/land-fixture
+  READ  gh issue view 7 --json comments --jq \[.comments\[\]\ \|\ \{\ body\,\ createdAt\ \}\] -R example-owner/land-fixture
+  READ  gh api repos/example-owner/land-fixture/issues/7/events --paginate --jq .\[\]\ \|\ select\(.event\ ==\ \"labeled\"\ and\ .label.name\ ==\ \"loop/parked\"\)\ \|\ .created_at
+  WRITE gh issue edit 7 --remove-label loop/parked -R example-owner/land-fixture
+  WRITE gh pr edit 9 --remove-label loop/parked -R example-owner/land-fixture
+  READ  gh label list --limit 200 --json name --jq .\[\].name -R example-owner/land-fixture
+writes: 2   unhandled: 0   agents run: 0
+tracker state after:
+  issue #7 labels: ["size: 3"]
+  pull request #9 labels: []

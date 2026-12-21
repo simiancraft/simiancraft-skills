@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/land.ts",
+    "skills/fix-github-issue/lib/land.test.ts"
+  ],
+  "capture_commit": "d8f0192603f9e6360b38844651683c5e9e5e22ce",
+  "capture_method": "written by hand; seven single-rule rewrites of land.ts, each run against land.test.ts; run as: bun 00282-2026-12-20-land-mutants.ts from a scratch checkout root",
+  "content_hash": "sha256:f60e7262a5d7d3aa90b3e3e56a8f088808d017c0cbcc8c31b5671a5f6196814a"
+}

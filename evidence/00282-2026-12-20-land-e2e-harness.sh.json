@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "cli",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/fix.ts",
+    "skills/fix-github-issue/lib/land.ts",
+    "skills/fix-github-issue/lib/labels.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/carve-github-issue/lib/claims.ts",
+    "skills/carve-github-issue/lib/tree.ts"
+  ],
+  "capture_commit": "d8f0192603f9e6360b38844651683c5e9e5e22ce",
+  "capture_method": "written by hand; a recording stand-in for gh, a new empty target repository, and four --land scenarios; run as: bash 00282-2026-12-20-land-e2e-harness.sh <checkout>",
+  "content_hash": "sha256:fadc603408573b08b56695cf5c3fcbdd4c3bae193eeecba52a8a7f67ece4e750"
+}

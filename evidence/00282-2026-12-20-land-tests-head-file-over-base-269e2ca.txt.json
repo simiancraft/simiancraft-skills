@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "before"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/land.ts",
+    "skills/fix-github-issue/lib/land.test.ts"
+  ],
+  "capture_commit": "269e2ca5154cb77b25e38a6513c78cbcfa641109",
+  "capture_method": "in a checkout of the capture commit: git checkout d8f0192603f9e6360b38844651683c5e9e5e22ce -- skills/fix-github-issue/lib/land.test.ts, then bun test skills/fix-github-issue/lib/land.test.ts",
+  "content_hash": "sha256:50cba944809bc733742a6c78dfad7162c737514cf7a1f416b1e32e7a2bc3585b"
+}

@@ -1,0 +1,49 @@
+# land.test.ts from d8f0192603f9e6360b38844651683c5e9e5e22ce run over the tree of 269e2ca5154cb77b25e38a6513c78cbcfa641109 (land.ts and fix.ts as they were before the change).
+# The checkout path prints as <checkout>.
+$ git checkout d8f0192603f9e6360b38844651683c5e9e5e22ce -- skills/fix-github-issue/lib/land.test.ts
+$ bun test skills/fix-github-issue/lib/land.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/land.test.ts:
+(pass) landBlocker: --land acts only on a park the merge boundary wrote > lets a boundary park through: its reason is the newest comment before the label [0.32ms]
+(pass) landBlocker: --land acts only on a park the merge boundary wrote > reads a boundary park through the loop-note marker parkIssue writes [0.05ms]
+(pass) landBlocker: --land acts only on a park the merge boundary wrote > reads a boundary note that landed minutes after its label [0.04ms]
+(pass) landBlocker: --land acts only on a park the merge boundary wrote > does not read a boundary note long after the label as its reason [0.04ms]
+(pass) landBlocker: --land acts only on a park the merge boundary wrote > ignores comments made after the park [0.01ms]
+(pass) landBlocker: --land acts only on a park the merge boundary wrote > refuses a newer park of another kind, whatever older boundary comment exists [0.02ms]
+(pass) landBlocker: --land acts only on a park the merge boundary wrote > refuses a boundary park for a missing classification, which the landing would only repeat [0.02ms]
+(pass) landBlocker: --land acts only on a park the merge boundary wrote > refuses a dead letter, which is --redrive work [0.02ms]
+(pass) landBlocker: --land acts only on a park the merge boundary wrote > refuses an issue that is not parked, or whose park has no recorded moment [0.03ms]
+83 |   /** A boundary park carrying these labels, asked at this ceiling. */
+84 |   const parked = (ceiling: number, ...more: string[]) =>
+85 |     landBlocker(['loop/parked', ...more], [comment(BOUNDARY, 5)], at(5), ceiling);
+86 |   it('refuses a boundary park sized over the ceiling, and names the flag that raises it', () => {
+87 |     const blocker = parked(2, 'size: 3');
+88 |     expect(blocker).toMatch(/^it is sized 3, over the ceiling of 2/);
+                         ^
+error: Received value must be a string: null
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/land.test.ts:88:21)
+(fail) landBlocker: the size ceiling is asked before the park is lifted > refuses a boundary park sized over the ceiling, and names the flag that raises it [0.15ms]
+(pass) landBlocker: the size ceiling is asked before the park is lifted > lets a size at the ceiling through, and a larger one once the ceiling is raised to it [0.02ms]
+(pass) landBlocker: the size ceiling is asked before the park is lifted > lets an issue with no size through: the live gate refuses no size it cannot read
+(pass) landBlocker: the size ceiling is asked before the park is lifted > holds a work-whole issue to its own size, as the live gate does [0.07ms]
+ 97 |   });
+ 98 |   it('holds a work-whole issue to its own size, as the live gate does', () => {
+ 99 |     expect(parked(2, 'size: 5', 'loop/work-whole')).toBeNull();
+100 |   });
+101 |   it('reads the largest size label, as the live gate does', () => {
+102 |     expect(parked(2, 'size: 1', 'size: 3')).toMatch(/sized 3/);
+                                                  ^
+error: Received value must be a string: null
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/land.test.ts:102:45)
+(fail) landBlocker: the size ceiling is asked before the park is lifted > reads the largest size label, as the live gate does [0.04ms]
+(pass) landBlocker: the size ceiling is asked before the park is lifted > names the wrong command before the size: a dead letter or another park is --redrive work [0.06ms]
+(pass) boundaryWaived: the waiver is narrow > waives for the issue a person named, with a classification [0.02ms]
+(pass) boundaryWaived: the waiver is narrow > never for another issue, or when no one asked [0.01ms]
+(pass) boundaryWaived: the waiver is narrow > never for a missing classification, which still fails closed [0.01ms]
+
+ 16 pass
+ 2 fail
+ 24 expect() calls
+Ran 18 tests across 1 file. [4.00ms]
+exit code: 1

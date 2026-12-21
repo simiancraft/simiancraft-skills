@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "cli",
+    "test",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/fix.ts"
+  ],
+  "capture_commit": "d8f0192603f9e6360b38844651683c5e9e5e22ce",
+  "capture_method": "written by hand; two rewrites of the --land block in fix.ts, each run through bun run gate and the end-to-end harness; run as: bash 00282-2026-12-20-fix-wiring-mutants.sh <scratch-checkout> 00282-2026-12-20-land-e2e-harness.sh",
+  "content_hash": "sha256:53405d2342af9f8b1c3d2daffa05df7c83aee06c42ed8c031db3490eec4f0355"
+}

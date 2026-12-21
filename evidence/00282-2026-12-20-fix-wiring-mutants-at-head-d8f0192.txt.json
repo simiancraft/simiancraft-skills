@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "cli",
+    "test",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/fix.ts"
+  ],
+  "capture_commit": "d8f0192603f9e6360b38844651683c5e9e5e22ce",
+  "capture_method": "bash 00282-2026-12-20-fix-wiring-mutants.sh <scratch-checkout> 00282-2026-12-20-land-e2e-harness.sh, the scratch checkout at the capture commit with dependencies installed",
+  "content_hash": "sha256:0d4f6b8a13bdeaec9bd266dc03bb1957a0bccc70fc47f0e02e9607c79ccb5541"
+}

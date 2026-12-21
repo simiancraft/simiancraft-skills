@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "unit",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/land.ts",
+    "skills/fix-github-issue/lib/labels.ts",
+    "skills/carve-github-issue/lib/claims.ts",
+    "skills/carve-github-issue/lib/tree.ts"
+  ],
+  "capture_commit": "d8f0192603f9e6360b38844651683c5e9e5e22ce",
+  "capture_method": "written by hand; compares landBlocker with the live gate's refusal over 110 label and ceiling combinations; run as: bun 00282-2026-12-20-gate-agreement-probe.ts from a checkout root",
+  "content_hash": "sha256:a7067e0a5608f99396487338e210caaa813876f19f78ee8d927606b695e7275e"
+}

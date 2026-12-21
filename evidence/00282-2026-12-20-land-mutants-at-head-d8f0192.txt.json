@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/land.ts",
+    "skills/fix-github-issue/lib/land.test.ts"
+  ],
+  "capture_commit": "d8f0192603f9e6360b38844651683c5e9e5e22ce",
+  "capture_method": "bun 00282-2026-12-20-land-mutants.ts from the root of a scratch checkout of the capture commit",
+  "content_hash": "sha256:82a62c70edda984a842d10724908b90541868b87d125dcee9d63f85e216b6817"
+}

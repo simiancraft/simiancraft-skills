@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "unit",
+    "before"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/land.ts",
+    "skills/fix-github-issue/lib/labels.ts",
+    "skills/carve-github-issue/lib/claims.ts",
+    "skills/carve-github-issue/lib/tree.ts"
+  ],
+  "capture_commit": "269e2ca5154cb77b25e38a6513c78cbcfa641109",
+  "capture_method": "bun 00282-2026-12-20-gate-agreement-probe.ts from the root of a checkout of the capture commit",
+  "content_hash": "sha256:6c1c5ea2cc85ef967dcd43d13fbc511d38fc0e0aea59228387dd555af6030863"
+}

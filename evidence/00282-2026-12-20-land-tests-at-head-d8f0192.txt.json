@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/land.ts",
+    "skills/fix-github-issue/lib/land.test.ts"
+  ],
+  "capture_commit": "d8f0192603f9e6360b38844651683c5e9e5e22ce",
+  "capture_method": "bun test skills/fix-github-issue/lib/land.test.ts",
+  "content_hash": "sha256:b4d7a46c6c0bff5be5314c3c79e4e8486b2a811fad4ac6ebd27848a2ad17d592"
+}

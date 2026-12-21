@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "cli",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/fix.ts",
+    "skills/fix-github-issue/lib/land.ts",
+    "skills/fix-github-issue/lib/labels.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/carve-github-issue/lib/claims.ts",
+    "skills/carve-github-issue/lib/tree.ts"
+  ],
+  "capture_commit": "d8f0192603f9e6360b38844651683c5e9e5e22ce",
+  "capture_method": "bash 00282-2026-12-20-land-e2e-harness.sh . from a checkout of the capture commit",
+  "content_hash": "sha256:57a76a3a14311105af1207c93ec499c3b10a0936eb7f6487dd6fafb46aa166c2"
+}
