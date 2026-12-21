@@ -123,7 +123,7 @@ only two things park: the merge boundary refusing an approved change, and the is
 the review (a hold, a pause, a claim). A dead letter means a machine gave up, and which queue says
 which machine: `loop/dlq: work` for a worker that failed past its attempts, failed on a revision,
 named no pull request, or left a draft or a dirty tree; `loop/dlq: review` for a spent budget or
-a reviewer with no trusted verdict; `loop/dlq: landing` for a conflict, red or unfinished checks,
+a reviewer with no trusted verdict; `loop/dlq: landing` for a conflict, red, unfinished, or stuck checks,
 a failed smoke, the refresh cap, a refused line, or an unreported merge. The burndown's appraisal
 and carve queues are its own. Each queue is meant to be triaged differently
 (`burn-down-github-issues/references/state-machine.md`, "Dead letters"); today every one waits
@@ -239,6 +239,20 @@ that the app runs nothing here, not a detection: a listed app that registers its
 landing has passed is not seen, exactly as no observation could have seen it. With no written list the
 landing is a dead letter that says so. Only `checks: 'none'` says the repository runs no checks on
 a pull request, and every wait ends at `checksTimeoutMinutes`.
+
+One wait ends sooner. A check run that sits `queued`, never started by its provider, is stuck, not
+slow: a third-party check can stay queued on GitHub long after its provider's own job finished, and
+waiting out `checksTimeoutMinutes` on it only delays the same dead letter while the landing line
+stands still. The wait remembers when it first saw each check run queued, and once one has stayed
+queued for `stuckCheckMinutes` (30 by default) the landing goes to `loop/dlq: landing` at once,
+naming each stuck check with how long it sat (`check(s) stuck in queued, never started while this
+landing watched: <check> (<M> minutes)`). The time is counted from the landing's first sight of the
+check queued, not from the check's creation, so it is a floor on how long the check has waited. A
+run that starts, or is replaced by a rerun, is counted afresh. Only a check run whose status is
+`queued` is judged this way: a commit status's `PENDING` cannot tell a queued job from a running
+one, and a run that is `waiting` or `pending` is held by a person's approval or a concurrency rule.
+The loop does not ask the provider what became of the job and does not rerun the check; that is a
+person's, at the provider.
 
 ## Staying current, and when proof goes stale
 

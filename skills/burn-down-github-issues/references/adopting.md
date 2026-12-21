@@ -68,7 +68,10 @@ export default {
   // requiredChecks or by branch protection must have PASSED on the landing head: one that was only
   // skipped or cancelled is waited on, so never list a job that is skipped on pull requests by
   // design; a cancelled check is waited on under any name, until a run passes or a person reruns
-  // it), agentTimeoutMinutes
+  // it), stuckCheckMinutes (how long a check run may sit queued, never started by its provider,
+  // before a landing names it as stuck and dead-letters at once instead of waiting out
+  // checksTimeoutMinutes; 30 by default, counted from the landing's first sight of it queued),
+  // agentTimeoutMinutes
   // (how long an agent may run before the driver kills it: a number for every seat, or a map by
   // seat; 45 by default. Hitting the cap means the turn is doing too much, and the answer is a
   // smaller turn, not a longer cap; raise this only where one run of your own gate honestly
@@ -300,7 +303,8 @@ said so in the log.
 
 Changing config requires restarting a running loop; it does not reread the file.
 Set `checksTimeoutMinutes` to cover the slowest required workflow plus runner queue time.
-The default 45 minutes assumes healthy CI.
+The default 45 minutes assumes healthy CI. Set `stuckCheckMinutes` above the longest a healthy
+check waits in its provider's queue before it starts; the default is 30 minutes.
 
 ## The board
 

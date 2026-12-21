@@ -10,7 +10,7 @@ import {
   TransportFailure,
 } from './shell.ts';
 
-type Check = { name: string; conclusion: string };
+type Check = { name: string; conclusion: string; status?: string; detailsUrl?: string };
 
 type Suite = { app: string; runs: number };
 
@@ -45,6 +45,7 @@ function world(
     timeoutMinutes?: number;
     openSuites?: (clock: number) => Suite[] | string;
     idleApps?: string[];
+    stuckMinutes?: number;
   } = {},
 ) {
   let clock = 0;
@@ -54,6 +55,7 @@ function world(
       checksTimeoutMinutes: options.timeoutMinutes ?? 10,
       checks,
       idleCheckSuiteApps: options.idleApps,
+      stuckCheckMinutes: options.stuckMinutes,
     },
   } as unknown as Context;
   const io = {
@@ -72,6 +74,13 @@ function world(
 }
 const GREEN = { name: 'build', conclusion: 'SUCCESS' };
 const suite = (app: string, runs: number): Suite => ({ app, runs });
+/** A check run as the rollup shows it before it has a conclusion: queued, in progress, or waiting. */
+const run = (name: string, status: string, id = 1): Check => ({
+  name,
+  status,
+  conclusion: '',
+  detailsUrl: `https://checks.example/runs/${id}`,
+});
 
 const EXPECT = { sha: 'landing', required: ['build'] };
 
@@ -386,6 +395,102 @@ describe('the build gate', () => {
   it('still refuses at once on a check that failed, whatever else its name carries', async () => {
     const w = world('required', () => [node('build', 'SUCCESS'), node('build', 'FAILURE')]);
     expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain(
+      'checks failed: build (FAILURE)',
+    );
+    expect(w.waited()).toBe(0);
+  });
+
+  it('names a check that stays queued, with how long, instead of waiting out the checks timeout', async () => {
+    const w = world('required', () => [GREEN, run('deploy-preview', 'QUEUED')], {
+      timeoutMinutes: 120,
+    });
+    const said: string[] = [];
+    const refusal = await awaitGreenChecks(w.ctx, 1, (line) => said.push(line), EXPECT, w.io);
+    expect(refusal).toStartWith(
+      'check(s) stuck in queued, never started while this landing watched: deploy-preview (30 minutes); ',
+    );
+    expect(refusal).toContain('stuckCheckMinutes (30)');
+    expect(w.waited()).toBe(30 * 60_000);
+    // Until then it is unfinished work like any other, and the wait says so.
+    expect(said[0]).toBe('checks still unfinished: deploy-preview; waiting');
+  });
+
+  it('takes how long queued is stuck from stuckCheckMinutes', async () => {
+    const w = world('required', () => [GREEN, run('deploy-preview', 'QUEUED')], {
+      timeoutMinutes: 120,
+      stuckMinutes: 5,
+    });
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain(
+      'deploy-preview (5 minutes); a check queued for stuckCheckMinutes (5)',
+    );
+    expect(w.waited()).toBe(5 * 60_000);
+  });
+
+  it('names every stuck check, and not one that is running beside them', async () => {
+    const w = world(
+      'required',
+      () => [
+        run('build', 'IN_PROGRESS', 1),
+        run('deploy-preview', 'QUEUED', 2),
+        run('scan', 'QUEUED', 3),
+      ],
+      { timeoutMinutes: 120, stuckMinutes: 5 },
+    );
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toStartWith(
+      'check(s) stuck in queued, never started while this landing watched: deploy-preview (5 minutes), scan (5 minutes); ',
+    );
+  });
+
+  it('does not call a check stuck that its provider started, or one held for a person or a concurrency rule', async () => {
+    for (const held of [
+      run('deploy-preview', 'IN_PROGRESS'),
+      run('deploy-preview', 'WAITING'),
+      run('deploy-preview', 'PENDING'),
+      // A commit status: its PENDING cannot tell a queued job from a running one.
+      { context: 'deploy-preview', state: 'PENDING' } as unknown as Check,
+    ]) {
+      const w = world('required', () => [GREEN, held], { timeoutMinutes: 20, stuckMinutes: 5 });
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toBe(
+        'checks still unfinished: deploy-preview, after 20 minutes',
+      );
+      expect(w.waited()).toBe(20 * 60_000);
+    }
+  });
+
+  it('lands when a queued check starts and passes inside the threshold', async () => {
+    const w = world(
+      'required',
+      (clock) => [
+        GREEN,
+        clock < 4 * 60_000
+          ? run('deploy-preview', 'QUEUED')
+          : clock < 9 * 60_000
+            ? run('deploy-preview', 'IN_PROGRESS')
+            : { ...run('deploy-preview', 'COMPLETED'), conclusion: 'SUCCESS' },
+      ],
+      { timeoutMinutes: 120, stuckMinutes: 5 },
+    );
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toBeNull();
+    expect(w.waited()).toBe(9 * 60_000);
+  });
+
+  it('counts a rerun from when it was queued, not from the run it replaced', async () => {
+    const w = world(
+      'required',
+      (clock) => [GREEN, run('deploy-preview', 'QUEUED', clock < 4 * 60_000 ? 1 : 2)],
+      { timeoutMinutes: 120, stuckMinutes: 5 },
+    );
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain(
+      'deploy-preview (5 minutes)',
+    );
+    expect(w.waited()).toBe(9 * 60_000);
+  });
+
+  it('still refuses at once on a failed check beside a queued one', async () => {
+    const w = world('required', () => [node('build', 'FAILURE'), run('deploy-preview', 'QUEUED')], {
+      stuckMinutes: 5,
+    });
+    expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toBe(
       'checks failed: build (FAILURE)',
     );
     expect(w.waited()).toBe(0);
