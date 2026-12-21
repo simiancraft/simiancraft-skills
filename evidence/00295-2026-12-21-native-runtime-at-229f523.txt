@@ -1,0 +1,916 @@
+# Runtime failures: scoped logcat and the four classifying reads, one induced failure per case
+# commit under proof: 229f523bfefa75d2276d4c575e64f5d3ed6b1b72; captured 2026-12-21T11:06Z
+# device: emulator-5642, an AVD made for this run (API 34 google_apis x86_64, pixel_6, -no-window)
+# emulator version 37.3.10.0; Android Debug Bridge version 1.0.41; Maestro 2.14.0
+# $ADB runs the installed adb with -s emulator-5642; $MAESTRO runs the installed Maestro and repeats a start that never reached the device.
+# Paths print as <checkout>, <scratch>, and ~. Blocks marked '  | ' are cut from the named file at the commit; '<serial>' and 'com.example.app' in them are filled in, and nothing else is changed unless a line says so.
+# Each case is one bash file: the 'Scope logcat to the reproduction' block with its reproduce comment replaced by
+# 'bash repro-<case>.sh', then the 'Read the window' block, then the 'Classify with four reads' block, then extra reads
+# of mine under a comment line. Lines are cut at 220 characters.
+
+===== installed help for the options the references use (the logcat page does not list all of them)
+$ "$ADB" logcat --help 2>&1 | grep -nE "^ +(-b|-c|-d|-t|-T|--pid|-s|-e|-g|-v)[ ,=<]|filterspec|crash" | cut -c1-170
+6:  -b BUFFER, --buffer=BUFFER
+8:          main system radio events crash default all
+13:      Default is "main,system,crash,kernel".
+14:  -c, --clear
+17:  -d            Dump the log and then exit (don't block).
+19:  --pid=PID     Only print logs from the given pid.
+26:  -v, --format=FORMAT         Sets log print format. See FORMAT below.
+45:  -g, --buffer-size
+65:  -s                   Set default filter to silent (like filterspec '*:S').
+66:  -e, --regex=EXPR     Only print lines matching ECMAScript regex.
+71:  -t N                 Print most recent <count> lines (implies -d).
+72:  -T N                 Print most recent <count> lines (does not imply -d).
+73:  -t TIME              Print lines since specified time (implies -d).
+74:  -T TIME              Print lines since specified time (not imply -d).
+99:  If no '*' filterspec or -s on command line, all filter defaults to '*:V'.
+[exit 0]
+$ "$ADB" shell am help 2>&1 | grep -n -A1 "^ *crash "
+162:  crash [--user <USER_ID>] <PACKAGE|PID>
+163-      Induce a VM crash in the specified package or process
+[exit 0]
+$ "$ADB" shell pidof --help 2>&1 | head -n 6
+Toybox 0.8.9-android multicall binary (see toybox --help)
+
+usage: pidof [-s] [-o omitpid[,omitpid...]] [NAME...]
+
+Print the PIDs of all processes with the given names.
+
+[exit 0]
+$ $HOME/Android/Sdk/platform-tools/adb help 2>&1 | grep -nE "bugreport|^ -s SERIAL" | cut -c1-160
+10: -s SERIAL                use device with given serial (overrides $ANDROID_SERIAL)
+116: bugreport [PATH]
+117:     write bugreport to given PATH [default=bugreport.zip];
+[exit 0]
+$ "$ADB" logcat -g
+main: ring buffer is 256 KiB (253 KiB consumed, 973 KiB readable), max entry is 5120 B, max payload is 4068 B
+system: ring buffer is 256 KiB (235 KiB consumed, 1 MiB readable), max entry is 5120 B, max payload is 4068 B
+crash: ring buffer is 256 KiB (0 B consumed, 0 B readable), max entry is 5120 B, max payload is 4068 B
+kernel: ring buffer is 256 KiB (122 KiB consumed, 282 KiB readable), max entry is 5120 B, max payload is 4068 B
+[exit 0]
+
+===== release build installed
+$ "$ADB" install -r "$REL" 2>&1 | tail -n 1
+Success
+[exit 0]
+
+===== case js-release: the reproduction
+  > . "$LIB"; tapid throw-js; sleep 4      # tap the button whose handler throws
+
+===== case js-release: the reads
+  | PKG=com.example.sampleplain                                   # your package
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"     # the device's clock, in the form -t takes
+  | PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction; empty when not running
+  | 
+  | bash repro-js-release.sh      # the reproduction, shown above
+  | 
+  | "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
+  | "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+  | 
+  | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
+  | grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
+  | "$ADB" logcat -d -t "$T0" --pid="$PID"                         # only what the app itself wrote
+  | "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
+  | 
+  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: |Fatal signal|>>> .* <<<"
+  | "$ADB" logcat -d -t "$T0" | grep -A 3 "ANR in"
+  | "$ADB" logcat -d -t "$T0" | grep -E "ReactNativeJS|Unable to (load script|download JS bundle)"
+  | "$ADB" exec-out uiautomator dump /dev/tty | grep -oE 'resource-id="[^"]*(aerr_|rn_redbox)[^"]*"' | sort -u
+  | 
+  | # ---- extra reads, not from the references
+  | . "$LIB"
+  | echo "pidof after: [$("$ADB" shell pidof -s "$PKG")] exit $?"; echo "pid before: [$PID]"; top
+  | echo "FATAL EXCEPTION lines in the window: $(grep -c "FATAL EXCEPTION" window.log); crash.log bytes: $(wc -c < crash.log)"
+  | echo "lines matching the harness gate pattern: $(grep -cE "FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink" window.log)"
+  | grep -E "Force finishing activity|has died|Showing crash dialog|Tombstone written" window.log | cut -c1-170
+  | grep -E "JavascriptException|onPress@" crash.log | head -n 3
+  ---- output
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: FATAL EXCEPTION: mqt_v_native
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: FATAL EXCEPTION: mqt_v_native
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: Process: com.example.sampleplain, PID: 3071
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: com.facebook.react.common.JavascriptException: Error: triage sample: thrown from a press handler, stack:
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: onPress@1:679338
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: _performTransitionSideEffects@1:461075
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: _receiveSignal@1:460527
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: onResponderRelease@1:641153
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: dispatchResponderEvent@1:248578
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: processResponderEvent@1:250147
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: dispatchNativeEvent@1:247777
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: anonymous@1:605475
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: batchedUpdatesImpl@1:360573
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: batchedUpdates$1@1:257921
+--------- beginning of main
+12-21 05:06:25.268  3071  3175 D EGL_emulation: app_time_stats: avg=429.54ms min=7.81ms max=694.61ms count=4
+12-21 05:06:26.687  3071  3175 D EGL_emulation: app_time_stats: avg=1419.65ms min=1419.65ms max=1419.65ms count=1
+12-21 05:06:28.052  3071  3213 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10192; state: ENABLED
+12-21 05:06:28.054  3071  3213 E ReactNativeJS: [Error: triage sample: thrown from a press handler]
+12-21 05:06:28.056  3071  3235 W unknown:BridgelessReact: ReactHost{0}.handleHostException(message = "Error: triage sample: thrown from a press handler, stack:
+12-21 05:06:28.056  3071  3235 W unknown:BridgelessReact: onPress@1:679338
+12-21 05:06:28.056  3071  3235 W unknown:BridgelessReact: _performTransitionSideEffects@1:461075
+12-21 05:06:28.056  3071  3235 W unknown:BridgelessReact: _receiveSignal@1:460527
+12-21 05:06:28.056  3071  3235 W unknown:BridgelessReact: onResponderRelease@1:641153
+12-21 05:06:28.056  3071  3235 W unknown:BridgelessReact: dispatchResponderEvent@1:248578
+12-21 05:06:28.056  3071  3235 W unknown:BridgelessReact: processResponderEvent@1:250147
+12-21 05:06:28.056  3071  3235 W unknown:BridgelessReact: dispatchNativeEvent@1:247777
+12-21 05:06:28.056  3071  3235 W unknown:BridgelessReact: anonymous@1:605475
+12-21 05:06:28.056  3071  3235 W unknown:BridgelessReact: batchedUpdatesImpl@1:360573
+12-21 05:06:28.056  3071  3235 W unknown:BridgelessReact: batchedUpdates$1@1:257921
+12-21 05:06:28.056  3071  3235 W unknown:BridgelessReact: dispatchEvent@1:258382
+12-21 05:06:28.056  3071  3235 W unknown:BridgelessReact: ")
+--------- beginning of crash
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: FATAL EXCEPTION: mqt_v_native
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: Process: com.example.sampleplain, PID: 3071
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: com.facebook.react.common.JavascriptException: Error: triage sample: thrown from a press handler, stack:
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: onPress@1:679338
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: _performTransitionSideEffects@1:461075
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: _receiveSignal@1:460527
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: onResponderRelease@1:641153
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: dispatchResponderEvent@1:248578
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: processResponderEvent@1:250147
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: dispatchNativeEvent@1:247777
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: anonymous@1:605475
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: batchedUpdatesImpl@1:360573
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: batchedUpdates$1@1:257921
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: dispatchEvent@1:258382
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at com.facebook.react.modules.core.ExceptionsManagerModule.reportException(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054de85f47:104)
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at com.facebook.jni.NativeRunnable.run(Native Method)
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at com.facebook.react.bridge.queue.MessageQueueThreadHandler.dispatchMessage(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054de85f47:4)
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at com.facebook.react.bridge.queue.MessageQueueThreadImpl$Companion.startNewBackgroundThread$lambda$0(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054d
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at com.facebook.react.bridge.queue.MessageQueueThreadImpl$Companion.a(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054de85f47:1)
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at jm.run(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054de85f47:346)
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+12-21 05:06:28.063  3071  3235 I Process : Sending signal. PID: 3071 SIG: 9
+--------- beginning of main
+12-21 05:06:28.054  3071  3213 E ReactNativeJS: [Error: triage sample: thrown from a press handler]
+--------- beginning of crash
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: FATAL EXCEPTION: mqt_v_native
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: Process: com.example.sampleplain, PID: 3071
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: com.facebook.react.common.JavascriptException: Error: triage sample: thrown from a press handler, stack:
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: onPress@1:679338
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: _performTransitionSideEffects@1:461075
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: _receiveSignal@1:460527
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: onResponderRelease@1:641153
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: dispatchResponderEvent@1:248578
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: processResponderEvent@1:250147
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: dispatchNativeEvent@1:247777
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: anonymous@1:605475
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: batchedUpdatesImpl@1:360573
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: batchedUpdates$1@1:257921
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: dispatchEvent@1:258382
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at com.facebook.react.modules.core.ExceptionsManagerModule.reportException(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054de85f47:104)
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at com.facebook.jni.NativeRunnable.run(Native Method)
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at com.facebook.react.bridge.queue.MessageQueueThreadHandler.dispatchMessage(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054de85f47:4)
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at com.facebook.react.bridge.queue.MessageQueueThreadImpl$Companion.startNewBackgroundThread$lambda$0(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054d
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at com.facebook.react.bridge.queue.MessageQueueThreadImpl$Companion.a(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054de85f47:1)
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at jm.run(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054de85f47:346)
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+--------- beginning of system
+12-21 05:06:29.048   546   597 E ActivityManager: Unable to freeze binder for 4202: -11
+12-21 05:06:29.259   546   597 E ActivityManager: Unable to freeze binder for 2752: -11
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: FATAL EXCEPTION: mqt_v_native
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: Process: com.example.sampleplain, PID: 3071
+12-21 05:06:28.054  3071  3213 E ReactNativeJS: [Error: triage sample: thrown from a press handler]
+pidof after: [] exit 1
+pid before: [3071]
+topResumedActivity=ActivityRecord{2645ea2 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+ResumedActivity: ActivityRecord{2645ea2 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+FATAL EXCEPTION lines in the window: 1; crash.log bytes: 2815
+lines matching the harness gate pattern: 1
+12-21 05:06:28.058   546  2357 W ActivityTaskManager:   Force finishing activity com.example.sampleplain/.MainActivity
+12-21 05:06:28.083   546   560 I ActivityManager: Process com.example.sampleplain (pid 3071) has died: prcp TOP 
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: com.facebook.react.common.JavascriptException: Error: triage sample: thrown from a press handler, stack:
+12-21 05:06:28.056  3071  3235 E AndroidRuntime: onPress@1:679338
+  ---- [exit 0]
+
+===== case missing-module: the reproduction
+  > . "$LIB"; tapid missing-module; sleep 4
+
+===== case missing-module: the reads
+  | PKG=com.example.sampleplain                                   # your package
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"     # the device's clock, in the form -t takes
+  | PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction; empty when not running
+  | 
+  | bash repro-missing-module.sh      # the reproduction, shown above
+  | 
+  | "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
+  | "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+  | 
+  | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
+  | grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
+  | "$ADB" logcat -d -t "$T0" --pid="$PID"                         # only what the app itself wrote
+  | "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
+  | 
+  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: |Fatal signal|>>> .* <<<"
+  | "$ADB" logcat -d -t "$T0" | grep -A 3 "ANR in"
+  | "$ADB" logcat -d -t "$T0" | grep -E "ReactNativeJS|Unable to (load script|download JS bundle)"
+  | "$ADB" exec-out uiautomator dump /dev/tty | grep -oE 'resource-id="[^"]*(aerr_|rn_redbox)[^"]*"' | sort -u
+  | 
+  | # ---- extra reads, not from the references
+  | . "$LIB"
+  | echo "pidof after: [$("$ADB" shell pidof -s "$PKG")] exit $?"; grep -E "JavascriptException|TurboModuleRegistry|could not be found" crash.log | head -n 3
+  ---- output
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: FATAL EXCEPTION: mqt_v_native
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: FATAL EXCEPTION: mqt_v_native
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: Process: com.example.sampleplain, PID: 6037
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: com.facebook.react.common.JavascriptException: Invariant Violation: TurboModuleRegistry.getEnforcing(...): 'TriageMissingModule' could not be found. Verify that a module b
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: invariant@1:191144
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: getEnforcing@1:191011
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: onPress@1:679371
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: _performTransitionSideEffects@1:461075
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: _receiveSignal@1:460527
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: onResponderRelease@1:641153
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: dispatchResponderEvent@1:248578
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: processResponderEvent@1:250147
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: dispatchNativeEvent@1:247777
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: anonymous@1:605475
+--------- beginning of main
+12-21 05:07:40.900  6037  6068 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10192; state: ENABLED
+12-21 05:07:40.902  6037  6068 E ReactNativeJS: { [Invariant Violation: TurboModuleRegistry.getEnforcing(...): 'TriageMissingModule' could not be found. Verify that a module by this name is registered in the native binar
+12-21 05:07:40.904  6037  6069 W unknown:BridgelessReact: ReactHost{0}.handleHostException(message = "Invariant Violation: TurboModuleRegistry.getEnforcing(...): 'TriageMissingModule' could not be found. Verify that a mo
+12-21 05:07:40.904  6037  6069 W unknown:BridgelessReact: invariant@1:191144
+12-21 05:07:40.904  6037  6069 W unknown:BridgelessReact: getEnforcing@1:191011
+12-21 05:07:40.904  6037  6069 W unknown:BridgelessReact: onPress@1:679371
+12-21 05:07:40.904  6037  6069 W unknown:BridgelessReact: _performTransitionSideEffects@1:461075
+12-21 05:07:40.904  6037  6069 W unknown:BridgelessReact: _receiveSignal@1:460527
+12-21 05:07:40.904  6037  6069 W unknown:BridgelessReact: onResponderRelease@1:641153
+12-21 05:07:40.904  6037  6069 W unknown:BridgelessReact: dispatchResponderEvent@1:248578
+12-21 05:07:40.904  6037  6069 W unknown:BridgelessReact: processResponderEvent@1:250147
+12-21 05:07:40.904  6037  6069 W unknown:BridgelessReact: dispatchNativeEvent@1:247777
+12-21 05:07:40.904  6037  6069 W unknown:BridgelessReact: anonymous@1:605475
+12-21 05:07:40.904  6037  6069 W unknown:BridgelessReact: batchedUpdatesImpl@1:360573
+12-21 05:07:40.904  6037  6069 W unknown:BridgelessReact: batchedUpdates$1@1:257921
+12-21 05:07:40.904  6037  6069 W unknown:BridgelessReact: dispatchEvent@1:258382
+12-21 05:07:40.904  6037  6069 W unknown:BridgelessReact: ")
+--------- beginning of crash
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: FATAL EXCEPTION: mqt_v_native
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: Process: com.example.sampleplain, PID: 6037
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: com.facebook.react.common.JavascriptException: Invariant Violation: TurboModuleRegistry.getEnforcing(...): 'TriageMissingModule' could not be found. Verify that a module b
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: invariant@1:191144
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: getEnforcing@1:191011
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: onPress@1:679371
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: _performTransitionSideEffects@1:461075
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: _receiveSignal@1:460527
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: onResponderRelease@1:641153
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: dispatchResponderEvent@1:248578
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: processResponderEvent@1:250147
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: dispatchNativeEvent@1:247777
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: anonymous@1:605475
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: batchedUpdatesImpl@1:360573
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: batchedUpdates$1@1:257921
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: dispatchEvent@1:258382
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at com.facebook.react.modules.core.ExceptionsManagerModule.reportException(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054de85f47:104)
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at com.facebook.jni.NativeRunnable.run(Native Method)
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at com.facebook.react.bridge.queue.MessageQueueThreadHandler.dispatchMessage(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054de85f47:4)
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at com.facebook.react.bridge.queue.MessageQueueThreadImpl$Companion.startNewBackgroundThread$lambda$0(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054d
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at com.facebook.react.bridge.queue.MessageQueueThreadImpl$Companion.a(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054de85f47:1)
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at jm.run(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054de85f47:346)
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+12-21 05:07:40.907  6037  6037 W unknown:BridgelessReact: ReactHost{0}.onHostPause(activity)
+12-21 05:07:40.907  6037  6037 W unknown:BridgelessReact: ReactHost{0}.ReactContext.onHostPause()
+12-21 05:07:41.576  6037  6037 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@e3becec
+12-21 05:07:41.579  6037  6037 W unknown:BridgelessReact: ReactHost{0}.stopSurface(surfaceId = 1): Schedule
+12-21 05:07:41.579  6037  6037 W unknown:BridgelessReact: ReactHost{0}.detachSurface(surfaceId = 1)
+12-21 05:07:41.579  6037  6037 W unknown:BridgelessReact: ReactHost{0}.onHostDestroy(activity)
+12-21 05:07:41.579  6037  6037 W unknown:BridgelessReact: ReactHost{0}.ReactContext.onHostDestroy()
+12-21 05:07:41.579  6037  6067 W unknown:BridgelessReact: ReactHost{0}.stopSurface(surfaceId = 1): Execute
+12-21 05:07:41.579  6037  6067 E unknown:b72: Stopping surface [1]
+12-21 05:07:41.580  6037  6037 E unknown:b72: Surface [1] was stopped on SurfaceMountingManager.
+12-21 05:07:42.734  6037  6164 D ProfileInstaller: Installing profile for com.example.sampleplain
+--------- beginning of main
+12-21 05:07:40.902  6037  6068 E ReactNativeJS: { [Invariant Violation: TurboModuleRegistry.getEnforcing(...): 'TriageMissingModule' could not be found. Verify that a module by this name is registered in the native binar
+--------- beginning of crash
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: FATAL EXCEPTION: mqt_v_native
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: Process: com.example.sampleplain, PID: 6037
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: com.facebook.react.common.JavascriptException: Invariant Violation: TurboModuleRegistry.getEnforcing(...): 'TriageMissingModule' could not be found. Verify that a module b
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: invariant@1:191144
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: getEnforcing@1:191011
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: onPress@1:679371
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: _performTransitionSideEffects@1:461075
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: _receiveSignal@1:460527
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: onResponderRelease@1:641153
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: dispatchResponderEvent@1:248578
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: processResponderEvent@1:250147
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: dispatchNativeEvent@1:247777
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: anonymous@1:605475
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: batchedUpdatesImpl@1:360573
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: batchedUpdates$1@1:257921
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: dispatchEvent@1:258382
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at com.facebook.react.modules.core.ExceptionsManagerModule.reportException(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054de85f47:104)
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at com.facebook.jni.NativeRunnable.run(Native Method)
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at com.facebook.react.bridge.queue.MessageQueueThreadHandler.dispatchMessage(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054de85f47:4)
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at com.facebook.react.bridge.queue.MessageQueueThreadImpl$Companion.startNewBackgroundThread$lambda$0(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054d
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at com.facebook.react.bridge.queue.MessageQueueThreadImpl$Companion.a(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054de85f47:1)
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at jm.run(r8-map-id-dfabd1b4d62487d8b585113cc79d7cff5d51291f7b8ae1b10efcd0054de85f47:346)
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: FATAL EXCEPTION: mqt_v_native
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: Process: com.example.sampleplain, PID: 6037
+12-21 05:07:40.902  6037  6068 E ReactNativeJS: { [Invariant Violation: TurboModuleRegistry.getEnforcing(...): 'TriageMissingModule' could not be found. Verify that a module by this name is registered in the native binar
+resource-id="android:id/aerr_app_info"
+resource-id="android:id/aerr_close"
+pidof after: [6037] exit 0
+12-21 05:07:40.904  6037  6069 E AndroidRuntime: com.facebook.react.common.JavascriptException: Invariant Violation: TurboModuleRegistry.getEnforcing(...): 'TriageMissingModule' could not be found. Verify that a module b
+  ---- [exit 0]
+
+===== case console: the reproduction
+  > . "$LIB"; launch "$PKG"; waitid ready; tapid console-error; sleep 2      # the window includes the launch
+
+===== case console: the reads
+  | PKG=com.example.sampleplain                                   # your package
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"     # the device's clock, in the form -t takes
+  | PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction; empty when not running
+  | 
+  | bash repro-console.sh      # the reproduction, shown above
+  | 
+  | "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
+  | "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+  | 
+  | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
+  | grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
+  | "$ADB" logcat -d -t "$T0" --pid="$PID"                         # only what the app itself wrote
+  | "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
+  | 
+  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: |Fatal signal|>>> .* <<<"
+  | "$ADB" logcat -d -t "$T0" | grep -A 3 "ANR in"
+  | "$ADB" logcat -d -t "$T0" | grep -E "ReactNativeJS|Unable to (load script|download JS bundle)"
+  | "$ADB" exec-out uiautomator dump /dev/tty | grep -oE 'resource-id="[^"]*(aerr_|rn_redbox)[^"]*"' | sort -u
+  | 
+  | # ---- extra reads, not from the references
+  | . "$LIB"
+  | echo "pidof after: [$("$ADB" shell pidof -s "$PKG")] exit $?"
+  | grep -E "ReactNativeJS" window.log
+  | echo "the filter React Native documents, over the same window:"
+  | "$ADB" logcat -d -t "$T0" "*:S" ReactNative:V ReactNativeJS:V
+  | echo "lines tagged unknown:ReactNative in the window: $(grep -c "unknown:ReactNative" window.log); distinct tags holding ReactNative:"
+  | grep -oE " [VDIWEF] [A-Za-z:.]*ReactNative[A-Za-z]*" window.log | sort | uniq -c
+  ---- output
+logcat: pid  out of range.
+--------- beginning of main
+12-21 05:08:49.277  6317  6347 I ReactNativeJS: Running "main"
+12-21 05:08:53.151  6317  6347 E ReactNativeJS: triage sample: console.error line
+12-21 05:08:53.151  6317  6347 I ReactNativeJS: triage sample: console.log line
+12-21 05:08:49.277  6317  6347 I ReactNativeJS: Running "main"
+12-21 05:08:53.151  6317  6347 E ReactNativeJS: triage sample: console.error line
+12-21 05:08:53.151  6317  6347 I ReactNativeJS: triage sample: console.log line
+pidof after: [6317] exit 0
+12-21 05:08:49.277  6317  6347 I ReactNativeJS: Running "main"
+12-21 05:08:53.151  6317  6347 E ReactNativeJS: triage sample: console.error line
+12-21 05:08:53.151  6317  6347 I ReactNativeJS: triage sample: console.log line
+the filter React Native documents, over the same window:
+--------- beginning of main
+12-21 05:08:49.277  6317  6347 I ReactNativeJS: Running "main"
+12-21 05:08:53.151  6317  6347 E ReactNativeJS: triage sample: console.error line
+12-21 05:08:53.151  6317  6347 I ReactNativeJS: triage sample: console.log line
+lines tagged unknown:ReactNative in the window: 14; distinct tags holding ReactNative:
+      1  E ReactNativeJS
+     14  E unknown:ReactNative
+      2  I ReactNativeJS
+  ---- [exit 0]
+
+===== case am-crash: the reproduction
+  > "$ADB" shell am crash "$PKG"; sleep 4
+
+===== case am-crash: the reads
+  | PKG=com.example.sampleplain                                   # your package
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"     # the device's clock, in the form -t takes
+  | PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction; empty when not running
+  | 
+  | bash repro-am-crash.sh      # the reproduction, shown above
+  | 
+  | "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
+  | "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+  | 
+  | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
+  | grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
+  | "$ADB" logcat -d -t "$T0" --pid="$PID"                         # only what the app itself wrote
+  | "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
+  | 
+  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: |Fatal signal|>>> .* <<<"
+  | "$ADB" logcat -d -t "$T0" | grep -A 3 "ANR in"
+  | "$ADB" logcat -d -t "$T0" | grep -E "ReactNativeJS|Unable to (load script|download JS bundle)"
+  | "$ADB" exec-out uiautomator dump /dev/tty | grep -oE 'resource-id="[^"]*(aerr_|rn_redbox)[^"]*"' | sort -u
+  | 
+  | # ---- extra reads, not from the references
+  | . "$LIB"
+  | echo "pidof after: [$("$ADB" shell pidof -s "$PKG")] exit $?"; echo "pid before: [$PID]"; top
+  | echo "FATAL EXCEPTION lines in the window: $(grep -c "FATAL EXCEPTION" window.log); crash.log bytes: $(wc -c < crash.log)"
+  | echo "lines matching the harness gate pattern: $(grep -cE "FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink" window.log)"
+  | grep -E "Force finishing activity|has died|Showing crash dialog|Tombstone written" window.log | cut -c1-170
+  ---- output
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: FATAL EXCEPTION: main
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: FATAL EXCEPTION: main
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: Process: com.example.sampleplain, PID: 6489
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: android.app.RemoteServiceException$CrashedByAdbException: shell-induced crash
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.app.ActivityThread.throwRemoteServiceException(ActivityThread.java:2090)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mthrowRemoteServiceException(Unknown Source:0)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2369)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+--------- beginning of main
+12-21 05:08:59.484  6489  6489 D AndroidRuntime: Shutting down VM
+--------- beginning of crash
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: FATAL EXCEPTION: main
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: Process: com.example.sampleplain, PID: 6489
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: android.app.RemoteServiceException$CrashedByAdbException: shell-induced crash
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.app.ActivityThread.throwRemoteServiceException(ActivityThread.java:2090)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mthrowRemoteServiceException(Unknown Source:0)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2369)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-21 05:08:59.486  6489  6489 I Process : Sending signal. PID: 6489 SIG: 9
+--------- beginning of crash
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: FATAL EXCEPTION: main
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: Process: com.example.sampleplain, PID: 6489
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: android.app.RemoteServiceException$CrashedByAdbException: shell-induced crash
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.app.ActivityThread.throwRemoteServiceException(ActivityThread.java:2090)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mthrowRemoteServiceException(Unknown Source:0)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2369)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: FATAL EXCEPTION: main
+12-21 05:08:59.484  6489  6489 E AndroidRuntime: Process: com.example.sampleplain, PID: 6489
+pidof after: [] exit 1
+pid before: [6489]
+topResumedActivity=ActivityRecord{2645ea2 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+ResumedActivity: ActivityRecord{2645ea2 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+FATAL EXCEPTION lines in the window: 1; crash.log bytes: 1467
+lines matching the harness gate pattern: 1
+12-21 05:08:59.485   546  2316 W ActivityTaskManager:   Force finishing activity com.example.sampleplain/.MainActivity
+12-21 05:08:59.492   546   876 I ActivityManager: Process com.example.sampleplain (pid 6489) has died: fg  TOP 
+  ---- [exit 0]
+
+===== case second-crash: the reproduction
+  > "$ADB" shell am crash "$PKG"; sleep 4
+
+===== case second-crash: the reads
+  | PKG=com.example.sampleplain                                   # your package
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"     # the device's clock, in the form -t takes
+  | PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction; empty when not running
+  | 
+  | bash repro-second-crash.sh      # the reproduction, shown above
+  | 
+  | "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
+  | "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+  | 
+  | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
+  | grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
+  | "$ADB" logcat -d -t "$T0" --pid="$PID"                         # only what the app itself wrote
+  | "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
+  | 
+  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: |Fatal signal|>>> .* <<<"
+  | "$ADB" logcat -d -t "$T0" | grep -A 3 "ANR in"
+  | "$ADB" logcat -d -t "$T0" | grep -E "ReactNativeJS|Unable to (load script|download JS bundle)"
+  | "$ADB" exec-out uiautomator dump /dev/tty | grep -oE 'resource-id="[^"]*(aerr_|rn_redbox)[^"]*"' | sort -u
+  | 
+  | # ---- extra reads, not from the references
+  | . "$LIB"
+  | echo "pidof after: [$("$ADB" shell pidof -s "$PKG")] exit $?"; echo "pid before: [$PID]"; top
+  | echo "FATAL EXCEPTION lines in the window: $(grep -c "FATAL EXCEPTION" window.log); crash.log bytes: $(wc -c < crash.log)"
+  | echo "lines matching the harness gate pattern: $(grep -cE "FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink" window.log)"
+  | grep -E "Force finishing activity|has died|Showing crash dialog|Tombstone written" window.log | cut -c1-170
+  | echo "dialog nodes:"; nodes | grep -E "aerr_|keeps stopping"
+  | echo "relaunch, then the foreground read and the dump:"; launch "$PKG"; sleep 3; top
+  | nodes | cut -c1-150
+  ---- output
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: FATAL EXCEPTION: main
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: FATAL EXCEPTION: main
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: Process: com.example.sampleplain, PID: 6638
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: android.app.RemoteServiceException$CrashedByAdbException: shell-induced crash
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.app.ActivityThread.throwRemoteServiceException(ActivityThread.java:2090)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mthrowRemoteServiceException(Unknown Source:0)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2369)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+--------- beginning of main
+12-21 05:09:07.770  6638  6638 D AndroidRuntime: Shutting down VM
+--------- beginning of crash
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: FATAL EXCEPTION: main
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: Process: com.example.sampleplain, PID: 6638
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: android.app.RemoteServiceException$CrashedByAdbException: shell-induced crash
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.app.ActivityThread.throwRemoteServiceException(ActivityThread.java:2090)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mthrowRemoteServiceException(Unknown Source:0)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2369)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-21 05:09:07.772  6638  6638 I Process : Sending signal. PID: 6638 SIG: 9
+--------- beginning of crash
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: FATAL EXCEPTION: main
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: Process: com.example.sampleplain, PID: 6638
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: android.app.RemoteServiceException$CrashedByAdbException: shell-induced crash
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.app.ActivityThread.throwRemoteServiceException(ActivityThread.java:2090)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mthrowRemoteServiceException(Unknown Source:0)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2369)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: FATAL EXCEPTION: main
+12-21 05:09:07.770  6638  6638 E AndroidRuntime: Process: com.example.sampleplain, PID: 6638
+pidof after: [] exit 1
+pid before: [6638]
+topResumedActivity=ActivityRecord{2645ea2 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+ResumedActivity: ActivityRecord{2645ea2 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+FATAL EXCEPTION lines in the window: 1; crash.log bytes: 1467
+lines matching the harness gate pattern: 1
+12-21 05:09:07.771   546  1827 W ActivityTaskManager:   Force finishing activity com.example.sampleplain/.MainActivity
+12-21 05:09:07.778   546  2316 I ActivityManager: Process com.example.sampleplain (pid 6638) has died: fg  TOP 
+dialog nodes:
+relaunch, then the foreground read and the dump:
+topResumedActivity=ActivityRecord{ca131a u0 com.example.sampleplain/.MainActivity t13}
+ResumedActivity: ActivityRecord{ca131a u0 com.example.sampleplain/.MainActivity t13}
+com.example.sampleplain | text='' desc='' id='com.example.sampleplain:id/action_bar_root' [0,0][1080,2400]
+com.example.sampleplain | text='' desc='' id='android:id/content' [0,0][1080,2400]
+com.example.sampleplain | text='Triage sample ready' desc='' id='ready' [372,810][707,861]
+com.example.sampleplain | text='' desc='Throw JS error' id='throw-js' [373,882][707,1022]
+com.example.sampleplain | text='Throw JS error' desc='' id='' [417,926][661,977]
+com.example.sampleplain | text='' desc='Call missing native module' id='missing-module' [275,1064][805,1204]
+com.example.sampleplain | text='Call missing native module' desc='' id='' [319,1108][759,1159]
+com.example.sampleplain | text='' desc='Log console.error' id='console-error' [350,1247][730,1387]
+com.example.sampleplain | text='Log console.error' desc='' id='' [394,1291][684,1342]
+com.example.sampleplain | text='' desc='Block JS thread' id='block-js' [367,1429][713,1569]
+com.example.sampleplain | text='Block JS thread' desc='' id='' [411,1473][668,1524]
+  ---- [exit 0]
+
+===== with the dialog up: the step 3 reads of automation-failures.md
+  | "$ADB" shell dumpsys activity activities | grep ResumedActivity
+  | "$MAESTRO" --device emulator-5642 hierarchy | grep -oE '"(text|resource-id|accessibilityText)" : "[^"]+"' | sort -u
+  ---- output
+    topResumedActivity=ActivityRecord{ca131a u0 com.example.sampleplain/.MainActivity t13}
+  ResumedActivity: ActivityRecord{ca131a u0 com.example.sampleplain/.MainActivity t13}
+"accessibilityText" : "3G"
+"accessibilityText" : "5:09 AM"
+"accessibilityText" : "Android System notification: "
+"accessibilityText" : "Battery charging, 100 percent."
+"accessibilityText" : "Block JS thread"
+"accessibilityText" : "Call missing native module"
+"accessibilityText" : "Log console.error"
+"accessibilityText" : "Phone three bars."
+"accessibilityText" : "Throw JS error"
+"resource-id" : "android:id/content"
+"resource-id" : "block-js"
+"resource-id" : "com.android.systemui:id/battery"
+"resource-id" : "com.android.systemui:id/clock"
+"resource-id" : "com.android.systemui:id/cutout_space_view"
+"resource-id" : "com.android.systemui:id/mobile_combo"
+"resource-id" : "com.android.systemui:id/mobile_group"
+"resource-id" : "com.android.systemui:id/mobile_signal"
+"resource-id" : "com.android.systemui:id/mobile_type"
+"resource-id" : "com.android.systemui:id/notification_icon_area"
+"resource-id" : "com.android.systemui:id/notificationIcons"
+"resource-id" : "com.android.systemui:id/status_bar"
+"resource-id" : "com.android.systemui:id/status_bar_container"
+"resource-id" : "com.android.systemui:id/status_bar_contents"
+"resource-id" : "com.android.systemui:id/status_bar_end_side_container"
+"resource-id" : "com.android.systemui:id/status_bar_end_side_content"
+"resource-id" : "com.android.systemui:id/status_bar_launch_animation_container"
+"resource-id" : "com.android.systemui:id/status_bar_start_side_container"
+"resource-id" : "com.android.systemui:id/status_bar_start_side_content"
+"resource-id" : "com.android.systemui:id/status_bar_start_side_except_heads_up"
+"resource-id" : "com.android.systemui:id/statusIcons"
+"resource-id" : "com.android.systemui:id/system_icons"
+"resource-id" : "com.example.sampleplain:id/action_bar_root"
+"resource-id" : "console-error"
+"resource-id" : "missing-module"
+"resource-id" : "ready"
+"resource-id" : "throw-js"
+"text" : "5:09 "
+"text" : "Block JS thread"
+"text" : "Call missing native module"
+"text" : "Log console.error"
+"text" : "Throw JS error"
+"text" : "Triage sample ready"
+  ---- [exit 0]
+
+===== clear it by its text, as 'The system's dialogs' says
+  | appId: com.example.sampleplain
+  | ---
+  | - tapOn: "Close app"
+$ "$MAESTRO" --device $SERIAL test close.yaml --debug-output ./dbg-close --flatten-debug-output | grep -E "COMPLETED|FAILED|not found"
+Tap on "Close app"... FAILED
+Element not found: Text matching regex: Close app
+Element with Text matching regex: Close app not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+[exit 0]
+$ nodes | grep -c aerr_; top
+0
+topResumedActivity=ActivityRecord{ca131a u0 com.example.sampleplain/.MainActivity t13}
+ResumedActivity: ActivityRecord{ca131a u0 com.example.sampleplain/.MainActivity t13}
+[exit 0]
+
+===== debug build installed (it asks Metro at 10.0.2.2:46233; no Metro is running for this emulator)
+$ "$ADB" install -r "$DBG" 2>&1 | tail -n 1
+Success
+[exit 0]
+
+===== case native: the reproduction
+  > "$ADB" shell run-as "$PKG" kill -SEGV "$("$ADB" shell pidof -s "$PKG")"; sleep 7
+
+===== case native: the reads
+  | PKG=com.example.sampleplain                                   # your package
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"     # the device's clock, in the form -t takes
+  | PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction; empty when not running
+  | 
+  | bash repro-native.sh      # the reproduction, shown above
+  | 
+  | "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
+  | "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+  | 
+  | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
+  | grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
+  | "$ADB" logcat -d -t "$T0" --pid="$PID"                         # only what the app itself wrote
+  | "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
+  | 
+  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: |Fatal signal|>>> .* <<<"
+  | "$ADB" logcat -d -t "$T0" | grep -A 3 "ANR in"
+  | "$ADB" logcat -d -t "$T0" | grep -E "ReactNativeJS|Unable to (load script|download JS bundle)"
+  | "$ADB" exec-out uiautomator dump /dev/tty | grep -oE 'resource-id="[^"]*(aerr_|rn_redbox)[^"]*"' | sort -u
+  | 
+  | # ---- extra reads, not from the references
+  | . "$LIB"
+  | echo "pidof after: [$("$ADB" shell pidof -s "$PKG")] exit $?"; echo "pid before: [$PID]"; top
+  | echo "FATAL EXCEPTION lines in the window: $(grep -c "FATAL EXCEPTION" window.log); crash.log bytes: $(wc -c < crash.log)"
+  | echo "lines matching the harness gate pattern: $(grep -cE "FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink" window.log)"
+  | grep -E "Force finishing activity|has died|Showing crash dialog|Tombstone written" window.log | cut -c1-170
+  | echo "lines of the DEBUG block in the --pid read: $("$ADB" logcat -d -t "$T0" --pid="$PID" | grep -c " F DEBUG ")  in the whole window: $(grep -c " F DEBUG " window.log)"
+  | echo "Fatal signal lines in the --pid read: $("$ADB" logcat -d -t "$T0" --pid="$PID" | grep -c "Fatal signal")"
+  | grep -E " F DEBUG .*(backtrace:|#0[0-2] pc)" window.log | head -n 4
+  ---- output
+12-21 05:10:58.674  7405  7405 F libc    : Fatal signal 11 (SIGSEGV), code 0 (SI_USER from pid 7506, uid 10192) in tid 7405 (ple.sampleplain), pid 7405 (ple.sampleplain)
+--------- beginning of main
+12-21 05:10:58.353  7405  7498 D ProfileInstaller: Installing profile for com.example.sampleplain
+--------- beginning of crash
+12-21 05:10:58.674  7405  7405 F libc    : Fatal signal 11 (SIGSEGV), code 0 (SI_USER from pid 7506, uid 10192) in tid 7405 (ple.sampleplain), pid 7405 (ple.sampleplain)
+--------- beginning of crash
+12-21 05:10:58.674  7405  7405 F libc    : Fatal signal 11 (SIGSEGV), code 0 (SI_USER from pid 7506, uid 10192) in tid 7405 (ple.sampleplain), pid 7405 (ple.sampleplain)
+12-21 05:10:58.842  7511  7511 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-21 05:10:58.842  7511  7511 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-21 05:10:58.842  7511  7511 F DEBUG   : Revision: '0'
+12-21 05:10:58.842  7511  7511 F DEBUG   : ABI: 'x86_64'
+12-21 05:10:58.842  7511  7511 F DEBUG   : Timestamp: 2026-12-21 05:10:58.702992867-0600
+12-21 05:10:58.842  7511  7511 F DEBUG   : Process uptime: 7s
+12-21 05:10:58.842  7511  7511 F DEBUG   : Cmdline: com.example.sampleplain
+12-21 05:10:58.842  7511  7511 F DEBUG   : pid: 7405, tid: 7405, name: ple.sampleplain  >>> com.example.sampleplain <<<
+12-21 05:10:58.842  7511  7511 F DEBUG   : uid: 10192
+12-21 05:10:58.842  7511  7511 F DEBUG   : signal 11 (SIGSEGV), code 0 (SI_USER from pid 7506, uid 10192), fault addr --------
+12-21 05:10:58.842  7511  7511 F DEBUG   :     rax fffffffffffffffc  rbx 0000799f8787d9e0  rcx 000079a1a8aef4da  rdx 0000000000000010
+12-21 05:10:58.842  7511  7511 F DEBUG   :     r8  0000000000000000  r9  0000000000000008  r10 000000000000017e  r11 0000000000000246
+12-21 05:10:58.842  7511  7511 F DEBUG   :     r12 0000799f8787d910  r13 0000799f8787d928  r14 0000000000000000  r15 000000000000017e
+12-21 05:10:58.842  7511  7511 F DEBUG   :     rdi 0000000000000042  rsi 00007ffcadb01c40
+12-21 05:10:58.842  7511  7511 F DEBUG   :     rbp 000000000000017e  rsp 00007ffcadb01bc8  rip 000079a1a8aef4da
+12-21 05:10:58.842  7511  7511 F DEBUG   : 54 total frames
+12-21 05:10:58.842  7511  7511 F DEBUG   : backtrace:
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #00 pc 00000000000b94da  /apex/com.android.runtime/lib64/bionic/libc.so (__epoll_pwait+10) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #01 pc 000000000000fa9f  /system/lib64/libutils.so (android::Looper::pollOnce(int, int*, int*, void**)+303) (BuildId: c777bd164e6d4a5c070cb5e2d9bb92e0)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #02 pc 0000000000179ea3  /system/lib64/libandroid_runtime.so (android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long, int)+35) (BuildId: 58f47cb2665b829
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #03 pc 0000000000391a4b  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #04 pc 00000000003784c4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #05 pc 00000000003c535c  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+204) (BuildId:
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #06 pc 000000000056ddd0  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction con
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #07 pc 000000000039ae32  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+16546) (BuildId: b
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #08 pc 00000000003937a5  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #09 pc 00000000001fce24  /system/framework/framework.jar (android.os.MessageQueue.next+0)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #10 pc 0000000000566017  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, b
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #11 pc 000000000056d13e  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::Sh
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #12 pc 000000000056ddb6  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction con
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #13 pc 000000000039ae32  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+16546) (BuildId: b
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #14 pc 00000000003937a5  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #15 pc 00000000001fbe08  /system/framework/framework.jar (android.os.Looper.loopOnce+0)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #16 pc 0000000000566017  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, b
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #17 pc 000000000056d13e  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::Sh
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #18 pc 000000000056ddb6  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction con
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #19 pc 000000000039b0a1  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+17169) (BuildId: b
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #20 pc 00000000003937a5  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #21 pc 00000000001fc57c  /system/framework/framework.jar (android.os.Looper.loop+0)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #22 pc 0000000000566017  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, b
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #23 pc 000000000056d13e  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::Sh
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #24 pc 000000000056ddb6  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction con
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #25 pc 000000000039b0a1  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+17169) (BuildId: b
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #26 pc 00000000003937a5  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #27 pc 00000000001c3970  /system/framework/framework.jar (android.app.ActivityThread.main+0)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #28 pc 0000000000566017  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, b
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #29 pc 000000000091f056  /apex/com.android.art/lib64/libart.so (artQuickToInterpreterBridge+902) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #30 pc 0000000000391bdc  /apex/com.android.art/lib64/libart.so (art_quick_to_interpreter_bridge+140) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #31 pc 0000000000378826  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #32 pc 00000000003c538f  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+255) (BuildId:
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #33 pc 00000000007f07f4  /apex/com.android.art/lib64/libart.so (_jobject* art::InvokeMethod<(art::PointerSize)8>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, 
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #34 pc 000000000075a387  /apex/com.android.art/lib64/libart.so (art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*) (.__uniq.1657535210259653690657081520636
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #35 pc 0000000000391a4b  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #36 pc 00000000003784c4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #37 pc 00000000003c535c  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+204) (BuildId:
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #38 pc 000000000056ddd0  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction con
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #39 pc 000000000039ae32  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+16546) (BuildId: b
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #40 pc 00000000003937a5  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #41 pc 000000000050cd00  /system/framework/framework.jar (com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run+0)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #42 pc 0000000000566017  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, b
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #43 pc 000000000091f056  /apex/com.android.art/lib64/libart.so (artQuickToInterpreterBridge+902) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #44 pc 0000000000391bdc  /apex/com.android.art/lib64/libart.so (art_quick_to_interpreter_bridge+140) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #45 pc 00000000007f0848  /system/framework/x86_64/boot-framework.oat (com.android.internal.os.ZygoteInit.main+2872) (BuildId: e4c2202f7e80276bcdbfa046249d896342205aa9)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #46 pc 0000000000378826  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #47 pc 00000000003c538f  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+255) (BuildId:
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #48 pc 00000000007f129f  /apex/com.android.art/lib64/libart.so (art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #49 pc 00000000006a7edc  /apex/com.android.art/lib64/libart.so (art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, __va_list_tag*)+668) (BuildId: b6dc7
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #50 pc 00000000000df088  /system/lib64/libandroid_runtime.so (_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)+136) (BuildId: 58f47cb2665b829aa74415f458f1922a)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #51 pc 00000000000ebb30  /system/lib64/libandroid_runtime.so (android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)+896) (BuildId: 58
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #52 pc 0000000000002fa6  /system/bin/app_process64 (main+1622) (BuildId: f11cda2b6bb6bff1e502077a2f3e6cf7)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #53 pc 00000000000529ef  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+95) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-21 05:10:58.674  7405  7405 F libc    : Fatal signal 11 (SIGSEGV), code 0 (SI_USER from pid 7506, uid 10192) in tid 7405 (ple.sampleplain), pid 7405 (ple.sampleplain)
+12-21 05:10:58.842  7511  7511 F DEBUG   : pid: 7405, tid: 7405, name: ple.sampleplain  >>> com.example.sampleplain <<<
+pidof after: [] exit 1
+pid before: [7405]
+topResumedActivity=ActivityRecord{2645ea2 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+ResumedActivity: ActivityRecord{2645ea2 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+FATAL EXCEPTION lines in the window: 0; crash.log bytes: 14508
+lines matching the harness gate pattern: 0
+12-21 05:10:58.848   218   218 E tombstoned: Tombstone written to: tombstone_00
+12-21 05:10:58.849   546  7516 W ActivityTaskManager:   Force finishing activity com.example.sampleplain/.MainActivity
+12-21 05:10:58.853   546   564 I ActivityManager: Showing crash dialog for package com.example.sampleplain u0
+12-21 05:10:58.862   546  2566 I ActivityManager: Process com.example.sampleplain (pid 7405) has died: fg  TOP 
+lines of the DEBUG block in the --pid read: 0  in the whole window: 71
+Fatal signal lines in the --pid read: 1
+12-21 05:10:58.842  7511  7511 F DEBUG   : backtrace:
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #00 pc 00000000000b94da  /apex/com.android.runtime/lib64/bionic/libc.so (__epoll_pwait+10) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #01 pc 000000000000fa9f  /system/lib64/libutils.so (android::Looper::pollOnce(int, int*, int*, void**)+303) (BuildId: c777bd164e6d4a5c070cb5e2d9bb92e0)
+12-21 05:10:58.842  7511  7511 F DEBUG   :       #02 pc 0000000000179ea3  /system/lib64/libandroid_runtime.so (android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long, int)+35) (BuildId: 58f47cb2665b829
+  ---- [exit 0]
+
+===== case anr: the reproduction
+  > "$ADB" shell run-as "$PKG" kill -STOP "$("$ADB" shell pidof -s "$PKG")"
+  > echo "tap sent at $("$ADB" shell "date '+%m-%d %H:%M:%S.%N'" | cut -c1-18)"; "$ADB" shell input tap 540 1200
+  > sleep 28
+
+===== case anr: the reads
+  | PKG=com.example.sampleplain                                   # your package
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"     # the device's clock, in the form -t takes
+  | PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction; empty when not running
+  | 
+  | bash repro-anr.sh      # the reproduction, shown above
+  | 
+  | "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
+  | "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+  | 
+  | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
+  | grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
+  | "$ADB" logcat -d -t "$T0" --pid="$PID"                         # only what the app itself wrote
+  | "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
+  | 
+  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: |Fatal signal|>>> .* <<<"
+  | "$ADB" logcat -d -t "$T0" | grep -A 3 "ANR in"
+  | "$ADB" logcat -d -t "$T0" | grep -E "ReactNativeJS|Unable to (load script|download JS bundle)"
+  | "$ADB" exec-out uiautomator dump /dev/tty | grep -oE 'resource-id="[^"]*(aerr_|rn_redbox)[^"]*"' | sort -u
+  | 
+  | # ---- extra reads, not from the references
+  | . "$LIB"
+  | echo "pidof after: [$("$ADB" shell pidof -s "$PKG")] exit $?; pid before: [$PID]"; top
+  | echo "crash.log bytes: $(wc -c < crash.log); ANR lines in the --pid read: $("$ADB" logcat -d -t "$T0" --pid="$PID" | grep -c "ANR in")"
+  | grep -E "WindowManager: ANR in Window|ActivityManager: ANR in|Dumping to /data/anr|Reason: " window.log | cut -c1-200
+  | echo "dialog nodes:"; nodes | grep -E "aerr_|responding"
+  | F1="$(grep -oE "/data/anr/anr_[0-9_:.-]+" window.log | head -n 1)"; echo "trace file named in the log: $F1"
+  | "$ADB" shell head -n 1 "$F1"; "$ADB" shell ls /data/tombstones
+  ---- output
+tap sent at 12-21 05:12:16.000
+12-21 05:12:21.025   546   641 I WindowManager: ANR in Window{8c3aa12 u0 com.example.sampleplain/com.example.sampleplain.MainActivity}. Reason:Input dispatching timed out (8c3aa12 com.example.sampleplain/com.example.samp
+12-21 05:12:33.299   546  7851 E ActivityManager: ANR in com.example.sampleplain (com.example.sampleplain/.MainActivity)
+--------- beginning of main
+12-21 05:12:15.422  7773  7830 D ProfileInstaller: Installing profile for com.example.sampleplain
+--------- beginning of system
+12-21 05:12:33.068   546  7850 E ActivityManager: Aborted stack trace dump (current primary pid=7773); deadline exceeded.
+12-21 05:12:33.299   546  7851 E ActivityManager: ANR in com.example.sampleplain (com.example.sampleplain/.MainActivity)
+12-21 05:12:33.299   546  7851 E ActivityManager: PID: 7773
+12-21 05:12:33.299   546  7851 E ActivityManager: Reason: Input dispatching timed out (8c3aa12 com.example.sampleplain/com.example.sampleplain.MainActivity (server) is not responding. Waited 5005ms for MotionEvent(device
+12-21 05:12:33.299   546  7851 E ActivityManager: Parent: com.example.sampleplain/.MainActivity
+12-21 05:12:33.299   546  7851 E ActivityManager: ErrorId: 6cbd385a-d05c-4fb7-91f0-49633f01130a
+12-21 05:12:33.299   546  7851 E ActivityManager: Frozen: false
+12-21 05:12:33.299   546  7851 E ActivityManager: Load: 0.05 / 0.64 / 0.43
+12-21 05:12:33.299   546  7851 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-21 05:12:33.299   546  7851 E ActivityManager: some avg10=0.00 avg60=0.02 avg300=0.23 total=2711234
+12-21 05:12:33.299   546  7851 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.04 total=848945
+12-21 05:12:33.299   546  7851 E ActivityManager: ----- End output from /proc/pressure/memory -----
+12-21 05:12:33.299   546  7851 E ActivityManager: ----- Output from /proc/pressure/cpu -----
+12-21 05:12:33.299   546  7851 E ActivityManager: some avg10=0.51 avg60=0.64 avg300=2.09 total=19860453
+12-21 05:12:33.299   546  7851 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+12-21 05:12:33.299   546  7851 E ActivityManager: ----- End output from /proc/pressure/cpu -----
+12-21 05:12:33.299   546  7851 E ActivityManager: ----- Output from /proc/pressure/io -----
+12-21 05:12:33.299   546  7851 E ActivityManager: some avg10=0.00 avg60=0.03 avg300=0.35 total=4117827
+12-21 05:12:33.299   546  7851 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.05 total=1098356
+12-21 05:12:33.299   546  7851 E ActivityManager: ----- End output from /proc/pressure/io -----
+12-21 05:12:33.299   546  7851 E ActivityManager: 
+12-21 05:12:33.299   546  7851 E ActivityManager: CPU usage from 0ms to 12261ms later (2026-12-21 05:12:21.033 to 2026-12-21 05:12:33.294):
+12-21 05:12:33.299   546  7851 E ActivityManager:   1% 546/system_server: 0.2% user + 0.8% kernel / faults: 2625 minor 190 major
+12-21 05:12:33.299   546  7851 E ActivityManager:   0.4% 895/com.android.systemui: 0.3% user + 0.1% kernel / faults: 1656 minor 103 major
+12-21 05:12:33.299   546  7851 E ActivityManager:   0.1% 379/android.hardware.sensors-service.multihal: 0% user + 0.1% kernel
+12-21 05:12:33.299   546  7851 E ActivityManager:   0.1% 1125/com.android.phone: 0% user + 0% kernel / faults: 661 minor 133 major
+12-21 05:12:33.299   546  7851 E ActivityManager:   0% 1816/com.android.emulator.multidisplay: 0% user + 0% kernel / faults: 1612 minor 156 major
+12-21 05:12:33.299   546  7851 E ActivityManager:   0% 3158/kworker/3:6H-kblockd: 0% user + 0% kernel
+12-21 05:12:33.299   546  7851 E ActivityManager:   0% 8/kworker/u8:0-loop8: 0% user + 0% kernel
+12-21 05:12:33.299   546  7851 E ActivityManager:   0% 33/ksoftirqd/3: 0% user + 0% kernel
+12-21 05:12:33.299   546  7851 E ActivityManager:   0% 50/kworker/1:1-virtio_vsock: 0% user + 0% kernel
+12-21 05:12:33.299   546  7851 E ActivityManager:   0% 65/kworker/3:1-mm_percpu_wq: 0% user + 0% kernel
+12-21 05:12:33.299   546  7851 E ActivityManager: 1.1% TOTAL: 0.4% user + 0.4% kernel + 0% iowait + 0% softirq
+12-21 05:12:33.299   546  7851 E ActivityManager: CPU usage from 4ms to 228ms later (2026-12-21 05:12:21.037 to 2026-12-21 05:12:21.261):
+12-21 05:12:33.299   546  7851 E ActivityManager:   9.1% 546/system_server: 4.5% user + 4.5% kernel / faults: 535 minor
+12-21 05:12:33.299   546  7851 E ActivityManager:     9.1% 7852/AnrAuxiliaryTas: 0% user + 9.1% kernel
+12-21 05:12:33.299   546  7851 E ActivityManager: 4.3% TOTAL: 1% user + 2.1% kernel + 1% softirq
+12-21 05:12:21.025   546   641 I WindowManager: ANR in Window{8c3aa12 u0 com.example.sampleplain/com.example.sampleplain.MainActivity}. Reason:Input dispatching timed out (8c3aa12 com.example.sampleplain/com.example.samp
+12-21 05:12:21.026   546  7850 D ActivityManager: created ANR temporary file:/data/anr/temp_anr_3512867866031490035.txt
+12-21 05:12:21.026   546  7850 I ActivityManager: Collecting stacks for pid 7773 into temporary file temp_anr_3512867866031490035.txt
+12-21 05:12:21.026   546  7850 I system_server: libdebuggerd_client: started dumping process 7773
+--
+12-21 05:12:33.299   546  7851 E ActivityManager: ANR in com.example.sampleplain (com.example.sampleplain/.MainActivity)
+12-21 05:12:33.299   546  7851 E ActivityManager: PID: 7773
+12-21 05:12:33.299   546  7851 E ActivityManager: Reason: Input dispatching timed out (8c3aa12 com.example.sampleplain/com.example.sampleplain.MainActivity (server) is not responding. Waited 5005ms for MotionEvent(device
+12-21 05:12:33.299   546  7851 E ActivityManager: Parent: com.example.sampleplain/.MainActivity
+resource-id="android:id/aerr_close"
+resource-id="android:id/aerr_wait"
+pidof after: [7773] exit 0; pid before: [7773]
+topResumedActivity=ActivityRecord{bd832fd u0 com.example.sampleplain/.MainActivity t15}
+ResumedActivity: ActivityRecord{bd832fd u0 com.example.sampleplain/.MainActivity t15}
+crash.log bytes: 0; ANR lines in the --pid read: 0
+12-21 05:12:21.025   546   641 I WindowManager: ANR in Window{8c3aa12 u0 com.example.sampleplain/com.example.sampleplain.MainActivity}. Reason:Input dispatching timed out (8c3aa12 com.example.samplepl
+12-21 05:12:21.035   546  7851 I ActivityManager: Dumping to /data/anr/anr_2026-12-21-05-12-21-034
+12-21 05:12:33.299   546  7851 E ActivityManager: ANR in com.example.sampleplain (com.example.sampleplain/.MainActivity)
+12-21 05:12:33.299   546  7851 E ActivityManager: Reason: Input dispatching timed out (8c3aa12 com.example.sampleplain/com.example.sampleplain.MainActivity (server) is not responding. Waited 5005ms fo
+dialog nodes:
+android | text="SamplePlain isn't responding" desc='' id='android:id/alertTitle' [133,1068][947,1131]
+android | text='Close app' desc='' id='android:id/aerr_close' [70,1170][1010,1296]
+android | text='Wait' desc='' id='android:id/aerr_wait' [70,1296][1010,1422]
+trace file named in the log: /data/anr/anr_2026-12-21-05-12-21-034
+head: /data/anr/anr_2026-12-21-05-12-21-034: Permission denied
+ls: /data/tombstones: Permission denied
+  ---- [exit 1]
+
+===== the bug report block (logging.md, 'ANR traces, tombstones, and the bug report')
+  | "$ADB" bugreport bug.zip
+  | unzip -l bug.zip | grep -E "FS/data/(anr|tombstones)/"
+  | #   FS/data/anr/anr_<timestamp>
+  | #   FS/data/tombstones/tombstone_00
+  ---- output
+/data/user_de/0/com.android.shell/files/bugreports/bugreport-sdk_gphone64_x86_64-UE1A.230829.050-2026-12-21-05-13-18.zip: 1 file pulled, 0 skipped. 445.5 MB/s (7125499 bytes in 0.015s)
+Bug report copied to bug.zip
+   610134  2026-12-21 05:12   FS/data/anr/anr_2026-12-21-05-12-21-034
+   537187  2026-12-21 05:10   FS/data/tombstones/tombstone_00
+   375931  2026-12-21 05:10   FS/data/tombstones/tombstone_00.pb
+  ---- [exit 0]
+  (took 19 s)
+$ unzip -p bug.zip "FS/data/anr/anr_*" 2>/dev/null | grep -m 2 "Cmd line:"
+Cmd line: com.example.sampleplain
+Cmd line: com.example.sampleplain
+[exit 0]
+$ unzip -p bug.zip FS/data/tombstones/tombstone_00 2>/dev/null | head -n 12 | grep -E "\*\*\* \*\*\*|>>> .* <<<|Cmdline" | cut -c1-160
+*** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+Cmdline: com.example.sampleplain
+pid: 7405, tid: 7405, name: ple.sampleplain  >>> com.example.sampleplain <<<
+[exit 0]
+$ unzip -l bug.zip | grep -oE "bugreport-[^ ]+\.txt" | sed -E "s/[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9-]+/<date>/"
+bugreport-sdk_gphone64_x86_64-UE1A.230829.050-<date>.txt
+[exit 0]
+
+===== void Maestro starts in this script
+0
+0

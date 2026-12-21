@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script",
+    "runtime"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/references/logging.md"
+  ],
+  "capture_commit": "229f523bfefa75d2276d4c575e64f5d3ed6b1b72",
+  "capture_method": "capture script",
+  "content_hash": "sha256:82bc2c6b92f5775ceb9ef5d8451f56504a253499b6bea1543c4ec34c7ea38899"
+}

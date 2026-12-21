@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/SKILL.md",
+    "skills/android-emulator-triage/references/build-failures.md",
+    "skills/android-emulator-triage/references/runtime-failures.md",
+    "skills/android-emulator-triage/references/automation-failures.md",
+    "skills/android-emulator-triage/references/logging.md",
+    "README.md",
+    "skills/android-emulator-harness/SKILL.md"
+  ],
+  "capture_commit": "229f523bfefa75d2276d4c575e64f5d3ed6b1b72",
+  "capture_method": "bash 00295-2026-12-21-text-and-pointers.sh <checkout> <base> <head>; reads both commits with git show only",
+  "content_hash": "sha256:db2cc1817ff7585b4c98f0ba4d78a35d4f21fa69a9e46376409c2b6e755498f8"
+}

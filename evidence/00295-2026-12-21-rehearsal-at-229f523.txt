@@ -1,0 +1,344 @@
+# The rehearsal: a runtime crash, or a failed selector? (4 repeats of the documented block)
+# commit under proof: 229f523bfefa75d2276d4c575e64f5d3ed6b1b72; captured 2026-12-21T11:06Z
+# device: emulator-5640, an AVD made for this run (API 34 google_apis x86_64, pixel_6, -no-window)
+# emulator version 37.3.10.0; Android Debug Bridge version 1.0.41; Maestro 2.14.0
+# $ADB runs the installed adb with -s emulator-5640; $MAESTRO runs the installed Maestro and repeats a start that never reached the device.
+# Paths print as <checkout>, <scratch>, and ~. Blocks marked '  | ' are cut from the named file at the commit; '<serial>' and 'com.example.app' in them are filled in, and nothing else is changed unless a line says so.
+
+===== wait.yaml, as cut from the file
+  | # wait.yaml
+  | appId: com.android.settings
+  | ---
+  | - launchApp
+  | - extendedWaitUntil:
+  |     visible: "No such label"
+  |     timeout: 15000
+
+===== repeat 1 of 4: the block, run with bash from a file
+1:  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"
+2:  | "$MAESTRO" --device emulator-5640 test wait.yaml                       # run 1: a selector that is not there
+3:  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: "
+4:  | 
+5:  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"
+6:  | ( sleep 12; "$ADB" shell am crash com.android.settings ) &        # run 2: the app dies mid-wait
+7:  | "$MAESTRO" --device emulator-5640 test wait.yaml
+8:  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: "
+9:  ---- output
+10:Running on emulator-5640
+16:Launch app "com.android.settings"... COMPLETED
+17:Assert that "No such label" is visible... FAILED
+19:Assertion is false: "No such label" is visible
+30:~/.maestro/tests/2026-12-21_050621
+31:Running on emulator-5640
+37:Launch app "com.android.settings"... COMPLETED
+38:Assert that "No such label" is visible... FAILED
+40:Assertion is false: "No such label" is visible
+51:~/.maestro/tests/2026-12-21_050651
+52:12-21 05:07:02.138  7440  7440 E AndroidRuntime: FATAL EXCEPTION: main
+53:12-21 05:07:02.138  7440  7440 E AndroidRuntime: Process: com.android.settings, PID: 7440
+54:  ---- [exit 0]
+
+===== repeat 1: what each run ended with (from the wrapper's log) and when the crash was sent
+1797851180.678505 to 1797851210.207008 maestro --device emulator-5640 test wait.yaml -> exit 1
+1797851210.255866 to 1797851235.865246 maestro --device emulator-5640 test wait.yaml -> exit 1
+1797851222.256805 adb shell am crash com.android.settings
+repeat 1: Maestro exits [exit 1 exit 1 ] void starts 0; crash-buffer lines after run 1: 0, after run 2: 2; failed steps: 2 Assert that "No such label" is visible... FAILED;
+
+===== repeat 2 of 4: the block, run with bash from a file
+1:  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"
+2:  | "$MAESTRO" --device emulator-5640 test wait.yaml                       # run 1: a selector that is not there
+3:  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: "
+4:  | 
+5:  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"
+6:  | ( sleep 12; "$ADB" shell am crash com.android.settings ) &        # run 2: the app dies mid-wait
+7:  | "$MAESTRO" --device emulator-5640 test wait.yaml
+8:  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: "
+9:  ---- output
+10:Running on emulator-5640
+16:Launch app "com.android.settings"... COMPLETED
+17:Assert that "No such label" is visible... FAILED
+19:Assertion is false: "No such label" is visible
+30:~/.maestro/tests/2026-12-21_050821
+31:Running on emulator-5640
+37:Launch app "com.android.settings"... COMPLETED
+38:Assert that "No such label" is visible... FAILED
+40:Assertion is false: "No such label" is visible
+51:~/.maestro/tests/2026-12-21_050845
+52:12-21 05:08:56.410  9526  9526 E AndroidRuntime: FATAL EXCEPTION: main
+53:12-21 05:08:56.410  9526  9526 E AndroidRuntime: Process: com.android.settings, PID: 9526
+54:  ---- [exit 0]
+
+===== repeat 2: what each run ended with (from the wrapper's log) and when the crash was sent
+1797851300.924631 to 1797851324.503770 maestro --device emulator-5640 test wait.yaml -> exit 1
+1797851324.529638 to 1797851348.316908 maestro --device emulator-5640 test wait.yaml -> exit 1
+1797851336.530517 adb shell am crash com.android.settings
+repeat 2: Maestro exits [exit 1 exit 1 ] void starts 0; crash-buffer lines after run 1: 0, after run 2: 2; failed steps: 2 Assert that "No such label" is visible... FAILED;
+
+===== repeat 3 of 4: the block, run with bash from a file
+1:  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"
+2:  | "$MAESTRO" --device emulator-5640 test wait.yaml                       # run 1: a selector that is not there
+3:  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: "
+4:  | 
+5:  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"
+6:  | ( sleep 12; "$ADB" shell am crash com.android.settings ) &        # run 2: the app dies mid-wait
+7:  | "$MAESTRO" --device emulator-5640 test wait.yaml
+8:  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: "
+9:  ---- output
+10:Running on emulator-5640
+16:Launch app "com.android.settings"... COMPLETED
+17:Assert that "No such label" is visible... FAILED
+19:Assertion is false: "No such label" is visible
+30:~/.maestro/tests/2026-12-21_051014
+31:Running on emulator-5640
+37:Launch app "com.android.settings"... COMPLETED
+38:Assert that "No such label" is visible... FAILED
+40:Assertion is false: "No such label" is visible
+51:~/.maestro/tests/2026-12-21_051037
+52:12-21 05:10:48.723 11484 11484 E AndroidRuntime: FATAL EXCEPTION: main
+53:12-21 05:10:48.723 11484 11484 E AndroidRuntime: Process: com.android.settings, PID: 11484
+54:  ---- [exit 0]
+
+===== repeat 3: what each run ended with (from the wrapper's log) and when the crash was sent
+1797851413.374083 to 1797851436.813776 maestro --device emulator-5640 test wait.yaml -> exit 1
+1797851436.840125 to 1797851460.670017 maestro --device emulator-5640 test wait.yaml -> exit 1
+1797851448.840659 adb shell am crash com.android.settings
+repeat 3: Maestro exits [exit 1 exit 1 ] void starts 0; crash-buffer lines after run 1: 0, after run 2: 2; failed steps: 2 Assert that "No such label" is visible... FAILED;
+
+===== repeat 4 of 4: the block, run with bash from a file
+1:  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"
+2:  | "$MAESTRO" --device emulator-5640 test wait.yaml                       # run 1: a selector that is not there
+3:  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: "
+4:  | 
+5:  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"
+6:  | ( sleep 12; "$ADB" shell am crash com.android.settings ) &        # run 2: the app dies mid-wait
+7:  | "$MAESTRO" --device emulator-5640 test wait.yaml
+8:  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: "
+9:  ---- output
+10:Running on emulator-5640
+16:Launch app "com.android.settings"... COMPLETED
+17:Assert that "No such label" is visible... FAILED
+19:Assertion is false: "No such label" is visible
+30:~/.maestro/tests/2026-12-21_051206
+31:Running on emulator-5640
+37:Launch app "com.android.settings"... COMPLETED
+38:Assert that "No such label" is visible... FAILED
+40:Assertion is false: "No such label" is visible
+51:~/.maestro/tests/2026-12-21_051229
+52:12-21 05:12:41.004 13544 13544 E AndroidRuntime: FATAL EXCEPTION: main
+53:12-21 05:12:41.004 13544 13544 E AndroidRuntime: Process: com.android.settings, PID: 13544
+54:  ---- [exit 0]
+
+===== repeat 4: what each run ended with (from the wrapper's log) and when the crash was sent
+1797851525.726571 to 1797851549.100260 maestro --device emulator-5640 test wait.yaml -> exit 1
+1797851549.124917 to 1797851572.536448 maestro --device emulator-5640 test wait.yaml -> exit 1
+1797851561.125025 adb shell am crash com.android.settings
+repeat 4: Maestro exits [exit 1 exit 1 ] void starts 0; crash-buffer lines after run 1: 0, after run 2: 2; failed steps: 2 Assert that "No such label" is visible... FAILED;
+
+===== tally over 4 repeats
+repeat 1: Maestro exits [exit 1 exit 1 ] void starts 0; crash-buffer lines after run 1: 0, after run 2: 2; failed steps: 2 Assert that "No such label" is visible... FAILED;
+repeat 2: Maestro exits [exit 1 exit 1 ] void starts 0; crash-buffer lines after run 1: 0, after run 2: 2; failed steps: 2 Assert that "No such label" is visible... FAILED;
+repeat 3: Maestro exits [exit 1 exit 1 ] void starts 0; crash-buffer lines after run 1: 0, after run 2: 2; failed steps: 2 Assert that "No such label" is visible... FAILED;
+repeat 4: Maestro exits [exit 1 exit 1 ] void starts 0; crash-buffer lines after run 1: 0, after run 2: 2; failed steps: 2 Assert that "No such label" is visible... FAILED;
+      (the table says: both runs exit 1 at the extendedWaitUntil step; run 1 prints no crash-buffer line; run 2 prints FATAL EXCEPTION: main and Process: com.android.settings)
+
+===== the same reads from Maestro's own debug folder (logging.md, 'Maestro's debug output'; automation-failures.md, section 1)
+      (flow.yaml in the block is wait.yaml here; first as it is, then with the crash sent 12 s in)
+WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
+Launch app "com.android.settings"... COMPLETED
+Assert that "No such label" is visible... FAILED
+Assertion is false: "No such label" is visible
+Assertion '"No such label" is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+==== Debug output (logs & screenshots) ====
+<scratch>/work/rehearsal-5640/./maestro-debug
+  ---- [exit 1]
+$ find maestro-debug -type f | sort
+maestro-debug/maestro.log
+maestro-debug/wait/commands.json
+maestro-debug/wait/logs/device-logcat.txt
+maestro-debug/wait/logs/maestro.log
+maestro-debug/wait/manifest.json
+maestro-debug/wait/screen-hierarchy/step-004-assertCondition-No_such_label.json
+maestro-debug/wait/screenshots/step-004-assertCondition-No_such_label.png
+[exit 0]
+  | grep -cE "FATAL EXCEPTION|Fatal signal|ANR in" maestro-debug/wait/logs/device-logcat.txt
+  ---- output
+0
+  ---- [exit 1]
+WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
+Launch app "com.android.settings"... COMPLETED
+Assert that "No such label" is visible... FAILED
+Assertion is false: "No such label" is visible
+Assertion '"No such label" is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+==== Debug output (logs & screenshots) ====
+<scratch>/work/rehearsal-5640/./maestro-debug
+  ---- [exit 1]
+$ find maestro-debug -type f | sort
+maestro-debug/maestro.log
+maestro-debug/wait/commands.json
+maestro-debug/wait/logs/crash-report.txt
+maestro-debug/wait/logs/device-logcat.txt
+maestro-debug/wait/logs/maestro.log
+maestro-debug/wait/manifest.json
+maestro-debug/wait/screen-hierarchy/step-004-assertCondition-No_such_label.json
+maestro-debug/wait/screenshots/step-004-assertCondition-No_such_label.png
+[exit 0]
+  | grep -cE "FATAL EXCEPTION|Fatal signal|ANR in" maestro-debug/wait/logs/device-logcat.txt
+  ---- output
+1
+  ---- [exit 0]
+$ grep -E "FATAL EXCEPTION|Process: " maestro-debug/wait/logs/device-logcat.txt | head -4
+12-21 05:15:37.711 E/AndroidRuntime(15528): FATAL EXCEPTION: main
+12-21 05:15:37.711 E/AndroidRuntime(15528): Process: com.android.settings, PID: 15528
+[exit 0]
+$ python3 -I -c "import json,sys; [print(c[\"metadata\"][\"status\"], c[\"metadata\"].get(\"duration\"), list(c[\"command\"].keys())[0]) for c in json.load(open(sys.argv[1]))]" maestro-debug/wait/commands.json
+COMPLETED 2 defineVariablesCommand
+COMPLETED 0 applyConfigurationCommand
+COMPLETED 1810 launchAppCommand
+FAILED 15101 assertConditionCommand
+[exit 0]
+
+===== the sample app (release build): a tap that throws, and a selector that never existed
+$ "$ADB" install -r "$APK" 2>&1 | tail -1
+Success
+[exit 0]
+
+===== flow-throw.yaml
+  | appId: com.example.sampleplain
+  | ---
+  | - launchApp
+  | - assertVisible:
+  |     id: "ready"
+  | - tapOn:
+  |     id: "throw-js"
+  | - assertVisible:
+  |     id: "ready"
+$ T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"; echo "T0=$T0"
+T0=12-21 05:15:49.000
+[exit 0]
+$ "$MAESTRO" --device emulator-5640 test flow-throw.yaml --debug-output ./dbg-throw --flatten-debug-output | grep -vE '^\s*$' | head -n 24
+Running on emulator-5640
+ > Flow flow-throw
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::arrayBaseOffset has been called by com.google.protobuf.UnsafeUtil$MemoryAccessor (file:~/.maestro/lib/protobuf-java-3.25.9.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.protobuf.UnsafeUtil$MemoryAccessor
+WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
+Launch app "com.example.sampleplain"... COMPLETED
+Assert that id: ready is visible... COMPLETED
+Tap on id: throw-js... COMPLETED
+Assert that id: ready is visible... FAILED
+Assertion is false: id: ready is visible
+Assertion 'id: ready is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+==== Debug output (logs & screenshots) ====
+<scratch>/work/rehearsal-5640/./dbg-throw
+[exit 0]
+$ "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: |JavascriptException" | cut -c1-200
+12-21 05:15:57.274 15855 15881 E AndroidRuntime: FATAL EXCEPTION: mqt_v_native
+12-21 05:15:57.274 15855 15881 E AndroidRuntime: Process: com.example.sampleplain, PID: 15855
+12-21 05:15:57.274 15855 15881 E AndroidRuntime: com.facebook.react.common.JavascriptException: Error: triage sample: thrown from a press handler, stack:
+[exit 0]
+$ grep -cE 'FATAL EXCEPTION|Fatal signal|ANR in' dbg-throw/flow-throw/logs/device-logcat.txt
+1
+[exit 0]
+$ grep -oE '"(text|resource-id|accessibilityText)" : "[^"]+"' dbg-throw/flow-throw/screen-hierarchy/step-*.json | sed 's/^[^:]*json://' | sort -u | head -n 20
+"accessibilityText" : "5:16 AM"
+"accessibilityText" : "Android System notification: "
+"accessibilityText" : "Battery charging, 100 percent."
+"accessibilityText" : "Chrome"
+"accessibilityText" : "Gmail"
+"accessibilityText" : "Google app"
+"accessibilityText" : "Google Lens"
+"accessibilityText" : "Home"
+"accessibilityText" : "Messages"
+"accessibilityText" : "Mon, Dec 21"
+"accessibilityText" : "Phone"
+"accessibilityText" : "Phone three bars."
+"accessibilityText" : "Photos"
+"accessibilityText" : "Predicted app: SamplePlain"
+"accessibilityText" : "Search"
+"accessibilityText" : "Voice search"
+"accessibilityText" : "Wifi signal full."
+"accessibilityText" : "YouTube"
+"resource-id" : "android:id/content"
+"resource-id" : "com.android.systemui:id/battery"
+[exit 0]
+$ top
+topResumedActivity=ActivityRecord{f504017 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+ResumedActivity: ActivityRecord{f504017 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+[exit 0]
+
+===== flow-missing.yaml
+  | appId: com.example.sampleplain
+  | ---
+  | - launchApp
+  | - assertVisible:
+  |     id: "ready"
+  | - tapOn:
+  |     id: "no-such-id"
+$ T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"; echo "T0=$T0"
+T0=12-21 05:16:22.000
+[exit 0]
+$ "$MAESTRO" --device emulator-5640 test flow-missing.yaml --debug-output ./dbg-missing --flatten-debug-output | grep -vE '^\s*$' | head -n 24
+Running on emulator-5640
+ > Flow flow-missing
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::arrayBaseOffset has been called by com.google.protobuf.UnsafeUtil$MemoryAccessor (file:~/.maestro/lib/protobuf-java-3.25.9.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.protobuf.UnsafeUtil$MemoryAccessor
+WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
+Launch app "com.example.sampleplain"... COMPLETED
+Assert that id: ready is visible... COMPLETED
+Tap on id: no-such-id... FAILED
+Element not found: Id matching regex: no-such-id
+Element with Id matching regex: no-such-id not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state.
+- This could be a real regression that needs to be addressed.
+==== Debug output (logs & screenshots) ====
+<scratch>/work/rehearsal-5640/./dbg-missing
+[exit 0]
+$ "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: |JavascriptException" | cut -c1-200
+[exit 0]
+$ grep -cE 'FATAL EXCEPTION|Fatal signal|ANR in' dbg-missing/flow-missing/logs/device-logcat.txt
+0
+[exit 1]
+$ grep -oE '"(text|resource-id|accessibilityText)" : "[^"]+"' dbg-missing/flow-missing/screen-hierarchy/step-*.json | sed 's/^[^:]*json://' | sort -u | head -n 20
+"accessibilityText" : "5:16 AM"
+"accessibilityText" : "Android System notification: "
+"accessibilityText" : "Battery charging, 100 percent."
+"accessibilityText" : "Block JS thread"
+"accessibilityText" : "Call missing native module"
+"accessibilityText" : "Log console.error"
+"accessibilityText" : "Phone signal full."
+"accessibilityText" : "Throw JS error"
+"accessibilityText" : "Wifi signal full."
+"resource-id" : "android:id/content"
+"resource-id" : "block-js"
+"resource-id" : "com.android.systemui:id/battery"
+"resource-id" : "com.android.systemui:id/clock"
+"resource-id" : "com.android.systemui:id/cutout_space_view"
+"resource-id" : "com.android.systemui:id/mobile_combo"
+"resource-id" : "com.android.systemui:id/mobile_group"
+"resource-id" : "com.android.systemui:id/mobile_signal"
+"resource-id" : "com.android.systemui:id/notification_icon_area"
+"resource-id" : "com.android.systemui:id/notificationIcons"
+"resource-id" : "com.android.systemui:id/status_bar"
+[exit 0]
+$ top
+topResumedActivity=ActivityRecord{46515a1 u0 com.example.sampleplain/.MainActivity t19}
+ResumedActivity: ActivityRecord{46515a1 u0 com.example.sampleplain/.MainActivity t19}
+[exit 0]
+
+===== void Maestro starts in this script
+0

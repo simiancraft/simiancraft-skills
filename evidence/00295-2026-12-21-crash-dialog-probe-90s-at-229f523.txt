@@ -1,0 +1,50 @@
+# The crash dialog: second crash 90 s after the first, third about 20 s after the second
+# commit under proof: 229f523bfefa75d2276d4c575e64f5d3ed6b1b72; captured 2026-12-21T11:06Z
+# device: emulator-5650, an AVD made for this run (API 34 google_apis x86_64, pixel_6, -no-window)
+# emulator version 37.3.10.0; Android Debug Bridge version 1.0.41; Maestro 2.14.0
+# $ADB runs the installed adb with -s emulator-5650; $MAESTRO runs the installed Maestro and repeats a start that never reached the device.
+# Paths print as <checkout>, <scratch>, and ~. Blocks marked '  | ' are cut from the named file at the commit; '<serial>' and 'com.example.app' in them are filled in, and nothing else is changed unless a line says so.
+$ "$ADB" install -r "$REL" 2>&1 | tail -n 1
+Success
+[exit 0]
+
+===== crash 1
+   crashes of the package in the crash buffer, by time: 05:06:47.658 
+   'Showing crash dialog' lines so far: 0
+   dialog nodes: 
+   pidof: []
+   topResumedActivity=ActivityRecord{96080f6 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+
+===== crash 2, 90 s later (waitid may find the app's first screen or not, the crash is sent either way)
+   crashes of the package in the crash buffer, by time: 05:06:47.658 05:08:22.137 
+   'Showing crash dialog' lines so far: 1
+   dialog nodes: text='SamplePlain keeps stopping' desc='' id='android:id/alertTitle' [133,1068][947,1131];text='App info' desc='' id='android:id/aerr_app_info' [70,1170][1010,1296];text='Close app' desc='' id='android:id/aerr_close' [70,1296][1010,1422];
+   pidof: [6239]
+   topResumedActivity=ActivityRecord{96080f6 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+
+===== with the dialog up: launch the app again, then the foreground read and the first nodes of the dump
+topResumedActivity=ActivityRecord{8474d14 u0 com.example.sampleplain/.MainActivity t10}
+android | text='' desc='' id='android:id/content' [70,1021][1010,1443]
+android | text='' desc='' id='android:id/parentPanel' [70,1021][1010,1443]
+android | text='' desc='' id='android:id/topPanel' [70,1021][1010,1131]
+android | text='' desc='' id='android:id/title_template' [70,1021][1010,1131]
+android | text='SamplePlain keeps stopping' desc='' id='android:id/alertTitle' [133,1068][947,1131]
+android | text='' desc='' id='android:id/customPanel' [70,1131][1010,1443]
+
+===== clear it by its text, as 'The system's dialogs' says
+  | appId: com.example.sampleplain
+  | ---
+  | - tapOn: "Close app"
+$ "$MAESTRO" --device $SERIAL test close.yaml --debug-output ./dbg-close --flatten-debug-output | grep -E "COMPLETED|FAILED|not found"
+Tap on "Close app"... COMPLETED
+[exit 0]
+$ nodes | grep -c aerr_
+0
+[exit 1]
+
+===== crash 3, about 20 s after crash 2
+   crashes of the package in the crash buffer, by time: 05:09:00.457 
+   'Showing crash dialog' lines so far: 0
+   dialog nodes: 
+   pidof: []
+   topResumedActivity=ActivityRecord{96080f6 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}

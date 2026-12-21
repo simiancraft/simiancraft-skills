@@ -1,0 +1,124 @@
+# catch-up check; 2026-12-21T11:07:02Z; git version 2.53.0
+old base 59deb0867a44230c55cda73b4962d72275ab32e7
+old head 729af919d746482abdf6908ef2f80cac1a1f5ba5
+new base b23dfac38da13735297f9e2f75dddeaf90ee897c
+new head 229f523bfefa75d2276d4c575e64f5d3ed6b1b72
+
+== 1. the merge
+new head's parents: 729af919d746482abdf6908ef2f80cac1a1f5ba5 b23dfac38da13735297f9e2f75dddeaf90ee897c
+  PASS  first parent of the new head is the old head (729af919d746482abdf6908ef2f80cac1a1f5ba5)
+  PASS  second parent of the new head is the new base (b23dfac38da13735297f9e2f75dddeaf90ee897c)
+  PASS  the new head has two parents (3)
+
+== 2. incoming: git diff --numstat <old head> <new head>
+1	0	README.md
+102	0	skills/android-emulator-flow-evidence/SKILL.md
+78	0	skills/android-emulator-flow-evidence/references/artifact-contract.md
+175	0	skills/android-emulator-flow-evidence/references/flow-manifest.md
+88	0	skills/android-emulator-flow-evidence/references/screenshots.md
+204	0	skills/android-emulator-flow-evidence/references/video.md
+5	0	skills/android-emulator-harness/SKILL.md
+incoming paths: 7
+  PASS  incoming paths among lockfile, package manifest, lint, type, and workflow configuration (0)
+  PASS  incoming paths under skills/android-emulator-triage/ (0)
+incoming paths the change also touches:
+    README.md
+    skills/android-emulator-harness/SKILL.md
+incoming paths under skills/android-emulator-harness/:
+    skills/android-emulator-harness/SKILL.md
+
+== 3. the change: git diff --numstat <base> <head>, old pair then new pair
+2	1	README.md
+8	0	skills/android-emulator-harness/SKILL.md
+127	0	skills/android-emulator-triage/SKILL.md
+200	0	skills/android-emulator-triage/references/automation-failures.md
+163	0	skills/android-emulator-triage/references/build-failures.md
+252	0	skills/android-emulator-triage/references/logging.md
+237	0	skills/android-emulator-triage/references/runtime-failures.md
+--
+2	1	README.md
+8	0	skills/android-emulator-harness/SKILL.md
+127	0	skills/android-emulator-triage/SKILL.md
+200	0	skills/android-emulator-triage/references/automation-failures.md
+163	0	skills/android-emulator-triage/references/build-failures.md
+252	0	skills/android-emulator-triage/references/logging.md
+237	0	skills/android-emulator-triage/references/runtime-failures.md
+per file, git diff -U0 <base> <head> -- <file> | git patch-id --stable, old pair against new pair
+(no context lines, so a neighbouring line the merge added does not count as a difference):
+    same patch       README.md
+    same patch       skills/android-emulator-harness/SKILL.md
+    same patch       skills/android-emulator-triage/SKILL.md
+    same patch       skills/android-emulator-triage/references/automation-failures.md
+    same patch       skills/android-emulator-triage/references/build-failures.md
+    same patch       skills/android-emulator-triage/references/logging.md
+    same patch       skills/android-emulator-triage/references/runtime-failures.md
+  PASS  files whose patch is the same in both pairs (7)
+added and removed lines of README.md, old pair:
+    -![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Skills](https://img.shields.io/badge/skills-25-4c1) ![Agents](https://img.shields.io
+    +![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Skills](https://img.shields.io/badge/skills-26-4c1) ![Agents](https://img.shields.io
+    +- **[`android-emulator-triage`](skills/android-emulator-triage/SKILL.md)**: a living failure catalog for the Android harness, organized by layer: bui
+new pair:
+    -![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Skills](https://img.shields.io/badge/skills-25-4c1) ![Agents](https://img.shields.io
+    +![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Skills](https://img.shields.io/badge/skills-26-4c1) ![Agents](https://img.shields.io
+    +- **[`android-emulator-triage`](skills/android-emulator-triage/SKILL.md)**: a living failure catalog for the Android harness, organized by layer: bui
+
+== 4. same blob at the old head and the new head?
+    same       skills/android-emulator-triage/SKILL.md
+    same       skills/android-emulator-triage/references/build-failures.md
+    same       skills/android-emulator-triage/references/runtime-failures.md
+    same       skills/android-emulator-triage/references/automation-failures.md
+    same       skills/android-emulator-triage/references/logging.md
+  PASS  the five files of the new skill are the same blobs (5)
+  PASS  tree of skills/android-emulator-triage at the old head and at the new head (21dd1b5d016227140a31a2638543e5ac149469d4)
+files under skills/android-emulator-harness/references/ and other skills that the new files point at, changed by the merge:
+  PASS  count of those (0)
+    DIFFERENT  skills/android-emulator-harness/SKILL.md
+    DIFFERENT  README.md
+
+== 5. where the change's lines sit in the two files the merge edited
+at 729af91:
+    harness SKILL.md, lines naming android-emulator-triage: 53 190 
+    harness SKILL.md, lines naming android-emulator-flow-evidence: 
+    harness SKILL.md, the gate line (FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink): 166 
+    README.md, the entry '- **[`android-emulator-triage`]': line 75 
+    README.md, entries between '#### Android' and '#### iOS': 5
+at 229f523:
+    harness SKILL.md, lines naming android-emulator-triage: 53 195 
+    harness SKILL.md, lines naming android-emulator-flow-evidence: 63 
+    harness SKILL.md, the gate line (FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink): 171 
+    README.md, the entry '- **[`android-emulator-triage`]': line 75 
+    README.md, entries between '#### Android' and '#### iOS': 6
+  PASS  the harness lines that name android-emulator-triage are the same text at both heads (96379720e7f212fb)
+  PASS  the harness lines the change adds, counted in git diff <new base> <new head> (8 0)
+  PASS  the README entry of the change is the same line at both heads (92d59a7dbd2c79fa)
+  PASS  the gate line is the same text at the new base and the new head (ac9913854037d042)
+
+== 6. the skills badge against the directories under skills/
+    59deb08: badge 25; directories 25
+    729af91: badge 26; directories 26
+    b23dfac: badge 25; directories 26
+    229f523: badge 26; directories 27
+  FAIL  the badge at the new head equals the directories under skills/ at the new head (got 26, expected 27)
+
+== 7. which stored scripts read a path the merge changed
+scripts that name README.md or the harness SKILL.md: 00295-2026-12-21-text-and-pointers.sh 
+scripts that cut blocks from files under skills/android-emulator-triage/ (they name the folder or source the helper that does):
+    00295-2026-12-21-automation-and-scope.sh
+    00295-2026-12-21-build-failures.sh
+    00295-2026-12-21-crash-dialog-probe.sh
+    00295-2026-12-21-expo-runtime.sh
+    00295-2026-12-21-lib.sh
+    00295-2026-12-21-native-runtime.sh
+    00295-2026-12-21-rehearsal.sh
+    00295-2026-12-21-rn-filter-probe.sh
+    00295-2026-12-21-skill-read.sh
+    00295-2026-12-21-text-and-pointers.sh
+    00295-2026-12-21-source-quotes.py
+fenced blocks of the five files, sha256 of all fenced lines, old head against new head:
+    027b76833a73f3e7 027b76833a73f3e7 same  skills/android-emulator-triage/SKILL.md
+    0933f44f57613218 0933f44f57613218 same  skills/android-emulator-triage/references/build-failures.md
+    db1c969a221e9f8b db1c969a221e9f8b same  skills/android-emulator-triage/references/runtime-failures.md
+    c1242b40b8b4bd1c c1242b40b8b4bd1c same  skills/android-emulator-triage/references/automation-failures.md
+    4d7ff564267c8aa9 4d7ff564267c8aa9 same  skills/android-emulator-triage/references/logging.md
+
+== tally: PASS 13  FAIL 1

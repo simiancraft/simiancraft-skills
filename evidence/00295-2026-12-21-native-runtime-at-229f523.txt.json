@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "runtime",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/references/runtime-failures.md",
+    "skills/android-emulator-triage/references/logging.md",
+    "skills/android-emulator-triage/SKILL.md"
+  ],
+  "capture_commit": "229f523bfefa75d2276d4c575e64f5d3ed6b1b72",
+  "capture_method": "bash 00295-2026-12-21-native-runtime.sh (arguments in the file's usage line); one newly made API 34 google_apis x86_64 AVD, emulator 37.3.10, adb 37.0.3, Maestro 2.14.0",
+  "content_hash": "sha256:778148ad6b4793225eaf645bac4f95189b339625791f1a22419832723136e184"
+}

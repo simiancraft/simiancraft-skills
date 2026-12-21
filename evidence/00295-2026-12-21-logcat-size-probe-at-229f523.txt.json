@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "runtime",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/references/logging.md"
+  ],
+  "capture_commit": "229f523bfefa75d2276d4c575e64f5d3ed6b1b72",
+  "capture_method": "bash 00295-2026-12-21-logcat-size-probe.sh <avd home> <avd name> <port> <seconds> [serials]; one newly made API 34 google_apis x86_64 AVD, emulator 37.3.10, adb 37.0.3",
+  "content_hash": "sha256:4e814f7e06ed96e4b6a51eb037606164f246ff6836a240c6eb546c4481512141"
+}

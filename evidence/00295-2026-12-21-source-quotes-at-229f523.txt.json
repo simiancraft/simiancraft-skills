@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/android-emulator-triage/SKILL.md",
+    "skills/android-emulator-triage/references/build-failures.md",
+    "skills/android-emulator-triage/references/runtime-failures.md",
+    "skills/android-emulator-triage/references/automation-failures.md",
+    "skills/android-emulator-triage/references/logging.md"
+  ],
+  "capture_commit": "229f523bfefa75d2276d4c575e64f5d3ed6b1b72",
+  "capture_method": "python3 -I 00295-2026-12-21-source-quotes.py <checkout> <head>; fetches every sources: URL and tests each quoted sentence",
+  "content_hash": "sha256:a060d1f83929fe97bce8a6522dbc311569edd7afc320e74a0ec38d9c4ffa3ad6"
+}

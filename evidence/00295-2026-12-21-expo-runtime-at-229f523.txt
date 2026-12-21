@@ -1,0 +1,437 @@
+# Runtime failures, Expo / React Native: the bundle that did not load, an uncaught JavaScript error on a debug build, a blocked JavaScript thread
+# commit under proof: 229f523bfefa75d2276d4c575e64f5d3ed6b1b72; captured 2026-12-21T11:06Z
+# device: emulator-5644, an AVD made for this run (API 34 google_apis x86_64, pixel_6, -no-window)
+# emulator version 37.3.10.0; Android Debug Bridge version 1.0.41; Maestro 2.14.0
+# $ADB runs the installed adb with -s emulator-5644; $MAESTRO runs the installed Maestro and repeats a start that never reached the device.
+# Paths print as <checkout>, <scratch>, and ~. Blocks marked '  | ' are cut from the named file at the commit; '<serial>' and 'com.example.app' in them are filled in, and nothing else is changed unless a line says so.
+# The debug build asks Metro at 10.0.2.2:46233. Metro is Expo CLI in CI mode, started from a copy of the sample project.
+# Each case is one bash file built as in the app-native transcript: scope block, read-the-window block, four reads, extras.
+
+===== debug build installed, Metro not running
+$ "$ADB" install -r "$DBG" 2>&1 | tail -n 1
+Success
+[exit 0]
+$ ss -ltn | grep -c ":$MPORT "
+0
+[exit 1]
+
+===== case no-metro: the reproduction
+  > . "$LIB"; launch "$PKG"; sleep 9      # the window includes the launch
+
+===== case no-metro: the reads
+  | PKG=com.example.sampleplain                                   # your package
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"     # the device's clock, in the form -t takes
+  | PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction; empty when not running
+  | 
+  | bash repro-no-metro.sh      # the reproduction, shown above
+  | 
+  | "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
+  | "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+  | 
+  | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
+  | grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
+  | "$ADB" logcat -d -t "$T0" --pid="$PID"                         # only what the app itself wrote
+  | "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
+  | 
+  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: |Fatal signal|>>> .* <<<"
+  | "$ADB" logcat -d -t "$T0" | grep -A 3 "ANR in"
+  | "$ADB" logcat -d -t "$T0" | grep -E "ReactNativeJS|Unable to (load script|download JS bundle)"
+  | "$ADB" exec-out uiautomator dump /dev/tty | grep -oE 'resource-id="[^"]*(aerr_|rn_redbox)[^"]*"' | sort -u
+  | 
+  | # ---- extra reads, not from the references
+  | . "$LIB"
+  | echo "pidof after: [$("$ADB" shell pidof -s "$PKG")] exit $?; pid before: [$PID]"; top
+  | echo "FATAL EXCEPTION lines in the window: $(grep -c "FATAL EXCEPTION" window.log); crash.log bytes: $(wc -c < crash.log)"
+  | echo "lines matching the harness gate pattern: $(grep -cE "FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink" window.log)"
+  | echo "the read of 'The bundle did not load':"
+  | "$ADB" logcat -d -t "$T0" | grep -E "Unable to (load script|download JS bundle)|packager does not seem|DebugServerException"
+  | echo "nodes on screen:"; nodes | cut -c1-200 | head -n 12
+  ---- output
+logcat: pid  out of range.
+--------- beginning of system
+12-21 05:06:30.021   544   596 E ActivityManager: Unable to freeze binder for 2704: -11
+--------- beginning of main
+12-21 05:06:34.807   544  2890 E ActivityManager: Sending non-protected broadcast com.android.settings.battery.action.PERIODIC_JOB_RECHECK from system 1121:com.android.settings/1000 pkg com.android.settings
+12-21 05:06:34.807   544  2890 E ActivityManager: java.lang.Throwable
+12-21 05:06:34.807   544  2890 E ActivityManager: 	at com.android.server.am.ActivityManagerService.checkBroadcastFromSystem(ActivityManagerService.java:14306)
+12-21 05:06:34.807   544  2890 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentLockedTraced(ActivityManagerService.java:15131)
+12-21 05:06:34.807   544  2890 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:14370)
+12-21 05:06:34.807   544  2890 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(ActivityManagerService.java:15336)
+12-21 05:06:34.807   544  2890 E ActivityManager: 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2653)
+12-21 05:06:34.807   544  2890 E ActivityManager: 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+12-21 05:06:34.807   544  2890 E ActivityManager: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-21 05:06:34.807   544  2890 E ActivityManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-21 05:06:27.246  3406  3406 W unknown:BridgelessReact: ReactHost{0}.handleHostException(message = "Unable to load script.
+12-21 05:06:27.247  3406  3406 E unknown:ReactNative: java.lang.RuntimeException: Unable to load script.
+12-21 05:06:27.541  3406  3406 W unknown:BridgelessReact: ReactHost{0}.raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task faulted. Stage: 1: Starting destroy. Fault reason: Unable to load script.
+12-21 05:06:27.541  3406  3406 W unknown:BridgelessReact:   adb reverse tcp:8081 tcp:8081. Destroy reason: handleHostException(message = "Unable to load script.
+12-21 05:06:27.542  3406  3406 E unknown:ReactHost: com.facebook.react.bridge.ReactNoCrashSoftException: raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task faulted. Stage: 1: Starting destroy. Faul
+12-21 05:06:27.542  3406  3406 E unknown:ReactHost:   adb reverse tcp:8081 tcp:8081. Destroy reason: handleHostException(message = "Unable to load script.
+resource-id="com.example.sampleplain:id/rn_redbox_dismiss_button"
+resource-id="com.example.sampleplain:id/rn_redbox_reload_button"
+resource-id="com.example.sampleplain:id/rn_redbox_stack"
+pidof after: [3406] exit 0; pid before: []
+topResumedActivity=ActivityRecord{a6ef6d7 u0 com.example.sampleplain/.MainActivity t8}
+ResumedActivity: ActivityRecord{a6ef6d7 u0 com.example.sampleplain/.MainActivity t8}
+FATAL EXCEPTION lines in the window: 0; crash.log bytes: 0
+lines matching the harness gate pattern: 0
+the read of 'The bundle did not load':
+12-21 05:06:26.884  3406  3619 W unknown:ReactNative: The packager does not seem to be running as we got an IOException requesting its status: Failed to connect to /10.0.2.2:46233
+12-21 05:06:27.246  3406  3406 W unknown:BridgelessReact: ReactHost{0}.handleHostException(message = "Unable to load script.
+12-21 05:06:27.247  3406  3406 E unknown:ReactNative: java.lang.RuntimeException: Unable to load script.
+12-21 05:06:27.541  3406  3406 W unknown:BridgelessReact: ReactHost{0}.raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task faulted. Stage: 1: Starting destroy. Fault reason: Unable to load script.
+12-21 05:06:27.541  3406  3406 W unknown:BridgelessReact:   adb reverse tcp:8081 tcp:8081. Destroy reason: handleHostException(message = "Unable to load script.
+12-21 05:06:27.542  3406  3406 E unknown:ReactHost: com.facebook.react.bridge.ReactNoCrashSoftException: raiseSoftException(getOrCreateDestroyTask()): Destroy: ReactInstance task faulted. Stage: 1: Starting destroy. Faul
+12-21 05:06:27.542  3406  3406 E unknown:ReactHost:   adb reverse tcp:8081 tcp:8081. Destroy reason: handleHostException(message = "Unable to load script.
+nodes on screen:
+com.example.sampleplain | text='' desc='' id='android:id/content' [0,128][1080,2337]
+com.example.sampleplain | text='' desc='' id='com.example.sampleplain:id/rn_redbox_stack' [0,128][1080,2189]
+com.example.sampleplain | text='' desc='' id='com.example.sampleplain:id/catalyst_redbox_title' [0,128][1080,906]
+com.example.sampleplain | text='loadJSBundleFromAssets' desc='' id='com.example.sampleplain:id/rn_frame_method' [42,927][1038,978]
+com.example.sampleplain | text='ReactInstance.kt' desc='' id='com.example.sampleplain:id/rn_frame_file' [42,978][1038,1021]
+com.example.sampleplain | text='access$loadJSBundleFromAssets' desc='' id='com.example.sampleplain:id/rn_frame_method' [42,1063][1038,1114]
+com.example.sampleplain | text='ReactInstance.kt:85' desc='' id='com.example.sampleplain:id/rn_frame_file' [42,1114][1038,1157]
+com.example.sampleplain | text='loadScriptFromAssets' desc='' id='com.example.sampleplain:id/rn_frame_method' [42,1199][1038,1250]
+com.example.sampleplain | text='ReactInstance.kt:330' desc='' id='com.example.sampleplain:id/rn_frame_file' [42,1250][1038,1293]
+com.example.sampleplain | text='loadScript' desc='' id='com.example.sampleplain:id/rn_frame_method' [42,1335][1038,1386]
+com.example.sampleplain | text='JSBundleLoader.kt:33' desc='' id='com.example.sampleplain:id/rn_frame_file' [42,1386][1038,1429]
+com.example.sampleplain | text='loadJSBundle' desc='' id='com.example.sampleplain:id/rn_frame_method' [42,1471][1038,1522]
+  ---- [exit 0]
+
+===== Metro started
+Metro answers on 46233 after 2 s
+the app's first screen is drawn
+$ grep -E "Android Bundled" "$W/metro-a.log" | tail -n 2
+Android Bundled 367ms index.js (712 modules)
+[exit 0]
+
+===== case js-debug: the reproduction
+  > . "$LIB"; tapid throw-js; sleep 5
+
+===== case js-debug: the reads
+  | PKG=com.example.sampleplain                                   # your package
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"     # the device's clock, in the form -t takes
+  | PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction; empty when not running
+  | 
+  | bash repro-js-debug.sh      # the reproduction, shown above
+  | 
+  | "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
+  | "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+  | 
+  | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
+  | grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
+  | "$ADB" logcat -d -t "$T0" --pid="$PID"                         # only what the app itself wrote
+  | "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
+  | 
+  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: |Fatal signal|>>> .* <<<"
+  | "$ADB" logcat -d -t "$T0" | grep -A 3 "ANR in"
+  | "$ADB" logcat -d -t "$T0" | grep -E "ReactNativeJS|Unable to (load script|download JS bundle)"
+  | "$ADB" exec-out uiautomator dump /dev/tty | grep -oE 'resource-id="[^"]*(aerr_|rn_redbox)[^"]*"' | sort -u
+  | 
+  | # ---- extra reads, not from the references
+  | . "$LIB"
+  | echo "pidof after: [$("$ADB" shell pidof -s "$PKG")] exit $?; pid before: [$PID]"; top
+  | echo "FATAL EXCEPTION lines in the window: $(grep -c "FATAL EXCEPTION" window.log); crash.log bytes: $(wc -c < crash.log)"
+  | echo "lines matching the harness gate pattern: $(grep -cE "FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink" window.log)"
+  | echo "nodes on screen:"; nodes | cut -c1-260 | head -n 20
+  | echo "Metro log:"; grep -n "ERROR" "<scratch>/work/expo-5644/metro-a.log" | cut -c1-200
+  ---- output
+--------- beginning of main
+12-21 05:06:47.207  5434  5849 D ProfileInstaller: Installing profile for com.example.sampleplain
+12-21 05:06:47.275  5434  5702 E ReactNativeJS: [Error: triage sample: thrown from a press handler]
+12-21 05:06:47.300  5434  5857 D TrafficStats: tagSocket(128) with statsTag=0xffffffff, statsUid=-1
+12-21 05:06:47.355  5434  5434 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.image.ReactImageManager
+12-21 05:06:47.372  5434  5434 W unknown:BridgelessReact: ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-21 05:06:47.372  5434  5434 W unknown:BridgelessReact: ReactHost{0}.attachSurface(surfaceId = 0)
+12-21 05:06:47.373  5434  5642 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask()
+12-21 05:06:47.373  5434  5642 W unknown:BridgelessReact: ReactHost{0}.startSurface(surfaceId = 0): Execute
+12-21 05:06:47.415  5434  5434 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.uimanager.RootViewManager
+12-21 05:06:47.476  5434  5889 D TrafficStats: tagSocket(131) with statsTag=0xffffffff, statsUid=-1
+12-21 05:06:47.594  5434  5578 D EGL_emulation: app_time_stats: avg=2685.12ms min=1075.44ms max=4294.80ms count=2
+12-21 05:06:47.611  5434  5434 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+12-21 05:06:47.611  5434  5434 W ple.sampleplain: Accessing hidden field Landroid/widget/ScrollView;->mScroller:Landroid/widget/OverScroller; (unsupported, reflection, allowed)
+12-21 05:06:47.612  5434  5434 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.scroll.ReactScrollViewManager
+12-21 05:06:47.622  5434  5434 W ple.sampleplain: Accessing hidden field Landroid/widget/HorizontalScrollView;->mScroller:Landroid/widget/OverScroller; (unsupported, reflection, allowed)
+12-21 05:06:47.623  5434  5434 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.scroll.ReactHorizontalScrollViewManager
+12-21 05:06:47.628  5434  5434 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.scroll.ReactHorizontalScrollContainerViewManager
+12-21 05:06:49.199  5434  5578 D EGL_emulation: app_time_stats: avg=571.42ms min=13.81ms max=1432.46ms count=3
+--------- beginning of main
+12-21 05:06:47.275  5434  5702 E ReactNativeJS: [Error: triage sample: thrown from a press handler]
+12-21 05:06:47.275  5434  5702 E ReactNativeJS: [Error: triage sample: thrown from a press handler]
+pidof after: [5434] exit 0; pid before: [5434]
+topResumedActivity=ActivityRecord{84c5a78 u0 com.example.sampleplain/.MainActivity t9}
+ResumedActivity: ActivityRecord{84c5a78 u0 com.example.sampleplain/.MainActivity t9}
+FATAL EXCEPTION lines in the window: 0; crash.log bytes: 0
+lines matching the harness gate pattern: 0
+nodes on screen:
+com.example.sampleplain | text='' desc='' id='android:id/content' [0,0][1080,2337]
+com.example.sampleplain | text='Log 1 of 1' desc='' id='' [445,164][634,217]
+com.example.sampleplain | text='Uncaught Error' desc='' id='' [31,280][1048,354]
+com.example.sampleplain | text='triage sample: thrown from a press handler' desc='' id='' [0,367][1080,447]
+com.example.sampleplain | text='Source' desc='' id='' [31,486][1048,539]
+com.example.sampleplain | text='\u200e  18 |  onPress={() =&gt; {' desc='' id='' [52,657][1027,710]
+com.example.sampleplain | text="\u200e&gt; 19 |    throw new Error('triage sample: thrown from a press handler');" desc='' id='' [52,710][1027,763]
+com.example.sampleplain | text='\u200e     |                   ^' desc='' id='' [52,763][1027,816]
+com.example.sampleplain | text='\u200e  20 |  }}' desc='' id='' [52,816][1027,869]
+com.example.sampleplain | text='\u200e  21 |/&gt;' desc='' id='' [52,869][1027,922]
+com.example.sampleplain | text='\u200e  22 |&lt;Button' desc='' id='' [52,922][1027,975]
+com.example.sampleplain | text='' desc='App.js (19:26)' id='' [26,1004][1054,1098]
+com.example.sampleplain | text='App.js (19:26)' desc='' id='' [26,1030][1054,1072]
+com.example.sampleplain | text='Call Stack' desc='' id='' [31,1165][1048,1218]
+com.example.sampleplain | text='' desc='Button.props.onPress, App.js:19:26' id='' [39,1244][1041,1355]
+com.example.sampleplain | text='Button.props.onPress' desc='' id='' [65,1254][1015,1302]
+com.example.sampleplain | text='App.js:19:26' desc='' id='' [65,1302][1015,1344]
+com.example.sampleplain | text='' desc='dispatchResponderEvent, ReactNativeResponder.js:400:21' id='' [39,1355][1041,1466]
+com.example.sampleplain | text='dispatchResponderEvent' desc='' id='' [65,1365][1015,1413]
+com.example.sampleplain | text='ReactNativeResponder.js:400:21' desc='' id='' [65,1413][1015,1455]
+Metro log:
+9: ERROR  [Error: triage sample: thrown from a press handler]
+  ---- [exit 0]
+
+===== case console-debug: the reproduction
+  > . "$LIB"; tapid console-error; sleep 3
+
+===== case console-debug: the reads
+  | PKG=com.example.sampleplain                                   # your package
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"     # the device's clock, in the form -t takes
+  | PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction; empty when not running
+  | 
+  | bash repro-console-debug.sh      # the reproduction, shown above
+  | 
+  | "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
+  | "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+  | 
+  | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
+  | grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
+  | "$ADB" logcat -d -t "$T0" --pid="$PID"                         # only what the app itself wrote
+  | "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
+  | 
+  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: |Fatal signal|>>> .* <<<"
+  | "$ADB" logcat -d -t "$T0" | grep -A 3 "ANR in"
+  | "$ADB" logcat -d -t "$T0" | grep -E "ReactNativeJS|Unable to (load script|download JS bundle)"
+  | "$ADB" exec-out uiautomator dump /dev/tty | grep -oE 'resource-id="[^"]*(aerr_|rn_redbox)[^"]*"' | sort -u
+  | 
+  | # ---- extra reads, not from the references
+  | . "$LIB"
+  | echo "pidof after: [$("$ADB" shell pidof -s "$PKG")] exit $?; crash.log bytes: $(wc -c < crash.log)"
+  | echo "Metro log:"; grep -nE "ERROR|LOG|WARN" "<scratch>/work/expo-5644/metro-a.log" | cut -c1-200 | tail -n 6
+  ---- output
+--------- beginning of main
+12-21 05:07:02.070  6120  6180 E ReactNativeJS: triage sample: console.error line
+12-21 05:07:02.073  6120  6180 I ReactNativeJS: triage sample: console.log line
+12-21 05:07:02.105  6120  6120 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.image.ReactImageManager
+12-21 05:07:02.112  6120  6243 D TrafficStats: tagSocket(122) with statsTag=0xffffffff, statsUid=-1
+12-21 05:07:02.273  6120  6161 D EGL_emulation: app_time_stats: avg=2416.87ms min=718.51ms max=4115.22ms count=2
+12-21 05:07:02.531  6120  6250 D ProfileInstaller: Installing profile for com.example.sampleplain
+--------- beginning of main
+12-21 05:07:02.070  6120  6180 E ReactNativeJS: triage sample: console.error line
+12-21 05:07:02.073  6120  6180 I ReactNativeJS: triage sample: console.log line
+12-21 05:07:02.070  6120  6180 E ReactNativeJS: triage sample: console.error line
+12-21 05:07:02.073  6120  6180 I ReactNativeJS: triage sample: console.log line
+pidof after: [6120] exit 0; crash.log bytes: 0
+Metro log:
+9: ERROR  [Error: triage sample: thrown from a press handler]
+11: ERROR  triage sample: console.error line
+12: LOG  triage sample: console.log line
+  ---- [exit 0]
+listeners left on the Metro port: 0
+
+===== one line appended to App.js, Metro started again
+Metro answers on 46233 after 2 s
+
+===== case bad-bundle: the reproduction
+  > . "$LIB"; launch "$PKG"; sleep 14
+
+===== case bad-bundle: the reads
+  | PKG=com.example.sampleplain                                   # your package
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"     # the device's clock, in the form -t takes
+  | PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction; empty when not running
+  | 
+  | bash repro-bad-bundle.sh      # the reproduction, shown above
+  | 
+  | "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
+  | "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+  | 
+  | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
+  | grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
+  | "$ADB" logcat -d -t "$T0" --pid="$PID"                         # only what the app itself wrote
+  | "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
+  | 
+  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: |Fatal signal|>>> .* <<<"
+  | "$ADB" logcat -d -t "$T0" | grep -A 3 "ANR in"
+  | "$ADB" logcat -d -t "$T0" | grep -E "ReactNativeJS|Unable to (load script|download JS bundle)"
+  | "$ADB" exec-out uiautomator dump /dev/tty | grep -oE 'resource-id="[^"]*(aerr_|rn_redbox)[^"]*"' | sort -u
+  | 
+  | # ---- extra reads, not from the references
+  | . "$LIB"
+  | echo "pidof after: [$("$ADB" shell pidof -s "$PKG")] exit $?; pid before: [$PID]"; top
+  | echo "FATAL EXCEPTION lines in the window: $(grep -c "FATAL EXCEPTION" window.log); crash.log bytes: $(wc -c < crash.log)"
+  | echo "lines matching the harness gate pattern: $(grep -cE "FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink" window.log)"
+  | echo "the read of 'The bundle did not load':"
+  | "$ADB" logcat -d -t "$T0" | grep -E "Unable to (load script|download JS bundle)|packager does not seem|DebugServerException" | cut -c1-260
+  | echo "nodes on screen:"; nodes | cut -c1-260 | head -n 8
+  | echo "Metro log:"; grep -nE "Bundling failed|SyntaxError" "<scratch>/work/expo-5644/metro-b.log" | cut -c1-200 | head -n 4
+  ---- output
+logcat: pid  out of range.
+12-21 05:07:11.357  6349  6381 E unknown:ReactNative: Unable to download JS bundle
+resource-id="com.example.sampleplain:id/rn_redbox_dismiss_button"
+resource-id="com.example.sampleplain:id/rn_redbox_reload_button"
+resource-id="com.example.sampleplain:id/rn_redbox_stack"
+pidof after: [6349] exit 0; pid before: []
+topResumedActivity=ActivityRecord{5e5ac96 u0 com.example.sampleplain/.MainActivity t11}
+ResumedActivity: ActivityRecord{5e5ac96 u0 com.example.sampleplain/.MainActivity t11}
+FATAL EXCEPTION lines in the window: 0; crash.log bytes: 0
+lines matching the harness gate pattern: 0
+the read of 'The bundle did not load':
+12-21 05:07:11.357  6349  6381 E unknown:ReactNative: Unable to download JS bundle
+12-21 05:07:11.357  6349  6381 E unknown:ReactNative: com.facebook.react.common.DebugServerException: SyntaxError: <sample project>/App.js: Unexpected token (53:15)
+12-21 05:07:11.357  6349  6381 E unknown:ReactNative: 	at com.facebook.react.common.DebugServerException$Companion.parse(DebugServerException.kt:89)
+12-21 05:07:11.381  6349  6349 E unknown:ReactNative: com.facebook.react.common.DebugServerException: SyntaxError: <sample project>/App.js: Unexpected token (53:15)
+12-21 05:07:11.381  6349  6349 E unknown:ReactNative: 	at com.facebook.react.common.DebugServerException$Companion.parse(DebugServerException.kt:89)
+12-21 05:07:11.400  6349  6349 E unknown:ReactNative: com.facebook.react.common.DebugServerException: SyntaxError: <sample project>/App.js: Unexpected token (53:15)
+12-21 05:07:11.400  6349  6349 E unknown:ReactNative: 	at com.facebook.react.common.DebugServerException$Companion.parse(DebugServerException.kt:89)
+nodes on screen:
+com.example.sampleplain | text='' desc='' id='android:id/content' [0,128][1080,2337]
+com.example.sampleplain | text='' desc='' id='com.example.sampleplain:id/rn_redbox_stack' [0,128][1080,2189]
+com.example.sampleplain | text='SyntaxError: <sample project>/App.js: Unexpected token (53:15)&#10;&#10;  51 |   button: { padding: 16, margin: 8, borderWidth: 1 },&#10;  52 | });&#10;&gt; 53 | const broken =
+com.example.sampleplain | text='parse' desc='' id='com.example.sampleplain:id/rn_frame_method' [42,731][1038,782]
+com.example.sampleplain | text='DebugServerException.kt:89' desc='' id='com.example.sampleplain:id/rn_frame_file' [42,782][1038,825]
+com.example.sampleplain | text='processBundleResult' desc='' id='com.example.sampleplain:id/rn_frame_method' [42,867][1038,918]
+com.example.sampleplain | text='BundleDownloader.kt:290' desc='' id='com.example.sampleplain:id/rn_frame_file' [42,918][1038,961]
+com.example.sampleplain | text='access$processBundleResult' desc='' id='com.example.sampleplain:id/rn_frame_method' [42,1003][1038,1054]
+Metro log:
+8:Android Bundling failed 279ms index.js (712 modules)
+9: ERROR  SyntaxError: <sample project>/App.js: Unexpected token (53:15)
+  ---- [exit 0]
+listeners left on the Metro port: 0
+$ cmp "$PROJ/App.js" "$W/App.js.keep" && echo "App.js is back to its bytes"
+App.js is back to its bytes
+[exit 0]
+
+===== release build installed
+$ "$ADB" install -r "$REL" 2>&1 | tail -n 1
+Success
+[exit 0]
+
+===== case blocked: the reproduction
+  > . "$LIB"
+  > xy() { nodes | python3 -I -c '
+  > import sys, re
+  > for l in sys.stdin:
+  >     if ("id=%r" % sys.argv[1]) in l:
+  >         b = list(map(int, re.findall(r"\d+", l.rsplit(" ", 1)[1]))); print((b[0] + b[2]) // 2, (b[1] + b[3]) // 2); break' "$1"; }
+  > B="$(xy block-js)"; C="$(xy console-error)"
+  > stamp() { "$ADB" shell "date '+%m-%d %H:%M:%S.%N'" | cut -c1-18; }
+  > echo "tap on block-js at $(stamp)"; "$ADB" shell input tap $B
+  > for s in 5 5 5; do sleep $s; echo "tap on console-error at $(stamp)"; "$ADB" shell input tap $C; done
+  > echo "nodes in the dump while the handler spins: $(nodes | wc -l); pidof: [$("$ADB" shell pidof -s "$PKG")]"
+  > "$ADB" logcat -d -t "$T0" | grep -c ReactNativeJS | sed 's/^/ReactNativeJS lines so far, about 17 s in: /'
+  > sleep 22
+
+===== case blocked: the reads
+  | PKG=com.example.sampleplain                                   # your package
+  | T0="$("$ADB" shell "date '+%m-%d %H:%M:%S.000'")"     # the device's clock, in the form -t takes
+  | PID="$("$ADB" shell pidof -s "$PKG")"                 # before the reproduction; empty when not running
+  | 
+  | export T0; bash repro-blocked.sh      # the reproduction, shown above (T0 is exported for it)
+  | 
+  | "$ADB" logcat -d -t "$T0" > window.log                # every line since T0, then exit
+  | "$ADB" logcat -b crash -d -t "$T0" > crash.log        # the crash buffer alone, since T0
+  | 
+  | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" window.log       # the three hard failures
+  | grep -A 12 "FATAL EXCEPTION" crash.log                         # the exception and its first frames
+  | "$ADB" logcat -d -t "$T0" --pid="$PID"                         # only what the app itself wrote
+  | "$ADB" logcat -d -t "$T0" -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F ReactNativeJS:V
+  | 
+  | "$ADB" logcat -b crash -d -t "$T0" | grep -E "FATAL EXCEPTION|Process: |Fatal signal|>>> .* <<<"
+  | "$ADB" logcat -d -t "$T0" | grep -A 3 "ANR in"
+  | "$ADB" logcat -d -t "$T0" | grep -E "ReactNativeJS|Unable to (load script|download JS bundle)"
+  | "$ADB" exec-out uiautomator dump /dev/tty | grep -oE 'resource-id="[^"]*(aerr_|rn_redbox)[^"]*"' | sort -u
+  | 
+  | # ---- extra reads, not from the references
+  | . "$LIB"
+  | echo "pidof after: [$("$ADB" shell pidof -s "$PKG")] exit $?; pid before: [$PID]"; top
+  | echo "FATAL EXCEPTION lines in the window: $(grep -c "FATAL EXCEPTION" window.log); crash.log bytes: $(wc -c < crash.log)"
+  | echo "lines matching the harness gate pattern: $(grep -cE "FATAL EXCEPTION|ANR in|refcount < 1|UnsatisfiedLink" window.log)"
+  | echo "ANR lines in the window: $(grep -c "ANR in" window.log)"
+  ---- output
+tap on block-js at 12-21 05:07:37.387
+tap on console-error at 12-21 05:07:42.421
+tap on console-error at 12-21 05:07:47.452
+tap on console-error at 12-21 05:07:52.479
+nodes in the dump while the handler spins: 11; pidof: [6565]
+ReactNativeJS lines so far, about 17 s in: 0
+--------- beginning of main
+12-21 05:07:37.077  6565  6688 D ProfileInstaller: Installing profile for com.example.sampleplain
+12-21 05:07:37.412  6565  6596 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10192; state: ENABLED
+12-21 05:08:07.412  6565  6596 E ReactNativeJS: triage sample: console.error line
+12-21 05:08:07.412  6565  6596 I ReactNativeJS: triage sample: console.log line
+12-21 05:08:07.413  6565  6596 E ReactNativeJS: triage sample: console.error line
+12-21 05:08:07.413  6565  6596 I ReactNativeJS: triage sample: console.log line
+12-21 05:08:07.413  6565  6596 E ReactNativeJS: triage sample: console.error line
+12-21 05:08:07.413  6565  6596 I ReactNativeJS: triage sample: console.log line
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: console.error: triage sample: console.error line, stack:
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: SyntheticError@1:200915
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: reactConsoleErrorHandler@1:200706
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: onPress@1:679397
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: _performTransitionSideEffects@1:461075
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: _receiveSignal@1:460527
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: onResponderRelease@1:641153
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: dispatchResponderEvent@1:248578
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: processResponderEvent@1:250147
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: dispatchNativeEvent@1:247777
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: anonymous@1:605475
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: batchedUpdatesImpl@1:360573
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: batchedUpdates$1@1:257921
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: dispatchEvent@1:258382
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: console.error: triage sample: console.error line, stack:
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: SyntheticError@1:200915
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: reactConsoleErrorHandler@1:200706
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: onPress@1:679397
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: _performTransitionSideEffects@1:461075
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: _receiveSignal@1:460527
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: onResponderRelease@1:641153
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: dispatchResponderEvent@1:248578
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: processResponderEvent@1:250147
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: dispatchNativeEvent@1:247777
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: anonymous@1:605475
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: batchedUpdatesImpl@1:360573
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: batchedUpdates$1@1:257921
+12-21 05:08:07.413  6565  6597 E unknown:ReactNative: dispatchEvent@1:258382
+12-21 05:08:07.414  6565  6597 E unknown:ReactNative: console.error: triage sample: console.error line, stack:
+12-21 05:08:07.414  6565  6597 E unknown:ReactNative: SyntheticError@1:200915
+12-21 05:08:07.414  6565  6597 E unknown:ReactNative: reactConsoleErrorHandler@1:200706
+12-21 05:08:07.414  6565  6597 E unknown:ReactNative: onPress@1:679397
+12-21 05:08:07.414  6565  6597 E unknown:ReactNative: _performTransitionSideEffects@1:461075
+12-21 05:08:07.414  6565  6597 E unknown:ReactNative: _receiveSignal@1:460527
+12-21 05:08:07.414  6565  6597 E unknown:ReactNative: onResponderRelease@1:641153
+12-21 05:08:07.414  6565  6597 E unknown:ReactNative: dispatchResponderEvent@1:248578
+12-21 05:08:07.414  6565  6597 E unknown:ReactNative: processResponderEvent@1:250147
+12-21 05:08:07.414  6565  6597 E unknown:ReactNative: dispatchNativeEvent@1:247777
+12-21 05:08:07.414  6565  6597 E unknown:ReactNative: anonymous@1:605475
+12-21 05:08:07.414  6565  6597 E unknown:ReactNative: batchedUpdatesImpl@1:360573
+12-21 05:08:07.414  6565  6597 E unknown:ReactNative: batchedUpdates$1@1:257921
+12-21 05:08:07.414  6565  6597 E unknown:ReactNative: dispatchEvent@1:258382
+--------- beginning of main
+12-21 05:08:07.412  6565  6596 E ReactNativeJS: triage sample: console.error line
+12-21 05:08:07.412  6565  6596 I ReactNativeJS: triage sample: console.log line
+12-21 05:08:07.413  6565  6596 E ReactNativeJS: triage sample: console.error line
+12-21 05:08:07.413  6565  6596 I ReactNativeJS: triage sample: console.log line
+12-21 05:08:07.413  6565  6596 E ReactNativeJS: triage sample: console.error line
+12-21 05:08:07.413  6565  6596 I ReactNativeJS: triage sample: console.log line
+12-21 05:08:07.412  6565  6596 E ReactNativeJS: triage sample: console.error line
+12-21 05:08:07.412  6565  6596 I ReactNativeJS: triage sample: console.log line
+12-21 05:08:07.413  6565  6596 E ReactNativeJS: triage sample: console.error line
+12-21 05:08:07.413  6565  6596 I ReactNativeJS: triage sample: console.log line
+12-21 05:08:07.413  6565  6596 E ReactNativeJS: triage sample: console.error line
+12-21 05:08:07.413  6565  6596 I ReactNativeJS: triage sample: console.log line
+pidof after: [6565] exit 0; pid before: [6565]
+topResumedActivity=ActivityRecord{cca3bbe u0 com.example.sampleplain/.MainActivity t12}
+ResumedActivity: ActivityRecord{cca3bbe u0 com.example.sampleplain/.MainActivity t12}
+FATAL EXCEPTION lines in the window: 0; crash.log bytes: 0
+lines matching the harness gate pattern: 0
+ANR lines in the window: 0
+  ---- [exit 0]
+
+===== void Maestro starts in this script
+0
