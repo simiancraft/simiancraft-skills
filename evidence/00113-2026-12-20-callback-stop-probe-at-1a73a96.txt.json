@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code", "process", "stop"],
+  "covered_paths": ["skills/fix-github-issue/lib/callbacks.ts", "skills/fix-github-issue/lib/shell.ts", "skills/fix-github-issue/lib/stop.ts"],
+  "capture_commit": "1a73a96aee69f0b0ac414ad16d5f17bc25c71f42",
+  "capture_method": "bun 00113-2026-12-20-callback-stop-probe.ts at 3e8f9822179c9fca087078f7aa00dc3e745d2066 and at the capture commit",
+  "content_hash": "sha256:c32abcbcb9fc5afd3087bd4366a1febcbfe046ab0b79b79be2bee4e2419b2d6b"
+}

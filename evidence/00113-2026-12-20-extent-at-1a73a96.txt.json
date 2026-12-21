@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code", "docs"],
+  "covered_paths": ["skills/fix-github-issue/lib/callbacks.ts", "skills/appraise-github-issues/lib/callbacks.ts", "skills/burn-down-github-issues/references/operating.md", "skills/fix-github-issue/lib/stop.test.ts"],
+  "capture_commit": "1a73a96aee69f0b0ac414ad16d5f17bc25c71f42",
+  "capture_method": "bash 00113-2026-12-20-extent.sh 3e8f9822179c9fca087078f7aa00dc3e745d2066 1a73a96aee69f0b0ac414ad16d5f17bc25c71f42",
+  "content_hash": "sha256:c56f01979ef79c64ec185de8c1ccaa62944fae8227989fd4cbc9afcc061c04df"
+}

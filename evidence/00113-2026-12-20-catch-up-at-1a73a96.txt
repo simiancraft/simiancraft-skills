@@ -1,0 +1,70 @@
+# bash 00113-2026-12-20-catch-up.sh a340ba651a9dbbabc4d7690968b4f474aa43b38c 7a258b9cf25d2a0681c697ac8d4b0c9b28649ec7 3e8f9822179c9fca087078f7aa00dc3e745d2066 1a73a96aee69f0b0ac414ad16d5f17bc25c71f42
+# Captured 2026-12-21T01:11:06Z on Linux x86_64 with Bun 1.4.4. Checkout paths are printed as <checkout>; temporary directories as <scratch>.
+old base a340ba651a9dbbabc4d7690968b4f474aa43b38c
+old head 7a258b9cf25d2a0681c697ac8d4b0c9b28649ec7
+new base 3e8f9822179c9fca087078f7aa00dc3e745d2066
+new head 1a73a96aee69f0b0ac414ad16d5f17bc25c71f42
+new head's parents: 7a258b9cf25d2a0681c697ac8d4b0c9b28649ec7 3e8f9822179c9fca087078f7aa00dc3e745d2066
+old head is an ancestor of new head: yes
+new base is an ancestor of new head: yes
+
+$ git diff --numstat <old head> <new head>   (what the merge brought to the head)
+17	7	skills/how-to-plan/SKILL.md
+5	0	skills/how-to-plan/references/example-plan.md
+6	0	skills/how-to-plan/references/plan-template.md
+
+$ git diff --numstat <old base> <new base>   (how the base moved)
+17	7	skills/how-to-plan/SKILL.md
+5	0	skills/how-to-plan/references/example-plan.md
+6	0	skills/how-to-plan/references/plan-template.md
+
+$ incoming paths by kind
+3 .md
+incoming paths outside skills/how-to-plan/: 0
+incoming paths among lockfile, manifest, lint, type, and workflow configuration: 0
+
+$ the change: git diff --numstat <base> <head>, old pair then new pair
+1	1	skills/appraise-github-issues/lib/callbacks.ts
+2	0	skills/burn-down-github-issues/references/operating.md
+4	2	skills/fix-github-issue/lib/callbacks.ts
+28	0	skills/fix-github-issue/lib/stop.test.ts
+--
+1	1	skills/appraise-github-issues/lib/callbacks.ts
+2	0	skills/burn-down-github-issues/references/operating.md
+4	2	skills/fix-github-issue/lib/callbacks.ts
+28	0	skills/fix-github-issue/lib/stop.test.ts
+
+$ git diff <base> <head> | git patch-id --stable, old pair then new pair
+a267589b903f2d1703d8a2e7a717cd9d0b4fed02
+a267589b903f2d1703d8a2e7a717cd9d0b4fed02
+equal: yes
+
+$ same blob at the old head and the new head?
+same       skills/appraise-github-issues/lib/callbacks.ts
+same       skills/burn-down-github-issues/references/operating.md
+same       skills/fix-github-issue/lib/callbacks.ts
+same       skills/fix-github-issue/lib/stop.test.ts
+same       skills/fix-github-issue/lib/shell.ts
+same       skills/fix-github-issue/lib/stop.ts
+same       skills/fix-github-issue/lib/stopping.test.ts
+same       skills/carve-github-issue/lib/claims.ts
+same       skills/carve-github-issue/lib/claims.test.ts
+same       skills/carve-github-issue/lib/fake-tracker.ts
+same       skills/carve-github-issue/lib/callbacks.ts
+same       skills/carve-github-issue/lib/knife.ts
+same       skills/appraise-github-issues/lib/appraise.ts
+same       skills/burn-down-github-issues/loop.ts
+same       skills/burn-down-github-issues/lib/floor/floor.ts
+same       skills/burn-down-github-issues/lib/pressure.test.ts
+same       .github/workflows/ci.yml
+same       package.json
+same       bun.lock
+same       biome.jsonc
+same       tsconfig.json
+same: 21; different: 0
+
+$ every *.ts file: blobs that differ between the old head and the new head
+0
+
+$ *.ts files at the new head that name the incoming folder (how-to-plan)
+count: 0

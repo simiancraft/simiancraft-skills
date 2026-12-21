@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code", "test"],
+  "covered_paths": ["skills/fix-github-issue/lib/stopping.test.ts", "skills/fix-github-issue/lib/stop.test.ts", "skills/carve-github-issue/lib/claims.test.ts", "skills/burn-down-github-issues/lib/pressure.test.ts", "skills/fix-github-issue/lib/callbacks.ts"],
+  "capture_commit": "1a73a96aee69f0b0ac414ad16d5f17bc25c71f42",
+  "capture_method": "bun test on the four suites, then ten runs of stop.test.ts -t 'callback process starts'",
+  "content_hash": "sha256:4d5dd071b085fa26ef296bee63fa4e8a33718929c092207e5e9a8c88dea7241b"
+}

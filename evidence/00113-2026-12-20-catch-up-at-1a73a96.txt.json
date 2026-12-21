@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code", "docs", "freshness"],
+  "covered_paths": ["skills/fix-github-issue/lib/callbacks.ts", "skills/appraise-github-issues/lib/callbacks.ts", "skills/burn-down-github-issues/references/operating.md", "skills/fix-github-issue/lib/stop.test.ts", "skills/how-to-plan/"],
+  "capture_commit": "1a73a96aee69f0b0ac414ad16d5f17bc25c71f42",
+  "capture_method": "bash 00113-2026-12-20-catch-up.sh a340ba651a9dbbabc4d7690968b4f474aa43b38c 7a258b9cf25d2a0681c697ac8d4b0c9b28649ec7 3e8f9822179c9fca087078f7aa00dc3e745d2066 1a73a96aee69f0b0ac414ad16d5f17bc25c71f42",
+  "content_hash": "sha256:4ef41f33ed6ab4494964c03f21125073d06dd924d39f7aea894faceebb122a93"
+}

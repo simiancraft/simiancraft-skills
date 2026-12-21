@@ -1,0 +1,220 @@
+# bash 00113-2026-12-20-mutants-v2.sh <a second checkout of 1a73a96aee69f0b0ac414ad16d5f17bc25c71f42> 00113-2026-12-20-callers-probe.ts
+# Captured 2026-12-21T01:09:54Z on Linux x86_64 with Bun 1.4.4. Checkout paths are printed as <checkout>; temporary directories as <scratch>.
+checkout at 1a73a96aee69f0b0ac414ad16d5f17bc25c71f42; file blob 249e0590bea62a80540d1ba4cdd71587e5bd97eb
+
+===== M0: the head as committed (no edit)
+
+----- M0
+$ bun test skills/fix-github-issue/lib/stop.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stop.test.ts:
+(pass) the stop handler, in a process of its own > hears a signal during a synchronous read only after an event loop turn [1126.12ms]
+(pass) the stop handler, in a process of its own > unwinds a waiting lane through its finally, so the claim is released before the exit [1024.57ms]
+(pass) the stop handler, in a process of its own > hears a signal that arrived during synchronous reads before it begins a merge [1125.30ms]
+(pass) the stop handler, in a process of its own > checks for a stop before a callback process starts (1 signal) [1126.07ms]
+(pass) the stop handler, in a process of its own > checks for a stop before a callback process starts (0 signal) [1028.19ms]
+(pass) the stop handler, in a process of its own > hears a signal during reads before a real conflicting catch-up [2248.27ms]
+(pass) the stop handler, in a process of its own > hears a signal during reads before starting an agent turn [2168.38ms]
+(pass) the stop handler, in a process of its own > hears a sibling signal before a gate checks after no read [249.89ms]
+(pass) the stop handler, in a process of its own > hears a sibling signal before a gate checks after short read [248.76ms]
+(pass) the stop handler, in a process of its own > hears a sibling signal before a gate checks after long read [1255.12ms]
+(pass) the stop handler, in a process of its own > does not start an agent behind a sibling signal and short read [263.66ms]
+(pass) the stop handler, in a process of its own > gives simultaneous gates separate turns to hear a signal after the first gate [148.22ms]
+(pass) the stop handler, in a process of its own > hears a signal across seeded lane orderings with timer and I/O waits [1502.70ms]
+(pass) the stop handler, in a process of its own > keeps a refused lane stopped without counting an attempt or writing a dead letter [2171.81ms]
+(pass) the stop handler, in a process of its own > exits at once on a second signal, naming the claim a lane that will not unwind still holds [320.97ms]
+(pass) the stop handler, in a process of its own > releases the git lock on a lane that will not unwind before a second signal exits [328.05ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal before the first item is taken [328.85ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal inside the first worker's read, before the second start [327.59ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal just before the only worker settles, before the refill that follows [378.32ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal before an empty pool makes its idle ask [327.97ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal inside a refill, before the item it returned starts [378.85ms]
+(pass) staleStop > keeps an arrival before entry unheard until the yield, then stays stopped [0.46ms]
+(pass) staleStop > records acts after the selected read as late even before the stop is heard [0.12ms]
+(pass) staleStop > counts every read without stopping in the control run [0.08ms]
+
+ 24 pass
+ 0 fail
+ 298 expect() calls
+Ran 24 tests across 1 file. [18.09s]
+exit code: 0
+
+===== M1: the yieldToStop line deleted
+
+----- M1
+ 1 file changed, 1 deletion(-)
+@@ -84,3 +84,2 @@ export async function runCallback(
+     const timeoutMs = options.timeoutMs ?? CALLBACK_TIMEOUT_MS;
+-    await yieldToStop(`callback ${name}`);
+     try {
+$ bun test skills/fix-github-issue/lib/stop.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stop.test.ts:
+(pass) the stop handler, in a process of its own > hears a signal during a synchronous read only after an event loop turn [1124.83ms]
+(pass) the stop handler, in a process of its own > unwinds a waiting lane through its finally, so the claim is released before the exit [1025.32ms]
+(pass) the stop handler, in a process of its own > hears a signal that arrived during synchronous reads before it begins a merge [1125.87ms]
+126 |         signals,
+127 |       );
+128 |       expect(run.code).toBe(signals ? 130 : 0);
+129 |       expect(existsSync(marker)).toBe(!signals);
+130 |       expect(run.lines.includes('RELEASED true')).toBe(true);
+131 |       expect(run.lines.includes('RUN STOPPING true')).toBe(Boolean(signals));
+                                                            ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/stop.test.ts:131:55)
+(fail) the stop handler, in a process of its own > checks for a stop before a callback process starts (1 signal) [1323.85ms]
+(pass) the stop handler, in a process of its own > checks for a stop before a callback process starts (0 signal) [1026.08ms]
+(pass) the stop handler, in a process of its own > hears a signal during reads before a real conflicting catch-up [2247.78ms]
+(pass) the stop handler, in a process of its own > hears a signal during reads before starting an agent turn [2165.24ms]
+(pass) the stop handler, in a process of its own > hears a sibling signal before a gate checks after no read [248.30ms]
+(pass) the stop handler, in a process of its own > hears a sibling signal before a gate checks after short read [250.41ms]
+(pass) the stop handler, in a process of its own > hears a sibling signal before a gate checks after long read [1249.17ms]
+(pass) the stop handler, in a process of its own > does not start an agent behind a sibling signal and short read [264.35ms]
+(pass) the stop handler, in a process of its own > gives simultaneous gates separate turns to hear a signal after the first gate [144.12ms]
+(pass) the stop handler, in a process of its own > hears a signal across seeded lane orderings with timer and I/O waits [1500.67ms]
+(pass) the stop handler, in a process of its own > keeps a refused lane stopped without counting an attempt or writing a dead letter [2177.44ms]
+(pass) the stop handler, in a process of its own > exits at once on a second signal, naming the claim a lane that will not unwind still holds [320.59ms]
+(pass) the stop handler, in a process of its own > releases the git lock on a lane that will not unwind before a second signal exits [329.66ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal before the first item is taken [328.67ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal inside the first worker's read, before the second start [326.70ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal just before the only worker settles, before the refill that follows [377.22ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal before an empty pool makes its idle ask [327.29ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal inside a refill, before the item it returned starts [374.82ms]
+(pass) staleStop > keeps an arrival before entry unheard until the yield, then stays stopped [0.28ms]
+(pass) staleStop > records acts after the selected read as late even before the stop is heard [0.08ms]
+(pass) staleStop > counts every read without stopping in the control run [0.07ms]
+
+1 tests failed:
+(fail) the stop handler, in a process of its own > checks for a stop before a callback process starts (1 signal) [1323.85ms]
+
+ 23 pass
+ 1 fail
+ 295 expect() calls
+Ran 24 tests across 1 file. [18.27s]
+exit code: 1
+
+===== M2: the yieldToStop line moved inside the try
+
+----- M2
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+@@ -84,4 +84,4 @@ export async function runCallback(
+     const timeoutMs = options.timeoutMs ?? CALLBACK_TIMEOUT_MS;
+-    await yieldToStop(`callback ${name}`);
+     try {
++      await yieldToStop(`callback ${name}`);
+       const proc = Bun.spawn(SETSID ? [SETSID, script] : [script], {
+$ bun test skills/fix-github-issue/lib/stop.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stop.test.ts:
+(pass) the stop handler, in a process of its own > hears a signal during a synchronous read only after an event loop turn [1124.23ms]
+(pass) the stop handler, in a process of its own > unwinds a waiting lane through its finally, so the claim is released before the exit [1024.71ms]
+(pass) the stop handler, in a process of its own > hears a signal that arrived during synchronous reads before it begins a merge [1125.17ms]
+126 |         signals,
+127 |       );
+128 |       expect(run.code).toBe(signals ? 130 : 0);
+129 |       expect(existsSync(marker)).toBe(!signals);
+130 |       expect(run.lines.includes('RELEASED true')).toBe(true);
+131 |       expect(run.lines.includes('RUN STOPPING true')).toBe(Boolean(signals));
+                                                            ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/stop.test.ts:131:55)
+(fail) the stop handler, in a process of its own > checks for a stop before a callback process starts (1 signal) [1125.81ms]
+(pass) the stop handler, in a process of its own > checks for a stop before a callback process starts (0 signal) [1026.56ms]
+(pass) the stop handler, in a process of its own > hears a signal during reads before a real conflicting catch-up [2244.70ms]
+(pass) the stop handler, in a process of its own > hears a signal during reads before starting an agent turn [2167.83ms]
+(pass) the stop handler, in a process of its own > hears a sibling signal before a gate checks after no read [248.15ms]
+(pass) the stop handler, in a process of its own > hears a sibling signal before a gate checks after short read [248.80ms]
+(pass) the stop handler, in a process of its own > hears a sibling signal before a gate checks after long read [1252.69ms]
+(pass) the stop handler, in a process of its own > does not start an agent behind a sibling signal and short read [265.99ms]
+(pass) the stop handler, in a process of its own > gives simultaneous gates separate turns to hear a signal after the first gate [141.60ms]
+(pass) the stop handler, in a process of its own > hears a signal across seeded lane orderings with timer and I/O waits [1487.82ms]
+(pass) the stop handler, in a process of its own > keeps a refused lane stopped without counting an attempt or writing a dead letter [2175.13ms]
+(pass) the stop handler, in a process of its own > exits at once on a second signal, naming the claim a lane that will not unwind still holds [319.64ms]
+(pass) the stop handler, in a process of its own > releases the git lock on a lane that will not unwind before a second signal exits [329.19ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal before the first item is taken [326.02ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal inside the first worker's read, before the second start [328.46ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal just before the only worker settles, before the refill that follows [376.74ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal before an empty pool makes its idle ask [325.50ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal inside a refill, before the item it returned starts [376.71ms]
+(pass) staleStop > keeps an arrival before entry unheard until the yield, then stays stopped [0.39ms]
+(pass) staleStop > records acts after the selected read as late even before the stop is heard [0.11ms]
+(pass) staleStop > counts every read without stopping in the control run [0.08ms]
+
+1 tests failed:
+(fail) the stop handler, in a process of its own > checks for a stop before a callback process starts (1 signal) [1125.81ms]
+
+ 23 pass
+ 1 fail
+ 295 expect() calls
+Ran 24 tests across 1 file. [18.05s]
+exit code: 1
+
+===== M3: the yieldToStop line moved above the executable branch, so it gates every slot
+
+----- M3
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+@@ -81,2 +81,3 @@ export async function runCallback(
+   const script = join(dir, name);
++  await yieldToStop(`callback ${name}`);
+   if (existsSync(script) && executable(script)) {
+@@ -84,3 +85,2 @@ export async function runCallback(
+     const timeoutMs = options.timeoutMs ?? CALLBACK_TIMEOUT_MS;
+-    await yieldToStop(`callback ${name}`);
+     try {
+$ bun test skills/fix-github-issue/lib/stop.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/stop.test.ts:
+(pass) the stop handler, in a process of its own > hears a signal during a synchronous read only after an event loop turn [1124.74ms]
+(pass) the stop handler, in a process of its own > unwinds a waiting lane through its finally, so the claim is released before the exit [1024.71ms]
+(pass) the stop handler, in a process of its own > hears a signal that arrived during synchronous reads before it begins a merge [1125.79ms]
+(pass) the stop handler, in a process of its own > checks for a stop before a callback process starts (1 signal) [1126.22ms]
+(pass) the stop handler, in a process of its own > checks for a stop before a callback process starts (0 signal) [1026.52ms]
+(pass) the stop handler, in a process of its own > hears a signal during reads before a real conflicting catch-up [2245.20ms]
+(pass) the stop handler, in a process of its own > hears a signal during reads before starting an agent turn [2168.86ms]
+(pass) the stop handler, in a process of its own > hears a sibling signal before a gate checks after no read [248.76ms]
+(pass) the stop handler, in a process of its own > hears a sibling signal before a gate checks after short read [247.02ms]
+(pass) the stop handler, in a process of its own > hears a sibling signal before a gate checks after long read [1254.02ms]
+(pass) the stop handler, in a process of its own > does not start an agent behind a sibling signal and short read [267.15ms]
+(pass) the stop handler, in a process of its own > gives simultaneous gates separate turns to hear a signal after the first gate [144.96ms]
+(pass) the stop handler, in a process of its own > hears a signal across seeded lane orderings with timer and I/O waits [1498.16ms]
+(pass) the stop handler, in a process of its own > keeps a refused lane stopped without counting an attempt or writing a dead letter [2172.85ms]
+(pass) the stop handler, in a process of its own > exits at once on a second signal, naming the claim a lane that will not unwind still holds [320.51ms]
+(pass) the stop handler, in a process of its own > releases the git lock on a lane that will not unwind before a second signal exits [331.84ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal before the first item is taken [329.04ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal inside the first worker's read, before the second start [328.66ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal just before the only worker settles, before the refill that follows [377.06ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal before an empty pool makes its idle ask [324.94ms]
+(pass) refillingPool under a signal, in a process of its own > hears a signal inside a refill, before the item it returned starts [378.34ms]
+(pass) staleStop > keeps an arrival before entry unheard until the yield, then stays stopped [0.54ms]
+(pass) staleStop > records acts after the selected read as late even before the stop is heard [0.12ms]
+(pass) staleStop > counts every read without stopping in the control run [0.09ms]
+
+ 24 pass
+ 0 fail
+ 298 expect() calls
+Ran 24 tests across 1 file. [18.07s]
+exit code: 0
+$ bun 00113-2026-12-20-callers-probe.ts   (cases s3, s4, and s5 only)
+s3  runCallback, prompt form only
+      THREW RunStopping: the run is stopping; not begun: callback on-test
+      callback file exists: false; logged: []
+s4  runCallback, no slot
+      THREW RunStopping: the run is stopping; not begun: callback on-test
+      callback file exists: false; logged: []
+s5  runCallback, a file of that name that is not executable
+      THREW RunStopping: the run is stopping; not begun: callback on-test
+      callback file exists: false; logged: []
+
+restored: 0 changed files; file blob 249e0590bea62a80540d1ba4cdd71587e5bd97eb

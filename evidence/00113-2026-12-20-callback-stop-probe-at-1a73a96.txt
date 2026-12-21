@@ -1,0 +1,49 @@
+# bun 00113-2026-12-20-callback-stop-probe.ts, run from the root of a checkout of the base (3e8f9822179c9fca087078f7aa00dc3e745d2066, main) and then of the head (1a73a96aee69f0b0ac414ad16d5f17bc25c71f42).
+# Captured 2026-12-21T01:09:04Z on Linux x86_64 with Bun 1.4.4. Checkout paths are printed as <checkout>; temporary directories as <scratch>.
+
+######## base: 3e8f9822179c9fca087078f7aa00dc3e745d2066
+$ bun 00113-2026-12-20-callback-stop-probe.ts
+== signal: 1 SIGINT sent after READY
+   child> READY
+   child> READ DONE, isStopping=false
+   child> STOP-LOG received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+   child> CALLBACK-LOG on-test exited 143
+   child> CALLBACK RETURNED {"ran":true,"found":["on-test"],"exitCode":143}
+   child> RELEASED true
+   child> BEFORE-EXIT
+   exit code: 130
+   file written by the callback exists: false
+   file exists 300 ms after the exit: false
+== control: 0 SIGINT sent after READY
+   child> READY
+   child> READ DONE, isStopping=false
+   child> CALLBACK-LOG on-test exited 0
+   child> CALLBACK RETURNED {"ran":true,"found":["on-test"],"exitCode":0}
+   child> RELEASED true
+   exit code: 0
+   file written by the callback exists: true
+   file exists 300 ms after the exit: true
+exit code: 0
+
+######## head: 1a73a96aee69f0b0ac414ad16d5f17bc25c71f42
+$ bun 00113-2026-12-20-callback-stop-probe.ts
+== signal: 1 SIGINT sent after READY
+   child> READY
+   child> READ DONE, isStopping=false
+   child> STOP-LOG received SIGINT; the run is stopping: agents are killed, nothing further is written but the release of its claims
+   child> CALLBACK THREW RunStopping=true: the run is stopping; not begun: callback on-test
+   child> RELEASED true
+   child> BEFORE-EXIT
+   exit code: 130
+   file written by the callback exists: false
+   file exists 300 ms after the exit: false
+== control: 0 SIGINT sent after READY
+   child> READY
+   child> READ DONE, isStopping=false
+   child> CALLBACK-LOG on-test exited 0
+   child> CALLBACK RETURNED {"ran":true,"found":["on-test"],"exitCode":0}
+   child> RELEASED true
+   exit code: 0
+   file written by the callback exists: true
+   file exists 300 ms after the exit: true
+exit code: 0

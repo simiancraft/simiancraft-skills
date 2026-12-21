@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code", "test"],
+  "covered_paths": ["skills/fix-github-issue/lib/callbacks.ts", "skills/fix-github-issue/lib/stop.test.ts"],
+  "capture_commit": "1a73a96aee69f0b0ac414ad16d5f17bc25c71f42",
+  "capture_method": "bash 00113-2026-12-20-mutants-v2.sh in a second checkout of the capture commit",
+  "content_hash": "sha256:ab35cb22a2f0c7356b6161395900ce73b24852efcc4f1b5151b041b4f41e66bf"
+}

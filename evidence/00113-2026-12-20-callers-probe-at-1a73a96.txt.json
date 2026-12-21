@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code", "stop"],
+  "covered_paths": ["skills/fix-github-issue/lib/callbacks.ts", "skills/appraise-github-issues/lib/callbacks.ts", "skills/carve-github-issue/lib/callbacks.ts", "skills/burn-down-github-issues/lib/floor/floor.ts", "skills/fix-github-issue/lib/shell.ts"],
+  "capture_commit": "1a73a96aee69f0b0ac414ad16d5f17bc25c71f42",
+  "capture_method": "bun 00113-2026-12-20-callers-probe.ts at 3e8f9822179c9fca087078f7aa00dc3e745d2066 and at the capture commit",
+  "content_hash": "sha256:a223688df29db2ca0c7f9cc62c81aca93e4f336c0d74bfd4aab81e59d1f34767"
+}

@@ -1,0 +1,55 @@
+# bash 00113-2026-12-20-extent.sh 3e8f9822179c9fca087078f7aa00dc3e745d2066 1a73a96aee69f0b0ac414ad16d5f17bc25c71f42
+# Captured 2026-12-21T01:11:06Z on Linux x86_64 with Bun 1.4.4. Checkout paths are printed as <checkout>; temporary directories as <scratch>.
+base 3e8f9822179c9fca087078f7aa00dc3e745d2066
+head 1a73a96aee69f0b0ac414ad16d5f17bc25c71f42
+head's parents: 7a258b9cf25d2a0681c697ac8d4b0c9b28649ec7 3e8f9822179c9fca087078f7aa00dc3e745d2066
+base is an ancestor of head: yes
+
+$ git diff --numstat <base> <head>
+1	1	skills/appraise-github-issues/lib/callbacks.ts
+2	0	skills/burn-down-github-issues/references/operating.md
+4	2	skills/fix-github-issue/lib/callbacks.ts
+28	0	skills/fix-github-issue/lib/stop.test.ts
+
+$ git diff --numstat <base> <head> -- the four suites the issue names (added, deleted)
+28	0	skills/fix-github-issue/lib/stop.test.ts
+
+$ removed lines in stop.test.ts
+0
+
+$ every removed and added line outside stop.test.ts
++++ b/skills/appraise-github-issues/lib/callbacks.ts
+- * business.
++ * business. A stop throws, and so does a prompt form that cannot be read.
++++ b/skills/burn-down-github-issues/references/operating.md
++A signal arriving during synchronous reads is heard before a callback process starts.
++++ b/skills/fix-github-issue/lib/callbacks.ts
+-import { RunStopping } from './shell.ts';
++import { RunStopping, yieldToStop } from './shell.ts';
+- * when it exists. Never throws: a callback that fails is logged and the caller continues.
++ * when it exists. A callback that fails is logged and the caller continues; a stop throws, and so
++ * does a prompt form that cannot be read.
++    await yieldToStop(`callback ${name}`);
+
+$ files the issue says must not be touched: same blob at base and head?
+same  skills/fix-github-issue/lib/shell.ts
+same  skills/fix-github-issue/lib/stop.ts
+same  skills/fix-github-issue/lib/resume.ts
+same  skills/fix-github-issue/lib/agent.ts
+same  skills/fix-github-issue/lib/pool.ts
+same  skills/fix-github-issue/lib/pipeline.ts
+same  skills/carve-github-issue/lib/claims.ts
+same  skills/carve-github-issue/lib/knife.ts
+same  skills/carve-github-issue/lib/callbacks.ts
+same  skills/appraise-github-issues/lib/appraise.ts
+same  skills/burn-down-github-issues/loop.ts
+same  skills/burn-down-github-issues/lib/carving.ts
+same  skills/burn-down-github-issues/lib/floor/floor.ts
+
+$ the documentation sentence, with its line number at each commit
+3e8f9822179c: (absent)
+1a73a96aee69: 209:A signal arriving during synchronous reads is heard before a callback process starts.
+heading above it at the head: 198: ## Stopping
+
+$ dash characters (U+2014, U+2013) on added lines
+0
