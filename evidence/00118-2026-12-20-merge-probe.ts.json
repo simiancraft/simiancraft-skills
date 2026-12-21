@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["script"],
+  "covered_paths": ["skills/burn-down-github-issues/lib/line.ts", "skills/burn-down-github-issues/loop.ts", "skills/burn-down-github-issues/status.ts"],
+  "capture_commit": "25b3648303bf64b1ece521ffb9baa912ed4afc54",
+  "capture_method": "written by hand; the script that produced 00118-2026-12-20-merge-hold-before-after-at-25b3648.txt",
+  "content_hash": "sha256:b7e9368c363368cb7dc375c7afef3c6dad0dc10b07d04aec318a81c618ec9591"
+}

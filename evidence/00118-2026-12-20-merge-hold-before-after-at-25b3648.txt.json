@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code", "behaviour", "before-after"],
+  "covered_paths": ["skills/burn-down-github-issues/lib/line.ts", "skills/burn-down-github-issues/loop.ts", "skills/burn-down-github-issues/status.ts"],
+  "capture_commit": "25b3648303bf64b1ece521ffb9baa912ed4afc54",
+  "capture_method": "bun 00118-2026-12-20-merge-probe.ts, from the root of a checkout of 0063b7ffed8908f914539d837c64c797d04a711f and of the capture commit",
+  "content_hash": "sha256:0f5d98b6b8c2a8b717650f70be5372a11bc0d6106e6778aeadea492dbca08d5d"
+}
