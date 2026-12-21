@@ -30,7 +30,7 @@ way: a coarse state cannot be disassembled into the fine one it hides.
 
 ```
 burndown (parallel)
-├── line:   active | paused                 the operator's switch
+├── line:   active | paused | finishing                 the operator's switch
 └── ticket: appraisal | ready | carving | work | review | landing | waits | deadLetters | panel | human | terminal
             + reconcile (transient) + offBoard (final)
 ```
@@ -42,6 +42,10 @@ paused line stays in its lane while the board's banner says why. `lib/machine.te
 `lineActive` guards exactly those events and no others. Where the running loop actually holds,
 which includes the merge and does not yet include the knife's sweep, is listed once in
 `operating.md`, "When the line is paused".
+
+`FINISH` enters `line.finishing` from either `active` or `paused`; it has no exit, and
+`lineActive` is false there. This region adds no ticket lane. Runtime refusal and the merge hold
+are described in `operating.md`, "When the line is finishing".
 
 ## Ticket-wide events
 
@@ -128,8 +132,8 @@ so any run can finish a spawn another run started.
 | Lane | Entry | Leaves on |
 |---|---|---|
 | D4 Sent back | PR to draft, run a code revision with the reviewer's objection as the brief | `CODED` to D2 (announce the pushed commit, run the prover); `WORKER_VERDICT` as D1 (with the PR parked on a hold); `AGENT_FAILED` to Q3 (a failed revision is a work dead letter at once; the attempt counts) |
-| D1 Coding | run the coder | `CODED` to D2: the coder pushed, and the driver announces the pushed commit on the issue (`loop-step coded`) and runs the prover; `WORKER_VERDICT`: already-fixed, obsolete, answered to A3 (a close is confirmed by another maker's model whoever proposes it); needs-decision P1 when a panel can sit, else H1; needs-human H2; out-of-band over ceiling C1; `AGENT_FAILED`: under cap to B1 (count, release, remove worktree), else Q3 |
-| D2 Proving | move card; the transition that enters it runs the prover | `PROVED` to E1 (a ready pull request whose head is the proven commit); `PROOF_REFUSED`: under the attempt cap to D1 (count an attempt; the driver announces `loop-step unproved` with what could not be shown, which is the coder's brief), else Q3; `AGENT_FAILED` to Q3 |
+| D1 Coding | run the coder | `CODED` to D2: the coder pushed, and the driver announces the pushed commit on the issue (`loop-step coded`) and runs the prover; `PROOF_ONLY` to D2: the issue asks for no change, only proof, so nothing is pushed or announced and the prover takes it with no branch and no pull request; `WORKER_VERDICT`: already-fixed, obsolete, answered to A3 (a close is confirmed by another maker's model whoever proposes it); needs-decision P1 when a panel can sit, else H1; needs-human H2; out-of-band over ceiling C1; `AGENT_FAILED`: under cap to B1 (count, release, remove worktree), else Q3 |
+| D2 Proving | move card; the transition that enters it runs the prover | `PROVED` to E1 (a ready pull request whose head is the proven commit); on a proof-only issue the proof is a `WORKER_VERDICT` close to A3, a verification the prover cannot run, or one that ran and failed, is needs-human to H2, and nothing goes back to D1; `PROOF_REFUSED`: under the attempt cap to D1 (count an attempt; the driver announces `loop-step unproved` with what could not be shown, which is the coder's brief), else Q3; `AGENT_FAILED`, and a verdict the driver cannot read: under the attempt cap with no pull request open to B1 (count, release, remove worktree), else Q3. A proof-only issue never has a pull request, so its failed prover turn returns to B1 while attempts remain, and the next attempt asks the coder again |
 | D3 Drafted | move card | `PR_READY` to E1; `RUN_DIED` to Q3 (finished work never declared); `RESUMED` as E1 (the draft is carried on from Proving) |
 
 D4 sits left of D1 on the board so a rejection is a visible leftward move.
@@ -284,7 +288,7 @@ The machine is data so it can be checked. `lib/machine.test.ts` asserts:
 - every guarded list of transitions ends in an unguarded fallback, except the four events whose
   verdict sets the pipeline already rejects outside of (`APPRAISED`, `KNIFE_VERDICT`,
   `WORKER_VERDICT`, `HOLD_ADDED_BY_PERSON`);
-- `lineActive` guards exactly the seam events, and the `line` region has its paused state;
+- `lineActive` guards exactly the seam events, and the `line` region has its paused and finishing states;
 - every lane can reach a terminal lane or a human lane with guards treated as optimistic edges
   (a guard only removes an edge at run time), and the lanes that can reach only a human lane are
   the waits and the dead letters, by construction;

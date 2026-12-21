@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'bun:test';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { platformExtensionsFault } from './config.ts';
 import type { Context } from './context.ts';
 import {
   behindBase,
@@ -9,6 +10,7 @@ import {
   fetchBase,
   importClosure,
   resolveSpecifier,
+  resolveSpecifierOnEveryPlatform,
   staleAgainstBase,
 } from './staleness.ts';
 
@@ -182,6 +184,40 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/config.ts']);
   });
 
+  /** The lane's feature imports `./resolve-image-uri`, which has a plain file and a web variant. */
+  function platformRepository() {
+    const seeded = repository();
+    const { lane, other } = seeded;
+    writeFileSync(join(other, 'src/resolve-image-uri.ts'), "export const uri = 'native';\n");
+    landUpstream(other, 'src/resolve-image-uri.web.ts', "export const uri = 'web';\n");
+    git(lane, 'fetch', '-q', 'origin');
+    git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+    writeFileSync(
+      join(lane, 'src/feature.ts'),
+      "import { uri } from './resolve-image-uri';\nexport const feature = uri;\n",
+    );
+    git(lane, 'commit', '-q', '-am', 'read the image uri');
+    return { ...seeded, proofHead: git(lane, 'rev-parse', 'HEAD') };
+  }
+
+  it('says yes when a platform variant of a module the change imports moved, though the plain file did not', () => {
+    const { ctx, lane, other, proofHead } = platformRepository();
+    (ctx.project as { platformExtensions?: string[] }).platformExtensions = [
+      '.web',
+      '.native',
+      '.ios',
+      '.android',
+    ];
+    landUpstream(other, 'src/resolve-image-uri.web.ts', "export const uri = 'web 2';\n");
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/resolve-image-uri.web.ts']);
+  });
+
+  it('says no for a moved platform variant when the project declares no platforms', () => {
+    const { ctx, lane, other, proofHead } = platformRepository();
+    landUpstream(other, 'src/resolve-image-uri.web.ts', "export const uri = 'web 2';\n");
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+  });
+
   it('says yes when a module the change imports has a name outside ASCII, which git quotes by default', () => {
     const { ctx, lane, other } = repository();
     landUpstream(other, 'src/café.ts', 'export const cafe = 1;\n');
@@ -210,6 +246,18 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
     const proofHead = git(lane, 'rev-parse', 'HEAD');
     landUpstream(other, ' shared.ts', 'export const spaced = 2;\n');
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([' shared.ts']);
+  });
+
+  it('says yes when a module the change requires moved, with whitespace before the call parenthesis', () => {
+    const { ctx, lane, other } = repository();
+    writeFileSync(
+      join(lane, 'src/feature.ts'),
+      'const { shared } = require ("./shared");\nexport const feature = shared + 2;\n',
+    );
+    git(lane, 'commit', '-q', '-am', 'require the shared module');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    landUpstream(other, 'src/shared.ts', 'export const shared = 2;\n');
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/shared.ts']);
   });
 
   it('judges a manifest by its parsed fields: a version bump alone is noise, a field changed on its line is not', () => {
@@ -377,6 +425,17 @@ describe('behindBeyondNoise: what a landing must catch up on', () => {
     expect(behindBeyondNoise(ctx, lane, fetchBase(ctx, lane))).toEqual(['src/config.ts']);
   });
 
+  it('keeps a release artifact the base added that is a platform variant of a module the work imports', () => {
+    const { ctx, lane, other } = repository();
+    landUpstream(other, 'src/shared.web.ts', 'export const shared = 3;\n');
+    (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = ['src/shared.web.ts'];
+    // Without platforms './shared' reaches src/shared.ts alone, and the arrival is noise.
+    expect(behindBeyondNoise(ctx, lane, fetchBase(ctx, lane))).toEqual([]);
+    (ctx.project as { platformExtensions?: string[] }).platformExtensions = ['.web'];
+    // With them, a web resolver tries src/shared.web.ts ahead of src/shared.ts once it is merged.
+    expect(behindBeyondNoise(ctx, lane, fetchBase(ctx, lane))).toEqual(['src/shared.web.ts']);
+  });
+
   it('drops a release artifact the base added that no import of the work would resolve to', () => {
     const { ctx, lane, other } = repository();
     mkdirSync(join(other, 'src/shared'), { recursive: true });
@@ -423,8 +482,126 @@ describe('importClosure: TypeScript import specifiers', () => {
     ]);
   });
 
+  it('follows a require call whatever whitespace sits before its parenthesis', () => {
+    const root = scratch('require-');
+    mkdirSync(join(root, 'src'));
+    writeFileSync(
+      join(root, 'src/index.ts'),
+      [
+        "const tight = require('./tight');",
+        'const spaced = require ("./spaced");',
+        "const broken = require\n  ('./broken');",
+        '',
+      ].join('\n'),
+    );
+    for (const name of ['tight', 'spaced', 'broken'])
+      writeFileSync(join(root, `src/${name}.ts`), 'module.exports = 1;\n');
+    const ctx = { project: { pathAliases: [], sourceExtensions: ['.ts'] } } as unknown as Context;
+    expect([...importClosure(ctx, root, ['src/index.ts'])].sort()).toEqual([
+      'src/broken.ts',
+      'src/index.ts',
+      'src/spaced.ts',
+      'src/tight.ts',
+    ]);
+  });
+
   it('prefers a .js file that exists over its .ts twin', () => {
     const { ctx, root } = nodeNextTree();
     expect(resolveSpecifier(ctx, root, 'src/vendored.ts', './vendored.js')).toBe('src/vendored.js');
+  });
+});
+
+describe('importClosure: platform variants of an import', () => {
+  /** A tree in the React Native shape: one specifier, a different file on each platform. */
+  function platformTree(platformExtensions?: string[]) {
+    const root = scratch('platforms-');
+    mkdirSync(join(root, 'src/icons'), { recursive: true });
+    writeFileSync(
+      join(root, 'src/screen.tsx'),
+      [
+        "import { uri } from './resolve-image-uri';",
+        "import { Button } from './button';",
+        "import { config } from './config';",
+        "import { icons } from './icons';",
+        "import { legacy } from './legacy.js';",
+        '',
+      ].join('\n'),
+    );
+    writeFileSync(join(root, 'src/resolve-image-uri.ts'), "export const uri = 'native';\n");
+    writeFileSync(
+      join(root, 'src/resolve-image-uri.web.ts'),
+      "import { origin } from './origin';\nexport const uri = origin;\n",
+    );
+    writeFileSync(join(root, 'src/origin.ts'), "export const origin = 'web';\n");
+    // No plain button: each platform has its own, in an extension tried after '.ts'.
+    writeFileSync(join(root, 'src/button.ios.tsx'), 'export const Button = 1;\n');
+    writeFileSync(join(root, 'src/button.android.tsx'), 'export const Button = 2;\n');
+    // A variant in an extension tried after the plain file's: a resolver that lists every web
+    // extension ahead of the plain ones reaches config.web.tsx before config.ts.
+    writeFileSync(join(root, 'src/config.ts'), 'export const config = 1;\n');
+    writeFileSync(join(root, 'src/config.web.tsx'), 'export const config = 2;\n');
+    writeFileSync(join(root, 'src/icons/index.ts'), 'export const icons = 1;\n');
+    writeFileSync(join(root, 'src/icons/index.native.ts'), 'export const icons = 2;\n');
+    writeFileSync(join(root, 'src/legacy.ts'), 'export const legacy = 1;\n');
+    writeFileSync(join(root, 'src/legacy.web.ts'), 'export const legacy = 2;\n');
+    const ctx = {
+      project: { pathAliases: [], sourceExtensions: ['.ts', '.tsx'], platformExtensions },
+    } as unknown as Context;
+    return { ctx, root };
+  }
+  const PLATFORMS = ['.web', '.native', '.ios', '.android'];
+
+  it('follows an import to every platform variant on disk, and on through what each variant imports', () => {
+    const { ctx, root } = platformTree(PLATFORMS);
+    expect([...importClosure(ctx, root, ['src/screen.tsx'])].sort()).toEqual([
+      'src/button.android.tsx',
+      'src/button.ios.tsx',
+      'src/config.ts',
+      'src/config.web.tsx',
+      'src/icons/index.native.ts',
+      'src/icons/index.ts',
+      'src/legacy.ts',
+      'src/legacy.web.ts',
+      'src/origin.ts',
+      'src/resolve-image-uri.ts',
+      'src/resolve-image-uri.web.ts',
+      'src/screen.tsx',
+    ]);
+  });
+
+  it('follows only the plain file when the project declares no platforms', () => {
+    const { ctx, root } = platformTree();
+    expect([...importClosure(ctx, root, ['src/screen.tsx'])].sort()).toEqual([
+      'src/config.ts',
+      'src/icons/index.ts',
+      'src/legacy.ts',
+      'src/resolve-image-uri.ts',
+      'src/screen.tsx',
+    ]);
+  });
+
+  it('lists the variants on disk, then the plain file', () => {
+    const { ctx, root } = platformTree(PLATFORMS);
+    expect(
+      resolveSpecifierOnEveryPlatform(ctx, root, 'src/screen.tsx', './resolve-image-uri'),
+    ).toEqual(['src/resolve-image-uri.web.ts', 'src/resolve-image-uri.ts']);
+    expect(resolveSpecifier(ctx, root, 'src/screen.tsx', './resolve-image-uri')).toBe(
+      'src/resolve-image-uri.ts',
+    );
+  });
+
+  it('reaches nothing for a bare package, with or without platforms', () => {
+    const { ctx, root } = platformTree(PLATFORMS);
+    expect(resolveSpecifierOnEveryPlatform(ctx, root, 'src/screen.tsx', 'react-native')).toEqual(
+      [],
+    );
+  });
+
+  it('accepts an omitted platform list and rejects entries that would match no file', () => {
+    expect(platformExtensionsFault(undefined)).toBeNull();
+    expect(platformExtensionsFault([])).toBeNull();
+    expect(platformExtensionsFault(PLATFORMS)).toBeNull();
+    for (const value of ['.web', ['web'], ['.web.ts'], ['.'], ['./web'], [1], null, {}])
+      expect(platformExtensionsFault(value)).toContain('project.platformExtensions');
   });
 });

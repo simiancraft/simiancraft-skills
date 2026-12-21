@@ -20,6 +20,8 @@ settle the issue (`references/pipeline.md` says what each means). Internally it 
 a landing, revising until the issue's review budget is spent. Each seat ends at a fact on the
 remote, and the driver moves the card between them: the coder at a pushed commit it announces on
 the issue, the prover at a ready pull request whose head is the proven commit.
+An issue that asks for no change, only proof, skips the change: the coder marks it `proof-only`, the
+prover verifies it with no pull request, and the issue closes on a proof another maker confirmed.
 
 Invoked by `burn-down-github-issues`, once per Ready card and once per floor incident, through
 `fixIssue`.

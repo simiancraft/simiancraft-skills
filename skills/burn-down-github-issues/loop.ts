@@ -25,7 +25,7 @@ import { RunScope } from './lib/run-scope.ts';
  * references/freshness-and-reproof.md.
  */
 
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -59,7 +59,7 @@ import {
   repairDurableState,
   reviewCount,
 } from '../fix-github-issue/lib/labels.ts';
-import { claimLock } from '../fix-github-issue/lib/lane.ts';
+import { claimLock, keepsOut } from '../fix-github-issue/lib/lane.ts';
 import {
   DELIBERATING_LABEL,
   deliberatingSince,
@@ -106,21 +106,13 @@ import {
 } from './lib/board-writer.ts';
 import { Carving } from './lib/carving.ts';
 import { type FloorConfigInput, resolveFloor } from './lib/floor/config.ts';
-import { FLOOR_PAUSE, Floor } from './lib/floor/floor.ts';
+import { Floor } from './lib/floor/floor.ts';
 import { INCIDENT_LABEL } from './lib/floor/incident.ts';
+import { createLine } from './lib/line.ts';
 import { placeSizeCallbacks as renderSizeCallbacks } from './lib/place-callbacks.ts';
 import { reportPreflight } from './lib/preflight.ts';
 import { issueRefs } from './lib/refs.ts';
-import {
-  configureStatus,
-  elapsed,
-  lineState,
-  mark,
-  pulse,
-  setLine,
-  stamp,
-  startPulse,
-} from './status.ts';
+import { configureStatus, mark, pulse, startPulse } from './status.ts';
 
 // ---------------------------------------------------------------------------
 // Defaults. Every boundary the loop enforces is here or in the repository's config file; nothing
@@ -427,43 +419,12 @@ const RUN_DIR = resolve(REPO_ROOT, PROJECT.worktreeRoot, 'runs');
 
 const SWITCH_FILE = join(RUN_DIR, 'line-switch');
 const FLOOR_DIR = resolve(REPO_ROOT, PROJECT.worktreeRoot, 'floor');
-const SWITCH_POLL_MS = 30 * 1000;
-
-function readSwitch(): { state: 'go' | 'pause'; reason: string } {
-  if (!existsSync(SWITCH_FILE)) return { state: 'go', reason: '' };
-  const [first = '', ...rest] = readFileSync(SWITCH_FILE, 'utf8').split('\n');
-  const word = first.trim().toLowerCase();
-  return { state: word === 'go' ? 'go' : 'pause', reason: rest.join(' ').trim() || first.trim() };
-}
-
-/**
- * Holds until the switch says go. The log gets one line per pause; the operator board gets the
- * elapsed pause on every poll, so a paused line is never mistaken for a quiet one.
- */
-async function waitForGo(where: string, passFloorPause = false): Promise<void> {
-  let announced = false;
-  for (;;) {
-    // A paused line holds a card for as long as it takes; a stop ends the hold, and the lane with it.
-    if (isStopping()) throw new RunStopping(`the run is stopping; no longer holding ${where}`);
-    const sw = readSwitch();
-    // An incident's fix is the merge that clears the floor's own pause; a person's pause still holds it.
-    if (sw.state === 'go' || (passFloorPause && sw.reason.startsWith(FLOOR_PAUSE))) {
-      if (sw.state === 'go') setLine('active');
-      if (announced) log(`line is go again; resuming ${where}`);
-      return;
-    }
-    setLine('paused', sw.reason);
-    if (!announced) {
-      log(
-        `line is paused (${sw.reason || 'no reason given'}); holding ${where} until ${SWITCH_FILE} says go`,
-      );
-      announced = true;
-    } else if (!SILENT) {
-      console.log(`⏸️ paused ${elapsed(lineState().since)}  holding ${where}  ⏱ ${stamp()}`);
-    }
-    await stoppableSleep(SWITCH_POLL_MS);
-  }
-}
+const { holdForDispatch, waitForGo } = createLine({
+  switchFile: SWITCH_FILE,
+  log,
+  sleep: stoppableSleep,
+  silent: () => SILENT,
+});
 
 const args = process.argv.slice(2);
 
@@ -480,6 +441,8 @@ if (FLOOR_MODE !== undefined && !FLOOR_MODES.includes(FLOOR_MODE)) {
   console.error(`--floor expects one of ${FLOOR_MODES.join(', ')}, got '${FLOOR_MODE}'`);
   process.exit(1);
 }
+/** `--floor liveness` probes the deployed base and runs no agent but a callback prompt. */
+const LIVENESS_ONLY = FLOOR_MODE === 'liveness';
 // Another URL makes the floor a rehearsal that records nothing, which a real run could never drain.
 if (opt('base-url') !== undefined && FLOOR_MODE === undefined) {
   console.error('--base-url rehearses the floor alone; pair it with --floor');
@@ -569,6 +532,9 @@ configureStatus({ silent: SILENT });
  * with the role whose work it checks. The confirmer's spec seats two confirmations, each held to
  * its own author: the worker's closes and answers (`confirmer`) and, when closes are confirmed, the
  * appraiser's (`appraisalConfirmer`). A tier fills each separately; an explicit seat must suit both.
+ *
+ * A liveness probe seats the callback alone, so it starts wherever the callback's CLI is installed.
+ * Every other seat is then absent, and `main` returns from the probe before one is used.
  */
 const SEATING = (() => {
   try {
@@ -635,7 +601,7 @@ const SEATING = (() => {
               },
             ]
           : []),
-      ],
+      ].filter((role) => !LIVENESS_ONLY || role.role === 'callback'),
       roster,
     );
     return {
@@ -815,9 +781,9 @@ const ctx = createContext({
  * before it merges, so the fix that landed meanwhile is caught up like any other.
  */
 // A dry run walks only when asked to (`--floor`): it probes and classifies and writes nothing.
-// The walker is seated exactly when a floor is configured.
+// The walker is seated exactly when a floor is configured and the run is more than a liveness probe.
 const FLOOR: Floor | null =
-  FLOOR_CONFIG && SEATS.walker && (!DRY_RUN || FLOOR_MODE)
+  FLOOR_CONFIG && (SEATS.walker || LIVENESS_ONLY) && (!DRY_RUN || FLOOR_MODE)
     ? new Floor({
         ctx: { ...ctx, integrationQueue: Promise.resolve(), landingLine: [] },
         config: FLOOR_CONFIG,
@@ -853,8 +819,11 @@ const CARVE_KNOBS: CarveKnobs = {
   seats: { carver: SEATS.carver, confirmer: SEATS.carveConfirmer },
 };
 // The size callback runs the knife in its own process; it inherits the seats this run chose.
-process.env.LOOP_CARVER = seatToEnv(SEATS.carver);
-process.env.LOOP_CARVE_CONFIRMER = seatToEnv(SEATS.carveConfirmer);
+// A liveness probe chose neither and sizes nothing.
+if (!LIVENESS_ONLY) {
+  process.env.LOOP_CARVER = seatToEnv(SEATS.carver);
+  process.env.LOOP_CARVE_CONFIRMER = seatToEnv(SEATS.carveConfirmer);
+}
 
 const CARVING = new Carving({
   ctx,
@@ -1044,7 +1013,7 @@ async function placeBacklog(all: Issue[]): Promise<Placement> {
   >();
   if (BOARD) {
     try {
-      cards = BOARD.snapshot();
+      cards = await BOARD.snapshot();
     } catch (error) {
       log(
         `board: could not read the cards: ${(error as Error).message}; the placement is computed but not written`,
@@ -1180,11 +1149,19 @@ async function resumePull({
   issue: Issue;
   pull: { number: number; branch: string };
 }): Promise<void> {
-  await waitForGo(`#${issue.number}`);
+  if (!(await holdForDispatch(`#${issue.number}`))) return;
 
   const holder = claimHolder(ctx, issue.number, new Map());
   if (holder) {
     place(issue.number, issue.title, 'W3', holder.slice(0, 120));
+    return;
+  }
+  // Before the lane is judged: one git has locked, or cannot vouch is this repository's worktree,
+  // is not the loop's to read, and its issue is not parked for what a person keeps there.
+  if (keepsOut(ctx, resolve(ctx.repoRoot, ctx.project.worktreeRoot, `issue-${issue.number}`))) {
+    log(
+      `#${issue.number}  PR #${pull.number} not resumed: its lane is locked, or not verifiably this repository's worktree`,
+    );
     return;
   }
   const judgement = judgeLane(ctx, issue.number, () => {
@@ -1796,7 +1773,7 @@ async function main(): Promise<void> {
     first,
     CONFIG.concurrency,
     async (issue) => {
-      await waitForGo(`#${issue.number}`);
+      if (!(await holdForDispatch(`#${issue.number}`))) return;
       // The pipeline places the card at every seam from Coding on; the two ways it can decline to
       // start are placed here, since no lane of its own ever saw the issue.
       const result = await fixIssue(ctx, issue, {

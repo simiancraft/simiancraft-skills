@@ -90,7 +90,7 @@ const board = JSON.parse(readFileSync(pointer, 'utf8')) as Board;
 const writer = createBoardWriter(board, repo, (m) => console.log(m));
 
 if (flag('show')) {
-  const lane = writer.laneOf(ISSUE);
+  const lane = await writer.laneOf(ISSUE);
   console.log(
     lane
       ? `#${ISSUE} is in ${lane.key} ${PHASES[lane.phase].emoji} ${lane.name}`
@@ -133,4 +133,4 @@ const title = (() => {
 // onLane logs the move or the failure itself and never throws. The exit code is whether both
 // field writes landed, not a read-back: an item-list immediately after an item-edit can still
 // show the old lane for a moment, and a seat must not retry a move that already happened.
-process.exit(writer.onLane({ issue: ISSUE, title, lane: LANE, note: opt('note') }) ? 0 : 1);
+process.exit((await writer.onLane({ issue: ISSUE, title, lane: LANE, note: opt('note') })) ? 0 : 1);

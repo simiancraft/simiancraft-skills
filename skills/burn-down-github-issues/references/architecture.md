@@ -104,6 +104,9 @@ seats: { worker: 'tier:premium', reviewer: 'tier:premium', appraiser: 'tier:work
   record existed names no maker, so it is judged against the current worker, as it was.
 - **The walker is seated only when a floor is configured;** without one it is neither resolved nor
   checked.
+- **`--floor liveness` seats the callback alone.** The probe runs no agent but an `on-walk.md` or
+  `on-walk-fail.md` prompt, so no other role is resolved or checked, and it starts on a machine
+  where only the callback's CLI is installed.
 - **The decision panel** draws its candidates from `panel.seats` (tiers, expanded in roster order,
   or explicit seats), else from every seat the run fills, then the rest of the roster. It weighs
   each pair of candidates beside the raiser whole: no seat that may run a model already in the

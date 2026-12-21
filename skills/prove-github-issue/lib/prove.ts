@@ -6,9 +6,11 @@
  * its answer is believable.
  */
 
+import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   agentCapMs,
+  freshScratch,
   logTail,
   readResult,
   renderPrompt,
@@ -33,19 +35,24 @@ export type ProveResult = {
   branch?: string;
   /** The head the proof is pinned to. For `proved`, the lane's head. */
   sha?: string;
-  /** The deciding command run at the lane head, passed through as the prover reports it. */
+  /** The deciding command run at the lane head, as the prover reports it; see `gateRunFault`. */
   gateRun?: { command: string; sha: string; exitCode: number };
   /** For `unprovable`: what the coder must fix. */
   brief?: string;
+  /** For `proved` on a proof-only issue: the proof to post on the issue before it is closed. */
+  closeComment?: string;
   touches?: Touch[];
 };
 
 /**
- * Why this turn exists. `handoff` is the coder's, from its announcement on the issue; the other
- * kinds carry the words that asked for proof again.
+ * Why this turn exists. `handoff` is the coder's, from its announcement on the issue; `proof-only`
+ * is the coder's too, for an issue it found asks for no change, so there is no branch and no pull
+ * request, only `base`, the commit the lane held before the coder's turn; the other kinds carry the
+ * words that asked for proof again.
  */
 export type ProveBrief =
   | { kind: 'handoff'; text: string }
+  | { kind: 'proof-only'; text: string; base: string }
   | { kind: 'more-evidence'; text: string }
   | { kind: 'reproof'; text: string };
 
@@ -59,6 +66,29 @@ export function decidingCommand(
   gated: string,
 ): string | null {
   return project.ciCommand ?? (!gated || head !== gated ? project.checkCommand : null);
+}
+
+/**
+ * Why a `proved` answer's record of the deciding command cannot be believed, or null when the proof
+ * owes none or the record shows that command passing at `head`. The record is the prover's
+ * statement: this checks its command, its pin, and its exit code, and runs nothing.
+ */
+export function gateRunFault(
+  project: ProjectConfig,
+  head: string,
+  gated: string,
+  gateRun: unknown,
+): string | null {
+  const command = decidingCommand(project, head, gated);
+  if (command === null) return null;
+  const record =
+    typeof gateRun === 'object' && gateRun !== null
+      ? (gateRun as { command?: unknown; sha?: unknown; exitCode?: unknown })
+      : null;
+  if (record && record.command === command && record.sha === head && record.exitCode === 0)
+    return null;
+  const said = gateRun === undefined ? 'absent' : JSON.stringify(gateRun).slice(0, 300);
+  return `proved without a passing record of the deciding command \`${command}\` at ${head.slice(0, 12)}: gateRun is ${said}`;
 }
 
 /** Render commands directly: inserted template values are not expanded a second time. */
@@ -84,6 +114,8 @@ function briefText(brief: ProveBrief): string {
   switch (brief.kind) {
     case 'handoff':
       return `This is the first proof of this change. The coder's hand-off:\n\n${brief.text}`;
+    case 'proof-only':
+      return `A coder read this issue and found it asks for no change, only proof. Its hand-off, which is a claim to check and not a ruling:\n\n${brief.text}`;
     case 'more-evidence':
       return `A reviewer read the existing proof on this pull request and asked for more. Acquire what the points below ask for, update the proof on the same pull request, and mark it ready again.\n\n${brief.text}`;
     case 'reproof':
@@ -94,9 +126,30 @@ function briefText(brief: ProveBrief): string {
 const fail = (issue: number, reason: string): ProveResult => ({ issue, verdict: 'failed', reason });
 
 /**
+ * What a proof-only lane holds that the base does not, or null when it is still the lane the
+ * driver handed out: detached at `base`, with every tracked file as that commit has it. Nothing is
+ * coded on a proof-only issue, so anything else is a change nobody gated or reviewed, and a proof
+ * captured on it describes a tree the base does not hold.
+ */
+export function movedFromBase(ctx: Context, cwd: string, base: string): string | null {
+  const head = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
+  if (head !== base) return `it is at ${head.slice(0, 12)}, not at ${base.slice(0, 12)}`;
+  const branch = sh(ctx, ['git', 'rev-parse', '--abbrev-ref', 'HEAD'], cwd);
+  if (branch !== 'HEAD') return `it is on the branch ${branch}, not detached`;
+  // Staged or not, measured against the commit; files git does not track are the seats' own scratch.
+  const changed = sh(ctx, ['git', 'diff', '--name-only', 'HEAD'], cwd).split('\n').filter(Boolean);
+  if (changed.length > 0)
+    return `it holds changes to tracked files (${changed.slice(0, 3).join(', ')}${changed.length > 3 ? ', ...' : ''})`;
+  return null;
+}
+
+/**
  * Runs the prover on the lane's current head and returns its answer, or `failed` when the answer
  * cannot be believed: a crash, a kill at the cap, a verdict the driver does not know, a `proved`
- * pinned to a head that is not the lane's, or an `unprovable` that tells the coder nothing.
+ * pinned to a head that is not the lane's or carrying no passing record of the deciding command at
+ * that head, or an `unprovable` that tells the coder nothing. On a
+ * `proof-only` brief there is no branch to pin to, so the pin is the brief's `base`: `proved` is
+ * believed when it carries the proof, names that commit, and the lane still holds nothing else.
  */
 export async function runProve(
   ctx: Context,
@@ -105,17 +158,37 @@ export async function runProve(
   coded: { branch: string; gated: string },
   brief: ProveBrief,
 ): Promise<ProveResult> {
-  const head = ctx.dryRun ? coded.gated : sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
-  const prompt = renderPrompt({ ...ctx, promptsDirs: [...ctx.promptsDirs, PROMPTS] }, 'prove.md', {
-    ISSUE: String(issue.number),
-    TITLE: issue.title,
-    BRANCH: coded.branch,
-    HEAD: head,
-    GATED: coded.gated,
-    BRIEF: briefText(brief),
-    GATE: gateText(ctx.project, head, coded.gated),
-    CI_COVERAGE: ciCoverageText(ctx.project),
-  });
+  // A proof-only issue has no change to gate and no pull request to open: its own prompt, same seat.
+  const proofOnly = brief.kind === 'proof-only';
+  const head = proofOnly
+    ? brief.base
+    : ctx.dryRun
+      ? coded.gated
+      : sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
+  const prompts = { ...ctx, promptsDirs: [...ctx.promptsDirs, PROMPTS] };
+  // Where receipts wait on their way to the evidence branch: under the run directory, never in the
+  // lane, where an untracked path reads as work nobody committed and dead-letters a proven card.
+  // Made for this turn and gone with it, however the turn ends; what lasts is on the evidence branch.
+  const staging = freshScratch(ctx, `prove-${issue.number}`);
+  const prompt = proofOnly
+    ? renderPrompt(prompts, 'prove-only.md', {
+        ISSUE: String(issue.number),
+        TITLE: issue.title,
+        HEAD: head,
+        STAGING: staging,
+        BRIEF: briefText(brief),
+      })
+    : renderPrompt(prompts, 'prove.md', {
+        ISSUE: String(issue.number),
+        TITLE: issue.title,
+        BRANCH: coded.branch,
+        HEAD: head,
+        GATED: coded.gated,
+        STAGING: staging,
+        BRIEF: briefText(brief),
+        GATE: gateText(ctx.project, head, coded.gated),
+        CI_COVERAGE: ciCoverageText(ctx.project),
+      });
   const { logPath, exitCode, notRun, timedOut } = await runAgent(
     ctx,
     'prover',
@@ -123,15 +196,21 @@ export async function runProve(
     cwd,
     pipelineSeat(ctx, 'worker'),
     prompt,
-  );
+  ).finally(() => rmSync(staging, { recursive: true, force: true }));
   if (notRun)
     return { issue: issue.number, verdict: 'not-run', reason: 'dry run: the prover was not run' };
   if (exitCode !== 0) {
+    const coded = 'the coded commit stands, and the next attempt proves it again';
+    const stands = proofOnly
+      ? 'nothing was coded, so the next attempt starts the issue again'
+      : timedOut
+        ? `${coded} rather than coding again`
+        : coded;
     return fail(
       issue.number,
       timedOut
-        ? `prover timed out at ${agentCapMs(ctx, 'prover') / 60000} minutes and was killed, so nothing it left is trusted; the coded commit stands, and the next attempt proves it again rather than coding again; log ends: ${logTail(logPath)}`
-        : `prover exited ${exitCode}, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: ${logTail(logPath)}`,
+        ? `prover timed out at ${agentCapMs(ctx, 'prover') / 60000} minutes and was killed, so nothing it left is trusted; ${stands}; log ends: ${logTail(logPath)}`
+        : `prover exited ${exitCode}, so its verdict is not trusted; ${stands}; log ends: ${logTail(logPath)}`,
     );
   }
 
@@ -153,7 +232,30 @@ export async function runProve(
   result.touches = Array.isArray(result.touches)
     ? result.touches.filter((t) => TOUCHES.includes(t))
     : undefined;
-  if (result.verdict === 'proved') {
+  if (result.verdict === 'proved' && proofOnly) {
+    // There is no pull request to carry the proof, so the proof itself is the answer.
+    if (typeof result.closeComment !== 'string' || result.closeComment.trim() === '')
+      return fail(
+        issue.number,
+        `proved a proof-only issue without the proof to post; log ends: ${logTail(logPath)}`,
+      );
+    // The prover changes nothing and commits nothing, so what it verified is the base it was given.
+    if (!ctx.dryRun) {
+      if (result.sha !== head)
+        return fail(
+          issue.number,
+          `proved ${String(result.sha).slice(0, 12)}, but the base this proof-only issue was handed is ${head.slice(0, 12)}; log ends: ${logTail(logPath)}`,
+        );
+      const moved = movedFromBase(ctx, cwd, head);
+      if (moved)
+        return fail(
+          issue.number,
+          `proved a proof-only issue on a lane that is no longer the base it was handed: ${moved}; log ends: ${logTail(logPath)}`,
+        );
+    }
+    result.pr = undefined;
+    result.branch = undefined;
+  } else if (result.verdict === 'proved') {
     if (!Number.isInteger(Number(result.pr)) || Number(result.pr) <= 0)
       return fail(
         issue.number,
@@ -179,6 +281,16 @@ export async function runProve(
           issue.number,
           `proved ${head.slice(0, 12)}, but ${ctx.project.remote}/${coded.branch} is ${onRemote ? onRemote.slice(0, 12) : 'not there'}; log ends: ${logTail(logPath)}`,
         );
+    }
+    // The same head and gated commit the prompt's gate was rendered from, so the record owed is
+    // the one the prover was asked for.
+    const fault = gateRunFault(ctx.project, head, coded.gated, result.gateRun);
+    if (fault) {
+      // The resume of a dead lane reads this file too, and takes the gated commit from the issue's
+      // announcement, which this turn may not have been given: a proof refused here does not stay
+      // on disk to be believed there.
+      rmSync(join(cwd, PROOF_FILE), { force: true });
+      return fail(issue.number, `${fault}; log ends: ${logTail(logPath)}`);
     }
     result.branch = coded.branch;
   }

@@ -292,7 +292,8 @@ export function freshScratch(ctx: Context, name: string): string {
  * Runs an agent, asking again when the upstream refused rather than the work failing.
  *
  * `onRetry` restores whatever state the next attempt needs; a worker passes a lane reset, while an
- * appraiser and a reviewer need nothing because neither leaves state a rerun would trip over.
+ * appraiser and a reviewer need nothing because neither leaves state a rerun would trip over. A
+ * throw from it ends the run there: the next attempt is not started on state that was not restored.
  */
 export async function runAgent(
   ctx: Context,

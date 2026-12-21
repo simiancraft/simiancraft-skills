@@ -30,10 +30,14 @@ Everything else hangs off it.
 playwright-harness/                     <- you are here: prerequisites + run pattern + assert loop
 ├── references/
 │   ├── interactions.md                 address elements: locators, actions, waits, assertions
-│   └── flows.md                        recipes: login, forms, responsive, link-checking, network stubbing
+│   ├── flows.md                        recipes: login, forms, responsive, link-checking, network stubbing
+│   └── smoke-suite.md                  the smoke run: one command, the case contract, what is and is not gated
 ├── scripts/
 │   ├── keeper.mjs                      interactive headed mode: long-lived shared browser + CDP
 │   └── observe.mjs                     interactive headed mode: attach, report URL/errors, screenshot
+├── smoke/
+│   ├── run.mjs                         runs every installed case against real headless Chromium
+│   └── *.case.mjs                      this skill's cases; a specialization keeps its own in its smoke/
 └── specializations (separate, discoverable skills; read this one first):
     ├── playwright-camera-mask-testing  a real person through getUserMedia; assert segmentation/mask by vision
     └── playwright-gif-capture          an animated GIF of a page, canvas, or WebGL animation
@@ -212,6 +216,23 @@ or stub the endpoints with the network-stubbing recipe in `references/flows.md`.
 - **CANNOT validate:** real frame-rate/perf (headless timing is not device
   timing), true input-device fidelity, or Firefox/WebKit capability differences
   unless you launch those browsers explicitly.
+
+## Smoke suite
+
+The recipes here are prose; the smoke suite is what proves they still run. One command runs every
+installed case in fresh scratch space against real headless Chromium, gates each on collected
+`pageerror` and `console` errors plus a screenshot whose pixels are read back, names each failing
+case, and exits non-zero if any failed:
+
+```bash
+node skills/playwright-harness/smoke/run.mjs /path/to/an-install/node_modules
+```
+
+The argument is the `node_modules` of an install that has playwright; the run links it into its
+scratch directory and requires the import check above to resolve through that link. A case is a
+`<skill>/smoke/*.case.mjs` file, so a specialization adds its own beside its recipes. The case
+contract, the shipped cases, and what a local run cannot gate (device timing, Firefox and WebKit,
+the GitHub embed step) are in `references/smoke-suite.md`.
 
 ## The specialization contract
 

@@ -27,6 +27,13 @@ export type Login = {
   restrictedPasswordEnv?: string;
 };
 
+/**
+ * Where GitHub records that the deploy for a merge ran. Exactly one of: `workflow`, the file name
+ * of a workflow under `.github/workflows/` that runs on the base branch for the merge commit; or
+ * `check`, the name of a check run on the merge commit. Read by `readDeployEvidence`.
+ */
+export type DeploySignal = { workflow: string } | { check: string };
+
 export type Environment = {
   kind: EnvironmentKind;
   /** The driver skill the walker loads, when the kind's default is not the right one. */
@@ -39,6 +46,8 @@ export type Environment = {
   probeTimeoutMs: number;
   /** Prints the running commit. Optional; without it items inside `graceMinutes` are `unverified`. */
   revisionCommand?: string;
+  /** Where to read whether a merge's deploy succeeded. Optional; nothing is read without it. */
+  deploySignal?: DeploySignal;
   /** Prints recent logs, read when a walk fails. Optional. */
   logsCommand?: string;
   login?: Login;
@@ -144,6 +153,35 @@ export function walkPathFaults(walks: Array<{ name: string; paths: unknown[] }>)
   return faults;
 }
 
+/** A workflow's file name as it sits under `.github/workflows/`: no directory, `.yml` or `.yaml`. */
+const WORKFLOW_FILE = /^[A-Za-z0-9._-]+\.ya?ml$/;
+
+/** What is wrong with a deploy signal selector; empty when it names exactly one well-formed signal. */
+export function deploySignalFaults(signal: unknown): string[] {
+  const at = 'floor.environment.deploySignal';
+  const shape = `${at} must be { workflow: 'deploy.yml' } or { check: 'the check name' }`;
+  if (typeof signal !== 'object' || signal === null || Array.isArray(signal)) return [shape];
+  const selector = signal as Record<string, unknown>;
+  const faults: string[] = [];
+  const unknown = Object.keys(selector).filter((key) => key !== 'workflow' && key !== 'check');
+  if (unknown.length > 0) faults.push(`${at} has unknown key(s): ${unknown.join(', ')}`);
+  const hasWorkflow = selector.workflow !== undefined;
+  const hasCheck = selector.check !== undefined;
+  if (hasWorkflow && hasCheck) faults.push(`${at} must name a workflow or a check, not both`);
+  if (!hasWorkflow && !hasCheck) faults.push(shape);
+  if (
+    hasWorkflow &&
+    (typeof selector.workflow !== 'string' || !WORKFLOW_FILE.test(selector.workflow))
+  ) {
+    faults.push(
+      `${at}.workflow must be a workflow file name under .github/workflows/, such as 'deploy.yml', with no directory`,
+    );
+  }
+  if (hasCheck && (typeof selector.check !== 'string' || selector.check.trim() === ''))
+    faults.push(`${at}.check must be the check's name as GitHub shows it on the commit`);
+  return faults;
+}
+
 /** The floor block with its defaults applied, and the list of what is wrong with it. */
 export function resolveFloor(input: FloorConfigInput): { floor: FloorConfig; faults: string[] } {
   const environment = { ...DEFAULT_ENVIRONMENT, ...(input.environment ?? {}) } as Environment;
@@ -189,6 +227,8 @@ export function resolveFloor(input: FloorConfigInput): { floor: FloorConfig; fau
   ) {
     faults.push('floor.environment.driverSkill must be a skill name');
   }
+  if (environment.deploySignal !== undefined)
+    faults.push(...deploySignalFaults(environment.deploySignal));
   const login = environment.login;
   if (login) {
     for (const key of [
