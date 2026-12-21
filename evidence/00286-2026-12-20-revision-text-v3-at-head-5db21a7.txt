@@ -1,0 +1,142 @@
+$ bash <evidence>/00286-2026-12-20-revision-text-v3.sh 16a2cc66261e8b420820f2e296e1b5adbe6a5a97 eaf3397f88cebaa814e66d3bba4c9541895a597f 5db21a715bf44d9544615c7ecaac448d1b388308
+
+base     16a2cc66261e8b420820f2e296e1b5adbe6a5a97
+reviewed eaf3397f88cebaa814e66d3bba4c9541895a597f
+head     5db21a715bf44d9544615c7ecaac448d1b388308
+the head's parent is the reviewed commit: yes
+the base is a parent of the reviewed commit: yes
+
+== part 1: extent of the revision (git diff --numstat reviewed head)
+113	2	skills/fix-github-issue/lib/pipeline.checks.test.ts
+24	5	skills/fix-github-issue/lib/pipeline.ts
+20	10	skills/fix-github-issue/references/pipeline.md
+
+files of the whole change (base to head), and whether the revision touched each:
+  same blob at reviewed and head   skills/burn-down-github-issues/lib/pressure.test.ts
+  same blob at reviewed and head   skills/burn-down-github-issues/loop.ts
+  same blob at reviewed and head   skills/burn-down-github-issues/references/adopting.md
+  same blob at reviewed and head   skills/fix-github-issue/fix.ts
+  same blob at reviewed and head   skills/fix-github-issue/lib/config.ts
+  same blob at reviewed and head   skills/fix-github-issue/lib/context.ts
+  CHANGED by the revision          skills/fix-github-issue/lib/pipeline.checks.test.ts
+  CHANGED by the revision          skills/fix-github-issue/lib/pipeline.ts
+  CHANGED by the revision          skills/fix-github-issue/references/pipeline.md
+
+== part 2: the paragraph of skills/fix-github-issue/references/pipeline.md that starts 'One wait ends sooner'
+-- at the reviewed commit:
+ 243  One wait ends sooner. A check run that sits `queued`, never started by its provider, is stuck, not
+ 244  slow: a third-party check can stay queued on GitHub long after its provider's own job finished, and
+ 245  waiting out `checksTimeoutMinutes` on it only delays the same dead letter while the landing line
+ 246  stands still. The wait remembers when it first saw each check run queued, and once one has stayed
+ 247  queued for `stuckCheckMinutes` (30 by default) the landing goes to `loop/dlq: landing` at once,
+ 248  naming each stuck check with how long it sat (`check(s) stuck in queued, never started while this
+ 249  landing watched: <check> (<M> minutes)`, or `(<S> seconds)` when it sat less than a minute). The time
+ 250  is counted from the landing's first sight of the check queued, not from the check's creation, so it
+ 251  is a floor on how long the check has waited. A run that starts is forgotten, and counted afresh if
+ 252  it is queued again. A rerun is counted afresh only where the wait can see that it is one: the wait
+ 253  knows a run by its name and its details link, or by its place among the checks of its name when it
+ 254  has no link, so a rerun under a new link starts a new count, and a rerun that keeps the name and the
+ 255  link (or, with no link, the place) is indistinguishable from the run it replaced and inherits that
+ 256  run's time. Only a check run whose status is `queued` is judged this way: a commit status's
+ 257  `PENDING` cannot tell a queued job from a running one, and a run that is `waiting` or `pending` is
+ 258  held by a person's approval or a concurrency rule. The loop does not ask the provider what became of
+ 259  the job and does not rerun the check; that is a person's, at the provider.
+-- at the head:
+ 243  One wait ends sooner. A check run that sits `queued`, never started by its provider, is stuck, not
+ 244  slow: a third-party check can stay queued on GitHub long after its provider's own job finished, and
+ 245  waiting out `checksTimeoutMinutes` on it only delays the same dead letter while the landing line
+ 246  stands still. The wait remembers when it first saw each check run queued, and once one has stayed
+ 247  queued for `stuckCheckMinutes` (30 by default) the landing goes to `loop/dlq: landing` at once,
+ 248  naming each stuck check with how long it sat (`check(s) stuck in queued, never started while this
+ 249  landing watched: <check> (<M> minutes)`, or `(<S> seconds)` when it sat less than a minute). The time
+ 250  is counted from the landing's first sight of the run queued, not from the check's creation, so it
+ 251  is a floor on how long that run has waited, wherever the wait can tell one run from the next. A run
+ 252  that starts is forgotten, and counted afresh if it is queued again. The wait knows a run from poll
+ 253  to poll by three things: its name; its details link, or its place among the checks of its name when
+ 254  it has no link; and its start time, which a GitHub Actions run already carries while it is still
+ 255  queued (a start time `gh` prints as year 1, or one that is no date, counts as none). A
+ 256  replacement that changes any of the three is counted from the poll that first shows it: a rerun
+ 257  under a new link, and equally a rerun under the same link, or in the same place, with a start time
+ 258  of its own. A place or a shared link says which run is which only while the list holds: when a name
+ 259  carries fewer checks than at the poll before, one has gone and the wait cannot say which, so every
+ 260  queued run of that name with no start time is counted afresh instead of taking the time of the run
+ 261  whose place it moved into. One replacement is left that the wait cannot see: a run that takes the
+ 262  name, the link or place, and the start time (or the lack of one) of the run before it, with no
+ 263  fewer checks under the name. It inherits that run's time, and for it the reported time is not a
+ 264  floor: it is how long the wait has seen a run queued under that name and link, which can be longer
+ 265  than the replacement has existed, and the landing can be refused that much early. Only a check run
+ 266  whose status is `queued` is judged this way: a commit status's `PENDING` cannot tell a queued job
+ 267  from a running one, and a run that is `waiting` or `pending` is held by a person's approval or a
+ 268  concurrency rule. The loop does not ask the provider what became of the job and does not rerun the
+ 269  check; that is a person's, at the provider.
+
+== part 3: sentences, searched in that paragraph with line breaks read as spaces (count at reviewed / count at head)
+  1 / 0   so it is a floor on how long the check has waited
+  0 / 1   so it is a floor on how long that run has waited, wherever the wait can tell one run from the next
+  1 / 1   A run that starts is forgotten, and counted afresh if it is queued again.
+  1 / 0   A rerun is counted afresh only where the wait can see that it is one
+  1 / 0   a rerun that keeps the name and the link (or, with no link, the place) is indistinguishable from the run it replaced and inherits that run's time
+  0 / 1   The wait knows a run from poll to poll by three things: its name; its details link, or its place among the checks of its name when it has no link; and its start time
+  0 / 1   which a GitHub Actions run already carries while it is still queued
+  0 / 1   (a start time `gh` prints as year 1, or one that is no date, counts as none)
+  0 / 1   A replacement that changes any of the three is counted from the poll that first shows it
+  0 / 1   and equally a rerun under the same link, or in the same place, with a start time of its own
+  0 / 1   when a name carries fewer checks than at the poll before, one has gone and the wait cannot say which, so every queued run of that name with no start time is counted afresh
+  0 / 1   One replacement is left that the wait cannot see: a run that takes the name, the link or place, and the start time (or the lack of one) of the run before it, with no fewer checks under the name.
+  0 / 1   for it the reported time is not a floor
+  0 / 1   and the landing can be refused that much early
+  1 / 1   Only a check run whose status is `queued` is judged this way
+  1 / 1   or `(<S> seconds)` when it sat less than a minute
+
+== part 4: how a queued run is known, in skills/fix-github-issue/lib/pipeline.ts
+-- at eaf3397:
+  1199:      const key = `${name}\u0000${c.detailsUrl || `#${place}`}`;
+  1200:      const since = queuedSince.get(key) ?? now;
+  1213:    queuedSince = seen;
+-- at 5db21a7:
+  1155:    startedAt?: string;
+  1187:  let listed = new Map<string, number>();
+  1191:  const startOf = (c: CheckNode): string => {
+  1192:    const at = c.startedAt ? Date.parse(c.startedAt) : Number.NaN;
+  1193:    return Number.isFinite(at) && at > 0 ? String(at) : '';
+  1199:    const count = new Map<string, number>();
+  1200:    for (const c of rollup) count.set(nameOf(c), (count.get(nameOf(c)) ?? 0) + 1);
+  1211:      const started = startOf(c);
+  1212:      const key = `${name}\u0000${c.detailsUrl || `#${place}`}\u0000${started}`;
+  1217:      const lostOne = (count.get(name) ?? 0) < (listed.get(name) ?? 0);
+  1218:      const since = lostOne && !started ? now : (queuedSince.get(key) ?? now);
+  1231:    queuedSince = seen;
+  1232:    listed = count;
+
+== part 5: the cases of skills/fix-github-issue/lib/pipeline.checks.test.ts
+cases whose title is on the line that opens them, at the reviewed commit: 55; at the head: 60
+-- titles at the reviewed commit that are not at the head:
+  cannot tell a rerun that keeps its name and details link from the run it replaced, nor one with no link in the same place
+-- titles at the head that are not at the reviewed commit, with their line at the head:
+  510  cannot tell a rerun that keeps its name, its details link or place, and its start time from the run it replaced
+  539  does not refuse a replacement at minute four that passes at minute six, whatever link it carries
+  556  counts a replacement that changed only its start time from when it replaced the run before it
+  569  does not hand a run the time of a namesake that left the list, when only its place says which it is
+  591  does not refuse the run left when a namesake leaves the list, if it passes two minutes on
+  608  keeps the count of a run its start time identifies when a namesake leaves the list
+
+== part 6: every line under skills/ at the head that names startedAt, or gives the refusal's wording or its time form
+skills/burn-down-github-issues/lib/floor/deploy-signal.ts:164:  const startedAt = row.run_started_at ?? row.created_at;
+skills/burn-down-github-issues/lib/floor/deploy-signal.ts:165:  const started = typeof startedAt === 'string' ? Date.parse(startedAt) : Number.NaN;
+skills/fix-github-issue/lib/pipeline.checks.test.ts:18:  startedAt?: string;
+skills/fix-github-issue/lib/pipeline.checks.test.ts:420:      'check(s) stuck in queued, never started while this landing watched: deploy-preview (30 minutes); ',
+skills/fix-github-issue/lib/pipeline.checks.test.ts:445:      'check(s) stuck in queued, never started while this landing watched: deploy-preview (30 seconds); a check qu
+skills/fix-github-issue/lib/pipeline.checks.test.ts:461:      'check(s) stuck in queued, never started while this landing watched: deploy-preview (5 minutes), scan (5 min
+skills/fix-github-issue/lib/pipeline.checks.test.ts:516:      { ...run('deploy-preview', 'QUEUED'), startedAt: CREATED },
+skills/fix-github-issue/lib/pipeline.checks.test.ts:517:      { name: 'deploy-preview', status: 'QUEUED', conclusion: '', startedAt: CREATED },
+skills/fix-github-issue/lib/pipeline.checks.test.ts:536:    startedAt: clock < 4 * 60_000 ? CREATED : REPLACED,
+skills/fix-github-issue/lib/pipeline.checks.test.ts:573:    for (const startedAt of [undefined, '0001-01-01T00:00:00Z']) {
+skills/fix-github-issue/lib/pipeline.checks.test.ts:574:      const linkless = { name: 'deploy-preview', status: 'QUEUED', conclusion: '', startedAt };
+skills/fix-github-issue/lib/pipeline.checks.test.ts:613:        { ...run('deploy-preview', 'QUEUED', 1), startedAt: CREATED },
+skills/fix-github-issue/lib/pipeline.checks.test.ts:615:          ? [{ ...run('deploy-preview', 'QUEUED', 2), startedAt: REPLACED }]
+skills/fix-github-issue/lib/pipeline.ts:1155:    startedAt?: string;
+skills/fix-github-issue/lib/pipeline.ts:1192:    const at = c.startedAt ? Date.parse(c.startedAt) : Number.NaN;
+skills/fix-github-issue/lib/pipeline.ts:1344:      return `check(s) stuck in queued, never started while this landing watched: ${stuck.join(', ')}; a check queued for stu
+skills/fix-github-issue/references/pipeline.md:248:naming each stuck check with how long it sat (`check(s) stuck in queued, never started while this
+skills/fix-github-issue/references/pipeline.md:249:landing watched: <check> (<M> minutes)`, or `(<S> seconds)` when it sat less than a minute). The time
+exit code: 0

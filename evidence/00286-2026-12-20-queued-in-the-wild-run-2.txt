@@ -1,0 +1,39 @@
+gh 2.108.0
+$ gh search prs --checks pending --state open --sort updated --limit 100 --json repository,number
+pull requests returned: 100
+pull requests named by EXTRA and read as well: featurehub-io/featurehub 1491,content-services/content-sources-backend 2008
+pull requests read again: 16
+
+== read 1: every queued check run on the pull requests the search returned
+queued check runs: 86, on 24 pull requests
+  made by a GitHub Actions workflow (workflowName set): 81
+  made by another app (workflowName empty): 5
+  with a details link: 86
+  with a start time that parses to a date after 1970: 86
+  with the start time gh prints for none (year 1): 0
+  with no startedAt field: 0
+  with completedAt printed as year 1: 86
+  with an empty conclusion: 86
+  sharing their name and pull request with another queued run: 7
+  sharing their details link with another queued run: 3
+
+== the queued check runs no GitHub Actions workflow made, in every read, as gh printed them
+{"read":1,"at":"04:47:23Z","pr":"content-services/content-sources-backend#2008","name":"Red Hat Konflux / content-sources-backend-bonfire-tekton / content-sources-backend","status":"QUEUED","conclusion":"","startedAt":"2026-12-21T04:43:26Z","completedAt":"0001-01-01T00:00:00Z","detailsUrl":"https://red.ht/trusted"}
+{"read":1,"at":"04:47:23Z","pr":"content-services/content-sources-backend#2008","name":"Red Hat Konflux / insights-content-sources-backend-enterprise-contract / content-sources-backend","status":"QUEUED","conclusion":"","startedAt":"2026-12-21T04:43:26Z","completedAt":"0001-01-01T00:00:00Z","detailsUrl":"https://red.ht/trusted"}
+{"read":1,"at":"04:47:57Z","pr":"tree-db/treedb#838","name":"CodeRabbit","status":"QUEUED","conclusion":"","startedAt":"2026-12-21T04:47:26Z","completedAt":"0001-01-01T00:00:00Z","detailsUrl":"https://coderabbit.ai?utm_source=cr_app&utm_medium=github"}
+{"read":1,"at":"04:48:05Z","pr":"RedHatInsights/insights-results-aggregator-exporter#1082","name":"Red Hat Konflux / aggregator-exporter-enterprise-contract / aggregator-exporter","status":"QUEUED","conclusion":"","startedAt":"2026-12-21T04:45:21Z","completedAt":"0001-01-01T00:00:00Z","detailsUrl":"https://red.ht/trusted"}
+{"read":1,"at":"04:48:05Z","pr":"RedHatInsights/insights-results-aggregator-exporter#1082","name":"Red Hat Konflux / aggregator-exporter-on-pull-request","status":"QUEUED","conclusion":"","startedAt":"2026-12-21T04:45:20Z","completedAt":"0001-01-01T00:00:00Z","detailsUrl":"https://konflux-ui.apps.stone-prd-rh01.pg1f.p1.openshiftapps.com/ns/obsint-processing-tenant/pipelinerun/aggregator-exporter-on-pull-request-q866n"}
+{"read":2,"at":"04:48:51Z","pr":"content-services/content-sources-backend#2008","name":"Red Hat Konflux / content-sources-backend-bonfire-tekton / content-sources-backend","status":"QUEUED","conclusion":"","startedAt":"2026-12-21T04:43:26Z","completedAt":"0001-01-01T00:00:00Z","detailsUrl":"https://red.ht/trusted"}
+{"read":2,"at":"04:48:51Z","pr":"content-services/content-sources-backend#2008","name":"Red Hat Konflux / insights-content-sources-backend-enterprise-contract / content-sources-backend","status":"QUEUED","conclusion":"","startedAt":"2026-12-21T04:43:26Z","completedAt":"0001-01-01T00:00:00Z","detailsUrl":"https://red.ht/trusted"}
+{"read":2,"at":"04:48:52Z","pr":"tree-db/treedb#838","name":"CodeRabbit","status":"QUEUED","conclusion":"","startedAt":"2026-12-21T04:47:26Z","completedAt":"0001-01-01T00:00:00Z","detailsUrl":"https://coderabbit.ai?utm_source=cr_app&utm_medium=github"}
+{"read":2,"at":"04:48:52Z","pr":"RedHatInsights/insights-results-aggregator-exporter#1082","name":"Red Hat Konflux / aggregator-exporter-enterprise-contract / aggregator-exporter","status":"QUEUED","conclusion":"","startedAt":"2026-12-21T04:45:21Z","completedAt":"0001-01-01T00:00:00Z","detailsUrl":"https://red.ht/trusted"}
+{"read":2,"at":"04:48:52Z","pr":"RedHatInsights/insights-results-aggregator-exporter#1082","name":"Red Hat Konflux / aggregator-exporter-on-pull-request","status":"QUEUED","conclusion":"","startedAt":"2026-12-21T04:45:20Z","completedAt":"0001-01-01T00:00:00Z","detailsUrl":"https://konflux-ui.apps.stone-prd-rh01.pg1f.p1.openshiftapps.com/ns/obsint-processing-tenant/pipelinerun/aggregator-exporter-on-pull-request-q866n"}
+{"read":3,"at":"04:49:30Z","pr":"content-services/content-sources-backend#2008","name":"Red Hat Konflux / content-sources-backend-bonfire-tekton / content-sources-backend","status":"QUEUED","conclusion":"","startedAt":"2026-12-21T04:43:26Z","completedAt":"0001-01-01T00:00:00Z","detailsUrl":"https://red.ht/trusted"}
+{"read":3,"at":"04:49:30Z","pr":"content-services/content-sources-backend#2008","name":"Red Hat Konflux / insights-content-sources-backend-enterprise-contract / content-sources-backend","status":"QUEUED","conclusion":"","startedAt":"2026-12-21T04:43:26Z","completedAt":"0001-01-01T00:00:00Z","detailsUrl":"https://red.ht/trusted"}
+{"read":3,"at":"04:49:31Z","pr":"tree-db/treedb#838","name":"CodeRabbit","status":"QUEUED","conclusion":"","startedAt":"2026-12-21T04:47:26Z","completedAt":"0001-01-01T00:00:00Z","detailsUrl":"https://coderabbit.ai?utm_source=cr_app&utm_medium=github"}
+{"read":3,"at":"04:49:31Z","pr":"RedHatInsights/insights-results-aggregator-exporter#1082","name":"Red Hat Konflux / aggregator-exporter-enterprise-contract / aggregator-exporter","status":"QUEUED","conclusion":"","startedAt":"2026-12-21T04:45:21Z","completedAt":"0001-01-01T00:00:00Z","detailsUrl":"https://red.ht/trusted"}
+
+== from read to read: one run is one pull request, name, and details link
+GitHub Actions: queued in 1 read only: 77; queued in 2 or 3 reads: 5, of which the start time was the same in each read: 5, and differed: 0
+another app: queued in 1 read only: 0; queued in 2 or 3 reads: 5, of which the start time was the same in each read: 5, and differed: 0
+exit code: 0

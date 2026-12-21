@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/pipeline.checks.test.ts",
+    "skills/fix-github-issue/references/pipeline.md"
+  ],
+  "capture_commit": "5db21a715bf44d9544615c7ecaac448d1b388308",
+  "capture_method": "bash 00286-2026-12-20-revision-text-v3.sh 16a2cc66261e8b420820f2e296e1b5adbe6a5a97 eaf3397f88cebaa814e66d3bba4c9541895a597f 5db21a715bf44d9544615c7ecaac448d1b388308 from the root of a clone",
+  "content_hash": "sha256:9689a589f07dbfddc889854a300a1e4f38dc7615d8f0924deb4b7ed3efa69cf9"
+}

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "live",
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "5db21a715bf44d9544615c7ecaac448d1b388308",
+  "capture_method": "bash 00286-2026-12-20-queued-in-the-wild.sh <data.jsonl> with gh 2.108.0, read-only, on 2026-12-21 about 04:46Z; this run was made before the EXTRA option and its comment were added to the script, which is otherwise the stored one",
+  "content_hash": "sha256:e7ea39e7553edbd63b53f562ff102fc56359ea3897615130db9d15fb45a7ffc2"
+}

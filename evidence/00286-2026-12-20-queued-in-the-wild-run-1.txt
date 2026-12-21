@@ -1,0 +1,24 @@
+gh 2.108.0
+$ gh search prs --checks pending --state open --sort updated --limit 40 --json repository,number
+pull requests returned: 40
+pull requests read again: 12
+
+== read 1: every queued check run on the pull requests the search returned
+queued check runs: 99, on 13 pull requests
+  made by a GitHub Actions workflow (workflowName set): 99
+  made by another app (workflowName empty): 0
+  with a details link: 99
+  with a start time that parses to a date after 1970: 99
+  with the start time gh prints for none (year 1): 0
+  with no startedAt field: 0
+  with completedAt printed as year 1: 99
+  with an empty conclusion: 99
+  sharing their name and pull request with another queued run: 12
+  sharing their details link with another queued run: 0
+
+== the queued check runs no GitHub Actions workflow made, in every read, as gh printed them
+
+== from read to read: one run is one pull request, name, and details link
+GitHub Actions: queued in 1 read only: 60; queued in 2 or 3 reads: 47, of which the start time was the same in each read: 47, and differed: 0
+another app: queued in 1 read only: 0; queued in 2 or 3 reads: 0, of which the start time was the same in each read: 0, and differed: 0
+exit code: 0

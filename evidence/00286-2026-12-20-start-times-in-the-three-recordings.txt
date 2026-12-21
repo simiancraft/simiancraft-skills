@@ -1,0 +1,39 @@
+The queued and in-progress nodes of the three stored recordings of this pull request, as gh printed them.
+
+$ jq over <evidence>/00286-2026-12-20-flip-polls-pr-286.jsonl
+8.368s  QUEUED  startedAt 2026-12-21T04:04:06Z  completedAt 0001-01-01T00:00:00Z  job 156526956011
+9.913s  QUEUED  startedAt 2026-12-21T04:04:06Z  completedAt 0001-01-01T00:00:00Z  job 156526956011
+11.47s  QUEUED  startedAt 2026-12-21T04:04:06Z  completedAt 0001-01-01T00:00:00Z  job 156526956011
+13.13s  QUEUED  startedAt 2026-12-21T04:04:06Z  completedAt 0001-01-01T00:00:00Z  job 156526956011
+14.70s  IN_PROGRESS  startedAt 2026-12-21T04:04:12Z  completedAt 0001-01-01T00:00:00Z  job 156526956011
+16.19s  IN_PROGRESS  startedAt 2026-12-21T04:04:12Z  completedAt 0001-01-01T00:00:00Z  job 156526956011
+17.74s  IN_PROGRESS  startedAt 2026-12-21T04:04:12Z  completedAt 0001-01-01T00:00:00Z  job 156526956011
+19.60s  IN_PROGRESS  startedAt 2026-12-21T04:04:12Z  completedAt 0001-01-01T00:00:00Z  job 156526956011
+queued answers: 4; distinct start times among them: 1; distinct start times of the same job once in progress: 1
+
+$ jq over <evidence>/00286-2026-12-20-flip-polls-pr-286-at-516940e.jsonl
+8.329s  QUEUED  startedAt 2026-12-21T04:19:43Z  completedAt 0001-01-01T00:00:00Z  job 156532881059
+9.926s  QUEUED  startedAt 2026-12-21T04:19:43Z  completedAt 0001-01-01T00:00:00Z  job 156532881059
+11.39s  QUEUED  startedAt 2026-12-21T04:19:43Z  completedAt 0001-01-01T00:00:00Z  job 156532881059
+12.92s  QUEUED  startedAt 2026-12-21T04:19:43Z  completedAt 0001-01-01T00:00:00Z  job 156532881059
+14.40s  IN_PROGRESS  startedAt 2026-12-21T04:19:49Z  completedAt 0001-01-01T00:00:00Z  job 156532881059
+15.87s  IN_PROGRESS  startedAt 2026-12-21T04:19:49Z  completedAt 0001-01-01T00:00:00Z  job 156532881059
+17.34s  IN_PROGRESS  startedAt 2026-12-21T04:19:49Z  completedAt 0001-01-01T00:00:00Z  job 156532881059
+18.87s  IN_PROGRESS  startedAt 2026-12-21T04:19:49Z  completedAt 0001-01-01T00:00:00Z  job 156532881059
+queued answers: 4; distinct start times among them: 1; distinct start times of the same job once in progress: 1
+
+$ jq over <evidence>/00286-2026-12-20-flip-polls-pr-286-at-eaf3397.jsonl
+8.289s  QUEUED  startedAt 2026-12-21T04:30:35Z  completedAt 0001-01-01T00:00:00Z  job 156536945333
+9.843s  QUEUED  startedAt 2026-12-21T04:30:35Z  completedAt 0001-01-01T00:00:00Z  job 156536945333
+11.49s  QUEUED  startedAt 2026-12-21T04:30:35Z  completedAt 0001-01-01T00:00:00Z  job 156536945333
+13.09s  QUEUED  startedAt 2026-12-21T04:30:35Z  completedAt 0001-01-01T00:00:00Z  job 156536945333
+14.54s  QUEUED  startedAt 2026-12-21T04:30:35Z  completedAt 0001-01-01T00:00:00Z  job 156536945333
+16.09s  QUEUED  startedAt 2026-12-21T04:30:35Z  completedAt 0001-01-01T00:00:00Z  job 156536945333
+17.65s  QUEUED  startedAt 2026-12-21T04:30:35Z  completedAt 0001-01-01T00:00:00Z  job 156536945333
+19.17s  QUEUED  startedAt 2026-12-21T04:30:35Z  completedAt 0001-01-01T00:00:00Z  job 156536945333
+20.67s  QUEUED  startedAt 2026-12-21T04:30:35Z  completedAt 0001-01-01T00:00:00Z  job 156536945333
+22.33s  IN_PROGRESS  startedAt 2026-12-21T04:30:49Z  completedAt 0001-01-01T00:00:00Z  job 156536945333
+24.10s  IN_PROGRESS  startedAt 2026-12-21T04:30:49Z  completedAt 0001-01-01T00:00:00Z  job 156536945333
+25.57s  IN_PROGRESS  startedAt 2026-12-21T04:30:49Z  completedAt 0001-01-01T00:00:00Z  job 156536945333
+27.22s  IN_PROGRESS  startedAt 2026-12-21T04:30:49Z  completedAt 0001-01-01T00:00:00Z  job 156536945333
+queued answers: 9; distinct start times among them: 1; distinct start times of the same job once in progress: 1

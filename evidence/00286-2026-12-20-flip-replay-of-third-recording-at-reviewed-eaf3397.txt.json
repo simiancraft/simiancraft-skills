@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "eaf3397f88cebaa814e66d3bba4c9541895a597f",
+  "capture_method": "bun 00286-2026-12-20-flip-replay.ts <stored recording> from the root of a checkout of the commit (script and recordings stored with the earlier proofs, unchanged)",
+  "content_hash": "sha256:0f2f153f3c10b25a8b6d678f3671d1f9fd667dbf8cab6dccb06f46ceffdf83da"
+}

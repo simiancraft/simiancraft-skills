@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/pipeline.checks.test.ts",
+    "skills/fix-github-issue/references/pipeline.md"
+  ],
+  "capture_commit": "5db21a715bf44d9544615c7ecaac448d1b388308",
+  "capture_method": "written by hand; run as bash 00286-2026-12-20-revision-text-v3.sh <base> <reviewed> <head> from the root of a clone",
+  "content_hash": "sha256:401bcf25090ed5ed80054c5c1ff37b2520583fe4f676c12db58a42b1032c8ad5"
+}

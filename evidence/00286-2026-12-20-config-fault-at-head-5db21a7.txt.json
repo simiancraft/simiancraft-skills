@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "config"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/fix-github-issue/fix.ts"
+  ],
+  "capture_commit": "5db21a715bf44d9544615c7ecaac448d1b388308",
+  "capture_method": "bash 00286-2026-12-20-config-fault.sh <checkout of the head> (script stored with the first proof, unchanged)",
+  "content_hash": "sha256:b07b134d9037237f399afd705c8fb12a46bfbfade808175931d7a94eff2b8417"
+}

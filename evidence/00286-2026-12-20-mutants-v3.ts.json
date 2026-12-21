@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/pipeline.checks.test.ts"
+  ],
+  "capture_commit": "5db21a715bf44d9544615c7ecaac448d1b388308",
+  "capture_method": "written by hand: 00286-2026-12-20-mutants-v2.ts with M08, M09, and M20 respelled for the code at 5db21a7 and M21 to M30 appended; run as bun 00286-2026-12-20-mutants-v3.ts from the root of a scratch checkout",
+  "content_hash": "sha256:a0c57fca858dc28028c927f35abd9afff8dac22594ba00f35f2e9e960db8d3e7"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/pipeline.checks.test.ts"
+  ],
+  "capture_commit": "5db21a715bf44d9544615c7ecaac448d1b388308",
+  "capture_method": "in a checkout of eaf3397: git checkout 5db21a7 -- skills/fix-github-issue/lib/pipeline.checks.test.ts, then bun test on that file",
+  "content_hash": "sha256:4f7fe17e75acf9a02aa548a06e4a07f1f8b79a5abc95a5b533441a4f8122ee18"
+}

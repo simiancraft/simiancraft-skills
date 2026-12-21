@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "5db21a715bf44d9544615c7ecaac448d1b388308",
+  "capture_method": "written by hand; run as bash 00286-2026-12-20-queued-in-the-wild.sh <data.jsonl>, optionally with LIMIT, AGAIN, and EXTRA set",
+  "content_hash": "sha256:8aa3aedb7eda99485dd8e85726db80ea09cfc329bc2ac19d8840804b4ac37efc"
+}

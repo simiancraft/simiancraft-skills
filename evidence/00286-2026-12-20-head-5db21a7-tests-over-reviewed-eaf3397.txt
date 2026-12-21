@@ -1,0 +1,145 @@
+the head's test file run over the sources of the reviewed commit, the head's parent
+checkout commit: eaf3397f88cebaa814e66d3bba4c9541895a597f (the reviewed commit, the head's parent)
+test file: skills/fix-github-issue/lib/pipeline.checks.test.ts as at 5db21a715bf44d9544615c7ecaac448d1b388308 (blob 6cf42f41d6d8da4dcbc624ff0c547a5dc73f6114); every other file as at the checkout commit
+git status --porcelain: M  skills/fix-github-issue/lib/pipeline.checks.test.ts 
+bun 1.4.4
+paths: the checkout prints as <checkout>
+
+$ bun test skills/fix-github-issue/lib/pipeline.checks.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/pipeline.checks.test.ts:
+(pass) the build gate > stops waiting within a second of a stop, so the lane can release its claim before the run exits [1.15ms]
+(pass) the build gate > never calls an empty list green, however long it stays empty [0.46ms]
+(pass) the build gate > refuses outright when nothing names the checks a landing must pass [0.05ms]
+(pass) the build gate > sees a check that registers late and fails [0.16ms]
+(pass) the build gate > waits for every expected check, so one fast green check cannot stand in for a slower one [0.17ms]
+(pass) the build gate > refuses a list that only the reviewed head names: a fast review sees a partial list too [0.05ms]
+(pass) the build gate > takes the expected checks from the config as well [0.09ms]
+(pass) the build gate > waits for a check suite that has a run in it [0.63ms]
+(pass) the build gate > waits out a suite with no run in it that nobody wrote down, and names the knob [0.56ms]
+(pass) the build gate > passes over a listed app whose suite has no run in it, and says so once per app [0.17ms]
+(pass) the build gate > holds for a listed app once its suite has a run, when that run registers while the gate still waits [0.38ms]
+(pass) the build gate > reads every page: a holding suite on the page after thirty idle ones still holds [0.90ms]
+(pass) the build gate > asks the tracker for every page of suites, whole: under --jq gh prints no status for an HTML error page [0.15ms]
+(pass) the build gate > waits on suite data it cannot read (not JSON), and never assumes it complete [0.34ms]
+(pass) the build gate > waits on suite data it cannot read (nothing at all), and never assumes it complete [0.23ms]
+(pass) the build gate > waits on suite data it cannot read (no page), and never assumes it complete [0.21ms]
+(pass) the build gate > waits on suite data it cannot read (one page that is not in a list of pages), and never assumes it complete [0.19ms]
+(pass) the build gate > waits on suite data it cannot read (a page with no list of suites), and never assumes it complete [0.21ms]
+(pass) the build gate > waits on suite data it cannot read (a suite with no run count), and never assumes it complete [0.20ms]
+(pass) the build gate > waits on suite data it cannot read (a suite whose app has no name in text), and never assumes it complete [0.18ms]
+(pass) the build gate > waits on suite data it cannot read (fewer suites than GitHub counted), and never assumes it complete [0.14ms]
+(pass) the build gate > waits on suite data it cannot read (more suites than GitHub counted), and never assumes it complete [0.15ms]
+(pass) the build gate > waits on suite data it cannot read (pages that disagree on the total), and never assumes it complete [0.16ms]
+(pass) the build gate > passes over every completed suite, on every page, and lands with none open [0.10ms]
+(pass) the build gate > waits on an open suite whose app the tracker does not name, as an unknown app [0.30ms]
+(pass) the build gate > does not land on a required check that was only ever skipped: no check ran [0.16ms]
+(pass) the build gate > waits out a cancelled required check instead of refusing at once, and lands when its rerun passes [0.10ms]
+(pass) the build gate > refuses a cancelled required check that nothing reruns, and says cancelled [0.13ms]
+(pass) the build gate > lands on a required check that passed beside a skipped node of the same name [0.04ms]
+(pass) the build gate > lands past a job that is skipped on every pull request by design, though the reviewed head carried it [0.06ms]
+(pass) the build gate > waits on a check that passed for the reviewer and is only skipped on the head that would land [0.14ms]
+(pass) the build gate > still waits on a skipped check the config names, even beside one skipped by design [0.14ms]
+(pass) the build gate > lets a check nobody expects rest on skipped, but not on cancelled [0.16ms]
+(pass) the build gate > still refuses at once on a check that failed, whatever else its name carries [0.04ms]
+(pass) the build gate > names a check that stays queued, with how long, instead of waiting out the checks timeout [0.33ms]
+(pass) the build gate > takes how long queued is stuck from stuckCheckMinutes [0.09ms]
+(pass) the build gate > reports how long in seconds when a check is stuck inside a minute [0.07ms]
+(pass) the build gate > names every stuck check, and not one that is running beside them [0.08ms]
+(pass) the build gate > does not call a check stuck that its provider started, or one held for a person or a concurrency rule [0.63ms]
+(pass) the build gate > lands when a queued check starts and passes inside the threshold [0.15ms]
+(pass) the build gate > counts a rerun whose details link changed from when it was queued, not from the run it replaced [0.11ms]
+(pass) the build gate > cannot tell a rerun that keeps its name, its details link or place, and its start time from the run it replaced [0.26ms]
+546 |             ? replacedAtFour(queued, clock)
+547 |             : { ...replacedAtFour(queued, clock), status: 'COMPLETED', conclusion: 'SUCCESS' },
+548 |         ],
+549 |         { timeoutMinutes: 120, stuckMinutes: 5 },
+550 |       );
+551 |       expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toBeNull();
+                                                                             ^
+error: expect(received).toBeNull()
+
+Received: "check(s) stuck in queued, never started while this landing watched: deploy-preview (5 minutes); a check queued for stuckCheckMinutes (5) is not waited on to the checks timeout"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/pipeline.checks.test.ts:551:72)
+(fail) the build gate > does not refuse a replacement at minute four that passes at minute six, whatever link it carries [0.29ms]
+560 |         stuckMinutes: 5,
+561 |       });
+562 |       expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain(
+563 |         'deploy-preview (5 minutes)',
+564 |       );
+565 |       expect(w.waited()).toBe(9 * 60_000);
+                               ^
+error: expect(received).toBe(expected)
+
+Expected: 540000
+Received: 300000
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/pipeline.checks.test.ts:565:26)
+(fail) the build gate > counts a replacement that changed only its start time from when it replaced the run before it [0.18ms]
+582 |         { timeoutMinutes: 120, stuckMinutes: 5 },
+583 |       );
+584 |       expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toContain(
+585 |         'deploy-preview (5 minutes)',
+586 |       );
+587 |       expect(w.waited()).toBe(9 * 60_000);
+                               ^
+error: expect(received).toBe(expected)
+
+Expected: 540000
+Received: 300000
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/pipeline.checks.test.ts:587:26)
+(fail) the build gate > does not hand a run the time of a namesake that left the list, when only its place says which it is [0.15ms]
+599 |           ? []
+600 |           : [clock < 6 * 60_000 ? linkless : { name: 'deploy-preview', conclusion: 'SUCCESS' }]),
+601 |       ],
+602 |       { timeoutMinutes: 120, stuckMinutes: 5 },
+603 |     );
+604 |     expect(await awaitGreenChecks(w.ctx, 1, () => {}, EXPECT, w.io)).toBeNull();
+                                                                           ^
+error: expect(received).toBeNull()
+
+Received: "check(s) stuck in queued, never started while this landing watched: deploy-preview (5 minutes); a check queued for stuckCheckMinutes (5) is not waited on to the checks timeout"
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/pipeline.checks.test.ts:604:70)
+(fail) the build gate > does not refuse the run left when a namesake leaves the list, if it passes two minutes on [0.12ms]
+(pass) the build gate > keeps the count of a run its start time identifies when a namesake leaves the list [0.10ms]
+(pass) the build gate > still refuses at once on a failed check beside a queued one [0.05ms]
+(pass) the build gate > lands a complete green list at once [0.04ms]
+(pass) the build gate > lands at once where the config says the repository runs no checks [0.03ms]
+(pass) the build gate > never waits past the configured timeout, to the millisecond [0.07ms]
+(pass) the build gate > waits for the pull request to show the landing head [0.12ms]
+(pass) the build gate > reads again after a poll the tracker could not answer, and lands once the checks are green [0.31ms]
+(pass) the build gate > backs off between reads of an unreachable tracker: five seconds, doubling to a minute [0.12ms]
+(pass) the build gate > throws a transport failure, never a refusal, when the tracker stays unreachable past the window [0.09ms]
+(pass) the build gate > counts the window from the first failed read of each outage, not across outages [0.13ms]
+(pass) the build gate > stops asking an unreachable tracker at the checks deadline, still with a transport failure [0.07ms]
+(pass) the build gate > throws any other failed read at once, without waiting [0.06ms]
+(pass) the build gate > stops waiting on an unreachable tracker within a second of a stop [0.13ms]
+(pass) the build gate > reads the check suites again after a server error, with the same backoff, and lands once they answer [0.15ms]
+(pass) the build gate > throws a transport failure, never a refusal, when the check suites stay unreachable past the window [0.14ms]
+(pass) the build gate > stops asking for unreachable check suites at the checks deadline, still with a transport failure [0.07ms]
+(pass) the build gate > still waits on check suites the tracker refused to show, and refuses at the timeout [0.33ms]
+(pass) the build gate > reads the check suites again after a gateway answers with an HTML error page, and lands once they answer [0.38ms]
+(pass) the build gate > throws a transport failure, never a refusal, when a gateway answers the check suites with an HTML error page past the window [0.21ms]
+(pass) the build gate > ends a gateway outage on the check suites at a checks deadline inside the window, still with a transport failure [0.11ms]
+(pass) the build gate > a stop during the wait on unreachable check suites ends it as a stop, not as suites that cannot be read [0.13ms]
+(pass) the checks a landing expects from the reviewed head > does not expect a name that was only ever skipped, such as the unexpanded matrix job of a draft run [0.06ms]
+(pass) the checks a landing expects from the reviewed head > expects every name that ran, even when the draft run skipped it too [0.02ms]
+(pass) the checks a landing expects from the reviewed head > still expects a check that ran and failed at review
+
+4 tests failed:
+(fail) the build gate > does not refuse a replacement at minute four that passes at minute six, whatever link it carries [0.29ms]
+(fail) the build gate > counts a replacement that changed only its start time from when it replaced the run before it [0.18ms]
+(fail) the build gate > does not hand a run the time of a namesake that left the list, when only its place says which it is [0.15ms]
+(fail) the build gate > does not refuse the run left when a namesake leaves the list, if it passes two minutes on [0.12ms]
+
+ 66 pass
+ 4 fail
+ 144 expect() calls
+Ran 70 tests across 1 file. [27.00ms]
+exit code: 1
+
+after restoring the file, git status --porcelain prints 0 line(s)

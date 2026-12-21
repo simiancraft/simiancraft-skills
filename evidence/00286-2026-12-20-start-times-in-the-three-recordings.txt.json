@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "live",
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "5db21a715bf44d9544615c7ecaac448d1b388308",
+  "capture_method": "jq over the three stored recordings 00286-2026-12-20-flip-polls-pr-286*.jsonl, printing each node that is not COMPLETED; the command lines are in the transcript",
+  "content_hash": "sha256:d7a387f48ffd35c6287a98e52f3b883cf6912afaaba0f2e22425ec32b071a6b8"
+}

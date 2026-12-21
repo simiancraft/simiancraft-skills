@@ -1,0 +1,131 @@
+checkout commit: 5db21a715bf44d9544615c7ecaac448d1b388308
+modified or untracked files under skills/: 0
+bun 1.4.4
+$ bun <evidence>/00286-2026-12-20-mutants-v3.ts
+
+mutants: skills/fix-github-issue/lib/pipeline.ts, tests: skills/fix-github-issue/lib/pipeline.checks.test.ts skills/burn-down-github-issues/lib/pressure.test.ts
+M01  caught  the stuck refusal is never returned
+       (fail) the build gate > names a check that stays queued, with how long, instead of waiting out the checks timeout
+       (fail) the build gate > takes how long queued is stuck from stuckCheckMinutes
+       (fail) the build gate > reports how long in seconds when a check is stuck inside a minute
+       (fail) the build gate > names every stuck check, and not one that is running beside them
+       (fail) the build gate > counts a rerun whose details link changed from when it was queued, not from the run it replaced
+       (fail) the build gate > cannot tell a rerun that keeps its name, its details link or place, and its start time from the run it replaced
+       (fail) the build gate > counts a replacement that changed only its start time from when it replaced the run before it
+       (fail) the build gate > does not hand a run the time of a namesake that left the list, when only its place says which it is
+       (fail) the build gate > keeps the count of a run its start time identifies when a namesake leaves the list
+M02  caught  stuck only after more than the threshold (>= becomes >)
+       (fail) the build gate > names a check that stays queued, with how long, instead of waiting out the checks timeout
+       (fail) the build gate > takes how long queued is stuck from stuckCheckMinutes
+       (fail) the build gate > reports how long in seconds when a check is stuck inside a minute
+       (fail) the build gate > counts a rerun whose details link changed from when it was queued, not from the run it replaced
+       (fail) the build gate > cannot tell a rerun that keeps its name, its details link or place, and its start time from the run it replaced
+       (fail) the build gate > counts a replacement that changed only its start time from when it replaced the run before it
+       (fail) the build gate > does not hand a run the time of a namesake that left the list, when only its place says which it is
+       (fail) the build gate > keeps the count of a run its start time identifies when a namesake leaves the list
+M03  caught  the default is 45 minutes, not the constant
+       (fail) the build gate > names a check that stays queued, with how long, instead of waiting out the checks timeout
+M04  caught  the knob is ignored; always the default
+       (fail) the build gate > takes how long queued is stuck from stuckCheckMinutes
+       (fail) the build gate > reports how long in seconds when a check is stuck inside a minute
+       (fail) the build gate > names every stuck check, and not one that is running beside them
+       (fail) the build gate > counts a rerun whose details link changed from when it was queued, not from the run it replaced
+       (fail) the build gate > cannot tell a rerun that keeps its name, its details link or place, and its start time from the run it replaced
+       (fail) the build gate > counts a replacement that changed only its start time from when it replaced the run before it
+       (fail) the build gate > does not hand a run the time of a namesake that left the list, when only its place says which it is
+       (fail) the build gate > keeps the count of a run its start time identifies when a namesake leaves the list
+M05  caught  any unfinished status counts as queued (IN_PROGRESS, WAITING, PENDING too)
+       (fail) the build gate > names every stuck check, and not one that is running beside them
+       (fail) the build gate > does not call a check stuck that its provider started, or one held for a person or a concurrency rule
+       (fail) the build gate > lands when a queued check starts and passes inside the threshold
+M06  caught  a commit status with state PENDING counts as queued
+       (fail) the build gate > does not call a check stuck that its provider started, or one held for a person or a concurrency rule
+M07  survived  a QUEUED status is judged even when the node has a conclusion
+M08  caught  runs are told apart by name only (the details link is left out of the key)
+       (fail) the build gate > counts a rerun whose details link changed from when it was queued, not from the run it replaced
+       (fail) the build gate > does not refuse a replacement at minute four that passes at minute six, whatever link it carries
+       (fail) the build gate > counts a replacement that changed only its start time from when it replaced the run before it
+M09  caught  the first sighting is never remembered (always now)
+       (fail) the build gate > names a check that stays queued, with how long, instead of waiting out the checks timeout
+       (fail) the build gate > takes how long queued is stuck from stuckCheckMinutes
+       (fail) the build gate > reports how long in seconds when a check is stuck inside a minute
+       (fail) the build gate > names every stuck check, and not one that is running beside them
+       (fail) the build gate > counts a rerun whose details link changed from when it was queued, not from the run it replaced
+       (fail) the build gate > cannot tell a rerun that keeps its name, its details link or place, and its start time from the run it replaced
+       (fail) the build gate > counts a replacement that changed only its start time from when it replaced the run before it
+       (fail) the build gate > does not hand a run the time of a namesake that left the list, when only its place says which it is
+       (fail) the build gate > keeps the count of a run its start time identifies when a namesake leaves the list
+M10  survived  a run that started or left the head is never forgotten
+M11  caught  elapsed minutes rounded up, not down
+       (fail) the build gate > names a check that stays queued, with how long, instead of waiting out the checks timeout
+       (fail) the build gate > takes how long queued is stuck from stuckCheckMinutes
+       (fail) the build gate > names every stuck check, and not one that is running beside them
+       (fail) the build gate > counts a rerun whose details link changed from when it was queued, not from the run it replaced
+       (fail) the build gate > cannot tell a rerun that keeps its name, its details link or place, and its start time from the run it replaced
+       (fail) the build gate > counts a replacement that changed only its start time from when it replaced the run before it
+       (fail) the build gate > does not hand a run the time of a namesake that left the list, when only its place says which it is
+       (fail) the build gate > keeps the count of a run its start time identifies when a namesake leaves the list
+M12  caught  the stuck refusal comes before the failed-checks refusal
+       (fail) the build gate > names a check that stays queued, with how long, instead of waiting out the checks timeout
+       (fail) the build gate > takes how long queued is stuck from stuckCheckMinutes
+       (fail) the build gate > reports how long in seconds when a check is stuck inside a minute
+       (fail) the build gate > names every stuck check, and not one that is running beside them
+M13  caught  the refusal leaves out the check names
+       (fail) the build gate > names a check that stays queued, with how long, instead of waiting out the checks timeout
+       (fail) the build gate > takes how long queued is stuck from stuckCheckMinutes
+       (fail) the build gate > reports how long in seconds when a check is stuck inside a minute
+       (fail) the build gate > names every stuck check, and not one that is running beside them
+       (fail) the build gate > counts a rerun whose details link changed from when it was queued, not from the run it replaced
+       (fail) the build gate > cannot tell a rerun that keeps its name, its details link or place, and its start time from the run it replaced
+       (fail) the build gate > counts a replacement that changed only its start time from when it replaced the run before it
+       (fail) the build gate > does not hand a run the time of a namesake that left the list, when only its place says which it is
+       (fail) the build gate > keeps the count of a run its start time identifies when a namesake leaves the list
+M14  caught  a time under a minute is given in minutes (the seconds form is never used)
+       (fail) the build gate > reports how long in seconds when a check is stuck inside a minute
+M15  caught  every time is given in seconds (the minutes form is never used)
+       (fail) the build gate > names a check that stays queued, with how long, instead of waiting out the checks timeout
+       (fail) the build gate > takes how long queued is stuck from stuckCheckMinutes
+       (fail) the build gate > names every stuck check, and not one that is running beside them
+       (fail) the build gate > counts a rerun whose details link changed from when it was queued, not from the run it replaced
+       (fail) the build gate > cannot tell a rerun that keeps its name, its details link or place, and its start time from the run it replaced
+       (fail) the build gate > counts a replacement that changed only its start time from when it replaced the run before it
+       (fail) the build gate > does not hand a run the time of a namesake that left the list, when only its place says which it is
+       (fail) the build gate > keeps the count of a run its start time identifies when a namesake leaves the list
+M16  survived  exactly sixty seconds is given as 60 seconds (< becomes <=)
+M17  caught  seconds are counted in tenths
+       (fail) the build gate > reports how long in seconds when a check is stuck inside a minute
+M18  caught  seconds rounded up, not down
+       (fail) the build gate > reports how long in seconds when a check is stuck inside a minute
+M19  caught  the seconds form carries the word minutes
+       (fail) the build gate > reports how long in seconds when a check is stuck inside a minute
+M20  survived  a run with no details link is known by its name alone (its place is left out of the key)
+M21  caught  the start time is left out of the key
+       (fail) the build gate > does not refuse a replacement at minute four that passes at minute six, whatever link it carries
+       (fail) the build gate > counts a replacement that changed only its start time from when it replaced the run before it
+M22  caught  the fewer-checks rule is removed (a first sighting is always read from the key)
+       (fail) the build gate > does not hand a run the time of a namesake that left the list, when only its place says which it is
+       (fail) the build gate > does not refuse the run left when a namesake leaves the list, if it passes two minutes on
+M23  caught  the fewer-checks comparison is reversed (more checks than before, not fewer)
+       (fail) the build gate > does not hand a run the time of a namesake that left the list, when only its place says which it is
+M24  caught  the count of checks per name is never remembered
+       (fail) the build gate > does not hand a run the time of a namesake that left the list, when only its place says which it is
+       (fail) the build gate > does not refuse the run left when a namesake leaves the list, if it passes two minutes on
+M25  caught  the fewer-checks rule also resets a run that has a start time
+       (fail) the build gate > keeps the count of a run its start time identifies when a namesake leaves the list
+M26  caught  the year 1 start time counts as a start time
+       (fail) the build gate > does not hand a run the time of a namesake that left the list, when only its place says which it is
+M27  survived  a start time of exactly 1970-01-01T00:00:00Z counts as one (> becomes >=)
+M28  caught  the fewer-checks rule fires when the count is the same (< becomes <=)
+       (fail) the build gate > names a check that stays queued, with how long, instead of waiting out the checks timeout
+       (fail) the build gate > takes how long queued is stuck from stuckCheckMinutes
+       (fail) the build gate > reports how long in seconds when a check is stuck inside a minute
+       (fail) the build gate > names every stuck check, and not one that is running beside them
+       (fail) the build gate > counts a rerun whose details link changed from when it was queued, not from the run it replaced
+       (fail) the build gate > cannot tell a rerun that keeps its name, its details link or place, and its start time from the run it replaced
+       (fail) the build gate > does not hand a run the time of a namesake that left the list, when only its place says which it is
+M29  survived  the fewer-checks rule resets only a run with no details link
+M30  survived  the count per name is of queued runs only, not of every check under the name
+
+caught 23, survived 7, never ended 0, not applied 0
+exit code: 0
+after the run, modified files: 0
