@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code", "behaviour", "before-after"],
+  "covered_paths": ["skills/burn-down-github-issues/loop.ts", "skills/burn-down-github-issues/lib/line.ts", "skills/burn-down-github-issues/status.ts", "skills/fix-github-issue/lib/pool.ts"],
+  "capture_commit": "25b3648303bf64b1ece521ffb9baa912ed4afc54",
+  "capture_method": "bun 00118-2026-12-20-seam-probe.ts <ready|resume> <finish|pause>, from the root of a checkout of 0063b7ffed8908f914539d837c64c797d04a711f and of the capture commit",
+  "content_hash": "sha256:ba3b0c84a7fa88871ca9e17c7ab9451cd0e51c7a356886ff848bc258d243b7ac"
+}

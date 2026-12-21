@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code", "console-output"],
+  "covered_paths": ["skills/burn-down-github-issues/status.ts", "skills/burn-down-github-issues/lib/line.ts", "skills/burn-down-github-issues/watch.ts"],
+  "capture_commit": "25b3648303bf64b1ece521ffb9baa912ed4afc54",
+  "capture_method": "bun 00118-2026-12-20-status-probe.ts, from the root of a checkout of the capture commit",
+  "content_hash": "sha256:c565efe26fe8a5d0816a04e93da31d8dd6b1f608918fda6bf969c47655acbb6e"
+}

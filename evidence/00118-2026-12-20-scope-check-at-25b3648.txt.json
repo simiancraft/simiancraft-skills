@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code", "scope"],
+  "covered_paths": ["skills/burn-down-github-issues/lib/line.ts", "skills/burn-down-github-issues/lib/line.fixture.ts", "skills/burn-down-github-issues/lib/line.test.ts", "skills/burn-down-github-issues/loop.ts", "skills/burn-down-github-issues/status.ts", "skills/burn-down-github-issues/watch.ts", "skills/burn-down-github-issues/lib/machine.ts", "skills/burn-down-github-issues/lib/machine.test.ts", "skills/burn-down-github-issues/lib/pressure.test.ts", "skills/burn-down-github-issues/loop.source.test.ts", "skills/burn-down-github-issues/status.test.ts", "skills/burn-down-github-issues/references/operating.md", "skills/burn-down-github-issues/references/state-machine.md"],
+  "capture_commit": "25b3648303bf64b1ece521ffb9baa912ed4afc54",
+  "capture_method": "bash 00118-2026-12-20-scope-check.sh 0063b7ffed8908f914539d837c64c797d04a711f 25b3648303bf64b1ece521ffb9baa912ed4afc54",
+  "content_hash": "sha256:1e49c51cfa1b31add0b1dfe1b5ddd7788d22a96bdb897604a4d9f43c15c86105"
+}

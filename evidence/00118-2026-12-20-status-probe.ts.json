@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["script"],
+  "covered_paths": ["skills/burn-down-github-issues/status.ts", "skills/burn-down-github-issues/lib/line.ts", "skills/burn-down-github-issues/watch.ts"],
+  "capture_commit": "25b3648303bf64b1ece521ffb9baa912ed4afc54",
+  "capture_method": "written by hand; the script that produced 00118-2026-12-20-status-probe-at-25b3648.txt",
+  "content_hash": "sha256:67262378fb9c7e98eadbd4a7803ce81f8299cd05b3adc8fd12c6deb2942db14a"
+}

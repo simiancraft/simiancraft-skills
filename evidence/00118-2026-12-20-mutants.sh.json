@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["script"],
+  "covered_paths": ["skills/burn-down-github-issues/lib/line.ts", "skills/burn-down-github-issues/lib/line.fixture.ts", "skills/burn-down-github-issues/lib/line.test.ts", "skills/burn-down-github-issues/loop.ts", "skills/burn-down-github-issues/status.ts", "skills/burn-down-github-issues/watch.ts", "skills/burn-down-github-issues/lib/machine.ts", "skills/burn-down-github-issues/lib/machine.test.ts", "skills/burn-down-github-issues/lib/pressure.test.ts", "skills/burn-down-github-issues/loop.source.test.ts", "skills/burn-down-github-issues/status.test.ts", "skills/burn-down-github-issues/references/operating.md", "skills/burn-down-github-issues/references/state-machine.md"],
+  "capture_commit": "25b3648303bf64b1ece521ffb9baa912ed4afc54",
+  "capture_method": "written by hand; the script that produced 00118-2026-12-20-mutation-pass-at-25b3648.txt",
+  "content_hash": "sha256:34dd0b66c5cad3810c9d31884994f84d7d9e4660a6ca3254520b60710d21b180"
+}
