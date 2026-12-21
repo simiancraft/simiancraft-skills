@@ -31,13 +31,12 @@ export default {
       const ctx = await newContext({ storageState: state });
       const second = await ctx.newPage();
       await second.goto(`${TARGET_URL}/dashboard`); // already signed in
-      const who = await second.locator('#who').textContent();
+      // Read the identity only where there is one: turned away, the page is the login form.
+      const landed = new URL(second.url()).pathname;
+      const who = landed === '/dashboard' ? await second.locator('#who').textContent() : null;
       const since = site.requests.slice(asked).map(({ method, path }) => `${method} ${path}`);
       note(`second context: ${second.url()}, "${who}", ${site.logins} login, asked [${since}]`);
-      if (
-        new URL(second.url()).pathname !== '/dashboard' ||
-        who !== `Signed in as ${ACCOUNT.email}`
-      )
+      if (landed !== '/dashboard' || who !== `Signed in as ${ACCOUNT.email}`)
         throw new Error('the second context did not start signed in');
       if (site.logins !== 1 || since.join() !== 'GET /dashboard')
         throw new Error('the second context signed in again instead of reusing the session');
