@@ -112,6 +112,43 @@ A static fixture **cannot test temporal stability** (flicker, edge crawl); for
 that, encode a moving subject: `ffmpeg -i subject.mp4 -t 5 -r 15 -pix_fmt
 yuv420p -vf scale=640:480 /tmp/subject.y4m` (same loop behavior).
 
+## Smoke cases
+
+The modes above are run, not only described: `smoke/` holds one case per feed, for the
+playwright-harness smoke suite (`playwright-harness/references/smoke-suite.md`, a hard
+dependency: its run discovers these cases, launches Chromium for them, and applies the error and
+screenshot gates). They all open one page, `smoke/fixtures/camera/`, which segments the camera
+with MediaPipe Selfie Segmentation and paints the frame, its mask at the 0.75 cutoff, the
+composite (person kept, everything else flat magenta), and a strip of twelve successive frames,
+each above its own mask. Only the feed differs.
+
+```bash
+npm i ffmpeg-static @mediapipe/selfie_segmentation   # in the install the run is given, beside playwright
+node skills/playwright-harness/smoke/run.mjs /path/to/that-install/node_modules
+```
+
+The model, its graph, and its WASM load from that installed package, so the run needs no
+network. Each y4m is generated when its case runs and removed when it ends.
+
+| Case | Feed | What is read from the screenshots |
+|---|---|---|
+| `green-ball` | Chromium's synthetic feed | `getUserMedia` resolves; the live video is green; each of twelve successive frames differs from the one before; the composite follows the mask |
+| `person` | `person-web.png`, the documented still command | the mask's interior has no holes and it ends at the subject's edge; kept pixels are the feed's own; the ground is replaced |
+| `empty-scene` | `office-empty.png`, same command | the office is in the frame; not one mask pixel is set in the frame or in any of the twelve before it; the replacement covers the whole composite |
+| `moving-subject` | `person-web.png` sliding sideways, 120 px either way | per frame, in time order: where the subject is, the mask's size, the share of the subject's interior it keeps, and its disagreement at the edge; a jump in size between successive frames is flicker, a jump in the edge figure is edge crawl |
+
+Each mask is read against where the subject is **in its own frame** (whatever is not the
+fixture's flat ground), so the subject's motion moves nothing and what remains is the mask's own
+instability. The limits in `moving-subject` are measured on this fixture and this model with room
+to spare; they bound a stable mask, they do not tune one.
+
+`smoke/broken/dead-feed` must fail: its y4m has odd dimensions, so `getUserMedia` resolves, no
+error is raised anywhere, and no frame ever plays. Run it by path to see a dead feed fail a run:
+
+```bash
+node skills/playwright-harness/smoke/run.mjs /path/to/that-install/node_modules skills/playwright-camera-mask-testing/smoke/broken
+```
+
 ## Serving an exported static site
 
 Use the base's serving recipe (playwright-harness, "Serving an exported static

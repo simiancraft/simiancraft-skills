@@ -18,6 +18,8 @@ The argument is the `node_modules` of an install that has `playwright` (and whos
 installed: `npx playwright install chromium`). No install handy? Make one, as the run pattern
 says: `mkdir -p /tmp/pw-install && cd /tmp/pw-install && npm i playwright`, then pass
 `/tmp/pw-install/node_modules`. `python3` must be on the path; it serves the fixtures.
+A specialization's cases can need more packages in that install; a case that does fails by
+naming the `npm i` that supplies them.
 
 Each run:
 
