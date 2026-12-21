@@ -1,0 +1,62 @@
+head: 3e70095848491ba18e5e2d56f36ea379a6d69dad; node v22.22.1; Linux x86_64
+lavapipe driver file: /usr/share/vulkan/icd.d/lvp_icd.json present
+
+== the documented arguments (control) ==
+$ ARGS='--use-gl=angle --use-angle=gl --ignore-gpu-blocklist' node skills/playwright-harness/smoke/run.mjs <install>/node_modules other-launches.case.mjs
+ok    <probes>/other-launches (401 ms)
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"] })
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      canvas.png (200x120) pixel (10, 10) is rgb(0, 0, 128)
+      canvas.png (200x120) pixel (100, 60) is rgb(0, 128, 0)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 6000 Blackwell Workstation Edition/PCIe/SSE2, OpenGL ES 3.2)"
+      requireRenderer(string, 'hardware') accepts it: discriminator: hardware
+1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]
+
+== the documented arguments with --disable-gpu added ==
+$ ARGS='--use-gl=angle --use-angle=gl --ignore-gpu-blocklist --disable-gpu' node skills/playwright-harness/smoke/run.mjs <install>/node_modules other-launches.case.mjs
+ok    <probes>/other-launches (207 ms)
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist","--disable-gpu"] })
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      canvas.png (200x120) pixel (10, 10) is rgb(0, 0, 128)
+      canvas.png (200x120) pixel (100, 60) is rgb(0, 128, 0)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      requireRenderer(string, 'hardware') refuses it: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not
+1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]
+
+== --use-angle=swiftshader in place of --use-angle=gl ==
+$ ARGS='--use-gl=angle --use-angle=swiftshader --ignore-gpu-blocklist' node skills/playwright-harness/smoke/run.mjs <install>/node_modules other-launches.case.mjs
+ok    <probes>/other-launches (233 ms)
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=swiftshader","--ignore-gpu-blocklist"] })
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      canvas.png (200x120) pixel (10, 10) is rgb(0, 0, 128)
+      canvas.png (200x120) pixel (100, 60) is rgb(0, 128, 0)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      requireRenderer(string, 'hardware') refuses it: renderer "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" classifies as software (marker SwiftShader); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not
+1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]
+
+== --use-angle=vulkan, Vulkan pointed at the lavapipe driver ==
+$ VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json ARGS='--use-gl=angle --use-angle=vulkan --ignore-gpu-blocklist' node skills/playwright-harness/smoke/run.mjs <install>/node_modules other-launches.case.mjs
+ok    <probes>/other-launches (234 ms)
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=vulkan","--ignore-gpu-blocklist"] })
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      canvas.png (200x120) pixel (10, 10) is rgb(0, 0, 128)
+      canvas.png (200x120) pixel (100, 60) is rgb(0, 128, 0)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)"
+      requireRenderer(string, 'hardware') refuses it: renderer "ANGLE (Mesa, Vulkan 1.4.354 (llvmpipe (LLVM 22.1.2 256 bits) (0x00000000)), llvmpipe)" classifies as software (marker llvmpipe); expected hardware; a software renderer cannot pass the hardware check, ANGLE branding or not
+1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]
+
+== --use-angle=vulkan, Vulkan as the host has it ==
+$ ARGS='--use-gl=angle --use-angle=vulkan --ignore-gpu-blocklist' node skills/playwright-harness/smoke/run.mjs <install>/node_modules other-launches.case.mjs
+ok    <probes>/other-launches (385 ms)
+      launch: chromium.launch({ headless: true, args: ["--use-gl=angle","--use-angle=vulkan","--ignore-gpu-blocklist"] })
+      page: shaders compiled, program linked, no gl.getError(), context live; readPixels field rgba(0, 0, 128, 255), rectangle rgba(0, 128, 0, 255)
+      canvas.png (200x120) pixel (10, 10) is rgb(0, 0, 128)
+      canvas.png (200x120) pixel (100, 60) is rgb(0, 128, 0)
+      UNMASKED_RENDERER_WEBGL: "ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA RTX PRO 6000 Blackwell Workstation Edition (0x00002BB1)), NVIDIA)"
+      requireRenderer(string, 'hardware') accepts it: discriminator: hardware
+1 case: 1 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+[exit 0]

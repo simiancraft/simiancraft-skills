@@ -1,0 +1,31 @@
+head: 3e70095848491ba18e5e2d56f36ea379a6d69dad; bun 1.4.4
+
+$ bun test skills/playwright-harness/smoke/webgl.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/playwright-harness/smoke/webgl.test.ts:
+(pass) classifyRenderer > classifies both observed strings, which open the same way [0.13ms]
+(pass) classifyRenderer > classifies the two examples the skill gives [0.02ms]
+(pass) classifyRenderer > finds llvmpipe, wrapped in ANGLE or not [0.01ms]
+(pass) classifyRenderer > reads the markers in any letter case [0.01ms]
+(pass) classifyRenderer > claims neither path when there is no renderer string [0.03ms]
+(pass) requireRenderer > resolves to the classification when it is the required one [0.03ms]
+(pass) requireRenderer > refuses a software renderer as hardware, quoting the raw string [0.06ms]
+(pass) requireRenderer > refuses a real adapter as software [0.02ms]
+(pass) requireRenderer > refuses a missing renderer string as either [0.04ms]
+(pass) drawProblems > finds none in a clean report [0.19ms]
+(pass) drawProblems > allows a channel to be 8 away and no further [0.03ms]
+(pass) drawProblems > reports a page with no WebGL2 context, and nothing it could not have reached
+(pass) drawProblems > reports a canvas that was never drawn [0.01ms]
+(pass) drawProblems > reports a cleared canvas whose rectangle was not drawn
+(pass) drawProblems > reports a missing read [0.02ms]
+(pass) drawProblems > reports every failed step of the draw [0.02ms]
+(pass) the documented recipe > is where the launch arguments come from [0.03ms]
+(pass) the documented recipe > is where the renderer read comes from [0.04ms]
+(pass) the documented recipe > names every software marker [0.02ms]
+
+ 19 pass
+ 0 fail
+ 34 expect() calls
+Ran 19 tests across 1 file. [7.00ms]
+[exit 0]

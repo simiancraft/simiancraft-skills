@@ -1,0 +1,146 @@
+old base cd6f68d98ae2a14a996fb835c2a32abd0becc9e5
+old head cf23df7633ce76dde034863e773ef5bf9ea9134d
+new base fd79039c9a7e81ceda9aac997c78f6743b588934
+new head 3e70095848491ba18e5e2d56f36ea379a6d69dad
+new head's parents: cf23df7633ce76dde034863e773ef5bf9ea9134d fd79039c9a7e81ceda9aac997c78f6743b588934
+old head is an ancestor of new head: yes
+new base is an ancestor of new head: yes
+old base is the merge base of old head and new base: yes
+
+$ git diff --numstat <old head> <new head>   (what the merge brought to the head)
+4	2	skills/playwright-harness/references/flows.md
+17	1	skills/playwright-harness/references/smoke-suite.md
+57	0	skills/playwright-harness/smoke/fixtures/flows/contact.html
+26	0	skills/playwright-harness/smoke/fixtures/flows/dashboard.html
+39	0	skills/playwright-harness/smoke/fixtures/flows/headers.html
+66	0	skills/playwright-harness/smoke/fixtures/flows/index.html
+43	0	skills/playwright-harness/smoke/fixtures/flows/items.html
+31	0	skills/playwright-harness/smoke/fixtures/flows/links.html
+28	0	skills/playwright-harness/smoke/fixtures/flows/login.html
+69	0	skills/playwright-harness/smoke/flow-custom-headers.case.mjs
+46	0	skills/playwright-harness/smoke/flow-form-submit.case.mjs
+90	0	skills/playwright-harness/smoke/flow-link-crawl.case.mjs
+56	0	skills/playwright-harness/smoke/flow-login-reuse.case.mjs
+91	0	skills/playwright-harness/smoke/flow-mobile-emulation.case.mjs
+37	0	skills/playwright-harness/smoke/flow-network-stub.case.mjs
+41	0	skills/playwright-harness/smoke/flow-port-probe.case.mjs
+56	0	skills/playwright-harness/smoke/flow-responsive-sweep.case.mjs
+275	0	skills/playwright-harness/smoke/flow-site.mjs
+298	0	skills/playwright-harness/smoke/flow-site.test.ts
+2	2	skills/playwright-harness/smoke/run.mjs
+
+$ git diff --numstat <old base> <new base>   (how the base moved)
+4	2	skills/playwright-harness/references/flows.md
+17	1	skills/playwright-harness/references/smoke-suite.md
+57	0	skills/playwright-harness/smoke/fixtures/flows/contact.html
+26	0	skills/playwright-harness/smoke/fixtures/flows/dashboard.html
+39	0	skills/playwright-harness/smoke/fixtures/flows/headers.html
+66	0	skills/playwright-harness/smoke/fixtures/flows/index.html
+43	0	skills/playwright-harness/smoke/fixtures/flows/items.html
+31	0	skills/playwright-harness/smoke/fixtures/flows/links.html
+28	0	skills/playwright-harness/smoke/fixtures/flows/login.html
+69	0	skills/playwright-harness/smoke/flow-custom-headers.case.mjs
+46	0	skills/playwright-harness/smoke/flow-form-submit.case.mjs
+90	0	skills/playwright-harness/smoke/flow-link-crawl.case.mjs
+56	0	skills/playwright-harness/smoke/flow-login-reuse.case.mjs
+91	0	skills/playwright-harness/smoke/flow-mobile-emulation.case.mjs
+37	0	skills/playwright-harness/smoke/flow-network-stub.case.mjs
+41	0	skills/playwright-harness/smoke/flow-port-probe.case.mjs
+56	0	skills/playwright-harness/smoke/flow-responsive-sweep.case.mjs
+275	0	skills/playwright-harness/smoke/flow-site.mjs
+298	0	skills/playwright-harness/smoke/flow-site.test.ts
+2	2	skills/playwright-harness/smoke/run.mjs
+the two lists are the same: yes
+incoming paths: 20; outside skills/playwright-harness/: 0; among lockfile, manifest, lint, type, and workflow configuration: 0
+
+$ the lines the change adds and removes (git diff -U0 <base> <head>, no context), old pair then new pair
+436 added, 2 removed, sha256 d0f6b619b033b7a6
+436 added, 2 removed, sha256 d0f6b619b033b7a6
+equal: yes
+
+$ the same, for references/smoke-suite.md alone   (the one path both sides edited)
+22 added, 2 removed, sha256 9584b22a6c475006
+22 added, 2 removed, sha256 9584b22a6c475006
+equal: yes
+$ and the lines the base added to it: git diff -U0 <old base> <new base> against git diff -U0 <old head> <new head>
+17 added, 1 removed, sha256 3f6b4d8f7b3837bc
+17 added, 1 removed, sha256 3f6b4d8f7b3837bc
+equal: yes
+$ where each side's lines sit in the file (git diff -U0 hunk headers)
+the change's, at the old head: @@ -129,0 +130,18 @@ @@ -132,2 +150,4 @@ 
+the change's, at the new head: @@ -145,0 +146,18 @@ @@ -148,2 +166,4 @@ 
+the base's, at the new head:   @@ -98 +98 @@ @@ -115,0 +116,16 @@ 
+
+$ the change's own paths (git diff --name-only <new base> <new head>): same blob at the old head and the new head?
+DIFFERENT  skills/playwright-harness/references/smoke-suite.md
+same       skills/playwright-harness/smoke/broken/webgl-software-as-hardware.case.mjs
+same       skills/playwright-harness/smoke/webgl-angle.case.mjs
+same       skills/playwright-harness/smoke/webgl-default.case.mjs
+same       skills/playwright-harness/smoke/webgl.mjs
+same       skills/playwright-harness/smoke/webgl.test.ts
+same: 5; different: 1
+
+$ other files the receipts load or cite: same blob at the old head and the new head?
+DIFFERENT  skills/playwright-harness/smoke/run.mjs
+same       skills/playwright-harness/smoke/kit.mjs
+same       skills/playwright-harness/SKILL.md
+same       CONTRIBUTING.md
+same       package.json
+same       bun.lock
+same       biome.jsonc
+same       bunfig.toml
+same       tsconfig.json
+same       .github/workflows/ci.yml
+the other must-fail cases (smoke/broken without the WebGL one), by blob: all same
+
+$ git diff <old head> <new head> -- smoke/run.mjs   (the incoming change to the runner every case goes through)
+diff --git a/skills/playwright-harness/smoke/run.mjs b/skills/playwright-harness/smoke/run.mjs
+index c5d012d..fdfed75 100644
+--- a/skills/playwright-harness/smoke/run.mjs
++++ b/skills/playwright-harness/smoke/run.mjs
+@@ -120,9 +120,9 @@ async function runCase(file) {
+       servers.push(server);
+       return server.url;
+     },
+-    async screenshot(target, name = `shot-${shots.length + 1}`) {
++    async screenshot(target, name = `shot-${shots.length + 1}`, options = {}) {
+       const path = join(dir, `${name}.png`);
+-      await target.screenshot({ path });
++      await target.screenshot({ ...options, path });
+       const image = decodePng(readFileSync(path));
+       shots.push(path);
+       return {
+
+$ what the WebGL files import, at the new head (relative specifiers only)
+      1 from '../webgl.mjs'
+      3 from './webgl.mjs'
+
+$ how the WebGL files call the runner's screenshot (the function the incoming change gave a third parameter)
+skills/playwright-harness/smoke/webgl.mjs:197:  const shot = await screenshot(page.locator('#gl'), 'canvas');
+
+$ incoming files that name a WebGL file, the discriminator, or the ANGLE arguments
+0  skills/playwright-harness/references/flows.md
+5  skills/playwright-harness/references/smoke-suite.md
+0  skills/playwright-harness/smoke/fixtures/flows/contact.html
+0  skills/playwright-harness/smoke/fixtures/flows/dashboard.html
+0  skills/playwright-harness/smoke/fixtures/flows/headers.html
+0  skills/playwright-harness/smoke/fixtures/flows/index.html
+0  skills/playwright-harness/smoke/fixtures/flows/items.html
+0  skills/playwright-harness/smoke/fixtures/flows/links.html
+0  skills/playwright-harness/smoke/fixtures/flows/login.html
+0  skills/playwright-harness/smoke/flow-custom-headers.case.mjs
+0  skills/playwright-harness/smoke/flow-form-submit.case.mjs
+0  skills/playwright-harness/smoke/flow-link-crawl.case.mjs
+0  skills/playwright-harness/smoke/flow-login-reuse.case.mjs
+0  skills/playwright-harness/smoke/flow-mobile-emulation.case.mjs
+0  skills/playwright-harness/smoke/flow-network-stub.case.mjs
+0  skills/playwright-harness/smoke/flow-port-probe.case.mjs
+0  skills/playwright-harness/smoke/flow-responsive-sweep.case.mjs
+0  skills/playwright-harness/smoke/flow-site.mjs
+0  skills/playwright-harness/smoke/flow-site.test.ts
+0  skills/playwright-harness/smoke/run.mjs
+
+$ discovered cases under the three smoke folders (*.case.mjs outside broken/), old head then new head
+16 24
+must-fail cases in skills/playwright-harness/smoke/broken, old head then new head: 6 6
+[exit 0]

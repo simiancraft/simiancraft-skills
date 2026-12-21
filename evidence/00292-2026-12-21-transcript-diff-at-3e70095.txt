@@ -1,0 +1,128 @@
+== break-it-controls: 415 lines earlier, 415 later; only in the earlier 0, only in the later 0 ==
+== classifier-table: 82 lines earlier, 82 later; only in the earlier 0, only in the later 0 ==
+== command-line: 39 lines earlier, 39 later; only in the earlier 0, only in the later 0 ==
+== edits-under-unit-tests: 135 lines earlier, 135 later; only in the earlier 0, only in the later 0 ==
+== gl-error-and-the-error-gate: 32 lines earlier, 32 later; only in the earlier 0, only in the later 0 ==
+== hardware-check-routes: 159 lines earlier, 159 later; only in the earlier 0, only in the later 0 ==
+== other-launches: 62 lines earlier, 62 later; only in the earlier 0, only in the later 0 ==
+== pixel-census: 25 lines earlier, 25 later; only in the earlier 0, only in the later 0 ==
+== smoke-runs: 317 lines earlier, 373 later; only in the earlier 10, only in the later 66 ==
+   earlier: [playwright-camera-mask-testing/smoke/green-ball]      px changed between successive frames: 1059, 1104, 1053, 1169, 1073, 1126, 1025, 1118, 10544, 1052, 1069
+   later:   [playwright-camera-mask-testing/smoke/green-ball]      px changed between successive frames: 1053, 1169, 1073, 1126, 1025, 1118, 10544, 1052, 1069, 1129, 1043
+   earlier: [playwright-camera-mask-testing/smoke/person]      frames read at media times 0.87, 0.93, 1.00, 1.07, 1.13, 1.20, 1.27, 1.33, 1.40, 1.47, 1.53, N s
+   later:   [playwright-camera-mask-testing/smoke/person]      frames read at media times 1.00, 1.07, 1.13, 1.20, 1.27, 1.33, 1.40, 1.47, 1.53, 1.60, 1.67, N s
+   earlier: [playwright-gif-capture/smoke/frame-by-frame]      browser: the ball turned 101.0 degrees between two reads N ms apart
+   later:   [playwright-gif-capture/smoke/frame-by-frame]      browser: the ball turned 112.2 degrees between two reads N ms apart
+   earlier: [playwright-gif-capture/smoke/record-video]      video: <scratch>/playwright-gif-capture/smoke/record-video/video/page@2a48d6d91a8d4e9f2f4ea3ee395c9065.webm, 0 bytes before the context closed, 39479 bytes after
+   earlier: [playwright-gif-capture/smoke/record-video]      video: 48 frames, the block in 48 of them, at 29 distinct places spanning 580 px of its 600 px track
+   earlier: [playwright-gif-capture/smoke/record-video]      encode: ffmpeg -y -i <scratch>/playwright-gif-capture/smoke/record-video/video/page@2a48d6d91a8d4e9f2f4ea3ee395c9065.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=2
+   earlier: [playwright-gif-capture/smoke/record-video]      gif: 235728 bytes, 720x405, 256 colours, 48 frames, delays 6 and 7 cs, loop 0
+   earlier: [playwright-gif-capture/smoke/record-video]      gif: 48 frames, the block in 48 of them, at 29 distinct places spanning 580 px of its 600 px track
+   later:   [playwright-gif-capture/smoke/record-video]      video: <scratch>/playwright-gif-capture/smoke/record-video/video/page@fec358d252bd5848381d58e17f3f1748.webm, 0 bytes before the context closed, 41269 bytes after
+   later:   [playwright-gif-capture/smoke/record-video]      video: 48 frames, the block in 48 of them, at 29 distinct places spanning 600 px of its 600 px track
+   later:   [playwright-gif-capture/smoke/record-video]      encode: ffmpeg -y -i <scratch>/playwright-gif-capture/smoke/record-video/video/page@fec358d252bd5848381d58e17f3f1748.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=2
+   later:   [playwright-gif-capture/smoke/record-video]      gif: 255567 bytes, 720x405, 256 colours, 48 frames, delays 6 and 7 cs, loop 0
+   later:   [playwright-gif-capture/smoke/record-video]      gif: 48 frames, the block in 48 of them, at 29 distinct places spanning 600 px of its 600 px track
+   later:   ok    playwright-harness/smoke/flow-custom-headers (N ms)
+   later:   [playwright-harness/smoke/flow-custom-headers]      set on the context: X-Automated-By, Authorization
+   later:   [playwright-harness/smoke/flow-custom-headers]      route.request().headers(): authorization, x-automated-by
+   later:   [playwright-harness/smoke/flow-custom-headers]      the server's parsed headers: authorization, x-automated-by; names on the wire: Authorization, X-Automated-By
+   later:   [playwright-harness/smoke/flow-custom-headers]      echoed: x-automated-by: playwright, authorization: Bearer flow-smoke
+   later:   [playwright-harness/smoke/flow-custom-headers]      echo.png (480x386) pixel (470, 4) is rgb(60, 40, 120)
+   later:   [playwright-harness/smoke/flow-custom-headers]      default context: []
+   later:   [playwright-harness/smoke/flow-custom-headers]      screenshot: <scratch>/playwright-harness/smoke/flow-custom-headers/echo.png
+   later:   ok    playwright-harness/smoke/flow-form-submit (N ms)
+   later:   [playwright-harness/smoke/flow-form-submit]      in flight: status reads "Sending", success signals on the page: 0
+   later:   [playwright-harness/smoke/flow-form-submit]      after the answer: "Thank you, Ada Lovelace. Your message was received."
+   later:   [playwright-harness/smoke/flow-form-submit]      the site received [{"name":"Ada Lovelace","email":"ada@example.com","message":"Hello."}]
+   later:   [playwright-harness/smoke/flow-form-submit]      result.png (360x61) pixel (350, 50) is rgb(0, 110, 90)
+   later:   [playwright-harness/smoke/flow-form-submit]      screenshot: <scratch>/playwright-harness/smoke/flow-form-submit/result.png
+   later:   ok    playwright-harness/smoke/flow-link-crawl (N ms)
+   later:   [playwright-harness/smoke/flow-link-crawl]      crawled 5 of 7 links: /ok live; /missing BROKEN 404; http://127.0.0.1:35034/ BROKEN ERR; /get-only BROKEN 405; /moved live
+   later:   [playwright-harness/smoke/flow-link-crawl]      request log: HEAD /ok, HEAD /missing, HEAD /get-only, HEAD /moved, HEAD /ok
+   later:   [playwright-harness/smoke/flow-link-crawl]      /get-only: HEAD 405, GET 200 ok() true
+   later:   [playwright-harness/smoke/flow-link-crawl]      /moved: followed -> 200 /ok ok() true; unfollowed -> 302 location /ok ok() false
+   later:   [playwright-harness/smoke/flow-link-crawl]      /missing-root-relative: never crawled; asked directly -> 404
+   later:   [playwright-harness/smoke/flow-link-crawl]      /missing-protocol-relative: never crawled; asked directly -> 404
+   later:   [playwright-harness/smoke/flow-link-crawl]      links.png (480x150) pixel (470, 4) is rgb(250, 240, 200)
+   later:   [playwright-harness/smoke/flow-link-crawl]      screenshot: <scratch>/playwright-harness/smoke/flow-link-crawl/links.png
+   later:   ok    playwright-harness/smoke/flow-login-reuse (N ms)
+   later:   [playwright-harness/smoke/flow-login-reuse]      first context: http://127.0.0.1:45381/dashboard, 1 login, state holds [session]
+   later:   [playwright-harness/smoke/flow-login-reuse]      second context: http://127.0.0.1:45381/dashboard, "Signed in as test@example.com", 1 login, asked [GET /dashboard]
+   later:   [playwright-harness/smoke/flow-login-reuse]      second-context.png (360x61) pixel (350, 50) is rgb(0, 110, 90)
+   later:   [playwright-harness/smoke/flow-login-reuse]      context without the state: http://127.0.0.1:45381/login
+   later:   [playwright-harness/smoke/flow-login-reuse]      screenshot: <scratch>/playwright-harness/smoke/flow-login-reuse/second-context.png
+   later:   ok    playwright-harness/smoke/flow-mobile-emulation (N ms)
+   later:   [playwright-harness/smoke/flow-mobile-emulation]      descriptor: DPR 3, hasTouch true, viewport 390x664
+   later:   [playwright-harness/smoke/flow-mobile-emulation]      page: DPR 3, maxTouchPoints 1, ontouchstart true, innerWidth 390
+   later:   [playwright-harness/smoke/flow-mobile-emulation]      page user agent: Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+   later:   [playwright-harness/smoke/flow-mobile-emulation]      server saw user agent: Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+   later:   [playwright-harness/smoke/flow-mobile-emulation]      tap: "touchstart with 1 touch"
+   later:   [playwright-harness/smoke/flow-mobile-emulation]      screenshot: 1170x3735, panel rows [[0],[1],[2]]
+   later:   [playwright-harness/smoke/flow-mobile-emulation]      default context: DPR 1, maxTouchPoints 0, ontouchstart false, tap: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+   later:   [playwright-harness/smoke/flow-mobile-emulation]      screenshot: <scratch>/playwright-harness/smoke/flow-mobile-emulation/iphone-13.png
+   later:   ok    playwright-harness/smoke/flow-network-stub (N ms)
+   later:   [playwright-harness/smoke/flow-network-stub]      unstubbed: [Alpha, Bravo, Charlie], empty state visible false, API calls 1
+   later:   [playwright-harness/smoke/flow-network-stub]      stubbed with []: "No items yet", list items 0, API calls 1
+   later:   [playwright-harness/smoke/flow-network-stub]      empty-state.png (360x61) pixel (350, 50) is rgb(150, 90, 0)
+   later:   [playwright-harness/smoke/flow-network-stub]      screenshot: <scratch>/playwright-harness/smoke/flow-network-stub/empty-state.png
+   later:   ok    playwright-harness/smoke/flow-port-probe (N ms)
+   later:   [playwright-harness/smoke/flow-port-probe]      probed 52384, 40789: up is [40789]
+   later:   [playwright-harness/smoke/flow-port-probe]      52384 is down, 40789 is the flow site
+   later:   [playwright-harness/smoke/flow-port-probe]      GET http://127.0.0.1:40789 -> 200, title "Flow site"
+   later:   [playwright-harness/smoke/flow-port-probe]      target.png (1280x45) pixel (4, 4) is rgb(30, 30, 46)
+   later:   [playwright-harness/smoke/flow-port-probe]      screenshot: <scratch>/playwright-harness/smoke/flow-port-probe/target.png
+   later:   ok    playwright-harness/smoke/flow-responsive-sweep (N ms)
+   later:   [playwright-harness/smoke/flow-responsive-sweep]      desktop 1440x900: screenshot 1440x900, panel rows [[0,1,2]], max-width 1023px false, max-width 599px false
+   later:   [playwright-harness/smoke/flow-responsive-sweep]      tablet 768x1024: screenshot 768x1024, panel rows [[0,1],[2]], max-width 1023px true, max-width 599px false
+   later:   [playwright-harness/smoke/flow-responsive-sweep]      mobile 375x812: screenshot 375x1245, panel rows [[0],[1],[2]], max-width 1023px true, max-width 599px true
+   later:   [playwright-harness/smoke/flow-responsive-sweep]      screenshot: <scratch>/playwright-harness/smoke/flow-responsive-sweep/desktop.png
+   later:   [playwright-harness/smoke/flow-responsive-sweep]      screenshot: <scratch>/playwright-harness/smoke/flow-responsive-sweep/tablet.png
+   later:   [playwright-harness/smoke/flow-responsive-sweep]      screenshot: <scratch>/playwright-harness/smoke/flow-responsive-sweep/mobile.png
+   earlier: [playwright-harness/smoke/static-sub-path]      nested: 200 /base-path/, 404 /static/style.css, 404 /_app/app.js
+   later:   [playwright-harness/smoke/static-sub-path]      nested: 200 /base-path/, 404 /_app/app.js, 404 /static/style.css
+   earlier: 16 cases: 16 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   later:   24 cases: 24 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   -- the differing lines, by the case that printed them (lines outside a case count as 'no case') --
+         1 earlier no case
+         1 earlier playwright-camera-mask-testing/smoke/green-ball
+         1 earlier playwright-camera-mask-testing/smoke/person
+         1 earlier playwright-gif-capture/smoke/frame-by-frame
+         5 earlier playwright-gif-capture/smoke/record-video
+         1 earlier playwright-harness/smoke/static-sub-path
+         9 later no case
+         1 later playwright-camera-mask-testing/smoke/green-ball
+         1 later playwright-camera-mask-testing/smoke/person
+         1 later playwright-gif-capture/smoke/frame-by-frame
+         5 later playwright-gif-capture/smoke/record-video
+         7 later playwright-harness/smoke/flow-custom-headers
+         5 later playwright-harness/smoke/flow-form-submit
+         8 later playwright-harness/smoke/flow-link-crawl
+         5 later playwright-harness/smoke/flow-login-reuse
+         8 later playwright-harness/smoke/flow-mobile-emulation
+         4 later playwright-harness/smoke/flow-network-stub
+         5 later playwright-harness/smoke/flow-port-probe
+         6 later playwright-harness/smoke/flow-responsive-sweep
+         1 later playwright-harness/smoke/static-sub-path
+== under-load: 36 lines earlier, 36 later; only in the earlier 0, only in the later 0 ==
+== unit-tests: 31 lines earlier, 31 later; only in the earlier 4, only in the later 4 ==
+   earlier: (pass) classifyRenderer > finds llvmpipe, wrapped in ANGLE or not
+   earlier: (pass) classifyRenderer > reads the markers in any letter case
+   later:   (pass) classifyRenderer > finds llvmpipe, wrapped in ANGLE or not [N ms]
+   later:   (pass) classifyRenderer > reads the markers in any letter case [N ms]
+   earlier: (pass) drawProblems > reports a page with no WebGL2 context, and nothing it could not have reached [N ms]
+   later:   (pass) drawProblems > reports a page with no WebGL2 context, and nothing it could not have reached
+   earlier: (pass) drawProblems > reports a cleared canvas whose rectangle was not drawn [N ms]
+   later:   (pass) drawProblems > reports a cleared canvas whose rectangle was not drawn
+   -- the differing lines, by the case that printed them (lines outside a case count as 'no case') --
+         4 earlier no case
+         4 later no case
+
+lines that differ across all pairs: 84
+
+== screenshots: <name>.png stored earlier against <name>-at-3e70095.png ==
+shot-webgl-angle-canvas.png: e4132713e6afc7a8 e4132713e6afc7a8 same bytes
+shot-webgl-default-canvas.png: e4132713e6afc7a8 e4132713e6afc7a8 same bytes
+shot-webgl-software-as-hardware-canvas.png: e4132713e6afc7a8 e4132713e6afc7a8 same bytes
+screenshots with the same bytes: 3; with different bytes: 0
+[exit 0]

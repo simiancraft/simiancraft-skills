@@ -1,0 +1,25 @@
+webgl-default-canvas.png: the case noted 200x120 and (0, 0, 128) at (10, 10); Pillow reads 200x120 and (0, 0, 128)
+webgl-default-canvas.png: the case noted 200x120 and (0, 128, 0) at (100, 60); Pillow reads 200x120 and (0, 128, 0)
+webgl-angle-canvas.png: the case noted 200x120 and (0, 0, 128) at (10, 10); Pillow reads 200x120 and (0, 0, 128)
+webgl-angle-canvas.png: the case noted 200x120 and (0, 128, 0) at (100, 60); Pillow reads 200x120 and (0, 128, 0)
+webgl-software-as-hardware-canvas.png: the case noted 200x120 and (0, 0, 128) at (10, 10); Pillow reads 200x120 and (0, 0, 128)
+webgl-software-as-hardware-canvas.png: the case noted 200x120 and (0, 128, 0) at (100, 60); Pillow reads 200x120 and (0, 128, 0)
+
+6 noted pixels re-read; 6 are the size and value the case noted
+
+webgl-default-canvas.png: 200x120, PNG mode RGB, 24000 pixels
+  exactly rgb(0, 0, 128) (the field): 18000
+  exactly rgb(0, 128, 0) (the rectangle): 6000; box (left, top, right, bottom) (50, 30, 150, 90); every pixel inside the box is that colour: True
+  any other colour: 0 pixels 
+  alpha values present: [255]
+webgl-angle-canvas.png: 200x120, PNG mode RGB, 24000 pixels
+  exactly rgb(0, 0, 128) (the field): 18000
+  exactly rgb(0, 128, 0) (the rectangle): 6000; box (left, top, right, bottom) (50, 30, 150, 90); every pixel inside the box is that colour: True
+  any other colour: 0 pixels 
+  alpha values present: [255]
+webgl-software-as-hardware-canvas.png: 200x120, PNG mode RGB, 24000 pixels
+  exactly rgb(0, 0, 128) (the field): 18000
+  exactly rgb(0, 128, 0) (the rectangle): 6000; box (left, top, right, bottom) (50, 30, 150, 90); every pixel inside the box is that colour: True
+  any other colour: 0 pixels 
+  alpha values present: [255]
+[exit 0]

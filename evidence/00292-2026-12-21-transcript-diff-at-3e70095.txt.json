@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/",
+    "skills/playwright-harness/references/smoke-suite.md",
+    "skills/playwright-harness/SKILL.md"
+  ],
+  "capture_commit": "3e70095848491ba18e5e2d56f36ea379a6d69dad",
+  "capture_method": "bash 00292-2026-12-21-transcript-diff.sh <dir> cf23df7 3e70095, where <dir> holds the 00292-2026-12-21- transcripts and screenshots stored at both commits",
+  "content_hash": "sha256:43860f86fbcba61c2f6ae4c4e4e9513576ccadc1a63cedf78811e864aac4c20a"
+}

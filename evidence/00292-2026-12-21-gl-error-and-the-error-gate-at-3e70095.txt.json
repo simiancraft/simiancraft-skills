@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "frontend"
+  ],
+  "covered_paths": [
+    "skills/playwright-harness/smoke/",
+    "skills/playwright-harness/references/smoke-suite.md",
+    "skills/playwright-harness/SKILL.md"
+  ],
+  "capture_commit": "3e70095848491ba18e5e2d56f36ea379a6d69dad",
+  "capture_method": "bash 00292-2026-12-21-gl-error-and-the-error-gate.sh <install>/node_modules, from the root of a checkout",
+  "content_hash": "sha256:cdcd8453f026cf27cb43e2263f8d27ec19862bb90bf147f21c67c5a9a8016729"
+}
