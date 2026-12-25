@@ -188,12 +188,12 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/config.ts']);
   });
 
-  /** The base holds `src/locales/fr.ts`, and the lane's feature loads a locale by `loader`. */
-  function localeRepository(loader: string) {
+  /** The base holds `src/<folder>/fr.ts`, and the lane's feature loads a locale by `loader`. */
+  function localeRepository(loader: string, folder = 'locales') {
     const seeded = repository();
     const { lane, other } = seeded;
-    mkdirSync(join(other, 'src/locales'), { recursive: true });
-    landUpstream(other, 'src/locales/fr.ts', "export const hello = 'bonjour';\n");
+    mkdirSync(join(other, 'src', folder), { recursive: true });
+    landUpstream(other, `src/${folder}/fr.ts`, "export const hello = 'bonjour';\n");
     git(lane, 'fetch', '-q', 'origin');
     git(lane, 'merge', '-q', '--no-edit', 'origin/development');
     writeFileSync(
@@ -224,6 +224,32 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
       'an import whose comment holds a closing parenthesis',
       "import(// locale (fr)\n'./locales/' + name)",
     ],
+  ])('says yes when the base changed a module the change loads by %s', (_form, loader) => {
+    const { ctx, lane, other, proofHead } = localeRepository(loader);
+    landUpstream(other, 'src/locales/fr.ts', "export const hello = 'salut';\n");
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/locales/fr.ts']);
+  });
+
+  // Each prefix holds a quote behind a backslash and then a parenthesis or a comma, so the literal
+  // goes on past what looks like its end; the folder is named so that the load reaches a real file.
+  it.each([
+    ['a single-quoted prefix', "import('./locales\\')/' + name)", "locales')"],
+    ['a double-quoted prefix', 'require("./locales\\",/" + name)', 'locales",'],
+    ['a template', INTERPOLATED_LOAD.replace('/locales/', '/locales\\`)/'), 'locales`)'],
+  ])(
+    'says yes when the base changed a module the change loads by %s with an escaped quote in it',
+    (_form, loader, folder) => {
+      const { ctx, lane, other, proofHead } = localeRepository(loader, folder);
+      landUpstream(other, `src/${folder}/fr.ts`, "export const hello = 'salut';\n");
+      expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([`src/${folder}/fr.ts`]);
+    },
+  );
+
+  it.each([
+    ['a require with type arguments', 'require<Locale>(name)'],
+    ['a require under a non-null assertion', 'require!(name)'],
+    ['an optional call of require', 'require?.(name)'],
+    ['an import whose line comment ends at a carriage return', 'import(// locale\r  name\n)'],
   ])('says yes when the base changed a module the change loads by %s', (_form, loader) => {
     const { ctx, lane, other, proofHead } = localeRepository(loader);
     landUpstream(other, 'src/locales/fr.ts', "export const hello = 'salut';\n");
@@ -688,7 +714,27 @@ describe('walkImports: computed module loads', () => {
     ["import('./shared' as string + name)"],
     ["import(('./shared' as string) + name)"],
     ["import('./shared' as string in loaders)"],
+    ["import('./shared' as string instanceof Loader)"],
     ["import('./shared' as Loadable<string>)"],
+    ["import('./locales\\')/' + name)"],
+    ['require("./locales\\",/" + name)'],
+    [INTERPOLATED_LOAD.replace('/locales/', '/locales\\`)/')],
+    ["require('./it\\'s/' + name)"],
+    ["import('./shared\\\\' + name)"],
+    ["import('.\\u002fshared')"],
+    ['import(`./locales\r\n/fr`)'],
+    ['require<Locale>(name)'],
+    ["require<Locale>('./shared')"],
+    ['require /* typed */ <Locale>(name)'],
+    ['require!(name)'],
+    ['require!<Locale>(name)'],
+    ['require?.(name)'],
+    ['require /* (lazy) */ ?. /* (lazy) */ (name)'],
+    ['module.require!(name)'],
+    ['import(// locale\r  name\n)'],
+    ['import(// locale\u2028  name\n)'],
+    ['import(// locale\u2029  name\n)'],
+    ['require // locale (fr)\r  (name)'],
   ])('reports the file for a computed operand: %s', (body) => {
     expect(walk(body).unresolved).toEqual(['src/index.ts']);
   });
@@ -713,6 +759,11 @@ describe('walkImports: computed module loads', () => {
     ["import(('./shared' as const) as string)"],
     ["import(('./shared'), { with: { type: 'json' } })"],
     ['import((`./shared`))'],
+    ["require!('./shared')"],
+    ["require?.('./shared')"],
+    ["require!! /* (lazy) */ ?.('./shared')"],
+    ["import(// the shared chunk (lazy)\r'./shared')"],
+    ["import(// the shared chunk (lazy)\u2028'./shared')"],
   ])('follows a literal operand and reports nothing: %s', (body) => {
     expect(walk(body)).toEqual({ files: ['src/index.ts', 'src/shared.ts'], unresolved: [] });
   });
@@ -727,6 +778,12 @@ describe('walkImports: computed module loads', () => {
     ['import.meta.resolve(name)'],
     ['import /* (name) */ .meta.resolve(name)'],
     ['require /* (name) */ .resolve(name)'],
+    ['require?.resolve(name)'],
+    ["typeof require !== 'undefined' && (name)"],
+    ['require ? (name) : null'],
+    ['import<Locale>(name)'],
+    ['import!(name)'],
+    ['import?.(name)'],
   ])('does not take for a load: %s', (body) => {
     expect(walk(body)).toEqual({ files: ['src/index.ts'], unresolved: [] });
   });

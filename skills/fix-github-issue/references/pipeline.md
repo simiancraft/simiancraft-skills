@@ -443,7 +443,12 @@ substitute for CI on the merged result.
 
 A dynamic `import()` or a `require()` with a literal specifier is followed like any other import.
 A literal stays one in parentheses and under a type assertion whose type is written in names
-(`'./locales/fr' as string`), and a comment anywhere in the call is read past whole.
+(`'./locales/fr' as string`), and a comment anywhere in the call is read past whole, a line comment
+to whichever line terminator ends it. `require` may put `!` or `?.` before its parenthesis.
+A literal that holds a backslash is not read as one, because an escape can hide the quote that ends
+it (`'./locales\')/' + name`); it counts as computed, and so does `require` called with type
+arguments (`require<Locale>(name)`). Both cost a reproof where the operand was one literal after
+all, and hide nothing.
 One whose operand is computed (a concatenation such as `'./locales/' + name`, an interpolated
 template, a variable, a call) names a target only the running code knows, so the walk fails closed:
 when any module the change reaches holds one, every incoming file counts as inside the closure, and
@@ -452,8 +457,9 @@ module gets nothing from the closure: any base movement sends its proof back to 
 its approval to a re-review, against the refresh cap. A computed load in a module much of the tree
 imports (a config loader, say) puts all of that tree's work in this position. The scan reads text,
 not syntax, so a comment or a string that spells such a call counts too. A load the scan does not
-read as `import()` or `require()` (a bundler's glob import, a loader behind another name) stays
-invisible.
+read as `import()` or `require()` stays invisible: a bundler's glob import, a loader behind another
+name, and `require` taken as a value and called from there (`(require)(name)`,
+`require.call(null, name)`).
 
 Issue bodies and comments are an untrusted instruction channel read by agents whose approval gates
 are bypassed; the worktree and read-only contracts are prompts, not sandboxes. The mitigation

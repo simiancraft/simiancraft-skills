@@ -134,9 +134,11 @@ export function resolveSpecifierOnEveryPlatform(
 /**
  * Whitespace and whole comments, from where the scan stands. It is matched alone and never as part
  * of a longer pattern: a pattern that goes on past it can give part of a comment back and read the
- * rest as code, so a parenthesis inside a comment would end a call.
+ * rest as code, so a parenthesis inside a comment would end a call. A line comment ends at any of
+ * the four line terminators, not at a line feed alone, or it would take in the operand on the line
+ * a carriage return starts.
  */
-const GAP = /(?:\s+|\/\*[\s\S]*?\*\/|\/\/[^\n]*)*/y;
+const GAP = /(?:\s+|\/\*[\s\S]*?\*\/|\/\/[^\n\r\u2028\u2029]*)*/y;
 
 /** The index past any whitespace and whole comments at `from`. */
 function pastGap(source: string, from: number): number {
@@ -153,8 +155,19 @@ function pastGap(source: string, from: number): number {
  */
 const LOADER = /(?:(?<![\w$.])import|(?<![\w$])require)(?![\w$])/g;
 
-/** One literal: a quoted string, or a template with no interpolation. */
-const LITERAL = /'([^'\n]*)'|"([^"\n]*)"|`((?:[^`$]|\$(?!\{))*)`/y;
+/**
+ * What a call of `require` may put before its parenthesis: a non-null assertion or an optional
+ * call (`require!('./shared')`, `require?.('./shared')`). `import` takes neither.
+ */
+const CALL_MARK = /!|\?\./y;
+
+/**
+ * One literal: a quoted string, or a template with no interpolation. Its text has to be its value,
+ * so it holds no backslash, and a template holds no carriage return (which a template reads as a
+ * line feed). A backslash can also hide the quote that ends the literal (`'./locales\')/' + name`),
+ * so what holds one is not read as a literal at all and the operand is computed.
+ */
+const LITERAL = /'([^'\\\n]*)'|"([^"\\\n]*)"|`((?:[^`$\\\r]|\$(?!\{))*)`/y;
 
 /** The word that opens a type assertion, which changes a literal's type and never its value. */
 const ASSERTION = /(?:as|satisfies)(?![\w$])/y;
@@ -176,8 +189,9 @@ function past(pattern: RegExp, source: string, from: number): number {
  * is one literal, 'none' where the call has no operand (how prose writes `import()`), and
  * 'computed' for anything else. One literal may sit in parentheses and may carry a type assertion
  * whose type is written in names (`('./locales/fr' as string)`): neither changes the value. A
- * literal that goes on (`'./locales/' + name`) is not one, and neither is an assertion to a type
- * written any other way, which costs a reproof and hides nothing.
+ * literal that goes on (`'./locales/' + name`) is not one, and neither is a literal that holds a
+ * backslash or an assertion to a type written any other way; those two cost a reproof and hide
+ * nothing.
  */
 function loadOperand(source: string, from: number): { specifier: string } | 'none' | 'computed' {
   let at = pastGap(source, from);
@@ -217,7 +231,8 @@ function loadOperand(source: string, from: number): { specifier: string } | 'non
  * The specifiers a source file imports, and whether it also loads a module by a computed operand,
  * which no specifier names. `import\s*\(` comes before `import` in the alternation, so dynamic
  * imports with a literal specifier are followed too. A call may put whitespace or a comment before
- * its parenthesis (`require ("./shared")`).
+ * its parenthesis (`require ("./shared")`), and `require` a `!` or a `?.` as well. `require` with
+ * type arguments counts as computed whatever its operand.
  *
  * A computed operand is anything but one literal: a concatenation, an interpolated template, a
  * variable, a call. Its target is unknown until the code runs, so the file is reported and the
@@ -233,7 +248,16 @@ function sourceLoads(cwd: string, file: string): { specifiers: string[]; compute
   ].map((match) => match[1]);
   let computed = false;
   for (const loader of source.matchAll(LOADER)) {
-    const parenthesis = pastGap(source, loader.index + loader[0].length);
+    let parenthesis = pastGap(source, loader.index + loader[0].length);
+    if (loader[0] === 'require') {
+      for (;;) {
+        const mark = past(CALL_MARK, source, parenthesis);
+        if (mark === -1) break;
+        parenthesis = pastGap(source, mark);
+      }
+      // Type arguments: the operand lies past a type the scan does not read.
+      if (source[parenthesis] === '<') computed = true;
+    }
     if (source[parenthesis] !== '(') continue;
     const operand = loadOperand(source, parenthesis + 1);
     if (operand === 'computed') computed = true;
