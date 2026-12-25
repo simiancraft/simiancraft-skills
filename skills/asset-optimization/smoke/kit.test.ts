@@ -1,0 +1,495 @@
+import { afterAll, beforeEach, describe, expect, it } from 'bun:test';
+import {
+  chmodSync,
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import {
+  caseId,
+  casesAt,
+  discoverCases,
+  expand,
+  formatBytes,
+  formatSavings,
+  readRecipe,
+  recordRow,
+  resolveTools,
+  runBatch,
+  runCase,
+} from './kit.mjs';
+
+const temp = mkdtempSync(join(tmpdir(), 'asset-smoke-kit-'));
+afterAll(() => rmSync(temp, { recursive: true, force: true }));
+
+// A stand-in skill directory: one executor named `demo`, whose recipe keeps the first 100 bytes of
+// a 400-byte text fixture. Every command a stand-in case runs is a plain shell utility.
+const root = join(temp, 'skill');
+const table = join(root, 'executors', 'demo', 'expectations.md');
+const TABLE = [
+  '# Demo: size expectations',
+  '',
+  '| Source | Tool + settings | Before | After | Savings | Fidelity | Notes |',
+  '|--------|-----------------|--------|-------|---------|----------|-------|',
+  '| an earlier source | `earlier` | 900 | 300 | 66.7% | lossy | **measured** by hand |',
+  '| _e.g. a longer text_ | `head -c 50` | _TBD_ | _TBD_ | _TBD_ | lossy | not run |',
+  '| … | | | | | | |',
+  '',
+  'Prose below the table.',
+  '',
+].join('\n');
+mkdirSync(join(root, 'executors', 'demo'), { recursive: true });
+mkdirSync(join(root, 'fixtures'));
+mkdirSync(join(root, 'smoke'));
+writeFileSync(join(root, 'fixtures', 'words.txt'), 'word '.repeat(80));
+writeFileSync(
+  join(root, 'executors', 'demo', 'cookbook.md'),
+  [
+    '# Demo: cookbook',
+    '',
+    '### Keep the first hundred bytes (lossy)',
+    '**For** the tests. **Validate** `wc -c`.',
+    '```sh',
+    '# a comment, not a heading',
+    'head -c 100 IN.txt > OUT.txt',
+    '```',
+    'with a config:',
+    '```js',
+    'export default { keep: 100 };',
+    '```',
+    '',
+    '### Another recipe',
+    '```sh',
+    'true',
+    '```',
+    '',
+  ].join('\n'),
+);
+beforeEach(() => writeFileSync(table, TABLE));
+
+const SHELL = "[{ name: 'sh', probe: ['-c', 'echo sh 1.0'], install: 'a shell' }]";
+const RECIPE = "recipe('Keep the first hundred bytes (lossy)').blocks.sh[0]";
+const FILL = "{ 'IN.txt': source, 'OUT.txt': output }";
+let made = 0;
+
+/** Registers a stand-in case under a name no earlier test used, and returns its file. */
+function register(
+  parts: { kind?: string; tools?: string; run?: string; decode?: string; row?: string } = {},
+): string {
+  made += 1;
+  const file = join(root, 'smoke', `demo-${made}.case.mjs`);
+  writeFileSync(
+    file,
+    [
+      'export default {',
+      `  kind: '${parts.kind ?? 'demo'}',`,
+      "  source: 'fixtures/words.txt',",
+      "  output: 'words.out.txt',",
+      `  tools: ${parts.tools ?? SHELL},`,
+      `  run: ({ recipe, sh, source, output }) => { ${parts.run ?? `sh(${RECIPE}, ${FILL});`} },`,
+      `  decode: ({ sh, output }) => { ${
+        parts.decode ??
+        "return 'read ' + sh('wc -c < OUT.txt', { 'OUT.txt': output }).stdout.trim() + ' bytes back';"
+      } },`,
+      `  row: ({ measured, decoded }) => (${
+        parts.row ??
+        "{ Source: 'eighty words', 'Tool + settings': '`head -c 100`', Fidelity: 'lossy', Notes: measured + '; ' + decoded }"
+      }),`,
+      '};',
+      '',
+    ].join('\n'),
+  );
+  return file;
+}
+
+const judge = (file: string, record = true) =>
+  runCase(file, { skillRoot: root, scratch: join(temp, 'scratch'), record });
+
+const ROW =
+  '| eighty words | `head -c 100` | 400 | 100 | 75.0% | lossy | **measured** smoke run (sh sh 1.0); read 100 bytes back |';
+
+describe('a case that runs, decodes, and comes out smaller', () => {
+  it('is verified, and its measured row goes above the first placeholder row', async () => {
+    const result = await judge(register());
+    expect(result.status).toBe('verified');
+    expect(result.reasons).toEqual([]);
+    expect(readFileSync(table, 'utf8').split('\n').slice(4, 7)).toEqual([
+      '| an earlier source | `earlier` | 900 | 300 | 66.7% | lossy | **measured** by hand |',
+      ROW,
+      '| _e.g. a longer text_ | `head -c 50` | _TBD_ | _TBD_ | _TBD_ | lossy | not run |',
+    ]);
+  });
+
+  it('records the bytes of the files it left in scratch', async () => {
+    const result = await judge(register());
+    const output = join(temp, 'scratch', result.id, 'words.out.txt');
+    expect(statSync(join(root, 'fixtures', 'words.txt')).size).toBe(400);
+    expect(statSync(output).size).toBe(100);
+    expect(result.notes).toContain(`bytes: 400 -> 100 (fixtures/words.txt -> ${output})`);
+  });
+
+  it('replaces its own row on a rerun instead of adding a second', async () => {
+    const file = register();
+    await judge(file);
+    const once = readFileSync(table, 'utf8');
+    await judge(file);
+    expect(readFileSync(table, 'utf8')).toBe(once);
+    expect(once.split(ROW)).toHaveLength(2);
+  });
+
+  it('writes nothing without `record`, and still reports the row it would write', async () => {
+    const result = await judge(register(), false);
+    expect(result.status).toBe('verified');
+    expect(readFileSync(table, 'utf8')).toBe(TABLE);
+    expect(result.notes).toContain(ROW);
+  });
+});
+
+describe('a case the batch rejects', () => {
+  const rejected: [string, Parameters<typeof register>[0], RegExp][] = [
+    [
+      'a command that exits non-zero',
+      { run: "sh('exit 3');" },
+      /^command: `exit 3` failed \(exit 3\)/,
+    ],
+    [
+      'a recipe that writes no output',
+      { run: "sh('true');" },
+      /^command: the recipe wrote nothing at words.out.txt$/,
+    ],
+    [
+      'a recipe that edits its source in place',
+      { run: `sh(${RECIPE}, ${FILL}); sh('echo more >> IN.txt', { 'IN.txt': source });` },
+      /^command: the recipe changed its source, words.txt$/,
+    ],
+    [
+      'an output its decoder cannot read',
+      { decode: "throw new Error('not a text file');" },
+      /^decode: not a text file$/,
+    ],
+    [
+      'a corrupt output its decoding command fails on',
+      {
+        run: "sh('head -c 100 /dev/urandom > OUT.txt', { 'OUT.txt': output });",
+        decode: "sh('grep -q word OUT.txt', { 'OUT.txt': output }); return 'found words';",
+      },
+      /^decode: `grep -q word .*` failed \(exit [12]\)/,
+    ],
+    ['a decoder that says nothing', { decode: "return '';" }, /^decode: the decoder said nothing/],
+    [
+      'an output the same size as its source',
+      { run: `sh('cp IN.txt OUT.txt', ${FILL});` },
+      /^size: the output is 400 bytes and the source is 400; a pass needs strictly fewer$/,
+    ],
+    [
+      'an output larger than its source',
+      { run: `sh('cat IN.txt IN.txt > OUT.txt', ${FILL});` },
+      /^size: the output is 800 bytes and the source is 400;/,
+    ],
+    [
+      'a row that leaves a column of the table empty',
+      { row: "{ Source: 'eighty words', 'Tool + settings': '`head`', Notes: measured }" },
+      /^table: the case left Fidelity unfilled$/,
+    ],
+    [
+      'a row with a column the table does not have',
+      { row: "{ Source: 's', 'Tool + settings': 't', Fidelity: 'lossy', Notes: 'n', VMAF: '95' }" },
+      /^table: the table has no column named VMAF; it has Source, Tool \+ settings, Before,/,
+    ],
+    [
+      'a row that supplies its own byte count',
+      {
+        row: "{ Source: 's', 'Tool + settings': 't', Fidelity: 'lossy', Notes: 'n', Before: '1' }",
+      },
+      /^table: the case filled Before; the batch fills those from its own measurement$/,
+    ],
+    [
+      'a kind with no expectations table',
+      { kind: 'nowhere' },
+      /^no executors\/nowhere\/expectations.md to record into$/,
+    ],
+  ];
+
+  for (const [what, parts, reason] of rejected)
+    it(`fails ${what} and records no row`, async () => {
+      const result = await judge(register(parts));
+      expect(result.status).toBe('failed');
+      expect(result.reasons).toHaveLength(1);
+      expect(result.reasons[0]).toMatch(reason);
+      expect(readFileSync(table, 'utf8')).toBe(TABLE);
+    });
+
+  it('fails a file that does not export a case', async () => {
+    const file = join(root, 'smoke', 'shapeless.case.mjs');
+    writeFileSync(file, "export default { kind: 'demo' };\n");
+    const result = await judge(file);
+    expect(result.status).toBe('failed');
+    expect(result.reasons).toEqual([
+      'a case default-exports { kind, source, output, tools, run, decode, row }',
+    ]);
+    rmSync(file);
+  });
+});
+
+describe('a case whose tool is missing', () => {
+  const absent =
+    "[{ name: 'sh', probe: ['-c', 'echo sh 1.0'], install: 'a shell' }, " +
+    "{ name: 'no-such-optimizer-203', probe: ['--version'], install: '`apt install it`' }]";
+
+  it('is skipped with the install that supplies the tool, and records no row', async () => {
+    const result = await judge(register({ tools: absent }));
+    expect(result.status).toBe('skipped');
+    expect(result.reasons).toEqual([
+      'no no-such-optimizer-203 on the PATH; install: `apt install it`',
+    ]);
+    expect(readFileSync(table, 'utf8')).toBe(TABLE);
+  });
+
+  it('is counted as skipped, never as verified, beside one that passed and one that failed', async () => {
+    const files = [
+      register(),
+      register({ tools: absent }),
+      register({ run: `sh('cp IN.txt OUT.txt', ${FILL});` }),
+    ];
+    const lines: string[] = [];
+    const batch = await runBatch({
+      skillRoot: root,
+      files,
+      scratch: join(temp, 'scratch'),
+      record: true,
+      log: (line) => lines.push(line),
+    });
+    expect([batch.verified, batch.failed, batch.skipped]).toEqual([1, 1, 1]);
+    expect(batch.results.map((result) => result.status)).toEqual(['verified', 'skipped', 'failed']);
+    expect(lines.filter((line) => !line.startsWith(' ')).map((line) => line.slice(0, 4))).toEqual([
+      'ok  ',
+      'SKIP',
+      'FAIL',
+      '3 ca',
+    ]);
+    expect(lines.at(-1)).toBe('3 cases: 1 verified, 1 failed, 1 skipped');
+    expect(readFileSync(table, 'utf8').split(ROW)).toHaveLength(2);
+  });
+});
+
+describe('resolveTools', () => {
+  it('reports the first line of a probe, or the part of it a case picks', () => {
+    const tools = resolveTools([
+      { name: 'sh', probe: ['-c', 'echo 1.2.3; echo more'], install: 'a shell' },
+      {
+        name: 'sh',
+        probe: ['-c', 'echo Version: Thing 7.1-2 Q16 >&2'],
+        pick: /Thing [\w.-]+/,
+        install: 'a shell',
+      },
+    ]);
+    expect(tools).toEqual({ found: ['sh 1.2.3', 'Thing 7.1-2'], missing: [] });
+  });
+
+  it('reports a tool whose probe exits non-zero as missing, by its probe', () => {
+    const tools = resolveTools([{ name: 'sh', probe: ['-c', 'exit 4'], install: 'a newer shell' }]);
+    expect(tools).toEqual({
+      found: [],
+      missing: ['`sh -c exit 4` exited 4; install: a newer shell'],
+    });
+  });
+});
+
+describe('readRecipe', () => {
+  const cookbook = readFileSync(join(root, 'executors', 'demo', 'cookbook.md'), 'utf8');
+
+  it('reads an entry down to the next heading, with its fenced blocks by language', () => {
+    const recipe = readRecipe(cookbook, 'Keep the first hundred bytes (lossy)', 'the cookbook');
+    expect(recipe.blocks).toEqual({
+      sh: ['# a comment, not a heading\nhead -c 100 IN.txt > OUT.txt\n'],
+      js: ['export default { keep: 100 };\n'],
+    });
+    expect(recipe.text).toContain('**Validate** `wc -c`.');
+    expect(recipe.text).not.toContain('Another recipe');
+  });
+
+  it('reads the same entry from a checkout with CRLF line endings', () => {
+    const recipe = readRecipe(cookbook.replaceAll('\n', '\r\n'), 'Another recipe', 'the cookbook');
+    expect(recipe.blocks).toEqual({ sh: ['true\n'] });
+  });
+
+  it('names the cookbook when the heading is gone', () => {
+    expect(() => readRecipe(cookbook, 'Keep the first half', 'executors/demo/cookbook.md')).toThrow(
+      'no recipe "Keep the first half" in executors/demo/cookbook.md',
+    );
+  });
+});
+
+describe('expand', () => {
+  it('fills each placeholder with its path in single quotes', () => {
+    expect(
+      expand('tool --flag IN.svg -o OUT.svg\n', { 'IN.svg': "/a b/it's.svg", 'OUT.svg': '/o.svg' }),
+    ).toBe("tool --flag '/a b/it'\\''s.svg' -o '/o.svg'");
+  });
+
+  it('fills a placeholder only where it stands as a bare word', () => {
+    expect(expand('cp IN.txt MAIN.txt.bak; cat ./IN.txt IN.txt.bak', { 'IN.txt': '/x' })).toBe(
+      "cp '/x' MAIN.txt.bak; cat ./IN.txt IN.txt.bak",
+    );
+  });
+
+  it('never fills a placeholder inside a path it has just written', () => {
+    expect(expand('mv A.txt B.txt', { 'A.txt': '/tmp/ B.txt', 'B.txt': '/b' })).toBe(
+      "mv '/tmp/ B.txt' '/b'",
+    );
+  });
+
+  it('throws when the command no longer holds a placeholder the case fills', () => {
+    expect(() => expand('tool IN.svg', { 'IN.svg': '/a', 'OUT.svg': '/b' })).toThrow(
+      'the command has no OUT.svg to fill: tool IN.svg',
+    );
+  });
+});
+
+describe('recordRow', () => {
+  const cells = { Source: 's', 'Tool + settings': 't', Before: '9', After: '3', Savings: '66.7%' };
+  const header = '| Source | Tool + settings | Before | After | Savings |\n|---|---|---|---|---|';
+
+  it('appends to a table that has no placeholder row, and keeps what follows it', () => {
+    const written = recordRow(`${header}\n| a | b | 4 | 2 | 50.0% |\n\nAfter.\n`, cells);
+    expect(written.line).toBe('| s | t | 9 | 3 | 66.7% |');
+    expect(written.text).toBe(
+      `${header}\n| a | b | 4 | 2 | 50.0% |\n| s | t | 9 | 3 | 66.7% |\n\nAfter.\n`,
+    );
+  });
+
+  it('keeps CRLF line endings', () => {
+    const crlf = `${header}\n| … | | | | |\n`.replaceAll('\n', '\r\n');
+    expect(recordRow(crlf, cells).text).toBe(
+      `${header}\n| s | t | 9 | 3 | 66.7% |\n| … | | | | |\n`.replaceAll('\n', '\r\n'),
+    );
+  });
+
+  it('refuses a table without the measured columns, a file without a table, and a pipe in a cell', () => {
+    expect(() => recordRow('| Source | Notes |\n|---|---|\n', cells)).toThrow(
+      'the table has no Before, After, Savings column',
+    );
+    expect(() => recordRow('No table here.\n', cells)).toThrow('the file holds no table');
+    expect(() => recordRow(`${header}\n`, { ...cells, Source: 'a | b' })).toThrow(
+      'a cell cannot hold a pipe or a line break: Source',
+    );
+  });
+});
+
+describe('formatting', () => {
+  it('writes bytes with thousands separators and savings to one decimal', () => {
+    expect(formatBytes(6235344)).toBe('6,235,344');
+    expect(formatSavings(6235344, 13980)).toBe('99.8%');
+    expect(formatSavings(5010, 1524)).toBe('69.6%');
+  });
+});
+
+describe('finding cases', () => {
+  it('discovers the case files of a skill directory in name order', () => {
+    const found = join(temp, 'found');
+    mkdirSync(join(found, 'smoke'), { recursive: true });
+    for (const name of ['b.case.mjs', 'a.case.mjs', 'kit.mjs'])
+      writeFileSync(join(found, 'smoke', name), '');
+    const files = discoverCases(found);
+    expect(files.map(caseId)).toEqual(['a', 'b']);
+    expect(casesAt(join(found, 'smoke'))).toEqual(files);
+    expect(casesAt(join(found, 'smoke', 'b.case.mjs'))).toEqual([
+      join(found, 'smoke', 'b.case.mjs'),
+    ]);
+  });
+
+  it('refuses a path that names no case', () => {
+    expect(() => casesAt(join(temp, 'nothing-here'))).toThrow('no .case.mjs case at');
+  });
+});
+
+// The registered vector case, driven over the cookbook and the table as committed, with stand-in
+// tools on the PATH, so a renamed heading, a lost placeholder, or a changed column fails here. It
+// runs in a copy of the skill directory: a stand-in measurement must never reach the real table.
+describe('the vector case', () => {
+  const committed = join(import.meta.dir, '..');
+  const skill = join(temp, 'skill-copy');
+  cpSync(committed, skill, { recursive: true });
+  const vector = join(skill, 'smoke', 'vector.case.mjs');
+  const expectations = join(skill, 'executors', 'vector', 'expectations.md');
+
+  /** A directory of stand-in svgo, resvg, and compare; `parts` replaces a tool's body. */
+  function standIns(name: string, parts: { svgo?: string; compare?: string } = {}): string {
+    const bin = join(temp, name);
+    mkdirSync(bin);
+    const tools = {
+      svgo: `[ "$1" = --version ] && { echo 9.9.9; exit 0; }
+[ "$1 $2 $3 $5" = "--multipass --config svgo.config.mjs -o" ] || { echo "unexpected: $*" >&2; exit 2; }
+grep -q "cleanupIds: false" svgo.config.mjs || { echo "no config" >&2; exit 2; }
+${parts.svgo ?? ''}
+head -c 1000 "$4" > "$6"`,
+      resvg: `[ "$1" = --version ] && { echo 0.0.1; exit 0; }
+cp "$1" "$2"`,
+      compare: `[ "$1" = -version ] && { echo "Version: ImageMagick 7.0.0-0 Q16 x86_64"; exit 0; }
+${parts.compare ?? 'echo "0 (0)" >&2'}`,
+    };
+    for (const [tool, body] of Object.entries(tools)) {
+      writeFileSync(join(bin, tool), `#!/bin/sh\n${body}\n`);
+      chmodSync(join(bin, tool), 0o755);
+    }
+    return bin;
+  }
+
+  const drive = (bin: string) =>
+    runCase(vector, {
+      skillRoot: skill,
+      scratch: join(temp, `scratch-${bin.split('/').at(-1)}`),
+      record: false,
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    });
+
+  it('runs the cookbook recipe with its config, renders both files, and fits the vector table', async () => {
+    const before = readFileSync(expectations, 'utf8');
+    const result = await drive(standIns('tools-pass'));
+    expect(result.reasons).toEqual([]);
+    expect(result.status).toBe('verified');
+    expect(result.notes[0]).toBe('tools: svgo 9.9.9, resvg 0.0.1, ImageMagick 7.0.0-0');
+    expect(
+      result.notes.filter((note) => note.startsWith('$ ')).map((note) => note.split(' ')[1]),
+    ).toEqual(['svgo', 'resvg', 'resvg', 'compare']);
+    expect(result.notes.at(-1)).toMatch(
+      /^\| flat icon, .* \| `svgo --multipass --config svgo.config.mjs`, .* \| 5,010 \| 1,000 \| 80.0% \| \*\*measured\*\* smoke run \(svgo 9.9.9, resvg 0.0.1, ImageMagick 7.0.0-0\); .* \|$/,
+    );
+    expect(readFileSync(expectations, 'utf8')).toBe(before);
+  });
+
+  it('fails when the renders differ', async () => {
+    const result = await drive(
+      standIns('tools-differ', { compare: 'echo "3 (0.0003)" >&2; exit 1' }),
+    );
+    expect(result.status).toBe('failed');
+    expect(result.reasons).toEqual([
+      'decode: the renders differ: compare -metric AE before.png after.png diff.png counted 3 differing pixels',
+    ]);
+  });
+
+  it('fails when svgo ignores part of the config', async () => {
+    const warning =
+      'You are trying to configure removeViewBox which is not part of preset-default.';
+    const result = await drive(standIns('tools-warn', { svgo: `echo "${warning}" >&2` }));
+    expect(result.status).toBe('failed');
+    expect(result.reasons).toEqual([
+      `command: svgo ignored part of the cookbook's config: ${warning}`,
+    ]);
+  });
+
+  it('has a committed row whose Before is the size of the fixture as committed', () => {
+    const row = readFileSync(join(committed, 'executors', 'vector', 'expectations.md'), 'utf8')
+      .split(/\r?\n/)
+      .find((line) => line.includes('fixtures/flat-icon.svg'));
+    const bytes = formatBytes(statSync(join(committed, 'fixtures', 'flat-icon.svg')).size);
+    expect(row?.split('|')[3]?.trim()).toBe(bytes);
+    expect(row).toContain('**measured** smoke run');
+  });
+});
