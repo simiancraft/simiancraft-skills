@@ -1,0 +1,36 @@
+The normal-exit test that was there before a failed read was handled, run by name with a `systemctl` first on PATH that fails the first `show` (first) or every `show` (all).
+At the head (6b079b7175087f015749ed59f1391ba766ae57e5).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<checkout> stands for a checkout's path, <probes> for the directory holding the probe files, and <tmp> for a temporary directory.
+Probe: 00283-2026-12-25-probe-first-show-fails.sh, unchanged.
+
+$ bash probe-first-show-fails.sh <checkout> first 5
+probe-first-show-fails (first) at 6b079b7175087f015749ed59f1391ba766ae57e5, 5 trials
+detail trial 1: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 1:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [168.93ms]
+detail trial 2: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 2:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [177.87ms]
+detail trial 3: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 3:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [169.73ms]
+detail trial 4: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 4:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [164.17ms]
+detail trial 5: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 5:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [162.90ms]
+RESULT the test passed: 5 of 5
+RESULT fewest shows the stand-in was asked for in a trial: 2
+
+$ bash probe-first-show-fails.sh <checkout> all 5
+probe-first-show-fails (all) at 6b079b7175087f015749ed59f1391ba766ae57e5, 5 trials
+detail trial 1: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 1:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [138.73ms]
+detail trial 2: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 2:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [156.81ms]
+detail trial 3: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 3:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [155.27ms]
+detail trial 4: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 4:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [133.27ms]
+detail trial 5: bun test exit code 0; the stand-in was asked for 2 show(s);  1 pass 0 fail 
+detail trial 5:   (pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [132.93ms]
+RESULT the test passed: 5 of 5
+RESULT fewest shows the stand-in was asked for in a trial: 2
+

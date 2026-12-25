@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "6b079b7175087f015749ed59f1391ba766ae57e5",
+  "capture_method": "bash 00283-2026-12-25-command-exit-time-beside.sh <probes> <checkout> 2|6 20",
+  "content_hash": "sha256:92c2ae1c5253e9d80bf1df6561171a732c1d32ca84f9d45df1692d6bd2ab8df5"
+}

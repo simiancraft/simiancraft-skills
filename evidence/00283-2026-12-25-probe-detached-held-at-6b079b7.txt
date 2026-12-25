@@ -1,0 +1,67 @@
+A detached child that keeps the command's output open, at the head (6b079b7175087f015749ed59f1391ba766ae57e5).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<checkout> stands for a checkout's path, <probes> for the directory holding the probe files, and <tmp> for a temporary directory.
+The probes ran inside a service of the user manager; its name is replaced by <the service the probe ran in>.
+Probe: 00283-2026-12-20-probe-detached-v2.ts, unchanged. No other probe that starts a unit named loop-9279-* ran at the same time.
+
+$ bun probe-detached-v2.ts held
+probe-detached-v2 held at 6b079b7175087f015749ed59f1391ba766ae57e5
+exports of agent.ts that name a scope: ["agentScope","inScope","scopeAvailable","scopeUnit"]
+scopeAvailable(): true
+
+== exit-holds-stdout: the command prints a line, starts a detached child that keeps its stdout open and would end by itself after 30 s, and exits 0 after 1 s; the cap is 15 s
+detail exit-holds-stdout agent argv: ["sh","-c","echo \"the answer\"; ( setsid sh -c 'echo $$ > child.pid; exec sleep 30' 2> /dev/null & ); while [ ! -s child.pid ]; do sleep 0.02; done; sleep 1; exit 0"]
+detail exit-holds-stdout while the agent runs: agent pid 11542 (pgrp 11542, sid 11542); child pid 11545 (pgrp 11545, sid 11545, ppid 5743 = /usr/lib/systemd/systemd --user --deserialize=62)
+RESULT exit-holds-stdout child shares the agent's process group: false
+RESULT exit-holds-stdout child shares the agent's session: false
+RESULT exit-holds-stdout agent's cgroup: loop-9279-worker-<8 hex>.scope
+RESULT exit-holds-stdout child's cgroup: loop-9279-worker-<8 hex>.scope
+detail exit-holds-stdout units named loop-9279-* while the agent runs: ["loop-9279-worker-eb239c74.scope"]
+RESULT exit-holds-stdout BindsTo= of the command's scope: <the service the probe ran in>
+RESULT exit-holds-stdout runAgent returned: true
+RESULT exit-holds-stdout run: exitCode 0, timedOut false
+detail exit-holds-stdout runAgent took 1.1 s (cap 15 s)
+RESULT exit-holds-stdout runAgent returned before the cap: true
+RESULT exit-holds-stdout log lines after the header: ["the answer","","exit code: 0"]
+detail exit-holds-stdout driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1798211076555.log)
+RESULT exit-holds-stdout child still running after runAgent returned: false
+RESULT exit-holds-stdout units named loop-9279-* left loaded: 0
+
+== exit-holds-stderr: the same, with the child keeping the command's stderr open and its stdout closed
+detail exit-holds-stderr agent argv: ["sh","-c","echo \"the answer\"; ( setsid sh -c 'echo $$ > child.pid; exec sleep 30' > /dev/null & ); while [ ! -s child.pid ]; do sleep 0.02; done; sleep 1; exit 0"]
+detail exit-holds-stderr while the agent runs: agent pid 12457 (pgrp 12457, sid 12457); child pid 12533 (pgrp 12533, sid 12533, ppid 5743 = /usr/lib/systemd/systemd --user --deserialize=62)
+RESULT exit-holds-stderr child shares the agent's process group: false
+RESULT exit-holds-stderr child shares the agent's session: false
+RESULT exit-holds-stderr agent's cgroup: loop-9279-worker-<8 hex>.scope
+RESULT exit-holds-stderr child's cgroup: loop-9279-worker-<8 hex>.scope
+detail exit-holds-stderr units named loop-9279-* while the agent runs: ["loop-9279-worker-f2b25c4e.scope"]
+RESULT exit-holds-stderr BindsTo= of the command's scope: <the service the probe ran in>
+RESULT exit-holds-stderr runAgent returned: true
+RESULT exit-holds-stderr run: exitCode 0, timedOut false
+detail exit-holds-stderr runAgent took 1.1 s (cap 15 s)
+RESULT exit-holds-stderr runAgent returned before the cap: true
+RESULT exit-holds-stderr log lines after the header: ["the answer","","exit code: 0"]
+detail exit-holds-stderr driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1798211077659.log)
+RESULT exit-holds-stderr child still running after runAgent returned: false
+RESULT exit-holds-stderr units named loop-9279-* left loaded: 0
+
+== exit-holds-stdout-ignores-term: the detached child keeps the command's stdout open and ignores SIGTERM; the command exits 0 after 1 s; the cap is 20 s
+detail exit-holds-stdout-ignores-term agent argv: ["sh","-c","echo \"the answer\"; ( setsid sh -c 'trap \"\" TERM; echo $$ > child.pid; while :; do sleep 1; done' 2> /dev/null & ); while [ ! -s child.pid ]; do sleep 0.02; done; sleep 1; exit 0"]
+detail exit-holds-stdout-ignores-term while the agent runs: agent pid 13856 (pgrp 13856, sid 13856); child pid 13860 (pgrp 13860, sid 13860, ppid 5743 = /usr/lib/systemd/systemd --user --deserialize=62)
+RESULT exit-holds-stdout-ignores-term child shares the agent's process group: false
+RESULT exit-holds-stdout-ignores-term child shares the agent's session: false
+RESULT exit-holds-stdout-ignores-term agent's cgroup: loop-9279-worker-<8 hex>.scope
+RESULT exit-holds-stdout-ignores-term child's cgroup: loop-9279-worker-<8 hex>.scope
+detail exit-holds-stdout-ignores-term units named loop-9279-* while the agent runs: ["loop-9279-worker-092f9d4e.scope"]
+RESULT exit-holds-stdout-ignores-term BindsTo= of the command's scope: <the service the probe ran in>
+RESULT exit-holds-stdout-ignores-term runAgent returned: true
+RESULT exit-holds-stdout-ignores-term run: exitCode 0, timedOut false
+detail exit-holds-stdout-ignores-term runAgent took 11.1 s (cap 20 s)
+RESULT exit-holds-stdout-ignores-term runAgent returned before the cap: true
+RESULT exit-holds-stdout-ignores-term log lines after the header: ["the answer","","exit code: 0"]
+detail exit-holds-stdout-ignores-term driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1798211078786.log)
+RESULT exit-holds-stdout-ignores-term child still running after runAgent returned: false
+RESULT exit-holds-stdout-ignores-term units named loop-9279-* left loaded: 0
+
+probe done
+

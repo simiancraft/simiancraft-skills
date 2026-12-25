@@ -1,0 +1,131 @@
+Detached children of a command where no user systemd manager answers, at the head (6b079b7175087f015749ed59f1391ba766ae57e5).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<checkout> stands for a checkout's path, <probes> for the directory holding the probe files, and <tmp> for a temporary directory.
+The probes ran inside a service of the user manager; its name is replaced by <the service the probe ran in>.
+Probe: 00283-2026-12-20-probe-detached.ts, unchanged, with the two variables below set so that systemd-run --user fails.
+
+$ XDG_RUNTIME_DIR=/nonexistent DBUS_SESSION_BUS_ADDRESS= bun probe-detached.ts
+probe-detached at 6b079b7175087f015749ed59f1391ba766ae57e5
+exports of agent.ts that name a scope: ["agentScope","inScope","scopeAvailable","scopeUnit"]
+scopeAvailable(): false
+
+== cap-daemon: the agent starts a child in a session of its own, then runs past the cap
+detail cap-daemon agent argv: ["sh","-c","( setsid sh -c 'echo $$ > child.pid; exec sleep 300' > /dev/null 2>&1 & ); while [ ! -s child.pid ]; do sleep 0.02; done; sleep 300"]
+detail cap-daemon while the agent runs: agent pid 21818 (pgrp 21818, sid 21818); child pid 21820 (pgrp 21820, sid 21820, ppid 5743 = /usr/lib/systemd/systemd --user --deserialize=62)
+RESULT cap-daemon child shares the agent's process group: false
+RESULT cap-daemon child shares the agent's session: false
+RESULT cap-daemon agent's cgroup: <the service the probe ran in>
+RESULT cap-daemon child's cgroup: <the service the probe ran in>
+detail cap-daemon units named loop-9279-* while the agent runs: []
+RESULT cap-daemon runAgent returned: true
+RESULT cap-daemon run: exitCode 143, timedOut true
+detail cap-daemon runAgent took 2.1 s (cap 2 s)
+detail cap-daemon driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1798211089901.log)
+detail cap-daemon driver log: #9279  worker exceeded 0.03333333333333333 minutes; killing it
+detail cap-daemon driver log: #9279  worker timed out at 0.03333333333333333 minutes and was killed; its answer is not trusted
+RESULT cap-daemon child still running after runAgent returned: true
+detail cap-daemon survivor: pid 21820, ppid 5743 = /usr/lib/systemd/systemd --user --deserialize=62, cgroup <the service the probe ran in>
+detail cap-daemon the probe killed pid 21820 itself
+RESULT cap-daemon units named loop-9279-* left loaded: 0
+
+== exit-daemon: the agent starts a child in a session of its own, then exits 0 on its own a second later
+detail exit-daemon agent argv: ["sh","-c","( setsid sh -c 'echo $$ > child.pid; exec sleep 300' > /dev/null 2>&1 & ); while [ ! -s child.pid ]; do sleep 0.02; done; sleep 1; exit 0"]
+detail exit-daemon while the agent runs: agent pid 25596 (pgrp 25596, sid 25596); child pid 25598 (pgrp 25598, sid 25598, ppid 5743 = /usr/lib/systemd/systemd --user --deserialize=62)
+RESULT exit-daemon child shares the agent's process group: false
+RESULT exit-daemon child shares the agent's session: false
+RESULT exit-daemon agent's cgroup: <the service the probe ran in>
+RESULT exit-daemon child's cgroup: <the service the probe ran in>
+detail exit-daemon units named loop-9279-* while the agent runs: []
+RESULT exit-daemon runAgent returned: true
+RESULT exit-daemon run: exitCode 0, timedOut false
+detail exit-daemon runAgent took 1.0 s (cap 30 s)
+detail exit-daemon driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1798211093966.log)
+RESULT exit-daemon child still running after runAgent returned: true
+detail exit-daemon survivor: pid 25598, ppid 5743 = /usr/lib/systemd/systemd --user --deserialize=62, cgroup <the service the probe ran in>
+detail exit-daemon the probe killed pid 25598 itself
+RESULT exit-daemon units named loop-9279-* left loaded: 0
+
+== exit-same-group: the agent backgrounds a child that stays in the agent's own process group, then exits 0 on its own a second later
+detail exit-same-group agent argv: ["sh","-c","sh -c 'echo $$ > child.pid; exec sleep 300' > /dev/null 2>&1 & while [ ! -s child.pid ]; do sleep 0.02; done; sleep 1; exit 0"]
+detail exit-same-group while the agent runs: agent pid 27401 (pgrp 27401, sid 27401); child pid 27402 (pgrp 27401, sid 27401, ppid 27401 = sh -c sh -c 'echo $$ > child.pid; exec sleep 300' > /dev/null 2>&1 & while [ ! -s child.pid ]; do sleep 0.02; done; sleep 1; exit 0)
+RESULT exit-same-group child shares the agent's process group: true
+RESULT exit-same-group child shares the agent's session: true
+RESULT exit-same-group agent's cgroup: <the service the probe ran in>
+RESULT exit-same-group child's cgroup: <the service the probe ran in>
+detail exit-same-group units named loop-9279-* while the agent runs: []
+RESULT exit-same-group runAgent returned: true
+RESULT exit-same-group run: exitCode 0, timedOut false
+detail exit-same-group runAgent took 1.1 s (cap 30 s)
+detail exit-same-group driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1798211097001.log)
+RESULT exit-same-group child still running after runAgent returned: false
+RESULT exit-same-group units named loop-9279-* left loaded: 0
+
+== cap-job-group: the agent is a shell with job control, so its background job leads a process group of its own; then it runs past the cap
+detail cap-job-group agent argv: ["bash","-c","set -m; sh -c 'echo $$ > child.pid; exec sleep 300' > /dev/null 2>&1 & while [ ! -s child.pid ]; do sleep 0.02; done; sleep 300"]
+detail cap-job-group while the agent runs: agent pid 28201 (pgrp 28201, sid 28201); child pid 28203 (pgrp 28203, sid 28201, ppid 28201 = sleep 300)
+RESULT cap-job-group child shares the agent's process group: false
+RESULT cap-job-group child shares the agent's session: true
+RESULT cap-job-group agent's cgroup: <the service the probe ran in>
+RESULT cap-job-group child's cgroup: <the service the probe ran in>
+detail cap-job-group units named loop-9279-* while the agent runs: []
+RESULT cap-job-group runAgent returned: true
+RESULT cap-job-group run: exitCode 143, timedOut true
+detail cap-job-group runAgent took 2.0 s (cap 2 s)
+detail cap-job-group driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1798211098080.log)
+detail cap-job-group driver log: #9279  worker exceeded 0.03333333333333333 minutes; killing it
+detail cap-job-group driver log: #9279  worker timed out at 0.03333333333333333 minutes and was killed; its answer is not trusted
+RESULT cap-job-group child still running after runAgent returned: true
+detail cap-job-group survivor: pid 28203, ppid 5743 = /usr/lib/systemd/systemd --user --deserialize=62, cgroup <the service the probe ran in>
+detail cap-job-group the probe killed pid 28203 itself
+RESULT cap-job-group units named loop-9279-* left loaded: 0
+
+== exit-daemon-ignores-term: the detached child ignores SIGTERM; the agent exits 0 on its own a second later
+detail exit-daemon-ignores-term agent argv: ["sh","-c","( setsid sh -c 'trap \"\" TERM; echo $$ > child.pid; while :; do sleep 1; done' > /dev/null 2>&1 & ); while [ ! -s child.pid ]; do sleep 0.02; done; sleep 1; exit 0"]
+detail exit-daemon-ignores-term while the agent runs: agent pid 30403 (pgrp 30403, sid 30403); child pid 30405 (pgrp 30405, sid 30405, ppid 5743 = /usr/lib/systemd/systemd --user --deserialize=62)
+RESULT exit-daemon-ignores-term child shares the agent's process group: false
+RESULT exit-daemon-ignores-term child shares the agent's session: false
+RESULT exit-daemon-ignores-term agent's cgroup: <the service the probe ran in>
+RESULT exit-daemon-ignores-term child's cgroup: <the service the probe ran in>
+detail exit-daemon-ignores-term units named loop-9279-* while the agent runs: []
+RESULT exit-daemon-ignores-term runAgent returned: true
+RESULT exit-daemon-ignores-term run: exitCode 0, timedOut false
+detail exit-daemon-ignores-term runAgent took 1.0 s (cap 30 s)
+detail exit-daemon-ignores-term driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1798211102090.log)
+RESULT exit-daemon-ignores-term child still running after runAgent returned: true
+detail exit-daemon-ignores-term survivor: pid 30405, ppid 5743 = /usr/lib/systemd/systemd --user --deserialize=62, cgroup <the service the probe ran in>
+detail exit-daemon-ignores-term the probe killed pid 30405 itself
+RESULT exit-daemon-ignores-term units named loop-9279-* left loaded: 0
+
+== exit-daemon-holds-output: the detached child keeps the agent's stdout open and would end by itself after 15 s; the agent exits 0 after 1 s; the cap is 2 s
+detail exit-daemon-holds-output agent argv: ["sh","-c","( setsid sh -c 'echo $$ > child.pid; exec sleep 15'  & ); while [ ! -s child.pid ]; do sleep 0.02; done; sleep 1; exit 0"]
+detail exit-daemon-holds-output while the agent runs: agent pid 33365 (pgrp 33365, sid 33365); child pid 33368 (pgrp 33368, sid 33368, ppid 5743 = /usr/lib/systemd/systemd --user --deserialize=62)
+RESULT exit-daemon-holds-output child shares the agent's process group: false
+RESULT exit-daemon-holds-output child shares the agent's session: false
+RESULT exit-daemon-holds-output agent's cgroup: <the service the probe ran in>
+RESULT exit-daemon-holds-output child's cgroup: <the service the probe ran in>
+detail exit-daemon-holds-output units named loop-9279-* while the agent runs: []
+RESULT exit-daemon-holds-output runAgent returned: true
+RESULT exit-daemon-holds-output run: exitCode 0, timedOut false
+detail exit-daemon-holds-output runAgent took 15.0 s (cap 2 s)
+detail exit-daemon-holds-output driver log: running worker on #9279 via fixture:unused (log: <scratch>/runs/9279-worker-1798211105124.log)
+detail exit-daemon-holds-output driver log: #9279  worker exited 0 but left a process holding its output past 0.03333333333333333 minutes; killing that
+RESULT exit-daemon-holds-output child still running after runAgent returned: false
+RESULT exit-daemon-holds-output units named loop-9279-* left loaded: 0
+
+== pass-through: the agent prints its role, directory, and second argument, writes to stderr, and exits 7
+detail pass-through agent argv: ["sh","-c","echo \"role=$LOOP_ROLE\"; echo \"dir=$(basename \"$PWD\")\"; printf \"arg=%s\\n\" \"$1\"; echo \"to stderr\" >&2; exit 7","sh","costs $5 at ${HOME}, pid $$, 100%n"]
+RESULT pass-through run: exitCode 7, timedOut false
+detail pass-through log header: <time> worker on #9279 via fixture:unused
+RESULT pass-through log: role=worker
+RESULT pass-through log: dir=pass-through
+RESULT pass-through log: arg=costs $5 at ${HOME}, pid $$, 100%n
+RESULT pass-through log: stderr: to stderr
+RESULT pass-through log: stderr: 
+RESULT pass-through log: exit code: 7
+
+== overhead: five runs of an agent that is the command `true`
+detail overhead runAgent took, in ms: [2,2,2,2,2]
+RESULT overhead units named loop-9279-* left loaded: 0
+
+probe done
+

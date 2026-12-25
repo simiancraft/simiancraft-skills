@@ -1,0 +1,50 @@
+The whole test file skills/fix-github-issue/lib/stopping.test.ts, 15 runs one after another with nothing changed, at the head (6b079b7175087f015749ed59f1391ba766ae57e5).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+Each run's last lines are printed, and every line bun marks (fail).
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts    (run 1 of 15)
+ 19 pass; 0 fail;Ran 19 tests across 1 file. [13.21s]; exit code 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts    (run 2 of 15)
+ 19 pass; 0 fail;Ran 19 tests across 1 file. [13.32s]; exit code 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts    (run 3 of 15)
+ 19 pass; 0 fail;Ran 19 tests across 1 file. [13.18s]; exit code 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts    (run 4 of 15)
+ 19 pass; 0 fail;Ran 19 tests across 1 file. [13.23s]; exit code 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts    (run 5 of 15)
+ 19 pass; 0 fail;Ran 19 tests across 1 file. [13.33s]; exit code 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts    (run 6 of 15)
+ 19 pass; 0 fail;Ran 19 tests across 1 file. [13.07s]; exit code 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts    (run 7 of 15)
+ 19 pass; 0 fail;Ran 19 tests across 1 file. [13.11s]; exit code 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts    (run 8 of 15)
+ 19 pass; 0 fail;Ran 19 tests across 1 file. [13.15s]; exit code 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts    (run 9 of 15)
+ 19 pass; 0 fail;Ran 19 tests across 1 file. [13.15s]; exit code 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts    (run 10 of 15)
+ 19 pass; 0 fail;Ran 19 tests across 1 file. [13.13s]; exit code 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts    (run 11 of 15)
+ 19 pass; 0 fail;Ran 19 tests across 1 file. [13.11s]; exit code 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts    (run 12 of 15)
+ 19 pass; 0 fail;Ran 19 tests across 1 file. [13.19s]; exit code 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts    (run 13 of 15)
+ 19 pass; 0 fail;Ran 19 tests across 1 file. [13.17s]; exit code 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts    (run 14 of 15)
+ 19 pass; 0 fail;Ran 19 tests across 1 file. [13.18s]; exit code 0
+
+$ bun test skills/fix-github-issue/lib/stopping.test.ts    (run 15 of 15)
+ 19 pass; 0 fail;Ran 19 tests across 1 file. [13.15s]; exit code 0
+
+RESULT runs that failed: 0 of 15

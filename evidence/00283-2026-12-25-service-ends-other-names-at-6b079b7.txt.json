@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "process"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "6b079b7175087f015749ed59f1391ba766ae57e5",
+  "capture_method": "PROBE_UNIT_PREFIX='probe279\\x2ddriver-' (then '_probe279-driver-') bash 00283-2026-12-25-probe-driver-killed-v3.sh <checkout> <directory holding 00283-2026-12-20-probe-stop-v2.ts> kill|exit|stop, at 719d240 and at the head",
+  "content_hash": "sha256:472535898e2b21c4f11762db0760474b5be86f7b278719486c884dd99404b18a"
+}

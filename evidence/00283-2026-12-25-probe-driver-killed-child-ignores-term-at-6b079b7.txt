@@ -1,0 +1,30 @@
+A driver service whose main process is killed with SIGKILL while the command's detached child ignores SIGTERM, at the head (6b079b7175087f015749ed59f1391ba766ae57e5) and then at main (35eac140427b9fcea0fc3b97cf5d3de726238abf).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<checkout> stands for a checkout's path, <probes> for the directory holding the probe files, and <tmp> for a temporary directory.
+The probes ran inside a service of the user manager; its name is replaced by <the service the probe ran in>.
+Probes: 00283-2026-12-20-probe-driver-killed-v2.sh with 00283-2026-12-20-probe-stop-v2.ts, unchanged.
+
+$ bash probe-driver-killed-v2.sh <checkout> <probes> kill-ignores-term
+probe-driver-killed-v2 (kill-ignores-term) at 6b079b7175087f015749ed59f1391ba766ae57e5
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: false
+RESULT 3 s after the driver got SIGKILL: detached child running: true
+RESULT detached child gone within 120 s of the SIGKILL: true
+detail detached child last seen running about 91 s after the SIGKILL
+RESULT detached child gone after: 80 s or more
+
+$ bash probe-driver-killed-v2.sh <checkout> <probes> kill-ignores-term
+probe-driver-killed-v2 (kill-ignores-term) at 35eac140427b9fcea0fc3b97cf5d3de726238abf
+RESULT before: driver in probe279-driver-<8 hex>.service
+RESULT before: agent in probe279-driver-<8 hex>.service
+RESULT before: detached child in probe279-driver-<8 hex>.service
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: false
+RESULT 3 s after the driver got SIGKILL: detached child running: true
+RESULT detached child gone within 120 s of the SIGKILL: true
+detail detached child last seen running about 90 s after the SIGKILL
+RESULT detached child gone after: 80 s or more
+

@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "process"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "6b079b7175087f015749ed59f1391ba766ae57e5",
+  "capture_method": "bash 00283-2026-12-20-probe-driver-killed-v2.sh <checkout> <probes> kill-ignores-term, at the head and at main",
+  "content_hash": "sha256:bb70f434b6c5ca79d1dd446a93b95ad240af75c1e3ef8644838f1b0d053ad446"
+}

@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "process"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "6b079b7175087f015749ed59f1391ba766ae57e5",
+  "capture_method": "bun 00283-2026-12-20-probe-stop.ts stop-daemon; bun 00283-2026-12-20-probe-stop.ts stop-daemon-ignores-term; at main and at the head",
+  "content_hash": "sha256:799817a1c1f1b10d6bee9fc2316bb5995d2705521916b1dc451b6620bb70d743"
+}

@@ -1,0 +1,45 @@
+How systemd-run reads --property=BindsTo= for a service name that holds a backslash, and what a unit name can hold. The probe reads no file of any checkout.
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<tmp> stands for a temporary directory. Probe: probe-bindsto-escapes.sh.
+
+$ bash probe-bindsto-escapes.sh
+probe-bindsto-escapes, systemd 259
+
+Part 1: a scope bound to a service whose name holds a backslash
+detail the service is named probe279b\x2ddash-<6 hex>.service
+detail the name as it is: --property=BindsTo=probe279b\x2ddash-<6 hex>.service
+RESULT the name as it is: exit code 1: Failed to start transient scope unit: Unit probe279bx2ddash-<6 hex>.service not found.
+detail each backslash doubled: --property=BindsTo=probe279b\\x2ddash-<6 hex>.service
+RESULT each backslash doubled: exit code 0; the scope was made, and the service's BoundBy lists it: yes
+detail in double quotes, each backslash doubled: --property=BindsTo="probe279b\\x2ddash-<6 hex>.service"
+RESULT in double quotes, each backslash doubled: exit code 0; the scope was made, and the service's BoundBy lists it: yes
+detail in single quotes, as it is: --property=BindsTo='probe279b\x2ddash-<6 hex>.service'
+RESULT in single quotes, as it is: exit code 1: Failed to start transient scope unit: Unit probe279bx2ddash-<6 hex>.service not found.
+
+Part 2: the unit the manager loads for a name that holds another character
+RESULT asked for probe279c1-a b-<6 hex>.service: exit code 0; loaded: probe279c1-a\x20b-<6 hex>.service 
+detail systemd-run said: Invalid unit name "probe279c1-a b-<6 hex>.service" escaped as "probe279c1-a\x20b-<6 hex>.service" (maybe you should use systemd-escape?). Running as unit: probe279c1-a\x20b-<6 hex>.service; invocation ID: 16fa606f9d614661984a01266b2c693f
+RESULT asked for probe279c2-a"b-<6 hex>.service: exit code 0; loaded: probe279c2-a\x22b-<6 hex>.service 
+detail systemd-run said: Invalid unit name "probe279c2-a"b-<6 hex>.service" escaped as "probe279c2-a\x22b-<6 hex>.service" (maybe you should use systemd-escape?). Running as unit: probe279c2-a\x22b-<6 hex>.service; invocation ID: f21d85e54b6349ccb89aa07cc9a2f6c8
+RESULT asked for probe279c3-a'b-<6 hex>.service: exit code 0; loaded: probe279c3-a\x27b-<6 hex>.service 
+detail systemd-run said: Invalid unit name "probe279c3-a'b-<6 hex>.service" escaped as "probe279c3-a\x27b-<6 hex>.service" (maybe you should use systemd-escape?). Running as unit: probe279c3-a\x27b-<6 hex>.service; invocation ID: 9f80f7ec94104a04a4a30a1e93e5716d
+RESULT asked for probe279c4-a%b-<6 hex>.service: exit code 0; loaded: probe279c4-a\x25b-<6 hex>.service 
+detail systemd-run said: Invalid unit name "probe279c4-a%b-<6 hex>.service" escaped as "probe279c4-a\x25b-<6 hex>.service" (maybe you should use systemd-escape?). Running as unit: probe279c4-a\x25b-<6 hex>.service; invocation ID: 925088e2d2ed403eb5eb6d0c9d293626
+RESULT asked for probe279c5-a$b-<6 hex>.service: exit code 0; loaded: probe279c5-a\x24b-<6 hex>.service 
+detail systemd-run said: Invalid unit name "probe279c5-a$b-<6 hex>.service" escaped as "probe279c5-a\x24b-<6 hex>.service" (maybe you should use systemd-escape?). Running as unit: probe279c5-a\x24b-<6 hex>.service; invocation ID: 7be273f839e040319376aac42e130ce0
+RESULT asked for probe279c6-a;b-<6 hex>.service: exit code 0; loaded: probe279c6-a\x3bb-<6 hex>.service 
+detail systemd-run said: Invalid unit name "probe279c6-a;b-<6 hex>.service" escaped as "probe279c6-a\x3bb-<6 hex>.service" (maybe you should use systemd-escape?). Running as unit: probe279c6-a\x3bb-<6 hex>.service; invocation ID: 4835b7f05bf84f25a2a3e41fe5224ee6
+RESULT asked for probe279c7-a*b-<6 hex>.service: exit code 0; loaded: probe279c7-a\x2ab-<6 hex>.service 
+detail systemd-run said: Glob pattern passed as unit, but globs are not supported for this. Invalid unit name "probe279c7-a*b-<6 hex>.service" escaped as "probe279c7-a\x2ab-<6 hex>.service". Running as unit: probe279c7-a\x2ab-<6 hex>.service; invocation ID: ab10f30bcaea494d84ef0ad0c27f684f
+RESULT asked for probe279c8-a,b-<6 hex>.service: exit code 0; loaded: probe279c8-a\x2cb-<6 hex>.service 
+detail systemd-run said: Invalid unit name "probe279c8-a,b-<6 hex>.service" escaped as "probe279c8-a\x2cb-<6 hex>.service" (maybe you should use systemd-escape?). Running as unit: probe279c8-a\x2cb-<6 hex>.service; invocation ID: 850f26e2e18e435ca90d013b32bda5d5
+
+Part 3: systemd.unit(5) as installed, on the characters of a unit name
+Valid unit names consist of a "unit name prefix", and a suffix
+specifying the unit type which begins with a dot. The "unit name prefix"
+must consist of one or more valid characters (ASCII letters, digits,
+":", "-", "_", ".", and "\"). The total length of the unit name
+including the suffix must not exceed 255 characters. The unit type
+
+RESULT units of this probe still loaded at its end: 0
+

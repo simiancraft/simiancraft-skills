@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "6b079b7175087f015749ed59f1391ba766ae57e5",
+  "capture_method": "git apply 00283-2026-12-25-no-setsid.patch; bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap', five runs; then unchanged, five runs",
+  "content_hash": "sha256:1cba72223bd45ce9cacb7dcd3cf4fe9f699c72ee344fa376007e5f8f165f7582"
+}

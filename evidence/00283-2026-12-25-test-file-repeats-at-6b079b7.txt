@@ -1,0 +1,30 @@
+The whole test file skills/fix-github-issue/lib/agent.timeout.test.ts, one run after another with nothing changed, at the head (6b079b7175087f015749ed59f1391ba766ae57e5).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+While this was captured, eight mutation passes and the other probes of this proof ran in other checkouts on the same host.
+<checkout> stands for the checkout path, <probes> for the directory holding the probe files, and <tmp> for a temporary directory. Probe: 00283-2026-12-25-probe-racy-test.sh, unchanged.
+
+$ bash probe-racy-test.sh <checkout> 20
+probe-racy-test at 6b079b7175087f015749ed59f1391ba766ae57e5, 20 runs of: bun test skills/fix-github-issue/lib/agent.timeout.test.ts
+detail load average when the probe began: 21.48 23.80 24.68, on 128 processors
+detail run 1: exit code 0;  31 pass 0 fail 
+detail run 2: exit code 0;  31 pass 0 fail 
+detail run 3: exit code 0;  31 pass 0 fail 
+detail run 4: exit code 0;  31 pass 0 fail 
+detail run 5: exit code 0;  31 pass 0 fail 
+detail run 6: exit code 0;  31 pass 0 fail 
+detail run 7: exit code 0;  31 pass 0 fail 
+detail run 8: exit code 0;  31 pass 0 fail 
+detail run 9: exit code 0;  31 pass 0 fail 
+detail run 10: exit code 0;  31 pass 0 fail 
+detail run 11: exit code 0;  31 pass 0 fail 
+detail run 12: exit code 0;  31 pass 0 fail 
+detail run 13: exit code 0;  31 pass 0 fail 
+detail run 14: exit code 0;  31 pass 0 fail 
+detail run 15: exit code 0;  31 pass 0 fail 
+detail run 16: exit code 0;  31 pass 0 fail 
+detail run 17: exit code 0;  31 pass 0 fail 
+detail run 18: exit code 0;  31 pass 0 fail 
+detail run 19: exit code 0;  31 pass 0 fail 
+detail run 20: exit code 0;  31 pass 0 fail 
+RESULT runs that failed: 0 of 20
+

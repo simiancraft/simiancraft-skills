@@ -1,0 +1,114 @@
+A driver that runs as a user service and ends, with one command in flight and a detached child, where the service's name holds an escape or its cgroup directory is spelled with a `_` before it.
+At the commit that was reviewed (719d240b0c4a7e6fb07f1a6dcf831b6def37eda6), then at the head (6b079b7175087f015749ed59f1391ba766ae57e5).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<checkout> stands for a checkout's path, <probes> for the directory holding the probe files, and <tmp> for a temporary directory.
+Probes: probe-driver-killed-v3.sh (00283-2026-12-20-probe-driver-killed-v2.sh with the start of the service name taken from PROBE_UNIT_PREFIX) with 00283-2026-12-20-probe-stop-v2.ts, unchanged.
+
+$ PROBE_UNIT_PREFIX='probe279\x2ddriver-' bash probe-driver-killed-v3.sh <checkout> <probes> kill
+probe-driver-killed-v3 (kill, service named probe279\x2ddriver-<8 hex>.service) at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6
+RESULT before: driver in probe279\x2ddriver-<8 hex>.service
+RESULT before: agent in probe279\x2ddriver-<8 hex>.service
+RESULT before: detached child in probe279\x2ddriver-<8 hex>.service
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: false
+RESULT 3 s after the driver got SIGKILL: detached child running: false
+
+$ PROBE_UNIT_PREFIX='probe279\x2ddriver-' bash probe-driver-killed-v3.sh <checkout> <probes> exit
+probe-driver-killed-v3 (exit, service named probe279\x2ddriver-<8 hex>.service) at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6
+RESULT before: driver in probe279\x2ddriver-<8 hex>.service
+RESULT before: agent in probe279\x2ddriver-<8 hex>.service
+RESULT before: detached child in probe279\x2ddriver-<8 hex>.service
+RESULT 3 s after the driver exited 1 by itself: driver running: false
+RESULT 3 s after the driver exited 1 by itself: agent running: false
+RESULT 3 s after the driver exited 1 by itself: detached child running: false
+
+$ PROBE_UNIT_PREFIX='probe279\x2ddriver-' bash probe-driver-killed-v3.sh <checkout> <probes> stop
+probe-driver-killed-v3 (stop, service named probe279\x2ddriver-<8 hex>.service) at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6
+RESULT before: driver in probe279\x2ddriver-<8 hex>.service
+RESULT before: agent in probe279\x2ddriver-<8 hex>.service
+RESULT before: detached child in probe279\x2ddriver-<8 hex>.service
+RESULT 3 s after systemctl --user stop of the driver's service returned: driver running: false
+RESULT 3 s after systemctl --user stop of the driver's service returned: agent running: false
+RESULT 3 s after systemctl --user stop of the driver's service returned: detached child running: false
+
+$ PROBE_UNIT_PREFIX='_probe279-driver-' bash probe-driver-killed-v3.sh <checkout> <probes> kill
+probe-driver-killed-v3 (kill, service named _probe279-driver-<8 hex>.service) at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6
+RESULT before: driver in __probe279-driver-<8 hex>.service
+RESULT before: agent in __probe279-driver-<8 hex>.service
+RESULT before: detached child in __probe279-driver-<8 hex>.service
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: false
+RESULT 3 s after the driver got SIGKILL: detached child running: false
+
+$ PROBE_UNIT_PREFIX='_probe279-driver-' bash probe-driver-killed-v3.sh <checkout> <probes> exit
+probe-driver-killed-v3 (exit, service named _probe279-driver-<8 hex>.service) at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6
+RESULT before: driver in __probe279-driver-<8 hex>.service
+RESULT before: agent in __probe279-driver-<8 hex>.service
+RESULT before: detached child in __probe279-driver-<8 hex>.service
+RESULT 3 s after the driver exited 1 by itself: driver running: false
+RESULT 3 s after the driver exited 1 by itself: agent running: false
+RESULT 3 s after the driver exited 1 by itself: detached child running: false
+
+$ PROBE_UNIT_PREFIX='_probe279-driver-' bash probe-driver-killed-v3.sh <checkout> <probes> stop
+probe-driver-killed-v3 (stop, service named _probe279-driver-<8 hex>.service) at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6
+RESULT before: driver in __probe279-driver-<8 hex>.service
+RESULT before: agent in __probe279-driver-<8 hex>.service
+RESULT before: detached child in __probe279-driver-<8 hex>.service
+RESULT 3 s after systemctl --user stop of the driver's service returned: driver running: false
+RESULT 3 s after systemctl --user stop of the driver's service returned: agent running: false
+RESULT 3 s after systemctl --user stop of the driver's service returned: detached child running: false
+
+$ PROBE_UNIT_PREFIX='probe279\x2ddriver-' bash probe-driver-killed-v3.sh <checkout> <probes> kill
+probe-driver-killed-v3 (kill, service named probe279\x2ddriver-<8 hex>.service) at 6b079b7175087f015749ed59f1391ba766ae57e5
+RESULT before: driver in probe279\x2ddriver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: false
+RESULT 3 s after the driver got SIGKILL: detached child running: false
+
+$ PROBE_UNIT_PREFIX='probe279\x2ddriver-' bash probe-driver-killed-v3.sh <checkout> <probes> exit
+probe-driver-killed-v3 (exit, service named probe279\x2ddriver-<8 hex>.service) at 6b079b7175087f015749ed59f1391ba766ae57e5
+RESULT before: driver in probe279\x2ddriver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after the driver exited 1 by itself: driver running: false
+RESULT 3 s after the driver exited 1 by itself: agent running: false
+RESULT 3 s after the driver exited 1 by itself: detached child running: false
+
+$ PROBE_UNIT_PREFIX='probe279\x2ddriver-' bash probe-driver-killed-v3.sh <checkout> <probes> stop
+probe-driver-killed-v3 (stop, service named probe279\x2ddriver-<8 hex>.service) at 6b079b7175087f015749ed59f1391ba766ae57e5
+RESULT before: driver in probe279\x2ddriver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after systemctl --user stop of the driver's service returned: driver running: false
+RESULT 3 s after systemctl --user stop of the driver's service returned: agent running: false
+RESULT 3 s after systemctl --user stop of the driver's service returned: detached child running: false
+
+$ PROBE_UNIT_PREFIX='_probe279-driver-' bash probe-driver-killed-v3.sh <checkout> <probes> kill
+probe-driver-killed-v3 (kill, service named _probe279-driver-<8 hex>.service) at 6b079b7175087f015749ed59f1391ba766ae57e5
+RESULT before: driver in __probe279-driver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after the driver got SIGKILL: driver running: false
+RESULT 3 s after the driver got SIGKILL: agent running: false
+RESULT 3 s after the driver got SIGKILL: detached child running: false
+
+$ PROBE_UNIT_PREFIX='_probe279-driver-' bash probe-driver-killed-v3.sh <checkout> <probes> exit
+probe-driver-killed-v3 (exit, service named _probe279-driver-<8 hex>.service) at 6b079b7175087f015749ed59f1391ba766ae57e5
+RESULT before: driver in __probe279-driver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after the driver exited 1 by itself: driver running: false
+RESULT 3 s after the driver exited 1 by itself: agent running: false
+RESULT 3 s after the driver exited 1 by itself: detached child running: false
+
+$ PROBE_UNIT_PREFIX='_probe279-driver-' bash probe-driver-killed-v3.sh <checkout> <probes> stop
+probe-driver-killed-v3 (stop, service named _probe279-driver-<8 hex>.service) at 6b079b7175087f015749ed59f1391ba766ae57e5
+RESULT before: driver in __probe279-driver-<8 hex>.service
+RESULT before: agent in loop-9279-worker-<8 hex>.scope
+RESULT before: detached child in loop-9279-worker-<8 hex>.scope
+RESULT 3 s after systemctl --user stop of the driver's service returned: driver running: false
+RESULT 3 s after systemctl --user stop of the driver's service returned: agent running: false
+RESULT 3 s after systemctl --user stop of the driver's service returned: detached child running: false
+

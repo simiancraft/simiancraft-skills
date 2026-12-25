@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "process"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/stop.ts"
+  ],
+  "capture_commit": "6b079b7175087f015749ed59f1391ba766ae57e5",
+  "capture_method": "PROBE_UNIT_PREFIX='probe279\\x2dheld-' (then '_probe279-held-') bash 00283-2026-12-25-probe-service-stop-held-v3.sh <checkout> <directory holding 00283-2026-12-20-probe-stop-v3.ts> stop 5, at 719d240 and at the head",
+  "content_hash": "sha256:52cfd928140a55de4f3425451fd580c24f2a31a980771e17679c79b250bf8ae4"
+}
