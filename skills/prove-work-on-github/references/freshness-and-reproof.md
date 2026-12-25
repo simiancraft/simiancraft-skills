@@ -73,7 +73,7 @@ in its whole-change form (see the honest limits below for what "whole-change" co
    the proof is stale, full stop.
 3. **Closure**: from the change's own files, follow `import`/`from`/`require` (including dynamic
    imports with literal specifiers) transitively, resolving the project's path aliases, until the
-   graph is exhausted or a size cap is hit. At the cap, stop computing and call the proof stale;
+   graph is exhausted or outgrows a size cap. Past the cap, stop computing and call the proof stale;
    the conservative answer is the cheap one. Where a bundler resolves one specifier to a different
    file on each platform (`uri.web.ts` beside `uri.ts`), follow every variant: the proof exercised
    whichever one its platform resolved.
@@ -82,11 +82,16 @@ in its whole-change form (see the honest limits below for what "whole-change" co
 5. **Reverse consumers**: the closure runs outward from the change, so it never holds a file that
    imports the change. From each incoming source file, follow imports the same way; one that
    reaches a file the change touched is stale, since the base's consumer and the change's module
-   have never been checked together. Read the incoming file at both ends of the base's movement,
-   so an import the base removed counts as much as one it added, and count a module the change
-   deleted or moved as touched. The walk has the same size cap, and at the cap, or on a read that
-   fails, the proof is stale. Release artifacts are not asked this question: the change does not
-   read a file that reads it.
+   have never been checked together. The base's movement has two ends, and each is walked as a
+   tree of its own: the incoming files as they stood before the movement, then as they stand after
+   it, with every import resolved against the files that end holds (a file the base added is
+   there only after, one it deleted only before). A file that reaches the change in either tree
+   is stale, so an import the base removed counts as much as one it added; the two trees are
+   never joined, since an import one file lost and an import another gained make a path neither
+   tree held. Count a module the change deleted or moved as touched. Each walk has the same size
+   cap: a walk that fills the cap exactly still answers, and one that outgrows it, or meets a
+   read that fails, calls the proof stale. Release artifacts are not asked this question: the
+   change does not read a file that reads it.
 
 Honest limits: a static walk does not see string-built import paths, CSS and
 asset coupling outside explicit imports, or coupling through a database. The global-invalidator
