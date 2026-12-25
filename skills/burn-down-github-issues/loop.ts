@@ -96,6 +96,7 @@ import {
   stoppableSleep,
   teeConsole,
 } from '../fix-github-issue/lib/shell.ts';
+import { readSkillCommit } from '../fix-github-issue/lib/skill-commit.ts';
 import { importClosure } from '../fix-github-issue/lib/staleness.ts';
 import { installStopHandler } from '../fix-github-issue/lib/stop.ts';
 import {
@@ -739,6 +740,7 @@ const PANEL: PanelSetup = (() => {
 })();
 
 const ctx = createContext({
+  skillCommit: readSkillCommit(HERE),
   project: PROJECT,
   knobs: {
     autoMerge: CONFIG.autoMerge,
@@ -1585,6 +1587,11 @@ async function main(): Promise<void> {
   teeConsole(join(RUN_DIR, 'driver.log'));
   step(`${PROJECT.name} burn-down-github-issues`);
   log(`run pid ${process.pid} started ${new Date().toISOString()}`);
+  if (ctx.skillCommit) {
+    log(`skill commit ${ctx.skillCommit.commit} | checkout ${ctx.skillCommit.root}`);
+  } else {
+    log('skill commit unknown; a moved checkout cannot be detected here');
+  }
   log(
     `base ${BASE} | last ${CONFIG.ageDays} days | up to ${MAX_POINTS} points | merge: ${CONFIG.autoMerge}`,
   );
