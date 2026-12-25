@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code"],
+  "covered_paths": ["skills/fix-github-issue/lib/staleness.ts"],
+  "capture_commit": "ec757b4c1f36d091e411f6fafdcdc9a722a055d8",
+  "capture_method": "bun 00301-2026-12-25-bound-probe.ts from the root of a checkout of 29d7adc, of ec757b4, and of ec757b4 with edit m69 of 00301-2026-12-25-mutants-v4.ts made and put back",
+  "content_hash": "sha256:f989bea37b9ee67aa90cdd2e4af3f9b8064e031f41bca1c956a314838e07b0a8"
+}

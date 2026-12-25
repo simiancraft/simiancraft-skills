@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code", "test"],
+  "covered_paths": ["skills/fix-github-issue/lib/staleness.ts", "skills/fix-github-issue/lib/staleness.test.ts"],
+  "capture_commit": "ec757b4c1f36d091e411f6fafdcdc9a722a055d8",
+  "capture_method": "the script itself, as run for the transcripts stored beside it",
+  "content_hash": "sha256:df206506c462f2f239f071c0d23aaa57fe8d3950f184008e0ab71376d9a154b2"
+}

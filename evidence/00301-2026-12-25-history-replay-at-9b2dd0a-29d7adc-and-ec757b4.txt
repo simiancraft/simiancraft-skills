@@ -1,0 +1,1030 @@
+This repository's own catch-up merges (history of main at 9b2dd0a) asked again with each commit's staleness.ts and the repository's own configuration.
+Each run: bun 00301-2026-12-25-history-replay.ts <scratch checkout> 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889, from the root of a checkout of the commit named. Captured 2026-12-25.
+replay-compare.ts labels its first input 'the base commit' and its second 'the head', whichever two outputs it is given.
+
+===== at 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889: bun 00301-2026-12-25-history-replay.ts <scratch checkout> 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889
+sourceExtensions: [".ts"]; pathAliases: 0; alwaysInvalidates: 18 patterns; releaseArtifacts: []
+release tip: 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889
+catch-up merges in its history: 74
+
+8cd070f9024f lane 2e31f732d6f8 merged base 1f505b1e17db: the lane changed 11 files, the base 76; stale before 0, after 0, either 0
+5258fcc7007f lane 5038a1507d36 merged base 73999f784d6c: the lane changed 14 files, the base 2; stale before 0, after 0, either 0
+e56ed60563ff lane 5ecf73b3bed9 merged base be5b5b226638: the lane changed 14 files, the base 5; stale before 0, after 0, either 0
+0e696fce47d6 lane 30257835db2b merged base ff6545e3b433: the lane changed 3 files, the base 5; stale before 0, after 0, either 0
+28e6e498907a lane 64b51327e01d merged base 70607e618195: the lane changed 2 files, the base 3; stale before 1, after 1, either 1
+28e6e498907a   skills/fix-github-issue/lib/shell.ts
+70b62e9d663c lane 7a56df50f4c3 merged base 1dd22e2d2bf4: the lane changed 2 files, the base 7; stale before 0, after 0, either 0
+99f3090c9029 lane ec281557f56c merged base 999784e2eb30: the lane changed 5 files, the base 2; stale before 0, after 0, either 0
+5b5ddbb5d781 lane 954f6ca4a6a5 merged base 00d189eee96d: the lane changed 4 files, the base 6; stale before 2, after 2, either 2
+5b5ddbb5d781   skills/burn-down-github-issues/references/adopting.md
+5b5ddbb5d781   skills/prove-github-issue/prompts/prove.md
+33409cc9834d lane 5b5ddbb5d781 merged base 858716dcee83: the lane changed 4 files, the base 4; stale before 2, after 2, either 2
+33409cc9834d   skills/carve-github-issue/prompts/carve.md
+33409cc9834d   skills/carve-github-issue/prompts/revisit.md
+73ec67c7e8b6 lane e3a33aa9f960 merged base 1a3cc23b46d8: the lane changed 7 files, the base 4; stale before 1, after 1, either 1
+73ec67c7e8b6   skills/fix-github-issue/lib/pipeline.ts
+35c8aa5c24b9 lane 73ec67c7e8b6 merged base 6412281f88e2: the lane changed 7 files, the base 5; stale before 1, after 1, either 1
+35c8aa5c24b9   skills/burn-down-github-issues/references/adopting.md
+0ba89c72531f lane 2c67fc1ee09c merged base 098adaa4b381: the lane changed 20 files, the base 3; stale before 1, after 1, either 1
+0ba89c72531f   skills/burn-down-github-issues/references/adopting.md
+1f452da2dc0f lane 9153b0c4bbdc merged base be19bd9feebd: the lane changed 8 files, the base 8; stale before 4, after 4, either 4
+1f452da2dc0f   skills/appraise-github-issues/lib/appraise.ts
+1f452da2dc0f   skills/fix-github-issue/lib/agent.ts
+1f452da2dc0f   skills/fix-github-issue/lib/lane.ts
+1f452da2dc0f   skills/fix-github-issue/lib/pipeline.ts
+99bc80863fbe lane 34d054a80068 merged base 1eeb7621d077: the lane changed 2 files, the base 15; stale before 1, after 1, either 1
+99bc80863fbe   skills/fix-github-issue/prompts/review.md
+55c5b84f18ab lane 17d5805dbb9c merged base e105f1fbc400: the lane changed 8 files, the base 18; stale before 3, after 3, either 3
+55c5b84f18ab   bun.lock
+55c5b84f18ab   package.json
+55c5b84f18ab   skills/fix-github-issue/prompts/review.md
+5d0710c31fe7 lane 99f3090c9029 merged base 692c78fc9a0a: the lane changed 5 files, the base 149; stale before 17, after 17, either 17
+5d0710c31fe7   .github/workflows/ci.yml
+5d0710c31fe7   biome.jsonc
+5d0710c31fe7   bun.lock
+5d0710c31fe7   burn-down-github-issues.config.ts
+5d0710c31fe7   package.json
+5d0710c31fe7   skills/appraise-github-issues/prompts/appraise.md
+5d0710c31fe7   skills/appraise-github-issues/prompts/confirm-close.md
+5d0710c31fe7   skills/burn-down-github-issues/callbacks/README.md
+5d0710c31fe7   skills/burn-down-github-issues/references/adopting.md
+5d0710c31fe7   skills/carve-github-issue/prompts/carve.md
+5d0710c31fe7   skills/carve-github-issue/prompts/confirm-carve.md
+5d0710c31fe7   skills/carve-github-issue/prompts/revisit.md
+5d0710c31fe7   skills/fix-github-issue/prompts/confirm-answer.md
+5d0710c31fe7   skills/fix-github-issue/prompts/review.md
+5d0710c31fe7   skills/prove-github-issue/prompts/prove.md
+5d0710c31fe7   test/no-real-gh.preload.ts
+5d0710c31fe7   tsconfig.json
+d885eca7aa85 lane b17017ffbbc8 merged base 692c78fc9a0a: the lane changed 2 files, the base 149; stale before 17, after 17, either 17
+d885eca7aa85   .github/workflows/ci.yml
+d885eca7aa85   biome.jsonc
+d885eca7aa85   bun.lock
+d885eca7aa85   burn-down-github-issues.config.ts
+d885eca7aa85   package.json
+d885eca7aa85   skills/appraise-github-issues/prompts/appraise.md
+d885eca7aa85   skills/appraise-github-issues/prompts/confirm-close.md
+d885eca7aa85   skills/burn-down-github-issues/callbacks/README.md
+d885eca7aa85   skills/burn-down-github-issues/references/adopting.md
+d885eca7aa85   skills/carve-github-issue/prompts/carve.md
+d885eca7aa85   skills/carve-github-issue/prompts/confirm-carve.md
+d885eca7aa85   skills/carve-github-issue/prompts/revisit.md
+d885eca7aa85   skills/fix-github-issue/prompts/confirm-answer.md
+d885eca7aa85   skills/fix-github-issue/prompts/review.md
+d885eca7aa85   skills/prove-github-issue/prompts/prove.md
+d885eca7aa85   test/no-real-gh.preload.ts
+d885eca7aa85   tsconfig.json
+5b0c0c83f05d lane 3d8237c48dae merged base 692c78fc9a0a: the lane changed 11 files, the base 149; stale before 17, after 17, either 17
+5b0c0c83f05d   .github/workflows/ci.yml
+5b0c0c83f05d   biome.jsonc
+5b0c0c83f05d   bun.lock
+5b0c0c83f05d   burn-down-github-issues.config.ts
+5b0c0c83f05d   package.json
+5b0c0c83f05d   skills/appraise-github-issues/prompts/appraise.md
+5b0c0c83f05d   skills/appraise-github-issues/prompts/confirm-close.md
+5b0c0c83f05d   skills/burn-down-github-issues/callbacks/README.md
+5b0c0c83f05d   skills/burn-down-github-issues/references/adopting.md
+5b0c0c83f05d   skills/carve-github-issue/prompts/carve.md
+5b0c0c83f05d   skills/carve-github-issue/prompts/confirm-carve.md
+5b0c0c83f05d   skills/carve-github-issue/prompts/revisit.md
+5b0c0c83f05d   skills/fix-github-issue/prompts/confirm-answer.md
+5b0c0c83f05d   skills/fix-github-issue/prompts/review.md
+5b0c0c83f05d   skills/prove-github-issue/prompts/prove.md
+5b0c0c83f05d   test/no-real-gh.preload.ts
+5b0c0c83f05d   tsconfig.json
+3183b18e9ab9 lane a62eb67723e4 merged base 692c78fc9a0a: the lane changed 13 files, the base 149; stale before 17, after 17, either 17
+3183b18e9ab9   .github/workflows/ci.yml
+3183b18e9ab9   biome.jsonc
+3183b18e9ab9   bun.lock
+3183b18e9ab9   burn-down-github-issues.config.ts
+3183b18e9ab9   package.json
+3183b18e9ab9   skills/appraise-github-issues/prompts/appraise.md
+3183b18e9ab9   skills/appraise-github-issues/prompts/confirm-close.md
+3183b18e9ab9   skills/burn-down-github-issues/callbacks/README.md
+3183b18e9ab9   skills/burn-down-github-issues/references/adopting.md
+3183b18e9ab9   skills/carve-github-issue/prompts/carve.md
+3183b18e9ab9   skills/carve-github-issue/prompts/confirm-carve.md
+3183b18e9ab9   skills/carve-github-issue/prompts/revisit.md
+3183b18e9ab9   skills/fix-github-issue/prompts/confirm-answer.md
+3183b18e9ab9   skills/fix-github-issue/prompts/review.md
+3183b18e9ab9   skills/prove-github-issue/prompts/prove.md
+3183b18e9ab9   test/no-real-gh.preload.ts
+3183b18e9ab9   tsconfig.json
+f987f164b58c lane 84d11dc73304 merged base 9cd78ed7d4cd: the lane changed 4 files, the base 149; stale before 17, after 17, either 17
+f987f164b58c   .github/workflows/ci.yml
+f987f164b58c   biome.jsonc
+f987f164b58c   bun.lock
+f987f164b58c   burn-down-github-issues.config.ts
+f987f164b58c   package.json
+f987f164b58c   skills/appraise-github-issues/prompts/appraise.md
+f987f164b58c   skills/appraise-github-issues/prompts/confirm-close.md
+f987f164b58c   skills/burn-down-github-issues/callbacks/README.md
+f987f164b58c   skills/burn-down-github-issues/references/adopting.md
+f987f164b58c   skills/carve-github-issue/prompts/carve.md
+f987f164b58c   skills/carve-github-issue/prompts/confirm-carve.md
+f987f164b58c   skills/carve-github-issue/prompts/revisit.md
+f987f164b58c   skills/fix-github-issue/prompts/confirm-answer.md
+f987f164b58c   skills/fix-github-issue/prompts/review.md
+f987f164b58c   skills/prove-github-issue/prompts/prove.md
+f987f164b58c   test/no-real-gh.preload.ts
+f987f164b58c   tsconfig.json
+a0efa80fa74c lane 934fa285bee1 merged base 9cd78ed7d4cd: the lane changed 3 files, the base 2; stale before 2, after 2, either 2
+a0efa80fa74c   skills/fix-github-issue/lib/lane.ts
+a0efa80fa74c   skills/fix-github-issue/lib/work-lanes.test.ts
+da58792b96a5 lane 4868455c36b1 merged base 95459b3d60e5: the lane changed 4 files, the base 2; stale before 2, after 2, either 2
+da58792b96a5   skills/fix-github-issue/lib/lane.ts
+da58792b96a5   skills/fix-github-issue/lib/work-lanes.test.ts
+36a192863bfd lane 87f6c2c03d18 merged base f14bb282a3bb: the lane changed 8 files, the base 4; stale before 3, after 3, either 3
+36a192863bfd   skills/fix-github-issue/lib/agent.ts
+36a192863bfd   skills/fix-github-issue/lib/lane.ts
+36a192863bfd   skills/fix-github-issue/lib/pipeline.ts
+d2769cea165e lane 5e99b1bda2f5 merged base 4ac876815c86: the lane changed 4 files, the base 8; stale before 3, after 3, either 3
+d2769cea165e   skills/appraise-github-issues/lib/appraise.ts
+d2769cea165e   skills/fix-github-issue/lib/callbacks.ts
+d2769cea165e   skills/fix-github-issue/lib/panel.ts
+8c061ea5355e lane d41453ff351f merged base 3b474365429e: the lane changed 2 files, the base 4; stale before 1, after 1, either 1
+8c061ea5355e   skills/fix-github-issue/lib/pool.ts
+7d6c416a99d5 lane c67e962251d2 merged base d614232c1a73: the lane changed 8 files, the base 2; stale before 1, after 1, either 1
+7d6c416a99d5   skills/burn-down-github-issues/lib/pressure.test.ts
+b0a1605f0946 lane 7d6c416a99d5 merged base 94a56a9e5359: the lane changed 8 files, the base 5; stale before 1, after 1, either 1
+b0a1605f0946   skills/burn-down-github-issues/references/adopting.md
+0772cb53515c lane b0a1605f0946 merged base 3c295f037c96: the lane changed 8 files, the base 2; stale before 1, after 1, either 1
+0772cb53515c   skills/fix-github-issue/lib/staleness.ts
+9d4f8b63bc50 lane c8c7bf7e9892 merged base abfc0ef8f743: the lane changed 14 files, the base 2; stale before 1, after 1, either 1
+9d4f8b63bc50   skills/fix-github-issue/lib/pipeline.ts
+aacdee19c66b lane b37a0dc4213b merged base cde2f7bc8ef6: the lane changed 6 files, the base 14; stale before 3, after 3, either 3
+aacdee19c66b   skills/code-github-issue/prompts/code.md
+aacdee19c66b   skills/fix-github-issue/prompts/confirm-proof.md
+aacdee19c66b   skills/prove-github-issue/prompts/prove-only.md
+3c6bec9ede62 lane 003aa3e9c7c1 merged base ffc3eeca97db: the lane changed 5 files, the base 6; stale before 0, after 0, either 0
+e8e2d4da58a8 lane 406f3c85d736 merged base 2bed22c8538b: the lane changed 5 files, the base 5; stale before 2, after 2, either 2
+e8e2d4da58a8   skills/prove-github-issue/prompts/prove-only.md
+e8e2d4da58a8   skills/prove-github-issue/prompts/prove.md
+9fac61ad235f lane 6b01b4547f79 merged base ec1b15364ad1: the lane changed 3 files, the base 5; stale before 2, after 2, either 2
+9fac61ad235f   skills/burn-down-github-issues/lib/board-writer.ts
+9fac61ad235f   skills/burn-down-github-issues/lib/pressure.test.ts
+24f94e50d1d0 lane daefde698ae5 merged base cf627bf7b74e: the lane changed 3 files, the base 3; stale before 3, after 3, either 3
+24f94e50d1d0   skills/burn-down-github-issues/lib/pressure.test.ts
+24f94e50d1d0   skills/burn-down-github-issues/references/operating.md
+24f94e50d1d0   skills/fix-github-issue/lib/pipeline.ts
+213a00051e01 lane 24f94e50d1d0 merged base 7229a9877f30: the lane changed 3 files, the base 4; stale before 4, after 4, either 4
+213a00051e01   skills/burn-down-github-issues/lib/pressure.test.ts
+213a00051e01   skills/burn-down-github-issues/references/operating.md
+213a00051e01   skills/fix-github-issue/lib/pipeline.ts
+213a00051e01   skills/fix-github-issue/lib/resume.ts
+14b33befe5f2 lane 56d01323fc80 merged base 311125497e25: the lane changed 6 files, the base 3; stale before 1, after 1, either 1
+14b33befe5f2   skills/fix-github-issue/lib/pipeline.ts
+c8d05a7a2877 lane ebed32247500 merged base 9e4cb344984d: the lane changed 2 files, the base 6; stale before 1, after 1, either 1
+c8d05a7a2877   skills/prove-github-issue/lib/prove.ts
+00587fc4b211 lane 8dddb142eae6 merged base 0fdddde3da62: the lane changed 2 files, the base 6; stale before 0, after 0, either 0
+186aa440dc04 lane 6266be85f252 merged base bbb203d4309a: the lane changed 2 files, the base 2; stale before 0, after 0, either 0
+52a0eb822ce4 lane 5f32782a2660 merged base 4c14595ac5f2: the lane changed 8 files, the base 2; stale before 0, after 0, either 0
+972e17161d01 lane fde10425777b merged base 588dd9a0cbe8: the lane changed 2 files, the base 8; stale before 1, after 1, either 1
+972e17161d01   skills/fix-github-issue/prompts/review.md
+2abe1f16862d lane d494b62f74fe merged base e07f578b761f: the lane changed 2 files, the base 2; stale before 0, after 0, either 0
+619e7241d4e2 lane 5948d1f07cc9 merged base 65a63377584b: the lane changed 3 files, the base 2; stale before 0, after 0, either 0
+6eded2c53416 lane 214f5e47e1d2 merged base 85b010ce8a4e: the lane changed 3 files, the base 19; stale before 1, after 1, either 1
+6eded2c53416   tsconfig.json
+ef623210c34c lane ef3df7bd46df merged base d1fe057b2131: the lane changed 2 files, the base 3; stale before 1, after 1, either 1
+ef623210c34c   skills/android-emulator-harness/SKILL.md
+9e13f5dc7f48 lane ba8f655c3a09 merged base d1fe057b2131: the lane changed 5 files, the base 220; stale before 29, after 29, either 29
+9e13f5dc7f48   .github/workflows/ci.yml
+9e13f5dc7f48   .gitignore
+9e13f5dc7f48   biome.jsonc
+9e13f5dc7f48   bun.lock
+9e13f5dc7f48   bunfig.toml
+9e13f5dc7f48   burn-down-github-issues.config.ts
+9e13f5dc7f48   package.json
+9e13f5dc7f48   skills/appraise-github-issues/prompts/appraise.md
+9e13f5dc7f48   skills/appraise-github-issues/prompts/confirm-close.md
+9e13f5dc7f48   skills/burn-down-github-issues/callbacks/README.md
+9e13f5dc7f48   skills/burn-down-github-issues/callbacks/on-size-over-ceiling
+9e13f5dc7f48   skills/burn-down-github-issues/prompts/diagnose.md
+9e13f5dc7f48   skills/burn-down-github-issues/prompts/walk.md
+9e13f5dc7f48   skills/burn-down-github-issues/references/adopting.md
+9e13f5dc7f48   skills/carve-github-issue/prompts/carve.md
+9e13f5dc7f48   skills/carve-github-issue/prompts/confirm-carve.md
+9e13f5dc7f48   skills/carve-github-issue/prompts/revisit.md
+9e13f5dc7f48   skills/carve-github-issue/references/seams.md
+9e13f5dc7f48   skills/code-github-issue/prompts/code.md
+9e13f5dc7f48   skills/fix-github-issue/prompts/confirm-answer.md
+9e13f5dc7f48   skills/fix-github-issue/prompts/confirm-proof.md
+9e13f5dc7f48   skills/fix-github-issue/prompts/panel-framer.md
+9e13f5dc7f48   skills/fix-github-issue/prompts/panel-judge.md
+9e13f5dc7f48   skills/fix-github-issue/prompts/panelist.md
+9e13f5dc7f48   skills/fix-github-issue/prompts/review.md
+9e13f5dc7f48   skills/prove-github-issue/prompts/prove-only.md
+9e13f5dc7f48   skills/prove-github-issue/prompts/prove.md
+9e13f5dc7f48   test/no-real-gh.preload.ts
+9e13f5dc7f48   tsconfig.json
+fd3bf6ae558e lane 600c6c9da6ce merged base d1fe057b2131: the lane changed 3 files, the base 25; stale before 1, after 1, either 1
+fd3bf6ae558e   tsconfig.json
+17ca7654cf79 lane 529b295ce4ee merged base 2d63a3bd35cd: the lane changed 2 files, the base 7; stale before 0, after 0, either 0
+31ca7f40b3a6 lane 3183b18e9ab9 merged base 0063b7ffed89: the lane changed 13 files, the base 99; stale before 7, after 7, either 7
+31ca7f40b3a6   skills/burn-down-github-issues/references/adopting.md
+31ca7f40b3a6   skills/code-github-issue/prompts/code.md
+31ca7f40b3a6   skills/fix-github-issue/prompts/confirm-proof.md
+31ca7f40b3a6   skills/fix-github-issue/prompts/review.md
+31ca7f40b3a6   skills/prove-github-issue/prompts/prove-only.md
+31ca7f40b3a6   skills/prove-github-issue/prompts/prove.md
+31ca7f40b3a6   tsconfig.json
+00225dfb4725 lane 2b69d7f75664 merged base 7e78adc60e08: the lane changed 2 files, the base 100; stale before 7, after 7, either 7
+00225dfb4725   skills/burn-down-github-issues/references/adopting.md
+00225dfb4725   skills/code-github-issue/prompts/code.md
+00225dfb4725   skills/fix-github-issue/prompts/confirm-proof.md
+00225dfb4725   skills/fix-github-issue/prompts/review.md
+00225dfb4725   skills/prove-github-issue/prompts/prove-only.md
+00225dfb4725   skills/prove-github-issue/prompts/prove.md
+00225dfb4725   tsconfig.json
+13ef236f6afb lane 25b3648303bf merged base 7e78adc60e08: the lane changed 13 files, the base 2; stale before 0, after 0, either 0
+40399dc01bcf lane e04b334b141e merged base cfd1d70019a8: the lane changed 13 files, the base 2; stale before 1, after 1, either 1
+40399dc01bcf   skills/fix-github-issue/lib/resume.ts
+e4170c4735ea lane 060601ac3b89 merged base cfd1d70019a8: the lane changed 4 files, the base 100; stale before 7, after 7, either 7
+e4170c4735ea   skills/burn-down-github-issues/references/adopting.md
+e4170c4735ea   skills/code-github-issue/prompts/code.md
+e4170c4735ea   skills/fix-github-issue/prompts/confirm-proof.md
+e4170c4735ea   skills/fix-github-issue/prompts/review.md
+e4170c4735ea   skills/prove-github-issue/prompts/prove-only.md
+e4170c4735ea   skills/prove-github-issue/prompts/prove.md
+e4170c4735ea   tsconfig.json
+7a258b9cf25d lane e4170c4735ea merged base a340ba651a9d: the lane changed 4 files, the base 13; stale before 1, after 1, either 1
+7a258b9cf25d   skills/burn-down-github-issues/references/operating.md
+48b04df4beb3 lane b9aae84c3ac3 merged base a340ba651a9d: the lane changed 3 files, the base 25; stale before 0, after 0, either 0
+0fc1d7deef84 lane 4bbd523fe5d1 merged base a340ba651a9d: the lane changed 11 files, the base 107; stale before 7, after 7, either 7
+0fc1d7deef84   skills/burn-down-github-issues/references/adopting.md
+0fc1d7deef84   skills/code-github-issue/prompts/code.md
+0fc1d7deef84   skills/fix-github-issue/prompts/confirm-proof.md
+0fc1d7deef84   skills/fix-github-issue/prompts/review.md
+0fc1d7deef84   skills/prove-github-issue/prompts/prove-only.md
+0fc1d7deef84   skills/prove-github-issue/prompts/prove.md
+0fc1d7deef84   tsconfig.json
+fbc8ee8d2097 lane 5d0710c31fe7 merged base a340ba651a9d: the lane changed 5 files, the base 107; stale before 7, after 7, either 7
+fbc8ee8d2097   skills/burn-down-github-issues/references/adopting.md
+fbc8ee8d2097   skills/code-github-issue/prompts/code.md
+fbc8ee8d2097   skills/fix-github-issue/prompts/confirm-proof.md
+fbc8ee8d2097   skills/fix-github-issue/prompts/review.md
+fbc8ee8d2097   skills/prove-github-issue/prompts/prove-only.md
+fbc8ee8d2097   skills/prove-github-issue/prompts/prove.md
+fbc8ee8d2097   tsconfig.json
+1a73a96aee69 lane 7a258b9cf25d merged base 3e8f9822179c: the lane changed 4 files, the base 3; stale before 0, after 0, either 0
+50acd90b523e lane 81d5e0316b9e merged base 33c67302a9d5: the lane changed 4 files, the base 4; stale before 2, after 2, either 2
+50acd90b523e   skills/fix-github-issue/lib/land.ts
+50acd90b523e   skills/fix-github-issue/references/pipeline.md
+eaf3397f88ce lane 516940e81206 merged base 16a2cc66261e: the lane changed 9 files, the base 4; stale before 2, after 2, either 2
+eaf3397f88ce   skills/burn-down-github-issues/lib/floor/floor.ts
+eaf3397f88ce   skills/burn-down-github-issues/lib/floor/incident.ts
+da21804260fb lane d721da88390b merged base 54fca0390976: the lane changed 11 files, the base 9; stale before 1, after 1, either 1
+da21804260fb   skills/burn-down-github-issues/references/adopting.md
+dc8ddd52791e lane 968760a52636 merged base b56f38fdab06: the lane changed 11 files, the base 8; stale before 0, after 0, either 0
+a2ef9cf655e5 lane 7ebe22bf275a merged base 6294940bd145: the lane changed 16 files, the base 11; stale before 1, after 1, either 1
+a2ef9cf655e5   skills/playwright-harness/references/smoke-suite.md
+b39327d4cf0d lane 360228f1f632 merged base cd6f68d98ae2: the lane changed 20 files, the base 16; stale before 1, after 1, either 1
+b39327d4cf0d   skills/playwright-harness/references/smoke-suite.md
+3e7009584849 lane cf23df7633ce merged base fd79039c9a7e: the lane changed 6 files, the base 20; stale before 1, after 1, either 1
+3e7009584849   skills/playwright-harness/references/smoke-suite.md
+2a5728d2f229 lane 7fee0ae41516 merged base 86eb4e2de7f4: the lane changed 9 files, the base 6; stale before 0, after 0, either 0
+130ec4cacac1 lane 451113bb50ee merged base 59deb0867a44: the lane changed 7 files, the base 10; stale before 2, after 2, either 2
+130ec4cacac1   README.md
+130ec4cacac1   skills/android-emulator-harness/SKILL.md
+229f523bfefa lane 729af919d746 merged base b23dfac38da1: the lane changed 7 files, the base 7; stale before 2, after 2, either 2
+229f523bfefa   README.md
+229f523bfefa   skills/android-emulator-harness/SKILL.md
+2ee1e2b12153 lane 306a5800bd46 merged base 1cd44d1072bd: the lane changed 4 files, the base 96; stale before 1, after 1, either 1
+2ee1e2b12153   skills/burn-down-github-issues/references/adopting.md
+a9861ad81f8e lane da21804260fb merged base 1cd44d1072bd: the lane changed 11 files, the base 78; stale before 0, after 0, either 0
+d1b9acf8a361 lane 0fc1d7deef84 merged base 4941c7035838: the lane changed 11 files, the base 109; stale before 1, after 1, either 1
+d1b9acf8a361   skills/burn-down-github-issues/references/adopting.md
+f032c6f8067a lane fbc8ee8d2097 merged base d9b6ce56e850: the lane changed 5 files, the base 120; stale before 5, after 5, either 5
+f032c6f8067a   skills/appraise-github-issues/prompts/appraise.md
+f032c6f8067a   skills/burn-down-github-issues/references/adopting.md
+f032c6f8067a   skills/carve-github-issue/prompts/carve.md
+f032c6f8067a   skills/carve-github-issue/prompts/confirm-carve.md
+f032c6f8067a   skills/carve-github-issue/prompts/revisit.md
+7cb7f4e3f0a5 lane 5b38022eceb1 merged base d9b6ce56e850: the lane changed 6 files, the base 22; stale before 4, after 4, either 4
+7cb7f4e3f0a5   skills/appraise-github-issues/prompts/appraise.md
+7cb7f4e3f0a5   skills/carve-github-issue/prompts/carve.md
+7cb7f4e3f0a5   skills/carve-github-issue/prompts/confirm-carve.md
+7cb7f4e3f0a5   skills/carve-github-issue/prompts/revisit.md
+719d240b0c4a lane 7cb7f4e3f0a5 merged base 35eac140427b: the lane changed 6 files, the base 5; stale before 1, after 2, either 2
+719d240b0c4a   skills/fix-github-issue/lib/context.ts
+719d240b0c4a   skills/fix-github-issue/lib/skill-commit.ts
+
+catch-ups answered: 74; nothing stale: 19; something stale: 55
+[exit 0]
+
+===== at 29d7adcfff5c21d1bcf8fe1012bc2fc6ab812820: bun 00301-2026-12-25-history-replay.ts <scratch checkout> 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889
+sourceExtensions: [".ts"]; pathAliases: 0; alwaysInvalidates: 18 patterns; releaseArtifacts: []
+release tip: 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889
+catch-up merges in its history: 74
+
+8cd070f9024f lane 2e31f732d6f8 merged base 1f505b1e17db: the lane changed 11 files, the base 76; stale before 0, after 0, either 0
+5258fcc7007f lane 5038a1507d36 merged base 73999f784d6c: the lane changed 14 files, the base 2; stale before 0, after 0, either 0
+e56ed60563ff lane 5ecf73b3bed9 merged base be5b5b226638: the lane changed 14 files, the base 5; stale before 0, after 0, either 0
+0e696fce47d6 lane 30257835db2b merged base ff6545e3b433: the lane changed 3 files, the base 5; stale before 4, after 4, either 4
+0e696fce47d6   skills/burn-down-github-issues/lib/pressure.test.ts
+0e696fce47d6   skills/burn-down-github-issues/loop.ts
+0e696fce47d6   skills/fix-github-issue/lib/resume.test.ts
+0e696fce47d6   skills/fix-github-issue/lib/resume.ts
+28e6e498907a lane 64b51327e01d merged base 70607e618195: the lane changed 2 files, the base 3; stale before 1, after 1, either 1
+28e6e498907a   skills/fix-github-issue/lib/shell.ts
+70b62e9d663c lane 7a56df50f4c3 merged base 1dd22e2d2bf4: the lane changed 2 files, the base 7; stale before 0, after 0, either 0
+99f3090c9029 lane ec281557f56c merged base 999784e2eb30: the lane changed 5 files, the base 2; stale before 2, after 2, either 2
+99f3090c9029   skills/fix-github-issue/lib/stale-stop.fixture.ts
+99f3090c9029   skills/fix-github-issue/lib/stop.test.ts
+5b5ddbb5d781 lane 954f6ca4a6a5 merged base 00d189eee96d: the lane changed 4 files, the base 6; stale before 2, after 2, either 2
+5b5ddbb5d781   skills/burn-down-github-issues/references/adopting.md
+5b5ddbb5d781   skills/prove-github-issue/prompts/prove.md
+33409cc9834d lane 5b5ddbb5d781 merged base 858716dcee83: the lane changed 4 files, the base 4; stale before 2, after 2, either 2
+33409cc9834d   skills/carve-github-issue/prompts/carve.md
+33409cc9834d   skills/carve-github-issue/prompts/revisit.md
+73ec67c7e8b6 lane e3a33aa9f960 merged base 1a3cc23b46d8: the lane changed 7 files, the base 4; stale before 2, after 2, either 2
+73ec67c7e8b6   skills/burn-down-github-issues/lib/pressure.test.ts
+73ec67c7e8b6   skills/fix-github-issue/lib/pipeline.ts
+35c8aa5c24b9 lane 73ec67c7e8b6 merged base 6412281f88e2: the lane changed 7 files, the base 5; stale before 1, after 1, either 1
+35c8aa5c24b9   skills/burn-down-github-issues/references/adopting.md
+0ba89c72531f lane 2c67fc1ee09c merged base 098adaa4b381: the lane changed 20 files, the base 3; stale before 1, after 1, either 1
+0ba89c72531f   skills/burn-down-github-issues/references/adopting.md
+1f452da2dc0f lane 9153b0c4bbdc merged base be19bd9feebd: the lane changed 8 files, the base 8; stale before 8, after 8, either 8
+1f452da2dc0f   skills/appraise-github-issues/lib/appraise.ts
+1f452da2dc0f   skills/carve-github-issue/lib/knife.test.ts
+1f452da2dc0f   skills/fix-github-issue/lib/agent.ts
+1f452da2dc0f   skills/fix-github-issue/lib/lane-work.test.ts
+1f452da2dc0f   skills/fix-github-issue/lib/lane.ts
+1f452da2dc0f   skills/fix-github-issue/lib/pipeline.ts
+1f452da2dc0f   skills/fix-github-issue/lib/resume.ts
+1f452da2dc0f   skills/fix-github-issue/lib/work-lanes.test.ts
+99bc80863fbe lane 34d054a80068 merged base 1eeb7621d077: the lane changed 2 files, the base 15; stale before 1, after 1, either 1
+99bc80863fbe   skills/fix-github-issue/prompts/review.md
+55c5b84f18ab lane 17d5805dbb9c merged base e105f1fbc400: the lane changed 8 files, the base 18; stale before 3, after 3, either 3
+55c5b84f18ab   bun.lock
+55c5b84f18ab   package.json
+55c5b84f18ab   skills/fix-github-issue/prompts/review.md
+5d0710c31fe7 lane 99f3090c9029 merged base 692c78fc9a0a: the lane changed 5 files, the base 149; stale before 17, after 17, either 17
+5d0710c31fe7   .github/workflows/ci.yml
+5d0710c31fe7   biome.jsonc
+5d0710c31fe7   bun.lock
+5d0710c31fe7   burn-down-github-issues.config.ts
+5d0710c31fe7   package.json
+5d0710c31fe7   skills/appraise-github-issues/prompts/appraise.md
+5d0710c31fe7   skills/appraise-github-issues/prompts/confirm-close.md
+5d0710c31fe7   skills/burn-down-github-issues/callbacks/README.md
+5d0710c31fe7   skills/burn-down-github-issues/references/adopting.md
+5d0710c31fe7   skills/carve-github-issue/prompts/carve.md
+5d0710c31fe7   skills/carve-github-issue/prompts/confirm-carve.md
+5d0710c31fe7   skills/carve-github-issue/prompts/revisit.md
+5d0710c31fe7   skills/fix-github-issue/prompts/confirm-answer.md
+5d0710c31fe7   skills/fix-github-issue/prompts/review.md
+5d0710c31fe7   skills/prove-github-issue/prompts/prove.md
+5d0710c31fe7   test/no-real-gh.preload.ts
+5d0710c31fe7   tsconfig.json
+d885eca7aa85 lane b17017ffbbc8 merged base 692c78fc9a0a: the lane changed 2 files, the base 149; stale before 17, after 17, either 17
+d885eca7aa85   .github/workflows/ci.yml
+d885eca7aa85   biome.jsonc
+d885eca7aa85   bun.lock
+d885eca7aa85   burn-down-github-issues.config.ts
+d885eca7aa85   package.json
+d885eca7aa85   skills/appraise-github-issues/prompts/appraise.md
+d885eca7aa85   skills/appraise-github-issues/prompts/confirm-close.md
+d885eca7aa85   skills/burn-down-github-issues/callbacks/README.md
+d885eca7aa85   skills/burn-down-github-issues/references/adopting.md
+d885eca7aa85   skills/carve-github-issue/prompts/carve.md
+d885eca7aa85   skills/carve-github-issue/prompts/confirm-carve.md
+d885eca7aa85   skills/carve-github-issue/prompts/revisit.md
+d885eca7aa85   skills/fix-github-issue/prompts/confirm-answer.md
+d885eca7aa85   skills/fix-github-issue/prompts/review.md
+d885eca7aa85   skills/prove-github-issue/prompts/prove.md
+d885eca7aa85   test/no-real-gh.preload.ts
+d885eca7aa85   tsconfig.json
+5b0c0c83f05d lane 3d8237c48dae merged base 692c78fc9a0a: the lane changed 11 files, the base 149; stale before 17, after 17, either 17
+5b0c0c83f05d   .github/workflows/ci.yml
+5b0c0c83f05d   biome.jsonc
+5b0c0c83f05d   bun.lock
+5b0c0c83f05d   burn-down-github-issues.config.ts
+5b0c0c83f05d   package.json
+5b0c0c83f05d   skills/appraise-github-issues/prompts/appraise.md
+5b0c0c83f05d   skills/appraise-github-issues/prompts/confirm-close.md
+5b0c0c83f05d   skills/burn-down-github-issues/callbacks/README.md
+5b0c0c83f05d   skills/burn-down-github-issues/references/adopting.md
+5b0c0c83f05d   skills/carve-github-issue/prompts/carve.md
+5b0c0c83f05d   skills/carve-github-issue/prompts/confirm-carve.md
+5b0c0c83f05d   skills/carve-github-issue/prompts/revisit.md
+5b0c0c83f05d   skills/fix-github-issue/prompts/confirm-answer.md
+5b0c0c83f05d   skills/fix-github-issue/prompts/review.md
+5b0c0c83f05d   skills/prove-github-issue/prompts/prove.md
+5b0c0c83f05d   test/no-real-gh.preload.ts
+5b0c0c83f05d   tsconfig.json
+3183b18e9ab9 lane a62eb67723e4 merged base 692c78fc9a0a: the lane changed 13 files, the base 149; stale before 17, after 17, either 17
+3183b18e9ab9   .github/workflows/ci.yml
+3183b18e9ab9   biome.jsonc
+3183b18e9ab9   bun.lock
+3183b18e9ab9   burn-down-github-issues.config.ts
+3183b18e9ab9   package.json
+3183b18e9ab9   skills/appraise-github-issues/prompts/appraise.md
+3183b18e9ab9   skills/appraise-github-issues/prompts/confirm-close.md
+3183b18e9ab9   skills/burn-down-github-issues/callbacks/README.md
+3183b18e9ab9   skills/burn-down-github-issues/references/adopting.md
+3183b18e9ab9   skills/carve-github-issue/prompts/carve.md
+3183b18e9ab9   skills/carve-github-issue/prompts/confirm-carve.md
+3183b18e9ab9   skills/carve-github-issue/prompts/revisit.md
+3183b18e9ab9   skills/fix-github-issue/prompts/confirm-answer.md
+3183b18e9ab9   skills/fix-github-issue/prompts/review.md
+3183b18e9ab9   skills/prove-github-issue/prompts/prove.md
+3183b18e9ab9   test/no-real-gh.preload.ts
+3183b18e9ab9   tsconfig.json
+f987f164b58c lane 84d11dc73304 merged base 9cd78ed7d4cd: the lane changed 4 files, the base 149; stale before 17, after 17, either 17
+f987f164b58c   .github/workflows/ci.yml
+f987f164b58c   biome.jsonc
+f987f164b58c   bun.lock
+f987f164b58c   burn-down-github-issues.config.ts
+f987f164b58c   package.json
+f987f164b58c   skills/appraise-github-issues/prompts/appraise.md
+f987f164b58c   skills/appraise-github-issues/prompts/confirm-close.md
+f987f164b58c   skills/burn-down-github-issues/callbacks/README.md
+f987f164b58c   skills/burn-down-github-issues/references/adopting.md
+f987f164b58c   skills/carve-github-issue/prompts/carve.md
+f987f164b58c   skills/carve-github-issue/prompts/confirm-carve.md
+f987f164b58c   skills/carve-github-issue/prompts/revisit.md
+f987f164b58c   skills/fix-github-issue/prompts/confirm-answer.md
+f987f164b58c   skills/fix-github-issue/prompts/review.md
+f987f164b58c   skills/prove-github-issue/prompts/prove.md
+f987f164b58c   test/no-real-gh.preload.ts
+f987f164b58c   tsconfig.json
+a0efa80fa74c lane 934fa285bee1 merged base 9cd78ed7d4cd: the lane changed 3 files, the base 2; stale before 2, after 2, either 2
+a0efa80fa74c   skills/fix-github-issue/lib/lane.ts
+a0efa80fa74c   skills/fix-github-issue/lib/work-lanes.test.ts
+da58792b96a5 lane 4868455c36b1 merged base 95459b3d60e5: the lane changed 4 files, the base 2; stale before 2, after 2, either 2
+da58792b96a5   skills/fix-github-issue/lib/lane.ts
+da58792b96a5   skills/fix-github-issue/lib/work-lanes.test.ts
+36a192863bfd lane 87f6c2c03d18 merged base f14bb282a3bb: the lane changed 8 files, the base 4; stale before 4, after 4, either 4
+36a192863bfd   skills/fix-github-issue/lib/agent.ts
+36a192863bfd   skills/fix-github-issue/lib/lane.ts
+36a192863bfd   skills/fix-github-issue/lib/pipeline.ts
+36a192863bfd   skills/fix-github-issue/lib/work-lanes.test.ts
+d2769cea165e lane 5e99b1bda2f5 merged base 4ac876815c86: the lane changed 4 files, the base 8; stale before 3, after 3, either 3
+d2769cea165e   skills/appraise-github-issues/lib/appraise.ts
+d2769cea165e   skills/fix-github-issue/lib/callbacks.ts
+d2769cea165e   skills/fix-github-issue/lib/panel.ts
+8c061ea5355e lane d41453ff351f merged base 3b474365429e: the lane changed 2 files, the base 4; stale before 1, after 1, either 1
+8c061ea5355e   skills/fix-github-issue/lib/pool.ts
+7d6c416a99d5 lane c67e962251d2 merged base d614232c1a73: the lane changed 8 files, the base 2; stale before 2, after 2, either 2
+7d6c416a99d5   skills/burn-down-github-issues/lib/pressure.test.ts
+7d6c416a99d5   skills/burn-down-github-issues/loop.ts
+b0a1605f0946 lane 7d6c416a99d5 merged base 94a56a9e5359: the lane changed 8 files, the base 5; stale before 1, after 1, either 1
+b0a1605f0946   skills/burn-down-github-issues/references/adopting.md
+0772cb53515c lane b0a1605f0946 merged base 3c295f037c96: the lane changed 8 files, the base 2; stale before 2, after 2, either 2
+0772cb53515c   skills/fix-github-issue/lib/staleness.test.ts
+0772cb53515c   skills/fix-github-issue/lib/staleness.ts
+9d4f8b63bc50 lane c8c7bf7e9892 merged base abfc0ef8f743: the lane changed 14 files, the base 2; stale before 2, after 2, either 2
+9d4f8b63bc50   skills/burn-down-github-issues/lib/pressure.test.ts
+9d4f8b63bc50   skills/fix-github-issue/lib/pipeline.ts
+aacdee19c66b lane b37a0dc4213b merged base cde2f7bc8ef6: the lane changed 6 files, the base 14; stale before 3, after 3, either 3
+aacdee19c66b   skills/code-github-issue/prompts/code.md
+aacdee19c66b   skills/fix-github-issue/prompts/confirm-proof.md
+aacdee19c66b   skills/prove-github-issue/prompts/prove-only.md
+3c6bec9ede62 lane 003aa3e9c7c1 merged base ffc3eeca97db: the lane changed 5 files, the base 6; stale before 3, after 3, either 3
+3c6bec9ede62   skills/burn-down-github-issues/lib/floor/floor.test.ts
+3c6bec9ede62   skills/burn-down-github-issues/lib/floor/floor.ts
+3c6bec9ede62   skills/burn-down-github-issues/loop.ts
+e8e2d4da58a8 lane 406f3c85d736 merged base 2bed22c8538b: the lane changed 5 files, the base 5; stale before 2, after 2, either 2
+e8e2d4da58a8   skills/prove-github-issue/prompts/prove-only.md
+e8e2d4da58a8   skills/prove-github-issue/prompts/prove.md
+9fac61ad235f lane 6b01b4547f79 merged base ec1b15364ad1: the lane changed 3 files, the base 5; stale before 5, after 5, either 5
+9fac61ad235f   skills/burn-down-github-issues/card.ts
+9fac61ad235f   skills/burn-down-github-issues/lib/board-writer.test.ts
+9fac61ad235f   skills/burn-down-github-issues/lib/board-writer.ts
+9fac61ad235f   skills/burn-down-github-issues/lib/pressure.test.ts
+9fac61ad235f   skills/burn-down-github-issues/loop.ts
+24f94e50d1d0 lane daefde698ae5 merged base cf627bf7b74e: the lane changed 3 files, the base 3; stale before 3, after 3, either 3
+24f94e50d1d0   skills/burn-down-github-issues/lib/pressure.test.ts
+24f94e50d1d0   skills/burn-down-github-issues/references/operating.md
+24f94e50d1d0   skills/fix-github-issue/lib/pipeline.ts
+213a00051e01 lane 24f94e50d1d0 merged base 7229a9877f30: the lane changed 3 files, the base 4; stale before 4, after 4, either 4
+213a00051e01   skills/burn-down-github-issues/lib/pressure.test.ts
+213a00051e01   skills/burn-down-github-issues/references/operating.md
+213a00051e01   skills/fix-github-issue/lib/pipeline.ts
+213a00051e01   skills/fix-github-issue/lib/resume.ts
+14b33befe5f2 lane 56d01323fc80 merged base 311125497e25: the lane changed 6 files, the base 3; stale before 2, after 2, either 2
+14b33befe5f2   skills/burn-down-github-issues/lib/pressure.test.ts
+14b33befe5f2   skills/fix-github-issue/lib/pipeline.ts
+c8d05a7a2877 lane ebed32247500 merged base 9e4cb344984d: the lane changed 2 files, the base 6; stale before 1, after 1, either 1
+c8d05a7a2877   skills/prove-github-issue/lib/prove.ts
+00587fc4b211 lane 8dddb142eae6 merged base 0fdddde3da62: the lane changed 2 files, the base 6; stale before 0, after 0, either 0
+186aa440dc04 lane 6266be85f252 merged base bbb203d4309a: the lane changed 2 files, the base 2; stale before 0, after 0, either 0
+52a0eb822ce4 lane 5f32782a2660 merged base 4c14595ac5f2: the lane changed 8 files, the base 2; stale before 0, after 0, either 0
+972e17161d01 lane fde10425777b merged base 588dd9a0cbe8: the lane changed 2 files, the base 8; stale before 1, after 1, either 1
+972e17161d01   skills/fix-github-issue/prompts/review.md
+2abe1f16862d lane d494b62f74fe merged base e07f578b761f: the lane changed 2 files, the base 2; stale before 0, after 0, either 0
+619e7241d4e2 lane 5948d1f07cc9 merged base 65a63377584b: the lane changed 3 files, the base 2; stale before 0, after 0, either 0
+6eded2c53416 lane 214f5e47e1d2 merged base 85b010ce8a4e: the lane changed 3 files, the base 19; stale before 1, after 1, either 1
+6eded2c53416   tsconfig.json
+ef623210c34c lane ef3df7bd46df merged base d1fe057b2131: the lane changed 2 files, the base 3; stale before 1, after 1, either 1
+ef623210c34c   skills/android-emulator-harness/SKILL.md
+9e13f5dc7f48 lane ba8f655c3a09 merged base d1fe057b2131: the lane changed 5 files, the base 220; stale before 29, after 29, either 29
+9e13f5dc7f48   .github/workflows/ci.yml
+9e13f5dc7f48   .gitignore
+9e13f5dc7f48   biome.jsonc
+9e13f5dc7f48   bun.lock
+9e13f5dc7f48   bunfig.toml
+9e13f5dc7f48   burn-down-github-issues.config.ts
+9e13f5dc7f48   package.json
+9e13f5dc7f48   skills/appraise-github-issues/prompts/appraise.md
+9e13f5dc7f48   skills/appraise-github-issues/prompts/confirm-close.md
+9e13f5dc7f48   skills/burn-down-github-issues/callbacks/README.md
+9e13f5dc7f48   skills/burn-down-github-issues/callbacks/on-size-over-ceiling
+9e13f5dc7f48   skills/burn-down-github-issues/prompts/diagnose.md
+9e13f5dc7f48   skills/burn-down-github-issues/prompts/walk.md
+9e13f5dc7f48   skills/burn-down-github-issues/references/adopting.md
+9e13f5dc7f48   skills/carve-github-issue/prompts/carve.md
+9e13f5dc7f48   skills/carve-github-issue/prompts/confirm-carve.md
+9e13f5dc7f48   skills/carve-github-issue/prompts/revisit.md
+9e13f5dc7f48   skills/carve-github-issue/references/seams.md
+9e13f5dc7f48   skills/code-github-issue/prompts/code.md
+9e13f5dc7f48   skills/fix-github-issue/prompts/confirm-answer.md
+9e13f5dc7f48   skills/fix-github-issue/prompts/confirm-proof.md
+9e13f5dc7f48   skills/fix-github-issue/prompts/panel-framer.md
+9e13f5dc7f48   skills/fix-github-issue/prompts/panel-judge.md
+9e13f5dc7f48   skills/fix-github-issue/prompts/panelist.md
+9e13f5dc7f48   skills/fix-github-issue/prompts/review.md
+9e13f5dc7f48   skills/prove-github-issue/prompts/prove-only.md
+9e13f5dc7f48   skills/prove-github-issue/prompts/prove.md
+9e13f5dc7f48   test/no-real-gh.preload.ts
+9e13f5dc7f48   tsconfig.json
+fd3bf6ae558e lane 600c6c9da6ce merged base d1fe057b2131: the lane changed 3 files, the base 25; stale before 1, after 1, either 1
+fd3bf6ae558e   tsconfig.json
+17ca7654cf79 lane 529b295ce4ee merged base 2d63a3bd35cd: the lane changed 2 files, the base 7; stale before 0, after 0, either 0
+31ca7f40b3a6 lane 3183b18e9ab9 merged base 0063b7ffed89: the lane changed 13 files, the base 99; stale before 7, after 7, either 7
+31ca7f40b3a6   skills/burn-down-github-issues/references/adopting.md
+31ca7f40b3a6   skills/code-github-issue/prompts/code.md
+31ca7f40b3a6   skills/fix-github-issue/prompts/confirm-proof.md
+31ca7f40b3a6   skills/fix-github-issue/prompts/review.md
+31ca7f40b3a6   skills/prove-github-issue/prompts/prove-only.md
+31ca7f40b3a6   skills/prove-github-issue/prompts/prove.md
+31ca7f40b3a6   tsconfig.json
+00225dfb4725 lane 2b69d7f75664 merged base 7e78adc60e08: the lane changed 2 files, the base 100; stale before 7, after 7, either 7
+00225dfb4725   skills/burn-down-github-issues/references/adopting.md
+00225dfb4725   skills/code-github-issue/prompts/code.md
+00225dfb4725   skills/fix-github-issue/prompts/confirm-proof.md
+00225dfb4725   skills/fix-github-issue/prompts/review.md
+00225dfb4725   skills/prove-github-issue/prompts/prove-only.md
+00225dfb4725   skills/prove-github-issue/prompts/prove.md
+00225dfb4725   tsconfig.json
+13ef236f6afb lane 25b3648303bf merged base 7e78adc60e08: the lane changed 13 files, the base 2; stale before 0, after 0, either 0
+40399dc01bcf lane e04b334b141e merged base cfd1d70019a8: the lane changed 13 files, the base 2; stale before 1, after 1, either 1
+40399dc01bcf   skills/fix-github-issue/lib/resume.ts
+e4170c4735ea lane 060601ac3b89 merged base cfd1d70019a8: the lane changed 4 files, the base 100; stale before 7, after 7, either 7
+e4170c4735ea   skills/burn-down-github-issues/references/adopting.md
+e4170c4735ea   skills/code-github-issue/prompts/code.md
+e4170c4735ea   skills/fix-github-issue/prompts/confirm-proof.md
+e4170c4735ea   skills/fix-github-issue/prompts/review.md
+e4170c4735ea   skills/prove-github-issue/prompts/prove-only.md
+e4170c4735ea   skills/prove-github-issue/prompts/prove.md
+e4170c4735ea   tsconfig.json
+7a258b9cf25d lane e4170c4735ea merged base a340ba651a9d: the lane changed 4 files, the base 13; stale before 6, after 6, either 6
+7a258b9cf25d   skills/burn-down-github-issues/lib/line.fixture.ts
+7a258b9cf25d   skills/burn-down-github-issues/lib/line.test.ts
+7a258b9cf25d   skills/burn-down-github-issues/lib/line.ts
+7a258b9cf25d   skills/burn-down-github-issues/lib/pressure.test.ts
+7a258b9cf25d   skills/burn-down-github-issues/loop.ts
+7a258b9cf25d   skills/burn-down-github-issues/references/operating.md
+48b04df4beb3 lane b9aae84c3ac3 merged base a340ba651a9d: the lane changed 3 files, the base 25; stale before 0, after 0, either 0
+0fc1d7deef84 lane 4bbd523fe5d1 merged base a340ba651a9d: the lane changed 11 files, the base 107; stale before 7, after 7, either 7
+0fc1d7deef84   skills/burn-down-github-issues/references/adopting.md
+0fc1d7deef84   skills/code-github-issue/prompts/code.md
+0fc1d7deef84   skills/fix-github-issue/prompts/confirm-proof.md
+0fc1d7deef84   skills/fix-github-issue/prompts/review.md
+0fc1d7deef84   skills/prove-github-issue/prompts/prove-only.md
+0fc1d7deef84   skills/prove-github-issue/prompts/prove.md
+0fc1d7deef84   tsconfig.json
+fbc8ee8d2097 lane 5d0710c31fe7 merged base a340ba651a9d: the lane changed 5 files, the base 107; stale before 7, after 7, either 7
+fbc8ee8d2097   skills/burn-down-github-issues/references/adopting.md
+fbc8ee8d2097   skills/code-github-issue/prompts/code.md
+fbc8ee8d2097   skills/fix-github-issue/prompts/confirm-proof.md
+fbc8ee8d2097   skills/fix-github-issue/prompts/review.md
+fbc8ee8d2097   skills/prove-github-issue/prompts/prove-only.md
+fbc8ee8d2097   skills/prove-github-issue/prompts/prove.md
+fbc8ee8d2097   tsconfig.json
+1a73a96aee69 lane 7a258b9cf25d merged base 3e8f9822179c: the lane changed 4 files, the base 3; stale before 0, after 0, either 0
+50acd90b523e lane 81d5e0316b9e merged base 33c67302a9d5: the lane changed 4 files, the base 4; stale before 4, after 4, either 4
+50acd90b523e   skills/fix-github-issue/fix.ts
+50acd90b523e   skills/fix-github-issue/lib/land.test.ts
+50acd90b523e   skills/fix-github-issue/lib/land.ts
+50acd90b523e   skills/fix-github-issue/references/pipeline.md
+eaf3397f88ce lane 516940e81206 merged base 16a2cc66261e: the lane changed 9 files, the base 4; stale before 3, after 3, either 3
+eaf3397f88ce   skills/burn-down-github-issues/lib/floor/floor.test.ts
+eaf3397f88ce   skills/burn-down-github-issues/lib/floor/floor.ts
+eaf3397f88ce   skills/burn-down-github-issues/lib/floor/incident.ts
+da21804260fb lane d721da88390b merged base 54fca0390976: the lane changed 11 files, the base 9; stale before 1, after 1, either 1
+da21804260fb   skills/burn-down-github-issues/references/adopting.md
+dc8ddd52791e lane 968760a52636 merged base b56f38fdab06: the lane changed 11 files, the base 8; stale before 0, after 0, either 0
+a2ef9cf655e5 lane 7ebe22bf275a merged base 6294940bd145: the lane changed 16 files, the base 11; stale before 1, after 1, either 1
+a2ef9cf655e5   skills/playwright-harness/references/smoke-suite.md
+b39327d4cf0d lane 360228f1f632 merged base cd6f68d98ae2: the lane changed 20 files, the base 16; stale before 1, after 1, either 1
+b39327d4cf0d   skills/playwright-harness/references/smoke-suite.md
+3e7009584849 lane cf23df7633ce merged base fd79039c9a7e: the lane changed 6 files, the base 20; stale before 1, after 1, either 1
+3e7009584849   skills/playwright-harness/references/smoke-suite.md
+2a5728d2f229 lane 7fee0ae41516 merged base 86eb4e2de7f4: the lane changed 9 files, the base 6; stale before 0, after 0, either 0
+130ec4cacac1 lane 451113bb50ee merged base 59deb0867a44: the lane changed 7 files, the base 10; stale before 2, after 2, either 2
+130ec4cacac1   README.md
+130ec4cacac1   skills/android-emulator-harness/SKILL.md
+229f523bfefa lane 729af919d746 merged base b23dfac38da1: the lane changed 7 files, the base 7; stale before 2, after 2, either 2
+229f523bfefa   README.md
+229f523bfefa   skills/android-emulator-harness/SKILL.md
+2ee1e2b12153 lane 306a5800bd46 merged base 1cd44d1072bd: the lane changed 4 files, the base 96; stale before 1, after 1, either 1
+2ee1e2b12153   skills/burn-down-github-issues/references/adopting.md
+a9861ad81f8e lane da21804260fb merged base 1cd44d1072bd: the lane changed 11 files, the base 78; stale before 0, after 0, either 0
+d1b9acf8a361 lane 0fc1d7deef84 merged base 4941c7035838: the lane changed 11 files, the base 109; stale before 1, after 1, either 1
+d1b9acf8a361   skills/burn-down-github-issues/references/adopting.md
+f032c6f8067a lane fbc8ee8d2097 merged base d9b6ce56e850: the lane changed 5 files, the base 120; stale before 5, after 5, either 5
+f032c6f8067a   skills/appraise-github-issues/prompts/appraise.md
+f032c6f8067a   skills/burn-down-github-issues/references/adopting.md
+f032c6f8067a   skills/carve-github-issue/prompts/carve.md
+f032c6f8067a   skills/carve-github-issue/prompts/confirm-carve.md
+f032c6f8067a   skills/carve-github-issue/prompts/revisit.md
+7cb7f4e3f0a5 lane 5b38022eceb1 merged base d9b6ce56e850: the lane changed 6 files, the base 22; stale before 4, after 4, either 4
+7cb7f4e3f0a5   skills/appraise-github-issues/prompts/appraise.md
+7cb7f4e3f0a5   skills/carve-github-issue/prompts/carve.md
+7cb7f4e3f0a5   skills/carve-github-issue/prompts/confirm-carve.md
+7cb7f4e3f0a5   skills/carve-github-issue/prompts/revisit.md
+719d240b0c4a lane 7cb7f4e3f0a5 merged base 35eac140427b: the lane changed 6 files, the base 5; stale before 3, after 4, either 4
+719d240b0c4a   skills/burn-down-github-issues/loop.ts
+719d240b0c4a   skills/fix-github-issue/lib/context.ts
+719d240b0c4a   skills/fix-github-issue/lib/skill-commit.test.ts
+719d240b0c4a   skills/fix-github-issue/lib/skill-commit.ts
+
+catch-ups answered: 74; nothing stale: 16; something stale: 58
+[exit 0]
+
+===== at ec757b4c1f36d091e411f6fafdcdc9a722a055d8: bun 00301-2026-12-25-history-replay.ts <scratch checkout> 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889
+sourceExtensions: [".ts"]; pathAliases: 0; alwaysInvalidates: 18 patterns; releaseArtifacts: []
+release tip: 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889
+catch-up merges in its history: 74
+
+8cd070f9024f lane 2e31f732d6f8 merged base 1f505b1e17db: the lane changed 11 files, the base 76; stale before 0, after 0, either 0
+5258fcc7007f lane 5038a1507d36 merged base 73999f784d6c: the lane changed 14 files, the base 2; stale before 0, after 0, either 0
+e56ed60563ff lane 5ecf73b3bed9 merged base be5b5b226638: the lane changed 14 files, the base 5; stale before 0, after 0, either 0
+0e696fce47d6 lane 30257835db2b merged base ff6545e3b433: the lane changed 3 files, the base 5; stale before 4, after 4, either 4
+0e696fce47d6   skills/burn-down-github-issues/lib/pressure.test.ts
+0e696fce47d6   skills/burn-down-github-issues/loop.ts
+0e696fce47d6   skills/fix-github-issue/lib/resume.test.ts
+0e696fce47d6   skills/fix-github-issue/lib/resume.ts
+28e6e498907a lane 64b51327e01d merged base 70607e618195: the lane changed 2 files, the base 3; stale before 1, after 1, either 1
+28e6e498907a   skills/fix-github-issue/lib/shell.ts
+70b62e9d663c lane 7a56df50f4c3 merged base 1dd22e2d2bf4: the lane changed 2 files, the base 7; stale before 0, after 0, either 0
+99f3090c9029 lane ec281557f56c merged base 999784e2eb30: the lane changed 5 files, the base 2; stale before 2, after 2, either 2
+99f3090c9029   skills/fix-github-issue/lib/stale-stop.fixture.ts
+99f3090c9029   skills/fix-github-issue/lib/stop.test.ts
+5b5ddbb5d781 lane 954f6ca4a6a5 merged base 00d189eee96d: the lane changed 4 files, the base 6; stale before 2, after 2, either 2
+5b5ddbb5d781   skills/burn-down-github-issues/references/adopting.md
+5b5ddbb5d781   skills/prove-github-issue/prompts/prove.md
+33409cc9834d lane 5b5ddbb5d781 merged base 858716dcee83: the lane changed 4 files, the base 4; stale before 2, after 2, either 2
+33409cc9834d   skills/carve-github-issue/prompts/carve.md
+33409cc9834d   skills/carve-github-issue/prompts/revisit.md
+73ec67c7e8b6 lane e3a33aa9f960 merged base 1a3cc23b46d8: the lane changed 7 files, the base 4; stale before 2, after 2, either 2
+73ec67c7e8b6   skills/burn-down-github-issues/lib/pressure.test.ts
+73ec67c7e8b6   skills/fix-github-issue/lib/pipeline.ts
+35c8aa5c24b9 lane 73ec67c7e8b6 merged base 6412281f88e2: the lane changed 7 files, the base 5; stale before 1, after 1, either 1
+35c8aa5c24b9   skills/burn-down-github-issues/references/adopting.md
+0ba89c72531f lane 2c67fc1ee09c merged base 098adaa4b381: the lane changed 20 files, the base 3; stale before 1, after 1, either 1
+0ba89c72531f   skills/burn-down-github-issues/references/adopting.md
+1f452da2dc0f lane 9153b0c4bbdc merged base be19bd9feebd: the lane changed 8 files, the base 8; stale before 8, after 8, either 8
+1f452da2dc0f   skills/appraise-github-issues/lib/appraise.ts
+1f452da2dc0f   skills/carve-github-issue/lib/knife.test.ts
+1f452da2dc0f   skills/fix-github-issue/lib/agent.ts
+1f452da2dc0f   skills/fix-github-issue/lib/lane-work.test.ts
+1f452da2dc0f   skills/fix-github-issue/lib/lane.ts
+1f452da2dc0f   skills/fix-github-issue/lib/pipeline.ts
+1f452da2dc0f   skills/fix-github-issue/lib/resume.ts
+1f452da2dc0f   skills/fix-github-issue/lib/work-lanes.test.ts
+99bc80863fbe lane 34d054a80068 merged base 1eeb7621d077: the lane changed 2 files, the base 15; stale before 1, after 1, either 1
+99bc80863fbe   skills/fix-github-issue/prompts/review.md
+55c5b84f18ab lane 17d5805dbb9c merged base e105f1fbc400: the lane changed 8 files, the base 18; stale before 3, after 3, either 3
+55c5b84f18ab   bun.lock
+55c5b84f18ab   package.json
+55c5b84f18ab   skills/fix-github-issue/prompts/review.md
+5d0710c31fe7 lane 99f3090c9029 merged base 692c78fc9a0a: the lane changed 5 files, the base 149; stale before 17, after 17, either 17
+5d0710c31fe7   .github/workflows/ci.yml
+5d0710c31fe7   biome.jsonc
+5d0710c31fe7   bun.lock
+5d0710c31fe7   burn-down-github-issues.config.ts
+5d0710c31fe7   package.json
+5d0710c31fe7   skills/appraise-github-issues/prompts/appraise.md
+5d0710c31fe7   skills/appraise-github-issues/prompts/confirm-close.md
+5d0710c31fe7   skills/burn-down-github-issues/callbacks/README.md
+5d0710c31fe7   skills/burn-down-github-issues/references/adopting.md
+5d0710c31fe7   skills/carve-github-issue/prompts/carve.md
+5d0710c31fe7   skills/carve-github-issue/prompts/confirm-carve.md
+5d0710c31fe7   skills/carve-github-issue/prompts/revisit.md
+5d0710c31fe7   skills/fix-github-issue/prompts/confirm-answer.md
+5d0710c31fe7   skills/fix-github-issue/prompts/review.md
+5d0710c31fe7   skills/prove-github-issue/prompts/prove.md
+5d0710c31fe7   test/no-real-gh.preload.ts
+5d0710c31fe7   tsconfig.json
+d885eca7aa85 lane b17017ffbbc8 merged base 692c78fc9a0a: the lane changed 2 files, the base 149; stale before 17, after 17, either 17
+d885eca7aa85   .github/workflows/ci.yml
+d885eca7aa85   biome.jsonc
+d885eca7aa85   bun.lock
+d885eca7aa85   burn-down-github-issues.config.ts
+d885eca7aa85   package.json
+d885eca7aa85   skills/appraise-github-issues/prompts/appraise.md
+d885eca7aa85   skills/appraise-github-issues/prompts/confirm-close.md
+d885eca7aa85   skills/burn-down-github-issues/callbacks/README.md
+d885eca7aa85   skills/burn-down-github-issues/references/adopting.md
+d885eca7aa85   skills/carve-github-issue/prompts/carve.md
+d885eca7aa85   skills/carve-github-issue/prompts/confirm-carve.md
+d885eca7aa85   skills/carve-github-issue/prompts/revisit.md
+d885eca7aa85   skills/fix-github-issue/prompts/confirm-answer.md
+d885eca7aa85   skills/fix-github-issue/prompts/review.md
+d885eca7aa85   skills/prove-github-issue/prompts/prove.md
+d885eca7aa85   test/no-real-gh.preload.ts
+d885eca7aa85   tsconfig.json
+5b0c0c83f05d lane 3d8237c48dae merged base 692c78fc9a0a: the lane changed 11 files, the base 149; stale before 17, after 17, either 17
+5b0c0c83f05d   .github/workflows/ci.yml
+5b0c0c83f05d   biome.jsonc
+5b0c0c83f05d   bun.lock
+5b0c0c83f05d   burn-down-github-issues.config.ts
+5b0c0c83f05d   package.json
+5b0c0c83f05d   skills/appraise-github-issues/prompts/appraise.md
+5b0c0c83f05d   skills/appraise-github-issues/prompts/confirm-close.md
+5b0c0c83f05d   skills/burn-down-github-issues/callbacks/README.md
+5b0c0c83f05d   skills/burn-down-github-issues/references/adopting.md
+5b0c0c83f05d   skills/carve-github-issue/prompts/carve.md
+5b0c0c83f05d   skills/carve-github-issue/prompts/confirm-carve.md
+5b0c0c83f05d   skills/carve-github-issue/prompts/revisit.md
+5b0c0c83f05d   skills/fix-github-issue/prompts/confirm-answer.md
+5b0c0c83f05d   skills/fix-github-issue/prompts/review.md
+5b0c0c83f05d   skills/prove-github-issue/prompts/prove.md
+5b0c0c83f05d   test/no-real-gh.preload.ts
+5b0c0c83f05d   tsconfig.json
+3183b18e9ab9 lane a62eb67723e4 merged base 692c78fc9a0a: the lane changed 13 files, the base 149; stale before 17, after 17, either 17
+3183b18e9ab9   .github/workflows/ci.yml
+3183b18e9ab9   biome.jsonc
+3183b18e9ab9   bun.lock
+3183b18e9ab9   burn-down-github-issues.config.ts
+3183b18e9ab9   package.json
+3183b18e9ab9   skills/appraise-github-issues/prompts/appraise.md
+3183b18e9ab9   skills/appraise-github-issues/prompts/confirm-close.md
+3183b18e9ab9   skills/burn-down-github-issues/callbacks/README.md
+3183b18e9ab9   skills/burn-down-github-issues/references/adopting.md
+3183b18e9ab9   skills/carve-github-issue/prompts/carve.md
+3183b18e9ab9   skills/carve-github-issue/prompts/confirm-carve.md
+3183b18e9ab9   skills/carve-github-issue/prompts/revisit.md
+3183b18e9ab9   skills/fix-github-issue/prompts/confirm-answer.md
+3183b18e9ab9   skills/fix-github-issue/prompts/review.md
+3183b18e9ab9   skills/prove-github-issue/prompts/prove.md
+3183b18e9ab9   test/no-real-gh.preload.ts
+3183b18e9ab9   tsconfig.json
+f987f164b58c lane 84d11dc73304 merged base 9cd78ed7d4cd: the lane changed 4 files, the base 149; stale before 17, after 17, either 17
+f987f164b58c   .github/workflows/ci.yml
+f987f164b58c   biome.jsonc
+f987f164b58c   bun.lock
+f987f164b58c   burn-down-github-issues.config.ts
+f987f164b58c   package.json
+f987f164b58c   skills/appraise-github-issues/prompts/appraise.md
+f987f164b58c   skills/appraise-github-issues/prompts/confirm-close.md
+f987f164b58c   skills/burn-down-github-issues/callbacks/README.md
+f987f164b58c   skills/burn-down-github-issues/references/adopting.md
+f987f164b58c   skills/carve-github-issue/prompts/carve.md
+f987f164b58c   skills/carve-github-issue/prompts/confirm-carve.md
+f987f164b58c   skills/carve-github-issue/prompts/revisit.md
+f987f164b58c   skills/fix-github-issue/prompts/confirm-answer.md
+f987f164b58c   skills/fix-github-issue/prompts/review.md
+f987f164b58c   skills/prove-github-issue/prompts/prove.md
+f987f164b58c   test/no-real-gh.preload.ts
+f987f164b58c   tsconfig.json
+a0efa80fa74c lane 934fa285bee1 merged base 9cd78ed7d4cd: the lane changed 3 files, the base 2; stale before 2, after 2, either 2
+a0efa80fa74c   skills/fix-github-issue/lib/lane.ts
+a0efa80fa74c   skills/fix-github-issue/lib/work-lanes.test.ts
+da58792b96a5 lane 4868455c36b1 merged base 95459b3d60e5: the lane changed 4 files, the base 2; stale before 2, after 2, either 2
+da58792b96a5   skills/fix-github-issue/lib/lane.ts
+da58792b96a5   skills/fix-github-issue/lib/work-lanes.test.ts
+36a192863bfd lane 87f6c2c03d18 merged base f14bb282a3bb: the lane changed 8 files, the base 4; stale before 4, after 4, either 4
+36a192863bfd   skills/fix-github-issue/lib/agent.ts
+36a192863bfd   skills/fix-github-issue/lib/lane.ts
+36a192863bfd   skills/fix-github-issue/lib/pipeline.ts
+36a192863bfd   skills/fix-github-issue/lib/work-lanes.test.ts
+d2769cea165e lane 5e99b1bda2f5 merged base 4ac876815c86: the lane changed 4 files, the base 8; stale before 3, after 3, either 3
+d2769cea165e   skills/appraise-github-issues/lib/appraise.ts
+d2769cea165e   skills/fix-github-issue/lib/callbacks.ts
+d2769cea165e   skills/fix-github-issue/lib/panel.ts
+8c061ea5355e lane d41453ff351f merged base 3b474365429e: the lane changed 2 files, the base 4; stale before 1, after 1, either 1
+8c061ea5355e   skills/fix-github-issue/lib/pool.ts
+7d6c416a99d5 lane c67e962251d2 merged base d614232c1a73: the lane changed 8 files, the base 2; stale before 2, after 2, either 2
+7d6c416a99d5   skills/burn-down-github-issues/lib/pressure.test.ts
+7d6c416a99d5   skills/burn-down-github-issues/loop.ts
+b0a1605f0946 lane 7d6c416a99d5 merged base 94a56a9e5359: the lane changed 8 files, the base 5; stale before 1, after 1, either 1
+b0a1605f0946   skills/burn-down-github-issues/references/adopting.md
+0772cb53515c lane b0a1605f0946 merged base 3c295f037c96: the lane changed 8 files, the base 2; stale before 2, after 2, either 2
+0772cb53515c   skills/fix-github-issue/lib/staleness.test.ts
+0772cb53515c   skills/fix-github-issue/lib/staleness.ts
+9d4f8b63bc50 lane c8c7bf7e9892 merged base abfc0ef8f743: the lane changed 14 files, the base 2; stale before 2, after 2, either 2
+9d4f8b63bc50   skills/burn-down-github-issues/lib/pressure.test.ts
+9d4f8b63bc50   skills/fix-github-issue/lib/pipeline.ts
+aacdee19c66b lane b37a0dc4213b merged base cde2f7bc8ef6: the lane changed 6 files, the base 14; stale before 3, after 3, either 3
+aacdee19c66b   skills/code-github-issue/prompts/code.md
+aacdee19c66b   skills/fix-github-issue/prompts/confirm-proof.md
+aacdee19c66b   skills/prove-github-issue/prompts/prove-only.md
+3c6bec9ede62 lane 003aa3e9c7c1 merged base ffc3eeca97db: the lane changed 5 files, the base 6; stale before 3, after 3, either 3
+3c6bec9ede62   skills/burn-down-github-issues/lib/floor/floor.test.ts
+3c6bec9ede62   skills/burn-down-github-issues/lib/floor/floor.ts
+3c6bec9ede62   skills/burn-down-github-issues/loop.ts
+e8e2d4da58a8 lane 406f3c85d736 merged base 2bed22c8538b: the lane changed 5 files, the base 5; stale before 2, after 2, either 2
+e8e2d4da58a8   skills/prove-github-issue/prompts/prove-only.md
+e8e2d4da58a8   skills/prove-github-issue/prompts/prove.md
+9fac61ad235f lane 6b01b4547f79 merged base ec1b15364ad1: the lane changed 3 files, the base 5; stale before 5, after 5, either 5
+9fac61ad235f   skills/burn-down-github-issues/card.ts
+9fac61ad235f   skills/burn-down-github-issues/lib/board-writer.test.ts
+9fac61ad235f   skills/burn-down-github-issues/lib/board-writer.ts
+9fac61ad235f   skills/burn-down-github-issues/lib/pressure.test.ts
+9fac61ad235f   skills/burn-down-github-issues/loop.ts
+24f94e50d1d0 lane daefde698ae5 merged base cf627bf7b74e: the lane changed 3 files, the base 3; stale before 3, after 3, either 3
+24f94e50d1d0   skills/burn-down-github-issues/lib/pressure.test.ts
+24f94e50d1d0   skills/burn-down-github-issues/references/operating.md
+24f94e50d1d0   skills/fix-github-issue/lib/pipeline.ts
+213a00051e01 lane 24f94e50d1d0 merged base 7229a9877f30: the lane changed 3 files, the base 4; stale before 4, after 4, either 4
+213a00051e01   skills/burn-down-github-issues/lib/pressure.test.ts
+213a00051e01   skills/burn-down-github-issues/references/operating.md
+213a00051e01   skills/fix-github-issue/lib/pipeline.ts
+213a00051e01   skills/fix-github-issue/lib/resume.ts
+14b33befe5f2 lane 56d01323fc80 merged base 311125497e25: the lane changed 6 files, the base 3; stale before 2, after 2, either 2
+14b33befe5f2   skills/burn-down-github-issues/lib/pressure.test.ts
+14b33befe5f2   skills/fix-github-issue/lib/pipeline.ts
+c8d05a7a2877 lane ebed32247500 merged base 9e4cb344984d: the lane changed 2 files, the base 6; stale before 1, after 1, either 1
+c8d05a7a2877   skills/prove-github-issue/lib/prove.ts
+00587fc4b211 lane 8dddb142eae6 merged base 0fdddde3da62: the lane changed 2 files, the base 6; stale before 0, after 0, either 0
+186aa440dc04 lane 6266be85f252 merged base bbb203d4309a: the lane changed 2 files, the base 2; stale before 0, after 0, either 0
+52a0eb822ce4 lane 5f32782a2660 merged base 4c14595ac5f2: the lane changed 8 files, the base 2; stale before 0, after 0, either 0
+972e17161d01 lane fde10425777b merged base 588dd9a0cbe8: the lane changed 2 files, the base 8; stale before 1, after 1, either 1
+972e17161d01   skills/fix-github-issue/prompts/review.md
+2abe1f16862d lane d494b62f74fe merged base e07f578b761f: the lane changed 2 files, the base 2; stale before 0, after 0, either 0
+619e7241d4e2 lane 5948d1f07cc9 merged base 65a63377584b: the lane changed 3 files, the base 2; stale before 0, after 0, either 0
+6eded2c53416 lane 214f5e47e1d2 merged base 85b010ce8a4e: the lane changed 3 files, the base 19; stale before 1, after 1, either 1
+6eded2c53416   tsconfig.json
+ef623210c34c lane ef3df7bd46df merged base d1fe057b2131: the lane changed 2 files, the base 3; stale before 1, after 1, either 1
+ef623210c34c   skills/android-emulator-harness/SKILL.md
+9e13f5dc7f48 lane ba8f655c3a09 merged base d1fe057b2131: the lane changed 5 files, the base 220; stale before 29, after 29, either 29
+9e13f5dc7f48   .github/workflows/ci.yml
+9e13f5dc7f48   .gitignore
+9e13f5dc7f48   biome.jsonc
+9e13f5dc7f48   bun.lock
+9e13f5dc7f48   bunfig.toml
+9e13f5dc7f48   burn-down-github-issues.config.ts
+9e13f5dc7f48   package.json
+9e13f5dc7f48   skills/appraise-github-issues/prompts/appraise.md
+9e13f5dc7f48   skills/appraise-github-issues/prompts/confirm-close.md
+9e13f5dc7f48   skills/burn-down-github-issues/callbacks/README.md
+9e13f5dc7f48   skills/burn-down-github-issues/callbacks/on-size-over-ceiling
+9e13f5dc7f48   skills/burn-down-github-issues/prompts/diagnose.md
+9e13f5dc7f48   skills/burn-down-github-issues/prompts/walk.md
+9e13f5dc7f48   skills/burn-down-github-issues/references/adopting.md
+9e13f5dc7f48   skills/carve-github-issue/prompts/carve.md
+9e13f5dc7f48   skills/carve-github-issue/prompts/confirm-carve.md
+9e13f5dc7f48   skills/carve-github-issue/prompts/revisit.md
+9e13f5dc7f48   skills/carve-github-issue/references/seams.md
+9e13f5dc7f48   skills/code-github-issue/prompts/code.md
+9e13f5dc7f48   skills/fix-github-issue/prompts/confirm-answer.md
+9e13f5dc7f48   skills/fix-github-issue/prompts/confirm-proof.md
+9e13f5dc7f48   skills/fix-github-issue/prompts/panel-framer.md
+9e13f5dc7f48   skills/fix-github-issue/prompts/panel-judge.md
+9e13f5dc7f48   skills/fix-github-issue/prompts/panelist.md
+9e13f5dc7f48   skills/fix-github-issue/prompts/review.md
+9e13f5dc7f48   skills/prove-github-issue/prompts/prove-only.md
+9e13f5dc7f48   skills/prove-github-issue/prompts/prove.md
+9e13f5dc7f48   test/no-real-gh.preload.ts
+9e13f5dc7f48   tsconfig.json
+fd3bf6ae558e lane 600c6c9da6ce merged base d1fe057b2131: the lane changed 3 files, the base 25; stale before 1, after 1, either 1
+fd3bf6ae558e   tsconfig.json
+17ca7654cf79 lane 529b295ce4ee merged base 2d63a3bd35cd: the lane changed 2 files, the base 7; stale before 0, after 0, either 0
+31ca7f40b3a6 lane 3183b18e9ab9 merged base 0063b7ffed89: the lane changed 13 files, the base 99; stale before 7, after 7, either 7
+31ca7f40b3a6   skills/burn-down-github-issues/references/adopting.md
+31ca7f40b3a6   skills/code-github-issue/prompts/code.md
+31ca7f40b3a6   skills/fix-github-issue/prompts/confirm-proof.md
+31ca7f40b3a6   skills/fix-github-issue/prompts/review.md
+31ca7f40b3a6   skills/prove-github-issue/prompts/prove-only.md
+31ca7f40b3a6   skills/prove-github-issue/prompts/prove.md
+31ca7f40b3a6   tsconfig.json
+00225dfb4725 lane 2b69d7f75664 merged base 7e78adc60e08: the lane changed 2 files, the base 100; stale before 7, after 7, either 7
+00225dfb4725   skills/burn-down-github-issues/references/adopting.md
+00225dfb4725   skills/code-github-issue/prompts/code.md
+00225dfb4725   skills/fix-github-issue/prompts/confirm-proof.md
+00225dfb4725   skills/fix-github-issue/prompts/review.md
+00225dfb4725   skills/prove-github-issue/prompts/prove-only.md
+00225dfb4725   skills/prove-github-issue/prompts/prove.md
+00225dfb4725   tsconfig.json
+13ef236f6afb lane 25b3648303bf merged base 7e78adc60e08: the lane changed 13 files, the base 2; stale before 0, after 0, either 0
+40399dc01bcf lane e04b334b141e merged base cfd1d70019a8: the lane changed 13 files, the base 2; stale before 1, after 1, either 1
+40399dc01bcf   skills/fix-github-issue/lib/resume.ts
+e4170c4735ea lane 060601ac3b89 merged base cfd1d70019a8: the lane changed 4 files, the base 100; stale before 7, after 7, either 7
+e4170c4735ea   skills/burn-down-github-issues/references/adopting.md
+e4170c4735ea   skills/code-github-issue/prompts/code.md
+e4170c4735ea   skills/fix-github-issue/prompts/confirm-proof.md
+e4170c4735ea   skills/fix-github-issue/prompts/review.md
+e4170c4735ea   skills/prove-github-issue/prompts/prove-only.md
+e4170c4735ea   skills/prove-github-issue/prompts/prove.md
+e4170c4735ea   tsconfig.json
+7a258b9cf25d lane e4170c4735ea merged base a340ba651a9d: the lane changed 4 files, the base 13; stale before 6, after 6, either 6
+7a258b9cf25d   skills/burn-down-github-issues/lib/line.fixture.ts
+7a258b9cf25d   skills/burn-down-github-issues/lib/line.test.ts
+7a258b9cf25d   skills/burn-down-github-issues/lib/line.ts
+7a258b9cf25d   skills/burn-down-github-issues/lib/pressure.test.ts
+7a258b9cf25d   skills/burn-down-github-issues/loop.ts
+7a258b9cf25d   skills/burn-down-github-issues/references/operating.md
+48b04df4beb3 lane b9aae84c3ac3 merged base a340ba651a9d: the lane changed 3 files, the base 25; stale before 0, after 0, either 0
+0fc1d7deef84 lane 4bbd523fe5d1 merged base a340ba651a9d: the lane changed 11 files, the base 107; stale before 7, after 7, either 7
+0fc1d7deef84   skills/burn-down-github-issues/references/adopting.md
+0fc1d7deef84   skills/code-github-issue/prompts/code.md
+0fc1d7deef84   skills/fix-github-issue/prompts/confirm-proof.md
+0fc1d7deef84   skills/fix-github-issue/prompts/review.md
+0fc1d7deef84   skills/prove-github-issue/prompts/prove-only.md
+0fc1d7deef84   skills/prove-github-issue/prompts/prove.md
+0fc1d7deef84   tsconfig.json
+fbc8ee8d2097 lane 5d0710c31fe7 merged base a340ba651a9d: the lane changed 5 files, the base 107; stale before 7, after 7, either 7
+fbc8ee8d2097   skills/burn-down-github-issues/references/adopting.md
+fbc8ee8d2097   skills/code-github-issue/prompts/code.md
+fbc8ee8d2097   skills/fix-github-issue/prompts/confirm-proof.md
+fbc8ee8d2097   skills/fix-github-issue/prompts/review.md
+fbc8ee8d2097   skills/prove-github-issue/prompts/prove-only.md
+fbc8ee8d2097   skills/prove-github-issue/prompts/prove.md
+fbc8ee8d2097   tsconfig.json
+1a73a96aee69 lane 7a258b9cf25d merged base 3e8f9822179c: the lane changed 4 files, the base 3; stale before 0, after 0, either 0
+50acd90b523e lane 81d5e0316b9e merged base 33c67302a9d5: the lane changed 4 files, the base 4; stale before 4, after 4, either 4
+50acd90b523e   skills/fix-github-issue/fix.ts
+50acd90b523e   skills/fix-github-issue/lib/land.test.ts
+50acd90b523e   skills/fix-github-issue/lib/land.ts
+50acd90b523e   skills/fix-github-issue/references/pipeline.md
+eaf3397f88ce lane 516940e81206 merged base 16a2cc66261e: the lane changed 9 files, the base 4; stale before 3, after 3, either 3
+eaf3397f88ce   skills/burn-down-github-issues/lib/floor/floor.test.ts
+eaf3397f88ce   skills/burn-down-github-issues/lib/floor/floor.ts
+eaf3397f88ce   skills/burn-down-github-issues/lib/floor/incident.ts
+da21804260fb lane d721da88390b merged base 54fca0390976: the lane changed 11 files, the base 9; stale before 1, after 1, either 1
+da21804260fb   skills/burn-down-github-issues/references/adopting.md
+dc8ddd52791e lane 968760a52636 merged base b56f38fdab06: the lane changed 11 files, the base 8; stale before 0, after 0, either 0
+a2ef9cf655e5 lane 7ebe22bf275a merged base 6294940bd145: the lane changed 16 files, the base 11; stale before 1, after 1, either 1
+a2ef9cf655e5   skills/playwright-harness/references/smoke-suite.md
+b39327d4cf0d lane 360228f1f632 merged base cd6f68d98ae2: the lane changed 20 files, the base 16; stale before 1, after 1, either 1
+b39327d4cf0d   skills/playwright-harness/references/smoke-suite.md
+3e7009584849 lane cf23df7633ce merged base fd79039c9a7e: the lane changed 6 files, the base 20; stale before 1, after 1, either 1
+3e7009584849   skills/playwright-harness/references/smoke-suite.md
+2a5728d2f229 lane 7fee0ae41516 merged base 86eb4e2de7f4: the lane changed 9 files, the base 6; stale before 0, after 0, either 0
+130ec4cacac1 lane 451113bb50ee merged base 59deb0867a44: the lane changed 7 files, the base 10; stale before 2, after 2, either 2
+130ec4cacac1   README.md
+130ec4cacac1   skills/android-emulator-harness/SKILL.md
+229f523bfefa lane 729af919d746 merged base b23dfac38da1: the lane changed 7 files, the base 7; stale before 2, after 2, either 2
+229f523bfefa   README.md
+229f523bfefa   skills/android-emulator-harness/SKILL.md
+2ee1e2b12153 lane 306a5800bd46 merged base 1cd44d1072bd: the lane changed 4 files, the base 96; stale before 1, after 1, either 1
+2ee1e2b12153   skills/burn-down-github-issues/references/adopting.md
+a9861ad81f8e lane da21804260fb merged base 1cd44d1072bd: the lane changed 11 files, the base 78; stale before 0, after 0, either 0
+d1b9acf8a361 lane 0fc1d7deef84 merged base 4941c7035838: the lane changed 11 files, the base 109; stale before 1, after 1, either 1
+d1b9acf8a361   skills/burn-down-github-issues/references/adopting.md
+f032c6f8067a lane fbc8ee8d2097 merged base d9b6ce56e850: the lane changed 5 files, the base 120; stale before 5, after 5, either 5
+f032c6f8067a   skills/appraise-github-issues/prompts/appraise.md
+f032c6f8067a   skills/burn-down-github-issues/references/adopting.md
+f032c6f8067a   skills/carve-github-issue/prompts/carve.md
+f032c6f8067a   skills/carve-github-issue/prompts/confirm-carve.md
+f032c6f8067a   skills/carve-github-issue/prompts/revisit.md
+7cb7f4e3f0a5 lane 5b38022eceb1 merged base d9b6ce56e850: the lane changed 6 files, the base 22; stale before 4, after 4, either 4
+7cb7f4e3f0a5   skills/appraise-github-issues/prompts/appraise.md
+7cb7f4e3f0a5   skills/carve-github-issue/prompts/carve.md
+7cb7f4e3f0a5   skills/carve-github-issue/prompts/confirm-carve.md
+7cb7f4e3f0a5   skills/carve-github-issue/prompts/revisit.md
+719d240b0c4a lane 7cb7f4e3f0a5 merged base 35eac140427b: the lane changed 6 files, the base 5; stale before 3, after 4, either 4
+719d240b0c4a   skills/burn-down-github-issues/loop.ts
+719d240b0c4a   skills/fix-github-issue/lib/context.ts
+719d240b0c4a   skills/fix-github-issue/lib/skill-commit.test.ts
+719d240b0c4a   skills/fix-github-issue/lib/skill-commit.ts
+
+catch-ups answered: 74; nothing stale: 16; something stale: 58
+[exit 0]
+
+===== bun 00301-2026-12-25-replay-compare.ts <output at 9b2dd0a> <output at ec757b4>
+0e696fce47d6 nothing stale at the base commit; the head adds 4: skills/burn-down-github-issues/lib/pressure.test.ts, skills/burn-down-github-issues/loop.ts, skills/fix-github-issue/lib/resume.test.ts, skills/fix-github-issue/lib/resume.ts
+99f3090c9029 nothing stale at the base commit; the head adds 2: skills/fix-github-issue/lib/stale-stop.fixture.ts, skills/fix-github-issue/lib/stop.test.ts
+73ec67c7e8b6 1 stale at the base commit; the head adds 1: skills/burn-down-github-issues/lib/pressure.test.ts
+1f452da2dc0f 4 stale at the base commit; the head adds 4: skills/carve-github-issue/lib/knife.test.ts, skills/fix-github-issue/lib/lane-work.test.ts, skills/fix-github-issue/lib/resume.ts, skills/fix-github-issue/lib/work-lanes.test.ts
+36a192863bfd 3 stale at the base commit; the head adds 1: skills/fix-github-issue/lib/work-lanes.test.ts
+7d6c416a99d5 1 stale at the base commit; the head adds 1: skills/burn-down-github-issues/loop.ts
+0772cb53515c 1 stale at the base commit; the head adds 1: skills/fix-github-issue/lib/staleness.test.ts
+9d4f8b63bc50 1 stale at the base commit; the head adds 1: skills/burn-down-github-issues/lib/pressure.test.ts
+3c6bec9ede62 nothing stale at the base commit; the head adds 3: skills/burn-down-github-issues/lib/floor/floor.test.ts, skills/burn-down-github-issues/lib/floor/floor.ts, skills/burn-down-github-issues/loop.ts
+9fac61ad235f 2 stale at the base commit; the head adds 3: skills/burn-down-github-issues/card.ts, skills/burn-down-github-issues/lib/board-writer.test.ts, skills/burn-down-github-issues/loop.ts
+14b33befe5f2 1 stale at the base commit; the head adds 1: skills/burn-down-github-issues/lib/pressure.test.ts
+7a258b9cf25d 1 stale at the base commit; the head adds 5: skills/burn-down-github-issues/lib/line.fixture.ts, skills/burn-down-github-issues/lib/line.test.ts, skills/burn-down-github-issues/lib/line.ts, skills/burn-down-github-issues/lib/pressure.test.ts, skills/burn-down-github-issues/loop.ts
+50acd90b523e 2 stale at the base commit; the head adds 2: skills/fix-github-issue/fix.ts, skills/fix-github-issue/lib/land.test.ts
+eaf3397f88ce 2 stale at the base commit; the head adds 1: skills/burn-down-github-issues/lib/floor/floor.test.ts
+719d240b0c4a 2 stale at the base commit; the head adds 2: skills/burn-down-github-issues/loop.ts, skills/fix-github-issue/lib/skill-commit.test.ts
+
+catch-ups in both outputs: 74 and 74
+same answer at both commits: 59
+the head names every file the base commit named, and more: 15 (files added: 32; 18 are test files, 14 are not)
+of those, nothing stale at the base commit and something stale at the head: 3
+a file the base commit named that the head does not: 0
+
+===== bun 00301-2026-12-25-replay-compare.ts <output at 29d7adc> <output at ec757b4>
+
+catch-ups in both outputs: 74 and 74
+same answer at both commits: 74
+the head names every file the base commit named, and more: 0 (files added: 0; 0 are test files, 0 are not)
+of those, nothing stale at the base commit and something stale at the head: 0
+a file the base commit named that the head does not: 0
+
+===== lines that differ between the output at 29d7adc and at ec757b4: 0

@@ -1,0 +1,53 @@
+Does a link the lane changed count on a path with more links than one path may run through? One script at two commits, and at the head under edit m69 of 00301-2026-12-25-mutants-v4.ts, made in a scratch checkout and put back. Captured 2026-12-25.
+
+===== at 29d7adcfff5c21d1bcf8fe1012bc2fc6ab812820: bun 00301-2026-12-25-bound-probe.ts
+scenes: 3
+01 a chain of 41 tracked links ends at an unrelated file; the lane rewrites the 20th link to the same destination (./hop21.ts); the base edits the file that imports hop01
+01   before the catch-up: []
+01   after the catch-up:  []
+01   on the lane's disk:  src/hop01.ts gives ELOOP
+02 the same with 40 links
+02   before the catch-up: ["src/top.ts"]
+02   after the catch-up:  ["src/top.ts"]
+02   on the lane's disk:  src/hop01.ts is readable
+03 control: the chain of 41 links with no link changed; the lane edits the provider
+03   before the catch-up: []
+03   after the catch-up:  []
+03   on the lane's disk:  src/hop01.ts gives ELOOP
+[exit 0]
+
+===== at ec757b4c1f36d091e411f6fafdcdc9a722a055d8: bun 00301-2026-12-25-bound-probe.ts
+scenes: 3
+01 a chain of 41 tracked links ends at an unrelated file; the lane rewrites the 20th link to the same destination (./hop21.ts); the base edits the file that imports hop01
+01   before the catch-up: ["src/top.ts"]
+01   after the catch-up:  ["src/top.ts"]
+01   on the lane's disk:  src/hop01.ts gives ELOOP
+02 the same with 40 links
+02   before the catch-up: ["src/top.ts"]
+02   after the catch-up:  ["src/top.ts"]
+02   on the lane's disk:  src/hop01.ts is readable
+03 control: the chain of 41 links with no link changed; the lane edits the provider
+03   before the catch-up: []
+03   after the catch-up:  []
+03   on the lane's disk:  src/hop01.ts gives ELOOP
+[exit 0]
+
+===== at ec757b4c1f36d091e411f6fafdcdc9a722a055d8 with edit m69 (a path whose links outnumber the bound passes nothing): git diff --stat, then bun 00301-2026-12-25-bound-probe.ts
+ skills/fix-github-issue/lib/staleness.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+scenes: 3
+01 a chain of 41 tracked links ends at an unrelated file; the lane rewrites the 20th link to the same destination (./hop21.ts); the base edits the file that imports hop01
+01   before the catch-up: []
+01   after the catch-up:  []
+01   on the lane's disk:  src/hop01.ts gives ELOOP
+02 the same with 40 links
+02   before the catch-up: ["src/top.ts"]
+02   after the catch-up:  ["src/top.ts"]
+02   on the lane's disk:  src/hop01.ts is readable
+03 control: the chain of 41 links with no link changed; the lane edits the provider
+03   before the catch-up: []
+03   after the catch-up:  []
+03   on the lane's disk:  src/hop01.ts gives ELOOP
+[exit 0]
+
+the scratch checkout after the edit was put back: git status --porcelain prints 0 lines

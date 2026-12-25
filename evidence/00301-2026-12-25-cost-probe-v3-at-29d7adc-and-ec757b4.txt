@@ -1,0 +1,90 @@
+One staleAgainstBase call timed on temporary histories, by scripts run from the root of a checkout of each commit, the two commits side by side on one machine while other jobs ran. Version 3 was run twice at each commit; times vary by run. Captured 2026-12-25.
+Version 3 of the script adds the fourth row of each group; version 2 is the script stored before, run unchanged, once.
+
+first run of version 3
+===== at 29d7adcfff5c21d1bcf8fe1012bc2fc6ab812820: bun 00301-2026-12-25-cost-probe-v3.ts 
+no link                   the base edits  100 consumers:  100 named stale, one call took 0.22 s
+one link nobody imports   the base edits  100 consumers:  100 named stale, one call took 0.21 s
+through a link            the base edits  100 consumers:  100 named stale, one call took 0.22 s
+a link, platforms, misses the base edits  100 consumers:  100 named stale, one call took 0.32 s
+no link                   the base edits 1000 consumers: 1000 named stale, one call took 2.18 s
+one link nobody imports   the base edits 1000 consumers: 1000 named stale, one call took 2.20 s
+through a link            the base edits 1000 consumers: 1000 named stale, one call took 2.20 s
+a link, platforms, misses the base edits 1000 consumers: 1000 named stale, one call took 3.25 s
+no link                   the base edits 2998 consumers: 2998 named stale, one call took 6.89 s
+one link nobody imports   the base edits 2998 consumers: 2998 named stale, one call took 6.93 s
+through a link            the base edits 2998 consumers: 2998 named stale, one call took 6.92 s
+a link, platforms, misses the base edits 2998 consumers: 2998 named stale, one call took 10.53 s
+[exit 0]
+
+===== at ec757b4c1f36d091e411f6fafdcdc9a722a055d8: bun 00301-2026-12-25-cost-probe-v3.ts 
+no link                   the base edits  100 consumers:  100 named stale, one call took 0.22 s
+one link nobody imports   the base edits  100 consumers:  100 named stale, one call took 0.21 s
+through a link            the base edits  100 consumers:  100 named stale, one call took 0.22 s
+a link, platforms, misses the base edits  100 consumers:  100 named stale, one call took 0.35 s
+no link                   the base edits 1000 consumers: 1000 named stale, one call took 2.19 s
+one link nobody imports   the base edits 1000 consumers: 1000 named stale, one call took 2.19 s
+through a link            the base edits 1000 consumers: 1000 named stale, one call took 2.20 s
+a link, platforms, misses the base edits 1000 consumers: 1000 named stale, one call took 3.58 s
+no link                   the base edits 2998 consumers: 2998 named stale, one call took 6.88 s
+one link nobody imports   the base edits 2998 consumers: 2998 named stale, one call took 6.94 s
+through a link            the base edits 2998 consumers: 2998 named stale, one call took 6.95 s
+a link, platforms, misses the base edits 2998 consumers: 2998 named stale, one call took 11.62 s
+[exit 0]
+
+second run of version 3
+===== at 29d7adcfff5c21d1bcf8fe1012bc2fc6ab812820: bun 00301-2026-12-25-cost-probe-v3.ts 
+no link                   the base edits  100 consumers:  100 named stale, one call took 0.22 s
+one link nobody imports   the base edits  100 consumers:  100 named stale, one call took 0.23 s
+through a link            the base edits  100 consumers:  100 named stale, one call took 0.22 s
+a link, platforms, misses the base edits  100 consumers:  100 named stale, one call took 0.32 s
+no link                   the base edits 1000 consumers: 1000 named stale, one call took 2.20 s
+one link nobody imports   the base edits 1000 consumers: 1000 named stale, one call took 2.25 s
+through a link            the base edits 1000 consumers: 1000 named stale, one call took 2.23 s
+a link, platforms, misses the base edits 1000 consumers: 1000 named stale, one call took 3.33 s
+no link                   the base edits 2998 consumers: 2998 named stale, one call took 7.13 s
+one link nobody imports   the base edits 2998 consumers: 2998 named stale, one call took 7.03 s
+through a link            the base edits 2998 consumers: 2998 named stale, one call took 7.12 s
+a link, platforms, misses the base edits 2998 consumers: 2998 named stale, one call took 10.74 s
+[exit 0]
+
+===== at ec757b4c1f36d091e411f6fafdcdc9a722a055d8: bun 00301-2026-12-25-cost-probe-v3.ts 
+no link                   the base edits  100 consumers:  100 named stale, one call took 0.22 s
+one link nobody imports   the base edits  100 consumers:  100 named stale, one call took 0.23 s
+through a link            the base edits  100 consumers:  100 named stale, one call took 0.22 s
+a link, platforms, misses the base edits  100 consumers:  100 named stale, one call took 0.34 s
+no link                   the base edits 1000 consumers: 1000 named stale, one call took 2.21 s
+one link nobody imports   the base edits 1000 consumers: 1000 named stale, one call took 2.24 s
+through a link            the base edits 1000 consumers: 1000 named stale, one call took 2.23 s
+a link, platforms, misses the base edits 1000 consumers: 1000 named stale, one call took 3.68 s
+no link                   the base edits 2998 consumers: 2998 named stale, one call took 7.12 s
+one link nobody imports   the base edits 2998 consumers: 2998 named stale, one call took 7.05 s
+through a link            the base edits 2998 consumers: 2998 named stale, one call took 7.14 s
+a link, platforms, misses the base edits 2998 consumers: 2998 named stale, one call took 11.84 s
+[exit 0]
+
+version 2
+===== at 29d7adcfff5c21d1bcf8fe1012bc2fc6ab812820: bun 00301-2026-12-25-cost-probe-v2.ts 
+no link                 the base edits  100 consumers:  100 named stale, one call took 0.22 s
+one link nobody imports the base edits  100 consumers:  100 named stale, one call took 0.22 s
+through a link          the base edits  100 consumers:  100 named stale, one call took 0.22 s
+no link                 the base edits 1000 consumers: 1000 named stale, one call took 2.19 s
+one link nobody imports the base edits 1000 consumers: 1000 named stale, one call took 2.19 s
+through a link          the base edits 1000 consumers: 1000 named stale, one call took 2.20 s
+no link                 the base edits 2998 consumers: 2998 named stale, one call took 7.00 s
+one link nobody imports the base edits 2998 consumers: 2998 named stale, one call took 6.97 s
+through a link          the base edits 2998 consumers: 2998 named stale, one call took 7.00 s
+[exit 0]
+
+===== at ec757b4c1f36d091e411f6fafdcdc9a722a055d8: bun 00301-2026-12-25-cost-probe-v2.ts 
+no link                 the base edits  100 consumers:  100 named stale, one call took 0.22 s
+one link nobody imports the base edits  100 consumers:  100 named stale, one call took 0.22 s
+through a link          the base edits  100 consumers:  100 named stale, one call took 0.22 s
+no link                 the base edits 1000 consumers: 1000 named stale, one call took 2.20 s
+one link nobody imports the base edits 1000 consumers: 1000 named stale, one call took 2.20 s
+through a link          the base edits 1000 consumers: 1000 named stale, one call took 2.22 s
+no link                 the base edits 2998 consumers: 2998 named stale, one call took 7.02 s
+one link nobody imports the base edits 2998 consumers: 2998 named stale, one call took 6.96 s
+through a link          the base edits 2998 consumers: 2998 named stale, one call took 7.00 s
+[exit 0]
+

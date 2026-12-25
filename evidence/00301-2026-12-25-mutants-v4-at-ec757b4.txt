@@ -1,0 +1,450 @@
+A break-it pass over skills/fix-github-issue/lib/staleness.ts at ec757b4c1f36d091e411f6fafdcdc9a722a055d8, in a scratch checkout: one text edit at a time, the file's tests, the file put back.
+For an edit no test notices, the probe is run and the scenes whose answers change are listed. The probe held its 120 scenes for the whole pass. Captured 2026-12-25.
+
+===== bun 00301-2026-12-25-mutants-v4.ts 00301-2026-12-25-consumer-probe-v4.ts
+file: skills/fix-github-issue/lib/staleness.ts
+sha256 before: 762dcd6b89fbe8ecc88009063fd4c465e198e235a59c94ca0fbdb6dabbc1099d
+unedited: 66 pass, 0 fail
+probe scenes on the unedited file: scenes: 120
+
+m01 a walk that could not finish is read as no consumers
+m01   tests: 62 pass, 4 fail
+m01   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a tracked file missing from disk cannot be read
+m01   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a link leaves the repository
+m01   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m01   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a snapshot of a changed file cannot be read
+m02 the prior end is not walked
+m02   tests: 62 pass, 4 fail
+m02   failed: staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out
+m02   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base deleted, which the tree after the catch-up does not hold
+m02   failed: staleAgainstBase: did the base change something that imports the change > joins no path from an import one file lost and an import another gained
+m02   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that drops its import through the file the base deleted with it
+m03 the incoming end is not walked
+m03   tests: 50 pass, 16 fail
+m03   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base added, which the tree before the catch-up does not hold
+m03   failed: staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change
+m03   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that gains its import through the file the base added with it
+m03   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link the base added to a file that imports the change
+m03   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link HEAD tracks that is missing from disk
+m03   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m03   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs through a link to a module the lane deleted
+m03   failed: staleAgainstBase: did the base change something that imports the change > reads a link the lane added at HEAD, where the base has no such path
+m03   failed: staleAgainstBase: did the base change something that imports the change > follows as many links on one path as the kernel does: forty, and not forty-one
+m03   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a link leaves the repository
+m03   failed: staleAgainstBase: did the base change something that imports the change > takes a submodule HEAD tracks for no file: the import reaches the index inside it
+m03   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m03   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m03   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m03   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m03   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a snapshot of a changed file cannot be read
+m04 a lane-changed candidate the snapshot does not hold is not counted
+m04   tests: 61 pass, 5 fail
+m04   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs through a link to a module the lane deleted
+m04   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs beneath a directory link the lane deleted, or pointed where the file is not
+m04   failed: staleAgainstBase: did the base change something that imports the change > counts a link to a module the lane deleted only where the import would have reached the link
+m04   failed: staleAgainstBase: did the base change something that imports the change > counts a module the lane deleted only where the import would have reached it
+m04   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m05 the lane-changed set is listed with rename detection
+m05   tests: 65 pass, 1 fail
+m05   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m06 release artifacts are seeds too (changed in place of incoming)
+m06   tests: 65 pass, 1 fail
+m06   failed: staleAgainstBase: did the base change something that imports the change > leaves out a release artifact that imports the change: the work does not read it
+m07 no cap on the files walked
+m07   tests: 65 pass, 1 fail
+m07   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m08 no file a seed imports is walked
+m08   tests: 41 pass, 25 fail
+m08   failed: staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out
+m08   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base added, which the tree before the catch-up does not hold
+m08   failed: staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change
+m08   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base deleted, which the tree after the catch-up does not hold
+m08   failed: staleAgainstBase: did the base change something that imports the change > joins no path from an import one file lost and an import another gained
+m08   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that drops its import through the file the base deleted with it
+m08   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that gains its import through the file the base added with it
+m08   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a file HEAD tracks that is missing from disk
+m08   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a tracked file missing from disk cannot be read
+m08   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link the base added to a file that imports the change
+m08   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link HEAD tracks that is missing from disk
+m08   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m08   failed: staleAgainstBase: did the base change something that imports the change > ends at a link the lane changed that stands for a directory on the way to a file
+m08   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs through a link to a module the lane deleted
+m08   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs beneath a directory link the lane deleted, or pointed where the file is not
+m08   failed: staleAgainstBase: did the base change something that imports the change > counts a link to a module the lane deleted only where the import would have reached the link
+m08   failed: staleAgainstBase: did the base change something that imports the change > counts a platform variant the lane deleted, by its own path or through a link, whatever the order
+m08   failed: staleAgainstBase: did the base change something that imports the change > reads a link the lane added at HEAD, where the base has no such path
+m08   failed: staleAgainstBase: did the base change something that imports the change > follows as many links on one path as the kernel does: forty, and not forty-one
+m08   failed: staleAgainstBase: did the base change something that imports the change > takes a submodule HEAD tracks for no file: the import reaches the index inside it
+m08   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m08   failed: staleAgainstBase: did the base change something that imports the change > counts a module the lane deleted only where the import would have reached it
+m08   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m08   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m08   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m09 the cap is one file lower (>= in place of >)
+m09   tests: 65 pass, 1 fail
+m09   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m10 no cap on the number of seeds
+m10   tests: 66 pass, 0 fail
+m10   no test failed; probe scenes whose answer changes: none
+m11 a failed read is read as no consumers
+m11   tests: 63 pass, 3 fail
+m11   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a tracked file missing from disk cannot be read
+m11   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a link leaves the repository
+m11   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a snapshot of a changed file cannot be read
+m12 a lane-changed file does not end its path
+m12   tests: 65 pass, 1 fail
+m12   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs beneath a directory link the lane deleted, or pointed where the file is not
+m13 a file without a source extension is read for imports
+m13   tests: 66 pass, 0 fail
+m13   no test failed; probe scenes whose answer changes: 37
+m13     now: 37   before the catch-up: ["src/direct.ts"]
+m13     now: 37   after the catch-up:  ["src/direct.ts"]
+m14 only lane-changed files are walked beyond a seed (direct consumers only)
+m14   tests: 52 pass, 14 fail
+m14   failed: staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out
+m14   failed: staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change
+m14   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a file HEAD tracks that is missing from disk
+m14   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a tracked file missing from disk cannot be read
+m14   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link the base added to a file that imports the change
+m14   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link HEAD tracks that is missing from disk
+m14   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m14   failed: staleAgainstBase: did the base change something that imports the change > ends at a link the lane changed that stands for a directory on the way to a file
+m14   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs through a link to a module the lane deleted
+m14   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs beneath a directory link the lane deleted, or pointed where the file is not
+m14   failed: staleAgainstBase: did the base change something that imports the change > follows as many links on one path as the kernel does: forty, and not forty-one
+m14   failed: staleAgainstBase: did the base change something that imports the change > takes a submodule HEAD tracks for no file: the import reaches the index inside it
+m14   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m14   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m15 the prior end is read at sinceSha, not at the merge base
+m15   tests: 66 pass, 0 fail
+m15   no test failed; probe scenes whose answer changes: none
+m16 a changed file is read as an untouched one is (disk, then HEAD), not from git at its end
+m16   tests: 49 pass, 17 fail
+m16   failed: staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached
+m16   failed: staleAgainstBase: did the world move beneath the proof > says yes, once the base is merged in, when the merged tree resolves an unedited import to a file the base added
+m16   failed: staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out
+m16   failed: staleAgainstBase: did the base change something that imports the change > says no when the base changes a file that imports only what the change imports
+m16   failed: staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change
+m16   failed: staleAgainstBase: did the base change something that imports the change > joins no path from an import one file lost and an import another gained
+m16   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link the base added to a file that imports the change
+m16   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link HEAD tracks that is missing from disk
+m16   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m16   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs through a link to a module the lane deleted
+m16   failed: staleAgainstBase: did the base change something that imports the change > reads a link the lane added at HEAD, where the base has no such path
+m16   failed: staleAgainstBase: did the base change something that imports the change > follows as many links on one path as the kernel does: forty, and not forty-one
+m16   failed: staleAgainstBase: did the base change something that imports the change > takes a submodule HEAD tracks for no file: the import reaches the index inside it
+m16   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m16   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m16   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m16   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a snapshot of a changed file cannot be read
+m17 the consumers found are left out of the answer
+m17   tests: 43 pass, 23 fail
+m17   failed: staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out
+m17   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base added, which the tree before the catch-up does not hold
+m17   failed: staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change
+m17   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base deleted, which the tree after the catch-up does not hold
+m17   failed: staleAgainstBase: did the base change something that imports the change > joins no path from an import one file lost and an import another gained
+m17   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that drops its import through the file the base deleted with it
+m17   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that gains its import through the file the base added with it
+m17   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a file HEAD tracks that is missing from disk
+m17   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link the base added to a file that imports the change
+m17   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link HEAD tracks that is missing from disk
+m17   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m17   failed: staleAgainstBase: did the base change something that imports the change > ends at a link the lane changed that stands for a directory on the way to a file
+m17   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs through a link to a module the lane deleted
+m17   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs beneath a directory link the lane deleted, or pointed where the file is not
+m17   failed: staleAgainstBase: did the base change something that imports the change > counts a link to a module the lane deleted only where the import would have reached the link
+m17   failed: staleAgainstBase: did the base change something that imports the change > counts a platform variant the lane deleted, by its own path or through a link, whatever the order
+m17   failed: staleAgainstBase: did the base change something that imports the change > reads a link the lane added at HEAD, where the base has no such path
+m17   failed: staleAgainstBase: did the base change something that imports the change > follows as many links on one path as the kernel does: forty, and not forty-one
+m17   failed: staleAgainstBase: did the base change something that imports the change > takes a submodule HEAD tracks for no file: the import reaches the index inside it
+m17   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m17   failed: staleAgainstBase: did the base change something that imports the change > counts a module the lane deleted only where the import would have reached it
+m17   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m17   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m18 a lane-changed candidate counts whether or not the snapshot holds it, wherever the resolver tries it
+m18   tests: 63 pass, 3 fail
+m18   failed: staleAgainstBase: did the base change something that imports the change > counts a link to a module the lane deleted only where the import would have reached the link
+m18   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m18   failed: staleAgainstBase: did the base change something that imports the change > counts a module the lane deleted only where the import would have reached it
+m19 the base's statuses are listed with rename detection
+m19   tests: 65 pass, 1 fail
+m19   failed: staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached
+m20 the walk back from the lane stops after one step
+m20   tests: 52 pass, 14 fail
+m20   failed: staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out
+m20   failed: staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change
+m20   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that drops its import through the file the base deleted with it
+m20   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that gains its import through the file the base added with it
+m20   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a file HEAD tracks that is missing from disk
+m20   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link the base added to a file that imports the change
+m20   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link HEAD tracks that is missing from disk
+m20   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m20   failed: staleAgainstBase: did the base change something that imports the change > ends at a link the lane changed that stands for a directory on the way to a file
+m20   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs through a link to a module the lane deleted
+m20   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs beneath a directory link the lane deleted, or pointed where the file is not
+m20   failed: staleAgainstBase: did the base change something that imports the change > follows as many links on one path as the kernel does: forty, and not forty-one
+m20   failed: staleAgainstBase: did the base change something that imports the change > takes a submodule HEAD tracks for no file: the import reaches the index inside it
+m20   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m21 the incoming end holds a file the base deleted
+m21   tests: 64 pass, 2 fail
+m21   failed: staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached
+m21   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m22 the prior end holds a file the base added
+m22   tests: 59 pass, 7 fail
+m22   failed: staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached
+m22   failed: staleAgainstBase: did the world move beneath the proof > says yes, once the base is merged in, when the merged tree resolves an unedited import to a file the base added
+m22   failed: staleAgainstBase: did the base change something that imports the change > says no when the base changes a file that imports only what the change imports
+m22   failed: staleAgainstBase: did the base change something that imports the change > says no when the base adds a link to a file that does not reach the change
+m22   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m22   failed: staleAgainstBase: did the base change something that imports the change > takes a link that ends at no file for no file
+m22   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m23 no early answer when the lane changed nothing
+m23   tests: 66 pass, 0 fail
+m23   no test failed; probe scenes whose answer changes: none
+m24 seeds are every incoming file, with or without a source extension
+m24   tests: 66 pass, 0 fail
+m24   no test failed; probe scenes whose answer changes: 87
+m24     now: 87   before the catch-up: ["src/current"]
+m24     now: 87   after the catch-up:  ["src/current"]
+m25 the two ends are joined into one walk (a changed file is held when either end holds it, with the imports of both)
+m25   tests: 52 pass, 14 fail
+m25   failed: staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out
+m25   failed: staleAgainstBase: did the base change something that imports the change > says no when the base changes a file that imports only what the change imports
+m25   failed: staleAgainstBase: did the base change something that imports the change > joins no path from an import one file lost and an import another gained
+m25   failed: staleAgainstBase: did the base change something that imports the change > says no when the base adds a link to a file that does not reach the change
+m25   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m25   failed: staleAgainstBase: did the base change something that imports the change > takes a link that ends at no file for no file
+m25   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs beneath a directory link the lane deleted, or pointed where the file is not
+m25   failed: staleAgainstBase: did the base change something that imports the change > counts a link to a module the lane deleted only where the import would have reached the link
+m25   failed: staleAgainstBase: did the base change something that imports the change > reads a link the lane added at HEAD, where the base has no such path
+m25   failed: staleAgainstBase: did the base change something that imports the change > follows as many links on one path as the kernel does: forty, and not forty-one
+m25   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m25   failed: staleAgainstBase: did the base change something that imports the change > counts a module the lane deleted only where the import would have reached it
+m25   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m25   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m26 every entry HEAD tracks is a file, a submodule included (no blob filter)
+m26   tests: 65 pass, 1 fail
+m26   failed: staleAgainstBase: did the base change something that imports the change > takes a submodule HEAD tracks for no file: the import reaches the index inside it
+m27 a file HEAD tracks that is missing from disk is not held
+m27   tests: 64 pass, 2 fail
+m27   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a file HEAD tracks that is missing from disk
+m27   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a tracked file missing from disk cannot be read
+m28 a file missing from disk is not read from HEAD (no imports are found in it)
+m28   tests: 64 pass, 2 fail
+m28   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a file HEAD tracks that is missing from disk
+m28   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a tracked file missing from disk cannot be read
+m29 an end whose walk could not finish is skipped
+m29   tests: 65 pass, 1 fail
+m29   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m30 a seed is walked at an end that does not hold it
+m30   tests: 58 pass, 8 fail
+m30   failed: staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached
+m30   failed: staleAgainstBase: did the world move beneath the proof > says yes, once the base is merged in, when the merged tree resolves an unedited import to a file the base added
+m30   failed: staleAgainstBase: did the base change something that imports the change > says no when the base changes a file that imports only what the change imports
+m30   failed: staleAgainstBase: did the base change something that imports the change > says no when the base adds a link to a file that does not reach the change
+m30   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m30   failed: staleAgainstBase: did the base change something that imports the change > takes a link that ends at no file for no file
+m30   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m30   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m31 each end holds exactly the files on disk (the letter and HEAD are not asked)
+m31   tests: 51 pass, 15 fail
+m31   failed: staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached
+m31   failed: staleAgainstBase: did the base change something that imports the change > says no when the base changes a file that imports only what the change imports
+m31   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base added, which the tree before the catch-up does not hold
+m31   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base deleted, which the tree after the catch-up does not hold
+m31   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that drops its import through the file the base deleted with it
+m31   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that gains its import through the file the base added with it
+m31   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a file HEAD tracks that is missing from disk
+m31   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a tracked file missing from disk cannot be read
+m31   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link the base added to a file that imports the change
+m31   failed: staleAgainstBase: did the base change something that imports the change > says no when the base adds a link to a file that does not reach the change
+m31   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link HEAD tracks that is missing from disk
+m31   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m31   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m31   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m31   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m32 an untouched file HEAD tracks is read from HEAD even when it is on disk
+m32   tests: 65 pass, 1 fail
+m32   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m33 the letter is not asked: a changed file is held at both ends
+m33   tests: 58 pass, 8 fail
+m33   failed: staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached
+m33   failed: staleAgainstBase: did the world move beneath the proof > says yes, once the base is merged in, when the merged tree resolves an unedited import to a file the base added
+m33   failed: staleAgainstBase: did the base change something that imports the change > says no when the base changes a file that imports only what the change imports
+m33   failed: staleAgainstBase: did the base change something that imports the change > says no when the base adds a link to a file that does not reach the change
+m33   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m33   failed: staleAgainstBase: did the base change something that imports the change > takes a link that ends at no file for no file
+m33   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m33   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m34 an untracked file on disk is not held
+m34   tests: 65 pass, 1 fail
+m34   failed: staleAgainstBase: did the base change something that imports the change > takes a submodule HEAD tracks for no file: the import reaches the index inside it
+m35 the exported resolver finds a file HEAD or disk does not hold (its predicate answers yes)
+m35   tests: 53 pass, 13 fail
+m35   failed: staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports moved, though the diff never touched it
+m35   failed: staleAgainstBase: did the world move beneath the proof > says yes when a release artifact the change imports moved: the proof exercised its old contents
+m35   failed: staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached
+m35   failed: staleAgainstBase: did the world move beneath the proof > says yes, once the base is merged in, when the merged tree resolves an unedited import to a file the base added
+m35   failed: staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports has a name outside ASCII, which git quotes by default
+m35   failed: staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports has a name that begins with a space and is listed first
+m35   failed: staleAgainstBase: did the world move beneath the proof > says yes when a module the change requires moved, with whitespace before the call parenthesis
+m35   failed: behindBeyondNoise: what a landing must catch up on > keeps a release artifact the work imports: the change has to be checked with its new contents
+m35   failed: importClosure: TypeScript import specifiers > follows a .js specifier to the .ts file tsc compiles it from
+m35   failed: importClosure: TypeScript import specifiers > follows a require call whatever whitespace sits before its parenthesis
+m35   failed: importClosure: platform variants of an import > follows an import to every platform variant on disk, and on through what each variant imports
+m35   failed: importClosure: platform variants of an import > follows only the plain file when the project declares no platforms
+m35   failed: importClosure: platform variants of an import > lists the variants on disk, then the plain file
+m36 no path is followed through a link (the first link on the way is never found)
+m36   tests: 59 pass, 7 fail
+m36   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link the base added to a file that imports the change
+m36   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link HEAD tracks that is missing from disk
+m36   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m36   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs through a link to a module the lane deleted
+m36   failed: staleAgainstBase: did the base change something that imports the change > counts a link to a module the lane deleted only where the import would have reached the link
+m36   failed: staleAgainstBase: did the base change something that imports the change > counts a platform variant the lane deleted, by its own path or through a link, whatever the order
+m36   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a link leaves the repository
+m37 a link HEAD tracks that the base did not change is not known to be a link
+m37   tests: 62 pass, 4 fail
+m37   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link HEAD tracks that is missing from disk
+m37   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs through a link to a module the lane deleted
+m37   failed: staleAgainstBase: did the base change something that imports the change > counts a link to a module the lane deleted only where the import would have reached the link
+m37   failed: staleAgainstBase: did the base change something that imports the change > counts a platform variant the lane deleted, by its own path or through a link, whatever the order
+m38 a link the base changed is not known to be a link
+m38   tests: 62 pass, 4 fail
+m38   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link the base added to a file that imports the change
+m38   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m38   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs through a link to a module the lane deleted
+m38   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a link leaves the repository
+m39 a path the base changed is a link by its mode at the other end of the base's change
+m39   tests: 63 pass, 3 fail
+m39   failed: staleAgainstBase: did the base change something that imports the change > says no when the base adds a link to a file that does not reach the change
+m39   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m39   failed: staleAgainstBase: did the base change something that imports the change > takes a link that ends at no file for no file
+m40 a link that leaves the repository is followed, not refused
+m40   tests: 65 pass, 1 fail
+m40   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a link leaves the repository
+m41 a link with an absolute destination is not refused
+m41   tests: 65 pass, 1 fail
+m41   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a link leaves the repository
+m42 a link whose destination climbs out of the repository is not refused
+m42   tests: 65 pass, 1 fail
+m42   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a link leaves the repository
+m43 a path beneath a link the lane changed does not end the walk (only a path the lane changed by name does)
+m43   tests: 65 pass, 1 fail
+m43   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs beneath a directory link the lane deleted, or pointed where the file is not
+m44 only a whole path can be a link (a link above a path, standing for a directory, is not found)
+m44   tests: 61 pass, 5 fail
+m44   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link the base added to a file that imports the change
+m44   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link HEAD tracks that is missing from disk
+m44   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m44   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs through a link to a module the lane deleted
+m44   failed: staleAgainstBase: did the base change something that imports the change > follows as many links on one path as the kernel does: forty, and not forty-one
+m45 a second link on the way is not followed (a path through two links is no file)
+m45   tests: 63 pass, 3 fail
+m45   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m45   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs through a link to a module the lane deleted
+m45   failed: staleAgainstBase: did the base change something that imports the change > follows as many links on one path as the kernel does: forty, and not forty-one
+m46 every link is read at HEAD, one the base changed included
+m46   tests: 63 pass, 3 fail
+m46   failed: staleAgainstBase: did the base change something that imports the change > says no when the base adds a link to a file that does not reach the change
+m46   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m46   failed: staleAgainstBase: did the base change something that imports the change > takes a link that ends at no file for no file
+m47 every link is read at the end's commit, one the base did not change included
+m47   tests: 65 pass, 1 fail
+m47   failed: staleAgainstBase: did the base change something that imports the change > reads a link the lane added at HEAD, where the base has no such path
+m48 a path that runs through a link is held without asking whether it ends at a file
+m48   tests: 64 pass, 2 fail
+m48   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m48   failed: staleAgainstBase: did the base change something that imports the change > takes a link that ends at no file for no file
+m49 the links read at HEAD include those the base changed
+m49   tests: 63 pass, 3 fail
+m49   failed: staleAgainstBase: did the base change something that imports the change > says no when the base adds a link to a file that does not reach the change
+m49   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m49   failed: staleAgainstBase: did the base change something that imports the change > takes a link that ends at no file for no file
+m50 a path that is itself a link is read as source, not followed
+m50   tests: 62 pass, 4 fail
+m50   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link the base added to a file that imports the change
+m50   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link HEAD tracks that is missing from disk
+m50   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m50   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs through a link to a module the lane deleted
+m51 one more link allowed on a path (41)
+m51   tests: 65 pass, 1 fail
+m51   failed: staleAgainstBase: did the base change something that imports the change > follows as many links on one path as the kernel does: forty, and not forty-one
+m52 one link fewer allowed on a path (39)
+m52   tests: 65 pass, 1 fail
+m52   failed: staleAgainstBase: did the base change something that imports the change > follows as many links on one path as the kernel does: forty, and not forty-one
+m53 a path whose links never end is taken for the path the bound stopped at
+m53   tests: 65 pass, 1 fail
+m53   failed: staleAgainstBase: did the base change something that imports the change > follows as many links on one path as the kernel does: forty, and not forty-one
+m54 a link's destination is read from the repository root, not from the link's own directory
+m54   tests: 59 pass, 7 fail
+m54   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link the base added to a file that imports the change
+m54   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link HEAD tracks that is missing from disk
+m54   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a link to a link, and through a link the base added to a directory
+m54   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs through a link to a module the lane deleted
+m54   failed: staleAgainstBase: did the base change something that imports the change > counts a link to a module the lane deleted only where the import would have reached the link
+m54   failed: staleAgainstBase: did the base change something that imports the change > counts a platform variant the lane deleted, by its own path or through a link, whatever the order
+m54   failed: staleAgainstBase: did the base change something that imports the change > follows as many links on one path as the kernel does: forty, and not forty-one
+m55 platform variants the lane changed are not counted
+m55   tests: 65 pass, 1 fail
+m55   failed: staleAgainstBase: did the base change something that imports the change > counts a platform variant the lane deleted, by its own path or through a link, whatever the order
+m56 a missing lane-changed candidate counts only when the import finds no file at all
+m56   tests: 64 pass, 2 fail
+m56   failed: staleAgainstBase: did the base change something that imports the change > counts a link to a module the lane deleted only where the import would have reached the link
+m56   failed: staleAgainstBase: did the base change something that imports the change > counts a module the lane deleted only where the import would have reached it
+m57 a missing lane-changed candidate counts only when the import finds a file after it
+m57   tests: 63 pass, 3 fail
+m57   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs through a link to a module the lane deleted
+m57   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs beneath a directory link the lane deleted, or pointed where the file is not
+m57   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m58 a path is the lane's only by its own name (a path above it is not asked)
+m58   tests: 64 pass, 2 fail
+m58   failed: staleAgainstBase: did the base change something that imports the change > ends at a link the lane changed that stands for a directory on the way to a file
+m58   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs beneath a directory link the lane deleted, or pointed where the file is not
+m59 a path is the lane's where its text starts with a path the lane changed (src/dirx beside src/dir)
+m59   tests: 65 pass, 1 fail
+m59   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs beneath a directory link the lane deleted, or pointed where the file is not
+m60 only the directory directly above a path is asked (a path two levels beneath a lane-changed path is not the lane's)
+m60   tests: 66 pass, 0 fail
+m60   no test failed; probe scenes whose answer changes: 114
+m60     now: 114   before the catch-up: []
+m60     now: 114   after the catch-up:  []
+m61 a candidate meets the lane only by its own name (its links are not followed)
+m61   tests: 63 pass, 3 fail
+m61   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs through a link to a module the lane deleted
+m61   failed: staleAgainstBase: did the base change something that imports the change > counts a link to a module the lane deleted only where the import would have reached the link
+m61   failed: staleAgainstBase: did the base change something that imports the change > counts a platform variant the lane deleted, by its own path or through a link, whatever the order
+m62 a candidate meets the lane only where its links end (a path of the lane on the way is not counted)
+m62   tests: 65 pass, 1 fail
+m62   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs beneath a directory link the lane deleted, or pointed where the file is not
+m63 a candidate meets the lane only through a link (its own name is not asked)
+m63   tests: 62 pass, 4 fail
+m63   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs beneath a directory link the lane deleted, or pointed where the file is not
+m63   failed: staleAgainstBase: did the base change something that imports the change > counts a platform variant the lane deleted, by its own path or through a link, whatever the order
+m63   failed: staleAgainstBase: did the base change something that imports the change > counts a module the lane deleted only where the import would have reached it
+m63   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m64 a missing candidate counts by its own name only, as before this revision (a platform variant still counts through a link)
+m64   tests: 63 pass, 3 fail
+m64   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs through a link to a module the lane deleted
+m64   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs beneath a directory link the lane deleted, or pointed where the file is not
+m64   failed: staleAgainstBase: did the base change something that imports the change > counts a link to a module the lane deleted only where the import would have reached the link
+m65 a platform variant counts by its own name only, as before this revision (a missing candidate still counts through a link)
+m65   tests: 65 pass, 1 fail
+m65   failed: staleAgainstBase: did the base change something that imports the change > counts a platform variant the lane deleted, by its own path or through a link, whatever the order
+m66 a seed that is no file is never walked, as before this revision
+m66   tests: 65 pass, 1 fail
+m66   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs through a link to a module the lane deleted
+m67 the way back starts only from paths the lane changed by name
+m67   tests: 64 pass, 2 fail
+m67   failed: staleAgainstBase: did the base change something that imports the change > ends at a link the lane changed that stands for a directory on the way to a file
+m67   failed: staleAgainstBase: did the base change something that imports the change > names a consumer whose import runs beneath a directory link the lane deleted, or pointed where the file is not
+m68 the bound is reached one link early in the follower (39 links end, 40 do not)
+m68   tests: 65 pass, 1 fail
+m68   failed: staleAgainstBase: did the base change something that imports the change > follows as many links on one path as the kernel does: forty, and not forty-one
+m69 a path whose links outnumber the bound passes nothing (no path of the lane on its way is counted)
+m69   tests: 66 pass, 0 fail
+m69   no test failed; probe scenes whose answer changes: none
+
+edits: 69; a test failed for 62; no test failed for 7 (m10, m13, m15, m23, m24, m60, m69)
+sha256 after:  762dcd6b89fbe8ecc88009063fd4c465e198e235a59c94ca0fbdb6dabbc1099d

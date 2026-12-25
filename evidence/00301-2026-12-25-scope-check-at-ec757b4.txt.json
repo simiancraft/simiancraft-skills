@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code", "test", "docs"],
+  "covered_paths": ["skills/fix-github-issue/lib/staleness.ts", "skills/fix-github-issue/lib/staleness.test.ts", "skills/prove-work-on-github/references/freshness-and-reproof.md", "skills/fix-github-issue/references/pipeline.md"],
+  "capture_commit": "ec757b4c1f36d091e411f6fafdcdc9a722a055d8",
+  "capture_method": "bun 00301-2026-12-25-scope-check.ts 9b2dd0a ec757b4 and bun 00301-2026-12-25-scope-check.ts 29d7adc ec757b4",
+  "content_hash": "sha256:5ddebfe5621ebf8d470c6d8b050d470ea467e052020ea90b16786137931faed4"
+}

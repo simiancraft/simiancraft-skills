@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code", "test"],
+  "covered_paths": ["skills/fix-github-issue/lib/staleness.ts", "skills/fix-github-issue/lib/staleness.test.ts"],
+  "capture_commit": "ec757b4c1f36d091e411f6fafdcdc9a722a055d8",
+  "capture_method": "bun test skills/fix-github-issue/lib/staleness.test.ts from the root of a checkout of ec757b4",
+  "content_hash": "sha256:fe823d30b4775f3a3b7b459aed9c7c23c52a632a244a5002f1b75fca4cc20f88"
+}

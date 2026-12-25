@@ -1,0 +1,87 @@
+Either side of the size cap of each walk, by one script run unchanged from the root of a checkout of each commit. Captured 2026-12-25.
+
+===== at 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889: bun 00301-2026-12-25-cap-probe.ts 
+CLOSURE_CAP: 3000
+forward: the change and the 2998 modules it imports (2999 files in the closure); the base edits an unrelated file
+  before the catch-up: []
+  after the catch-up:  []
+forward: the change and the 2999 modules it imports (3000 files in the closure); the base edits an unrelated file
+  before the catch-up: []
+  after the catch-up:  []
+forward: the change and the 3000 modules it imports (3001 files in the closure); the base edits an unrelated file
+  before the catch-up: ["src/unrelated.ts"]
+  after the catch-up:  ["src/unrelated.ts"]
+forward: the change and the 3001 modules it imports (3002 files in the closure); the base edits an unrelated file
+  before the catch-up: ["src/unrelated.ts"]
+  after the catch-up:  ["src/unrelated.ts"]
+reverse: the base edits a file that imports 2998 modules (2999 files walked), none reaching the change
+  before the catch-up: []
+  after the catch-up:  []
+reverse: the base edits a file that imports 2999 modules (3000 files walked), none reaching the change
+  before the catch-up: []
+  after the catch-up:  []
+reverse: the base edits a file that imports 3000 modules (3001 files walked), none reaching the change
+  before the catch-up: []
+  after the catch-up:  []
+reverse: the base edits a file that imports 3001 modules (3002 files walked), none reaching the change
+  before the catch-up: []
+  after the catch-up:  []
+[exit 0]
+
+===== at 29d7adcfff5c21d1bcf8fe1012bc2fc6ab812820: bun 00301-2026-12-25-cap-probe.ts 
+CLOSURE_CAP: 3000
+forward: the change and the 2998 modules it imports (2999 files in the closure); the base edits an unrelated file
+  before the catch-up: []
+  after the catch-up:  []
+forward: the change and the 2999 modules it imports (3000 files in the closure); the base edits an unrelated file
+  before the catch-up: []
+  after the catch-up:  []
+forward: the change and the 3000 modules it imports (3001 files in the closure); the base edits an unrelated file
+  before the catch-up: ["src/unrelated.ts"]
+  after the catch-up:  ["src/unrelated.ts"]
+forward: the change and the 3001 modules it imports (3002 files in the closure); the base edits an unrelated file
+  before the catch-up: ["src/unrelated.ts"]
+  after the catch-up:  ["src/unrelated.ts"]
+reverse: the base edits a file that imports 2998 modules (2999 files walked), none reaching the change
+  before the catch-up: []
+  after the catch-up:  []
+reverse: the base edits a file that imports 2999 modules (3000 files walked), none reaching the change
+  before the catch-up: []
+  after the catch-up:  []
+reverse: the base edits a file that imports 3000 modules (3001 files walked), none reaching the change
+  before the catch-up: ["src/wide.ts"]
+  after the catch-up:  ["src/wide.ts"]
+reverse: the base edits a file that imports 3001 modules (3002 files walked), none reaching the change
+  before the catch-up: ["src/wide.ts"]
+  after the catch-up:  ["src/wide.ts"]
+[exit 0]
+
+===== at ec757b4c1f36d091e411f6fafdcdc9a722a055d8: bun 00301-2026-12-25-cap-probe.ts 
+CLOSURE_CAP: 3000
+forward: the change and the 2998 modules it imports (2999 files in the closure); the base edits an unrelated file
+  before the catch-up: []
+  after the catch-up:  []
+forward: the change and the 2999 modules it imports (3000 files in the closure); the base edits an unrelated file
+  before the catch-up: []
+  after the catch-up:  []
+forward: the change and the 3000 modules it imports (3001 files in the closure); the base edits an unrelated file
+  before the catch-up: ["src/unrelated.ts"]
+  after the catch-up:  ["src/unrelated.ts"]
+forward: the change and the 3001 modules it imports (3002 files in the closure); the base edits an unrelated file
+  before the catch-up: ["src/unrelated.ts"]
+  after the catch-up:  ["src/unrelated.ts"]
+reverse: the base edits a file that imports 2998 modules (2999 files walked), none reaching the change
+  before the catch-up: []
+  after the catch-up:  []
+reverse: the base edits a file that imports 2999 modules (3000 files walked), none reaching the change
+  before the catch-up: []
+  after the catch-up:  []
+reverse: the base edits a file that imports 3000 modules (3001 files walked), none reaching the change
+  before the catch-up: ["src/wide.ts"]
+  after the catch-up:  ["src/wide.ts"]
+reverse: the base edits a file that imports 3001 modules (3002 files walked), none reaching the change
+  before the catch-up: ["src/wide.ts"]
+  after the catch-up:  ["src/wide.ts"]
+[exit 0]
+
+===== lines that differ between the output at 29d7adc and at ec757b4: 0
