@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "process",
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "719d240b0c4a7e6fb07f1a6dcf831b6def37eda6",
+  "capture_method": "bash compare-captures-v3.sh <evidence commit>",
+  "content_hash": "sha256:433c1e85dc1a6cd06f104e459d8bb797ca4ee7049c7babf64f5173a37c702f1e"
+}

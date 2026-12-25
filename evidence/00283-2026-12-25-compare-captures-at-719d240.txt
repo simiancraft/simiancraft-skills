@@ -1,0 +1,28 @@
+The lines that do not vary between runs (RESULT lines, and the line naming each probe and its commit), in the capture at 7cb7f4e (main at d9b6ce5) against the capture at 719d240 (main at 35eac14), commit ids replaced by <commit>.
+Script: 00283-2026-12-25-compare-captures-v3.sh. Both captures are read from the evidence branch with git show.
+
+$ bash compare-captures-v3.sh dda24123f7c68605fabba00a6d5cf02d69dab42e
+57 lines compared, 0 differ: probe-detached-before-at-d9b6ce5.txt against probe-detached-before-at-35eac14.txt
+57 lines compared, 0 differ: probe-detached-after-at-7cb7f4e.txt against probe-detached-after-at-719d240.txt
+34 lines compared, 0 differ: probe-detached-held-at-7cb7f4e.txt against probe-detached-held-at-719d240.txt
+57 lines compared, 0 differ: probe-detached-no-user-manager-at-7cb7f4e.txt against probe-detached-no-user-manager-at-719d240.txt
+31 lines compared, 0 differ: probe-detached-held-no-user-manager-at-7cb7f4e.txt against probe-detached-held-no-user-manager-at-719d240.txt
+4 lines compared, 0 differ: probe-unit-after-return-at-7cb7f4e.txt against probe-unit-after-return-at-719d240.txt
+28 lines compared, 0 differ: probe-stop-at-7cb7f4e.txt against probe-stop-at-719d240.txt
+30 lines compared, 0 differ: service-stop-held-at-7cb7f4e.txt against service-stop-held-at-719d240.txt
+18 lines compared, 0 differ: service-stop-reads-fail-at-7cb7f4e.txt against service-stop-reads-fail-at-719d240.txt
+12 lines compared, 0 differ: first-show-fails-at-7cb7f4e.txt against first-show-fails-at-719d240.txt
+42 lines compared, 0 differ: probe-driver-ended-at-7cb7f4e.txt against probe-driver-ended-at-719d240.txt
+18 lines compared, 0 differ: probe-driver-killed-child-ignores-term-at-7cb7f4e.txt against probe-driver-killed-child-ignores-term-at-719d240.txt
+12 lines compared, 0 differ: probe-driver-plain-at-7cb7f4e.txt against probe-driver-plain-at-719d240.txt
+4 lines compared, 0 differ: probe-service-stop-at-7cb7f4e.txt against probe-service-stop-at-719d240.txt
+3 lines compared, 0 differ: probe-service-stop-run-at-7cb7f4e.txt against probe-service-stop-run-at-719d240.txt
+4 lines compared, 0 differ: probe-bindsto-names-at-7cb7f4e.txt against probe-bindsto-names-at-719d240.txt
+24 lines compared, 3 differ: command-exit-time-at-7cb7f4e.txt against command-exit-time-at-719d240.txt
+    earlier:  RESULT runs that failed: 0 of 10
+    now:      RESULT runs that failed: 2 of 10
+    now:      RESULT failed in 2 of 10 runs: an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap
+lines that differ in all: 3
+
+Lines compared in all: 435.
+The three lines that differ are one block: the test before its rewrite (f8f186f), by name, pinned to one processor beside 2 spinning shells.
