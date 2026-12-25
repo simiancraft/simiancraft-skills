@@ -1,0 +1,25 @@
+Edit m32 of 00301-2026-12-25-mutants-v2.ts applied by hand in a scratch checkout of 316b024d1a85ec73d44d01d04c410ec9bcf27d61 (an untouched file HEAD tracks is read from HEAD even when it is on disk), then:
+bun test skills/fix-github-issue/lib/staleness.test.ts -t "passes the cap"
+Skipped-test lines and blank lines removed; the checkout path is printed as <checkout>. The file was restored afterwards. Captured 2026-12-25.
+
+bun test v1.4.4 (38afee6c8)
+skills/fix-github-issue/lib/staleness.test.ts:
+killed 1 dangling process
+killed 1 dangling process
+16 | } from './staleness.ts';
+17 | 
+18 | function git(cwd: string, ...args: string[]): string {
+19 |   const run = Bun.spawnSync(['git', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
+20 |   if (run.exitCode !== 0)
+21 |     throw new Error(`git ${args.join(' ')} in ${cwd}: ${run.stderr.toString()}`);
+                                                                                    ^
+error: git merge -q --no-edit origin/development in /tmp/staleness-OkgVrw/lane: 
+      at git (<checkout>/skills/fix-github-issue/lib/staleness.test.ts:21:80)
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/staleness.test.ts:605:5)
+(fail) staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap [5018.78ms]
+  ^ this test timed out after 5000ms.
+ 0 pass
+ 51 filtered out
+ 1 fail
+ 2 expect() calls
+Ran 1 test across 1 file. [5.03s]

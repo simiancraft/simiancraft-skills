@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test"],
+  "covered_paths": ["skills/fix-github-issue/lib/staleness.ts", "skills/fix-github-issue/lib/staleness.test.ts"],
+  "capture_commit": "316b024d1a85ec73d44d01d04c410ec9bcf27d61",
+  "capture_method": "one text edit to staleness.ts in a scratch checkout, then bun test skills/fix-github-issue/lib/staleness.test.ts -t \"passes the cap\"",
+  "content_hash": "sha256:e72adc790ae3272ec5634098d6c773db33e5a78039049ae2de6f5616ee961874"
+}
