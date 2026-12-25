@@ -131,33 +131,93 @@ export function resolveSpecifierOnEveryPlatform(
   return plain === undefined ? variants : [...variants, plain];
 }
 
-/** What may sit between a call's parenthesis and its operand: whitespace and comments. */
-const GAP = String.raw`(?:\s|/\*(?:[^*]|\*(?!/))*\*/|//[^\n]*)*`;
+/**
+ * Whitespace and whole comments, from where the scan stands. It is matched alone and never as part
+ * of a longer pattern: a pattern that goes on past it can give part of a comment back and read the
+ * rest as code, so a parenthesis inside a comment would end a call.
+ */
+const GAP = /(?:\s+|\/\*[\s\S]*?\*\/|\/\/[^\n]*)*/y;
+
+/** The index past any whitespace and whole comments at `from`. */
+function pastGap(source: string, from: number): number {
+  GAP.lastIndex = from;
+  GAP.exec(source);
+  return GAP.lastIndex;
+}
 
 /**
- * A call that loads a module: `import` or `require` and its opening parenthesis, with any
- * whitespace between them. A longer identifier that ends in either word is not the loader, and
- * neither is a property named `import`; `module.require` is, so a dot may come before `require`.
+ * The word that loads a module: `import` or `require`. A longer identifier that begins or ends in
+ * either word is not the loader, and neither is a property named `import`; `module.require` is, so
+ * a dot may come before `require`. The word is a load call when a parenthesis follows it, behind
+ * any whitespace and comments.
  */
-const LOAD_CALL = /(?:(?<![\w$.])import|(?<![\w$])require)\s*\(/g;
+const LOADER = /(?:(?<![\w$.])import|(?<![\w$])require)(?![\w$])/g;
+
+/** One literal: a quoted string, or a template with no interpolation. */
+const LITERAL = /'([^'\n]*)'|"([^"\n]*)"|`((?:[^`$]|\$(?!\{))*)`/y;
+
+/** The word that opens a type assertion, which changes a literal's type and never its value. */
+const ASSERTION = /(?:as|satisfies)(?![\w$])/y;
 
 /**
- * A load call's operand that is one literal: a quoted string, or a template with no interpolation,
- * and then the end of the operand. A quoted prefix that goes on (`'./locales/' + name`) is not one.
+ * A name in an asserted type (`string`, `const`, `Locales.Name`). `in` and `instanceof` are not
+ * names: after a type they are operators, and what they produce is not the literal.
  */
-const LITERAL_OPERAND = new RegExp(
-  `${GAP}(?:'([^'\\n]*)'|"([^"\\n]*)"|\`((?:[^\`$]|\\$(?!\\{))*)\`)${GAP}[,)]`,
-  'y',
-);
+const TYPE_NAME = /(?!(?:in|instanceof)(?![\w$]))[\w$.]+/y;
 
-/** A load call with no operand, which loads nothing: how prose writes `import()`. */
-const NO_OPERAND = new RegExp(`${GAP}\\)`, 'y');
+/** The index past `pattern` where it matches at `from`, or -1. */
+function past(pattern: RegExp, source: string, from: number): number {
+  pattern.lastIndex = from;
+  return pattern.test(source) ? pattern.lastIndex : -1;
+}
+
+/**
+ * What a load call's operand is, read from just past the call's parenthesis: the specifier where it
+ * is one literal, 'none' where the call has no operand (how prose writes `import()`), and
+ * 'computed' for anything else. One literal may sit in parentheses and may carry a type assertion
+ * whose type is written in names (`('./locales/fr' as string)`): neither changes the value. A
+ * literal that goes on (`'./locales/' + name`) is not one, and neither is an assertion to a type
+ * written any other way, which costs a reproof and hides nothing.
+ */
+function loadOperand(source: string, from: number): { specifier: string } | 'none' | 'computed' {
+  let at = pastGap(source, from);
+  if (source[at] === ')') return 'none';
+  let open = 0;
+  while (source[at] === '(') {
+    open += 1;
+    at = pastGap(source, at + 1);
+  }
+  LITERAL.lastIndex = at;
+  const literal = LITERAL.exec(source);
+  if (!literal) return 'computed';
+  at = pastGap(source, LITERAL.lastIndex);
+  for (;;) {
+    let named = past(ASSERTION, source, at);
+    if (named !== -1) {
+      // The type: one name at the least, and each name after it (`as unknown as string`).
+      named = past(TYPE_NAME, source, pastGap(source, named));
+      if (named === -1) return 'computed';
+      while (named !== -1) {
+        at = pastGap(source, named);
+        named = past(TYPE_NAME, source, at);
+      }
+    } else if (open > 0 && source[at] === ')') {
+      open -= 1;
+      at = pastGap(source, at + 1);
+    } else {
+      break;
+    }
+  }
+  return open === 0 && (source[at] === ')' || source[at] === ',')
+    ? { specifier: literal[1] ?? literal[2] ?? literal[3] ?? '' }
+    : 'computed';
+}
 
 /**
  * The specifiers a source file imports, and whether it also loads a module by a computed operand,
  * which no specifier names. `import\s*\(` comes before `import` in the alternation, so dynamic
- * imports with a literal specifier are followed too. A call may put whitespace before its
- * parenthesis (`require ("./shared")`).
+ * imports with a literal specifier are followed too. A call may put whitespace or a comment before
+ * its parenthesis (`require ("./shared")`).
  *
  * A computed operand is anything but one literal: a concatenation, an interpolated template, a
  * variable, a call. Its target is unknown until the code runs, so the file is reported and the
@@ -172,17 +232,13 @@ function sourceLoads(cwd: string, file: string): { specifiers: string[]; compute
     ...source.matchAll(/(?:from|import\s*\(|import|require\s*\()\s*['"]([^'"]+)['"]/g),
   ].map((match) => match[1]);
   let computed = false;
-  for (const call of source.matchAll(LOAD_CALL)) {
-    const operand = call.index + call[0].length;
-    LITERAL_OPERAND.lastIndex = operand;
-    const literal = LITERAL_OPERAND.exec(source);
-    if (literal) {
-      // A literal the pattern above misses: a template, or a string behind a comment.
-      specifiers.push(literal[1] ?? literal[2] ?? literal[3] ?? '');
-      continue;
-    }
-    NO_OPERAND.lastIndex = operand;
-    if (!NO_OPERAND.test(source)) computed = true;
+  for (const loader of source.matchAll(LOADER)) {
+    const parenthesis = pastGap(source, loader.index + loader[0].length);
+    if (source[parenthesis] !== '(') continue;
+    const operand = loadOperand(source, parenthesis + 1);
+    if (operand === 'computed') computed = true;
+    // A literal the pattern above misses: a template, or a string behind a comment or a parenthesis.
+    else if (operand !== 'none') specifiers.push(operand.specifier);
   }
   return { specifiers, computed };
 }

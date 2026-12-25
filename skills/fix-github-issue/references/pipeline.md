@@ -442,6 +442,8 @@ the closure. The closure is a much better approximation than filename equality, 
 substitute for CI on the merged result.
 
 A dynamic `import()` or a `require()` with a literal specifier is followed like any other import.
+A literal stays one in parentheses and under a type assertion whose type is written in names
+(`'./locales/fr' as string`), and a comment anywhere in the call is read past whole.
 One whose operand is computed (a concatenation such as `'./locales/' + name`, an interpolated
 template, a variable, a call) names a target only the running code knows, so the walk fails closed:
 when any module the change reaches holds one, every incoming file counts as inside the closure, and

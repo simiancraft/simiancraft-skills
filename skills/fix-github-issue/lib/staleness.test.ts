@@ -214,6 +214,22 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/locales/fr.ts']);
   });
 
+  it.each([
+    [
+      'an import with a comment before its parenthesis',
+      "import /* locale */ ('./locales/' + name)",
+    ],
+    ['a require with a comment before its parenthesis', 'require /* locale */ (name)'],
+    [
+      'an import whose comment holds a closing parenthesis',
+      "import(// locale (fr)\n'./locales/' + name)",
+    ],
+  ])('says yes when the base changed a module the change loads by %s', (_form, loader) => {
+    const { ctx, lane, other, proofHead } = localeRepository(loader);
+    landUpstream(other, 'src/locales/fr.ts', "export const hello = 'salut';\n");
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/locales/fr.ts']);
+  });
+
   it('says yes for any movement once the change loads by a computed operand: the target could be any file', () => {
     const { ctx, lane, other, proofHead } = localeRepository("import('./locales/' + name)");
     landUpstream(other, 'src/unrelated.ts', 'export const unrelated = 2;\n');
@@ -255,6 +271,20 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
     landUpstream(other, 'src/locales/fr.ts', "export const hello = 'salut';\n");
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/locales/fr.ts']);
   });
+
+  it.each([
+    ['under a type assertion', "import('./locales/fr' as string)"],
+    ['in parentheses', "import(('./locales/fr'))"],
+  ])(
+    'still follows a dynamic import with a literal specifier %s, and no further',
+    (_form, loader) => {
+      const { ctx, lane, other, proofHead } = localeRepository(loader);
+      landUpstream(other, 'src/unrelated.ts', 'export const unrelated = 2;\n');
+      expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+      landUpstream(other, 'src/locales/fr.ts', "export const hello = 'salut';\n");
+      expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/locales/fr.ts']);
+    },
+  );
 
   it('says no when the computed load is in a module the change never reaches', () => {
     const { ctx, lane, other } = repository();
@@ -646,6 +676,19 @@ describe('walkImports: computed module loads', () => {
     [INTERPOLATED_LOAD.replace('(', '(/* webpackChunkName: "locale" */ ')],
     ['module.require(name)'],
     ['await import(pathToFileURL(entry).href)'],
+    ["import /* locale */ ('./locales/' + name)"],
+    ['require /* locale */ (name)'],
+    ['require // the locale (fr)\n  (name)'],
+    ["import(// locale (fr)\n'./locales/' + name)"],
+    ["import(/* locale (fr) */ './locales/' + name)"],
+    ['import(/* (fr) */ name)'],
+    ["import(('./locales/' + name))"],
+    ["import(('./shared') + name)"],
+    ["import(('./shared', name))"],
+    ["import('./shared' as string + name)"],
+    ["import(('./shared' as string) + name)"],
+    ["import('./shared' as string in loaders)"],
+    ["import('./shared' as Loadable<string>)"],
   ])('reports the file for a computed operand: %s', (body) => {
     expect(walk(body).unresolved).toEqual(['src/index.ts']);
   });
@@ -658,6 +701,18 @@ describe('walkImports: computed module loads', () => {
     ["import(\n  // the shared chunk\n  './shared',\n)"],
     ["import('./shared', { with: { type: 'json' } })"],
     ["import('./shared' /* the shared chunk */)"],
+    ["import /* the shared chunk */ ('./shared')"],
+    ["require // the shared chunk (lazy)\n  ('./shared')"],
+    ["import(/* the shared chunk) */ './shared')"],
+    ["import('./shared' as string)"],
+    ["import('./shared' /* (lazy) */ as /* (lazy) */ string /* (lazy) */)"],
+    ["import('./shared' as unknown as Specifiers.Shared)"],
+    ["import('./shared' satisfies string)"],
+    ["import(('./shared'))"],
+    ["import((\n  // the shared chunk (lazy)\n  './shared'\n))"],
+    ["import(('./shared' as const) as string)"],
+    ["import(('./shared'), { with: { type: 'json' } })"],
+    ['import((`./shared`))'],
   ])('follows a literal operand and reports nothing: %s', (body) => {
     expect(walk(body)).toEqual({ files: ['src/index.ts', 'src/shared.ts'], unresolved: [] });
   });
@@ -670,6 +725,8 @@ describe('walkImports: computed module loads', () => {
     ['requireAuth(user)'],
     ['require.resolve(name)'],
     ['import.meta.resolve(name)'],
+    ['import /* (name) */ .meta.resolve(name)'],
+    ['require /* (name) */ .resolve(name)'],
   ])('does not take for a load: %s', (body) => {
     expect(walk(body)).toEqual({ files: ['src/index.ts'], unresolved: [] });
   });
