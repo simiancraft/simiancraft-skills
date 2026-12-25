@@ -1,0 +1,282 @@
+import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
+import {
+  chmodSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { ProjectConfig } from './config.ts';
+import type { Context } from './context.ts';
+import { dirtyPaths, removeLane, worktreeFor } from './lane.ts';
+import { laneBinding, laneGitEnv } from './lane-git.ts';
+import { sh } from './shell.ts';
+
+/** A real remote, a real main checkout, real linked lanes: the binding is read from git's own files. */
+let scratch: string;
+let repo: string;
+const git = (cwd: string, ...args: string[]) => {
+  const run = Bun.spawnSync(
+    ['git', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args],
+    { cwd, stdout: 'pipe', stderr: 'pipe' },
+  );
+  if (run.exitCode !== 0) throw new Error(`git ${args.join(' ')}: ${run.stderr.toString()}`);
+  return run.stdout.toString().trim();
+};
+
+beforeAll(() => {
+  scratch = realpathSync(mkdtempSync(join(tmpdir(), 'lane-git-')));
+  repo = join(scratch, 'repo');
+  git(scratch, 'init', '-q', '--bare', '-b', 'main', join(scratch, 'origin.git'));
+  git(scratch, 'clone', '-q', join(scratch, 'origin.git'), repo);
+  writeFileSync(join(repo, 'a.txt'), 'one\n');
+  git(repo, 'add', '.');
+  git(repo, 'commit', '-q', '-m', 'one');
+  git(repo, 'push', '-q', 'origin', 'HEAD:refs/heads/main');
+});
+afterAll(() => rmSync(scratch, { recursive: true, force: true }));
+
+const PROJECT = { remote: 'origin', baseBranch: 'main', worktreeRoot: 'wt' } as ProjectConfig;
+const ctx = () =>
+  ({
+    project: PROJECT,
+    repoRoot: repo,
+    runId: 'this-run',
+    dryRun: false,
+    log: () => {},
+  }) as unknown as Context;
+
+/** A lane as the pipeline makes one, at `<worktreeRoot>/issue-<n>`. */
+function lane(issue: number): string {
+  const dir = join(repo, 'wt', `issue-${issue}`);
+  mkdirSync(join(repo, 'wt'), { recursive: true });
+  git(repo, 'worktree', 'add', '-q', '--detach', dir, 'origin/main');
+  return dir;
+}
+const adminOf = (issue: number) => join(repo, '.git', 'worktrees', `issue-${issue}`);
+
+/**
+ * A second repository holding the same history, armed as a seat would arm one: its configuration
+ * names a command git runs on `status`, which leaves `marker` behind when anything runs it.
+ */
+function forged(name: string): { gitDir: string; marker: string; refs: () => string } {
+  const dir = join(scratch, name);
+  git(scratch, 'clone', '-q', repo, dir);
+  const marker = join(scratch, `${name}.ran`);
+  const hook = join(scratch, `${name}.sh`);
+  writeFileSync(hook, `#!/bin/sh\necho ran >> '${marker}'\n`);
+  chmodSync(hook, 0o755);
+  git(dir, 'config', 'core.fsmonitor', hook);
+  return { gitDir: join(dir, '.git'), marker, refs: () => git(dir, 'for-each-ref') };
+}
+
+/** Git as the driver's helper spawns it: the lane as working directory, the given environment. */
+function bound(dir: string, env: Record<string, string | undefined>, ...args: string[]) {
+  const run = Bun.spawnSync(['git', ...args], { cwd: dir, env, stdout: 'pipe', stderr: 'pipe' });
+  return { exit: run.exitCode, out: run.stdout.toString().trim() };
+}
+
+describe('the binding of a directory the driver runs git in', () => {
+  it('leaves the main checkout to git, as before', () => {
+    expect(laneBinding(repo, repo)).toBeNull();
+    expect(laneGitEnv(repo, repo)).toBeUndefined();
+  });
+
+  it('names a lane by its registration: the worktree, its admin directory, the common directory', () => {
+    const dir = lane(10);
+    expect(laneBinding(repo, dir)).toEqual({
+      worktree: dir,
+      gitDir: adminOf(10),
+      commonDir: join(repo, '.git'),
+    });
+    const env = laneGitEnv(repo, dir);
+    expect(env?.GIT_WORK_TREE).toBe(dir);
+    expect(env?.GIT_DIR).toBe(adminOf(10));
+    expect(env?.GIT_COMMON_DIR).toBe(join(repo, '.git'));
+  });
+
+  it('refuses a directory no registration names, a repository of its own included', () => {
+    const dir = join(repo, 'wt', 'issue-11');
+    git(scratch, 'clone', '-q', repo, dir);
+    expect(() => laneBinding(repo, dir)).toThrow(
+      /will not run git in .*issue-11: it is neither the main checkout nor a worktree this repository has registered/,
+    );
+    expect(() => sh(ctx(), ['git', 'status', '--porcelain'], dir)).toThrow(/will not run git in/);
+    // Only git is bound: any other command in the same directory runs as it did.
+    expect(sh(ctx(), ['pwd'], dir)).toBe(dir);
+  });
+
+  it('refuses a lane two registrations name', () => {
+    const dir = lane(12);
+    cpSync(adminOf(12), `${adminOf(12)}-twin`, { recursive: true });
+    try {
+      expect(() => laneBinding(repo, dir)).toThrow(/2 registrations name it/);
+    } finally {
+      rmSync(`${adminOf(12)}-twin`, { recursive: true, force: true });
+    }
+    expect(laneBinding(repo, dir)?.gitDir).toBe(adminOf(12));
+  });
+
+  it('binds a path that links to a lane to the lane itself, and refuses an admin directory that is a link', () => {
+    const dir = lane(13);
+    const link = join(repo, 'wt', 'issue-13-link');
+    symlinkSync(dir, link);
+    expect(laneBinding(repo, link)).toEqual(laneBinding(repo, dir));
+    // A registration whose admin directory is a link leads out of the common directory.
+    const admin = adminOf(13);
+    const moved = join(scratch, 'moved-admin-13');
+    cpSync(admin, moved, { recursive: true });
+    rmSync(admin, { recursive: true, force: true });
+    symlinkSync(moved, admin);
+    expect(() => laneBinding(repo, dir)).toThrow(/its registration .* is a link/);
+  });
+});
+
+describe('a lane whose .git pointer was replaced', () => {
+  it('is refused before git runs, and a binding taken beforehand reaches only the registered repository', () => {
+    const dir = lane(20);
+    writeFileSync(join(dir, 'untracked.txt'), 'the lane as the driver left it\n');
+    const before = laneGitEnv(repo, dir) as Record<string, string | undefined>;
+    const head = git(dir, 'rev-parse', 'HEAD');
+    const other = forged('forged-pointer');
+    const foreignRefs = other.refs();
+    writeFileSync(join(dir, '.git'), `gitdir: ${other.gitDir}\n`);
+
+    // The control: git left to find the repository itself runs the seat's command.
+    git(dir, 'status', '--porcelain');
+    expect(existsSync(other.marker)).toBe(true);
+    rmSync(other.marker);
+
+    // The driver's status and a driver write are both refused, and nothing of the seat's ran.
+    expect(() => dirtyPaths(ctx(), dir)).toThrow(/its \.git points at .*forged-pointer/);
+    expect(() => sh(ctx(), ['git', 'update-ref', 'refs/loop/probe-20', head], dir)).toThrow(
+      /will not run git in/,
+    );
+    expect(existsSync(other.marker)).toBe(false);
+    expect(other.refs()).toBe(foreignRefs);
+    expect(() => git(repo, 'rev-parse', '--verify', '--quiet', 'refs/loop/probe-20')).toThrow();
+
+    // A binding read before the swap still names the registered repository alone: the status is the
+    // real lane's, the write lands in the real repository, and the forged one is neither read nor run.
+    expect(bound(dir, before, 'status', '--porcelain')).toEqual({
+      exit: 0,
+      out: '?? untracked.txt',
+    });
+    expect(bound(dir, before, 'update-ref', 'refs/loop/bound-20', head).exit).toBe(0);
+    expect(git(repo, 'rev-parse', 'refs/loop/bound-20')).toBe(head);
+    expect(existsSync(other.marker)).toBe(false);
+    expect(other.refs()).toBe(foreignRefs);
+  });
+
+  it('is refused when the pointer is gone or is a directory', () => {
+    const dir = lane(21);
+    rmSync(join(dir, '.git'));
+    expect(() => laneBinding(repo, dir)).toThrow(/its \.git is not a file naming a git directory/);
+    git(dir, 'init', '-q');
+    expect(() => laneBinding(repo, dir)).toThrow(/its \.git is not a file naming a git directory/);
+  });
+});
+
+describe('a lane whose commondir was redirected', () => {
+  it("is refused before git runs, and a binding taken beforehand still keeps git off the seat's configuration", () => {
+    const dir = lane(30);
+    writeFileSync(join(dir, 'untracked.txt'), 'the lane as the driver left it\n');
+    const before = laneGitEnv(repo, dir) as Record<string, string | undefined>;
+    const head = git(dir, 'rev-parse', 'HEAD');
+    const other = forged('forged-common');
+    const foreignRefs = other.refs();
+    writeFileSync(join(adminOf(30), 'commondir'), `${other.gitDir}\n`);
+
+    // The control: the lane's own `.git` is untouched, and git still runs the seat's command.
+    git(dir, 'status', '--porcelain');
+    expect(existsSync(other.marker)).toBe(true);
+    rmSync(other.marker);
+
+    expect(() => dirtyPaths(ctx(), dir)).toThrow(
+      /its registration's commondir leads to .*forged-common/,
+    );
+    expect(() => sh(ctx(), ['git', 'update-ref', 'refs/loop/probe-30', head], dir)).toThrow(
+      /will not run git in/,
+    );
+    expect(existsSync(other.marker)).toBe(false);
+    expect(other.refs()).toBe(foreignRefs);
+
+    expect(() => git(repo, 'rev-parse', '--verify', '--quiet', 'refs/loop/probe-30')).toThrow();
+
+    // A binding read before the redirect still keeps git on this repository's configuration: the
+    // status is the real lane's and the seat's command does not run. Refs are another matter (git's
+    // ref store reads `commondir` itself), which is why the refusal above is read before each command.
+    expect(bound(dir, before, 'status', '--porcelain')).toEqual({
+      exit: 0,
+      out: '?? untracked.txt',
+    });
+    expect(existsSync(other.marker)).toBe(false);
+    expect(other.refs()).toBe(foreignRefs);
+
+    // Put back, the lane is the registered one again and the write lands in this repository.
+    writeFileSync(join(adminOf(30), 'commondir'), '../..\n');
+    sh(ctx(), ['git', 'update-ref', 'refs/loop/bound-30', head], dir);
+    expect(git(repo, 'rev-parse', 'refs/loop/bound-30')).toBe(head);
+    expect(other.refs()).toBe(foreignRefs);
+  });
+
+  it('is refused when the commondir file is gone', () => {
+    const dir = lane(31);
+    rmSync(join(adminOf(31), 'commondir'));
+    expect(() => laneBinding(repo, dir)).toThrow(/commondir leads to nothing readable/);
+  });
+});
+
+describe('the shell every stage runs git through', () => {
+  it('hands git the three paths in a lane, and nothing of its own in the main checkout', () => {
+    const c = ctx();
+    const dir = lane(35);
+    const spawned = spyOn(Bun, 'spawnSync');
+    try {
+      sh(c, ['git', 'status', '--porcelain'], dir);
+      sh(c, ['git', 'status', '--porcelain']);
+      const [inLane, inMain] = spawned.mock.calls
+        .filter(([argv]) => Array.isArray(argv) && argv[1] === 'status')
+        .map(([, options]) => options as { cwd: string; env?: Record<string, string> });
+      expect(inLane.cwd).toBe(dir);
+      expect(inLane.env).toMatchObject({
+        GIT_DIR: adminOf(35),
+        GIT_COMMON_DIR: join(repo, '.git'),
+        GIT_WORK_TREE: dir,
+      });
+      expect(inMain.cwd).toBe(repo);
+      expect(inMain.env).toBeUndefined();
+    } finally {
+      spawned.mockRestore();
+    }
+  });
+});
+
+describe('a lane as the driver ordinarily uses it', () => {
+  it('reads status and the head, is reused, pushes to the remote, and is removed', () => {
+    const c = ctx();
+    const dir = lane(40);
+    expect(dirtyPaths(c, dir)).toEqual([]);
+    expect(sh(c, ['git', 'rev-parse', 'HEAD'], dir)).toBe(git(repo, 'rev-parse', 'origin/main'));
+    expect(worktreeFor(c, 40)).toBe(dir);
+
+    git(dir, 'switch', '-q', '-c', 'fix/bound-40');
+    writeFileSync(join(dir, 'work.txt'), 'a finished change\n');
+    expect(dirtyPaths(c, dir)).toEqual(['?? work.txt']);
+    git(dir, 'add', '.');
+    git(dir, 'commit', '-q', '-m', 'fix: the change for 40');
+    const head = sh(c, ['git', 'rev-parse', 'HEAD'], dir);
+    expect(sh(c, ['git', 'rev-parse', '--abbrev-ref', 'HEAD'], dir)).toBe('fix/bound-40');
+    sh(c, ['git', 'push', 'origin', 'HEAD:refs/heads/fix/bound-40'], dir);
+    expect(git(join(scratch, 'origin.git'), 'rev-parse', 'refs/heads/fix/bound-40')).toBe(head);
+
+    expect(removeLane(c, 40, dir)).toBe(true);
+    expect(existsSync(dir)).toBe(false);
+  });
+});

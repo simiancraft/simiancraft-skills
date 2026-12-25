@@ -6,22 +6,16 @@
  * it. The main checkout is never one.
  */
 
-import {
-  type Dirent,
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  realpathSync,
-  type Stats,
-} from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { type Dirent, existsSync, lstatSync, mkdirSync, readdirSync, type Stats } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { deadOnThisHost } from '../../carve-github-issue/lib/tree.ts';
 import type { Context } from './context.ts';
 import { CONTROL_FILES } from './control-files.ts';
+import { canonicalPath, registrationsNaming } from './lane-git.ts';
 import { acquirePidLock } from './pid-lock.ts';
 import { sh } from './shell.ts';
+
+export { canonicalPath };
 
 /** Porcelain status of a worktree, minus the loop's own control files. */
 export function dirtyPaths(ctx: Context, cwd: string): string[] {
@@ -361,28 +355,6 @@ function inFreshBase(ctx: Context, sha: string): boolean {
   );
 }
 
-/**
- * A path as git records a worktree's: absolute, with every symlink resolved. Git lists a lane cut
- * under a symlinked root by its real path, so a configured path compared as written misses it, and
- * with it the lock its registration carries. A tail that does not exist is kept as written under its
- * nearest existing parent, so a registration whose directory is gone still matches.
- */
-export function canonicalPath(path: string, real: (path: string) => string = realpathSync): string {
-  let head = resolve(path);
-  const rest: string[] = [];
-  // Resolved, not checked then resolved: another lane may remove a directory between the two, and a
-  // part that vanishes, or cannot be resolved, is carried by name like one that was never there.
-  for (;;) {
-    try {
-      return join(real(head), ...rest);
-    } catch {
-      const parent = dirname(head);
-      if (parent === head) return resolve(path);
-      rest.unshift(basename(head));
-      head = parent;
-    }
-  }
-}
 /** A registration: `dir` canonical, for comparing; `listed` as git printed it, the path git cut it at. */
 export type WorktreeEntry = {
   dir: string;
@@ -536,7 +508,7 @@ export function releaseBranch(ctx: Context, issue: number, branch: string, here:
     const intact =
       there?.top === holder.dir &&
       there.common === ours &&
-      probeGit(holder.dir, ['symbolic-ref', '-q', 'HEAD']) === `refs/heads/${branch}`;
+      symbolicHead(ctx, holder.dir) === `refs/heads/${branch}`;
     const abandoned =
       isLaneOf(ctx, holder.dir, issue) &&
       !keepsOut(ctx, holder.dir, entries) &&
@@ -566,7 +538,21 @@ export function releaseBranch(ctx: Context, issue: number, branch: string, here:
   }
 }
 
-/** The checkout a directory holds, as git sees it from there, or null where git finds none. */
+/** The branch a lane's HEAD names, read through the lane's binding (`sh`); null when detached, or when the lane is refused. */
+function symbolicHead(ctx: Context, dir: string): string | null {
+  try {
+    return sh(ctx, ['git', 'symbolic-ref', '-q', 'HEAD'], dir, 1);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The checkout a directory holds, as git sees it from there, or null where git finds none. The one
+ * git command the driver runs in a lane unbound, on purpose: it reads the directory's own claim
+ * (`rev-parse` of three paths, nothing else), which `keepReason` holds against the registration.
+ * Nothing is trusted from it, and every other git command in a lane is bound (`laneBinding`).
+ */
 export function checkoutAt(dir: string): { top: string; common: string; gitDir: string } | null {
   if (!existsSync(dir)) return null;
   let out: string;
@@ -592,32 +578,6 @@ export function checkoutAt(dir: string): { top: string; common: string; gitDir: 
   return top && common && gitDir
     ? { top: canonicalPath(top), common: canonicalPath(common), gitDir: canonicalPath(gitDir) }
     : null;
-}
-
-/**
- * The registrations (`<common>/worktrees/<name>`) whose `gitdir` file names a path once resolved,
- * each with the path as git stored it: resolved against the admin directory only, never through a
- * link. Git's porcelain list does not print the admin directory, and with relative paths configured
- * it prints the stored path with its links resolved. Read from the registration's side, not from the
- * checkout's own `.git` file: that file is the claim being checked.
- */
-function registrationsNaming(common: string, path: string): { admin: string; stored: string }[] {
-  const root = join(common, 'worktrees');
-  let names: string[];
-  try {
-    names = readdirSync(root);
-  } catch {
-    return [];
-  }
-  return names.flatMap((name) => {
-    const admin = join(root, name);
-    try {
-      const stored = dirname(resolve(admin, readFileSync(join(admin, 'gitdir'), 'utf8').trim()));
-      return canonicalPath(stored) === path ? [{ admin, stored }] : [];
-    } catch {
-      return [];
-    }
-  });
 }
 
 /*

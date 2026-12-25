@@ -7,6 +7,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { closeSync, mkdirSync, openSync, writeSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { Context } from './context.ts';
+import { laneGitEnv } from './lane-git.ts';
 
 export const log = (msg: string) =>
   console.log(`${new Date().toISOString().slice(11, 19)}  ${msg}`);
@@ -128,9 +129,13 @@ export function shUntrimmed(ctx: Context, cmd: string[], cwd = ctx.repoRoot, att
   // callers build repository paths themselves through api() below.
   const pin = cmd[0] === 'gh' && cmd[1] !== 'api' && !cmd.includes('-R');
   const argv = pin ? [...cmd, '-R', ctx.project.repo] : cmd;
+  // Every git call in a lane is bound to the lane's registration, never to what git would find
+  // through the lane's own `.git`: an agent writes that file. A lane that disagrees with its
+  // registration is refused here, before anything runs.
+  const env = cmd[0] === 'git' ? laneGitEnv(ctx.repoRoot, cwd) : undefined;
   let lastError = '';
   for (let attempt = 1; attempt <= attempts; attempt++) {
-    const proc = Bun.spawnSync(argv, { cwd, stderr: 'pipe' });
+    const proc = Bun.spawnSync(argv, { cwd, stderr: 'pipe', ...(env && { env }) });
     if (proc.exitCode === 0) return proc.stdout.toString();
 
     lastError = proc.stderr.toString().trim();

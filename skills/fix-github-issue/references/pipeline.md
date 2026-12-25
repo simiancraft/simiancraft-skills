@@ -428,7 +428,40 @@ let a driver shape the merge without the pipeline learning why:
 Every park carries its reason to the issue as a comment and to the pull request as `loop/parked`,
 whichever gate produced it.
 
+## Git in a lane
+
+A lane's files are an agent's to write, its `.git` pointer included, and git run in a directory
+takes its repository from what it finds there, and with it the commands that repository's
+configuration names. So the driver does not let git find a lane's repository. Every git command it
+runs with a lane as the working directory is bound first (`laneGitEnv` in `lib/lane-git.ts`): `sh`
+applies it to every `git` command, and the two commands `pipeline.ts` spawns itself ask for it.
+
+The binding is three paths, read from the main checkout's side and never from the lane: the lane's
+directory, the one admin directory under the main checkout's `worktrees/` whose `gitdir` file names
+it, and the main checkout's common directory. Git is handed them as `GIT_WORK_TREE`, `GIT_DIR`, and
+`GIT_COMMON_DIR`, so it reads no `.git` pointer and takes configuration, hooks, and objects from
+this repository. The main checkout itself is not bound; git runs there as it always has.
+
+A directory that is neither the main checkout nor a lane in agreement with its registration is
+refused before git runs, with `will not run git in <dir>` and the reason: no registration names it,
+two do, it is registered through a link, its admin directory is a link, the admin directory's
+`commondir` does not lead to this repository, or its own `.git` is not a file pointing at that admin
+directory. The lane's files are read for this, only ever to refuse. The refusal is half of the
+guarantee, not a courtesy: git's ref store reads `commondir` itself whatever `GIT_COMMON_DIR` says
+(seen on git 2.53.0), so against a redirected `commondir` the refs are kept in this repository by
+the check alone, which is made immediately before each command and not held across it.
+
+One git command stays unbound on purpose: `checkoutAt` asks git what a directory claims to be
+(`rev-parse` of three paths), and the reuse and cleanup rules hold that claim against the
+registration. Nothing is trusted from the answer.
+
 ## Known gaps
+
+The binding above covers the driver's own git commands and nothing else run in a lane:
+`project.smokeCommand` and the agents, with whatever they run, go on as before. A gitlink in the
+lane's index over a nested repository still runs that repository's configuration when the driver's
+`git status` inspects it (seen on git 2.53.0); nested repositories are not bound.
+
 
 Extracting the pull master into its own process, with enough durable state on the pull request to
 land without the lane's memory, is the standing design gap.

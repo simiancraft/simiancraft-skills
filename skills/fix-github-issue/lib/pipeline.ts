@@ -68,6 +68,7 @@ import {
   worktreeAtPullRequest,
   worktreeFor,
 } from './lane.ts';
+import { laneGitEnv } from './lane-git.ts';
 import { loopNote } from './note.ts';
 import { clearSizeLabels, weighHold } from './panel.ts';
 import {
@@ -620,6 +621,7 @@ export function placeWork(
   if (
     Bun.spawnSync(['git', 'merge-base', '--is-ancestor', step.sha, baseSha], {
       cwd,
+      env: laneGitEnv(ctx.repoRoot, cwd),
       stdout: 'pipe',
       stderr: 'pipe',
     }).exitCode === 0
@@ -1541,18 +1543,22 @@ export type CaughtUp = {
   netChangeIntact: boolean;
 };
 
-function netChangeId(cwd: string, baseSha: string, head: string): string {
+function netChangeId(ctx: Context, cwd: string, baseSha: string, head: string): string {
   // The branch's own change against the base it contains, as a patch id: stable across a merge
   // that brought in only files this work does not touch. Two argument-array processes, no shell:
-  // a configured ref is data and must never be read as syntax.
+  // a configured ref is data and must never be read as syntax. Both bound to the lane's
+  // registration, as every git call in a lane is.
+  const env = laneGitEnv(ctx.repoRoot, cwd);
   const diff = Bun.spawnSync(['git', 'diff', `${baseSha}...${head}`], {
     cwd,
+    env,
     stdout: 'pipe',
     stderr: 'pipe',
   });
   if (diff.exitCode !== 0) return '';
   const id = Bun.spawnSync(['git', 'patch-id', '--stable'], {
     cwd,
+    env,
     stdin: diff.stdout,
     stdout: 'pipe',
     stderr: 'pipe',
@@ -1592,7 +1598,7 @@ export async function catchUp(
   // The overlap is judged on both trees, since the merged one can resolve an import differently.
   const overlapBefore = staleAgainstBase(ctx, cwd, since, baseSha);
   const before = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
-  const idBefore = netChangeId(cwd, baseSha, before);
+  const idBefore = netChangeId(ctx, cwd, baseSha, before);
   say(
     `the base moved (${behind.slice(0, 3).join(', ')}${behind.length > 3 ? `, and ${behind.length - 3} more` : ''}); catching up ${why}`,
   );
@@ -1603,7 +1609,7 @@ export async function catchUp(
     return 'conflict';
   }
   const after = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
-  const idAfter = netChangeId(cwd, baseSha, after);
+  const idAfter = netChangeId(ctx, cwd, baseSha, after);
   const overlap = [...new Set([...overlapBefore, ...staleAgainstBase(ctx, cwd, since, baseSha)])];
   return { before, after, overlap, netChangeIntact: idBefore !== '' && idBefore === idAfter };
 }
