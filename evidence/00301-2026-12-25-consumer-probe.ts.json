@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "4992408ff1c1dd3a6f29461b609202703b9b509d",
+  "capture_method": "the script the consumer-probe transcript ran",
+  "content_hash": "sha256:adc2b3eec7d6c988609514e0589b3358573780e4b63dc7d00e978d7b79e33a57"
+}

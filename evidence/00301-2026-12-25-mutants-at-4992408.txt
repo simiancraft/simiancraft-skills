@@ -1,0 +1,125 @@
+# A break-it pass over staleness.ts: one edit at a time, its tests, then the probe for an edit no test notices
+# repository: simiancraft/simiancraft-skills
+# head: 4992408ff1c1dd3a6f29461b609202703b9b509d
+# base: 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889 (the head's only parent)
+# captured: 2026-12-25T16:48:47Z; bun 1.4.4; git version 2.53.0; Linux x86_64
+# an absolute checkout path is printed as <checkout>; scripts are named as they are stored beside this file
+
+$ bun 00301-2026-12-25-mutants.ts 00301-2026-12-25-consumer-probe.ts
+file: skills/fix-github-issue/lib/staleness.ts
+sha256 before: 97dcfde7744573bd90b34d0eb733e82710775f863f3c2f747b4de5c62cfdda33
+unedited: 45 pass, 0 fail
+probe scenes on the unedited file: scenes: 37
+
+m01 a walk that could not finish is read as no consumers
+m01   tests: 43 pass, 2 fail
+m01   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m01   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a snapshot of a changed file cannot be read
+m02 the prior snapshot of a changed file is not read
+m02   tests: 43 pass, 2 fail
+m02   failed: staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out
+m02   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base deleted, which the tree after the catch-up does not hold
+m03 the incoming snapshot of a changed file is not read
+m03   tests: 39 pass, 6 fail
+m03   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base added, which the tree before the catch-up does not hold
+m03   failed: staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change
+m03   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m03   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m03   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m03   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a snapshot of a changed file cannot be read
+m04 a lane-changed candidate absent from the tree is not counted
+m04   tests: 44 pass, 1 fail
+m04   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m05 the lane-changed set is listed with rename detection
+m05   tests: 44 pass, 1 fail
+m05   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m06 release artifacts are seeds too (changed in place of incoming)
+m06   tests: 44 pass, 1 fail
+m06   failed: staleAgainstBase: did the base change something that imports the change > leaves out a release artifact that imports the change: the work does not read it
+m07 no cap on the files walked
+m07   tests: 44 pass, 1 fail
+m07   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m08 no file a seed imports is walked
+m08   tests: 38 pass, 7 fail
+m08   failed: staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out
+m08   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base added, which the tree before the catch-up does not hold
+m08   failed: staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change
+m08   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base deleted, which the tree after the catch-up does not hold
+m08   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m08   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m08   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m09 the cap is one file lower (>= in place of >)
+m09   tests: 44 pass, 1 fail
+m09   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m10 no cap on the number of seeds
+m10   tests: 45 pass, 0 fail
+m10   no test failed; probe scenes whose answer changes: none
+m11 a failed read is read as no consumers
+m11   tests: 44 pass, 1 fail
+m11   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a snapshot of a changed file cannot be read
+m12 a lane-changed file does not end its path
+m12   tests: 45 pass, 0 fail
+m12   no test failed; probe scenes whose answer changes: none
+m13 a file without a source extension is read for imports
+m13   tests: 45 pass, 0 fail
+m13   no test failed; probe scenes whose answer changes: 37
+m13     now: 37   before the catch-up: ["src/direct.ts"]
+m13     now: 37   after the catch-up:  ["src/direct.ts"]
+m14 only lane-changed files are walked beyond a seed (direct consumers only)
+m14   tests: 41 pass, 4 fail
+m14   failed: staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out
+m14   failed: staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change
+m14   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m14   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m15 the prior snapshot is read at sinceSha, not at the merge base
+m15   tests: 45 pass, 0 fail
+m15   no test failed; probe scenes whose answer changes: none
+m16 a changed file is read from the working tree, not from its two snapshots
+m16   tests: 37 pass, 8 fail
+m16   failed: staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out
+m16   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base added, which the tree before the catch-up does not hold
+m16   failed: staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change
+m16   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base deleted, which the tree after the catch-up does not hold
+m16   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m16   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m16   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m16   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a snapshot of a changed file cannot be read
+m17 the consumers found are left out of the answer
+m17   tests: 39 pass, 6 fail
+m17   failed: staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out
+m17   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base added, which the tree before the catch-up does not hold
+m17   failed: staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change
+m17   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base deleted, which the tree after the catch-up does not hold
+m17   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m17   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m18 a lane-changed candidate counts whether or not it is on disk
+m18   tests: 45 pass, 0 fail
+m18   no test failed; probe scenes whose answer changes: 34
+m18     now: 34   before the catch-up: ["src/direct.ts"]
+m19 the base's statuses are listed with rename detection
+m19   tests: 44 pass, 1 fail
+m19   failed: staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached
+m20 the walk back from the lane stops after one step
+m20   tests: 42 pass, 3 fail
+m20   failed: staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out
+m20   failed: staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change
+m20   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m21 a file the base deleted is read at the incoming commit all the same
+m21   tests: 44 pass, 1 fail
+m21   failed: staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached
+m22 a file the base added is read at the prior commit all the same
+m22   tests: 41 pass, 4 fail
+m22   failed: staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached
+m22   failed: staleAgainstBase: did the world move beneath the proof > says yes, once the base is merged in, when the merged tree resolves an unedited import to a file the base added
+m22   failed: staleAgainstBase: did the base change something that imports the change > says no when the base changes a file that imports only what the change imports
+m22   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m23 no early answer when the lane changed nothing
+m23   tests: 45 pass, 0 fail
+m23   no test failed; probe scenes whose answer changes: none
+m24 seeds are every incoming file, with or without a source extension
+m24   tests: 45 pass, 0 fail
+m24   no test failed; probe scenes whose answer changes: none
+
+edits: 24; a test failed for 17; no test failed for 7 (m10, m12, m13, m15, m18, m23, m24)
+sha256 after:  97dcfde7744573bd90b34d0eb733e82710775f863f3c2f747b4de5c62cfdda33
+[exit 0]

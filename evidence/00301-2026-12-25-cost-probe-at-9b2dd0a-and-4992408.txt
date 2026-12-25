@@ -1,0 +1,42 @@
+# One staleAgainstBase call, timed (times vary from run to run)
+# repository: simiancraft/simiancraft-skills
+# head: 4992408ff1c1dd3a6f29461b609202703b9b509d
+# base: 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889 (the head's only parent)
+# captured: 2026-12-25T16:48:40Z; bun 1.4.4; git version 2.53.0; Linux x86_64
+# an absolute checkout path is printed as <checkout>; scripts are named as they are stored beside this file
+
+==== at the base, 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889 ====
+$ bun 00301-2026-12-25-cost-probe.ts
+the base edits   10 consumers:    0 named stale, one call took 0.00 s
+the base edits  100 consumers:    0 named stale, one call took 0.00 s
+the base edits 1000 consumers:    0 named stale, one call took 0.00 s
+the base edits 2999 consumers:    0 named stale, one call took 0.00 s
+the base edits 3000 consumers:    0 named stale, one call took 0.00 s
+the base edits 3001 consumers:    0 named stale, one call took 0.00 s
+[exit 0]
+
+==== at the head, 4992408ff1c1dd3a6f29461b609202703b9b509d ====
+$ bun 00301-2026-12-25-cost-probe.ts
+the base edits   10 consumers:   10 named stale, one call took 0.03 s
+the base edits  100 consumers:  100 named stale, one call took 0.23 s
+the base edits 1000 consumers: 1000 named stale, one call took 2.12 s
+the base edits 2999 consumers: 2999 named stale, one call took 6.84 s
+the base edits 3000 consumers: 3000 named stale, one call took 6.70 s
+the base edits 3001 consumers: 3001 named stale, one call took 0.01 s
+[exit 0]
+
+==== lines of the two outputs that differ ====
+base: the base edits   10 consumers:    0 named stale, one call took 0.00 s
+head: the base edits   10 consumers:   10 named stale, one call took 0.03 s
+base: the base edits  100 consumers:    0 named stale, one call took 0.00 s
+head: the base edits  100 consumers:  100 named stale, one call took 0.23 s
+base: the base edits 1000 consumers:    0 named stale, one call took 0.00 s
+head: the base edits 1000 consumers: 1000 named stale, one call took 2.12 s
+base: the base edits 2999 consumers:    0 named stale, one call took 0.00 s
+head: the base edits 2999 consumers: 2999 named stale, one call took 6.84 s
+base: the base edits 3000 consumers:    0 named stale, one call took 0.00 s
+head: the base edits 3000 consumers: 3000 named stale, one call took 6.70 s
+base: the base edits 3001 consumers:    0 named stale, one call took 0.00 s
+head: the base edits 3001 consumers: 3001 named stale, one call took 0.01 s
+
+differing lines: 6

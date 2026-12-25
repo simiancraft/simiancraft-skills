@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/staleness.test.ts"
+  ],
+  "capture_commit": "4992408ff1c1dd3a6f29461b609202703b9b509d",
+  "capture_method": "the script the mutants transcript ran",
+  "content_hash": "sha256:114441554f46568da680a10934708151fc4584791d5a974e3a27b055d94e96ca"
+}

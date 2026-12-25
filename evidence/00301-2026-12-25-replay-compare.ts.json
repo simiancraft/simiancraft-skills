@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "4992408ff1c1dd3a6f29461b609202703b9b509d",
+  "capture_method": "the script that compares two history-replay outputs",
+  "content_hash": "sha256:4bbcd2233e729b167cf5089ed13a55b775fa2339bbc41cbf91fdb67493cd7993"
+}

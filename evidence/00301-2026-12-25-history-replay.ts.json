@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "burn-down-github-issues.config.ts"
+  ],
+  "capture_commit": "4992408ff1c1dd3a6f29461b609202703b9b509d",
+  "capture_method": "the script the history-replay transcript ran",
+  "content_hash": "sha256:d9bf6fca20182d52988e419aeffa0870351ff4bf9d430503ba091510ccba2621"
+}

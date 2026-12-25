@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/staleness.test.ts"
+  ],
+  "capture_commit": "4992408ff1c1dd3a6f29461b609202703b9b509d",
+  "capture_method": "in a checkout of 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889: git checkout 4992408ff1c1dd3a6f29461b609202703b9b509d -- skills/fix-github-issue/lib/staleness.test.ts; bun test skills/fix-github-issue/lib/staleness.test.ts",
+  "content_hash": "sha256:1335b9446912375cec8ccb515e29f8d9ef770ae417b016ad60e0bc394647c081"
+}

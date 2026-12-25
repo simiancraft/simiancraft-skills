@@ -1,0 +1,350 @@
+# staleAgainstBase asked directly, before and after the lane merges the base
+# repository: simiancraft/simiancraft-skills
+# head: 4992408ff1c1dd3a6f29461b609202703b9b509d
+# base: 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889 (the head's only parent)
+# captured: 2026-12-25T16:48:20Z; bun 1.4.4; git version 2.53.0; Linux x86_64
+# an absolute checkout path is printed as <checkout>; scripts are named as they are stored beside this file
+
+==== at the base, 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889 ====
+$ bun 00301-2026-12-25-consumer-probe.ts
+scenes: 37
+01 a direct consumer is edited
+01   before the catch-up: []
+01   after the catch-up:  []
+02 a transitive consumer is edited (through an unchanged middle file)
+02   before the catch-up: []
+02   after the catch-up:  []
+03 a consumer drops its import of the provider (removed edge)
+03   before the catch-up: []
+03   after the catch-up:  []
+04 an unrelated file is edited
+04   before the catch-up: []
+04   after the catch-up:  []
+05 all four at once
+05   before the catch-up: []
+05   after the catch-up:  []
+06 forward: the base edits a file the provider imports
+06   before the catch-up: ["src/shared.ts"]
+06   after the catch-up:  ["src/shared.ts"]
+07 forward: the base edits the lockfile and a direct consumer
+07   before the catch-up: ["bun.lock"]
+07   after the catch-up:  ["bun.lock"]
+08 the base adds a file that imports only what the provider imports
+08   before the catch-up: []
+08   after the catch-up:  []
+09 the base adds a consumer
+09   before the catch-up: []
+09   after the catch-up:  []
+10 an unrelated file gains an import of the provider
+10   before the catch-up: []
+10   after the catch-up:  []
+11 the base deletes a direct consumer
+11   before the catch-up: []
+11   after the catch-up:  []
+12 the base edits the middle file and the transitive consumer
+12   before the catch-up: []
+12   after the catch-up:  []
+13 the consumer sits forty imports away from the provider
+13   before the catch-up: []
+13   after the catch-up:  []
+14 a cycle of three that does not reach the provider
+14   before the catch-up: []
+14   after the catch-up:  []
+15 a cycle of three where one file imports the provider
+15   before the catch-up: []
+15   after the catch-up:  []
+16 the consumer and the provider import each other
+16   before the catch-up: ["src/direct.ts"]
+16   after the catch-up:  ["src/direct.ts"]
+17 the specifier is written ./feature.js
+17   before the catch-up: []
+17   after the catch-up:  []
+18 the specifier uses a path alias (~/feature)
+18   before the catch-up: []
+18   after the catch-up:  []
+19 a dynamic import with a literal specifier
+19   before the catch-up: []
+19   after the catch-up:  []
+20 a require call
+20   before the catch-up: []
+20   after the catch-up:  []
+21 a type-only import
+21   before the catch-up: []
+21   after the catch-up:  []
+22 the provider is a directory index (./widget reaching src/widget/index.ts)
+22   before the catch-up: []
+22   after the catch-up:  []
+23 the provider is a platform variant (./button reaching src/button.ios.ts)
+23   before the catch-up: []
+23   after the catch-up:  []
+24 the provider is a JSON file the lane edited
+24   before the catch-up: []
+24   after the catch-up:  []
+25 the consumer has a space and a non-ASCII letter in its name
+25   before the catch-up: []
+25   after the catch-up:  []
+26 the consumer is a Markdown file that quotes an import
+26   before the catch-up: []
+26   after the catch-up:  []
+27 the import of the provider is inside a comment
+27   before the catch-up: []
+27   after the catch-up:  []
+28 the lane deleted the provider; the base edits a file that still imports it
+28   before the catch-up: []
+28   after the catch-up:  []
+29 the lane moved the provider; the base adds a file that imports the old path
+29   before the catch-up: []
+29   after the catch-up:  []
+30 the lane changed nothing (an empty commit); the base edits a consumer
+30   before the catch-up: []
+30   after the catch-up:  []
+31 a release artifact imports the provider and is edited
+31   before the catch-up: []
+31   after the catch-up:  []
+32 a consumer edited by the base reaches the provider through a release artifact
+32   before the catch-up: []
+32   after the catch-up:  []
+33 limit: an edited file reaches the provider only through a file the base adds
+33   before the catch-up: []
+33   after the catch-up:  []
+34 limit: the base deletes a file that shadowed the provider (src/thing.ts ahead of src/thing/index.ts)
+34   before the catch-up: []
+34   after the catch-up:  []
+35 the base deletes a direct consumer and edits an unrelated file
+35   before the catch-up: []
+35   after the catch-up:  []
+36 the base renames an unrelated file and a consumer drops its import
+36   before the catch-up: []
+36   after the catch-up:  []
+37 the consumer reaches the provider only through a file without a source extension (./legacy.js)
+37   before the catch-up: []
+37   after the catch-up:  []
+[exit 0]
+
+==== at the head, 4992408ff1c1dd3a6f29461b609202703b9b509d ====
+$ bun 00301-2026-12-25-consumer-probe.ts
+scenes: 37
+01 a direct consumer is edited
+01   before the catch-up: ["src/direct.ts"]
+01   after the catch-up:  ["src/direct.ts"]
+02 a transitive consumer is edited (through an unchanged middle file)
+02   before the catch-up: ["src/transitive.ts"]
+02   after the catch-up:  ["src/transitive.ts"]
+03 a consumer drops its import of the provider (removed edge)
+03   before the catch-up: ["src/leaving.ts"]
+03   after the catch-up:  ["src/leaving.ts"]
+04 an unrelated file is edited
+04   before the catch-up: []
+04   after the catch-up:  []
+05 all four at once
+05   before the catch-up: ["src/direct.ts","src/leaving.ts","src/transitive.ts"]
+05   after the catch-up:  ["src/direct.ts","src/leaving.ts","src/transitive.ts"]
+06 forward: the base edits a file the provider imports
+06   before the catch-up: ["src/shared.ts"]
+06   after the catch-up:  ["src/shared.ts"]
+07 forward: the base edits the lockfile and a direct consumer
+07   before the catch-up: ["bun.lock"]
+07   after the catch-up:  ["bun.lock"]
+08 the base adds a file that imports only what the provider imports
+08   before the catch-up: []
+08   after the catch-up:  []
+09 the base adds a consumer
+09   before the catch-up: ["src/arriving.ts"]
+09   after the catch-up:  ["src/arriving.ts"]
+10 an unrelated file gains an import of the provider
+10   before the catch-up: ["src/unrelated.ts"]
+10   after the catch-up:  ["src/unrelated.ts"]
+11 the base deletes a direct consumer
+11   before the catch-up: ["src/direct.ts"]
+11   after the catch-up:  ["src/direct.ts"]
+12 the base edits the middle file and the transitive consumer
+12   before the catch-up: ["src/middle.ts","src/transitive.ts"]
+12   after the catch-up:  ["src/middle.ts","src/transitive.ts"]
+13 the consumer sits forty imports away from the provider
+13   before the catch-up: ["src/link39.ts"]
+13   after the catch-up:  ["src/link39.ts"]
+14 a cycle of three that does not reach the provider
+14   before the catch-up: []
+14   after the catch-up:  []
+15 a cycle of three where one file imports the provider
+15   before the catch-up: ["src/ring-c.ts"]
+15   after the catch-up:  ["src/ring-a.ts","src/ring-b.ts","src/ring-c.ts"]
+16 the consumer and the provider import each other
+16   before the catch-up: ["src/direct.ts"]
+16   after the catch-up:  ["src/direct.ts"]
+17 the specifier is written ./feature.js
+17   before the catch-up: ["src/direct.ts"]
+17   after the catch-up:  ["src/direct.ts"]
+18 the specifier uses a path alias (~/feature)
+18   before the catch-up: ["app/direct.ts"]
+18   after the catch-up:  ["app/direct.ts"]
+19 a dynamic import with a literal specifier
+19   before the catch-up: ["src/direct.ts"]
+19   after the catch-up:  ["src/direct.ts"]
+20 a require call
+20   before the catch-up: ["src/direct.ts"]
+20   after the catch-up:  ["src/direct.ts"]
+21 a type-only import
+21   before the catch-up: ["src/direct.ts"]
+21   after the catch-up:  ["src/direct.ts"]
+22 the provider is a directory index (./widget reaching src/widget/index.ts)
+22   before the catch-up: ["src/direct.ts"]
+22   after the catch-up:  ["src/direct.ts"]
+23 the provider is a platform variant (./button reaching src/button.ios.ts)
+23   before the catch-up: ["src/direct.ts"]
+23   after the catch-up:  ["src/direct.ts"]
+24 the provider is a JSON file the lane edited
+24   before the catch-up: ["src/direct.ts"]
+24   after the catch-up:  ["src/direct.ts"]
+25 the consumer has a space and a non-ASCII letter in its name
+25   before the catch-up: ["src/café menu.ts"]
+25   after the catch-up:  ["src/café menu.ts"]
+26 the consumer is a Markdown file that quotes an import
+26   before the catch-up: []
+26   after the catch-up:  []
+27 the import of the provider is inside a comment
+27   before the catch-up: ["src/direct.ts"]
+27   after the catch-up:  ["src/direct.ts"]
+28 the lane deleted the provider; the base edits a file that still imports it
+28   before the catch-up: ["src/direct.ts"]
+28   after the catch-up:  ["src/direct.ts"]
+29 the lane moved the provider; the base adds a file that imports the old path
+29   before the catch-up: ["src/arriving.ts"]
+29   after the catch-up:  ["src/arriving.ts"]
+30 the lane changed nothing (an empty commit); the base edits a consumer
+30   before the catch-up: []
+30   after the catch-up:  []
+31 a release artifact imports the provider and is edited
+31   before the catch-up: []
+31   after the catch-up:  []
+32 a consumer edited by the base reaches the provider through a release artifact
+32   before the catch-up: ["src/transitive.ts"]
+32   after the catch-up:  ["src/transitive.ts"]
+33 limit: an edited file reaches the provider only through a file the base adds
+33   before the catch-up: ["src/added.ts"]
+33   after the catch-up:  ["src/added.ts","src/top.ts"]
+34 limit: the base deletes a file that shadowed the provider (src/thing.ts ahead of src/thing/index.ts)
+34   before the catch-up: []
+34   after the catch-up:  ["src/direct.ts"]
+35 the base deletes a direct consumer and edits an unrelated file
+35   before the catch-up: ["src/direct.ts"]
+35   after the catch-up:  ["src/direct.ts"]
+36 the base renames an unrelated file and a consumer drops its import
+36   before the catch-up: ["src/leaving.ts"]
+36   after the catch-up:  ["src/leaving.ts"]
+37 the consumer reaches the provider only through a file without a source extension (./legacy.js)
+37   before the catch-up: []
+37   after the catch-up:  []
+[exit 0]
+
+==== lines of the two outputs that differ ====
+base: 01   before the catch-up: []
+head: 01   before the catch-up: ["src/direct.ts"]
+base: 01   after the catch-up:  []
+head: 01   after the catch-up:  ["src/direct.ts"]
+base: 02   before the catch-up: []
+head: 02   before the catch-up: ["src/transitive.ts"]
+base: 02   after the catch-up:  []
+head: 02   after the catch-up:  ["src/transitive.ts"]
+base: 03   before the catch-up: []
+head: 03   before the catch-up: ["src/leaving.ts"]
+base: 03   after the catch-up:  []
+head: 03   after the catch-up:  ["src/leaving.ts"]
+base: 05   before the catch-up: []
+head: 05   before the catch-up: ["src/direct.ts","src/leaving.ts","src/transitive.ts"]
+base: 05   after the catch-up:  []
+head: 05   after the catch-up:  ["src/direct.ts","src/leaving.ts","src/transitive.ts"]
+base: 09   before the catch-up: []
+head: 09   before the catch-up: ["src/arriving.ts"]
+base: 09   after the catch-up:  []
+head: 09   after the catch-up:  ["src/arriving.ts"]
+base: 10   before the catch-up: []
+head: 10   before the catch-up: ["src/unrelated.ts"]
+base: 10   after the catch-up:  []
+head: 10   after the catch-up:  ["src/unrelated.ts"]
+base: 11   before the catch-up: []
+head: 11   before the catch-up: ["src/direct.ts"]
+base: 11   after the catch-up:  []
+head: 11   after the catch-up:  ["src/direct.ts"]
+base: 12   before the catch-up: []
+head: 12   before the catch-up: ["src/middle.ts","src/transitive.ts"]
+base: 12   after the catch-up:  []
+head: 12   after the catch-up:  ["src/middle.ts","src/transitive.ts"]
+base: 13   before the catch-up: []
+head: 13   before the catch-up: ["src/link39.ts"]
+base: 13   after the catch-up:  []
+head: 13   after the catch-up:  ["src/link39.ts"]
+base: 15   before the catch-up: []
+head: 15   before the catch-up: ["src/ring-c.ts"]
+base: 15   after the catch-up:  []
+head: 15   after the catch-up:  ["src/ring-a.ts","src/ring-b.ts","src/ring-c.ts"]
+base: 17   before the catch-up: []
+head: 17   before the catch-up: ["src/direct.ts"]
+base: 17   after the catch-up:  []
+head: 17   after the catch-up:  ["src/direct.ts"]
+base: 18   before the catch-up: []
+head: 18   before the catch-up: ["app/direct.ts"]
+base: 18   after the catch-up:  []
+head: 18   after the catch-up:  ["app/direct.ts"]
+base: 19   before the catch-up: []
+head: 19   before the catch-up: ["src/direct.ts"]
+base: 19   after the catch-up:  []
+head: 19   after the catch-up:  ["src/direct.ts"]
+base: 20   before the catch-up: []
+head: 20   before the catch-up: ["src/direct.ts"]
+base: 20   after the catch-up:  []
+head: 20   after the catch-up:  ["src/direct.ts"]
+base: 21   before the catch-up: []
+head: 21   before the catch-up: ["src/direct.ts"]
+base: 21   after the catch-up:  []
+head: 21   after the catch-up:  ["src/direct.ts"]
+base: 22   before the catch-up: []
+head: 22   before the catch-up: ["src/direct.ts"]
+base: 22   after the catch-up:  []
+head: 22   after the catch-up:  ["src/direct.ts"]
+base: 23   before the catch-up: []
+head: 23   before the catch-up: ["src/direct.ts"]
+base: 23   after the catch-up:  []
+head: 23   after the catch-up:  ["src/direct.ts"]
+base: 24   before the catch-up: []
+head: 24   before the catch-up: ["src/direct.ts"]
+base: 24   after the catch-up:  []
+head: 24   after the catch-up:  ["src/direct.ts"]
+base: 25   before the catch-up: []
+head: 25   before the catch-up: ["src/café menu.ts"]
+base: 25   after the catch-up:  []
+head: 25   after the catch-up:  ["src/café menu.ts"]
+base: 27   before the catch-up: []
+head: 27   before the catch-up: ["src/direct.ts"]
+base: 27   after the catch-up:  []
+head: 27   after the catch-up:  ["src/direct.ts"]
+base: 28   before the catch-up: []
+head: 28   before the catch-up: ["src/direct.ts"]
+base: 28   after the catch-up:  []
+head: 28   after the catch-up:  ["src/direct.ts"]
+base: 29   before the catch-up: []
+head: 29   before the catch-up: ["src/arriving.ts"]
+base: 29   after the catch-up:  []
+head: 29   after the catch-up:  ["src/arriving.ts"]
+base: 32   before the catch-up: []
+head: 32   before the catch-up: ["src/transitive.ts"]
+base: 32   after the catch-up:  []
+head: 32   after the catch-up:  ["src/transitive.ts"]
+base: 33   before the catch-up: []
+head: 33   before the catch-up: ["src/added.ts"]
+base: 33   after the catch-up:  []
+head: 33   after the catch-up:  ["src/added.ts","src/top.ts"]
+base: 34   after the catch-up:  []
+head: 34   after the catch-up:  ["src/direct.ts"]
+base: 35   before the catch-up: []
+head: 35   before the catch-up: ["src/direct.ts"]
+base: 35   after the catch-up:  []
+head: 35   after the catch-up:  ["src/direct.ts"]
+base: 36   before the catch-up: []
+head: 36   before the catch-up: ["src/leaving.ts"]
+base: 36   after the catch-up:  []
+head: 36   after the catch-up:  ["src/leaving.ts"]
+
+differing lines: 53
+scenes with a differing line: 01 02 03 05 09 10 11 12 13 15 17 18 19 20 21 22 23 24 25 27 28 29 32 33 34 35 36 
+count of those scenes: 27

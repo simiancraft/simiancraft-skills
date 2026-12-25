@@ -1,0 +1,192 @@
+# catchUp run over temporary repositories
+# repository: simiancraft/simiancraft-skills
+# head: 4992408ff1c1dd3a6f29461b609202703b9b509d
+# base: 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889 (the head's only parent)
+# captured: 2026-12-25T16:48:22Z; bun 1.4.4; git version 2.53.0; Linux x86_64
+# an absolute checkout path is printed as <checkout>; scripts are named as they are stored beside this file
+
+==== at the base, 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889 ====
+$ bun 00301-2026-12-25-catch-up-probe.ts
+scenes: 10
+01 an unrelated file is edited
+01   said: the base moved (src/unrelated.ts); catching up probe
+01   returned overlap: []
+01   returned netChangeIntact: true
+01   the proved head is the returned before: true
+01   lane head moved: true; merged the base: true
+01   remote branch is the lane head: true
+01   board lanes: ["F2"]
+02 a direct consumer is edited
+02   said: the base moved (src/direct.ts); catching up probe
+02   returned overlap: []
+02   returned netChangeIntact: true
+02   the proved head is the returned before: true
+02   lane head moved: true; merged the base: true
+02   remote branch is the lane head: true
+02   board lanes: ["F2"]
+03 a transitive consumer is edited
+03   said: the base moved (src/transitive.ts); catching up probe
+03   returned overlap: []
+03   returned netChangeIntact: true
+03   the proved head is the returned before: true
+03   lane head moved: true; merged the base: true
+03   remote branch is the lane head: true
+03   board lanes: ["F2"]
+04 a consumer drops its import of the provider
+04   said: the base moved (src/leaving.ts); catching up probe
+04   returned overlap: []
+04   returned netChangeIntact: true
+04   the proved head is the returned before: true
+04   lane head moved: true; merged the base: true
+04   remote branch is the lane head: true
+04   board lanes: ["F2"]
+05 all four at once
+05   said: the base moved (src/direct.ts, src/leaving.ts, src/transitive.ts, and 1 more); catching up probe
+05   returned overlap: []
+05   returned netChangeIntact: true
+05   the proved head is the returned before: true
+05   lane head moved: true; merged the base: true
+05   remote branch is the lane head: true
+05   board lanes: ["F2"]
+06 forward: the base edits a file the provider imports
+06   said: the base moved (src/shared.ts); catching up probe
+06   returned overlap: ["src/shared.ts"]
+06   returned netChangeIntact: true
+06   the proved head is the returned before: true
+06   lane head moved: true; merged the base: true
+06   remote branch is the lane head: true
+06   board lanes: ["F2"]
+07 an edited file reaches the provider only through a file the base adds
+07   said: the base moved (src/added.ts, src/top.ts); catching up probe
+07   returned overlap: []
+07   returned netChangeIntact: true
+07   the proved head is the returned before: true
+07   lane head moved: true; merged the base: true
+07   remote branch is the lane head: true
+07   board lanes: ["F2"]
+08 the base deletes a file that shadowed the provider, and edits its consumer
+08   said: the base moved (src/direct.ts, src/thing.ts); catching up probe
+08   returned overlap: []
+08   returned netChangeIntact: true
+08   the proved head is the returned before: true
+08   lane head moved: true; merged the base: true
+08   remote branch is the lane head: true
+08   board lanes: ["F2"]
+09 a release artifact that imports the provider is edited (as review asks)
+09   said: the base moved (src/direct.ts); catching up probe
+09   returned overlap: []
+09   returned netChangeIntact: true
+09   the proved head is the returned before: true
+09   lane head moved: true; merged the base: true
+09   remote branch is the lane head: true
+09   board lanes: ["F2"]
+10 a release artifact that imports the provider is edited (as a landing asks, skipNoise)
+10   said: the base moved only by release noise (src/direct.ts); the merge brings it in, so no catch-up
+10   returned: null
+10   lane head moved: false; merged the base: false
+10   remote branch is the lane head: true
+10   board lanes: []
+tracker writes during the scenes: 0
+[exit 0]
+
+==== at the head, 4992408ff1c1dd3a6f29461b609202703b9b509d ====
+$ bun 00301-2026-12-25-catch-up-probe.ts
+scenes: 10
+01 an unrelated file is edited
+01   said: the base moved (src/unrelated.ts); catching up probe
+01   returned overlap: []
+01   returned netChangeIntact: true
+01   the proved head is the returned before: true
+01   lane head moved: true; merged the base: true
+01   remote branch is the lane head: true
+01   board lanes: ["F2"]
+02 a direct consumer is edited
+02   said: the base moved (src/direct.ts); catching up probe
+02   returned overlap: ["src/direct.ts"]
+02   returned netChangeIntact: true
+02   the proved head is the returned before: true
+02   lane head moved: true; merged the base: true
+02   remote branch is the lane head: true
+02   board lanes: ["F2"]
+03 a transitive consumer is edited
+03   said: the base moved (src/transitive.ts); catching up probe
+03   returned overlap: ["src/transitive.ts"]
+03   returned netChangeIntact: true
+03   the proved head is the returned before: true
+03   lane head moved: true; merged the base: true
+03   remote branch is the lane head: true
+03   board lanes: ["F2"]
+04 a consumer drops its import of the provider
+04   said: the base moved (src/leaving.ts); catching up probe
+04   returned overlap: ["src/leaving.ts"]
+04   returned netChangeIntact: true
+04   the proved head is the returned before: true
+04   lane head moved: true; merged the base: true
+04   remote branch is the lane head: true
+04   board lanes: ["F2"]
+05 all four at once
+05   said: the base moved (src/direct.ts, src/leaving.ts, src/transitive.ts, and 1 more); catching up probe
+05   returned overlap: ["src/direct.ts","src/leaving.ts","src/transitive.ts"]
+05   returned netChangeIntact: true
+05   the proved head is the returned before: true
+05   lane head moved: true; merged the base: true
+05   remote branch is the lane head: true
+05   board lanes: ["F2"]
+06 forward: the base edits a file the provider imports
+06   said: the base moved (src/shared.ts); catching up probe
+06   returned overlap: ["src/shared.ts"]
+06   returned netChangeIntact: true
+06   the proved head is the returned before: true
+06   lane head moved: true; merged the base: true
+06   remote branch is the lane head: true
+06   board lanes: ["F2"]
+07 an edited file reaches the provider only through a file the base adds
+07   said: the base moved (src/added.ts, src/top.ts); catching up probe
+07   returned overlap: ["src/added.ts","src/top.ts"]
+07   returned netChangeIntact: true
+07   the proved head is the returned before: true
+07   lane head moved: true; merged the base: true
+07   remote branch is the lane head: true
+07   board lanes: ["F2"]
+08 the base deletes a file that shadowed the provider, and edits its consumer
+08   said: the base moved (src/direct.ts, src/thing.ts); catching up probe
+08   returned overlap: ["src/direct.ts"]
+08   returned netChangeIntact: true
+08   the proved head is the returned before: true
+08   lane head moved: true; merged the base: true
+08   remote branch is the lane head: true
+08   board lanes: ["F2"]
+09 a release artifact that imports the provider is edited (as review asks)
+09   said: the base moved (src/direct.ts); catching up probe
+09   returned overlap: []
+09   returned netChangeIntact: true
+09   the proved head is the returned before: true
+09   lane head moved: true; merged the base: true
+09   remote branch is the lane head: true
+09   board lanes: ["F2"]
+10 a release artifact that imports the provider is edited (as a landing asks, skipNoise)
+10   said: the base moved only by release noise (src/direct.ts); the merge brings it in, so no catch-up
+10   returned: null
+10   lane head moved: false; merged the base: false
+10   remote branch is the lane head: true
+10   board lanes: []
+tracker writes during the scenes: 0
+[exit 0]
+
+==== lines of the two outputs that differ ====
+base: 02   returned overlap: []
+head: 02   returned overlap: ["src/direct.ts"]
+base: 03   returned overlap: []
+head: 03   returned overlap: ["src/transitive.ts"]
+base: 04   returned overlap: []
+head: 04   returned overlap: ["src/leaving.ts"]
+base: 05   returned overlap: []
+head: 05   returned overlap: ["src/direct.ts","src/leaving.ts","src/transitive.ts"]
+base: 07   returned overlap: []
+head: 07   returned overlap: ["src/added.ts","src/top.ts"]
+base: 08   returned overlap: []
+head: 08   returned overlap: ["src/direct.ts"]
+
+differing lines: 6
+scenes with a differing line: 02 03 04 05 07 08 
+count of those scenes: 6
