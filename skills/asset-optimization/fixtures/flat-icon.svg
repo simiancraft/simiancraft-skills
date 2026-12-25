@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="96"
+   height="96"
+   viewBox="0 0 96 96"
+   version="1.1"
+   id="svg8"
+   inkscape:version="1.0 (4035a4fb49, 2020-05-01)"
+   sodipodi:docname="flat-icon.svg">
+  <title
+     id="title10">Landscape placeholder</title>
+  <defs
+     id="defs2">
+    <linearGradient
+       id="linearGradient900"
+       inkscape:collect="always">
+      <stop
+         style="stop-color:#000000;stop-opacity:1;"
+         offset="0"
+         id="stop896" />
+      <stop
+         style="stop-color:#000000;stop-opacity:0;"
+         offset="1"
+         id="stop898" />
+    </linearGradient>
+  </defs>
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="5.6568542"
+     inkscape:cx="48.250000"
+     inkscape:cy="47.750000"
+     inkscape:document-units="px"
+     inkscape:current-layer="layer1"
+     showgrid="true"
+     inkscape:window-width="1920"
+     inkscape:window-height="1016"
+     inkscape:window-x="0"
+     inkscape:window-y="27"
+     inkscape:window-maximized="1">
+    <inkscape:grid
+       type="xygrid"
+       id="grid12" />
+  </sodipodi:namedview>
+  <metadata
+     id="metadata5">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title>Landscape placeholder</dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(0.000000,0.000000)">
+    <!-- frame -->
+    <rect
+       style="opacity:1;fill:#1a365d;fill-opacity:1;stroke:none;stroke-width:1.00000000;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       id="rect14"
+       width="88.000000"
+       height="88.000000"
+       x="4.000000"
+       y="4.000000"
+       rx="12.000000"
+       ry="12.000000" />
+    <g
+       id="g20"
+       style="display:inline">
+      <!-- sky -->
+      <rect
+         style="opacity:1;fill:#63b3ed;fill-opacity:1;stroke:none;stroke-width:1.00000000;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         id="rect16"
+         width="72.000000"
+         height="72.000000"
+         x="12.000000"
+         y="12.000000"
+         rx="6.000000"
+         ry="6.000000" />
+      <!-- sun -->
+      <circle
+         style="opacity:1;fill:#f6e05e;fill-opacity:1;stroke:none;stroke-width:1.00000000;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         id="path18"
+         cx="64.000000"
+         cy="32.000000"
+         r="9.0000000" />
+    </g>
+    <g
+       id="g30"
+       transform="translate(0.000000,0.000000)">
+      <!-- far hill -->
+      <path
+         style="fill:#2f855a;fill-opacity:1;stroke:none;stroke-width:1.00000000px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="M 12.000000,78.000000 L 12.000000,62.000000 L 34.000000,38.000000 L 52.000000,58.000000 L 60.000000,50.000000 L 84.000000,74.000000 L 84.000000,78.000000 C 84.000000,81.313708 81.313708,84.000000 78.000000,84.000000 L 18.000000,84.000000 C 14.686292,84.000000 12.000000,81.313708 12.000000,78.000000 Z"
+         id="path22"
+         inkscape:connector-curvature="0"
+         sodipodi:nodetypes="ccccccssssc" />
+      <!-- near hill -->
+      <path
+         style="fill:#276749;fill-opacity:1;stroke:none;stroke-width:1.00000000px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="M 12.000000,78.000000 L 12.000000,72.000000 L 26.000000,60.000000 L 44.000000,76.000000 L 52.000000,84.000000 L 18.000000,84.000000 C 14.686292,84.000000 12.000000,81.313708 12.000000,78.000000 Z"
+         id="path24"
+         inkscape:connector-curvature="0"
+         sodipodi:nodetypes="cccccsc" />
+      <!-- snow cap -->
+      <path
+         style="fill:#f7fafc;fill-opacity:1;stroke:none;stroke-width:1.00000000px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="M 34.000000,38.000000 L 27.583333,45.000000 L 31.500000,47.500000 L 34.000000,44.500000 L 37.250000,48.000000 L 40.300000,45.000000 Z"
+         id="path26"
+         inkscape:connector-curvature="0"
+         sodipodi:nodetypes="ccccccc" />
+    </g>
+    <g
+       id="g40" />
+  </g>
+</svg>
