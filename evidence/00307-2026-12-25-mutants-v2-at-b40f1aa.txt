@@ -1,0 +1,114 @@
+# Mutation pass over the two focused test files
+# commit checked out: b40f1aa54c8a20b0ef424971d65c1e0d4e722257
+# bun 1.4.4; captured 2026-12-25T21:29:34Z
+# the checkout's absolute path is printed as <checkout>
+# each edit: one find-and-replace (al, am, and ao: two or three parts in one file), then `bun test skills/burn-down-github-issues/lib/admission.test.ts skills/burn-down-github-issues/loop.source.test.ts` (time limit 60 s), then the file restored
+
+a   lib/admission.ts: a resume is not counted against the limit
+    caught: 40 pass, 1 fail; first failing: a dead letter a person lifts during the run > counts a resume against the limit, and says so when the limit leaves one out
+
+b   lib/admission.ts: a lift is never spent (the letter stays recorded after it is seen lifted)
+    caught: 38 pass, 3 fail; first failing: a dead letter a person lifts during the run > resumes once for a lift: a resume that settles with nothing held is not taken again
+
+c   lib/admission.ts: `see` records nothing (letters standing at the start are not recorded)
+    caught: 39 pass, 2 fail; first failing: a dead letter a person lifts during the run > resumes a letter that was dead when the run started and is lifted before the first refill
+
+d   lib/admission.ts: the refill's own placement records no letters
+    caught: 33 pass, 8 fail; first failing: a dead letter a person lifts during the run > resumes the pull request in the run that dead-lettered it, once a later lane settles
+
+e   lib/admission.ts: the selection is asked even when nothing was lifted
+    caught: 33 pass, 8 fail; first failing: a dead letter a person lifts during the run > resumes the pull request in the run that dead-lettered it, once a later lane settles
+
+f   lib/admission.ts: the selection is given the whole placement, not only the lifted cards
+    caught: 35 pass, 6 fail; first failing: a dead letter a person lifts during the run > resumes the pull request in the run that dead-lettered it, once a later lane settles
+
+g   lib/admission.ts: a resume the limit leaves out is not logged
+    caught: 40 pass, 1 fail; first failing: a dead letter a person lifts during the run > counts a resume against the limit, and says so when the limit leaves one out
+
+h   lib/admission.ts: resumes are placed after the newly Ready issues, not ahead of them
+    caught: 36 pass, 5 fail; first failing: a dead letter a person lifts during the run > resumes the pull request in the run that dead-lettered it, once a later lane settles
+
+i   lib/admission.ts: the room under the limit is counted as at the base (distinct issues, not hand-offs)
+    caught: 40 pass, 1 fail; first failing: a dead letter a person lifts during the run > counts a resume against the limit, and says so when the limit leaves one out
+
+j   lib/admission.ts: the start-of-run batch is not counted as hand-offs
+    caught: 39 pass, 2 fail; first failing: mid-run admission > works a chain in one run, and counts every admission against the limit
+
+k   lib/admission.ts: a resumed issue is not added to `dispatched`
+    passed: 41 pass, 0 fail
+
+l   lib/admission.ts: a resume is logged with the `admitted mid-run` text
+    caught: 39 pass, 2 fail; first failing: a dead letter a person lifts during the run > resumes the pull request in the run that dead-lettered it, once a later lane settles
+
+m   lib/admission.ts: a card that never was a letter is reported as lifted
+    caught: 33 pass, 8 fail; first failing: a dead letter a person lifts during the run > resumes the pull request in the run that dead-lettered it, once a later lane settles
+
+s   lib/admission.ts: a refill with the limit exactly spent still reads the tracker (`room <= 0` to `room < 0`)
+    passed: 41 pass, 0 fail
+
+t   lib/admission.ts: the over-limit line is logged for a new issue too, not only for a resume
+    passed: 41 pass, 0 fail
+
+w   lib/admission.ts: `see` records every card of the start placement as a letter
+    caught: 37 pass, 4 fail; first failing: a dead letter a person lifts during the run > resumes the pull request in the run that dead-lettered it, once a later lane settles
+
+x   lib/admission.ts: the refill records every card it places as a letter, so a card seen twice without a label counts as lifted
+    caught: 33 pass, 8 fail; first failing: a dead letter a person lifts during the run > resumes the pull request in the run that dead-lettered it, once a later lane settles
+
+ac  lib/admission.ts: a resume is handed out without its pull request (as a first attempt)
+    caught: 33 pass, 8 fail; first failing: a dead letter a person lifts during the run > resumes the pull request in the run that dead-lettered it, once a later lane settles
+
+ad  lib/admission.ts: the watch over the first placement of the refill notes its lifts in a set of its own, so a lift it sees is spent before the selection is asked
+    caught: 34 pass, 7 fail; first failing: a dead letter a person lifts during the run > resumes the pull request in the run that dead-lettered it, once a later lane settles
+
+aa  lib/admission.ts: the refill hands out everything eligible, whatever room the limit leaves
+    caught: 40 pass, 1 fail; first failing: a dead letter a person lifts during the run > counts a resume against the limit, and says so when the limit leaves one out
+
+n   loop.ts: `ADMISSION.see(placement);` removed from the start
+    caught: 40 pass, 1 fail; first failing: the work phase takes on what the run made eligible > resumes a lifted dead letter through the refill, by the selection and the resume the start uses
+
+o   loop.ts: the worker does not send a hand-off with a pull request to `resumePull`
+    caught: 39 pass, 2 fail; first failing: the work phase takes on what the run made eligible > resumes a lifted dead letter through the refill, by the selection and the resume the start uses
+
+p   loop.ts: the dead-letter test is inverted (`!== null` to `=== null`)
+    caught: 40 pass, 1 fail; first failing: the work phase takes on what the run made eligible > resumes a lifted dead letter through the refill, by the selection and the resume the start uses
+
+r   loop.ts: `ADMISSION.see(placement);` moved after the start selection of pull requests with no driver
+    caught: 40 pass, 1 fail; first failing: the work phase takes on what the run made eligible > resumes a lifted dead letter through the refill, by the selection and the resume the start uses
+
+ae  loop.ts: the refill is wired to a selection that returns nothing
+    caught: 40 pass, 1 fail; first failing: the work phase takes on what the run made eligible > resumes a lifted dead letter through the refill, by the selection and the resume the start uses
+
+af  loop.ts: `ADMISSION.see(placement);` moved before the placement made after the start appraisal
+    caught: 40 pass, 1 fail; first failing: the work phase takes on what the run made eligible > resumes a lifted dead letter through the refill, by the selection and the resume the start uses
+
+ag  loop.ts: the worker asks its own dispatch hold before sending a resume to `resumePull`
+    caught: 39 pass, 2 fail; first failing: the work phase takes on what the run made eligible > resumes a lifted dead letter through the refill, by the selection and the resume the start uses
+
+ah  loop.ts: the refill hands `selectResumable` an empty placement in place of the lifted cards
+    caught: 40 pass, 1 fail; first failing: the work phase takes on what the run made eligible > resumes a lifted dead letter through the refill, by the selection and the resume the start uses
+
+ai  lib/admission.ts: a card a placement shows dead-lettered again stays lifted (`lifted.delete(number);` dropped from `watch`)
+    caught: 40 pass, 1 fail; first failing: a dead letter a person lifts during the run > judges a lift by the newest placement: a letter written again under the sizing is not resumed
+
+aj  lib/admission.ts: the first placement a refill reads is not watched (`deps.place()` in place of `read()`)
+    caught: 33 pass, 8 fail; first failing: a dead letter a person lifts during the run > resumes the pull request in the run that dead-lettered it, once a later lane settles
+
+ak  lib/admission.ts: the placement read after each round of sizing is not watched (`deps.place()` in place of `read()`)
+    caught: 39 pass, 2 fail; first failing: a dead letter a person lifts during the run > resumes a letter lifted while the refill sizes, when only the placement before the sizing showed it
+
+al  lib/admission.ts: the lifted cards are taken from the placement the refill read first, not the newest
+    caught: 39 pass, 2 fail; first failing: a dead letter a person lifts during the run > resumes a letter lifted while the refill sizes, when only the placement before the sizing showed it
+
+am  lib/admission.ts: the set of noted lifts is kept across refills, not made new by each one
+    caught: 38 pass, 3 fail; first failing: a dead letter a person lifts during the run > resumes once for a lift: a resume that settles with nothing held is not taken again
+
+an  lib/admission.ts: a refill that finds the run stopping after its rounds of sizing goes on to select and hand out
+    passed: 41 pass, 0 fail
+
+ao  lib/admission.ts: a lifted card the newest placement no longer holds is put to the selection as the last placement that showed it had it
+    caught: 40 pass, 1 fail; first failing: a dead letter a person lifts during the run > puts nothing to the selection for a lifted card the newest placement no longer holds
+
+tally: 31 caught, 4 passed, 0 never ended, 0 not applied; not caught: k, s, t, an
+$ git status --porcelain
+[empty: every file is restored]

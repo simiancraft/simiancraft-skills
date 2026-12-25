@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "flow",
+    "driver"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/loop.ts"
+  ],
+  "capture_commit": "9b2dd0aa06d80b3e32cc951b5c252a87c5a84889",
+  "capture_method": "bash 00307-2026-12-25-lift-e2e-capture-v2.sh <checkout of 9b2dd0a> <checkout of 534ce9d> <checkout of b40f1aa> <output directory>",
+  "content_hash": "sha256:7d470b236005ee12ce5bd19c8000610d5f7f5b902b5d43a685ac2fab48d0aace"
+}

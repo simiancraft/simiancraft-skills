@@ -1,0 +1,46 @@
+# Scope of the change, from git
+# base     9b2dd0aa06d80b3e32cc951b5c252a87c5a84889
+# reviewed 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181
+# head     b40f1aa54c8a20b0ef424971d65c1e0d4e722257
+# git 2.53.0; captured 2026-12-25T21:30:48Z
+control: the em dash pattern counts 1 in a line that holds one
+
+== the whole change: 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889..b40f1aa54c8a20b0ef424971d65c1e0d4e722257 ==
+$ git diff --numstat 9b2dd0a b40f1aa      (added, removed, path)
+330	21	skills/burn-down-github-issues/lib/admission.test.ts
+99	16	skills/burn-down-github-issues/lib/admission.ts
+1	1	skills/burn-down-github-issues/lib/preflight.test.ts
+15	1	skills/burn-down-github-issues/loop.source.test.ts
+18	7	skills/burn-down-github-issues/loop.ts
+38	0	skills/burn-down-github-issues/references/architecture.md
+22	1	skills/burn-down-github-issues/references/operating.md
+2	0	skills/burn-down-github-issues/references/state-machine.md
+changed paths: 8; outside skills/burn-down-github-issues/: 0
+added lines: 525; added lines holding an em dash (U+2014): 0
+
+== the revision: 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181..b40f1aa54c8a20b0ef424971d65c1e0d4e722257 ==
+$ git diff --numstat 534ce9d b40f1aa      (added, removed, path)
+81	1	skills/burn-down-github-issues/lib/admission.test.ts
+34	16	skills/burn-down-github-issues/lib/admission.ts
+37	13	skills/burn-down-github-issues/references/architecture.md
+19	7	skills/burn-down-github-issues/references/operating.md
+changed paths: 4; outside skills/burn-down-github-issues/: 0
+added lines: 171; added lines holding an em dash (U+2014): 0
+
+== files the revision is said to leave alone: blob at the reviewed commit, blob at the head ==
+loop.ts                          49cb0f462fd63f8375ada87c00b309077245598e 49cb0f462fd63f8375ada87c00b309077245598e  same blob
+loop.source.test.ts              bd6a1b3fcec2afb5e06988976510ffa6f02fc6cd bd6a1b3fcec2afb5e06988976510ffa6f02fc6cd  same blob
+lib/preflight.test.ts            b727016f76cc634ce90179a355d010d26abf366c b727016f76cc634ce90179a355d010d26abf366c  same blob
+references/state-machine.md      b5a0b046d5fffe08a6fb7fc28a465e55105cd31f b5a0b046d5fffe08a6fb7fc28a465e55105cd31f  same blob
+
+== test titles in lib/admission.test.ts (lines that open with it( or test() ==
+base      11
+reviewed  19
+head      23
+titles at the head that are not at the reviewed commit:
+  + judges a lift by the newest placement: a letter written again under the sizing is not resumed
+  + puts nothing to the selection for a lifted card the newest placement no longer holds
+  + resumes a letter lifted while the refill sizes, when only the placement before the sizing showed it
+  + resumes a letter that only a placement between two rounds of sizing showed
+titles at the reviewed commit that are not at the head: 0
+titles at the reviewed commit that are not at the base: 8; at the base and not at the reviewed commit: 0

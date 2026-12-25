@@ -1,0 +1,76 @@
+# Focused tests for the mid-run resume of a lifted dead letter, at the head
+# checkout: b40f1aa54c8a20b0ef424971d65c1e0d4e722257
+# bun 1.4.4; captured 2026-12-25T21:28:06Z
+# the checkout's absolute path prints as <checkout>
+
+$ bun test skills/burn-down-github-issues/lib/admission.test.ts skills/burn-down-github-issues/loop.source.test.ts skills/burn-down-github-issues/lib/preflight.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/loop.source.test.ts:
+(pass) --only bounds every pass that can land work > refreshes descendant membership before every backlog consumer reads the shared set [0.12ms]
+(pass) --only bounds every pass that can land work > restricts startup resumption to the --only issues [0.03ms]
+(pass) a liveness-only floor probe > seats the callback alone, so only its CLI has to be installed [0.02ms]
+(pass) a liveness-only floor probe > still builds the floor without a walker, and hands the knife no seat it never chose [0.01ms]
+(pass) an unreadable thread at startup > costs one issue its pass in the loop, never the run [0.01ms]
+(pass) resume dispatch owns automatic redrive > calls redriveIssue only inside resumePull, which the pool uses [0.55ms]
+(pass) drivers drain the board before moving on or exiting > uses the bounded wait in every stop handler [0.06ms]
+(pass) drivers drain the board before moving on or exiting > waits without a bound before normal lock release and exit [0.07ms]
+(pass) the work phase takes on what the run made eligible > works through a refilling pool whose refill is the mid-run admission [0.06ms]
+(pass) the work phase takes on what the run made eligible > records the start batch before any lane runs, and reads the same placement and selection [0.05ms]
+(pass) the work phase takes on what the run made eligible > asks the refill before calling a run with nothing Ready idle, so children carved during startup sizing are worked [0.01ms]
+(pass) the work phase takes on what the run made eligible > counts the start-of-run appraisals in the run budget
+(pass) the work phase takes on what the run made eligible > resumes a lifted dead letter through the refill, by the selection and the resume the start uses [0.08ms]
+(pass) the starting skill commit > records HERE in the context before the floor copies it [0.01ms]
+(pass) the starting skill commit > logs the recorded commit or one unknown-commit line in the run header [0.03ms]
+(pass) the starting skill commit > leaves standalone drivers without a recorded commit [0.05ms]
+(pass) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch [0.11ms]
+(pass) finish admission stays at each worker item > has no stop mutation or child cancellation in the line policy [0.04ms]
+
+skills/burn-down-github-issues/lib/admission.test.ts:
+(pass) mid-run admission > works a dependent in the run that merged its blocker [3.32ms]
+(pass) mid-run admission > appraises an unsized dependent once its blocker closes, then works it [2.28ms]
+(pass) mid-run admission > leaves a freed dependent over the ceiling for the knife [1.20ms]
+(pass) mid-run admission > sizes and works what the knife carved out of a freed card, two levels down, before the run ends [2.30ms]
+(pass) mid-run admission > frees a dependent only when every blocker has closed [2.30ms]
+(pass) mid-run admission > works a chain in one run, and counts every admission against the limit [7.65ms]
+(pass) mid-run admission > does not take an issue again when its lane settled without closing it [1.15ms]
+(pass) mid-run admission > says once that a dependent waits on a blocker closed not planned, and does not admit it [1.17ms]
+(pass) mid-run admission > sizes nothing mid-run while another process holds the appraisal lock [1.13ms]
+(pass) mid-run admission > keeps one appraisal budget across the run [2.21ms]
+(pass) mid-run admission > admits nothing once the run is stopping [1.15ms]
+(pass) a dead letter a person lifts during the run > resumes the pull request in the run that dead-lettered it, once a later lane settles [3.36ms]
+(pass) a dead letter a person lifts during the run > leaves a dead letter nobody lifted where it is [1.15ms]
+(pass) a dead letter a person lifts during the run > resumes a letter that was dead when the run started and is lifted before the first refill [2.22ms]
+(pass) a dead letter a person lifts during the run > does not resume a pull request with no driver that never was a dead letter in this run [1.13ms]
+(pass) a dead letter a person lifts during the run > resumes once for a lift: a resume that settles with nothing held is not taken again [4.37ms]
+(pass) a dead letter a person lifts during the run > resumes again when the resume is itself dead-lettered and that letter is lifted [5.42ms]
+(pass) a dead letter a person lifts during the run > spends the lift on a pull request the selection refuses, so it is asked about once [3.27ms]
+(pass) a dead letter a person lifts during the run > resumes a letter lifted while the refill sizes, when only the placement before the sizing showed it [0.11ms]
+(pass) a dead letter a person lifts during the run > resumes a letter that only a placement between two rounds of sizing showed [0.07ms]
+(pass) a dead letter a person lifts during the run > judges a lift by the newest placement: a letter written again under the sizing is not resumed [0.07ms]
+(pass) a dead letter a person lifts during the run > puts nothing to the selection for a lifted card the newest placement no longer holds [0.05ms]
+(pass) a dead letter a person lifts during the run > counts a resume against the limit, and says so when the limit leaves one out [7.61ms]
+
+skills/burn-down-github-issues/lib/preflight.test.ts:
+(pass) landing preflight > protection only [0.20ms]
+(pass) landing preflight > config only [0.01ms]
+(pass) landing preflight > overlapping union
+(pass) landing preflight > names the empty list and both remedies in required mode [0.02ms]
+(pass) landing preflight > uses the landing fallback when protection is unavailable [0.02ms]
+(pass) landing preflight > reports none mode without the required-mode warning [0.02ms]
+(pass) idle check-suite app candidates > names each unlisted app with a zero-run suite on the merged head, across every page [0.19ms]
+(pass) idle check-suite app candidates > scans the latest merge, not the newest created or the first listed pull request [0.07ms]
+(pass) idle check-suite app candidates > reports a scan that found none as an empty list, with no advice [0.03ms]
+(pass) idle check-suite app candidates > scans in none mode too, after the disabled-gate line [0.03ms]
+(pass) idle check-suite app candidates > reports no merged pull request as unavailable, not as a scan with no candidates [0.03ms]
+(pass) idle check-suite app candidates > reports a failed pull request read as unavailable, not as a scan with no candidates
+(pass) idle check-suite app candidates > reports a failed suite read as unavailable, not as a scan with no candidates
+(pass) idle check-suite app candidates > reports a suite read that stops short of the total as unavailable, not as a scan with no candidates
+(pass) idle check-suite app candidates > reports a suite read with no page tally as unavailable, not as a scan with no candidates [0.01ms]
+(pass) the command reports before selection, including an empty backlog, without mutations or seats [1.65ms]
+
+ 57 pass
+ 0 fail
+ 248 expect() calls
+Ran 57 tests across 3 files. [73.00ms]
+exit code: 0

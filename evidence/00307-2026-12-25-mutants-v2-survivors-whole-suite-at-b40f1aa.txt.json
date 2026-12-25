@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/loop.ts"
+  ],
+  "capture_commit": "b40f1aa54c8a20b0ef424971d65c1e0d4e722257",
+  "capture_method": "bun 00307-2026-12-25-mutants-v2.ts <scratch checkout of b40f1aa> --whole-suite k,s,t,an",
+  "content_hash": "sha256:5674790b1b1d2a4c5887c9b020375c847f075cc04b4d7c264c34c1f83ee84764"
+}

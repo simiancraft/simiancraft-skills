@@ -1,0 +1,144 @@
+# Summary of 00307-2026-12-25-lift-e2e-v2.sh over scenes S W R P N Q L C D A B H U X Z O M K Y F T
+# base 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889
+# reviewed 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181
+# head b40f1aa54c8a20b0ef424971d65c1e0d4e722257
+# captured 2026-12-25T21:33:11Z; every figure below is read from the three transcripts
+# turns are appraiser/prover/reviewer/coder/coder-revise; 'unknown' counts tracker calls the stand-in did not know
+
+scene at        resumed  not-resumed issue 7   pull request 9  merges  turns      unknown  exit  
+S     base      0        0           OPEN      OPEN            0       0/1/0/1/0  0        0,0   
+S     reviewed  1        0           CLOSED    MERGED          1       0/2/1/1/1  0        0,0   
+S     head      1        0           CLOSED    MERGED          1       0/2/1/1/1  0        0,0   
+W     base      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+W     reviewed  1        0           CLOSED    MERGED          1       0/2/1/2/1  0        0     
+W     head      1        0           CLOSED    MERGED          1       0/2/1/2/1  0        0     
+R     base      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0,0   
+R     reviewed  2        0           CLOSED    MERGED          1       0/2/1/2/2  0        0,0   
+R     head      2        0           CLOSED    MERGED          1       0/2/1/2/2  0        0,0   
+P     base      0        0           OPEN      OPEN            0       0/2/0/2/0  0        0     
+P     reviewed  1        1           OPEN      OPEN            1       0/3/1/2/1  0        0     
+P     head      1        1           OPEN      OPEN            1       0/3/1/2/1  0        0     
+N     base      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+N     reviewed  0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+N     head      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+Q     base      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+Q     reviewed  0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+Q     head      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+L     base      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+L     reviewed  0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+L     head      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+C     base      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+C     reviewed  0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+C     head      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+D     base      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+D     reviewed  1        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+D     head      1        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+A     base      0        0           OPEN      OPEN            0       1/1/0/3/0  0        0     
+A     reviewed  0        0           OPEN      OPEN            0       1/1/0/3/0  0        0     
+A     head      1        0           CLOSED    MERGED          1       1/2/1/3/1  0        0     
+B     base      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+B     reviewed  0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+B     head      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+H     base      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+H     reviewed  0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+H     head      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+U     base      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+U     reviewed  0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+U     head      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+X     base      0        0           OPEN      CLOSED          0       0/1/0/2/0  0        0     
+X     reviewed  0        0           OPEN      CLOSED          0       0/1/0/2/0  0        0     
+X     head      0        0           OPEN      CLOSED          0       0/1/0/2/0  0        0     
+Z     base      0        0           CLOSED    OPEN            0       0/1/0/2/0  0        0     
+Z     reviewed  0        0           CLOSED    OPEN            0       0/1/0/2/0  0        0     
+Z     head      0        0           CLOSED    OPEN            0       0/1/0/2/0  0        0     
+O     base      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+O     reviewed  0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+O     head      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+M     base      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+M     reviewed  0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+M     head      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+K     base      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+K     reviewed  1        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+K     head      1        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+Y     base      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+Y     reviewed  1        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+Y     head      1        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+F     base      0        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+F     reviewed  1        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+F     head      1        0           OPEN      OPEN            0       0/1/0/2/0  0        0     
+T     base      0        0           OPEN      OPEN            0       0/1/0/2/0  0        130   
+T     reviewed  0        0           OPEN      OPEN            0       0/1/0/2/0  0        130   
+T     head      0        0           OPEN      OPEN            0       0/1/0/2/0  0        130   
+
+lines that differ between the base run and the head run of a scene (the first line, which names the commit, aside):
+  S: 42
+  W: 42
+  R: 78
+  P: 33
+  N: 0
+  Q: 0
+  L: 0
+  C: 0
+  D: 5
+  A: 72
+  B: 0
+  H: 0
+  U: 0
+  X: 0
+  Z: 0
+  O: 1
+  M: 1
+  K: 7
+  Y: 11
+  F: 6
+  T: 0
+
+lines that differ between the reviewed run and the head run of a scene (the first line, which names the commit, aside):
+  S: 0
+  W: 0
+  R: 0
+  P: 0
+  N: 0
+  Q: 0
+  L: 0
+  C: 0
+  D: 0
+  A: 72
+  B: 0
+  H: 0
+  U: 0
+  X: 0
+  Z: 0
+  O: 0
+  M: 0
+  K: 0
+  Y: 0
+  F: 0
+  T: 0
+
+lines that differ between the base run and the reviewed run of a scene (the first line, which names the commit, aside):
+  S: 42
+  W: 42
+  R: 78
+  P: 33
+  N: 0
+  Q: 0
+  L: 0
+  C: 0
+  D: 5
+  A: 0
+  B: 0
+  H: 0
+  U: 0
+  X: 0
+  Z: 0
+  O: 1
+  M: 1
+  K: 7
+  Y: 11
+  F: 6
+  T: 0
+
+harness notes (a wait that ran out, a lift with no label to remove), by run:
+  base-R:   (the lane of issue 7 did not run a second time in this run)
+  base-R:   (issue 7 carries no dead-letter label to lift)

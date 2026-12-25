@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/lib/admission.test.ts"
+  ],
+  "capture_commit": "534ce9d7a5779b0b2740c3c6f22d5d77f36a4181",
+  "capture_method": "git checkout 534ce9d -- skills/burn-down-github-issues/lib/admission.ts in a scratch checkout of b40f1aa, then bun test skills/burn-down-github-issues/lib/admission.test.ts",
+  "content_hash": "sha256:1954d6628d01a49387758b8b045d8ab9ee22962db9fdeb2faa5aea313f23100d"
+}

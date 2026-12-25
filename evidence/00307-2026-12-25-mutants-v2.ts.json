@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/loop.ts"
+  ],
+  "capture_commit": "b40f1aa54c8a20b0ef424971d65c1e0d4e722257",
+  "capture_method": "written by hand; the script the two mutation transcripts were produced by",
+  "content_hash": "sha256:499e1ed3bc2557788c8c8e608baa316d739abe9561af4a6d987a131ddf5eeebd"
+}

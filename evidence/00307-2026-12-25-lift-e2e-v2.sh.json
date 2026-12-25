@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/lib/admission.ts",
+    "skills/burn-down-github-issues/loop.ts"
+  ],
+  "capture_commit": "b40f1aa54c8a20b0ef424971d65c1e0d4e722257",
+  "capture_method": "written by hand; one scene of the driver against the stand-in tracker",
+  "content_hash": "sha256:70e18831a3cde50869b1275bfc202717d97638ef5d473404aa5560332261ba55"
+}

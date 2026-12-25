@@ -1,0 +1,90 @@
+# The head's admission test file over the reviewed commit's admission module
+# skills/burn-down-github-issues/lib/admission.test.ts: from b40f1aa54c8a20b0ef424971d65c1e0d4e722257 (the head), blob 98ab6c0957ca83b9b36f7fbcb59b1de0d471815c
+# skills/burn-down-github-issues/lib/admission.ts: from 534ce9d7a5779b0b2740c3c6f22d5d77f36a4181 (the reviewed commit), blob e08eb9b0e7d3f440e98c7f88494fee1353e9a28d (the reviewed commit's blob is e08eb9b0e7d3f440e98c7f88494fee1353e9a28d)
+# every other file: from the head
+# bun 1.4.4; captured 2026-12-25T21:28:06Z
+# the checkout's absolute path prints as <checkout>
+
+$ bun test skills/burn-down-github-issues/lib/admission.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/admission.test.ts:
+(pass) mid-run admission > works a dependent in the run that merged its blocker [3.39ms]
+(pass) mid-run admission > appraises an unsized dependent once its blocker closes, then works it [2.29ms]
+(pass) mid-run admission > leaves a freed dependent over the ceiling for the knife [1.19ms]
+(pass) mid-run admission > sizes and works what the knife carved out of a freed card, two levels down, before the run ends [2.31ms]
+(pass) mid-run admission > frees a dependent only when every blocker has closed [2.23ms]
+(pass) mid-run admission > works a chain in one run, and counts every admission against the limit [7.69ms]
+(pass) mid-run admission > does not take an issue again when its lane settled without closing it [1.15ms]
+(pass) mid-run admission > says once that a dependent waits on a blocker closed not planned, and does not admit it [1.16ms]
+(pass) mid-run admission > sizes nothing mid-run while another process holds the appraisal lock [1.13ms]
+(pass) mid-run admission > keeps one appraisal budget across the run [2.21ms]
+(pass) mid-run admission > admits nothing once the run is stopping [1.12ms]
+(pass) a dead letter a person lifts during the run > resumes the pull request in the run that dead-lettered it, once a later lane settles [3.37ms]
+(pass) a dead letter a person lifts during the run > leaves a dead letter nobody lifted where it is [1.15ms]
+(pass) a dead letter a person lifts during the run > resumes a letter that was dead when the run started and is lifted before the first refill [2.22ms]
+(pass) a dead letter a person lifts during the run > does not resume a pull request with no driver that never was a dead letter in this run [1.13ms]
+(pass) a dead letter a person lifts during the run > resumes once for a lift: a resume that settles with nothing held is not taken again [4.37ms]
+(pass) a dead letter a person lifts during the run > resumes again when the resume is itself dead-lettered and that letter is lifted [5.41ms]
+(pass) a dead letter a person lifts during the run > spends the lift on a pull request the selection refuses, so it is asked about once [3.31ms]
+441 |         { number: 7, size: 3, blockers: [], pull: 9, dead: true },
+442 |         { number: 8, blockers: [] },
+443 |       ],
+444 |       { duringAppraisal: (fakes) => (fakes.get(7)!.dead = false) },
+445 |     );
+446 |     expect(handOffs(await w.admission.admit())).toEqual([[7, 9], [8]]);
+                                                      ^
+error: expect(received).toEqual(expected)
+
+  [
+    [
+-     7,
+-     9,
+-   ],
+-   [
+      8,
+    ],
+  ]
+
+- Expected  - 4
++ Received  + 0
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/admission.test.ts:446:49)
+(fail) a dead letter a person lifts during the run > resumes a letter lifted while the refill sizes, when only the placement before the sizing showed it [0.27ms]
+458 |         { number: 7, size: 3, blockers: [], pull: 9 },
+459 |         { number: 8, blockers: [], sizeOnAppraisal: 8, carveInto: [{ number: 10, blockers: [] }] },
+460 |       ],
+461 |       { duringAppraisal: (fakes, round) => (fakes.get(7)!.dead = round === 1) },
+462 |     );
+463 |     expect(handOffs(await w.admission.admit())).toEqual([[7, 9], [10]]);
+                                                      ^
+error: expect(received).toEqual(expected)
+
+  [
+    [
+-     7,
+-     9,
+-   ],
+-   [
+      10,
+    ],
+  ]
+
+- Expected  - 4
++ Received  + 0
+
+      at <anonymous> (<checkout>/skills/burn-down-github-issues/lib/admission.test.ts:463:49)
+(fail) a dead letter a person lifts during the run > resumes a letter that only a placement between two rounds of sizing showed [0.10ms]
+(pass) a dead letter a person lifts during the run > judges a lift by the newest placement: a letter written again under the sizing is not resumed [0.08ms]
+(pass) a dead letter a person lifts during the run > puts nothing to the selection for a lifted card the newest placement no longer holds [0.05ms]
+(pass) a dead letter a person lifts during the run > counts a resume against the limit, and says so when the limit leaves one out [7.62ms]
+
+2 tests failed:
+(fail) a dead letter a person lifts during the run > resumes a letter lifted while the refill sizes, when only the placement before the sizing showed it [0.27ms]
+(fail) a dead letter a person lifts during the run > resumes a letter that only a placement between two rounds of sizing showed [0.10ms]
+
+ 21 pass
+ 2 fail
+ 55 expect() calls
+Ran 23 tests across 1 file. [60.00ms]
+exit code: 1
