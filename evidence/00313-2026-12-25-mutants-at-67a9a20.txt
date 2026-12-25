@@ -1,0 +1,54 @@
+commit: 67a9a20699ca5ce55686ff864d8369819e0b4521
+tests: bun test skills/carve-github-issue/lib/knife.test.ts skills/carve-github-issue/lib/carve.test.ts skills/carve-github-issue/lib/validate.test.ts
+unedited: exit 0; 131 pass; 0 fail
+M01 caught (exit 1) record.ts: buildLedger: the base's rule, a withdrawal stands only on a comment
+      fails: buildLedger > a withdrawal by an edit of the body stands while the body is as that edit left it, and reopens when the body is edited again
+      fails: carveIssue > a criterion withdrawn by an edit of the body is carried to the next revisit as withdrawn, and reopens when the body is edited again
+M02 caught (exit 1) record.ts: buildLedger: a body cite stands whatever the body's hash
+      fails: buildLedger > a withdrawal by an edit of the body stands while the body is as that edit left it, and reopens when the body is edited again
+      fails: carveIssue > a criterion withdrawn by an edit of the body is carried to the next revisit as withdrawn, and reopens when the body is edited again
+M03 caught (exit 1) record.ts: buildLedger: a body cite stands only when the hash differs
+      fails: buildLedger > a withdrawal by an edit of the body stands while the body is as that edit left it, and reopens when the body is edited again
+      fails: carveIssue > a criterion withdrawn by an edit of the body is carried to the next revisit as withdrawn, and reopens when the body is edited again
+M04 passed (exit 0) record.ts: buildLedger: equal behaviour (no comment is ever named `body`); a control that should pass
+M05 caught (exit 1) record.ts: buildLedger: a reopened row keeps its old cite
+      fails: buildLedger > a withdrawal by an edit of the body stands while the body is as that edit left it, and reopens when the body is edited again
+      fails: carveIssue > a criterion withdrawn by an edit of the body is carried to the next revisit as withdrawn, and reopens when the body is edited again
+M06 caught (exit 1) record.ts: stampBodyCites: pins a row of any status
+      fails: buildLedger > a body cite the carver wrote is pinned to the body it was read from; every other row is left as it is
+M07 caught (exit 1) record.ts: stampBodyCites: pins only the bare word, so an older `body#hash` is left as written
+      fails: buildLedger > a body cite the carver wrote is pinned to the body it was read from; every other row is left as it is
+M08 passed (exit 0) record.ts: stampBodyCites: no trim of the carver's cite
+M09 caught (exit 1) record.ts: stampBodyCites: writes the bare word, no hash
+      fails: buildLedger > a body cite the carver wrote is pinned to the body it was read from; every other row is left as it is
+      fails: buildLedger > a withdrawal by an edit of the body stands while the body is as that edit left it, and reopens when the body is edited again
+      fails: carveIssue > a criterion withdrawn by an edit of the body is carried to the next revisit as withdrawn, and reopens when the body is edited again
+M10 caught (exit 1) record.ts: stampBodyCites: keeps only the first row of the ledger
+      fails: buildLedger > a body cite the carver wrote is pinned to the body it was read from; every other row is left as it is
+      fails: buildLedger > a withdrawal by an edit of the body stands while the body is as that edit left it, and reopens when the body is edited again
+      fails: carveIssue > a criterion withdrawn by an edit of the body is carried to the next revisit as withdrawn, and reopens when the body is edited again
+      fails: carveIssue > a question pauses exactly the owner of the affected criterion; removing the hold redrives into a new epoch
+      fails: carveIssue > still-good after a leaf closes: a roll of the ledger and revisits 1
+M11 caught (exit 1) knife.ts: runCarver: the answer's ledger is not pinned
+      fails: carveIssue > a criterion withdrawn by an edit of the body is carried to the next revisit as withdrawn, and reopens when the body is edited again
+M12 caught (exit 1) knife.ts: runCarver: pins to something other than the body's hash
+      fails: carveIssue > a criterion withdrawn by an edit of the body is carried to the next revisit as withdrawn, and reopens when the body is edited again
+M13 caught (exit 1) carve.ts: validateCarving: the dropped-row fault fires in carve mode instead of revisit mode
+      fails: validateCarving > a revisit may not drop a criterion the record it revisits carries as withdrawn
+M14 caught (exit 1) carve.ts: validateCarving: the dropped-row fault never fires
+      fails: validateCarving > a revisit may not drop a criterion the record it revisits carries as withdrawn
+M15 caught (exit 1) carve.ts: validateCarving: the dropped-row fault fires in every mode
+      fails: validateCarving > a revisit may not drop a criterion the record it revisits carries as withdrawn
+M16 passed (exit 0) carve.ts: validateCarving: a dropped row of any status is a fault
+M17 caught (exit 1) carve.ts: validateCarving: a withdrawn row is a fault even when kept
+      fails: carveIssue > a criterion withdrawn by an edit of the body is carried to the next revisit as withdrawn, and reopens when the body is edited again
+      fails: validateCarving > a revisit may not drop a criterion the record it revisits carries as withdrawn
+M18 caught (exit 1) carve.ts: validateCut: the single adopted child must own a withdrawn criterion too (the base's rule)
+      fails: validateCarving > one adopted child may stand alone when it owns every criterion
+M19 caught (exit 1) carve.ts: validateCut: the exemption is inverted
+      fails: validateCarving > one adopted child may stand alone when it owns every criterion
+M20 caught (exit 1) carve.ts: validateCarving: every ledger row counts as withdrawn for the single-adopted-child rule
+      fails: validateCarving > one adopted child may stand alone when it owns every criterion
+M21 caught (exit 1) carve.ts: validateCarving: the base's wording of the no-cite fault
+      fails: validateCarving > a revisit may not drop a criterion the record it revisits carries as withdrawn
+total: 21 edits, 18 caught, 3 passed

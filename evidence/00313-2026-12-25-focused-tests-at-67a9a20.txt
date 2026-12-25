@@ -1,0 +1,230 @@
+The change's own tests, by name, at the head and over the base's production files. Capture commit: 67a9a20699ca5ce55686ff864d8369819e0b4521.
+Script: 00313-2026-12-25-focused-tests.sh, run from the root of each scratch checkout.
+
+================ head ================
+label: head 67a9a20, as committed
+commit: 67a9a20699ca5ce55686ff864d8369819e0b4521
+production files that differ from the commit: 0
+bun: 1.4.4
+(the checkout's absolute path is printed as <checkout>)
+
+$ bun test skills/carve-github-issue/lib/knife.test.ts -t "withdrawn by an edit of the body"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+(pass) carveIssue > a criterion withdrawn by an edit of the body is carried to the next revisit as withdrawn, and reopens when the body is edited again [320.78ms]
+
+ 1 pass
+ 86 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 1 test across 1 file. [336.00ms]
+[exit 0]
+
+$ bun test skills/carve-github-issue/lib/carve.test.ts -t "edit of the body"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/carve.test.ts:
+(pass) buildLedger > a withdrawal by an edit of the body stands while the body is as that edit left it, and reopens when the body is edited again [0.72ms]
+
+ 1 pass
+ 27 filtered out
+ 0 fail
+ 3 expect() calls
+Ran 1 test across 1 file. [9.00ms]
+[exit 0]
+
+$ bun test skills/carve-github-issue/lib/carve.test.ts -t "body cite"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/carve.test.ts:
+(pass) buildLedger > a body cite the carver wrote is pinned to the body it was read from; every other row is left as it is [0.05ms]
+
+ 1 pass
+ 27 filtered out
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [8.00ms]
+[exit 0]
+
+$ bun test skills/carve-github-issue/lib/validate.test.ts -t "may not drop"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/validate.test.ts:
+(pass) validateCarving > a revisit may not drop a criterion the record it revisits carries as withdrawn [0.82ms]
+
+ 1 pass
+ 15 filtered out
+ 0 fail
+ 4 expect() calls
+Ran 1 test across 1 file. [11.00ms]
+[exit 0]
+
+$ bun test skills/carve-github-issue/lib/validate.test.ts -t "one adopted child"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/validate.test.ts:
+(pass) validateCarving > one adopted child may stand alone when it owns every criterion [0.76ms]
+
+ 1 pass
+ 15 filtered out
+ 0 fail
+ 3 expect() calls
+Ran 1 test across 1 file. [11.00ms]
+[exit 0]
+
+$ bun test skills/carve-github-issue/lib/knife.test.ts skills/carve-github-issue/lib/carve.test.ts skills/carve-github-issue/lib/validate.test.ts
+ 0 fail
+ 131 pass
+Ran 131 tests across 3 files. [6.75s]
+[exit 0]
+
+================ base production files, head's test files ================
+(carve.test.ts imports stampBodyCites, which the base's record.ts does not export, so that file cannot load there)
+label: head's test files over the production files of e941955 (main)
+commit: 67a9a20699ca5ce55686ff864d8369819e0b4521
+production files that differ from the commit: 3
+bun: 1.4.4
+(the checkout's absolute path is printed as <checkout>)
+
+$ bun test skills/carve-github-issue/lib/knife.test.ts -t "withdrawn by an edit of the body"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+1538 |       io.issues.get(10)!.body = 'Criteria: A1 A2. The authors table already exists.';
+1539 |       const rewritten = hashNow();
+1540 |       expect((await visit(withdrawn('body'))).outcome).toBe('still-good');
+1541 |       expect(carried()).toMatchObject({ status: 'open', owner: 1 });
+1542 |       const recorded = (readTree(ctx, 10, io).record as Record).ledger[2];
+1543 |       expect(recorded).toMatchObject({ status: 'withdrawn', cite: `body#${rewritten}` });
+                              ^
+error: expect(received).toMatchObject(expected)
+
+  {
+-   "cite": "body#2c61421698f4829d",
++   "cite": "body",
++   "id": "A3",
++   "owner": null,
+    "status": "withdrawn",
++   "text": "an authors table",
+  }
+
+- Expected  - 1
++ Received  + 4
+
+      at <anonymous> (<checkout>/skills/carve-github-issue/lib/knife.test.ts:1543:24)
+(fail) carveIssue > a criterion withdrawn by an edit of the body is carried to the next revisit as withdrawn, and reopens when the body is edited again [174.41ms]
+
+ 0 pass
+ 86 filtered out
+ 1 fail
+ 3 expect() calls
+Ran 1 test across 1 file. [189.00ms]
+[exit 1]
+
+$ bun test skills/carve-github-issue/lib/carve.test.ts -t "edit of the body"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/carve.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'stampBodyCites' not found in module '<checkout>/skills/carve-github-issue/lib/record.ts'.
+-------------------------------
+
+
+ 0 pass
+ 1 fail
+ 1 error
+Ran 1 test across 1 file. [9.00ms]
+[exit 1]
+
+$ bun test skills/carve-github-issue/lib/carve.test.ts -t "body cite"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/carve.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'stampBodyCites' not found in module '<checkout>/skills/carve-github-issue/lib/record.ts'.
+-------------------------------
+
+
+ 0 pass
+ 1 fail
+ 1 error
+Ran 1 test across 1 file. [9.00ms]
+[exit 1]
+
+$ bun test skills/carve-github-issue/lib/validate.test.ts -t "may not drop"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/validate.test.ts:
+455 |         verdict: 'still-good',
+456 |         cuts: undefined,
+457 |         chosen: undefined,
+458 |         ...partial,
+459 |       });
+460 |     expect(faultsOf(stillGood(), revisited, 'revisit')).toEqual([
+                                                              ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "criterion A3 is withdrawn in the record being revisited (body#h1) and is missing from the inventory; keep its row, withdrawn with a cite or reopened",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/carve-github-issue/lib/validate.test.ts:460:57)
+(fail) validateCarving > a revisit may not drop a criterion the record it revisits carries as withdrawn [0.48ms]
+
+ 0 pass
+ 15 filtered out
+ 1 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [9.00ms]
+[exit 1]
+
+$ bun test skills/carve-github-issue/lib/validate.test.ts -t "one adopted child"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/validate.test.ts:
+371 |           { id: 'A2', text: 'two', owner: null, status: 'withdrawn', cite: 'body' },
+372 |         ],
+373 |       },
+374 |       { pieces: [piece({ kind: 'child', number: 11, criteria: ['A1'] })] },
+375 |     );
+376 |     expect(faultsOf(withdrawn, tree)).toEqual([]);
+                                            ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "the single adopted child must own every criterion; A2 is unowned",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (<checkout>/skills/carve-github-issue/lib/validate.test.ts:376:39)
+(fail) validateCarving > one adopted child may stand alone when it owns every criterion [0.88ms]
+
+ 0 pass
+ 15 filtered out
+ 1 fail
+ 3 expect() calls
+Ran 1 test across 1 file. [10.00ms]
+[exit 1]
+
+$ bun test skills/carve-github-issue/lib/knife.test.ts skills/carve-github-issue/lib/carve.test.ts skills/carve-github-issue/lib/validate.test.ts
+ 100 pass
+ 4 fail
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) carveIssue > a criterion withdrawn by an edit of the body is carried to the next revisit as withdrawn, and reopens when the body is edited again [139.78ms]
+(fail) validateCarving > a revisit may not drop a criterion the record it revisits carries as withdrawn [0.12ms]
+(fail) validateCarving > one adopted child may stand alone when it owns every criterion [0.24ms]
+Ran 104 tests across 3 files. [7.22s]
+[exit 1]

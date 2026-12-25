@@ -1,0 +1,317 @@
+diff --git a/skills/carve-github-issue/lib/knife.test.ts b/skills/carve-github-issue/lib/knife.test.ts
+index 7160672..ddc9a54 100644
+--- a/skills/carve-github-issue/lib/knife.test.ts
++++ b/skills/carve-github-issue/lib/knife.test.ts
+@@ -37,7 +37,7 @@ import {
+ } from './claims.ts';
+ import { FakeTracker, fakeIssue } from './fake-tracker.ts';
+ import { carveIssue, workStarted } from './knife.ts';
+-import { type Cut, type Record, renderRecord } from './record.ts';
++import { buildLedger, type Cut, parseRecord, type Record, renderRecord } from './record.ts';
+ import { readTree } from './tree.ts';
+ 
+ const BOT = 'loop-bot';
+@@ -1466,6 +1466,303 @@ describe('carveIssue', () => {
+     ...partial,
+   });
+ 
++  // probe 165: prints what a revisit hands the carver and what the record keeps. No assertions
++  // about the change: the same block runs over two sets of production files and its lines diff.
++  test('probe 165: what a revisit hands over and what the record keeps', async () => {
++    const lines: string[] = [];
++    const say = (s: string) => lines.push(`P165 ${s}`);
++    const show = (row: Carving['ledger'][number] | undefined) =>
++      row
++        ? `status=${row.status} owner=${String(row.owner)} cite=${row.cite === undefined ? '(none)' : JSON.stringify(row.cite)}`
++        : 'absent';
++    const carverSaw: string[] = [];
++    const confirmerSaw: string[] = [];
++    const carverEngine = ENGINES.fixture;
++    const confirmerEngine = ENGINES.fixture2;
++    const carverCommand = carverEngine.command;
++    const confirmerCommand = confirmerEngine.command;
++    carverEngine.command = (cwd, prompt, model) => {
++      carverSaw.push(prompt);
++      return carverCommand(cwd, prompt, model);
++    };
++    confirmerEngine.command = (cwd, prompt, model) => {
++      confirmerSaw.push(prompt);
++      return confirmerCommand(cwd, prompt, model);
++    };
++    const handed = (id = 'A3') => {
++      const block = /The previous ledger[^`]*```json\n([\s\S]*?)\n```/.exec(carverSaw.at(-1) ?? '');
++      return show((JSON.parse(block?.[1] ?? '[]') as Carving['ledger']).find((r) => r.id === id));
++    };
++    const withA3 = (row: Partial<Carving['ledger'][number]>) =>
++      carving(10).ledger.map((r) => (r.id === 'A3' ? { ...r, ...row } : r));
++    const withdrawn = (cite: string) => withA3({ owner: null, status: 'withdrawn', cite });
++    try {
++      const scene = async (
++        name: string,
++        io: FakeTracker,
++        ctx: Context,
++        answer: Partial<Carving>,
++      ) => {
++        const turnsBefore = carverSaw.length;
++        const confirmsBefore = confirmerSaw.length;
++        const out = await carveIssue(
++          ctx,
++          issue10,
++          knobs(
++            fixture('probe-carver', revisit(10, 'still-good', answer)),
++            fixture('probe-confirmer', confirmation(10, 'revisit', 'still-good', true)),
++          ),
++          io,
++        );
++        const record = readTree(ctx, 10, io).record as Record;
++        const confirmerText = confirmerSaw.slice(confirmsBefore).join('\n');
++        const pinned = /"cite":\s*"(body[^"]*)"/.exec(confirmerText)?.[1];
++        say(`${name}`);
++        say(`  carver was handed A3: ${handed()}`);
++        say(
++          `  outcome: ${out.outcome}; carver turns: ${carverSaw.length - turnsBefore}; confirmer turns: ${confirmerSaw.length - confirmsBefore}${pinned ? `; confirmer was shown cite "${pinned}"` : ''}`,
++        );
++        if (out.outcome !== 'still-good') say(`  reason: ${out.reason ?? ''}`);
++        say(`  newest record keeps A3: ${show(record.ledger.find((r) => r.id === 'A3'))}`);
++        say(`  records on the thread: ${records(io, 10).join(', ')}`);
++        return out;
++      };
++      const bodyHash = (ctx: Context, io: FakeTracker) => readTree(ctx, 10, io).issue.bodyHash;
++
++      // Chain 1: the report's story. The trunk is rewritten and the rewrite answers A3.
++      {
++        const { io, ctx } = await carved();
++        say(`chain 1, the trunk's body is rewritten and answers A3`);
++        say(`body hash as carved: ${bodyHash(ctx, io)}`);
++        io.issues.get(10)!.body = 'Criteria: A1 A2. The authors table already exists.';
++        say(`body hash after the rewrite: ${bodyHash(ctx, io)}`);
++        await scene(
++          '1.1 first revisit after the rewrite; the carver withdraws A3 citing `body`',
++          io,
++          ctx,
++          {
++            ledger: withdrawn('body'),
++          },
++        );
++        await scene(
++          '1.2 next revisit, nothing changed; the carver repeats the row it was handed or, handed it open, withdraws again',
++          io,
++          ctx,
++          {
++            ledger: withdrawn('body'),
++          },
++        );
++        io.comment(10, 'a-person', 'Unrelated: please keep the posts API paginated.');
++        await scene('1.3 a person comments on something else; the body is as it was', io, ctx, {
++          ledger: withdrawn('body'),
++        });
++        // Every record on the thread, oldest first, and the row each holds for A3.
++        const all = io
++          .view(10)!
++          .comments.map((c) => parseRecord(c, BOT))
++          .filter((r): r is Record => r !== null);
++        all.forEach((r, i) => {
++          say(
++            `  record ${i + 1} of ${all.length} (generation ${r.generation}, ${r.state}, revisits ${r.revisits}): A3 ${show(r.ledger.find((x) => x.id === 'A3'))}`,
++          );
++        });
++        await scene('1.4 the carver answers without A3 in the inventory or the ledger', io, ctx, {
++          criteria: CRIT.filter((c) => c.id !== 'A3'),
++          ledger: carving(10).ledger.filter((r) => r.id !== 'A3'),
++        });
++        await scene('1.5 the carver reopens A3 under its old owner', io, ctx, {
++          ledger: carving(10).ledger,
++        });
++        await scene('1.6 next revisit; the carver withdraws A3 again citing `body`', io, ctx, {
++          ledger: withdrawn('body'),
++        });
++        io.issues.get(10)!.body = 'Criteria: A1 A2 A3';
++        say(`body hash after a second edit: ${bodyHash(ctx, io)}`);
++        await scene(
++          '1.7 the body is edited again; the carver withdraws A3 again citing `body`',
++          io,
++          ctx,
++          {
++            ledger: withdrawn('body'),
++          },
++        );
++        await scene('1.8 next revisit, nothing changed', io, ctx, { ledger: withdrawn('body') });
++      }
++
++      // Chain 2: a withdrawal that cites a comment, which both sets of files should treat alike.
++      {
++        const { io, ctx } = await carved();
++        say('chain 2, a comment retracts A3');
++        const id = io.comment(10, 'a-person', 'Drop the authors table; it already exists.');
++        await scene(`2.1 the carver withdraws A3 citing the comment IC_${id}`, io, ctx, {
++          ledger: withdrawn(`IC_${id}`),
++        });
++        await scene('2.2 next revisit, nothing changed', io, ctx, {
++          ledger: withdrawn(`IC_${id}`),
++        });
++        io.issues.get(10)!.body = 'Criteria: A1 A2 A3, reworded.';
++        await scene('2.3 the body is edited; the comment is still there', io, ctx, {
++          ledger: withdrawn(`IC_${id}`),
++        });
++        const issue = io.issues.get(10)!;
++        issue.comments = issue.comments.filter((c) => c.id !== `IC_${id}`);
++        await scene('2.4 the comment is deleted; the carver gives A3 back to its owner', io, ctx, {
++          ledger: carving(10).ledger,
++        });
++      }
++
++      // Chain 3: cites a carver might write instead of the word `body`.
++      for (const cite of [
++        'Body',
++        'the body',
++        'body edit',
++        ' body ',
++        'body#0000000000000000',
++        'body #x',
++      ]) {
++        const { io, ctx } = await carved();
++        io.issues.get(10)!.body = 'Criteria: A1 A2. The authors table already exists.';
++        say(`chain 3, the carver writes the cite ${JSON.stringify(cite)}`);
++        await scene('3.1 first revisit after the rewrite', io, ctx, { ledger: withdrawn(cite) });
++        await scene('3.2 next revisit, nothing changed', io, ctx, { ledger: withdrawn(cite) });
++      }
++
++      // The validator alone, against the tree chain 4 leaves: its newest record carries A3 withdrawn.
++      {
++        const { io, ctx, children } = await carved();
++        io.issues.get(10)!.body = 'Criteria: A1 A2. The authors table already exists.';
++        await scene('4.0 set-up: the record carries A3 withdrawn', io, ctx, {
++          ledger: withdrawn('body'),
++        });
++        const tree = readTree(ctx, 10, io);
++        const opts = (mode: 'carve' | 'revisit') => ({
++          mode,
++          knobs: { ceiling: 2, maxChildren: CARVE_DEFAULTS.maxChildren },
++          tree,
++          scale: ctx.knobs.pointScale,
++        });
++        const faults = (name: string, raw: unknown, mode: 'carve' | 'revisit' = 'revisit') => {
++          const checked = validateCarving(raw, opts(mode));
++          say(`validator, ${name}`);
++          if (checked.ok) say('  accepted');
++          else for (const f of checked.faults) say(`  fault: ${f}`);
++        };
++        const without = {
++          criteria: CRIT.filter((c) => c.id !== 'A3'),
++          ledger: carving(10).ledger.filter((r) => r.id !== 'A3'),
++        };
++        faults('V1 still-good, A3 missing from the inventory', revisit(10, 'still-good', without));
++        faults(
++          'V2 still-good, A3 kept withdrawn citing `body`',
++          revisit(10, 'still-good', { ledger: withdrawn('body') }),
++        );
++        faults('V3 still-good, A3 kept and reopened under its owner', revisit(10, 'still-good'));
++        faults(
++          'V4 still-good, A3 kept withdrawn with no cite',
++          revisit(10, 'still-good', { ledger: withA3({ owner: null, status: 'withdrawn' }) }),
++        );
++        faults('V5 exhausted, A3 missing from the inventory', revisit(10, 'exhausted', without));
++        faults(
++          'V6 too-uncertain with an empty inventory',
++          revisit(10, 'too-uncertain', { criteria: [], ledger: [], affected: [] }),
++        );
++        faults(
++          'V7 indivisible with an empty inventory',
++          revisit(10, 'indivisible', { criteria: [], ledger: [], affected: [] }),
++        );
++        faults(
++          'V8 too-uncertain, A3 kept withdrawn',
++          revisit(10, 'too-uncertain', { ledger: withdrawn('body'), affected: ['A1'] }),
++        );
++        const first = carving(10).cuts?.[0] as Cut;
++        const adopted = (ledger: Carving['ledger'], criteria = CRIT) =>
++          revisit(10, 'amend', {
++            criteria,
++            ledger,
++            chosen: 0,
++            cuts: [
++              {
++                ...first,
++                pieces: [
++                  {
++                    ...first.pieces[0],
++                    kind: 'child',
++                    number: children[0],
++                    criteria: ['A1', 'A2'],
++                  } as Cut['pieces'][number],
++                ],
++              },
++            ],
++            supersedes: [
++              { old: children[1], replacements: [0], reason: 'its criterion was withdrawn' },
++            ],
++          });
++        faults(
++          'V9 amend to one adopted child, A3 withdrawn and unowned',
++          adopted(withdrawn('body')),
++        );
++        faults(
++          'V10 amend to one adopted child, A3 open and unowned',
++          adopted(withA3({ owner: null })),
++        );
++        faults(
++          'V11 amend to one adopted child, A3 missing from the inventory',
++          adopted(without.ledger, without.criteria),
++        );
++        faults(
++          'V12 a first carving (carve mode) whose inventory lacks A3',
++          {
++            ...carving(10),
++            ...without,
++            cuts: [{ ...first, pieces: [first.pieces[0], { ...first.pieces[1], criteria: [] }] }],
++          },
++          'carve',
++        );
++      }
++
++      // buildLedger alone: one prior row per cite, against one tree.
++      {
++        const { io, ctx } = await carved();
++        const id = io.comment(10, 'a-person', 'Drop the authors table.');
++        const tree = readTree(ctx, 10, io);
++        const record = tree.record as Record;
++        const h = tree.issue.bodyHash;
++        say(
++          `buildLedger, one withdrawn row per cite; the body hash is ${h} and the thread holds the comment IC_${id}`,
++        );
++        const cites: Array<string | undefined> = [
++          `body#${h}`,
++          'body#0000000000000000',
++          'body',
++          'body#',
++          `Body#${h}`,
++          ` body#${h}`,
++          `body#${h}#x`,
++          `IC_${id}`,
++          `IC_${id}#anything`,
++          'IC_999999',
++          `https://github.com/o/r/issues/10#issuecomment-${id}`,
++          String(id),
++          '',
++          undefined,
++        ];
++        for (const cite of cites) {
++          const prior = record.ledger.map((r) =>
++            r.id === 'A3' ? { ...r, owner: null, status: 'withdrawn' as const, cite } : r,
++          );
++          const row = buildLedger(prior, CRIT, record, tree).find((r) => r.id === 'A3');
++          say(
++            `  prior cite ${cite === undefined ? '(none)' : JSON.stringify(cite)} -> ${show(row)}`,
++          );
++        }
++      }
++    } finally {
++      carverEngine.command = carverCommand;
++      confirmerEngine.command = confirmerCommand;
++      console.log(lines.join('\n'));
++    }
++  }, 120_000);
++
+   test('still-good after a leaf closes: a roll of the ledger and revisits 1', async () => {
+     const { io, ctx, children } = await carved();
+     io.close(children[0]);

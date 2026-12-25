@@ -1,0 +1,593 @@
+Driver probe for pull request 313. Capture commit: 67a9a20699ca5ce55686ff864d8369819e0b4521. Base: e941955f7d66e871f95dc69e4e59f2399b2df78f (main, the head's parent).
+The patch 00313-2026-12-25-driver-probe.patch adds one printing test to skills/carve-github-issue/lib/knife.test.ts.
+It was applied in two scratch checkouts of the head: one as committed ("head"), and one whose
+production files (lib/record.ts, lib/knife.ts, lib/carve.ts, prompts/, references/) were checked out from
+e941955f7d66e871f95dc69e4e59f2399b2df78f ("base"). The test file is the head's in both.
+Command in each: bun test skills/carve-github-issue/lib/knife.test.ts -t "probe 165"
+bun 1.4.4. Checkout paths are printed as <checkout>. Lines of other tests marked (skip) are removed.
+
+================ head ================
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+P165 chain 1, the trunk's body is rewritten and answers A3
+P165 body hash as carved: 7a34acc2f0d55b63
+P165 body hash after the rewrite: 2c61421698f4829d
+P165 1.1 first revisit after the rewrite; the carver withdraws A3 citing `body`
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   records on the thread: applying, live, live
+P165 1.2 next revisit, nothing changed; the carver repeats the row it was handed or, handed it open, withdraws again
+P165   carver was handed A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   records on the thread: applying, live, live, live
+P165 1.3 a person comments on something else; the body is as it was
+P165   carver was handed A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   records on the thread: applying, live, live, live, live
+P165   record 1 of 5 (generation 1, applying, revisits 0): A3 status=open owner=1 cite=(none)
+P165   record 2 of 5 (generation 1, live, revisits 0): A3 status=open owner=1 cite=(none)
+P165   record 3 of 5 (generation 1, live, revisits 1): A3 status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   record 4 of 5 (generation 1, live, revisits 2): A3 status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   record 5 of 5 (generation 1, live, revisits 3): A3 status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165 1.4 the carver answers without A3 in the inventory or the ledger
+P165   carver was handed A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   outcome: failed; carver turns: 2; confirmer turns: 0
+P165   reason: carver's answer is invalid: criterion A3 is withdrawn in the record being revisited (body#2c61421698f4829d) and is missing from the inventory; keep its row, withdrawn with a cite or reopened
+P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   records on the thread: applying, live, live, live, live
+P165 1.5 the carver reopens A3 under its old owner
+P165   carver was handed A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+P165   newest record keeps A3: status=open owner=1 cite=(none)
+P165   records on the thread: applying, live, live, live, live, live
+P165 1.6 next revisit; the carver withdraws A3 again citing `body`
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   records on the thread: applying, live, live, live, live, live, live
+P165 body hash after a second edit: 7a34acc2f0d55b63
+P165 1.7 the body is edited again; the carver withdraws A3 again citing `body`
+P165   carver was handed A3: status=open owner=null cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#7a34acc2f0d55b63"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body#7a34acc2f0d55b63"
+P165   records on the thread: applying, live, live, live, live, live, live, live
+P165 1.8 next revisit, nothing changed
+P165   carver was handed A3: status=withdrawn owner=null cite="body#7a34acc2f0d55b63"
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#7a34acc2f0d55b63"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body#7a34acc2f0d55b63"
+P165   records on the thread: applying, live, live, live, live, live, live, live, live
+P165 chain 2, a comment retracts A3
+P165 2.1 the carver withdraws A3 citing the comment IC_1032
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: status=withdrawn owner=null cite="IC_1032"
+P165   records on the thread: applying, live, live
+P165 2.2 next revisit, nothing changed
+P165   carver was handed A3: status=withdrawn owner=null cite="IC_1032"
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: status=withdrawn owner=null cite="IC_1032"
+P165   records on the thread: applying, live, live, live
+P165 2.3 the body is edited; the comment is still there
+P165   carver was handed A3: status=withdrawn owner=null cite="IC_1032"
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: status=withdrawn owner=null cite="IC_1032"
+P165   records on the thread: applying, live, live, live, live
+P165 2.4 the comment is deleted; the carver gives A3 back to its owner
+P165   carver was handed A3: status=open owner=null cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: status=open owner=1 cite=(none)
+P165   records on the thread: applying, live, live, live, live, live
+P165 chain 3, the carver writes the cite "Body"
+P165 3.1 first revisit after the rewrite
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: status=withdrawn owner=null cite="Body"
+P165   records on the thread: applying, live, live
+P165 3.2 next revisit, nothing changed
+P165   carver was handed A3: status=open owner=null cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: status=withdrawn owner=null cite="Body"
+P165   records on the thread: applying, live, live, live
+P165 chain 3, the carver writes the cite "the body"
+P165 3.1 first revisit after the rewrite
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: status=withdrawn owner=null cite="the body"
+P165   records on the thread: applying, live, live
+P165 3.2 next revisit, nothing changed
+P165   carver was handed A3: status=open owner=null cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: status=withdrawn owner=null cite="the body"
+P165   records on the thread: applying, live, live, live
+P165 chain 3, the carver writes the cite "body edit"
+P165 3.1 first revisit after the rewrite
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body edit"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body edit"
+P165   records on the thread: applying, live, live
+P165 3.2 next revisit, nothing changed
+P165   carver was handed A3: status=open owner=null cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body edit"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body edit"
+P165   records on the thread: applying, live, live, live
+P165 chain 3, the carver writes the cite " body "
+P165 3.1 first revisit after the rewrite
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   records on the thread: applying, live, live
+P165 3.2 next revisit, nothing changed
+P165   carver was handed A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   records on the thread: applying, live, live, live
+P165 chain 3, the carver writes the cite "body#0000000000000000"
+P165 3.1 first revisit after the rewrite
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   records on the thread: applying, live, live
+P165 3.2 next revisit, nothing changed
+P165   carver was handed A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   records on the thread: applying, live, live, live
+P165 chain 3, the carver writes the cite "body #x"
+P165 3.1 first revisit after the rewrite
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   records on the thread: applying, live, live
+P165 3.2 next revisit, nothing changed
+P165   carver was handed A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   records on the thread: applying, live, live, live
+P165 4.0 set-up: the record carries A3 withdrawn
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+P165   records on the thread: applying, live, live
+P165 validator, V1 still-good, A3 missing from the inventory
+P165   fault: criterion A3 is withdrawn in the record being revisited (body#2c61421698f4829d) and is missing from the inventory; keep its row, withdrawn with a cite or reopened
+P165 validator, V2 still-good, A3 kept withdrawn citing `body`
+P165   accepted
+P165 validator, V3 still-good, A3 kept and reopened under its owner
+P165   accepted
+P165 validator, V4 still-good, A3 kept withdrawn with no cite
+P165   fault: ledger A3 is withdrawn without citing a comment or the body
+P165 validator, V5 exhausted, A3 missing from the inventory
+P165   fault: criterion A3 is withdrawn in the record being revisited (body#2c61421698f4829d) and is missing from the inventory; keep its row, withdrawn with a cite or reopened
+P165 validator, V6 too-uncertain with an empty inventory
+P165   fault: criterion A3 is withdrawn in the record being revisited (body#2c61421698f4829d) and is missing from the inventory; keep its row, withdrawn with a cite or reopened
+P165 validator, V7 indivisible with an empty inventory
+P165   fault: criterion A3 is withdrawn in the record being revisited (body#2c61421698f4829d) and is missing from the inventory; keep its row, withdrawn with a cite or reopened
+P165 validator, V8 too-uncertain, A3 kept withdrawn
+P165   accepted
+P165 validator, V9 amend to one adopted child, A3 withdrawn and unowned
+P165   accepted
+P165 validator, V10 amend to one adopted child, A3 open and unowned
+P165   fault: the single adopted child must own every criterion; A3 is unowned
+P165   fault: criterion A3 is owned by no piece of the chosen cut
+P165 validator, V11 amend to one adopted child, A3 missing from the inventory
+P165   fault: criterion A3 is withdrawn in the record being revisited (body#2c61421698f4829d) and is missing from the inventory; keep its row, withdrawn with a cite or reopened
+P165 validator, V12 a first carving (carve mode) whose inventory lacks A3
+P165   accepted
+P165 buildLedger, one withdrawn row per cite; the body hash is 7a34acc2f0d55b63 and the thread holds the comment IC_1116
+P165   prior cite "body#7a34acc2f0d55b63" -> status=withdrawn owner=null cite="body#7a34acc2f0d55b63"
+P165   prior cite "body#0000000000000000" -> status=open owner=null cite=(none)
+P165   prior cite "body" -> status=open owner=null cite=(none)
+P165   prior cite "body#" -> status=open owner=null cite=(none)
+P165   prior cite "Body#7a34acc2f0d55b63" -> status=open owner=null cite=(none)
+P165   prior cite " body#7a34acc2f0d55b63" -> status=open owner=null cite=(none)
+P165   prior cite "body#7a34acc2f0d55b63#x" -> status=withdrawn owner=null cite="body#7a34acc2f0d55b63#x"
+P165   prior cite "IC_1116" -> status=withdrawn owner=null cite="IC_1116"
+P165   prior cite "IC_1116#anything" -> status=withdrawn owner=null cite="IC_1116#anything"
+P165   prior cite "IC_999999" -> status=open owner=null cite=(none)
+P165   prior cite "https://github.com/o/r/issues/10#issuecomment-1116" -> status=open owner=null cite=(none)
+P165   prior cite "1116" -> status=open owner=null cite=(none)
+P165   prior cite "" -> status=open owner=null cite=(none)
+P165   prior cite (none) -> status=open owner=null cite=(none)
+(pass) carveIssue > probe 165: what a revisit hands over and what the record keeps [2588.35ms]
+
+ 1 pass
+ 87 filtered out
+ 0 fail
+Ran 1 test across 1 file. [2.60s]
+
+================ base ================
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+P165 chain 1, the trunk's body is rewritten and answers A3
+P165 body hash as carved: 7a34acc2f0d55b63
+P165 body hash after the rewrite: 2c61421698f4829d
+P165 1.1 first revisit after the rewrite; the carver withdraws A3 citing `body`
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body"
+P165   records on the thread: applying, live, live
+P165 1.2 next revisit, nothing changed; the carver repeats the row it was handed or, handed it open, withdraws again
+P165   carver was handed A3: status=open owner=null cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body"
+P165   records on the thread: applying, live, live, live
+P165 1.3 a person comments on something else; the body is as it was
+P165   carver was handed A3: status=open owner=null cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body"
+P165   records on the thread: applying, live, live, live, live
+P165   record 1 of 5 (generation 1, applying, revisits 0): A3 status=open owner=1 cite=(none)
+P165   record 2 of 5 (generation 1, live, revisits 0): A3 status=open owner=1 cite=(none)
+P165   record 3 of 5 (generation 1, live, revisits 1): A3 status=withdrawn owner=null cite="body"
+P165   record 4 of 5 (generation 1, live, revisits 2): A3 status=withdrawn owner=null cite="body"
+P165   record 5 of 5 (generation 1, live, revisits 3): A3 status=withdrawn owner=null cite="body"
+P165 1.4 the carver answers without A3 in the inventory or the ledger
+P165   carver was handed A3: status=open owner=null cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: absent
+P165   records on the thread: applying, live, live, live, live, live
+P165 1.5 the carver reopens A3 under its old owner
+P165   carver was handed A3: absent
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: status=open owner=1 cite=(none)
+P165   records on the thread: applying, live, live, live, live, live, live
+P165 1.6 next revisit; the carver withdraws A3 again citing `body`
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body"
+P165   records on the thread: applying, live, live, live, live, live, live, live
+P165 body hash after a second edit: 7a34acc2f0d55b63
+P165 1.7 the body is edited again; the carver withdraws A3 again citing `body`
+P165   carver was handed A3: status=open owner=null cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body"
+P165   records on the thread: applying, live, live, live, live, live, live, live, live
+P165 1.8 next revisit, nothing changed
+P165   carver was handed A3: status=open owner=null cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body"
+P165   records on the thread: applying, live, live, live, live, live, live, live, live, live
+P165 chain 2, a comment retracts A3
+P165 2.1 the carver withdraws A3 citing the comment IC_1033
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: status=withdrawn owner=null cite="IC_1033"
+P165   records on the thread: applying, live, live
+P165 2.2 next revisit, nothing changed
+P165   carver was handed A3: status=withdrawn owner=null cite="IC_1033"
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: status=withdrawn owner=null cite="IC_1033"
+P165   records on the thread: applying, live, live, live
+P165 2.3 the body is edited; the comment is still there
+P165   carver was handed A3: status=withdrawn owner=null cite="IC_1033"
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: status=withdrawn owner=null cite="IC_1033"
+P165   records on the thread: applying, live, live, live, live
+P165 2.4 the comment is deleted; the carver gives A3 back to its owner
+P165   carver was handed A3: status=open owner=null cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: status=open owner=1 cite=(none)
+P165   records on the thread: applying, live, live, live, live, live
+P165 chain 3, the carver writes the cite "Body"
+P165 3.1 first revisit after the rewrite
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: status=withdrawn owner=null cite="Body"
+P165   records on the thread: applying, live, live
+P165 3.2 next revisit, nothing changed
+P165   carver was handed A3: status=open owner=null cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: status=withdrawn owner=null cite="Body"
+P165   records on the thread: applying, live, live, live
+P165 chain 3, the carver writes the cite "the body"
+P165 3.1 first revisit after the rewrite
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: status=withdrawn owner=null cite="the body"
+P165   records on the thread: applying, live, live
+P165 3.2 next revisit, nothing changed
+P165   carver was handed A3: status=open owner=null cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: status=withdrawn owner=null cite="the body"
+P165   records on the thread: applying, live, live, live
+P165 chain 3, the carver writes the cite "body edit"
+P165 3.1 first revisit after the rewrite
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body edit"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body edit"
+P165   records on the thread: applying, live, live
+P165 3.2 next revisit, nothing changed
+P165   carver was handed A3: status=open owner=null cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body edit"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body edit"
+P165   records on the thread: applying, live, live, live
+P165 chain 3, the carver writes the cite " body "
+P165 3.1 first revisit after the rewrite
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: status=withdrawn owner=null cite=" body "
+P165   records on the thread: applying, live, live
+P165 3.2 next revisit, nothing changed
+P165   carver was handed A3: status=open owner=null cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+P165   newest record keeps A3: status=withdrawn owner=null cite=" body "
+P165   records on the thread: applying, live, live, live
+P165 chain 3, the carver writes the cite "body#0000000000000000"
+P165 3.1 first revisit after the rewrite
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#0000000000000000"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body#0000000000000000"
+P165   records on the thread: applying, live, live
+P165 3.2 next revisit, nothing changed
+P165   carver was handed A3: status=open owner=null cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#0000000000000000"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body#0000000000000000"
+P165   records on the thread: applying, live, live, live
+P165 chain 3, the carver writes the cite "body #x"
+P165 3.1 first revisit after the rewrite
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body #x"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body #x"
+P165   records on the thread: applying, live, live
+P165 3.2 next revisit, nothing changed
+P165   carver was handed A3: status=open owner=null cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body #x"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body #x"
+P165   records on the thread: applying, live, live, live
+P165 4.0 set-up: the record carries A3 withdrawn
+P165   carver was handed A3: status=open owner=1 cite=(none)
+P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body"
+P165   newest record keeps A3: status=withdrawn owner=null cite="body"
+P165   records on the thread: applying, live, live
+P165 validator, V1 still-good, A3 missing from the inventory
+P165   accepted
+P165 validator, V2 still-good, A3 kept withdrawn citing `body`
+P165   accepted
+P165 validator, V3 still-good, A3 kept and reopened under its owner
+P165   accepted
+P165 validator, V4 still-good, A3 kept withdrawn with no cite
+P165   fault: ledger A3 is withdrawn without citing a comment
+P165 validator, V5 exhausted, A3 missing from the inventory
+P165   accepted
+P165 validator, V6 too-uncertain with an empty inventory
+P165   accepted
+P165 validator, V7 indivisible with an empty inventory
+P165   accepted
+P165 validator, V8 too-uncertain, A3 kept withdrawn
+P165   accepted
+P165 validator, V9 amend to one adopted child, A3 withdrawn and unowned
+P165   fault: the single adopted child must own every criterion; A3 is unowned
+P165 validator, V10 amend to one adopted child, A3 open and unowned
+P165   fault: the single adopted child must own every criterion; A3 is unowned
+P165   fault: criterion A3 is owned by no piece of the chosen cut
+P165 validator, V11 amend to one adopted child, A3 missing from the inventory
+P165   accepted
+P165 validator, V12 a first carving (carve mode) whose inventory lacks A3
+P165   accepted
+P165 buildLedger, one withdrawn row per cite; the body hash is 7a34acc2f0d55b63 and the thread holds the comment IC_1117
+P165   prior cite "body#7a34acc2f0d55b63" -> status=open owner=null cite=(none)
+P165   prior cite "body#0000000000000000" -> status=open owner=null cite=(none)
+P165   prior cite "body" -> status=open owner=null cite=(none)
+P165   prior cite "body#" -> status=open owner=null cite=(none)
+P165   prior cite "Body#7a34acc2f0d55b63" -> status=open owner=null cite=(none)
+P165   prior cite " body#7a34acc2f0d55b63" -> status=open owner=null cite=(none)
+P165   prior cite "body#7a34acc2f0d55b63#x" -> status=open owner=null cite=(none)
+P165   prior cite "IC_1117" -> status=withdrawn owner=null cite="IC_1117"
+P165   prior cite "IC_1117#anything" -> status=withdrawn owner=null cite="IC_1117#anything"
+P165   prior cite "IC_999999" -> status=open owner=null cite=(none)
+P165   prior cite "https://github.com/o/r/issues/10#issuecomment-1117" -> status=open owner=null cite=(none)
+P165   prior cite "1117" -> status=open owner=null cite=(none)
+P165   prior cite "" -> status=open owner=null cite=(none)
+P165   prior cite (none) -> status=open owner=null cite=(none)
+(pass) carveIssue > probe 165: what a revisit hands over and what the record keeps [2749.53ms]
+
+ 1 pass
+ 87 filtered out
+ 0 fail
+Ran 1 test across 1 file. [2.77s]
+
+================ lines that differ: diff <base P165 lines> <head P165 lines> ================
+(comment ids differ after scene 1.4 because the base wrote one more record there)
+6,7c6,7
+< P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body"
+< P165   newest record keeps A3: status=withdrawn owner=null cite="body"
+---
+> P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+> P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+10,12c10,12
+< P165   carver was handed A3: status=open owner=null cite=(none)
+< P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body"
+< P165   newest record keeps A3: status=withdrawn owner=null cite="body"
+---
+> P165   carver was handed A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+> P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+> P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+15,17c15,17
+< P165   carver was handed A3: status=open owner=null cite=(none)
+< P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body"
+< P165   newest record keeps A3: status=withdrawn owner=null cite="body"
+---
+> P165   carver was handed A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+> P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+> P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+21,23c21,23
+< P165   record 3 of 5 (generation 1, live, revisits 1): A3 status=withdrawn owner=null cite="body"
+< P165   record 4 of 5 (generation 1, live, revisits 2): A3 status=withdrawn owner=null cite="body"
+< P165   record 5 of 5 (generation 1, live, revisits 3): A3 status=withdrawn owner=null cite="body"
+---
+> P165   record 3 of 5 (generation 1, live, revisits 1): A3 status=withdrawn owner=null cite="body#2c61421698f4829d"
+> P165   record 4 of 5 (generation 1, live, revisits 2): A3 status=withdrawn owner=null cite="body#2c61421698f4829d"
+> P165   record 5 of 5 (generation 1, live, revisits 3): A3 status=withdrawn owner=null cite="body#2c61421698f4829d"
+25,28c25,29
+< P165   carver was handed A3: status=open owner=null cite=(none)
+< P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+< P165   newest record keeps A3: absent
+< P165   records on the thread: applying, live, live, live, live, live
+---
+> P165   carver was handed A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+> P165   outcome: failed; carver turns: 2; confirmer turns: 0
+> P165   reason: carver's answer is invalid: criterion A3 is withdrawn in the record being revisited (body#2c61421698f4829d) and is missing from the inventory; keep its row, withdrawn with a cite or reopened
+> P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+> P165   records on the thread: applying, live, live, live, live
+30,31c31,32
+< P165   carver was handed A3: absent
+< P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+---
+> P165   carver was handed A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+> P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+33c34
+< P165   records on the thread: applying, live, live, live, live, live, live
+---
+> P165   records on the thread: applying, live, live, live, live, live
+36,38c37,39
+< P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body"
+< P165   newest record keeps A3: status=withdrawn owner=null cite="body"
+< P165   records on the thread: applying, live, live, live, live, live, live, live
+---
+> P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+> P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+> P165   records on the thread: applying, live, live, live, live, live, live
+42,44c43,45
+< P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body"
+< P165   newest record keeps A3: status=withdrawn owner=null cite="body"
+< P165   records on the thread: applying, live, live, live, live, live, live, live, live
+---
+> P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#7a34acc2f0d55b63"
+> P165   newest record keeps A3: status=withdrawn owner=null cite="body#7a34acc2f0d55b63"
+> P165   records on the thread: applying, live, live, live, live, live, live, live
+46,49c47,50
+< P165   carver was handed A3: status=open owner=null cite=(none)
+< P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body"
+< P165   newest record keeps A3: status=withdrawn owner=null cite="body"
+< P165   records on the thread: applying, live, live, live, live, live, live, live, live, live
+---
+> P165   carver was handed A3: status=withdrawn owner=null cite="body#7a34acc2f0d55b63"
+> P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#7a34acc2f0d55b63"
+> P165   newest record keeps A3: status=withdrawn owner=null cite="body#7a34acc2f0d55b63"
+> P165   records on the thread: applying, live, live, live, live, live, live, live, live
+51c52
+< P165 2.1 the carver withdraws A3 citing the comment IC_1033
+---
+> P165 2.1 the carver withdraws A3 citing the comment IC_1032
+54c55
+< P165   newest record keeps A3: status=withdrawn owner=null cite="IC_1033"
+---
+> P165   newest record keeps A3: status=withdrawn owner=null cite="IC_1032"
+57c58
+< P165   carver was handed A3: status=withdrawn owner=null cite="IC_1033"
+---
+> P165   carver was handed A3: status=withdrawn owner=null cite="IC_1032"
+59c60
+< P165   newest record keeps A3: status=withdrawn owner=null cite="IC_1033"
+---
+> P165   newest record keeps A3: status=withdrawn owner=null cite="IC_1032"
+62c63
+< P165   carver was handed A3: status=withdrawn owner=null cite="IC_1033"
+---
+> P165   carver was handed A3: status=withdrawn owner=null cite="IC_1032"
+64c65
+< P165   newest record keeps A3: status=withdrawn owner=null cite="IC_1033"
+---
+> P165   newest record keeps A3: status=withdrawn owner=null cite="IC_1032"
+107,108c108,109
+< P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+< P165   newest record keeps A3: status=withdrawn owner=null cite=" body "
+---
+> P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+> P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+111,113c112,114
+< P165   carver was handed A3: status=open owner=null cite=(none)
+< P165   outcome: still-good; carver turns: 1; confirmer turns: 1
+< P165   newest record keeps A3: status=withdrawn owner=null cite=" body "
+---
+> P165   carver was handed A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+> P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+> P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+118,119c119,120
+< P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#0000000000000000"
+< P165   newest record keeps A3: status=withdrawn owner=null cite="body#0000000000000000"
+---
+> P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+> P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+122,124c123,125
+< P165   carver was handed A3: status=open owner=null cite=(none)
+< P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#0000000000000000"
+< P165   newest record keeps A3: status=withdrawn owner=null cite="body#0000000000000000"
+---
+> P165   carver was handed A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+> P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+> P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+129,130c130,131
+< P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body #x"
+< P165   newest record keeps A3: status=withdrawn owner=null cite="body #x"
+---
+> P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+> P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+133,135c134,136
+< P165   carver was handed A3: status=open owner=null cite=(none)
+< P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body #x"
+< P165   newest record keeps A3: status=withdrawn owner=null cite="body #x"
+---
+> P165   carver was handed A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+> P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+> P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+139,140c140,141
+< P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body"
+< P165   newest record keeps A3: status=withdrawn owner=null cite="body"
+---
+> P165   outcome: still-good; carver turns: 1; confirmer turns: 1; confirmer was shown cite "body#2c61421698f4829d"
+> P165   newest record keeps A3: status=withdrawn owner=null cite="body#2c61421698f4829d"
+143c144
+< P165   accepted
+---
+> P165   fault: criterion A3 is withdrawn in the record being revisited (body#2c61421698f4829d) and is missing from the inventory; keep its row, withdrawn with a cite or reopened
+149c150
+< P165   fault: ledger A3 is withdrawn without citing a comment
+---
+> P165   fault: ledger A3 is withdrawn without citing a comment or the body
+151c152
+< P165   accepted
+---
+> P165   fault: criterion A3 is withdrawn in the record being revisited (body#2c61421698f4829d) and is missing from the inventory; keep its row, withdrawn with a cite or reopened
+153c154
+< P165   accepted
+---
+> P165   fault: criterion A3 is withdrawn in the record being revisited (body#2c61421698f4829d) and is missing from the inventory; keep its row, withdrawn with a cite or reopened
+155c156
+< P165   accepted
+---
+> P165   fault: criterion A3 is withdrawn in the record being revisited (body#2c61421698f4829d) and is missing from the inventory; keep its row, withdrawn with a cite or reopened
+159c160
+< P165   fault: the single adopted child must own every criterion; A3 is unowned
+---
+> P165   accepted
+164c165
+< P165   accepted
+---
+> P165   fault: criterion A3 is withdrawn in the record being revisited (body#2c61421698f4829d) and is missing from the inventory; keep its row, withdrawn with a cite or reopened
+167,168c168,169
+< P165 buildLedger, one withdrawn row per cite; the body hash is 7a34acc2f0d55b63 and the thread holds the comment IC_1117
+< P165   prior cite "body#7a34acc2f0d55b63" -> status=open owner=null cite=(none)
+---
+> P165 buildLedger, one withdrawn row per cite; the body hash is 7a34acc2f0d55b63 and the thread holds the comment IC_1116
+> P165   prior cite "body#7a34acc2f0d55b63" -> status=withdrawn owner=null cite="body#7a34acc2f0d55b63"
+174,176c175,177
+< P165   prior cite "body#7a34acc2f0d55b63#x" -> status=open owner=null cite=(none)
+< P165   prior cite "IC_1117" -> status=withdrawn owner=null cite="IC_1117"
+< P165   prior cite "IC_1117#anything" -> status=withdrawn owner=null cite="IC_1117#anything"
+---
+> P165   prior cite "body#7a34acc2f0d55b63#x" -> status=withdrawn owner=null cite="body#7a34acc2f0d55b63#x"
+> P165   prior cite "IC_1116" -> status=withdrawn owner=null cite="IC_1116"
+> P165   prior cite "IC_1116#anything" -> status=withdrawn owner=null cite="IC_1116#anything"
+178,179c179,180
+< P165   prior cite "https://github.com/o/r/issues/10#issuecomment-1117" -> status=open owner=null cite=(none)
+< P165   prior cite "1117" -> status=open owner=null cite=(none)
+---
+> P165   prior cite "https://github.com/o/r/issues/10#issuecomment-1116" -> status=open owner=null cite=(none)
+> P165   prior cite "1116" -> status=open owner=null cite=(none)
+[P165 lines: base 181, head 182]

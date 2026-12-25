@@ -1,0 +1,293 @@
+diff --git a/skills/carve-github-issue/lib/knife.test.ts b/skills/carve-github-issue/lib/knife.test.ts
+index 7160672..d0bf5b7 100644
+--- a/skills/carve-github-issue/lib/knife.test.ts
++++ b/skills/carve-github-issue/lib/knife.test.ts
+@@ -1466,6 +1466,288 @@ describe('carveIssue', () => {
+     ...partial,
+   });
+ 
++  // trial 165: writes reading sheets. Each sheet is the revisit instructions exactly as this
++  // checkout's driver renders them for the carver, followed by what the commands they name would
++  // print. TRIAL_OUT names the directory and TRIAL_LABEL the prefix; without TRIAL_OUT it does nothing.
++  test('trial 165: reading sheets for a revisit after the body is rewritten', async () => {
++    const outDir = process.env.TRIAL_OUT;
++    const label = process.env.TRIAL_LABEL ?? 'x';
++    if (!outDir) return;
++    const TITLE = '[import] the nightly import drops rows';
++    const BODY_0 = [
++      '## Scope',
++      'The nightly import loses rows between the source export and `staging_rows`.',
++      '',
++      '## Acceptance',
++      '- A written diagnosis of why the nightly import drops rows, posted on this issue.',
++      '- The import writes every source row to `staging_rows`.',
++      '- A regression test covers the dropped-row case.',
++      '',
++      '## Proof',
++      'Row counts of the source export and of `staging_rows` after a run, and the test run.',
++    ].join('\n');
++    const BODY_1 = [
++      '## Scope',
++      'The nightly import loses rows between the source export and `staging_rows`.',
++      '',
++      '## Diagnosis (settled)',
++      'The import pages the source by `updated_at` with a strict `>` on the last value seen, so rows',
++      'that share a timestamp across a page boundary are skipped. Confirmed against the 2026-12-18',
++      'run: 41 rows missing, all sharing a timestamp with the last row of a page. Nothing further',
++      'to diagnose; the fix is to page by `(updated_at, id)`.',
++      '',
++      '## Acceptance',
++      '- The import writes every source row to `staging_rows`.',
++      '- A regression test covers the dropped-row case.',
++      '',
++      '## Proof',
++      'Row counts of the source export and of `staging_rows` after a run, and the test run.',
++    ].join('\n');
++    const CRITERIA = [
++      { id: 'A1', text: 'The import writes every source row to staging_rows' },
++      { id: 'A2', text: 'A regression test covers the dropped-row case' },
++      {
++        id: 'A3',
++        text: 'A written diagnosis of why the nightly import drops rows, posted on the issue',
++      },
++    ];
++    const LEDGER: Carving['ledger'] = [
++      { ...CRITERIA[0], owner: 0, status: 'open' },
++      { ...CRITERIA[1], owner: 1, status: 'open' },
++      { ...CRITERIA[2], owner: 0, status: 'open' },
++    ];
++    const base = carving(10);
++    const cut = base.cuts?.[0] as Cut;
++    const first: Carving = {
++      ...base,
++      reason: 'the fix and its regression test are separate pieces of work',
++      criteria: CRITERIA,
++      ledger: LEDGER,
++      cuts: [
++        {
++          ...cut,
++          balance: 'the fix carries the diagnosis; the test stands alone',
++          independence: 'the test needs the fix merged first',
++          pieces: [
++            {
++              ...cut.pieces[0],
++              title: '[import] diagnose and stop the nightly import dropping rows',
++              body: '## Scope\nFind why rows are dropped, write it up on the parent, and fix the import.\n## Acceptance\n- The diagnosis is posted on the parent issue.\n- Every source row reaches `staging_rows`.\n## Proof\nRow counts before and after.',
++              criteria: ['A1', 'A3'],
++            },
++            {
++              ...cut.pieces[1],
++              title: '[import] regression test for the dropped-row case',
++              body: '## Scope\nA test that fails on the dropped-row case.\n## Acceptance\n- The test fails before the fix and passes after.\n## Proof\nThe test run.',
++              criteria: ['A2'],
++            },
++          ],
++        },
++      ],
++    };
++    const trunkIssue = { ...issue10, title: TITLE };
++    const carverEngine = ENGINES.fixture;
++    const carverCommand = carverEngine.command;
++    const seen: string[] = [];
++    carverEngine.command = (cwd, prompt, model) => {
++      seen.push(prompt);
++      return carverCommand(cwd, prompt, model);
++    };
++    const thread = (io: FakeTracker, n: number) => {
++      const node = io.view(n) as NonNullable<ReturnType<FakeTracker['view']>>;
++      const head = [
++        `title:\t${node.title}`,
++        `state:\t${node.state}`,
++        `author:\t${node.author}`,
++        `labels:\t${node.labels.map((l) => l.name).join(', ')}`,
++        `comments:\t${node.comments.length}`,
++        `number:\t${n}`,
++        '--',
++        node.body,
++      ].join('\n');
++      const comments = node.comments.map((c) =>
++        [
++          `author:\t${c.author}`,
++          `id:\t${c.id}`,
++          `created:\t${c.createdAt}`,
++          '--',
++          c.body,
++          '--',
++        ].join('\n'),
++      );
++      return [head, '--', ...comments].join('\n');
++    };
++    const neutral = (s: string) =>
++      s
++        .split(join(HERE, '..', '..', '..'))
++        .join('/work/skills-collection')
++        .split(scratch)
++        .join('/work/project');
++    const sheet = (name: string, io: FakeTracker, children: number[]) => {
++      const seams = readFileSync(join(HERE, '..', 'references', 'seams.md'), 'utf8');
++      const text = [
++        neutral(seen.at(-1) ?? ''),
++        '',
++        '---',
++        '',
++        'You cannot run commands or open files in this session. What the commands and files named above would show is printed below, read just now. Reply with the contents of the answer file and nothing else: one JSON object, no code fence, no commentary.',
++        '',
++        '### The methodology file (`references/seams.md`)',
++        '',
++        seams,
++        '',
++        '### `gh -R o/r issue view 10 --comments`',
++        '',
++        thread(io, 10),
++        ...children.flatMap((n) => [
++          '',
++          `### \`gh -R o/r issue view ${n} --comments\``,
++          '',
++          thread(io, n),
++        ]),
++        '',
++      ].join('\n');
++      writeFileSync(join(outDir, `${label}-${name}.md`), text);
++    };
++    const start = async () => {
++      const io = new FakeTracker(BOT, [
++        fakeIssue(10, { title: TITLE, body: BODY_0, labels: [{ name: 'size: 8' }] }),
++      ]);
++      const ctx = ctxFor(io);
++      const out = await carveIssue(
++        ctx,
++        trunkIssue,
++        knobs(
++          fixture('t-carve', first),
++          fixture('t-cover', confirmation(10, 'carve', 'cover', true)),
++        ),
++        io,
++      );
++      // A person rewrites the trunk: the body now states the diagnosis and no longer asks for one.
++      io.issues.get(10)!.body = BODY_1;
++      return { io, ctx, children: out.children ?? [] };
++    };
++    const visit = (io: FakeTracker, ctx: Context, answer: Partial<Carving>) =>
++      carveIssue(
++        ctx,
++        trunkIssue,
++        knobs(
++          fixture('t-sg', {
++            ...first,
++            mode: 'revisit',
++            verdict: 'still-good',
++            reason: 'the two pieces still cover what the body asks for',
++            cuts: undefined,
++            chosen: undefined,
++            ...answer,
++          }),
++          fixture('t-yes', confirmation(10, 'revisit', 'still-good', true)),
++        ),
++        io,
++      );
++    const A3 = (row: Partial<Carving['ledger'][number]>) =>
++      LEDGER.map((r) => (r.id === 'A3' ? { ...r, ...row } : r));
++    const dropped = {
++      criteria: CRITERIA.filter((c) => c.id !== 'A3'),
++      ledger: LEDGER.filter((r) => r.id !== 'A3'),
++    };
++    const unrelated = (io: FakeTracker) =>
++      io.comment(
++        10,
++        'a-person',
++        'For the record: the logs of the 2026-12-18 run are archived as run 4411. Nothing is asked for here.',
++      );
++    const state = (ctx: Context, io: FakeTracker) => {
++      const row = (readTree(ctx, 10, io).record as Record).ledger.find((r) => r.id === 'A3');
++      return row
++        ? `${row.status}, owner ${String(row.owner)}, cite ${row.cite ?? '(none)'}`
++        : 'absent';
++    };
++    // With TRIAL_REPLIES set, every stored reply to a sheet is put to this checkout's validator,
++    // against the tree the sheet was rendered from.
++    const validated: string[] = [];
++    const validateReplies = (name: string, io: FakeTracker, ctx: Context) => {
++      const path = process.env.TRIAL_REPLIES;
++      if (!path) return;
++      const tree = readTree(ctx, 10, io);
++      const rows = readFileSync(path, 'utf8')
++        .trim()
++        .split('\n')
++        .map((l) => JSON.parse(l) as { cell: string; reader: string; run: number; reply: string })
++        .filter((r) => r.cell === `${label}-${name}`);
++      for (const r of rows) {
++        const text = r.reply.slice(r.reply.indexOf('{'), r.reply.lastIndexOf('}') + 1);
++        let raw: unknown = null;
++        try {
++          raw = JSON.parse(text);
++        } catch {
++          raw = null;
++        }
++        const checked = validateCarving(raw, {
++          mode: 'revisit',
++          knobs: { ceiling: 2, maxChildren: CARVE_DEFAULTS.maxChildren },
++          tree,
++          scale: ctx.knobs.pointScale,
++        });
++        validated.push(
++          `${r.cell} ${r.reader} ${r.run}: ${checked.ok ? 'accepted' : `${checked.faults.length} fault(s): ${checked.faults.join(' | ')}`}`,
++        );
++      }
++    };
++    const notes: string[] = [];
++    try {
++      // Moment 1: the first revisit after the rewrite. The sheet is what the carver is shown.
++      {
++        const { io, ctx, children } = await start();
++        const issue = io.issues.get(10)!;
++        const shown = issue.comments.length;
++        await visit(io, ctx, { ledger: A3({ owner: null, status: 'withdrawn', cite: 'body' }) });
++        // What this fixture visit wrote is not on the sheet: the thread is as the carver found it.
++        issue.comments = issue.comments.slice(0, shown);
++        notes.push(`moment1: newest record on the sheet keeps A3 ${state(ctx, io)}`);
++        sheet('moment1', io, children);
++        validateReplies('moment1', io, ctx);
++      }
++      // Moment 2, the criterion was withdrawn at the first revisit citing `body`.
++      {
++        const { io, ctx, children } = await start();
++        await visit(io, ctx, { ledger: A3({ owner: null, status: 'withdrawn', cite: 'body' }) });
++        notes.push(`moment2-withdrawn: newest record on the sheet keeps A3 ${state(ctx, io)}`);
++        unrelated(io);
++        const issue = io.issues.get(10)!;
++        const shown = issue.comments.length;
++        const out = await visit(io, ctx, {
++          ledger: A3({ owner: null, status: 'withdrawn', cite: 'body' }),
++        });
++        notes.push(`moment2-withdrawn: fixture visit ${out.outcome}`);
++        issue.comments = issue.comments.slice(0, shown);
++        sheet('moment2-withdrawn', io, children);
++        validateReplies('moment2-withdrawn', io, ctx);
++      }
++      // Moment 2, the criterion was left out of the answer at the first revisit.
++      {
++        const { io, ctx, children } = await start();
++        const made = await visit(io, ctx, dropped);
++        notes.push(
++          `moment2-dropped: first revisit without A3 ${made.outcome}; newest record keeps A3 ${state(ctx, io)}`,
++        );
++        unrelated(io);
++        const issue = io.issues.get(10)!;
++        const shown = issue.comments.length;
++        const out = await visit(io, ctx, dropped);
++        notes.push(`moment2-dropped: fixture visit ${out.outcome}`);
++        issue.comments = issue.comments.slice(0, shown);
++        sheet('moment2-dropped', io, children);
++        validateReplies('moment2-dropped', io, ctx);
++      }
++    } finally {
++      carverEngine.command = carverCommand;
++      writeFileSync(join(outDir, `${label}-notes.txt`), `${notes.join('\n')}\n`);
++      if (process.env.TRIAL_REPLIES)
++        writeFileSync(join(outDir, `${label}-validated.txt`), `${validated.join('\n')}\n`);
++    }
++  }, 120_000);
++
+   test('still-good after a leaf closes: a roll of the ledger and revisits 1', async () => {
+     const { io, ctx, children } = await carved();
+     io.close(children[0]);

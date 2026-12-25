@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/prompts/revisit.md",
+    "skills/carve-github-issue/prompts/confirm-carve.md",
+    "skills/carve-github-issue/references/seams.md",
+    "skills/carve-github-issue/lib/record.ts",
+    "skills/carve-github-issue/lib/knife.ts",
+    "skills/carve-github-issue/lib/carve.ts"
+  ],
+  "capture_commit": "67a9a20699ca5ce55686ff864d8369819e0b4521",
+  "capture_method": "sheets written by the test in 00313-2026-12-25-reading-trial.patch (TRIAL_OUT, TRIAL_LABEL); read by 00313-2026-12-25-reading-trial-run.sh; tallied by 00313-2026-12-25-reading-trial-tally.py",
+  "content_hash": "sha256:61d11f7f596036d1650ea3346b8a4134d2f2647464fdfb35da07543aa81cf994"
+}

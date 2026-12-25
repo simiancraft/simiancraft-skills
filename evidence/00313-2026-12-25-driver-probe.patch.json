@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "code",
+    "test",
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/record.ts",
+    "skills/carve-github-issue/lib/knife.ts",
+    "skills/carve-github-issue/lib/carve.ts",
+    "skills/carve-github-issue/prompts/revisit.md"
+  ],
+  "capture_commit": "67a9a20699ca5ce55686ff864d8369819e0b4521",
+  "capture_method": "a printing test added to knife.test.ts by 00313-2026-12-25-driver-probe.patch; bun test skills/carve-github-issue/lib/knife.test.ts -t \"probe 165\" in a checkout of the head and in one with the base's production files",
+  "content_hash": "sha256:ecdbc6f648ed1b5381f89ea841e35c4cac12186df3a15f79265f09c0eb8e40c5"
+}

@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/record.ts",
+    "skills/carve-github-issue/lib/knife.ts",
+    "skills/carve-github-issue/lib/carve.ts",
+    "skills/carve-github-issue/lib/knife.test.ts",
+    "skills/carve-github-issue/lib/carve.test.ts",
+    "skills/carve-github-issue/lib/validate.test.ts"
+  ],
+  "capture_commit": "67a9a20699ca5ce55686ff864d8369819e0b4521",
+  "capture_method": "00313-2026-12-25-focused-tests.sh <label> from the root of a checkout of the head, and of one with the base's production files",
+  "content_hash": "sha256:f772715dd061046a31706ae0237e4947091f1f93bc95a75980887d917a125458"
+}
