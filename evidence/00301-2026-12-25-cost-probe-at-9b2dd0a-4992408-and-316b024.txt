@@ -1,0 +1,26 @@
+One staleAgainstBase call timed on a temporary history, by one script run unchanged from the root of a checkout of each commit, one run after another on one machine. Captured 2026-12-25.
+
+===== at 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889: bun 00301-2026-12-25-cost-probe.ts
+the base edits   10 consumers:    0 named stale, one call took 0.00 s
+the base edits  100 consumers:    0 named stale, one call took 0.00 s
+the base edits 1000 consumers:    0 named stale, one call took 0.00 s
+the base edits 2999 consumers:    0 named stale, one call took 0.00 s
+the base edits 3000 consumers:    0 named stale, one call took 0.00 s
+the base edits 3001 consumers:    0 named stale, one call took 0.00 s
+
+===== at 4992408ff1c1dd3a6f29461b609202703b9b509d: bun 00301-2026-12-25-cost-probe.ts
+the base edits   10 consumers:   10 named stale, one call took 0.03 s
+the base edits  100 consumers:  100 named stale, one call took 0.21 s
+the base edits 1000 consumers: 1000 named stale, one call took 2.07 s
+the base edits 2999 consumers: 2999 named stale, one call took 6.48 s
+the base edits 3000 consumers: 3000 named stale, one call took 6.49 s
+the base edits 3001 consumers: 3001 named stale, one call took 0.01 s
+
+===== at 316b024d1a85ec73d44d01d04c410ec9bcf27d61: bun 00301-2026-12-25-cost-probe.ts
+the base edits   10 consumers:   10 named stale, one call took 0.03 s
+the base edits  100 consumers:  100 named stale, one call took 0.22 s
+the base edits 1000 consumers: 1000 named stale, one call took 2.03 s
+the base edits 2999 consumers: 2999 named stale, one call took 6.65 s
+the base edits 3000 consumers: 3000 named stale, one call took 3.27 s
+the base edits 3001 consumers: 3001 named stale, one call took 0.01 s
+

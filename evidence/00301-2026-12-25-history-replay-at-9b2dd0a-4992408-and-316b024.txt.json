@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "burn-down-github-issues.config.ts"
+  ],
+  "capture_commit": "316b024d1a85ec73d44d01d04c410ec9bcf27d61",
+  "capture_method": "bun 00301-2026-12-25-history-replay.ts <scratch checkout> 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889 from a checkout of each commit, then bun 00301-2026-12-25-replay-compare.ts over two outputs",
+  "content_hash": "sha256:0836f67154a67304fc7a224c3be70fb019d677a3f1f7b6e661438b4dd689974f"
+}

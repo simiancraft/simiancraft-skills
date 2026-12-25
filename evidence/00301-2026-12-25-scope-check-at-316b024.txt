@@ -1,0 +1,98 @@
+What the change touched, read from git alone. Captured 2026-12-25.
+
+===== bun 00301-2026-12-25-scope-check.ts 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889 316b024d1a85ec73d44d01d04c410ec9bcf27d61
+base 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889
+head 316b024d1a85ec73d44d01d04c410ec9bcf27d61
+commits in the range: 2
+
+files changed (added lines, removed lines, path):
+285	0	skills/fix-github-issue/lib/staleness.test.ts
+195	10	skills/fix-github-issue/lib/staleness.ts
+3	3	skills/fix-github-issue/references/pipeline.md
+16	3	skills/prove-work-on-github/references/freshness-and-reproof.md
+
+same blob    skills/fix-github-issue/lib/pipeline.ts
+same blob    skills/fix-github-issue/lib/lane.ts
+same blob    skills/fix-github-issue/lib/shell.ts
+same blob    skills/fix-github-issue/lib/config.ts
+same blob    burn-down-github-issues.config.ts
+same blob    .github/workflows/ci.yml
+same blob    package.json
+
+top-level declarations of skills/fix-github-issue/lib/staleness.ts, with the comment above each:
+same text  matchesPath  0641e20705ff 0641e20705ff
+same text  MAX_BASE_REFRESHES  2fec94adf966 2fec94adf966
+same text  CLOSURE_CAP  97ca1673371a 97ca1673371a
+same text  TYPESCRIPT_TWINS  21e9e3894db1 21e9e3894db1
+same text  resolutionCandidates  e959252b1c7a e959252b1c7a
+same text  isFileIn  60afe12d178a 60afe12d178a
+same text  platformVariants  3e53ce743d00 3e53ce743d00
+same text  resolveSpecifier  e829ddb45129 e829ddb45129
+CHANGED    resolveSpecifierOnEveryPlatform  a0abe79a0da4 142ed6e8c204
+new        resolveOnEveryPlatform  ------------ cf2289f46d10
+new        specifiersIn  ------------ 72c0e37c303b
+CHANGED    importSpecifiers  523894bd5648 ed0dc9615279
+same text  importClosure  5e84d387b87d 5e84d387b87d
+same text  shadowingArrivals  b600c81a68a9 b600c81a68a9
+same text  manifestAt  0699e2c6e4b3 0699e2c6e4b3
+same text  PRERELEASE_ID  0f716c2ab81c 0f716c2ab81c
+same text  SEMVER  fda8ded4bf24 fda8ded4bf24
+same text  isVersion  b262f8a1feab b262f8a1feab
+same text  isVersionOnlyPackageJsonBump  151b81556c15 151b81556c15
+same text  diffPaths  465976ac080f 465976ac080f
+new        diffStatuses  ------------ ffda86cd6328
+new        trackedFiles  ------------ 2488c421f8d0
+new        reachingLaneChange  ------------ a718cf02deca
+new        reverseConsumers  ------------ 61e7febb10f0
+same text  fetchBase  77d809f18eb4 77d809f18eb4
+same text  behindBase  b693573293d7 b693573293d7
+same text  behindBeyondNoise  cc0d76436fe5 cc0d76436fe5
+CHANGED    staleAgainstBase  a0d6559bfec5 d2548fc69518
+
+===== bun 00301-2026-12-25-scope-check.ts 4992408ff1c1dd3a6f29461b609202703b9b509d 316b024d1a85ec73d44d01d04c410ec9bcf27d61
+base 4992408ff1c1dd3a6f29461b609202703b9b509d
+head 316b024d1a85ec73d44d01d04c410ec9bcf27d61
+commits in the range: 1
+
+files changed (added lines, removed lines, path):
+104	0	skills/fix-github-issue/lib/staleness.test.ts
+126	62	skills/fix-github-issue/lib/staleness.ts
+11	6	skills/prove-work-on-github/references/freshness-and-reproof.md
+
+same blob    skills/fix-github-issue/lib/pipeline.ts
+same blob    skills/fix-github-issue/lib/lane.ts
+same blob    skills/fix-github-issue/lib/shell.ts
+same blob    skills/fix-github-issue/lib/config.ts
+same blob    burn-down-github-issues.config.ts
+same blob    .github/workflows/ci.yml
+same blob    package.json
+
+top-level declarations of skills/fix-github-issue/lib/staleness.ts, with the comment above each:
+same text  matchesPath  0641e20705ff 0641e20705ff
+same text  MAX_BASE_REFRESHES  2fec94adf966 2fec94adf966
+same text  CLOSURE_CAP  97ca1673371a 97ca1673371a
+same text  TYPESCRIPT_TWINS  21e9e3894db1 21e9e3894db1
+same text  resolutionCandidates  e959252b1c7a e959252b1c7a
+same text  isFileIn  60afe12d178a 60afe12d178a
+same text  platformVariants  3e53ce743d00 3e53ce743d00
+same text  resolveSpecifier  e829ddb45129 e829ddb45129
+CHANGED    resolveSpecifierOnEveryPlatform  a0abe79a0da4 142ed6e8c204
+new        resolveOnEveryPlatform  ------------ cf2289f46d10
+same text  specifiersIn  72c0e37c303b 72c0e37c303b
+same text  importSpecifiers  ed0dc9615279 ed0dc9615279
+same text  importClosure  5e84d387b87d 5e84d387b87d
+same text  shadowingArrivals  b600c81a68a9 b600c81a68a9
+same text  manifestAt  0699e2c6e4b3 0699e2c6e4b3
+same text  PRERELEASE_ID  0f716c2ab81c 0f716c2ab81c
+same text  SEMVER  fda8ded4bf24 fda8ded4bf24
+same text  isVersion  b262f8a1feab b262f8a1feab
+same text  isVersionOnlyPackageJsonBump  151b81556c15 151b81556c15
+same text  diffPaths  465976ac080f 465976ac080f
+same text  diffStatuses  ffda86cd6328 ffda86cd6328
+new        trackedFiles  ------------ 2488c421f8d0
+new        reachingLaneChange  ------------ a718cf02deca
+CHANGED    reverseConsumers  d41d4b78f4b7 61e7febb10f0
+same text  fetchBase  77d809f18eb4 77d809f18eb4
+same text  behindBase  b693573293d7 b693573293d7
+same text  behindBeyondNoise  cc0d76436fe5 cc0d76436fe5
+same text  staleAgainstBase  d2548fc69518 d2548fc69518

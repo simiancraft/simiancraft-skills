@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts"
+  ],
+  "capture_commit": "316b024d1a85ec73d44d01d04c410ec9bcf27d61",
+  "capture_method": "bun 00301-2026-12-25-cost-probe.ts from the root of a checkout of 9b2dd0a, 4992408, and 316b024",
+  "content_hash": "sha256:63b3823bf44f251a77ccd5d6dbbc5a4841a568363efcc596554ce82b4a3339d4"
+}

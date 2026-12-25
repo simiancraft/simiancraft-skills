@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "316b024d1a85ec73d44d01d04c410ec9bcf27d61",
+  "capture_method": "the script that produced the catch-up-probe-v2 transcript",
+  "content_hash": "sha256:6ce18ff4cc1857d731bf60dd2e543d9ca8ba7f32d4b3410a8ff5f16276d29866"
+}

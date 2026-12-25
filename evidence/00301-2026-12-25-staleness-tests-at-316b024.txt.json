@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/fix-github-issue/lib/staleness.test.ts"
+  ],
+  "capture_commit": "316b024d1a85ec73d44d01d04c410ec9bcf27d61",
+  "capture_method": "bun test skills/fix-github-issue/lib/staleness.test.ts",
+  "content_hash": "sha256:01cbde5f80393932951a3096c2aaa338a91934720dea47bf8f4accdf534b8c7c"
+}

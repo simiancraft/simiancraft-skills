@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/prove-work-on-github/references/freshness-and-reproof.md"
+  ],
+  "capture_commit": "316b024d1a85ec73d44d01d04c410ec9bcf27d61",
+  "capture_method": "the script that produced the cap-probe transcript",
+  "content_hash": "sha256:0943514c89cb29e1d76629c224d325741eb6bd5fb57ab20a6704ad2e0f9861f0"
+}

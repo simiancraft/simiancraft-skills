@@ -1,0 +1,540 @@
+The head's test file over the staleness.ts of two earlier commits. Each copy is git archive of 316b024d1a85ec73d44d01d04c410ec9bcf27d61 with skills/fix-github-issue/lib/staleness.ts replaced by git show <commit>:skills/fix-github-issue/lib/staleness.ts.
+Local paths of the copies are printed as <copy>. Captured 2026-12-25.
+
+===== staleness.ts of 4992408ff1c1dd3a6f29461b609202703b9b509d (the commit reviewed before): bun test skills/fix-github-issue/lib/staleness.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/staleness.test.ts:
+(pass) behindBase: is the lane behind at all > is empty when the lane holds the current base [38.50ms]
+(pass) behindBase: is the lane behind at all > names what the base changed, even when it is nowhere near the work [54.80ms]
+(pass) behindBase: is the lane behind at all > is empty again once the base is merged in [65.84ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says no when the movement is outside the import closure, though the lane is behind [65.71ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports moved, though the diff never touched it [59.35ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes for a global invalidator whatever the closure holds [54.07ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says no when only release artifacts moved and the change does not import them [57.80ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a release artifact the change imports moved: the proof exercised its old contents [81.72ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached [56.61ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes, once the base is merged in, when the merged tree resolves an unedited import to a file the base added [101.01ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a platform variant of a module the change imports moved, though the plain file did not [83.85ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says no for a moved platform variant when the project declares no platforms [83.38ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports has a name outside ASCII, which git quotes by default [83.46ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports has a name that begins with a space and is listed first [82.29ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a module the change requires moved, with whitespace before the call parenthesis [62.33ms]
+(pass) staleAgainstBase: did the world move beneath the proof > judges a manifest by its parsed fields: a version bump alone is noise, a field changed on its line is not [108.58ms]
+(pass) staleAgainstBase: did the world move beneath the proof > judges a manifest that loses its version, or takes one that is not a version, as changed [102.41ms]
+(pass) staleAgainstBase: did the world move beneath the proof > reads a numeric pre-release identifier with a leading zero as not a version, and build metadata as part of one [106.76ms]
+(pass) staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out [121.51ms]
+(pass) staleAgainstBase: did the base change something that imports the change > says no when the base changes a file that imports only what the change imports [101.39ms]
+(pass) staleAgainstBase: did the base change something that imports the change > names a consumer the base added, which the tree before the catch-up does not hold [98.09ms]
+(pass) staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change [101.58ms]
+(pass) staleAgainstBase: did the base change something that imports the change > names a consumer the base deleted, which the tree after the catch-up does not hold [96.96ms]
+431 |     land(other, {
+432 |       'src/middle.ts': 'export const middle = 1;\n',
+433 |       'src/unrelated.ts': "import { middle } from './middle';\nexport const unrelated = middle;\n",
+434 |     });
+435 |     expect(behindBase(ctx, lane)).toEqual(['src/middle.ts', 'src/unrelated.ts']);
+436 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/middle.ts']);
+                                                         ^
+error: expect(received).toEqual(expected)
+
+  [
+    "src/middle.ts",
++   "src/unrelated.ts",
+  ]
+
+- Expected  - 0
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:436:52)
+(fail) staleAgainstBase: did the base change something that imports the change > joins no path from an import one file lost and an import another gained [94.15ms]
+443 |     land(other, { 'src/middle.ts': null, 'src/transitive.ts': 'export const transitive = 1;\n' });
+444 |     const consumers = ['src/middle.ts', 'src/transitive.ts'];
+445 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+446 |     catchUp(lane);
+447 |     // The merged tree holds no src/middle.ts for the dropped import to resolve to.
+448 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+                                                         ^
+error: expect(received).toEqual(expected)
+
+  [
+    "src/middle.ts",
+-   "src/transitive.ts",
+  ]
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:448:52)
+(fail) staleAgainstBase: did the base change something that imports the change > follows a consumer that drops its import through the file the base deleted with it [102.34ms]
+454 |       'src/added.ts': "export { feature as added } from './feature';\n",
+455 |       'src/unrelated.ts': "import { added } from './added';\nexport const unrelated = added;\n",
+456 |     });
+457 |     const consumers = ['src/added.ts', 'src/unrelated.ts'];
+458 |     // The tree before the catch-up holds no src/added.ts for the new import to resolve to.
+459 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+                                                         ^
+error: expect(received).toEqual(expected)
+
+  [
+    "src/added.ts",
+-   "src/unrelated.ts",
+  ]
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:459:52)
+(fail) staleAgainstBase: did the base change something that imports the change > follows a consumer that gains its import through the file the base added with it [86.46ms]
+463 | 
+464 |   it('follows a consumer through a file HEAD tracks that is missing from disk', () => {
+465 |     const { ctx, lane, other, proofHead } = consumerRepository();
+466 |     rmSync(join(lane, 'src/middle.ts'));
+467 |     land(other, { 'src/transitive.ts': `${TRANSITIVE}export const more = middle + 1;\n` });
+468 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/transitive.ts']);
+                                                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/transitive.ts",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:468:52)
+(fail) staleAgainstBase: did the base change something that imports the change > follows a consumer through a file HEAD tracks that is missing from disk [81.64ms]
+479 |     const base = fetchBase(ctx, lane);
+480 |     // Neither the working tree nor the object store can say what src/middle.ts imports.
+481 |     const blob = git(lane, 'rev-parse', 'HEAD:src/middle.ts');
+482 |     rmSync(join(lane, 'src/middle.ts'));
+483 |     rmSync(join(lane, '.git/objects', blob.slice(0, 2), blob.slice(2)));
+484 |     expect(staleAgainstBase(ctx, lane, proofHead, base)).toEqual([
+                                                               ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/transitive.ts",
+-   "src/unrelated.ts",
+- ]
++ []
+
+- Expected  - 4
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:484:58)
+(fail) staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a tracked file missing from disk cannot be read [85.19ms]
+(pass) staleAgainstBase: did the base change something that imports the change > takes a submodule HEAD tracks for no file: the import reaches the index inside it [109.39ms]
+521 |       'src/user.ts': "import { thing } from './thing';\nexport const user = thing + 1;\n",
+522 |     });
+523 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+524 |     // The file still shadows the change on the lane's disk; the base's tree no longer holds it.
+525 |     land(other, { 'src/thing.ts': null });
+526 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/user.ts']);
+                                                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/user.ts",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:526:52)
+(fail) staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before [138.75ms]
+(pass) staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it [131.97ms]
+(pass) staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change [186.21ms]
+(pass) staleAgainstBase: did the base change something that imports the change > leaves out a release artifact that imports the change: the work does not read it [77.38ms]
+(pass) staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap [534.83ms]
+(pass) staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a snapshot of a changed file cannot be read [93.06ms]
+(pass) behindBeyondNoise: what a landing must catch up on > is empty when the base moved only by release artifacts, though the lane is behind [57.26ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps everything else the base changed [66.28ms]
+(pass) behindBeyondNoise: what a landing must catch up on > treats no changelog as noise when no release artifacts are configured [51.62ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a version-only package.json bump, which code can read and no adopter declared [80.51ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a release artifact the work imports: the change has to be checked with its new contents [78.79ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a module the work imports that the base renamed into a release artifact path: its old path is what the work reached [53.11ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a release artifact the base added that an import of the work would resolve to after the merge [78.50ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a release artifact the base added that is a platform variant of a module the work imports [62.93ms]
+(pass) behindBeyondNoise: what a landing must catch up on > drops a release artifact the base added that no import of the work would resolve to [51.88ms]
+(pass) importClosure: TypeScript import specifiers > follows a .js specifier to the .ts file tsc compiles it from [0.50ms]
+(pass) importClosure: TypeScript import specifiers > follows a require call whatever whitespace sits before its parenthesis [0.17ms]
+(pass) importClosure: TypeScript import specifiers > prefers a .js file that exists over its .ts twin [0.14ms]
+(pass) importClosure: platform variants of an import > follows an import to every platform variant on disk, and on through what each variant imports [0.49ms]
+(pass) importClosure: platform variants of an import > follows only the plain file when the project declares no platforms [0.18ms]
+(pass) importClosure: platform variants of an import > lists the variants on disk, then the plain file [0.15ms]
+(pass) importClosure: platform variants of an import > reaches nothing for a bare package, with or without platforms [0.13ms]
+(pass) importClosure: platform variants of an import > accepts an omitted platform list and rejects entries that would match no file [0.15ms]
+
+6 tests failed:
+(fail) staleAgainstBase: did the base change something that imports the change > joins no path from an import one file lost and an import another gained [94.15ms]
+(fail) staleAgainstBase: did the base change something that imports the change > follows a consumer that drops its import through the file the base deleted with it [102.34ms]
+(fail) staleAgainstBase: did the base change something that imports the change > follows a consumer that gains its import through the file the base added with it [86.46ms]
+(fail) staleAgainstBase: did the base change something that imports the change > follows a consumer through a file HEAD tracks that is missing from disk [81.64ms]
+(fail) staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a tracked file missing from disk cannot be read [85.19ms]
+(fail) staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before [138.75ms]
+
+ 46 pass
+ 6 fail
+ 89 expect() calls
+Ran 52 tests across 1 file. [4.19s]
+exit 1
+
+===== staleness.ts of 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889 (the base commit): bun test skills/fix-github-issue/lib/staleness.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/staleness.test.ts:
+(pass) behindBase: is the lane behind at all > is empty when the lane holds the current base [36.95ms]
+(pass) behindBase: is the lane behind at all > names what the base changed, even when it is nowhere near the work [50.38ms]
+(pass) behindBase: is the lane behind at all > is empty again once the base is merged in [63.94ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says no when the movement is outside the import closure, though the lane is behind [62.62ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports moved, though the diff never touched it [52.85ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes for a global invalidator whatever the closure holds [51.16ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says no when only release artifacts moved and the change does not import them [51.30ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a release artifact the change imports moved: the proof exercised its old contents [79.53ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached [52.39ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes, once the base is merged in, when the merged tree resolves an unedited import to a file the base added [91.11ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a platform variant of a module the change imports moved, though the plain file did not [80.90ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says no for a moved platform variant when the project declares no platforms [82.98ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports has a name outside ASCII, which git quotes by default [79.93ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports has a name that begins with a space and is listed first [82.10ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a module the change requires moved, with whitespace before the call parenthesis [53.62ms]
+(pass) staleAgainstBase: did the world move beneath the proof > judges a manifest by its parsed fields: a version bump alone is noise, a field changed on its line is not [104.96ms]
+(pass) staleAgainstBase: did the world move beneath the proof > judges a manifest that loses its version, or takes one that is not a version, as changed [100.88ms]
+(pass) staleAgainstBase: did the world move beneath the proof > reads a numeric pre-release identifier with a leading zero as not a version, and build metadata as part of one [100.60ms]
+377 |       'src/leaving.ts': 'export const leaving = 1;\n',
+378 |       'src/unrelated.ts': 'export const unrelated = 2;\n',
+379 |     });
+380 |     const consumers = ['src/direct.ts', 'src/leaving.ts', 'src/transitive.ts'];
+381 |     expect(behindBase(ctx, lane)).toEqual([...consumers, 'src/unrelated.ts']);
+382 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+                                                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/direct.ts",
+-   "src/leaving.ts",
+-   "src/transitive.ts",
+- ]
++ []
+
+- Expected  - 5
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:382:52)
+(fail) staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out [83.85ms]
+(pass) staleAgainstBase: did the base change something that imports the change > says no when the base changes a file that imports only what the change imports [93.30ms]
+399 |   it('names a consumer the base added, which the tree before the catch-up does not hold', () => {
+400 |     const { ctx, lane, other, proofHead } = consumerRepository();
+401 |     land(other, {
+402 |       'src/arriving.ts': "import { feature } from './feature';\nexport const arriving = feature;\n",
+403 |     });
+404 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/arriving.ts']);
+                                                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/arriving.ts",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:404:52)
+(fail) staleAgainstBase: did the base change something that imports the change > names a consumer the base added, which the tree before the catch-up does not hold [78.36ms]
+409 |   it('names a consumer that gains its import in the base change', () => {
+410 |     const { ctx, lane, other, proofHead } = consumerRepository();
+411 |     land(other, {
+412 |       'src/unrelated.ts': "import { middle } from './middle';\nexport const unrelated = middle;\n",
+413 |     });
+414 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/unrelated.ts']);
+                                                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/unrelated.ts",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:414:52)
+(fail) staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change [77.93ms]
+417 |   });
+418 | 
+419 |   it('names a consumer the base deleted, which the tree after the catch-up does not hold', () => {
+420 |     const { ctx, lane, other, proofHead } = consumerRepository();
+421 |     land(other, { 'src/direct.ts': null });
+422 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/direct.ts']);
+                                                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/direct.ts",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:422:52)
+(fail) staleAgainstBase: did the base change something that imports the change > names a consumer the base deleted, which the tree after the catch-up does not hold [78.16ms]
+431 |     land(other, {
+432 |       'src/middle.ts': 'export const middle = 1;\n',
+433 |       'src/unrelated.ts': "import { middle } from './middle';\nexport const unrelated = middle;\n",
+434 |     });
+435 |     expect(behindBase(ctx, lane)).toEqual(['src/middle.ts', 'src/unrelated.ts']);
+436 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/middle.ts']);
+                                                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/middle.ts",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:436:52)
+(fail) staleAgainstBase: did the base change something that imports the change > joins no path from an import one file lost and an import another gained [87.06ms]
+440 | 
+441 |   it('follows a consumer that drops its import through the file the base deleted with it', () => {
+442 |     const { ctx, lane, other, proofHead } = consumerRepository();
+443 |     land(other, { 'src/middle.ts': null, 'src/transitive.ts': 'export const transitive = 1;\n' });
+444 |     const consumers = ['src/middle.ts', 'src/transitive.ts'];
+445 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+                                                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/middle.ts",
+-   "src/transitive.ts",
+- ]
++ []
+
+- Expected  - 4
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:445:52)
+(fail) staleAgainstBase: did the base change something that imports the change > follows a consumer that drops its import through the file the base deleted with it [77.04ms]
+454 |       'src/added.ts': "export { feature as added } from './feature';\n",
+455 |       'src/unrelated.ts': "import { added } from './added';\nexport const unrelated = added;\n",
+456 |     });
+457 |     const consumers = ['src/added.ts', 'src/unrelated.ts'];
+458 |     // The tree before the catch-up holds no src/added.ts for the new import to resolve to.
+459 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+                                                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/added.ts",
+-   "src/unrelated.ts",
+- ]
++ []
+
+- Expected  - 4
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:459:52)
+(fail) staleAgainstBase: did the base change something that imports the change > follows a consumer that gains its import through the file the base added with it [78.83ms]
+463 | 
+464 |   it('follows a consumer through a file HEAD tracks that is missing from disk', () => {
+465 |     const { ctx, lane, other, proofHead } = consumerRepository();
+466 |     rmSync(join(lane, 'src/middle.ts'));
+467 |     land(other, { 'src/transitive.ts': `${TRANSITIVE}export const more = middle + 1;\n` });
+468 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/transitive.ts']);
+                                                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/transitive.ts",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:468:52)
+(fail) staleAgainstBase: did the base change something that imports the change > follows a consumer through a file HEAD tracks that is missing from disk [76.48ms]
+479 |     const base = fetchBase(ctx, lane);
+480 |     // Neither the working tree nor the object store can say what src/middle.ts imports.
+481 |     const blob = git(lane, 'rev-parse', 'HEAD:src/middle.ts');
+482 |     rmSync(join(lane, 'src/middle.ts'));
+483 |     rmSync(join(lane, '.git/objects', blob.slice(0, 2), blob.slice(2)));
+484 |     expect(staleAgainstBase(ctx, lane, proofHead, base)).toEqual([
+                                                               ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/transitive.ts",
+-   "src/unrelated.ts",
+- ]
++ []
+
+- Expected  - 4
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:484:58)
+(fail) staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a tracked file missing from disk cannot be read [77.92ms]
+498 |     expect(git(lane, 'ls-tree', 'HEAD', 'src/vendor')).toStartWith('160000 commit');
+499 |     mkdirSync(join(lane, 'src/vendor'), { recursive: true });
+500 |     writeFileSync(join(lane, 'src/vendor/index.ts'), "export * from '../feature';\n");
+501 |     const proofHead = git(lane, 'rev-parse', 'HEAD');
+502 |     land(other, { 'src/unrelated.ts': "import './vendor';\nexport const unrelated = 3;\n" });
+503 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/unrelated.ts']);
+                                                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/unrelated.ts",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:503:52)
+(fail) staleAgainstBase: did the base change something that imports the change > takes a submodule HEAD tracks for no file: the import reaches the index inside it [104.05ms]
+521 |       'src/user.ts': "import { thing } from './thing';\nexport const user = thing + 1;\n",
+522 |     });
+523 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+524 |     // The file still shadows the change on the lane's disk; the base's tree no longer holds it.
+525 |     land(other, { 'src/thing.ts': null });
+526 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/user.ts']);
+                                                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/user.ts",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:526:52)
+(fail) staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before [132.90ms]
+536 |     git(lane, 'commit', '-q', '-am', 'move the feature');
+537 |     const proofHead = git(lane, 'rev-parse', 'HEAD');
+538 |     land(other, {
+539 |       'src/arriving.ts': "import { feature } from './feature';\nexport const arriving = feature;\n",
+540 |     });
+541 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/arriving.ts']);
+                                                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/arriving.ts",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:541:52)
+(fail) staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it [83.23ms]
+555 |     });
+556 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+557 |     catchUp(lane);
+558 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+559 |     land(other, { 'src/ring-c.ts': "import './ring-a';\nimport './feature';\n" });
+560 |     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([
+                                                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/ring-a.ts",
+-   "src/ring-b.ts",
+-   "src/ring-c.ts",
+- ]
++ []
+
+- Expected  - 5
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:560:52)
+(fail) staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change [118.87ms]
+(pass) staleAgainstBase: did the base change something that imports the change > leaves out a release artifact that imports the change: the work does not read it [78.15ms]
+599 |       'src/unrelated.ts': 'export const unrelated = 2;\n',
+600 |     });
+601 |     expect(staleAgainstBase(ctx, lane, settled)).toEqual([]);
+602 |     // One import more is one file past the cap.
+603 |     land(other, { 'src/wide.ts': wide(CLOSURE_CAP - 1) });
+604 |     expect(staleAgainstBase(ctx, lane, settled)).toEqual(['src/unrelated.ts', 'src/wide.ts']);
+                                                       ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/unrelated.ts",
+-   "src/wide.ts",
+- ]
++ []
+
+- Expected  - 4
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:604:50)
+(fail) staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap [322.99ms]
+612 |     const base = fetchBase(ctx, lane);
+613 |     expect(staleAgainstBase(ctx, lane, proofHead, base)).toEqual([]);
+614 |     // The fetch left the incoming file's contents as a loose object; without it the read fails.
+615 |     const blob = git(lane, 'rev-parse', `${base}:src/unrelated.ts`);
+616 |     rmSync(join(lane, '.git/objects', blob.slice(0, 2), blob.slice(2)));
+617 |     expect(staleAgainstBase(ctx, lane, proofHead, base)).toEqual(['src/unrelated.ts']);
+                                                               ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "src/unrelated.ts",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<copy>/skills/fix-github-issue/lib/staleness.test.ts:617:58)
+(fail) staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a snapshot of a changed file cannot be read [85.24ms]
+(pass) behindBeyondNoise: what a landing must catch up on > is empty when the base moved only by release artifacts, though the lane is behind [56.49ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps everything else the base changed [67.12ms]
+(pass) behindBeyondNoise: what a landing must catch up on > treats no changelog as noise when no release artifacts are configured [52.91ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a version-only package.json bump, which code can read and no adopter declared [74.25ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a release artifact the work imports: the change has to be checked with its new contents [82.71ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a module the work imports that the base renamed into a release artifact path: its old path is what the work reached [54.53ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a release artifact the base added that an import of the work would resolve to after the merge [86.55ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a release artifact the base added that is a platform variant of a module the work imports [67.18ms]
+(pass) behindBeyondNoise: what a landing must catch up on > drops a release artifact the base added that no import of the work would resolve to [55.60ms]
+(pass) importClosure: TypeScript import specifiers > follows a .js specifier to the .ts file tsc compiles it from [0.43ms]
+(pass) importClosure: TypeScript import specifiers > follows a require call whatever whitespace sits before its parenthesis [0.16ms]
+(pass) importClosure: TypeScript import specifiers > prefers a .js file that exists over its .ts twin [0.15ms]
+(pass) importClosure: platform variants of an import > follows an import to every platform variant on disk, and on through what each variant imports [0.46ms]
+(pass) importClosure: platform variants of an import > follows only the plain file when the project declares no platforms [0.17ms]
+(pass) importClosure: platform variants of an import > lists the variants on disk, then the plain file [0.15ms]
+(pass) importClosure: platform variants of an import > reaches nothing for a bare package, with or without platforms [0.11ms]
+(pass) importClosure: platform variants of an import > accepts an omitted platform list and rejects entries that would match no file [0.17ms]
+
+15 tests failed:
+(fail) staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out [83.85ms]
+(fail) staleAgainstBase: did the base change something that imports the change > names a consumer the base added, which the tree before the catch-up does not hold [78.36ms]
+(fail) staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change [77.93ms]
+(fail) staleAgainstBase: did the base change something that imports the change > names a consumer the base deleted, which the tree after the catch-up does not hold [78.16ms]
+(fail) staleAgainstBase: did the base change something that imports the change > joins no path from an import one file lost and an import another gained [87.06ms]
+(fail) staleAgainstBase: did the base change something that imports the change > follows a consumer that drops its import through the file the base deleted with it [77.04ms]
+(fail) staleAgainstBase: did the base change something that imports the change > follows a consumer that gains its import through the file the base added with it [78.83ms]
+(fail) staleAgainstBase: did the base change something that imports the change > follows a consumer through a file HEAD tracks that is missing from disk [76.48ms]
+(fail) staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a tracked file missing from disk cannot be read [77.92ms]
+(fail) staleAgainstBase: did the base change something that imports the change > takes a submodule HEAD tracks for no file: the import reaches the index inside it [104.05ms]
+(fail) staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before [132.90ms]
+(fail) staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it [83.23ms]
+(fail) staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change [118.87ms]
+(fail) staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap [322.99ms]
+(fail) staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a snapshot of a changed file cannot be read [85.24ms]
+
+ 37 pass
+ 15 fail
+ 79 expect() calls
+Ran 52 tests across 1 file. [3.63s]
+exit 1

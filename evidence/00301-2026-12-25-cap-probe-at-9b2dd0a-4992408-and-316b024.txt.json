@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/staleness.ts",
+    "skills/prove-work-on-github/references/freshness-and-reproof.md"
+  ],
+  "capture_commit": "316b024d1a85ec73d44d01d04c410ec9bcf27d61",
+  "capture_method": "bun 00301-2026-12-25-cap-probe.ts from the root of a checkout of 9b2dd0a, 4992408, and 316b024",
+  "content_hash": "sha256:977e620658c54eff71c3a86ba980244a0592776c7c6c033e1dea2bbc4b84b474"
+}

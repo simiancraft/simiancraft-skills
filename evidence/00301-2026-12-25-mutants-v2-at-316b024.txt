@@ -1,0 +1,215 @@
+A break-it pass over skills/fix-github-issue/lib/staleness.ts at 316b024d1a85ec73d44d01d04c410ec9bcf27d61, in a scratch checkout: bun 00301-2026-12-25-mutants-v2.ts 00301-2026-12-25-consumer-probe-v2.ts. Captured 2026-12-25.
+
+file: skills/fix-github-issue/lib/staleness.ts
+sha256 before: 495475d76f13950c189f31a70694d91079a3d1a3937f2fa76b635b0e35d3b23c
+unedited: 52 pass, 0 fail
+probe scenes on the unedited file: scenes: 51
+
+m01 a walk that could not finish is read as no consumers
+m01   tests: 49 pass, 3 fail
+m01   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a tracked file missing from disk cannot be read
+m01   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m01   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a snapshot of a changed file cannot be read
+m02 the prior end is not walked
+m02   tests: 48 pass, 4 fail
+m02   failed: staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out
+m02   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base deleted, which the tree after the catch-up does not hold
+m02   failed: staleAgainstBase: did the base change something that imports the change > joins no path from an import one file lost and an import another gained
+m02   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that drops its import through the file the base deleted with it
+m03 the incoming end is not walked
+m03   tests: 43 pass, 9 fail
+m03   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base added, which the tree before the catch-up does not hold
+m03   failed: staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change
+m03   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that gains its import through the file the base added with it
+m03   failed: staleAgainstBase: did the base change something that imports the change > takes a submodule HEAD tracks for no file: the import reaches the index inside it
+m03   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m03   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m03   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m03   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m03   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a snapshot of a changed file cannot be read
+m04 a lane-changed candidate the snapshot does not hold is not counted
+m04   tests: 51 pass, 1 fail
+m04   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m05 the lane-changed set is listed with rename detection
+m05   tests: 51 pass, 1 fail
+m05   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m06 release artifacts are seeds too (changed in place of incoming)
+m06   tests: 51 pass, 1 fail
+m06   failed: staleAgainstBase: did the base change something that imports the change > leaves out a release artifact that imports the change: the work does not read it
+m07 no cap on the files walked
+m07   tests: 51 pass, 1 fail
+m07   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m08 no file a seed imports is walked
+m08   tests: 38 pass, 14 fail
+m08   failed: staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out
+m08   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base added, which the tree before the catch-up does not hold
+m08   failed: staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change
+m08   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base deleted, which the tree after the catch-up does not hold
+m08   failed: staleAgainstBase: did the base change something that imports the change > joins no path from an import one file lost and an import another gained
+m08   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that drops its import through the file the base deleted with it
+m08   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that gains its import through the file the base added with it
+m08   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a file HEAD tracks that is missing from disk
+m08   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a tracked file missing from disk cannot be read
+m08   failed: staleAgainstBase: did the base change something that imports the change > takes a submodule HEAD tracks for no file: the import reaches the index inside it
+m08   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m08   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m08   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m08   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m09 the cap is one file lower (>= in place of >)
+m09   tests: 51 pass, 1 fail
+m09   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m10 no cap on the number of seeds
+m10   tests: 52 pass, 0 fail
+m10   no test failed; probe scenes whose answer changes: none
+m11 a failed read is read as no consumers
+m11   tests: 50 pass, 2 fail
+m11   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a tracked file missing from disk cannot be read
+m11   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a snapshot of a changed file cannot be read
+m12 a lane-changed file does not end its path
+m12   tests: 52 pass, 0 fail
+m12   no test failed; probe scenes whose answer changes: none
+m13 a file without a source extension is read for imports
+m13   tests: 52 pass, 0 fail
+m13   no test failed; probe scenes whose answer changes: 37
+m13     now: 37   before the catch-up: ["src/direct.ts"]
+m13     now: 37   after the catch-up:  ["src/direct.ts"]
+m14 only lane-changed files are walked beyond a seed (direct consumers only)
+m14   tests: 45 pass, 7 fail
+m14   failed: staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out
+m14   failed: staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change
+m14   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a file HEAD tracks that is missing from disk
+m14   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a tracked file missing from disk cannot be read
+m14   failed: staleAgainstBase: did the base change something that imports the change > takes a submodule HEAD tracks for no file: the import reaches the index inside it
+m14   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m14   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m15 the prior end is read at sinceSha, not at the merge base
+m15   tests: 52 pass, 0 fail
+m15   no test failed; probe scenes whose answer changes: none
+m16 a changed file is read as an untouched one is (disk, then HEAD), not from git at its end
+m16   tests: 41 pass, 11 fail
+m16   failed: staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached
+m16   failed: staleAgainstBase: did the world move beneath the proof > says yes, once the base is merged in, when the merged tree resolves an unedited import to a file the base added
+m16   failed: staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out
+m16   failed: staleAgainstBase: did the base change something that imports the change > says no when the base changes a file that imports only what the change imports
+m16   failed: staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change
+m16   failed: staleAgainstBase: did the base change something that imports the change > joins no path from an import one file lost and an import another gained
+m16   failed: staleAgainstBase: did the base change something that imports the change > takes a submodule HEAD tracks for no file: the import reaches the index inside it
+m16   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m16   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m16   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m16   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a snapshot of a changed file cannot be read
+m17 the consumers found are left out of the answer
+m17   tests: 40 pass, 12 fail
+m17   failed: staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out
+m17   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base added, which the tree before the catch-up does not hold
+m17   failed: staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change
+m17   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base deleted, which the tree after the catch-up does not hold
+m17   failed: staleAgainstBase: did the base change something that imports the change > joins no path from an import one file lost and an import another gained
+m17   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that drops its import through the file the base deleted with it
+m17   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that gains its import through the file the base added with it
+m17   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a file HEAD tracks that is missing from disk
+m17   failed: staleAgainstBase: did the base change something that imports the change > takes a submodule HEAD tracks for no file: the import reaches the index inside it
+m17   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m17   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m17   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m18 a lane-changed candidate counts whether or not the snapshot holds it
+m18   tests: 51 pass, 1 fail
+m18   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m19 the base's statuses are listed with rename detection
+m19   tests: 51 pass, 1 fail
+m19   failed: staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached
+m20 the walk back from the lane stops after one step
+m20   tests: 45 pass, 7 fail
+m20   failed: staleAgainstBase: did the base change something that imports the change > names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out
+m20   failed: staleAgainstBase: did the base change something that imports the change > names a consumer that gains its import in the base change
+m20   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that drops its import through the file the base deleted with it
+m20   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that gains its import through the file the base added with it
+m20   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a file HEAD tracks that is missing from disk
+m20   failed: staleAgainstBase: did the base change something that imports the change > takes a submodule HEAD tracks for no file: the import reaches the index inside it
+m20   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m21 the incoming end holds a file the base deleted
+m21   tests: 50 pass, 2 fail
+m21   failed: staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached
+m21   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m22 the prior end holds a file the base added
+m22   tests: 48 pass, 4 fail
+m22   failed: staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached
+m22   failed: staleAgainstBase: did the world move beneath the proof > says yes, once the base is merged in, when the merged tree resolves an unedited import to a file the base added
+m22   failed: staleAgainstBase: did the base change something that imports the change > says no when the base changes a file that imports only what the change imports
+m22   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m23 no early answer when the lane changed nothing
+m23   tests: 52 pass, 0 fail
+m23   no test failed; probe scenes whose answer changes: none
+m24 seeds are every incoming file, with or without a source extension
+m24   tests: 52 pass, 0 fail
+m24   no test failed; probe scenes whose answer changes: none
+m25 the two ends are joined into one walk (a changed file is held when either end holds it, with the imports of both)
+m25   tests: 50 pass, 2 fail
+m25   failed: staleAgainstBase: did the base change something that imports the change > joins no path from an import one file lost and an import another gained
+m25   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m26 every entry HEAD tracks is a file, a submodule included (no blob filter)
+m26   tests: 51 pass, 1 fail
+m26   failed: staleAgainstBase: did the base change something that imports the change > takes a submodule HEAD tracks for no file: the import reaches the index inside it
+m27 a file HEAD tracks that is missing from disk is not held
+m27   tests: 50 pass, 2 fail
+m27   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a file HEAD tracks that is missing from disk
+m27   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a tracked file missing from disk cannot be read
+m28 a file missing from disk is not read from HEAD (no imports are found in it)
+m28   tests: 50 pass, 2 fail
+m28   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a file HEAD tracks that is missing from disk
+m28   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a tracked file missing from disk cannot be read
+m29 an end whose walk could not finish is skipped
+m29   tests: 51 pass, 1 fail
+m29   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m30 a seed is walked at an end that does not hold it
+m30   tests: 47 pass, 5 fail
+m30   failed: staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached
+m30   failed: staleAgainstBase: did the world move beneath the proof > says yes, once the base is merged in, when the merged tree resolves an unedited import to a file the base added
+m30   failed: staleAgainstBase: did the base change something that imports the change > says no when the base changes a file that imports only what the change imports
+m30   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m30   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m31 each end holds exactly the files on disk (the letter and HEAD are not asked)
+m31   tests: 41 pass, 11 fail
+m31   failed: staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached
+m31   failed: staleAgainstBase: did the base change something that imports the change > says no when the base changes a file that imports only what the change imports
+m31   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base added, which the tree before the catch-up does not hold
+m31   failed: staleAgainstBase: did the base change something that imports the change > names a consumer the base deleted, which the tree after the catch-up does not hold
+m31   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that drops its import through the file the base deleted with it
+m31   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer that gains its import through the file the base added with it
+m31   failed: staleAgainstBase: did the base change something that imports the change > follows a consumer through a file HEAD tracks that is missing from disk
+m31   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale when a tracked file missing from disk cannot be read
+m31   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m31   failed: staleAgainstBase: did the base change something that imports the change > names a consumer of a module the lane moved away, and the old path when the base edits it
+m31   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m32 an untouched file HEAD tracks is read from HEAD even when it is on disk
+m32   tests: 51 pass, 1 fail
+m32   failed: staleAgainstBase: did the base change something that imports the change > calls everything the base changed stale once the walk passes the cap
+m33 the letter is not asked: a changed file is held at both ends
+m33   tests: 47 pass, 5 fail
+m33   failed: staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached
+m33   failed: staleAgainstBase: did the world move beneath the proof > says yes, once the base is merged in, when the merged tree resolves an unedited import to a file the base added
+m33   failed: staleAgainstBase: did the base change something that imports the change > says no when the base changes a file that imports only what the change imports
+m33   failed: staleAgainstBase: did the base change something that imports the change > resolves an import as each end of the base change would: a file the base deleted shadows the change only before
+m33   failed: staleAgainstBase: did the base change something that imports the change > ends on an import cycle, whether or not the cycle reaches the change
+m34 an untracked file on disk is not held
+m34   tests: 51 pass, 1 fail
+m34   failed: staleAgainstBase: did the base change something that imports the change > takes a submodule HEAD tracks for no file: the import reaches the index inside it
+m35 the exported resolver finds a file HEAD or disk does not hold (its predicate answers yes)
+m35   tests: 39 pass, 13 fail
+m35   failed: staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports moved, though the diff never touched it
+m35   failed: staleAgainstBase: did the world move beneath the proof > says yes when a release artifact the change imports moved: the proof exercised its old contents
+m35   failed: staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached
+m35   failed: staleAgainstBase: did the world move beneath the proof > says yes, once the base is merged in, when the merged tree resolves an unedited import to a file the base added
+m35   failed: staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports has a name outside ASCII, which git quotes by default
+m35   failed: staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports has a name that begins with a space and is listed first
+m35   failed: staleAgainstBase: did the world move beneath the proof > says yes when a module the change requires moved, with whitespace before the call parenthesis
+m35   failed: behindBeyondNoise: what a landing must catch up on > keeps a release artifact the work imports: the change has to be checked with its new contents
+m35   failed: importClosure: TypeScript import specifiers > follows a .js specifier to the .ts file tsc compiles it from
+m35   failed: importClosure: TypeScript import specifiers > follows a require call whatever whitespace sits before its parenthesis
+m35   failed: importClosure: platform variants of an import > follows an import to every platform variant on disk, and on through what each variant imports
+m35   failed: importClosure: platform variants of an import > follows only the plain file when the project declares no platforms
+m35   failed: importClosure: platform variants of an import > lists the variants on disk, then the plain file
+
+edits: 35; a test failed for 29; no test failed for 6 (m10, m12, m13, m15, m23, m24)
+sha256 after:  495475d76f13950c189f31a70694d91079a3d1a3937f2fa76b635b0e35d3b23c
+exit 0
