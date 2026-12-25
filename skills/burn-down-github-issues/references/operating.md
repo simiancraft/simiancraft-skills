@@ -160,6 +160,23 @@ in the file is read by the next run, so write `go` before restarting.
 - **`#N  admitted mid-run: ...` after a lane settles.** The refill placed the backlog again and
   found a card this run made eligible (its blocker merged, the knife carved it, its trunk released
   it). It counts against `--limit` like any other.
+- **`#N  resumed mid-run: its dead letter was lifted (...)` after a lane settles.** A person removed
+  the `loop/dlq: <phase>` label from an issue with a pull request while the run was going, and the
+  run read the tracker both before and after: once with the label on, then in a refill with it gone.
+  The run resumes that pull request itself and counts the resume against `--limit`. The line comes
+  before the resume's own checks, so it can be followed by a stop: a line when the lane is locked or
+  unreadable, no line when another run's claim stands on the thread.
+- **A dead letter was lifted during a run and the log has no line for it.** One of two things.
+  The run never observed the lift: it reads the tracker at the start and in each refill (when a
+  lane settles or the pool goes idle), so a letter it wrote and a person lifted before the next
+  refill was never read with the label on, and neither was a lift made once `--limit` was spent,
+  since a refill with no room reads nothing. Or the run observed it and the card was not waiting
+  for a driver: it carried another run's `loop/working`, a hold, or a pause, or its pull request had
+  closed, and the selection passes over such a card without a line. In both cases the next start
+  takes it up if it is still waiting then. A lift the run observes and declines for another reason
+  has its line: `not resumed: its dead letter was lifted, but this run's limit of N is spent`, or
+  the selection's own (`not the loop's`, `the loop never worked it`, `not resumed: <reason>`,
+  `could not read its thread`).
 - **`#N  waits on #M, closed without completing; a person decides whether it still applies`.** The
   blocker closed not planned or as a duplicate; nothing moves the dependent out of Blocked by sibling
   by itself, so the run says so once.
@@ -276,7 +293,11 @@ git worktree list | grep <worktreeRoot>          # expect none but checkouts you
 
 Then decide about anything parked or dead-lettered. A dead letter keeps the reason that put it
 there; removing its `loop/dlq: <phase>` label is the redrive, and `fix.ts --issue <n> --redrive`
-lifts the letter, counts the redrive, and continues the pull request it left.
+lifts the letter, counts the redrive, and continues the pull request it left. A label removed while
+a run is going is resumed by that run only when the run observes the lift (it read the tracker with
+the label on, and a later refill reads it with the label gone), the issue has a pull request
+waiting for a driver, and the run has room under `--limit`; otherwise the next start takes it. A
+run that says nothing about a lifted letter has not resumed it: see "What is not a bug".
 
 ## Landing a parked pull request by hand
 
