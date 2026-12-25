@@ -1,0 +1,14 @@
+CI run 51795980899 of the workflow CI (event pull_request, head f032c6f8067a1bdf04d077f988cf6ee34240fd8c), conclusion success.
+https://github.com/simiancraft/simiancraft-skills/actions/runs/51795980899/job/160128007251
+Lines taken from the job log with: gh run view 51795980899 -R simiancraft/simiancraft-skills --log, filtered to the checkout line and the gate's totals; the timestamp prefix is kept.
+The pull request's merge commit 91402426809652bc72b2dd0afe1a981cf4363e61 has parents d9b6ce56e850eb0e095c30da37aa9305b7615c8f and f032c6f8067a1bdf04d077f988cf6ee34240fd8c and tree 2f7c04e80126f66bc00d45f9e3dde6b6f8584f37, the tree of f032c6f.
+
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-25T13:58:25.7259091Z HEAD is now at 9140242 Merge f032c6f8067a1bdf04d077f988cf6ee34240fd8c into d9b6ce56e850eb0e095c30da37aa9305b7615c8f
+Gate (Biome, tsc, bun test)	﻿2026-12-25T13:58:29.1785638Z ##[group]Run bun run gate
+Gate (Biome, tsc, bun test)	2026-12-25T13:58:29.1785929Z ^[[36;1mbun run gate^[[0m
+Gate (Biome, tsc, bun test)	2026-12-25T13:58:29.1856287Z $ biome ci --error-on-warnings . && tsc --noEmit -p . && bun test
+Gate (Biome, tsc, bun test)	2026-12-25T13:58:31.4260867Z Checked 380 files in 249ms. No fixes applied.
+Gate (Biome, tsc, bun test)	2026-12-25T13:59:34.6402001Z  1389 pass
+Gate (Biome, tsc, bun test)	2026-12-25T13:59:34.6402217Z  0 fail
+Gate (Biome, tsc, bun test)	2026-12-25T13:59:34.6402458Z  50723 expect() calls
+Gate (Biome, tsc, bun test)	2026-12-25T13:59:34.6402704Z Ran 1389 tests across 66 files. [62.89s]

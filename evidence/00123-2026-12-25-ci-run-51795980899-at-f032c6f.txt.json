@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "code",
+    "test",
+    "ci"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/skill-commit.ts",
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/fix-github-issue/lib/skill-commit.test.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts"
+  ],
+  "capture_commit": "f032c6f8067a1bdf04d077f988cf6ee34240fd8c",
+  "capture_method": "gh run view 51795980899 -R simiancraft/simiancraft-skills --log, filtered to the checkout line and the gate totals; the run is bun run gate on the pull request merge commit 9140242, whose tree is the tree of f032c6f",
+  "content_hash": "sha256:110e9809bf8073a9c1708e864a7693fd3155ef50e2066a9125ebbd66db5aedfd"
+}
