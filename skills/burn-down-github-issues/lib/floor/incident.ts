@@ -171,6 +171,28 @@ export function openIncidentFor(
   };
 }
 
+/**
+ * The incident with this number as the tracker has it now, with whether a person owns it, or null
+ * once it is closed. Read by number, so a retitled incident, or one past the first page of open
+ * ones, is still found.
+ */
+export function incidentByNumber(
+  ctx: Context,
+  issue: number,
+): { number: number; withAPerson: boolean } | null {
+  const raw = sh(ctx, ['gh', 'issue', 'view', String(issue), '--json', 'number,state,labels']);
+  const row = JSON.parse(raw) as {
+    number: number;
+    state: string;
+    labels: Array<{ name: string }>;
+  };
+  if (row.state !== 'OPEN') return null;
+  return {
+    number: row.number,
+    withAPerson: row.labels.some((label) => withAPersonOrTriage(label.name)),
+  };
+}
+
 export function ensureIncidentLabel(ctx: Context): void {
   const existing = sh(ctx, [
     'gh',

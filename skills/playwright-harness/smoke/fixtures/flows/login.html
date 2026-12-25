@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sign in</title>
+    <style>
+      body {
+        margin: 0;
+        font: 16px sans-serif;
+      }
+      form {
+        display: grid;
+        gap: 8px;
+        width: 320px;
+        padding: 16px;
+        background: rgb(240, 240, 240);
+      }
+    </style>
+  </head>
+  <body>
+    <form method="post" action="/login">
+      <h1>Sign in</h1>
+      <label>Email <input name="email" type="email" /></label>
+      <label>Password <input name="password" type="password" /></label>
+      <button type="submit">Sign in</button>
+    </form>
+  </body>
+</html>
