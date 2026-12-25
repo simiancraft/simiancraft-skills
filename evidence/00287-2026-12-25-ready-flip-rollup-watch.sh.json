@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "ci"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "ae976f4e5bdae1b4a21c63c5c0f9283bc8822246",
+  "capture_method": "written for this proof; one write (gh pr ready), the rest reads",
+  "content_hash": "sha256:5fbf253bebb9c96882e1f72cddcbc865e300a8db70f062bdbf909de9dbeccdbd"
+}

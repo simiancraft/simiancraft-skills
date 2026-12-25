@@ -1,0 +1,25 @@
+ready-flip-rollup-watch: simiancraft/simiancraft-skills pull request 287
+gh version 2.108.0 (2026-12-16)
+
+13:13:10Z before the flip:
+  head ae976f4e5bdae1b4a21c63c5c0f9283bc8822246  draft true  nodes 1
+    Lint, Typecheck, Test  COMPLETED/SKIPPED  started 2026-12-25T12:56:43Z  completed 2026-12-25T12:56:43Z  https://github.com/simiancraft/simiancraft-skills/actions/runs/51788509025/job/160104154373
+
+13:13:11Z $ gh pr ready 287 -R simiancraft/simiancraft-skills
+  ✓ Pull request simiancraft/simiancraft-skills#287 is marked as "ready for review"
+
+13:13:12Z the rollup changed (read 1 after the flip):
+  head ae976f4e5bdae1b4a21c63c5c0f9283bc8822246  draft false  nodes 1
+    Lint, Typecheck, Test  COMPLETED/SKIPPED  started 2026-12-25T12:56:43Z  completed 2026-12-25T12:56:43Z  https://github.com/simiancraft/simiancraft-skills/actions/runs/51788509025/job/160104154373
+
+13:13:15Z the rollup changed (read 3 after the flip):
+  head ae976f4e5bdae1b4a21c63c5c0f9283bc8822246  draft false  nodes 2
+    Lint, Typecheck, Test  QUEUED/  started 2026-12-25T13:13:14Z  completed 0001-01-01T00:00:00Z  https://github.com/simiancraft/simiancraft-skills/actions/runs/51790553091/job/160110667200
+    Lint, Typecheck, Test  COMPLETED/SKIPPED  started 2026-12-25T12:56:43Z  completed 2026-12-25T12:56:43Z  https://github.com/simiancraft/simiancraft-skills/actions/runs/51788509025/job/160104154373
+
+13:13:23Z the rollup changed (read 8 after the flip):
+  head ae976f4e5bdae1b4a21c63c5c0f9283bc8822246  draft false  nodes 2
+    Lint, Typecheck, Test  IN_PROGRESS/  started 2026-12-25T13:13:21Z  completed 0001-01-01T00:00:00Z  https://github.com/simiancraft/simiancraft-skills/actions/runs/51790553091/job/160110667200
+    Lint, Typecheck, Test  COMPLETED/SKIPPED  started 2026-12-25T12:56:43Z  completed 2026-12-25T12:56:43Z  https://github.com/simiancraft/simiancraft-skills/actions/runs/51788509025/job/160104154373
+
+reads after the flip: 39, over 60 seconds

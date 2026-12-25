@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "ci",
+    "test"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json"
+  ],
+  "capture_commit": "ae976f4e5bdae1b4a21c63c5c0f9283bc8822246",
+  "capture_method": "bash 00287-2026-12-25-ci-run-receipt.sh simiancraft/simiancraft-skills 287 51790553091 <checkout at the capture commit>; read-only calls to GitHub",
+  "content_hash": "sha256:6e26937a0bae290dd6d0cf57c7312188888124c49024d2d8715280d68931b58d"
+}

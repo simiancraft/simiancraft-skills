@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "ae976f4e5bdae1b4a21c63c5c0f9283bc8822246",
+  "capture_method": "bash 00287-2026-12-25-ready-flip-rollup-watch.sh simiancraft/simiancraft-skills 287 60; the hint lines gh printed on standard error after each call were removed with grep -v, nothing else",
+  "content_hash": "sha256:34c6dff1c6495ba94ff92a446fd1f6bb6dca9ef347c2b80deabdb324fee703ba"
+}
