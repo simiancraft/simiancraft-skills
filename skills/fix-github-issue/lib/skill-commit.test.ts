@@ -17,6 +17,29 @@ const git = (cwd: string, ...args: string[]) => {
   return run.stdout.toString().trim();
 };
 
+/**
+ * Ask from a process of its own: Bun.spawnSync hands git the environment its process started with,
+ * so a variable assigned here at run time would never reach the helper's git. The fixtures stay in
+ * this worktree; the ceiling keeps discovery from climbing into the repository around them.
+ */
+const fresh = (directory: string, env: Record<string, string>) => {
+  const run = Bun.spawnSync(
+    [
+      process.execPath,
+      '--eval',
+      `import { readSkillCommit } from ${JSON.stringify(join(import.meta.dir, 'skill-commit.ts'))}; console.log(JSON.stringify({ record: readSkillCommit(process.cwd()), gitDir: process.env.GIT_DIR }));`,
+    ],
+    {
+      cwd: directory,
+      env: { ...process.env, GIT_CEILING_DIRECTORIES: scratch, ...env },
+      stdout: 'pipe',
+      stderr: 'pipe',
+    },
+  );
+  if (run.exitCode !== 0) throw new Error(`fresh process: ${run.stderr.toString()}`);
+  return JSON.parse(run.stdout.toString()) as { record: unknown; gitDir?: string };
+};
+
 beforeAll(() => {
   scratch = mkdtempSync(join(process.cwd(), '.skill-commit-'));
   repo = join(scratch, 'repo');
@@ -44,22 +67,30 @@ describe('the skill commit at run start', () => {
   it('answers null outside git', () => {
     const outside = join(scratch, 'outside');
     mkdirSync(outside);
-    // Keep the fixture in this worktree, but prevent discovery of its enclosing repository.
-    const run = Bun.spawnSync(
-      [
-        process.execPath,
-        '--eval',
-        `import { readSkillCommit } from ${JSON.stringify(join(import.meta.dir, 'skill-commit.ts'))}; console.log(JSON.stringify(readSkillCommit(process.cwd())));`,
-      ],
-      {
-        cwd: outside,
-        env: { ...process.env, GIT_CEILING_DIRECTORIES: scratch },
-        stdout: 'pipe',
-        stderr: 'pipe',
-      },
-    );
-    expect(run.exitCode).toBe(0);
-    expect(run.stdout.toString().trim()).toBe('null');
+    expect(fresh(outside, {}).record).toBeNull();
+  });
+
+  it('follows the directory, not a repository named in the inherited environment', () => {
+    const other = join(scratch, 'other');
+    git(scratch, 'init', '-q', '-b', 'main', other);
+    writeFileSync(join(other, 'SKILL.md'), 'another repository\n');
+    git(other, 'add', '.');
+    git(other, 'commit', '-q', '-m', 'other');
+    const outside = join(scratch, 'outside-with-overrides');
+    mkdirSync(outside);
+    const gitDir = join(other, '.git');
+    const overrides = {
+      GIT_DIR: gitDir,
+      GIT_WORK_TREE: other,
+      GIT_INDEX_FILE: join(gitDir, 'index'),
+    };
+
+    expect(fresh(outside, { GIT_DIR: gitDir })).toEqual({ record: null, gitDir });
+    expect(fresh(outside, overrides)).toEqual({ record: null, gitDir });
+    const tracked = { root: repo, commit: git(repo, 'rev-parse', 'HEAD') };
+    expect(tracked.commit).not.toBe(git(other, 'rev-parse', 'HEAD'));
+    expect(fresh(skill, { GIT_DIR: gitDir })).toEqual({ record: tracked, gitDir });
+    expect(fresh(skill, overrides)).toEqual({ record: tracked, gitDir });
   });
 
   it('answers null when tracked files have no readable HEAD', () => {
