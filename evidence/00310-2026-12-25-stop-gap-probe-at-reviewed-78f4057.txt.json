@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "timing"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "78f40574685182b0874ddcda88d756f7ce5e4909",
+  "capture_method": "cd <checkout of the commit> && bun 00310-2026-12-25-stop-gap-probe.ts",
+  "content_hash": "sha256:3cd60a73aba734f11a8033d4fc1fc44d9749a2ca7c66f79cabe2a95d18813277"
+}

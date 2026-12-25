@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "a5f3f5445f6f0d1557851bdc1191537e99391c30",
+  "capture_method": "written by hand; real-gh-run.sh with one environment flag removed",
+  "content_hash": "sha256:cb5f7326d30751705f5d72f8ac67a30c749adb68e190ed78a17953cb86fb84b9"
+}

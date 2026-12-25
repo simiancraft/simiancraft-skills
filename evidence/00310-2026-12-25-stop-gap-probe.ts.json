@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script",
+    "timing"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "a5f3f5445f6f0d1557851bdc1191537e99391c30",
+  "capture_method": "written by hand",
+  "content_hash": "sha256:20360801c130e26c40588fa3984c994107bf87d8a064ca2ea5d449ae3280cc84"
+}

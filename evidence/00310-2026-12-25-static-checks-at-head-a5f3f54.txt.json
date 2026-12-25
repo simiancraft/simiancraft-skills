@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "static"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/fix-github-issue/lib/shell.rate-limit.test.ts",
+    "skills/fix-github-issue/lib/scripted-gh.fixture.ts",
+    "skills/burn-down-github-issues/references/architecture.md"
+  ],
+  "capture_commit": "a5f3f5445f6f0d1557851bdc1191537e99391c30",
+  "capture_method": "cd <checkout of the repository> && bash 00310-2026-12-25-static-checks.sh 793251e 78f4057 a5f3f54",
+  "content_hash": "sha256:161ff2d447150bd6d54dcf788177e3b2abb4eec4b1ff3c16de02a5586551f205"
+}

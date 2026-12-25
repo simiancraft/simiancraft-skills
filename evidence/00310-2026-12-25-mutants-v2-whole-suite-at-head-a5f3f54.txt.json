@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "mutation",
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/fix-github-issue/lib/shell.rate-limit.test.ts"
+  ],
+  "capture_commit": "a5f3f5445f6f0d1557851bdc1191537e99391c30",
+  "capture_method": "cd <clean checkout of the commit with dependencies installed> && WHOLE_SUITE=1 ONLY=A8,A9,H1 bun 00310-2026-12-25-mutants-v2.ts, and the same with ONLY=E3,E7",
+  "content_hash": "sha256:9d7b12e7105c82c1a153b00c4424825fea2c3e1f3ec0c95be0b3b17f85185a86"
+}

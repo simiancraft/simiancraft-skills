@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "script",
+    "static"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/fix-github-issue/lib/shell.rate-limit.test.ts",
+    "skills/fix-github-issue/lib/scripted-gh.fixture.ts"
+  ],
+  "capture_commit": "a5f3f5445f6f0d1557851bdc1191537e99391c30",
+  "capture_method": "written by hand",
+  "content_hash": "sha256:cce8c9af626ecf61f4b8e0db1086d120305bc8be4b2bd9c6f07d7d676cd6d53a"
+}

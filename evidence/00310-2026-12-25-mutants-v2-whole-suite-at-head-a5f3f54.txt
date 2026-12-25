@@ -1,0 +1,18 @@
+commit: a5f3f5445f6f0d1557851bdc1191537e99391c30
+bun: 1.4.4
+Two runs, each in its own clean checkout of the commit with dependencies installed, at the same time.
+
+$ WHOLE_SUITE=1 ONLY=A8,A9,H1 bun 00310-2026-12-25-mutants-v2.ts
+SURVIVED (1493 pass, 0 fail)                   A8 the phrase is read in the command line too, not in stderr alone
+SURVIVED (1493 pass, 0 fail)                   A9 a transport failure is checked before a rate refusal
+SURVIVED (1493 pass, 0 fail)                   H1 createContext drops the sleep it is given
+
+0 killed, 3 survived, of 3 edits
+git status --porcelain: ""
+
+$ WHOLE_SUITE=1 ONLY=E3,E7 bun 00310-2026-12-25-mutants-v2.ts
+SURVIVED (1493 pass, 0 fail)                   E3 stoppableSleep does not check the stop once the wait has ended
+SURVIVED (1493 pass, 0 fail)                   E7 one more turn is awaited between that read and the ask
+
+0 killed, 2 survived, of 2 edits
+git status --porcelain: ""

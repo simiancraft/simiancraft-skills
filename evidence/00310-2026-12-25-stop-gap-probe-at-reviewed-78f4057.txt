@@ -1,0 +1,95 @@
+commit: 78f40574685182b0874ddcda88d756f7ce5e4909
+bun: 1.4.4
+
+== ghWaiting issue view 7; refused 1 time, then answered; the stop begun as the clock reaches 60000 ms ==
+  0 continuations later asked 1; stop begun at each ask [no]; threw RunStopping: the run is stopping; no longer waiting; clock 60000
+  1 continuations later asked 1; stop begun at each ask [no]; threw RunStopping: the run is stopping; no longer waiting; clock 60000
+  2 continuations later asked 2; stop begun at each ask [no, yes]; returned "done"; clock 60000
+  3 continuations later asked 2; stop begun at each ask [no, no]; returned "done"; clock 60000
+  4 continuations later asked 2; stop begun at each ask [no, no]; returned "done"; clock 60000
+  5 continuations later asked 2; stop begun at each ask [no, no]; returned "done"; clock 60000
+  6 continuations later asked 2; stop begun at each ask [no, no]; returned "done"; clock 60000
+  the next timer turn   asked 2; stop begun at each ask [no, no]; returned "done"; clock 60000
+== ghWaiting issue view 7; refused 2 times, then answered; the stop begun as the clock reaches 180000 ms ==
+  0 continuations later asked 2; stop begun at each ask [no, no]; threw RunStopping: the run is stopping; no longer waiting; clock 180000
+  1 continuations later asked 2; stop begun at each ask [no, no]; threw RunStopping: the run is stopping; no longer waiting; clock 180000
+  2 continuations later asked 3; stop begun at each ask [no, no, yes]; returned "done"; clock 180000
+  3 continuations later asked 3; stop begun at each ask [no, no, no]; returned "done"; clock 180000
+  4 continuations later asked 3; stop begun at each ask [no, no, no]; returned "done"; clock 180000
+  5 continuations later asked 3; stop begun at each ask [no, no, no]; returned "done"; clock 180000
+  6 continuations later asked 3; stop begun at each ask [no, no, no]; returned "done"; clock 180000
+  the next timer turn   asked 3; stop begun at each ask [no, no, no]; returned "done"; clock 180000
+== apiWaiting repos/{repo}/issues/7; refused 1 time, then answered; the stop begun as the clock reaches 60000 ms ==
+  0 continuations later asked 1; stop begun at each ask [no]; threw RunStopping: the run is stopping; no longer waiting; clock 60000
+  1 continuations later asked 1; stop begun at each ask [no]; threw RunStopping: the run is stopping; no longer waiting; clock 60000
+  2 continuations later asked 2; stop begun at each ask [no, yes]; returned "done"; clock 60000
+  3 continuations later asked 2; stop begun at each ask [no, no]; returned "done"; clock 60000
+  4 continuations later asked 2; stop begun at each ask [no, no]; returned "done"; clock 60000
+  5 continuations later asked 2; stop begun at each ask [no, no]; returned "done"; clock 60000
+  6 continuations later asked 2; stop begun at each ask [no, no]; returned "done"; clock 60000
+  the next timer turn   asked 2; stop begun at each ask [no, no]; returned "done"; clock 60000
+== apiWaiting repos/{repo}/issues/7; refused 2 times, then answered; the stop begun as the clock reaches 180000 ms ==
+  0 continuations later asked 2; stop begun at each ask [no, no]; threw RunStopping: the run is stopping; no longer waiting; clock 180000
+  1 continuations later asked 2; stop begun at each ask [no, no]; threw RunStopping: the run is stopping; no longer waiting; clock 180000
+  2 continuations later asked 3; stop begun at each ask [no, no, yes]; returned "done"; clock 180000
+  3 continuations later asked 3; stop begun at each ask [no, no, no]; returned "done"; clock 180000
+  4 continuations later asked 3; stop begun at each ask [no, no, no]; returned "done"; clock 180000
+  5 continuations later asked 3; stop begun at each ask [no, no, no]; returned "done"; clock 180000
+  6 continuations later asked 3; stop begun at each ask [no, no, no]; returned "done"; clock 180000
+  the next timer turn   asked 3; stop begun at each ask [no, no, no]; returned "done"; clock 180000
+== mutateWaiting gh issue comment 7; refused 1 time, then answered; the stop begun as the clock reaches 60000 ms ==
+  0 continuations later asked 1; stop begun at each ask [no]; threw RunStopping: the run is stopping; no longer waiting; clock 60000
+  1 continuations later asked 1; stop begun at each ask [no]; threw RunStopping: the run is stopping; no longer waiting; clock 60000
+  2 continuations later asked 2; stop begun at each ask [no, yes]; returned undefined; clock 60000
+  3 continuations later asked 2; stop begun at each ask [no, no]; returned undefined; clock 60000
+  4 continuations later asked 2; stop begun at each ask [no, no]; returned undefined; clock 60000
+  5 continuations later asked 2; stop begun at each ask [no, no]; returned undefined; clock 60000
+  6 continuations later asked 2; stop begun at each ask [no, no]; returned undefined; clock 60000
+  the next timer turn   asked 2; stop begun at each ask [no, no]; returned undefined; clock 60000
+== mutateWaiting gh issue comment 7; refused 2 times, then answered; the stop begun as the clock reaches 180000 ms ==
+  0 continuations later asked 2; stop begun at each ask [no, no]; threw RunStopping: the run is stopping; no longer waiting; clock 180000
+  1 continuations later asked 2; stop begun at each ask [no, no]; threw RunStopping: the run is stopping; no longer waiting; clock 180000
+  2 continuations later asked 3; stop begun at each ask [no, no, yes]; returned undefined; clock 180000
+  3 continuations later asked 3; stop begun at each ask [no, no, no]; returned undefined; clock 180000
+  4 continuations later asked 3; stop begun at each ask [no, no, no]; returned undefined; clock 180000
+  5 continuations later asked 3; stop begun at each ask [no, no, no]; returned undefined; clock 180000
+  6 continuations later asked 3; stop begun at each ask [no, no, no]; returned undefined; clock 180000
+  the next timer turn   asked 3; stop begun at each ask [no, no, no]; returned undefined; clock 180000
+== mutateWaiting gh issue comment 7 with whileStopping; refused 1 time, then answered; the stop begun as the clock reaches 60000 ms ==
+  0 continuations later asked 1; stop begun at each ask [no]; threw RunStopping: the run is stopping; no longer waiting; clock 60000
+  1 continuations later asked 1; stop begun at each ask [no]; threw RunStopping: the run is stopping; no longer waiting; clock 60000
+  2 continuations later asked 2; stop begun at each ask [no, yes]; returned undefined; clock 60000
+  3 continuations later asked 2; stop begun at each ask [no, no]; returned undefined; clock 60000
+  4 continuations later asked 2; stop begun at each ask [no, no]; returned undefined; clock 60000
+  5 continuations later asked 2; stop begun at each ask [no, no]; returned undefined; clock 60000
+  6 continuations later asked 2; stop begun at each ask [no, no]; returned undefined; clock 60000
+  the next timer turn   asked 2; stop begun at each ask [no, no]; returned undefined; clock 60000
+== mutateWaiting gh issue comment 7 with whileStopping; refused 2 times, then answered; the stop begun as the clock reaches 180000 ms ==
+  0 continuations later asked 2; stop begun at each ask [no, no]; threw RunStopping: the run is stopping; no longer waiting; clock 180000
+  1 continuations later asked 2; stop begun at each ask [no, no]; threw RunStopping: the run is stopping; no longer waiting; clock 180000
+  2 continuations later asked 3; stop begun at each ask [no, no, yes]; returned undefined; clock 180000
+  3 continuations later asked 3; stop begun at each ask [no, no, no]; returned undefined; clock 180000
+  4 continuations later asked 3; stop begun at each ask [no, no, no]; returned undefined; clock 180000
+  5 continuations later asked 3; stop begun at each ask [no, no, no]; returned undefined; clock 180000
+  6 continuations later asked 3; stop begun at each ask [no, no, no]; returned undefined; clock 180000
+  the next timer turn   asked 3; stop begun at each ask [no, no, no]; returned undefined; clock 180000
+== mutateWaiting gh issue comment 7 inside finishDespiteStop; refused 1 time, then answered; the stop begun as the clock reaches 60000 ms ==
+  0 continuations later asked 1; stop begun at each ask [no]; threw RunStopping: the run is stopping; no longer waiting; clock 60000
+  1 continuations later asked 1; stop begun at each ask [no]; threw RunStopping: the run is stopping; no longer waiting; clock 60000
+  2 continuations later asked 2; stop begun at each ask [no, yes]; returned undefined; clock 60000
+  3 continuations later asked 2; stop begun at each ask [no, no]; returned undefined; clock 60000
+  4 continuations later asked 2; stop begun at each ask [no, no]; returned undefined; clock 60000
+  5 continuations later asked 2; stop begun at each ask [no, no]; returned undefined; clock 60000
+  6 continuations later asked 2; stop begun at each ask [no, no]; returned undefined; clock 60000
+  the next timer turn   asked 2; stop begun at each ask [no, no]; returned undefined; clock 60000
+== mutateWaiting gh issue comment 7 inside finishDespiteStop; refused 2 times, then answered; the stop begun as the clock reaches 180000 ms ==
+  0 continuations later asked 2; stop begun at each ask [no, no]; threw RunStopping: the run is stopping; no longer waiting; clock 180000
+  1 continuations later asked 2; stop begun at each ask [no, no]; threw RunStopping: the run is stopping; no longer waiting; clock 180000
+  2 continuations later asked 3; stop begun at each ask [no, no, yes]; returned undefined; clock 180000
+  3 continuations later asked 3; stop begun at each ask [no, no, no]; returned undefined; clock 180000
+  4 continuations later asked 3; stop begun at each ask [no, no, no]; returned undefined; clock 180000
+  5 continuations later asked 3; stop begun at each ask [no, no, no]; returned undefined; clock 180000
+  6 continuations later asked 3; stop begun at each ask [no, no, no]; returned undefined; clock 180000
+  the next timer turn   asked 3; stop begun at each ask [no, no, no]; returned undefined; clock 180000
+
+80 scenes; asks made with the stop already begun: 10

@@ -1,0 +1,316 @@
+commit: a5f3f5445f6f0d1557851bdc1191537e99391c30
+gh: gh version 2.108.0 (2026-12-16)
+bun: 1.4.4
+
+== 1. what the real gh prints ==
+[secondary] gh api repos/o/r/issues/7/labels
+    exit 1
+    stderr: gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you reach out to GitHub Support for help, please include the request ID 0000:000000:0000000:0000000:00000000. (HTTP 403)
+    rateLimitedIn(stderr): true
+[primary] gh api repos/o/r/issues/7/labels
+    exit 1
+    stderr: gh: API rate limit exceeded for user ID 1. (HTTP 403)
+    rateLimitedIn(stderr): true
+[primary-429] gh api repos/o/r/issues/7/labels
+    exit 1
+    stderr: gh: API rate limit exceeded for user ID 1. (HTTP 429)
+    rateLimitedIn(stderr): true
+[secondary] gh label create x -R o/r
+    exit 1
+    stderr: HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you reach out to GitHub Support for help, please include the request ID 0000:000000:0000000:0000000:00000000. (https://api.github.com/repos/o/r/labels)
+    rateLimitedIn(stderr): true
+[secondary] gh issue view 7 --json labels -R o/r
+    exit 1
+    stderr: HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you reach out to GitHub Support for help, please include the request ID 0000:000000:0000000:0000000:00000000. (https://api.github.com/graphql)
+    rateLimitedIn(stderr): true
+[graphql-primary] gh issue view 7 --json labels -R o/r
+    exit 1
+    stderr: GraphQL: API rate limit exceeded for user ID 1.
+    rateLimitedIn(stderr): true
+[comment-quick] gh issue comment 7 --body coded -R o/r
+    exit 1
+    stderr: GraphQL: was submitted too quickly (addComment)
+    rateLimitedIn(stderr): true
+[comment-secondary] gh issue comment 7 --body coded -R o/r
+    exit 1
+    stderr: non-200 OK status code: 403 Forbidden body: "{\"message\":\"You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you reach out to GitHub Support for help, please include the request ID 0000:000000:0000000:0000000:00000000.\",\"documentation_url\":\"https://docs.github.com/rest/overview/rate-limits-for-the-rest-api#about-secondary-rate-limits\"}"
+    rateLimitedIn(stderr): true
+[notfound] gh issue view 7 --json labels -R o/r
+    exit 1
+    stderr: GraphQL: Could not resolve to an issue or pull request with the number of 7. (repository.issue)
+    rateLimitedIn(stderr): false
+
+== 2. the synchronous shell over the real gh ==
+[secondary] api repos/{repo}/issues/7/labels
+    threw RateLimited: gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you reach out to GitHub Support for help, please incl...
+    server answered 1 [secondary]; took under 1.5 s
+[primary] api repos/{repo}/issues/7/labels
+    threw RateLimited: gh: API rate limit exceeded for user ID 1. (HTTP 403)
+    server answered 1 [primary]; took under 1.5 s
+[primary-429] api repos/{repo}/issues/7/labels
+    threw RateLimited: gh: API rate limit exceeded for user ID 1. (HTTP 429)
+    server answered 1 [primary-429]; took under 1.5 s
+[secondary] sh gh label create x
+    threw RateLimited: HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you reach out to GitHub Support for help, pleas...
+    server answered 1 [secondary]; took under 1.5 s
+[secondary] sh gh issue view 7 --json labels
+    threw RateLimited: HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you reach out to GitHub Support for help, pleas...
+    server answered 1 [secondary]; took under 1.5 s
+[graphql-primary] sh gh issue view 7 --json labels
+    threw RateLimited: GraphQL: API rate limit exceeded for user ID 1.
+    server answered 1 [graphql-primary]; took under 1.5 s
+[comment-quick] mutate gh issue comment 7 --body coded
+    threw RateLimited: GraphQL: was submitted too quickly (addComment)
+    server answered 1 [comment-quick] and 1 issue lookups; took under 1.5 s
+[comment-secondary] mutate gh issue comment 7 --body coded
+    threw RateLimited: non-200 OK status code: 403 Forbidden body: "{\"message\":\"You have exceeded a secondary rate limit. Please wait a few minutes before you try again. ...
+    server answered 1 [comment-secondary] and 1 issue lookups; took under 1.5 s
+[notfound] sh gh issue view 7 --json labels
+    threw Error: GraphQL: Could not resolve to an issue or pull request with the number of 7. (repository.issue)
+    server answered 1 [notfound]; took under 1.5 s
+[notfound] mutate gh issue comment 7 --body GitHub answered: API rate limit exceeded; secondary rate limit
+    threw Error: GraphQL: Could not resolve to an issue or pull request with the number of 7. (repository.issue)
+    server answered 1 [notfound]; took under 1.5 s
+[ok] api repos/{repo}/issues/7/labels
+    returned "[{\"name\":\"bug\"}]"
+    server answered 1 [ok]; took under 1.5 s
+
+== 3. the awaitable entry points over the real gh, waits on a counted clock ==
+[secondary secondary ok] apiWaiting repos/{repo}/issues/7/labels
+    returned "[{\"name\":\"bug\"}]"
+    server answered 3 [secondary, secondary, ok]; waited 180000 ms on the clock
+    log:   GitHub refused for rate (gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you re...
+    log:   GitHub refused for rate (gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you re...
+[primary] apiWaiting repos/{repo}/issues/7/labels
+    threw RateLimitWaitExhausted (cause RateLimited): still refused for rate after 2 waits (180s)
+    server answered 3 [primary, primary, primary]; waited 180000 ms on the clock
+    log:   GitHub refused for rate (gh: API rate limit exceeded for user ID 1. (HTTP 403)); asking again in 60s
+    log:   GitHub refused for rate (gh: API rate limit exceeded for user ID 1. (HTTP 403)); asking again in 120s
+[primary-429 ok] apiWaiting repos/{repo}/issues/7/labels
+    returned "[{\"name\":\"bug\"}]"
+    server answered 2 [primary-429, ok]; waited 60000 ms on the clock
+    log:   GitHub refused for rate (gh: API rate limit exceeded for user ID 1. (HTTP 429)); asking again in 60s
+[graphql-primary graphql-primary ok] ghWaiting issue view 7 --json labels
+    returned "{\"labels\":[{\"id\":\"\",\"name\":\"bug\",\"description\":\"\",\"color\":\"\"}]}"
+    server answered 3 [graphql-primary, graphql-primary, ok]; waited 180000 ms on the clock
+    log:   GitHub refused for rate (GraphQL: API rate limit exceeded for user ID 1.); asking again in 60s
+    log:   GitHub refused for rate (GraphQL: API rate limit exceeded for user ID 1.); asking again in 120s
+[secondary] ghWaiting label create x
+    threw RateLimitWaitExhausted (cause RateLimited): still refused for rate after 2 waits (180s)
+    server answered 3 [secondary, secondary, secondary]; waited 180000 ms on the clock
+    log:   GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If ...
+    log:   GitHub refused for rate (HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If ...
+[comment-quick comment-quick comment-ok] mutateWaiting gh issue comment 7 --body coded
+    returned undefined
+    server answered 3 [comment-quick, comment-quick, comment-ok] and 3 issue lookups; waited 180000 ms on the clock
+    log:   announce 7 coded
+    log:   GitHub refused for rate (GraphQL: was submitted too quickly (addComment)); asking again in 60s
+    log:   GitHub refused for rate (GraphQL: was submitted too quickly (addComment)); asking again in 120s
+[comment-quick] mutateWaiting gh issue comment 7 --body coded
+    threw RateLimitWaitExhausted (cause RateLimited): still refused for rate after 2 waits (180s)
+    server answered 3 [comment-quick, comment-quick, comment-quick] and 3 issue lookups; waited 180000 ms on the clock
+    log:   announce 7 coded
+    log:   GitHub refused for rate (GraphQL: was submitted too quickly (addComment)); asking again in 60s
+    log:   GitHub refused for rate (GraphQL: was submitted too quickly (addComment)); asking again in 120s
+[comment-secondary comment-ok] mutateWaiting gh issue comment 7 --body coded
+    returned undefined
+    server answered 2 [comment-secondary, comment-ok] and 2 issue lookups; waited 60000 ms on the clock
+    log:   announce 7 coded
+    log:   GitHub refused for rate (non-200 OK status code: 403 Forbidden body: "{\"message\":\"You have exceeded a secondary rate limit. P...
+[notfound] ghWaiting issue view 7 --json labels
+    threw Error: GraphQL: Could not resolve to an issue or pull request with the number of 7. (repository.issue)
+    server answered 1 [notfound]; waited 0 ms on the clock
+[notfound] mutateWaiting gh issue comment 7 --body GitHub answered: API rate limit exceeded; secondary rate limit
+    threw Error: GraphQL: Could not resolve to an issue or pull request with the number of 7. (repository.issue)
+    server answered 1 [notfound]; waited 0 ms on the clock
+    log:   announce 7 coded
+[graphql-primary notfound] ghWaiting issue view 7 --json labels
+    threw Error: GraphQL: Could not resolve to an issue or pull request with the number of 7. (repository.issue)
+    server answered 2 [graphql-primary, notfound]; waited 60000 ms on the clock
+    log:   GitHub refused for rate (GraphQL: API rate limit exceeded for user ID 1.); asking again in 60s
+[secondary] apiWaiting repos/{repo}/issues/7/labels, the run signalled 30 s into the first wait
+    threw RunStopping: the run is stopping; no longer waiting
+    server answered 1 [secondary]; waited 30000 ms on the clock
+    log:   GitHub refused for rate (gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you re...
+[comment-quick] mutateWaiting gh issue comment 7 --body coded, the run signalled 90 s in (30 s into the second wait)
+    threw RunStopping: the run is stopping; no longer waiting
+    server answered 2 [comment-quick, comment-quick] and 2 issue lookups; waited 90000 ms on the clock
+    log:   announce 7 coded
+    log:   GitHub refused for rate (GraphQL: was submitted too quickly (addComment)); asking again in 60s
+    log:   GitHub refused for rate (GraphQL: was submitted too quickly (addComment)); asking again in 120s
+[comment-quick] mutateWaiting gh issue comment 7 --body coded with whileStopping, the run already stopping
+    threw RunStopping: the run is stopping; a command refused for rate is not asked again
+    server answered 1 [comment-quick] and 1 issue lookups; waited 0 ms on the clock
+    log:   release 7
+[comment-ok] mutateWaiting gh issue comment 7 --body coded without whileStopping, the run already stopping
+    threw RunStopping: the run is stopping; not written: announce 7 coded
+    server answered 0 []; waited 0 ms on the clock
+
+== 4. a stop begun between the end of a wait and the ask that follows it ==
+[comment-quick comment-ok] mutateWaiting gh issue comment 7 --body coded with whileStopping, the stop begun as the first wait ends
+    threw RunStopping: the run is stopping; a command refused for rate is not asked again
+    server answered 1 [comment-quick] and 1 issue lookups; waited 60000 ms on the clock
+    log:   release 7
+    log:   GitHub refused for rate (GraphQL: was submitted too quickly (addComment)); asking again in 60s
+[comment-quick comment-quick comment-ok] mutateWaiting gh issue comment 7 --body coded with whileStopping, the stop begun as the second wait ends
+    threw RunStopping: the run is stopping; a command refused for rate is not asked again
+    server answered 2 [comment-quick, comment-quick] and 2 issue lookups; waited 180000 ms on the clock
+    log:   release 7
+    log:   GitHub refused for rate (GraphQL: was submitted too quickly (addComment)); asking again in 60s
+    log:   GitHub refused for rate (GraphQL: was submitted too quickly (addComment)); asking again in 120s
+[comment-quick comment-ok] mutateWaiting gh issue comment 7 --body coded inside finishDespiteStop, the stop begun as the first wait ends
+    threw RunStopping: the run is stopping; a command refused for rate is not asked again
+    server answered 1 [comment-quick] and 1 issue lookups; waited 60000 ms on the clock
+    log:   record 7
+    log:   GitHub refused for rate (GraphQL: was submitted too quickly (addComment)); asking again in 60s
+[secondary ok] apiWaiting repos/{repo}/issues/7/labels, the stop begun as the first wait ends
+    threw RunStopping: the run is stopping; a command refused for rate is not asked again
+    server answered 1 [secondary]; waited 60000 ms on the clock
+    log:   GitHub refused for rate (gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you re...
+[comment-quick comment-ok] mutateWaiting gh issue comment 7 --body coded, the stop begun as the first wait ends
+    threw RunStopping: the run is stopping; a command refused for rate is not asked again
+    server answered 1 [comment-quick] and 1 issue lookups; waited 60000 ms on the clock
+    log:   announce 7 coded
+    log:   GitHub refused for rate (GraphQL: was submitted too quickly (addComment)); asking again in 60s
+[graphql-primary graphql-primary ok] ghWaiting issue view 7 --json labels, the stop begun as the second wait ends
+    threw RunStopping: the run is stopping; a command refused for rate is not asked again
+    server answered 2 [graphql-primary, graphql-primary]; waited 180000 ms on the clock
+    log:   GitHub refused for rate (GraphQL: API rate limit exceeded for user ID 1.); asking again in 60s
+    log:   GitHub refused for rate (GraphQL: API rate limit exceeded for user ID 1.); asking again in 120s
+[comment-ok] mutateWaiting gh issue comment 7 --body coded with whileStopping, the run already stopping, not refused
+    returned undefined
+    server answered 1 [comment-ok] and 1 issue lookups; waited 0 ms on the clock
+    log:   release 7
+[comment-ok] mutateWaiting gh issue comment 7 --body coded inside finishDespiteStop, the run already stopping, not refused
+    returned undefined
+    server answered 1 [comment-ok] and 1 issue lookups; waited 0 ms on the clock
+    log:   record 7
+
+== the server's request log ==
+# mode: secondary
+secondary GET /repos/o/r/issues/7/labels -
+# mode: primary
+primary GET /repos/o/r/issues/7/labels -
+# mode: primary-429
+primary-429 GET /repos/o/r/issues/7/labels -
+# mode: secondary
+secondary POST /repos/o/r/labels -
+# mode: secondary
+secondary POST /graphql query
+# mode: graphql-primary
+graphql-primary POST /graphql query
+# mode: comment-quick
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+# mode: comment-secondary
+lookup POST /graphql query
+comment-secondary POST /graphql mutation
+# mode: notfound
+notfound POST /graphql query
+# mode: secondary
+secondary GET /repos/o/r/issues/7/labels -
+# mode: primary
+primary GET /repos/o/r/issues/7/labels -
+# mode: primary-429
+primary-429 GET /repos/o/r/issues/7/labels -
+# mode: secondary
+secondary POST /repos/o/r/labels -
+# mode: secondary
+secondary POST /graphql query
+# mode: graphql-primary
+graphql-primary POST /graphql query
+# mode: comment-quick
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+# mode: comment-secondary
+lookup POST /graphql query
+comment-secondary POST /graphql mutation
+# mode: notfound
+notfound POST /graphql query
+# mode: notfound
+notfound POST /graphql query
+# mode: ok
+ok GET /repos/o/r/issues/7/labels -
+# mode: secondary secondary ok
+secondary GET /repos/o/r/issues/7/labels -
+secondary GET /repos/o/r/issues/7/labels -
+ok GET /repos/o/r/issues/7/labels -
+# mode: primary
+primary GET /repos/o/r/issues/7/labels -
+primary GET /repos/o/r/issues/7/labels -
+primary GET /repos/o/r/issues/7/labels -
+# mode: primary-429 ok
+primary-429 GET /repos/o/r/issues/7/labels -
+ok GET /repos/o/r/issues/7/labels -
+# mode: graphql-primary graphql-primary ok
+graphql-primary POST /graphql query
+graphql-primary POST /graphql query
+ok POST /graphql query
+# mode: secondary
+secondary POST /repos/o/r/labels -
+secondary POST /repos/o/r/labels -
+secondary POST /repos/o/r/labels -
+# mode: comment-quick comment-quick comment-ok
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+lookup POST /graphql query
+comment-ok POST /graphql mutation
+# mode: comment-quick
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+# mode: comment-secondary comment-ok
+lookup POST /graphql query
+comment-secondary POST /graphql mutation
+lookup POST /graphql query
+comment-ok POST /graphql mutation
+# mode: notfound
+notfound POST /graphql query
+# mode: notfound
+notfound POST /graphql query
+# mode: graphql-primary notfound
+graphql-primary POST /graphql query
+notfound POST /graphql query
+# mode: secondary
+secondary GET /repos/o/r/issues/7/labels -
+# mode: comment-quick
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+# mode: comment-quick
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+# mode: comment-ok
+# mode: comment-quick comment-ok
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+# mode: comment-quick comment-quick comment-ok
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+# mode: comment-quick comment-ok
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+# mode: secondary ok
+secondary GET /repos/o/r/issues/7/labels -
+# mode: comment-quick comment-ok
+lookup POST /graphql query
+comment-quick POST /graphql mutation
+# mode: graphql-primary graphql-primary ok
+graphql-primary POST /graphql query
+graphql-primary POST /graphql query
+# mode: comment-ok
+lookup POST /graphql query
+comment-ok POST /graphql mutation
+# mode: comment-ok
+lookup POST /graphql query
+comment-ok POST /graphql mutation
+
+probe exit: 0

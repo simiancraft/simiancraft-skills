@@ -1,0 +1,36 @@
+commit: a5f3f5445f6f0d1557851bdc1191537e99391c30
+gh: gh version 2.108.0 (2026-12-16)
+bun: 1.4.4
+
+== 1. a sleep given to createContext is the one the wait uses ==
+ctx.sleep is the function given: true
+apiWaiting returned "[{\"name\":\"bug\"}]"; server answered 2 [secondary, ok]; counted 60000 ms on the given sleep; real time under 5 s
+
+== 2. no sleep given: a stop 2.5 s into the first real wait ==
+ctx.sleep: undefined
+beginStop() at 2.5 s
+apiWaiting threw RunStopping: the run is stopping; no longer waiting
+ended at 3.0 s; gh started at 0.0 s; server answered 1 [secondary]
+a 100 ms timer ticked 30 times meanwhile
+log:   GitHub refused for rate (gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you reach out to GitHub Support for help, please include the request ID 0000:000000:0000000:0000000:00000000. (HTTP 403)); asking again in 60s
+1.5 s later: server answered 1 [secondary]
+
+== 3. no sleep given: refused twice, then answered, on the real clock ==
+apiWaiting returned "[{\"name\":\"bug\"}]"
+ended at 180.2 s; gh started at 0.0 s, 60.1 s, 180.2 s; server answered 3 [secondary, secondary, ok]
+a 1 s timer ticked 180 times meanwhile
+log:   GitHub refused for rate (gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you reach out to GitHub Support for help, please include the request ID 0000:000000:0000000:0000000:00000000. (HTTP 403)); asking again in 60s
+log:   GitHub refused for rate (gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. If you reach out to GitHub Support for help, please include the request ID 0000:000000:0000000:0000000:00000000. (HTTP 403)); asking again in 120s
+
+== the server's request log ==
+# mode: secondary ok
+secondary GET /repos/o/r/issues/7/labels -
+ok GET /repos/o/r/issues/7/labels -
+# mode: secondary
+secondary GET /repos/o/r/issues/7/labels -
+# mode: secondary secondary ok
+secondary GET /repos/o/r/issues/7/labels -
+secondary GET /repos/o/r/issues/7/labels -
+ok GET /repos/o/r/issues/7/labels -
+
+probe exit: 0

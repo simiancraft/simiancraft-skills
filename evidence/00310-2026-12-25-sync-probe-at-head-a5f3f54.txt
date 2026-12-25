@@ -1,0 +1,60 @@
+a5f3f5445f6f0d1557851bdc1191537e99391c30
+CONTENTION = ["index.lock","cannot lock ref","unable to create","reference already exists"]
+RATE_LIMIT = ["secondary rate limit","was submitted too quickly","api rate limit"]
+export rateLimitedIn: function
+export RateLimited: function
+export RateLimitWaitExhausted: function
+export RATE_LIMIT_WAITS_MS: object
+export ghWaiting: function
+export apiWaiting: function
+export mutateWaiting: function
+
+== a gh command GitHub refuses for rate, every time it is asked ==
+sh gh issue view 7: GraphQL: was submitted too quickly (addComment)
+    runs=1 sleeps=[] threw RateLimited
+sh gh issue view 7: HTTP 403: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. (https://api.github.com/repos/o/r/issues/7/labels)
+    runs=1 sleeps=[] threw RateLimited
+sh gh issue view 7: gh: API rate limit exceeded for user ID 1. (HTTP 403)
+    runs=1 sleeps=[] threw RateLimited
+sh gh issue view 7: GRAPHQL: WAS SUBMITTED TOO QUICKLY (ADDCOMMENT)
+    runs=1 sleeps=[] threw RateLimited
+sh gh issue view 7: HTTP 403: You have exceeded a Secondary Rate Limit.
+    runs=1 sleeps=[] threw RateLimited
+sh gh issue view 7: gh: api rate limit exceeded for user id 1. (HTTP 403)
+    runs=1 sleeps=[] threw RateLimited
+api repos/{repo}/issues/7/labels: gh: API rate limit exceeded for user ID 1. (HTTP 403)
+    runs=1 sleeps=[] threw RateLimited
+mutate gh issue comment 7: GraphQL: was submitted too quickly (addComment)
+    runs=1 sleeps=[] threw RateLimited
+
+== a gh command that fails for another reason ==
+sh gh issue view 99999: GraphQL: Could not resolve to an Issue with the number of 99999. (repository.issue)
+    runs=1 sleeps=[] threw Error
+sh gh issue view 7: error connecting to api.github.com
+    runs=1 sleeps=[] threw TransportFailure
+mutate gh issue comment 99999 --body "GitHub answered: API rate limit exceeded; secondary rate limit": GraphQL: Could not resolve to an Issue with the number of 99999. (repository.issue)
+    runs=1 sleeps=[] threw Error
+
+== git lock contention: three failures, then the command works ==
+sh git worktree add lane: fatal: Unable to create '/repo/.git/index.lock': File exists.
+    runs=4 sleeps=[500,1000,2000] returned "done"
+sh git worktree add lane: error: cannot lock ref 'refs/heads/fix/thing-1': is at 1111 but expected 2222
+    runs=4 sleeps=[500,1000,2000] returned "done"
+sh git worktree add lane: fatal: unable to create '/repo/.git/worktrees/issue-1/HEAD.lock'
+    runs=4 sleeps=[500,1000,2000] returned "done"
+sh git worktree add lane: fatal: update_ref failed for ref 'refs/heads/x': reference already exists
+    runs=4 sleeps=[500,1000,2000] returned "done"
+sh git fetch origin: error: cannot lock ref (every time)
+    runs=4 sleeps=[500,1000,2000] threw Error
+
+== a command that is not gh and prints a rate-limit phrase ==
+sh git push origin HEAD: pre-push hook: the API rate limit test failed (every time)
+    runs=1 sleeps=[] threw Error
+
+== what a gh command is run as ==
+sh gh issue view 7 --json labels (answered)
+    runs=1 sleeps=[] returned "{\"labels\":[]}"
+    argv=["gh","issue","view","7","--json","labels","-R","o/r"]
+api repos/{repo}/issues/7/labels (answered)
+    runs=1 sleeps=[] returned "[]"
+    argv=["gh","api","repos/o/r/issues/7/labels"]

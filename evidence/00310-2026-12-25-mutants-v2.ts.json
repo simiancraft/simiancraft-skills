@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "script",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/fix-github-issue/lib/shell.rate-limit.test.ts"
+  ],
+  "capture_commit": "a5f3f5445f6f0d1557851bdc1191537e99391c30",
+  "capture_method": "written by hand; mutants.ts with E2 respelled and E6 to E9 added",
+  "content_hash": "sha256:3c00861a00b8178aed0172f51ae179d4b4272b8f922617f1061f5e48c201d7ce"
+}

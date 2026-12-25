@@ -1,0 +1,131 @@
+Static checks of the change: base 793251e, reviewed 78f4057, head a5f3f54.
+Each block is the command, then its output. Run from a checkout of the repository.
+
+== the whole change, base to head ==
+$ git merge-base --is-ancestor 793251e a5f3f54; echo $?
+0
+
+$ git diff --stat 793251e a5f3f54
+ skills/fix-github-issue/lib/context.ts             |   4 +
+ skills/fix-github-issue/lib/scripted-gh.fixture.ts |  46 ++
+ .../fix-github-issue/lib/shell.rate-limit.test.ts  | 474 +++++++++++++++++++++
+ skills/fix-github-issue/lib/shell.ts               | 152 ++++++-
+ 4 files changed, 657 insertions(+), 19 deletions(-)
+
+$ git grep -n -E "ghWaiting|apiWaiting|mutateWaiting|RateLimited|RateLimitWaitExhausted|rateLimitedIn|RATE_LIMIT|scriptedGh" a5f3f54 -- skills agents | grep -v -E "lib/(shell\.ts|shell\.rate-limit\.test\.ts|scripted-gh\.fixture\.ts):" | wc -l
+0
+
+$ git grep -n "ctx\.sleep" a5f3f54 -- skills   # every reader of the new context field
+a5f3f54:skills/fix-github-issue/lib/scripted-gh.fixture.ts:10: * runs for real. Put `sleep` on the context (`ctx.sleep`) and a wait for GitHub's rate limit
+a5f3f54:skills/fix-github-issue/lib/shell.ts:267:      await stoppableSleep(wait, ctx.sleep);
+
+$ for c in 793251e a5f3f54; do git grep -n -E "^export (async )?function (sh|shUntrimmed|api|mutate)\(" $c -- skills/fix-github-issue/lib/shell.ts; git show $c:skills/fix-github-issue/lib/shell.ts | grep -A6 "^export function mutate("; done
+793251e:skills/fix-github-issue/lib/shell.ts:115:export function sh(ctx: Context, cmd: string[], cwd = ctx.repoRoot, attempts = 4): string {
+793251e:skills/fix-github-issue/lib/shell.ts:123:export function shUntrimmed(ctx: Context, cmd: string[], cwd = ctx.repoRoot, attempts = 4): string {
+793251e:skills/fix-github-issue/lib/shell.ts:199:export function api(ctx: Context, path: string, args: string[] = []): string {
+793251e:skills/fix-github-issue/lib/shell.ts:271:export function mutate(
+export function mutate(
+  ctx: Context,
+  description: string,
+  cmd: string[],
+  options: { whileStopping?: boolean } = {},
+): void {
+  if (stopping && !options.whileStopping && !isFinishing())
+a5f3f54:skills/fix-github-issue/lib/shell.ts:139:export function sh(ctx: Context, cmd: string[], cwd = ctx.repoRoot, attempts = 4): string {
+a5f3f54:skills/fix-github-issue/lib/shell.ts:147:export function shUntrimmed(ctx: Context, cmd: string[], cwd = ctx.repoRoot, attempts = 4): string {
+a5f3f54:skills/fix-github-issue/lib/shell.ts:225:export function api(ctx: Context, path: string, args: string[] = []): string {
+a5f3f54:skills/fix-github-issue/lib/shell.ts:381:export function mutate(
+export function mutate(
+  ctx: Context,
+  description: string,
+  cmd: string[],
+  options: { whileStopping?: boolean } = {},
+): void {
+  mutation(ctx, description, cmd, options)?.();
+
+$ git diff --name-only 793251e a5f3f54 -- "*.test.ts"   # test files the change touches
+skills/fix-github-issue/lib/shell.rate-limit.test.ts
+
+$ git grep -n -i "rate limit" a5f3f54 -- skills/burn-down-github-issues/references/architecture.md
+a5f3f54:skills/burn-down-github-issues/references/architecture.md:218:| GitHub secondary rate limits | same retry list; a burst of label edits is enough to trigger one |
+
+== the revision, reviewed to head ==
+$ git merge-base --is-ancestor 78f4057 a5f3f54; echo $?
+0
+
+$ git rev-list --count 78f4057..a5f3f54
+1
+
+$ git diff --numstat 78f4057 a5f3f54
+29	0	skills/fix-github-issue/lib/shell.rate-limit.test.ts
+8	3	skills/fix-github-issue/lib/shell.ts
+
+$ git diff 78f4057 a5f3f54 -- skills/fix-github-issue/lib/shell.rate-limit.test.ts | grep -E "^\+ +it\("   # tests the revision adds
++  it('asks nothing again after a stop that lands between the end of a wait and the retry, on either wait', async () => {
++  it('never writes again after a stop that lands between the end of the wait and the retry', async () => {
+
+$ for c in 78f4057 a5f3f54; do git show $c:skills/fix-github-issue/lib/shell.rate-limit.test.ts | grep -c -E "^ +it\("; done   # tests in the file at each commit
+29
+31
+
+$ git show a5f3f54:skills/fix-github-issue/lib/shell.ts | grep -n -A32 "^async function throughRateLimit"   # every read of the stop, and what is awaited
+247:async function throughRateLimit<T>(ctx: Context, ask: () => T): Promise<T> {
+248-  for (let waits = 0; ; waits++) {
+249-    try {
+250-      return ask();
+251-    } catch (error) {
+252-      if (!(error instanceof RateLimited)) throw error;
+253-      const wait = RATE_LIMIT_WAITS_MS[waits];
+254-      if (wait === undefined) {
+255-        const waited = RATE_LIMIT_WAITS_MS.reduce((sum, ms) => sum + ms, 0) / 1000;
+256-        throw new RateLimitWaitExhausted(
+257-          `${error.message}\nstill refused for rate after ${waits} waits (${waited}s)`,
+258-          { cause: error },
+259-        );
+260-      }
+261-      if (stopping) throw new RunStopping(NOT_ASKED_AGAIN);
+262-      // The line that names the refusal: the first line is the command.
+263-      const lines = error.message.trim().split('\n');
+264-      const why = lines.slice(1).find(rateLimitedIn) ?? lines.at(-1);
+265-      ctx.log(`  GitHub refused for rate (${why}); asking again in ${wait / 1000}s`);
+266-      // Slept a second at a time, so a stop ends the wait.
+267-      await stoppableSleep(wait, ctx.sleep);
+268-      // Read here, with nothing awaited between it and the ask: the wait's own last look was
+269-      // made before its promise settled, and a stop begun in between must still end it.
+270-      if (stopping) throw new RunStopping(NOT_ASKED_AGAIN);
+271-    }
+272-  }
+273-}
+274-
+275-/**
+276- * `gh <args>` through the retrying shell, waiting out a refusal for rate (`throughRateLimit`).
+277- * Pinned to the configured repository and trimmed, exactly as `sh` does it.
+278- */
+279-export function ghWaiting(ctx: Context, args: string[], cwd = ctx.repoRoot): Promise<string> {
+
+$ git show a5f3f54:skills/fix-github-issue/lib/shell.ts | sed -n '/^async function throughRateLimit/,/^}/p' | grep -c -w await   # lines that await, in the whole function
+1
+
+== where a stop begins, and the other wait that asks again ==
+$ git grep -n "beginStop()" a5f3f54 -- skills ':!*.test.ts'   # every caller outside the tests
+a5f3f54:skills/fix-github-issue/lib/agent.ts:417:  beginStop();
+a5f3f54:skills/fix-github-issue/lib/shell.ts:301:export function beginStop(): void {
+a5f3f54:skills/fix-github-issue/lib/stop.ts:39:      beginStop();
+
+$ git grep -n "shutdownAgents(" a5f3f54 -- skills ':!*.test.ts'   # and every caller of the one that is a function
+a5f3f54:skills/fix-github-issue/lib/agent.ts:415:export async function shutdownAgents(graceMs = 10_000): Promise<number> {
+a5f3f54:skills/fix-github-issue/lib/stop.ts:55:      const survivors = await shutdownAgents();
+
+$ for c in 793251e 78f4057 a5f3f54; do git show $c:skills/fix-github-issue/lib/shell.ts | sed -n '/^export async function readThroughOutage/,/^}/p' | sha256sum; done   # the same text at all three
+3ef433fd8f851211561ade63b2cb5413e19b439957ab4b3c5b6dcf1ac55fe566  -
+3ef433fd8f851211561ade63b2cb5413e19b439957ab4b3c5b6dcf1ac55fe566  -
+3ef433fd8f851211561ade63b2cb5413e19b439957ab4b3c5b6dcf1ac55fe566  -
+
+$ git show a5f3f54:skills/fix-github-issue/lib/shell.ts | sed -n '/^export async function readThroughOutage/,/^}/p' | grep -n -B2 -A4 stoppableSleep
+26-      );
+27-      // Slept a second at a time, like every wait here: a stop must not wait out the backoff.
+28:      await stoppableSleep(backoff, io.sleep);
+29-    }
+30-  }
+31-}
+
