@@ -14,6 +14,7 @@ permission, to report an outdated command or a missing recipe or kind; that trig
 | a new tool | `tools.md` (define it once, with its key facts) |
 | a real before/after measurement | the kind's `executors/<kind>/expectations.md` |
 | a footgun or caveat | the tool's key-facts row in `tools.md`, and the recipe's Caveat line |
+| a recipe to verify on current tools | a case in `smoke/` and its fixture in `fixtures/` (see [`smoke.md`](smoke.md)) |
 | a whole new asset kind (rare) | a new `executors/<kind>/` folder with the four organs |
 
 ## Adding a kind or tool: thread every registry
@@ -46,7 +47,8 @@ worked example.
 - A **Gains** number is measured or it is labeled `est`. Do not record an unmeasured number as fact;
   `expectations.md` holds only observed before/after bytes.
 - If a command has not actually been run in this environment, it is unverified; say so rather than
-  implying it was tested. The whole skill is `status: draft` until its recipes are run and measured.
+  implying it was tested. A recipe is verified only by the smoke batch, and marked only with that
+  evidence ("What is verified" in `SKILL.md`); every other recipe is draft.
 - Keep the result only if it is smaller AND valid; a recipe that can grow a file or break a decode
   must say so in its Caveat.
 

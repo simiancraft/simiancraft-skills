@@ -24,7 +24,9 @@ trust the result.
 | **Gains** | expected savings, marked **measured** (a number and its source run) or **est** (a rule of thumb); never a fabricated number |
 | **Caveat** | the footgun, only when there is one (a flag that silently degrades, a lossy step, an in-place edit) |
 
-Optional **See also** for a sibling recipe or a cross-kind redirect.
+Optional **See also** for a sibling recipe or a cross-kind redirect. A recipe the smoke batch has
+verified carries a **Verified** line naming the tool versions and its smoke case
+([`smoke.md`](smoke.md)); a recipe without one is draft.
 
 ### Format
 
@@ -41,8 +43,9 @@ oxipng -o max --strip safe IN.png --out OUT.png
 
 A **Gains** number is measured or it is labeled `est`; `expectations.md` holds only observed
 before/after bytes, never an estimate. A command that has not been run in this environment is
-unverified, and the skill stays `status: draft` until its recipes are run and measured. Keep a result
-only if it is smaller AND valid.
+unverified. Verification is per recipe: a recipe is verified when the smoke batch ran it, and draft
+until then ("What is verified" in [`SKILL.md`](SKILL.md)). Keep a result only if it is smaller AND
+valid.
 
 ## Portability
 
