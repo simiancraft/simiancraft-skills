@@ -120,9 +120,9 @@ async function runCase(file) {
       servers.push(server);
       return server.url;
     },
-    async screenshot(target, name = `shot-${shots.length + 1}`) {
+    async screenshot(target, name = `shot-${shots.length + 1}`, options = {}) {
       const path = join(dir, `${name}.png`);
-      await target.screenshot({ path });
+      await target.screenshot({ ...options, path });
       const image = decodePng(readFileSync(path));
       shots.push(path);
       return {

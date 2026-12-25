@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Robust patterns fixture</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .covered {
+        position: relative;
+      }
+      /* Covers its button, so a click on the button is intercepted for as long as it is there. */
+      .cover {
+        position: absolute;
+        inset: 0;
+        box-sizing: border-box;
+        padding: 8px 12px;
+        background: rgb(200, 120, 0);
+      }
+      #banner {
+        position: fixed;
+        inset: auto 0 0 0;
+        background: rgb(200, 0, 100);
+        color: rgb(255, 255, 255);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="row">
+      <div class="covered">
+        <button id="save" class="target" type="button">Save</button>
+        <div id="saving" class="cover">Saving</div>
+      </div>
+      <output id="saves">saves: 0</output>
+      <div class="covered">
+        <button id="stuck" class="target" type="button">Stuck</button>
+        <div id="jammed" class="cover">Jammed</div>
+      </div>
+      <output id="stuck-clicks">stuck clicks: 0</output>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Part</th>
+          <th>Stock</th>
+          <th>Unit price</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            Bolt M6
+          </td>
+          <td>120</td>
+          <td>0.08</td>
+        </tr>
+        <tr>
+          <td>Washer<span hidden> (discontinued)</span></td>
+          <td>300</td>
+          <td>0.02</td>
+        </tr>
+        <tr>
+          <td>Hex nut</td>
+          <td>85</td>
+          <td>0.05</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="row"><output id="clicks">clicks: 0</output></div>
+    <script>
+      const count = (id, noun) => {
+        let total = 0;
+        return () => {
+          total += 1;
+          document.getElementById(id).textContent = `${noun}: ${total}`;
+        };
+      };
+      document.addEventListener('click', count('clicks', 'clicks'));
+      const saved = count('saves', 'saves');
+      document.getElementById('save').addEventListener('click', (event) => {
+        saved();
+        event.currentTarget.classList.add('done');
+      });
+      document.getElementById('stuck').addEventListener('click', count('stuck-clicks', 'stuck clicks'));
+
+      // The consent banner exists only until it is accepted; the answer is kept, so a later visit
+      // has no banner in the document at all.
+      if (!localStorage.getItem('consent')) {
+        const banner = document.createElement('div');
+        Object.assign(banner, { id: 'banner', className: 'target' });
+        banner.innerHTML =
+          'This site uses cookies. <button type="button">Accept all</button> <button type="button">Settings</button>';
+        banner.querySelector('button').addEventListener('click', () => {
+          localStorage.setItem('consent', 'accepted');
+          banner.remove();
+        });
+        document.body.append(banner);
+      }
+    </script>
+  </body>
+</html>

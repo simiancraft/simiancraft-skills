@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Links</title>
+    <style>
+      body {
+        margin: 0;
+        font: 16px sans-serif;
+      }
+      ul {
+        width: 480px;
+        margin: 0;
+        padding: 12px 12px 12px 32px;
+        box-sizing: border-box;
+        background: rgb(250, 240, 200);
+      }
+    </style>
+  </head>
+  <body>
+    <ul id="links">
+      <li><a href="{{origin}}/ok">live</a></li>
+      <li><a href="{{origin}}/missing">dead: answers 404</a></li>
+      <li><a href="http://127.0.0.1:{{downPort}}/">dead: refuses the connection</a></li>
+      <li><a href="{{origin}}/get-only">live, and rejects HEAD</a></li>
+      <li><a href="{{origin}}/moved">live, behind a redirect</a></li>
+      <li><a href="/missing-root-relative">dead, root-relative</a></li>
+      <li><a href="//127.0.0.1:{{port}}/missing-protocol-relative">dead, protocol-relative</a></li>
+    </ul>
+  </body>
+</html>

@@ -106,8 +106,10 @@ console.log(broken.length ? broken : 'all links ok');
 
 This checks absolute `http(s)` links only; root-relative (`/about`) and
 protocol-relative (`//cdn...`) hrefs are skipped by the selector. Some hosts
-reject `HEAD` with 405 or block bot traffic, and a 3xx redirect fails `ok()`; for
-those, retry with a ranged `get` or treat 3xx as live.
+reject `HEAD` with 405 or block bot traffic; for those, retry with a ranged
+`get`. `page.request` follows redirects, so a redirect is judged by the page it
+lands on; a 3xx fails `ok()` only when it is not followed (`maxRedirects: 0`),
+and is then best treated as live.
 
 ## Stub the network for a deterministic UI state
 

@@ -23,8 +23,8 @@ The in-app developer tooling of an Expo / React Native app: the **developer menu
 **React Native DevTools** it opens. This surface is a React Native feature, so it is the **same
 on iOS and Android**; the only platform-divergent part is the gesture that opens the menu. That
 is why this is a shared skill: **ios-simulator** / **expo-ios-simulator** and
-**android-emulator-harness** each say how to open the menu on their platform, then point here for
-what the items and panels mean.
+**android-emulator-harness** / **expo-android-emulator** each say how to open the menu on their
+platform, then point here for what the items and panels mean.
 
 This skill is the **interpretive field guide**: what each tool shows and how an agent reads it. It
 is not a driver; driving the app lives in the platform simulator/emulator skills.
