@@ -7,6 +7,7 @@ import type { Context } from './context.ts';
 import {
   behindBase,
   behindBeyondNoise,
+  CLOSURE_CAP,
   fetchBase,
   importClosure,
   resolveSpecifier,
@@ -330,6 +331,186 @@ describe('staleAgainstBase: did the world move beneath the proof', () => {
       '{ "name": "x", "version": "1.0.1-rc.01", "type": "commonjs" }\n',
     );
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['package.json']);
+  });
+});
+
+describe('staleAgainstBase: did the base change something that imports the change', () => {
+  /** Lands a set of files upstream in one commit; a null body removes the file. */
+  function land(other: string, files: Record<string, string | null>): void {
+    for (const [file, body] of Object.entries(files)) {
+      if (body === null) rmSync(join(other, file));
+      else writeFileSync(join(other, file), body);
+    }
+    git(other, 'add', '-A');
+    git(other, 'commit', '-q', '-m', `land ${Object.keys(files).join(', ')}`);
+    git(other, 'push', '-q', 'origin', 'development');
+  }
+  const catchUp = (lane: string) => git(lane, 'merge', '-q', '--no-edit', 'origin/development');
+
+  const DIRECT = "import { feature } from './feature';\nexport const direct = feature;\n";
+  const TRANSITIVE = "import { middle } from './middle';\nexport const transitive = middle;\n";
+  const LEAVING = "import { feature } from './feature';\nexport const leaving = feature;\n";
+
+  /**
+   * The lane edits `src/feature.ts`, the provider. The base it holds imports the provider three
+   * ways: `src/direct.ts` and `src/leaving.ts` directly, `src/transitive.ts` through `src/middle.ts`.
+   */
+  function consumerRepository() {
+    const seeded = repository();
+    const { lane, other } = seeded;
+    land(other, {
+      'src/direct.ts': DIRECT,
+      'src/middle.ts': "export { feature as middle } from './feature';\n",
+      'src/transitive.ts': TRANSITIVE,
+      'src/leaving.ts': LEAVING,
+    });
+    git(lane, 'fetch', '-q', 'origin');
+    catchUp(lane);
+    return { ...seeded, proofHead: git(lane, 'rev-parse', 'HEAD') };
+  }
+
+  it('names a direct consumer, a transitive consumer, and a consumer whose import the base removed, before and after the catch-up, and leaves an unrelated file out', () => {
+    const { ctx, lane, other, proofHead } = consumerRepository();
+    land(other, {
+      'src/direct.ts': `${DIRECT}export const more = feature + 1;\n`,
+      'src/transitive.ts': `${TRANSITIVE}export const more = middle + 1;\n`,
+      'src/leaving.ts': 'export const leaving = 1;\n',
+      'src/unrelated.ts': 'export const unrelated = 2;\n',
+    });
+    const consumers = ['src/direct.ts', 'src/leaving.ts', 'src/transitive.ts'];
+    expect(behindBase(ctx, lane)).toEqual([...consumers, 'src/unrelated.ts']);
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+    catchUp(lane);
+    // The merged tree holds src/leaving.ts without its import; the base's prior snapshot still has it.
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+  });
+
+  it('says no when the base changes a file that imports only what the change imports', () => {
+    const { ctx, lane, other, proofHead } = consumerRepository();
+    land(other, {
+      'src/sibling.ts': "import { shared } from './shared';\nexport const sibling = shared;\n",
+      'src/unrelated.ts': 'export const unrelated = 2;\n',
+    });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    catchUp(lane);
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+  });
+
+  it('names a consumer the base added, which the tree before the catch-up does not hold', () => {
+    const { ctx, lane, other, proofHead } = consumerRepository();
+    land(other, {
+      'src/arriving.ts': "import { feature } from './feature';\nexport const arriving = feature;\n",
+    });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/arriving.ts']);
+    catchUp(lane);
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/arriving.ts']);
+  });
+
+  it('names a consumer that gains its import in the base change', () => {
+    const { ctx, lane, other, proofHead } = consumerRepository();
+    land(other, {
+      'src/unrelated.ts': "import { middle } from './middle';\nexport const unrelated = middle;\n",
+    });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/unrelated.ts']);
+    catchUp(lane);
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/unrelated.ts']);
+  });
+
+  it('names a consumer the base deleted, which the tree after the catch-up does not hold', () => {
+    const { ctx, lane, other, proofHead } = consumerRepository();
+    land(other, { 'src/direct.ts': null });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/direct.ts']);
+    catchUp(lane);
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/direct.ts']);
+  });
+
+  it('names a consumer of a module the lane moved away, and the old path when the base edits it', () => {
+    const { ctx, lane, other } = consumerRepository();
+    git(lane, 'mv', 'src/feature.ts', 'src/renamed.ts');
+    for (const file of ['direct', 'middle', 'leaving'])
+      writeFileSync(join(lane, `src/${file}.ts`), "export * from './renamed';\n");
+    git(lane, 'commit', '-q', '-am', 'move the feature');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    land(other, {
+      'src/arriving.ts': "import { feature } from './feature';\nexport const arriving = feature;\n",
+    });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/arriving.ts']);
+    catchUp(lane);
+    // No src/feature.ts on disk for the import to resolve to: the lane's diff names the path.
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/arriving.ts']);
+    land(other, { 'src/feature.ts': "export const feature = 'base';\n" });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/arriving.ts', 'src/feature.ts']);
+  });
+
+  it('ends on an import cycle, whether or not the cycle reaches the change', () => {
+    const { ctx, lane, other, proofHead } = consumerRepository();
+    land(other, {
+      'src/ring-a.ts': "import './ring-b';\n",
+      'src/ring-b.ts': "import './ring-c';\n",
+      'src/ring-c.ts': "import './ring-a';\n",
+    });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    catchUp(lane);
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+    land(other, { 'src/ring-c.ts': "import './ring-a';\nimport './feature';\n" });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([
+      'src/ring-a.ts',
+      'src/ring-b.ts',
+      'src/ring-c.ts',
+    ]);
+    catchUp(lane);
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([
+      'src/ring-a.ts',
+      'src/ring-b.ts',
+      'src/ring-c.ts',
+    ]);
+    // Only one file of the ring moved this time; the other two are the path from it to the change.
+    const settled = git(lane, 'rev-parse', 'HEAD');
+    land(other, { 'src/ring-a.ts': "import './ring-b';\nexport const ring = 1;\n" });
+    expect(staleAgainstBase(ctx, lane, settled)).toEqual(['src/ring-a.ts']);
+  });
+
+  it('leaves out a release artifact that imports the change: the work does not read it', () => {
+    const { ctx, lane, other, proofHead } = consumerRepository();
+    (ctx.project as { releaseArtifacts: string[] }).releaseArtifacts = ['src/direct.ts'];
+    land(other, { 'src/direct.ts': `${DIRECT}export const more = feature + 1;\n` });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
+  });
+
+  it('calls everything the base changed stale once the walk passes the cap', () => {
+    const { ctx, lane, other } = consumerRepository();
+    // A consumer of nothing the lane changed: the walk visits it and each module it imports.
+    const wide = (count: number, body = '') =>
+      `${Array.from({ length: count }, (_, at) => `import './wide/m${at}';`).join('\n')}\n${body}`;
+    mkdirSync(join(other, 'src/wide'));
+    const modules: Record<string, string> = {};
+    for (let at = 0; at < CLOSURE_CAP; at++) modules[`src/wide/m${at}.ts`] = 'export {};\n';
+    land(other, { ...modules, 'src/wide.ts': wide(CLOSURE_CAP - 2) });
+    git(lane, 'fetch', '-q', 'origin');
+    catchUp(lane);
+    const settled = git(lane, 'rev-parse', 'HEAD');
+    // Two changed files and the modules one of them imports: the cap exactly, and nothing reached.
+    land(other, {
+      'src/wide.ts': wide(CLOSURE_CAP - 2, 'export const wide = 1;\n'),
+      'src/unrelated.ts': 'export const unrelated = 2;\n',
+    });
+    expect(staleAgainstBase(ctx, lane, settled)).toEqual([]);
+    // One import more is one file past the cap.
+    land(other, { 'src/wide.ts': wide(CLOSURE_CAP - 1) });
+    expect(staleAgainstBase(ctx, lane, settled)).toEqual(['src/unrelated.ts', 'src/wide.ts']);
+    catchUp(lane);
+    expect(staleAgainstBase(ctx, lane, settled)).toEqual(['src/unrelated.ts', 'src/wide.ts']);
+  });
+
+  it('calls everything the base changed stale when a snapshot of a changed file cannot be read', () => {
+    const { ctx, lane, other, proofHead } = consumerRepository();
+    land(other, { 'src/unrelated.ts': 'export const unrelated = 2;\n' });
+    const base = fetchBase(ctx, lane);
+    expect(staleAgainstBase(ctx, lane, proofHead, base)).toEqual([]);
+    // The fetch left the incoming file's contents as a loose object; without it the read fails.
+    const blob = git(lane, 'rev-parse', `${base}:src/unrelated.ts`);
+    rmSync(join(lane, '.git/objects', blob.slice(0, 2), blob.slice(2)));
+    expect(staleAgainstBase(ctx, lane, proofHead, base)).toEqual(['src/unrelated.ts']);
   });
 });
 

@@ -2,7 +2,8 @@
  * Freshness: whether a base branch that has moved has moved into the work a proof covers.
  *
  * Covered paths are the import closure of the branch's own diff, not the edited files, plus the
- * global invalidators no import graph can reach. This implements the freshness rule written up in
+ * global invalidators no import graph can reach. A source file the base changed that imports the
+ * branch's own diff, a reverse consumer, is stale movement too. This implements the freshness rule written up in
  * the sibling prove-work-on-github skill's references/freshness-and-reproof.md.
  */
 
@@ -132,18 +133,21 @@ export function resolveSpecifierOnEveryPlatform(
 }
 
 /**
- * The specifiers a source file imports. `import\s*\(` comes before `import` in the alternation, so
+ * The specifiers a source text imports. `import\s*\(` comes before `import` in the alternation, so
  * dynamic imports with a literal specifier are followed too; string-built paths remain invisible,
  * as documented. A call may put whitespace before its parenthesis (`require ("./shared")`).
  */
+function specifiersIn(source: string): string[] {
+  return [...source.matchAll(/(?:from|import\s*\(|import|require\s*\()\s*['"]([^'"]+)['"]/g)].map(
+    (match) => match[1],
+  );
+}
+
+/** The specifiers a file in the working tree imports; none where the file is not there. */
 function importSpecifiers(cwd: string, file: string): string[] {
   const abs = join(cwd, file);
   if (!existsSync(abs)) return [];
-  return [
-    ...readFileSync(abs, 'utf8').matchAll(
-      /(?:from|import\s*\(|import|require\s*\()\s*['"]([^'"]+)['"]/g,
-    ),
-  ].map((match) => match[1]);
+  return specifiersIn(readFileSync(abs, 'utf8'));
 }
 
 /**
@@ -282,6 +286,113 @@ function diffPaths(ctx: Context, cwd: string, args: string[]): string[] {
 }
 
 /**
+ * How the base changed each path in `range` (`A` added, `D` deleted, anything else present on both
+ * sides), read NUL-delimited and without rename detection, as `staleAgainstBase` lists them.
+ */
+function diffStatuses(ctx: Context, cwd: string, range: string): Map<string, string> {
+  const fields = shUntrimmed(
+    ctx,
+    ['git', 'diff', '--name-status', '-z', '--no-renames', range],
+    cwd,
+  ).split('\0');
+  const statuses = new Map<string, string>();
+  for (let at = 0; at + 1 < fields.length; at += 2) statuses.set(fields[at + 1], fields[at]);
+  return statuses;
+}
+
+/**
+ * The reverse consumers among `incoming`: the source files the base changed that reach a module
+ * the lane changed by following imports, transitively. The proof exercised the lane's module under
+ * the consumer as it stood; the base's consumer and the lane's module have never been checked
+ * together, and `importClosure` of the change runs the other way and never holds the consumer.
+ *
+ * A file the base changed is read at both ends of that change, the merge base with `sinceSha` and
+ * `target`, whichever tree `cwd` holds: an import the base added is seen before the merge, and one
+ * it removed (or a consumer it deleted) is still seen after. Every other file is read from the
+ * working tree, and every specifier resolves there, as in `importClosure`. A candidate the lane
+ * changed that is absent from the tree counts as reached: a module the lane deleted or moved away
+ * is on no disk for the resolver to find, and an import of it is the edge that matters most.
+ *
+ * Null when the walk could not finish, which the caller reads as stale: more than `CLOSURE_CAP`
+ * files, or a read that failed.
+ */
+function reverseConsumers(
+  ctx: Context,
+  cwd: string,
+  sinceSha: string,
+  target: string,
+  incoming: string[],
+  laneChanged: Set<string>,
+): Set<string> | null {
+  const isSource = (file: string) => ctx.project.sourceExtensions.some((ext) => file.endsWith(ext));
+  const seeds = incoming.filter(isSource);
+  if (seeds.length === 0 || laneChanged.size === 0) return new Set();
+  if (seeds.length > CLOSURE_CAP) return null;
+
+  /** Each file walked, with the files its imports reach; a module the lane changed ends its path. */
+  const reaches = new Map<string, string[]>();
+  try {
+    const prior = sh(ctx, ['git', 'merge-base', sinceSha, target], cwd);
+    const statuses = diffStatuses(ctx, cwd, `${sinceSha}...${target}`);
+    const snapshot = (rev: string, file: string) =>
+      specifiersIn(shUntrimmed(ctx, ['git', 'show', `${rev}:${file}`], cwd));
+    const specifiers = (file: string): string[] => {
+      const status = statuses.get(file);
+      if (status === undefined) return importSpecifiers(cwd, file);
+      return [
+        ...(status === 'A' ? [] : snapshot(prior, file)),
+        ...(status === 'D' ? [] : snapshot(target, file)),
+      ];
+    };
+    const reached = (file: string, specifier: string): string[] => {
+      const candidates = resolutionCandidates(ctx, file, specifier);
+      const named = [
+        ...candidates,
+        ...candidates.flatMap((candidate) => platformVariants(ctx, candidate)),
+      ];
+      return [
+        ...resolveSpecifierOnEveryPlatform(ctx, cwd, file, specifier),
+        ...named.filter((candidate) => laneChanged.has(candidate) && !isFileIn(cwd, candidate)),
+      ];
+    };
+
+    const queue = [...seeds];
+    while (queue.length > 0) {
+      const file = queue.pop();
+      if (!file || reaches.has(file)) continue;
+      const found =
+        laneChanged.has(file) || !isSource(file)
+          ? []
+          : specifiers(file).flatMap((specifier) => reached(file, specifier));
+      reaches.set(file, found);
+      if (reaches.size > CLOSURE_CAP) return null;
+      for (const next of found) if (!reaches.has(next)) queue.push(next);
+    }
+  } catch {
+    return null;
+  }
+
+  // Back from the lane's modules along the edges walked, to every file that reaches one.
+  const consumersOf = new Map<string, string[]>();
+  for (const [file, found] of reaches) {
+    for (const next of found) {
+      const known = consumersOf.get(next);
+      if (known) known.push(file);
+      else consumersOf.set(next, [file]);
+    }
+  }
+  const reaching = new Set<string>();
+  const frontier = [...reaches.keys()].filter((file) => laneChanged.has(file));
+  while (frontier.length > 0) {
+    const file = frontier.pop();
+    if (!file || reaching.has(file)) continue;
+    reaching.add(file);
+    frontier.push(...(consumersOf.get(file) ?? []));
+  }
+  return new Set(seeds.filter((seed) => reaching.has(seed)));
+}
+
+/**
  * Every file the base has changed that this lane does not yet contain, release noise included.
  * Empty means the lane holds the current base. This is the "is it behind at all" question, which
  * decides whether a lane catches up; `staleAgainstBase` is the narrower question of whether that
@@ -341,6 +452,10 @@ export function behindBeyondNoise(ctx: Context, cwd: string, baseSha: string): s
  * type, or a lockfile invalidates a receipt while touching nothing the diff touched, and comparing
  * filenames alone would call that fresh and merge it.
  *
+ * The other direction counts as well: a source file the base changed that reaches a file of this
+ * branch's diff through its imports (`reverseConsumers`). Release noise is not asked that question:
+ * the work does not read a file that reads the work.
+ *
  * The closure is read from the working tree as it stands, so a caller that merges the base in asks
  * again afterwards: the merged tree can resolve an import the change did not edit to a file the base
  * added (`./config` reaching a new `src/config.ts` ahead of `src/config/index.ts`), which no closure
@@ -384,5 +499,11 @@ export function staleAgainstBase(
   const closure = importClosure(ctx, cwd, mine);
   if (closure.size > CLOSURE_CAP) return changed;
 
-  return changed.filter((file) => closure.has(file));
+  // The closure runs outward from the change, so it never holds a file that imports the change. A
+  // lane that deletes or moves a module still changed it, so both paths of a move are listed.
+  const laneChanged = new Set(diffPaths(ctx, cwd, ['--no-renames', `${target}...HEAD`]));
+  const consumers = reverseConsumers(ctx, cwd, sinceSha, target, incoming, laneChanged);
+  if (consumers === null) return changed;
+
+  return changed.filter((file) => closure.has(file) || consumers.has(file));
 }

@@ -79,8 +79,16 @@ in its whole-change form (see the honest limits below for what "whole-change" co
    whichever one its platform resolved.
 4. **Intersect** incoming against the closure. A non-empty intersection means reacquire; an empty
    one means the movement did not reach what this proof covers.
+5. **Reverse consumers**: the closure runs outward from the change, so it never holds a file that
+   imports the change. From each incoming source file, follow imports the same way; one that
+   reaches a file the change touched is stale, since the base's consumer and the change's module
+   have never been checked together. Read the incoming file at both ends of the base's movement,
+   so an import the base removed counts as much as one it added, and count a module the change
+   deleted or moved as touched. The walk has the same size cap, and at the cap, or on a read that
+   fails, the proof is stale. Release artifacts are not asked this question: the change does not
+   read a file that reads it.
 
-Honest limits: a static walk does not see reverse consumers, string-built import paths, CSS and
+Honest limits: a static walk does not see string-built import paths, CSS and
 asset coupling outside explicit imports, or coupling through a database. The global-invalidator
 list is the blunt instrument covering what the walk cannot; a repository with heavy non-import
 coupling should widen that list rather than trust the closure. And the intersection gates
