@@ -1,0 +1,189 @@
+# One text edit to staleness.ts per row, then the module's test file (v3: 58 edits)
+# commit:   3cda6045eddd28e1487db106047a972d0e6b8a51
+# command:  bun 00302-2026-12-25-mutants-v3.ts 00302-2026-12-25-freshness-scenes-v3.ts
+# captured: 2026-12-25; bun 1.4.4, git version 2.53.0
+# note:     run in a scratch checkout; the last line is git status --porcelain after the run (empty: the file was put back)
+#
+edit 01  a computed operand is never flagged
+         caught: exit 1, 85 pass, 59 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a concatenation with a quoted prefix
+edit 02  the walk does not record the file that holds the load
+         caught: exit 1, 80 pass, 64 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a concatenation with a quoted prefix
+edit 03  a computed load is no coverage gap
+         caught: exit 1, 127 pass, 17 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a concatenation with a quoted prefix
+edit 04  the cap is no coverage gap
+         PASSED: exit 0, 144 pass, 0 fail
+         freshness scenes that change under this edit: 21, 22
+edit 05  staleAgainstBase ignores the gap
+         caught: exit 1, 129 pass, 15 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a concatenation with a quoted prefix
+edit 06  behindBeyondNoise ignores the gap
+         caught: exit 1, 143 pass, 1 fail
+         first failing: behindBeyondNoise: what a landing must catch up on > keeps a release artifact when the work loads a module by a computed operand: the load could read it
+edit 07  staleAgainstBase writes no log line
+         caught: exit 1, 143 pass, 1 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says which file holds the computed load
+edit 08  behindBeyondNoise writes no log line
+         PASSED: exit 0, 144 pass, 0 fail
+         freshness scenes that change under this edit: 18, 22, 40
+edit 09  require() is not a load call
+         caught: exit 1, 114 pass, 30 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a variable
+edit 10  import() is not a load call
+         caught: exit 1, 93 pass, 51 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a concatenation with a quoted prefix
+edit 11  no whitespace or comment allowed before the parenthesis
+         caught: exit 1, 132 pass, 12 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by an import with a comment before its parenthesis
+edit 12  a longer identifier ending in import or require counts
+         caught: exit 1, 142 pass, 2 fail
+         first failing: walkImports: computed module loads > does not take for a load: reimport(rows)
+edit 13  a property named import counts
+         caught: exit 1, 143 pass, 1 fail
+         first failing: walkImports: computed module loads > does not take for a load: store.import(rows)
+edit 14  a dot before require does not count (module.require)
+         caught: exit 1, 142 pass, 2 fail
+         first failing: walkImports: computed module loads > reports the file for a computed operand: module.require(name)
+edit 15  a quoted prefix that goes on is read as one literal
+         caught: exit 1, 126 pass, 18 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a concatenation with a quoted prefix
+edit 16  an interpolated template is read as one literal
+         caught: exit 1, 139 pass, 5 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by an interpolated template
+edit 17  a template with no interpolation is not a literal
+         caught: exit 1, 142 pass, 2 fail
+         first failing: walkImports: computed module loads > follows a literal operand and reports nothing: import(`./shared`)
+edit 18  a comment may not sit in a gap
+         caught: exit 1, 125 pass, 19 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by an import with a comment before its parenthesis
+edit 19  a block comment may not sit in a gap
+         caught: exit 1, 132 pass, 12 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by an import with a comment before its parenthesis
+edit 20  a line comment may not sit in a gap
+         caught: exit 1, 137 pass, 7 fail
+         first failing: walkImports: computed module loads > reports the file for a computed operand: require // the locale (fr)
+edit 21  a call with no operand counts as computed
+         caught: exit 1, 143 pass, 1 fail
+         first failing: walkImports: computed module loads > does not take for a load: // a dynamic import() is followed when its specifier is a literal
+edit 22  a literal the second pass finds is not followed
+         caught: exit 1, 127 pass, 17 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > still follows a dynamic import with a literal specifier in parentheses, and no further
+edit 23  a literal operand still marks the file computed
+         caught: exit 1, 117 pass, 27 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > still follows a dynamic import with a literal specifier, and no further
+edit 24  importClosure returns nothing for a tree with a computed load
+         caught: exit 1, 143 pass, 1 fail
+         first failing: walkImports: computed module loads > leaves importClosure the files alone
+edit 25  the log names one file, not up to three
+         PASSED: exit 0, 144 pass, 0 fail
+         freshness scenes that change under this edit: 23
+edit 26  the log never says how many more
+         PASSED: exit 0, 144 pass, 0 fail
+         freshness scenes that change under this edit: 23
+edit 27  the literal pattern of the first pass is dropped
+         caught: exit 1, 128 pass, 16 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports moved, though the diff never touched it
+edit 28  shadowingArrivals reads no specifiers
+         caught: exit 1, 142 pass, 2 fail
+         first failing: behindBeyondNoise: what a landing must catch up on > keeps a release artifact the base added that an import of the work would resolve to after the merge
+edit 29  one literal in parentheses is computed
+         caught: exit 1, 138 pass, 6 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > still follows a dynamic import with a literal specifier in parentheses, and no further
+edit 30  a type assertion on one literal is computed
+         caught: exit 1, 138 pass, 6 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > still follows a dynamic import with a literal specifier under a type assertion, and no further
+edit 31  satisfies is not read as an assertion
+         caught: exit 1, 143 pass, 1 fail
+         first failing: walkImports: computed module loads > follows a literal operand and reports nothing: import('./shared' satisfies string)
+edit 32  in and instanceof are read as type names
+         caught: exit 1, 142 pass, 2 fail
+         first failing: walkImports: computed module loads > reports the file for a computed operand: import('./shared' as string in loaders)
+edit 33  in alone is read as a type name
+         caught: exit 1, 143 pass, 1 fail
+         first failing: walkImports: computed module loads > reports the file for a computed operand: import('./shared' as string in loaders)
+edit 34  instanceof alone is read as a type name
+         caught: exit 1, 143 pass, 1 fail
+         first failing: walkImports: computed module loads > reports the file for a computed operand: import('./shared' as string instanceof Loader)
+edit 35  an assertion with no type is read as one literal
+         PASSED: exit 0, 144 pass, 0 fail
+         freshness scenes that change under this edit: none
+edit 36  parentheses left open still read as one literal
+         caught: exit 1, 143 pass, 1 fail
+         first failing: walkImports: computed module loads > reports the file for a computed operand: import(('./shared', name))
+edit 37  a closing parenthesis is not counted down
+         caught: exit 1, 138 pass, 6 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > still follows a dynamic import with a literal specifier in parentheses, and no further
+edit 38  only a parenthesis ends the operand, not a comma
+         caught: exit 1, 141 pass, 3 fail
+         first failing: walkImports: computed module loads > follows a literal operand and reports nothing: import(
+edit 39  a comment after the literal is not skipped
+         caught: exit 1, 136 pass, 8 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > still follows a dynamic import with a literal specifier under a type assertion, and no further
+edit 40  a comment after as is not skipped
+         caught: exit 1, 138 pass, 6 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > still follows a dynamic import with a literal specifier under a type assertion, and no further
+edit 41  a comment before the operand is not skipped
+         caught: exit 1, 139 pass, 5 fail
+         first failing: walkImports: computed module loads > follows a literal operand and reports nothing: import(/* webpackChunkName: "shared" */ './shared')
+edit 42  a comment after an opening parenthesis is not skipped
+         caught: exit 1, 143 pass, 1 fail
+         first failing: walkImports: computed module loads > follows a literal operand and reports nothing: import((
+edit 43  a second name in a type is not read (as unknown as string)
+         PASSED: exit 0, 144 pass, 0 fail
+         freshness scenes that change under this edit: none
+edit 44  the word after a loader need not end there (importer, required)
+         PASSED: exit 0, 144 pass, 0 fail
+         freshness scenes that change under this edit: none
+edit 45  a backslash is allowed in a single-quoted literal
+         caught: exit 1, 141 pass, 3 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a single-quoted prefix with an escaped quote in it
+edit 46  a backslash is allowed in a double-quoted literal
+         caught: exit 1, 142 pass, 2 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a double-quoted prefix with an escaped quote in it
+edit 47  a backslash is allowed in a template
+         caught: exit 1, 142 pass, 2 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a template with an escaped quote in it
+edit 48  a carriage return is allowed in a template
+         caught: exit 1, 143 pass, 1 fail
+         first failing: walkImports: computed module loads > reports the file for a computed operand: import(`./locales
+edit 49  a line comment ends at a line feed alone
+         caught: exit 1, 137 pass, 7 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by an import whose line comment ends at a carriage return
+edit 50  a carriage return does not end a line comment
+         caught: exit 1, 140 pass, 4 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by an import whose line comment ends at a carriage return
+edit 51  U+2028 does not end a line comment
+         caught: exit 1, 142 pass, 2 fail
+         first failing: walkImports: computed module loads > reports the file for a computed operand: import(// locale
+edit 52  U+2029 does not end a line comment
+         caught: exit 1, 143 pass, 1 fail
+         first failing: walkImports: computed module loads > reports the file for a computed operand: import(// locale
+edit 53  ! is not read past before require's parenthesis
+         caught: exit 1, 138 pass, 6 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a require under a non-null assertion
+edit 54  ?. is not read past before require's parenthesis
+         caught: exit 1, 139 pass, 5 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by an optional call of require
+edit 55  only one mark is read past (require!!)
+         caught: exit 1, 143 pass, 1 fail
+         first failing: walkImports: computed module loads > follows a literal operand and reports nothing: require!! /* (lazy) */ ?.('./shared')
+edit 56  no whitespace or comment is read past after a mark
+         caught: exit 1, 142 pass, 2 fail
+         first failing: walkImports: computed module loads > reports the file for a computed operand: require /* (lazy) */ ?. /* (lazy) */ (name)
+edit 57  require with type arguments is not computed
+         caught: exit 1, 139 pass, 5 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a require with type arguments
+edit 58  import takes the marks and type arguments as well
+         caught: exit 1, 141 pass, 3 fail
+         first failing: walkImports: computed module loads > does not take for a load: import<Locale>(name)
+58 edits: 51 caught by the test file, 7 passed it
+  passed: 04 the cap is no coverage gap
+  passed: 08 behindBeyondNoise writes no log line
+  passed: 25 the log names one file, not up to three
+  passed: 26 the log never says how many more
+  passed: 35 an assertion with no type is read as one literal
+  passed: 43 a second name in a type is not read (as unknown as string)
+  passed: 44 the word after a loader need not end there (importer, required)
+exit 0

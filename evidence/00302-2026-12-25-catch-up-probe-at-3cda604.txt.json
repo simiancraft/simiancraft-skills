@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["backend", "probe"],
+  "covered_paths": ["skills/fix-github-issue/lib/staleness.ts"],
+  "capture_commit": "3cda6045eddd28e1487db106047a972d0e6b8a51",
+  "capture_method": "bun 00302-2026-12-25-catch-up-probe.ts",
+  "content_hash": "sha256:58bfa7e31a3f19d17a16333815797901029d31ffa6cf6d998260b6b24a9f4f23"
+}
