@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/land.ts"
+  ],
+  "capture_commit": "ae976f4e5bdae1b4a21c63c5c0f9283bc8822246",
+  "capture_method": "written for this proof; applies the probe patch, runs both parts, runs part 2 under one edit, restores",
+  "content_hash": "sha256:743e53d952a5288d05f52400c873afeced277d3679a8062f2c2af489b4b6c3dd"
+}

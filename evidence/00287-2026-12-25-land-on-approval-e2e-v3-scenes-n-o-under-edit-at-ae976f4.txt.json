@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "cli",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "ae976f4e5bdae1b4a21c63c5c0f9283bc8822246",
+  "capture_method": "bash 00287-2026-12-25-land-on-approval-e2e-v3-under-edit.sh <scratch checkout at the capture commit>; the checkout carries the one edit the transcript prints",
+  "content_hash": "sha256:a253ccd1754bc3be4b86485a31c78e4664e08d8e9b2213e303ca950360d138ac"
+}

@@ -1,0 +1,275 @@
+focused-tests v3: the change's focused test commands
+checkout commit: ae976f4e5bdae1b4a21c63c5c0f9283bc8822246
+modified or untracked files under skills/ in the checkout: 0
+bun 1.4.4
+
+$ bun test skills/fix-github-issue/lib/pipeline.checks.test.ts -t "rerun stuck"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/pipeline.checks.test.ts:
+(pass) the build gate > under a person's --land, where a check stands on its best completed run > does not call a rerun stuck that sits queued under a name a run already passed [2.46ms]
+
+ 1 pass
+ 80 filtered out
+ 0 fail
+ 4 expect() calls
+Ran 1 test across 1 file. [16.00ms]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/pipeline.checks.test.ts -t "best completed run"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/pipeline.checks.test.ts:
+(pass) the build gate > under a person's --land, where a check stands on its best completed run > lands on a check an earlier run passed, though a newer run of it on the same head failed [1.12ms]
+(pass) the build gate > under a person's --land, where a check stands on its best completed run > does not wait on a newer run still going under a name a run already passed [0.10ms]
+(pass) the build gate > under a person's --land, where a check stands on its best completed run > still refuses at once on a check no run passed [0.07ms]
+(pass) the build gate > under a person's --land, where a check stands on its best completed run > still waits on a check whose only run is unfinished [0.34ms]
+(pass) the build gate > under a person's --land, where a check stands on its best completed run > still waits on a suite GitHub has open on the head, whatever its checks already passed [0.28ms]
+(pass) the build gate > under a person's --land, where a check stands on its best completed run > waits that suite out, then lands on the earlier pass when the newer run ends in failure [0.19ms]
+(pass) the build gate > under a person's --land, where a check stands on its best completed run > refuses on a check that first registers in that suite and fails, with no run of it passed [0.19ms]
+(pass) the build gate > under a person's --land, where a check stands on its best completed run > does not call a rerun stuck that sits queued under a name a run already passed [0.91ms]
+
+ 8 pass
+ 73 filtered out
+ 0 fail
+ 17 expect() calls
+Ran 8 tests across 1 file. [17.00ms]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/pipeline.checks.test.ts -t "first look of a standing approval"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/pipeline.checks.test.ts:
+(pass) the build gate > the first look of a standing approval, which has no time to wait and reads no suite > answers green on a check a run passed while a newer run of it is in a suite still open [0.90ms]
+(pass) the build gate > the first look of a standing approval, which has no time to wait and reads no suite > is what makes the difference: the same look that reads the suites refuses on the open one [0.40ms]
+(pass) the build gate > the first look of a standing approval, which has no time to wait and reads no suite > still refuses at once on a check no run passed, failed or unfinished, and on an expected check not there [0.22ms]
+
+ 3 pass
+ 78 filtered out
+ 0 fail
+ 12 expect() calls
+Ran 3 tests across 1 file. [15.00ms]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/pipeline.checks.test.ts -t queued
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/pipeline.checks.test.ts:
+(pass) the build gate > under a person's --land, where a check stands on its best completed run > does not call a rerun stuck that sits queued under a name a run already passed [2.94ms]
+(pass) the build gate > names a check that stays queued, with how long, instead of waiting out the checks timeout [0.59ms]
+(pass) the build gate > takes how long queued is stuck from stuckCheckMinutes [0.30ms]
+(pass) the build gate > lands when a queued check starts and passes inside the threshold [0.23ms]
+(pass) the build gate > counts a rerun whose details link changed from when it was queued, not from the run it replaced [0.22ms]
+(pass) the build gate > still refuses at once on a failed check beside a queued one [0.07ms]
+
+ 6 pass
+ 75 filtered out
+ 0 fail
+ 16 expect() calls
+Ran 6 tests across 1 file. [17.00ms]
+exit code: 0
+
+$ bun test skills/burn-down-github-issues/lib/pressure.test.ts -t "approval still stands"
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/pressure.test.ts:
+(pass) runtime moves and settlement > a person's --land of a head whose approval still stands > goes straight to the landing: no draft, no catch-up, no prover, and the approval is the review [2.21ms]
+(pass) runtime moves and settlement > a person's --land of a head whose approval still stands > proves and reviews again when no approval stands on the head [0.64ms]
+(pass) runtime moves and settlement > a person's --land of a head whose approval still stands > is asked only of a landing: a pull request that merely lost its driver is proved again [0.52ms]
+(pass) runtime moves and settlement > a person's --land of a head whose approval still stands > stands when the lane and the pull request hold the approved commit, ready, with green checks [1.19ms]
+(pass) runtime moves and settlement > a person's --land of a head whose approval still stands > does not stand, and says why, when anything moved since the approval [2.34ms]
+(pass) runtime moves and settlement > a person's --land of a head whose approval still stands > lands on the approval with no catch-up before a review, no reviewer, and no card back in review [1.71ms]
+(pass) runtime moves and settlement > a person's --land of a head whose approval still stands > is the review once: a base that moved into the work at the merge gate is reproved and reviewed [0.85ms]
+(pass) runtime moves and settlement > a person's --land of a head whose approval still stands > records the approval the boundary parked before the park itself, so the next --land can land on it [1.95ms]
+(pass) runtime moves and settlement > a person's --land of a head whose approval still stands > records no approval for a park that is not the boundary's [0.58ms]
+(pass) runtime moves and settlement > a person's --land of a head whose approval still stands > lands on the approval while a second run of a passed check is still going: the suite is waited out, and the run ending in failure changes nothing [6.50ms]
+(pass) runtime moves and settlement > a person's --land of a head whose approval still stands > still holds the gate on a check that first registers in that suite: one that fails with no passing run refuses the merge, on the approval [2.39ms]
+
+ 11 pass
+ 176 filtered out
+ 0 fail
+ 53 expect() calls
+Ran 11 tests across 1 file. [39.00ms]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/land.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/land.test.ts:
+(pass) landBlocker: --land acts only on a park the merge boundary wrote > lets a boundary park through: its reason is the newest comment before the label [0.31ms]
+(pass) landBlocker: --land acts only on a park the merge boundary wrote > reads a boundary park through the loop-note marker parkIssue writes [0.03ms]
+(pass) landBlocker: --land acts only on a park the merge boundary wrote > reads a boundary note that landed minutes after its label [0.02ms]
+(pass) landBlocker: --land acts only on a park the merge boundary wrote > does not read a boundary note long after the label as its reason [0.03ms]
+(pass) landBlocker: --land acts only on a park the merge boundary wrote > ignores comments made after the park [0.01ms]
+(pass) landBlocker: --land acts only on a park the merge boundary wrote > refuses a newer park of another kind, whatever older boundary comment exists [0.01ms]
+(pass) landBlocker: --land acts only on a park the merge boundary wrote > refuses a boundary park for a missing classification, which the landing would only repeat [0.01ms]
+(pass) landBlocker: --land acts only on a park the merge boundary wrote > refuses a dead letter, which is --redrive work [0.01ms]
+(pass) landBlocker: --land acts only on a park the merge boundary wrote > refuses an issue that is not parked, or whose park has no recorded moment [0.02ms]
+(pass) landBlocker: the size ceiling is asked before the park is lifted > refuses a boundary park sized over the ceiling, and names the flag that raises it [0.03ms]
+(pass) landBlocker: the size ceiling is asked before the park is lifted > lets a size at the ceiling through, and a larger one once the ceiling is raised to it [0.01ms]
+(pass) landBlocker: the size ceiling is asked before the park is lifted > lets an issue with no size through: the live gate refuses no size it cannot read
+(pass) landBlocker: the size ceiling is asked before the park is lifted > holds a work-whole issue to its own size, as the live gate does [0.01ms]
+(pass) landBlocker: the size ceiling is asked before the park is lifted > reads the largest size label, as the live gate does [0.01ms]
+(pass) landBlocker: the size ceiling is asked before the park is lifted > names the wrong command before the size: a dead letter or another park is --redrive work [0.03ms]
+(pass) boundaryWaived: the waiver is narrow > waives for the issue a person named, with a classification [0.02ms]
+(pass) boundaryWaived: the waiver is narrow > never for another issue, or when no one asked
+(pass) boundaryWaived: the waiver is narrow > never for a missing classification, which still fails closed
+(pass) standingApproval: the approval --land may land on without proving or reviewing again > reads back the record the merge boundary wrote, past the park note and a person's word [0.32ms]
+(pass) standingApproval: the approval --land may land on without proving or reviewing again > does not stand once a commit was coded, or a proof refused, after it [0.05ms]
+(pass) standingApproval: the approval --land may land on without proving or reviewing again > is the newest approval, not an older one a later review replaced [0.03ms]
+(pass) standingApproval: the approval --land may land on without proving or reviewing again > takes no record but the bot's own
+(pass) standingApproval: the approval --land may land on without proving or reviewing again > refuses a record for another pull request, a short commit, or a kind nobody defined [0.04ms]
+(pass) standingApproval: the approval --land may land on without proving or reviewing again > finds none on a thread the boundary never recorded one on [0.01ms]
+(pass) standingApproval: the approval --land may land on without proving or reviewing again > leaves the standing Work fact alone: placement still reads the coded commit beneath it [0.09ms]
+(pass) standingApproval: the approval --land may land on without proving or reviewing again > leaves the park readable: the boundary note after it is still the reason, and its words are no objection [0.05ms]
+
+ 26 pass
+ 0 fail
+ 38 expect() calls
+Ran 26 tests across 1 file. [11.00ms]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/pipeline.checks.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/pipeline.checks.test.ts:
+(pass) the build gate > stops waiting within a second of a stop, so the lane can release its claim before the run exits [1.44ms]
+(pass) the build gate > never calls an empty list green, however long it stays empty [0.49ms]
+(pass) the build gate > refuses outright when nothing names the checks a landing must pass [0.08ms]
+(pass) the build gate > sees a check that registers late and fails [0.22ms]
+(pass) the build gate > waits for every expected check, so one fast green check cannot stand in for a slower one [0.16ms]
+(pass) the build gate > refuses a list that only the reviewed head names: a fast review sees a partial list too [0.06ms]
+(pass) the build gate > takes the expected checks from the config as well [0.13ms]
+(pass) the build gate > waits for a check suite that has a run in it [0.68ms]
+(pass) the build gate > waits out a suite with no run in it that nobody wrote down, and names the knob [0.62ms]
+(pass) the build gate > passes over a listed app whose suite has no run in it, and says so once per app [0.26ms]
+(pass) the build gate > holds for a listed app once its suite has a run, when that run registers while the gate still waits [0.39ms]
+(pass) the build gate > reads every page: a holding suite on the page after thirty idle ones still holds [0.95ms]
+(pass) the build gate > asks the tracker for every page of suites, whole: under --jq gh prints no status for an HTML error page [0.21ms]
+(pass) the build gate > waits on suite data it cannot read (not JSON), and never assumes it complete [0.33ms]
+(pass) the build gate > waits on suite data it cannot read (nothing at all), and never assumes it complete [0.28ms]
+(pass) the build gate > waits on suite data it cannot read (no page), and never assumes it complete [0.18ms]
+(pass) the build gate > waits on suite data it cannot read (one page that is not in a list of pages), and never assumes it complete [0.19ms]
+(pass) the build gate > waits on suite data it cannot read (a page with no list of suites), and never assumes it complete [0.23ms]
+(pass) the build gate > waits on suite data it cannot read (a suite with no run count), and never assumes it complete [0.23ms]
+(pass) the build gate > waits on suite data it cannot read (a suite whose app has no name in text), and never assumes it complete [0.18ms]
+(pass) the build gate > waits on suite data it cannot read (fewer suites than GitHub counted), and never assumes it complete [0.20ms]
+(pass) the build gate > waits on suite data it cannot read (more suites than GitHub counted), and never assumes it complete [0.17ms]
+(pass) the build gate > waits on suite data it cannot read (pages that disagree on the total), and never assumes it complete [0.17ms]
+(pass) the build gate > passes over every completed suite, on every page, and lands with none open [0.12ms]
+(pass) the build gate > waits on an open suite whose app the tracker does not name, as an unknown app [0.28ms]
+(pass) the build gate > does not land on a required check that was only ever skipped: no check ran [0.19ms]
+(pass) the build gate > waits out a cancelled required check instead of refusing at once, and lands when its rerun passes [0.14ms]
+(pass) the build gate > refuses a cancelled required check that nothing reruns, and says cancelled [0.15ms]
+(pass) the build gate > lands on a required check that passed beside a skipped node of the same name [0.04ms]
+(pass) the build gate > lands past a job that is skipped on every pull request by design, though the reviewed head carried it [0.07ms]
+(pass) the build gate > waits on a check that passed for the reviewer and is only skipped on the head that would land [0.20ms]
+(pass) the build gate > still waits on a skipped check the config names, even beside one skipped by design [0.19ms]
+(pass) the build gate > lets a check nobody expects rest on skipped, but not on cancelled [0.30ms]
+(pass) the build gate > still refuses at once on a check that failed, whatever else its name carries [0.11ms]
+(pass) the build gate > under a person's --land, where a check stands on its best completed run > lands on a check an earlier run passed, though a newer run of it on the same head failed [0.11ms]
+(pass) the build gate > under a person's --land, where a check stands on its best completed run > does not wait on a newer run still going under a name a run already passed [0.06ms]
+(pass) the build gate > under a person's --land, where a check stands on its best completed run > still refuses at once on a check no run passed [0.04ms]
+(pass) the build gate > under a person's --land, where a check stands on its best completed run > still waits on a check whose only run is unfinished [0.06ms]
+(pass) the build gate > under a person's --land, where a check stands on its best completed run > still waits on a suite GitHub has open on the head, whatever its checks already passed [0.09ms]
+(pass) the build gate > under a person's --land, where a check stands on its best completed run > waits that suite out, then lands on the earlier pass when the newer run ends in failure [0.07ms]
+(pass) the build gate > under a person's --land, where a check stands on its best completed run > refuses on a check that first registers in that suite and fails, with no run of it passed [0.15ms]
+(pass) the build gate > under a person's --land, where a check stands on its best completed run > does not call a rerun stuck that sits queued under a name a run already passed [0.53ms]
+(pass) the build gate > the first look of a standing approval, which has no time to wait and reads no suite > answers green on a check a run passed while a newer run of it is in a suite still open [0.14ms]
+(pass) the build gate > the first look of a standing approval, which has no time to wait and reads no suite > is what makes the difference: the same look that reads the suites refuses on the open one [0.07ms]
+(pass) the build gate > the first look of a standing approval, which has no time to wait and reads no suite > still refuses at once on a check no run passed, failed or unfinished, and on an expected check not there [0.14ms]
+(pass) the build gate > names a check that stays queued, with how long, instead of waiting out the checks timeout [0.34ms]
+(pass) the build gate > takes how long queued is stuck from stuckCheckMinutes [0.11ms]
+(pass) the build gate > reports how long in seconds when a check is stuck inside a minute [0.09ms]
+(pass) the build gate > names every stuck check, and not one that is running beside them [0.09ms]
+(pass) the build gate > does not call a check stuck that its provider started, or one held for a person or a concurrency rule [0.54ms]
+(pass) the build gate > lands when a queued check starts and passes inside the threshold [0.17ms]
+(pass) the build gate > counts a rerun whose details link changed from when it was queued, not from the run it replaced [0.11ms]
+(pass) the build gate > cannot tell a rerun that keeps its name, its details link or place, and its start time from the run it replaced [0.34ms]
+(pass) the build gate > does not refuse a replacement at minute four that passes at minute six, whatever link it carries [0.44ms]
+(pass) the build gate > counts a replacement that changed only its start time from when it replaced the run before it [2.30ms]
+(pass) the build gate > does not hand a run the time of a namesake that left the list, when only its place says which it is [0.32ms]
+(pass) the build gate > does not refuse the run left when a namesake leaves the list, if it passes two minutes on [0.13ms]
+(pass) the build gate > keeps the count of a run its start time identifies when a namesake leaves the list [0.12ms]
+(pass) the build gate > still refuses at once on a failed check beside a queued one [0.06ms]
+(pass) the build gate > lands a complete green list at once [0.06ms]
+(pass) the build gate > lands at once where the config says the repository runs no checks [0.05ms]
+(pass) the build gate > never waits past the configured timeout, to the millisecond [0.06ms]
+(pass) the build gate > waits for the pull request to show the landing head [0.11ms]
+(pass) the build gate > reads again after a poll the tracker could not answer, and lands once the checks are green [0.34ms]
+(pass) the build gate > backs off between reads of an unreachable tracker: five seconds, doubling to a minute [0.15ms]
+(pass) the build gate > throws a transport failure, never a refusal, when the tracker stays unreachable past the window [0.10ms]
+(pass) the build gate > counts the window from the first failed read of each outage, not across outages [0.14ms]
+(pass) the build gate > stops asking an unreachable tracker at the checks deadline, still with a transport failure [0.09ms]
+(pass) the build gate > throws any other failed read at once, without waiting [0.06ms]
+(pass) the build gate > stops waiting on an unreachable tracker within a second of a stop [0.14ms]
+(pass) the build gate > reads the check suites again after a server error, with the same backoff, and lands once they answer [0.16ms]
+(pass) the build gate > throws a transport failure, never a refusal, when the check suites stay unreachable past the window [0.16ms]
+(pass) the build gate > stops asking for unreachable check suites at the checks deadline, still with a transport failure [0.08ms]
+(pass) the build gate > still waits on check suites the tracker refused to show, and refuses at the timeout [0.32ms]
+(pass) the build gate > reads the check suites again after a gateway answers with an HTML error page, and lands once they answer [0.41ms]
+(pass) the build gate > throws a transport failure, never a refusal, when a gateway answers the check suites with an HTML error page past the window [0.20ms]
+(pass) the build gate > ends a gateway outage on the check suites at a checks deadline inside the window, still with a transport failure [0.13ms]
+(pass) the build gate > a stop during the wait on unreachable check suites ends it as a stop, not as suites that cannot be read [0.17ms]
+(pass) the checks a landing expects from the reviewed head > does not expect a name that was only ever skipped, such as the unexpanded matrix job of a draft run [0.06ms]
+(pass) the checks a landing expects from the reviewed head > expects every name that ran, even when the draft run skipped it too [0.03ms]
+(pass) the checks a landing expects from the reviewed head > still expects a check that ran and failed at review
+
+ 81 pass
+ 0 fail
+ 185 expect() calls
+Ran 81 tests across 1 file. [33.00ms]
+exit code: 0
+
+$ bun test skills/burn-down-github-issues/lib/world-sweep.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/lib/world-sweep.test.ts:
+world sweep: 43410 cases, 255 disabled events, stale Merging entries: 
+(pass) independent world-derived exhaustive event sweep > models every guard, fires every lane handler under every realizable direct guard valuation, and never leaks [74.51ms]
+reconcile: 1117 world pairs
+(pass) independent world-derived exhaustive event sweep > reconcile rests for every individual fact axis and every pair of fact axes, including conflicting observations [5.77ms]
+(pass) independent multi-card scenarios > A and C land while middle B exhausts work attempts [0.40ms]
+(pass) independent multi-card scenarios > shared imports revoke proof; own-file conflicts dead-letter; disjoint work survives [0.08ms]
+(pass) independent multi-card scenarios > approval revoked while waiting on checks, then review and land again [0.06ms]
+(pass) independent multi-card scenarios > a rejection on a lane that fell behind catches up first, and the rejection stands through it [0.05ms]
+(pass) independent multi-card scenarios > a child dead letter changes the parent fingerprint while other children remain in flight [0.04ms]
+(pass) intervention and recovery at every lane > all 37 lanes answer each human hold and a foreign claim [0.33ms]
+(pass) intervention and recovery at every lane > H3 redrive: pr=none, behind=false [0.07ms]
+(pass) intervention and recovery at every lane > H3 redrive: pr=none, behind=true [0.02ms]
+(pass) intervention and recovery at every lane > H3 redrive: pr=draft, behind=false
+(pass) intervention and recovery at every lane > H3 redrive: pr=draft, behind=true
+(pass) intervention and recovery at every lane > H3 redrive: pr=ready, behind=false
+(pass) intervention and recovery at every lane > H3 redrive: pr=ready, behind=true
+(pass) intervention and recovery at every lane > Q3 redrive: pr=none, behind=false [0.01ms]
+(pass) intervention and recovery at every lane > Q3 redrive: pr=none, behind=true [0.01ms]
+(pass) intervention and recovery at every lane > Q3 redrive: pr=draft, behind=false
+(pass) intervention and recovery at every lane > Q3 redrive: pr=draft, behind=true
+(pass) intervention and recovery at every lane > Q3 redrive: pr=ready, behind=false
+(pass) intervention and recovery at every lane > Q3 redrive: pr=ready, behind=true
+(pass) intervention and recovery at every lane > Q4 redrive: pr=none, behind=false [0.01ms]
+(pass) intervention and recovery at every lane > Q4 redrive: pr=none, behind=true
+(pass) intervention and recovery at every lane > Q4 redrive: pr=draft, behind=false
+(pass) intervention and recovery at every lane > Q4 redrive: pr=draft, behind=true
+(pass) intervention and recovery at every lane > Q4 redrive: pr=ready, behind=false
+(pass) intervention and recovery at every lane > Q4 redrive: pr=ready, behind=true
+(pass) intervention and recovery at every lane > Q5 redrive: pr=none, behind=false [0.02ms]
+(pass) intervention and recovery at every lane > Q5 redrive: pr=none, behind=true
+(pass) intervention and recovery at every lane > Q5 redrive: pr=draft, behind=false
+(pass) intervention and recovery at every lane > Q5 redrive: pr=draft, behind=true
+(pass) intervention and recovery at every lane > Q5 redrive: pr=ready, behind=false
+(pass) intervention and recovery at every lane > Q5 redrive: pr=ready, behind=true
+(pass) intervention and recovery at every lane > every lane of a machine phase answers a failure, and the driver makes no move the chart lacks [0.56ms]
+(pass) intervention and recovery at every lane > a failed triage agent leaves the card resting in its queue, never in a person's hold [0.03ms]
+(pass) owner invariants > never enters Merging behind the base after checks [0.02ms]
+(pass) owner invariants > does not start a rejected revision behind the base [0.03ms]
+(pass) owner invariants > does not park on an automatic triage failure
+(pass) owner invariants > claim read-back cannot substitute an old claim for the newly posted claim [2.89ms]
+(pass) owner invariants > every appraisal gate admits the released trunk the burndown asked about [0.27ms]
+(pass) owner invariants > does not call an empty landing rollup green while checks are awaiting registration [1.02ms]
+
+ 40 pass
+ 0 fail
+ 44768 expect() calls
+Ran 40 tests across 1 file. [102.00ms]
+exit code: 0

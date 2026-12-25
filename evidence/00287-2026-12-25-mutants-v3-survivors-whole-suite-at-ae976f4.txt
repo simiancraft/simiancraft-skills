@@ -1,0 +1,12 @@
+mutants: one edit at a time, then every test in the repository
+checkout commit: ae976f4e5bdae1b4a21c63c5c0f9283bc8822246
+bun 1.4.4
+tests: bun test
+
+id    file         result       what the edit removes or changes
+M14a  pipeline.ts  survived     land: every landing asks for the best-run rule (bestRun true)
+M15a  pipeline.ts  survived     land: the boundary park never carries an approval
+M15b  pipeline.ts  survived     land: the boundary park carries an approval even with no classification
+
+killed 0, survived 3, never ended 0, not applied 0
+modified files under skills/ after the pass: 0

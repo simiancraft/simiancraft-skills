@@ -1,0 +1,34 @@
+queued-beside-pass-replay: stored real rollups through the checkout's awaitGreenChecks, offline
+checkout commit: ae976f4e5bdae1b4a21c63c5c0f9283bc8822246
+modified or untracked files under skills/ in the checkout: 0
+bun 1.4.4
+data: 00287-2026-12-20-rerun-in-the-wild-data.jsonl  sha256 fd50d539f4bd056da22f650249ab6df507b061f53f2987fefbc60a96279b6685  100 lines
+data: 00287-2026-12-20-rerun-in-the-wild-data-02.jsonl  sha256 fa758cb67a438f735c71150b203551eb597220a8e70cfca822a5ce61ae4a3ffa  100 lines
+
+pull request heads in the data: 200
+check run nodes: 1434; of them QUEUED: 368
+heads with a passing run and a QUEUED run under one check name: 1
+
+##### https://github.com/TetsujiAoyagi/SampleGameForOneStarMakerFramework/pull/318
+head 38891df2039168e7b4aad48e7eade50773f3939c; 13 node(s) in the rollup; check name "pr-base"
+the nodes under that name, as GitHub listed them:
+  {"__typename":"CheckRun","completedAt":"0001-01-01T00:00:00Z","conclusion":"","detailsUrl":"https://github.com/TetsujiAoyagi/SampleGameForOneStarMakerFramework/actions/runs/50732379813/job/156549026772","name":"pr-base","startedAt":"2026-12-21T05:03:45Z","status":"QUEUED","workflowName":"PR base"}
+  {"__typename":"CheckRun","completedAt":"2026-12-21T05:03:26Z","conclusion":"SUCCESS","detailsUrl":"https://github.com/TetsujiAoyagi/SampleGameForOneStarMakerFramework/actions/runs/50732323278/job/156548842447","name":"pr-base","startedAt":"2026-12-21T05:03:23Z","status":"COMPLETED","workflowName":"PR base"}
+the other nodes: 11; unfinished among them: 9 (Analyze (actions) IN_PROGRESS, Analyze (csharp) IN_PROGRESS, Analyze (python) IN_PROGRESS, harness-tests IN_PROGRESS, dotnet-offline-tests (ContentResolutionOfflineTests) IN_PROGRESS, dotnet-offline-tests (DebugCommandOfflineTests) IN_PROGRESS, dotnet-offline-tests (InputSystemOfflineTests) IN_PROGRESS, dotnet-offline-tests (SceneKernelOfflineTests) IN_PROGRESS, dotnet-offline-tests (ScriptCommandOfflineTests) IN_PROGRESS)
+
+1. the rollup as stored
+  as stored, bestRun unset
+    returned "check(s) stuck in queued, never started while this landing watched: pr-base (5 minutes); a check queued for stuckCheckMinutes (5) is not waited on to the checks timeout"
+    replay clock at the answer: 5 minutes; rollup reads 11; check-suites reads 0; the wait named the check "pr-base" as unfinished: true
+  as stored, bestRun: true
+    returned "checks still unfinished: Analyze (actions), Analyze (csharp), Analyze (python), harness-tests, dotnet-offline-tests (ContentResolutionOfflineTests), dotnet-offline-tests (DebugCommandOfflineTests), dotnet-offline-tests (InputSystemOfflineTests), dotnet-offline-tests (SceneKernelOfflineTests), dotnet-offline-tests (ScriptCommandOfflineTests), after 30 minutes"
+    replay clock at the answer: 30 minutes; rollup reads 61; check-suites reads 0; the wait named the check "pr-base" as unfinished: false
+
+2. the rollup with the 9 unfinished node(s) under other names left out (4 nodes left)
+  others left out, bestRun unset
+    returned "check(s) stuck in queued, never started while this landing watched: pr-base (5 minutes); a check queued for stuckCheckMinutes (5) is not waited on to the checks timeout"
+    replay clock at the answer: 5 minutes; rollup reads 11; check-suites reads 0; the wait named the check "pr-base" as unfinished: true
+  others left out, bestRun: true
+    returned null (the checks are green)
+    replay clock at the answer: 0 minutes; rollup reads 1; check-suites reads 1; the wait named the check "pr-base" as unfinished: false
+exit code: 0

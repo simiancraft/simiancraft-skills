@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "ae976f4e5bdae1b4a21c63c5c0f9283bc8822246",
+  "capture_method": "ONLY=M14a,M15a,M15b WHOLE_SUITE=1 bun 00287-2026-12-25-mutants-v3.ts <scratch checkout at the capture commit>",
+  "content_hash": "sha256:1df750fd96397212ca3c318854895f202bcfc3247c0257499d3e1ec8325100b4"
+}

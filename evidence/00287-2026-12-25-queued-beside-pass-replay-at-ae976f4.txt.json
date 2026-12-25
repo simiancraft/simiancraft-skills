@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "ae976f4e5bdae1b4a21c63c5c0f9283bc8822246",
+  "capture_method": "bash 00287-2026-12-25-queued-beside-pass-replay-run.sh <checkout at the capture commit> 00287-2026-12-20-rerun-in-the-wild-data.jsonl 00287-2026-12-20-rerun-in-the-wild-data-02.jsonl",
+  "content_hash": "sha256:3b95015c72a4db8eb65a54eb809915faee6fa73d05f0bbead3085cf69e6c8c98"
+}

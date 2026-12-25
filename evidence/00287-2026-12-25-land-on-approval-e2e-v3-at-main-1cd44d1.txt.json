@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "code",
+    "cli",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/land.ts",
+    "skills/fix-github-issue/fix.ts",
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/burn-down-github-issues/lib/machine.ts"
+  ],
+  "capture_commit": "1cd44d1072bdc54e145ec3aabacfc3edcd55574e",
+  "capture_method": "bash 00287-2026-12-25-land-on-approval-e2e-v3.sh <checkout at the capture commit>",
+  "content_hash": "sha256:37c71990387195bb09e70a3f4eb6560e0b69491fbc80f560dd9fae7ac92f8835"
+}

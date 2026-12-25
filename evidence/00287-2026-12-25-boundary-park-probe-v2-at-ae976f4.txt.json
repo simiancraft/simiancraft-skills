@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/land.ts"
+  ],
+  "capture_commit": "ae976f4e5bdae1b4a21c63c5c0f9283bc8822246",
+  "capture_method": "bash 00287-2026-12-25-boundary-park-probe-v2.sh <scratch checkout at the capture commit>",
+  "content_hash": "sha256:485dadeacde30f34400a175bb8140fb324eb6299ca8c98fb894e1355251a8222"
+}

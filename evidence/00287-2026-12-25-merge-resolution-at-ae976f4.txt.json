@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/land.ts",
+    "skills/fix-github-issue/fix.ts",
+    "skills/fix-github-issue/lib/config.ts",
+    "skills/burn-down-github-issues/lib/machine.ts",
+    "skills/fix-github-issue/lib/land.test.ts",
+    "skills/fix-github-issue/lib/pipeline.checks.test.ts",
+    "skills/burn-down-github-issues/lib/pressure.test.ts",
+    "skills/burn-down-github-issues/lib/world-sweep.test.ts"
+  ],
+  "capture_commit": "ae976f4e5bdae1b4a21c63c5c0f9283bc8822246",
+  "capture_method": "bash 00287-2026-12-25-merge-resolution.sh <checkout at the capture commit>",
+  "content_hash": "sha256:8298ea2234a1f3820d5b83e4ddb1869801da578e6772085e55eabf5739f5838a"
+}

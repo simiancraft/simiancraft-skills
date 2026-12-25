@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/land.ts"
+  ],
+  "capture_commit": "ae976f4e5bdae1b4a21c63c5c0f9283bc8822246",
+  "capture_method": "git diff of a checkout at the capture commit after adding the two probe blocks to pressure.test.ts",
+  "content_hash": "sha256:41430896da983dadcccfa160dab9e9151244abe10ee9b547df52c7aa94a3f906"
+}

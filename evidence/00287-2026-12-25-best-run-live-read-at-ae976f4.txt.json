@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/shell.ts"
+  ],
+  "capture_commit": "ae976f4e5bdae1b4a21c63c5c0f9283bc8822246",
+  "capture_method": "bash 00287-2026-12-20-best-run-live-read-run-v2.sh <checkout at the capture commit> ABCDEFG; read-only calls to GitHub",
+  "content_hash": "sha256:6d036f75a0ab953d1eb52a229536498a886211b062f71158849c3cb40e696eb4"
+}

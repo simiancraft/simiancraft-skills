@@ -1,0 +1,146 @@
+merge-resolution: the hand-made part of each merge of main on this branch
+checkout commit: ae976f4e5bdae1b4a21c63c5c0f9283bc8822246
+git version 2.53.0
+
+merges between the last commit of main the branch was cut from and the head, oldest first:
+  da21804260fb4e0c0f5f84c2d1fd4fc73640321a  parents d721da88390b1044a714a9350e911e93a95329d9 54fca03909766d5cef56d5e06f2cafe339eb8bfa
+    Merge branch 'main' into fix/land-unchanged-approved-head-272
+  a9861ad81f8e17486e34315cf6aab7bc31f5cecb  parents da21804260fb4e0c0f5f84c2d1fd4fc73640321a 1cd44d1072bdc54e145ec3aabacfc3edcd55574e
+    Merge commit '1cd44d1072bdc54e145ec3aabacfc3edcd55574e' into fix/land-unchanged-approved-head-272
+
+==================================================================================
+merge da21804260fb4e0c0f5f84c2d1fd4fc73640321a
+  first parent (the branch) d721da88390b1044a714a9350e911e93a95329d9
+  second parent (main)      54fca03909766d5cef56d5e06f2cafe339eb8bfa
+  merge base                16a2cc66261e8b420820f2e296e1b5adbe6a5a97
+
+$ git show --remerge-diff --format= da21804260fb4e0c0f5f84c2d1fd4fc73640321a
+diff --git a/skills/burn-down-github-issues/lib/pressure.test.ts b/skills/burn-down-github-issues/lib/pressure.test.ts
+index bbcb2ff..b4af7db 100644
+--- a/skills/burn-down-github-issues/lib/pressure.test.ts
++++ b/skills/burn-down-github-issues/lib/pressure.test.ts
+@@ -1296,6 +1296,7 @@ describe('runtime moves and settlement', () => {
+           parkIssue: (_c: unknown, _n: unknown, reason: string) => writes.push(`park: ${reason}`),
+           settleTerminalVerdict: async () => null,
+           stoppableSleep,
++          DEFAULT_STUCK_CHECK_MINUTES,
+           TransportFailure,
+           RunStopping,
+           readThroughOutage: clock.readThroughOutage,
+diff --git a/skills/fix-github-issue/lib/pipeline.checks.test.ts b/skills/fix-github-issue/lib/pipeline.checks.test.ts
+remerge CONFLICT (content): Merge conflict in skills/fix-github-issue/lib/pipeline.checks.test.ts
+index 29fad41..3d3f8c2 100644
+--- a/skills/fix-github-issue/lib/pipeline.checks.test.ts
++++ b/skills/fix-github-issue/lib/pipeline.checks.test.ts
+@@ -410,7 +410,6 @@ describe('the build gate', () => {
+     expect(w.waited()).toBe(0);
+   });
+ 
+-<<<<<<< d721da8 (fix(fix): keep a standing approval while a check suite is still open on its head)
+   describe("under a person's --land, where a check stands on its best completed run", () => {
+     const BEST = { ...EXPECT, bestRun: true };
+ 
+@@ -519,7 +518,8 @@ describe('the build gate', () => {
+         expect(w.waited()).toBe(0);
+       }
+     });
+-=======
++  });
++
+   it('names a check that stays queued, with how long, instead of waiting out the checks timeout', async () => {
+     const w = world('required', () => [GREEN, run('deploy-preview', 'QUEUED')], {
+       timeoutMinutes: 120,
+@@ -741,7 +741,6 @@ describe('the build gate', () => {
+       'checks failed: build (FAILURE)',
+     );
+     expect(w.waited()).toBe(0);
+->>>>>>> 54fca03 (Merge pull request #286 from simiancraft/fix/name-check-stuck-in-queued-273)
+   });
+ 
+   it('lands a complete green list at once', async () => {
+diff --git a/skills/fix-github-issue/lib/pipeline.ts b/skills/fix-github-issue/lib/pipeline.ts
+remerge CONFLICT (content): Merge conflict in skills/fix-github-issue/lib/pipeline.ts
+index aef8f03..d1984d7 100644
+--- a/skills/fix-github-issue/lib/pipeline.ts
++++ b/skills/fix-github-issue/lib/pipeline.ts
+@@ -1355,15 +1355,13 @@ export async function awaitGreenChecks(
+       return `checks failed: ${failed.map((c) => `${nameOf(c)} (${c.conclusion || c.state || c.status})`).join(', ')}`;
+     }
+ 
+-<<<<<<< d721da8 (fix(fix): keep a standing approval while a check suite is still open on its head)
+     const pending = judged.filter((c) => classify(c) === 'pending');
+-=======
+-    const pending = rollup.filter((c) => classify(c) === 'pending');
+-    const stuck = stuckInQueue(rollup);
++    // Judged, not the whole rollup: under a person's `--land` a rerun queued under a name a run
++    // already passed is neither waited on nor stuck.
++    const stuck = stuckInQueue(judged);
+     if (stuck.length > 0) {
+       return `check(s) stuck in queued, never started while this landing watched: ${stuck.join(', ')}; a check queued for stuckCheckMinutes (${stuckAfterMs / 60_000}) is not waited on to the checks timeout`;
+     }
+->>>>>>> 54fca03 (Merge pull request #286 from simiancraft/fix/name-check-stuck-in-queued-273)
+     if (pending.length > 0) {
+       const gaveUp = await wait(
+         `checks still unfinished: ${pending.map(nameOf).join(', ')}`,
+
+$ git show --remerge-diff --format= --shortstat da21804260fb4e0c0f5f84c2d1fd4fc73640321a
+ 3 files changed, 6 insertions(+), 8 deletions(-)
+
+test and describe titles, by file (base / branch parent / main parent / merge):
+  skills/fix-github-issue/lib/pipeline.checks.test.ts: 49 / 61 / 63 / 75
+    titles a parent holds that the merge does not: 0
+    titles in the merge that neither parent holds: 0
+    merge count equals branch + main - base: True
+  skills/fix-github-issue/lib/land.test.ts: 21 / 30 / 21 / 30
+    titles a parent holds that the merge does not: 0
+    titles in the merge that neither parent holds: 0
+    merge count equals branch + main - base: True
+  skills/burn-down-github-issues/lib/pressure.test.ts: 126 / 138 / 126 / 138
+    titles a parent holds that the merge does not: 0
+    titles in the merge that neither parent holds: 0
+    merge count equals branch + main - base: True
+  skills/burn-down-github-issues/lib/world-sweep.test.ts: 21 / 21 / 21 / 21
+    titles a parent holds that the merge does not: 0
+    titles in the merge that neither parent holds: 0
+    merge count equals branch + main - base: True
+
+==================================================================================
+merge a9861ad81f8e17486e34315cf6aab7bc31f5cecb
+  first parent (the branch) da21804260fb4e0c0f5f84c2d1fd4fc73640321a
+  second parent (main)      1cd44d1072bdc54e145ec3aabacfc3edcd55574e
+  merge base                54fca03909766d5cef56d5e06f2cafe339eb8bfa
+
+$ git show --remerge-diff --format= a9861ad81f8e17486e34315cf6aab7bc31f5cecb
+(no output: the commit is git's own merge of its two parents)
+
+$ git show --remerge-diff --format= --shortstat a9861ad81f8e17486e34315cf6aab7bc31f5cecb
+
+test and describe titles, by file (base / branch parent / main parent / merge):
+  skills/fix-github-issue/lib/pipeline.checks.test.ts: 63 / 75 / 63 / 75
+    titles a parent holds that the merge does not: 0
+    titles in the merge that neither parent holds: 0
+    merge count equals branch + main - base: True
+  skills/fix-github-issue/lib/land.test.ts: 21 / 30 / 21 / 30
+    titles a parent holds that the merge does not: 0
+    titles in the merge that neither parent holds: 0
+    merge count equals branch + main - base: True
+  skills/burn-down-github-issues/lib/pressure.test.ts: 126 / 138 / 126 / 138
+    titles a parent holds that the merge does not: 0
+    titles in the merge that neither parent holds: 0
+    merge count equals branch + main - base: True
+  skills/burn-down-github-issues/lib/world-sweep.test.ts: 21 / 21 / 21 / 21
+    titles a parent holds that the merge does not: 0
+    titles in the merge that neither parent holds: 0
+    merge count equals branch + main - base: True
+
+==================================================================================
+the commit after the merges:
+$ git show --stat --format='%H%n%s' HEAD
+ae976f4e5bdae1b4a21c63c5c0f9283bc8822246
+test(fix): pin that a queued rerun of a passed check is not stuck under --land
+
+ skills/fix-github-issue/lib/pipeline.checks.test.ts | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+
+production files that differ between the second merge and the head (git diff --stat a9861ad HEAD -- . ':(exclude)*.test.ts'):
+(end; an empty list above means the last commit changed test files only)

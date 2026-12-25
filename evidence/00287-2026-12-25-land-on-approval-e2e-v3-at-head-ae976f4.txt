@@ -1,0 +1,1271 @@
+land-on-approval-e2e-v3: fix.ts --issue 7 --land against a stand-in tracker and a local remote
+checkout commit: ae976f4e5bdae1b4a21c63c5c0f9283bc8822246
+modified or untracked files under skills/ in the checkout: 0
+bun 1.4.4
+the approval record spelled in this script against the checkout's approvedComment: the same text
+
+=== A. the approval is recorded at the head, the pull request is ready, one run passed
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS  #7  PR #9 was approved at c0ba9347c4, which it still holds, and that head's checks are green; landing on that approval
+HH:MM:SS  #7  the merge boundary would park this (autoMerge: code-only, touches code, stored-string); a person cleared it with --land
+HH:MM:SS    note the boundary waiver on PR #9
+HH:MM:SS    merge PR #9
+HH:MM:SS    comment on #7
+HH:MM:SS    close #7
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+merged
+HH:MM:SS  merged pull request #9
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json headRefOid\,isDraft -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     WRITE gh pr comment 9 --body <text>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>   [x2]
+     READ  gh api repos/example-owner/land-fixture/rules/branches/main --jq <filter>
+     READ  gh pr view 9 --json headRefOid\,baseRefName\,headRefName\,state -R example-owner/land-fixture
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     READ  gh api --paginate --slurp repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-suites\?per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh pr merge 9 --merge --match-head-commit c0ba9347c4825b692bc310c9139e3205d927d181 -R example-owner/land-fixture
+     READ  gh pr view 9 --json mergedAt --jq <filter>
+     READ  gh pr view 9 --json mergeCommit --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/f397ff899912ab46a2c42ac42c4744d927e248d7 --jq <filter>
+     READ  gh pr view 9 --json headRefName\,isCrossRepository --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json state\,comments -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue close 7 --reason completed -R example-owner/land-fixture
+     READ  gh issue view 7 --json closedAt --jq <filter>
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 0, ready flips 0, proof or review turns started 0, merge calls 1, unhandled 0
+run time: 0 seconds (rounded down)
+state after:
+  issue 7: CLOSED, labels ["size: 2"]
+  pull request 9: MERGED, draft false, labels [], head <approved commit>, branch deleted from the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: Merge pull request #9 (a merge commit)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== B. as A, and a newer run under the same check name failed (the reported case)
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS), build (COMPLETED/FAILURE)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS  #7  PR #9 was approved at c0ba9347c4, which it still holds, and that head's checks are green; landing on that approval
+HH:MM:SS  #7  the merge boundary would park this (autoMerge: code-only, touches code, stored-string); a person cleared it with --land
+HH:MM:SS    note the boundary waiver on PR #9
+HH:MM:SS    merge PR #9
+HH:MM:SS    comment on #7
+HH:MM:SS    close #7
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+merged
+HH:MM:SS  merged pull request #9
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json headRefOid\,isDraft -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     WRITE gh pr comment 9 --body <text>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>   [x2]
+     READ  gh api repos/example-owner/land-fixture/rules/branches/main --jq <filter>
+     READ  gh pr view 9 --json headRefOid\,baseRefName\,headRefName\,state -R example-owner/land-fixture
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     READ  gh api --paginate --slurp repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-suites\?per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh pr merge 9 --merge --match-head-commit c0ba9347c4825b692bc310c9139e3205d927d181 -R example-owner/land-fixture
+     READ  gh pr view 9 --json mergedAt --jq <filter>
+     READ  gh pr view 9 --json mergeCommit --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/f397ff899912ab46a2c42ac42c4744d927e248d7 --jq <filter>
+     READ  gh pr view 9 --json headRefName\,isCrossRepository --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json state\,comments -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue close 7 --reason completed -R example-owner/land-fixture
+     READ  gh issue view 7 --json closedAt --jq <filter>
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 0, ready flips 0, proof or review turns started 0, merge calls 1, unhandled 0
+run time: 0 seconds (rounded down)
+state after:
+  issue 7: CLOSED, labels ["size: 2"]
+  pull request 9: MERGED, draft false, labels [], head <approved commit>, branch deleted from the remote
+  checks on the head: build (COMPLETED/SUCCESS), build (COMPLETED/FAILURE)
+  main on the remote: Merge pull request #9 (a merge commit)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== C. as A, and a newer run under the same check name is unfinished, its suite closed
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS), build (IN_PROGRESS/)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS  #7  PR #9 was approved at c0ba9347c4, which it still holds, and that head's checks are green; landing on that approval
+HH:MM:SS  #7  the merge boundary would park this (autoMerge: code-only, touches code, stored-string); a person cleared it with --land
+HH:MM:SS    note the boundary waiver on PR #9
+HH:MM:SS    merge PR #9
+HH:MM:SS    comment on #7
+HH:MM:SS    close #7
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+merged
+HH:MM:SS  merged pull request #9
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json headRefOid\,isDraft -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     WRITE gh pr comment 9 --body <text>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>   [x2]
+     READ  gh api repos/example-owner/land-fixture/rules/branches/main --jq <filter>
+     READ  gh pr view 9 --json headRefOid\,baseRefName\,headRefName\,state -R example-owner/land-fixture
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     READ  gh api --paginate --slurp repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-suites\?per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh pr merge 9 --merge --match-head-commit c0ba9347c4825b692bc310c9139e3205d927d181 -R example-owner/land-fixture
+     READ  gh pr view 9 --json mergedAt --jq <filter>
+     READ  gh pr view 9 --json mergeCommit --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/f397ff899912ab46a2c42ac42c4744d927e248d7 --jq <filter>
+     READ  gh pr view 9 --json headRefName\,isCrossRepository --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json state\,comments -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue close 7 --reason completed -R example-owner/land-fixture
+     READ  gh issue view 7 --json closedAt --jq <filter>
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 0, ready flips 0, proof or review turns started 0, merge calls 1, unhandled 0
+run time: 1 seconds (rounded down)
+state after:
+  issue 7: CLOSED, labels ["size: 2"]
+  pull request 9: MERGED, draft false, labels [], head <approved commit>, branch deleted from the remote
+  checks on the head: build (COMPLETED/SUCCESS), build (IN_PROGRESS/)
+  main on the remote: Merge pull request #9 (a merge commit)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== D. as C, and the unfinished run's suite is still open on the head, and stays open for the whole run (the checks timeout of this fixture is 1 minute)
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS), build (IN_PROGRESS/)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS  #7  PR #9 was approved at c0ba9347c4, which it still holds, and that head's checks are green; landing on that approval
+HH:MM:SS  #7  the merge boundary would park this (autoMerge: code-only, touches code, stored-string); a person cleared it with --land
+HH:MM:SS    note the boundary waiver on PR #9
+HH:MM:SS  #7  check suite(s) on the landing head have not finished: github-actions; waiting
+HH:MM:SS  #7  check suite(s) on the landing head have not finished: github-actions; waiting
+HH:MM:SS  #7  check suite(s) on the landing head have not finished: github-actions; waiting
+HH:MM:SS  #7  check suite(s) on the landing head have not finished: github-actions; waiting
+HH:MM:SS  #7  refusing to merge PR #9: check suite(s) on the landing head have not finished: github-actions, after 1 minutes
+HH:MM:SS    comment on #7
+HH:MM:SS    send #7 to the landing DLQ
+HH:MM:SS    label PR #9 loop/dlq: landing
+HH:MM:SS  #7  to the landing DLQ: check suite(s) on the landing head have not finished: github-actions, after 1 minutes
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+dlq
+HH:MM:SS  landing dead letter: check suite(s) on the landing head have not finished: github-actions, after 1 minutes
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json headRefOid\,isDraft -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     WRITE gh pr comment 9 --body <text>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>   [x2]
+     READ  gh api repos/example-owner/land-fixture/rules/branches/main --jq <filter>
+     READ  gh pr view 9 --json headRefOid\,baseRefName\,headRefName\,state -R example-owner/land-fixture
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     READ  gh api --paginate --slurp repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-suites\?per_page=100
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     READ  gh api --paginate --slurp repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-suites\?per_page=100
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     READ  gh api --paginate --slurp repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-suites\?per_page=100
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     READ  gh api --paginate --slurp repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-suites\?per_page=100
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     READ  gh api --paginate --slurp repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-suites\?per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/dlq:\ landing -R example-owner/land-fixture
+     WRITE gh pr edit 9 --add-label loop/dlq:\ landing -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 0, ready flips 0, proof or review turns started 0, merge calls 0, unhandled 0
+run time: 60 seconds (rounded down)
+state after:
+  issue 7: OPEN, labels ["size: 2","loop/dlq: landing"]
+  pull request 9: OPEN, draft false, labels ["loop/dlq: landing"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS), build (IN_PROGRESS/)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== E. no approval record on the issue (a park written before this change)
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS  #7  no approval of this pull request stands on the issue; proving and reviewing PR #9 again
+HH:MM:SS    return PR #9 to draft for the redrive
+HH:MM:SS    ensure label loop/coded-by: openai exists
+HH:MM:SS    mark #7 loop/coded-by: openai
+HH:MM:SS    running prover on #7 via codex (log: <work>/lanes/runs/7-prover-<n>.log)
+HH:MM:SS    #7  prover exited 99; its answer is not trusted
+HH:MM:SS  #7  verdict: failed; prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    ensure label loop/attempts: 1 exists
+HH:MM:SS    mark #7 at loop/attempts: 1
+HH:MM:SS  #7  attempt 1 of 1 failed
+HH:MM:SS    comment on #7
+HH:MM:SS    send #7 to the work DLQ
+HH:MM:SS    clear loop/attempts: 1 on #7
+HH:MM:SS    label PR #9 loop/dlq: work
+HH:MM:SS  #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+dlq
+HH:MM:SS  work dead letter: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json isDraft --jq <filter>
+     WRITE gh pr ready 9 --undo -R example-owner/land-fixture
+     WRITE gh label create loop/coded-by:\ openai --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/coded-by:\ openai -R example-owner/land-fixture
+     AGENT codex (LOOP_ROLE=prover)
+     WRITE gh label create loop/attempts:\ 1 --color d4c5f9 --description Worker\ attempts\ consumed -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     READ  gh issue view 7 --json labels --jq <filter>
+     WRITE gh issue edit 7 --remove-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh pr edit 9 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 1, ready flips 0, proof or review turns started 1 [codex x1 (LOOP_ROLE=prover)], merge calls 0, unhandled 0
+run time: 0 seconds (rounded down)
+state after:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: openai","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot
+
+=== F. the record is there, and the only run under the check name failed
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/FAILURE)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS  #7  the checks of c0ba9347c4 are not green (checks failed: build (FAILURE)); proving and reviewing PR #9 again
+HH:MM:SS    return PR #9 to draft for the redrive
+HH:MM:SS    ensure label loop/coded-by: openai exists
+HH:MM:SS    mark #7 loop/coded-by: openai
+HH:MM:SS    running prover on #7 via codex (log: <work>/lanes/runs/7-prover-<n>.log)
+HH:MM:SS    #7  prover exited 99; its answer is not trusted
+HH:MM:SS  #7  verdict: failed; prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    ensure label loop/attempts: 1 exists
+HH:MM:SS    mark #7 at loop/attempts: 1
+HH:MM:SS  #7  attempt 1 of 1 failed
+HH:MM:SS    comment on #7
+HH:MM:SS    send #7 to the work DLQ
+HH:MM:SS    clear loop/attempts: 1 on #7
+HH:MM:SS    label PR #9 loop/dlq: work
+HH:MM:SS  #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+dlq
+HH:MM:SS  work dead letter: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json headRefOid\,isDraft -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     READ  gh pr view 9 --json isDraft --jq <filter>
+     WRITE gh pr ready 9 --undo -R example-owner/land-fixture
+     WRITE gh label create loop/coded-by:\ openai --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/coded-by:\ openai -R example-owner/land-fixture
+     AGENT codex (LOOP_ROLE=prover)
+     WRITE gh label create loop/attempts:\ 1 --color d4c5f9 --description Worker\ attempts\ consumed -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     READ  gh issue view 7 --json labels --jq <filter>
+     WRITE gh issue edit 7 --remove-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh pr edit 9 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 1, ready flips 0, proof or review turns started 1 [codex x1 (LOOP_ROLE=prover)], merge calls 0, unhandled 0
+run time: 1 seconds (rounded down)
+state after:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: openai","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/FAILURE)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== G. the record is there, and a commit was pushed to the branch after it
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head a commit after the approved one (fix: greet everyone), branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS  #7  the lane moved past c0ba9347c4, the approved commit; proving and reviewing PR #9 again
+HH:MM:SS    return PR #9 to draft for the redrive
+HH:MM:SS    ensure label loop/coded-by: openai exists
+HH:MM:SS    mark #7 loop/coded-by: openai
+HH:MM:SS    running prover on #7 via codex (log: <work>/lanes/runs/7-prover-<n>.log)
+HH:MM:SS    #7  prover exited 99; its answer is not trusted
+HH:MM:SS  #7  verdict: failed; prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    ensure label loop/attempts: 1 exists
+HH:MM:SS    mark #7 at loop/attempts: 1
+HH:MM:SS  #7  attempt 1 of 1 failed
+HH:MM:SS    comment on #7
+HH:MM:SS    send #7 to the work DLQ
+HH:MM:SS    clear loop/attempts: 1 on #7
+HH:MM:SS    label PR #9 loop/dlq: work
+HH:MM:SS  #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+dlq
+HH:MM:SS  work dead letter: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json isDraft --jq <filter>
+     WRITE gh pr ready 9 --undo -R example-owner/land-fixture
+     WRITE gh label create loop/coded-by:\ openai --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/coded-by:\ openai -R example-owner/land-fixture
+     AGENT codex (LOOP_ROLE=prover)
+     WRITE gh label create loop/attempts:\ 1 --color d4c5f9 --description Worker\ attempts\ consumed -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     READ  gh issue view 7 --json labels --jq <filter>
+     WRITE gh issue edit 7 --remove-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh pr edit 9 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 1, ready flips 0, proof or review turns started 1 [codex x1 (LOOP_ROLE=prover)], merge calls 0, unhandled 0
+run time: 0 seconds (rounded down)
+state after:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: openai","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head a commit after the approved one (fix: greet everyone), branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== H. the record is there, and the pull request is a draft
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft true, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in D3 (draft PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS  #7  the pull request is a draft; proving and reviewing PR #9 again
+HH:MM:SS    ensure label loop/coded-by: openai exists
+HH:MM:SS    mark #7 loop/coded-by: openai
+HH:MM:SS    running prover on #7 via codex (log: <work>/lanes/runs/7-prover-<n>.log)
+HH:MM:SS    #7  prover exited 99; its answer is not trusted
+HH:MM:SS  #7  verdict: failed; prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    ensure label loop/attempts: 1 exists
+HH:MM:SS    mark #7 at loop/attempts: 1
+HH:MM:SS  #7  attempt 1 of 1 failed
+HH:MM:SS    comment on #7
+HH:MM:SS    send #7 to the work DLQ
+HH:MM:SS    clear loop/attempts: 1 on #7
+HH:MM:SS    label PR #9 loop/dlq: work
+HH:MM:SS  #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+dlq
+HH:MM:SS  work dead letter: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json headRefOid\,isDraft -R example-owner/land-fixture
+     READ  gh pr view 9 --json isDraft --jq <filter>
+     WRITE gh label create loop/coded-by:\ openai --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/coded-by:\ openai -R example-owner/land-fixture
+     AGENT codex (LOOP_ROLE=prover)
+     WRITE gh label create loop/attempts:\ 1 --color d4c5f9 --description Worker\ attempts\ consumed -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     READ  gh issue view 7 --json labels --jq <filter>
+     WRITE gh issue edit 7 --remove-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh pr edit 9 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 0, ready flips 0, proof or review turns started 1 [codex x1 (LOOP_ROLE=prover)], merge calls 0, unhandled 0
+run time: 1 seconds (rounded down)
+state after:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: openai","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== I. the record is there, and main moved outside the work (docs/notes.md)
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: docs: more notes (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS  #7  PR #9 was approved at c0ba9347c4, which it still holds, and that head's checks are green; landing on that approval
+HH:MM:SS  #7  the merge boundary would park this (autoMerge: code-only, touches code, stored-string); a person cleared it with --land
+HH:MM:SS    note the boundary waiver on PR #9
+HH:MM:SS  #7  the base moved (docs/notes.md); catching up before the merge
+HH:MM:SS  #7  base moved outside this work; the approval stands and the landing head is 1fe7dea7b6
+HH:MM:SS    merge PR #9
+HH:MM:SS    comment on #7
+HH:MM:SS    close #7
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+merged
+HH:MM:SS  merged pull request #9
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json headRefOid\,isDraft -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     WRITE gh pr comment 9 --body <text>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>   [x2]
+     READ  gh api repos/example-owner/land-fixture/rules/branches/main --jq <filter>
+     READ  gh pr view 9 --json headRefOid\,baseRefName\,headRefName\,state -R example-owner/land-fixture
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     READ  gh api --paginate --slurp repos/example-owner/land-fixture/commits/1fe7dea7b6d82b1c030e0a1958deb52a07fb46fe/check-suites\?per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh pr merge 9 --merge --match-head-commit 1fe7dea7b6d82b1c030e0a1958deb52a07fb46fe -R example-owner/land-fixture
+     READ  gh pr view 9 --json mergedAt --jq <filter>
+     READ  gh pr view 9 --json mergeCommit --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/66b019e5c003d06bfec0c8d35f0efe61df28ba99 --jq <filter>
+     READ  gh pr view 9 --json headRefName\,isCrossRepository --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json state\,comments -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue close 7 --reason completed -R example-owner/land-fixture
+     READ  gh issue view 7 --json closedAt --jq <filter>
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 0, ready flips 0, proof or review turns started 0, merge calls 1, unhandled 0
+run time: 0 seconds (rounded down)
+state after:
+  issue 7: CLOSED, labels ["size: 2"]
+  pull request 9: MERGED, draft false, labels [], head a commit after the approved one (Merge commit 'fba9748657e7e8cd98d4c53fb7aa0746d1f7456b' into fix/a-parked-change-7), branch deleted from the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: Merge pull request #9 (a merge commit)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== J. the record is there, and main moved into the work (another line of src/greeting.ts, no conflict)
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: fix: a longer closing (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS  #7  PR #9 was approved at c0ba9347c4, which it still holds, and that head's checks are green; landing on that approval
+HH:MM:SS  #7  the merge boundary would park this (autoMerge: code-only, touches code, stored-string); a person cleared it with --land
+HH:MM:SS    note the boundary waiver on PR #9
+HH:MM:SS  #7  the base moved (src/greeting.ts); catching up before the merge
+HH:MM:SS  #7  base moved into this work (src/greeting.ts); the approval no longer describes what would land
+HH:MM:SS  #7  base moved into what the proof covers (src/greeting.ts); the proof is stale and goes back to be reacquired
+HH:MM:SS    return PR #9 to draft for the reproof
+HH:MM:SS    ensure label loop/coded-by: openai exists
+HH:MM:SS    mark #7 loop/coded-by: openai
+HH:MM:SS    running prover on #7 via codex (log: <work>/lanes/runs/7-prover-<n>.log)
+HH:MM:SS    #7  prover exited 99; its answer is not trusted
+HH:MM:SS  #7  verdict: failed; prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    ensure label loop/attempts: 1 exists
+HH:MM:SS    mark #7 at loop/attempts: 1
+HH:MM:SS  #7  attempt 1 of 1 failed
+HH:MM:SS    comment on #7
+HH:MM:SS    send #7 to the work DLQ
+HH:MM:SS    clear loop/attempts: 1 on #7
+HH:MM:SS    label PR #9 loop/dlq: work
+HH:MM:SS  #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): while reacquiring stale proof: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+dlq
+HH:MM:SS  work dead letter: The worker or its confirmer failed on pull request #9 (attempt 1): while reacquiring stale proof: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json headRefOid\,isDraft -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     WRITE gh pr comment 9 --body <text>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>   [x2]
+     READ  gh api repos/example-owner/land-fixture/rules/branches/main --jq <filter>
+     WRITE gh pr ready 9 --undo -R example-owner/land-fixture
+     WRITE gh label create loop/coded-by:\ openai --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/coded-by:\ openai -R example-owner/land-fixture
+     AGENT codex (LOOP_ROLE=prover)
+     WRITE gh label create loop/attempts:\ 1 --color d4c5f9 --description Worker\ attempts\ consumed -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     READ  gh issue view 7 --json labels --jq <filter>
+     WRITE gh issue edit 7 --remove-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh pr edit 9 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 1, ready flips 0, proof or review turns started 1 [codex x1 (LOOP_ROLE=prover)], merge calls 0, unhandled 0
+run time: 1 seconds (rounded down)
+state after:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: openai","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head a commit after the approved one (Merge commit 'f5d72da4ba46d69a152456156b202b2089bdc2f1' into fix/a-parked-change-7), branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: fix: a longer closing (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== K. as D, and after the first read of the suites the newer run ends in failure and its suite closes
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS), build (IN_PROGRESS/)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS  #7  PR #9 was approved at c0ba9347c4, which it still holds, and that head's checks are green; landing on that approval
+HH:MM:SS  #7  the merge boundary would park this (autoMerge: code-only, touches code, stored-string); a person cleared it with --land
+HH:MM:SS    note the boundary waiver on PR #9
+HH:MM:SS  #7  check suite(s) on the landing head have not finished: github-actions; waiting
+HH:MM:SS    merge PR #9
+HH:MM:SS    comment on #7
+HH:MM:SS    close #7
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+merged
+HH:MM:SS  merged pull request #9
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json headRefOid\,isDraft -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     WRITE gh pr comment 9 --body <text>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>   [x2]
+     READ  gh api repos/example-owner/land-fixture/rules/branches/main --jq <filter>
+     READ  gh pr view 9 --json headRefOid\,baseRefName\,headRefName\,state -R example-owner/land-fixture
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     READ  gh api --paginate --slurp repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-suites\?per_page=100
+     CHANGE the head's checks are now: build (COMPLETED/SUCCESS), build (COMPLETED/FAILURE); its suites: github-actions completed, github-actions completed
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     READ  gh api --paginate --slurp repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-suites\?per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh pr merge 9 --merge --match-head-commit c0ba9347c4825b692bc310c9139e3205d927d181 -R example-owner/land-fixture
+     READ  gh pr view 9 --json mergedAt --jq <filter>
+     READ  gh pr view 9 --json mergeCommit --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/f397ff899912ab46a2c42ac42c4744d927e248d7 --jq <filter>
+     READ  gh pr view 9 --json headRefName\,isCrossRepository --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json state\,comments -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue close 7 --reason completed -R example-owner/land-fixture
+     READ  gh issue view 7 --json closedAt --jq <filter>
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 0, ready flips 0, proof or review turns started 0, merge calls 1, unhandled 0
+run time: 15 seconds (rounded down)
+state after:
+  issue 7: CLOSED, labels ["size: 2"]
+  pull request 9: MERGED, draft false, labels [], head <approved commit>, branch deleted from the remote
+  checks on the head: build (COMPLETED/SUCCESS), build (COMPLETED/FAILURE)
+  main on the remote: Merge pull request #9 (a merge commit)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== L. as D, and after the first read of the suites the newer run passes, its suite closes, and a check named lint, first seen then, has failed
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS), build (IN_PROGRESS/)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS  #7  PR #9 was approved at c0ba9347c4, which it still holds, and that head's checks are green; landing on that approval
+HH:MM:SS  #7  the merge boundary would park this (autoMerge: code-only, touches code, stored-string); a person cleared it with --land
+HH:MM:SS    note the boundary waiver on PR #9
+HH:MM:SS  #7  check suite(s) on the landing head have not finished: github-actions; waiting
+HH:MM:SS  #7  refusing to merge PR #9: checks failed: lint (FAILURE)
+HH:MM:SS    comment on #7
+HH:MM:SS    send #7 to the landing DLQ
+HH:MM:SS    label PR #9 loop/dlq: landing
+HH:MM:SS  #7  to the landing DLQ: checks failed: lint (FAILURE)
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+dlq
+HH:MM:SS  landing dead letter: checks failed: lint (FAILURE)
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json headRefOid\,isDraft -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     WRITE gh pr comment 9 --body <text>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>   [x2]
+     READ  gh api repos/example-owner/land-fixture/rules/branches/main --jq <filter>
+     READ  gh pr view 9 --json headRefOid\,baseRefName\,headRefName\,state -R example-owner/land-fixture
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     READ  gh api --paginate --slurp repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-suites\?per_page=100
+     CHANGE the head's checks are now: build (COMPLETED/SUCCESS), build (COMPLETED/SUCCESS), lint (COMPLETED/FAILURE); its suites: github-actions completed, github-actions completed
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/dlq:\ landing -R example-owner/land-fixture
+     WRITE gh pr edit 9 --add-label loop/dlq:\ landing -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 0, ready flips 0, proof or review turns started 0, merge calls 0, unhandled 0
+run time: 15 seconds (rounded down)
+state after:
+  issue 7: OPEN, labels ["size: 2","loop/dlq: landing"]
+  pull request 9: OPEN, draft false, labels ["loop/dlq: landing"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS), build (COMPLETED/SUCCESS), lint (COMPLETED/FAILURE)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== M. as A, and a check named lint, with no passing run, is unfinished in an open suite at the first look
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS), lint (IN_PROGRESS/)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS  #7  the checks of c0ba9347c4 are not green (checks still unfinished: lint, after 0 minutes); proving and reviewing PR #9 again
+HH:MM:SS    return PR #9 to draft for the redrive
+HH:MM:SS    ensure label loop/coded-by: openai exists
+HH:MM:SS    mark #7 loop/coded-by: openai
+HH:MM:SS    running prover on #7 via codex (log: <work>/lanes/runs/7-prover-<n>.log)
+HH:MM:SS    #7  prover exited 99; its answer is not trusted
+HH:MM:SS  #7  verdict: failed; prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    ensure label loop/attempts: 1 exists
+HH:MM:SS    mark #7 at loop/attempts: 1
+HH:MM:SS  #7  attempt 1 of 1 failed
+HH:MM:SS    comment on #7
+HH:MM:SS    send #7 to the work DLQ
+HH:MM:SS    clear loop/attempts: 1 on #7
+HH:MM:SS    label PR #9 loop/dlq: work
+HH:MM:SS  #7  to the work DLQ: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+dlq
+HH:MM:SS  work dead letter: The worker or its confirmer failed on pull request #9 (attempt 1): on a resume: prover exited 99, so its verdict is not trusted; the coded commit stands, and the next attempt proves it again; log ends: <time> prover on #7 via codex | exit code: 99
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json headRefOid\,isDraft -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/c0ba9347c4825b692bc310c9139e3205d927d181/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     READ  gh pr view 9 --json isDraft --jq <filter>
+     WRITE gh pr ready 9 --undo -R example-owner/land-fixture
+     WRITE gh label create loop/coded-by:\ openai --color d4c5f9 --description A\ model\ from\ this\ maker\ took\ a\ coding\ turn\ on\ this\ issue -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/coded-by:\ openai -R example-owner/land-fixture
+     AGENT codex (LOOP_ROLE=prover)
+     WRITE gh label create loop/attempts:\ 1 --color d4c5f9 --description Worker\ attempts\ consumed -R example-owner/land-fixture
+     WRITE gh issue edit 7 --add-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     READ  gh issue view 7 --json labels --jq <filter>
+     WRITE gh issue edit 7 --remove-label loop/attempts:\ 1 -R example-owner/land-fixture
+     WRITE gh pr edit 9 --add-label loop/dlq:\ work -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 1, ready flips 0, proof or review turns started 1 [codex x1 (LOOP_ROLE=prover)], merge calls 0, unhandled 0
+run time: 1 seconds (rounded down)
+state after:
+  issue 7: OPEN, labels ["size: 2","loop/coded-by: openai","loop/dlq: work"]
+  pull request 9: OPEN, draft true, labels ["loop/dlq: work"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS), lint (IN_PROGRESS/)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== N. as A, with stuckCheckMinutes 0.25 (15 seconds): a second run of build sits QUEUED in an open suite, and 40 seconds into the run it ends in failure and its suite closes
+config:  checksTimeoutMinutes: 1,  stuckCheckMinutes: 0.25, 
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS), build (QUEUED/)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS  #7  PR #9 was approved at 62add0d0b8, which it still holds, and that head's checks are green; landing on that approval
+HH:MM:SS  #7  the merge boundary would park this (autoMerge: code-only, touches code, stored-string); a person cleared it with --land
+HH:MM:SS    note the boundary waiver on PR #9
+HH:MM:SS  #7  check suite(s) on the landing head have not finished: github-actions; waiting
+HH:MM:SS  #7  check suite(s) on the landing head have not finished: github-actions; waiting
+HH:MM:SS  #7  check suite(s) on the landing head have not finished: github-actions; waiting
+HH:MM:SS    merge PR #9
+HH:MM:SS    comment on #7
+HH:MM:SS    close #7
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+merged
+HH:MM:SS  merged pull request #9
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json headRefOid\,isDraft -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/commits/62add0d0b8cc2b1a5f18bb783cffc899152a1137/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/62add0d0b8cc2b1a5f18bb783cffc899152a1137/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     WRITE gh pr comment 9 --body <text>
+     READ  gh api repos/example-owner/land-fixture/commits/62add0d0b8cc2b1a5f18bb783cffc899152a1137/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/62add0d0b8cc2b1a5f18bb783cffc899152a1137/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>   [x2]
+     READ  gh api repos/example-owner/land-fixture/rules/branches/main --jq <filter>
+     READ  gh pr view 9 --json headRefOid\,baseRefName\,headRefName\,state -R example-owner/land-fixture
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     READ  gh api --paginate --slurp repos/example-owner/land-fixture/commits/62add0d0b8cc2b1a5f18bb783cffc899152a1137/check-suites\?per_page=100
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     READ  gh api --paginate --slurp repos/example-owner/land-fixture/commits/62add0d0b8cc2b1a5f18bb783cffc899152a1137/check-suites\?per_page=100
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     READ  gh api --paginate --slurp repos/example-owner/land-fixture/commits/62add0d0b8cc2b1a5f18bb783cffc899152a1137/check-suites\?per_page=100
+     CHANGE the head's checks are now: build (COMPLETED/SUCCESS), build (COMPLETED/FAILURE); its suites: github-actions completed, github-actions completed
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     READ  gh api --paginate --slurp repos/example-owner/land-fixture/commits/62add0d0b8cc2b1a5f18bb783cffc899152a1137/check-suites\?per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh pr merge 9 --merge --match-head-commit 62add0d0b8cc2b1a5f18bb783cffc899152a1137 -R example-owner/land-fixture
+     READ  gh pr view 9 --json mergedAt --jq <filter>
+     READ  gh pr view 9 --json mergeCommit --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/9e3f6e85ab13a5f70ebcadf69028724fa1899605 --jq <filter>
+     READ  gh pr view 9 --json headRefName\,isCrossRepository --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json state\,comments -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue close 7 --reason completed -R example-owner/land-fixture
+     READ  gh issue view 7 --json closedAt --jq <filter>
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 0, ready flips 0, proof or review turns started 0, merge calls 1, unhandled 0
+run time: 45 seconds (rounded down)
+state after:
+  issue 7: CLOSED, labels ["size: 2"]
+  pull request 9: MERGED, draft false, labels [], head <approved commit>, branch deleted from the remote
+  checks on the head: build (COMPLETED/SUCCESS), build (COMPLETED/FAILURE)
+  main on the remote: Merge pull request #9 (a merge commit)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+
+=== O. as A, with stuckCheckMinutes 0.25 (15 seconds) and a second suite open: 5 seconds into the run a check named lint, with no passing run, appears QUEUED and never starts
+config:  checksTimeoutMinutes: 1,  stuckCheckMinutes: 0.25, 
+state before:
+  issue 7: OPEN, labels ["loop/parked","size: 2"]
+  pull request 9: OPEN, draft false, labels ["loop/parked"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
+$ bun run <checkout>/skills/fix-github-issue/fix.ts --issue 7 --land
+
+land-fixture fix-github-issue
+HH:MM:SS  base main | merge: code-only | config fix-github-issue.config.ts
+HH:MM:SS  seats: worker codex (openai, tier default) | reviewer claude (anthropic, tier default) | confirmer claude (anthropic, tier default)
+HH:MM:SS  no board pointer; cards will not move
+HH:MM:SS    lift loop/parked on #7 (land)
+HH:MM:SS    lift loop/parked on PR #9 (land)
+HH:MM:SS  facts place #7 in E1 (ready PR #9)
+
+#7 a parked, approved change (resuming PR #9)
+HH:MM:SS    claim #7 (working)
+HH:MM:SS    label #7 loop/working
+HH:MM:SS  #7  PR #9 was approved at 62add0d0b8, which it still holds, and that head's checks are green; landing on that approval
+HH:MM:SS  #7  the merge boundary would park this (autoMerge: code-only, touches code, stored-string); a person cleared it with --land
+HH:MM:SS    note the boundary waiver on PR #9
+HH:MM:SS  #7  check suite(s) on the landing head have not finished: github-actions; waiting
+HH:MM:SS  #7  checks still unfinished: lint; waiting
+HH:MM:SS  #7  refusing to merge PR #9: check(s) stuck in queued, never started while this landing watched: lint (30 seconds); a check queued for stuckCheckMinutes (0.25) is not waited on to the checks timeout
+HH:MM:SS    comment on #7
+HH:MM:SS    send #7 to the landing DLQ
+HH:MM:SS    label PR #9 loop/dlq: landing
+HH:MM:SS  #7  to the landing DLQ: check(s) stuck in queued, never started while this landing watched: lint (30 seconds); a check queued for stuckCheckMinutes (0.25) is not waited on to the checks timeout
+HH:MM:SS    unclaim #7 (working)
+HH:MM:SS    unlabel #7 loop/working
+
+dlq
+HH:MM:SS  landing dead letter: check(s) stuck in queued, never started while this landing watched: lint (30 seconds); a check queued for stuckCheckMinutes (0.25) is not waited on to the checks timeout
+exit code: 0
+tracker calls after the park was lifted (reads of one kind in a row are counted):
+     READ  gh label list --limit 200 --json name --jq <filter>
+     READ  gh issue view 7 --json comments --jq <filter>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/working -R example-owner/land-fixture
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     READ  gh pr view 9 --json headRefOid\,isDraft -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/commits/62add0d0b8cc2b1a5f18bb783cffc899152a1137/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/62add0d0b8cc2b1a5f18bb783cffc899152a1137/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     WRITE gh pr comment 9 --body <text>
+     READ  gh api repos/example-owner/land-fixture/commits/62add0d0b8cc2b1a5f18bb783cffc899152a1137/check-runs\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/commits/62add0d0b8cc2b1a5f18bb783cffc899152a1137/statuses\?per_page=100 --paginate --jq <filter>
+     READ  gh api repos/example-owner/land-fixture/branches/main/protection/required_status_checks --jq <filter>   [x2]
+     READ  gh api repos/example-owner/land-fixture/rules/branches/main --jq <filter>
+     READ  gh pr view 9 --json headRefOid\,baseRefName\,headRefName\,state -R example-owner/land-fixture
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture
+     READ  gh api --paginate --slurp repos/example-owner/land-fixture/commits/62add0d0b8cc2b1a5f18bb783cffc899152a1137/check-suites\?per_page=100
+     CHANGE the head's checks are now: build (COMPLETED/SUCCESS), lint (QUEUED/); its suites: github-actions completed, github-actions queued
+     READ  gh pr view 9 --json statusCheckRollup\,headRefOid -R example-owner/land-fixture   [x2]
+     WRITE gh issue comment 7 --body <text>
+     WRITE gh issue edit 7 --add-label loop/dlq:\ landing -R example-owner/land-fixture
+     WRITE gh pr edit 9 --add-label loop/dlq:\ landing -R example-owner/land-fixture
+     WRITE gh issue comment 7 --body <text>
+     READ  gh issue view 7 --json number\,title\,author\,assignees\,body\,state\,stateReason\,labels\,createdAt\,closedAt\,parent\,subIssues\,subIssuesSummary\,blockedBy\,comments\,url -R example-owner/land-fixture
+     READ  gh api repos/example-owner/land-fixture/issues/7/comments --paginate --slurp -X GET -f per_page=100
+     WRITE gh issue edit 7 --remove-label loop/working -R example-owner/land-fixture
+summary: draft flips 0, ready flips 0, proof or review turns started 0, merge calls 0, unhandled 0
+run time: 45 seconds (rounded down)
+state after:
+  issue 7: OPEN, labels ["size: 2","loop/dlq: landing"]
+  pull request 9: OPEN, draft false, labels ["loop/dlq: landing"], head <approved commit>, branch on the remote
+  checks on the head: build (COMPLETED/SUCCESS), lint (QUEUED/)
+  main on the remote: chore: start (not a merge)
+  bot loop-step comments on issue 7, oldest first: coded by fixture-bot; approved by fixture-bot
