@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Waits fixture</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Every button changes the page a moment after the click, never during it, so a script that
+         reads straight after clicking still sees the old state and has to wait for the new one. -->
+    <div class="row">
+      <button id="show" type="button">Show the panel</button>
+      <p id="panel" class="target done" hidden>Panel</p>
+    </div>
+    <div id="notes" class="row">
+      <button id="attach" type="button">Attach the note</button>
+    </div>
+    <div class="row">
+      <button id="hide" type="button">Hide the spinner</button>
+      <p id="spinner" class="target">Working</p>
+    </div>
+    <div class="row">
+      <button id="load" type="button">Load the profile</button>
+      <output id="profile" class="target"></output>
+    </div>
+    <div class="row">
+      <button id="prepare" type="button">Prepare</button>
+      <output id="ready" class="target"></output>
+    </div>
+    <div class="row">
+      <button id="leave" type="button">Leave</button>
+    </div>
+    <script>
+      const at = (id) => document.getElementById(id);
+      const later = (id, change) =>
+        at(id).addEventListener('click', () => setTimeout(change, 300));
+      const show = (id, text) => {
+        at(id).textContent = text;
+        at(id).classList.add('done');
+      };
+
+      later('show', () => {
+        at('panel').hidden = false;
+      });
+      later('attach', () => {
+        const note = document.createElement('p');
+        Object.assign(note, { id: 'note', className: 'target done', textContent: 'Note' });
+        at('notes').append(note);
+      });
+      later('hide', () => {
+        at('spinner').hidden = true;
+      });
+      later('load', async () => {
+        const profile = await (await fetch('api/me.json')).json();
+        show('profile', profile.name);
+      });
+      later('prepare', () => {
+        window.__ready = true;
+        show('ready', 'ready');
+      });
+      later('leave', () => location.assign('arrived.html'));
+    </script>
+  </body>
+</html>

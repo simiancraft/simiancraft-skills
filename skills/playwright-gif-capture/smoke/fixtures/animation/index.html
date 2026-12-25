@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Animation fixture: a canvas with a render-at-time hook</title>
+    <style>
+      body {
+        margin: 0;
+        background: rgb(16, 20, 24);
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="canvas" width="960" height="540"></canvas>
+    <script>
+      // One period of a ball orbiting a pivot, drawn only when asked: there is no free-running
+      // requestAnimationFrame loop, so a capture decides every frame's time. The backdrop is a
+      // gradient and the ball carries a glow, so an encode has real colour to spend a palette on.
+      const PERIOD = 2; // seconds for one orbit
+      const [WIDTH, HEIGHT, ORBIT, BALL] = [960, 540, 180, 40];
+      const context = document.getElementById('canvas').getContext('2d');
+
+      function draw(time) {
+        const angle = (2 * Math.PI * time) / PERIOD;
+        const x = WIDTH / 2 + ORBIT * Math.cos(angle);
+        const y = HEIGHT / 2 + ORBIT * Math.sin(angle);
+
+        const backdrop = context.createLinearGradient(0, 0, WIDTH, HEIGHT);
+        backdrop.addColorStop(0, 'rgb(16, 24, 72)');
+        backdrop.addColorStop(1, 'rgb(112, 32, 128)');
+        context.fillStyle = backdrop;
+        context.fillRect(0, 0, WIDTH, HEIGHT);
+
+        const glow = context.createRadialGradient(x, y, BALL, x, y, BALL * 4);
+        glow.addColorStop(0, 'rgba(255, 200, 0, 0.6)');
+        glow.addColorStop(1, 'rgba(255, 200, 0, 0)');
+        context.fillStyle = glow;
+        context.beginPath();
+        context.arc(x, y, BALL * 4, 0, 2 * Math.PI);
+        context.fill();
+
+        context.fillStyle = 'rgb(255, 200, 0)';
+        context.beginPath();
+        context.arc(x, y, BALL, 0, 2 * Math.PI);
+        context.fill();
+
+        context.fillStyle = 'rgb(240, 240, 240)';
+        context.beginPath();
+        context.arc(WIDTH / 2, HEIGHT / 2, 12, 0, 2 * Math.PI);
+        context.fill();
+      }
+
+      // The hook a frame-by-frame capture steps: set the clock, draw one frame. Every call is
+      // logged, so a capture can show the times the page was actually asked to draw.
+      window.__period = PERIOD;
+      window.__renderLog = [];
+      window.__renderAtTime = (time) => {
+        window.__renderLog.push(time);
+        draw(time);
+      };
+
+      draw(0);
+    </script>
+  </body>
+</html>

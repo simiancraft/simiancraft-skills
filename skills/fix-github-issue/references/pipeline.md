@@ -40,7 +40,7 @@ commands rather than trusting a claim of green, and returns a verdict.
 | `handed-off` | a person is needed: a product decision, or access an agent lacks. Work the worker finds larger than its appraisal is `out-of-band`, which a driver hands to carving, not to a person |
 | `parked` | a pull request exists and a person owns the next call: the merge boundary refused it, or the issue changed under the review; the issue carries the reason |
 | `dlq` | a machine gave up: the issue carries `loop/dlq: <phase>` (work, review, or landing from this pipeline) and the reason that put it there |
-| `failed` | the worker or its confirmer failed with attempts remaining: the attempt is counted on the issue (`loop/attempts: N`) and the card goes back to Ready |
+| `failed` | the worker or its confirmer failed with attempts remaining: the attempt is counted on the issue (`loop/attempts: N`) and the card goes back to Ready. Also a step that threw because the tracker could not be reached: nothing is counted or written, and the lane is kept |
 | `left-alone` | the live gate refused the issue before a claim (a hold, a closed issue, a size over the ceiling); nothing was written |
 | `busy` | another run's claim on the issue stands; nothing was written, and the driver places the card for it |
 | `not-run` | a dry run reached a seat it does not run; nothing was tried, so nothing failed |
@@ -123,11 +123,29 @@ only two things park: the merge boundary refusing an approved change, and the is
 the review (a hold, a pause, a claim). A dead letter means a machine gave up, and which queue says
 which machine: `loop/dlq: work` for a worker that failed past its attempts, failed on a revision,
 named no pull request, or left a draft or a dirty tree; `loop/dlq: review` for a spent budget or
-a reviewer with no trusted verdict; `loop/dlq: landing` for a conflict, red or unfinished checks,
+a reviewer with no trusted verdict; `loop/dlq: landing` for a conflict, red, unfinished, or stuck checks,
 a failed smoke, the refresh cap, a refused line, or an unreported merge. The burndown's appraisal
 and carve queues are its own. Each queue is meant to be triaged differently
 (`burn-down-github-issues/references/state-machine.md`, "Dead letters"); today every one waits
 for a person, and the pull request carries the same label so the branch says what the issue says.
+
+A tracker that could not be reached is neither. When `gh` fails because the connection failed or
+timed out, the network had no way to the host, a host did not resolve, or the server answered with a
+5xx, the failure says nothing about the work. An answer that carries a status is judged by the
+status alone: a 422 whose detail quotes an outage is still a refusal. The status has to be printed
+to be read: under `--jq`, `gh api` answers a gateway's HTML error page with a JSON parse error and
+no status, which is not read as an outage, so the checks wait reads the pages of check suites whole
+(`--paginate --slurp`) and picks the open suites out itself. The landing's read-only polls
+(the checks wait's reads of the checks and of the check suites, the wait for the pull request to
+show the pushed head, and the wait for the merge report) make the read again with backoff, five
+seconds doubling to a minute, for up to five minutes of one outage; the checks wait also stops at
+`checksTimeoutMinutes`. A step that still throws such a failure, in any phase, counts no attempt and
+reaches no dead-letter queue: nothing is written on the issue, the lane is kept, and the outcome is
+`failed` with the error as its reason. Its record is the kept lane and the log, as for a stop. The
+live gate's read of an issue and of its comments throws such a failure as it came, so the last read
+before a merge cannot turn an outage into a missing issue or an ordinary error. Only what `gh`
+itself printed is read this way; a `git` command that could not reach the remote is still an
+ordinary thrown step.
 
 A reviewer rejection, whether `gather-more` or `block`, sends the work back for a revision rather
 than parking it. Both name something a worker can act on, so giving up on the first one throws away
@@ -163,11 +181,37 @@ A person can land an approved change the boundary parked with `fix.ts --issue <n
 refuses anything else before it changes a label: no open pull request, a dead letter, or a newest
 park that is not the boundary's (`--redrive` is the command for those). Then it lifts only the park,
 on the issue and the pull request, leaving the review and attempt budgets alone, and continues the
-pull request with no objection, so it is re-proved and re-reviewed rather than recoded. The pull
-master then lands it with every other gate in force: freshness, checks, the smoke command, the line,
-and the pinned merge. Only the boundary is waived, only for that issue, and only when both agents
+pull request with no objection, so it is never recoded. The pull master then lands it with every
+other gate in force: freshness, checks, the smoke command, the line, and the pinned merge.
+Only the boundary is waived, only for that issue, and only when both agents
 classified the change: a missing classification still fails closed. The pull request carries a
-comment that a person cleared it, posted before the remaining gates run.
+comment that a person cleared it, posted before the remaining gates run. The point ceiling is one of
+the gates left in force, and it is asked with the refusals above, before any label changes: an issue
+sized over it keeps its park, and `--max-points <n>` given with `--land` raises the ceiling for that
+issue.
+
+What `--land` owes before that landing depends on whether the approval still describes the head.
+When the boundary parks an approved change it records the approval on the issue, ahead of the park's
+own note: a `<!-- loop-step approved pr=... sha=... touches=... -->` comment naming the pull
+request, the commit the reviewer read, and the classification the boundary judged. `--land` lands on
+that record, with no return to draft, no prover, and no reviewer, when all of these hold: the record
+is the newest `loop-step` on the issue (nothing was coded, and no proof refused, after it); the lane
+and the pull request both still hold that commit; the pull request is ready; and that head's checks
+are green as they stand, on one look with no wait. A check suite GitHub still has open on the head
+is not part of that look: the merge gate waits for it on the approval, and judges whatever
+registers in it. Each of those turns would only re-establish what the record says, and the ready
+flip after them starts another full CI run on an unchanged head. The base is left to the merge gate:
+movement outside the work is merged in and the approval stands, and movement into the work sends the
+proof back to be reacquired and the head to be reviewed, as on any landing. Anything else (a park
+written before the record existed, a head that moved, a draft, a check with no passing run) is
+re-proved and re-reviewed, whose ready flip is what starts a new run.
+
+On a `--land`, each check is judged by its best completed run on the head: a name a run passed under
+has passed, whatever a newer run under that name did or is still doing. A second run on an unchanged
+head that lost its runner is no verdict on a change the first run passed. A check no run passed is
+judged as on any landing, and so is a check suite GitHub still has open on the head: the merge gate
+waits for it to finish, and a check that first registers in it and fails refuses the merge. Every
+other landing still refuses at once on any failed run.
 
 A lease that cannot be renewed is a lease running out. A renewal that fails is tried again every
 minute; when the last confirmed expiry is about to pass, the run marks the lease lost, stops the
@@ -218,6 +262,34 @@ that the app runs nothing here, not a detection: a listed app that registers its
 landing has passed is not seen, exactly as no observation could have seen it. With no written list the
 landing is a dead letter that says so. Only `checks: 'none'` says the repository runs no checks on
 a pull request, and every wait ends at `checksTimeoutMinutes`.
+
+One wait ends sooner. A check run that sits `queued`, never started by its provider, is stuck, not
+slow: a third-party check can stay queued on GitHub long after its provider's own job finished, and
+waiting out `checksTimeoutMinutes` on it only delays the same dead letter while the landing line
+stands still. The wait remembers when it first saw each check run queued, and once one has stayed
+queued for `stuckCheckMinutes` (30 by default) the landing goes to `loop/dlq: landing` at once,
+naming each stuck check with how long it sat (`check(s) stuck in queued, never started while this
+landing watched: <check> (<M> minutes)`, or `(<S> seconds)` when it sat less than a minute). The time
+is counted from the landing's first sight of the run queued, not from the check's creation, so it
+is a floor on how long that run has waited, wherever the wait can tell one run from the next. A run
+that starts is forgotten, and counted afresh if it is queued again. The wait knows a run from poll
+to poll by three things: its name; its details link, or its place among the checks of its name when
+it has no link; and its start time, which a GitHub Actions run already carries while it is still
+queued (a start time `gh` prints as year 1, or one that is no date, counts as none). A
+replacement that changes any of the three is counted from the poll that first shows it: a rerun
+under a new link, and equally a rerun under the same link, or in the same place, with a start time
+of its own. A place or a shared link says which run is which only while the list holds: when a name
+carries fewer checks than at the poll before, one has gone and the wait cannot say which, so every
+queued run of that name with no start time is counted afresh instead of taking the time of the run
+whose place it moved into. One replacement is left that the wait cannot see: a run that takes the
+name, the link or place, and the start time (or the lack of one) of the run before it, with no
+fewer checks under the name. It inherits that run's time, and for it the reported time is not a
+floor: it is how long the wait has seen a run queued under that name and link, which can be longer
+than the replacement has existed, and the landing can be refused that much early. Only a check run
+whose status is `queued` is judged this way: a commit status's `PENDING` cannot tell a queued job
+from a running one, and a run that is `waiting` or `pending` is held by a person's approval or a
+concurrency rule. The loop does not ask the provider what became of the job and does not rerun the
+check; that is a person's, at the provider.
 
 ## Staying current, and when proof goes stale
 

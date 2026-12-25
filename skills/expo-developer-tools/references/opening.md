@@ -32,9 +32,11 @@ platform's own tooling, then reads the menu here:
 - **iOS simulator**: the Simulator's Device > Shake (its `Cmd+Ctrl+Z` accelerator, or an AppleScript
   menu click). See **ios-simulator** `references/simulator-ui.md` and **expo-ios-simulator**
   `references/known-prompts.md`.
-- **Android emulator**: `adb shell input keyevent 82`. See **android-emulator-harness**.
+- **Android emulator**: `adb shell input keyevent 82`. See **expo-android-emulator**
+  `references/known-prompts.md` (opening, recognizing, and closing the menu, and the prompts around
+  it); **android-emulator-harness** routes there.
 
 ## See also
 
 - `dev-menu.md`: what the menu opens to, once you are in it.
-- **expo-ios-simulator** and **android-emulator-harness**: sending the open-gesture per platform.
+- **expo-ios-simulator** and **expo-android-emulator**: sending the open-gesture per platform.
