@@ -537,6 +537,19 @@ describe('an agent whose driver runs as a service', () => {
         1000,
       ),
     ).toEqual({ service: 'b.service', ours: true });
+    // A cgroup is given a `_` before a name the hierarchy could take for a file of its own, and
+    // the unit is the name without it; a backslash in a name is the unit's own, and stays.
+    for (const [cgroup, service] of [
+      ['_cpu.runner.service', 'cpu.runner.service'],
+      ['__runner.service', '_runner.service'],
+      ['burn\\x2ddown.service', 'burn\\x2ddown.service'],
+    ])
+      expect(
+        owningService(
+          `0::/user.slice/user-1000.slice/user@1000.service/app.slice/${cgroup}\n`,
+          1000,
+        ),
+      ).toEqual({ service, ours: true });
   });
 
   it('binds the scope to that service, with no ordering after it', () => {
@@ -549,9 +562,163 @@ describe('an agent whose driver runs as a service', () => {
     expect(flags.some((flag) => flag.includes('After='))).toBe(false);
   });
 
+  it('writes each backslash of the service name twice, since systemd-run takes one for an escape', () => {
+    const argv = inScope('loop-1-worker-00000000.scope', ['true'], {
+      service: 'burn\\x2ddown.service',
+      ours: true,
+    });
+    expect(argv.slice(0, argv.indexOf('--'))).toContain(
+      '--property=BindsTo=burn\\\\x2ddown.service',
+    );
+  });
+
   it('makes no scope where the service belongs to a manager that cannot be asked', () => {
     expect(scopeAvailable({ service: 'runner.service', ours: false })).toBe(false);
   });
+
+  // The two cases that open "what an agent started and left running", run where a driver runs: in
+  // a service of this user's manager, with the owner the driver read from its own cgroup and not one
+  // a test set. The service names are ones the manager and its cgroup spell differently from how a
+  // plain name is spelled: a scope bound to a name read or written wrong is not made at all, and
+  // then only the process group is addressed, which the child here has left.
+  it.skipIf(!scopeAvailable(null)).each([
+    ['before the cap fired', 'holds a backslash', 'sleep 60', 41, 'loop-test\\x2ddriver-'],
+    ['when the agent exits on its own', 'holds a backslash', 'exit 0', 42, 'loop-test\\x2ddriver-'],
+    [
+      'when the agent exits on its own',
+      'its cgroup spells with a `_` before it',
+      'exit 0',
+      43,
+      '_loop-test-driver-',
+    ],
+  ])(
+    'stops a child that called setsid %s, in a service whose name %s',
+    async (_when, _what, then, issue, prefix) => {
+      const dir = mkdtempSync(join(scratch, 'service-'));
+      const service = `${prefix}${crypto.randomUUID().slice(0, 8)}.service`;
+      writeFileSync(join(dir, 'service'), service);
+      // Before it writes its pid the child records its session, the cgroup it is in, and the units
+      // the manager holds as bound to the service; the agent goes on only once the pid is written.
+      const agent =
+        `setsid sh -c 'ps -o sid= -p $$ > child.sid; cat /proc/self/cgroup > child.cgroup; ` +
+        `systemctl --user show --property=BoundBy --value "$(cat ${join(dir, 'service')})" > service.bound-by; ` +
+        `echo $$ > child.pid; exec sleep 60' > /dev/null 2>&1 & ` +
+        `while [ ! -s child.pid ]; do sleep 0.02; done; ${then}`;
+      // A driver in miniature: it runs one agent to its end as a driver does, through runAgent, and
+      // says what that came to and whether the child was running when it returned.
+      writeFileSync(
+        join(dir, 'driver.ts'),
+        `import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { FakeTracker, fakeIssue } from ${JSON.stringify(join(HERE, '..', '..', 'carve-github-issue', 'lib', 'fake-tracker.ts'))};
+import { agentScope, agentTimeout, runAgent } from ${JSON.stringify(join(HERE, 'agent.ts'))};
+import { createContext } from ${JSON.stringify(join(HERE, 'context.ts'))};
+import { ENGINES } from ${JSON.stringify(join(HERE, 'engines.ts'))};
+const dir = ${JSON.stringify(dir)};
+writeFileSync('owner.json', JSON.stringify(agentScope.owner));
+ENGINES.fixture.command = () => ['sh', '-c', ${JSON.stringify(agent)}];
+agentTimeout.ms = 2000;
+const lines: string[] = [];
+const ctx = createContext({
+  project: ${JSON.stringify(PROJECT)},
+  knobs: { autoMerge: 'never', maxReviewRounds: 3, checksTimeoutMinutes: 1, smokeTimeoutMinutes: 1 },
+  seats: { worker: { engine: 'fixture', model: 'unused' }, reviewer: { engine: 'fixture2' } },
+  repoRoot: dir,
+  invokeRoot: dir,
+  promptsDirs: [${JSON.stringify(join(HERE, '..', 'prompts'))}],
+  dryRun: false,
+  runDir: join(dir, 'runs'),
+  botLogin: 'loop-bot',
+  io: new FakeTracker('loop-bot', [fakeIssue(${issue}, { labels: [{ name: 'size: 1' }] })]),
+  log: (m: string) => lines.push(m),
+  step: () => {},
+});
+const cwd = join(dir, 'wt', 'issue-${issue}');
+mkdirSync(cwd, { recursive: true });
+const run = await runAgent(ctx, 'worker', ${issue}, cwd, { engine: 'fixture', model: 'unused' }, 'prompt');
+// Read once, at the return, with no wait and before anything is cleaned up.
+let childRunning = false;
+try {
+  const stat = readFileSync('/proc/' + readFileSync(join(cwd, 'child.pid'), 'utf8').trim() + '/stat', 'utf8');
+  childRunning = stat.slice(stat.lastIndexOf(')') + 2).split(' ')[0] !== 'Z';
+} catch {
+  // no such process
+}
+writeFileSync('returned.json', JSON.stringify({ run, childRunning, lines }));
+`,
+      );
+      const launched = Bun.spawnSync(
+        [
+          'systemd-run',
+          '--user',
+          '--quiet',
+          '--collect',
+          `--unit=${service}`,
+          `--working-directory=${dir}`,
+          `--setenv=PATH=${process.env.PATH}`,
+          process.execPath,
+          join(dir, 'driver.ts'),
+        ],
+        { stdout: 'ignore', stderr: 'pipe' },
+      );
+      expect(launched.stderr.toString()).toBe('');
+      const cwd = join(dir, 'wt', `issue-${issue}`);
+      try {
+        for (let checks = 0; checks < 400 && !existsSync(join(dir, 'returned.json')); checks++)
+          await Bun.sleep(50);
+        expect(existsSync(join(dir, 'returned.json'))).toBe(true);
+        const read = (file: string) => readFileSync(file, 'utf8');
+        const { run, childRunning, lines } = JSON.parse(read(join(dir, 'returned.json'))) as {
+          run: { exitCode: number; timedOut?: true };
+          childRunning: boolean;
+          lines: string[];
+        };
+        const scope = /\/(loop-\d+-worker-[0-9a-f]{8}\.scope)$/m.exec(
+          read(join(cwd, 'child.cgroup')),
+        )?.[1];
+        // Compared as one, so a failure shows every part of it: the owner is the one the driver
+        // found for itself, and is the service as it was named; the child ran in a scope of the
+        // agent's; the manager held that scope as bound to the service, asked of the service by the
+        // name it was started under; and the child was not running when the agent's run returned.
+        expect({
+          owner: JSON.parse(read(join(dir, 'owner.json'))),
+          inScope: scope !== undefined,
+          bound: read(join(cwd, 'service.bound-by')).trim().split(/\s+/).includes(String(scope)),
+          childRunning,
+        }).toEqual({
+          owner: { service, ours: true },
+          inScope: true,
+          bound: true,
+          childRunning: false,
+        });
+        expect(scope).toMatch(new RegExp(`^loop-${issue}-worker-`));
+        // The child led a session of its own, so the signal to the agent's process group never named it.
+        expect(Number(read(join(cwd, 'child.sid')))).toBe(Number(read(join(cwd, 'child.pid'))));
+        if (then === 'exit 0') {
+          expect(run.exitCode).toBe(0);
+          expect(run.timedOut).toBeUndefined();
+          expect(lines.some((l) => /exceeded|left a process holding its output/.test(l))).toBe(
+            false,
+          );
+        } else expect(run.timedOut).toBe(true);
+        expect(lines.some((l) => /could not be checked/.test(l))).toBe(false);
+      } finally {
+        // Only after the reading above: whatever was left is taken down here, not before.
+        const systemctl = (...args: string[]) =>
+          Bun.spawnSync(['systemctl', '--user', ...args], { stdout: 'ignore', stderr: 'ignore' });
+        if (existsSync(join(cwd, 'child.pid'))) {
+          try {
+            process.kill(Number(readFileSync(join(cwd, 'child.pid'), 'utf8')), 'SIGKILL');
+          } catch {
+            // gone, as it should be
+          }
+        }
+        systemctl('kill', '--signal=SIGKILL', service);
+        systemctl('reset-failed', service);
+      }
+    },
+    40_000,
+  );
 
   it.skipIf(!scopeAvailable(null)).each([
     ['exits 1 by itself', 'process.exit(1)'],

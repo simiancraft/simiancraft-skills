@@ -142,7 +142,10 @@ export type OwningService = { service: string; ours: boolean };
  * The service that owns a process, read from its `/proc/<pid>/cgroup`; null when it runs in none
  * (a login session, a terminal's scope, a host with no systemd). The deepest unit on the path is
  * the owner, and it is `ours` when it sits under `user@<uid>.service`: that manager is the one
- * `systemd-run --user` asks, so it is the only one that can tie a scope to the service.
+ * `systemd-run --user` asks, so it is the only one that can tie a scope to the service. A cgroup is
+ * not always named as its unit is: systemd puts a `_` before a name the hierarchy could take for one
+ * of its own files (one that starts with `_`, `.`, `cgroup.`, or a controller's name), and that one
+ * `_` is taken off again here, or the name would be of a unit that does not exist.
  */
 export function owningService(cgroup: string, uid: number): OwningService | null {
   const lines = cgroup.split('\n');
@@ -153,7 +156,10 @@ export function owningService(cgroup: string, uid: number): OwningService | null
   const at = path.findLastIndex((part) => /\.(service|scope)$/.test(part));
   const unit = path[at];
   if (!unit?.endsWith('.service')) return null;
-  return { service: unit, ours: path.slice(0, at).includes(`user@${uid}.service`) };
+  return {
+    service: unit.startsWith('_') ? unit.slice(1) : unit,
+    ours: path.slice(0, at).includes(`user@${uid}.service`),
+  };
 }
 
 function ownOwningService(): OwningService | null {
@@ -204,9 +210,14 @@ const SCOPE_FLAGS = ['--user', '--scope', '--quiet', '--collect', '--expand-envi
  * killed. No `After=` beside it: with that ordering a stop of the service takes the agents down
  * first and signals the driver last, and the driver would settle each of those exits as a failure
  * before it heard that the run was stopping.
+ *
+ * systemd-run reads the property's value as a list of quoted words and takes a backslash for an
+ * escape, so a name that holds one (`a\x2db.service`, as `systemd-escape` writes a `-`) is written
+ * with each doubled. Left single, the name loses them, no such unit is found, and no scope is made.
  */
 function scopeFlags(owner: OwningService | null): string[] {
-  return owner ? [...SCOPE_FLAGS, `--property=BindsTo=${owner.service}`] : SCOPE_FLAGS;
+  if (!owner) return SCOPE_FLAGS;
+  return [...SCOPE_FLAGS, `--property=BindsTo=${owner.service.replaceAll('\\', '\\\\')}`];
 }
 
 /**
