@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/lane.ts"
+  ],
+  "capture_commit": "42ed9ab6f0a8a02e3bd2249452c9080b46b829df",
+  "capture_method": "authored for this proof; read by driver-git-record.sh and seat-cycle-record.sh from their own directory",
+  "content_hash": "sha256:d1ee534909ddf25211fb62f91b87411194d5a25eec18e6eaab2fdadc64297314"
+}

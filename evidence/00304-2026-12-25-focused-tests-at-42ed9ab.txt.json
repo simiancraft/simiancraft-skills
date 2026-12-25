@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/lane-git.test.ts"
+  ],
+  "capture_commit": "42ed9ab6f0a8a02e3bd2249452c9080b46b829df",
+  "capture_method": "bun test skills/fix-github-issue/lib/lane-git.test.ts",
+  "content_hash": "sha256:8b06199d2a8c7c3eeb13d1fd34e33c8b8e6e4c6b8f8dddf34e0d02d3d0642132"
+}

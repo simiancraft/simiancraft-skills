@@ -1,0 +1,96 @@
+commit: 42ed9ab6f0a8a02e3bd2249452c9080b46b829df
+git version 2.53.0
+bun 1.4.4
+tree before: 0 changed paths
+
+$ bun 00304-2026-12-25-mutants.ts <checkout>
+focused command: bun test skills/fix-github-issue/lib/lane-git.test.ts   (limit 120 s)
+wider command  : bun test skills/fix-github-issue skills/code-github-issue skills/prove-github-issue   (limit 600 s)
+
+== the unedited tree
+  focused: exit 0; 11 pass, 0 fail; 0.1 s
+  wider  : exit 0; 646 pass, 0 fail; 86.6 s
+
+== 28 edits, one at a time
+L01  skills/fix-github-issue/lib/lane-git.ts  refusal dropped: no registration names the directory
+      killed by the focused file (the binding of a directory the driver runs git in > refuses a directory no registration names, a repository of its own included)
+L02  skills/fix-github-issue/lib/lane-git.ts  refusal dropped: two registrations name the directory
+      killed by the focused file (the binding of a directory the driver runs git in > refuses a lane two registrations name)
+L03  skills/fix-github-issue/lib/lane-git.ts  refusal dropped: registered through a link (stored !== worktree)
+      SURVIVED (focused 11 pass, 0 fail; wider 646 pass, 0 fail, 87.2 s)
+L04  skills/fix-github-issue/lib/lane-git.ts  refusal dropped: the admin directory is a link
+      killed by the focused file (the binding of a directory the driver runs git in > binds a path that links to a lane to the lane itself, and refuses an admin directory that is a link)
+L05  skills/fix-github-issue/lib/lane-git.ts  refusal dropped: commondir leads to another repository or to nothing
+      killed by the focused file (a lane whose commondir was redirected > is refused before git runs, and a binding taken beforehand still keeps git off the seat's configuration)
+L06  skills/fix-github-issue/lib/lane-git.ts  the regular-file test on the lane .git dropped (anything lstat can see counts as a file)
+      SURVIVED (focused 11 pass, 0 fail; wider 646 pass, 0 fail, 87.2 s)
+L07  skills/fix-github-issue/lib/lane-git.ts  refusal dropped: the lane .git points somewhere other than the registration
+      killed by the focused file (a lane whose .git pointer was replaced > is refused before git runs, and a binding taken beforehand reaches only the registered repository)
+L08  skills/fix-github-issue/lib/lane-git.ts  pointer file: the startsWith(prefix) check dropped
+      SURVIVED (focused 11 pass, 0 fail; wider 646 pass, 0 fail, 87 s)
+L09  skills/fix-github-issue/lib/lane-git.ts  pointer file: the includes('\n') check dropped (a second line is tolerated)
+      SURVIVED (focused 11 pass, 0 fail; wider 646 pass, 0 fail, 87 s)
+L10  skills/fix-github-issue/lib/lane-git.ts  GIT_DIR not passed
+      killed by the focused file (the binding of a directory the driver runs git in > names a lane by its registration: the worktree, its admin directory, the common directory)
+L11  skills/fix-github-issue/lib/lane-git.ts  GIT_COMMON_DIR not passed
+      killed by the focused file (the binding of a directory the driver runs git in > names a lane by its registration: the worktree, its admin directory, the common directory)
+L12  skills/fix-github-issue/lib/lane-git.ts  GIT_WORK_TREE not passed
+      killed by the focused file (the binding of a directory the driver runs git in > names a lane by its registration: the worktree, its admin directory, the common directory)
+L13  skills/fix-github-issue/lib/lane-git.ts  GIT_DIR given the common directory instead of the admin directory
+      killed by the focused file (the binding of a directory the driver runs git in > names a lane by its registration: the worktree, its admin directory, the common directory)
+L14  skills/fix-github-issue/lib/lane-git.ts  the main common directory kept as git printed it, not made canonical
+      SURVIVED (focused 11 pass, 0 fail; wider 646 pass, 0 fail, 87.7 s)
+L15  skills/fix-github-issue/lib/lane-git.ts  the early return for cwd === repoRoot removed (the canonical comparison below remains)
+      SURVIVED (focused 11 pass, 0 fail; wider 646 pass, 0 fail, 88.1 s)
+L16  skills/fix-github-issue/lib/lane-git.ts  the canonical main-checkout return removed (only the literal comparison remains)
+      SURVIVED (focused 11 pass, 0 fail; wider 646 pass, 0 fail, 87.5 s)
+L17  skills/fix-github-issue/lib/lane-git.ts  a pointer file resolved against the process directory, not the directory holding it
+      killed by the focused file (the binding of a directory the driver runs git in > names a lane by its registration: the worktree, its admin directory, the common directory)
+L18  skills/fix-github-issue/lib/lane-git.ts  the process environment not carried into a bound command (only the three variables)
+      SURVIVED (focused 11 pass, 0 fail; wider 646 pass, 0 fail, 87 s)
+S01  skills/fix-github-issue/lib/shell.ts  sh never binds (the environment is always undefined)
+      killed by the focused file (the binding of a directory the driver runs git in > refuses a directory no registration names, a repository of its own included)
+S02  skills/fix-github-issue/lib/shell.ts  sh computes the binding (and refuses) but does not hand it to the process
+      killed by the focused file (the shell every stage runs git through > hands git the three paths in a lane, and nothing of its own in the main checkout)
+S03  skills/fix-github-issue/lib/shell.ts  sh binds every command but git
+      killed by the focused file (the binding of a directory the driver runs git in > refuses a directory no registration names, a repository of its own included)
+P01  skills/fix-github-issue/lib/pipeline.ts  placeWork: merge-base --is-ancestor spawned without the binding
+      SURVIVED (focused 11 pass, 0 fail; wider 646 pass, 0 fail, 87.4 s)
+P02  skills/fix-github-issue/lib/pipeline.ts  netChangeId: git diff spawned without the binding
+      SURVIVED (focused 11 pass, 0 fail; wider 646 pass, 0 fail, 87.2 s)
+P03  skills/fix-github-issue/lib/pipeline.ts  netChangeId: git patch-id spawned without the binding
+      SURVIVED (focused 11 pass, 0 fail; wider 646 pass, 0 fail, 87.7 s)
+P04  skills/fix-github-issue/lib/pipeline.ts  netChangeId: the binding never asked for (no refusal, no environment)
+      SURVIVED (focused 11 pass, 0 fail; wider 646 pass, 0 fail, 86.7 s)
+N01  skills/fix-github-issue/lib/lane.ts  symbolicHead answers a constant ('refs/heads/never') where it answered null
+      SURVIVED (focused 11 pass, 0 fail; wider 646 pass, 0 fail, 86.8 s)
+N02  skills/fix-github-issue/lib/lane.ts  releaseBranch reads HEAD with the unbound probeGit, as before the change
+      SURVIVED (focused 11 pass, 0 fail; wider 646 pass, 0 fail, 87 s)
+N03  skills/fix-github-issue/lib/lane.ts  symbolicHead lets a refusal or a detached HEAD throw instead of answering null
+      killed by the wider run (placement finds the work a dead coder left, and ignores what already landed > does not detach a locked worktree moved by hand onto a stale lane registration holding the branch) [645 pass, 1 fail]
+
+== tally
+  edits                      : 28
+  killed by the focused file : 13
+  killed by the wider run    : 1
+  SURVIVED                   : 14
+  never ended                : 0
+  NOT APPLIED                : 0
+  survivors:
+    L03  skills/fix-github-issue/lib/lane-git.ts  refusal dropped: registered through a link (stored !== worktree)
+    L06  skills/fix-github-issue/lib/lane-git.ts  the regular-file test on the lane .git dropped (anything lstat can see counts as a file)
+    L08  skills/fix-github-issue/lib/lane-git.ts  pointer file: the startsWith(prefix) check dropped
+    L09  skills/fix-github-issue/lib/lane-git.ts  pointer file: the includes('\n') check dropped (a second line is tolerated)
+    L14  skills/fix-github-issue/lib/lane-git.ts  the main common directory kept as git printed it, not made canonical
+    L15  skills/fix-github-issue/lib/lane-git.ts  the early return for cwd === repoRoot removed (the canonical comparison below remains)
+    L16  skills/fix-github-issue/lib/lane-git.ts  the canonical main-checkout return removed (only the literal comparison remains)
+    L18  skills/fix-github-issue/lib/lane-git.ts  the process environment not carried into a bound command (only the three variables)
+    P01  skills/fix-github-issue/lib/pipeline.ts  placeWork: merge-base --is-ancestor spawned without the binding
+    P02  skills/fix-github-issue/lib/pipeline.ts  netChangeId: git diff spawned without the binding
+    P03  skills/fix-github-issue/lib/pipeline.ts  netChangeId: git patch-id spawned without the binding
+    P04  skills/fix-github-issue/lib/pipeline.ts  netChangeId: the binding never asked for (no refusal, no environment)
+    N01  skills/fix-github-issue/lib/lane.ts  symbolicHead answers a constant ('refs/heads/never') where it answered null
+    N02  skills/fix-github-issue/lib/lane.ts  releaseBranch reads HEAD with the unbound probeGit, as before the change
+
+exit code: 0
+tree after: 0 changed paths

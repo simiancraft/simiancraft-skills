@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/lane.ts"
+  ],
+  "capture_commit": "42ed9ab6f0a8a02e3bd2249452c9080b46b829df",
+  "capture_method": "authored for this proof; run as: bash 00304-2026-12-25-driver-git-record.sh <checkout> 00287-2026-12-25-land-on-approval-e2e-v3.sh AIJ",
+  "content_hash": "sha256:62198b95cca2876db1b3d1aaf23be6e77ed8ffa37c025d87ec719fe1d58651f9"
+}

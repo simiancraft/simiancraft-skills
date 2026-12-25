@@ -1,0 +1,35 @@
+seat-cycle-record: every git process started during a coder, a prover, and a reviewer turn
+checkout commit: 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889
+git version 2.53.0; bun 1.4.4
+
+##### the cycle
+lane cut: <work>/lanes/issue-7
+    driver|   running coder on #7 via fixture:<work>/answers/verdict.json (log: <work>/lanes/runs/7-coder-1798223918199.log)
+runCode returned: coded branch=fix/trace-7 sha is the lane's head: true
+    driver|   running prover on #7 via fixture:<work>/answers/verdict.json (log: <work>/lanes/runs/7-prover-1798223918902.log)
+runProve returned: proved pr=70
+    driver|   running reviewer on #7 via fixture2:<work>/answers2/review.json (log: <work>/lanes/runs/7-reviewer-1798223919198.log)
+reviewer exit 0; decision read from the lane: merge
+dirtyPaths(lane) after the three turns: []
+worktreeFor(7) again: <work>/lanes/issue-7
+cycle exit status: 0
+
+##### git calls recorded: 25
+by caller, working directory, and how many of the three variables were set:
+     6  another process (sh)         in a lane             variables: none
+     8  the driver                   in a lane             variables: none
+    11  the driver                   in the main checkout  variables: none
+
+driver calls in a lane with all three set, where GIT_WORK_TREE is the lane, GIT_DIR is <repo>/.git/worktrees/<lane name>, and GIT_COMMON_DIR is <repo>/.git: 0; with other values: 0
+
+calls of the driver by shape (first four words; commits and temporary paths by name):
+     2  in a lane             variables: none       git ls-remote --heads origin refs/heads/fix/trace-7
+     3  in a lane             variables: none       git rev-parse HEAD
+     1  in a lane             variables: none       git rev-parse --path-format=absolute --show-toplevel --git-common-dir ...
+     2  in a lane             variables: none       git status --porcelain
+     1  in the main checkout  variables: none       git fetch origin main
+     4  in the main checkout  variables: none       git rev-parse --path-format=absolute --show-toplevel --git-common-dir ...
+     1  in the main checkout  variables: none       git worktree add --detach <lane> ...
+     5  in the main checkout  variables: none       git worktree list --porcelain
+
+the recorder's raw lines were left in a temporary directory, not stored

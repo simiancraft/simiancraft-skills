@@ -1,0 +1,25 @@
+commit: 42ed9ab6f0a8a02e3bd2249452c9080b46b829df
+git version 2.53.0
+bun 1.4.4
+
+$ bun test skills/fix-github-issue/lib/lane-git.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/lane-git.test.ts:
+(pass) the binding of a directory the driver runs git in > leaves the main checkout to git, as before [0.24ms]
+(pass) the binding of a directory the driver runs git in > names a lane by its registration: the worktree, its admin directory, the common directory [4.30ms]
+(pass) the binding of a directory the driver runs git in > refuses a directory no registration names, a repository of its own included [6.43ms]
+(pass) the binding of a directory the driver runs git in > refuses a lane two registrations name [4.36ms]
+(pass) the binding of a directory the driver runs git in > binds a path that links to a lane to the lane itself, and refuses an admin directory that is a link [3.05ms]
+(pass) a lane whose .git pointer was replaced > is refused before git runs, and a binding taken beforehand reaches only the registered repository [18.23ms]
+(pass) a lane whose .git pointer was replaced > is refused when the pointer is gone or is a directory [3.94ms]
+(pass) a lane whose commondir was redirected > is refused before git runs, and a binding taken beforehand still keeps git off the seat's configuration [18.80ms]
+(pass) a lane whose commondir was redirected > is refused when the commondir file is gone [2.81ms]
+(pass) the shell every stage runs git through > hands git the three paths in a lane, and nothing of its own in the main checkout [4.52ms]
+(pass) a lane as the driver ordinarily uses it > reads status and the head, is reused, pushes to the remote, and is removed [49.48ms]
+
+ 11 pass
+ 0 fail
+ 50 expect() calls
+Ran 11 tests across 1 file. [145.00ms]
+exit code: 0

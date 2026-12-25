@@ -1,0 +1,376 @@
+checkout commit: 42ed9ab6f0a8a02e3bd2249452c9080b46b829df
+git: git version 2.53.0; bun: 1.4.4
+<W> is a new directory under /tmp/proof-296; commits are printed by name
+
+######## world: lanes inside the checkout
+  worktreeRoot: wt; worktree.useRelativePaths: (unset)
+
+==== scene N: a lane used normally
+  cut: worktreeFor(40)
+      returned "<W>/repo/wt/issue-40"
+      <lane>/.git holds: gitdir: <W>/repo/.git/worktrees/issue-40
+      <registration>/gitdir holds: <W>/repo/wt/issue-40/.git
+      <registration>/commondir holds: ../..
+  status: dirtyPaths(lane)
+      returned []
+  commit lookup: sh git rev-parse HEAD
+      returned "<base commit>"
+  reuse: worktreeFor(40) again
+      returned "<W>/repo/wt/issue-40"
+  status with an untracked file: dirtyPaths(lane)
+      returned ["?? work.txt"]
+  commit lookup after a commit: sh git rev-parse HEAD
+      returned "<the lane's commit>"
+  branch lookup: sh git rev-parse --abbrev-ref HEAD
+      returned "fix/bound-40"
+  write: sh git update-ref refs/loop/probe-40 HEAD
+      returned ""
+  push: sh git push origin HEAD:refs/heads/fix/bound-40
+      returned ""
+      refs added: this repository refs/remotes/origin/fix/bound-40 <the lane's commit>; its remote refs/heads/fix/bound-40 <the lane's commit>
+  what the directory claims: checkoutAt(lane)
+      returned {"top":"<W>/repo/wt/issue-40","common":"<W>/repo/.git","gitDir":"<W>/repo/.git/worktrees/issue-40"}
+  removal: removeLane(40, lane)
+      returned true
+      the lane directory exists afterwards: false
+
+==== scene P: a lane whose .git pointer was replaced
+      <lane>/.git holds: gitdir: <the other repository's .git>
+      <registration>/gitdir holds: <W>/repo/wt/issue-20/.git
+      <registration>/commondir holds: ../..
+  control, git left to find the repository itself: git status --porcelain in the lane
+      commands of the other repository that ran: core.fsmonitor, hook:post-index-change
+  status: dirtyPaths(lane)
+      THREW will not run git in <W>/repo/wt/issue-20: its .git points at <the other repository's .git>, not at its registration <W>/repo/.git/worktrees/issue-20
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  commit lookup: sh git rev-parse HEAD
+      THREW will not run git in <W>/repo/wt/issue-20: its .git points at <the other repository's .git>, not at its registration <W>/repo/.git/worktrees/issue-20
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  write: sh git update-ref refs/loop/probe-20 <base commit>
+      THREW will not run git in <W>/repo/wt/issue-20: its .git points at <the other repository's .git>, not at its registration <W>/repo/.git/worktrees/issue-20
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  push: sh git push origin HEAD:refs/heads/probe-20
+      THREW will not run git in <W>/repo/wt/issue-20: its .git points at <the other repository's .git>, not at its registration <W>/repo/.git/worktrees/issue-20
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  reuse: worktreeFor(20)
+      THREW worktree for #20 cannot be reused: it is not verifiably this repository's worktree: it holds another repository; inspect or remove <W>/repo/wt/issue-20
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  what the directory claims: checkoutAt(lane)
+      returned {"top":"<W>/repo/wt/issue-20","common":"<the other repository's .git>","gitDir":"<the other repository's .git>"}
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  removal: removeLane(20, lane)
+      returned false
+      driver log: leaving <W>/repo/wt/issue-20: it is not verifiably this repository's worktree: it holds another repository
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+      the lane directory exists afterwards: true
+  the pointer put back as git wrote it
+  status: dirtyPaths(lane)
+      returned ["?? untracked.txt"]
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  write: sh git update-ref refs/loop/restored-20 <base commit>
+      returned ""
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository refs/loop/restored-20 <base commit>; its remote (none); the other repository (none)
+
+==== scene C: a lane whose registration's commondir was redirected
+      <lane>/.git holds: gitdir: <W>/repo/.git/worktrees/issue-30
+      <registration>/gitdir holds: <W>/repo/wt/issue-30/.git
+      <registration>/commondir holds: <the other repository's .git>
+  control, git left to find the repository itself: git status --porcelain in the lane
+      commands of the other repository that ran: core.fsmonitor, hook:post-index-change
+  status: dirtyPaths(lane)
+      THREW will not run git in <W>/repo/wt/issue-30: its registration's commondir leads to <the other repository's .git>, not to this repository's <W>/repo/.git
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  commit lookup: sh git rev-parse HEAD
+      THREW will not run git in <W>/repo/wt/issue-30: its registration's commondir leads to <the other repository's .git>, not to this repository's <W>/repo/.git
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  write: sh git update-ref refs/loop/probe-30 <base commit>
+      THREW will not run git in <W>/repo/wt/issue-30: its registration's commondir leads to <the other repository's .git>, not to this repository's <W>/repo/.git
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  push: sh git push origin HEAD:refs/heads/probe-30
+      THREW will not run git in <W>/repo/wt/issue-30: its registration's commondir leads to <the other repository's .git>, not to this repository's <W>/repo/.git
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  reuse: worktreeFor(30)
+      THREW worktree for #30 cannot be reused: it is not verifiably this repository's worktree: it holds another repository; inspect or remove <W>/repo/wt/issue-30
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  what the directory claims: checkoutAt(lane)
+      returned {"top":"<W>/repo/wt/issue-30","common":"<the other repository's .git>","gitDir":"<W>/repo/.git/worktrees/issue-30"}
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  removal: removeLane(30, lane)
+      returned false
+      driver log: leaving <W>/repo/wt/issue-30: it is not verifiably this repository's worktree: it holds another repository
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+      the lane directory exists afterwards: true
+  commondir put back as git wrote it
+  status: dirtyPaths(lane)
+      returned ["?? untracked.txt"]
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  write: sh git update-ref refs/loop/restored-30 <base commit>
+      returned ""
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository refs/loop/restored-30 <base commit>; its remote (none); the other repository (none)
+
+######## world: lanes outside the checkout
+  worktreeRoot: ../lanes; worktree.useRelativePaths: (unset)
+
+==== scene N: a lane used normally
+  cut: worktreeFor(40)
+      returned "<W>/lanes/issue-40"
+      <lane>/.git holds: gitdir: <W>/repo/.git/worktrees/issue-40
+      <registration>/gitdir holds: <W>/lanes/issue-40/.git
+      <registration>/commondir holds: ../..
+  status: dirtyPaths(lane)
+      returned []
+  commit lookup: sh git rev-parse HEAD
+      returned "<base commit>"
+  reuse: worktreeFor(40) again
+      returned "<W>/lanes/issue-40"
+  status with an untracked file: dirtyPaths(lane)
+      returned ["?? work.txt"]
+  commit lookup after a commit: sh git rev-parse HEAD
+      returned "<the lane's commit>"
+  branch lookup: sh git rev-parse --abbrev-ref HEAD
+      returned "fix/bound-40"
+  write: sh git update-ref refs/loop/probe-40 HEAD
+      returned ""
+  push: sh git push origin HEAD:refs/heads/fix/bound-40
+      returned ""
+      refs added: this repository refs/remotes/origin/fix/bound-40 <the lane's commit>; its remote refs/heads/fix/bound-40 <the lane's commit>
+  what the directory claims: checkoutAt(lane)
+      returned {"top":"<W>/lanes/issue-40","common":"<W>/repo/.git","gitDir":"<W>/repo/.git/worktrees/issue-40"}
+  removal: removeLane(40, lane)
+      returned true
+      the lane directory exists afterwards: false
+
+==== scene P: a lane whose .git pointer was replaced
+      <lane>/.git holds: gitdir: <the other repository's .git>
+      <registration>/gitdir holds: <W>/lanes/issue-20/.git
+      <registration>/commondir holds: ../..
+  control, git left to find the repository itself: git status --porcelain in the lane
+      commands of the other repository that ran: core.fsmonitor, hook:post-index-change
+  status: dirtyPaths(lane)
+      THREW will not run git in <W>/lanes/issue-20: its .git points at <the other repository's .git>, not at its registration <W>/repo/.git/worktrees/issue-20
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  commit lookup: sh git rev-parse HEAD
+      THREW will not run git in <W>/lanes/issue-20: its .git points at <the other repository's .git>, not at its registration <W>/repo/.git/worktrees/issue-20
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  write: sh git update-ref refs/loop/probe-20 <base commit>
+      THREW will not run git in <W>/lanes/issue-20: its .git points at <the other repository's .git>, not at its registration <W>/repo/.git/worktrees/issue-20
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  push: sh git push origin HEAD:refs/heads/probe-20
+      THREW will not run git in <W>/lanes/issue-20: its .git points at <the other repository's .git>, not at its registration <W>/repo/.git/worktrees/issue-20
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  reuse: worktreeFor(20)
+      THREW worktree for #20 cannot be reused: it is not verifiably this repository's worktree: it holds another repository; inspect or remove <W>/lanes/issue-20
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  what the directory claims: checkoutAt(lane)
+      returned {"top":"<W>/lanes/issue-20","common":"<the other repository's .git>","gitDir":"<the other repository's .git>"}
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  removal: removeLane(20, lane)
+      returned false
+      driver log: leaving <W>/lanes/issue-20: it is not verifiably this repository's worktree: it holds another repository
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+      the lane directory exists afterwards: true
+  the pointer put back as git wrote it
+  status: dirtyPaths(lane)
+      returned ["?? untracked.txt"]
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  write: sh git update-ref refs/loop/restored-20 <base commit>
+      returned ""
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository refs/loop/restored-20 <base commit>; its remote (none); the other repository (none)
+
+==== scene C: a lane whose registration's commondir was redirected
+      <lane>/.git holds: gitdir: <W>/repo/.git/worktrees/issue-30
+      <registration>/gitdir holds: <W>/lanes/issue-30/.git
+      <registration>/commondir holds: <the other repository's .git>
+  control, git left to find the repository itself: git status --porcelain in the lane
+      commands of the other repository that ran: core.fsmonitor, hook:post-index-change
+  status: dirtyPaths(lane)
+      THREW will not run git in <W>/lanes/issue-30: its registration's commondir leads to <the other repository's .git>, not to this repository's <W>/repo/.git
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  commit lookup: sh git rev-parse HEAD
+      THREW will not run git in <W>/lanes/issue-30: its registration's commondir leads to <the other repository's .git>, not to this repository's <W>/repo/.git
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  write: sh git update-ref refs/loop/probe-30 <base commit>
+      THREW will not run git in <W>/lanes/issue-30: its registration's commondir leads to <the other repository's .git>, not to this repository's <W>/repo/.git
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  push: sh git push origin HEAD:refs/heads/probe-30
+      THREW will not run git in <W>/lanes/issue-30: its registration's commondir leads to <the other repository's .git>, not to this repository's <W>/repo/.git
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  reuse: worktreeFor(30)
+      THREW worktree for #30 cannot be reused: it is not verifiably this repository's worktree: it holds another repository; inspect or remove <W>/lanes/issue-30
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  what the directory claims: checkoutAt(lane)
+      returned {"top":"<W>/lanes/issue-30","common":"<the other repository's .git>","gitDir":"<W>/repo/.git/worktrees/issue-30"}
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  removal: removeLane(30, lane)
+      returned false
+      driver log: leaving <W>/lanes/issue-30: it is not verifiably this repository's worktree: it holds another repository
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+      the lane directory exists afterwards: true
+  commondir put back as git wrote it
+  status: dirtyPaths(lane)
+      returned ["?? untracked.txt"]
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  write: sh git update-ref refs/loop/restored-30 <base commit>
+      returned ""
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository refs/loop/restored-30 <base commit>; its remote (none); the other repository (none)
+
+######## world: relative worktree paths
+  worktreeRoot: wt; worktree.useRelativePaths: true
+
+==== scene N: a lane used normally
+  cut: worktreeFor(40)
+      returned "<W>/repo/wt/issue-40"
+      <lane>/.git holds: gitdir: ../../.git/worktrees/issue-40
+      <registration>/gitdir holds: ../../../wt/issue-40/.git
+      <registration>/commondir holds: ../..
+  status: dirtyPaths(lane)
+      returned []
+  commit lookup: sh git rev-parse HEAD
+      returned "<base commit>"
+  reuse: worktreeFor(40) again
+      returned "<W>/repo/wt/issue-40"
+  status with an untracked file: dirtyPaths(lane)
+      returned ["?? work.txt"]
+  commit lookup after a commit: sh git rev-parse HEAD
+      returned "<the lane's commit>"
+  branch lookup: sh git rev-parse --abbrev-ref HEAD
+      returned "fix/bound-40"
+  write: sh git update-ref refs/loop/probe-40 HEAD
+      returned ""
+  push: sh git push origin HEAD:refs/heads/fix/bound-40
+      returned ""
+      refs added: this repository refs/remotes/origin/fix/bound-40 <the lane's commit>; its remote refs/heads/fix/bound-40 <the lane's commit>
+  what the directory claims: checkoutAt(lane)
+      returned {"top":"<W>/repo/wt/issue-40","common":"<W>/repo/.git","gitDir":"<W>/repo/.git/worktrees/issue-40"}
+  removal: removeLane(40, lane)
+      returned true
+      the lane directory exists afterwards: false
+
+==== scene P: a lane whose .git pointer was replaced
+      <lane>/.git holds: gitdir: <the other repository's .git>
+      <registration>/gitdir holds: ../../../wt/issue-20/.git
+      <registration>/commondir holds: ../..
+  control, git left to find the repository itself: git status --porcelain in the lane
+      commands of the other repository that ran: core.fsmonitor, hook:post-index-change
+  status: dirtyPaths(lane)
+      THREW will not run git in <W>/repo/wt/issue-20: its .git points at <the other repository's .git>, not at its registration <W>/repo/.git/worktrees/issue-20
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  commit lookup: sh git rev-parse HEAD
+      THREW will not run git in <W>/repo/wt/issue-20: its .git points at <the other repository's .git>, not at its registration <W>/repo/.git/worktrees/issue-20
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  write: sh git update-ref refs/loop/probe-20 <base commit>
+      THREW will not run git in <W>/repo/wt/issue-20: its .git points at <the other repository's .git>, not at its registration <W>/repo/.git/worktrees/issue-20
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  push: sh git push origin HEAD:refs/heads/probe-20
+      THREW will not run git in <W>/repo/wt/issue-20: its .git points at <the other repository's .git>, not at its registration <W>/repo/.git/worktrees/issue-20
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  reuse: worktreeFor(20)
+      THREW worktree for #20 cannot be reused: it is not verifiably this repository's worktree: it holds another repository; inspect or remove <W>/repo/wt/issue-20
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  what the directory claims: checkoutAt(lane)
+      returned {"top":"<W>/repo/wt/issue-20","common":"<the other repository's .git>","gitDir":"<the other repository's .git>"}
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  removal: removeLane(20, lane)
+      returned false
+      driver log: leaving <W>/repo/wt/issue-20: it is not verifiably this repository's worktree: it holds another repository
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+      the lane directory exists afterwards: true
+  the pointer put back as git wrote it
+  status: dirtyPaths(lane)
+      returned ["?? untracked.txt"]
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  write: sh git update-ref refs/loop/restored-20 <base commit>
+      returned ""
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository refs/loop/restored-20 <base commit>; its remote (none); the other repository (none)
+
+==== scene C: a lane whose registration's commondir was redirected
+      <lane>/.git holds: gitdir: ../../.git/worktrees/issue-30
+      <registration>/gitdir holds: ../../../wt/issue-30/.git
+      <registration>/commondir holds: <the other repository's .git>
+  control, git left to find the repository itself: git status --porcelain in the lane
+      commands of the other repository that ran: core.fsmonitor, hook:post-index-change
+  status: dirtyPaths(lane)
+      THREW will not run git in <W>/repo/wt/issue-30: its registration's commondir leads to <the other repository's .git>, not to this repository's <W>/repo/.git
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  commit lookup: sh git rev-parse HEAD
+      THREW will not run git in <W>/repo/wt/issue-30: its registration's commondir leads to <the other repository's .git>, not to this repository's <W>/repo/.git
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  write: sh git update-ref refs/loop/probe-30 <base commit>
+      THREW will not run git in <W>/repo/wt/issue-30: its registration's commondir leads to <the other repository's .git>, not to this repository's <W>/repo/.git
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  push: sh git push origin HEAD:refs/heads/probe-30
+      THREW will not run git in <W>/repo/wt/issue-30: its registration's commondir leads to <the other repository's .git>, not to this repository's <W>/repo/.git
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  reuse: worktreeFor(30)
+      THREW worktree for #30 cannot be reused: it is not verifiably this repository's worktree: it holds another repository; inspect or remove <W>/repo/wt/issue-30
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  what the directory claims: checkoutAt(lane)
+      returned {"top":"<W>/repo/wt/issue-30","common":"<the other repository's .git>","gitDir":"<W>/repo/.git/worktrees/issue-30"}
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  removal: removeLane(30, lane)
+      returned false
+      driver log: leaving <W>/repo/wt/issue-30: it is not verifiably this repository's worktree: it holds another repository
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+      the lane directory exists afterwards: true
+  commondir put back as git wrote it
+  status: dirtyPaths(lane)
+      returned ["?? untracked.txt"]
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository (none); its remote (none); the other repository (none)
+  write: sh git update-ref refs/loop/restored-30 <base commit>
+      returned ""
+      commands of the other repository that ran: (none)
+      refs added or moved: this repository refs/loop/restored-30 <base commit>; its remote (none); the other repository (none)
+exit status: 0

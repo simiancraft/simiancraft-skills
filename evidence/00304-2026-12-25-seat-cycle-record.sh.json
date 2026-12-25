@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/code-github-issue/lib/code.ts",
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "42ed9ab6f0a8a02e3bd2249452c9080b46b829df",
+  "capture_method": "authored for this proof; run as: bash 00304-2026-12-25-seat-cycle-record.sh <checkout>",
+  "content_hash": "sha256:33c00e8518980573d52d8e3597f135e42dcaf0ec6a066dd3e931d2f356e9a1c6"
+}

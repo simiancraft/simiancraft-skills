@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "code",
+    "git",
+    "inventory",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/code-github-issue/lib/code.ts",
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "42ed9ab6f0a8a02e3bd2249452c9080b46b829df",
+  "capture_method": "bash 00304-2026-12-25-seat-cycle-record.sh <checkout at 42ed9ab>",
+  "content_hash": "sha256:efa0499ea5a657f1b21d93e9019c494d0e25dc892a7644711a766e3d9d9d246a"
+}

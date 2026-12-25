@@ -1,0 +1,56 @@
+driver-git-record: every git process started during fix.ts --issue 7 --land, scenarios AIJ
+checkout commit: 42ed9ab6f0a8a02e3bd2249452c9080b46b829df
+git version 2.53.0; bun 1.4.4
+
+##### the runs (summary lines of the harness; its whole output is not repeated here)
+harness exit status: 0
+=== A. the approval is recorded at the head, the pull request is ready, one run passed
+summary: draft flips 0, ready flips 0, proof or review turns started 0, merge calls 1, unhandled 0
+=== I. the record is there, and main moved outside the work (docs/notes.md)
+summary: draft flips 0, ready flips 0, proof or review turns started 0, merge calls 1, unhandled 0
+=== J. the record is there, and main moved into the work (another line of src/greeting.ts, no conflict)
+summary: draft flips 1, ready flips 0, proof or review turns started 1 [codex x1 (LOOP_ROLE=prover)], merge calls 0, unhandled 0
+
+##### git calls recorded: 294
+by caller, working directory, and how many of the three variables were set:
+    64  another process (bash)       in elsewhere          variables: none
+    35  another process (bash)       in the main checkout  variables: none
+    81  the driver                   in a lane             variables: all three
+     6  the driver                   in a lane             variables: none
+   108  the driver                   in the main checkout  variables: none
+
+driver calls in a lane with all three set, where GIT_WORK_TREE is the lane, GIT_DIR is <repo>/.git/worktrees/<lane name>, and GIT_COMMON_DIR is <repo>/.git: 81; with other values: 0
+
+calls of the driver by shape (first four words; commits and temporary paths by name):
+     6  in a lane             variables: none       git rev-parse --path-format=absolute --show-toplevel --git-common-dir ...
+     3  in a lane             variables: all three  git branch --set-upstream-to=origin/fix/a-parked-change-7 fix/a-parked-change-7
+     4  in a lane             variables: all three  git diff <commit>...<commit>
+     5  in a lane             variables: all three  git diff --name-only origin/main...HEAD
+     4  in a lane             variables: all three  git diff --name-only -z <commit>...HEAD
+     8  in a lane             variables: all three  git diff --name-only -z --no-renames ...
+     8  in a lane             variables: all three  git fetch origin main
+     2  in a lane             variables: all three  git merge --no-edit <commit>
+     4  in a lane             variables: all three  git patch-id --stable
+     2  in a lane             variables: all three  git push origin HEAD
+    10  in a lane             variables: all three  git rev-list --count HEAD..<commit>
+     1  in a lane             variables: all three  git rev-list --count HEAD --not ...
+     2  in a lane             variables: all three  git rev-parse --abbrev-ref HEAD
+    17  in a lane             variables: all three  git rev-parse HEAD
+     8  in a lane             variables: all three  git rev-parse origin/main
+     3  in a lane             variables: all three  git status --porcelain
+     2  in the main checkout  variables: none       git fetch origin +refs/heads/main:refs/remotes/origin/main
+     3  in the main checkout  variables: none       git fetch origin fix/a-parked-change-7:refs/remotes/origin/fix/a-parked-change-7
+     3  in the main checkout  variables: none       git merge-base --is-ancestor <commit> origin/fix/a-parked-change-7
+     2  in the main checkout  variables: none       git merge-base --is-ancestor <commit> refs/remotes/origin/main
+     2  in the main checkout  variables: none       git push --force-with-lease=refs/heads/fix/a-parked-change-7:<commit> origin --delete ...
+     6  in the main checkout  variables: none       git rev-parse --path-format=absolute --git-common-dir
+    27  in the main checkout  variables: none       git rev-parse --path-format=absolute --show-toplevel --git-common-dir ...
+     3  in the main checkout  variables: none       git rev-parse --show-toplevel
+     3  in the main checkout  variables: none       git rev-parse --verify --quiet refs/heads/fix/a-parked-change-7
+     3  in the main checkout  variables: none       git worktree add -B fix/a-parked-change-7 ...
+    45  in the main checkout  variables: none       git worktree list --porcelain
+     3  in the main checkout  variables: none       git worktree lock --reason loop ...
+     3  in the main checkout  variables: none       git worktree remove --force <lane>
+     3  in the main checkout  variables: none       git worktree unlock <lane>
+
+the recorder's raw lines and the harness output were left in a temporary directory, not stored

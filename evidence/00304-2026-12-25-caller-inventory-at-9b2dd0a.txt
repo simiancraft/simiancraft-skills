@@ -1,0 +1,257 @@
+commit: 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889
+git version 2.53.0
+bun 1.4.4
+
+$ bun 00304-2026-12-25-caller-inventory.ts <checkout>
+files read: 75 (skills/**/*.ts outside *.test.ts, fixtures, node_modules)
+
+== A. lines naming laneGitEnv or laneBinding: 0
+  calls: 0 (none)
+
+== B. processes spawned directly with 'git' as argv[0]: 13
+  skills/burn-down-github-issues/lib/floor/probe.ts:74  Bun.spawnSync(['git', 'merge-base', '--is-ancestor', sha, deployed], ...)   cwd: repoRoot   env: not passed
+      note: repoRoot: the main checkout
+  skills/code-github-issue/lib/code.ts:206  Bun.spawnSync(['git', 'ls-remote', '--heads', ctx.project.remote, `refs/heads/${branch}`], ...)   cwd: cwd   env: not passed
+      note: cwd is the lane (the parameter of unbelievableCoded): A LANE, NOT BOUND
+  skills/fix-github-issue/lib/config.ts:259  Bun.spawnSync(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], ...)   cwd: cwd   env: not passed
+      note: the invoking directory, before a context exists
+  skills/fix-github-issue/lib/config.ts:278  Bun.spawnSync(['git', 'rev-parse', '--show-toplevel'], ...)   cwd: cwd   env: not passed
+      note: the invoking directory, before a context exists
+  skills/fix-github-issue/lib/follow-base.ts:35  Bun.spawnSync(['git', ...args], ...)   cwd: cwd   env: not passed
+      note: its six callers all pass repoRoot: the main checkout
+  skills/fix-github-issue/lib/lane.ts:458  Bun.spawnSync(['git', ...args], ...)   cwd: cwd   env: not passed
+      note: probeGit: each caller and its directory is listed in B2
+  skills/fix-github-issue/lib/lane.ts:575  Bun.spawnSync([ 'git', 'rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir', '--git-dir', ], ...)   cwd: dir   env: not passed
+      note: checkoutAt: callers in B2; a lane where one is passed, unbound (the head documents this one)
+  skills/fix-github-issue/lib/panel.ts:264  Bun.spawnSync(['git', '-C', ctx.repoRoot, 'show', `${ctx.project.remote}/${ctx.project.baseBranch}:${path}`], ...)   cwd: (none: the process directory)   env: not passed
+      note: git -C ctx.repoRoot: the main checkout
+  skills/fix-github-issue/lib/pipeline.ts:621  Bun.spawnSync(['git', 'merge-base', '--is-ancestor', step.sha, baseSha], ...)   cwd: cwd   env: not passed
+      note: placeWork: the lane
+  skills/fix-github-issue/lib/pipeline.ts:1548  Bun.spawnSync(['git', 'diff', `${baseSha}...${head}`], ...)   cwd: cwd   env: not passed
+      note: netChangeId: the lane
+  skills/fix-github-issue/lib/pipeline.ts:1554  Bun.spawnSync(['git', 'patch-id', '--stable'], ...)   cwd: cwd   env: not passed
+      note: netChangeId: the lane
+  skills/fix-github-issue/lib/skill-commit.ts:34  Bun.spawnSync(['git', ...args], ...)   cwd: cwd   env: passed (discoveryEnv())
+      note: the skill's own directory, repository overrides removed from the environment
+  skills/prove-github-issue/lib/prove.ts:274  Bun.spawnSync(['git', 'ls-remote', '--heads', ctx.project.remote, `refs/heads/${coded.branch}`], ...)   cwd: cwd   env: not passed
+      note: cwd is the lane (the parameter of runProve): A LANE, NOT BOUND
+  with env passed: 1; without: 12
+  rows whose 'git' is on the line of the call (comparable with a one-line grep): 8
+
+  B2. callers of probeGit and checkoutAt (the helpers behind two of the rows above): 12
+  skills/fix-github-issue/lib/lane.ts:169  probeGit  in: ctx.repoRoot   git [ 'for-each-ref', '--count=1', '--contains', head, 'refs/heads/', 'ref
+  skills/fix-github-issue/lib/lane.ts:352  probeGit  in: ctx.repoRoot   git [ 'fetch', '--quiet', remote, `+refs/heads/${baseBranch}:refs/remotes/
+  skills/fix-github-issue/lib/lane.ts:360  probeGit  in: ctx.repoRoot   git ['merge-base', '--is-ancestor', sha, `${remote}/${baseBranch}`]
+  skills/fix-github-issue/lib/lane.ts:475  probeGit  in: ctx.repoRoot   git [ 'for-each-ref', '--count=1', '--contains', sha, 'refs/heads/', 'refs
+  skills/fix-github-issue/lib/lane.ts:510  probeGit  in: ctx.repoRoot   git ['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`]
+  skills/fix-github-issue/lib/lane.ts:511  probeGit  in: ctx.repoRoot   git ['merge-base', '--is-ancestor', tip, target]
+  skills/fix-github-issue/lib/lane.ts:530  checkoutAt  in: ctx.repoRoot
+  skills/fix-github-issue/lib/lane.ts:535  checkoutAt  in: holder.dir
+  skills/fix-github-issue/lib/lane.ts:539  probeGit  in: holder.dir   git ['symbolic-ref', '-q', 'HEAD']
+  skills/fix-github-issue/lib/lane.ts:856  checkoutAt  in: ctx.repoRoot
+  skills/fix-github-issue/lib/lane.ts:968  checkoutAt  in: ctx.repoRoot
+  skills/fix-github-issue/lib/lane.ts:1000  checkoutAt  in: path
+  of these, not in ctx.repoRoot: 3
+
+== C. git through the shared shell (sh, shUntrimmed, mutate): 91
+  spawning functions exported by fix-github-issue/lib/shell.ts: shUntrimmed spawns (and asks laneGitEnv when present);
+  sh calls shUntrimmed; api and mutate call sh with no directory.
+  skills/appraise-github-issues/appraise.ts:287  sh  git fetch ctx.project.remote ctx.project.baseBranch in: (omitted: the main checkout)
+  skills/appraise-github-issues/lib/appraise.ts:253  sh  git rev-parse `${ctx.project.remote}/${ctx.project.baseBranch}` in: ctx.repoRoot
+  skills/appraise-github-issues/lib/freshness.ts:58  sh  git log --format=%h `${from}..${ctx.project.remote}/${ctx.project.baseBranch}` ... in: ctx.repoRoot
+  skills/appraise-github-issues/lib/freshness.ts:80  sh  git diff --name-only `${from}..${ctx.project.remote}/${ctx.project.baseBranch}` ... in: ctx.repoRoot
+  skills/burn-down-github-issues/lib/floor/floor.ts:384  sh  git fetch ctx.project.remote ctx.project.baseBranch in: (omitted: the main checkout)
+  skills/burn-down-github-issues/lib/floor/floor.ts:579  sh  git worktree prune                               in: (omitted: the main checkout)
+  skills/burn-down-github-issues/lib/floor/floor.ts:580  sh  git worktree add --detach ...                    in: (omitted: the main checkout)
+  skills/burn-down-github-issues/lib/floor/floor.ts:586  sh  git worktree remove --force ...                  in: (omitted: the main checkout)
+  skills/burn-down-github-issues/loop.ts:1435  sh  git fetch REMOTE BASE                            in: (omitted: the main checkout)
+  skills/burn-down-github-issues/loop.ts:1564  sh  git fetch REMOTE BASE                            in: (omitted: the main checkout)
+  skills/burn-down-github-issues/loop.ts:1704  sh  git fetch REMOTE BASE                            in: (omitted: the main checkout)
+  skills/carve-github-issue/lib/knife.ts:1094  sh  git rev-parse `${k.ctx.project.remote}/${k.ctx.project.baseBranch}` in: k.ctx.repoRoot
+  skills/code-github-issue/lib/code.ts:202  sh  git rev-parse HEAD                               in: cwd
+  skills/code-github-issue/lib/code.ts:227  sh  git rev-parse HEAD                               in: cwd
+  skills/fix-github-issue/lib/lane.ts:28  sh  git status --porcelain                           in: cwd
+  skills/fix-github-issue/lib/lane.ts:56  sh  git rev-parse --abbrev-ref HEAD                  in: cwd
+  skills/fix-github-issue/lib/lane.ts:57  sh  git rev-parse HEAD                               in: cwd
+  skills/fix-github-issue/lib/lane.ts:64  sh  git rev-list --count HEAD ...                    in: cwd
+  skills/fix-github-issue/lib/lane.ts:67  sh  git update-ref `refs/loop/rescued/issue-${issue}/${sha.slice(0, 12)}` sha in: cwd
+  skills/fix-github-issue/lib/lane.ts:74  sh  git fetch remote base                            in: (omitted: the main checkout)
+  skills/fix-github-issue/lib/lane.ts:75  sh  git checkout --detach `${remote}/${base}`        in: cwd
+  skills/fix-github-issue/lib/lane.ts:76  sh  git reset --hard `${remote}/${base}`             in: cwd
+  skills/fix-github-issue/lib/lane.ts:79  sh  git clean -fdx -e ...                            in: cwd
+  skills/fix-github-issue/lib/lane.ts:82  sh  git branch -D branch                             in: cwd
+  skills/fix-github-issue/lib/lane.ts:121  sh  git fetch ctx.project.remote ctx.project.baseBranch in: (omitted: the main checkout)
+  skills/fix-github-issue/lib/lane.ts:122  sh  git worktree add --detach ...                    in: (omitted: the main checkout)
+  skills/fix-github-issue/lib/lane.ts:156  sh  git worktree remove --force ...                  in: (omitted: the main checkout)
+  skills/fix-github-issue/lib/lane.ts:290  sh  git worktree unlock path                         in: (omitted: the main checkout)
+  skills/fix-github-issue/lib/lane.ts:293  sh  git worktree lock --reason ...                   in: (omitted: the main checkout)
+  skills/fix-github-issue/lib/lane.ts:307  sh  git worktree unlock path                         in: (omitted: the main checkout)
+  skills/fix-github-issue/lib/lane.ts:333  sh  git worktree unlock path                         in: (omitted: the main checkout)
+  skills/fix-github-issue/lib/lane.ts:400  sh  git worktree list --porcelain                    in: cwd
+  skills/fix-github-issue/lib/lane.ts:465  sh  git update-ref ref sha                           in: (omitted: the main checkout)
+  skills/fix-github-issue/lib/lane.ts:493  sh  git rev-parse --abbrev-ref HEAD                  in: dir
+  skills/fix-github-issue/lib/lane.ts:494  sh  git rev-parse HEAD                               in: dir
+  skills/fix-github-issue/lib/lane.ts:551  sh  git worktree remove --force ...                  in: (omitted: the main checkout)
+  skills/fix-github-issue/lib/lane.ts:560  sh  git checkout --detach                            in: holder.dir
+  skills/fix-github-issue/lib/lane.ts:663  sh  git rev-list --count HEAD ...                    in: dir
+  skills/fix-github-issue/lib/lane.ts:664  sh  git rev-parse --abbrev-ref HEAD                  in: dir
+  skills/fix-github-issue/lib/lane.ts:666  sh  git rev-parse HEAD                               in: dir
+  skills/fix-github-issue/lib/lane.ts:668  sh  git update-ref rescued sha                       in: dir
+  skills/fix-github-issue/lib/lane.ts:674  sh  git push ctx.project.remote `HEAD:refs/heads/${branch}` in: dir
+  skills/fix-github-issue/lib/lane.ts:701  sh  git fetch ctx.project.remote `${branch}:refs/remotes/${ctx.project.remote}/${branch}` in: (omitted: the main checkout)
+  skills/fix-github-issue/lib/lane.ts:711  sh  git worktree add -B ...                          in: (omitted: the main checkout)
+  skills/fix-github-issue/lib/lane.ts:712  sh  git branch `--set-upstream-to=${ctx.project.remote}/${branch}` branch in: dir
+  skills/fix-github-issue/lib/lane.ts:787  sh  git worktree remove --force ...                  in: (omitted: the main checkout)
+  skills/fix-github-issue/lib/lane.ts:899  sh  git fetch ctx.project.remote ctx.project.baseBranch in: cwd
+  skills/fix-github-issue/lib/lane.ts:901  sh  git merge --no-edit baseSha ?? `${ctx.project.remote}/${ctx.project.baseBranch}` in: cwd
+  skills/fix-github-issue/lib/lane.ts:908  sh  git merge --abort                                in: cwd
+  skills/fix-github-issue/lib/lane.ts:914  sh  git push ctx.project.remote HEAD                 in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:340  sh  git rev-parse HEAD                               in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:352  sh  git rev-parse `${ctx.project.remote}/${ctx.project.baseBranch}` in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:428  sh  git rev-parse HEAD                               in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:493  sh  git rev-parse HEAD                               in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:562  sh  git rev-parse --abbrev-ref HEAD                  in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:656  sh  git fetch ctx.project.remote `+refs/heads/${branch}:refs/remotes/${target}` in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:663  sh  git checkout -B branch ...                       in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:671  sh  git ls-remote --heads ctx.project.remote ...     in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:682  sh  git ls-remote --heads ctx.project.remote ...     in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:887  sh  git diff --name-only `${ctx.project.remote}/${ctx.project.baseBranch}...HEAD` in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:961  sh  git rev-parse HEAD                               in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:1594  sh  git rev-parse HEAD                               in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:1605  sh  git rev-parse HEAD                               in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:1698  sh  git rev-parse HEAD                               in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:1845  sh  git rev-parse HEAD                               in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:2077  sh  git diff --name-only `${ctx.project.remote}/${ctx.project.baseBranch}...HEAD` in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:2126  sh  git fetch ctx.project.remote `+refs/heads/${ctx.project.baseBranch}:${baseRef}` in: (omitted: the main checkout)
+  skills/fix-github-issue/lib/pipeline.ts:2132  sh  git merge-base --is-ancestor landingSha ...      in: (omitted: the main checkout)
+  skills/fix-github-issue/lib/pipeline.ts:2166  sh  git push `--force-with-lease=refs/heads/${head}:${landingSha}` ctx.project.remote ... in: (omitted: the main checkout)
+  skills/fix-github-issue/lib/pipeline.ts:2594  sh  git rev-parse HEAD                               in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:3021  sh  git rev-list --count HEAD ...                    in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:3035  sh  git rev-parse --abbrev-ref HEAD                  in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:3045  sh  git rev-parse HEAD                               in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:3047  sh  git update-ref rescued head                      in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:3062  sh  git push ctx.project.remote `HEAD:refs/heads/${branch}` in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:3177  sh  git rev-parse HEAD                               in: cwd
+  skills/fix-github-issue/lib/pipeline.ts:3334  sh  git rev-parse HEAD                               in: cwd
+  skills/fix-github-issue/lib/resume.ts:175  sh  git rev-parse HEAD                               in: dir
+  skills/fix-github-issue/lib/resume.ts:326  sh  git rev-parse HEAD                               in: dir
+  skills/fix-github-issue/lib/resume.ts:374  sh  git rev-parse HEAD                               in: dir
+  skills/fix-github-issue/lib/staleness.ts:217  sh  git show `${rev}:package.json`                   in: cwd
+  skills/fix-github-issue/lib/staleness.ts:254  sh  git merge-base sinceSha target                   in: cwd
+  skills/fix-github-issue/lib/staleness.ts:279  shUntrimmed  git diff --name-only -z ...             in: cwd
+  skills/fix-github-issue/lib/staleness.ts:296  sh  git fetch ctx.project.remote ctx.project.baseBranch in: cwd
+  skills/fix-github-issue/lib/staleness.ts:297  sh  git rev-parse `${ctx.project.remote}/${ctx.project.baseBranch}` in: cwd
+  skills/fix-github-issue/lib/staleness.ts:302  sh  git rev-list --count `HEAD..${target}`           in: cwd
+  skills/prove-github-issue/lib/prove.ts:135  sh  git rev-parse HEAD                               in: cwd
+  skills/prove-github-issue/lib/prove.ts:137  sh  git rev-parse --abbrev-ref HEAD                  in: cwd
+  skills/prove-github-issue/lib/prove.ts:140  sh  git diff --name-only HEAD                        in: cwd
+  skills/prove-github-issue/lib/prove.ts:167  sh  git rev-parse HEAD                               in: cwd
+  skills/prove-github-issue/lib/prove.ts:268  sh  git rev-parse HEAD                               in: cwd
+  rows whose 'git' is on the line of the call (comparable with a one-line grep): 76
+
+  C by working-directory argument:
+     51  cwd
+     24  (omitted: the main checkout)
+     11  dir
+      3  ctx.repoRoot
+      1  holder.dir
+      1  k.ctx.repoRoot
+
+  C by file:
+     36  skills/fix-github-issue/lib/lane.ts
+     27  skills/fix-github-issue/lib/pipeline.ts
+      6  skills/fix-github-issue/lib/staleness.ts
+      5  skills/prove-github-issue/lib/prove.ts
+      4  skills/burn-down-github-issues/lib/floor/floor.ts
+      3  skills/burn-down-github-issues/loop.ts
+      3  skills/fix-github-issue/lib/resume.ts
+      2  skills/appraise-github-issues/lib/freshness.ts
+      2  skills/code-github-issue/lib/code.ts
+      1  skills/appraise-github-issues/appraise.ts
+      1  skills/appraise-github-issues/lib/appraise.ts
+      1  skills/carve-github-issue/lib/knife.ts
+
+  C rows that give git -C: 0
+
+  sh, shUntrimmed, or mutate calls whose command is not an array literal (first element not readable here): 8
+  skills/burn-down-github-issues/lib/preflight.ts:88  sh(ctx, argv, ctx.repoRoot, 1)
+  skills/carve-github-issue/lib/tree.ts:307  sh(ctx, op.argv)
+  skills/carve-github-issue/lib/tree.ts:310  sh(ctx, op.argv)
+  skills/fix-github-issue/lib/pipeline.ts:1024  sh(ctx, argv)
+  skills/fix-github-issue/lib/pipeline.ts:1119  sh(ctx, argv, ctx.repoRoot, 1)
+  skills/fix-github-issue/lib/pipeline.ts:1158  sh(ctx, argv)
+  skills/fix-github-issue/lib/shell.ts:116  shUntrimmed(ctx, cmd, cwd, attempts)
+  skills/fix-github-issue/lib/shell.ts:289  sh(ctx, cmd)
+
+== D. other ways a process is started
+  D1. Bun.spawn or Bun.spawnSync whose argv is not a literal starting with 'git': 18
+  skills/burn-down-github-issues/board.ts:67  Bun.spawnSync(['gh', ...cmd], ...)   cwd: REPO_ROOT   env: not passed
+  skills/burn-down-github-issues/card.ts:115  Bun.spawnSync([ 'gh', 'issue', 'view', String(ISSUE), '-R', repo, '--json', 'title', '--jq', '.title', ], ...)   cwd: (none: the process directory)   env: not passed
+  skills/burn-down-github-issues/claim-race.ts:132  Bun.spawn(['bun', 'run', HERE, '--issue', String(ISSUE), '--contend', '--start', String(start)], ...)   cwd: process.cwd()   env: not passed
+  skills/burn-down-github-issues/lanes.ts:52  Bun.spawnSync(['gh', 'api', 'graphql', '-f', `query=${query}`], ...)   cwd: (none: the process directory)   env: not passed
+  skills/burn-down-github-issues/lib/board-writer.ts:65  Bun.spawn(['gh', ...args], ...)   cwd: (none: the process directory)   env: not passed
+  skills/burn-down-github-issues/lib/floor/deploy-signal.ts:62  Bun.spawnSync(['gh', ...args], ...)   cwd: (none: the process directory)   env: not passed
+  skills/burn-down-github-issues/lib/floor/incident.ts:91  Bun.spawnSync(['sh', '-c', command], ...)   cwd: cwd   env: not passed
+  skills/burn-down-github-issues/lib/floor/probe.ts:66  Bun.spawnSync(['sh', '-c', command], ...)   cwd: cwd   env: not passed
+  skills/fix-github-issue/lib/agent.ts:234  Bun.spawnSync([SYSTEMD_RUN, ...scopeFlags(owner), 'cat', '/proc/self/cgroup'], ...)   cwd: (none: the process directory)   env: not passed
+  skills/fix-github-issue/lib/agent.ts:267  Bun.spawnSync([agentScope.systemctl, '--user', 'kill', `--signal=${sig}`, unit], ...)   cwd: (none: the process directory)   env: not passed
+  skills/fix-github-issue/lib/agent.ts:337  Bun.spawnSync([ agentScope.systemctl, '--user', 'show', '--property=ActiveState', '--property=ControlGroup', unit, ], ...)   cwd: (none: the process directory)   env: not passed
+  skills/fix-github-issue/lib/agent.ts:673  Bun.spawn(SETSID ? [SETSID, ...contained] : contained, ...)   cwd: cwd   env: passed (childEnv)
+  skills/fix-github-issue/lib/callbacks.ts:87  Bun.spawn(SETSID ? [SETSID, script] : [script], ...)   cwd: dir   env: not passed
+  skills/fix-github-issue/lib/context.ts:128  Bun.spawnSync(['gh', 'api', 'user', '--jq', '.login'], ...)   cwd: (none: the process directory)   env: not passed
+  skills/fix-github-issue/lib/fixture-runner.ts:59  Bun.spawn(['sh', script], ...)   cwd: cwd   env: not passed
+  skills/fix-github-issue/lib/panel.ts:676  Bun.spawnSync([ 'gh', 'api', `repos/${ctx.project.repo}/issues/${issue}/events`, '--paginate', '--jq', `[.[] | select(.event, ...)   cwd: (none: the process directory)   env: not passed
+  skills/fix-github-issue/lib/pipeline.ts:1967  Bun.spawn([...(SETSID ? [SETSID] : []), 'sh', '-c', ctx.project.smokeCommand], ...)   cwd: cwd   env: not passed
+  skills/fix-github-issue/lib/shell.ts:133  Bun.spawnSync(argv, ...)   cwd: cwd   env: not passed
+
+  D2. lines matching: a shell template, node:child_process, a spawn not called on Bun, a shell given a command string, a configured command: 25
+  skills/burn-down-github-issues/lib/floor/incident.ts:91  a shell given a command string const proc = Bun.spawnSync(['sh', '-c', command], {
+  skills/burn-down-github-issues/lib/floor/probe.ts:66  a shell given a command string const proc = Bun.spawnSync(['sh', '-c', command], { cwd, stderr: 'pipe', timeout: 60_000 });
+  skills/fix-github-issue/lib/agent.ts:496  a configured command           CHECK_COMMAND: ctx.project.checkCommand,
+  skills/fix-github-issue/lib/agent.ts:497  a configured command           INSTALL_COMMAND: ctx.project.installCommand,
+  skills/fix-github-issue/lib/config.ts:26  a configured command           checkCommand: string;
+  skills/fix-github-issue/lib/config.ts:28  a configured command           installCommand: string;
+  skills/fix-github-issue/lib/config.ts:71  a configured command           smokeCommand?: string;
+  skills/fix-github-issue/lib/config.ts:73  a configured command           ciCommand?: string;
+  skills/fix-github-issue/lib/config.ts:123  a configured command           return 'project.ciCommand must be a non-empty string when present';
+  skills/fix-github-issue/lib/config.ts:288  a configured command           'checkCommand',
+  skills/fix-github-issue/lib/config.ts:289  a configured command           'installCommand',
+  skills/fix-github-issue/lib/config.ts:388  a configured command           'checkCommand',
+  skills/fix-github-issue/lib/config.ts:389  a configured command           'installCommand',
+  skills/fix-github-issue/lib/config.ts:471  a configured command           const ciFault = ciCommandFault(project.ciCommand);
+  skills/fix-github-issue/lib/pipeline.ts:1958  a configured command           if (ctx.project.smokeCommand) {
+  skills/fix-github-issue/lib/pipeline.ts:1959  a configured command           say(`running the smoke command: ${ctx.project.smokeCommand}`);
+  skills/fix-github-issue/lib/pipeline.ts:1968  a shell given a command string [...(SETSID ? [SETSID] : []), 'sh', '-c', ctx.project.smokeCommand],
+  skills/fix-github-issue/lib/pipeline.ts:1968  a configured command           [...(SETSID ? [SETSID] : []), 'sh', '-c', ctx.project.smokeCommand],
+  skills/prove-github-issue/lib/prove.ts:68  a configured command           return project.ciCommand ?? (!gated || head !== gated ? project.checkCommand : null);
+  skills/prove-github-issue/lib/prove.ts:98  a configured command           return `The coder ran \`${project.checkCommand}\` on \`${gated}\`, the head you are proving. Its gate stands and CI is the second 
+  skills/prove-github-issue/lib/prove.ts:101  a configured command           (!gated || head !== gated) && command !== project.checkCommand
+  skills/prove-github-issue/lib/prove.ts:102  a configured command           ? ` Then run \`${project.checkCommand}\` first; the coder's gate no longer stands on this head.`
+  skills/prove-github-issue/lib/prove.ts:104  a configured command           return `At the lane head \`${head}\`, run \`${project.installCommand}\`.${prerequisite} Then run the deciding command \`${command}
+  skills/prove-github-issue/lib/prove.ts:108  a configured command           return project.ciCommand !== undefined
+  skills/prove-github-issue/lib/prove.ts:109  a configured command           ? `The configured CI command is \`${project.ciCommand}\`, named in the gate above; you need not search the workflows to find it.`
+
+== E. array literals starting with 'git' anywhere in these files: 104
+  inside a call listed in B or C: 104; elsewhere: 0
+
+exit code: 0
+
+== one-line greps, to hold against the counts above (a call broken over lines is missed by these)
+$ grep -rnE "laneGitEnv|laneBinding" skills --include=*.ts | grep -v '\.test\.ts:' | wc -l
+0
+$ grep -rnE "Bun\.spawn(Sync)?\(\[ *'git'" skills --include=*.ts | grep -v '\.test\.ts:' | wc -l
+8
+$ grep -rnE "(^|[^.[:alnum:]_])(sh|shUntrimmed|mutate)\(.*\[ *'git'" skills --include=*.ts | grep -v '\.test\.ts:' | wc -l
+76
+$ grep -rnE "'git', *$" skills --include=*.ts | grep -v '\.test\.ts:'     # calls whose 'git' sits on a line of its own
+skills/appraise-github-issues/lib/freshness.ts:61:        'git',
+skills/appraise-github-issues/lib/freshness.ts:83:        'git',
+skills/fix-github-issue/lib/lane.ts:123:    'git',
+skills/fix-github-issue/lib/lane.ts:577:        'git',
+skills/fix-github-issue/lib/lane.ts:702:    'git',
+skills/fix-github-issue/lib/pipeline.ts:2127:        'git',
+skills/fix-github-issue/lib/pipeline.ts:2167:          'git',
+$ grep -rn "'-C'" skills --include=*.ts | grep -v '\.test\.ts:'
+skills/fix-github-issue/lib/panel.ts:265:    ['git', '-C', ctx.repoRoot, 'show', `${ctx.project.remote}/${ctx.project.baseBranch}:${path}`],
+$ grep -rln 'git ' skills --include=*.sh --include=*.mjs --include=*.js --include=*.py | grep -v node_modules     # other files that mention git
+(end)
