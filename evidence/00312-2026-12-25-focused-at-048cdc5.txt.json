@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "tests",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "048cdc57052c9836a4cdc1bd1b36e5509da7811f",
+  "capture_method": "bash 00312-2026-12-25-focused.sh <checkout>, in a checkout of the head",
+  "content_hash": "sha256:1fef7da1450472a5f8872bb1337c0ad9742f3f5162a74d3271a8ba33c88aba9c"
+}

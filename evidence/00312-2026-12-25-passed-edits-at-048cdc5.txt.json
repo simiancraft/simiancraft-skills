@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation",
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "048cdc57052c9836a4cdc1bd1b36e5509da7811f",
+  "capture_method": "bash 00312-2026-12-25-passed-edits.sh <scratch checkout of the head> 00312-2026-12-25-reset-probe.sh 00312-2026-12-25-reset-probe.ts.part 00312-2026-12-25-reset-probe-at-048cdc5.txt",
+  "content_hash": "sha256:b86ff839e0a847139cb1ca6108100bf2bb42543e2ed8e1fd15dcabd02cc656d9"
+}

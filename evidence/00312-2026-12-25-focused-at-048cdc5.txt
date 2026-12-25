@@ -1,0 +1,17 @@
+# checkout HEAD: 048cdc57052c9836a4cdc1bd1b36e5509da7811f
+# lane.ts blob in use: d6aca54c390d638198b8e91eb80632c70c5a6448 (at HEAD: d6aca54c390d638198b8e91eb80632c70c5a6448)
+# work-lanes.test.ts blob in use: 43457d8bf84f813e232d0ab258b87edf22c91f13 (at HEAD: 43457d8bf84f813e232d0ab258b87edf22c91f13)
+# bun 1.4.4; git version 2.53.0; checkout path printed as <checkout>
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "resets no lane"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) placement finds the work a dead coder left, and ignores what already landed > resets no lane holding an ignored bare repository, or a worktree whose .git file dangles, which the clean would take [30.47ms]
+(pass) placement finds the work a dead coder left, and ignores what already landed > resets no lane whose own root is a bare repository, whose objects the clean would take [23.59ms]
+
+ 2 pass
+ 151 filtered out
+ 0 fail
+ 8 expect() calls
+Ran 2 tests across 1 file. [89.00ms]
+[exit 0]

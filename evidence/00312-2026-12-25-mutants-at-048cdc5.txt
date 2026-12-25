@@ -1,0 +1,54 @@
+# checkout HEAD: 048cdc57052c9836a4cdc1bd1b36e5509da7811f
+# each row: bun test skills/fix-github-issue/lib/work-lanes.test.ts
+control (no edit): exit 0; 153 pass 0 fail
+
+M1: the nested check removed (the opening check as main has it)
+  exit 1; 151 pass 2 fail
+  failing tests (2), of which the two this change adds: 2
+    (fail) placement finds the work a dead coder left, and ignores what already landed > resets no lane holding an ignored bare repository, or a worktree whose .git file dangles, which the clean would take
+    (fail) placement finds the work a dead coder left, and ignores what already landed > resets no lane whose own root is a bare repository, whose objects the clean would take
+
+M2: `??` made `&&`: the nested check is consulted only for a lane the first check already refuses
+  exit 1; 150 pass 3 fail
+  failing tests (3), of which the two this change adds: 2
+    (fail) placement finds the work a dead coder left, and ignores what already landed > refuses to reuse or reset a lane path that is a symlink to the main checkout, or a lane git has locked
+    (fail) placement finds the work a dead coder left, and ignores what already landed > resets no lane holding an ignored bare repository, or a worktree whose .git file dangles, which the clean would take
+    (fail) placement finds the work a dead coder left, and ignores what already landed > resets no lane whose own root is a bare repository, whose objects the clean would take
+
+M3: the nested check given the path as passed, not its canonical form
+  exit 0; 153 pass 0 fail
+  no test failed
+
+M4: the two checks in the other order
+  exit 0; 153 pass 0 fail
+  no test failed
+
+M5: the nested check moved inside the try block, where its throw is caught and logged
+  exit 1; 151 pass 2 fail
+  failing tests (2), of which the two this change adds: 2
+    (fail) placement finds the work a dead coder left, and ignores what already landed > resets no lane holding an ignored bare repository, or a worktree whose .git file dangles, which the clean would take
+    (fail) placement finds the work a dead coder left, and ignores what already landed > resets no lane whose own root is a bare repository, whose objects the clean would take
+
+M6: the nested check moved below the reset, after the clean has run, and thrown from there
+  exit 1; 152 pass 1 fail
+  failing tests (1), of which the two this change adds: 1
+    (fail) placement finds the work a dead coder left, and ignores what already landed > resets no lane holding an ignored bare repository, or a worktree whose .git file dangles, which the clean would take
+
+M7: the refusal logged and the function returned, instead of thrown
+  exit 1; 150 pass 3 fail
+  failing tests (3), of which the two this change adds: 2
+    (fail) placement finds the work a dead coder left, and ignores what already landed > refuses to reuse or reset a lane path that is a symlink to the main checkout, or a lane git has locked
+    (fail) placement finds the work a dead coder left, and ignores what already landed > resets no lane holding an ignored bare repository, or a worktree whose .git file dangles, which the clean would take
+    (fail) placement finds the work a dead coder left, and ignores what already landed > resets no lane whose own root is a bare repository, whose objects the clean would take
+
+M8: the nested check applied only when the lane's root itself is the checkout
+  exit 1; 152 pass 1 fail
+  failing tests (1), of which the two this change adds: 1
+    (fail) placement finds the work a dead coder left, and ignores what already landed > resets no lane holding an ignored bare repository, or a worktree whose .git file dangles, which the clean would take
+
+M9: the nested check applied only when the checkout lies below the lane's root
+  exit 1; 152 pass 1 fail
+  failing tests (1), of which the two this change adds: 1
+    (fail) placement finds the work a dead coder left, and ignores what already landed > resets no lane whose own root is a bare repository, whose objects the clean would take
+
+tally: 9 edits; a test failed for 7; none failed for 2 (M3 M4)

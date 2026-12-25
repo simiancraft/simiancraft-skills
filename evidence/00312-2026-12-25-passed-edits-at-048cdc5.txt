@@ -1,0 +1,53 @@
+# checkout HEAD: 048cdc57052c9836a4cdc1bd1b36e5509da7811f
+control: no edit (the probe against itself)
+  lane.ts changed by the edit: NO
+  probe: [bun test exit 0]; scenes printed: 21
+  scene lines that differ from the unedited head: 0
+    of the edited run's differing lines, those holding 'resetLane returned': 0
+    of the edited run's differing lines, those holding 'resetLane THREW': 0
+    of the edited run's differing lines, those holding 'git processes during the call': 0
+    of the edited run's differing lines, those holding '-> GONE': 0
+    of the edited run's differing lines, those holding '-> present': 0
+    of the edited run's differing lines, those holding 'removeLane afterwards returned true': 0
+    of the edited run's differing lines, those holding 'removeLane afterwards returned false': 0
+    of the edited run's differing lines, those holding 'fixIssue returned': 0
+    of the edited run's differing lines, those holding 'coder turns started': 0
+M1: the nested check removed (a control that must differ)
+  lane.ts changed by the edit: yes
+  probe: [bun test exit 0]; scenes printed: 21
+  scene lines that differ from the unedited head: 213
+    of the edited run's differing lines, those holding 'resetLane returned': 16
+    of the edited run's differing lines, those holding 'resetLane THREW': 0
+    of the edited run's differing lines, those holding 'git processes during the call': 15
+    of the edited run's differing lines, those holding '-> GONE': 28
+    of the edited run's differing lines, those holding '-> present': 0
+    of the edited run's differing lines, those holding 'removeLane afterwards returned true': 7
+    of the edited run's differing lines, those holding 'removeLane afterwards returned false': 0
+    of the edited run's differing lines, those holding 'fixIssue returned': 0
+    of the edited run's differing lines, those holding 'coder turns started': 1
+M3: the nested check given the path as passed, not its canonical form
+  lane.ts changed by the edit: yes
+  probe: [bun test exit 0]; scenes printed: 21
+  scene lines that differ from the unedited head: 0
+    of the edited run's differing lines, those holding 'resetLane returned': 0
+    of the edited run's differing lines, those holding 'resetLane THREW': 0
+    of the edited run's differing lines, those holding 'git processes during the call': 0
+    of the edited run's differing lines, those holding '-> GONE': 0
+    of the edited run's differing lines, those holding '-> present': 0
+    of the edited run's differing lines, those holding 'removeLane afterwards returned true': 0
+    of the edited run's differing lines, those holding 'removeLane afterwards returned false': 0
+    of the edited run's differing lines, those holding 'fixIssue returned': 0
+    of the edited run's differing lines, those holding 'coder turns started': 0
+M4: the two checks in the other order
+  lane.ts changed by the edit: yes
+  probe: [bun test exit 0]; scenes printed: 21
+  scene lines that differ from the unedited head: 34
+    of the edited run's differing lines, those holding 'resetLane returned': 0
+    of the edited run's differing lines, those holding 'resetLane THREW': 1
+    of the edited run's differing lines, those holding 'git processes during the call': 16
+    of the edited run's differing lines, those holding '-> GONE': 0
+    of the edited run's differing lines, those holding '-> present': 0
+    of the edited run's differing lines, those holding 'removeLane afterwards returned true': 0
+    of the edited run's differing lines, those holding 'removeLane afterwards returned false': 0
+    of the edited run's differing lines, those holding 'fixIssue returned': 0
+    of the edited run's differing lines, those holding 'coder turns started': 0

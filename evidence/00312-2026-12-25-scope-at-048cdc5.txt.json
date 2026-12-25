@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "scope"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "048cdc57052c9836a4cdc1bd1b36e5509da7811f",
+  "capture_method": "the git commands printed in the file, in a checkout of the head",
+  "content_hash": "sha256:43bc4fa9a3824649058a61ded492a7bd3d51513966f416ffb670362420a7f45b"
+}

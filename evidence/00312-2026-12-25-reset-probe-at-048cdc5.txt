@@ -1,0 +1,255 @@
+# checkout HEAD: 048cdc57052c9836a4cdc1bd1b36e5509da7811f
+# lane.ts differs from HEAD: no
+# lane.ts blob in use: d6aca54c390d638198b8e91eb80632c70c5a6448
+# git: git version 2.53.0; bun: 1.4.4
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "probe 188"
+(pass) probe 188 > prints what a reset, then a removal, do to a lane in each state [1014.20ms]
+(pass) probe 188 > prints what one fixIssue run does when the first coder turn leaves a bare repository and hits an upstream refusal [116.23ms]
+ 2 pass
+ 0 fail
+[bun test exit 0]
+# lane.ts under probe: blob d6aca54c390d638198b8e91eb80632c70c5a6448 at HEAD; index blob d6aca54c390d638198b8e91eb80632c70c5a6448
+
+scene 8801: control: an ordinary dead attempt (untracked scratch, an ignored build file, node_modules)
+  resetLane returned
+  git processes during the call: branch -D x1, checkout --detach x1, clean x1, fetch x1, reset x1, rev-list x1, rev-parse x7, update-ref x1, worktree list x4
+  state before -> after the reset:
+    HEAD: probe/8801 on the attempt commit  ->  detached at the base
+    branch probe/8801: exists; rescue refs for the issue: 0  ->  deleted; rescue refs for the issue: 1
+    scratch.txt: present -> GONE
+    build-out-8801/x.o: present -> GONE
+    node_modules/dep/index.js: present -> present
+  removeLane afterwards returned true
+    after the removal: 0 of 3 watched paths present
+
+scene 8802: an ignored bare repository below the lane
+  resetLane THREW refusing to reset the lane for #8802 at <scratch>/repo/wt/issue-8802: it holds the checkout <scratch>/repo/wt/issue-8802/backup-8802.git, which would go with it
+  git processes during the call: rev-parse x5, worktree list x4
+  state before -> after the reset:
+    HEAD: probe/8802 on the attempt commit  ->  probe/8802 on the attempt commit
+    branch probe/8802: exists; rescue refs for the issue: 0  ->  exists; rescue refs for the issue: 0
+    scratch.txt: present -> present
+    backup-8802.git/HEAD: present -> present
+    backup-8802.git/refs/heads/kept: present -> present
+  removeLane afterwards returned false; logged: leaving <scratch>/repo/wt/issue-8802: it holds the checkout <scratch>/repo/wt/issue-8802/backup-8802.git, which would go with it
+
+scene 8803: an untracked bare repository below the lane, not ignored
+  resetLane THREW refusing to reset the lane for #8803 at <scratch>/repo/wt/issue-8803: it holds the checkout <scratch>/repo/wt/issue-8803/stash-8803.git, which would go with it
+  git processes during the call: rev-parse x5, worktree list x4
+  state before -> after the reset:
+    HEAD: probe/8803 on the attempt commit  ->  probe/8803 on the attempt commit
+    branch probe/8803: exists; rescue refs for the issue: 0  ->  exists; rescue refs for the issue: 0
+    scratch.txt: present -> present
+    stash-8803.git/HEAD: present -> present
+    stash-8803.git/refs/heads/kept: present -> present
+  removeLane afterwards returned false; logged: leaving <scratch>/repo/wt/issue-8803: it holds the checkout <scratch>/repo/wt/issue-8803/stash-8803.git, which would go with it
+
+scene 8804: an ignored bare repository three directories down
+  resetLane THREW refusing to reset the lane for #8804 at <scratch>/repo/wt/issue-8804: it holds the checkout <scratch>/repo/wt/issue-8804/deep-8804/b/c/store.git, which would go with it
+  git processes during the call: rev-parse x5, worktree list x4
+  state before -> after the reset:
+    HEAD: probe/8804 on the attempt commit  ->  probe/8804 on the attempt commit
+    branch probe/8804: exists; rescue refs for the issue: 0  ->  exists; rescue refs for the issue: 0
+    scratch.txt: present -> present
+    deep-8804/b/c/store.git/HEAD: present -> present
+    deep-8804/b/c/store.git/refs/heads/kept: present -> present
+  removeLane afterwards returned false; logged: leaving <scratch>/repo/wt/issue-8804: it holds the checkout <scratch>/repo/wt/issue-8804/deep-8804/b/c/store.git, which would go with it
+
+scene 8805: an ignored directory whose .git file points at a git directory that is gone
+  resetLane THREW refusing to reset the lane for #8805 at <scratch>/repo/wt/issue-8805: it holds the checkout <scratch>/repo/wt/issue-8805/vendor-8805/other, which would go with it
+  git processes during the call: rev-parse x5, worktree list x4
+  state before -> after the reset:
+    HEAD: probe/8805 on the attempt commit  ->  probe/8805 on the attempt commit
+    branch probe/8805: exists; rescue refs for the issue: 0  ->  exists; rescue refs for the issue: 0
+    scratch.txt: present -> present
+    vendor-8805/other/.git: present -> present
+    vendor-8805/other/draft.txt: present -> present
+  removeLane afterwards returned false; logged: leaving <scratch>/repo/wt/issue-8805: it holds the checkout <scratch>/repo/wt/issue-8805/vendor-8805/other, which would go with it
+
+scene 8806: an untracked directory whose .git file points at a git directory that is gone, not ignored
+  resetLane THREW refusing to reset the lane for #8806 at <scratch>/repo/wt/issue-8806: it holds the checkout <scratch>/repo/wt/issue-8806/other-8806, which would go with it
+  git processes during the call: rev-parse x5, worktree list x4
+  state before -> after the reset:
+    HEAD: probe/8806 on the attempt commit  ->  probe/8806 on the attempt commit
+    branch probe/8806: exists; rescue refs for the issue: 0  ->  exists; rescue refs for the issue: 0
+    scratch.txt: present -> present
+    other-8806/.git: present -> present
+    other-8806/draft.txt: present -> present
+  removeLane afterwards returned false; logged: leaving <scratch>/repo/wt/issue-8806: it holds the checkout <scratch>/repo/wt/issue-8806/other-8806, which would go with it
+
+scene 8807: an untracked directory holding an empty .git directory
+  resetLane THREW refusing to reset the lane for #8807 at <scratch>/repo/wt/issue-8807: it holds the checkout <scratch>/repo/wt/issue-8807/sub-8807, which would go with it
+  git processes during the call: rev-parse x5, worktree list x4
+  state before -> after the reset:
+    HEAD: probe/8807 on the attempt commit  ->  probe/8807 on the attempt commit
+    branch probe/8807: exists; rescue refs for the issue: 0  ->  exists; rescue refs for the issue: 0
+    scratch.txt: present -> present
+    sub-8807/.git: present -> present
+    sub-8807/notes.txt: present -> present
+  removeLane afterwards returned false; logged: leaving <scratch>/repo/wt/issue-8807: it holds the checkout <scratch>/repo/wt/issue-8807/sub-8807, which would go with it
+
+scene 8808: a valid clone in an ignored directory, with an uncommitted file
+  resetLane THREW refusing to reset the lane for #8808 at <scratch>/repo/wt/issue-8808: it holds the checkout <scratch>/repo/wt/issue-8808/nested-8808/clone, which would go with it
+  git processes during the call: rev-parse x5, worktree list x4
+  state before -> after the reset:
+    HEAD: probe/8808 on the attempt commit  ->  probe/8808 on the attempt commit
+    branch probe/8808: exists; rescue refs for the issue: 0  ->  exists; rescue refs for the issue: 0
+    scratch.txt: present -> present
+    nested-8808/clone/.git/HEAD: present -> present
+    nested-8808/clone/uncommitted.txt: present -> present
+  removeLane afterwards returned false; logged: leaving <scratch>/repo/wt/issue-8808: it holds the checkout <scratch>/repo/wt/issue-8808/nested-8808/clone, which would go with it
+
+scene 8809: a valid clone, untracked and not ignored, with an uncommitted file
+  resetLane THREW refusing to reset the lane for #8809 at <scratch>/repo/wt/issue-8809: it holds the checkout <scratch>/repo/wt/issue-8809/clone-8809, which would go with it
+  git processes during the call: rev-parse x5, worktree list x4
+  state before -> after the reset:
+    HEAD: probe/8809 on the attempt commit  ->  probe/8809 on the attempt commit
+    branch probe/8809: exists; rescue refs for the issue: 0  ->  exists; rescue refs for the issue: 0
+    scratch.txt: present -> present
+    clone-8809/.git/HEAD: present -> present
+    clone-8809/uncommitted.txt: present -> present
+  removeLane afterwards returned false; logged: leaving <scratch>/repo/wt/issue-8809: it holds the checkout <scratch>/repo/wt/issue-8809/clone-8809, which would go with it
+
+scene 8810: a valid clone under node_modules, with an uncommitted file
+  resetLane THREW refusing to reset the lane for #8810 at <scratch>/repo/wt/issue-8810: it holds the checkout <scratch>/repo/wt/issue-8810/node_modules/dep-8810, which would go with it
+  git processes during the call: rev-parse x5, worktree list x4
+  state before -> after the reset:
+    HEAD: probe/8810 on the attempt commit  ->  probe/8810 on the attempt commit
+    branch probe/8810: exists; rescue refs for the issue: 0  ->  exists; rescue refs for the issue: 0
+    scratch.txt: present -> present
+    node_modules/dep-8810/.git/HEAD: present -> present
+    node_modules/dep-8810/uncommitted.txt: present -> present
+  removeLane afterwards returned false; logged: leaving <scratch>/repo/wt/issue-8810: it holds the checkout <scratch>/repo/wt/issue-8810/node_modules/dep-8810, which would go with it
+
+scene 8811: a bare repository under node_modules
+  resetLane THREW refusing to reset the lane for #8811 at <scratch>/repo/wt/issue-8811: it holds the checkout <scratch>/repo/wt/issue-8811/node_modules/.cache/store-8811.git, which would go with it
+  git processes during the call: rev-parse x5, worktree list x4
+  state before -> after the reset:
+    HEAD: probe/8811 on the attempt commit  ->  probe/8811 on the attempt commit
+    branch probe/8811: exists; rescue refs for the issue: 0  ->  exists; rescue refs for the issue: 0
+    scratch.txt: present -> present
+    node_modules/.cache/store-8811.git/HEAD: present -> present
+  removeLane afterwards returned false; logged: leaving <scratch>/repo/wt/issue-8811: it holds the checkout <scratch>/repo/wt/issue-8811/node_modules/.cache/store-8811.git, which would go with it
+
+scene 8812: the lane's own root made a bare repository, its .git file still in place
+  resetLane THREW refusing to reset the lane for #8812 at <scratch>/repo/wt/issue-8812: its own root is a git directory (a bare repository) or cannot be read, and what it holds would go with it
+  git processes during the call: rev-parse x5, worktree list x4
+  state before -> after the reset:
+    HEAD: probe/8812 on the attempt commit  ->  probe/8812 on the attempt commit
+    branch probe/8812: exists; rescue refs for the issue: 0  ->  exists; rescue refs for the issue: 0
+    scratch.txt: present -> present
+    HEAD: present -> present
+    objects: present -> present
+    refs/heads/kept: present -> present
+    .git: present -> present
+  removeLane afterwards returned false; logged: leaving <scratch>/repo/wt/issue-8812: its own root is a git directory (a bare repository) or cannot be read, and what it holds would go with it
+
+scene 8813: this repository's worktree registered inside the lane, in an ignored directory, its .git file lost (the state the issue describes)
+  resetLane THREW refusing to reset the lane for #8813 at <scratch>/repo/wt/issue-8813: <scratch>/repo/wt/issue-8813/inner-8813/wt lies inside it, and would go with it
+  git processes during the call: rev-parse x3, worktree list x3
+  state before -> after the reset:
+    HEAD: probe/8813 on the attempt commit  ->  probe/8813 on the attempt commit
+    branch probe/8813: exists; rescue refs for the issue: 0  ->  exists; rescue refs for the issue: 0
+    scratch.txt: present -> present
+    inner-8813/wt/draft.txt: present -> present
+    inner-8813/wt/a.txt: present -> present
+  removeLane afterwards returned false; logged: leaving <scratch>/repo/wt/issue-8813: <scratch>/repo/wt/issue-8813/inner-8813/wt lies inside it, and would go with it
+
+scene 8814: this repository's worktree registered inside the lane, in an ignored directory, its .git file intact
+  resetLane THREW refusing to reset the lane for #8814 at <scratch>/repo/wt/issue-8814: <scratch>/repo/wt/issue-8814/inner-8814/wt lies inside it, and would go with it
+  git processes during the call: rev-parse x3, worktree list x3
+  state before -> after the reset:
+    HEAD: probe/8814 on the attempt commit  ->  probe/8814 on the attempt commit
+    branch probe/8814: exists; rescue refs for the issue: 0  ->  exists; rescue refs for the issue: 0
+    scratch.txt: present -> present
+    inner-8814/wt/draft.txt: present -> present
+    inner-8814/wt/.git: present -> present
+  removeLane afterwards returned false; logged: leaving <scratch>/repo/wt/issue-8814: <scratch>/repo/wt/issue-8814/inner-8814/wt lies inside it, and would go with it
+
+scene 8815: another repository's linked worktree in an ignored directory, with an uncommitted file
+  resetLane THREW refusing to reset the lane for #8815 at <scratch>/repo/wt/issue-8815: it holds the checkout <scratch>/repo/wt/issue-8815/ext-8815/wt, which would go with it
+  git processes during the call: rev-parse x5, worktree list x4
+  state before -> after the reset:
+    HEAD: probe/8815 on the attempt commit  ->  probe/8815 on the attempt commit
+    branch probe/8815: exists; rescue refs for the issue: 0  ->  exists; rescue refs for the issue: 0
+    scratch.txt: present -> present
+    ext-8815/wt/.git: present -> present
+    ext-8815/wt/draft.txt: present -> present
+  removeLane afterwards returned false; logged: leaving <scratch>/repo/wt/issue-8815: it holds the checkout <scratch>/repo/wt/issue-8815/ext-8815/wt, which would go with it
+
+scene 8816: a link in the lane to a bare repository outside it
+  resetLane returned
+  git processes during the call: branch -D x1, checkout --detach x1, clean x1, fetch x1, reset x1, rev-list x1, rev-parse x7, update-ref x1, worktree list x4
+  state before -> after the reset:
+    HEAD: probe/8816 on the attempt commit  ->  detached at the base
+    branch probe/8816: exists; rescue refs for the issue: 0  ->  deleted; rescue refs for the issue: 1
+    scratch.txt: present -> GONE
+    link-8816: present -> GONE
+    ../../../outside-8816.git/HEAD: present -> present
+  removeLane afterwards returned true
+    after the removal: 1 of 3 watched paths present
+
+scene 8817: an untracked directory that cannot be read (mode 000)
+  resetLane THREW refusing to reset the lane for #8817 at <scratch>/repo/wt/issue-8817: it holds the checkout <scratch>/repo/wt/issue-8817/sealed-8817, which would go with it
+  git processes during the call: rev-parse x5, worktree list x4
+  state before -> after the reset:
+    HEAD: probe/8817 on the attempt commit  ->  probe/8817 on the attempt commit
+    branch probe/8817: exists; rescue refs for the issue: 0  ->  exists; rescue refs for the issue: 0
+    scratch.txt: present -> present
+    sealed-8817: present -> present
+  removeLane afterwards returned false; logged: leaving <scratch>/repo/wt/issue-8817: it holds the checkout <scratch>/repo/wt/issue-8817/sealed-8817, which would go with it
+
+scene 8818: an untracked plain directory tree with no .git anywhere (second control)
+  resetLane returned
+  git processes during the call: branch -D x1, checkout --detach x1, clean x1, fetch x1, reset x1, rev-list x1, rev-parse x7, update-ref x1, worktree list x4
+  state before -> after the reset:
+    HEAD: probe/8818 on the attempt commit  ->  detached at the base
+    branch probe/8818: exists; rescue refs for the issue: 0  ->  deleted; rescue refs for the issue: 1
+    scratch.txt: present -> GONE
+    plain-8818/a/b/file.txt: present -> GONE
+    plain-8818/HEAD: present -> GONE
+  removeLane afterwards returned true
+    after the removal: 0 of 3 watched paths present
+
+scene 8819: the lane's own root made a bare repository, the lane detached on a commit no ref holds
+  resetLane THREW refusing to reset the lane for #8819 at <scratch>/repo/wt/issue-8819: its own root is a git directory (a bare repository) or cannot be read, and what it holds would go with it
+  git processes during the call: rev-parse x5, worktree list x4
+  state before -> after the reset:
+    HEAD: detached on the attempt commit  ->  detached on the attempt commit
+    branch probe/8819: deleted; rescue refs for the issue: 0  ->  deleted; rescue refs for the issue: 0
+    scratch.txt: present -> present
+    HEAD: present -> present
+    objects: present -> present
+    refs/heads/kept: present -> present
+    .git: present -> present
+  removeLane afterwards returned false; logged: leaving <scratch>/repo/wt/issue-8819: its own root is a git directory (a bare repository) or cannot be read, and what it holds would go with it
+
+scene 8820: the lane's own root made a bare repository, the lane detached at the base (the state of the committed test for lane 237)
+  resetLane THREW refusing to reset the lane for #8820 at <scratch>/repo/wt/issue-8820: its own root is a git directory (a bare repository) or cannot be read, and what it holds would go with it
+  git processes during the call: rev-parse x5, worktree list x4
+  state before -> after the reset:
+    HEAD: detached at the base  ->  detached at the base
+    branch probe/8820: deleted; rescue refs for the issue: 0  ->  deleted; rescue refs for the issue: 0
+    scratch.txt: present -> present
+    HEAD: present -> present
+    objects: present -> present
+    refs/heads/kept: present -> present
+    .git: present -> present
+  removeLane afterwards returned false; logged: leaving <scratch>/repo/wt/issue-8820: its own root is a git directory (a bare repository) or cannot be read, and what it holds would go with it
+
+tally: 20 scenes
+  resetLane refused (17): 8802 8803 8804 8805 8806 8807 8808 8809 8810 8811 8812 8813 8814 8815 8817 8819 8820
+  resetLane returned (3): 8801 8816 8818
+  a watched path other than scratch.txt was gone after the reset (3): 8801 8816 8818
+
+scene 8830: fixIssue, first coder turn makes leftover-8830.git in the lane and answers "service unavailable"
+  coder turns started: 1
+  "running coder" lines logged: 1
+  fixIssue returned outcome=failed
+  reason: The pipeline threw in D1: refusing to reset the lane for #8830 at <scratch>/repo/wt/issue-8830: it holds the checkout <scratch>/repo/wt/issue-8830/leftover-8830.git, which would go with it
+  logged: #8830  coder hit an upstream refusal ("service unavailable"); retrying once in 60s
+  logged: #8830  The pipeline threw in D1: refusing to reset the lane for #8830 at <scratch>/repo/wt/issue-8830: it holds the checkout <scratch>/repo/wt/issue-8830/leftover-8830.git, which would go with it
+  logged: #8830  keeping the lane: it holds uncommitted changes (leftover-8830.git/)
+  lane directory after the run: present
+  leftover-8830.git/HEAD after the run: present
+  leftover-8830.git/note.txt after the run: present

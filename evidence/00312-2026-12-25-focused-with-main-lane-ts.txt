@@ -1,0 +1,47 @@
+# checkout HEAD: 048cdc57052c9836a4cdc1bd1b36e5509da7811f
+# lane.ts blob in use: 51e85cb66100c5cbb9f81d99f7d5d0a0419e2955 (at HEAD: d6aca54c390d638198b8e91eb80632c70c5a6448)
+# work-lanes.test.ts blob in use: 43457d8bf84f813e232d0ab258b87edf22c91f13 (at HEAD: 43457d8bf84f813e232d0ab258b87edf22c91f13)
+# bun 1.4.4; git version 2.53.0; checkout path printed as <checkout>
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "resets no lane"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+925 |       `gitdir: ${join(scratch, 'gone-236', 'worktrees', 'other')}\n`,
+926 |     );
+927 |     writeFileSync(join(inner, 'draft.txt'), 'not committed\n');
+928 |     const ctx = context(new FakeTracker(BOT, [fakeIssue(235), fakeIssue(236)]), 'unused');
+929 |     try {
+930 |       expect(() => resetLane(ctx, 235, holdsBare)).toThrow(
+                                                         ^
+error: expect(received).toThrow(expected)
+
+Expected substring: "refusing to reset the lane for #235 at /tmp/work-lanes-apU2Jy/repo/wt/issue-235: it holds the checkout /tmp/work-lanes-apU2Jy/repo/wt/issue-235/backup-235.git"
+
+Received function did not throw
+Received value: undefined
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:930:52)
+(fail) placement finds the work a dead coder left, and ignores what already landed > resets no lane holding an ignored bare repository, or a worktree whose .git file dangles, which the clean would take [34.44ms]
+952 |     git(scratch, 'init', '-q', '--bare', dir);
+953 |     bare('fetch', '-q', join(scratch, 'origin.git'), 'main:refs/heads/kept-237');
+954 |     try {
+955 |       expect(() =>
+956 |         resetLane(context(new FakeTracker(BOT, [fakeIssue(237)]), 'unused'), 237, dir),
+957 |       ).toThrow(/refusing to reset the lane for #237 .*its own root is a git directory/);
+              ^
+error: expect(received).toThrow(expected)
+
+Expected pattern: /refusing to reset the lane for #237 .*its own root is a git directory/
+
+Received function did not throw
+Received value: undefined
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/work-lanes.test.ts:957:9)
+(fail) placement finds the work a dead coder left, and ignores what already landed > resets no lane whose own root is a bare repository, whose objects the clean would take [25.76ms]
+
+ 0 pass
+ 151 filtered out
+ 2 fail
+ 2 expect() calls
+Ran 2 tests across 1 file. [93.00ms]
+[exit 1]

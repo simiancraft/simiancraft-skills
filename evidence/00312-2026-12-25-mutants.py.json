@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "tests",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "048cdc57052c9836a4cdc1bd1b36e5509da7811f",
+  "capture_method": "written by hand",
+  "content_hash": "sha256:00a97e7a4f894b50ce3cfd014e335733c101879b6dbe09545c81832e8565fac9"
+}

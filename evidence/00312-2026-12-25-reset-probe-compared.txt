@@ -1,0 +1,49 @@
+| Scene | State of the lane | With main's `lane.ts` | At the head | `removeLane` afterwards (main, head) |
+|---|---|---|---|---|
+| 8801 | control: an ordinary dead attempt (untracked scratch, an ignored build file, node_modules) | ran; gone: `scratch.txt`, `build-out-8801/x.o` | ran; gone: `scratch.txt`, `build-out-8801/x.o` | true, true |
+| 8802 | an ignored bare repository below the lane | ran; gone: `scratch.txt`, `backup-8802.git/HEAD`, `backup-8802.git/refs/heads/kept` | refused; gone: nothing | true, false |
+| 8803 | an untracked bare repository below the lane, not ignored | ran; gone: `scratch.txt`, `stash-8803.git/HEAD`, `stash-8803.git/refs/heads/kept` | refused; gone: nothing | true, false |
+| 8804 | an ignored bare repository three directories down | ran; gone: `scratch.txt`, `deep-8804/b/c/store.git/HEAD`, `deep-8804/b/c/store.git/refs/heads/kept` | refused; gone: nothing | true, false |
+| 8805 | an ignored directory whose .git file points at a git directory that is gone | ran; gone: `scratch.txt`, `vendor-8805/other/.git`, `vendor-8805/other/draft.txt` | refused; gone: nothing | true, false |
+| 8806 | an untracked directory whose .git file points at a git directory that is gone, not ignored | ran; gone: `scratch.txt`, `other-8806/.git`, `other-8806/draft.txt` | refused; gone: nothing | true, false |
+| 8807 | an untracked directory holding an empty .git directory | ran; gone: `scratch.txt`, `sub-8807/.git`, `sub-8807/notes.txt` | refused; gone: nothing | true, false |
+| 8808 | a valid clone in an ignored directory, with an uncommitted file | ran; gone: `scratch.txt` | refused; gone: nothing | false, false |
+| 8809 | a valid clone, untracked and not ignored, with an uncommitted file | ran; gone: `scratch.txt` | refused; gone: nothing | false, false |
+| 8810 | a valid clone under node_modules, with an uncommitted file | ran; gone: `scratch.txt` | refused; gone: nothing | false, false |
+| 8811 | a bare repository under node_modules | ran; gone: `scratch.txt` | refused; gone: nothing | false, false |
+| 8812 | the lane's own root made a bare repository, its .git file still in place | ran, and failed at `git rev-list` (logged); gone: nothing | refused; gone: nothing | false, false |
+| 8813 | this repository's worktree registered inside the lane, in an ignored directory, its .git file lost (the state the issue describes) | refused; gone: nothing | refused; gone: nothing | false, false |
+| 8814 | this repository's worktree registered inside the lane, in an ignored directory, its .git file intact | refused; gone: nothing | refused; gone: nothing | false, false |
+| 8815 | another repository's linked worktree in an ignored directory, with an uncommitted file | ran; gone: `scratch.txt` | refused; gone: nothing | false, false |
+| 8816 | a link in the lane to a bare repository outside it | ran; gone: `scratch.txt`, `link-8816` | ran; gone: `scratch.txt`, `link-8816` | true, true |
+| 8817 | an untracked directory that cannot be read (mode 000) | ran, and failed at `git clean` (logged); gone: `scratch.txt` | refused; gone: nothing | false, false |
+| 8818 | an untracked plain directory tree with no .git anywhere (second control) | ran; gone: `scratch.txt`, `plain-8818/a/b/file.txt`, `plain-8818/HEAD` | ran; gone: `scratch.txt`, `plain-8818/a/b/file.txt`, `plain-8818/HEAD` | true, true |
+| 8819 | the lane's own root made a bare repository, the lane detached on a commit no ref holds | ran; gone: `scratch.txt`, `HEAD`, `objects`, `refs/heads/kept` | refused; gone: nothing | true, false |
+| 8820 | the lane's own root made a bare repository, the lane detached at the base (the state of the committed test for lane 237) | ran, and failed at `git rev-list` (logged); gone: nothing | refused; gone: nothing | false, false |
+
+scenes: 20
+refused with main's lane.ts: 2; refused at the head: 17
+scenes where a watched path other than scratch.txt was gone: 10 with main's lane.ts, 3 at the head
+scenes whose row is the same on both sides (5): 8801 8813 8814 8816 8818
+
+scene 8830 with main's lane.ts:
+  coder turns started: 2
+  "running coder" lines logged: 2
+  fixIssue returned outcome=failed
+  reason: coder exited 1, so its verdict is not trusted; anything it had already pushed survives; log ends: 2026-12-25T23:18:35.715Z coder on #8830 via fixture:<scratch>/retry-8830.json in loop-8830-coder-2737984c.scope | fixture coder: <scratch>/retry-8830.json -> loop-code.json | service unavailable | exit code: 1
+  logged: #8830  coder hit an upstream refusal ("service unavailable"); retrying once in 60s
+  logged: #8830  worker failed; leaving it untouched
+  lane directory after the run: GONE
+  leftover-8830.git/HEAD after the run: GONE
+  leftover-8830.git/note.txt after the run: GONE
+scene 8830 with the head:
+  coder turns started: 1
+  "running coder" lines logged: 1
+  fixIssue returned outcome=failed
+  reason: The pipeline threw in D1: refusing to reset the lane for #8830 at <scratch>/repo/wt/issue-8830: it holds the checkout <scratch>/repo/wt/issue-8830/leftover-8830.git, which would go with it
+  logged: #8830  coder hit an upstream refusal ("service unavailable"); retrying once in 60s
+  logged: #8830  The pipeline threw in D1: refusing to reset the lane for #8830 at <scratch>/repo/wt/issue-8830: it holds the checkout <scratch>/repo/wt/issue-8830/leftover-8830.git, which would go with it
+  logged: #8830  keeping the lane: it holds uncommitted changes (leftover-8830.git/)
+  lane directory after the run: present
+  leftover-8830.git/HEAD after the run: present
+  leftover-8830.git/note.txt after the run: present

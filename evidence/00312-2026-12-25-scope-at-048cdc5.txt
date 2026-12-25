@@ -1,0 +1,41 @@
+# checkout HEAD: 048cdc57052c9836a4cdc1bd1b36e5509da7811f
+$ git grep -n -i -E "resetLane|nested checkout|nestedCheckout|bare repositor|git clean|resets? the lane|lane is reset|reset the lane" -- "*.md"
+[exit 1; 1 means no line matched]
+$ git grep -c -i -E "worktree|lane" -- "*.md" | wc -l   (control: the same search form finds Markdown files that do name lanes)
+27
+$ git grep -n -E "resetLane\(" -- "skills/**/*.ts" ":!*.test.ts"
+skills/fix-github-issue/lib/lane.ts:46:export function resetLane(ctx: Context, issue: number, cwd: string): void {
+skills/fix-github-issue/lib/pipeline.ts:350:              resetLane(ctx, issue.number, cwd);
+$ git diff --stat e941955f7d66e871f95dc69e4e59f2399b2df78f 048cdc57052c9836a4cdc1bd1b36e5509da7811f
+ skills/fix-github-issue/lib/lane.ts            |  8 +++-
+ skills/fix-github-issue/lib/work-lanes.test.ts | 58 ++++++++++++++++++++++++++
+ 2 files changed, 64 insertions(+), 2 deletions(-)
+$ git rev-list --parents -n 1 048cdc57052c9836a4cdc1bd1b36e5509da7811f
+048cdc57052c9836a4cdc1bd1b36e5509da7811f 2c7bc0ff29d481e5e1b97cac6ede58e3ae00a11d e941955f7d66e871f95dc69e4e59f2399b2df78f
+$ git rev-parse e941955f7d66e871f95dc69e4e59f2399b2df78f:skills/fix-github-issue/lib/lane.ts 048cdc57052c9836a4cdc1bd1b36e5509da7811f:skills/fix-github-issue/lib/lane.ts
+51e85cb66100c5cbb9f81d99f7d5d0a0419e2955
+d6aca54c390d638198b8e91eb80632c70c5a6448
+$ git diff e941955f7d66e871f95dc69e4e59f2399b2df78f 048cdc57052c9836a4cdc1bd1b36e5509da7811f -- skills/fix-github-issue/lib/lane.ts
+diff --git a/skills/fix-github-issue/lib/lane.ts b/skills/fix-github-issue/lib/lane.ts
+index 51e85cb..d6aca54 100644
+--- a/skills/fix-github-issue/lib/lane.ts
++++ b/skills/fix-github-issue/lib/lane.ts
+@@ -45,8 +45,12 @@ export function dirtyPaths(ctx: Context, cwd: string): string[] {
+  */
+ export function resetLane(ctx: Context, issue: number, cwd: string): void {
+   // The reset below detaches, cleans ignored files, and deletes the branch: done anywhere but this
+-  // issue's own worktree (the main checkout through a symlink, a locked lane), it destroys.
+-  const refusal = present(cwd) ? reuseRefusal(ctx, issue, cwd) : 'nothing is there';
++  // issue's own worktree (the main checkout through a symlink, a locked lane), it destroys. The
++  // clean also takes what removal keeps a lane for (`nestedRefusal`): git spares a nested checkout
++  // only where it recognizes one by its `.git`, and a bare repository below the lane has none.
++  const refusal = present(cwd)
++    ? (reuseRefusal(ctx, issue, cwd) ?? nestedRefusal(canonicalPath(cwd)))
++    : 'nothing is there';
+   if (refusal) throw new Error(`refusing to reset the lane for #${issue} at ${cwd}: ${refusal}`);
+   const remote = ctx.project.remote;
+   const base = ctx.project.baseBranch;
+$ find node_modules -name .git | wc -l   (after bun install --frozen-lockfile at the head)
+0
+$ find node_modules -type d | wc -l   (control: the walk did read the directory)
+106

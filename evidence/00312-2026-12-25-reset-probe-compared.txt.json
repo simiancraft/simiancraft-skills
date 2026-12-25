@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "probe",
+    "before",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "048cdc57052c9836a4cdc1bd1b36e5509da7811f",
+  "capture_method": "python3 00312-2026-12-25-reset-probe-compare.py 00312-2026-12-25-reset-probe-with-main-lane-ts.txt 00312-2026-12-25-reset-probe-at-048cdc5.txt",
+  "content_hash": "sha256:d1b644400034b49678d9916af6bb7bb3c1db999bad91993d66587e3f7bc6b660"
+}

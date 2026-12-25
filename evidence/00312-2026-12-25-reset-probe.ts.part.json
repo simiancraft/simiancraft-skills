@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "probe",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "048cdc57052c9836a4cdc1bd1b36e5509da7811f",
+  "capture_method": "written by hand; appended to work-lanes.test.ts by the reset-probe.sh beside it",
+  "content_hash": "sha256:2726a6a65bf4438943820616655a73e5e0565f9f498e3c992f3c36ad1cc3f9ec"
+}

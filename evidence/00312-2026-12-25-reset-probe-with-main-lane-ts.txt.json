@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "probe",
+    "before"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/fix-github-issue/lib/pipeline.ts"
+  ],
+  "capture_commit": "048cdc57052c9836a4cdc1bd1b36e5509da7811f",
+  "capture_method": "git checkout e941955f7d66e871f95dc69e4e59f2399b2df78f -- skills/fix-github-issue/lib/lane.ts, then bash 00312-2026-12-25-reset-probe.sh <checkout> 00312-2026-12-25-reset-probe.ts.part, in a checkout of the head",
+  "content_hash": "sha256:db5f619d7d3c6b004d2d3ba49a24a162b33b5482d1997bbfcc9436356302f5e1"
+}

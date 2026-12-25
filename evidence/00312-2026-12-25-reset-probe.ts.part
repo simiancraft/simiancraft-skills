@@ -1,0 +1,414 @@
+
+// ---- probe 188: appended to skills/fix-github-issue/lib/work-lanes.test.ts, which supplies the
+// fixtures (`repo`, `scratch`, `base`, `git`, `lane`, `context`, `answerFile`). It prints what
+// `resetLane`, then `removeLane`, do to a lane in each of 20 states, and what one `fixIssue` run does
+// when a coder's first turn leaves a bare repository behind. It asserts nothing: the output is read.
+// PROBE_OUT names the file it writes; GIT_RECORD names the log of a recording `git` first on PATH.
+import * as pfs from 'node:fs';
+
+describe('probe 188', () => {
+  const out = process.env.PROBE_OUT as string;
+  const record = process.env.GIT_RECORD as string;
+  const say = (line: string) => pfs.appendFileSync(out, `${line}\n`);
+  const mask = (text: string) =>
+    text
+      .replaceAll(pfs.realpathSync(scratch), '<scratch>')
+      .replaceAll(scratch, '<scratch>')
+      .replaceAll(base, '<base>')
+      .replace(/\b[0-9a-f]{40}\b/g, '<commit>')
+      .replace(/\b[0-9a-f]{12}\b/g, '<commit12>');
+  const recorded = () =>
+    pfs.existsSync(record) ? pfs.readFileSync(record, 'utf8').split('\n').filter(Boolean) : [];
+  /** The git subcommand of one recorded command line, past any `-c name=value` and `-C dir`. */
+  const subcommand = (line: string) => {
+    const words = line.split(' ');
+    let at = 0;
+    while (words[at] === '-c' || words[at] === '-C') at += 2;
+    const verb = words[at];
+    if (verb === 'branch' || verb === 'worktree' || verb === 'checkout')
+      return `${verb} ${words[at + 1]}`;
+    return verb;
+  };
+  const tally = (lines: string[]) => {
+    const counts = new Map<string, number>();
+    for (const line of lines)
+      counts.set(subcommand(line), (counts.get(subcommand(line)) ?? 0) + 1);
+    return (
+      [...counts.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([verb, n]) => `${verb} x${n}`)
+        .join(', ') || '(none)'
+    );
+  };
+  const excludeFile = () =>
+    join(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'info', 'exclude');
+  const ignore = (pattern: string) => writeFileSync(excludeFile(), `${pattern}\n`, { flag: 'a' });
+  const there = (path: string) => (pfs.existsSync(path) ? 'present' : 'GONE');
+  const quiet = (cwd: string, ...args: string[]) => {
+    try {
+      return git(cwd, ...args);
+    } catch {
+      return '(git failed)';
+    }
+  };
+  const bareWithRef = (path: string) => {
+    mkdirSync(dirname(path), { recursive: true });
+    git(scratch, 'init', '-q', '--bare', path);
+    git(scratch, '--git-dir', path, 'fetch', '-q', join(scratch, 'origin.git'), 'main:refs/heads/kept');
+  };
+  const cloneWithDraft = (path: string) => {
+    mkdirSync(dirname(path), { recursive: true });
+    git(scratch, 'clone', '-q', join(scratch, 'origin.git'), path);
+    writeFileSync(join(path, 'uncommitted.txt'), 'not committed\n');
+  };
+  const dangling = (path: string, n: number) => {
+    mkdirSync(path, { recursive: true });
+    writeFileSync(join(path, '.git'), `gitdir: ${join(scratch, `gone-${n}`, 'worktrees', 'other')}\n`);
+    writeFileSync(join(path, 'draft.txt'), 'not committed\n');
+  };
+
+  type Scene = {
+    n: number;
+    name: string;
+    /** Builds the state in the lane and names the paths (relative to the lane) to watch. */
+    build: (dir: string, n: number) => string[];
+    /** Undoes what would stop the fixture's own cleanup. */
+    undo?: (dir: string) => void;
+  };
+  const scenes: Scene[] = [
+    {
+      n: 8801,
+      name: 'control: an ordinary dead attempt (untracked scratch, an ignored build file, node_modules)',
+      build: (dir) => {
+        ignore('build-out-8801/');
+        mkdirSync(join(dir, 'build-out-8801'));
+        writeFileSync(join(dir, 'build-out-8801', 'x.o'), 'o\n');
+        mkdirSync(join(dir, 'node_modules', 'dep'), { recursive: true });
+        writeFileSync(join(dir, 'node_modules', 'dep', 'index.js'), '\n');
+        return ['build-out-8801/x.o', 'node_modules/dep/index.js'];
+      },
+    },
+    {
+      n: 8802,
+      name: 'an ignored bare repository below the lane',
+      build: (dir) => {
+        ignore('backup-8802.git/');
+        bareWithRef(join(dir, 'backup-8802.git'));
+        return ['backup-8802.git/HEAD', 'backup-8802.git/refs/heads/kept'];
+      },
+    },
+    {
+      n: 8803,
+      name: 'an untracked bare repository below the lane, not ignored',
+      build: (dir) => {
+        bareWithRef(join(dir, 'stash-8803.git'));
+        return ['stash-8803.git/HEAD', 'stash-8803.git/refs/heads/kept'];
+      },
+    },
+    {
+      n: 8804,
+      name: 'an ignored bare repository three directories down',
+      build: (dir) => {
+        ignore('deep-8804/');
+        bareWithRef(join(dir, 'deep-8804', 'b', 'c', 'store.git'));
+        return ['deep-8804/b/c/store.git/HEAD', 'deep-8804/b/c/store.git/refs/heads/kept'];
+      },
+    },
+    {
+      n: 8805,
+      name: 'an ignored directory whose .git file points at a git directory that is gone',
+      build: (dir, n) => {
+        ignore('vendor-8805/');
+        dangling(join(dir, 'vendor-8805', 'other'), n);
+        return ['vendor-8805/other/.git', 'vendor-8805/other/draft.txt'];
+      },
+    },
+    {
+      n: 8806,
+      name: 'an untracked directory whose .git file points at a git directory that is gone, not ignored',
+      build: (dir, n) => {
+        dangling(join(dir, 'other-8806'), n);
+        return ['other-8806/.git', 'other-8806/draft.txt'];
+      },
+    },
+    {
+      n: 8807,
+      name: 'an untracked directory holding an empty .git directory',
+      build: (dir) => {
+        mkdirSync(join(dir, 'sub-8807', '.git'), { recursive: true });
+        writeFileSync(join(dir, 'sub-8807', 'notes.txt'), 'notes\n');
+        return ['sub-8807/.git', 'sub-8807/notes.txt'];
+      },
+    },
+    {
+      n: 8808,
+      name: 'a valid clone in an ignored directory, with an uncommitted file',
+      build: (dir) => {
+        ignore('nested-8808/');
+        cloneWithDraft(join(dir, 'nested-8808', 'clone'));
+        return ['nested-8808/clone/.git/HEAD', 'nested-8808/clone/uncommitted.txt'];
+      },
+    },
+    {
+      n: 8809,
+      name: 'a valid clone, untracked and not ignored, with an uncommitted file',
+      build: (dir) => {
+        cloneWithDraft(join(dir, 'clone-8809'));
+        return ['clone-8809/.git/HEAD', 'clone-8809/uncommitted.txt'];
+      },
+    },
+    {
+      n: 8810,
+      name: 'a valid clone under node_modules, with an uncommitted file',
+      build: (dir) => {
+        cloneWithDraft(join(dir, 'node_modules', 'dep-8810'));
+        return ['node_modules/dep-8810/.git/HEAD', 'node_modules/dep-8810/uncommitted.txt'];
+      },
+    },
+    {
+      n: 8811,
+      name: 'a bare repository under node_modules',
+      build: (dir) => {
+        bareWithRef(join(dir, 'node_modules', '.cache', 'store-8811.git'));
+        return ['node_modules/.cache/store-8811.git/HEAD'];
+      },
+    },
+    {
+      n: 8812,
+      name: "the lane's own root made a bare repository, its .git file still in place",
+      build: (dir) => {
+        git(scratch, 'init', '-q', '--bare', dir);
+        git(scratch, '--git-dir', dir, 'fetch', '-q', join(scratch, 'origin.git'), 'main:refs/heads/kept');
+        return ['HEAD', 'objects', 'refs/heads/kept', '.git'];
+      },
+    },
+    {
+      n: 8813,
+      name: "this repository's worktree registered inside the lane, in an ignored directory, its .git file lost (the state the issue describes)",
+      build: (dir) => {
+        ignore('inner-8813/');
+        mkdirSync(join(dir, 'inner-8813'));
+        git(repo, 'worktree', 'add', '-q', '--detach', join(dir, 'inner-8813', 'wt'), 'origin/main');
+        writeFileSync(join(dir, 'inner-8813', 'wt', 'draft.txt'), 'not committed\n');
+        rmSync(join(dir, 'inner-8813', 'wt', '.git'));
+        return ['inner-8813/wt/draft.txt', 'inner-8813/wt/a.txt'];
+      },
+    },
+    {
+      n: 8814,
+      name: "this repository's worktree registered inside the lane, in an ignored directory, its .git file intact",
+      build: (dir) => {
+        ignore('inner-8814/');
+        mkdirSync(join(dir, 'inner-8814'));
+        git(repo, 'worktree', 'add', '-q', '--detach', join(dir, 'inner-8814', 'wt'), 'origin/main');
+        writeFileSync(join(dir, 'inner-8814', 'wt', 'draft.txt'), 'not committed\n');
+        return ['inner-8814/wt/draft.txt', 'inner-8814/wt/.git'];
+      },
+    },
+    {
+      n: 8815,
+      name: "another repository's linked worktree in an ignored directory, with an uncommitted file",
+      build: (dir) => {
+        ignore('ext-8815/');
+        const other = join(scratch, 'other-repo-8815');
+        git(scratch, 'clone', '-q', join(scratch, 'origin.git'), other);
+        mkdirSync(join(dir, 'ext-8815'));
+        git(other, 'worktree', 'add', '-q', '--detach', join(dir, 'ext-8815', 'wt'));
+        writeFileSync(join(dir, 'ext-8815', 'wt', 'draft.txt'), 'not committed\n');
+        return ['ext-8815/wt/.git', 'ext-8815/wt/draft.txt'];
+      },
+    },
+    {
+      n: 8816,
+      name: 'a link in the lane to a bare repository outside it',
+      build: (dir) => {
+        const outside = join(scratch, 'outside-8816.git');
+        bareWithRef(outside);
+        symlinkSync(outside, join(dir, 'link-8816'));
+        return ['link-8816', '../../../outside-8816.git/HEAD'];
+      },
+    },
+    {
+      n: 8817,
+      name: 'an untracked directory that cannot be read (mode 000)',
+      build: (dir) => {
+        mkdirSync(join(dir, 'sealed-8817'));
+        writeFileSync(join(dir, 'sealed-8817', 'inside.txt'), 'inside\n');
+        chmodSync(join(dir, 'sealed-8817'), 0o000);
+        return ['sealed-8817'];
+      },
+      undo: (dir) => {
+        if (pfs.existsSync(join(dir, 'sealed-8817'))) chmodSync(join(dir, 'sealed-8817'), 0o755);
+      },
+    },
+    {
+      n: 8818,
+      name: 'an untracked plain directory tree with no .git anywhere (second control)',
+      build: (dir) => {
+        mkdirSync(join(dir, 'plain-8818', 'a', 'b'), { recursive: true });
+        writeFileSync(join(dir, 'plain-8818', 'a', 'b', 'file.txt'), 'x\n');
+        writeFileSync(join(dir, 'plain-8818', 'HEAD'), 'not a git directory: no objects, no refs\n');
+        return ['plain-8818/a/b/file.txt', 'plain-8818/HEAD'];
+      },
+    },
+    {
+      n: 8819,
+      name: "the lane's own root made a bare repository, the lane detached on a commit no ref holds",
+      build: (dir, n) => {
+        git(dir, 'checkout', '-q', '--detach');
+        git(repo, 'branch', '-q', '-D', `probe/${n}`);
+        git(scratch, 'init', '-q', '--bare', dir);
+        git(scratch, '--git-dir', dir, 'fetch', '-q', join(scratch, 'origin.git'), 'main:refs/heads/kept');
+        return ['HEAD', 'objects', 'refs/heads/kept', '.git'];
+      },
+    },
+    {
+      n: 8820,
+      name: "the lane's own root made a bare repository, the lane detached at the base (the state of the committed test for lane 237)",
+      build: (dir, n) => {
+        git(dir, 'checkout', '-q', '--detach', 'origin/main');
+        git(repo, 'branch', '-q', '-D', `probe/${n}`);
+        git(scratch, 'init', '-q', '--bare', dir);
+        git(scratch, '--git-dir', dir, 'fetch', '-q', join(scratch, 'origin.git'), 'main:refs/heads/kept');
+        return ['HEAD', 'objects', 'refs/heads/kept', '.git'];
+      },
+    },
+  ];
+
+  it('prints what a reset, then a removal, do to a lane in each state', () => {
+    say(`# lane.ts under probe: blob ${git(join(import.meta.dir, '..', '..', '..'), 'rev-parse', 'HEAD:skills/fix-github-issue/lib/lane.ts')} at HEAD; index blob ${git(join(import.meta.dir, '..', '..', '..'), 'rev-parse', ':skills/fix-github-issue/lib/lane.ts')}`);
+    const refused: number[] = [];
+    const ran: number[] = [];
+    const lost: number[] = [];
+    for (const scene of scenes) {
+      const dir = lane(scene.n);
+      const branch = `probe/${scene.n}`;
+      // Every lane starts as a dead first attempt leaves one: on its branch, one commit never pushed,
+      // one untracked scratch file.
+      git(dir, 'switch', '-q', '-c', branch);
+      writeFileSync(join(dir, 'change.txt'), `the change of scene ${scene.n}\n`);
+      git(dir, 'add', 'change.txt');
+      git(dir, 'commit', '-q', '-m', 'an attempt');
+      writeFileSync(join(dir, 'scratch.txt'), 'a dead attempt left this\n');
+      const watched = ['scratch.txt', ...scene.build(dir, scene.n)];
+      const state = () => {
+        const head = quiet(dir, 'rev-parse', '--abbrev-ref', 'HEAD');
+        const sha = quiet(dir, 'rev-parse', 'HEAD');
+        const rescues = quiet(repo, 'for-each-ref', `refs/loop/rescued/issue-${scene.n}/`)
+          .split('\n')
+          .filter(Boolean).length;
+        const branchThere = Bun.spawnSync(
+          ['git', 'rev-parse', '-q', '--verify', `refs/heads/${branch}`],
+          { cwd: repo },
+        ).exitCode === 0;
+        return [
+          `    HEAD: ${head === 'HEAD' ? 'detached' : head}${sha === base ? ' at the base' : ' on the attempt commit'}`,
+          `    branch ${branch}: ${branchThere ? 'exists' : 'deleted'}; rescue refs for the issue: ${rescues}`,
+          ...watched.map((path) => `    ${path}: ${there(join(dir, path))}`),
+        ];
+      };
+      say('');
+      say(`scene ${scene.n}: ${scene.name}`);
+      const before = state();
+      const lines: string[] = [];
+      const ctx = context(new FakeTracker(BOT, [fakeIssue(scene.n)]), 'unused');
+      ctx.log = (line: string) => lines.push(line);
+      const mark = recorded().length;
+      let outcome: string;
+      try {
+        resetLane(ctx, scene.n, dir);
+        outcome = 'returned';
+        ran.push(scene.n);
+      } catch (error) {
+        outcome = `THREW ${mask((error as Error).message)}`;
+        refused.push(scene.n);
+      }
+      const during = recorded().slice(mark);
+      say(`  resetLane ${outcome}`);
+      say(`  git processes during the call: ${tally(during)}`);
+      for (const line of lines) {
+        const parts = mask(line.trim()).split('\n').filter(Boolean);
+        say(`  logged: ${parts[0]}${parts.length > 1 ? ` | ${parts[parts.length - 1]}` : ''}`);
+      }
+      const after = state();
+      say('  state before -> after the reset:');
+      before.forEach((line, i) => {
+        const [label, was] = [line.slice(0, line.lastIndexOf(': ')), line.slice(line.lastIndexOf(': ') + 2)];
+        const now = after[i].slice(after[i].lastIndexOf(': ') + 2);
+        say(i < 2 ? `${line}  ->  ${after[i].trim().replace(/^[^:]+: /, '')}` : `${label}: ${was} -> ${now}`);
+      });
+      const gone = watched.slice(1).filter((path) => !pfs.existsSync(join(dir, path)));
+      if (gone.length > 0) lost.push(scene.n);
+      // What removal says of the lane as the reset left it.
+      const removalLines: string[] = [];
+      ctx.log = (line: string) => removalLines.push(line);
+      const kept = watched.map((path) => join(dir, path));
+      const removed = removeLane(ctx, scene.n, dir);
+      say(`  removeLane afterwards returned ${removed}${removalLines.length ? `; logged: ${mask(removalLines[0].trim()).split('\n')[0]}` : ''}`);
+      if (removed) say(`    after the removal: ${kept.filter((path) => pfs.existsSync(path)).length} of ${kept.length} watched paths present`);
+      scene.undo?.(dir);
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', dir], { cwd: repo });
+      rmSync(dir, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+      Bun.spawnSync(['git', 'branch', '-D', branch], { cwd: repo });
+    }
+    say('');
+    say(`tally: ${scenes.length} scenes`);
+    say(`  resetLane refused (${refused.length}): ${refused.join(' ')}`);
+    say(`  resetLane returned (${ran.length}): ${ran.join(' ')}`);
+    say(`  a watched path other than scratch.txt was gone after the reset (${lost.length}): ${lost.join(' ')}`);
+  }, 120_000);
+
+  it('prints what one fixIssue run does when the first coder turn leaves a bare repository and hits an upstream refusal', async () => {
+    const n = 8830;
+    const answer = answerFile(`retry-${n}`, { issue: n, verdict: 'failed', reason: 'unused' });
+    const turns = join(scratch, `turns-${n}`);
+    // Turn one makes a bare repository in the lane and fails the way an upstream refusal does; any
+    // later turn only counts itself and fails the same way.
+    writeFileSync(
+      answer.replace(/\.json$/, '.coder.sh'),
+      [
+        `echo turn >> '${turns}'`,
+        `if [ "$(wc -l < '${turns}')" = 1 ]; then git init -q --bare leftover-${n}.git && echo keep > leftover-${n}.git/note.txt; fi`,
+        'echo "service unavailable"',
+        'exit 1',
+        '',
+      ].join('\n'),
+    );
+    const lines: string[] = [];
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(n)]), answer);
+    ctx.log = (line: string) => lines.push(line);
+    const original = Bun.spawnSync;
+    // The one `gh` read on this route is the open pull request list, answered here as empty.
+    const spawn = spyOn(Bun, 'spawnSync').mockImplementation(((args: string[], opts: unknown) =>
+      args[0] === 'gh'
+        ? { exitCode: 0, stdout: Buffer.from('[]'), stderr: Buffer.from('') }
+        : original(args, opts as Parameters<typeof Bun.spawnSync>[1])) as typeof Bun.spawnSync);
+    const sleep = spyOn(Bun, 'sleepSync').mockImplementation(() => {});
+    let outcome: Awaited<ReturnType<typeof fixIssue>> | undefined;
+    let thrown = '';
+    try {
+      outcome = await fixIssue(ctx, { number: n, title: 't', createdAt: '2026-09-01T00:00:00Z', labels: [] });
+    } catch (error) {
+      thrown = (error as Error).message;
+    } finally {
+      spawn.mockRestore();
+      sleep.mockRestore();
+    }
+    const dir = join(repo, 'wt', `issue-${n}`);
+    say('');
+    say(`scene ${n}: fixIssue, first coder turn makes leftover-${n}.git in the lane and answers "service unavailable"`);
+    say(`  coder turns started: ${pfs.existsSync(turns) ? pfs.readFileSync(turns, 'utf8').split('\n').filter(Boolean).length : 0}`);
+    say(`  "running coder" lines logged: ${lines.filter((line) => line.includes(`running coder on #${n}`)).length}`);
+    say(`  fixIssue ${thrown ? `THREW ${mask(thrown)}` : `returned outcome=${outcome?.outcome}`}`);
+    if (outcome?.reason) say(`  reason: ${mask(outcome.reason).split('\n')[0]}`);
+    for (const line of lines)
+      if (/retrying|reset|leaving|keeping the lane|removing/.test(line)) say(`  logged: ${mask(line.trim()).split('\n')[0]}`);
+    say(`  lane directory after the run: ${there(dir)}`);
+    say(`  leftover-${n}.git/HEAD after the run: ${there(join(dir, `leftover-${n}.git`, 'HEAD'))}`);
+    say(`  leftover-${n}.git/note.txt after the run: ${there(join(dir, `leftover-${n}.git`, 'note.txt'))}`);
+    Bun.spawnSync(['git', 'worktree', 'remove', '--force', dir], { cwd: repo });
+    rmSync(dir, { recursive: true, force: true });
+    Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+  }, 240_000);
+});
