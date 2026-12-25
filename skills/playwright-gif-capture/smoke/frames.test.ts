@@ -2,7 +2,15 @@ import { afterAll, describe, expect, it } from 'bun:test';
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { centroid, fingerprint, frameOf, parsePpm, readGif, resolveFfmpeg } from './frames.mjs';
+import {
+  centroid,
+  difference,
+  fingerprint,
+  frameOf,
+  parsePpm,
+  readGif,
+  resolveFfmpeg,
+} from './frames.mjs';
 
 const scratch = mkdtempSync(join(tmpdir(), 'pw-gif-frames-'));
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
@@ -141,6 +149,74 @@ describe('centroid', () => {
       pixel: (x: number) => [x === 1 ? 255 : 0, 0, 0, 255],
     };
     expect(centroid(screenshot, isRed)).toEqual({ count: 1, x: 1, y: 0 });
+  });
+});
+
+describe('difference', () => {
+  /** A mid-grey 32 by 16 reference: eight whole 8 px blocks. */
+  const reference = painted(32, 16, () => [100, 100, 100]);
+
+  it('is nothing between a frame and itself', () => {
+    expect(difference(reference, reference)).toEqual({ mean: 0, smeared: 0 });
+  });
+
+  it('counts noise that averages out inside a block in the mean, and smears nothing', () => {
+    // A checkerboard six levels either side of the reference, as a dither leaves it.
+    const dithered = painted(32, 16, (x, y) => new Array(3).fill((x + y) % 2 === 0 ? 106 : 94));
+    expect(difference(dithered, reference)).toEqual({ mean: 6, smeared: 0 });
+  });
+
+  it('smears a block whose average is more than 8 levels off in any one channel', () => {
+    // The two left-hand blocks of the top row are flat and wrong: one in red, one in blue.
+    const banded = painted(32, 16, (x, y) => {
+      if (y < 8 && x < 8) return [109, 100, 100];
+      if (y < 8 && x < 16) return [100, 100, 80];
+      return [100, 100, 100];
+    });
+    expect(difference(banded, reference)).toEqual({
+      mean: (64 * 9 + 64 * 20) / (32 * 16 * 3),
+      smeared: 2 / 8,
+    });
+  });
+
+  it('leaves a block exactly 8 levels off unsmeared', () => {
+    const shifted = painted(32, 16, () => [108, 92, 100]);
+    expect(difference(shifted, reference).smeared).toBe(0);
+    expect(
+      difference(
+        painted(32, 16, () => [108, 91, 100]),
+        reference,
+      ).smeared,
+    ).toBe(1);
+  });
+
+  it('leaves rows and columns past the last whole block out of the smeared share', () => {
+    // 20 by 12 holds two whole blocks; only the four rows and four columns left over are wrong.
+    const plain = painted(20, 12, () => [100, 100, 100]);
+    const edges = painted(20, 12, (x, y) => (x >= 16 || y >= 8 ? [0, 0, 0] : [100, 100, 100]));
+    const { mean, smeared } = difference(edges, plain);
+    expect(smeared).toBe(0);
+    expect(mean).toBeCloseTo((100 * (20 * 12 - 16 * 8)) / (20 * 12), 10);
+    // A frame smaller than one block has no block to smear.
+    const speck = painted(4, 4, () => [0, 0, 0]);
+    expect(
+      difference(
+        speck,
+        painted(4, 4, () => [255, 255, 255]),
+      ),
+    ).toEqual({
+      mean: 255,
+      smeared: 0,
+    });
+  });
+
+  it('refuses two frames of different sizes', () => {
+    expect(() =>
+      difference(
+        reference,
+        painted(16, 32, () => [100, 100, 100]),
+      ),
+    ).toThrow('a 32x16 frame cannot be compared with a 16x32 one');
   });
 });
 
