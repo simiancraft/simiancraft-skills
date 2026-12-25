@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code"],
+  "covered_paths": ["skills/fix-github-issue/lib/staleness.ts"],
+  "capture_commit": "ec757b4c1f36d091e411f6fafdcdc9a722a055d8",
+  "capture_method": "bun 00301-2026-12-25-ends-probe.ts from the root of a checkout of 29d7adc and of ec757b4",
+  "content_hash": "sha256:40ab5a92197cc8e00194e2358e4ee123a5abdc2dee05a62b4711e899d56d35bd"
+}

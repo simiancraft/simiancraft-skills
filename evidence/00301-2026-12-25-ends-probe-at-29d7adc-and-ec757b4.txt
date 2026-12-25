@@ -1,0 +1,52 @@
+The link rules crossed with the two ends of the base's change, by one script run unchanged from the root of a checkout of each commit. Captured 2026-12-25.
+
+===== at 29d7adcfff5c21d1bcf8fe1012bc2fc6ab812820: bun 00301-2026-12-25-ends-probe.ts
+scenes: 7
+01 a tracked link to the provider (src/alias.ts to feature.ts); the lane deletes the provider; the base deletes the file that imports the link
+01   before the catch-up: []
+01   after the catch-up:  []
+02 the same link; the base edits the file so that it no longer imports the link
+02   before the catch-up: []
+02   after the catch-up:  []
+03 the same link; the base renames the file that imports it (top.ts to peak.ts)
+03   before the catch-up: []
+03   after the catch-up:  []
+04 the lane deletes a directory link (src/dir to real); the base deletes the file that imports ./dir/index
+04   before the catch-up: []
+04   after the catch-up:  []
+05 the same directory link; the base edits the file so that it no longer imports ./dir/index, and edits an unrelated file
+05   before the catch-up: []
+05   after the catch-up:  []
+06 a tracked link to the provider; the lane deletes the provider; the base deletes the link and edits the file that imported it to import an unrelated file
+06   before the catch-up: []
+06   after the catch-up:  []
+07 control: a tracked link to an unrelated file (alias.ts to unrelated.ts); the lane deletes the provider; the base deletes the file that imports the link
+07   before the catch-up: []
+07   after the catch-up:  []
+[exit 0]
+
+===== at ec757b4c1f36d091e411f6fafdcdc9a722a055d8: bun 00301-2026-12-25-ends-probe.ts
+scenes: 7
+01 a tracked link to the provider (src/alias.ts to feature.ts); the lane deletes the provider; the base deletes the file that imports the link
+01   before the catch-up: ["src/top.ts"]
+01   after the catch-up:  ["src/top.ts"]
+02 the same link; the base edits the file so that it no longer imports the link
+02   before the catch-up: ["src/top.ts"]
+02   after the catch-up:  ["src/top.ts"]
+03 the same link; the base renames the file that imports it (top.ts to peak.ts)
+03   before the catch-up: ["src/peak.ts","src/top.ts"]
+03   after the catch-up:  ["src/peak.ts","src/top.ts"]
+04 the lane deletes a directory link (src/dir to real); the base deletes the file that imports ./dir/index
+04   before the catch-up: ["src/user.ts"]
+04   after the catch-up:  ["src/user.ts"]
+05 the same directory link; the base edits the file so that it no longer imports ./dir/index, and edits an unrelated file
+05   before the catch-up: ["src/user.ts"]
+05   after the catch-up:  ["src/user.ts"]
+06 a tracked link to the provider; the lane deletes the provider; the base deletes the link and edits the file that imported it to import an unrelated file
+06   before the catch-up: ["src/alias.ts","src/top.ts"]
+06   after the catch-up:  ["src/alias.ts","src/top.ts"]
+07 control: a tracked link to an unrelated file (alias.ts to unrelated.ts); the lane deletes the provider; the base deletes the file that imports the link
+07   before the catch-up: []
+07   after the catch-up:  []
+[exit 0]
+
