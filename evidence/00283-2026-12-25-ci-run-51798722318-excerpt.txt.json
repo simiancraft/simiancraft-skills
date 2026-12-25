@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "7cb7f4e3f0a5d2374fdfcd4edeb4a2d625b49eb9",
+  "capture_method": "gh run view 51798722318 --log, selected lines",
+  "content_hash": "sha256:c7f10799c604a78d902f3b33c0f41dddc78122bfdcd35292f0234c51a5f1d795"
+}
