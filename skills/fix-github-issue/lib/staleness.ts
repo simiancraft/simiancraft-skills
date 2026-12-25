@@ -350,19 +350,29 @@ type Snapshot = {
    * it names; null where the path runs through no link.
    */
   hop: (file: string) => { link: string; to: string } | null;
+  /**
+   * The path, then the path each link on its way leads to in turn, for as many links as one path
+   * may run through.
+   */
+  passes: (file: string) => string[];
 };
 
 /**
  * The files among `seeds` that reach a module the lane changed by following imports through one
- * snapshot, transitively. A module the lane deleted or moved away is in no tree for the resolver
- * to find, and an import of it is the edge that matters most, so a candidate the lane changed
- * that the snapshot does not hold counts as reached where the import would have found it: a
- * candidate the resolver tries before the file the import reaches, or a platform variant of any
- * candidate, as `shadowingArrivals` counts them. One tried after that file never won the import.
+ * snapshot, transitively. A path is the lane's where the lane changed it, or changed a path above
+ * it: one the lane's diff names is no directory, so a path beneath it ran through a link, or into
+ * a submodule, that the lane changed. Such a path ends the walk.
+ *
+ * A module the lane deleted or moved away is in no tree for the resolver to find, and an import of
+ * it is the edge that matters most, so a candidate counts as reached where its way through the
+ * snapshot's links meets a path of the lane's, whether or not a file is left at the end of it:
+ * the candidate itself, the destination of a link the lane left standing, or a path beneath a
+ * link the lane deleted. It counts only where the import would have found it: a candidate the
+ * resolver tries before the file the import reaches, or a platform variant of any candidate, as
+ * `shadowingArrivals` counts them. One tried after that file never won the import.
  *
  * A path that runs through a link is followed to the link's destination, one link at a time, and
- * what the file there imports resolves from where it really is. A link the lane changed ends the
- * path as any module it changed does. Null past `CLOSURE_CAP` files.
+ * what the file there imports resolves from where it really is. Null past `CLOSURE_CAP` files.
  */
 function reachingLaneChange(
   ctx: Context,
@@ -371,17 +381,22 @@ function reachingLaneChange(
   laneChanged: Set<string>,
 ): Set<string> | null {
   const isSource = (file: string) => ctx.project.sourceExtensions.some((ext) => file.endsWith(ext));
+  /** Whether the lane changed the path, or a path above it. */
+  const isLanes = (file: string): boolean => {
+    for (let slash = file.indexOf('/'); slash >= 0; slash = file.indexOf('/', slash + 1)) {
+      if (laneChanged.has(file.slice(0, slash))) return true;
+    }
+    return laneChanged.has(file);
+  };
+  /** The paths of the lane's on a candidate's way through the snapshot's links. */
+  const meets = (candidate: string): string[] => snapshot.passes(candidate).filter(isLanes);
   const reached = (file: string, specifier: string): string[] => {
     const candidates = resolutionCandidates(ctx, file, specifier);
     const found = candidates.findIndex(snapshot.holds);
     return [
       ...resolveOnEveryPlatform(ctx, snapshot.holds, file, specifier),
-      ...candidates
-        .flatMap((candidate) => platformVariants(ctx, candidate))
-        .filter((variant) => laneChanged.has(variant)),
-      ...(found < 0 ? candidates : candidates.slice(0, found)).filter((candidate) =>
-        laneChanged.has(candidate),
-      ),
+      ...candidates.flatMap((candidate) => platformVariants(ctx, candidate)).flatMap(meets),
+      ...(found < 0 ? candidates : candidates.slice(0, found)).flatMap(meets),
     ];
   };
   const imported = (file: string): string[] =>
@@ -390,23 +405,26 @@ function reachingLaneChange(
       : [];
   const beyond = (file: string): string[] => {
     const hop = snapshot.hop(file);
-    if (hop === null) return imported(file);
-    return [laneChanged.has(hop.link) ? hop.link : hop.to];
+    return hop === null ? imported(file) : [hop.to];
   };
 
-  /** Each file walked, with the files its imports reach; a module the lane changed ends its path. */
+  /**
+   * Each file walked, with the files its imports reach; a path of the lane's ends its path. A seed
+   * that is no file here is still walked where its way meets the lane's change: a link the base
+   * points at a module the lane deleted.
+   */
   const reaches = new Map<string, string[]>();
-  const queue = seeds.filter(snapshot.holds);
+  const queue = seeds.filter((seed) => snapshot.holds(seed) || meets(seed).length > 0);
   while (queue.length > 0) {
     const file = queue.pop();
     if (!file || reaches.has(file)) continue;
-    const found = laneChanged.has(file) ? [] : beyond(file);
+    const found = isLanes(file) ? [] : beyond(file);
     reaches.set(file, found);
     if (reaches.size > CLOSURE_CAP) return null;
     for (const next of found) if (!reaches.has(next)) queue.push(next);
   }
 
-  // Back from the lane's modules along the edges walked, to every file that reaches one.
+  // Back from the lane's paths along the edges walked, to every file that reaches one.
   const consumersOf = new Map<string, string[]>();
   for (const [file, found] of reaches) {
     for (const next of found) {
@@ -416,7 +434,7 @@ function reachingLaneChange(
     }
   }
   const reaching = new Set<string>();
-  const frontier = [...reaches.keys()].filter((file) => laneChanged.has(file));
+  const frontier = [...reaches.keys()].filter(isLanes);
   while (frontier.length > 0) {
     const file = frontier.pop();
     if (!file || reaching.has(file)) continue;
@@ -513,15 +531,18 @@ function reverseConsumers(
           if (slash < 0) return null;
         }
       };
-      /** The path with every link on its way followed; null where the links never end. */
-      const followed = (file: string): string | null => {
-        let path = file;
-        for (let hops = 0; hops <= MAX_LINK_HOPS; hops++) {
-          const next = hop(path);
-          if (next === null) return path;
-          path = next.to;
+      /**
+       * The path, then the path each link on its way leads to in turn; `ends` is false where the
+       * links outnumber those one path may run through.
+       */
+      const followed = (file: string): { passes: string[]; ends: boolean } => {
+        const passes = [file];
+        for (;;) {
+          const next = hop(passes[passes.length - 1]);
+          if (next === null) return { passes, ends: true };
+          if (passes.length > MAX_LINK_HOPS) return { passes, ends: false };
+          passes.push(next.to);
         }
-        return null;
       };
       const isFile = (file: string): boolean => {
         const change = changes.get(file);
@@ -531,11 +552,12 @@ function reverseConsumers(
       };
       return {
         holds: (file) => {
-          const path = followed(file);
-          return path !== null && isFile(path);
+          const { passes, ends } = followed(file);
+          return ends && isFile(passes[passes.length - 1]);
         },
         specifiers: (file) => (changes.has(file) ? at(rev, file) : untouchedSpecifiers(file)),
         hop,
+        passes: (file) => followed(file).passes,
       };
     };
 

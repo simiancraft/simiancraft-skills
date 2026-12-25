@@ -93,13 +93,19 @@ in its whole-change form (see the honest limits below for what "whole-change" co
    one it tries after (`./widget` finds `widget.ts` whether or not `widget/index.ts` is still
    there). Git stores a symbolic link as the destination it names, a text with no import in it,
    so follow a link to that destination within the same tree, whether it stands for a file or
-   for a directory on the way to one; a link that ends at no file is no file. Each walk has the
+   for a directory on the way to one; a link that ends at no file is no file. What a link led to
+   still counts where it is the change's: an import through a link to a module the change deleted
+   reaches the change, and so does an import of a path beneath one the change touched, such as a
+   directory link it deleted or pointed elsewhere. Each walk has the
    same size cap: a walk that fills the cap exactly still answers, and one that outgrows it,
    meets a read that fails, or meets a link that leaves the repository calls the proof stale.
    Release artifacts are not asked this question: the change does not read a file that reads it.
 
 Honest limits: a static walk does not see string-built import paths, CSS and
-asset coupling outside explicit imports, or coupling through a database. The global-invalidator
+asset coupling outside explicit imports, or coupling through a database. The reverse walk starts
+only from incoming files whose names carry a source ending, so a link with no such ending that the
+base points somewhere new (`current` to `releases/v2`) is not asked, and a file the base did not
+change that imports through it is not named. The global-invalidator
 list is the blunt instrument covering what the walk cannot; a repository with heavy non-import
 coupling should widen that list rather than trust the closure. And the intersection gates
 freshness only; it never substitutes for CI on the merged result.

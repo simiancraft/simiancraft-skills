@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'bun:test';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { platformExtensionsFault } from './config.ts';
@@ -602,16 +602,186 @@ describe('staleAgainstBase: did the base change something that imports the chang
     expect(staleAgainstBase(ctx, lane, proofHead)).toEqual([]);
   });
 
-  it('calls everything the base changed stale when a link leaves the repository', () => {
-    const { ctx, lane, other, proofHead } = userRepository();
+  it('names a consumer whose import runs through a link to a module the lane deleted', () => {
+    const VIA_LINK = "import './alias';\nexport const top = 1;\n";
+    const { ctx, lane, other } = userRepository({
+      'src/alias.ts': { to: 'feature.ts' },
+      'src/top.ts': VIA_LINK,
+    });
+    git(lane, 'rm', '-q', 'src/feature.ts');
+    git(lane, 'commit', '-q', '-m', 'remove the feature');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    // The link is left standing and names no file; the path it leads to is the lane's.
+    land(other, { 'src/top.ts': `${VIA_LINK}export const more = 2;\n` });
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/top.ts']);
+    catchUp(lane);
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/top.ts']);
+    // A link the base adds to that link, two links from the deleted module, and a file it edits to
+    // import the new one.
+    const settled = git(lane, 'rev-parse', 'HEAD');
     land(other, {
-      'src/alias.ts': { to: '../../outside.ts' },
+      'src/second.ts': { to: 'alias.ts' },
+      'src/user.ts': "import './second';\nexport const user = 2;\n",
+    });
+    const consumers = ['src/second.ts', 'src/user.ts'];
+    expect(staleAgainstBase(ctx, lane, settled)).toEqual(consumers);
+    catchUp(lane);
+    expect(staleAgainstBase(ctx, lane, settled)).toEqual(consumers);
+  });
+
+  it('names a consumer whose import runs beneath a directory link the lane deleted, or pointed where the file is not', () => {
+    const VIA_DIR = "import './dir/index';\nexport const user = 1;\n";
+    /** `./dir/index` reaches src/real/index.ts through the link src/dir until the lane changes the link. */
+    const linked = (change: (lane: string) => void) => {
+      const seeded = consumerRepository();
+      const { lane, other } = seeded;
+      for (const dir of ['src/real', 'src/empty']) mkdirSync(join(other, dir));
+      land(other, {
+        'src/real/index.ts': 'export const real = 1;\n',
+        'src/empty/other.ts': 'export const other = 1;\n',
+        'src/dir': { to: 'real' },
+        'src/user.ts': VIA_DIR,
+      });
+      git(lane, 'fetch', '-q', 'origin');
+      catchUp(lane);
+      rmSync(join(lane, 'src/dir'));
+      change(lane);
+      git(lane, 'add', '-A');
+      git(lane, 'commit', '-q', '-m', 'change the link');
+      // src/dirx is no path beneath src/dir, though its name begins the same way.
+      land(other, {
+        'src/user.ts': `${VIA_DIR}export const more = 2;\n`,
+        'src/unrelated.ts': "import './dirx/index';\nexport const unrelated = 2;\n",
+      });
+      return { ...seeded, proofHead: git(lane, 'rev-parse', 'HEAD') };
+    };
+    for (const change of [
+      () => {},
+      (lane: string) => symlinkSync('empty', join(lane, 'src/dir')),
+    ]) {
+      const { ctx, lane, proofHead } = linked(change);
+      expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/user.ts']);
+      catchUp(lane);
+      expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/user.ts']);
+    }
+  });
+
+  it('counts a link to a module the lane deleted only where the import would have reached the link', () => {
+    const USES = "import { widget } from './widget';\nexport const user = widget;\n";
+    /** ./widget tries src/widget.ts ahead of src/widget/index.ts; one is a link to src/gone.ts, which the lane deletes. */
+    const widgets = (link: string, file: string) => {
+      const seeded = consumerRepository();
+      const { lane, other } = seeded;
+      mkdirSync(join(other, 'src/widget'));
+      land(other, {
+        'src/gone.ts': 'export const widget = 1;\n',
+        [link]: { to: link === 'src/widget.ts' ? 'gone.ts' : '../gone.ts' },
+        [file]: 'export const widget = 2;\n',
+        'src/user.ts': USES,
+      });
+      git(lane, 'fetch', '-q', 'origin');
+      catchUp(lane);
+      git(lane, 'rm', '-q', 'src/gone.ts');
+      git(lane, 'commit', '-q', '-m', 'remove what the link names');
+      land(other, { 'src/user.ts': `${USES}export const more = widget + 1;\n` });
+      return { ...seeded, proofHead: git(lane, 'rev-parse', 'HEAD') };
+    };
+    // The linked index never won the import: src/widget.ts is a file at both ends.
+    const later = widgets('src/widget/index.ts', 'src/widget.ts');
+    expect(staleAgainstBase(later.ctx, later.lane, later.proofHead)).toEqual([]);
+    catchUp(later.lane);
+    expect(staleAgainstBase(later.ctx, later.lane, later.proofHead)).toEqual([]);
+    // The link is tried first, and the module it led to is the lane's.
+    const first = widgets('src/widget.ts', 'src/widget/index.ts');
+    expect(staleAgainstBase(first.ctx, first.lane, first.proofHead)).toEqual(['src/user.ts']);
+    catchUp(first.lane);
+    expect(staleAgainstBase(first.ctx, first.lane, first.proofHead)).toEqual(['src/user.ts']);
+  });
+
+  it('counts a platform variant the lane deleted, by its own path or through a link, whatever the order', () => {
+    const seeded = consumerRepository();
+    const { ctx, lane, other } = seeded;
+    (ctx.project as { platformExtensions?: string[] }).platformExtensions = ['.ios', '.android'];
+    mkdirSync(join(other, 'src/button'));
+    // ./button finds src/button.ts and ./panel finds src/panel.ts; each has an iOS variant as well.
+    land(other, {
+      'src/button.ts': 'export const button = 1;\n',
+      'src/button/index.ios.ts': 'export const button = 2;\n',
+      'src/panel.ts': 'export const panel = 1;\n',
+      'src/panel.ios.ts': { to: 'impl.ts' },
+      'src/impl.ts': 'export const panel = 2;\n',
+      'src/user.ts': "import './button';\nexport const user = 1;\n",
+      'src/unrelated.ts': "import './panel';\nexport const unrelated = 1;\n",
+    });
+    git(lane, 'fetch', '-q', 'origin');
+    catchUp(lane);
+    git(lane, 'rm', '-q', 'src/button/index.ios.ts', 'src/impl.ts');
+    git(lane, 'commit', '-q', '-m', 'remove the iOS files');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    land(other, {
+      'src/user.ts': "import './button';\nexport const user = 2;\n",
+      'src/unrelated.ts': "import './panel';\nexport const unrelated = 2;\n",
+    });
+    const consumers = ['src/unrelated.ts', 'src/user.ts'];
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+    catchUp(lane);
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(consumers);
+  });
+
+  it('reads a link the lane added at HEAD, where the base has no such path', () => {
+    const { ctx, lane, other } = userRepository();
+    symlinkSync('unrelated.ts', join(lane, 'src/alias.ts'));
+    git(lane, 'add', '-A');
+    git(lane, 'commit', '-q', '-m', 'add a link');
+    const proofHead = git(lane, 'rev-parse', 'HEAD');
+    land(other, {
+      'src/user.ts': "import './alias';\nexport const user = 2;\n",
       'src/unrelated.ts': 'export const unrelated = 2;\n',
     });
-    const changed = ['src/alias.ts', 'src/unrelated.ts'];
-    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(changed);
+    // The link is the lane's, so its importer is named; src/unrelated.ts imports nothing.
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/user.ts']);
     catchUp(lane);
-    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(changed);
+    expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(['src/user.ts']);
+  });
+
+  it('follows as many links on one path as the kernel does: forty, and not forty-one', () => {
+    const { ctx, lane, other } = userRepository();
+    /** `<name>01.ts` to `<name>02.ts` and on, the last of them to direct.ts. */
+    const chain = (name: string, length: number) => {
+      const at = (hop: number) => `${name}${String(hop).padStart(2, '0')}.ts`;
+      const links: Record<string, { to: string }> = {};
+      for (let hop = 1; hop <= length; hop++)
+        links[`src/${at(hop)}`] = { to: hop === length ? 'direct.ts' : at(hop + 1) };
+      return links;
+    };
+    land(other, { ...chain('short', 40), ...chain('long', 41) });
+    git(lane, 'fetch', '-q', 'origin');
+    catchUp(lane);
+    expect(readFileSync(join(lane, 'src/short01.ts'), 'utf8')).toBe(DIRECT);
+    expect(() => readFileSync(join(lane, 'src/long01.ts'))).toThrow('ELOOP');
+    const settled = git(lane, 'rev-parse', 'HEAD');
+    land(other, {
+      'src/user.ts': "import './short01';\nexport const user = 2;\n",
+      'src/unrelated.ts': "import './long01';\nexport const unrelated = 2;\n",
+    });
+    expect(staleAgainstBase(ctx, lane, settled)).toEqual(['src/user.ts']);
+    catchUp(lane);
+    expect(staleAgainstBase(ctx, lane, settled)).toEqual(['src/user.ts']);
+  });
+
+  it('calls everything the base changed stale when a link leaves the repository', () => {
+    // One destination climbs out of the repository; the other names a path from the root of the disk.
+    for (const to of ['../../outside.ts', '/etc/hostname']) {
+      const { ctx, lane, other, proofHead } = userRepository();
+      land(other, {
+        'src/alias.ts': { to },
+        'src/unrelated.ts': 'export const unrelated = 2;\n',
+      });
+      const changed = ['src/alias.ts', 'src/unrelated.ts'];
+      expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(changed);
+      catchUp(lane);
+      expect(staleAgainstBase(ctx, lane, proofHead)).toEqual(changed);
+    }
   });
 
   it('takes a submodule HEAD tracks for no file: the import reaches the index inside it', () => {
