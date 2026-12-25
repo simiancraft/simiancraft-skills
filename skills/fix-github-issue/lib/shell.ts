@@ -233,6 +233,8 @@ export function api(ctx: Context, path: string, args: string[] = []): string {
  */
 export const RATE_LIMIT_WAITS_MS = [60_000, 120_000];
 
+const NOT_ASKED_AGAIN = 'the run is stopping; a command refused for rate is not asked again';
+
 /**
  * Makes `ask`, one command, and makes it again after each wait in `RATE_LIMIT_WAITS_MS` for as
  * long as it is refused for rate. Three ways out besides an answer, each its own class: the
@@ -240,6 +242,7 @@ export const RATE_LIMIT_WAITS_MS = [60_000, 120_000];
  * (`RunStopping`), or the command failed for any other reason (thrown as it came, at once). A
  * stop ends the wait within a second, and nothing is asked again once it has begun, whatever
  * exception let the first ask through: a release that waited a minute would land after the stop.
+ * The stop is read before the wait, through it, and once more at the ask itself.
  */
 async function throughRateLimit<T>(ctx: Context, ask: () => T): Promise<T> {
   for (let waits = 0; ; waits++) {
@@ -255,14 +258,16 @@ async function throughRateLimit<T>(ctx: Context, ask: () => T): Promise<T> {
           { cause: error },
         );
       }
-      if (stopping)
-        throw new RunStopping('the run is stopping; a command refused for rate is not asked again');
+      if (stopping) throw new RunStopping(NOT_ASKED_AGAIN);
       // The line that names the refusal: the first line is the command.
       const lines = error.message.trim().split('\n');
       const why = lines.slice(1).find(rateLimitedIn) ?? lines.at(-1);
       ctx.log(`  GitHub refused for rate (${why}); asking again in ${wait / 1000}s`);
-      // Slept a second at a time, and checked once more when it ends: no ask follows a stop.
+      // Slept a second at a time, so a stop ends the wait.
       await stoppableSleep(wait, ctx.sleep);
+      // Read here, with nothing awaited between it and the ask: the wait's own last look was
+      // made before its promise settled, and a stop begun in between must still end it.
+      if (stopping) throw new RunStopping(NOT_ASKED_AGAIN);
     }
   }
 }

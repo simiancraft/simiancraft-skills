@@ -267,6 +267,22 @@ describe('a gh command that waits out a refusal for rate', () => {
     expect(gh.elapsed).toBe(61_000);
   });
 
+  it('asks nothing again after a stop that lands between the end of a wait and the retry, on either wait', async () => {
+    for (const [at, asks] of [
+      [60_000, 1],
+      [180_000, 2],
+    ]) {
+      gh = scriptedGh(refusing(REFUSALS[0], asks));
+      gh.at(at, () => queueMicrotask(() => queueMicrotask(beginStop)));
+      const error = await ghWaiting(context().ctx, view).catch((thrown) => thrown);
+      expect([at, error instanceof RunStopping]).toEqual([at, true]);
+      expect(gh.asked).toHaveLength(asks);
+      expect(gh.elapsed).toBe(at);
+      gh.restore();
+      resetStop();
+    }
+  });
+
   it('does not wait at all for a command refused once the run is already stopping', async () => {
     gh = scriptedGh(() => refused(REFUSALS[0]));
     beginStop();
@@ -402,6 +418,19 @@ describe('a mutation that waits out a refusal for rate', () => {
     expect(error).toBeInstanceOf(RunStopping);
     expect(gh.asked).toEqual([commentPinned]);
     expect(gh.elapsed).toBe(30_000);
+  });
+
+  it('never writes again after a stop that lands between the end of the wait and the retry', async () => {
+    gh = scriptedGh(refusing(REFUSALS[0], 1));
+    // Two microtasks on: after the wait's own last check of the stop, before the write is made again.
+    gh.at(60_000, () => queueMicrotask(() => queueMicrotask(beginStop)));
+    const { ctx } = context();
+    const error = await mutateWaiting(ctx, 'release #7', comment, { whileStopping: true }).catch(
+      (e) => e,
+    );
+    expect(error).toBeInstanceOf(RunStopping);
+    expect(gh.asked).toEqual([commentPinned]);
+    expect(gh.elapsed).toBe(60_000);
   });
 });
 
