@@ -1,0 +1,81 @@
+readSkillCommit asked from inside real git hooks and a real git rebase --exec of a second repository.
+Captured 2026-12-25T14:16:18Z with bun 1.4.4, git version 2.53.0. Script: 00123-2026-12-25-hook-probe.sh, run unchanged in a checkout of each commit. Nothing is exported by the script; the git variables are the ones git hands the hook. Local paths and fixture commits print by name.
+
+== the reviewed commit, f032c6f8067a1bdf04d077f988cf6ee34240fd8c
+$ bash 00123-2026-12-25-hook-probe.sh
+checkout HEAD f032c6f8067a1bdf04d077f988cf6ee34240fd8c
+outside git is <scratch>/outside; tracked is <repo>/skills/example, whose own record is {"root":"<repo>","commit":"<repo HEAD>"}; <other> is a second repository with two commits
+== asked from a plain shell
+  git variables in this process: GIT_EDITOR 
+  working directory: <scratch>
+  outside git: null
+  tracked    : {"root":"<repo>","commit":"<repo HEAD>"}
+== asked from the pre-commit hook of <other>, during git commit
+  git variables in this process: GIT_AUTHOR_DATE GIT_AUTHOR_EMAIL GIT_AUTHOR_NAME GIT_CONFIG_PARAMETERS GIT_EDITOR GIT_EXEC_PATH GIT_INDEX_FILE GIT_PREFIX 
+  working directory: <other>
+  outside git: null
+  tracked    : null
+== asked from the post-checkout hook of <other>, during git checkout
+  git variables in this process: GIT_CONFIG_PARAMETERS GIT_EDITOR GIT_EXEC_PATH GIT_PREFIX 
+  working directory: <other>
+  outside git: null
+  tracked    : {"root":"<repo>","commit":"<repo HEAD>"}
+== asked from git rebase --exec in <other>
+  git variables in this process: GIT_CONFIG_PARAMETERS GIT_EDITOR GIT_EXEC_PATH GIT_PREFIX GIT_SEQUENCE_EDITOR 
+  working directory: <other>
+  outside git: null
+  tracked    : {"root":"<repo>","commit":"<repo HEAD>"}
+== asked from the pre-commit hook of a linked worktree of <other>
+  git variables in this process: GIT_AUTHOR_DATE GIT_AUTHOR_EMAIL GIT_AUTHOR_NAME GIT_CONFIG_PARAMETERS GIT_DIR GIT_EDITOR GIT_EXEC_PATH GIT_INDEX_FILE GIT_PREFIX 
+  working directory: <other>-worktree
+  outside git: {"root":"<scratch>/outside","commit":"<a commit of other>"}
+  tracked    : {"root":"<repo>/skills/example","commit":"<a commit of other>"}
+scratch left at <scratch> (a temporary directory)
+
+== the head, 0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96
+$ bash 00123-2026-12-25-hook-probe.sh
+checkout HEAD 0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96
+outside git is <scratch>/outside; tracked is <repo>/skills/example, whose own record is {"root":"<repo>","commit":"<repo HEAD>"}; <other> is a second repository with two commits
+== asked from a plain shell
+  git variables in this process: GIT_EDITOR 
+  working directory: <scratch>
+  outside git: null
+  tracked    : {"root":"<repo>","commit":"<repo HEAD>"}
+== asked from the pre-commit hook of <other>, during git commit
+  git variables in this process: GIT_AUTHOR_DATE GIT_AUTHOR_EMAIL GIT_AUTHOR_NAME GIT_CONFIG_PARAMETERS GIT_EDITOR GIT_EXEC_PATH GIT_INDEX_FILE GIT_PREFIX 
+  working directory: <other>
+  outside git: null
+  tracked    : {"root":"<repo>","commit":"<repo HEAD>"}
+== asked from the post-checkout hook of <other>, during git checkout
+  git variables in this process: GIT_CONFIG_PARAMETERS GIT_EDITOR GIT_EXEC_PATH GIT_PREFIX 
+  working directory: <other>
+  outside git: null
+  tracked    : {"root":"<repo>","commit":"<repo HEAD>"}
+== asked from git rebase --exec in <other>
+  git variables in this process: GIT_CONFIG_PARAMETERS GIT_EDITOR GIT_EXEC_PATH GIT_PREFIX GIT_SEQUENCE_EDITOR 
+  working directory: <other>
+  outside git: null
+  tracked    : {"root":"<repo>","commit":"<repo HEAD>"}
+== asked from the pre-commit hook of a linked worktree of <other>
+  git variables in this process: GIT_AUTHOR_DATE GIT_AUTHOR_EMAIL GIT_AUTHOR_NAME GIT_CONFIG_PARAMETERS GIT_DIR GIT_EDITOR GIT_EXEC_PATH GIT_INDEX_FILE GIT_PREFIX 
+  working directory: <other>-worktree
+  outside git: null
+  tracked    : {"root":"<repo>","commit":"<repo HEAD>"}
+scratch left at <scratch> (a temporary directory)
+
+== the two outputs compared
+$ diff <reviewed output> <head output>
+1c1
+< checkout HEAD f032c6f8067a1bdf04d077f988cf6ee34240fd8c
+---
+> checkout HEAD 0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96
+12c12
+<   tracked    : null
+---
+>   tracked    : {"root":"<repo>","commit":"<repo HEAD>"}
+26,27c26,27
+<   outside git: {"root":"<scratch>/outside","commit":"<a commit of other>"}
+<   tracked    : {"root":"<repo>/skills/example","commit":"<a commit of other>"}
+---
+>   outside git: null
+>   tracked    : {"root":"<repo>","commit":"<repo HEAD>"}

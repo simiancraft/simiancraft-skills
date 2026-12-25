@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/skill-commit.ts"
+  ],
+  "capture_commit": "0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96",
+  "capture_method": "script; run as bash 00123-2026-12-25-hook-probe.sh from the root of a checkout that has the helper",
+  "content_hash": "sha256:cc8222030350123351e7abb4cf9d907a4e92ffaedbd1df414d3e9c3a1c9279b6"
+}

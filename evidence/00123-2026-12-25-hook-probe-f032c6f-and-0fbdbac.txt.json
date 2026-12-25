@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/skill-commit.ts"
+  ],
+  "capture_commit": "0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96",
+  "capture_method": "bash 00123-2026-12-25-hook-probe.sh from the root of a checkout of f032c6f and of 0fbdbac; the helper is called from a pre-commit hook, a post-checkout hook, git rebase --exec, and a linked worktree pre-commit hook of a second repository; the two outputs diffed",
+  "content_hash": "sha256:3a16da2136e4fab17a4fa303b92b4344728756c4dce22ced8b2dfec7e9283198"
+}
