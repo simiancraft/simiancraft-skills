@@ -448,7 +448,12 @@ A stop of the run waits the same way: it returns once each agent's scope and gro
 what it reports as having survived SIGKILL counts those too. Whether a scope is empty is read from
 its cgroup, not from the unit's state: a scope systemd is already stopping, because the driver's
 service was told to stop, is no longer active and can still hold a process that ignores SIGTERM,
-which is waited for, killed, and counted like any other. The scope is what reaches a process
+which is waited for, killed, and counted like any other. A read that fails says nothing, least of
+all that the scope is empty: when `systemctl --user show` does not answer, the cgroup is read
+without it, and when that cannot be read either the scope is treated as still holding a process.
+It is signalled, asked again until the grace runs out, and sent SIGKILL; if nothing has shown it
+empty by then, the agent's exit logs that what it left could not be checked, and a stop counts it
+among the agents it reports. The scope is what reaches a process
 that left the group: an emulator booted in the background, or a server under a `setsid` of its own.
 Where no scope can be made (no systemd, or no user manager answering), only the group is addressed,
 and a process that detached from it outlives the agent.

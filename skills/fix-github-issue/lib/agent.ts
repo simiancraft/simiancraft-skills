@@ -134,7 +134,6 @@ export const SETSID = Bun.which('setsid');
  * transient scope of its own and a kill addresses the scope as well as the group.
  */
 const SYSTEMD_RUN = Bun.which('systemd-run');
-const SYSTEMCTL = Bun.which('systemctl');
 
 /** The service a process runs in, and whether this user's own systemd manager is the one running it. */
 export type OwningService = { service: string; ours: boolean };
@@ -166,14 +165,30 @@ function ownOwningService(): OwningService | null {
 }
 
 /**
- * Whether agents are given a scope, and the service this driver runs in, held in an object so a
- * test can run the process-group fallback or stand in for a driver no service owns; nothing else
- * changes it.
+ * Whether agents are given a scope, the service this driver runs in, the `systemctl` that is asked
+ * about a scope, and where the cgroup hierarchy is mounted, held in an object so a test can run the
+ * process-group fallback, stand in for a driver no service owns, or have either read of a scope
+ * fail; nothing else changes it.
  */
-export const agentScope: { use: boolean; owner: OwningService | null } = {
+export const agentScope: {
+  use: boolean;
+  owner: OwningService | null;
+  systemctl: string | null;
+  cgroupfs: string;
+} = {
   use: true,
   owner: ownOwningService(),
+  systemctl: Bun.which('systemctl'),
+  cgroupfs: '/sys/fs/cgroup',
 };
+
+/**
+ * The cgroup this manager makes a scope under, as the last probe scope reported its own: an agent's
+ * scope is made the same way, so its cgroup is this one's child of the unit's name. Known without
+ * asking the manager again, which is what makes it worth keeping: it is read when the manager does
+ * not answer. Null until a probe has said, and where the probe's answer could not be read.
+ */
+let scopeParent: string | null = null;
 
 /**
  * systemd-run's own flags for a scope. Expansion is off because systemd-run otherwise rewrites
@@ -202,14 +217,17 @@ function scopeFlags(owner: OwningService | null): string[] {
  * agent moved out of it would outlive it.
  */
 export function scopeAvailable(owner: OwningService | null = agentScope.owner): boolean {
-  if (!agentScope.use || !SYSTEMD_RUN || !SYSTEMCTL) return false;
+  if (!agentScope.use || !SYSTEMD_RUN || !agentScope.systemctl) return false;
   if (owner && !owner.ours) return false;
-  const probe = Bun.spawnSync([SYSTEMD_RUN, ...scopeFlags(owner), 'true'], {
-    stdout: 'ignore',
+  // The probe reports the cgroup it ran in, which is where the manager puts a scope's.
+  const probe = Bun.spawnSync([SYSTEMD_RUN, ...scopeFlags(owner), 'cat', '/proc/self/cgroup'], {
+    stdout: 'pipe',
     stderr: 'ignore',
     timeout: 5000,
   });
-  return probe.exitCode === 0;
+  if (probe.exitCode !== 0) return false;
+  scopeParent = /^0::(\/.*)\/[^/]+\.scope$/m.exec(probe.stdout.toString())?.[1] ?? null;
+  return true;
 }
 
 /** A unit name for one agent run: the issue and the role for whoever lists units, and a random tail so no two runs share one. */
@@ -234,8 +252,8 @@ type Started = { pid: number; kill: () => void; scope?: string };
 
 /** One signal to a scope's every process. A unit that is already gone is an error nobody needs. */
 function signalScope(unit: string, sig: 'SIGTERM' | 'SIGKILL'): void {
-  if (!SYSTEMCTL) return;
-  Bun.spawnSync([SYSTEMCTL, '--user', 'kill', `--signal=${sig}`, unit], {
+  if (!agentScope.systemctl) return;
+  Bun.spawnSync([agentScope.systemctl, '--user', 'kill', `--signal=${sig}`, unit], {
     stdout: 'ignore',
     stderr: 'ignore',
     timeout: 5000,
@@ -276,35 +294,69 @@ export function killAgent(proc: Started, escalateMs = 10_000): void {
 }
 
 /**
+ * What is known of a scope's processes. `unknown` is neither of the others: nothing that was asked
+ * answered, so the scope has not been shown to be empty and is not treated as if it had.
+ */
+type ScopeState = 'populated' | 'empty' | 'unknown';
+
+/** A cgroup's own count of its live processes; `unknown` where the file that holds it cannot be read. */
+function cgroupState(cgroup: string): ScopeState {
+  try {
+    const events = readFileSync(`${agentScope.cgroupfs}${cgroup}/cgroup.events`, 'utf8');
+    return /^populated 1$/m.test(events) ? 'populated' : 'empty';
+  } catch {
+    return 'unknown';
+  }
+}
+
+/**
  * Whether a scope still holds a process, read from its cgroup. The unit's state does not say: a
  * scope systemd is itself stopping (its service was told to stop) is `deactivating`, which
  * `is-active` reports as not active, while a process that ignores SIGTERM runs on inside it. Where
  * the cgroup's own count cannot be read (an older hierarchy), a unit that is neither `inactive` nor
- * `failed` is taken to hold one. A manager that does not answer establishes nothing, and the scope
- * is then not counted.
+ * `failed` is taken to hold one.
+ *
+ * A manager that does not answer establishes nothing, least of all that the scope is empty. The
+ * cgroup is then read without it, at the place the probe scope reported: its count, or its absence
+ * from a parent that is there, which is how a removed cgroup looks. Where that cannot be read
+ * either the answer is `unknown`, and every caller asks again.
  */
-function scopePopulated(unit: string): boolean {
-  if (!SYSTEMCTL) return false;
-  const shown = Bun.spawnSync(
-    [SYSTEMCTL, '--user', 'show', '--property=ActiveState', '--property=ControlGroup', unit],
-    { stdout: 'pipe', stderr: 'ignore', timeout: 5000 },
-  );
-  if (shown.exitCode !== 0) return false;
+function scopeState(unit: string): ScopeState {
+  const shown = agentScope.systemctl
+    ? Bun.spawnSync(
+        [
+          agentScope.systemctl,
+          '--user',
+          'show',
+          '--property=ActiveState',
+          '--property=ControlGroup',
+          unit,
+        ],
+        { stdout: 'pipe', stderr: 'ignore', timeout: 5000 },
+      )
+    : null;
   const property = (name: string) =>
-    new RegExp(`^${name}=(.*)$`, 'm').exec(shown.stdout.toString())?.[1] ?? '';
-  const cgroup = property('ControlGroup');
-  if (cgroup) {
-    try {
-      return /^populated 1$/m.test(readFileSync(`/sys/fs/cgroup${cgroup}/cgroup.events`, 'utf8'));
-    } catch {
-      // no such file: the cgroup went between the two reads, or this hierarchy keeps no count
-    }
+    new RegExp(`^${name}=(.*)$`, 'm').exec(shown?.stdout.toString() ?? '')?.[1] ?? '';
+  const state = shown?.exitCode === 0 ? property('ActiveState') : '';
+  if (state !== '') {
+    const cgroup = property('ControlGroup');
+    // Unreadable here means the cgroup went between the two reads, or this hierarchy keeps no count.
+    const counted = cgroup ? cgroupState(cgroup) : 'unknown';
+    if (counted !== 'unknown') return counted;
+    return state === 'inactive' || state === 'failed' ? 'empty' : 'populated';
   }
-  const state = property('ActiveState');
-  return state !== '' && state !== 'inactive' && state !== 'failed';
+  if (!scopeParent || !existsSync(`${agentScope.cgroupfs}${scopeParent}/cgroup.events`))
+    return 'unknown';
+  const counted = cgroupState(`${scopeParent}/${unit}`);
+  if (counted !== 'unknown') return counted;
+  return existsSync(`${agentScope.cgroupfs}${scopeParent}/${unit}`) ? 'unknown' : 'empty';
 }
 
-/** Whether anything the agent started is still running: a member of its scope, or of its group. */
+/**
+ * Whether anything the agent started is still running, or cannot be shown to have stopped: a member
+ * of its group, or a scope that is not known to be empty. A scope whose state is unknown counts, so
+ * it is signalled, asked again, escalated, and reported like one that holds a process.
+ */
 function leftRunning(proc: Started): boolean {
   try {
     process.kill(-proc.pid, 0);
@@ -312,25 +364,33 @@ function leftRunning(proc: Started): boolean {
   } catch {
     // no such group
   }
-  return proc.scope ? scopePopulated(proc.scope) : false;
+  return proc.scope ? scopeState(proc.scope) !== 'empty' : false;
 }
 
 /**
  * After an agent's own exit, takes down what it started and left running, and waits for that: the
  * next seat gets a lane with nothing of the last one still holding a port, a device, or memory.
  * The agent's pid is never signalled here, only its scope and its group: the agent is gone, and
- * its number may already belong to something else.
+ * its number may already belong to something else. Resolves to whether the scope and the group
+ * were shown to be empty: false when something outlived SIGKILL, and when nothing could be read
+ * to say.
  */
-export async function stopLeftovers(proc: Started, graceMs = 10_000): Promise<void> {
-  if (!leftRunning(proc)) return;
+export async function stopLeftovers(proc: Started, graceMs = 10_000): Promise<boolean> {
+  if (!leftRunning(proc)) return true;
   signalStarted(proc, 'SIGTERM');
   const deadline = Date.now() + graceMs;
   while (Date.now() < deadline) {
     await Bun.sleep(50);
-    if (!leftRunning(proc)) return;
+    if (!leftRunning(proc)) return true;
   }
   signalStarted(proc, 'SIGKILL');
-  for (let checks = 0; checks < 20 && leftRunning(proc); checks++) await Bun.sleep(50);
+  // On a clock, not a count of reads: a read of a manager that does not answer takes seconds.
+  const reaped = Date.now() + 1000;
+  while (leftRunning(proc)) {
+    if (Date.now() >= reaped) return false;
+    await Bun.sleep(50);
+  }
+  return true;
 }
 
 /**
@@ -338,7 +398,8 @@ export async function stopLeftovers(proc: Started, graceMs = 10_000): Promise<vo
  * locks only once nothing it started is still running with its approval gates bypassed. SIGTERM
  * first; whatever is still alive after `graceMs` gets SIGKILL; whatever survives that is reported.
  * An agent's own exit is not the end of it: what it started and left in its scope or its group is
- * waited for, killed, and counted the same way.
+ * waited for, killed, and counted the same way. So is a scope that could not be read: the count is
+ * of agents not shown to be gone, which is what a caller about to release a lock needs to know.
  */
 export async function shutdownAgents(graceMs = 10_000): Promise<number> {
   // First, and before anything is awaited: the kills below must not be settled as failures.
@@ -379,8 +440,10 @@ export async function shutdownAgents(graceMs = 10_000): Promise<number> {
   }
   await Bun.sleep(200);
   // SIGKILL is not refused, but a process is not gone the moment it is sent: asked for two seconds
-  // more, so what is counted is what survived the kill and not what had yet to be reaped.
-  for (let checks = 0; checks < 36 && stillLeft().length > 0; checks++) await Bun.sleep(50);
+  // more, so what is counted is what survived the kill and not what had yet to be reaped. On a
+  // clock, not a count of reads: a read of a manager that does not answer takes seconds.
+  const reaped = Date.now() + 1800;
+  while (stillLeft().length > 0 && Date.now() < reaped) await Bun.sleep(50);
   for (const proc of running) children.delete(proc);
   return left.length;
 }
@@ -630,7 +693,10 @@ export async function runAgentOnce(
   ]);
   const exited = await proc.exited;
   clearTimeout(timeout);
-  await leftovers;
+  if (!(await leftovers))
+    ctx.log(
+      `  #${issue}  ${role} left something running that SIGKILL did not end, or that could not be checked${scope ? ` (${scope})` : ''}; check ps`,
+    );
   // The driver killed it, so whatever code the engine chose on its way down says nothing: every
   // seat distrusts a non-zero exit, and that is the branch a killed run belongs in.
   const exitCode = timedOut && exited === 0 ? TIMED_OUT_EXIT : exited;

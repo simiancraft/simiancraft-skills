@@ -24,6 +24,7 @@ import {
 } from './config.ts';
 import { createContext } from './context.ts';
 import { LAST_MESSAGE_FILE, VERDICT_FILE } from './control-files.ts';
+import { failingSystemctl } from './failing-systemctl.fixture.ts';
 import { fixIssue } from './pipeline.ts';
 
 const HERE = import.meta.dir;
@@ -85,6 +86,16 @@ function context(lines: string[], dryRun: boolean) {
     step: () => {},
   });
 }
+
+/** Whether a process is running: a zombie has ended and only waits to be reaped. */
+const running = (pid: number) => {
+  try {
+    const stat = readFileSync(`/proc/${pid}/stat`, 'utf8');
+    return stat.slice(stat.lastIndexOf(')') + 2).split(' ')[0] !== 'Z';
+  } catch {
+    return false;
+  }
+};
 
 describe('an agent killed at the cap', () => {
   it('is marked timed out and never given exit 0, though the engine exited 0 with an answer on disk', async () => {
@@ -300,6 +311,88 @@ describe('what an agent started and left running', () => {
     20_000,
   );
 
+  /**
+   * The reads of a scope made to fail for one case: `failures` of the reads through systemctl, and
+   * with `noCgroup` every read of a cgroup too, as on a hierarchy that keeps no count of its own.
+   */
+  const withFailingReads = async <T>(
+    failures: number | 'all',
+    noCgroup: boolean,
+    run: (stand: ReturnType<typeof failingSystemctl>) => Promise<T>,
+  ) => {
+    const { systemctl, cgroupfs } = agentScope;
+    const stand = failingSystemctl(mkdtempSync(join(scratch, 'systemctl-')), failures);
+    agentScope.systemctl = stand.path;
+    if (noCgroup) agentScope.cgroupfs = join(scratch, 'no-cgroup-hierarchy');
+    try {
+      return await run(stand);
+    } finally {
+      agentScope.systemctl = systemctl;
+      agentScope.cgroupfs = cgroupfs;
+    }
+  };
+
+  it.skipIf(!scopeAvailable(null)).each([
+    ['its cgroup can still be read', false, 31],
+    ['its cgroup cannot be read either', true, 32],
+  ])(
+    'stops a child that called setsid when the agent exits on its own, though the first read of its scope failed and %s',
+    async (_what, noCgroup, issue) => {
+      await withFailingReads(1, noCgroup, async (stand) => {
+        const { run, cwd, lines } = await runAs(issue, [
+          'sh',
+          '-c',
+          `${child(true)} ${waitForChild}; exit 0`,
+        ]);
+        // Read once, at the return, with no wait and before anything is cleaned up.
+        const { pid, sid } = started(cwd);
+        const alive = running(pid);
+        if (alive) process.kill(pid, 'SIGKILL');
+        expect(alive).toBe(false);
+        expect(sid).toBe(pid);
+        expect(run.exitCode).toBe(0);
+        expect(run.timedOut).toBeUndefined();
+        // The first read was the one that failed, and the scope was asked about again after it.
+        expect(stand.shows()).toBeGreaterThanOrEqual(2);
+        expect(lines.some((l) => /exceeded|could not be checked/.test(l))).toBe(false);
+      });
+    },
+    20_000,
+  );
+
+  it.skipIf(!scopeAvailable(null))(
+    'kills what the agent left and says it could not be checked, where no read of its scope ever answers',
+    async () => {
+      await withFailingReads('all', true, async (stand) => {
+        const began = Date.now();
+        // The child ignores SIGTERM, and its trap is set before its pid is written.
+        const { run, cwd, lines } = await runAs(
+          33,
+          [
+            'sh',
+            '-c',
+            `setsid sh -c 'trap "" TERM; echo $$ > child.pid; while :; do sleep 0.05; done' > /dev/null 2>&1 & ${waitForChild}; exit 0`,
+          ],
+          30_000,
+        );
+        // Read once, at the return, with no wait and before anything is cleaned up.
+        const pid = Number(readFileSync(join(cwd, 'child.pid'), 'utf8'));
+        const alive = running(pid);
+        if (alive) process.kill(pid, 'SIGKILL');
+        expect(alive).toBe(false);
+        // The whole grace was spent before the SIGKILL: nothing said the scope was empty.
+        expect(Date.now() - began).toBeGreaterThanOrEqual(10_000);
+        expect(run.exitCode).toBe(0);
+        expect(run.timedOut).toBeUndefined();
+        expect(stand.shows()).toBeGreaterThanOrEqual(2);
+        expect(
+          lines.filter((l) => /worker left something running .* could not be checked/.test(l)),
+        ).toHaveLength(1);
+      });
+    },
+    40_000,
+  );
+
   it.skipIf(!SETSID)(
     'stops a child left in the process group on exit, where no scope can be made',
     async () => {
@@ -454,16 +547,6 @@ describe('an agent whose driver runs as a service', () => {
   it('makes no scope where the service belongs to a manager that cannot be asked', () => {
     expect(scopeAvailable({ service: 'runner.service', ours: false })).toBe(false);
   });
-
-  /** Whether a process is running: a zombie has ended and only waits to be reaped. */
-  const running = (pid: number) => {
-    try {
-      const stat = readFileSync(`/proc/${pid}/stat`, 'utf8');
-      return stat.slice(stat.lastIndexOf(')') + 2).split(' ')[0] !== 'Z';
-    } catch {
-      return false;
-    }
-  };
 
   it.skipIf(!scopeAvailable(null)).each([
     ['exits 1 by itself', 'process.exit(1)'],

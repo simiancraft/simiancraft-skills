@@ -54,7 +54,9 @@ export function installStopHandler(
       // would otherwise keep working, approvals bypassed, under a replacement run's lock.
       const survivors = await shutdownAgents();
       if (survivors > 0)
-        log(`${survivors} agent(s) survived SIGKILL; check ps before starting another run`);
+        log(
+          `${survivors} agent(s) survived SIGKILL, or could not be shown to have stopped; check ps before starting another run`,
+        );
       // The lanes release their own claims as the stop unwinds them; an exit before that skips every finally.
       const abandoned = await awaitReleases();
       if (abandoned.length > 0)

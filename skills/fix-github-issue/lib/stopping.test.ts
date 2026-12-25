@@ -10,6 +10,7 @@ import {
 } from '../../carve-github-issue/lib/claims.ts';
 import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracker.ts';
 import {
+  agentScope,
   children,
   DRIVER_GRACE_MS,
   inScope,
@@ -21,6 +22,7 @@ import {
 } from './agent.ts';
 import type { ProjectConfig } from './config.ts';
 import { type Context, createContext } from './context.ts';
+import { failingSystemctl } from './failing-systemctl.fixture.ts';
 import { fixIssue, move } from './pipeline.ts';
 import { pool } from './pool.ts';
 import {
@@ -464,9 +466,46 @@ describe('a stop and what an agent detached', () => {
   );
 
   it.skipIf(!scopeAvailable(null))(
-    'has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service',
+    'has killed a detached child that ignores SIGTERM by the time it returns, and counts the agent as not shown to have stopped, where no read of its scope answers',
     async () => {
+      const { systemctl, cgroupfs } = agentScope;
+      const stand = failingSystemctl(mkdtempSync(join(scratch, 'systemctl-')), 'all');
+      const pid = await agentWith('while :; do sleep 0.05; done', 'trap "" TERM');
+      // From here every read through systemctl fails and no cgroup can be read; a signal still goes.
+      agentScope.systemctl = stand.path;
+      agentScope.cgroupfs = join(scratch, 'no-cgroup-hierarchy');
+      try {
+        const began = Date.now();
+        const survivors = await shutdownAgents(1500);
+        // Read once, at the return, with no wait.
+        const alive = running(pid);
+        if (alive) process.kill(pid, 'SIGKILL');
+        expect(alive).toBe(false);
+        // Gone, but nothing said so: the count is of agents not shown to have stopped.
+        expect(survivors).toBe(1);
+        expect(Date.now() - began).toBeGreaterThanOrEqual(1500);
+        expect(stand.shows()).toBeGreaterThanOrEqual(2);
+      } finally {
+        agentScope.systemctl = systemctl;
+        agentScope.cgroupfs = cgroupfs;
+      }
+    },
+    20_000,
+  );
+
+  it.skipIf(!scopeAvailable(null)).each([
+    ['', false],
+    [', though every read of its scope through systemctl fails', true],
+  ])(
+    'has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service%s',
+    async (_what, readsFail) => {
       const dir = mkdtempSync(join(scratch, 'service-'));
+      // Where the reads are to fail, the service finds a systemctl ahead of the real one whose
+      // `show` always fails; it makes and signals scopes as the real one does.
+      const stand = readsFail
+        ? failingSystemctl(mkdtempSync(join(scratch, 'systemctl-')), 'all')
+        : null;
+      const path = stand ? `${stand.dir}:${process.env.PATH}` : process.env.PATH;
       // The child sets its trap before it writes its pid, so no SIGTERM can arrive ahead of the trap.
       const agent =
         'setsid sh -c \'trap "" TERM; echo $$ > child.pid; while :; do sleep 0.05; done\' > /dev/null 2>&1 & while :; do sleep 0.05; done';
@@ -477,7 +516,9 @@ describe('a stop and what an agent detached', () => {
       writeFileSync(
         join(dir, 'driver.ts'),
         `import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { agentScope, children, inScope, scopeUnit, SETSID, shutdownAgents } from ${JSON.stringify(join(HERE, 'agent.ts'))};
+import { agentScope, children, inScope, scopeAvailable, scopeUnit, SETSID, shutdownAgents } from ${JSON.stringify(join(HERE, 'agent.ts'))};
+// Asked before the agent is started, as the driver asks.
+if (!scopeAvailable()) process.exit(3);
 const unit = scopeUnit(28, 'worker');
 writeFileSync('owner.json', JSON.stringify(agentScope.owner));
 writeFileSync('unit', unit);
@@ -517,7 +558,7 @@ setInterval(() => {}, 1000);
           '--collect',
           `--unit=${service}`,
           `--working-directory=${dir}`,
-          `--setenv=PATH=${process.env.PATH}`,
+          `--setenv=PATH=${path}`,
           process.execPath,
           join(dir, 'driver.ts'),
         ],
@@ -545,6 +586,8 @@ setInterval(() => {}, 1000);
         });
         // The whole grace was spent: the child did ignore the SIGTERM, the stop's and systemd's.
         expect(stopped.tookMs).toBeGreaterThanOrEqual(1500);
+        // The failing stand-in was the systemctl the service asked, and it was asked more than once.
+        if (stand) expect(stand.shows()).toBeGreaterThanOrEqual(2);
         await stop.exited;
       } finally {
         // Only after the reading above: whatever the stop left is taken down here, not before.
