@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Items</title>
+    <style>
+      body {
+        margin: 0;
+        font: 16px sans-serif;
+      }
+      #items,
+      #empty {
+        width: 360px;
+        margin: 0;
+        padding: 12px 12px 12px 32px;
+        box-sizing: border-box;
+        color: white;
+      }
+      #items {
+        background: rgb(40, 80, 200);
+      }
+      #empty {
+        height: 60px;
+        background: rgb(150, 90, 0);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Items</h1>
+    <ul id="items" hidden></ul>
+    <p id="empty" hidden>No items yet</p>
+    <script>
+      fetch('/api/items')
+        .then((response) => response.json())
+        .then((items) => {
+          const list = document.getElementById('items');
+          for (const item of items) list.append(Object.assign(document.createElement('li'), { textContent: item }));
+          list.hidden = items.length === 0;
+          document.getElementById('empty').hidden = items.length > 0;
+        });
+    </script>
+  </body>
+</html>

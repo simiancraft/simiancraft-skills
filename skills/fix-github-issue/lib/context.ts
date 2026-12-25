@@ -154,6 +154,7 @@ export function createContext(options: {
       | 'checks'
       | 'requiredChecks'
       | 'idleCheckSuiteApps'
+      | 'stuckCheckMinutes'
       | 'agentTimeoutMinutes'
     >
   > &
@@ -166,6 +167,7 @@ export function createContext(options: {
       | 'checks'
       | 'requiredChecks'
       | 'idleCheckSuiteApps'
+      | 'stuckCheckMinutes'
       | 'agentTimeoutMinutes'
     >;
   seats: { worker?: Seat; reviewer?: Seat; confirmer?: Seat };

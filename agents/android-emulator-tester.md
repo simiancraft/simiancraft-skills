@@ -60,10 +60,12 @@ prepend JDK 17 to PATH.
    (`eas build:list --json`); a stale binary against fresh JS is a common false
    positive. If `eas` isn't on PATH, install `eas-cli` and use it directly, or use the
    `mcp__expo-mcp__*` tools for builds and artifacts.
-3. **Standalone or dev-client?** Check the landing activity
-   (`dumpsys activity activities | grep topResumedActivity`). `.MainActivity` →
-   self-contained, done. `…DevLauncherActivity` → needs Metro; follow the skill's
-   dev-client launch steps. Prefer a preview/standalone build for unattended runs.
+3. **What kind of launch?** For an Expo or React Native app, load
+   **expo-android-emulator** and follow its `references/launch-kinds.md`: it tells a
+   standalone build, a debug build that expects Metro, a development build, and Expo Go
+   apart from the APK and from the harness's landing read
+   (`dumpsys activity activities | grep ResumedActivity`), and names the next action for
+   each. Prefer a preview/standalone build for unattended runs.
 4. **Selectors:** prefer `testID` (Maestro matches it as `id:`, stable across copy and
    localization). Use `$MAESTRO hierarchy` (or `studio`) to discover what's tappable
    before writing a flow; don't guess coordinates. `uiautomator dump` + `input tap` is
