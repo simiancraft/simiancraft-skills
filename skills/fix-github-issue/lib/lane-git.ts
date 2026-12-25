@@ -16,7 +16,7 @@
  */
 
 import { lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 
 /**
  * A path as git records a worktree's: absolute, with every symlink resolved. Git lists a lane cut
@@ -52,11 +52,16 @@ export function canonicalPath(path: string, real: (path: string) => string = rea
  * directory, and it names a worktree only when its last part is `.git`. Git reads it the same way:
  * a backlink ending in anything else it lists as a worktree at the whole path, prunable, never at
  * the parent. So `<lane>/other` registers nothing at `<lane>`.
+ *
+ * This reading is the wide one: white space trimmed at both ends, `..` folded as text. It is for
+ * counting what may name a path, where one too many is a refusal. A registration found here binds a
+ * lane only if its text as `written` also leads the file system to the lane's `.git`
+ * (`backlinkTarget`).
  */
 export function registrationsNaming(
   common: string,
   path: string,
-): { admin: string; stored: string }[] {
+): { admin: string; stored: string; written: string }[] {
   const root = join(common, 'worktrees');
   let names: string[];
   try {
@@ -67,14 +72,37 @@ export function registrationsNaming(
   return names.flatMap((name) => {
     const admin = join(root, name);
     try {
-      const backlink = readFileSync(join(admin, 'gitdir'), 'utf8').trim();
+      const written = readFileSync(join(admin, 'gitdir'), 'utf8');
+      const backlink = written.trim();
       if (!backlink.endsWith('/.git')) return [];
       const stored = dirname(resolve(admin, backlink));
-      return canonicalPath(stored) === path ? [{ admin, stored }] : [];
+      return canonicalPath(stored) === path ? [{ admin, stored, written }] : [];
     } catch {
       return [];
     }
   });
+}
+
+/**
+ * The file a registration's `gitdir` text leads to, as the strictest of git's readings takes it, or
+ * null where it leads to none: line ends stripped and nothing else, the last part `.git`, a relative
+ * path joined to the admin directory by string, and the whole handed to the file system to resolve.
+ *
+ * Git's prune reading strips line ends only, where its list reading strips trailing white space too
+ * (seen on git 2.53.0): to the first, a trailing space names a file whose name ends in one, and to
+ * both a leading space makes the text a path relative to the admin directory. And git hands the path
+ * to the file system, where `<lane>/sub/../.git` goes wherever a link named `sub` leads; `resolve`,
+ * `join`, and `realpathSync` as Bun runs it (seen on 1.4.4) each fold the `..` as text and answer
+ * the lane's `.git`. Only `realpathSync.native` asks the file system.
+ */
+function backlinkTarget(admin: string, written: string): string | null {
+  const named = written.replace(/[\r\n]+$/, '');
+  if (!named.endsWith('/.git')) return null;
+  try {
+    return realpathSync.native(isAbsolute(named) ? named : `${admin}/${named}`);
+  } catch {
+    return null;
+  }
 }
 
 /** The three paths git is told, none of which it is left to find. */
@@ -136,7 +164,7 @@ function readLane(repoRoot: string, cwd: string): LaneBinding | null | { refused
     return refuse(
       `${named.length} registrations name it, so which git directory is its own is ambiguous`,
     );
-  const [{ admin, stored }] = named;
+  const [{ admin, stored, written }] = named;
   if (stored !== worktree)
     return refuse(`git registered it at ${stored}, which leads here through a link`);
   if (canonicalPath(admin) !== admin)
@@ -158,6 +186,12 @@ function readLane(repoRoot: string, cwd: string): LaneBinding | null | { refused
     return refuse(
       `its .git ${claims ? `points at ${claims}` : 'is not a file naming a git directory'}, not at its registration ${admin}`,
     );
+  // Last, so each refusal above keeps its own reason: the registration must lead back to that file.
+  const leads = backlinkTarget(admin, written);
+  if (leads !== pointer)
+    return refuse(
+      `its registration's gitdir file holds ${JSON.stringify(written)}, which does not name its .git ${pointer}${leads ? `: it leads to ${leads}` : ''}`,
+    );
   return { worktree, gitDir: admin, commonDir };
 }
 
@@ -169,9 +203,10 @@ function readLane(repoRoot: string, cwd: string): LaneBinding | null | { refused
  *
  * Throws, before anything is run, for a directory that is neither: one no registration names, one
  * two name, one registered through a link, one whose admin directory is a link or whose `commondir`
- * leads to another repository, or one whose own `.git` is not a file pointing at that admin
- * directory. The lane's files are read only to refuse it; a lane that disagrees with its registration
- * has been replaced or redirected, and what a seat then commits there is not in this repository.
+ * leads to another repository, one whose own `.git` is not a file pointing at that admin directory,
+ * or one whose registration does not lead the file system back to that `.git`. The lane's files are
+ * read only to refuse it; a lane that disagrees with its registration has been replaced or
+ * redirected, and what a seat then commits there is not in this repository.
  */
 export function laneBinding(repoRoot: string, cwd: string): LaneBinding | null {
   const read = readLane(repoRoot, cwd);

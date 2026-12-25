@@ -78,6 +78,19 @@ function forged(name: string): { gitDir: string; marker: string; refs: () => str
   return { gitDir: join(dir, '.git'), marker, refs: () => git(dir, 'for-each-ref') };
 }
 
+/**
+ * Git's own reading of a lane, asked from the main checkout: it finds a worktree for the path
+ * (`worktree lock`, undone at once) and would not prune that registration.
+ */
+function liveInGit(dir: string, issue: number): boolean {
+  const run = (...args: string[]) =>
+    Bun.spawnSync(['git', 'worktree', ...args], { cwd: repo, stdout: 'pipe', stderr: 'pipe' });
+  if (run('lock', dir).exitCode !== 0) return false;
+  git(repo, 'worktree', 'unlock', dir);
+  const prune = run('prune', '--dry-run', '--verbose');
+  return !`${prune.stdout}${prune.stderr}`.includes(`worktrees/issue-${issue}:`);
+}
+
 /** Git as the driver's helper spawns it: the lane as working directory, the given environment. */
 function bound(dir: string, env: Record<string, string | undefined>, ...args: string[]) {
   const run = Bun.spawnSync(['git', ...args], { cwd: dir, env, stdout: 'pipe', stderr: 'pipe' });
@@ -188,6 +201,107 @@ describe('the binding of a directory the driver runs git in', () => {
     expect(dirtyPaths(ctx(), dir)).toEqual([]);
     sh(ctx(), ['git', 'update-ref', 'refs/loop/bound-18', head], dir);
     expect(git(repo, 'rev-parse', 'refs/loop/bound-18')).toBe(head);
+  });
+
+  it('refuses a lane whose registration ends in .git and does not lead to its .git, as git holds none live there', () => {
+    const dir = lane(26);
+    const head = git(dir, 'rev-parse', 'HEAD');
+    const backlink = join(adminOf(26), 'gitdir');
+    const written = readFileSync(backlink, 'utf8');
+    const elsewhere = join(scratch, 'elsewhere-26');
+    mkdirSync(join(elsewhere, 'deep'), { recursive: true });
+    // `sub` leads out of the lane, so `<lane>/sub/..` is `elsewhere` to the file system and the lane
+    // to anything that folds `..` as text.
+    const throughLink = () => {
+      if (!existsSync(join(dir, 'sub'))) symlinkSync(join(elsewhere, 'deep'), join(dir, 'sub'));
+      return `${dir}/sub/../.git\n`;
+    };
+    const forms: [string, () => string, RegExp][] = [
+      [
+        'trailing spaces and an empty line',
+        () => `${dir}/.git  \n\n`,
+        /does not name its \.git .*issue-26\/\.git$/,
+      ],
+      ['a leading space', () => ` ${dir}/.git\n`, /does not name its \.git .*issue-26\/\.git$/],
+      [
+        'a link out of the lane, to nothing',
+        throughLink,
+        /does not name its \.git .*issue-26\/\.git$/,
+      ],
+      [
+        'a link out of the lane, to a copy of the pointer',
+        () => {
+          writeFileSync(join(elsewhere, '.git'), readFileSync(join(dir, '.git')));
+          return throughLink();
+        },
+        /does not name its \.git .*issue-26\/\.git: it leads to .*elsewhere-26\/\.git$/,
+      ],
+      [
+        'the same link, by a path relative to the admin directory',
+        () => `${relative(adminOf(26), dir)}/sub/../.git\n`,
+        /does not name its \.git .*issue-26\/\.git: it leads to .*elsewhere-26\/\.git$/,
+      ],
+    ];
+    for (const [what, text, reason] of forms) {
+      writeFileSync(backlink, text());
+      // The control: git holds no live worktree at the lane for this text.
+      expect([what, liveInGit(dir, 26)]).toEqual([what, false]);
+
+      expect(laneRefusal(repo, dir)).toMatch(reason);
+      // The driver's status and a driver write are both refused before git starts.
+      const spawned = spyOn(Bun, 'spawnSync');
+      try {
+        expect(() => dirtyPaths(ctx(), dir)).toThrow(
+          /will not run git in .*issue-26: its registration's gitdir file holds/,
+        );
+        expect(() => sh(ctx(), ['git', 'update-ref', 'refs/loop/probe-26', head], dir)).toThrow(
+          /will not run git in/,
+        );
+        expect(spawned.mock.calls.filter(([, options]) => options?.cwd === dir)).toEqual([]);
+      } finally {
+        spawned.mockRestore();
+      }
+      expect(() => git(repo, 'rev-parse', '--verify', '--quiet', 'refs/loop/probe-26')).toThrow();
+    }
+    // One git itself holds live, refused all the same: the text ends in a space, and a link of that
+    // name beside the pointer leads to it. The last part must be `.git`, not a link to it.
+    symlinkSync('.git', join(dir, '.git '));
+    writeFileSync(backlink, `${dir}/.git \n`);
+    expect(liveInGit(dir, 26)).toBe(true);
+    expect(() => dirtyPaths(ctx(), dir)).toThrow(/does not name its \.git .*issue-26\/\.git$/);
+    rmSync(join(dir, '.git '));
+    // Put back as git wrote it, with the link still in the lane, the lane is the registered one again.
+    writeFileSync(backlink, written);
+    expect(liveInGit(dir, 26)).toBe(true);
+    sh(ctx(), ['git', 'update-ref', 'refs/loop/bound-26', head], dir);
+    expect(git(repo, 'rev-parse', 'refs/loop/bound-26')).toBe(head);
+  });
+
+  it('binds a lane whose registration leads to its .git by another spelling, as git holds it live there', () => {
+    const dir = lane(27);
+    const head = git(dir, 'rev-parse', 'HEAD');
+    const backlink = join(adminOf(27), 'gitdir');
+    mkdirSync(join(dir, 'sub'));
+    const forms: [string, string][] = [
+      ['as git wrote it', `${dir}/.git\n`],
+      ['a carriage return', `${dir}/.git\r\n`],
+      ['a doubled separator', `${dir}//.git\n`],
+      ['a step in place', `${dir}/./.git\n`],
+      ['down a real directory and back', `${dir}/sub/../.git\n`],
+      ['relative to the admin directory', `${relative(adminOf(27), join(dir, '.git'))}\n`],
+    ];
+    for (const [index, [what, text]] of forms.entries()) {
+      writeFileSync(backlink, text);
+      expect([what, liveInGit(dir, 27)]).toEqual([what, true]);
+
+      expect([what, laneBinding(repo, dir)]).toEqual([
+        what,
+        { worktree: dir, gitDir: adminOf(27), commonDir: join(repo, '.git') },
+      ]);
+      expect(dirtyPaths(ctx(), dir)).toEqual([]);
+      sh(ctx(), ['git', 'update-ref', `refs/loop/bound-27-${index}`, head], dir);
+      expect(git(repo, 'rev-parse', `refs/loop/bound-27-${index}`)).toBe(head);
+    }
   });
 
   it('binds a lane whose registration names its .git relative to the admin directory', () => {

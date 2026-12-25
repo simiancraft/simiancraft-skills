@@ -450,16 +450,25 @@ has.
 
 The `gitdir` file is a backlink, absolute or relative to the admin directory, and it names a lane
 only when its last part is `.git`. One that ends in anything else (`<lane>/other`) git itself lists
-as a prunable worktree at the whole path, so it registers nothing at the lane.
+as a prunable worktree at the whole path, so it registers nothing at the lane. The text must also
+lead to the lane's `.git` as git's strictest reading takes it: line ends stripped and nothing else,
+a relative path joined to the admin directory as written, and the whole resolved by the file system,
+not folded as text. A space on either side of the path, or a `..` that follows a link out of the
+lane (`<lane>/sub/../.git`), names some other place: git 2.53.0 calls such a registration prunable
+or finds no worktree for the lane's path. The last part must be `.git` itself, so a link beside the
+pointer that leads to it is refused too, though git reads through one. Another spelling of the same
+file (`<lane>//.git`, `<lane>/./.git`, a `..` after a real directory, a carriage return before the
+line end) still binds.
 
 A directory that is neither the main checkout nor a lane in agreement with its registration is
 refused before git runs, with `will not run git in <dir>` and the reason: no registration names it,
 two do, it is registered through a link, its admin directory is a link, the admin directory's
-`commondir` does not lead to this repository, or its own `.git` is not a file pointing at that admin
-directory. The lane's files are read for this, only ever to refuse. The refusal is half of the
-guarantee, not a courtesy: git's ref store reads `commondir` itself whatever `GIT_COMMON_DIR` says
-(seen on git 2.53.0), so against a redirected `commondir` the refs are kept in this repository by
-the check alone, which is made immediately before each command and not held across it.
+`commondir` does not lead to this repository, its own `.git` is not a file pointing at that admin
+directory, or the registration's `gitdir` does not lead back to that `.git`. The lane's files are
+read for this, only ever to refuse. The refusal is half of the guarantee, not a courtesy: git's ref
+store reads `commondir` itself whatever `GIT_COMMON_DIR` says (seen on git 2.53.0), so against a
+redirected `commondir` the refs are kept in this repository by the check alone, which is made
+immediately before each command and not held across it.
 
 No git command runs in a lane unbound, the question of what a directory is included. The reuse and
 cleanup rules (`keepReason` in `lib/lane.ts`) and the release of a branch a dead lane holds
