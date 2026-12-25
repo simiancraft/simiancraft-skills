@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flow site</title>
+    <style>
+      body {
+        margin: 0;
+        font: 16px sans-serif;
+      }
+      header {
+        padding: 12px;
+        background: rgb(30, 30, 46);
+        color: white;
+      }
+      /* Three panels in a row; two columns below 1024 px; one column below 600 px. */
+      main {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+      @media (max-width: 1023px) {
+        main {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 599px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+      }
+      section {
+        height: 400px;
+        padding: 12px;
+        box-sizing: border-box;
+        color: white;
+      }
+      #one {
+        background: rgb(200, 40, 40);
+      }
+      #two {
+        background: rgb(40, 160, 60);
+      }
+      #three {
+        background: rgb(40, 80, 200);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>Flow site</strong>
+      <button id="tap" type="button">Tap here</button>
+      <output id="touch">no touch yet</output>
+    </header>
+    <main>
+      <section id="one">One</section>
+      <section id="two">Two</section>
+      <section id="three">Three</section>
+    </main>
+    <script>
+      document.getElementById('tap').addEventListener('touchstart', (event) => {
+        document.getElementById('touch').textContent = `touchstart with ${event.touches.length} touch`;
+      });
+    </script>
+  </body>
+</html>

@@ -129,8 +129,8 @@ appId: com.android.settings
 ```
 
 For your own app, `appId` is its package name, `id:` takes the `testID`s you set, and
-text takes the labels on screen. An app running inside Expo Go is the exception to
-`launchApp`; the Expo Go caveat is in the core `SKILL.md`.
+text takes the labels on screen. An app running inside Expo Go, or a development build, is the
+exception to `launchApp`; the caveat is in the core `SKILL.md`.
 
 ## Waits and assertions
 

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Camera fixture</title>
+    <style>
+      body {
+        margin: 0;
+        background: rgb(24, 24, 24);
+      }
+      video,
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- The live camera, then the last frame the segmenter read: that frame, its mask at the
+         cutoff, and the composite. #strip holds the first frames in time order, one tile each:
+         the frame above, its mask below. The page holds once the strip is full, so every canvas
+         a case screenshots after that shows one and the same frame. -->
+    <video id="camera" autoplay playsinline muted></video>
+    <canvas id="feed"></canvas>
+    <canvas id="mask"></canvas>
+    <canvas id="out"></canvas>
+    <canvas id="strip"></canvas>
+    <!-- The smoke case links the installed @mediapipe/selfie_segmentation package here, so the
+         model, its graph, and its WASM load from this origin and the run needs no network. -->
+    <script src="mediapipe/selfie_segmentation.js"></script>
+    <script>
+      const params = new URLSearchParams(location.search);
+      // A pixel is person when the model's confidence in it reaches the cutoff.
+      const CUTOFF = Number(params.get('cutoff') ?? 0.75);
+      const TILES = 12;
+      const TILE_WIDTH = 320;
+      const REPLACEMENT = [255, 0, 255];
+      // The first frames pay for loading the model and for the first canvas reads, so they are
+      // segmented and painted but not recorded: the recorded frames then follow one another.
+      const WARM_UP = 2;
+
+      const camera = { state: 'starting', reason: '', cutoff: CUTOFF, frames: [] };
+      window.camera = camera;
+
+      const video = document.getElementById('camera');
+      const [feed, mask, out, strip] = ['feed', 'mask', 'out', 'strip'].map((id) =>
+        document.getElementById(id),
+      );
+      const soft = document.createElement('canvas');
+      const feedContext = feed.getContext('2d', { willReadFrequently: true });
+      const softContext = soft.getContext('2d', { willReadFrequently: true });
+      let [mediaTime, painted] = [0, 0];
+
+      // Paints one segmented frame. #feed already holds the frame the segmenter was given.
+      function paint({ segmentationMask }) {
+        const { width, height } = feed;
+        softContext.clearRect(0, 0, width, height);
+        softContext.drawImage(segmentationMask, 0, 0, width, height);
+        const frame = feedContext.getImageData(0, 0, width, height);
+        // The mask's alpha is the model's confidence that the pixel is a person.
+        const confidence = softContext.getImageData(0, 0, width, height).data;
+
+        const stencil = new ImageData(width, height);
+        const composite = new ImageData(width, height);
+        let [peak, kept] = [0, 0];
+        for (let at = 0; at < confidence.length; at += 4) {
+          const alpha = confidence[at + 3];
+          const person = alpha / 255 >= CUTOFF;
+          if (alpha > peak) peak = alpha;
+          if (person) kept += 1;
+          for (let channel = 0; channel < 3; channel++) {
+            stencil.data[at + channel] = person ? 255 : 0;
+            composite.data[at + channel] = person ? frame.data[at + channel] : REPLACEMENT[channel];
+          }
+          stencil.data[at + 3] = 255;
+          composite.data[at + 3] = 255;
+        }
+        mask.getContext('2d').putImageData(stencil, 0, 0);
+        out.getContext('2d').putImageData(composite, 0, 0);
+
+        painted += 1;
+        if (painted <= WARM_UP) return;
+        const tile = camera.frames.length;
+        const tileHeight = strip.height / 2;
+        const stripContext = strip.getContext('2d');
+        stripContext.drawImage(feed, tile * TILE_WIDTH, 0, TILE_WIDTH, tileHeight);
+        stripContext.imageSmoothingEnabled = false; // the mask stays two-valued in its tile
+        stripContext.drawImage(mask, tile * TILE_WIDTH, tileHeight, TILE_WIDTH, tileHeight);
+        stripContext.imageSmoothingEnabled = true;
+        camera.frames.push({ mediaTime, peak: peak / 255, kept });
+        if (camera.frames.length === TILES) camera.state = 'held';
+      }
+
+      async function start() {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+        await video.play();
+        camera.state = 'live';
+
+        const segmenter = new SelfieSegmentation({ locateFile: (file) => `mediapipe/${file}` });
+        segmenter.setOptions({ modelSelection: 1 }); // the landscape model, as for a webcam
+        segmenter.onResults(paint);
+        const onFrame = async (_now, metadata) => {
+          const { width, height } = metadata;
+          if (feed.width !== width || feed.height !== height) {
+            for (const canvas of [feed, mask, out, soft]) Object.assign(canvas, { width, height });
+            const tileHeight = Math.round((TILE_WIDTH * height) / width);
+            Object.assign(strip, { width: TILES * TILE_WIDTH, height: 2 * tileHeight });
+          }
+          // Inside this callback the video still shows the frame the metadata describes.
+          feedContext.drawImage(video, 0, 0);
+          mediaTime = metadata.mediaTime;
+          await segmenter.send({ image: feed });
+          if (camera.state === 'live') video.requestVideoFrameCallback(onFrame);
+        };
+        video.requestVideoFrameCallback(onFrame);
+      }
+
+      start().catch((error) => {
+        camera.state = 'failed';
+        camera.reason = String(error);
+        throw error;
+      });
+    </script>
+  </body>
+</html>

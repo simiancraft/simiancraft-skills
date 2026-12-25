@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Headers</title>
+    <style>
+      body {
+        margin: 0;
+        font: 16px sans-serif;
+      }
+      #echo {
+        width: 480px;
+        min-height: 60px;
+        margin: 0;
+        padding: 12px;
+        box-sizing: border-box;
+        background: rgb(60, 40, 120);
+        color: white;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Request headers, as the server read them</h1>
+    <pre id="echo">waiting</pre>
+    <script>
+      fetch('/api/echo')
+        .then((response) => response.json())
+        .then(({ headers }) => {
+          const echo = document.getElementById('echo');
+          echo.textContent = Object.entries(headers)
+            .map(([name, value]) => `${name}: ${value}`)
+            .join('\n');
+          echo.dataset.loaded = 'true';
+        });
+    </script>
+  </body>
+</html>

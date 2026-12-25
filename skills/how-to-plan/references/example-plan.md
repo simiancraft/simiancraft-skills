@@ -161,6 +161,10 @@ Durable claims this plan introduces that should outlive the plan file:
 - Existing convention: `<project-component-conventions>` (composition pattern this dispatcher follows).
 - Apollo mutation hooks: `<project-graphql-conventions>`.
 - Prior refactor of similar shape: git log on `features/sessions/use-session-actions.ts`.
+
+---
+
+**🔔 Reminder to the agent reading this plan: the moment every commit except the final "Delete this plan" commit has shipped and every verification item except "Plan file deleted" passes, propose deletion of THIS file proactively, even if the conversation has moved on. Those two items are done only after an explicit yes; they are never a reason to wait. Do not wait to be asked. State the exact path, ask, and act on the answer.**
 ````
 
 ---
@@ -169,6 +173,7 @@ Durable claims this plan introduces that should outlive the plan file:
 
 - **Goal in one paragraph** names the failure mode, the shape of the intervention, and a checkable end state.
 - **Atomic commits with Gates:** Commit 4 is reachable only after Commits 2–3 ship; final commit is "Delete this plan."
+- **Self-destruct reminder as the last line:** the plan itself tells a cold reader to propose deletion once everything except the deletion commit and its checkbox is done.
 - **Out of scope** lists two adjacent ideas that explicitly will not happen here.
 - **Knowledge survival** names each durable claim and its target while the plan is being written, so the deletion commit confirms statuses instead of discovering what the plan knew.
 - **No rollout strategy and no restated workflow conventions:** packaging and standing rules belong elsewhere.
