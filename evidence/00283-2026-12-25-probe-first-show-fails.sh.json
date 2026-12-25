@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "process",
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "f8f186f976b2d2ae6315e7d70841871c76435f40",
+  "capture_method": "the probe script as run",
+  "content_hash": "sha256:c816f8c77de37a50536465c7cc222a6c63fe5c8751b8b3a78cc3ae823078f032"
+}

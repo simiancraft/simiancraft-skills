@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "tests",
+    "determinism",
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "f8f186f976b2d2ae6315e7d70841871c76435f40",
+  "capture_method": "the probe script as run",
+  "content_hash": "sha256:fe382eda6cb64dfd8a3cf2626845a0e6803bdcad9b7a7082920181d7d8909811"
+}

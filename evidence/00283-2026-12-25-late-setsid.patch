@@ -1,0 +1,13 @@
+diff --git a/skills/fix-github-issue/lib/agent.timeout.test.ts b/skills/fix-github-issue/lib/agent.timeout.test.ts
+index 6e40a3b..39c453b 100644
+--- a/skills/fix-github-issue/lib/agent.timeout.test.ts
++++ b/skills/fix-github-issue/lib/agent.timeout.test.ts
+@@ -170,7 +170,7 @@ describe('an agent killed at the cap', () => {
+       const script = join(scratch, 'leaves-a-child.ts');
+       writeFileSync(
+         script,
+-        "Bun.spawn(['setsid', 'sleep', '2'], { stdout: 'inherit', stderr: 'inherit' }).unref(); process.exit(0);",
++        "Bun.spawn(['sh', '-c', 'sleep 0.3; exec setsid sleep 2'], { stdout: 'inherit', stderr: 'inherit' }).unref(); process.exit(0);",
+       );
+       const engines = (await import('./engines.ts')).ENGINES as Record<
+         string,

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation",
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts",
+    "skills/fix-github-issue/lib/stopping.test.ts"
+  ],
+  "capture_commit": "f8f186f976b2d2ae6315e7d70841871c76435f40",
+  "capture_method": "the mutation script as run",
+  "content_hash": "sha256:2b4987c10e19b28d6e62d946726a29087f9493acd7b30cba5e86490683d1d64f"
+}

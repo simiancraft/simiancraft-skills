@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "tests",
+    "determinism",
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "f8f186f976b2d2ae6315e7d70841871c76435f40",
+  "capture_method": "git diff of a checkout at the capture commit with one line of the test changed; restored after the runs",
+  "content_hash": "sha256:340c5ef086ee12c4e9e23bfed4d1b9f03b89f64fa71db540d650737d8fc6967c"
+}

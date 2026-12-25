@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "process",
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/stop.ts"
+  ],
+  "capture_commit": "f8f186f976b2d2ae6315e7d70841871c76435f40",
+  "capture_method": "the probe driver as run",
+  "content_hash": "sha256:53119dba00630226b04c2db4ede8d26e0c664bd3027c8c6478fa63b09b7690ee"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "process",
+    "probe"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/stop.ts"
+  ],
+  "capture_commit": "f8f186f976b2d2ae6315e7d70841871c76435f40",
+  "capture_method": "the probe script as run",
+  "content_hash": "sha256:c1fe7bd063f78d12798d7b2517b25d4a0386fa1a5f2d2bba679e1d3ace6a1323"
+}
