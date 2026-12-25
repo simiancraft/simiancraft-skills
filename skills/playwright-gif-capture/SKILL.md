@@ -138,6 +138,23 @@ manager such as lefthook or husky would fail).
 Never open a PR from the assets branch. For a committed README asset, a normal
 commit on the feature branch is fine; mind the repo's size budget.
 
+## Smoke cases
+
+The two capture methods and the encode above are run, not only written down. `smoke/` holds this
+skill's cases for the playwright-harness smoke suite; that skill's `references/smoke-suite.md` has
+the one command and the case contract. The cases need an ffmpeg beside playwright:
+`npm i ffmpeg-static` in the install the run is given, or an `ffmpeg` on the PATH.
+
+| Case | What it runs |
+|---|---|
+| `frame-by-frame` | method A on a canvas fixture with a render hook: 32 frames stepped 1/16 s apart over one period, every frame distinct and the motion between them equal, the wrap included; the palette encode, read back for its loop count and frame delays and watched playing in the browser; the whole baseline made a second time and required identical |
+| `record-video` | method B on a CSS animation with no hook: `recordVideo`, the context closed, the WebM decoded and the block found across its track; the palette encode from the recording, read back the same way |
+
+Each case leaves a contact sheet of its GIF's frames in scratch; Read it (vision) when a run is
+offered as proof. `smoke/baseline.mjs` regenerates the method A frames and the palette GIF in any
+directory (`makeBaseline`), for a case that needs media to work on, and `smoke/frames.mjs` reads
+media back: decoded frames, a GIF's loop and delay blocks, the contact sheet.
+
 ## Scope
 
 - **CAN:** produce a reproducible, tight animated GIF of any web/canvas/WebGL
