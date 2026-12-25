@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["cli", "tooling", "docs"],
+  "covered_paths": ["skills/asset-optimization/smoke/run.mjs", "skills/asset-optimization/smoke/kit.mjs", "skills/asset-optimization/smoke/vector.case.mjs", "skills/asset-optimization/executors/vector/cookbook.md", "skills/asset-optimization/executors/vector/expectations.md", "skills/asset-optimization/fixtures/flat-icon.svg"],
+  "capture_commit": "1a38e229dad8484a51d85da7c700dbfe3c13d224",
+  "capture_method": "scripts/04-drift.sh from 00311-2026-12-25-smoke-proof-scripts.tar: one sed edit to the vector cookbook, the batch, then git checkout",
+  "content_hash": "sha256:64b90fc4aa0cd164c68ee53f75a488e2084d4870d7715f2ce50c91b369bd291a"
+}

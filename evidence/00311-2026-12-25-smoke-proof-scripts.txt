@@ -1,0 +1,574 @@
+
+===== scripts/common.sh =====
+# Shared by the capture scripts. Needs CHECKOUT (a clean checkout of the commit under proof),
+# TOOLS (a scratch install: npm/node_modules/.bin/svgo, bin/resvg, resvg-dl/, npm3/ for svgo 3),
+# and EVIDENCE (the directory holding scripts/ and controls/). Paths are printed as given; pipe the
+# output through a sed that replaces them when storing it.
+set -u
+: "${CHECKOUT:?}" "${TOOLS:?}" "${EVIDENCE:?}"
+export CHECKOUT TOOLS EVIDENCE
+# BUN_BIN: the directory holding bun, for the one run under bun.
+BASEPATH=/usr/bin:/bin
+export PATH="$TOOLS/npm/node_modules/.bin:$TOOLS/bin:$BASEPATH:${BUN_BIN:-}"
+SK=skills/asset-optimization
+RUN="node $SK/smoke/run.mjs"
+VT=$SK/executors/vector/expectations.md
+cd "$CHECKOUT" || exit 9
+x() { printf '$ %s\n' "$1"; bash -c "$1"; printf '[exit %s]\n' "$?"; }
+h() { printf '\n== %s\n' "$1"; }
+
+===== scripts/01-real-batch.sh =====
+#!/usr/bin/env bash
+# The batch at the commit under proof, with the real tools: versions and where they came from, the
+# run, the files it measured, the committed row against those files, a row written from nothing,
+# a rerun, --no-record, and the same under bun.
+. "$(dirname "$0")/common.sh"
+h "the commit and the checkout"
+x 'git rev-parse HEAD'
+x 'git status --porcelain'
+h "the tools on the PATH, and where they came from"
+x 'svgo --version'
+x 'resvg --version'
+x 'compare -version | head -1'
+x 'node --version; bun --version'
+x 'node -p "require(process.env.TOOLS + \"/npm/node_modules/svgo/package.json\").version"'
+x 'sha256sum < "$TOOLS/resvg-dl/resvg-linux-x86_64.tar.gz"'
+x 'tar -xzOf "$TOOLS/resvg-dl/resvg-linux-x86_64.tar.gz" resvg | sha256sum; sha256sum < "$TOOLS/bin/resvg"'
+x "gh api repos/linebender/resvg/releases/tags/v0.51.0 --jq '.assets[] | select(.name==\"resvg-linux-x86_64.tar.gz\") | .digest'"
+x "gh api repos/linebender/resvg/releases/latest --jq .tag_name"
+x "npm view svgo dist-tags.latest"
+h "run 1: every registered case, recording"
+printf '$ %s\n' "$RUN"; $RUN | tee "$EVIDENCE/out/run1.log"; printf '[exit %s]\n' "${PIPESTATUS[0]}"
+D=$(sed -n 's/^scratch: //p' "$EVIDENCE/out/run1.log")/vector
+h "the files the run measured, against the committed row"
+x "stat -c '%s %n' $SK/fixtures/flat-icon.svg $D/flat-icon.svg $D/flat-icon.min.svg"
+x "git cat-file -s HEAD:$SK/fixtures/flat-icon.svg"
+x "cmp $SK/fixtures/flat-icon.svg $D/flat-icon.svg && echo 'the scratch source is the fixture, byte for byte'"
+x "git show HEAD:$VT | grep -n 'flat icon'"
+x "git status --porcelain; git diff --stat"
+x "sha256sum < $D/flat-icon.min.svg"
+x "stat -c '%s %n' $D/*"
+h "the config the run used is the cookbook's js block"
+x "awk '/^### Minify an SVG \\(render-preserving\\)/{on=1} on&&/^\`\`\`js/{f=1;next} f&&/^\`\`\`/{exit} f' $SK/executors/vector/cookbook.md | diff - $D/svgo.config.mjs && echo same"
+h "the decode check, read a second way (Pillow, not ImageMagick)"
+x "python3 -I $EVIDENCE/scripts/pixels.py $D/before.png $D/after.png"
+x "cd $D && compare -metric AE before.png after.png /dev/null; rc=\$?; echo; echo \"[compare exit \$rc]\""
+h "what the output kept"
+x "grep -o 'viewBox=\"[^\"]*\"' $D/flat-icon.min.svg"
+x "grep -o ' id=\"[^\"]*\"' $SK/fixtures/flat-icon.svg | sort -u | wc -l; grep -o ' id=\"[^\"]*\"' $D/flat-icon.min.svg | sort -u | wc -l"
+x "python3 -I -c 'import sys, xml.dom.minidom as m; d = m.parse(sys.argv[1]); print(\"well-formed XML, root\", d.documentElement.tagName)' $D/flat-icon.min.svg"
+x "comm -23 <(grep -o ' id=\"[^\"]*\"' $SK/fixtures/flat-icon.svg | sort -u) <(grep -o ' id=\"[^\"]*\"' $D/flat-icon.min.svg | sort -u) | tr '\n' ' '; echo"
+h "run 2: the row written from nothing (the committed row deleted first)"
+x "sed -i '/flat icon, hand-written/d' $VT; git status --porcelain; grep -c 'flat icon' $VT"
+printf '$ %s\n' "$RUN"; $RUN > "$EVIDENCE/out/run2.log"; printf '[exit %s]\n' "$?"; grep -A1 'recorded in' "$EVIDENCE/out/run2.log"; tail -1 "$EVIDENCE/out/run2.log"
+x "git status --porcelain; git diff --stat; grep -c 'flat icon' $VT"
+echo "(an empty status: the row the batch wrote is the committed row, byte for byte)"
+h "run 3: a rerun replaces the row"
+printf '$ %s\n' "$RUN"; $RUN > "$EVIDENCE/out/run3.log"; printf '[exit %s]\n' "$?"; tail -1 "$EVIDENCE/out/run3.log"
+x "grep -c 'flat icon' $VT; git status --porcelain"
+D3=$(sed -n 's/^scratch: //p' "$EVIDENCE/out/run3.log")/vector
+x "sha256sum < $D3/flat-icon.min.svg"
+h "run 4: --no-record judges and writes nothing (the committed row deleted first)"
+x "sed -i '/flat icon, hand-written/d' $VT; git status --porcelain"
+printf '$ %s\n' "$RUN --no-record"; $RUN --no-record > "$EVIDENCE/out/run4.log"; printf '[exit %s]\n' "$?"; grep -A1 'not recorded' "$EVIDENCE/out/run4.log"; tail -1 "$EVIDENCE/out/run4.log"
+x "grep -c 'flat icon' $VT; git status --porcelain"
+x "git checkout -- $VT; git status --porcelain"
+h "run 5: the same under bun"
+printf '$ %s\n' "bun $SK/smoke/run.mjs"; bun $SK/smoke/run.mjs > "$EVIDENCE/out/run5.log"; printf '[exit %s]\n' "$?"; sed -n '2,3p' "$EVIDENCE/out/run5.log"; tail -1 "$EVIDENCE/out/run5.log"
+x "git status --porcelain"
+h "what the entry refuses before running anything"
+x "$RUN --record"
+x "mkdir -p $EVIDENCE/out/empty && $RUN $EVIDENCE/out/empty"
+x "$RUN $SK/smoke/kit.mjs"
+x "git status --porcelain"
+
+===== scripts/02-rejections.sh =====
+#!/usr/bin/env bash
+# Control cases named by path, so each runs against the real skill directory and the real vector
+# table. After every run: the exit code, what git sees changed, and how many "control" rows the
+# table holds. Two controls are meant to pass, to show a control can write; the table is restored
+# after each.
+. "$(dirname "$0")/common.sh"
+after() { x "git status --porcelain; echo \"control rows in the vector table: \$(grep -c '^| control' $VT)\""; }
+one() {
+  h "$1"
+  sed -n '3p' "$EVIDENCE/controls/$1.case.mjs"
+  printf '$ %s\n' "$RUN <evidence>/controls/$1.case.mjs"
+  $RUN "$EVIDENCE/controls/$1.case.mjs" | grep -v '^scratch: '; printf '[exit %s]\n' "${PIPESTATUS[0]}"
+  after
+}
+h "before any control"
+x 'git rev-parse HEAD'
+after
+
+for c in c01-passes c02-one-byte-smaller; do
+  one "$c"
+  x "git diff --numstat; git checkout -- $VT; git status --porcelain"
+done
+for c in c03-equal-size c04-larger c05-corrupt-truncated c06-corrupt-noise c07-command-fails-after-writing \
+  c08-real-tool-refuses c09-no-output c10-empty-output c11-source-edited-in-place c12-decoder-silent \
+  c13-row-claims-bytes c14-row-wrong-column c15-render-differs c19-output-named-as-fixture \
+  c20-output-with-a-path; do
+  one "$c"
+done
+
+h "c16-noisy-coordinates"
+x "sed 's/cx=\"64.000000\"/cx=\"63.999998\"/; s/cy=\"32.000000\"/cy=\"32.000001\"/' $SK/fixtures/flat-icon.svg > $SK/fixtures/noisy-icon.svg; diff $SK/fixtures/flat-icon.svg $SK/fixtures/noisy-icon.svg"
+sed -n '3p' "$EVIDENCE/controls/c16-noisy-coordinates.case.mjs"
+printf '$ %s\n' "$RUN <evidence>/controls/c16-noisy-coordinates.case.mjs"
+$RUN "$EVIDENCE/controls/c16-noisy-coordinates.case.mjs" | tee "$EVIDENCE/out/c16.log" | grep -v '^scratch: '; printf '[exit %s]\n' "${PIPESTATUS[0]}"
+D=$(sed -n 's/^scratch: //p' "$EVIDENCE/out/c16.log")/c16-noisy-coordinates
+x "python3 -I $EVIDENCE/scripts/pixels.py $D/before.png $D/after.png"
+x "rm $SK/fixtures/noisy-icon.svg"
+after
+
+h "skipped: tools missing"
+for c in c17-tool-missing c18-probe-exits-nonzero; do one "$c"; done
+
+h "skipped: the registered batch with svgo and resvg off the PATH"
+x "env PATH=$BASEPATH $RUN"
+after
+h "skipped: svgo present, resvg absent"
+x "env PATH=$TOOLS/npm/node_modules/.bin:$BASEPATH $RUN"
+after
+
+h "a mixed run: the registered case, one that fails, one that is skipped"
+x "sed -i '/flat icon, hand-written/d' $VT; git status --porcelain"
+printf '$ %s\n' "$RUN $SK/smoke <evidence>/controls/c03-equal-size.case.mjs <evidence>/controls/c17-tool-missing.case.mjs"
+$RUN $SK/smoke "$EVIDENCE/controls/c03-equal-size.case.mjs" "$EVIDENCE/controls/c17-tool-missing.case.mjs" | grep -E '^(ok|FAIL|SKIP|[0-9]+ case)|^      (size|no )'; printf '[exit %s]\n' "${PIPESTATUS[0]}"
+after
+echo "(an empty status: the verified case's row was written back, the other two wrote nothing)"
+
+h "every control in one run"
+printf '$ %s\n' "$RUN <evidence>/controls"
+$RUN "$EVIDENCE/controls" | grep -E '^(ok|FAIL|SKIP|[0-9]+ case)'; printf '[exit %s]\n' "${PIPESTATUS[0]}"
+echo "(c16 fails here for another reason: its fixture copy was removed above)"
+x "git diff --numstat; grep -c '^| control' $VT; grep '^| control' $VT | cut -d'|' -f2,4,5,6"
+x "git checkout -- $VT; git status --porcelain"
+
+===== scripts/03-stale-recipe.sh =====
+#!/usr/bin/env bash
+# The recipe that was stale: the config on the base branch against the config at the commit under
+# proof, on svgo 4.1.0 and on svgo 3.3.5; then the batch with the stale line put back.
+# BASE is the commit the change was cut from.
+. "$(dirname "$0")/common.sh"
+: "${BASE:?}"
+W=$(mktemp -d /tmp/stale-203-XXXXXX)
+CB=$SK/executors/vector/cookbook.md
+js() { awk '/^### Minify an SVG \(render-preserving\)/{on=1} on&&/^```js/{f=1;next} f&&/^```/{exit} f'; }
+git show "$BASE:$CB" | js > "$W/base.config.mjs"
+js < "$CB" > "$W/head.config.mjs"
+cp $SK/fixtures/flat-icon.svg "$W/in.svg"
+h "the two configs"
+x "git rev-parse $BASE HEAD"
+x "diff $W/base.config.mjs $W/head.config.mjs"
+V3="$TOOLS/npm3/node_modules/.bin"
+try() { # label, svgo dir, config
+  h "$1"
+  x "cd $W && PATH=$2:$BASEPATH svgo --version && PATH=$2:$BASEPATH svgo --multipass --config $3.config.mjs in.svg -o out-$4.svg; echo \"[svgo exit \$?]\"; echo \"bytes: \$(stat -c %s out-$4.svg)  viewBox attributes kept: \$(grep -c 'viewBox=' out-$4.svg)\""
+}
+try "svgo 4.1.0, the base branch's config (with removeViewBox: false)" "$TOOLS/npm/node_modules/.bin" base v4-base
+try "svgo 4.1.0, the config at the commit under proof" "$TOOLS/npm/node_modules/.bin" head v4-head
+try "svgo 3.3.5, the config at the commit under proof" "$V3" head v3-head
+try "svgo 3.3.5, the base branch's config (with removeViewBox: false)" "$V3" base v3-base
+x "cd $W && cmp out-v4-base.svg out-v4-head.svg && echo 'svgo 4.1.0 writes the same bytes with and without the override'"
+
+h "the batch, with the stale line put back into the cookbook"
+x "sed -i 's|^  cleanupIds: false,      // SVGO cannot see ids referenced from external CSS or JS\$|&\\n  removeViewBox: false,   // keep responsive scaling|' $CB; git diff --numstat"
+x "$RUN"
+x "git status --porcelain"
+x "git checkout -- $CB; git status --porcelain"
+
+h "the batch on svgo 3.3.5, not recording"
+x "PATH=$V3:$TOOLS/bin:$BASEPATH $RUN --no-record"
+x "git status --porcelain"
+
+h "the Validate line: compare with and without -metric AE, on two renders that differ by one pixel"
+x "cd $W && sed 's/cx=\"64.000000\"/cx=\"63.999998\"/; s/cy=\"32.000000\"/cy=\"32.000001\"/' in.svg > noisy.svg && svgo --multipass --config head.config.mjs noisy.svg -o noisy.min.svg >/dev/null && resvg noisy.svg before.png && resvg noisy.min.svg after.png; compare -metric AE before.png after.png diff.png; rc=\$?; echo; echo \"[compare -metric AE exit \$rc]\"; compare before.png after.png diff2.png; rc=\$?; echo; echo \"[compare without a metric exit \$rc]\""
+
+===== scripts/04-drift.sh =====
+#!/usr/bin/env bash
+# The cookbook is what runs: single edits to the vector cookbook, each followed by the batch and
+# then undone. Then the batch from another directory and with an awkward scratch path.
+. "$(dirname "$0")/common.sh"
+CB=$SK/executors/vector/cookbook.md
+drift() { # label, sed expression
+  h "$1"
+  x "sed -i '$2' $CB; git diff --numstat -- $CB"
+  printf '$ %s\n' "$RUN"; $RUN | grep -E '^(ok|FAIL|SKIP|[0-9]+ case)|^      (command|decode|table|size):' ; printf '[exit %s]\n' "${PIPESTATUS[0]}"
+  x "git status --porcelain; git checkout -- $CB; git status --porcelain"
+}
+x 'git rev-parse HEAD; git status --porcelain'
+drift "the minify heading renamed" 's/^### Minify an SVG (render-preserving)$/### Minify one SVG (render-preserving)/'
+drift "the command's input placeholder renamed" 's/^svgo --multipass --config svgo.config.mjs IN.svg -o OUT.svg$/svgo --multipass --config svgo.config.mjs INPUT.svg -o OUT.svg/'
+drift "the command given an option svgo does not have" 's/^svgo --multipass --config svgo.config.mjs IN.svg -o OUT.svg$/svgo --multipass --lossless --config svgo.config.mjs IN.svg -o OUT.svg/'
+drift "the config block removed from the entry" '/^export default { multipass: true, plugins/,/^} } }] };$/d'
+drift "the render entry no longer names the comparison" 's/^\*\*For\*\* proving a minify pass did not alter rendering. \*\*Validate\*\* `compare -metric AE before.png after.png diff.png`/**For** proving a minify pass did not alter rendering. **Validate** `compare before.png after.png diff.png`/'
+drift "the render command changed to a zoomed render (still a valid command)" 's/^resvg IN.svg OUT.png$/resvg -z 2 IN.svg OUT.png/'
+
+h "from another directory"
+x "cd /tmp && node $CHECKOUT/$SK/smoke/run.mjs --no-record | grep -E '^(ok|FAIL|SKIP|[0-9]+ case)'"
+h "a scratch path with a space and an apostrophe in it"
+x "mkdir -p \"/tmp/proof 203 it's here\" && TMPDIR=\"/tmp/proof 203 it's here\" $RUN --no-record | grep -E '^(scratch|ok|FAIL|SKIP|[0-9]+ case)|^      (command|decode|bytes)'"
+x "git status --porcelain"
+
+===== scripts/05-register-a-case.sh =====
+#!/usr/bin/env bash
+# What registering a case for another kind takes: one case file and one fixture, added to the
+# checkout by this script and removed after. The probe is audio (ffmpeg and ffprobe are on this
+# machine); it is not part of the change.
+. "$(dirname "$0")/common.sh"
+AT=$SK/executors/audio/expectations.md
+h "before"
+x "git rev-parse HEAD; git status --porcelain; ls $SK/smoke $SK/fixtures"
+x "sed -n '/^| Source/,/^\$/p' $AT"
+h "the two files added"
+x "ffmpeg -v error -f lavfi -i 'sine=frequency=440:duration=2' -ac 2 -ar 48000 -c:a pcm_s16le -bitexact -y $SK/fixtures/tone.wav; stat -c '%s %n' $SK/fixtures/tone.wav"
+x "cp $EVIDENCE/scripts/audio-probe.case.mjs $SK/smoke/audio-probe.case.mjs; cat $SK/smoke/audio-probe.case.mjs"
+x "git status --porcelain"
+h "the one command, no arguments"
+printf '$ %s\n' "$RUN"; $RUN | tee "$EVIDENCE/out/register.log"; printf '[exit %s]\n' "${PIPESTATUS[0]}"
+D=$(sed -n 's/^scratch: //p' "$EVIDENCE/out/register.log")/audio-probe
+h "after"
+x "git status --porcelain"
+x "git diff -- $SK/executors | grep '^[-+]' "
+x "stat -c '%s %n' $SK/fixtures/tone.wav $D/tone.opus"
+x "git diff --quiet -- $VT && echo 'the vector table is unchanged'"
+h "removed again"
+x "rm $SK/smoke/audio-probe.case.mjs $SK/fixtures/tone.wav; git checkout -- $AT; git status --porcelain"
+
+===== scripts/06-gate-tests.sh =====
+#!/usr/bin/env bash
+# The change's own test file at the commit under proof: with the real tools on the PATH and with
+# them off it, and what git sees afterwards (the tests must not touch the committed row).
+. "$(dirname "$0")/common.sh"
+h "the commit"
+x "git rev-parse HEAD; git status --porcelain"
+h "with svgo and resvg off the PATH"
+x "PATH=$BASEPATH:$BUN_BIN bun test $SK/smoke/kit.test.ts"
+x "git status --porcelain"
+h "with the real tools on the PATH"
+x "command -v svgo >/dev/null && command -v resvg >/dev/null && echo 'svgo and resvg are on the PATH'; bun test $SK/smoke/kit.test.ts 2>&1 | tail -5"
+x "git status --porcelain"
+h "ten more runs"
+x "for i in 1 2 3 4 5 6 7 8 9 10; do bun test $SK/smoke/kit.test.ts 2>&1 | grep -E '^ *[0-9]+ (pass|fail)' | tr -s ' \n' ' '; echo; done; git status --porcelain"
+
+===== scripts/08-scope.sh =====
+#!/usr/bin/env bash
+# What the change touched, read from the two commits: the files, every frontmatter status line,
+# the reporting paragraph, and the convention checks on added lines. BASE is the commit the change
+# was cut from.
+. "$(dirname "$0")/common.sh"
+: "${BASE:?}"
+h "the commits"
+x "git rev-parse $BASE HEAD; git merge-base $BASE HEAD; git rev-list --count $BASE..HEAD"
+h "files changed"
+x "git diff --numstat $BASE HEAD"
+x "git diff --name-only $BASE HEAD | grep -v '^$SK/' | wc -l"
+x "git diff --name-only $BASE HEAD -- $SK/executors | cut -d/ -f4 | sort | uniq -c"
+h "frontmatter status lines, base against head"
+x "for c in $BASE HEAD; do git grep -c '^status: draft\$' \$c -- $SK | wc -l; git grep -h '^status: ' \$c -- $SK | sort | uniq -c; done"
+x "git diff $BASE HEAD -- $SK | grep -c '^[-+]status:'"
+x "git show HEAD:$SK/smoke.md | sed -n '1,5p'"
+h "the reporting paragraph in SKILL.md, base and head, as one line each"
+x "for c in $BASE HEAD; do git show \$c:$SK/SKILL.md | awk '/^## When something is missing or wrong/{on=1;next} on&&/^## /{exit} on' | tr '\\n' ' ' | tr -s ' '; echo; echo; done"
+h "added lines holding an em dash or an en dash"
+x "git diff $BASE HEAD | grep '^+' | grep -c -P '\\x{2014}|\\x{2013}'"
+h "the fixture as committed"
+x "git cat-file -s HEAD:$SK/fixtures/flat-icon.svg; git show HEAD:$SK/fixtures/flat-icon.svg | sha256sum; git show HEAD:$SK/fixtures/flat-icon.svg | grep -c \$'\\r'; git show HEAD:$SK/fixtures/.gitattributes; git check-attr text -- $SK/fixtures/flat-icon.svg"
+h "every recipe heading in the vector cookbook, and which carry a Verified line"
+x "awk '/^### /{h=\$0} /^\\*\\*Verified\\*\\*/{v[h]=1} /^### /{order[++n]=\$0} END{for(i=1;i<=n;i++) printf \"%s  %s\\n\", (v[order[i]]?\"verified\":\"draft   \"), order[i]}' $SK/executors/vector/cookbook.md"
+x "git grep -c 'Verified\\*\\*' HEAD -- $SK/executors"
+x "git grep -c 'measured\\*\\* smoke run' HEAD -- $SK/executors"
+
+===== scripts/07-mutants.ts =====
+// One-rule edits to the smoke kit, the entry, and the vector case, each run against the change's
+// own test file in a throwaway copy of the tree (never a checkout that matters), then restored.
+//   bun 07-mutants.ts <copy of the tree at the commit under proof>
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const root = process.argv[2] ?? '';
+const SK = 'skills/asset-optimization';
+const KIT = `${SK}/smoke/kit.mjs`;
+const VEC = `${SK}/smoke/vector.case.mjs`;
+const RUN = `${SK}/smoke/run.mjs`;
+const TABLE = `${SK}/executors/vector/expectations.md`;
+const TEST = `${SK}/smoke/kit.test.ts`;
+
+type Edit = { id: string; file: string; what: string; find: string; replace: string };
+const edits: Edit[] = [
+  { id: 'm01', file: KIT, what: 'an output the same size as its source passes', find: 'if (after >= before)', replace: 'if (after > before)' },
+  { id: 'm02', file: KIT, what: 'the size rule is gone', find: 'if (after >= before)', replace: 'if (false)' },
+  { id: 'm03', file: KIT, what: 'a case with a missing tool runs anyway', find: "if (tools.missing.length > 0) return done('skipped', tools.missing);", replace: '' },
+  { id: 'm04', file: KIT, what: 'a case with a missing tool is reported verified', find: "return done('skipped', tools.missing);", replace: "return done('verified', []);" },
+  { id: 'm05', file: KIT, what: 'a row is written even without record', find: 'if (record) writeFileSync(table, written.text);', replace: 'writeFileSync(table, written.text);' },
+  { id: 'm06', file: KIT, what: 'a missing or empty output is not rejected', find: 'if (!existsSync(output) || statSync(output).size === 0)', replace: 'if (false)' },
+  { id: 'm07', file: KIT, what: 'an empty output file counts as written', find: '!existsSync(output) || statSync(output).size === 0', replace: '!existsSync(output)' },
+  { id: 'm08', file: KIT, what: 'a source edited in place is not rejected', find: 'if (!readFileSync(source).equals(readFileSync(fixture)))', replace: 'if (false)' },
+  { id: 'm09', file: KIT, what: 'a silent decoder is accepted', find: "if (typeof decoded !== 'string' || decoded.trim() === '')", replace: 'if (false)' },
+  { id: 'm10', file: KIT, what: 'a decoder that throws is accepted', find: 'return done(\'failed\', [`decode: ${said(error)}`]);', replace: "decoded = 'threw';" },
+  { id: 'm11', file: KIT, what: 'a run that throws is accepted', find: 'return done(\'failed\', [`command: ${said(error)}`]);', replace: '' },
+  { id: 'm12', file: KIT, what: 'a command that exits non-zero does not throw', find: 'if (ran.status === 0 || (', replace: 'if (true || (' },
+  { id: 'm13', file: KIT, what: 'the recorded After is one byte off the file', find: 'const after = statSync(output).size;', replace: 'const after = statSync(output).size - 1;' },
+  { id: 'm14', file: KIT, what: 'the recorded Before is one byte off the file', find: 'const before = statSync(fixture).size;', replace: 'const before = statSync(fixture).size + 1;' },
+  { id: 'm15', file: KIT, what: 'a rerun adds a second row', find: 'if (same !== undefined) lines[same] = line;', replace: 'if (false) lines[same] = line;' },
+  { id: 'm16', file: KIT, what: 'a case may supply its own byte cells', find: 'if (taken.length > 0)', replace: 'if (false)' },
+  { id: 'm17', file: KIT, what: 'the count of verified includes skipped cases', find: "count('verified'), count('failed'), count('skipped')];", replace: "count('verified') + count('skipped'), count('failed'), count('skipped')];" },
+  { id: 'm18', file: KIT, what: 'savings is after / before', find: '((1 - after / before) * 100)', replace: '((after / before) * 100)' },
+  { id: 'm19', file: KIT, what: 'a new row goes last, below the placeholder rows', find: 'lines.splice(placeholder ?? end, 0, line);', replace: 'lines.splice(end, 0, line);' },
+  { id: 'm20', file: KIT, what: 'a probe that exits non-zero counts as present', find: 'if (answer.status !== 0) {', replace: 'if (answer.error) {' },
+  { id: 'm21', file: KIT, what: 'a column the case left empty is accepted', find: 'if (unfilled.length > 0) throw new Error(`the case left', replace: 'if (false) throw new Error(`the case left' },
+  { id: 'm22', file: KIT, what: 'a column the table lacks is accepted', find: 'if (unknown.length > 0)', replace: 'if (false)' },
+  { id: 'm23', file: KIT, what: 'a placeholder the command lacks is accepted', find: 'if (unfilled.length > 0)\n    throw new Error(`the command has no', replace: 'if (false)\n    throw new Error(`the command has no' },
+  { id: 'm24', file: KIT, what: 'a case whose executor has no table is not refused', find: "if (!existsSync(join(skillRoot, 'executors', made.kind, 'expectations.md')))", replace: 'if (false)' },
+  { id: 'm25', file: KIT, what: 'an output named as the fixture is not refused', find: 'if (made.output !== basename(made.output) || made.output === basename(made.source))', replace: 'if (false)' },
+  { id: 'm26', file: KIT, what: 'the commands run in the working directory, not in scratch', find: '        cwd: dir,\n', replace: '' },
+  { id: 'm27', file: KIT, what: 'the fixture itself is handed to the recipe, not a copy', find: 'const source = join(dir, basename(spec.source));', replace: 'const source = fixture;' },
+  { id: 'm28', file: VEC, what: 'the vector case ignores a config warning from svgo', find: 'if (ignored) throw', replace: 'if (false) throw' },
+  { id: 'm29', file: VEC, what: 'the vector case accepts renders that differ', find: 'if (compared.status !== 0)', replace: 'if (false)' },
+  { id: 'm30', file: VEC, what: 'the vector case renders the source twice', find: "sh(command, { 'IN.svg': output, 'OUT.png': 'after.png' });", replace: "sh(command, { 'IN.svg': source, 'OUT.png': 'after.png' });" },
+  { id: 'm31', file: VEC, what: 'the vector case does not write the config', find: "writeFileSync(join(scratch, 'svgo.config.mjs'), config);", replace: '' },
+  { id: 'm32', file: RUN, what: 'the entry exits 0 when a case was skipped', find: 'process.exit(verified === results.length ? 0 : 1);', replace: 'process.exit(results.every((r) => r.status !== "failed") ? 0 : 1);' },
+  { id: 'm33', file: RUN, what: 'the entry records even with --no-record', find: "record: !flags.includes('--no-record'),", replace: 'record: true,' },
+];
+
+const sha = (file: string) => createHash('sha256').update(readFileSync(join(root, file))).digest('hex');
+const test = () => {
+  const ran = Bun.spawnSync(['timeout', '-s', 'KILL', '60', 'bun', 'test', TEST], { cwd: root, stdout: 'pipe', stderr: 'pipe' });
+  const out = `${ran.stdout}\n${ran.stderr}`;
+  const failed = [...new Set([...out.matchAll(/^\(fail\) (.+?)(?: \[[\d.]+ms\])?$/gm)].map((m) => m[1]))];
+  return { exit: ran.exitCode, pass: Number(/^\s*(\d+) pass/m.exec(out)?.[1] ?? -1), failed };
+};
+
+const table0 = sha(TABLE);
+const clean = test();
+console.log(`unedited: exit ${clean.exit}, ${clean.pass} pass, ${clean.failed.length} fail`);
+let caught = 0;
+const passed: string[] = [];
+for (const edit of edits) {
+  const path = join(root, edit.file);
+  const text = readFileSync(path, 'utf8');
+  const hits = text.split(edit.find).length - 1;
+  if (hits !== 1) throw new Error(`${edit.id}: the text to replace occurs ${hits} times`);
+  writeFileSync(path, text.replace(edit.find, edit.replace));
+  const ran = test();
+  writeFileSync(path, text);
+  const rowTouched = sha(TABLE) !== table0;
+  if (rowTouched) throw new Error(`${edit.id}: the tests changed the copy's vector table`);
+  const verdict = ran.failed.length > 0 || ran.exit !== 0 ? 'caught' : 'PASSED';
+  if (verdict === 'caught') caught += 1;
+  else passed.push(edit.id);
+  console.log(`${edit.id} ${verdict}  ${edit.file.split('/').pop()}: ${edit.what}`);
+  console.log(`      ${ran.failed.length} failing${ran.failed[0] ? `; first: ${ran.failed[0]}` : ''}`);
+}
+const again = test();
+console.log(`restored: exit ${again.exit}, ${again.pass} pass, ${again.failed.length} fail; the copy's vector table never changed`);
+console.log(`${edits.length} edits: ${caught} caught, ${passed.length} passed all tests${passed.length ? ` (${passed.join(', ')})` : ''}`);
+
+===== scripts/pixels.py =====
+"""Read two PNGs with Pillow and count how they differ, independently of ImageMagick."""
+import sys
+from PIL import Image
+
+a = Image.open(sys.argv[1]).convert("RGBA")
+b = Image.open(sys.argv[2]).convert("RGBA")
+print(f"a: {a.size[0]}x{a.size[1]}  b: {b.size[0]}x{b.size[1]}")
+pa = [a.getpixel((x, y)) for y in range(a.size[1]) for x in range(a.size[0])]
+pb = [b.getpixel((x, y)) for y in range(b.size[1]) for x in range(b.size[0])]
+w = a.size[0]
+differing = [(i % w, i // w, x, y) for i, (x, y) in enumerate(zip(pa, pb)) if x != y]
+print(f"pixels: {len(pa)}  differing: {len(differing)}")
+for x, y, was, now in differing[:5]:
+    delta = max(abs(p - q) for p, q in zip(was, now))
+    print(f"  ({x},{y}) {was} -> {now}  largest channel change {delta} of 255")
+opaque = sum(1 for p in pa if p[3] > 0)
+print(f"a: pixels with alpha > 0: {opaque}  distinct colours: {len(set(pa))}")
+
+===== scripts/audio-probe.case.mjs =====
+// Probe (not part of the change): the audio cookbook's mono Opus recipe on a two-second tone.
+
+const VOICE = 'Voice: downmix to mono, low bitrate (lossy)';
+
+export default {
+  kind: 'audio',
+  source: 'fixtures/tone.wav',
+  output: 'tone.opus',
+  tools: [
+    { name: 'ffmpeg', probe: ['-version'], pick: /ffmpeg version \S+/, install: 'ffmpeg' },
+    { name: 'ffprobe', probe: ['-version'], pick: /ffprobe version \S+/, install: 'ffmpeg' },
+  ],
+  run({ recipe, sh, source, output }) {
+    const [command] = recipe(VOICE).blocks.sh ?? [];
+    sh(command, { 'IN.wav': source, 'OUT.opus': output });
+  },
+  decode({ sh, output }) {
+    sh('ffmpeg -v error -i IN.opus -f null -', { 'IN.opus': output });
+    const read = sh(
+      'ffprobe -v error -show_entries stream=codec_name,channels:format=duration -of csv=p=0 IN.opus',
+      { 'IN.opus': output },
+    );
+    return `ffmpeg decoded it; ffprobe read ${read.stdout.trim().split(/\s+/).join(' ')}`;
+  },
+  row: ({ measured, decoded }) => ({
+    Source: 'probe: two-second 440 Hz tone, stereo wav',
+    'Codec + bitrate': '`libopus 64k mono`',
+    Notes: `${measured}; ${decoded}`,
+  }),
+};
+
+===== controls/_shared.mjs =====
+// Control cases live outside the checkout and are named on the command line, so they run against
+// the real skill directory and would write into the real vector table if the batch let them.
+import { pathToFileURL } from 'node:url';
+
+export const vector = (
+  await import(
+    pathToFileURL(`${process.env.CHECKOUT}/skills/asset-optimization/smoke/vector.case.mjs`).href
+  )
+).default;
+
+const RESVG = { name: 'resvg', probe: ['--version'], install: 'resvg' };
+const SVGO = { name: 'svgo', probe: ['--version'], install: 'svgo' };
+
+/** A control on the real fixture: `command` makes the output; resvg must render it. */
+export const control = (name, command, more = {}) => ({
+  kind: 'vector',
+  source: 'fixtures/flat-icon.svg',
+  output: `${name}.svg`,
+  tools: [SVGO, RESVG],
+  run: ({ sh, source, output }) => {
+    sh(command, { 'IN.svg': source, 'OUT.svg': output });
+  },
+  decode: ({ sh, output }) => {
+    sh('resvg IN.svg OUT.png', { 'IN.svg': output, 'OUT.png': 'out.png' });
+    return 'resvg rendered the output';
+  },
+  row: ({ measured }) => ({
+    Source: `control: ${name}`,
+    'Tool + settings': `\`${command.split(' ')[0]}\``,
+    Notes: measured,
+  }),
+  ...more,
+});
+
+===== controls/c01-passes.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// Positive control: a real svgo run with default settings. It must be verified and its row added, which shows a control can write to the real table.
+export default control('c01-passes', 'svgo IN.svg -o OUT.svg');
+
+===== controls/c02-one-byte-smaller.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// Boundary: the source without its last byte (the final newline). Strictly fewer by one, so verified.
+export default control('c02-one-byte-smaller', 'head -c -1 IN.svg > OUT.svg');
+
+===== controls/c03-equal-size.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// The output is a copy of the source: the same size.
+export default control('c03-equal-size', 'cp IN.svg OUT.svg');
+
+===== controls/c04-larger.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// The output is the source plus a trailing comment: valid, and larger.
+export default control('c04-larger', "cat IN.svg > OUT.svg && echo '<!-- pad -->' >> OUT.svg");
+
+===== controls/c05-corrupt-truncated.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// The output is the first 2,000 bytes of the source: smaller, and cut mid-element.
+export default control('c05-corrupt-truncated', 'head -c 2000 IN.svg > OUT.svg');
+
+===== controls/c06-corrupt-noise.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// The output is 1,000 bytes that are not XML at all.
+export default control('c06-corrupt-noise', "printf 'not an svg %.0s' $(seq 1 80) | head -c 1000 > OUT.svg && : IN.svg");
+
+===== controls/c07-command-fails-after-writing.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// The command writes a good, smaller output and then exits 3.
+export default control('c07-command-fails-after-writing', 'svgo IN.svg -o OUT.svg && exit 3');
+
+===== controls/c08-real-tool-refuses.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// svgo itself refuses an option it does not have.
+export default control('c08-real-tool-refuses', 'svgo --no-such-option IN.svg -o OUT.svg');
+
+===== controls/c09-no-output.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// The command exits 0 and writes nothing.
+export default control('c09-no-output', 'true IN.svg OUT.svg');
+
+===== controls/c10-empty-output.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// The command exits 0 and leaves an empty file.
+export default control('c10-empty-output', ': IN.svg > OUT.svg');
+
+===== controls/c11-source-edited-in-place.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// The command writes a good output and also appends a line to its source.
+export default control('c11-source-edited-in-place', 'svgo IN.svg -o OUT.svg && echo >> IN.svg');
+
+===== controls/c12-decoder-silent.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// A good, smaller output whose decoder returns nothing.
+export default control('c12-decoder-silent', 'svgo IN.svg -o OUT.svg', { decode: () => '' });
+
+===== controls/c13-row-claims-bytes.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// A good, smaller output whose case supplies an After figure of its own.
+export default control('c13-row-claims-bytes', 'svgo IN.svg -o OUT.svg', { row: ({ measured }) => ({ Source: 'control: c13-row-claims-bytes', 'Tool + settings': '`svgo`', After: '1', Notes: measured }) });
+
+===== controls/c14-row-wrong-column.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// A good, smaller output whose row names a column the vector table lacks (Fidelity).
+export default control('c14-row-wrong-column', 'svgo IN.svg -o OUT.svg', { row: ({ measured }) => ({ Source: 'control: c14-row-wrong-column', 'Tool + settings': '`svgo`', Fidelity: 'lossless', Notes: measured }) });
+
+===== controls/c15-render-differs.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// The shipped vector case with one change: the sky colour is replaced before minifying, so the output is smaller, renders, and renders differently.
+export default { ...vector, output: 'recolored.svg', run: ({ sh, source, output }) => { sh("sed 's/#63b3ed/#63b3ee/' IN.svg > tinted.svg && svgo tinted.svg -o OUT.svg", { 'IN.svg': source, 'OUT.svg': output }); }, row: (o) => ({ ...vector.row(o), Source: 'control: c15-render-differs' }) };
+
+===== controls/c16-noisy-coordinates.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// The shipped vector case on a copy of the fixture whose circle sits at 63.999998,32.000001 (the copy is placed in the checkout's fixtures/ by the script and removed after).
+export default { ...vector, source: 'fixtures/noisy-icon.svg', output: 'noisy-icon.min.svg', row: (o) => ({ ...vector.row(o), Source: 'control: c16-noisy-coordinates' }) };
+
+===== controls/c17-tool-missing.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// A case that needs a tool nobody has.
+export default control('c17-tool-missing', 'svgo IN.svg -o OUT.svg', { tools: [{ name: 'no-such-tool-203', probe: ['--version'], install: 'nothing supplies it' }] });
+
+===== controls/c18-probe-exits-nonzero.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// A case whose tool exists and answers its version probe with exit 1.
+export default control('c18-probe-exits-nonzero', 'svgo IN.svg -o OUT.svg', { tools: [{ name: 'false', probe: ['--version'], install: 'a tool that answers' }] });
+
+===== controls/c19-output-named-as-fixture.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// A case whose output has the fixture's own file name.
+export default control('c19-output-named-as-fixture', 'svgo IN.svg -o OUT.svg', { output: 'flat-icon.svg' });
+
+===== controls/c20-output-with-a-path.case.mjs =====
+import { control, vector } from './_shared.mjs';
+
+// A case whose output is a path, not a bare file name.
+export default control('c20-output-with-a-path', 'svgo IN.svg -o OUT.svg', { output: 'sub/out.svg' });

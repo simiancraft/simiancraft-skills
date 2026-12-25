@@ -1,0 +1,89 @@
+# The change's own test file, with the real tools off the PATH and on it.
+# Captured at 1a38e229dad8484a51d85da7c700dbfe3c13d224 on 2026-12-25, Linux x86_64.
+# Paths are replaced: <checkout> is a clean checkout of that commit, <tools> the scratch tool install,
+# <evidence> the directory holding the capture scripts and control cases (stored beside this file).
+# Re-run: CHECKOUT=... TOOLS=... EVIDENCE=... BUN_BIN=<directory holding bun> bash scripts/06-gate-tests.sh
+
+
+== the commit
+$ git rev-parse HEAD; git status --porcelain
+1a38e229dad8484a51d85da7c700dbfe3c13d224
+[exit 0]
+
+== with svgo and resvg off the PATH
+$ PATH=/usr/bin:/bin:<home>/.bun/bin bun test skills/asset-optimization/smoke/kit.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/asset-optimization/smoke/kit.test.ts:
+(pass) a case that runs, decodes, and comes out smaller > is verified, and its measured row goes above the first placeholder row [20.92ms]
+(pass) a case that runs, decodes, and comes out smaller > records the bytes of the files it left in scratch [6.18ms]
+(pass) a case that runs, decodes, and comes out smaller > replaces its own row on a rerun instead of adding a second [11.53ms]
+(pass) a case that runs, decodes, and comes out smaller > writes nothing without `record`, and still reports the row it would write [4.86ms]
+(pass) a case the batch rejects > fails a command that exits non-zero and records no row [1.59ms]
+(pass) a case the batch rejects > fails a recipe that writes no output and records no row [1.41ms]
+(pass) a case the batch rejects > fails a recipe that edits its source in place and records no row [4.18ms]
+(pass) a case the batch rejects > fails an output its decoder cannot read and records no row [3.11ms]
+(pass) a case the batch rejects > fails a corrupt output its decoding command fails on and records no row [4.58ms]
+(pass) a case the batch rejects > fails a decoder that says nothing and records no row [3.52ms]
+(pass) a case the batch rejects > fails an output the same size as its source and records no row [5.04ms]
+(pass) a case the batch rejects > fails an output larger than its source and records no row [5.32ms]
+(pass) a case the batch rejects > fails a row that leaves a column of the table empty and records no row [5.40ms]
+(pass) a case the batch rejects > fails a row with a column the table does not have and records no row [5.01ms]
+(pass) a case the batch rejects > fails a row that supplies its own byte count and records no row [4.83ms]
+(pass) a case the batch rejects > fails a kind with no expectations table and records no row [0.18ms]
+(pass) a case the batch rejects > fails a file that does not export a case [0.31ms]
+(pass) a case whose tool is missing > is skipped with the install that supplies the tool, and records no row [0.88ms]
+(pass) a case whose tool is missing > is counted as skipped, never as verified, beside one that passed and one that failed [10.54ms]
+(pass) resolveTools > reports the first line of a probe, or the part of it a case picks [1.32ms]
+(pass) resolveTools > reports a tool whose probe exits non-zero as missing, by its probe [0.66ms]
+(pass) readRecipe > reads an entry down to the next heading, with its fenced blocks by language [0.08ms]
+(pass) readRecipe > reads the same entry from a checkout with CRLF line endings [0.04ms]
+(pass) readRecipe > names the cookbook when the heading is gone [0.06ms]
+(pass) expand > fills each placeholder with its path in single quotes [0.10ms]
+(pass) expand > fills a placeholder only where it stands as a bare word [0.03ms]
+(pass) expand > never fills a placeholder inside a path it has just written [0.04ms]
+(pass) expand > throws when the command no longer holds a placeholder the case fills [0.04ms]
+(pass) recordRow > appends to a table that has no placeholder row, and keeps what follows it [0.10ms]
+(pass) recordRow > keeps CRLF line endings [0.03ms]
+(pass) recordRow > refuses a table without the measured columns, a file without a table, and a pipe in a cell [0.05ms]
+(pass) formatting > writes bytes with thousands separators and savings to one decimal [0.03ms]
+(pass) finding cases > discovers the case files of a skill directory in name order [0.20ms]
+(pass) finding cases > refuses a path that names no case [0.03ms]
+(pass) the vector case > runs the cookbook recipe with its config, renders both files, and fits the vector table [11.43ms]
+(pass) the vector case > fails when the renders differ [9.31ms]
+(pass) the vector case > fails when svgo ignores part of the config [5.77ms]
+(pass) the vector case > has a committed row whose Before is the size of the fixture as committed [0.15ms]
+
+ 38 pass
+ 0 fail
+ 105 expect() calls
+Ran 38 tests across 1 file. [139.00ms]
+[exit 0]
+$ git status --porcelain
+[exit 0]
+
+== with the real tools on the PATH
+$ command -v svgo >/dev/null && command -v resvg >/dev/null && echo 'svgo and resvg are on the PATH'; bun test skills/asset-optimization/smoke/kit.test.ts 2>&1 | tail -5
+svgo and resvg are on the PATH
+
+ 38 pass
+ 0 fail
+ 105 expect() calls
+Ran 38 tests across 1 file. [136.00ms]
+[exit 0]
+$ git status --porcelain
+[exit 0]
+
+== ten more runs
+$ for i in 1 2 3 4 5 6 7 8 9 10; do bun test skills/asset-optimization/smoke/kit.test.ts 2>&1 | grep -E '^ *[0-9]+ (pass|fail)' | tr -s ' \n' ' '; echo; done; git status --porcelain
+ 38 pass 0 fail 
+ 38 pass 0 fail 
+ 38 pass 0 fail 
+ 38 pass 0 fail 
+ 38 pass 0 fail 
+ 38 pass 0 fail 
+ 38 pass 0 fail 
+ 38 pass 0 fail 
+ 38 pass 0 fail 
+ 38 pass 0 fail 
+[exit 0]

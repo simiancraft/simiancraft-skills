@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["tests"],
+  "covered_paths": ["skills/asset-optimization/smoke/run.mjs", "skills/asset-optimization/smoke/kit.mjs", "skills/asset-optimization/smoke/vector.case.mjs", "skills/asset-optimization/smoke/kit.test.ts"],
+  "capture_commit": "1a38e229dad8484a51d85da7c700dbfe3c13d224",
+  "capture_method": "scripts/07-mutants.ts from 00311-2026-12-25-smoke-proof-scripts.tar, over a git archive copy of the commit",
+  "content_hash": "sha256:fffd29b0f183fbe5df5f648c403059560e5ae0ed9ea544d701e71cfb030402ae"
+}

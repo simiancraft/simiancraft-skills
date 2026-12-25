@@ -1,0 +1,188 @@
+# The smoke batch with the real tools: versions, the run, the measured files, the committed row, reruns.
+# Captured at 1a38e229dad8484a51d85da7c700dbfe3c13d224 on 2026-12-25, Linux x86_64.
+# Paths are replaced: <checkout> is a clean checkout of that commit, <tools> the scratch tool install,
+# <evidence> the directory holding the capture scripts and control cases (stored beside this file).
+# Re-run: CHECKOUT=... TOOLS=... EVIDENCE=... bash scripts/01-real-batch.sh  (BUN_BIN=<directory holding bun> for run 5)
+
+
+== the commit and the checkout
+$ git rev-parse HEAD
+1a38e229dad8484a51d85da7c700dbfe3c13d224
+[exit 0]
+$ git status --porcelain
+[exit 0]
+
+== the tools on the PATH, and where they came from
+$ svgo --version
+4.1.0
+[exit 0]
+$ resvg --version
+0.51.0
+[exit 0]
+$ compare -version | head -1
+Version: ImageMagick 7.1.2-18 Q16 x86_64 23822 https://imagemagick.org
+[exit 0]
+$ node --version; bun --version
+v22.22.1
+1.4.4
+[exit 0]
+$ node -p "require(process.env.TOOLS + \"/npm/node_modules/svgo/package.json\").version"
+4.1.0
+[exit 0]
+$ sha256sum < "$TOOLS/resvg-dl/resvg-linux-x86_64.tar.gz"
+e2a3e1fd663fe4d1bb9569b8080dd86115194a47cdf3462c98bdcb2f1c453bb8  -
+[exit 0]
+$ tar -xzOf "$TOOLS/resvg-dl/resvg-linux-x86_64.tar.gz" resvg | sha256sum; sha256sum < "$TOOLS/bin/resvg"
+fa6d8b1fb091c23cb1528fb42a2f747a0d406887dca199d1d31e216aed0550ce  -
+fa6d8b1fb091c23cb1528fb42a2f747a0d406887dca199d1d31e216aed0550ce  -
+[exit 0]
+$ gh api repos/linebender/resvg/releases/tags/v0.51.0 --jq '.assets[] | select(.name=="resvg-linux-x86_64.tar.gz") | .digest'
+sha256:e2a3e1fd663fe4d1bb9569b8080dd86115194a47cdf3462c98bdcb2f1c453bb8
+[exit 0]
+$ gh api repos/linebender/resvg/releases/latest --jq .tag_name
+v0.51.0
+[exit 0]
+$ npm view svgo dist-tags.latest
+4.1.0
+[exit 0]
+
+== run 1: every registered case, recording
+$ node skills/asset-optimization/smoke/run.mjs
+scratch: /tmp/asset-smoke-F9DVRm
+ok    vector (436 ms)
+      tools: svgo 4.1.0, resvg 0.51.0, ImageMagick 7.1.2-18
+      $ svgo --multipass --config svgo.config.mjs '/tmp/asset-smoke-F9DVRm/vector/flat-icon.svg' -o '/tmp/asset-smoke-F9DVRm/vector/flat-icon.min.svg'
+      $ resvg '/tmp/asset-smoke-F9DVRm/vector/flat-icon.svg' 'before.png'
+      $ resvg '/tmp/asset-smoke-F9DVRm/vector/flat-icon.min.svg' 'after.png'
+      $ compare -metric AE before.png after.png diff.png
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,524 (fixtures/flat-icon.svg -> /tmp/asset-smoke-F9DVRm/vector/flat-icon.min.svg)
+      recorded in executors/vector/expectations.md:
+      | flat icon, hand-written in the shape of an Inkscape export ([`fixtures/flat-icon.svg`](../../fixtures/flat-icon.svg)) | `svgo --multipass --config svgo.config.mjs`, config with `cleanupIds: false` | 5,010 | 1,524 | 69.6% | **measured** smoke run (svgo 4.1.0, resvg 0.51.0, ImageMagick 7.1.2-18); resvg renders of source and output are pixel-identical (`compare -metric AE`: 0) |
+1 case: 1 verified, 0 failed, 0 skipped
+[exit 0]
+
+== the files the run measured, against the committed row
+$ stat -c '%s %n' skills/asset-optimization/fixtures/flat-icon.svg /tmp/asset-smoke-F9DVRm/vector/flat-icon.svg /tmp/asset-smoke-F9DVRm/vector/flat-icon.min.svg
+5010 skills/asset-optimization/fixtures/flat-icon.svg
+5010 /tmp/asset-smoke-F9DVRm/vector/flat-icon.svg
+1524 /tmp/asset-smoke-F9DVRm/vector/flat-icon.min.svg
+[exit 0]
+$ git cat-file -s HEAD:skills/asset-optimization/fixtures/flat-icon.svg
+5010
+[exit 0]
+$ cmp skills/asset-optimization/fixtures/flat-icon.svg /tmp/asset-smoke-F9DVRm/vector/flat-icon.svg && echo 'the scratch source is the fixture, byte for byte'
+the scratch source is the fixture, byte for byte
+[exit 0]
+$ git show HEAD:skills/asset-optimization/executors/vector/expectations.md | grep -n 'flat icon'
+12:| flat icon, hand-written in the shape of an Inkscape export ([`fixtures/flat-icon.svg`](../../fixtures/flat-icon.svg)) | `svgo --multipass --config svgo.config.mjs`, config with `cleanupIds: false` | 5,010 | 1,524 | 69.6% | **measured** smoke run (svgo 4.1.0, resvg 0.51.0, ImageMagick 7.1.2-18); resvg renders of source and output are pixel-identical (`compare -metric AE`: 0) |
+[exit 0]
+$ git status --porcelain; git diff --stat
+[exit 0]
+$ sha256sum < /tmp/asset-smoke-F9DVRm/vector/flat-icon.min.svg
+6829a94653409807ce0bae2d94a343963b24eaaf5dcb18709e47b14d3b796cc1  -
+[exit 0]
+$ stat -c '%s %n' /tmp/asset-smoke-F9DVRm/vector/*
+1929 /tmp/asset-smoke-F9DVRm/vector/after.png
+1929 /tmp/asset-smoke-F9DVRm/vector/before.png
+1169 /tmp/asset-smoke-F9DVRm/vector/diff.png
+1524 /tmp/asset-smoke-F9DVRm/vector/flat-icon.min.svg
+5010 /tmp/asset-smoke-F9DVRm/vector/flat-icon.svg
+187 /tmp/asset-smoke-F9DVRm/vector/svgo.config.mjs
+[exit 0]
+
+== the config the run used is the cookbook's js block
+$ awk '/^### Minify an SVG \(render-preserving\)/{on=1} on&&/^```js/{f=1;next} f&&/^```/{exit} f' skills/asset-optimization/executors/vector/cookbook.md | diff - /tmp/asset-smoke-F9DVRm/vector/svgo.config.mjs && echo same
+same
+[exit 0]
+
+== the decode check, read a second way (Pillow, not ImageMagick)
+$ python3 -I <evidence>/scripts/pixels.py /tmp/asset-smoke-F9DVRm/vector/before.png /tmp/asset-smoke-F9DVRm/vector/after.png
+a: 96x96  b: 96x96
+pixels: 9216  differing: 0
+a: pixels with alpha > 0: 7652  distinct colours: 75
+[exit 0]
+$ cd /tmp/asset-smoke-F9DVRm/vector && compare -metric AE before.png after.png /dev/null; rc=$?; echo; echo "[compare exit $rc]"
+0 (0)
+[compare exit 0]
+[exit 0]
+
+== what the output kept
+$ grep -o 'viewBox="[^"]*"' /tmp/asset-smoke-F9DVRm/vector/flat-icon.min.svg
+viewBox="0 0 96 96"
+[exit 0]
+$ grep -o ' id="[^"]*"' skills/asset-optimization/fixtures/flat-icon.svg | sort -u | wc -l; grep -o ' id="[^"]*"' /tmp/asset-smoke-F9DVRm/vector/flat-icon.min.svg | sort -u | wc -l
+19
+11
+[exit 0]
+$ python3 -I -c 'import sys, xml.dom.minidom as m; d = m.parse(sys.argv[1]); print("well-formed XML, root", d.documentElement.tagName)' /tmp/asset-smoke-F9DVRm/vector/flat-icon.min.svg
+well-formed XML, root svg
+[exit 0]
+$ comm -23 <(grep -o ' id="[^"]*"' skills/asset-optimization/fixtures/flat-icon.svg | sort -u) <(grep -o ' id="[^"]*"' /tmp/asset-smoke-F9DVRm/vector/flat-icon.min.svg | sort -u) | tr '\n' ' '; echo
+ id="base"  id="defs2"  id="g40"  id="grid12"  id="linearGradient900"  id="metadata5"  id="stop896"  id="stop898" 
+[exit 0]
+
+== run 2: the row written from nothing (the committed row deleted first)
+$ sed -i '/flat icon, hand-written/d' skills/asset-optimization/executors/vector/expectations.md; git status --porcelain; grep -c 'flat icon' skills/asset-optimization/executors/vector/expectations.md
+ M skills/asset-optimization/executors/vector/expectations.md
+0
+[exit 1]
+$ node skills/asset-optimization/smoke/run.mjs
+[exit 0]
+      recorded in executors/vector/expectations.md:
+      | flat icon, hand-written in the shape of an Inkscape export ([`fixtures/flat-icon.svg`](../../fixtures/flat-icon.svg)) | `svgo --multipass --config svgo.config.mjs`, config with `cleanupIds: false` | 5,010 | 1,524 | 69.6% | **measured** smoke run (svgo 4.1.0, resvg 0.51.0, ImageMagick 7.1.2-18); resvg renders of source and output are pixel-identical (`compare -metric AE`: 0) |
+1 case: 1 verified, 0 failed, 0 skipped
+$ git status --porcelain; git diff --stat; grep -c 'flat icon' skills/asset-optimization/executors/vector/expectations.md
+1
+[exit 0]
+(an empty status: the row the batch wrote is the committed row, byte for byte)
+
+== run 3: a rerun replaces the row
+$ node skills/asset-optimization/smoke/run.mjs
+[exit 0]
+1 case: 1 verified, 0 failed, 0 skipped
+$ grep -c 'flat icon' skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+1
+[exit 0]
+$ sha256sum < /tmp/asset-smoke-acJhNA/vector/flat-icon.min.svg
+6829a94653409807ce0bae2d94a343963b24eaaf5dcb18709e47b14d3b796cc1  -
+[exit 0]
+
+== run 4: --no-record judges and writes nothing (the committed row deleted first)
+$ sed -i '/flat icon, hand-written/d' skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/expectations.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs --no-record
+[exit 0]
+      not recorded (--no-record); the row for executors/vector/expectations.md:
+      | flat icon, hand-written in the shape of an Inkscape export ([`fixtures/flat-icon.svg`](../../fixtures/flat-icon.svg)) | `svgo --multipass --config svgo.config.mjs`, config with `cleanupIds: false` | 5,010 | 1,524 | 69.6% | **measured** smoke run (svgo 4.1.0, resvg 0.51.0, ImageMagick 7.1.2-18); resvg renders of source and output are pixel-identical (`compare -metric AE`: 0) |
+1 case: 1 verified, 0 failed, 0 skipped
+$ grep -c 'flat icon' skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+0
+ M skills/asset-optimization/executors/vector/expectations.md
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== run 5: the same under bun
+$ bun skills/asset-optimization/smoke/run.mjs
+[exit 0]
+ok    vector (433 ms)
+      tools: svgo 4.1.0, resvg 0.51.0, ImageMagick 7.1.2-18
+1 case: 1 verified, 0 failed, 0 skipped
+$ git status --porcelain
+[exit 0]
+
+== what the entry refuses before running anything
+$ node skills/asset-optimization/smoke/run.mjs --record
+FAIL  unknown option --record
+      node run.mjs [--no-record] [case file or directory ...]
+[exit 1]
+$ mkdir -p <evidence>/out/empty && node skills/asset-optimization/smoke/run.mjs <evidence>/out/empty
+FAIL  no .case.mjs case at <evidence>/out/empty
+[exit 1]
+$ node skills/asset-optimization/smoke/run.mjs skills/asset-optimization/smoke/kit.mjs
+FAIL  no .case.mjs case at skills/asset-optimization/smoke/kit.mjs
+[exit 1]
+$ git status --porcelain
+[exit 0]

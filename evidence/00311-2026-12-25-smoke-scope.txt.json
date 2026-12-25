@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["docs", "scope"],
+  "covered_paths": ["skills/asset-optimization/"],
+  "capture_commit": "1a38e229dad8484a51d85da7c700dbfe3c13d224",
+  "capture_method": "scripts/08-scope.sh from 00311-2026-12-25-smoke-proof-scripts.tar: git reads of the base and the head",
+  "content_hash": "sha256:ad785778be502b970db36c3eaebd853f461b58732e295c1c00e33e1757713a2b"
+}

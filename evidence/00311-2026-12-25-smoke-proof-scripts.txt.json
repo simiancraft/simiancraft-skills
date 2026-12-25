@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["tooling"],
+  "covered_paths": ["skills/asset-optimization/smoke/run.mjs", "skills/asset-optimization/smoke/kit.mjs", "skills/asset-optimization/smoke/vector.case.mjs", "skills/asset-optimization/executors/vector/cookbook.md", "skills/asset-optimization/executors/vector/expectations.md", "skills/asset-optimization/fixtures/flat-icon.svg"],
+  "capture_commit": "1a38e229dad8484a51d85da7c700dbfe3c13d224",
+  "capture_method": "the files of 00311-2026-12-25-smoke-proof-scripts.tar, concatenated for reading",
+  "content_hash": "sha256:3510bfbeb523234f9ecdd540bd775cadb1d83aa6d884ba5086330721e3561490"
+}

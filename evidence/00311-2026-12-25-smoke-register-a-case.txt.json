@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["cli", "tooling"],
+  "covered_paths": ["skills/asset-optimization/smoke/run.mjs", "skills/asset-optimization/smoke/kit.mjs", "skills/asset-optimization/smoke/vector.case.mjs", "skills/asset-optimization/smoke.md", "skills/asset-optimization/executors/audio/expectations.md", "skills/asset-optimization/executors/audio/cookbook.md"],
+  "capture_commit": "1a38e229dad8484a51d85da7c700dbfe3c13d224",
+  "capture_method": "scripts/05-register-a-case.sh from 00311-2026-12-25-smoke-proof-scripts.tar, with ffmpeg 8.0.1",
+  "content_hash": "sha256:293e1c414ec2f1cb57f77f2d1312b0cc6e3c4113d6911942697a15433139c10c"
+}

@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["cli", "tooling"],
+  "covered_paths": ["skills/asset-optimization/smoke/run.mjs", "skills/asset-optimization/smoke/kit.mjs", "skills/asset-optimization/smoke/vector.case.mjs", "skills/asset-optimization/executors/vector/cookbook.md", "skills/asset-optimization/executors/vector/expectations.md", "skills/asset-optimization/fixtures/flat-icon.svg"],
+  "capture_commit": "1a38e229dad8484a51d85da7c700dbfe3c13d224",
+  "capture_method": "scripts/01-real-batch.sh from 00311-2026-12-25-smoke-proof-scripts.tar, in a clean checkout with svgo 4.1.0, resvg 0.51.0, and ImageMagick 7.1.2-18 on the PATH",
+  "content_hash": "sha256:4504055f585b4663a67fa4abdf1086c6eb6109a192aeaf3faea4ebce5253ff6a"
+}

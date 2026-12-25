@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["tests"],
+  "covered_paths": ["skills/asset-optimization/smoke/run.mjs", "skills/asset-optimization/smoke/kit.mjs", "skills/asset-optimization/smoke/vector.case.mjs", "skills/asset-optimization/smoke/kit.test.ts", "skills/asset-optimization/executors/vector/cookbook.md", "skills/asset-optimization/executors/vector/expectations.md", "skills/asset-optimization/fixtures/flat-icon.svg"],
+  "capture_commit": "1a38e229dad8484a51d85da7c700dbfe3c13d224",
+  "capture_method": "scripts/06-gate-tests.sh from 00311-2026-12-25-smoke-proof-scripts.tar: bun test skills/asset-optimization/smoke/kit.test.ts, bun 1.4.4",
+  "content_hash": "sha256:28be4117a5138585bd1d1edd8d4f542d14fb80f084d0b4c7053e72c55ebb1330"
+}

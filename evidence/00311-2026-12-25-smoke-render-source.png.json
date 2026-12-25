@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["cli", "visual"],
+  "covered_paths": ["skills/asset-optimization/executors/vector/cookbook.md", "skills/asset-optimization/executors/vector/expectations.md", "skills/asset-optimization/fixtures/flat-icon.svg"],
+  "capture_commit": "1a38e229dad8484a51d85da7c700dbfe3c13d224",
+  "capture_method": "resvg 0.51.0 render of fixtures/flat-icon.svg, written by run 1 of scripts/01-real-batch.sh as before.png",
+  "content_hash": "sha256:395ad420a823c1d913a654d8021d603ac73608cd8c0b724df903961cbb7cd691"
+}

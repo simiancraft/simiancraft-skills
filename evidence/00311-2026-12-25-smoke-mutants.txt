@@ -1,0 +1,77 @@
+# Thirty-three one-rule edits, each run against the change's test file in a throwaway copy (<copy>).
+# Captured at 1a38e229dad8484a51d85da7c700dbfe3c13d224 on 2026-12-25, Linux x86_64.
+# Paths are replaced: <checkout> is a clean checkout of that commit, <tools> the scratch tool install,
+# <evidence> the directory holding the capture scripts and control cases (stored beside this file).
+# Re-run: CHECKOUT=... TOOLS=... EVIDENCE=... bun scripts/07-mutants.ts <a copy of the tree, from git archive>
+
+$ bun <evidence>/scripts/07-mutants.ts <copy>
+unedited: exit 0, 38 pass, 0 fail
+m01 caught  kit.mjs: an output the same size as its source passes
+      2 failing; first: a case the batch rejects > fails an output the same size as its source and records no row
+m02 caught  kit.mjs: the size rule is gone
+      3 failing; first: a case the batch rejects > fails an output the same size as its source and records no row
+m03 caught  kit.mjs: a case with a missing tool runs anyway
+      2 failing; first: a case whose tool is missing > is skipped with the install that supplies the tool, and records no row
+m04 caught  kit.mjs: a case with a missing tool is reported verified
+      2 failing; first: a case whose tool is missing > is skipped with the install that supplies the tool, and records no row
+m05 caught  kit.mjs: a row is written even without record
+      2 failing; first: a case that runs, decodes, and comes out smaller > writes nothing without `record`, and still reports the row it would write
+m06 caught  kit.mjs: a missing or empty output is not rejected
+      1 failing; first: a case the batch rejects > fails a recipe that writes no output and records no row
+m07 PASSED  kit.mjs: an empty output file counts as written
+      0 failing
+m08 caught  kit.mjs: a source edited in place is not rejected
+      1 failing; first: a case the batch rejects > fails a recipe that edits its source in place and records no row
+m09 caught  kit.mjs: a silent decoder is accepted
+      1 failing; first: a case the batch rejects > fails a decoder that says nothing and records no row
+m10 caught  kit.mjs: a decoder that throws is accepted
+      3 failing; first: a case the batch rejects > fails an output its decoder cannot read and records no row
+m11 caught  kit.mjs: a run that throws is accepted
+      2 failing; first: a case the batch rejects > fails a command that exits non-zero and records no row
+m12 caught  kit.mjs: a command that exits non-zero does not throw
+      2 failing; first: a case the batch rejects > fails a command that exits non-zero and records no row
+m13 caught  kit.mjs: the recorded After is one byte off the file
+      8 failing; first: a case that runs, decodes, and comes out smaller > is verified, and its measured row goes above the first placeholder row
+m14 caught  kit.mjs: the recorded Before is one byte off the file
+      8 failing; first: a case that runs, decodes, and comes out smaller > is verified, and its measured row goes above the first placeholder row
+m15 caught  kit.mjs: a rerun adds a second row
+      1 failing; first: a case that runs, decodes, and comes out smaller > replaces its own row on a rerun instead of adding a second
+m16 caught  kit.mjs: a case may supply its own byte cells
+      1 failing; first: a case the batch rejects > fails a row that supplies its own byte count and records no row
+m17 caught  kit.mjs: the count of verified includes skipped cases
+      1 failing; first: a case whose tool is missing > is counted as skipped, never as verified, beside one that passed and one that failed
+m18 caught  kit.mjs: savings is after / before
+      6 failing; first: a case that runs, decodes, and comes out smaller > is verified, and its measured row goes above the first placeholder row
+m19 caught  kit.mjs: a new row goes last, below the placeholder rows
+      2 failing; first: a case that runs, decodes, and comes out smaller > is verified, and its measured row goes above the first placeholder row
+m20 caught  kit.mjs: a probe that exits non-zero counts as present
+      1 failing; first: resolveTools > reports a tool whose probe exits non-zero as missing, by its probe
+m21 caught  kit.mjs: a column the case left empty is accepted
+      1 failing; first: a case the batch rejects > fails a row that leaves a column of the table empty and records no row
+m22 caught  kit.mjs: a column the table lacks is accepted
+      1 failing; first: a case the batch rejects > fails a row with a column the table does not have and records no row
+m23 caught  kit.mjs: a placeholder the command lacks is accepted
+      1 failing; first: expand > throws when the command no longer holds a placeholder the case fills
+m24 caught  kit.mjs: a case whose executor has no table is not refused
+      1 failing; first: a case the batch rejects > fails a kind with no expectations table and records no row
+m25 PASSED  kit.mjs: an output named as the fixture is not refused
+      0 failing
+m26 caught  kit.mjs: the commands run in the working directory, not in scratch
+      3 failing; first: the vector case > runs the cookbook recipe with its config, renders both files, and fits the vector table
+m27 caught  kit.mjs: the fixture itself is handed to the recipe, not a copy
+      4 failing; first: a case the batch rejects > fails a recipe that edits its source in place and records no row
+m28 caught  vector.case.mjs: the vector case ignores a config warning from svgo
+      1 failing; first: the vector case > fails when svgo ignores part of the config
+m29 caught  vector.case.mjs: the vector case accepts renders that differ
+      1 failing; first: the vector case > fails when the renders differ
+m30 PASSED  vector.case.mjs: the vector case renders the source twice
+      0 failing
+m31 caught  vector.case.mjs: the vector case does not write the config
+      3 failing; first: the vector case > runs the cookbook recipe with its config, renders both files, and fits the vector table
+m32 PASSED  run.mjs: the entry exits 0 when a case was skipped
+      0 failing
+m33 PASSED  run.mjs: the entry records even with --no-record
+      0 failing
+restored: exit 0, 38 pass, 0 fail; the copy's vector table never changed
+33 edits: 28 caught, 5 passed all tests (m07, m25, m30, m32, m33)
+[exit 0]

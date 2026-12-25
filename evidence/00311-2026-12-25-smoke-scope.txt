@@ -1,0 +1,90 @@
+# What the change touched, read from the two commits.
+# Captured at 1a38e229dad8484a51d85da7c700dbfe3c13d224 on 2026-12-25, Linux x86_64.
+# Paths are replaced: <checkout> is a clean checkout of that commit, <tools> the scratch tool install,
+# <evidence> the directory holding the capture scripts and control cases (stored beside this file).
+# Re-run: CHECKOUT=... TOOLS=... EVIDENCE=... BASE=793251effadec6c5450438521d31f848b1cecbda bash scripts/08-scope.sh
+
+
+== the commits
+$ git rev-parse 793251effadec6c5450438521d31f848b1cecbda HEAD; git merge-base 793251effadec6c5450438521d31f848b1cecbda HEAD; git rev-list --count 793251effadec6c5450438521d31f848b1cecbda..HEAD
+793251effadec6c5450438521d31f848b1cecbda
+1a38e229dad8484a51d85da7c700dbfe3c13d224
+793251effadec6c5450438521d31f848b1cecbda
+1
+[exit 0]
+
+== files changed
+$ git diff --numstat 793251effadec6c5450438521d31f848b1cecbda HEAD
+3	1	skills/asset-optimization/AGENTS.md
+27	7	skills/asset-optimization/SKILL.md
+6	3	skills/asset-optimization/cookbook.md
+11	4	skills/asset-optimization/executors/vector/cookbook.md
+1	0	skills/asset-optimization/executors/vector/expectations.md
+1	0	skills/asset-optimization/fixtures/.gitattributes
+134	0	skills/asset-optimization/fixtures/flat-icon.svg
+82	0	skills/asset-optimization/smoke.md
+522	0	skills/asset-optimization/smoke/kit.mjs
+495	0	skills/asset-optimization/smoke/kit.test.ts
+52	0	skills/asset-optimization/smoke/run.mjs
+67	0	skills/asset-optimization/smoke/vector.case.mjs
+[exit 0]
+$ git diff --name-only 793251effadec6c5450438521d31f848b1cecbda HEAD | grep -v '^skills/asset-optimization/' | wc -l
+0
+[exit 0]
+$ git diff --name-only 793251effadec6c5450438521d31f848b1cecbda HEAD -- skills/asset-optimization/executors | cut -d/ -f4 | sort | uniq -c
+      2 vector
+[exit 0]
+
+== frontmatter status lines, base against head
+$ for c in 793251effadec6c5450438521d31f848b1cecbda HEAD; do git grep -c '^status: draft$' $c -- skills/asset-optimization | wc -l; git grep -h '^status: ' $c -- skills/asset-optimization | sort | uniq -c; done
+38
+     38 status: draft
+39
+     39 status: draft
+[exit 0]
+$ git diff 793251effadec6c5450438521d31f848b1cecbda HEAD -- skills/asset-optimization | grep -c '^[-+]status:'
+1
+[exit 0]
+$ git show HEAD:skills/asset-optimization/smoke.md | sed -n '1,5p'
+---
+title: Smoke batch
+summary: the one command that runs every registered cookbook recipe on a fixture with the real tools, rejects anything that fails, does not decode, or is not smaller, and writes the measured rows; plus the contract a kind follows to register a case
+status: draft
+---
+[exit 0]
+
+== the reporting paragraph in SKILL.md, base and head, as one line each
+$ for c in 793251effadec6c5450438521d31f848b1cecbda HEAD; do git show $c:skills/asset-optimization/SKILL.md | awk '/^## When something is missing or wrong/{on=1;next} on&&/^## /{exit} on' | tr '\n' ' ' | tr -s ' '; echo; echo; done
+ This skill is a draft that grows by use. While optimizing, if you find a **command that no longer works** (a tool changed or dropped a flag) or you discover a **recipe, tool, or kind the skill lacks**, you may open an issue against the skill's repository (`simiancraft/simiancraft-skills`) to report it. **Ask the user's permission first**, and only then file a terse issue: the tool and its version, the exact command, and what failed or what is missing. Do not open an issue unprompted, and do not file a duplicate for a gap already reported. Maintainers turn these into fixes (see [`AGENTS.md`](AGENTS.md)). 
+
+ Most of this skill is still draft, and it grows by use. While optimizing, if you find a **command that no longer works** (a tool changed or dropped a flag) or you discover a **recipe, tool, or kind the skill lacks**, you may open an issue against the skill's repository (`simiancraft/simiancraft-skills`) to report it. **Ask the user's permission first**, and only then file a terse issue: the tool and its version, the exact command, and what failed or what is missing. Do not open an issue unprompted, and do not file a duplicate for a gap already reported. Maintainers turn these into fixes (see [`AGENTS.md`](AGENTS.md)). 
+
+[exit 0]
+
+== added lines holding an em dash or an en dash
+$ git diff 793251effadec6c5450438521d31f848b1cecbda HEAD | grep '^+' | grep -c -P '\x{2014}|\x{2013}'
+0
+[exit 1]
+
+== the fixture as committed
+$ git cat-file -s HEAD:skills/asset-optimization/fixtures/flat-icon.svg; git show HEAD:skills/asset-optimization/fixtures/flat-icon.svg | sha256sum; git show HEAD:skills/asset-optimization/fixtures/flat-icon.svg | grep -c $'\r'; git show HEAD:skills/asset-optimization/fixtures/.gitattributes; git check-attr text -- skills/asset-optimization/fixtures/flat-icon.svg
+5010
+bc0c92a91a724f6f309b3a88e031131f07a38457a9caeb7d11258370d15ba6fb  -
+0
+* -text
+skills/asset-optimization/fixtures/flat-icon.svg: text: unset
+[exit 0]
+
+== every recipe heading in the vector cookbook, and which carry a Verified line
+$ awk '/^### /{h=$0} /^\*\*Verified\*\*/{v[h]=1} /^### /{order[++n]=$0} END{for(i=1;i<=n;i++) printf "%s  %s\n", (v[order[i]]?"verified":"draft   "), order[i]}' skills/asset-optimization/executors/vector/cookbook.md
+verified  ### Minify an SVG (render-preserving)
+draft     ### Minify a directory of SVGs (lossless)
+verified  ### Render an SVG to PNG for a regression check (no change to SVG)
+draft     ### Trace a bitmap logo to SVG (lossy)
+[exit 0]
+$ git grep -c 'Verified\*\*' HEAD -- skills/asset-optimization/executors
+HEAD:skills/asset-optimization/executors/vector/cookbook.md:3
+[exit 0]
+$ git grep -c 'measured\*\* smoke run' HEAD -- skills/asset-optimization/executors
+HEAD:skills/asset-optimization/executors/vector/expectations.md:1
+[exit 0]

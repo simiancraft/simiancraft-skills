@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["cli", "tooling", "docs"],
+  "covered_paths": ["skills/asset-optimization/smoke/run.mjs", "skills/asset-optimization/smoke/kit.mjs", "skills/asset-optimization/smoke/vector.case.mjs", "skills/asset-optimization/executors/vector/cookbook.md", "skills/asset-optimization/executors/vector/expectations.md", "skills/asset-optimization/fixtures/flat-icon.svg"],
+  "capture_commit": "1a38e229dad8484a51d85da7c700dbfe3c13d224",
+  "capture_method": "scripts/03-stale-recipe.sh from 00311-2026-12-25-smoke-proof-scripts.tar, with svgo 4.1.0 and svgo 3.3.5",
+  "content_hash": "sha256:d27309fc11f7ed3f2e1e0df1a5078ee38794fd41e7f1080aaec60da5e050c61c"
+}
