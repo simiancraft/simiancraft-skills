@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/skill-commit.ts",
+    "skills/fix-github-issue/lib/skill-commit.test.ts",
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts"
+  ],
+  "capture_commit": "0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96",
+  "capture_method": "bun test skills/fix-github-issue/lib/skill-commit.test.ts skills/burn-down-github-issues/loop.source.test.ts, then the first file alone, in a clean checkout of 0fbdbac",
+  "content_hash": "sha256:d73286ea130624f2a93494e11a4d743f6ecab42531c6c327bfa9e5e6f7255f76"
+}

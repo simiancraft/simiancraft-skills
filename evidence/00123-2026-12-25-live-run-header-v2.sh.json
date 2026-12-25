@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/fix-github-issue/lib/skill-commit.ts"
+  ],
+  "capture_commit": "0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96",
+  "capture_method": "script; 00123-2026-12-25-live-run-header.sh with optional NAME=value arguments placed in the driver environment",
+  "content_hash": "sha256:c84f377db5bc9472a40acd23dd8d80adbe1c5874528c01ac67c32225fdb70558"
+}

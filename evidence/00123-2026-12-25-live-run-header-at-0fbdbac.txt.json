@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/fix-github-issue/lib/skill-commit.ts",
+    "skills/fix-github-issue/lib/context.ts"
+  ],
+  "capture_commit": "0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96",
+  "capture_method": "bash 00123-2026-12-25-live-run-header-v2.sh <project checkout> <loop.ts> <label> [NAME=value], nine scenes: checkouts of 0fbdbac, f032c6f, and main d9b6ce5, each with worktreeRoot pointed at its own directory; loop.ts --dry-run killed after four seconds; scenes 6 to 9 with GIT_DIR naming a second repository",
+  "content_hash": "sha256:1f023713945214d49d358e661ca9829efb64689c1f528480552975ba04a1bdc1"
+}

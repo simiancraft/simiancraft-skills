@@ -1,0 +1,68 @@
+One text edit at a time to the change's production files, then the two focused test files.
+Captured 2026-12-25T14:14:08Z at 0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96 with bun 1.4.4, in a scratch checkout of that commit. Script: 00123-2026-12-25-mutants-v2.ts (m01 to m19 as at f032c6f, with m06 following the helper's new text; m20 to m36 are new).
+
+$ bun 00123-2026-12-25-mutants-v2.ts
+checkout HEAD 0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96
+unedited: exit 0; 23 pass, 0 fail
+m01  caught   helper: drop the tracked-files check  [exit 1; 1 failing]
+       fails: the skill commit at run start > does not attribute an untracked copy to its surrounding repository
+m02  caught   helper: answer a record when HEAD cannot be read  [exit 1; 1 failing]
+       fails: the skill commit at run start > answers null when tracked files have no readable HEAD
+m03  caught   helper: answer the abbreviated commit  [exit 1; 2 failing]
+       fails: the skill commit at run start > answers the checkout top level and full HEAD for a tracked directory
+       fails: the skill commit at run start > follows the directory, not a repository named in the inherited environment
+m04  caught   helper: answer the directory itself as the root  [exit 1; 2 failing]
+       fails: the skill commit at run start > answers the checkout top level and full HEAD for a tracked directory
+       fails: the skill commit at run start > follows the directory, not a repository named in the inherited environment
+m05  caught   helper: check tracked files at the top level, not in the directory  [exit 1; 1 failing]
+       fails: the skill commit at run start > does not attribute an untracked copy to its surrounding repository
+m06  passed   helper: run a failing git command four times
+m07  passed   helper: list tracked files without --error-unmatch
+m08  caught   context: createContext does not copy the option  [exit 1; 1 failing]
+       fails: the skill commit at run start > preserves the option through createContext and the floor spread copy
+m09  caught   context: createContext turns null into an absent field  [exit 1; 1 failing]
+       fails: the skill commit at run start > preserves the option through createContext and the floor spread copy
+m10  caught   driver: the context is built without the record  [exit 1; 1 failing]
+       fails: the starting skill commit > records HERE in the context before the floor copies it
+m11  caught   driver: the record is read for the working directory, not the skill directory  [exit 1; 1 failing]
+       fails: the starting skill commit > records HERE in the context before the floor copies it
+m12  caught   driver: the floor is given a context without the record  [exit 1; 1 failing]
+       fails: the starting skill commit > records HERE in the context before the floor copies it
+m13  caught   driver: the header does not log the recorded commit  [exit 1; 1 failing]
+       fails: the starting skill commit > logs the recorded commit or one unknown-commit line in the run header
+m14  caught   driver: the header logs the commit without the checkout  [exit 1; 1 failing]
+       fails: the starting skill commit > logs the recorded commit or one unknown-commit line in the run header
+m15  caught   driver: the header says nothing when there is no record  [exit 1; 1 failing]
+       fails: the starting skill commit > logs the recorded commit or one unknown-commit line in the run header
+m16  caught   driver: the unknown line is logged twice  [exit 1; 1 failing]
+       fails: the starting skill commit > logs the recorded commit or one unknown-commit line in the run header
+m17  caught   driver: the two header branches are swapped  [exit 1; 1 failing]
+       fails: the starting skill commit > logs the recorded commit or one unknown-commit line in the run header
+m18  caught   driver: both header lines move below the lock claim  [exit 1; 1 failing]
+       fails: the starting skill commit > logs the recorded commit or one unknown-commit line in the run header
+m19  caught   fix.ts sets a record  [exit 1; 1 failing]
+       fails: the starting skill commit > leaves standalone drivers without a recorded commit
+m20  caught   helper: git inherits the whole environment again  [exit 1; 1 failing]
+       fails: the skill commit at run start > follows the directory, not a repository named in the inherited environment
+m21  caught   helper: the variables are removed from the process's own environment  [exit 1; 1 failing]
+       fails: the skill commit at run start > follows the directory, not a repository named in the inherited environment
+m22  passed   helper: GIT_CEILING_DIRECTORIES is removed as well
+m23  passed   helper: the two names that carry -c configuration are removed as well
+m24  passed   helper: GIT_ALTERNATE_OBJECT_DIRECTORIES is left in the environment
+m25  passed   helper: GIT_CONFIG is left in the environment
+m26  passed   helper: GIT_OBJECT_DIRECTORY is left in the environment
+m27  caught   helper: GIT_DIR is left in the environment  [exit 1; 1 failing]
+       fails: the skill commit at run start > follows the directory, not a repository named in the inherited environment
+m28  caught   helper: GIT_WORK_TREE is left in the environment  [exit 1; 1 failing]
+       fails: the skill commit at run start > follows the directory, not a repository named in the inherited environment
+m29  passed   helper: GIT_IMPLICIT_WORK_TREE is left in the environment
+m30  passed   helper: GIT_GRAFT_FILE is left in the environment
+m31  caught   helper: GIT_INDEX_FILE is left in the environment  [exit 1; 1 failing]
+       fails: the skill commit at run start > follows the directory, not a repository named in the inherited environment
+m32  passed   helper: GIT_NO_REPLACE_OBJECTS is left in the environment
+m33  passed   helper: GIT_REPLACE_REF_BASE is left in the environment
+m34  passed   helper: GIT_PREFIX is left in the environment
+m35  passed   helper: GIT_SHALLOW_FILE is left in the environment
+m36  passed   helper: GIT_COMMON_DIR is left in the environment
+36 edits: 22 caught, 14 passed (m06, m07, m22, m23, m24, m25, m26, m29, m30, m32, m33, m34, m35, m36)
+tracked files after the pass: all restored

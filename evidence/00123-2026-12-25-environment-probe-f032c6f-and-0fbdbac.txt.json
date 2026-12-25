@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/skill-commit.ts"
+  ],
+  "capture_commit": "0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96",
+  "capture_method": "bun 00123-2026-12-25-environment-probe.ts from the root of a checkout of f032c6f and of 0fbdbac; one new process per row with git variables in its environment; the two outputs diffed",
+  "content_hash": "sha256:2080389eac28c25671008a8327fe196b30887b57b968748c2665700ee87e7a55"
+}

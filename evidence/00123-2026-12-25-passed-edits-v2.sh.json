@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/skill-commit.ts",
+    "skills/fix-github-issue/lib/skill-commit.test.ts"
+  ],
+  "capture_commit": "0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96",
+  "capture_method": "script; 00123-2026-12-25-passed-edits.sh with m06 following the helper text at 0fbdbac and the environment edits added",
+  "content_hash": "sha256:5603687405eee6d60034818dcce717fc22f82363921a10444404f20f433374fd"
+}

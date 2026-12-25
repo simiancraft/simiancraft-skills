@@ -1,0 +1,330 @@
+readSkillCommit asked from a new process per row, with git variables in that process's environment naming a second repository.
+Captured 2026-12-25T14:11:39Z with bun 1.4.4, git version 2.53.0. Script: 00123-2026-12-25-environment-probe.ts, run unchanged in a checkout of each commit. Local paths and the two fixture commits print by name.
+
+== the reviewed commit, f032c6f8067a1bdf04d077f988cf6ee34240fd8c
+$ bun 00123-2026-12-25-environment-probe.ts
+checkout HEAD f032c6f8067a1bdf04d077f988cf6ee34240fd8c
+outside git is <scratch>/outside; tracked is <repo>/skills/example, whose own record is {"root":"<repo>","commit":"<repo HEAD>"}; <other> is a second repository with one commit, <other HEAD>
+
+-- no variable, and the three the committed case sets
+row 01: no git variable
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 02: GIT_DIR alone
+  at start:      GIT_DIR=<other>/.git
+  outside git:   {"root":"<scratch>/outside","commit":"<other HEAD>"}  NOT AS ASKED (null is asked)
+  tracked:       {"root":"<repo>/skills/example","commit":"<other HEAD>"}  NOT AS ASKED ({"root":"<repo>","commit":"<repo HEAD>"} is asked)
+  the process's own environment after the two calls: unchanged
+row 03: GIT_DIR, GIT_WORK_TREE, and GIT_INDEX_FILE
+  at start:      GIT_DIR=<other>/.git
+  at start:      GIT_WORK_TREE=<other>
+  at start:      GIT_INDEX_FILE=<other>/.git/index
+  outside git:   {"root":"<other>","commit":"<other HEAD>"}  NOT AS ASKED (null is asked)
+  tracked:       {"root":"<other>","commit":"<other HEAD>"}  NOT AS ASKED ({"root":"<repo>","commit":"<repo HEAD>"} is asked)
+  the process's own environment after the two calls: unchanged
+
+-- each of the thirteen names the head removes, alone
+row 04: GIT_ALTERNATE_OBJECT_DIRECTORIES
+  at start:      GIT_ALTERNATE_OBJECT_DIRECTORIES=<other>/.git/objects
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 05: GIT_CONFIG
+  at start:      GIT_CONFIG=<other>/.git/config
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 06: GIT_OBJECT_DIRECTORY
+  at start:      GIT_OBJECT_DIRECTORY=<other>/.git/objects
+  outside git:   null  AS ASKED
+  tracked:       null  NOT AS ASKED ({"root":"<repo>","commit":"<repo HEAD>"} is asked)
+  the process's own environment after the two calls: unchanged
+row 07: GIT_DIR
+  at start:      GIT_DIR=<other>/.git
+  outside git:   {"root":"<scratch>/outside","commit":"<other HEAD>"}  NOT AS ASKED (null is asked)
+  tracked:       {"root":"<repo>/skills/example","commit":"<other HEAD>"}  NOT AS ASKED ({"root":"<repo>","commit":"<repo HEAD>"} is asked)
+  the process's own environment after the two calls: unchanged
+row 08: GIT_WORK_TREE
+  at start:      GIT_WORK_TREE=<other>
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<other>","commit":"<repo HEAD>"}  NOT AS ASKED ({"root":"<repo>","commit":"<repo HEAD>"} is asked)
+  the process's own environment after the two calls: unchanged
+row 09: GIT_IMPLICIT_WORK_TREE
+  at start:      GIT_IMPLICIT_WORK_TREE=0
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 10: GIT_GRAFT_FILE
+  at start:      GIT_GRAFT_FILE=<other>/.git/info/grafts
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 11: GIT_INDEX_FILE
+  at start:      GIT_INDEX_FILE=<other>/.git/index
+  outside git:   null  AS ASKED
+  tracked:       null  NOT AS ASKED ({"root":"<repo>","commit":"<repo HEAD>"} is asked)
+  the process's own environment after the two calls: unchanged
+row 12: GIT_NO_REPLACE_OBJECTS
+  at start:      GIT_NO_REPLACE_OBJECTS=1
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 13: GIT_REPLACE_REF_BASE
+  at start:      GIT_REPLACE_REF_BASE=refs/elsewhere/
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 14: GIT_PREFIX
+  at start:      GIT_PREFIX=elsewhere/
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 15: GIT_SHALLOW_FILE
+  at start:      GIT_SHALLOW_FILE=<other>/.git/shallow
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 16: GIT_COMMON_DIR
+  at start:      GIT_COMMON_DIR=<other>/.git
+  outside git:   null  AS ASKED
+  tracked:       null  NOT AS ASKED ({"root":"<repo>","commit":"<repo HEAD>"} is asked)
+  the process's own environment after the two calls: unchanged
+
+-- variables the head leaves in place
+row 17: GIT_CONFIG_COUNT carrying core.worktree
+  at start:      GIT_CONFIG_COUNT=1
+  at start:      GIT_CONFIG_KEY_0=core.worktree
+  at start:      GIT_CONFIG_VALUE_0=<other>
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 18: GIT_CONFIG_PARAMETERS carrying core.worktree
+  at start:      GIT_CONFIG_PARAMETERS='core.worktree=<other>'
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 19: GIT_CONFIG_COUNT carrying core.bare
+  at start:      GIT_CONFIG_COUNT=1
+  at start:      GIT_CONFIG_KEY_0=core.bare
+  at start:      GIT_CONFIG_VALUE_0=true
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 20: GIT_CONFIG_COUNT carrying a harmless key
+  at start:      GIT_CONFIG_COUNT=1
+  at start:      GIT_CONFIG_KEY_0=core.abbrev
+  at start:      GIT_CONFIG_VALUE_0=7
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 21: GIT_CEILING_DIRECTORIES naming the tracked directory's parent, so discovery cannot climb to <repo>
+  at start:      GIT_CEILING_DIRECTORIES=<repo>/skills
+  outside git:   null  AS ASKED
+  tracked:       null  AS ASKED
+  the process's own environment after the two calls: unchanged
+
+-- assigned at run time, after the process started (the last row, like the ceiling row above, asks for null from the tracked directory: that is git's answer when it sees the ceiling)
+row 22: GIT_DIR assigned at run time
+  at run time:   GIT_DIR=<other>/.git
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 23: GIT_CEILING_DIRECTORIES assigned at run time, naming the tracked directory's parent
+  at run time:   GIT_CEILING_DIRECTORIES=<repo>/skills
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  NOT AS ASKED (null is asked)
+  the process's own environment after the two calls: unchanged
+
+23 rows: outside git answered something other than null in 3; the tracked directory answered something other than what the row asks in 8; the process's own environment changed in 0
+scratch left at <scratch> (a temporary directory)
+
+== the head, 0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96
+$ bun 00123-2026-12-25-environment-probe.ts
+checkout HEAD 0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96
+outside git is <scratch>/outside; tracked is <repo>/skills/example, whose own record is {"root":"<repo>","commit":"<repo HEAD>"}; <other> is a second repository with one commit, <other HEAD>
+
+-- no variable, and the three the committed case sets
+row 01: no git variable
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 02: GIT_DIR alone
+  at start:      GIT_DIR=<other>/.git
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 03: GIT_DIR, GIT_WORK_TREE, and GIT_INDEX_FILE
+  at start:      GIT_DIR=<other>/.git
+  at start:      GIT_WORK_TREE=<other>
+  at start:      GIT_INDEX_FILE=<other>/.git/index
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+
+-- each of the thirteen names the head removes, alone
+row 04: GIT_ALTERNATE_OBJECT_DIRECTORIES
+  at start:      GIT_ALTERNATE_OBJECT_DIRECTORIES=<other>/.git/objects
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 05: GIT_CONFIG
+  at start:      GIT_CONFIG=<other>/.git/config
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 06: GIT_OBJECT_DIRECTORY
+  at start:      GIT_OBJECT_DIRECTORY=<other>/.git/objects
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 07: GIT_DIR
+  at start:      GIT_DIR=<other>/.git
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 08: GIT_WORK_TREE
+  at start:      GIT_WORK_TREE=<other>
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 09: GIT_IMPLICIT_WORK_TREE
+  at start:      GIT_IMPLICIT_WORK_TREE=0
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 10: GIT_GRAFT_FILE
+  at start:      GIT_GRAFT_FILE=<other>/.git/info/grafts
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 11: GIT_INDEX_FILE
+  at start:      GIT_INDEX_FILE=<other>/.git/index
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 12: GIT_NO_REPLACE_OBJECTS
+  at start:      GIT_NO_REPLACE_OBJECTS=1
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 13: GIT_REPLACE_REF_BASE
+  at start:      GIT_REPLACE_REF_BASE=refs/elsewhere/
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 14: GIT_PREFIX
+  at start:      GIT_PREFIX=elsewhere/
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 15: GIT_SHALLOW_FILE
+  at start:      GIT_SHALLOW_FILE=<other>/.git/shallow
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 16: GIT_COMMON_DIR
+  at start:      GIT_COMMON_DIR=<other>/.git
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+
+-- variables the head leaves in place
+row 17: GIT_CONFIG_COUNT carrying core.worktree
+  at start:      GIT_CONFIG_COUNT=1
+  at start:      GIT_CONFIG_KEY_0=core.worktree
+  at start:      GIT_CONFIG_VALUE_0=<other>
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 18: GIT_CONFIG_PARAMETERS carrying core.worktree
+  at start:      GIT_CONFIG_PARAMETERS='core.worktree=<other>'
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 19: GIT_CONFIG_COUNT carrying core.bare
+  at start:      GIT_CONFIG_COUNT=1
+  at start:      GIT_CONFIG_KEY_0=core.bare
+  at start:      GIT_CONFIG_VALUE_0=true
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 20: GIT_CONFIG_COUNT carrying a harmless key
+  at start:      GIT_CONFIG_COUNT=1
+  at start:      GIT_CONFIG_KEY_0=core.abbrev
+  at start:      GIT_CONFIG_VALUE_0=7
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 21: GIT_CEILING_DIRECTORIES naming the tracked directory's parent, so discovery cannot climb to <repo>
+  at start:      GIT_CEILING_DIRECTORIES=<repo>/skills
+  outside git:   null  AS ASKED
+  tracked:       null  AS ASKED
+  the process's own environment after the two calls: unchanged
+
+-- assigned at run time, after the process started (the last row, like the ceiling row above, asks for null from the tracked directory: that is git's answer when it sees the ceiling)
+row 22: GIT_DIR assigned at run time
+  at run time:   GIT_DIR=<other>/.git
+  outside git:   null  AS ASKED
+  tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+  the process's own environment after the two calls: unchanged
+row 23: GIT_CEILING_DIRECTORIES assigned at run time, naming the tracked directory's parent
+  at run time:   GIT_CEILING_DIRECTORIES=<repo>/skills
+  outside git:   null  AS ASKED
+  tracked:       null  AS ASKED
+  the process's own environment after the two calls: unchanged
+
+23 rows: outside git answered something other than null in 0; the tracked directory answered something other than what the row asks in 0; the process's own environment changed in 0
+scratch left at <scratch> (a temporary directory)
+
+== the two outputs compared
+lines that differ, not counting the checkout line: 12
+rows NOT AS ASKED at the reviewed commit: outside git 3, tracked 8
+rows NOT AS ASKED at the head: outside git 0, tracked 0
+$ diff <reviewed output> <head output>
+1c1
+< checkout HEAD f032c6f8067a1bdf04d077f988cf6ee34240fd8c
+---
+> checkout HEAD 0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96
+11,12c11,12
+<   outside git:   {"root":"<scratch>/outside","commit":"<other HEAD>"}  NOT AS ASKED (null is asked)
+<   tracked:       {"root":"<repo>/skills/example","commit":"<other HEAD>"}  NOT AS ASKED ({"root":"<repo>","commit":"<repo HEAD>"} is asked)
+---
+>   outside git:   null  AS ASKED
+>   tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+18,19c18,19
+<   outside git:   {"root":"<other>","commit":"<other HEAD>"}  NOT AS ASKED (null is asked)
+<   tracked:       {"root":"<other>","commit":"<other HEAD>"}  NOT AS ASKED ({"root":"<repo>","commit":"<repo HEAD>"} is asked)
+---
+>   outside git:   null  AS ASKED
+>   tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+36c36
+<   tracked:       null  NOT AS ASKED ({"root":"<repo>","commit":"<repo HEAD>"} is asked)
+---
+>   tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+40,41c40,41
+<   outside git:   {"root":"<scratch>/outside","commit":"<other HEAD>"}  NOT AS ASKED (null is asked)
+<   tracked:       {"root":"<repo>/skills/example","commit":"<other HEAD>"}  NOT AS ASKED ({"root":"<repo>","commit":"<repo HEAD>"} is asked)
+---
+>   outside git:   null  AS ASKED
+>   tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+46c46
+<   tracked:       {"root":"<other>","commit":"<repo HEAD>"}  NOT AS ASKED ({"root":"<repo>","commit":"<repo HEAD>"} is asked)
+---
+>   tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+61c61
+<   tracked:       null  NOT AS ASKED ({"root":"<repo>","commit":"<repo HEAD>"} is asked)
+---
+>   tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+86c86
+<   tracked:       null  NOT AS ASKED ({"root":"<repo>","commit":"<repo HEAD>"} is asked)
+---
+>   tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  AS ASKED
+131c131
+<   tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  NOT AS ASKED (null is asked)
+---
+>   tracked:       null  AS ASKED
+134c134
+< 23 rows: outside git answered something other than null in 3; the tracked directory answered something other than what the row asks in 8; the process's own environment changed in 0
+---
+> 23 rows: outside git answered something other than null in 0; the tracked directory answered something other than what the row asks in 0; the process's own environment changed in 0

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/skill-commit.ts",
+    "skills/fix-github-issue/lib/skill-commit.test.ts",
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts"
+  ],
+  "capture_commit": "0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96",
+  "capture_method": "script; 00123-2026-12-25-mutants.ts with m06 following the helper text at 0fbdbac and m20 to m36 added",
+  "content_hash": "sha256:99eb7faee99c3001fe01585c12fc1c2424112665d167c2d46a51acb69488d280"
+}

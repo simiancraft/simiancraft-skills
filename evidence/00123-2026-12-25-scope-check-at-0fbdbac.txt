@@ -1,0 +1,115 @@
+What the change touches, read from git alone, and what the revision since the reviewed commit touches.
+The head is one commit on top of f032c6f, the merge of main into the branch, so the script's --remerge-diff line counts an ordinary diff here.
+Captured 2026-12-25T14:14:26Z with git version 2.53.0. Script: 00123-2026-12-25-scope-check.sh, unchanged from the capture at f032c6f.
+
+$ bash 00123-2026-12-25-scope-check.sh d9b6ce56e850eb0e095c30da37aa9305b7615c8f 0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96
+base d9b6ce56e850eb0e095c30da37aa9305b7615c8f
+head 0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96
+-- parents of the head
+f032c6f8067a1bdf04d077f988cf6ee34240fd8c
+-- is the base an ancestor of the head: yes
+-- lines printed by git show --remerge-diff --format= for the head: 129
+-- files that differ between the base and the head (added, removed, file)
+41	0	skills/burn-down-github-issues/loop.source.test.ts
+7	0	skills/burn-down-github-issues/loop.ts
+5	0	skills/fix-github-issue/lib/context.ts
+128	0	skills/fix-github-issue/lib/skill-commit.test.ts
+52	0	skills/fix-github-issue/lib/skill-commit.ts
+-- status of each
+M	skills/burn-down-github-issues/loop.source.test.ts
+M	skills/burn-down-github-issues/loop.ts
+M	skills/fix-github-issue/lib/context.ts
+A	skills/fix-github-issue/lib/skill-commit.test.ts
+A	skills/fix-github-issue/lib/skill-commit.ts
+-- files the issue says not to touch: blob at the base, blob at the head
+same  c400d30717e3123320ce0cef979edf464404a727  c400d30717e3123320ce0cef979edf464404a727  skills/fix-github-issue/lib/agent.ts
+same  77a15901fc9d6f064a28f82536ac1b876ad8577a  77a15901fc9d6f064a28f82536ac1b876ad8577a  skills/fix-github-issue/lib/follow-base.ts
+same  5f170710924d695487a1f491a497635845697248  5f170710924d695487a1f491a497635845697248  skills/fix-github-issue/lib/stop.ts
+same  7a1677fee71a069f29974a6e3eced108fe23d80a  7a1677fee71a069f29974a6e3eced108fe23d80a  skills/fix-github-issue/lib/shell.ts
+same  0828b3189e2eb93496837b30c8db4eb5b839904d  0828b3189e2eb93496837b30c8db4eb5b839904d  skills/appraise-github-issues/appraise.ts
+same  e47603b66aaa3e7904807da125d868d8220d9773  e47603b66aaa3e7904807da125d868d8220d9773  skills/appraise-github-issues/lib/appraise.ts
+same  b5d751b84ae356f41561206b935fab45e576e17a  b5d751b84ae356f41561206b935fab45e576e17a  skills/burn-down-github-issues/lib/carving.ts
+same  f5f4b69c552d17e41489f8ad29be2c905bd2e93e  f5f4b69c552d17e41489f8ad29be2c905bd2e93e  skills/fix-github-issue/fix.ts
+same  28972791c1c148cd7322005f04139551e3827067  28972791c1c148cd7322005f04139551e3827067  skills/carve-github-issue/carve.ts
+-- where the named functions are defined at the head
+skills/fix-github-issue/lib/agent.ts:207:export function renderPrompt(ctx: Context, file: string, vars: Record<string, string>): string {
+skills/fix-github-issue/lib/agent.ts:221:export function renderTemplate(
+skills/fix-github-issue/lib/follow-base.ts:48:export function followBase(deps: FollowBaseDeps, paths: readonly string[]): FollowBaseOutcome {
+-- every changed line of loop.ts and context.ts (no context lines)
+--- a/skills/burn-down-github-issues/loop.ts
++++ b/skills/burn-down-github-issues/loop.ts
+@@ -98,0 +99 @@ import {
++import { readSkillCommit } from '../fix-github-issue/lib/skill-commit.ts';
+@@ -741,0 +743 @@ const ctx = createContext({
++  skillCommit: readSkillCommit(HERE),
+@@ -1587,0 +1590,5 @@ async function main(): Promise<void> {
++  if (ctx.skillCommit) {
++    log(`skill commit ${ctx.skillCommit.commit} | checkout ${ctx.skillCommit.root}`);
++  } else {
++    log('skill commit unknown; a moved checkout cannot be detected here');
++  }
+--- a/skills/fix-github-issue/lib/context.ts
++++ b/skills/fix-github-issue/lib/context.ts
+@@ -14,0 +15 @@ import { log as defaultLog, step as defaultStep } from './shell.ts';
++import type { SkillCommit } from './skill-commit.ts';
+@@ -80,0 +82,2 @@ export type Context = {
++  /** The skill checkout at run start; absent or null when its commit is unknowable. */
++  skillCommit?: SkillCommit | null;
+@@ -173,0 +177 @@ export function createContext(options: {
++  skillCommit?: SkillCommit | null;
+@@ -200,0 +205 @@ export function createContext(options: {
++    skillCommit: options.skillCommit,
+-- of those changed lines, how many name renderPrompt, renderTemplate, followBase, sizeCallback, or installStopHandler: 0
+-- every line outside test files that names skillCommit at the head
+skills/burn-down-github-issues/loop.ts:743:  skillCommit: readSkillCommit(HERE),
+skills/burn-down-github-issues/loop.ts:1590:  if (ctx.skillCommit) {
+skills/burn-down-github-issues/loop.ts:1591:    log(`skill commit ${ctx.skillCommit.commit} | checkout ${ctx.skillCommit.root}`);
+skills/fix-github-issue/lib/context.ts:83:  skillCommit?: SkillCommit | null;
+skills/fix-github-issue/lib/context.ts:177:  skillCommit?: SkillCommit | null;
+skills/fix-github-issue/lib/context.ts:205:    skillCommit: options.skillCommit,
+-- the same at the base: 0 files
+-- files outside test files that import skill-commit.ts at the head
+skills/burn-down-github-issues/loop.ts
+skills/fix-github-issue/lib/context.ts
+-- lines naming skillCommit in the three standalone drivers at the head
+0  skills/fix-github-issue/fix.ts
+0  skills/appraise-github-issues/appraise.ts
+0  skills/carve-github-issue/carve.ts
+
+== the revision: f032c6f8067a1bdf04d077f988cf6ee34240fd8c (reviewed) to 0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96
+$ git rev-list --parents -n 1 0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96
+0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96 f032c6f8067a1bdf04d077f988cf6ee34240fd8c
+$ git diff --numstat f032c6f8067a1bdf04d077f988cf6ee34240fd8c 0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96
+47	16	skills/fix-github-issue/lib/skill-commit.test.ts
+33	1	skills/fix-github-issue/lib/skill-commit.ts
+-- the change's other three files: blob at the reviewed commit, blob at the head
+same  27973ceb21adf8b55e2009c6b088ce1ce756c92e  27973ceb21adf8b55e2009c6b088ce1ce756c92e  skills/fix-github-issue/lib/context.ts
+same  753daf427eaa277fb4c0d9091be2d8f0f90b8a2a  753daf427eaa277fb4c0d9091be2d8f0f90b8a2a  skills/burn-down-github-issues/loop.ts
+same  a26ec89ffab4eeb28620cd0ffa570e8ca65ab1ca  a26ec89ffab4eeb28620cd0ffa570e8ca65ab1ca  skills/burn-down-github-issues/loop.source.test.ts
+$ git rev-parse --local-env-vars    (the installed git's own list)
+GIT_ALTERNATE_OBJECT_DIRECTORIES
+GIT_CONFIG
+GIT_CONFIG_PARAMETERS
+GIT_CONFIG_COUNT
+GIT_OBJECT_DIRECTORY
+GIT_DIR
+GIT_WORK_TREE
+GIT_IMPLICIT_WORK_TREE
+GIT_GRAFT_FILE
+GIT_INDEX_FILE
+GIT_NO_REPLACE_OBJECTS
+GIT_REPLACE_REF_BASE
+GIT_PREFIX
+GIT_SHALLOW_FILE
+GIT_COMMON_DIR
+-- names in that list that the head's REPOSITORY_OVERRIDES set does not hold
+GIT_CONFIG_PARAMETERS
+GIT_CONFIG_COUNT
+-- names in the set that the list does not hold: 0
+-- names in the set: 13
+$ git grep -n -E "GIT_(DIR|WORK_TREE|INDEX_FILE|COMMON_DIR|OBJECT_DIRECTORY)" 0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96 -- skills ':!*.test.ts'
+skills/fix-github-issue/lib/skill-commit.ts:11:  'GIT_OBJECT_DIRECTORY',
+skills/fix-github-issue/lib/skill-commit.ts:12:  'GIT_DIR',
+skills/fix-github-issue/lib/skill-commit.ts:13:  'GIT_WORK_TREE',
+skills/fix-github-issue/lib/skill-commit.ts:16:  'GIT_INDEX_FILE',
+skills/fix-github-issue/lib/skill-commit.ts:21:  'GIT_COMMON_DIR',

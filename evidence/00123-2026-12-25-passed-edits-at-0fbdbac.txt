@@ -1,0 +1,115 @@
+The edits the focused tests let through, each put in place and probed.
+Captured 2026-12-25T14:14:08Z at 0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96 with bun 1.4.4, git version 2.53.0, in a scratch checkout of that commit. Script: 00123-2026-12-25-passed-edits-v2.sh, which runs 00123-2026-12-25-helper-probe.ts (with a recording git first on PATH) and 00123-2026-12-25-environment-probe.ts.
+
+$ bash 00123-2026-12-25-passed-edits-v2.sh <directory holding the scripts>
+== m06, a failing git command is run four times
+lines that differ from the unedited run: 35
+of those, lines that carry an answer: 0
+46c46
+<   git calls: 2
+>   git calls: 5
+48a49,51
+>     git ls-files --error-unmatch -- .
+>     git ls-files --error-unmatch -- .
+>     git ls-files --error-unmatch -- .
+53c56
+<   git calls: 2
+>   git calls: 5
+55a59,61
+>     git ls-files --error-unmatch -- .
+>     git ls-files --error-unmatch -- .
+>     git ls-files --error-unmatch -- .
+60c66
+<   git calls: 2
+>   git calls: 5
+62a69,71
+>     git ls-files --error-unmatch -- .
+>     git ls-files --error-unmatch -- .
+>     git ls-files --error-unmatch -- .
+67c76,79
+<   git calls: 1
+>   git calls: 4
+>     git rev-parse --show-toplevel
+>     git rev-parse --show-toplevel
+>     git rev-parse --show-toplevel
+73c85
+<   git calls: 3
+>   git calls: 6
+76a89,91
+>     git rev-parse --verify HEAD^{commit}
+>     git rev-parse --verify HEAD^{commit}
+>     git rev-parse --verify HEAD^{commit}
+103c118,121
+<   git calls: 1
+>   git calls: 4
+>     git rev-parse --show-toplevel
+>     git rev-parse --show-toplevel
+>     git rev-parse --show-toplevel
+111c129
+<   git calls: 2
+>   git calls: 5
+112a131,133
+>     git ls-files --error-unmatch -- .
+>     git ls-files --error-unmatch -- .
+>     git ls-files --error-unmatch -- .
+== m07, tracked files are listed without --error-unmatch
+lines that differ from the unedited run: 24
+of those, lines that carry an answer: 0
+8c8
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+16c16
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+24c24
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+32c32
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+40c40
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+48c48
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+55c55
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+62c62
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+75c75
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+88c88
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+96c96
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+113c113
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+== the environment probe, unedited: 23 rows: outside git answered something other than null in 0; the tracked directory answered something other than what the row asks in 0; the process's own environment changed in 0
+== m22, GIT_CEILING_DIRECTORIES is removed as well: 2 answers differ from the unedited run
+   row 21: GIT_CEILING_DIRECTORIES naming the tracked directory's parent, so discovery cannot climb to <repo>
+     tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  NOT AS ASKED (null is asked)
+   row 23: GIT_CEILING_DIRECTORIES assigned at run time, naming the tracked directory's parent
+     tracked:       {"root":"<repo>","commit":"<repo HEAD>"}  NOT AS ASKED (null is asked)
+== m23, the two names that carry -c configuration are removed as well: 0 answers differ from the unedited run
+== m24, GIT_ALTERNATE_OBJECT_DIRECTORIES is left in the environment: 0 answers differ from the unedited run
+== m25, GIT_CONFIG is left in the environment: 0 answers differ from the unedited run
+== m26, GIT_OBJECT_DIRECTORY is left in the environment: 1 answers differ from the unedited run
+   row 06: GIT_OBJECT_DIRECTORY
+     tracked:       null  NOT AS ASKED ({"root":"<repo>","commit":"<repo HEAD>"} is asked)
+== m29, GIT_IMPLICIT_WORK_TREE is left in the environment: 0 answers differ from the unedited run
+== m30, GIT_GRAFT_FILE is left in the environment: 0 answers differ from the unedited run
+== m32, GIT_NO_REPLACE_OBJECTS is left in the environment: 0 answers differ from the unedited run
+== m33, GIT_REPLACE_REF_BASE is left in the environment: 0 answers differ from the unedited run
+== m34, GIT_PREFIX is left in the environment: 0 answers differ from the unedited run
+== m35, GIT_SHALLOW_FILE is left in the environment: 0 answers differ from the unedited run
+== m36, GIT_COMMON_DIR is left in the environment: 1 answers differ from the unedited run
+   row 16: GIT_COMMON_DIR
+     tracked:       null  NOT AS ASKED ({"root":"<repo>","commit":"<repo HEAD>"} is asked)
+tracked files afterwards: 0 changed

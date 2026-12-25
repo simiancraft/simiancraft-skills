@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/skill-commit.ts",
+    "skills/fix-github-issue/lib/skill-commit.test.ts",
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts"
+  ],
+  "capture_commit": "0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96",
+  "capture_method": "bash 00123-2026-12-25-scope-check.sh d9b6ce56e850eb0e095c30da37aa9305b7615c8f 0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96, then the git commands printed in the transcript for the revision since f032c6f",
+  "content_hash": "sha256:32881b773cb806b57de5e3799f3e612bbc6ee17869e2426cc514dec5db054beb"
+}
