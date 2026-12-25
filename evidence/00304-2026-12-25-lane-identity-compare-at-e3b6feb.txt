@@ -1,0 +1,98 @@
+step | outcome at base | at reviewed | at head | git in the directory, bound+unbound, at base, reviewed, head
+inside A: reuse: | returned "<lanes>/issue-11" | returned "<lanes>/issue-11" | returned "<lanes>/issue-11" | 0+2, 1+1, 1+0
+inside A: cleanup: | returned true | returned true | returned true | 0+1, 0+1, 0+0
+inside A: afterwards: | gone | gone | gone |
+inside B: reuse: | refused (cannot be reused) | refused (cannot be reused) | refused (cannot be reused) | 0+1, 0+1, 0+0
+inside B: cleanup: | returned false | returned false | returned false | 0+1, 0+1, 0+0
+inside B: afterwards: | kept | kept | kept |
+inside C: reuse: | refused (cannot be reused) | refused (cannot be reused) | refused (cannot be reused) | 0+1, 0+1, 0+0
+inside C: cleanup: | returned false | returned false | returned false | 0+1, 0+1, 0+0
+inside C: afterwards: | kept | kept | kept |
+inside D: reuse: | refused (cannot be reused) | refused (cannot be reused) | refused (cannot be reused) | 0+1, 0+1, 0+0
+inside D: cleanup: | returned false | returned false | returned false | 0+1, 0+1, 0+0
+inside D: afterwards: | kept | kept | kept |
+inside E: reuse: | refused (cannot be reused) | refused (cannot be reused) | refused (cannot be reused) | 0+1, 0+1, 0+0
+inside E: cleanup: | returned false | returned false | returned false | 0+1, 0+1, 0+0
+inside E: afterwards: | kept | kept | kept |
+inside F: reuse: | returned "<lanes>/issue-16" | threw (will not run git in) | refused (cannot be reused) | 0+2, 0+1, 0+0   <-- differs
+inside F: cleanup: | returned true | returned true | returned false | 0+1, 0+1, 0+0   <-- differs
+inside F: afterwards: | gone | gone | kept |   <-- differs
+inside G: reuse: | refused (cannot be reused) | refused (cannot be reused) | refused (cannot be reused) | 0+1, 0+1, 0+0
+inside G: cleanup: | returned false | returned false | returned false | 0+1, 0+1, 0+0
+inside G: afterwards: | kept | kept | kept |
+inside H: reuse: | refused (cannot be reused) | refused (cannot be reused) | refused (cannot be reused) | 0+1, 0+1, 0+0
+inside H: cleanup: | returned false | returned false | returned false | 0+1, 0+1, 0+0
+inside H: afterwards: | kept | kept | kept |
+inside I: reuse: | refused (cannot be reused) | refused (cannot be reused) | threw (an error of git itself) | 0+1, 0+1, 1+0   <-- differs
+inside I: cleanup: | returned false | returned false | returned false | 0+1, 0+1, 0+0
+inside I: afterwards: | kept | kept | kept |
+inside J: reuse: | refused (cannot be reused) | refused (cannot be reused) | refused (cannot be reused) | 0+1, 0+1, 0+0
+inside J: cleanup: | returned false | returned false | returned false | 0+1, 0+1, 0+0
+inside J: afterwards: | kept | kept | kept |
+inside K: reuse: | returned "<lanes>/issue-21" | returned "<lanes>/issue-21" | returned "<lanes>/issue-21" | 0+2, 1+1, 1+0
+inside K: cleanup: | returned true | returned true | returned true | 0+1, 0+1, 0+0
+inside K: afterwards: | gone | gone | gone |
+inside L: reuse: | returned "<lanes>/issue-22" | returned "<lanes>/issue-22" | returned "<lanes>/issue-22" | 0+0, 0+0, 0+0
+inside L: cleanup: | returned true | returned true | returned true | 0+1, 0+1, 0+0
+inside L: afterwards: | gone | gone | gone |
+inside R1: release: | returned undefined | returned undefined | returned undefined | 0+4, 2+2, 2+0
+inside R1: afterwards: | kept | kept | kept |
+inside R2: release: | returned undefined | returned undefined | returned undefined | 0+0, 0+0, 0+0
+inside R2: afterwards: | gone | gone | gone |
+inside R3: release: | refused (not an abandoned lane) | refused (not an abandoned lane) | refused (not an abandoned lane) | 0+2, 0+2, 0+0
+inside R3: afterwards: | kept | kept | kept |
+inside R4: release: | refused (not an abandoned lane) | refused (not an abandoned lane) | refused (not an abandoned lane) | 0+2, 0+2, 0+0
+inside R4: afterwards: | kept | kept | kept |
+inside R5: release: | refused (not an abandoned lane) | refused (not an abandoned lane) | refused (not an abandoned lane) | 0+2, 0+2, 0+0
+inside R5: afterwards: | kept | kept | kept |
+outside A: reuse: | returned "<lanes>/issue-11" | returned "<lanes>/issue-11" | returned "<lanes>/issue-11" | 0+2, 1+1, 1+0
+outside A: cleanup: | returned true | returned true | returned true | 0+1, 0+1, 0+0
+outside A: afterwards: | gone | gone | gone |
+outside B: reuse: | refused (cannot be reused) | refused (cannot be reused) | refused (cannot be reused) | 0+1, 0+1, 0+0
+outside B: cleanup: | returned false | returned false | returned false | 0+1, 0+1, 0+0
+outside B: afterwards: | kept | kept | kept |
+outside C: reuse: | refused (cannot be reused) | refused (cannot be reused) | refused (cannot be reused) | 0+1, 0+1, 0+0
+outside C: cleanup: | returned false | returned false | returned false | 0+1, 0+1, 0+0
+outside C: afterwards: | kept | kept | kept |
+outside D: reuse: | refused (cannot be reused) | refused (cannot be reused) | refused (cannot be reused) | 0+1, 0+1, 0+0
+outside D: cleanup: | returned false | returned false | returned false | 0+1, 0+1, 0+0
+outside D: afterwards: | kept | kept | kept |
+outside E: reuse: | refused (cannot be reused) | refused (cannot be reused) | refused (cannot be reused) | 0+1, 0+1, 0+0
+outside E: cleanup: | returned false | returned false | returned false | 0+1, 0+1, 0+0
+outside E: afterwards: | kept | kept | kept |
+outside F: reuse: | returned "<lanes>/issue-16" | threw (will not run git in) | refused (cannot be reused) | 0+2, 0+1, 0+0   <-- differs
+outside F: cleanup: | returned true | returned true | returned false | 0+1, 0+1, 0+0   <-- differs
+outside F: afterwards: | gone | gone | kept |   <-- differs
+outside G: reuse: | refused (cannot be reused) | refused (cannot be reused) | refused (cannot be reused) | 0+1, 0+1, 0+0
+outside G: cleanup: | returned false | returned false | returned false | 0+1, 0+1, 0+0
+outside G: afterwards: | kept | kept | kept |
+outside H: reuse: | refused (cannot be reused) | refused (cannot be reused) | refused (cannot be reused) | 0+1, 0+1, 0+0
+outside H: cleanup: | returned false | returned false | returned false | 0+1, 0+1, 0+0
+outside H: afterwards: | kept | kept | kept |
+outside I: reuse: | refused (cannot be reused) | refused (cannot be reused) | threw (an error of git itself) | 0+1, 0+1, 1+0   <-- differs
+outside I: cleanup: | returned false | returned false | returned false | 0+1, 0+1, 0+0
+outside I: afterwards: | kept | kept | kept |
+outside J: reuse: | refused (cannot be reused) | refused (cannot be reused) | refused (cannot be reused) | 0+1, 0+1, 0+0
+outside J: cleanup: | returned false | returned false | returned false | 0+1, 0+1, 0+0
+outside J: afterwards: | kept | kept | kept |
+outside K: reuse: | returned "<lanes>/issue-21" | returned "<lanes>/issue-21" | returned "<lanes>/issue-21" | 0+2, 1+1, 1+0
+outside K: cleanup: | returned true | returned true | returned true | 0+1, 0+1, 0+0
+outside K: afterwards: | gone | gone | gone |
+outside L: reuse: | returned "<lanes>/issue-22" | returned "<lanes>/issue-22" | returned "<lanes>/issue-22" | 0+0, 0+0, 0+0
+outside L: cleanup: | returned true | returned true | returned true | 0+1, 0+1, 0+0
+outside L: afterwards: | gone | gone | gone |
+outside R1: release: | returned undefined | returned undefined | returned undefined | 0+4, 2+2, 2+0
+outside R1: afterwards: | kept | kept | kept |
+outside R2: release: | returned undefined | returned undefined | returned undefined | 0+0, 0+0, 0+0
+outside R2: afterwards: | gone | gone | gone |
+outside R3: release: | refused (not an abandoned lane) | refused (not an abandoned lane) | refused (not an abandoned lane) | 0+2, 0+2, 0+0
+outside R3: afterwards: | kept | kept | kept |
+outside R4: release: | refused (not an abandoned lane) | refused (not an abandoned lane) | refused (not an abandoned lane) | 0+2, 0+2, 0+0
+outside R4: afterwards: | kept | kept | kept |
+outside R5: release: | refused (not an abandoned lane) | refused (not an abandoned lane) | refused (not an abandoned lane) | 0+2, 0+2, 0+0
+outside R5: afterwards: | kept | kept | kept |
+
+rows: 92; rows whose outcome differs between commits: 8
+git the driver ran in a lane or holder directory at base: bound 0, unbound 72
+git the driver ran in a lane or holder directory at rev: bound 8, unbound 62
+git the driver ran in a lane or holder directory at head: bound 10, unbound 0

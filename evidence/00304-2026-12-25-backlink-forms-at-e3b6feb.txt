@@ -1,0 +1,313 @@
+backlink-forms: what git lists, and what the driver binds, for each form of a registration's gitdir file
+checkout commit: e3b6feb8c6a1cf54e5fdf6e14ad76fbedb4099b2
+git version 2.53.0; bun 1.4.4
+
+==== form 01: <lane>/.git, as git wrote it (control)
+  <registration>/gitdir holds: "<lane>/.git\n"
+  git lists: worktree <lane>, not prunable
+  git worktree lock <lane>: exit 0 (a worktree is found for the path; unlocked again)
+  git worktree prune --dry-run --verbose: (would remove nothing)
+  git's reading: the listed path is the lane, as text: yes; a worktree is found for the lane's path: yes; prunable: no
+  laneBinding(repo, lane): returned {"worktree":"<lane>","gitDirIsTheRegistration":true,"commonDirIsTheRepository":true}
+  status: dirtyPaths(lane): returned []
+  write: sh git update-ref refs/probe/written <base commit>: returned ""
+  refs/probe/written exists in the repository afterwards: yes
+  git processes the driver started in the lane: 2 (all three variables set: 2; otherwise: 0)
+  => git: a worktree at the lane, not prunable; the driver: binds
+
+==== form 02: <lane>/other
+  <registration>/gitdir holds: "<lane>/other\n"
+  git lists: worktree <lane>/other, prunable gitdir file points to non-existent location
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: Removing worktrees/issue-1: gitdir file points to non-existent location
+  git's reading: the listed path is the lane, as text: no; a worktree is found for the lane's path: no; prunable: yes
+  laneBinding(repo, lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  status: dirtyPaths(lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  write: sh git update-ref refs/probe/written <base commit>: THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  refs/probe/written exists in the repository afterwards: no
+  git processes the driver started in the lane: 0 (all three variables set: 0; otherwise: 0)
+  => git: no live worktree at the lane; the driver: refuses
+
+==== form 03: <lane>/.git/
+  <registration>/gitdir holds: "<lane>/.git/\n"
+  git lists: worktree <lane>/.git/, prunable gitdir file points to non-existent location
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: Removing worktrees/issue-1: gitdir file points to non-existent location
+  git's reading: the listed path is the lane, as text: no; a worktree is found for the lane's path: no; prunable: yes
+  laneBinding(repo, lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  status: dirtyPaths(lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  write: sh git update-ref refs/probe/written <base commit>: THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  refs/probe/written exists in the repository afterwards: no
+  git processes the driver started in the lane: 0 (all three variables set: 0; otherwise: 0)
+  => git: no live worktree at the lane; the driver: refuses
+
+==== form 04: <lane>/.git/.
+  <registration>/gitdir holds: "<lane>/.git/.\n"
+  git lists: worktree <lane>/.git/., prunable gitdir file points to non-existent location
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: Removing worktrees/issue-1: gitdir file points to non-existent location
+  git's reading: the listed path is the lane, as text: no; a worktree is found for the lane's path: no; prunable: yes
+  laneBinding(repo, lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  status: dirtyPaths(lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  write: sh git update-ref refs/probe/written <base commit>: THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  refs/probe/written exists in the repository afterwards: no
+  git processes the driver started in the lane: 0 (all three variables set: 0; otherwise: 0)
+  => git: no live worktree at the lane; the driver: refuses
+
+==== form 05: <lane>/other.git
+  <registration>/gitdir holds: "<lane>/other.git\n"
+  git lists: worktree <lane>/other.git, prunable gitdir file points to non-existent location
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: Removing worktrees/issue-1: gitdir file points to non-existent location
+  git's reading: the listed path is the lane, as text: no; a worktree is found for the lane's path: no; prunable: yes
+  laneBinding(repo, lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  status: dirtyPaths(lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  write: sh git update-ref refs/probe/written <base commit>: THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  refs/probe/written exists in the repository afterwards: no
+  git processes the driver started in the lane: 0 (all three variables set: 0; otherwise: 0)
+  => git: no live worktree at the lane; the driver: refuses
+
+==== form 06: <lane>/.GIT
+  <registration>/gitdir holds: "<lane>/.GIT\n"
+  git lists: worktree <lane>/.GIT, prunable gitdir file points to non-existent location
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: Removing worktrees/issue-1: gitdir file points to non-existent location
+  git's reading: the listed path is the lane, as text: no; a worktree is found for the lane's path: no; prunable: yes
+  laneBinding(repo, lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  status: dirtyPaths(lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  write: sh git update-ref refs/probe/written <base commit>: THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  refs/probe/written exists in the repository afterwards: no
+  git processes the driver started in the lane: 0 (all three variables set: 0; otherwise: 0)
+  => git: no live worktree at the lane; the driver: refuses
+
+==== form 07: <lane> (no last part at all)
+  <registration>/gitdir holds: "<lane>\n"
+  git lists: worktree <lane>, not prunable
+  git worktree lock <lane>: exit 0 (a worktree is found for the path; unlocked again)
+  git worktree prune --dry-run --verbose: (would remove nothing)
+  git's reading: the listed path is the lane, as text: yes; a worktree is found for the lane's path: yes; prunable: no
+  laneBinding(repo, lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  status: dirtyPaths(lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  write: sh git update-ref refs/probe/written <base commit>: THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  refs/probe/written exists in the repository afterwards: no
+  git processes the driver started in the lane: 0 (all three variables set: 0; otherwise: 0)
+  => git: a worktree at the lane, not prunable; the driver: refuses   <-- the two readings part
+
+==== form 08: <lane>/.git/other
+  <registration>/gitdir holds: "<lane>/.git/other\n"
+  git lists: worktree <lane>/.git/other, prunable gitdir file points to non-existent location
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: Removing worktrees/issue-1: gitdir file points to non-existent location
+  git's reading: the listed path is the lane, as text: no; a worktree is found for the lane's path: no; prunable: yes
+  laneBinding(repo, lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  status: dirtyPaths(lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  write: sh git update-ref refs/probe/written <base commit>: THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  refs/probe/written exists in the repository afterwards: no
+  git processes the driver started in the lane: 0 (all three variables set: 0; otherwise: 0)
+  => git: no live worktree at the lane; the driver: refuses
+
+==== form 09: <lane>/.git followed by spaces and an empty line
+  <registration>/gitdir holds: "<lane>/.git  \n\n"
+  git lists: worktree <lane>, prunable gitdir file points to non-existent location
+  git worktree lock <lane>: exit 0 (a worktree is found for the path; unlocked again)
+  git worktree prune --dry-run --verbose: Removing worktrees/issue-1: gitdir file points to non-existent location
+  git's reading: the listed path is the lane, as text: yes; a worktree is found for the lane's path: yes; prunable: yes
+  laneBinding(repo, lane): returned {"worktree":"<lane>","gitDirIsTheRegistration":true,"commonDirIsTheRepository":true}
+  status: dirtyPaths(lane): returned []
+  write: sh git update-ref refs/probe/written <base commit>: returned ""
+  refs/probe/written exists in the repository afterwards: yes
+  git processes the driver started in the lane: 2 (all three variables set: 2; otherwise: 0)
+  => git: no live worktree at the lane; the driver: binds   <-- the two readings part
+
+==== form 10: <lane>/.git with a carriage return
+  <registration>/gitdir holds: "<lane>/.git\r\n"
+  git lists: worktree <lane>, not prunable
+  git worktree lock <lane>: exit 0 (a worktree is found for the path; unlocked again)
+  git worktree prune --dry-run --verbose: (would remove nothing)
+  git's reading: the listed path is the lane, as text: yes; a worktree is found for the lane's path: yes; prunable: no
+  laneBinding(repo, lane): returned {"worktree":"<lane>","gitDirIsTheRegistration":true,"commonDirIsTheRepository":true}
+  status: dirtyPaths(lane): returned []
+  write: sh git update-ref refs/probe/written <base commit>: returned ""
+  refs/probe/written exists in the repository afterwards: yes
+  git processes the driver started in the lane: 2 (all three variables set: 2; otherwise: 0)
+  => git: a worktree at the lane, not prunable; the driver: binds
+
+==== form 11: <lane>/.git after a leading space
+  <registration>/gitdir holds: " <lane>/.git\n"
+  git lists: worktree <repo>/.git/worktrees/issue-1/ <lane>, prunable gitdir file points to non-existent location
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: Removing worktrees/issue-1: gitdir file points to non-existent location
+  git's reading: the listed path is the lane, as text: no; a worktree is found for the lane's path: no; prunable: yes
+  laneBinding(repo, lane): returned {"worktree":"<lane>","gitDirIsTheRegistration":true,"commonDirIsTheRepository":true}
+  status: dirtyPaths(lane): returned []
+  write: sh git update-ref refs/probe/written <base commit>: returned ""
+  refs/probe/written exists in the repository afterwards: yes
+  git processes the driver started in the lane: 2 (all three variables set: 2; otherwise: 0)
+  => git: no live worktree at the lane; the driver: binds   <-- the two readings part
+
+==== form 12: <lane>//.git
+  <registration>/gitdir holds: "<lane>//.git\n"
+  git lists: worktree <lane>/, not prunable
+  git worktree lock <lane>: exit 0 (a worktree is found for the path; unlocked again)
+  git worktree prune --dry-run --verbose: (would remove nothing)
+  git's reading: the listed path is the lane, as text: no; a worktree is found for the lane's path: yes; prunable: no
+  laneBinding(repo, lane): returned {"worktree":"<lane>","gitDirIsTheRegistration":true,"commonDirIsTheRepository":true}
+  status: dirtyPaths(lane): returned []
+  write: sh git update-ref refs/probe/written <base commit>: returned ""
+  refs/probe/written exists in the repository afterwards: yes
+  git processes the driver started in the lane: 2 (all three variables set: 2; otherwise: 0)
+  => git: a worktree at the lane, not prunable; the driver: binds
+
+==== form 13: <lane>/./.git
+  <registration>/gitdir holds: "<lane>/./.git\n"
+  git lists: worktree <lane>/., not prunable
+  git worktree lock <lane>: exit 0 (a worktree is found for the path; unlocked again)
+  git worktree prune --dry-run --verbose: (would remove nothing)
+  git's reading: the listed path is the lane, as text: no; a worktree is found for the lane's path: yes; prunable: no
+  laneBinding(repo, lane): returned {"worktree":"<lane>","gitDirIsTheRegistration":true,"commonDirIsTheRepository":true}
+  status: dirtyPaths(lane): returned []
+  write: sh git update-ref refs/probe/written <base commit>: returned ""
+  refs/probe/written exists in the repository afterwards: yes
+  git processes the driver started in the lane: 2 (all three variables set: 2; otherwise: 0)
+  => git: a worktree at the lane, not prunable; the driver: binds
+
+==== form 14: <lane>/sub/../.git, where sub is a directory in the lane
+  <registration>/gitdir holds: "<lane>/sub/../.git\n"
+  git lists: worktree <lane>/sub/.., not prunable
+  git worktree lock <lane>: exit 0 (a worktree is found for the path; unlocked again)
+  git worktree prune --dry-run --verbose: (would remove nothing)
+  git's reading: the listed path is the lane, as text: no; a worktree is found for the lane's path: yes; prunable: no
+  laneBinding(repo, lane): returned {"worktree":"<lane>","gitDirIsTheRegistration":true,"commonDirIsTheRepository":true}
+  status: dirtyPaths(lane): returned []
+  write: sh git update-ref refs/probe/written <base commit>: returned ""
+  refs/probe/written exists in the repository afterwards: yes
+  git processes the driver started in the lane: 2 (all three variables set: 2; otherwise: 0)
+  => git: a worktree at the lane, not prunable; the driver: binds
+
+==== form 15: <lane>/sub/../.git, where sub is a link to <W>/elsewhere/deep (nothing at <W>/elsewhere/.git)
+  <registration>/gitdir holds: "<lane>/sub/../.git\n"
+  git lists: worktree <lane>/sub/.., prunable gitdir file points to non-existent location
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: Removing worktrees/issue-1: gitdir file points to non-existent location
+  git's reading: the listed path is the lane, as text: no; a worktree is found for the lane's path: no; prunable: yes
+  laneBinding(repo, lane): returned {"worktree":"<lane>","gitDirIsTheRegistration":true,"commonDirIsTheRepository":true}
+  status: dirtyPaths(lane): returned ["?? sub"]
+  write: sh git update-ref refs/probe/written <base commit>: returned ""
+  refs/probe/written exists in the repository afterwards: yes
+  git processes the driver started in the lane: 2 (all three variables set: 2; otherwise: 0)
+  => git: no live worktree at the lane; the driver: binds   <-- the two readings part
+
+==== form 16: <lane>/sub/../.git, where sub is a link to <W>/elsewhere/deep and <W>/elsewhere/.git is a copy of the lane pointer
+  <registration>/gitdir holds: "<lane>/sub/../.git\n"
+  git lists: worktree <lane>/sub/.., not prunable
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: (would remove nothing)
+  git's reading: the listed path is the lane, as text: no; a worktree is found for the lane's path: no; prunable: no
+  laneBinding(repo, lane): returned {"worktree":"<lane>","gitDirIsTheRegistration":true,"commonDirIsTheRepository":true}
+  status: dirtyPaths(lane): returned ["?? sub"]
+  write: sh git update-ref refs/probe/written <base commit>: returned ""
+  refs/probe/written exists in the repository afterwards: yes
+  git processes the driver started in the lane: 2 (all three variables set: 2; otherwise: 0)
+  => git: no live worktree at the lane; the driver: binds   <-- the two readings part
+
+==== form 17: relative to the registration, ending in the lane .git (../../../wt/issue-1/.git)
+  <registration>/gitdir holds: "../../../wt/issue-1/.git\n"
+  git lists: worktree <lane>, not prunable
+  git worktree lock <lane>: exit 0 (a worktree is found for the path; unlocked again)
+  git worktree prune --dry-run --verbose: (would remove nothing)
+  git's reading: the listed path is the lane, as text: yes; a worktree is found for the lane's path: yes; prunable: no
+  laneBinding(repo, lane): returned {"worktree":"<lane>","gitDirIsTheRegistration":true,"commonDirIsTheRepository":true}
+  status: dirtyPaths(lane): returned []
+  write: sh git update-ref refs/probe/written <base commit>: returned ""
+  refs/probe/written exists in the repository afterwards: yes
+  git processes the driver started in the lane: 2 (all three variables set: 2; otherwise: 0)
+  => git: a worktree at the lane, not prunable; the driver: binds
+
+==== form 18: relative to the registration, ending in other (../../../wt/issue-1/other)
+  <registration>/gitdir holds: "../../../wt/issue-1/other\n"
+  git lists: worktree <lane>/other, prunable gitdir file points to non-existent location
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: Removing worktrees/issue-1: gitdir file points to non-existent location
+  git's reading: the listed path is the lane, as text: no; a worktree is found for the lane's path: no; prunable: yes
+  laneBinding(repo, lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  status: dirtyPaths(lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  write: sh git update-ref refs/probe/written <base commit>: THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  refs/probe/written exists in the repository afterwards: no
+  git processes the driver started in the lane: 0 (all three variables set: 0; otherwise: 0)
+  => git: no live worktree at the lane; the driver: refuses
+
+==== form 19: relative to the registration, ending in .git/ (../../../wt/issue-1/.git/)
+  <registration>/gitdir holds: "../../../wt/issue-1/.git/\n"
+  git lists: worktree <lane>/.git, not prunable
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: (would remove nothing)
+  git's reading: the listed path is the lane, as text: no; a worktree is found for the lane's path: no; prunable: no
+  laneBinding(repo, lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  status: dirtyPaths(lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  write: sh git update-ref refs/probe/written <base commit>: THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  refs/probe/written exists in the repository afterwards: no
+  git processes the driver started in the lane: 0 (all three variables set: 0; otherwise: 0)
+  => git: no live worktree at the lane; the driver: refuses
+
+==== form 20: <link to the lane>/.git, where <W>/lane-link is a link to the lane
+  <registration>/gitdir holds: "<W>/lane-link/.git\n"
+  git lists: worktree <W>/lane-link, not prunable
+  git worktree lock <lane>: exit 0 (a worktree is found for the path; unlocked again)
+  git worktree prune --dry-run --verbose: (would remove nothing)
+  git's reading: the listed path is the lane, as text: no; a worktree is found for the lane's path: yes; prunable: no
+  laneBinding(repo, lane): THREW will not run git in <lane>: git registered it at <W>/lane-link, which leads here through a link
+  status: dirtyPaths(lane): THREW will not run git in <lane>: git registered it at <W>/lane-link, which leads here through a link
+  write: sh git update-ref refs/probe/written <base commit>: THREW will not run git in <lane>: git registered it at <W>/lane-link, which leads here through a link
+  refs/probe/written exists in the repository afterwards: no
+  git processes the driver started in the lane: 0 (all three variables set: 0; otherwise: 0)
+  => git: a worktree at the lane, not prunable; the driver: refuses   <-- the two readings part
+
+==== form 21: an empty file
+  <registration>/gitdir holds: ""
+  git lists: no linked worktree
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: Removing worktrees/issue-1: invalid gitdir file
+  git's reading: the listed path is the lane, as text: no; a worktree is found for the lane's path: no; prunable: no
+  laneBinding(repo, lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  status: dirtyPaths(lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  write: sh git update-ref refs/probe/written <base commit>: THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  refs/probe/written exists in the repository afterwards: no
+  git processes the driver started in the lane: 0 (all three variables set: 0; otherwise: 0)
+  => git: no live worktree at the lane; the driver: refuses
+
+==== form 22: gitdir: <lane>/.git (the prefix of a pointer file)
+  <registration>/gitdir holds: "gitdir: <lane>/.git\n"
+  git lists: worktree <repo>/.git/worktrees/issue-1/gitdir: <lane>, prunable gitdir file points to non-existent location
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: Removing worktrees/issue-1: gitdir file points to non-existent location
+  git's reading: the listed path is the lane, as text: no; a worktree is found for the lane's path: no; prunable: yes
+  laneBinding(repo, lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  status: dirtyPaths(lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  write: sh git update-ref refs/probe/written <base commit>: THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  refs/probe/written exists in the repository afterwards: no
+  git processes the driver started in the lane: 0 (all three variables set: 0; otherwise: 0)
+  => git: no live worktree at the lane; the driver: refuses
+
+==== form 23: <lane>/.git on the second line, after a line naming <lane>/other
+  <registration>/gitdir holds: "<lane>/other\n<lane>/.git\n"
+  git lists: worktree <lane>/other, prunable gitdir file points to non-existent location
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: Removing worktrees/issue-1: gitdir file points to non-existent location
+  git's reading: the listed path is the lane, as text: no; a worktree is found for the lane's path: no; prunable: yes
+  laneBinding(repo, lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  status: dirtyPaths(lane): THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  write: sh git update-ref refs/probe/written <base commit>: THREW will not run git in <lane>: it is neither the main checkout nor a worktree this repository has registered
+  refs/probe/written exists in the repository afterwards: no
+  git processes the driver started in the lane: 0 (all three variables set: 0; otherwise: 0)
+  => git: no live worktree at the lane; the driver: refuses
+
+==== tally
+forms: 23
+the driver binds: 10
+git finds a worktree for the lane's path and does not call it prunable: 8
+both: 6
+the driver binds where git has no live worktree at the lane: 4 (forms 09, 11, 15, 16)
+the driver refuses where git has one: 2 (forms 07, 20)
+
+probe exit status: 0
+[exit 0]

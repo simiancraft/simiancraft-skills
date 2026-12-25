@@ -1,0 +1,328 @@
+lane-identity: reuse, cleanup, and branch release at a registered lane path, and the git the driver runs there
+checkout commit: 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889
+git version 2.53.0; bun 1.4.4
+
+######## world: lanes inside the main checkout (worktreeRoot: wt)
+
+==== A: a lane as the driver cut it (control)
+  reuse: worktreeFor(11)
+      returned "<lanes>/issue-11"
+      git the driver ran in the directory: 2 (all three variables set: 0; otherwise: 2: git rev-parse --path-format=absolute, git status --porcelain); commands of the other repository that ran: (none)
+  cleanup: removeLane(11, lane)
+      returned true
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: false; its registration exists: false
+
+==== B: a clone of the second repository standing at the lane's path
+  reuse: worktreeFor(12)
+      THREW worktree for #12 cannot be reused: it is not verifiably this repository's worktree: it holds another repository; inspect or remove <lanes>/issue-12
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+  cleanup: removeLane(12, lane)
+      returned false
+      driver log: leaving <lanes>/issue-12: it is not verifiably this repository's worktree: it holds another repository
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: true; its registration exists: true
+
+==== C: another worktree of this repository moved into the lane's path
+  reuse: worktreeFor(13)
+      THREW worktree for #13 cannot be reused: it is not verifiably this repository's worktree: its git directory <repo>/.git/worktrees/elsewhere-13 is not the one its registration names, so it is another worktree moved here; inspect or remove <lanes>/issue-13
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+  cleanup: removeLane(13, lane)
+      returned false
+      driver log: leaving <lanes>/issue-13: it is not verifiably this repository's worktree: its git directory <repo>/.git/worktrees/elsewhere-13 is not the one its registration names, so it is another worktree moved here
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: true; its registration exists: true
+
+==== D: the lane's .git naming the common directory
+  reuse: worktreeFor(14)
+      THREW worktree for #14 cannot be reused: it is not verifiably this repository's worktree: its git directory <repo>/.git is not the one its registration names, so it is another worktree moved here; inspect or remove <lanes>/issue-14
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+  cleanup: removeLane(14, lane)
+      returned false
+      driver log: leaving <lanes>/issue-14: it is not verifiably this repository's worktree: its git directory <repo>/.git is not the one its registration names, so it is another worktree moved here
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: true; its registration exists: true
+
+==== E: a plain directory: the lane's .git removed
+  reuse: worktreeFor(15)
+      THREW worktree for #15 cannot be reused: it is not verifiably this repository's worktree: it lies inside the main checkout; inspect or remove <lanes>/issue-15
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+  cleanup: removeLane(15, lane)
+      returned false
+      driver log: leaving <lanes>/issue-15: it is not verifiably this repository's worktree: it lies inside the main checkout
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: true; its registration exists: true
+
+==== F: the lane's .git replaced by a symbolic link to a copy of the pointer kept elsewhere
+  reuse: worktreeFor(16)
+      returned "<lanes>/issue-16"
+      git the driver ran in the directory: 2 (all three variables set: 0; otherwise: 2: git rev-parse --path-format=absolute, git status --porcelain); commands of the other repository that ran: (none)
+  cleanup: removeLane(16, lane)
+      returned true
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: false; its registration exists: false
+
+==== G: a bare repository initialized at the lane's path, its .git removed
+  reuse: worktreeFor(17)
+      THREW worktree for #17 cannot be reused: it is not verifiably this repository's worktree: git sees no checkout there; inspect or remove <lanes>/issue-17
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+  cleanup: removeLane(17, lane)
+      returned false
+      driver log: leaving <lanes>/issue-17: it is not verifiably this repository's worktree: git sees no checkout there
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: true; its registration exists: true
+
+==== H: the lane's .git naming another lane's registration
+  reuse: worktreeFor(18)
+      THREW worktree for #18 cannot be reused: it is not verifiably this repository's worktree: its git directory <repo>/.git/worktrees/issue-180 is not the one its registration names, so it is another worktree moved here; inspect or remove <lanes>/issue-18
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+  cleanup: removeLane(18, lane)
+      returned false
+      driver log: leaving <lanes>/issue-18: it is not verifiably this repository's worktree: its git directory <repo>/.git/worktrees/issue-180 is not the one its registration names, so it is another worktree moved here
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: true; its registration exists: true
+
+==== I: the registration's HEAD file removed
+  reuse: worktreeFor(19)
+      THREW worktree for #19 cannot be reused: it is not verifiably this repository's worktree: git sees no checkout there; inspect or remove <lanes>/issue-19
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+  cleanup: removeLane(19, lane)
+      returned false
+      driver log: leaving <lanes>/issue-19: it is not verifiably this repository's worktree: git sees no checkout there
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: true; its registration exists: true
+
+==== J: the registration moved away and a symbolic link left in its place
+  reuse: worktreeFor(20)
+      THREW worktree for #20 cannot be reused: it is not verifiably this repository's worktree: git sees no checkout there; inspect or remove <lanes>/issue-20
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+  cleanup: removeLane(20, lane)
+      returned false
+      driver log: leaving <lanes>/issue-20: it is not verifiably this repository's worktree: git sees no checkout there
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: true; its registration exists: true
+
+==== K: the lane's .git written relative to the lane
+  reuse: worktreeFor(21)
+      returned "<lanes>/issue-21"
+      git the driver ran in the directory: 2 (all three variables set: 0; otherwise: 2: git rev-parse --path-format=absolute, git status --porcelain); commands of the other repository that ran: (none)
+  cleanup: removeLane(21, lane)
+      returned true
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: false; its registration exists: false
+
+==== L: the lane's directory removed, the registration left
+  reuse: worktreeFor(22)
+      returned "<lanes>/issue-22"
+      driver log: #22  dropped the registration of <lanes>/issue-22, a lane whose directory is gone
+      git the driver ran in the directory: 0 (all three variables set: 0; otherwise: 0); commands of the other repository that ran: (none)
+  cleanup: removeLane(22, lane)
+      returned true
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: false; its registration exists: false
+
+==== R1: the holder as git left it (control)
+  release: releaseBranch(31, fix/held-31, <lanes>/issue-31)
+      returned undefined
+      driver log: #31  detached <lanes>/issue-31-before, a dead lane holding fix/held-31
+      git the driver ran in the directory: 4 (all three variables set: 0; otherwise: 4: git rev-parse --path-format=absolute, git symbolic-ref -q, git rev-parse --path-format=absolute, git checkout --detach); commands of the other repository that ran: (none)
+      afterwards: the holder exists: true; its registration exists: true; git, left to itself there, names HEAD as: (detached, or no answer)
+      the other repository's HEAD: refs/heads/main
+
+==== R2: the holder's directory removed
+  release: releaseBranch(32, fix/held-32, <lanes>/issue-32)
+      returned undefined
+      driver log: #32  removed the registration of <lanes>/issue-32-before, a lane whose directory is gone
+      git the driver ran in the directory: 0 (all three variables set: 0; otherwise: 0); commands of the other repository that ran: (none)
+      afterwards: the holder exists: false; its registration exists: false; git, left to itself there, names HEAD as: (no directory)
+      the other repository's HEAD: refs/heads/main
+
+==== R3: the holder's .git naming the second repository, which stands on the same branch name
+  release: releaseBranch(33, fix/held-33, <lanes>/issue-33)
+      THREW fix/held-33 is checked out at <lanes>/issue-33-before, which is not an abandoned lane of #33; inspect or remove it
+      driver log: leaving <lanes>/issue-33-before: it is not verifiably this repository's worktree: it holds another repository
+      git the driver ran in the directory: 2 (all three variables set: 0; otherwise: 2: git rev-parse --path-format=absolute, git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the holder exists: true; its registration exists: true; git, left to itself there, names HEAD as: refs/heads/fix/held-33
+      the other repository's HEAD: refs/heads/fix/held-33
+
+==== R4: a clone of the second repository, on the same branch name, standing at the holder's path
+  release: releaseBranch(34, fix/held-34, <lanes>/issue-34)
+      THREW fix/held-34 is checked out at <lanes>/issue-34-before, which is not an abandoned lane of #34; inspect or remove it
+      driver log: leaving <lanes>/issue-34-before: it is not verifiably this repository's worktree: it holds another repository
+      git the driver ran in the directory: 2 (all three variables set: 0; otherwise: 2: git rev-parse --path-format=absolute, git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the holder exists: true; its registration exists: true; git, left to itself there, names HEAD as: refs/heads/fix/held-34
+      the other repository's HEAD: refs/heads/fix/held-33
+
+==== R5: the holder's registration's commondir naming the second repository
+  release: releaseBranch(35, fix/held-35, <lanes>/issue-35)
+      THREW fix/held-35 is checked out at <lanes>/issue-35-before, which is not an abandoned lane of #35; inspect or remove it
+      driver log: leaving <lanes>/issue-35-before: it is not verifiably this repository's worktree: it holds another repository
+      git the driver ran in the directory: 2 (all three variables set: 0; otherwise: 2: git rev-parse --path-format=absolute, git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the holder exists: true; its registration exists: true; git, left to itself there, names HEAD as: refs/heads/fix/held-35
+      the other repository's HEAD: refs/heads/fix/held-35
+
+######## world: lanes outside the main checkout (worktreeRoot: ../lanes)
+
+==== A: a lane as the driver cut it (control)
+  reuse: worktreeFor(11)
+      returned "<lanes>/issue-11"
+      git the driver ran in the directory: 2 (all three variables set: 0; otherwise: 2: git rev-parse --path-format=absolute, git status --porcelain); commands of the other repository that ran: (none)
+  cleanup: removeLane(11, lane)
+      returned true
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: false; its registration exists: false
+
+==== B: a clone of the second repository standing at the lane's path
+  reuse: worktreeFor(12)
+      THREW worktree for #12 cannot be reused: it is not verifiably this repository's worktree: it holds another repository; inspect or remove <lanes>/issue-12
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+  cleanup: removeLane(12, lane)
+      returned false
+      driver log: leaving <lanes>/issue-12: it is not verifiably this repository's worktree: it holds another repository
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: true; its registration exists: true
+
+==== C: another worktree of this repository moved into the lane's path
+  reuse: worktreeFor(13)
+      THREW worktree for #13 cannot be reused: it is not verifiably this repository's worktree: its git directory <repo>/.git/worktrees/elsewhere-13 is not the one its registration names, so it is another worktree moved here; inspect or remove <lanes>/issue-13
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+  cleanup: removeLane(13, lane)
+      returned false
+      driver log: leaving <lanes>/issue-13: it is not verifiably this repository's worktree: its git directory <repo>/.git/worktrees/elsewhere-13 is not the one its registration names, so it is another worktree moved here
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: true; its registration exists: true
+
+==== D: the lane's .git naming the common directory
+  reuse: worktreeFor(14)
+      THREW worktree for #14 cannot be reused: it is not verifiably this repository's worktree: its git directory <repo>/.git is not the one its registration names, so it is another worktree moved here; inspect or remove <lanes>/issue-14
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+  cleanup: removeLane(14, lane)
+      returned false
+      driver log: leaving <lanes>/issue-14: it is not verifiably this repository's worktree: its git directory <repo>/.git is not the one its registration names, so it is another worktree moved here
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: true; its registration exists: true
+
+==== E: a plain directory: the lane's .git removed
+  reuse: worktreeFor(15)
+      THREW worktree for #15 cannot be reused: it is not verifiably this repository's worktree: git sees no checkout there; inspect or remove <lanes>/issue-15
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+  cleanup: removeLane(15, lane)
+      returned false
+      driver log: leaving <lanes>/issue-15: it is not verifiably this repository's worktree: git sees no checkout there
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: true; its registration exists: true
+
+==== F: the lane's .git replaced by a symbolic link to a copy of the pointer kept elsewhere
+  reuse: worktreeFor(16)
+      returned "<lanes>/issue-16"
+      git the driver ran in the directory: 2 (all three variables set: 0; otherwise: 2: git rev-parse --path-format=absolute, git status --porcelain); commands of the other repository that ran: (none)
+  cleanup: removeLane(16, lane)
+      returned true
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: false; its registration exists: false
+
+==== G: a bare repository initialized at the lane's path, its .git removed
+  reuse: worktreeFor(17)
+      THREW worktree for #17 cannot be reused: it is not verifiably this repository's worktree: git sees no checkout there; inspect or remove <lanes>/issue-17
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+  cleanup: removeLane(17, lane)
+      returned false
+      driver log: leaving <lanes>/issue-17: it is not verifiably this repository's worktree: git sees no checkout there
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: true; its registration exists: true
+
+==== H: the lane's .git naming another lane's registration
+  reuse: worktreeFor(18)
+      THREW worktree for #18 cannot be reused: it is not verifiably this repository's worktree: its git directory <repo>/.git/worktrees/issue-180 is not the one its registration names, so it is another worktree moved here; inspect or remove <lanes>/issue-18
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+  cleanup: removeLane(18, lane)
+      returned false
+      driver log: leaving <lanes>/issue-18: it is not verifiably this repository's worktree: its git directory <repo>/.git/worktrees/issue-180 is not the one its registration names, so it is another worktree moved here
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: true; its registration exists: true
+
+==== I: the registration's HEAD file removed
+  reuse: worktreeFor(19)
+      THREW worktree for #19 cannot be reused: it is not verifiably this repository's worktree: git sees no checkout there; inspect or remove <lanes>/issue-19
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+  cleanup: removeLane(19, lane)
+      returned false
+      driver log: leaving <lanes>/issue-19: it is not verifiably this repository's worktree: git sees no checkout there
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: true; its registration exists: true
+
+==== J: the registration moved away and a symbolic link left in its place
+  reuse: worktreeFor(20)
+      THREW worktree for #20 cannot be reused: it is not verifiably this repository's worktree: git sees no checkout there; inspect or remove <lanes>/issue-20
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+  cleanup: removeLane(20, lane)
+      returned false
+      driver log: leaving <lanes>/issue-20: it is not verifiably this repository's worktree: git sees no checkout there
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: true; its registration exists: true
+
+==== K: the lane's .git written relative to the lane
+  reuse: worktreeFor(21)
+      returned "<lanes>/issue-21"
+      git the driver ran in the directory: 2 (all three variables set: 0; otherwise: 2: git rev-parse --path-format=absolute, git status --porcelain); commands of the other repository that ran: (none)
+  cleanup: removeLane(21, lane)
+      returned true
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: false; its registration exists: false
+
+==== L: the lane's directory removed, the registration left
+  reuse: worktreeFor(22)
+      returned "<lanes>/issue-22"
+      driver log: #22  dropped the registration of <lanes>/issue-22, a lane whose directory is gone
+      git the driver ran in the directory: 0 (all three variables set: 0; otherwise: 0); commands of the other repository that ran: (none)
+  cleanup: removeLane(22, lane)
+      returned true
+      git the driver ran in the directory: 1 (all three variables set: 0; otherwise: 1: git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the directory exists: false; its registration exists: false
+
+==== R1: the holder as git left it (control)
+  release: releaseBranch(31, fix/held-31, <lanes>/issue-31)
+      returned undefined
+      driver log: #31  detached <lanes>/issue-31-before, a dead lane holding fix/held-31
+      git the driver ran in the directory: 4 (all three variables set: 0; otherwise: 4: git rev-parse --path-format=absolute, git symbolic-ref -q, git rev-parse --path-format=absolute, git checkout --detach); commands of the other repository that ran: (none)
+      afterwards: the holder exists: true; its registration exists: true; git, left to itself there, names HEAD as: (detached, or no answer)
+      the other repository's HEAD: refs/heads/main
+
+==== R2: the holder's directory removed
+  release: releaseBranch(32, fix/held-32, <lanes>/issue-32)
+      returned undefined
+      driver log: #32  removed the registration of <lanes>/issue-32-before, a lane whose directory is gone
+      git the driver ran in the directory: 0 (all three variables set: 0; otherwise: 0); commands of the other repository that ran: (none)
+      afterwards: the holder exists: false; its registration exists: false; git, left to itself there, names HEAD as: (no directory)
+      the other repository's HEAD: refs/heads/main
+
+==== R3: the holder's .git naming the second repository, which stands on the same branch name
+  release: releaseBranch(33, fix/held-33, <lanes>/issue-33)
+      THREW fix/held-33 is checked out at <lanes>/issue-33-before, which is not an abandoned lane of #33; inspect or remove it
+      driver log: leaving <lanes>/issue-33-before: it is not verifiably this repository's worktree: it holds another repository
+      git the driver ran in the directory: 2 (all three variables set: 0; otherwise: 2: git rev-parse --path-format=absolute, git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the holder exists: true; its registration exists: true; git, left to itself there, names HEAD as: refs/heads/fix/held-33
+      the other repository's HEAD: refs/heads/fix/held-33
+
+==== R4: a clone of the second repository, on the same branch name, standing at the holder's path
+  release: releaseBranch(34, fix/held-34, <lanes>/issue-34)
+      THREW fix/held-34 is checked out at <lanes>/issue-34-before, which is not an abandoned lane of #34; inspect or remove it
+      driver log: leaving <lanes>/issue-34-before: it is not verifiably this repository's worktree: it holds another repository
+      git the driver ran in the directory: 2 (all three variables set: 0; otherwise: 2: git rev-parse --path-format=absolute, git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the holder exists: true; its registration exists: true; git, left to itself there, names HEAD as: refs/heads/fix/held-34
+      the other repository's HEAD: refs/heads/fix/held-33
+
+==== R5: the holder's registration's commondir naming the second repository
+  release: releaseBranch(35, fix/held-35, <lanes>/issue-35)
+      THREW fix/held-35 is checked out at <lanes>/issue-35-before, which is not an abandoned lane of #35; inspect or remove it
+      driver log: leaving <lanes>/issue-35-before: it is not verifiably this repository's worktree: it holds another repository
+      git the driver ran in the directory: 2 (all three variables set: 0; otherwise: 2: git rev-parse --path-format=absolute, git rev-parse --path-format=absolute); commands of the other repository that ran: (none)
+      afterwards: the holder exists: true; its registration exists: true; git, left to itself there, names HEAD as: refs/heads/fix/held-35
+      the other repository's HEAD: refs/heads/fix/held-35
+
+==== tally over both worlds
+git the driver ran in a lane or holder directory with all three variables set: 0
+git the driver ran there otherwise: 72
+
+probe exit status: 0
+[exit 0]

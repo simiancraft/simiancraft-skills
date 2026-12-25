@@ -1,0 +1,30 @@
+commit: e3b6feb8c6a1cf54e5fdf6e14ad76fbedb4099b2
+git version 2.53.0; bun 1.4.4
+
+$ bun 00304-2026-12-25-inventory-edits-v2.ts <checkout>
+
+test command: bun test skills/fix-github-issue/lib/lane-git.test.ts
+the unedited tree: exit 0; 25 pass, 0 fail
+
+K01  skills/fix-github-issue/lib/lane.ts  would run git in a lane: checkoutAt(holder.dir), the call the revision removed from releaseBranch
+      noticed: git spawned without the shell, across the skills > runs checkoutAt, which leaves git to find the repository, in the main checkout alone
+K02  skills/fix-github-issue/lib/lane.ts  would run git in a lane: checkoutAt(path), the call the revision removed from keepReason
+      noticed: git spawned without the shell, across the skills > runs checkoutAt, which leaves git to find the repository, in the main checkout alone
+K03  skills/fix-github-issue/lib/lane.ts  would run git in a lane: the same call broken over lines, as the formatter breaks a long one
+      noticed: git spawned without the shell, across the skills > runs checkoutAt, which leaves git to find the repository, in the main checkout alone
+K04  skills/fix-github-issue/lib/lane.ts  would run git in a lane: an argument that begins with the accepted words and names a lane: checkoutAt(ctx.repoRoot && path)
+      noticed: git spawned without the shell, across the skills > runs checkoutAt, which leaves git to find the repository, in the main checkout alone
+K05  skills/fix-github-issue/lib/lane.ts  would run git in the main checkout: the main checkout held in a variable: const root = ctx.repoRoot; checkoutAt(root)
+      noticed: git spawned without the shell, across the skills > runs checkoutAt, which leaves git to find the repository, in the main checkout alone
+K06  skills/fix-github-issue/lib/lane.ts  would run git in a lane: checkoutAt under another name in the same file: const seen = checkoutAt; seen(path)
+      NOT NOTICED: the test file passes (25 pass, 0 fail)
+K07  skills/fix-github-issue/lib/lane.ts  would run git in a lane: the accepted words exactly, over a ctx that is not the context: const ctx = { repoRoot: path }; checkoutAt(ctx.repoRoot)
+      NOT NOTICED: the test file passes (25 pass, 0 fail)
+K08  skills/fix-github-issue/lib/staleness.ts  would run git in a lane: checkoutAt imported under another name into a second file: import { checkoutAt as seenAt }; seenAt(cwd)
+      NOT NOTICED: the test file passes (25 pass, 0 fail)
+K09  skills/fix-github-issue/lib/staleness.ts  would run git in a lane: checkoutAt imported by its own name into a second file and called with a lane: checkoutAt(cwd)
+      noticed: git spawned without the shell, across the skills > runs checkoutAt, which leaves git to find the repository, in the main checkout alone
+
+additions that would run git in a lane: 8; noticed: 5; not noticed: 3
+additions that would run git in the main checkout: 1; noticed (a false alarm): 1; not noticed: 0
+[exit 0]

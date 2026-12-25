@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "test",
+    "inventory"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/lane-git.test.ts"
+  ],
+  "capture_commit": "e3b6feb8c6a1cf54e5fdf6e14ad76fbedb4099b2",
+  "capture_method": "bun 00304-2026-12-25-inventory-edits-v2.ts <checkout at e3b6feb>",
+  "content_hash": "sha256:000aa8847b5621b0dd03be1ce14b7e39706ed833cebd0392ad2350f3312c9210"
+}

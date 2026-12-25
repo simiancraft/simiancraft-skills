@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/lane-git.ts"
+  ],
+  "capture_commit": "e3b6feb8c6a1cf54e5fdf6e14ad76fbedb4099b2",
+  "capture_method": "authored for this proof; run as: bash 00304-2026-12-25-lane-identity-compare.sh <base.txt> <reviewed.txt> <head.txt>",
+  "content_hash": "sha256:59a03eaa7fcb7282377e5b1a9a7373fe7496b986ac7120b9a9d0a32f07c46e46"
+}

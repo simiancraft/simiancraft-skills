@@ -1,0 +1,31 @@
+commit: e3b6feb8c6a1cf54e5fdf6e14ad76fbedb4099b2
+git version 2.53.0; bun 1.4.4
+
+$ bun 00304-2026-12-25-inventory-edits.ts <checkout>
+
+test command: bun test skills/fix-github-issue/lib/lane-git.test.ts
+the unedited tree: exit 0; 25 pass, 0 fail
+
+I01  skills/fix-github-issue/lib/staleness.ts  a file not in the table gains Bun.spawnSync([git ...]) on one line
+      noticed: git spawned without the shell, across the skills > is spawned only where this list says, each in a directory the list names
+I02  skills/fix-github-issue/lib/staleness.ts  a file not in the table gains the same call broken over lines, as the formatter breaks a long one
+      noticed: git spawned without the shell, across the skills > is spawned only where this list says, each in a directory the list names
+I03  skills/fix-github-issue/lib/pipeline.ts  a file already in the table gains one more Bun.spawn([git ...])
+      noticed: git spawned without the shell, across the skills > is spawned only where this list says, each in a directory the list names
+I04  skills/fix-github-issue/lib/lane.ts  probeGit, which binds nothing, called with a directory other than ctx.repoRoot
+      noticed: git spawned without the shell, across the skills > runs probeGit, which binds nothing, in the main checkout alone
+I05  skills/fix-github-issue/lib/staleness.ts  the argument list held in a variable: const argv = [git ...]; Bun.spawnSync(argv)
+      NOT NOTICED: the test file passes (25 pass, 0 fail)
+I06  skills/fix-github-issue/lib/staleness.ts  the object form: Bun.spawnSync({ cmd: [git ...] })
+      NOT NOTICED: the test file passes (25 pass, 0 fail)
+I07  skills/fix-github-issue/lib/staleness.ts  git under a leading wrapper: Bun.spawnSync([env, git ...])
+      NOT NOTICED: the test file passes (25 pass, 0 fail)
+I08  skills/fix-github-issue/lib/staleness.ts  the Bun shell: Bun.$`git status`
+      NOT NOTICED: the test file passes (25 pass, 0 fail)
+I09  skills/fix-github-issue/lib/staleness.ts  node:child_process: spawnSync(git, [...])
+      NOT NOTICED: the test file passes (25 pass, 0 fail)
+I10  skills/fix-github-issue/lib/staleness.ts  a lane call through the shell helper by another name than git: sh(ctx, [/usr/bin/git ...], cwd)
+      NOT NOTICED: the test file passes (25 pass, 0 fail)
+
+additions: 10; noticed: 4; not noticed: 6
+[exit 0]

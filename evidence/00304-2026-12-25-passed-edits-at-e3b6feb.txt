@@ -1,0 +1,25 @@
+commit: e3b6feb8c6a1cf54e5fdf6e14ad76fbedb4099b2
+
+$ bash 00304-2026-12-25-passed-edits.sh <checkout> 00304-2026-12-25-lane-scenes.ts
+
+passed-edits: edits the tests cannot or need not tell apart, run through the real-git scenes
+checkout commit: e3b6feb8c6a1cf54e5fdf6e14ad76fbedb4099b2
+git version 2.53.0; bun 1.4.4
+
+the unedited checkout: 376 lines; last line: exit status: 0
+the unedited checkout, run again: 0 lines differ
+
+L14  skills/fix-github-issue/lib/lane-git.ts  the main common directory kept as git printed it, not made canonical
+      lines of the file changed by the edit: 2
+      scenes: 376 lines; last line: exit status: 0; lines that differ from the unedited run: 0
+L15  skills/fix-github-issue/lib/lane-git.ts  the early return for cwd === repoRoot removed (the canonical comparison below remains)
+      lines of the file changed by the edit: 1
+      scenes: 376 lines; last line: exit status: 0; lines that differ from the unedited run: 0
+
+a control, to show the comparison can fail: GIT_DIR given the common directory (edit L13 of the mutation pass)
+L13  skills/fix-github-issue/lib/lane-git.ts  GIT_DIR given the common directory instead of the admin directory
+      lines of the file changed by the edit: 2
+      scenes: 376 lines; last line: exit status: 0; lines that differ from the unedited run: 18
+
+tree after: 0 changed paths
+[exit 0]

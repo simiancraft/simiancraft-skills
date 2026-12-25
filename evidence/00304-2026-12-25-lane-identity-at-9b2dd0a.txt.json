@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "git",
+    "inventory"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/lane-git.ts"
+  ],
+  "capture_commit": "9b2dd0aa06d80b3e32cc951b5c252a87c5a84889",
+  "capture_method": "bash 00304-2026-12-25-lane-identity.sh <checkout at 9b2dd0a>",
+  "content_hash": "sha256:978d45f24eba0a8339fcf80c0228d45c2754b33e051e97529e5b29ca44d07435"
+}

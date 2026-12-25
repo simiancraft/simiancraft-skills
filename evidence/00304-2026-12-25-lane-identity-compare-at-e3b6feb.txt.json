@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "git",
+    "summary"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/lane-git.ts"
+  ],
+  "capture_commit": "e3b6feb8c6a1cf54e5fdf6e14ad76fbedb4099b2",
+  "capture_method": "bash 00304-2026-12-25-lane-identity-compare.sh lane-identity-at-9b2dd0a.txt lane-identity-at-77915ff.txt lane-identity-at-e3b6feb.txt",
+  "content_hash": "sha256:30f5e16140b6b714ea8b6a3eba0f58508a5b27bdc96a17b5c6d8c3a351281992"
+}

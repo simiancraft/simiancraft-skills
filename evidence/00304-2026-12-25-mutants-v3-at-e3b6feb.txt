@@ -1,0 +1,604 @@
+commit: e3b6feb8c6a1cf54e5fdf6e14ad76fbedb4099b2
+git version 2.53.0; bun 1.4.4
+
+$ bash 00304-2026-12-25-mutants-v3-slices.sh <checkout 1> <checkout 2> <checkout 3> <checkout 4>
+(four scratch checkouts of the commit above; this machine's paths are replaced by names)
+
+mutants-v3-slices: 4 slices of 00304-2026-12-25-mutants-v3.ts, one per checkout, at the same time
+checkout 1 commit: e3b6feb8c6a1cf54e5fdf6e14ad76fbedb4099b2; changed paths before: 0
+checkout 2 commit: e3b6feb8c6a1cf54e5fdf6e14ad76fbedb4099b2; changed paths before: 0
+checkout 3 commit: e3b6feb8c6a1cf54e5fdf6e14ad76fbedb4099b2; changed paths before: 0
+checkout 4 commit: e3b6feb8c6a1cf54e5fdf6e14ad76fbedb4099b2; changed paths before: 0
+git version 2.53.0; bun 1.4.4
+
+################ slice 1 of 4
+focused command A: bun test skills/fix-github-issue/lib/lane-git.test.ts   (limit 120 s)
+focused command B: bun test skills/fix-github-issue/lib/work-lanes.test.ts   (limit 120 s)
+slice 1 of 4
+wider command    : bun test skills/fix-github-issue skills/code-github-issue skills/prove-github-issue   (limit 600 s)
+
+== the unedited tree
+  focused A: exit 0; 25 pass, 0 fail; 0.2 s
+  focused B: exit 0; 160 pass, 0 fail; 12.6 s
+  wider    : exit 0; 669 pass, 0 fail; 85.9 s
+
+== 13 of 50 edits, one at a time
+L01  skills/fix-github-issue/lib/lane-git.ts  refusal dropped: no registration names the directory
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > refuses a directory no registration names, a repository of its own included
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > refuses a lane whose registration names anything in it but its .git, as git itself lists none there
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > binds a lane whose registration names its .git relative to the admin directory
+      work-lanes.test.ts: passes (160 pass, 0 fail)
+L05  skills/fix-github-issue/lib/lane-git.ts  refusal dropped: commondir leads to another repository or to nothing
+      killed by the focused files
+      lane-git.test.ts FAILS: a lane whose commondir was redirected > is refused before git runs, and a binding taken beforehand still keeps git off the seat's configuration
+      lane-git.test.ts FAILS: a lane whose commondir was redirected > is refused when the commondir file is gone
+      work-lanes.test.ts: passes (160 pass, 0 fail)
+L09  skills/fix-github-issue/lib/lane-git.ts  pointer file: the includes('\n') check dropped (a second line is tolerated)
+      killed by the focused files
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused when the pointer has a second line
+      work-lanes.test.ts: passes (160 pass, 0 fail)
+L13  skills/fix-github-issue/lib/lane-git.ts  GIT_DIR given the common directory instead of the admin directory
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > names a lane by its registration: the worktree, its admin directory, the common directory
+      lane-git.test.ts FAILS: the shell every stage runs git through > hands git the three paths in a lane, and nothing of its own in the main checkout
+      lane-git.test.ts FAILS: a lane as the driver ordinarily uses it > reads status and the head, is reused, pushes to the remote, and is removed
+      work-lanes.test.ts FAILS: where a first attempt starts, read from the remote and the tracker > proves, never codes again, a commit announced coded that is still the head of its branch: a kill during Proving costs only Proving
+      work-lanes.test.ts FAILS: where a first attempt starts, read from the remote and the tracker > codes again, on the same branch and with what could not be shown, after a refused proof
+      work-lanes.test.ts FAILS: where a first attempt starts, read from the remote and the tracker > continues with a coder a branch that moved past its announcement: nobody declared that work finished
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > continues a branch of this issue that was pushed and never announced
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > detaches the dead lane that still holds the branch, keeping its commit where it stands
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > keeps a commit the dead lane never pushed under a rescue ref before the branch is reset
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > removes the registration of a dead scratch lane whose directory is gone
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > cuts the primary lane again when its directory is gone but git still has it registered
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > keeps a tip the fetched branch lacks even when another remote ref still names it
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > releases an abandoned scratch lane holding the branch when a redrive cuts the absent primary lane, keeping its unpushed commit
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > refuses a lane whose .git points at the main checkout's git dir, sharing its HEAD and index
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > proves, after a seam catch-up, the head the catch-up announced
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a redrive replaces the lane, and outlives the prune
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a retry resets the lane, and outlives the prune
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > stops the redrive, leaving the lane on the commit, when the rescue ref cannot be written
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > stops the retry, leaving the lane unreset on the commit, when the rescue ref cannot be written
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > rescues nothing for a lane detached at the base: an ordinary redrive and an ordinary retry go on as before
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > keeps the lane through the cleanup of a redrive whose rescue ref git refused to write
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a finished lane is retired, and outlives the prune
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > keeps a lane a refused reset left on the commit when retiring it cannot write the rescue ref either
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > starts no second attempt after an upstream refusal when git refuses the rescue ref, and keeps the lane through the cleanup
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > retires a lane detached at the base, or on a branch a stale ref names, with no rescue ref
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > locks the lane under a reason naming the run, which keeps that run out of nothing and makes a second lock fail
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > releases its own lock, or a dead run's, immediately before git removes the lane
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > holds the lock while an agent works the lane, and lets go of a lane it keeps
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > holds the lock while a redrive publishes a leftover lane's commits, so a person's lock fails
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > holds the lock while an abandoned lane's commits are published at its retirement, so a person's lock fails
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > holds the lock while it detaches a dead lane holding the branch, and detaches nothing a person locked first
+      work-lanes.test.ts FAILS: the coder's answer is believed only as far as the remote bears it out > believes a coded push that is the lane head and on the remote
+      work-lanes.test.ts FAILS: the coder's answer is believed only as far as the remote bears it out > refuses a coded answer whose commit never reached the remote: the push is the fact
+      work-lanes.test.ts FAILS: the conflict coder leaves publication to the driver > concludes a detached merge locally, clears the old proof, and receives the pinned brief
+      work-lanes.test.ts FAILS: the conflict coder leaves publication to the driver > still requires a remote head for first
+      work-lanes.test.ts FAILS: the conflict coder leaves publication to the driver > still requires a remote head for continue
+      work-lanes.test.ts FAILS: the conflict coder leaves publication to the driver > still requires a remote head for revision
+      work-lanes.test.ts FAILS: the conflict coder leaves publication to the driver > still requires a remote head for unproved
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > believes a proof pinned to the lane head, naming its pull request
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > passes gateRun through and renders the command coverage for ci=undefined
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > passes gateRun through and renders the command coverage for ci=bun run ci
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand set at the head the coder gated
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand unset and the head moved
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand unset and the gated commit unknown
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > does not leave a proof it refused for its record where the resume of a dead lane would believe it
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > hands the prover an empty staging directory outside the lane, and removes it with the turn
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > refuses a proof of a head the remote does not hold
+      work-lanes.test.ts FAILS: a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > skips coding, proves, and closes the issue with the proof once another maker confirms it
+      work-lanes.test.ts FAILS: a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person, with both opinions, a proof another maker does not accept
+      work-lanes.test.ts FAILS: a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person, with the reason, a verification the prover cannot run
+      work-lanes.test.ts FAILS: a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person a verification that ran and failed: there is no coder to send it back to
+      work-lanes.test.ts FAILS: a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > keeps the issue open when the coder changed its lane and then said nothing needs changing
+      work-lanes.test.ts FAILS: a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > keeps the issue open when the prover proved another commit, or left the lane changed
+      work-lanes.test.ts FAILS: a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > returns to Ready a prover turn that failed or left no readable verdict, while attempts remain
+      work-lanes.test.ts FAILS: a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > dead-letters a prover turn that failed or left no readable verdict on the last attempt
+      work-lanes.test.ts FAILS: a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > gives the prover its own prompt, and believes proved only when it carries the proof to post
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the coder stage's read of the remote branch
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > refuses the coder stage's read in a lane whose .git was replaced, and runs nothing there
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the prover stage's read of the remote branch
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the placement question whether the announced commit is already in the base
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the read of the branch a dead lane's HEAD names, before that lane is detached
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > proves a lane its own for reuse, for a branch it holds, and for removal with every git run there bound
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds both processes of the net-change comparison around a catch-up
+L17  skills/fix-github-issue/lib/lane-git.ts  a pointer file resolved against the process directory, not the directory holding it
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > names a lane by its registration: the worktree, its admin directory, the common directory
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > refuses a lane two registrations name
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > binds a path that links to a lane to the lane itself, and refuses an admin directory that is a link
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > refuses a lane whose registration names anything in it but its .git, as git itself lists none there
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > binds a lane whose registration names its .git relative to the admin directory
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > says why it would refuse a directory, without throwing and without running git there
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > knows the main checkout through a link, whichever side names it that way
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > holds the common directory in canonical form, however git spells it
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > carries the process's own environment into a bound command
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused before git runs, and a binding taken beforehand reaches only the registered repository
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused when the pointer is gone or is a directory
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused when the pointer is a link, even to a file that names the registration
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused when the pointer does not begin with gitdir:
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused when the pointer has a second line
+      lane-git.test.ts FAILS: a lane whose commondir was redirected > is refused before git runs, and a binding taken beforehand still keeps git off the seat's configuration
+      lane-git.test.ts FAILS: the shell every stage runs git through > hands git the three paths in a lane, and nothing of its own in the main checkout
+      lane-git.test.ts FAILS: a lane as the driver ordinarily uses it > reads status and the head, is reused, pushes to the remote, and is removed
+      work-lanes.test.ts FAILS: where a first attempt starts, read from the remote and the tracker > starts from the base when the issue carries no announcement
+      work-lanes.test.ts FAILS: where a first attempt starts, read from the remote and the tracker > proves, never codes again, a commit announced coded that is still the head of its branch: a kill during Proving costs only Proving
+      work-lanes.test.ts FAILS: where a first attempt starts, read from the remote and the tracker > codes again, on the same branch and with what could not be shown, after a refused proof
+      work-lanes.test.ts FAILS: where a first attempt starts, read from the remote and the tracker > continues with a coder a branch that moved past its announcement: nobody declared that work finished
+      work-lanes.test.ts FAILS: where a first attempt starts, read from the remote and the tracker > starts from the base when the announced branch is gone from the remote
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > continues a branch of this issue that was pushed and never announced
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > detaches the dead lane that still holds the branch, keeping its commit where it stands
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > does not detach a locked worktree moved by hand onto a stale lane registration holding the branch
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > does not detach a person's worktree nested below the root, even one whose path names the issue
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > keeps a commit the dead lane never pushed under a rescue ref before the branch is reset
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > removes the registration of a dead scratch lane whose directory is gone
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > cuts the primary lane again when its directory is gone but git still has it registered
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > keeps a tip the fetched branch lacks even when another remote ref still names it
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > keeps an unpushed revision when a redrive recovers a lane whose directory is gone
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > releases an abandoned scratch lane holding the branch when a redrive cuts the absent primary lane, keeping its unpushed commit
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > keeps a path any of its registrations locks, even when an unlocked one is listed first
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > removes no lane whose own root is a bare repository, though its .git file still links it
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > removes an ordinary linked lane, registration and all
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > refuses another issue's scratch lane holding this issue's branch, and cleanup leaves it to its owner
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > refuses a registered path that now holds another repository, and cleanup leaves that repository alone
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > refuses a holder git has locked, one in flight in this run, and one under the root that is not this issue's
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > leaves a person's worktree outside the loop's root alone, and refuses to take its branch
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > starts from the base when the announced commit is already in the base
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > proves, after a seam catch-up, the head the catch-up announced
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a redrive replaces the lane, and outlives the prune
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a retry resets the lane, and outlives the prune
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > stops the redrive, leaving the lane on the commit, when the rescue ref cannot be written
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > stops the retry, leaving the lane unreset on the commit, when the rescue ref cannot be written
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > rescues nothing for a lane detached at the base: an ordinary redrive and an ordinary retry go on as before
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > keeps the lane through the cleanup of a redrive whose rescue ref git refused to write
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a finished lane is retired, and outlives the prune
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > keeps a lane a refused reset left on the commit when retiring it cannot write the rescue ref either
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > starts no second attempt after an upstream refusal when git refuses the rescue ref, and keeps the lane through the cleanup
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > retires a lane detached at the base, or on a branch a stale ref names, with no rescue ref
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > locks the lane under a reason naming the run, which keeps that run out of nothing and makes a second lock fail
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > reclaims the lock a dead run of this host left on a lane
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > releases its own lock, or a dead run's, immediately before git removes the lane
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > holds the lock while an agent works the lane, and lets go of a lane it keeps
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > holds the lock while a redrive publishes a leftover lane's commits, so a person's lock fails
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > publishes nothing from a leftover lane a person locked after a redrive's protection read
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > holds the lock while an abandoned lane's commits are published at its retirement, so a person's lock fails
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > publishes nothing from an abandoned lane a person locked after its retirement's protection read
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > lets go of a lane it locked for itself and then keeps, at a redrive and at a retirement
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > holds the lock while it detaches a dead lane holding the branch, and detaches nothing a person locked first
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > lets go of the lane a redrive leaves standing when its retirement throws
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > lets go of the lane a resume leaves standing when its retirement throws
+      work-lanes.test.ts FAILS: the coder's answer is believed only as far as the remote bears it out > believes a coded push that is the lane head and on the remote
+      work-lanes.test.ts FAILS: the coder's answer is believed only as far as the remote bears it out > refuses a coded answer whose commit never reached the remote: the push is the fact
+      work-lanes.test.ts FAILS: the conflict coder leaves publication to the driver > concludes a detached merge locally, clears the old proof, and receives the pinned brief
+      work-lanes.test.ts FAILS: the conflict coder leaves publication to the driver > rejects an invalid conflict answer {"sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+      work-lanes.test.ts FAILS: the conflict coder leaves publication to the driver > rejects an invalid conflict answer {"gated":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}
+      work-lanes.test.ts FAILS: the conflict coder leaves publication to the driver > rejects an invalid conflict answer {"handoff":" "}
+      work-lanes.test.ts FAILS: the conflict coder leaves publication to the driver > rejects an invalid conflict answer {}
+      work-lanes.test.ts FAILS: the conflict coder leaves publication to the driver > still requires a remote head for first
+      work-lanes.test.ts FAILS: the conflict coder leaves publication to the driver > still requires a remote head for continue
+      work-lanes.test.ts FAILS: the conflict coder leaves publication to the driver > still requires a remote head for revision
+      work-lanes.test.ts FAILS: the conflict coder leaves publication to the driver > still requires a remote head for unproved
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > believes a proof pinned to the lane head, naming its pull request
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > passes gateRun through and renders the command coverage for ci=undefined
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > passes gateRun through and renders the command coverage for ci=bun run ci
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand set at the head the coder gated
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand unset and the head moved
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > refuses a proved with no passing record of the deciding command at the lane head: ciCommand unset and the gated commit unknown
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > does not leave a proof it refused for its record where the resume of a dead lane would believe it
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > asks no record of an answer that is not proved
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > hands the prover an empty staging directory outside the lane, and removes it with the turn
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > removes the staging directory when the prover crashes, and on a proof-only turn
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > refuses a proof pinned to any other head: it describes a tree nobody will review
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > refuses a proof of a head the remote does not hold
+      work-lanes.test.ts FAILS: the prover's answer is believed only on the head it was given > refuses an unprovable that tells the coder nothing to fix
+      work-lanes.test.ts FAILS: a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > skips coding, proves, and closes the issue with the proof once another maker confirms it
+      work-lanes.test.ts FAILS: a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person, with both opinions, a proof another maker does not accept
+      work-lanes.test.ts FAILS: a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person, with the reason, a verification the prover cannot run
+      work-lanes.test.ts FAILS: a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > holds for a person a verification that ran and failed: there is no coder to send it back to
+      work-lanes.test.ts FAILS: a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > keeps the issue open when the coder changed its lane and then said nothing needs changing
+      work-lanes.test.ts FAILS: a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > keeps the issue open when the prover proved another commit, or left the lane changed
+      work-lanes.test.ts FAILS: a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > returns to Ready a prover turn that failed or left no readable verdict, while attempts remain
+      work-lanes.test.ts FAILS: a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > dead-letters a prover turn that failed or left no readable verdict on the last attempt
+      work-lanes.test.ts FAILS: a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > gives the prover its own prompt, and believes proved only when it carries the proof to post
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the coder stage's read of the remote branch
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > refuses the coder stage's read in a lane whose .git was replaced, and runs nothing there
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the prover stage's read of the remote branch
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the placement question whether the announced commit is already in the base
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the read of the branch a dead lane's HEAD names, before that lane is detached
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > proves a lane its own for reuse, for a branch it holds, and for removal with every git run there bound
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > refuses a foreign checkout standing at a registered lane path from its files, with no git run in it
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds both processes of the net-change comparison around a catch-up
+S03  skills/fix-github-issue/lib/shell.ts  sh binds every command but git
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > refuses a directory no registration names, a repository of its own included
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > refuses a lane its registration reaches through a link
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > refuses a lane whose registration names anything in it but its .git, as git itself lists none there
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > binds a lane whose registration names its .git relative to the admin directory
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > carries the process's own environment into a bound command
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused before git runs, and a binding taken beforehand reaches only the registered repository
+      lane-git.test.ts FAILS: a lane whose commondir was redirected > is refused before git runs, and a binding taken beforehand still keeps git off the seat's configuration
+      lane-git.test.ts FAILS: the shell every stage runs git through > hands git the three paths in a lane, and nothing of its own in the main checkout
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the read of the branch a dead lane's HEAD names, before that lane is detached
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > proves a lane its own for reuse, for a branch it holds, and for removal with every git run there bound
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > does not release a branch from a holder whose .git was replaced, and runs no git in it
+P04  skills/fix-github-issue/lib/pipeline.ts  netChangeId: the binding never asked for (no refusal, no environment)
+      killed by the focused files
+      lane-git.test.ts FAILS: git spawned without the shell, across the skills > asks for the binding at every one that runs in a lane
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds both processes of the net-change comparison around a catch-up
+P05  skills/fix-github-issue/lib/pipeline.ts  placeWork: the binding asked for (and a refusal thrown) but not handed to merge-base
+      killed by the focused files
+      lane-git.test.ts: passes (25 pass, 0 fail)
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the placement question whether the announced commit is already in the base
+V01  skills/prove-github-issue/lib/prove.ts  prove.ts: ls-remote spawned without the binding, as before this revision
+      killed by the focused files
+      lane-git.test.ts FAILS: git spawned without the shell, across the skills > asks for the binding at every one that runs in a lane
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the prover stage's read of the remote branch
+L20  skills/fix-github-issue/lib/lane-git.ts  registrationsNaming: the suffix tested without its separator (endsWith('.git'))
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > refuses a lane whose registration names anything in it but its .git, as git itself lists none there
+      work-lanes.test.ts: passes (160 pass, 0 fail)
+L24  skills/fix-github-issue/lib/lane-git.ts  laneRefusal with its sense swapped (null for a refused directory, a reason for one in agreement)
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > says why it would refuse a directory, without throwing and without running git there
+      lane-git.test.ts FAILS: a lane as the driver ordinarily uses it > reads status and the head, is reused, pushes to the remote, and is removed
+      work-lanes.test.ts FAILS: where a first attempt starts, read from the remote and the tracker > proves, never codes again, a commit announced coded that is still the head of its branch: a kill during Proving costs only Proving
+      work-lanes.test.ts FAILS: where a first attempt starts, read from the remote and the tracker > codes again, on the same branch and with what could not be shown, after a refused proof
+      work-lanes.test.ts FAILS: where a first attempt starts, read from the remote and the tracker > continues with a coder a branch that moved past its announcement: nobody declared that work finished
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > continues a branch of this issue that was pushed and never announced
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > detaches the dead lane that still holds the branch, keeping its commit where it stands
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > keeps a commit the dead lane never pushed under a rescue ref before the branch is reset
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > keeps a tip the fetched branch lacks even when another remote ref still names it
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > releases an abandoned scratch lane holding the branch when a redrive cuts the absent primary lane, keeping its unpushed commit
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > keeps a path any of its registrations locks, even when an unlocked one is listed first
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > refuses an issue's own lane path when it now holds another repository, and pushes nothing from it
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > removes no lane whose own root is a bare repository, though its .git file still links it
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > removes an ordinary linked lane, registration and all
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > proves, after a seam catch-up, the head the catch-up announced
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a redrive replaces the lane, and outlives the prune
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a retry resets the lane, and outlives the prune
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > stops the redrive, leaving the lane on the commit, when the rescue ref cannot be written
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > stops the retry, leaving the lane unreset on the commit, when the rescue ref cannot be written
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > rescues nothing for a lane detached at the base: an ordinary redrive and an ordinary retry go on as before
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > keeps the lane through the cleanup of a redrive whose rescue ref git refused to write
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > is kept under a rescue ref before a finished lane is retired, and outlives the prune
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > keeps a lane a refused reset left on the commit when retiring it cannot write the rescue ref either
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > starts no second attempt after an upstream refusal when git refuses the rescue ref, and keeps the lane through the cleanup
+      work-lanes.test.ts FAILS: a detached commit only a stale remote-tracking ref still names > retires a lane detached at the base, or on a branch a stale ref names, with no rescue ref
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > locks the lane under a reason naming the run, which keeps that run out of nothing and makes a second lock fail
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > reclaims the lock a dead run of this host left on a lane
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > releases its own lock, or a dead run's, immediately before git removes the lane
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > holds the lock while an agent works the lane, and lets go of a lane it keeps
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > holds the lock while a redrive publishes a leftover lane's commits, so a person's lock fails
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > publishes nothing from a leftover lane a person locked after a redrive's protection read
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > holds the lock while an abandoned lane's commits are published at its retirement, so a person's lock fails
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > publishes nothing from an abandoned lane a person locked after its retirement's protection read
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > lets go of a lane it locked for itself and then keeps, at a redrive and at a retirement
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > holds the lock while it detaches a dead lane holding the branch, and detaches nothing a person locked first
+      work-lanes.test.ts FAILS: the lock the loop holds on a lane it is working > lets go of the lane a resume leaves standing when its retirement throws
+      work-lanes.test.ts FAILS: a proof-only issue: nothing to code, so the prover takes it with no branch and no pull request > skips coding, proves, and closes the issue with the proof once another maker confirms it
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the placement question whether the announced commit is already in the base
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the read of the branch a dead lane's HEAD names, before that lane is detached
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > proves a lane its own for reuse, for a branch it holds, and for removal with every git run there bound
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > refuses a foreign checkout standing at a registered lane path from its files, with no git run in it
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds both processes of the net-change comparison around a catch-up
+N06  skills/fix-github-issue/lib/lane.ts  releaseBranch: a holder that exists is intact whatever its HEAD or its registration says
+      killed by the focused files
+      lane-git.test.ts: passes (25 pass, 0 fail)
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the read of the branch a dead lane's HEAD names, before that lane is detached
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > proves a lane its own for reuse, for a branch it holds, and for removal with every git run there bound
+N10  skills/fix-github-issue/lib/lane.ts  keepReason also runs the unbound checkoutAt in the lane, under another name (the words checkoutAt(ctx.repoRoot stay as they are)
+      killed by the focused files
+      lane-git.test.ts: passes (25 pass, 0 fail)
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > proves a lane its own for reuse, for a branch it holds, and for removal with every git run there bound
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > refuses a foreign checkout standing at a registered lane path from its files, with no git run in it
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > does not release a branch from a holder whose .git was replaced, and runs no git in it
+
+== tally
+  edits                      : 13
+  killed by the focused files: 13
+  killed by the wider run    : 0
+  SURVIVED                   : 0
+  never ended                : 0
+  NOT APPLIED                : 0
+  RETIRED                    : 0
+slice exit status: 0
+changed paths after: 0
+
+################ slice 2 of 4
+focused command A: bun test skills/fix-github-issue/lib/lane-git.test.ts   (limit 120 s)
+focused command B: bun test skills/fix-github-issue/lib/work-lanes.test.ts   (limit 120 s)
+slice 2 of 4
+wider command    : bun test skills/fix-github-issue skills/code-github-issue skills/prove-github-issue   (limit 600 s)
+
+== the unedited tree
+  focused A: exit 0; 25 pass, 0 fail; 0.2 s
+  focused B: exit 0; 160 pass, 0 fail; 13.1 s
+  wider    : exit 0; 669 pass, 0 fail; 85.9 s
+
+== 13 of 50 edits, one at a time
+L02  skills/fix-github-issue/lib/lane-git.ts  refusal dropped: two registrations name the directory
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > refuses a lane two registrations name
+      work-lanes.test.ts: passes (160 pass, 0 fail)
+L06  skills/fix-github-issue/lib/lane-git.ts  the regular-file test on the lane .git dropped (anything lstat can see counts as a file)
+      killed by the focused files
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused when the pointer is a link, even to a file that names the registration
+      work-lanes.test.ts: passes (160 pass, 0 fail)
+L10  skills/fix-github-issue/lib/lane-git.ts  GIT_DIR not passed
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > names a lane by its registration: the worktree, its admin directory, the common directory
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused before git runs, and a binding taken beforehand reaches only the registered repository
+      lane-git.test.ts FAILS: the shell every stage runs git through > hands git the three paths in a lane, and nothing of its own in the main checkout
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the coder stage's read of the remote branch
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the prover stage's read of the remote branch
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the placement question whether the announced commit is already in the base
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the read of the branch a dead lane's HEAD names, before that lane is detached
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > proves a lane its own for reuse, for a branch it holds, and for removal with every git run there bound
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds both processes of the net-change comparison around a catch-up
+L14  skills/fix-github-issue/lib/lane-git.ts  the main common directory kept as git printed it, not made canonical
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > holds the common directory in canonical form, however git spells it
+      work-lanes.test.ts: passes (160 pass, 0 fail)
+L18  skills/fix-github-issue/lib/lane-git.ts  the process environment not carried into a bound command (only the three variables)
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > carries the process's own environment into a bound command
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds both processes of the net-change comparison around a catch-up
+P01  skills/fix-github-issue/lib/pipeline.ts  placeWork: merge-base --is-ancestor spawned without the binding
+      killed by the focused files
+      lane-git.test.ts FAILS: git spawned without the shell, across the skills > asks for the binding at every one that runs in a lane
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the placement question whether the announced commit is already in the base
+N01  skills/fix-github-issue/lib/lane.ts  symbolicHead answers a constant ('refs/heads/never') where it answered null
+      SURVIVED (focused 25 pass, 0 fail and 160 pass, 0 fail; wider 669 pass, 0 fail, 83.3 s)
+C01  skills/code-github-issue/lib/code.ts  code.ts: ls-remote spawned without the binding, as before this revision
+      killed by the focused files
+      lane-git.test.ts FAILS: git spawned without the shell, across the skills > asks for the binding at every one that runs in a lane
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the coder stage's read of the remote branch
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > refuses the coder stage's read in a lane whose .git was replaced, and runs nothing there
+V02  skills/prove-github-issue/lib/prove.ts  prove.ts: the binding asked for (and a refusal thrown) but not handed to ls-remote
+      killed by the focused files
+      lane-git.test.ts: passes (25 pass, 0 fail)
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the prover stage's read of the remote branch
+L21  skills/fix-github-issue/lib/lane-git.ts  registrationsNaming: the suffix test loosened to includes('/.git')
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > refuses a lane whose registration names anything in it but its .git, as git itself lists none there
+      work-lanes.test.ts: passes (160 pass, 0 fail)
+L25  skills/fix-github-issue/lib/lane-git.ts  laneBinding answers null (git runs unbound) where it threw the refusal
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > refuses a directory no registration names, a repository of its own included
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > refuses a lane two registrations name
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > binds a path that links to a lane to the lane itself, and refuses an admin directory that is a link
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > refuses a lane its registration reaches through a link
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > refuses a lane whose registration names anything in it but its .git, as git itself lists none there
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > binds a lane whose registration names its .git relative to the admin directory
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused before git runs, and a binding taken beforehand reaches only the registered repository
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused when the pointer is gone or is a directory
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused when the pointer is a link, even to a file that names the registration
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused when the pointer does not begin with gitdir:
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused when the pointer has a second line
+      lane-git.test.ts FAILS: a lane whose commondir was redirected > is refused before git runs, and a binding taken beforehand still keeps git off the seat's configuration
+      lane-git.test.ts FAILS: a lane whose commondir was redirected > is refused when the commondir file is gone
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > refuses the coder stage's read in a lane whose .git was replaced, and runs nothing there
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > does not release a branch from a holder whose .git was replaced, and runs no git in it
+N07  skills/fix-github-issue/lib/lane.ts  releaseBranch: the HEAD read is made for a holder whose directory is gone too
+      SURVIVED (focused 25 pass, 0 fail and 160 pass, 0 fail; wider 669 pass, 0 fail, 83.4 s)
+N11  skills/fix-github-issue/lib/lane.ts  releaseBranch also runs the unbound checkoutAt in the holder, under another name, as before the revision
+      killed by the focused files
+      lane-git.test.ts: passes (25 pass, 0 fail)
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > proves a lane its own for reuse, for a branch it holds, and for removal with every git run there bound
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > does not release a branch from a holder whose .git was replaced, and runs no git in it
+
+== tally
+  edits                      : 13
+  killed by the focused files: 11
+  killed by the wider run    : 0
+  SURVIVED                   : 2
+  never ended                : 0
+  NOT APPLIED                : 0
+  RETIRED                    : 0
+  survivors:
+    N01  skills/fix-github-issue/lib/lane.ts  symbolicHead answers a constant ('refs/heads/never') where it answered null
+    N07  skills/fix-github-issue/lib/lane.ts  releaseBranch: the HEAD read is made for a holder whose directory is gone too
+slice exit status: 0
+changed paths after: 0
+
+################ slice 3 of 4
+focused command A: bun test skills/fix-github-issue/lib/lane-git.test.ts   (limit 120 s)
+focused command B: bun test skills/fix-github-issue/lib/work-lanes.test.ts   (limit 120 s)
+slice 3 of 4
+wider command    : bun test skills/fix-github-issue skills/code-github-issue skills/prove-github-issue   (limit 600 s)
+
+== the unedited tree
+  focused A: exit 0; 25 pass, 0 fail; 0.2 s
+  focused B: exit 0; 160 pass, 0 fail; 13.2 s
+  wider    : exit 0; 669 pass, 0 fail; 86.5 s
+
+== 12 of 50 edits, one at a time
+L03  skills/fix-github-issue/lib/lane-git.ts  refusal dropped: registered through a link (stored !== worktree)
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > refuses a lane its registration reaches through a link
+      work-lanes.test.ts: passes (160 pass, 0 fail)
+L07  skills/fix-github-issue/lib/lane-git.ts  refusal dropped: the lane .git points somewhere other than the registration
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > says why it would refuse a directory, without throwing and without running git there
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused before git runs, and a binding taken beforehand reaches only the registered repository
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused when the pointer is gone or is a directory
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused when the pointer is a link, even to a file that names the registration
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused when the pointer does not begin with gitdir:
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused when the pointer has a second line
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > refuses an issue's own lane path when it now holds another repository, and pushes nothing from it
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > refuses a registered path that now holds another repository, and cleanup leaves that repository alone
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > refuses the coder stage's read in a lane whose .git was replaced, and runs nothing there
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > refuses a foreign checkout standing at a registered lane path from its files, with no git run in it
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > does not release a branch from a holder whose .git was replaced, and runs no git in it
+L11  skills/fix-github-issue/lib/lane-git.ts  GIT_COMMON_DIR not passed
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > names a lane by its registration: the worktree, its admin directory, the common directory
+      lane-git.test.ts FAILS: a lane whose commondir was redirected > is refused before git runs, and a binding taken beforehand still keeps git off the seat's configuration
+      lane-git.test.ts FAILS: the shell every stage runs git through > hands git the three paths in a lane, and nothing of its own in the main checkout
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the coder stage's read of the remote branch
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the prover stage's read of the remote branch
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the placement question whether the announced commit is already in the base
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the read of the branch a dead lane's HEAD names, before that lane is detached
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > proves a lane its own for reuse, for a branch it holds, and for removal with every git run there bound
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds both processes of the net-change comparison around a catch-up
+L15  skills/fix-github-issue/lib/lane-git.ts  the early return for cwd === repoRoot removed (the canonical comparison below remains)
+      SURVIVED (focused 25 pass, 0 fail and 160 pass, 0 fail; wider 669 pass, 0 fail, 83.5 s)
+S01  skills/fix-github-issue/lib/shell.ts  sh never binds (the environment is always undefined)
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > refuses a directory no registration names, a repository of its own included
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > refuses a lane its registration reaches through a link
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > refuses a lane whose registration names anything in it but its .git, as git itself lists none there
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > binds a lane whose registration names its .git relative to the admin directory
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > carries the process's own environment into a bound command
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused before git runs, and a binding taken beforehand reaches only the registered repository
+      lane-git.test.ts FAILS: a lane whose commondir was redirected > is refused before git runs, and a binding taken beforehand still keeps git off the seat's configuration
+      lane-git.test.ts FAILS: the shell every stage runs git through > hands git the three paths in a lane, and nothing of its own in the main checkout
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the read of the branch a dead lane's HEAD names, before that lane is detached
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > proves a lane its own for reuse, for a branch it holds, and for removal with every git run there bound
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > does not release a branch from a holder whose .git was replaced, and runs no git in it
+P02  skills/fix-github-issue/lib/pipeline.ts  netChangeId: git diff spawned without the binding
+      killed by the focused files
+      lane-git.test.ts: passes (25 pass, 0 fail)
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds both processes of the net-change comparison around a catch-up
+N02  skills/fix-github-issue/lib/lane.ts  releaseBranch reads HEAD with the unbound probeGit, as before the change
+      killed by the focused files
+      lane-git.test.ts FAILS: git spawned without the shell, across the skills > runs probeGit, which binds nothing, in the main checkout alone
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the read of the branch a dead lane's HEAD names, before that lane is detached
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > proves a lane its own for reuse, for a branch it holds, and for removal with every git run there bound
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > does not release a branch from a holder whose .git was replaced, and runs no git in it
+C02  skills/code-github-issue/lib/code.ts  code.ts: the binding asked for (and a refusal thrown) but not handed to ls-remote
+      killed by the focused files
+      lane-git.test.ts: passes (25 pass, 0 fail)
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the coder stage's read of the remote branch
+V03  skills/prove-github-issue/lib/prove.ts  prove.ts: the words kept, the binding never asked for (no refusal, no environment)
+      killed by the focused files
+      lane-git.test.ts: passes (25 pass, 0 fail)
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the prover stage's read of the remote branch
+L22  skills/fix-github-issue/lib/lane-git.ts  laneRefusal always answers null (no directory is ever refused by it)
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > says why it would refuse a directory, without throwing and without running git there
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > refuses an issue's own lane path when it now holds another repository, and pushes nothing from it
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > refuses a foreign checkout standing at a registered lane path from its files, with no git run in it
+N04  skills/fix-github-issue/lib/lane.ts  keepReason asks laneRefusal and ignores the answer
+      killed by the focused files
+      lane-git.test.ts: passes (25 pass, 0 fail)
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > refuses an issue's own lane path when it now holds another repository, and pushes nothing from it
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > refuses a foreign checkout standing at a registered lane path from its files, with no git run in it
+N08  skills/fix-github-issue/lib/lane.ts  symbolicHead reads HEAD with the unbound probeGit (its own body, not the call in releaseBranch)
+      killed by the focused files
+      lane-git.test.ts FAILS: git spawned without the shell, across the skills > runs probeGit, which binds nothing, in the main checkout alone
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the read of the branch a dead lane's HEAD names, before that lane is detached
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > proves a lane its own for reuse, for a branch it holds, and for removal with every git run there bound
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > does not release a branch from a holder whose .git was replaced, and runs no git in it
+
+== tally
+  edits                      : 12
+  killed by the focused files: 11
+  killed by the wider run    : 0
+  SURVIVED                   : 1
+  never ended                : 0
+  NOT APPLIED                : 0
+  RETIRED                    : 0
+  survivors:
+    L15  skills/fix-github-issue/lib/lane-git.ts  the early return for cwd === repoRoot removed (the canonical comparison below remains)
+slice exit status: 0
+changed paths after: 0
+
+################ slice 4 of 4
+focused command A: bun test skills/fix-github-issue/lib/lane-git.test.ts   (limit 120 s)
+focused command B: bun test skills/fix-github-issue/lib/work-lanes.test.ts   (limit 120 s)
+slice 4 of 4
+wider command    : bun test skills/fix-github-issue skills/code-github-issue skills/prove-github-issue   (limit 600 s)
+
+== the unedited tree
+  focused A: exit 0; 25 pass, 0 fail; 0.2 s
+  focused B: exit 0; 160 pass, 0 fail; 13.1 s
+  wider    : exit 0; 669 pass, 0 fail; 86.5 s
+
+== 12 of 50 edits, one at a time
+L04  skills/fix-github-issue/lib/lane-git.ts  refusal dropped: the admin directory is a link
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > binds a path that links to a lane to the lane itself, and refuses an admin directory that is a link
+      work-lanes.test.ts: passes (160 pass, 0 fail)
+L08  skills/fix-github-issue/lib/lane-git.ts  pointer file: the startsWith(prefix) check dropped
+      killed by the focused files
+      lane-git.test.ts FAILS: a lane whose .git pointer was replaced > is refused when the pointer does not begin with gitdir:
+      work-lanes.test.ts: passes (160 pass, 0 fail)
+L12  skills/fix-github-issue/lib/lane-git.ts  GIT_WORK_TREE not passed
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > names a lane by its registration: the worktree, its admin directory, the common directory
+      lane-git.test.ts FAILS: the shell every stage runs git through > hands git the three paths in a lane, and nothing of its own in the main checkout
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the coder stage's read of the remote branch
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the prover stage's read of the remote branch
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the placement question whether the announced commit is already in the base
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the read of the branch a dead lane's HEAD names, before that lane is detached
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > proves a lane its own for reuse, for a branch it holds, and for removal with every git run there bound
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds both processes of the net-change comparison around a catch-up
+L16  skills/fix-github-issue/lib/lane-git.ts  the canonical main-checkout return removed (only the literal comparison remains)
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > knows the main checkout through a link, whichever side names it that way
+      work-lanes.test.ts: passes (160 pass, 0 fail)
+S02  skills/fix-github-issue/lib/shell.ts  sh computes the binding (and refuses) but does not hand it to the process
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > carries the process's own environment into a bound command
+      lane-git.test.ts FAILS: the shell every stage runs git through > hands git the three paths in a lane, and nothing of its own in the main checkout
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the read of the branch a dead lane's HEAD names, before that lane is detached
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > proves a lane its own for reuse, for a branch it holds, and for removal with every git run there bound
+P03  skills/fix-github-issue/lib/pipeline.ts  netChangeId: git patch-id spawned without the binding
+      killed by the focused files
+      lane-git.test.ts: passes (25 pass, 0 fail)
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds both processes of the net-change comparison around a catch-up
+N03  skills/fix-github-issue/lib/lane.ts  symbolicHead lets a refusal or a detached HEAD throw instead of answering null
+      killed by the focused files
+      lane-git.test.ts: passes (25 pass, 0 fail)
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > does not detach a locked worktree moved by hand onto a stale lane registration holding the branch
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > does not release a branch from a holder whose .git was replaced, and runs no git in it
+C03  skills/code-github-issue/lib/code.ts  code.ts: the words kept, the binding never asked for (no refusal, no environment)
+      killed by the focused files
+      lane-git.test.ts: passes (25 pass, 0 fail)
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the coder stage's read of the remote branch
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > refuses the coder stage's read in a lane whose .git was replaced, and runs nothing there
+L19  skills/fix-github-issue/lib/lane-git.ts  registrationsNaming: the check that a backlink ends in '/.git' removed (any backlink's parent is taken)
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > refuses a lane whose registration names anything in it but its .git, as git itself lists none there
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > binds a lane whose registration names its .git relative to the admin directory
+      work-lanes.test.ts: passes (160 pass, 0 fail)
+L23  skills/fix-github-issue/lib/lane-git.ts  laneRefusal answers a refusal for the main checkout too
+      killed by the focused files
+      lane-git.test.ts FAILS: the binding of a directory the driver runs git in > says why it would refuse a directory, without throwing and without running git there
+      work-lanes.test.ts: passes (160 pass, 0 fail)
+N05  skills/fix-github-issue/lib/lane.ts  keepReason makes no check after the registered test (laneRefusal never asked)
+      killed by the focused files
+      lane-git.test.ts: passes (25 pass, 0 fail)
+      work-lanes.test.ts FAILS: placement finds the work a dead coder left, and ignores what already landed > refuses an issue's own lane path when it now holds another repository, and pushes nothing from it
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > refuses a foreign checkout standing at a registered lane path from its files, with no git run in it
+N09  skills/fix-github-issue/lib/lane.ts  symbolicHead reads HEAD through sh under a leading word (['env', 'git', ...]), which sh does not bind
+      killed by the focused files
+      lane-git.test.ts: passes (25 pass, 0 fail)
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > binds the read of the branch a dead lane's HEAD names, before that lane is detached
+      work-lanes.test.ts FAILS: the git commands the driver spawns itself in a lane carry the lane's binding > proves a lane its own for reuse, for a branch it holds, and for removal with every git run there bound
+
+== tally
+  edits                      : 12
+  killed by the focused files: 12
+  killed by the wider run    : 0
+  SURVIVED                   : 0
+  never ended                : 0
+  NOT APPLIED                : 0
+  RETIRED                    : 0
+slice exit status: 0
+changed paths after: 0
+
+################ all slices
+edits                      : 50
+fail a test                : 47  (focused files 47, wider run only 0)
+pass every test            : 3
+retired                    : 0
+never ended                : 0
+not applied                : 0
+slices that exited 0       : 4 of 4
+edits that pass every test:
+    N01  skills/fix-github-issue/lib/lane.ts  symbolicHead answers a constant ('refs/heads/never') where it answered null
+    N07  skills/fix-github-issue/lib/lane.ts  releaseBranch: the HEAD read is made for a holder whose directory is gone too
+    L15  skills/fix-github-issue/lib/lane-git.ts  the early return for cwd === repoRoot removed (the canonical comparison below remains)
