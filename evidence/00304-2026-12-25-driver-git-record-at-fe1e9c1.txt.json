@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "code",
+    "git",
+    "inventory",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/lane.ts"
+  ],
+  "capture_commit": "fe1e9c16d2ef51fd6bed45c5922139563f713883",
+  "capture_method": "bash 00304-2026-12-25-driver-git-record.sh <checkout at fe1e9c1> 00287-2026-12-25-land-on-approval-e2e-v3.sh AIJ",
+  "content_hash": "sha256:dd4facb68a58c179b8cb3404e73ed502c1d79209e2c1ecd69edf1db23f69c71d"
+}

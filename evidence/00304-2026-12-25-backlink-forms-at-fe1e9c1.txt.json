@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "git",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts"
+  ],
+  "capture_commit": "fe1e9c16d2ef51fd6bed45c5922139563f713883",
+  "capture_method": "bash 00304-2026-12-25-backlink-forms.sh <checkout at fe1e9c1>",
+  "content_hash": "sha256:454d1e9f07c5d7b6551d07db73e1d31353d19a27fbe805bc271dbedb3efd9b2a"
+}

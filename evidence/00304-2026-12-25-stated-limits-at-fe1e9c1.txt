@@ -1,0 +1,26 @@
+checkout commit: fe1e9c16d2ef51fd6bed45c5922139563f713883
+git: git version 2.53.0; bun: 1.4.4
+
+==== 1. a binding read first, then commondir redirected (the check is not held across the command)
+  git rev-parse --git-common-dir under that binding: exit 0, printed "<W>/repo/.git"
+  git status --porcelain under that binding: exit 0, printed ""; commands that ran: (none)
+  git update-ref refs/loop/probe HEAD under that binding: exit 0, printed ""
+  refs added: this repository (none); the other repository refs/loop/probe
+  a binding read now: THREW will not run git in <W>/repo/wt/issue-30: its registration's commondir leads to <W>/other-1/.git, not to this repository's <W>/repo/.git
+
+==== 2. a gitlink in the index over a nested repository whose configuration names a command
+  a binding read now: returned {"worktree":"<W>/repo/wt/issue-31","gitDir":"<W>/repo/.git/worktrees/issue-31","commonDir":"<W>/repo/.git"}
+  dirtyPaths(lane): returned ["A  nested"]; commands that ran: nested core.fsmonitor
+
+==== 3. <registration>/config.worktree naming a command
+  extensions.worktreeConfig unset in the repository: a binding read now: returned {"worktree":"<W>/repo/wt/issue-32","gitDir":"<W>/repo/.git/worktrees/issue-32","commonDir":"<W>/repo/.git"}
+    dirtyPaths(lane): returned []; commands that ran: (none)
+  extensions.worktreeConfig true in the repository (git sparse-checkout sets it): dirtyPaths(lane): returned []; commands that ran: config.worktree core.fsmonitor
+
+==== 4. the cost of reading the binding
+  registered worktrees: 4
+  as it is: 0.04 ms a read (mean of 200)
+  registered worktrees: 204
+  with 200 more: 0.93 ms a read (mean of 200)
+  for scale, one git rev-parse HEAD process: 0.94 ms (mean of 20)
+exit status: 0

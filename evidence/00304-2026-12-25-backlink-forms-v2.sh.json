@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts"
+  ],
+  "capture_commit": "fe1e9c16d2ef51fd6bed45c5922139563f713883",
+  "capture_method": "authored for this proof (backlink-forms.sh with forms 24 to 41 added); run as: bash 00304-2026-12-25-backlink-forms-v2.sh <checkout>",
+  "content_hash": "sha256:62fa7754979ac2664b2d42148796fb89dd1cf0df50e4a8fba744802bdec11755"
+}

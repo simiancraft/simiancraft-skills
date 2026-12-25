@@ -1,0 +1,78 @@
+reruns-compared: the nine scripts stored for this pull request, run unchanged at fe1e9c1, against their transcripts stored at e3b6feb
+method: both transcripts normalized (commit ids, temporary directory names, and timings replaced), then diff; the closing exit line is worded differently in the two captures and is left out of the count
+
+backlink-forms         lines at e3b6feb:  313   lines at fe1e9c1:  313   lines that differ (both sides counted): 52
+lane-scenes            lines at e3b6feb:  376   lines at fe1e9c1:  376   lines that differ (both sides counted): 0
+lane-identity          lines at e3b6feb:  330   lines at fe1e9c1:  330   lines that differ (both sides counted): 0
+tampered-spawns        lines at e3b6feb:   62   lines at fe1e9c1:   62   lines that differ (both sides counted): 0
+unbound-ls-remote      lines at e3b6feb:   34   lines at fe1e9c1:   34   lines that differ (both sides counted): 0
+stated-limits          lines at e3b6feb:   26   lines at fe1e9c1:   26   lines that differ (both sides counted): 0
+caller-inventory-v3    lines at e3b6feb:  247   lines at fe1e9c1:  247   lines that differ (both sides counted): 18
+seat-cycle-record      lines at e3b6feb:   36   lines at fe1e9c1:   36   lines that differ (both sides counted): 6
+driver-git-record      lines at e3b6feb:   55   lines at fe1e9c1:   55   lines that differ (both sides counted): 0
+
+what differs:
+  backlink-forms       forms 09, 11, 15, and 16 are refused at fe1e9c1 (bound at e3b6feb); the tally line 'binds where git has no live worktree at the lane' goes from 4 to 0 over these 23 forms
+  caller-inventory-v3  line numbers in lane-git.ts only
+  seat-cycle-record    the time stamps in three log file names only
+  the other six        nothing
+
+==== the differing lines of backlink-forms (verdict and tally lines)
+<   => git: no live worktree at the lane; the driver: binds   <-- the two readings part
+>   => git: no live worktree at the lane; the driver: refuses
+<   => git: no live worktree at the lane; the driver: binds   <-- the two readings part
+>   => git: no live worktree at the lane; the driver: refuses
+<   => git: no live worktree at the lane; the driver: binds   <-- the two readings part
+>   => git: no live worktree at the lane; the driver: refuses
+<   => git: no live worktree at the lane; the driver: binds   <-- the two readings part
+>   => git: no live worktree at the lane; the driver: refuses
+< the driver binds: 10
+> the driver binds: 6
+< the driver binds where git has no live worktree at the lane: 4 (forms 09, 11, 15, 16)
+> the driver binds where git has no live worktree at the lane: 0
+
+==== the differing lines of caller-inventory-v3
+6,12c6,12
+<   skills/fix-github-issue/lib/lane-git.ts:123  comment    * is neither. The one reading behind `laneBinding` and `laneRefusal`.
+<   skills/fix-github-issue/lib/lane-git.ts:176  definition export function laneBinding(repoRoot: string, cwd: string): LaneBinding | null {
+<   skills/fix-github-issue/lib/lane-git.ts:183  comment    * Why the driver would not run git in a directory (`laneBinding`), or null when it would: the
+<   skills/fix-github-issue/lib/lane-git.ts:197  comment    * and `GIT_WORK_TREE` bound from its registration (`laneBinding`), so git never reads the lane's
+<   skills/fix-github-issue/lib/lane-git.ts:199  comment    * `laneBinding` does.
+<   skills/fix-github-issue/lib/lane-git.ts:201  definition export function laneGitEnv(
+<   skills/fix-github-issue/lib/lane-git.ts:205  call       const binding = laneBinding(repoRoot, cwd);
+---
+>   skills/fix-github-issue/lib/lane-git.ts:151  comment    * is neither. The one reading behind `laneBinding` and `laneRefusal`.
+>   skills/fix-github-issue/lib/lane-git.ts:211  definition export function laneBinding(repoRoot: string, cwd: string): LaneBinding | null {
+>   skills/fix-github-issue/lib/lane-git.ts:218  comment    * Why the driver would not run git in a directory (`laneBinding`), or null when it would: the
+>   skills/fix-github-issue/lib/lane-git.ts:232  comment    * and `GIT_WORK_TREE` bound from its registration (`laneBinding`), so git never reads the lane's
+>   skills/fix-github-issue/lib/lane-git.ts:234  comment    * `laneBinding` does.
+>   skills/fix-github-issue/lib/lane-git.ts:236  definition export function laneGitEnv(
+>   skills/fix-github-issue/lib/lane-git.ts:240  call       const binding = laneBinding(repoRoot, cwd);
+20c20
+<   calls: 6 (skills/code-github-issue/lib/code.ts:211, skills/fix-github-issue/lib/lane-git.ts:205, skills/fix-github-issue/lib/pipeline.ts:624, skills/fix-github-issue/lib/pipeline.ts:1551, skills/f
+---
+>   calls: 6 (skills/code-github-issue/lib/code.ts:211, skills/fix-github-issue/lib/lane-git.ts:240, skills/fix-github-issue/lib/pipeline.ts:624, skills/fix-github-issue/lib/pipeline.ts:1551, skills/f
+33c33
+<   skills/fix-github-issue/lib/lane-git.ts:92  Bun.spawnSync(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], ...)   cwd: repoRoot   env: not passed
+---
+>   skills/fix-github-issue/lib/lane-git.ts:120  Bun.spawnSync(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], ...)   cwd: repoRoot   env: not passed
+247c247
+< [exit 0]
+---
+> exit status: 0
+
+==== the differing lines of seat-cycle-record
+7c7
+<     driver|   running coder on #7 via fixture:<work>/answers/verdict.json (log: <work>/lanes/runs/7-coder-1798228437270.log)
+---
+>     driver|   running coder on #7 via fixture:<work>/answers/verdict.json (log: <work>/lanes/runs/7-coder-1798230323801.log)
+9c9
+<     driver|   running prover on #7 via fixture:<work>/answers/verdict.json (log: <work>/lanes/runs/7-prover-1798228437918.log)
+---
+>     driver|   running prover on #7 via fixture:<work>/answers/verdict.json (log: <work>/lanes/runs/7-prover-1798230324507.log)
+11c11
+<     driver|   running reviewer on #7 via fixture2:<work>/answers2/review.json (log: <work>/lanes/runs/7-reviewer-1798228438159.log)
+---
+>     driver|   running reviewer on #7 via fixture2:<work>/answers2/review.json (log: <work>/lanes/runs/7-reviewer-1798230324772.log)
+36c36
+---

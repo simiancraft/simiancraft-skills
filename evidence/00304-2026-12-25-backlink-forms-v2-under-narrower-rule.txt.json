@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "git",
+    "candidate"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts"
+  ],
+  "capture_commit": "fe1e9c16d2ef51fd6bed45c5922139563f713883",
+  "capture_method": "bash 00304-2026-12-25-backlink-forms-v2.sh <export of fe1e9c1 with 00304-2026-12-25-narrower-rule.diff applied>",
+  "content_hash": "sha256:d29412a3776116641db7fafdc65267697a702c64324c5ab6649f7baaadf0a11c"
+}

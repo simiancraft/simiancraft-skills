@@ -1,0 +1,12 @@
+--- a/skills/fix-github-issue/lib/lane-git.ts	2026-12-25 14:15:59.315613986 -0600
++++ b/skills/fix-github-issue/lib/lane-git.ts	2026-12-25 14:24:40.669873664 -0600
+@@ -99,7 +99,8 @@
+   const named = written.replace(/[\r\n]+$/, '');
+   if (!named.endsWith('/.git')) return null;
+   try {
+-    return realpathSync.native(isAbsolute(named) ? named : `${admin}/${named}`);
++    const parent = named.slice(0, -'/.git'.length);
++    return `${realpathSync.native(isAbsolute(parent) ? parent : `${admin}/${parent}`)}/.git`;
+   } catch {
+     return null;
+   }

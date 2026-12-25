@@ -1,0 +1,53 @@
+note: bun test skills/fix-github-issue/lib/lane-git.test.ts, run in an export of fe1e9c1 with 00304-2026-12-25-narrower-rule.diff applied; <candidate> stands for the export's path
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/lane-git.test.ts:
+(pass) the binding of a directory the driver runs git in > leaves the main checkout to git, as before [0.30ms]
+(pass) the binding of a directory the driver runs git in > names a lane by its registration: the worktree, its admin directory, the common directory [4.32ms]
+(pass) the binding of a directory the driver runs git in > refuses a directory no registration names, a repository of its own included [5.87ms]
+(pass) the binding of a directory the driver runs git in > refuses a lane two registrations name [4.58ms]
+(pass) the binding of a directory the driver runs git in > binds a path that links to a lane to the lane itself, and refuses an admin directory that is a link [3.67ms]
+(pass) the binding of a directory the driver runs git in > refuses a lane its registration reaches through a link [2.82ms]
+(pass) the binding of a directory the driver runs git in > refuses a lane whose registration names anything in it but its .git, as git itself lists none there [14.68ms]
+245 |     for (const [what, text, reason] of forms) {
+246 |       writeFileSync(backlink, text());
+247 |       // The control: git holds no live worktree at the lane for this text.
+248 |       expect([what, liveInGit(dir, 26)]).toEqual([what, false]);
+249 | 
+250 |       expect(laneRefusal(repo, dir)).toMatch(reason);
+                                           ^
+error: expect(received).toMatch(expected)
+
+Expected substring or pattern: /does not name its \.git .*issue-26\/\.git$/
+Received: "its registration's gitdir file holds \"/tmp/lane-git-oTw3My/repo/wt/issue-26/sub/../.git\\n\", which does not name its .git /tmp/lane-git-oTw3My/repo/wt/issue-26/.git: it leads to /tmp/lane-git-oTw3My/elsewhere-26/.git"
+
+      at <anonymous> (<candidate>/skills/fix-github-issue/lib/lane-git.test.ts:250:38)
+(fail) the binding of a directory the driver runs git in > refuses a lane whose registration ends in .git and does not lead to its .git, as git holds none live there [12.55ms]
+(pass) the binding of a directory the driver runs git in > binds a lane whose registration leads to its .git by another spelling, as git holds it live there [42.89ms]
+(pass) the binding of a directory the driver runs git in > binds a lane whose registration names its .git relative to the admin directory [4.20ms]
+(pass) the binding of a directory the driver runs git in > says why it would refuse a directory, without throwing and without running git there [3.20ms]
+(pass) the binding of a directory the driver runs git in > knows the main checkout through a link, whichever side names it that way [5.00ms]
+(pass) the binding of a directory the driver runs git in > holds the common directory in canonical form, however git spells it [3.30ms]
+(pass) the binding of a directory the driver runs git in > carries the process's own environment into a bound command [4.11ms]
+(pass) a lane whose .git pointer was replaced > is refused before git runs, and a binding taken beforehand reaches only the registered repository [19.14ms]
+(pass) a lane whose .git pointer was replaced > is refused when the pointer is gone or is a directory [4.83ms]
+(pass) a lane whose .git pointer was replaced > is refused when the pointer is a link, even to a file that names the registration [3.02ms]
+(pass) a lane whose .git pointer was replaced > is refused when the pointer does not begin with gitdir: [2.86ms]
+(pass) a lane whose .git pointer was replaced > is refused when the pointer has a second line [3.20ms]
+(pass) a lane whose commondir was redirected > is refused before git runs, and a binding taken beforehand still keeps git off the seat's configuration [19.90ms]
+(pass) a lane whose commondir was redirected > is refused when the commondir file is gone [2.93ms]
+(pass) the shell every stage runs git through > hands git the three paths in a lane, and nothing of its own in the main checkout [6.07ms]
+(pass) a lane as the driver ordinarily uses it > reads status and the head, is reused, pushes to the remote, and is removed [49.62ms]
+(pass) git spawned without the shell, across the skills > is spawned only where this list says, each in a directory the list names [0.42ms]
+(pass) git spawned without the shell, across the skills > asks for the binding at every one that runs in a lane [0.18ms]
+(pass) git spawned without the shell, across the skills > runs probeGit, which binds nothing, in the main checkout alone [0.32ms]
+(pass) git spawned without the shell, across the skills > runs checkoutAt, which leaves git to find the repository, in the main checkout alone [0.25ms]
+
+1 tests failed:
+(fail) the binding of a directory the driver runs git in > refuses a lane whose registration ends in .git and does not lead to its .git, as git holds none live there [12.55ms]
+
+ 26 pass
+ 1 fail
+ 139 expect() calls
+Ran 27 tests across 1 file. [277.00ms]
+exit status: 1

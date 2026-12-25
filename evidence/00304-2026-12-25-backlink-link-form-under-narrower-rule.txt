@@ -1,0 +1,141 @@
+note: run against an export of fe1e9c1 with 00304-2026-12-25-narrower-rule.diff applied; an export is not a git checkout, so the 'checkout commit' line below is empty and git's complaint precedes it
+backlink-link-form: git's reading and the driver's, with reuse and cleanup, for eight registrations of a lane
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+checkout commit: 
+git version 2.53.0; bun 1.4.4
+
+==== form 01: as git wrote it (control)
+  <registration>/gitdir holds: "<lane>/.git\n"
+  git lists: worktree <lane>, not prunable
+  git worktree lock <lane>: exit 0 (unlocked again)
+  git worktree prune --dry-run --verbose: (would remove nothing)
+  laneRefusal(repo, lane): null (the driver would bind it)
+  reuse: worktreeFor(7): returned "<lane>"
+      git the driver ran in the lane: 1 (all three variables set: 1; otherwise: 0)
+  cleanup: removeLane(7, lane): returned true
+      git the driver ran in the lane: 0 (all three variables set: 0; otherwise: 0)
+      afterwards: the lane directory exists: false; its registration exists: false
+  => form 01: git holds a live worktree at the lane; the driver binds; reuse returned; cleanup returned, lane removed
+
+==== form 09: <lane>/.git followed by spaces and an empty line
+  <registration>/gitdir holds: "<lane>/.git  \n\n"
+  git lists: worktree <lane>, prunable gitdir file points to non-existent location
+  git worktree lock <lane>: exit 0 (unlocked again)
+  git worktree prune --dry-run --verbose: Removing worktrees/issue-7: gitdir file points to non-existent location
+  laneRefusal(repo, lane): "its registration's gitdir file holds \"<lane>/.git  \\n\\n\", which does not name its .git <lane>/.git"
+  reuse: worktreeFor(7): THREW worktree for #7 cannot be reused: it is not verifiably this repository's worktree: its registration's gitdir file holds "<lane>/.git  \n\n", which does not name its .git <lane>/.git; inspect or remove <lane>
+      git the driver ran in the lane: 0 (all three variables set: 0; otherwise: 0)
+  cleanup: removeLane(7, lane): returned false
+      driver log: leaving <lane>: it is not verifiably this repository's worktree: its registration's gitdir file holds "<lane>/.git  \n\n", which does not name its .git <lane>/.git
+      git the driver ran in the lane: 0 (all three variables set: 0; otherwise: 0)
+      afterwards: the lane directory exists: true; its registration exists: true
+  => form 09: git holds no live worktree at the lane; the driver refuses; reuse refused; cleanup returned, lane kept
+
+==== form 11: <lane>/.git after a leading space
+  <registration>/gitdir holds: " <lane>/.git\n"
+  git lists: worktree <repo>/.git/worktrees/issue-7/ <lane>, prunable gitdir file points to non-existent location
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: Removing worktrees/issue-7: gitdir file points to non-existent location
+  laneRefusal(repo, lane): "its registration's gitdir file holds \" <lane>/.git\\n\", which does not name its .git <lane>/.git"
+  reuse: worktreeFor(7): THREW worktree for #7 cannot be reused: it is not verifiably this repository's worktree: git has none registered there; inspect or remove <lane>
+      git the driver ran in the lane: 0 (all three variables set: 0; otherwise: 0)
+  cleanup: removeLane(7, lane): returned false
+      driver log: leaving <lane>: it is not verifiably this repository's worktree: git has none registered there
+      git the driver ran in the lane: 0 (all three variables set: 0; otherwise: 0)
+      afterwards: the lane directory exists: true; its registration exists: true
+  => form 11: git holds no live worktree at the lane; the driver refuses; reuse refused; cleanup returned, lane kept
+
+==== form 15: <lane>/sub/../.git, where sub is a link to <W>/elsewhere/deep (nothing at <W>/elsewhere/.git)
+  <registration>/gitdir holds: "<lane>/sub/../.git\n"
+  git lists: worktree <lane>/sub/.., prunable gitdir file points to non-existent location
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: Removing worktrees/issue-7: gitdir file points to non-existent location
+  git worktree lock <W>/elsewhere: exit 0 (git finds this registration there; unlocked again)
+  git -C <W>/elsewhere rev-parse --show-toplevel --git-dir: exit 128: fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+  laneRefusal(repo, lane): "its registration's gitdir file holds \"<lane>/sub/../.git\\n\", which does not name its .git <lane>/.git: it leads to <W>/elsewhere/.git"
+  reuse: worktreeFor(7): THREW worktree for #7 cannot be reused: it is not verifiably this repository's worktree: its registration's gitdir file holds "<lane>/sub/../.git\n", which does not name its .git <lane>/.git: it leads to <W>/elsewhere/.git; inspect or remove <lane>
+      git the driver ran in the lane: 0 (all three variables set: 0; otherwise: 0)
+  cleanup: removeLane(7, lane): returned false
+      driver log: leaving <lane>: it is not verifiably this repository's worktree: its registration's gitdir file holds "<lane>/sub/../.git\n", which does not name its .git <lane>/.git: it leads to <W>/elsewhere/.git
+      git the driver ran in the lane: 0 (all three variables set: 0; otherwise: 0)
+      afterwards: the lane directory exists: true; its registration exists: true
+  => form 15: git holds no live worktree at the lane; the driver refuses; reuse refused; cleanup returned, lane kept
+
+==== form 16: <lane>/sub/../.git, where sub is a link to <W>/elsewhere/deep and <W>/elsewhere/.git is a copy of the lane pointer
+  <registration>/gitdir holds: "<lane>/sub/../.git\n"
+  git lists: worktree <lane>/sub/.., not prunable
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: (would remove nothing)
+  git worktree lock <W>/elsewhere: exit 0 (git finds this registration there; unlocked again)
+  git -C <W>/elsewhere rev-parse --show-toplevel --git-dir: <W>/elsewhere ; <repo>/.git/worktrees/issue-7
+  laneRefusal(repo, lane): "its registration's gitdir file holds \"<lane>/sub/../.git\\n\", which does not name its .git <lane>/.git: it leads to <W>/elsewhere/.git"
+  reuse: worktreeFor(7): THREW worktree for #7 cannot be reused: it is not verifiably this repository's worktree: its registration's gitdir file holds "<lane>/sub/../.git\n", which does not name its .git <lane>/.git: it leads to <W>/elsewhere/.git; inspect or remove <lane>
+      git the driver ran in the lane: 0 (all three variables set: 0; otherwise: 0)
+  cleanup: removeLane(7, lane): returned false
+      driver log: leaving <lane>: it is not verifiably this repository's worktree: its registration's gitdir file holds "<lane>/sub/../.git\n", which does not name its .git <lane>/.git: it leads to <W>/elsewhere/.git
+      git the driver ran in the lane: 0 (all three variables set: 0; otherwise: 0)
+      afterwards: the lane directory exists: true; its registration exists: true
+  => form 16: git holds no live worktree at the lane; the driver refuses; reuse refused; cleanup returned, lane kept
+
+==== form 24: <lane>/sub/../.git, where sub is a link to <W>/elsewhere/deep and <W>/elsewhere/.git is a LINK to <lane>/.git
+  <registration>/gitdir holds: "<lane>/sub/../.git\n"
+  git lists: worktree <lane>/sub/.., not prunable
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: (would remove nothing)
+  git worktree lock <W>/elsewhere: exit 0 (git finds this registration there; unlocked again)
+  git -C <W>/elsewhere rev-parse --show-toplevel --git-dir: <W>/elsewhere ; <repo>/.git/worktrees/issue-7
+  laneRefusal(repo, lane): "its registration's gitdir file holds \"<lane>/sub/../.git\\n\", which does not name its .git <lane>/.git: it leads to <W>/elsewhere/.git"
+  reuse: worktreeFor(7): THREW worktree for #7 cannot be reused: it is not verifiably this repository's worktree: its registration's gitdir file holds "<lane>/sub/../.git\n", which does not name its .git <lane>/.git: it leads to <W>/elsewhere/.git; inspect or remove <lane>
+      git the driver ran in the lane: 0 (all three variables set: 0; otherwise: 0)
+  cleanup: removeLane(7, lane): returned false
+      driver log: leaving <lane>: it is not verifiably this repository's worktree: its registration's gitdir file holds "<lane>/sub/../.git\n", which does not name its .git <lane>/.git: it leads to <W>/elsewhere/.git
+      git the driver ran in the lane: 0 (all three variables set: 0; otherwise: 0)
+      afterwards: the lane directory exists: true; its registration exists: true
+  => form 24: git holds no live worktree at the lane; the driver refuses; reuse refused; cleanup returned, lane kept
+
+==== form 24x: form 24, with sub named in <repo>/.git/info/exclude so that status in the lane is clean
+  <registration>/gitdir holds: "<lane>/sub/../.git\n"
+  git lists: worktree <lane>/sub/.., not prunable
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: (would remove nothing)
+  git worktree lock <W>/elsewhere: exit 0 (git finds this registration there; unlocked again)
+  git -C <W>/elsewhere rev-parse --show-toplevel --git-dir: <W>/elsewhere ; <repo>/.git/worktrees/issue-7
+  laneRefusal(repo, lane): "its registration's gitdir file holds \"<lane>/sub/../.git\\n\", which does not name its .git <lane>/.git: it leads to <W>/elsewhere/.git"
+  reuse: worktreeFor(7): THREW worktree for #7 cannot be reused: it is not verifiably this repository's worktree: its registration's gitdir file holds "<lane>/sub/../.git\n", which does not name its .git <lane>/.git: it leads to <W>/elsewhere/.git; inspect or remove <lane>
+      git the driver ran in the lane: 0 (all three variables set: 0; otherwise: 0)
+  cleanup: removeLane(7, lane): returned false
+      driver log: leaving <lane>: it is not verifiably this repository's worktree: its registration's gitdir file holds "<lane>/sub/../.git\n", which does not name its .git <lane>/.git: it leads to <W>/elsewhere/.git
+      git the driver ran in the lane: 0 (all three variables set: 0; otherwise: 0)
+      afterwards: the lane directory exists: true; its registration exists: true
+  => form 24x: git holds no live worktree at the lane; the driver refuses; reuse refused; cleanup returned, lane kept
+
+==== form 25: the form 24 link, reached by a path relative to the registration
+  <registration>/gitdir holds: "../../../../lanes/issue-7/sub/../.git\n"
+  git lists: worktree <W>/elsewhere, not prunable
+  git worktree lock <lane>: exit 128: fatal: '<lane>' is not a working tree
+  git worktree prune --dry-run --verbose: (would remove nothing)
+  git worktree lock <W>/elsewhere: exit 0 (git finds this registration there; unlocked again)
+  git -C <W>/elsewhere rev-parse --show-toplevel --git-dir: <W>/elsewhere ; <repo>/.git/worktrees/issue-7
+  laneRefusal(repo, lane): "its registration's gitdir file holds \"../../../../lanes/issue-7/sub/../.git\\n\", which does not name its .git <lane>/.git: it leads to <W>/elsewhere/.git"
+  reuse: worktreeFor(7): THREW worktree for #7 cannot be reused: it is not verifiably this repository's worktree: git has none registered there; inspect or remove <lane>
+      git the driver ran in the lane: 0 (all three variables set: 0; otherwise: 0)
+  cleanup: removeLane(7, lane): returned false
+      driver log: leaving <lane>: it is not verifiably this repository's worktree: git has none registered there
+      git the driver ran in the lane: 0 (all three variables set: 0; otherwise: 0)
+      afterwards: the lane directory exists: true; its registration exists: true
+  => form 25: git holds no live worktree at the lane; the driver refuses; reuse refused; cleanup returned, lane kept
+
+==== summary
+form 01: git holds a live worktree at the lane; the driver binds; reuse returned; cleanup returned, lane removed
+form 09: git holds no live worktree at the lane; the driver refuses; reuse refused; cleanup returned, lane kept
+form 11: git holds no live worktree at the lane; the driver refuses; reuse refused; cleanup returned, lane kept
+form 15: git holds no live worktree at the lane; the driver refuses; reuse refused; cleanup returned, lane kept
+form 16: git holds no live worktree at the lane; the driver refuses; reuse refused; cleanup returned, lane kept
+form 24: git holds no live worktree at the lane; the driver refuses; reuse refused; cleanup returned, lane kept
+form 24x: git holds no live worktree at the lane; the driver refuses; reuse refused; cleanup returned, lane kept
+form 25: git holds no live worktree at the lane; the driver refuses; reuse refused; cleanup returned, lane kept
+
+probe exit status: 0
+exit status: 0

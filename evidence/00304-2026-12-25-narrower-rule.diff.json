@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "candidate"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts"
+  ],
+  "capture_commit": "fe1e9c16d2ef51fd6bed45c5922139563f713883",
+  "capture_method": "diff -u of lane-git.ts at fe1e9c1 against a copy with one edit, made in an export of fe1e9c1 (git archive); not a commit on any branch",
+  "content_hash": "sha256:7813865779127ba4518f3c1d750b94fe7d378035bb3b565300b1ce11bd4fc626"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "candidate"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts",
+    "skills/fix-github-issue/lib/lane-git.test.ts"
+  ],
+  "capture_commit": "fe1e9c16d2ef51fd6bed45c5922139563f713883",
+  "capture_method": "bun test skills/fix-github-issue/lib/lane-git.test.ts, in an export of fe1e9c1 with 00304-2026-12-25-narrower-rule.diff applied",
+  "content_hash": "sha256:7fc335f1b7a3a6680cf40a0fdbb8d740a4d87883db047fa0df7426c3d579a228"
+}
