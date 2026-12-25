@@ -1,0 +1,34 @@
+The whole test file skills/fix-github-issue/lib/agent.timeout.test.ts, one run after another with nothing changed, at the head (a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630): two series of ten, in two checkouts at the same time.
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+While this was captured, eight mutation passes, repeats of the test file, and the other probes of this proof ran in other checkouts on the same host.
+<checkout> stands for the checkout path, <probes> for the directory holding the probe files, and <tmp> for a temporary directory. Probe: 00283-2026-12-25-probe-racy-test.sh, unchanged.
+
+$ bash probe-racy-test.sh <checkout> 10
+probe-racy-test at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630, 10 runs of: bun test skills/fix-github-issue/lib/agent.timeout.test.ts
+detail load average when the probe began: 115.64 52.05 32.85, on 128 processors
+detail run 1: exit code 0;  31 pass 0 fail 
+detail run 2: exit code 0;  31 pass 0 fail 
+detail run 3: exit code 0;  31 pass 0 fail 
+detail run 4: exit code 0;  31 pass 0 fail 
+detail run 5: exit code 0;  31 pass 0 fail 
+detail run 6: exit code 0;  31 pass 0 fail 
+detail run 7: exit code 0;  31 pass 0 fail 
+detail run 8: exit code 0;  31 pass 0 fail 
+detail run 9: exit code 0;  31 pass 0 fail 
+detail run 10: exit code 0;  31 pass 0 fail 
+RESULT runs that failed: 0 of 10
+
+$ bash probe-racy-test.sh <checkout> 10
+probe-racy-test at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630, 10 runs of: bun test skills/fix-github-issue/lib/agent.timeout.test.ts
+detail load average when the probe began: 115.64 52.05 32.85, on 128 processors
+detail run 1: exit code 0;  31 pass 0 fail 
+detail run 2: exit code 0;  31 pass 0 fail 
+detail run 3: exit code 0;  31 pass 0 fail 
+detail run 4: exit code 0;  31 pass 0 fail 
+detail run 5: exit code 0;  31 pass 0 fail 
+detail run 6: exit code 0;  31 pass 0 fail 
+detail run 7: exit code 0;  31 pass 0 fail 
+detail run 8: exit code 0;  31 pass 0 fail 
+detail run 9: exit code 0;  31 pass 0 fail 
+detail run 10: exit code 0;  31 pass 0 fail 
+RESULT runs that failed: 0 of 10

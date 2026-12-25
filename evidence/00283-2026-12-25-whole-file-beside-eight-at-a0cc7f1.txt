@@ -1,0 +1,30 @@
+The whole test file skills/fix-github-issue/lib/agent.timeout.test.ts pinned to one processor beside 8 spinning shells, at main (35eac140427b9fcea0fc3b97cf5d3de726238abf), then at the reviewed commit (6b079b7175087f015749ed59f1391ba766ae57e5), then at the head (a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630): which tests fail when nine processes share one processor?
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+While this was captured, eight mutation passes, repeats of the test file, and the other probes of this proof ran in other checkouts on the same host.
+<checkout> stands for the checkout path and <tmp> for a temporary directory. Probe: test-on-one-processor-v2.sh, with PROBE_PROCESSOR=5.
+
+$ bash test-on-one-processor-v2.sh <checkout> 8 2
+test-on-one-processor at 35eac140427b9fcea0fc3b97cf5d3de726238abf: 2 runs beside 8 spinning shells, of: bun test skills/fix-github-issue/lib/agent.timeout.test.ts
+detail load average when the probe began: 20.18 19.66 21.50, on 128 processors; processor 5
+detail run 1: exit code 0;  11 pass 0 fail ; the run took 2.2 s
+detail run 2: exit code 0;  11 pass 0 fail ; the run took 2.2 s
+RESULT runs that failed: 0 of 2
+
+$ bash test-on-one-processor-v2.sh <checkout> 8 2
+test-on-one-processor at 6b079b7175087f015749ed59f1391ba766ae57e5: 2 runs beside 8 spinning shells, of: bun test skills/fix-github-issue/lib/agent.timeout.test.ts
+detail load average when the probe began: 22.33 20.11 21.63, on 128 processors; processor 5
+detail run 1: exit code 1;  30 pass 1 fail ; the run took 27.3 s
+detail run 1:   (fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2516.74ms]
+detail run 1:   failed assertion at <anonymous> (skills/fix-github-issue/lib/agent.timeout.test.ts:195:30)
+detail run 2: exit code 1;  30 pass 1 fail ; the run took 27.4 s
+detail run 2:   (fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2525.09ms]
+detail run 2:   failed assertion at <anonymous> (skills/fix-github-issue/lib/agent.timeout.test.ts:195:30)
+RESULT runs that failed: 2 of 2
+RESULT failed in 2 of 2 runs: an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap
+
+$ bash test-on-one-processor-v2.sh <checkout> 8 2
+test-on-one-processor at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630: 2 runs beside 8 spinning shells, of: bun test skills/fix-github-issue/lib/agent.timeout.test.ts
+detail load average when the probe began: 57.08 29.60 24.76, on 128 processors; processor 5
+detail run 1: exit code 0;  31 pass 0 fail ; the run took 32.4 s
+detail run 2: exit code 0;  31 pass 0 fail ; the run took 32.5 s
+RESULT runs that failed: 0 of 2

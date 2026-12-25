@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "process"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/stop.ts"
+  ],
+  "capture_commit": "a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630",
+  "capture_method": "PROBE_UNIT_PREFIX=<prefix> bash probe-service-stop-held-v3.sh <checkout> <probes> stop 5, at 719d240 and at the head",
+  "content_hash": "sha256:c5731ef40a3491111a2c92565fb0380c76d07415351b62559d3599b9385d9a9e"
+}

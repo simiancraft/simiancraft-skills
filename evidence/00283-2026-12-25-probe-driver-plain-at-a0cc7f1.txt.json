@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "process"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630",
+  "capture_method": "bash probe-driver-plain.sh <checkout> <probes>, at main and at the head",
+  "content_hash": "sha256:088e63aae50e8100d7c8060993ac554224cfc812ea3b8cbbf0421b222c495fa9"
+}

@@ -1,0 +1,62 @@
+The test "keeps the answer of an agent that exited in time, though something it detached held its output past the cap" by name at the head (a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630), pinned to one processor beside 16, 32, and 64 spinning shells: more load than the eight of the control.
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+While this was captured, eight mutation passes, repeats of the test file, and the other probes of this proof ran in other checkouts on the same host.
+<checkout> stands for the checkout path and <tmp> for a temporary directory. Probe: test-on-one-processor-v2.sh, with PROBE_PROCESSOR=37.
+
+$ bash test-on-one-processor-v2.sh <checkout> 16 5 'something it detached held its output past the cap'
+test-on-one-processor at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630: 5 runs beside 16 spinning shells, of: bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap'
+detail load average when the probe began: 20.18 19.66 21.50, on 128 processors; processor 37
+detail run 1: exit code 0;  1 pass 0 fail ; the run took 8.6 s
+detail run 1:   (pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [7924.51ms]
+detail run 2: exit code 0;  1 pass 0 fail ; the run took 8.5 s
+detail run 2:   (pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [7863.36ms]
+detail run 3: exit code 0;  1 pass 0 fail ; the run took 8.5 s
+detail run 3:   (pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [7874.23ms]
+detail run 4: exit code 0;  1 pass 0 fail ; the run took 8.6 s
+detail run 4:   (pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [7919.68ms]
+detail run 5: exit code 0;  1 pass 0 fail ; the run took 8.6 s
+detail run 5:   (pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [7917.31ms]
+RESULT runs that failed: 0 of 5
+
+$ bash test-on-one-processor-v2.sh <checkout> 32 5 'something it detached held its output past the cap'
+test-on-one-processor at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630: 5 runs beside 32 spinning shells, of: bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap'
+detail load average when the probe began: 41.23 24.94 23.19, on 128 processors; processor 37
+detail run 1: exit code 0;  1 pass 0 fail ; the run took 10.2 s
+detail run 1:   (pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [8825.71ms]
+detail run 2: exit code 0;  1 pass 0 fail ; the run took 10.2 s
+detail run 2:   (pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [8742.57ms]
+detail run 3: exit code 0;  1 pass 0 fail ; the run took 10.1 s
+detail run 3:   (pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [8760.13ms]
+detail run 4: exit code 0;  1 pass 0 fail ; the run took 10.3 s
+detail run 4:   (pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [8768.70ms]
+detail run 5: exit code 0;  1 pass 0 fail ; the run took 10.3 s
+detail run 5:   (pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [8780.11ms]
+RESULT runs that failed: 0 of 5
+
+$ bash test-on-one-processor-v2.sh <checkout> 64 3 'something it detached held its output past the cap'
+test-on-one-processor at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630: 3 runs beside 64 spinning shells, of: bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap'
+detail load average when the probe began: 83.10 39.02 28.08, on 128 processors; processor 37
+detail run 1: exit code 0;  1 pass 0 fail ; the run took 13.5 s
+detail run 1:   (pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [10749.15ms]
+detail run 2: exit code 0;  1 pass 0 fail ; the run took 13.2 s
+detail run 2:   (pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [10477.68ms]
+detail run 3: exit code 0;  1 pass 0 fail ; the run took 13.8 s
+detail run 3:   (pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [10551.09ms]
+RESULT runs that failed: 0 of 3
+
+And beside 128, after the three blocks above had ended:
+
+$ bash test-on-one-processor-v2.sh <checkout> 128 3 'something it detached held its output past the cap'
+test-on-one-processor at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630: 3 runs beside 128 spinning shells, of: bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap'
+detail load average when the probe began: 29.04 41.71 31.89, on 128 processors; processor 37
+detail run 1: exit code 1;  0 pass 1 fail ; the run took 20.8 s
+detail run 1:   (fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [14509.11ms]
+detail run 1:   failed assertion at <anonymous> (skills/fix-github-issue/lib/agent.timeout.test.ts:201:30)
+detail run 2: exit code 1;  0 pass 1 fail ; the run took 20.8 s
+detail run 2:   (fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [14200.03ms]
+detail run 2:   failed assertion at <anonymous> (skills/fix-github-issue/lib/agent.timeout.test.ts:201:30)
+detail run 3: exit code 1;  0 pass 1 fail ; the run took 20.1 s
+detail run 3:   (fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [13912.68ms]
+detail run 3:   failed assertion at <anonymous> (skills/fix-github-issue/lib/agent.timeout.test.ts:201:30)
+RESULT runs that failed: 3 of 3
+RESULT failed in 3 of 3 runs: an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap

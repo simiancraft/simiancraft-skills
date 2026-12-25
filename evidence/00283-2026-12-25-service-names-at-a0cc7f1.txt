@@ -1,0 +1,223 @@
+A command run through runAgent by a driver that is the main process of a user service, for thirteen service names: is the command's scope bound to the service, and is a child the command detached still running when runAgent returns?
+At the commit before the service-name fix (719d240b0c4a7e6fb07f1a6dcf831b6def37eda6), then at the head (a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<checkout> stands for a checkout's path, <probes> for the directory holding the probe files, and <tmp> for a temporary directory.
+Probes: probe-service-names.sh with probe-service-names-driver.ts, unchanged. The 6 hex digits in each service name are replaced by <6 hex>.
+
+$ bash probe-service-names.sh <checkout> <probes> 2
+probe-service-names at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6, 2 trial(s) per name and case
+detail plain: the service is named probe279n-plain-<6 hex>.service
+detail plain: the driver's cgroup directory is probe279n-plain-<6 hex>.service
+RESULT plain cap trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT plain cap trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT plain exit trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+RESULT plain exit trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+detail one-escape: the service is named probe279n\x2done-<6 hex>.service
+detail one-escape: the driver's cgroup directory is probe279n\x2done-<6 hex>.service
+RESULT one-escape cap trial 1: owner read is the service's name: yes; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT one-escape cap trial 2: owner read is the service's name: yes; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT one-escape exit trial 1: owner read is the service's name: yes; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+RESULT one-escape exit trial 2: owner read is the service's name: yes; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+detail two-escapes: the service is named probe279n\x2dtwo\x2descapes-<6 hex>.service
+detail two-escapes: the driver's cgroup directory is probe279n\x2dtwo\x2descapes-<6 hex>.service
+RESULT two-escapes cap trial 1: owner read is the service's name: yes; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT two-escapes cap trial 2: owner read is the service's name: yes; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT two-escapes exit trial 1: owner read is the service's name: yes; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+RESULT two-escapes exit trial 2: owner read is the service's name: yes; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+detail escaped-backslash: the service is named probe279n\x5cback-<6 hex>.service
+detail escaped-backslash: the driver's cgroup directory is probe279n\x5cback-<6 hex>.service
+RESULT escaped-backslash cap trial 1: owner read is the service's name: yes; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT escaped-backslash cap trial 2: owner read is the service's name: yes; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT escaped-backslash exit trial 1: owner read is the service's name: yes; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+RESULT escaped-backslash exit trial 2: owner read is the service's name: yes; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+detail underscore-first: the service is named _probe279n-<6 hex>.service
+detail underscore-first: the driver's cgroup directory is __probe279n-<6 hex>.service
+RESULT underscore-first cap trial 1: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT underscore-first cap trial 2: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT underscore-first exit trial 1: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+RESULT underscore-first exit trial 2: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+detail two-underscores-first: the service is named __probe279n-<6 hex>.service
+detail two-underscores-first: the driver's cgroup directory is ___probe279n-<6 hex>.service
+RESULT two-underscores-first cap trial 1: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT two-underscores-first cap trial 2: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT two-underscores-first exit trial 1: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+RESULT two-underscores-first exit trial 2: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+detail underscore-and-escape: the service is named _probe279n\x2dboth-<6 hex>.service
+detail underscore-and-escape: the driver's cgroup directory is __probe279n\x2dboth-<6 hex>.service
+RESULT underscore-and-escape cap trial 1: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT underscore-and-escape cap trial 2: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT underscore-and-escape exit trial 1: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+RESULT underscore-and-escape exit trial 2: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+detail dot-first: the service is named .probe279n-<6 hex>.service
+detail dot-first: the driver's cgroup directory is _.probe279n-<6 hex>.service
+RESULT dot-first cap trial 1: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT dot-first cap trial 2: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT dot-first exit trial 1: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+RESULT dot-first exit trial 2: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+detail cpu-prefix: the service is named cpu.probe279n-<6 hex>.service
+detail cpu-prefix: the driver's cgroup directory is _cpu.probe279n-<6 hex>.service
+RESULT cpu-prefix cap trial 1: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT cpu-prefix cap trial 2: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT cpu-prefix exit trial 1: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+RESULT cpu-prefix exit trial 2: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+detail memory-prefix: the service is named memory.probe279n-<6 hex>.service
+detail memory-prefix: the driver's cgroup directory is _memory.probe279n-<6 hex>.service
+RESULT memory-prefix cap trial 1: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT memory-prefix cap trial 2: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT memory-prefix exit trial 1: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+RESULT memory-prefix exit trial 2: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+detail cgroup-prefix: the service is named cgroup.probe279n-<6 hex>.service
+detail cgroup-prefix: the driver's cgroup directory is _cgroup.probe279n-<6 hex>.service
+RESULT cgroup-prefix cap trial 1: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT cgroup-prefix cap trial 2: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT cgroup-prefix exit trial 1: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+RESULT cgroup-prefix exit trial 2: owner read is the service's name: no; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+detail colon: the service is named probe279n:colon-<6 hex>.service
+detail colon: the driver's cgroup directory is probe279n:colon-<6 hex>.service
+RESULT colon cap trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT colon cap trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT colon exit trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+RESULT colon exit trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+detail template-instance: the service is named probe279n@in\x2dstance-<6 hex>.service
+detail template-instance: the driver's cgroup directory is probe279n@in\x2dstance-<6 hex>.service
+RESULT template-instance cap trial 1: owner read is the service's name: yes; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT template-instance cap trial 2: owner read is the service's name: yes; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT template-instance exit trial 1: owner read is the service's name: yes; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+RESULT template-instance exit trial 2: owner read is the service's name: yes; child in a scope of the command: no; that scope in the service's BoundBy: no scope; the scope's BindsTo is the service: no scope; child led its own session: yes; child running when runAgent returned: true; runAgent returned exit code 0, timedOut undefined
+RESULT in all: 52 runs; service not started: 0; scope bound to the service: 8; not bound or no scope: 44; child running when runAgent returned: 44
+RESULT units of this probe still loaded at its end: 0
+
+$ bash probe-service-names.sh <checkout> <probes> 2
+probe-service-names at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630, 2 trial(s) per name and case
+detail plain: the service is named probe279n-plain-<6 hex>.service
+detail plain: the driver's cgroup directory is probe279n-plain-<6 hex>.service
+RESULT plain cap trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT plain cap trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT plain exit trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+RESULT plain exit trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+detail one-escape: the service is named probe279n\x2done-<6 hex>.service
+detail one-escape: the driver's cgroup directory is probe279n\x2done-<6 hex>.service
+RESULT one-escape cap trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT one-escape cap trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT one-escape exit trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+RESULT one-escape exit trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+detail two-escapes: the service is named probe279n\x2dtwo\x2descapes-<6 hex>.service
+detail two-escapes: the driver's cgroup directory is probe279n\x2dtwo\x2descapes-<6 hex>.service
+RESULT two-escapes cap trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT two-escapes cap trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT two-escapes exit trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+RESULT two-escapes exit trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+detail escaped-backslash: the service is named probe279n\x5cback-<6 hex>.service
+detail escaped-backslash: the driver's cgroup directory is probe279n\x5cback-<6 hex>.service
+RESULT escaped-backslash cap trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT escaped-backslash cap trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT escaped-backslash exit trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+RESULT escaped-backslash exit trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+detail underscore-first: the service is named _probe279n-<6 hex>.service
+detail underscore-first: the driver's cgroup directory is __probe279n-<6 hex>.service
+RESULT underscore-first cap trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT underscore-first cap trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT underscore-first exit trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+RESULT underscore-first exit trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+detail two-underscores-first: the service is named __probe279n-<6 hex>.service
+detail two-underscores-first: the driver's cgroup directory is ___probe279n-<6 hex>.service
+RESULT two-underscores-first cap trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT two-underscores-first cap trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT two-underscores-first exit trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+RESULT two-underscores-first exit trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+detail underscore-and-escape: the service is named _probe279n\x2dboth-<6 hex>.service
+detail underscore-and-escape: the driver's cgroup directory is __probe279n\x2dboth-<6 hex>.service
+RESULT underscore-and-escape cap trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT underscore-and-escape cap trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT underscore-and-escape exit trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+RESULT underscore-and-escape exit trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+detail dot-first: the service is named .probe279n-<6 hex>.service
+detail dot-first: the driver's cgroup directory is _.probe279n-<6 hex>.service
+RESULT dot-first cap trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT dot-first cap trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT dot-first exit trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+RESULT dot-first exit trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+detail cpu-prefix: the service is named cpu.probe279n-<6 hex>.service
+detail cpu-prefix: the driver's cgroup directory is _cpu.probe279n-<6 hex>.service
+RESULT cpu-prefix cap trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT cpu-prefix cap trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT cpu-prefix exit trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+RESULT cpu-prefix exit trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+detail memory-prefix: the service is named memory.probe279n-<6 hex>.service
+detail memory-prefix: the driver's cgroup directory is _memory.probe279n-<6 hex>.service
+RESULT memory-prefix cap trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT memory-prefix cap trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT memory-prefix exit trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+RESULT memory-prefix exit trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+detail cgroup-prefix: the service is named cgroup.probe279n-<6 hex>.service
+detail cgroup-prefix: the driver's cgroup directory is _cgroup.probe279n-<6 hex>.service
+RESULT cgroup-prefix cap trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT cgroup-prefix cap trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT cgroup-prefix exit trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+RESULT cgroup-prefix exit trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+detail colon: the service is named probe279n:colon-<6 hex>.service
+detail colon: the driver's cgroup directory is probe279n:colon-<6 hex>.service
+RESULT colon cap trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT colon cap trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT colon exit trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+RESULT colon exit trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+detail template-instance: the service is named probe279n@in\x2dstance-<6 hex>.service
+detail template-instance: the driver's cgroup directory is probe279n@in\x2dstance-<6 hex>.service
+RESULT template-instance cap trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT template-instance cap trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 143, timedOut true
+detail logged:   #8279  worker exceeded 0.03333333333333333 minutes; killing it
+RESULT template-instance exit trial 1: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+RESULT template-instance exit trial 2: owner read is the service's name: yes; child in a scope of the command: yes; that scope in the service's BoundBy: yes; the scope's BindsTo is the service: yes; child led its own session: yes; child running when runAgent returned: false; runAgent returned exit code 0, timedOut undefined
+RESULT in all: 52 runs; service not started: 0; scope bound to the service: 52; not bound or no scope: 0; child running when runAgent returned: 0
+RESULT units of this probe still loaded at its end: 0

@@ -1,0 +1,12 @@
+The whole test file skills/fix-github-issue/lib/agent.timeout.test.ts pinned to one processor beside 2 spinning shells, at the head (a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+While this was captured, eight mutation passes, repeats of the test file, and the other probes of this proof ran in other checkouts on the same host.
+<checkout> stands for the checkout path and <tmp> for a temporary directory. Probe: test-on-one-processor-v2.sh, with PROBE_PROCESSOR=5.
+
+$ bash test-on-one-processor-v2.sh <checkout> 2 3
+test-on-one-processor at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630: 3 runs beside 2 spinning shells, of: bun test skills/fix-github-issue/lib/agent.timeout.test.ts
+detail load average when the probe began: 112.73 50.41 32.22, on 128 processors; processor 5
+detail run 1: exit code 0;  31 pass 0 fail ; the run took 27.6 s
+detail run 2: exit code 0;  31 pass 0 fail ; the run took 27.6 s
+detail run 3: exit code 0;  31 pass 0 fail ; the run took 27.9 s
+RESULT runs that failed: 0 of 3

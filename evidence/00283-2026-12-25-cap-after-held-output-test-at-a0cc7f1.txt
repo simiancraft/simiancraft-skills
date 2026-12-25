@@ -1,0 +1,86 @@
+Which cap is in force directly after the test "keeps the answer of an agent that exited in time, though something it detached held its output past the cap", at the head (a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630).
+cap-after-probe.patch adds one test after it that prints agentTimeout.ms and asserts nothing. The two are run by name: with the head otherwise unchanged; with the held-output test made to fail (child-ends-before-cap.patch); and with the line that puts the earlier cap back deleted (no-restore.patch).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<checkout> stands for the checkout path, and <tmp> for a temporary directory. bun printed a line per test.
+
+$ git apply cap-after-probe.patch
+
+$ git diff --stat
+ skills/fix-github-issue/lib/agent.timeout.test.ts | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+$ bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap|probe 279'
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/agent.timeout.test.ts:
+(pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [7054.12ms]
+PROBE agentTimeout.ms after the held-output test: 400
+(pass) an agent killed at the cap > probe 279: reads the cap after the held-output test [0.03ms]
+
+ 2 pass
+ 30 filtered out
+ 0 fail
+ 4 expect() calls
+Ran 2 tests across 1 file. [7.12s]
+
+$ git checkout -- skills/fix-github-issue/lib/agent.timeout.test.ts && git status --porcelain | wc -l
+0
+
+$ git apply child-ends-before-cap.patch cap-after-probe.patch
+
+$ git diff --stat
+ skills/fix-github-issue/lib/agent.timeout.test.ts | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+$ bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap|probe 279'
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/agent.timeout.test.ts:
+198 |           { engine: 'fixture', model: 'unused' },
+199 |           'prompt',
+200 |         );
+201 |         expect(run.exitCode).toBe(0);
+202 |         expect(run.timedOut).toBeUndefined();
+203 |         expect(lines.some((l) => /left a process holding its output/.test(l))).toBe(true);
+                                                                                     ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/agent.timeout.test.ts:203:80)
+(fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2051.69ms]
+PROBE agentTimeout.ms after the held-output test: 400
+(pass) an agent killed at the cap > probe 279: reads the cap after the held-output test [0.06ms]
+
+ 1 pass
+ 30 filtered out
+ 1 fail
+ 3 expect() calls
+Ran 2 tests across 1 file. [2.15s]
+
+$ git checkout -- skills/fix-github-issue/lib/agent.timeout.test.ts && git status --porcelain | wc -l
+0
+
+$ git apply no-restore.patch && git apply cap-after-probe.patch
+
+$ git diff --stat
+ skills/fix-github-issue/lib/agent.timeout.test.ts | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+$ bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap|probe 279'
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/agent.timeout.test.ts:
+(pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [7054.14ms]
+PROBE agentTimeout.ms after the held-output test: 5000
+(pass) an agent killed at the cap > probe 279: reads the cap after the held-output test [0.04ms]
+
+ 2 pass
+ 30 filtered out
+ 0 fail
+ 4 expect() calls
+Ran 2 tests across 1 file. [7.13s]
+
+$ git checkout -- skills/fix-github-issue/lib/agent.timeout.test.ts && git status --porcelain | wc -l
+0

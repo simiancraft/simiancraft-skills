@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630",
+  "capture_method": "bash 00283-2026-12-25-probe-racy-test.sh <checkout> 10, twice, in two checkouts at once",
+  "content_hash": "sha256:92bf7958181e18388e7bb348ab5f68d43801763df44b873d2da0da0ceb2536e6"
+}

@@ -1,0 +1,317 @@
+Mutation check at the head (a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630): one part of skills/fix-github-issue/lib/agent.ts is changed at a time and the two test files of the change are run.
+A test counts as catching a mutant only when it fails in two runs over the same mutant (KILLED BY); one failure in two runs would print FAILED ONCE.
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+The mutants ran in eight checkouts at the same time, beside the probes of this proof and repeats of the test file.
+Script: mutate-v5.py, unchanged, started as `python3 mutate-v5.py <names>` from the root of each checkout, each with a temporary directory of its own.
+<checkout> stands for a checkout path and <tmp> for a temporary directory.
+
+First checkout: M1, M10, M22, M5. Began 09:39:10, ended 09:46:41, local time.
+
+mutation check at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630 (M1 M10 M22 M5 only)
+tests run for each mutant: bun test skills/fix-github-issue/lib/agent.timeout.test.ts skills/fix-github-issue/lib/stopping.test.ts
+
+unmutated: exit code 0; 50 pass, 0 fail
+
+M1: runAgentOnce gives the agent no scope
+  exit code 1; 40 pass, 10 fail; second run: exit code 1; 40 pass, 10 fail; took 226 s
+  KILLED BY  what an agent started and left running > stops a child that called setsid before the cap fired
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own, though the first read of its scope failed and its cgroup can still be read
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own, though the first read of its scope failed and its cgroup cannot be read either
+  KILLED BY  what an agent started and left running > kills what the agent left and says it could not be checked, where no read of its scope ever answers
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stdout open on the agent's exit, not at the cap
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stderr open on the agent's exit, not at the cap
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid before the cap fired, in a service whose name holds a backslash
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name holds a backslash
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name its cgroup spells with a `_` before it
+
+M5: killAgent signals the process group and not the scope
+  exit code 0; 50 pass, 0 fail; took 39 s
+  SURVIVED   no test failed
+
+M10: shutdownAgents waits for the exit of the process it started and for nothing that process left
+  exit code 1; 46 pass, 4 fail; second run: exit code 1; 46 pass, 4 fail; took 63 s
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts the agent as not shown to have stopped, where no read of its scope answers
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service, though every read of its scope through systemctl fails
+
+M22: after a failed `show`, a unit directory that is absent under a parent that is there counts as unknown, not as empty
+  exit code 1; 49 pass, 1 fail; second run: exit code 1; 49 pass, 1 fail; took 82 s
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service, though every read of its scope through systemctl fails
+
+file restored: yes
+
+Second checkout: M2, M11, M23, M27. Began 09:39:10, ended 09:46:43, local time.
+
+mutation check at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630 (M2 M11 M23 M27 only)
+tests run for each mutant: bun test skills/fix-github-issue/lib/agent.timeout.test.ts skills/fix-github-issue/lib/stopping.test.ts
+
+unmutated: exit code 0; 50 pass, 0 fail
+
+M2: systemd-run is not told --expand-environment=no
+  exit code 1; 36 pass, 14 fail; second run: exit code 1; 36 pass, 14 fail; took 186 s
+  KILLED BY  what an agent started and left running > stops a child that called setsid before the cap fired
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own, though the first read of its scope failed and its cgroup can still be read
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own, though the first read of its scope failed and its cgroup cannot be read either
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stdout open on the agent's exit, not at the cap
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stderr open on the agent's exit, not at the cap
+  KILLED BY  what an agent started and left running > hands the agent its arguments as written, though systemd-run expands variables by default
+  KILLED BY  what an agent started and left running > names each run a unit of its own and leaves the command after systemd-run untouched
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid before the cap fired, in a service whose name holds a backslash
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name holds a backslash
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name its cgroup spells with a `_` before it
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts the agent as not shown to have stopped, where no read of its scope answers
+  KILLED BY  a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own
+
+M11: a scope is not bound to the service that owns the driver
+  exit code 1; 43 pass, 7 fail; second run: exit code 1; 43 pass, 7 fail; took 99 s
+  KILLED BY  an agent whose driver runs as a service > binds the scope to that service, with no ordering after it
+  KILLED BY  an agent whose driver runs as a service > writes each backslash of the service name twice, since systemd-run takes one for an escape
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid before the cap fired, in a service whose name holds a backslash
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name holds a backslash
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name its cgroup spells with a `_` before it
+  KILLED BY  an agent whose driver runs as a service > takes the agent and what it detached down when the service exits 1 by itself
+  KILLED BY  an agent whose driver runs as a service > takes the agent and what it detached down when the service is killed with SIGKILL
+
+M23: after a failed `show`, the parent cgroup is not checked for being there, so an absent unit directory counts as empty on a hierarchy that cannot be read at all
+  exit code 1; 47 pass, 3 fail; second run: exit code 1; 47 pass, 3 fail; took 50 s
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own, though the first read of its scope failed and its cgroup cannot be read either
+  KILLED BY  what an agent started and left running > kills what the agent left and says it could not be checked, where no read of its scope ever answers
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts the agent as not shown to have stopped, where no read of its scope answers
+
+M27: the service name is written into BindsTo= as it was read, a backslash left single (the reading before this commit)
+  exit code 1; 47 pass, 3 fail; second run: exit code 1; 47 pass, 3 fail; took 78 s
+  KILLED BY  an agent whose driver runs as a service > writes each backslash of the service name twice, since systemd-run takes one for an escape
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid before the cap fired, in a service whose name holds a backslash
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name holds a backslash
+
+file restored: yes
+
+Third checkout: M3, M12, M24, M28. Began 09:39:10, ended 09:46:01, local time.
+
+mutation check at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630 (M3 M12 M24 M28 only)
+tests run for each mutant: bun test skills/fix-github-issue/lib/agent.timeout.test.ts skills/fix-github-issue/lib/stopping.test.ts
+
+unmutated: exit code 0; 50 pass, 0 fail
+
+M3: runAgentOnce does not call stopLeftovers after the agent exits
+  exit code 1; 40 pass, 10 fail; second run: exit code 1; 40 pass, 10 fail; took 243 s
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own, though the first read of its scope failed and its cgroup can still be read
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own, though the first read of its scope failed and its cgroup cannot be read either
+  KILLED BY  what an agent started and left running > kills what the agent left and says it could not be checked, where no read of its scope ever answers
+  KILLED BY  what an agent started and left running > stops a child left in the process group on exit, where no scope can be made
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stdout open on the agent's exit, not at the cap
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stderr open on the agent's exit, not at the cap
+  KILLED BY  what an agent started and left running > stops a child in the process group that kept the agent's stdout open on the agent's exit, where no scope can be made
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name holds a backslash
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name its cgroup spells with a `_` before it
+
+M12: scopeAvailable does not refuse a driver in another manager's service
+  exit code 0; 50 pass, 0 fail; took 39 s
+  SURVIVED   no test failed
+
+M24: leftRunning counts a scope only when it is shown to hold a process; unknown passes for empty
+  exit code 1; 47 pass, 3 fail; second run: exit code 1; 47 pass, 3 fail; took 50 s
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own, though the first read of its scope failed and its cgroup cannot be read either
+  KILLED BY  what an agent started and left running > kills what the agent left and says it could not be checked, where no read of its scope ever answers
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts the agent as not shown to have stopped, where no read of its scope answers
+
+M28: only the first backslash of the service name is doubled
+  exit code 0; 50 pass, 0 fail; took 39 s
+  SURVIVED   no test failed
+
+file restored: yes
+
+Fourth checkout: M4, M13, M25, M29. Began 09:39:10, ended 09:51:55, local time.
+
+mutation check at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630 (M4 M13 M25 M29 only)
+tests run for each mutant: bun test skills/fix-github-issue/lib/agent.timeout.test.ts skills/fix-github-issue/lib/stopping.test.ts
+
+unmutated: exit code 0; 50 pass, 0 fail
+
+M4: signalStarted signals the process group and not the scope
+  exit code 1; 32 pass, 18 fail; second run: exit code 1; 32 pass, 18 fail; took 489 s
+  KILLED BY  what an agent started and left running > stops a child that called setsid before the cap fired
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own, though the first read of its scope failed and its cgroup can still be read
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own, though the first read of its scope failed and its cgroup cannot be read either
+  KILLED BY  what an agent started and left running > kills what the agent left and says it could not be checked, where no read of its scope ever answers
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stdout open on the agent's exit, not at the cap
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stderr open on the agent's exit, not at the cap
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid before the cap fired, in a service whose name holds a backslash
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name holds a backslash
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name its cgroup spells with a `_` before it
+  KILLED BY  the cap a config sets > is the cap the run is killed at, and the one its failure names
+  KILLED BY  a stopping run > settles a lane whose worker ended under the stop as stopped: no failure, no attempt, no Ready card
+  KILLED BY  a lane that lost its lease > settles nothing from the worker its lost lease killed: no attempt counted, no Ready card, and an outcome no driver places a card for
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts the agent as not shown to have stopped, where no read of its scope answers
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service, though every read of its scope through systemctl fails
+  KILLED BY  a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own
+
+M13: shutdownAgents always reports no survivor
+  exit code 1; 49 pass, 1 fail; second run: exit code 1; 49 pass, 1 fail; took 79 s
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts the agent as not shown to have stopped, where no read of its scope answers
+
+M25: stopLeftovers resolves true though nothing showed the scope empty after SIGKILL
+  exit code 1; 49 pass, 1 fail; second run: exit code 1; 49 pass, 1 fail; took 79 s
+  KILLED BY  what an agent started and left running > kills what the agent left and says it could not be checked, where no read of its scope ever answers
+
+M29: each backslash of the service name is written four times
+  exit code 1; 47 pass, 3 fail; second run: exit code 1; 47 pass, 3 fail; took 79 s
+  KILLED BY  an agent whose driver runs as a service > writes each backslash of the service name twice, since systemd-run takes one for an escape
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid before the cap fired, in a service whose name holds a backslash
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name holds a backslash
+
+file restored: yes
+
+Fifth checkout: M6, M14, M26, M30. Began 09:39:10, ended 09:45:48, local time.
+
+mutation check at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630 (M6 M14 M26 M30 only)
+tests run for each mutant: bun test skills/fix-github-issue/lib/agent.timeout.test.ts skills/fix-github-issue/lib/stopping.test.ts
+
+unmutated: exit code 0; 50 pass, 0 fail
+
+M6: leftRunning looks at the process group and never at the scope
+  exit code 1; 38 pass, 12 fail; second run: exit code 1; 38 pass, 12 fail; took 164 s
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own, though the first read of its scope failed and its cgroup can still be read
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own, though the first read of its scope failed and its cgroup cannot be read either
+  KILLED BY  what an agent started and left running > kills what the agent left and says it could not be checked, where no read of its scope ever answers
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stdout open on the agent's exit, not at the cap
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stderr open on the agent's exit, not at the cap
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name holds a backslash
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name its cgroup spells with a `_` before it
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts the agent as not shown to have stopped, where no read of its scope answers
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service, though every read of its scope through systemctl fails
+
+M14: shutdownAgents does not ask again after SIGKILL before it counts
+  exit code 0; 50 pass, 0 fail; took 37 s
+  SURVIVED   no test failed
+
+M26: runAgentOnce logs nothing when stopLeftovers resolves false
+  exit code 1; 49 pass, 1 fail; second run: exit code 1; 49 pass, 1 fail; took 78 s
+  KILLED BY  what an agent started and left running > kills what the agent left and says it could not be checked, where no read of its scope ever answers
+
+M30: owningService keeps the `_` a cgroup puts before a unit name (the reading before this commit)
+  exit code 1; 48 pass, 2 fail; second run: exit code 1; 48 pass, 2 fail; took 78 s
+  KILLED BY  an agent whose driver runs as a service > reads the service that owns a process, and whose manager runs it, from its cgroup
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name its cgroup spells with a `_` before it
+
+file restored: yes
+
+Sixth checkout: M9, M15, M19, M31. Began 09:39:10, ended 09:46:44, local time.
+
+mutation check at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630 (M9 M15 M19 M31 only)
+tests run for each mutant: bun test skills/fix-github-issue/lib/agent.timeout.test.ts skills/fix-github-issue/lib/stopping.test.ts
+
+unmutated: exit code 0; 50 pass, 0 fail
+
+M9: stopLeftovers starts when both output pipes have closed, not on the exit
+  exit code 1; 47 pass, 3 fail; second run: exit code 1; 47 pass, 3 fail; took 258 s
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stdout open on the agent's exit, not at the cap
+  KILLED BY  what an agent started and left running > stops a detached child that kept the agent's stderr open on the agent's exit, not at the cap
+  KILLED BY  what an agent started and left running > stops a child in the process group that kept the agent's stdout open on the agent's exit, where no scope can be made
+
+M15: a child driver that has exited keeps the long grace for what it left
+  exit code 0; 50 pass, 0 fail; took 39 s
+  SURVIVED   no test failed
+
+M19: where `show` answers and the cgroup cannot be read, the scope is taken to be empty whatever the unit state
+  exit code 0; 50 pass, 0 fail; took 39 s
+  SURVIVED   no test failed
+
+M31: owningService takes every leading `_` off the name, not one
+  exit code 1; 48 pass, 2 fail; second run: exit code 1; 48 pass, 2 fail; took 78 s
+  KILLED BY  an agent whose driver runs as a service > reads the service that owns a process, and whose manager runs it, from its cgroup
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name its cgroup spells with a `_` before it
+
+file restored: yes
+
+Seventh checkout: M7, M16, M20, M32. Began 09:39:10, ended 09:45:43, local time.
+
+mutation check at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630 (M7 M16 M20 M32 only)
+tests run for each mutant: bun test skills/fix-github-issue/lib/agent.timeout.test.ts skills/fix-github-issue/lib/stopping.test.ts
+
+unmutated: exit code 0; 50 pass, 0 fail
+
+M7: stopLeftovers sends SIGTERM and never SIGKILL
+  exit code 1; 49 pass, 1 fail; second run: exit code 1; 49 pass, 1 fail; took 78 s
+  KILLED BY  what an agent started and left running > kills what the agent left and says it could not be checked, where no read of its scope ever answers
+
+M16: owningService calls every service this user's manager's own
+  exit code 1; 49 pass, 1 fail; second run: exit code 1; 49 pass, 1 fail; took 78 s
+  KILLED BY  an agent whose driver runs as a service > reads the service that owns a process, and whose manager runs it, from its cgroup
+
+M20: a `systemctl show` that fails counts the scope as empty (the reading before this commit)
+  exit code 1; 45 pass, 5 fail; second run: exit code 1; 45 pass, 5 fail; took 47 s
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own, though the first read of its scope failed and its cgroup can still be read
+  KILLED BY  what an agent started and left running > stops a child that called setsid when the agent exits on its own, though the first read of its scope failed and its cgroup cannot be read either
+  KILLED BY  what an agent started and left running > kills what the agent left and says it could not be checked, where no read of its scope ever answers
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts the agent as not shown to have stopped, where no read of its scope answers
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service, though every read of its scope through systemctl fails
+
+M32: owningService takes the first character off every name
+  exit code 1; 43 pass, 7 fail; second run: exit code 1; 43 pass, 7 fail; took 150 s
+  KILLED BY  an agent whose driver runs as a service > reads the service that owns a process, and whose manager runs it, from its cgroup
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid before the cap fired, in a service whose name holds a backslash
+  KILLED BY  an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name holds a backslash
+  KILLED BY  an agent whose driver runs as a service > takes the agent and what it detached down when the service exits 1 by itself
+  KILLED BY  an agent whose driver runs as a service > takes the agent and what it detached down when the service is killed with SIGKILL
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service, though every read of its scope through systemctl fails
+
+file restored: yes
+
+Eighth checkout: M8, M17, M18, M21. Began 09:39:10, ended 09:43:46, local time.
+
+mutation check at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630 (M8 M17 M18 M21 only)
+tests run for each mutant: bun test skills/fix-github-issue/lib/agent.timeout.test.ts skills/fix-github-issue/lib/stopping.test.ts
+
+unmutated: exit code 0; 50 pass, 0 fail
+
+M8: shutdownAgents escalates with SIGKILL to the process group and not the scope
+  exit code 0; 50 pass, 0 fail; took 39 s
+  SURVIVED   no test failed
+
+M17: where `show` answers, scopeState answers as `systemctl is-active` did: the cgroup is not read, and only a unit that is `active` holds a process
+  exit code 1; 49 pass, 1 fail; second run: exit code 1; 49 pass, 1 fail; took 76 s
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service
+
+M18: where `show` answers, scopeState never reads the cgroup; the unit state alone decides, as where the count cannot be read
+  exit code 0; 50 pass, 0 fail; took 39 s
+  SURVIVED   no test failed
+
+M21: after a failed `show` the cgroup is not read without the manager; the answer is unknown
+  exit code 1; 49 pass, 1 fail; second run: exit code 1; 49 pass, 1 fail; took 82 s
+  KILLED BY  a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service, though every read of its scope through systemctl fails
+
+file restored: yes
+
+Units left loaded once every pass had ended.
+
+Before the passes began, `systemctl --user list-units 'loop-*' '_loop-*' --all` listed no unit. After the last pass ended it listed eight. Every process in them had its working directory in a checkout of this check or in a temporary directory of one of its passes:
+
+  loop-1-worker-7298635f.scope   one `sh -c 'trap "" TERM; ...'` started 09:40:19, working directory: the second checkout
+  loop-1-worker-459fa089.scope   one `sh -c 'trap "" TERM; ...'` started 09:40:39, working directory: the second checkout
+  loop-1-worker-652a7cdd.scope   one `sh -c 'trap "" TERM; ...'` started 09:41:52, working directory: the second checkout
+  loop-1-worker-acefa22a.scope   one `sh -c 'trap "" TERM; ...'` started 09:42:12, working directory: the second checkout
+  loop-test-driver-14e25281.service   one `bun <tmp>/.../driver.ts` started 09:43:38, working directory under the seventh checkout's <tmp>
+  loop-test-driver-7dba06eb.service   one `bun <tmp>/.../driver.ts` started 09:43:48, working directory under the seventh checkout's <tmp>
+  loop-test-driver-17edd46f.service   one `bun <tmp>/.../driver.ts` started 09:44:53, working directory under the seventh checkout's <tmp>
+  loop-test-driver-f1dd1c58.service   one `bun <tmp>/.../driver.ts` started 09:45:03, working directory under the seventh checkout's <tmp>
+
+The four scopes started while M2 ran in the second checkout (M2 took 186 s and was the first mutant there, after the run with nothing changed that began at 09:39:10). Each holds the child of a test in stopping.test.ts that ignores SIGTERM; under M2 the test never reads the child's pid and ends at its timeout before it stops anything.
+The four services started while M32 ran in the seventh checkout (M32 took 150 s, to 09:45:43; two per run). Each is the driver of one of the two tests "takes the agent and what it detached down when the service ..."; under M32 both tests failed in both runs, and the test's own clean-up kills the process groups of the command and of its child and does not stop the service (read from the test's source), so a driver that has not ended by itself stays.
+All eight were ended by hand with `systemctl --user kill --signal=SIGKILL <unit>`; afterwards the same listing, with 'probe279*', '_probe279*', and '*probe279*' added, showed no unit, and no process had a working directory in any checkout or temporary directory of this check.
+The eight above were the only loop-* units listed, and each started inside M2 or M32. So none was left by a run with nothing changed: the run at the start of each of the eight passes, the 20 runs of the whole test file, the 15 of stopping.test.ts, and the other runs of the two test files in this check.
+One more unit matched '*probe279*' before the clean-up: app-probe279n.slice, with no process in it, active since 09:05:55, which is before this check began (09:39:10). By its name it is the slice of the service-names probe's instance unit (probe279n@...); that is an inference. It was stopped with `systemctl --user stop`.
+
+No FAILED ONCE line was printed in any pass: every test that failed under a mutant failed in both runs.

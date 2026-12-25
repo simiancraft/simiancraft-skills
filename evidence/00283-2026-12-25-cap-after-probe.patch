@@ -1,0 +1,15 @@
+diff --git a/skills/fix-github-issue/lib/agent.timeout.test.ts b/skills/fix-github-issue/lib/agent.timeout.test.ts
+index b7311b6..b821997 100644
+--- a/skills/fix-github-issue/lib/agent.timeout.test.ts
++++ b/skills/fix-github-issue/lib/agent.timeout.test.ts
+@@ -214,6 +214,10 @@ describe('an agent killed at the cap', () => {
+     20_000,
+   );
+ 
++  it('probe 279: reads the cap after the held-output test', () => {
++    console.log(`PROBE agentTimeout.ms after the held-output test: ${agentTimeout.ms}`);
++  });
++
+   it('keeps the shipped cap at forty-five minutes', () => {
+     expect(AGENT_TIMEOUT_MS).toBe(45 * 60 * 1000);
+   });

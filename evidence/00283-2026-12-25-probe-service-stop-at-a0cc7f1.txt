@@ -1,0 +1,21 @@
+`systemctl --user stop` of a driver's service: is the started command gone before the driver's own SIGTERM handler runs? At the head (a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<checkout> stands for a checkout's path, <probes> for the directory holding the probe files, and <tmp> for a temporary directory.
+The probes ran inside a service of the user manager; its name is replaced by <the service the probe ran in>.
+Probe: 00283-2026-12-20-probe-service-stop.sh, unchanged.
+
+$ bash probe-service-stop.sh <checkout> 10
+probe-service-stop at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630, 10 trials
+detail trial 1: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 2: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 3: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 4: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 5: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 6: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 7: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 8: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 9: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+detail trial 10: the command ran in loop-9279-worker-<8 hex>.scope; running when the driver's SIGTERM handler ran: false; running 0.5 s after the stop returned: false
+RESULT the command ran in: loop-9279-worker-<8 hex>.scope
+RESULT trials in which the command was still running when the driver's SIGTERM handler ran: 0 of 10
+RESULT trials in which it was already gone: 10 of 10

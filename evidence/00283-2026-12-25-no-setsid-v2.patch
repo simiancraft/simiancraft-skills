@@ -1,0 +1,13 @@
+diff --git a/skills/fix-github-issue/lib/agent.timeout.test.ts b/skills/fix-github-issue/lib/agent.timeout.test.ts
+index b7311b6..e49cb65 100644
+--- a/skills/fix-github-issue/lib/agent.timeout.test.ts
++++ b/skills/fix-github-issue/lib/agent.timeout.test.ts
+@@ -171,7 +171,7 @@ describe('an agent killed at the cap', () => {
+       // agent exits only once it has: a child still in the agent's process group at the exit is
+       // stopped with the group, and then nothing holds the output.
+       const leavesAChild =
+-        "setsid sh -c 'ps -o sid= -p $$ > child.sid; echo $$ > child.pid; exec sleep 7' & " +
++        "sh -c 'ps -o sid= -p $$ > child.sid; echo $$ > child.pid; exec sleep 7' & " +
+         'while [ ! -s child.pid ]; do sleep 0.02; done; exit 0';
+       const engines = (await import('./engines.ts')).ENGINES as Record<
+         string,

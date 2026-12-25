@@ -1,0 +1,314 @@
+Controls on the test "keeps the answer of an agent that exited in time, though something it detached held its output past the cap" at the head (a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630): by name with nothing changed (5 runs); with `setsid ` deleted from its child (no-setsid-v2.patch, 3 runs); with the child ending before the cap (child-ends-before-cap.patch: `sleep 7` becomes `sleep 2`, 3 runs); and the whole file with the line that puts the earlier cap back deleted (no-restore.patch, 1 run).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+While this was captured, eight mutation passes, repeats of the test file, and the other probes of this proof ran in other checkouts on the same host.
+<checkout> stands for the checkout path, <probes> for the directory holding the probe files, and <tmp> for a temporary directory. bun printed a line per test.
+
+$ bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap'    (run 1 of 5)
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/agent.timeout.test.ts:
+(pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [7053.02ms]
+
+ 1 pass
+ 30 filtered out
+ 0 fail
+ 4 expect() calls
+Ran 1 test across 1 file. [7.22s]
+
+$ bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap'    (run 2 of 5)
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/agent.timeout.test.ts:
+(pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [7052.03ms]
+
+ 1 pass
+ 30 filtered out
+ 0 fail
+ 4 expect() calls
+Ran 1 test across 1 file. [7.13s]
+
+$ bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap'    (run 3 of 5)
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/agent.timeout.test.ts:
+(pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [7052.29ms]
+
+ 1 pass
+ 30 filtered out
+ 0 fail
+ 4 expect() calls
+Ran 1 test across 1 file. [7.13s]
+
+$ bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap'    (run 4 of 5)
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/agent.timeout.test.ts:
+(pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [7051.66ms]
+
+ 1 pass
+ 30 filtered out
+ 0 fail
+ 4 expect() calls
+Ran 1 test across 1 file. [7.14s]
+
+$ bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap'    (run 5 of 5)
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/agent.timeout.test.ts:
+(pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [7051.13ms]
+
+ 1 pass
+ 30 filtered out
+ 0 fail
+ 4 expect() calls
+Ran 1 test across 1 file. [7.12s]
+
+$ git apply no-setsid-v2.patch
+
+$ git diff
+diff --git a/skills/fix-github-issue/lib/agent.timeout.test.ts b/skills/fix-github-issue/lib/agent.timeout.test.ts
+index b7311b6..e49cb65 100644
+--- a/skills/fix-github-issue/lib/agent.timeout.test.ts
++++ b/skills/fix-github-issue/lib/agent.timeout.test.ts
+@@ -171,7 +171,7 @@ describe('an agent killed at the cap', () => {
+       // agent exits only once it has: a child still in the agent's process group at the exit is
+       // stopped with the group, and then nothing holds the output.
+       const leavesAChild =
+-        "setsid sh -c 'ps -o sid= -p $$ > child.sid; echo $$ > child.pid; exec sleep 7' & " +
++        "sh -c 'ps -o sid= -p $$ > child.sid; echo $$ > child.pid; exec sleep 7' & " +
+         'while [ ! -s child.pid ]; do sleep 0.02; done; exit 0';
+       const engines = (await import('./engines.ts')).ENGINES as Record<
+         string,
+
+$ bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap'    (run 1 of 3)
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/agent.timeout.test.ts:
+198 |           { engine: 'fixture', model: 'unused' },
+199 |           'prompt',
+200 |         );
+201 |         expect(run.exitCode).toBe(0);
+202 |         expect(run.timedOut).toBeUndefined();
+203 |         expect(lines.some((l) => /left a process holding its output/.test(l))).toBe(true);
+                                                                                     ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/agent.timeout.test.ts:203:80)
+(fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [118.49ms]
+
+ 0 pass
+ 30 filtered out
+ 1 fail
+ 3 expect() calls
+Ran 1 test across 1 file. [196.00ms]
+
+$ bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap'    (run 2 of 3)
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/agent.timeout.test.ts:
+198 |           { engine: 'fixture', model: 'unused' },
+199 |           'prompt',
+200 |         );
+201 |         expect(run.exitCode).toBe(0);
+202 |         expect(run.timedOut).toBeUndefined();
+203 |         expect(lines.some((l) => /left a process holding its output/.test(l))).toBe(true);
+                                                                                     ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/agent.timeout.test.ts:203:80)
+(fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [118.78ms]
+
+ 0 pass
+ 30 filtered out
+ 1 fail
+ 3 expect() calls
+Ran 1 test across 1 file. [200.00ms]
+
+$ bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap'    (run 3 of 3)
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/agent.timeout.test.ts:
+198 |           { engine: 'fixture', model: 'unused' },
+199 |           'prompt',
+200 |         );
+201 |         expect(run.exitCode).toBe(0);
+202 |         expect(run.timedOut).toBeUndefined();
+203 |         expect(lines.some((l) => /left a process holding its output/.test(l))).toBe(true);
+                                                                                     ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/agent.timeout.test.ts:203:80)
+(fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [117.82ms]
+
+ 0 pass
+ 30 filtered out
+ 1 fail
+ 3 expect() calls
+Ran 1 test across 1 file. [196.00ms]
+
+$ git checkout -- skills/fix-github-issue/lib/agent.timeout.test.ts && git status --porcelain | wc -l
+0
+
+$ git apply child-ends-before-cap.patch
+
+$ git diff
+diff --git a/skills/fix-github-issue/lib/agent.timeout.test.ts b/skills/fix-github-issue/lib/agent.timeout.test.ts
+index b7311b6..60661b6 100644
+--- a/skills/fix-github-issue/lib/agent.timeout.test.ts
++++ b/skills/fix-github-issue/lib/agent.timeout.test.ts
+@@ -171,7 +171,7 @@ describe('an agent killed at the cap', () => {
+       // agent exits only once it has: a child still in the agent's process group at the exit is
+       // stopped with the group, and then nothing holds the output.
+       const leavesAChild =
+-        "setsid sh -c 'ps -o sid= -p $$ > child.sid; echo $$ > child.pid; exec sleep 7' & " +
++        "setsid sh -c 'ps -o sid= -p $$ > child.sid; echo $$ > child.pid; exec sleep 2' & " +
+         'while [ ! -s child.pid ]; do sleep 0.02; done; exit 0';
+       const engines = (await import('./engines.ts')).ENGINES as Record<
+         string,
+
+$ bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap'    (run 1 of 3)
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/agent.timeout.test.ts:
+198 |           { engine: 'fixture', model: 'unused' },
+199 |           'prompt',
+200 |         );
+201 |         expect(run.exitCode).toBe(0);
+202 |         expect(run.timedOut).toBeUndefined();
+203 |         expect(lines.some((l) => /left a process holding its output/.test(l))).toBe(true);
+                                                                                     ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/agent.timeout.test.ts:203:80)
+(fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2054.64ms]
+
+ 0 pass
+ 30 filtered out
+ 1 fail
+ 3 expect() calls
+Ran 1 test across 1 file. [2.12s]
+
+$ bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap'    (run 2 of 3)
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/agent.timeout.test.ts:
+198 |           { engine: 'fixture', model: 'unused' },
+199 |           'prompt',
+200 |         );
+201 |         expect(run.exitCode).toBe(0);
+202 |         expect(run.timedOut).toBeUndefined();
+203 |         expect(lines.some((l) => /left a process holding its output/.test(l))).toBe(true);
+                                                                                     ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/agent.timeout.test.ts:203:80)
+(fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2051.09ms]
+
+ 0 pass
+ 30 filtered out
+ 1 fail
+ 3 expect() calls
+Ran 1 test across 1 file. [2.13s]
+
+$ bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap'    (run 3 of 3)
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/agent.timeout.test.ts:
+198 |           { engine: 'fixture', model: 'unused' },
+199 |           'prompt',
+200 |         );
+201 |         expect(run.exitCode).toBe(0);
+202 |         expect(run.timedOut).toBeUndefined();
+203 |         expect(lines.some((l) => /left a process holding its output/.test(l))).toBe(true);
+                                                                                     ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/agent.timeout.test.ts:203:80)
+(fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2056.93ms]
+
+ 0 pass
+ 30 filtered out
+ 1 fail
+ 3 expect() calls
+Ran 1 test across 1 file. [2.13s]
+
+$ git checkout -- skills/fix-github-issue/lib/agent.timeout.test.ts && git status --porcelain | wc -l
+0
+
+$ git apply no-restore.patch
+
+$ git diff
+diff --git a/skills/fix-github-issue/lib/agent.timeout.test.ts b/skills/fix-github-issue/lib/agent.timeout.test.ts
+index b7311b6..40871dd 100644
+--- a/skills/fix-github-issue/lib/agent.timeout.test.ts
++++ b/skills/fix-github-issue/lib/agent.timeout.test.ts
+@@ -208,7 +208,6 @@ describe('an agent killed at the cap', () => {
+       } finally {
+         engines.fixture.command = original;
+         agentScope.use = true;
+-        agentTimeout.ms = before;
+       }
+     },
+     20_000,
+
+$ bun test skills/fix-github-issue/lib/agent.timeout.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/agent.timeout.test.ts:
+(pass) an agent killed at the cap > is marked timed out and never given exit 0, though the engine exited 0 with an answer on disk [434.03ms]
+(pass) an agent killed at the cap > removes what a timed-out reproof worker left too, a role the clearing table does not name [415.55ms]
+(pass) an agent killed at the cap > settles as a failed attempt that says it timed out, not as the fixed verdict it left behind [440.73ms]
+(pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [7051.24ms]
+(pass) an agent killed at the cap > keeps the shipped cap at forty-five minutes [0.03ms]
+(pass) what an agent started and left running > stops a child that called setsid before the cap fired [2085.54ms]
+(pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [175.64ms]
+(pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own, though the first read of its scope failed and its cgroup can still be read [166.26ms]
+(pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own, though the first read of its scope failed and its cgroup cannot be read either [147.31ms]
+(pass) what an agent started and left running > kills what the agent left and says it could not be checked, where no read of its scope ever answers [11127.94ms]
+(pass) what an agent started and left running > stops a child left in the process group on exit, where no scope can be made [116.17ms]
+(pass) what an agent started and left running > stops a detached child that kept the agent's stdout open on the agent's exit, not at the cap [164.02ms]
+(pass) what an agent started and left running > stops a detached child that kept the agent's stderr open on the agent's exit, not at the cap [170.41ms]
+(pass) what an agent started and left running > stops a child in the process group that kept the agent's stdout open on the agent's exit, where no scope can be made [117.12ms]
+(pass) what an agent started and left running > hands the agent its arguments as written, though systemd-run expands variables by default [37.10ms]
+(pass) what an agent started and left running > names each run a unit of its own and leaves the command after systemd-run untouched [0.21ms]
+(pass) an agent whose driver runs as a service > reads the service that owns a process, and whose manager runs it, from its cgroup [0.18ms]
+(pass) an agent whose driver runs as a service > binds the scope to that service, with no ordering after it [0.04ms]
+(pass) an agent whose driver runs as a service > writes each backslash of the service name twice, since systemd-run takes one for an escape [0.01ms]
+(pass) an agent whose driver runs as a service > makes no scope where the service belongs to a manager that cannot be asked
+(pass) an agent whose driver runs as a service > stops a child that called setsid before the cap fired, in a service whose name holds a backslash [2116.78ms]
+(pass) an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name holds a backslash [213.10ms]
+(pass) an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name its cgroup spells with a `_` before it [215.09ms]
+(pass) an agent whose driver runs as a service > takes the agent and what it detached down when the service exits 1 by itself [310.36ms]
+(pass) an agent whose driver runs as a service > takes the agent and what it detached down when the service is killed with SIGKILL [308.78ms]
+(pass) the cap a config sets > is one number for every seat, or a map by seat with a default, else the shipped cap [0.19ms]
+(pass) the cap a config sets > gives a revision and a reproof the worker's cap: they are the worker's turns [0.01ms]
+(pass) the cap a config sets > is refused unless it is a positive integer or a map of them by a seat the driver knows [0.24ms]
+(pass) the cap a config sets > can be set for every role a driver actually runs an agent as [1.53ms]
+(pass) the cap a config sets > refuses a cap too long for a timer to hold, which would otherwise kill at once [0.03ms]
+(pass) the cap a config sets > is the cap the run is killed at, and the one its failure names [332.15ms]
+
+ 31 pass
+ 0 fail
+ 154 expect() calls
+Ran 31 tests across 1 file. [26.23s]
+
+$ git checkout -- skills/fix-github-issue/lib/agent.timeout.test.ts && git status --porcelain | wc -l
+0

@@ -1,0 +1,94 @@
+How long the command of the test "keeps the answer of an agent that exited in time, though something it detached held its output past the cap" takes to exit against its 5000 ms cap: alone, and pinned to one processor beside 2, 4, 8, 16, 32, and 64 spinning shells. At the head (a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+While this was captured, eight mutation passes, repeats of the test file, and the other probes of this proof ran in other checkouts on the same host.
+<checkout> stands for the checkout path and <tmp> for a temporary directory. Probe: command-exit-time-v2.sh, with PROBE_PROCESSOR=53.
+
+$ bash command-exit-time-v2.sh <checkout> 0 40
+command-exit-time at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630, 40 runs beside 0 spinning shells
+detail load average when the probe began: 20.18 19.66 21.50, on 128 processors
+RESULT the test file holds the first half of the command: 1
+RESULT the test file holds the second half of the command: 1
+RESULT the test file sets the cap this many times to 5000: 1
+detail exit after, in ms, each run in order: 66 66 66 66 66 66 66 66 66 66 45 66 66 66 66 66 67 66 66 66 66 66 67 66 66 66 66 66 44 66 66 66 66 66 66 66 66 66 66 67
+detail least 44 ms, median 66 ms, most 67 ms
+RESULT runs that exited 0 with the child leading a session of its own: 40 of 40
+RESULT runs that took 5000 ms or longer: 0 of 40
+
+$ bash command-exit-time-v2.sh <checkout> 2 20
+command-exit-time at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630, 20 runs beside 2 spinning shells
+detail load average when the probe began: 20.18 19.66 21.50, on 128 processors; processor 53
+RESULT the test file holds the first half of the command: 1
+RESULT the test file holds the second half of the command: 1
+RESULT the test file sets the cap this many times to 5000: 1
+detail exit after, in ms, each run in order: 164 160 148 146 165 155 162 157 163 164 157 166 163 156 151 159 166 158 150 161
+detail least 146 ms, median 159 ms, most 166 ms
+RESULT runs that exited 0 with the child leading a session of its own: 20 of 20
+RESULT runs that took 5000 ms or longer: 0 of 20
+
+$ bash command-exit-time-v2.sh <checkout> 4 20
+command-exit-time at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630, 20 runs beside 4 spinning shells
+detail load average when the probe began: 22.33 20.11 21.63, on 128 processors; processor 53
+RESULT the test file holds the first half of the command: 1
+RESULT the test file holds the second half of the command: 1
+RESULT the test file sets the cap this many times to 5000: 1
+detail exit after, in ms, each run in order: 256 258 256 261 262 256 256 258 259 261 264 259 263 264 260 281 261 261 259 263
+detail least 256 ms, median 260 ms, most 281 ms
+RESULT runs that exited 0 with the child leading a session of its own: 20 of 20
+RESULT runs that took 5000 ms or longer: 0 of 20
+
+$ bash command-exit-time-v2.sh <checkout> 8 20
+command-exit-time at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630, 20 runs beside 8 spinning shells
+detail load average when the probe began: 24.55 20.61 21.79, on 128 processors; processor 53
+RESULT the test file holds the first half of the command: 1
+RESULT the test file holds the second half of the command: 1
+RESULT the test file sets the cap this many times to 5000: 1
+detail exit after, in ms, each run in order: 463 468 462 473 448 473 445 454 451 444 440 462 446 440 425 451 475 432 459 427
+detail least 425 ms, median 451 ms, most 475 ms
+RESULT runs that exited 0 with the child leading a session of its own: 20 of 20
+RESULT runs that took 5000 ms or longer: 0 of 20
+
+$ bash command-exit-time-v2.sh <checkout> 16 20
+command-exit-time at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630, 20 runs beside 16 spinning shells
+detail load average when the probe began: 29.77 21.86 22.18, on 128 processors; processor 53
+RESULT the test file holds the first half of the command: 1
+RESULT the test file holds the second half of the command: 1
+RESULT the test file sets the cap this many times to 5000: 1
+detail exit after, in ms, each run in order: 907 839 887 886 840 894 887 891 884 836 894 889 845 894 895 883 894 845 897 893
+detail least 836 ms, median 887 ms, most 907 ms
+RESULT runs that exited 0 with the child leading a session of its own: 20 of 20
+RESULT runs that took 5000 ms or longer: 0 of 20
+
+$ bash command-exit-time-v2.sh <checkout> 32 20
+command-exit-time at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630, 20 runs beside 32 spinning shells
+detail load average when the probe began: 37.33 23.91 22.85, on 128 processors; processor 53
+RESULT the test file holds the first half of the command: 1
+RESULT the test file holds the second half of the command: 1
+RESULT the test file sets the cap this many times to 5000: 1
+detail exit after, in ms, each run in order: 1736 1823 1672 1783 1727 1791 1772 1685 1706 1666 1739 1687 1719 1743 1691 1798 1709 1705 1664 1669
+detail least 1664 ms, median 1709 ms, most 1823 ms
+RESULT runs that exited 0 with the child leading a session of its own: 20 of 20
+RESULT runs that took 5000 ms or longer: 0 of 20
+
+$ bash command-exit-time-v2.sh <checkout> 64 20
+command-exit-time at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630, 20 runs beside 64 spinning shells
+detail load average when the probe began: 62.60 31.68 25.49, on 128 processors; processor 53
+RESULT the test file holds the first half of the command: 1
+RESULT the test file holds the second half of the command: 1
+RESULT the test file sets the cap this many times to 5000: 1
+detail exit after, in ms, each run in order: 3418 3356 3420 3491 3376 3564 3560 3555 3557 3556 3511 3483 3467 3630 3557 3593 3557 3556 3556 3748
+detail least 3356 ms, median 3556 ms, most 3748 ms
+RESULT runs that exited 0 with the child leading a session of its own: 20 of 20
+RESULT runs that took 5000 ms or longer: 0 of 20
+
+And beside 128, after the blocks above had ended:
+
+$ bash command-exit-time-v2.sh <checkout> 128 10
+command-exit-time at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630, 10 runs beside 128 spinning shells
+detail load average when the probe began: 29.04 41.71 31.89, on 128 processors; processor 53
+RESULT the test file holds the first half of the command: 1
+RESULT the test file holds the second half of the command: 1
+RESULT the test file sets the cap this many times to 5000: 1
+detail exit after, in ms, each run in order: 7539 7195 7200 7404 7404 7403 7015 7403 6623 7007
+detail least 6623 ms, median 7200 ms, most 7539 ms
+RESULT runs that exited 0 with the child leading a session of its own: 10 of 10
+RESULT runs that took 5000 ms or longer: 10 of 10

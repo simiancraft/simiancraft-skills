@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630",
+  "capture_method": "bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap', unchanged and with no-setsid-v2.patch and child-ends-before-cap.patch; the whole file with no-restore.patch",
+  "content_hash": "sha256:76ce511d4acbba937e256486b8b96835dc1ac6b69dc5353274c4b87c1e8ca274"
+}

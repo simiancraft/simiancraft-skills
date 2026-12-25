@@ -1,0 +1,28 @@
+A stop of the driver's service while the command has a detached child that ignores SIGTERM, with every `systemctl show` the driver makes failing.
+At the head (a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630); then also with no cgroup readable (stop-nothing-reads).
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<checkout> stands for a checkout's path, <probes> for the directory holding the probe files, and <tmp> for a temporary directory.
+The probes ran inside a service of the user manager; its name is replaced by <the service the probe ran in>.
+Probes: 00283-2026-12-25-probe-service-stop-held-v2.sh with 00283-2026-12-25-probe-stop-v4.ts, unchanged.
+
+$ bash probe-service-stop-held-v2.sh <checkout> <probes> stop-show-fails 3
+probe-service-stop-held-v2 (stop-show-fails) at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630, 3 trials
+detail trial 1: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10280 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+detail trial 2: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10282 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+detail trial 3: the command ran in loop-9279-worker-<8 hex>.scope; locks released 10283 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: none; runAgent threw RunStopping
+RESULT the command ran in: loop-9279-worker-<8 hex>.scope
+RESULT child running when the handler had released the locks, false: 3 of 3
+RESULT the handler released the locks 9 s or more after the signal: 3 of 3
+RESULT survivors the handler logged, none: 3 of 3
+RESULT runAgent threw RunStopping: 3 of 3
+
+$ bash probe-service-stop-held-v2.sh <checkout> <probes> stop-nothing-reads 3
+probe-service-stop-held-v2 (stop-nothing-reads) at a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630, 3 trials
+detail trial 1: the command ran in loop-9279-worker-<8 hex>.scope; locks released 12109 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: "1 agent(s) survived SIGKILL, or could not be shown to have stopped; check ps before starting another run"; runAgent threw RunStopping
+detail trial 2: the command ran in loop-9279-worker-<8 hex>.scope; locks released 12112 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: "1 agent(s) survived SIGKILL, or could not be shown to have stopped; check ps before starting another run"; runAgent threw RunStopping
+detail trial 3: the command ran in loop-9279-worker-<8 hex>.scope; locks released 12105 ms after the signal; child running then: false; command running then: false; the command's unit then: inactive, its cgroup: no such cgroup; survivors logged: "1 agent(s) survived SIGKILL, or could not be shown to have stopped; check ps before starting another run"; runAgent threw RunStopping
+RESULT the command ran in: loop-9279-worker-<8 hex>.scope
+RESULT child running when the handler had released the locks, false: 3 of 3
+RESULT the handler released the locks 9 s or more after the signal: 3 of 3
+RESULT survivors the handler logged, "1 agent(s) survived SIGKILL, or could not be shown to have stopped; check ps before starting another run": 3 of 3
+RESULT runAgent threw RunStopping: 3 of 3

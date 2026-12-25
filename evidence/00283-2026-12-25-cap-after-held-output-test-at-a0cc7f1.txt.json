@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630",
+  "capture_method": "git apply cap-after-probe.patch (alone, with child-ends-before-cap.patch, with no-restore.patch); bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'something it detached held its output past the cap|probe 279'",
+  "content_hash": "sha256:95c198af6104b8102edcb4907b5dea56c068ce6a1bea94e8262c45e68ed36523"
+}

@@ -1,0 +1,51 @@
+What the commit a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630 changes against the commit that was reviewed (6b079b7175087f015749ed59f1391ba766ae57e5). Read with git alone, in a clone that holds both.
+Probe: revision-extent.sh.
+
+$ bash revision-extent.sh 35eac140427b9fcea0fc3b97cf5d3de726238abf 6b079b7175087f015749ed59f1391ba766ae57e5 a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630
+revision-extent: 6b079b7175087f015749ed59f1391ba766ae57e5 (reviewed) against a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630 (head); base 35eac140427b9fcea0fc3b97cf5d3de726238abf
+RESULT the head's parent is the reviewed commit: yes
+RESULT files the revision changes: 1
+RESULT numstat (added, removed, file): 8	1	skills/fix-github-issue/lib/agent.timeout.test.ts
+
+Each file of the whole change (git diff --name-only 35eac140427b9fcea0fc3b97cf5d3de726238abf...a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630): the same blob at both commits?
+RESULT DIFFERS   skills/fix-github-issue/lib/agent.timeout.test.ts  01eb8a1f2fea b7311b6f4ac4
+RESULT same blob skills/fix-github-issue/lib/agent.ts  cf800dc78962 cf800dc78962
+RESULT same blob skills/fix-github-issue/lib/failing-systemctl.fixture.ts  483636a4febb 483636a4febb
+RESULT same blob skills/fix-github-issue/lib/stop.ts  50c5742395b3 50c5742395b3
+RESULT same blob skills/fix-github-issue/lib/stopping.test.ts  9025654af30a 9025654af30a
+RESULT same blob skills/fix-github-issue/references/pipeline.md  a11227076015 a11227076015
+
+The revision's hunks (git diff -U0 6b079b7175087f015749ed59f1391ba766ae57e5 a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630):
+    @@ -174 +174 @@ describe('an agent killed at the cap', () => {
+    -        "setsid sh -c 'ps -o sid= -p $$ > child.sid; echo $$ > child.pid; exec sleep 2' & " +
+    +        "setsid sh -c 'ps -o sid= -p $$ > child.sid; echo $$ > child.pid; exec sleep 7' & " +
+    @@ -180,0 +181 @@ describe('an agent killed at the cap', () => {
+    +      const before = agentTimeout.ms;
+    @@ -182,0 +184,5 @@ describe('an agent killed at the cap', () => {
+    +      // A cap of this case's own, not the file's 400 ms: the agent has to start a session, run ps,
+    +      // and see the pid file before it exits, which took 644 to 720 ms on one processor shared with
+    +      // eight busy shells. The child's sleep starts after the cap's clock does and runs two seconds
+    +      // longer, so it still holds the output when the cap fires.
+    +      agentTimeout.ms = 5000;
+    @@ -204,0 +211 @@ describe('an agent killed at the cap', () => {
+    +        agentTimeout.ms = before;
+
+RESULT lines of the test's body at the reviewed commit: 40; at the head: 47
+RESULT expect( calls in the test's body at 6b079b7: 4
+RESULT expect( calls in the test's body at a0cc7f1: 4
+RESULT the expect( lines and the two lines after each are the same text at both commits: yes
+
+The expect( lines at the head, with their line numbers in the file:
+    201:        expect(run.exitCode).toBe(0);
+    202:        expect(run.timedOut).toBeUndefined();
+    203:        expect(lines.some((l) => /left a process holding its output/.test(l))).toBe(true);
+    205:        expect(Number(readFileSync(join(cwd, 'child.sid'), 'utf8'))).toBe(
+
+Where the cap is set and put back at the head:
+    181:      const before = agentTimeout.ms;
+    188:      agentTimeout.ms = 5000;
+    208:      } finally {
+    211:        agentTimeout.ms = before;
+The file's own cap, set before all its tests and put back after them:
+    36:  agentTimeout.ms = 400;
+    40:  agentTimeout.ms = AGENT_TIMEOUT_MS;

@@ -1,0 +1,162 @@
+The tests of the describe "an agent whose driver runs as a service" at the head (a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630): first with agent.ts as it was before the service-name fix (719d240b0c4a7e6fb07f1a6dcf831b6def37eda6) and every other file at the head, then with the head unchanged.
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<checkout> stands for the checkout path and <tmp> for a temporary directory. bun printed a line per test.
+
+$ git checkout 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6 -- skills/fix-github-issue/lib/agent.ts && git status --short
+M  skills/fix-github-issue/lib/agent.ts
+
+$ bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'driver runs as a service'
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/agent.timeout.test.ts:
+554 |       expect(
+555 |         owningService(
+556 |           `0::/user.slice/user-1000.slice/user@1000.service/app.slice/${cgroup}\n`,
+557 |           1000,
+558 |         ),
+559 |       ).toEqual({ service, ours: true });
+              ^
+error: expect(received).toEqual(expected)
+
+  {
+    "ours": true,
+-   "service": "cpu.runner.service",
++   "service": "_cpu.runner.service",
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/agent.timeout.test.ts:559:9)
+(fail) an agent whose driver runs as a service > reads the service that owns a process, and whose manager runs it, from its cgroup [0.44ms]
+(pass) an agent whose driver runs as a service > binds the scope to that service, with no ordering after it [0.09ms]
+572 |   it('writes each backslash of the service name twice, since systemd-run takes one for an escape', () => {
+573 |     const argv = inScope('loop-1-worker-<8 hex>.scope', ['true'], {
+574 |       service: 'burn\\x2ddown.service',
+575 |       ours: true,
+576 |     });
+577 |     expect(argv.slice(0, argv.indexOf('--'))).toContain(
+                                                    ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "--property=BindsTo=burn\\\\x2ddown.service"
+Received: [ "/usr/bin/systemd-run", "--user", "--scope", "--quiet", "--collect", "--expand-environment=no",
+  "--property=BindsTo=burn\\x2ddown.service", "--unit=loop-1-worker-<8 hex>.scope"
+]
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/agent.timeout.test.ts:577:47)
+(fail) an agent whose driver runs as a service > writes each backslash of the service name twice, since systemd-run takes one for an escape [0.05ms]
+(pass) an agent whose driver runs as a service > makes no scope where the service belongs to a manager that cannot be asked
+690 |         expect({
+691 |           owner: JSON.parse(read(join(dir, 'owner.json'))),
+692 |           inScope: scope !== undefined,
+693 |           bound: read(join(cwd, 'service.bound-by')).trim().split(/\s+/).includes(String(scope)),
+694 |           childRunning,
+695 |         }).toEqual({
+                 ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "bound": true,
+-   "childRunning": false,
+-   "inScope": true,
++   "bound": false,
++   "childRunning": true,
++   "inScope": false,
+    "owner": {
+      "ours": true,
+      "service": "loop-test\x2ddriver-<8 hex>.service",
+    },
+  }
+
+- Expected  - 3
++ Received  + 3
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/agent.timeout.test.ts:695:12)
+(fail) an agent whose driver runs as a service > stops a child that called setsid before the cap fired, in a service whose name holds a backslash [2116.44ms]
+690 |         expect({
+691 |           owner: JSON.parse(read(join(dir, 'owner.json'))),
+692 |           inScope: scope !== undefined,
+693 |           bound: read(join(cwd, 'service.bound-by')).trim().split(/\s+/).includes(String(scope)),
+694 |           childRunning,
+695 |         }).toEqual({
+                 ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "bound": true,
+-   "childRunning": false,
+-   "inScope": true,
++   "bound": false,
++   "childRunning": true,
++   "inScope": false,
+    "owner": {
+      "ours": true,
+      "service": "loop-test\x2ddriver-<8 hex>.service",
+    },
+  }
+
+- Expected  - 3
++ Received  + 3
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/agent.timeout.test.ts:695:12)
+(fail) an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name holds a backslash [112.03ms]
+690 |         expect({
+691 |           owner: JSON.parse(read(join(dir, 'owner.json'))),
+692 |           inScope: scope !== undefined,
+693 |           bound: read(join(cwd, 'service.bound-by')).trim().split(/\s+/).includes(String(scope)),
+694 |           childRunning,
+695 |         }).toEqual({
+                 ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "bound": true,
+-   "childRunning": false,
+-   "inScope": true,
++   "bound": false,
++   "childRunning": true,
++   "inScope": false,
+    "owner": {
+      "ours": true,
+-     "service": "_loop-test-driver-<8 hex>.service",
++     "service": "__loop-test-driver-<8 hex>.service",
+    },
+  }
+
+- Expected  - 4
++ Received  + 4
+
+      at <anonymous> (<checkout>/skills/fix-github-issue/lib/agent.timeout.test.ts:695:12)
+(fail) an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name its cgroup spells with a `_` before it [111.71ms]
+(pass) an agent whose driver runs as a service > takes the agent and what it detached down when the service exits 1 by itself [308.89ms]
+(pass) an agent whose driver runs as a service > takes the agent and what it detached down when the service is killed with SIGKILL [332.40ms]
+
+ 4 pass
+ 22 filtered out
+ 5 fail
+ 32 expect() calls
+Ran 9 tests across 1 file. [3.07s]
+
+$ git checkout a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630 -- skills/fix-github-issue/lib/agent.ts && git status --short | wc -l
+0
+
+$ bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'driver runs as a service'
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/agent.timeout.test.ts:
+(pass) an agent whose driver runs as a service > reads the service that owns a process, and whose manager runs it, from its cgroup [0.19ms]
+(pass) an agent whose driver runs as a service > binds the scope to that service, with no ordering after it [0.08ms]
+(pass) an agent whose driver runs as a service > writes each backslash of the service name twice, since systemd-run takes one for an escape [0.02ms]
+(pass) an agent whose driver runs as a service > makes no scope where the service belongs to a manager that cannot be asked
+(pass) an agent whose driver runs as a service > stops a child that called setsid before the cap fired, in a service whose name holds a backslash [2067.80ms]
+(pass) an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name holds a backslash [213.12ms]
+(pass) an agent whose driver runs as a service > stops a child that called setsid when the agent exits on its own, in a service whose name its cgroup spells with a `_` before it [233.13ms]
+(pass) an agent whose driver runs as a service > takes the agent and what it detached down when the service exits 1 by itself [317.93ms]
+(pass) an agent whose driver runs as a service > takes the agent and what it detached down when the service is killed with SIGKILL [261.29ms]
+
+ 9 pass
+ 22 filtered out
+ 0 fail
+ 50 expect() calls
+Ran 9 tests across 1 file. [3.19s]

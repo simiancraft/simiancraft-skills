@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630",
+  "capture_method": "bash revision-extent.sh <base> <reviewed commit> <head>",
+  "content_hash": "sha256:af31879d9206abb9f01a0f8ec2502d93a24775d71ac6a07a079140f68ecd8025"
+}

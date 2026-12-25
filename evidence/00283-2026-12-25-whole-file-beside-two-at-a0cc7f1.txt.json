@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630",
+  "capture_method": "PROBE_PROCESSOR=5 bash test-on-one-processor-v2.sh <checkout> 2 3",
+  "content_hash": "sha256:6be024b1a4fe57dc6bf4f4f012052652e875ef1bb67d3450619fe19d32e11940"
+}

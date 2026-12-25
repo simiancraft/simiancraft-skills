@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630",
+  "capture_method": "PROBE_PROCESSOR=37 bash test-on-one-processor-v2.sh <checkout> <16|32|64|128> <runs> 'something it detached held its output past the cap'",
+  "content_hash": "sha256:bf1dba6683d432d613dc11deacab548640efd64a980e926065b4e3212dfd24cf"
+}

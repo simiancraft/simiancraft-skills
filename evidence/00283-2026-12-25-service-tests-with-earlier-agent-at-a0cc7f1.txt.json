@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630",
+  "capture_method": "git checkout 719d240 -- skills/fix-github-issue/lib/agent.ts; bun test skills/fix-github-issue/lib/agent.timeout.test.ts -t 'driver runs as a service'; then with the head's file",
+  "content_hash": "sha256:bb16f3b127bf75e715ad8202e5a0a369258e61ccdd12e44a5bf2522a712f95f2"
+}

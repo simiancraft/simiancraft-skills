@@ -1,0 +1,12 @@
+diff --git a/skills/fix-github-issue/lib/agent.timeout.test.ts b/skills/fix-github-issue/lib/agent.timeout.test.ts
+index b7311b6..40871dd 100644
+--- a/skills/fix-github-issue/lib/agent.timeout.test.ts
++++ b/skills/fix-github-issue/lib/agent.timeout.test.ts
+@@ -208,7 +208,6 @@ describe('an agent killed at the cap', () => {
+       } finally {
+         engines.fixture.command = original;
+         agentScope.use = true;
+-        agentTimeout.ms = before;
+       }
+     },
+     20_000,
