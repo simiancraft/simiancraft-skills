@@ -6,7 +6,8 @@
 // case runs one cookbook recipe on one fixture. A case is verified only when the recipe exits 0,
 // its output decodes, and the output has strictly fewer bytes than the source; only then is its
 // row written to `executors/<kind>/expectations.md`. `--no-record` judges without writing. It
-// exits 0 only when every case was verified; a failed or a skipped case exits 1.
+// exits 0 only when every case was verified; a failed or a skipped case exits 1, after the cases
+// that follow it have run.
 // The case contract and what the batch gates are in ../smoke.md.
 
 import { mkdtempSync } from 'node:fs';

@@ -1,16 +1,18 @@
 import { afterAll, beforeEach, describe, expect, it } from 'bun:test';
+import { spawnSync } from 'node:child_process';
 import {
   chmodSync,
   cpSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import {
   caseId,
   casesAt,
@@ -78,12 +80,17 @@ const RECIPE = "recipe('Keep the first hundred bytes (lossy)').blocks.sh[0]";
 const FILL = "{ 'IN.txt': source, 'OUT.txt': output }";
 let made = 0;
 
-/** Registers a stand-in case under a name no earlier test used, and returns its file. */
+/**
+ * Registers a stand-in case and returns its file: under a name no earlier test used, or as the
+ * file `at`, whose directory is made.
+ */
 function register(
   parts: { kind?: string; tools?: string; run?: string; decode?: string; row?: string } = {},
+  at?: string,
 ): string {
   made += 1;
-  const file = join(root, 'smoke', `demo-${made}.case.mjs`);
+  const file = at ?? join(root, 'smoke', `demo-${made}.case.mjs`);
+  mkdirSync(dirname(file), { recursive: true });
   writeFileSync(
     file,
     [
@@ -128,10 +135,28 @@ describe('a case that runs, decodes, and comes out smaller', () => {
 
   it('records the bytes of the files it left in scratch', async () => {
     const result = await judge(register());
-    const output = join(temp, 'scratch', result.id, 'words.out.txt');
+    const bytes = result.notes.find((note) => note.startsWith('bytes: ')) ?? '';
+    const output = /-> (\S+)\)$/.exec(bytes)?.[1] ?? '';
+    expect(output.startsWith(join(temp, 'scratch', `${result.id}-`))).toBe(true);
     expect(statSync(join(root, 'fixtures', 'words.txt')).size).toBe(400);
     expect(statSync(output).size).toBe(100);
-    expect(result.notes).toContain(`bytes: 400 -> 100 (fixtures/words.txt -> ${output})`);
+    expect(bytes).toBe(`bytes: 400 -> 100 (fixtures/words.txt -> ${output})`);
+  });
+
+  it('runs in a new scratch directory every time, and leaves each in place', async () => {
+    const file = register();
+    const scratch = join(temp, 'scratch-twice');
+    const runs = [
+      await runCase(file, { skillRoot: root, scratch, record: false }),
+      await runCase(file, { skillRoot: root, scratch, record: false }),
+    ];
+    expect(runs.map((run) => run.status)).toEqual(['verified', 'verified']);
+    const dirs = readdirSync(scratch);
+    expect(dirs).toHaveLength(2);
+    for (const dir of dirs) {
+      expect(dir.startsWith(`${caseId(file)}-`)).toBe(true);
+      expect(readdirSync(join(scratch, dir)).sort()).toEqual(['words.out.txt', 'words.txt']);
+    }
   });
 
   it('replaces its own row on a rerun instead of adding a second', async () => {
@@ -167,6 +192,21 @@ describe('a case the batch rejects', () => {
       'a recipe that edits its source in place',
       { run: `sh(${RECIPE}, ${FILL}); sh('echo more >> IN.txt', { 'IN.txt': source });` },
       /^command: the recipe changed its source, words.txt$/,
+    ],
+    [
+      'a recipe that moves its source to the output',
+      { run: `sh('mv IN.txt OUT.txt', ${FILL});` },
+      /^command: the recipe removed its source, words.txt$/,
+    ],
+    [
+      'a recipe that leaves a directory where its source was',
+      { run: `sh(${RECIPE}, ${FILL}); sh('rm IN.txt && mkdir IN.txt', { 'IN.txt': source });` },
+      /^error: EISDIR/,
+    ],
+    [
+      'a case whose tool has no probe',
+      { tools: "[{ name: 'sh', install: 'a shell' }]" },
+      /^error: /,
     ],
     [
       'an output its decoder cannot read',
@@ -224,6 +264,56 @@ describe('a case the batch rejects', () => {
       expect(result.reasons[0]).toMatch(reason);
       expect(readFileSync(table, 'utf8')).toBe(TABLE);
     });
+
+  it('fails a case that wrote nothing, though an earlier case of the same name wrote that output', async () => {
+    const files = [
+      register({}, join(temp, 'same-name', 'first', 'twin.case.mjs')),
+      register(
+        {
+          run: '',
+          row: "{ Source: 'the second twin', 'Tool + settings': '`true`', Fidelity: 'lossy', Notes: measured }",
+        },
+        join(temp, 'same-name', 'second', 'twin.case.mjs'),
+      ),
+    ];
+    const batch = await runBatch({
+      skillRoot: root,
+      files,
+      scratch: join(temp, 'scratch-same-name'),
+      record: true,
+    });
+    expect(batch.results.map((result) => [result.id, result.status])).toEqual([
+      ['twin', 'verified'],
+      ['twin', 'failed'],
+    ]);
+    expect(batch.results[1]?.reasons).toEqual([
+      'command: the recipe wrote nothing at words.out.txt',
+    ]);
+    const written = readFileSync(table, 'utf8');
+    expect(written).toBe(TABLE.replace('| _e.g.', `${ROW}\n| _e.g.`));
+    expect(written).not.toContain('the second twin');
+  });
+
+  it('goes on to the next case after one whose recipe leaves its files unreadable', async () => {
+    const files = [
+      register({ run: `sh('mv IN.txt OUT.txt', ${FILL});` }),
+      register({
+        run: `sh(${RECIPE}, ${FILL}); sh('rm IN.txt && mkdir IN.txt', { 'IN.txt': source });`,
+      }),
+      register(),
+    ];
+    const lines: string[] = [];
+    const batch = await runBatch({
+      skillRoot: root,
+      files,
+      scratch: join(temp, 'scratch'),
+      record: true,
+      log: (line) => lines.push(line),
+    });
+    expect(batch.results.map((result) => result.status)).toEqual(['failed', 'failed', 'verified']);
+    expect(lines.at(-1)).toBe('3 cases: 1 verified, 2 failed, 0 skipped');
+    expect(readFileSync(table, 'utf8')).toBe(TABLE.replace('| _e.g.', `${ROW}\n| _e.g.`));
+  });
 
   it('fails a file that does not export a case', async () => {
     const file = join(root, 'smoke', 'shapeless.case.mjs');
@@ -418,9 +508,18 @@ describe('the vector case', () => {
   cpSync(committed, skill, { recursive: true });
   const vector = join(skill, 'smoke', 'vector.case.mjs');
   const expectations = join(skill, 'executors', 'vector', 'expectations.md');
+  const COMMITTED = readFileSync(expectations, 'utf8');
+  beforeEach(() => writeFileSync(expectations, COMMITTED));
 
-  /** A directory of stand-in svgo, resvg, and compare; `parts` replaces a tool's body. */
-  function standIns(name: string, parts: { svgo?: string; compare?: string } = {}): string {
+  /**
+   * A directory of stand-in svgo, resvg, and compare. `svgo` runs before the stand-in writes its
+   * output, `minified` filters the source on its way to the first 1,000 bytes of output, and
+   * `compare` replaces the comparison.
+   */
+  function standIns(
+    name: string,
+    parts: { svgo?: string; minified?: string; compare?: string } = {},
+  ): string {
     const bin = join(temp, name);
     mkdirSync(bin);
     const tools = {
@@ -428,7 +527,7 @@ describe('the vector case', () => {
 [ "$1 $2 $3 $5" = "--multipass --config svgo.config.mjs -o" ] || { echo "unexpected: $*" >&2; exit 2; }
 grep -q "cleanupIds: false" svgo.config.mjs || { echo "no config" >&2; exit 2; }
 ${parts.svgo ?? ''}
-head -c 1000 "$4" > "$6"`,
+${parts.minified ?? 'cat'} < "$4" | head -c 1000 > "$6"`,
       resvg: `[ "$1" = --version ] && { echo 0.0.1; exit 0; }
 cp "$1" "$2"`,
       compare: `[ "$1" = -version ] && { echo "Version: ImageMagick 7.0.0-0 Q16 x86_64"; exit 0; }
@@ -441,11 +540,11 @@ ${parts.compare ?? 'echo "0 (0)" >&2'}`,
     return bin;
   }
 
-  const drive = (bin: string) =>
+  const drive = (bin: string, record = false) =>
     runCase(vector, {
       skillRoot: skill,
       scratch: join(temp, `scratch-${bin.split('/').at(-1)}`),
-      record: false,
+      record,
       env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
     });
 
@@ -481,6 +580,83 @@ ${parts.compare ?? 'echo "0 (0)" >&2'}`,
     expect(result.status).toBe('failed');
     expect(result.reasons).toEqual([
       `command: svgo ignored part of the cookbook's config: ${warning}`,
+    ]);
+  });
+
+  // What svgo 3.3.5 does with the cookbook's config. The renders cannot show it: resvg draws each
+  // file at its own width and height.
+  it('fails an output that lost the viewBox, and leaves the table as it was', async () => {
+    const result = await drive(standIns('tools-no-viewbox', { minified: 'grep -v viewBox' }), true);
+    expect(result.status).toBe('failed');
+    expect(result.reasons).toEqual([
+      'decode: the output has no viewBox and the source has "0 0 96 96"; ' +
+        'the recipe must keep it (svgo 3 needs `removeViewBox: false` in the config)',
+    ]);
+    expect(result.notes.filter((note) => note.startsWith('$ '))).toHaveLength(1);
+    expect(readFileSync(expectations, 'utf8')).toBe(COMMITTED);
+  });
+
+  it('fails an output whose viewBox differs from that of the source', async () => {
+    const result = await drive(
+      standIns('tools-other-viewbox', { minified: "sed 's/0 0 96 96/0 0 48 48/'" }),
+      true,
+    );
+    expect(result.status).toBe('failed');
+    expect(result.reasons[0]).toMatch(
+      /^decode: the output has viewBox "0 0 48 48" and the source has "0 0 96 96"; /,
+    );
+    expect(readFileSync(expectations, 'utf8')).toBe(COMMITTED);
+  });
+
+  // The command itself, over two paths: a case for the vector table whose recipe moves its source
+  // away, then the vector case. The first once stopped the batch with ENOENT before the second ran.
+  it('run.mjs fails the case that removed its source, still verifies and records the vector case, and exits 1', () => {
+    const moved = join(temp, 'controls', 'moved.case.mjs');
+    mkdirSync(dirname(moved), { recursive: true });
+    writeFileSync(
+      moved,
+      [
+        'export default {',
+        "  kind: 'vector',",
+        "  source: 'fixtures/flat-icon.svg',",
+        "  output: 'moved.svg',",
+        `  tools: ${SHELL},`,
+        "  run: ({ sh, source, output }) => { sh('mv IN.svg OUT.svg', { 'IN.svg': source, 'OUT.svg': output }); },",
+        "  decode: () => 'read it back',",
+        "  row: ({ measured }) => ({ Source: 'a moved source', 'Tool + settings': '`mv`', Notes: measured }),",
+        '};',
+        '',
+      ].join('\n'),
+    );
+    const tmp = join(temp, 'run-tmp');
+    mkdirSync(tmp);
+    const ran = spawnSync(process.execPath, [join(skill, 'smoke', 'run.mjs'), moved, vector], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        PATH: `${standIns('tools-run')}:${process.env.PATH}`,
+        TMPDIR: tmp,
+      },
+    });
+    const lines = ran.stdout.split('\n');
+    expect(lines[0]?.startsWith(`scratch: ${join(tmp, 'asset-smoke-')}`)).toBe(true);
+    expect(lines.filter((line) => /^(ok|FAIL|SKIP|\d)/.test(line))).toEqual([
+      expect.stringMatching(/^FAIL {2}moved \(\d+ ms\)$/),
+      expect.stringMatching(/^ok {4}vector \(\d+ ms\)$/),
+      '2 cases: 1 verified, 1 failed, 0 skipped',
+    ]);
+    expect(lines).toContain('      command: the recipe removed its source, flat-icon.svg');
+    expect(ran.status).toBe(1);
+
+    const stood = (text: string) =>
+      text.split('\n').filter((line) => !line.includes('flat-icon.svg'));
+    const written = readFileSync(expectations, 'utf8');
+    expect(stood(written)).toEqual(stood(COMMITTED));
+    expect(written).not.toContain('a moved source');
+    expect(written.split('\n').filter((line) => line.includes('flat-icon.svg'))).toEqual([
+      expect.stringMatching(
+        /^\| flat icon, .* \| 5,010 \| 1,000 \| 80.0% \| \*\*measured\*\* smoke run \(svgo 9.9.9, /,
+      ),
     ]);
   });
 

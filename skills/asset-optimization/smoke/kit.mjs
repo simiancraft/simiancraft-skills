@@ -8,6 +8,7 @@ import {
   copyFileSync,
   existsSync,
   mkdirSync,
+  mkdtempSync,
   readdirSync,
   readFileSync,
   statSync,
@@ -54,7 +55,7 @@ const PROBE_TIMEOUT_MS = 30_000;
  * @typedef {object} CaseContext
  * @property {string} source a scratch copy of the fixture; the committed fixture is never handed out
  * @property {string} output the path the recipe must write
- * @property {string} scratch the case's own scratch directory, where commands run
+ * @property {string} scratch the scratch directory of this one run of the case, where commands run
  * @property {(heading: string) => Recipe} recipe reads an entry of the kind's cookbook by its heading
  * @property {(command: string, placeholders?: Record<string, string>, options?: { allow?: number[] }) => Ran} sh
  *   runs a command line in the scratch directory, with placeholders filled by quoted paths; any
@@ -356,26 +357,52 @@ function checkCase(exported, skillRoot) {
  * Runs one case and judges it. The case is verified only when its tools are all present, its
  * recipe exits 0 and writes the output, the source is left as it was, the decoder accepts the
  * output, the output has strictly fewer bytes than the source, and its row fits the kind's table.
- * Only then is a row written, and only when `record` is set.
+ * Only then is a row written, and only when `record` is set. It never throws: an error met while
+ * judging (a file the recipe left unreadable, a scratch directory that cannot be made) fails the
+ * case, so the cases after it still run.
  * @param {string} file the case file
  * @param {object} options
  * @param {string} options.skillRoot the skill directory holding `executors/` and the fixtures
- * @param {string} options.scratch where the case gets its own directory
+ * @param {string} options.scratch where each run of a case gets a new directory of its own
  * @param {boolean} options.record whether a verified case writes its row
  * @param {Record<string, string | undefined>} [options.env]
  * @returns {Promise<CaseResult>}
  */
-export async function runCase(file, { skillRoot, scratch, record, env = process.env }) {
+export async function runCase(file, options) {
   const id = caseId(file);
   const started = Date.now();
   /** @type {string[]} */
   const notes = [];
+  /** @type {Judged} */
+  let judged;
+  try {
+    judged = await judgeCase(file, id, notes, options);
+  } catch (error) {
+    judged = { status: 'failed', reasons: [`error: ${said(error)}`] };
+  }
+  return { id, ...judged, notes, ms: Date.now() - started };
+}
+
+/**
+ * How one run of a case was judged.
+ * @typedef {Pick<CaseResult, 'status' | 'reasons'>} Judged
+ */
+
+/**
+ * The judgement `runCase` reports. It adds to `notes` as it goes, and may throw.
+ * @param {string} file
+ * @param {string} id
+ * @param {string[]} notes
+ * @param {Parameters<typeof runCase>[1]} options
+ * @returns {Promise<Judged>}
+ */
+async function judgeCase(file, id, notes, { skillRoot, scratch, record, env = process.env }) {
   /**
    * @param {CaseResult['status']} status
    * @param {string[]} reasons
-   * @returns {CaseResult}
+   * @returns {Judged}
    */
-  const done = (status, reasons) => ({ id, status, reasons, notes, ms: Date.now() - started });
+  const done = (status, reasons) => ({ status, reasons });
 
   /** @type {SmokeCase} */
   let spec;
@@ -389,8 +416,10 @@ export async function runCase(file, { skillRoot, scratch, record, env = process.
   if (tools.found.length > 0) notes.push(`tools: ${tools.found.join(', ')}`);
   if (tools.missing.length > 0) return done('skipped', tools.missing);
 
-  const dir = join(scratch, id);
-  mkdirSync(dir, { recursive: true });
+  // A new directory for every run, so nothing an earlier run wrote (the same case rerun, or another
+  // case file with the same name and output) can stand in for this run's output.
+  mkdirSync(scratch, { recursive: true });
+  const dir = mkdtempSync(join(scratch, `${id}-`));
   const fixture = join(skillRoot, spec.source);
   const source = join(dir, basename(spec.source));
   const output = join(dir, spec.output);
@@ -432,6 +461,8 @@ export async function runCase(file, { skillRoot, scratch, record, env = process.
   }
   if (!existsSync(output) || statSync(output).size === 0)
     return done('failed', [`command: the recipe wrote nothing at ${spec.output}`]);
+  if (!existsSync(source))
+    return done('failed', [`command: the recipe removed its source, ${basename(spec.source)}`]);
   if (!readFileSync(source).equals(readFileSync(fixture)))
     return done('failed', [`command: the recipe changed its source, ${basename(spec.source)}`]);
 
@@ -491,7 +522,8 @@ export async function runCase(file, { skillRoot, scratch, record, env = process.
 
 /**
  * Runs every case in `files`, one after another, reporting each as it finishes and a count at the
- * end. A skipped case is counted as skipped and never as verified.
+ * end. A skipped case is counted as skipped and never as verified, and a case that fails, however
+ * it fails, does not stop the ones after it.
  * @param {object} options
  * @param {string} options.skillRoot
  * @param {string[]} options.files the case files to run
