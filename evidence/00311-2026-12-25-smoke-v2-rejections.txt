@@ -1,0 +1,395 @@
+# Control cases against the real vector table: what is rejected, what is skipped, and what is written.
+# Captured at 09bbc09ca2521f8523d3143de39207bf1e2d1236 on 2026-12-25, Linux x86_64.
+# Paths are replaced: <checkout> is a clean checkout of that commit, <tools> the scratch tool install,
+# <evidence> the directory holding the capture scripts and control cases (stored beside this file).
+# Re-run: CHECKOUT=... TOOLS=... EVIDENCE=... bash scripts/02-rejections.sh
+
+== before any control
+$ git rev-parse HEAD
+09bbc09ca2521f8523d3143de39207bf1e2d1236
+[exit 0]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== c01-passes
+// Positive control: a real svgo run with default settings. It must be verified and its row added, which shows a control can write to the real table.
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c01-passes.case.mjs
+ok    c01-passes (420 ms)
+      tools: svgo 4.1.0, resvg 0.51.0
+      $ svgo '/tmp/asset-smoke-Y4dfUU/c01-passes-0Spfkt/flat-icon.svg' -o '/tmp/asset-smoke-Y4dfUU/c01-passes-0Spfkt/c01-passes.svg'
+      $ resvg '/tmp/asset-smoke-Y4dfUU/c01-passes-0Spfkt/c01-passes.svg' 'out.png'
+      decode: resvg rendered the output
+      bytes: 5,010 -> 1,392 (fixtures/flat-icon.svg -> /tmp/asset-smoke-Y4dfUU/c01-passes-0Spfkt/c01-passes.svg)
+      recorded in executors/vector/expectations.md:
+      | control: c01-passes | `svgo` | 5,010 | 1,392 | 72.2% | **measured** smoke run (svgo 4.1.0, resvg 0.51.0) |
+1 case: 1 verified, 0 failed, 0 skipped
+[exit 0]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+ M skills/asset-optimization/executors/vector/expectations.md
+control rows in the vector table: 1
+[exit 0]
+$ git diff --numstat; git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+1	0	skills/asset-optimization/executors/vector/expectations.md
+[exit 0]
+
+== c02-one-byte-smaller
+// Boundary: the source without its last byte (the final newline). Strictly fewer by one, so verified.
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c02-one-byte-smaller.case.mjs
+ok    c02-one-byte-smaller (194 ms)
+      tools: svgo 4.1.0, resvg 0.51.0
+      $ head -c -1 '/tmp/asset-smoke-dy4t9u/c02-one-byte-smaller-vXl1sc/flat-icon.svg' > '/tmp/asset-smoke-dy4t9u/c02-one-byte-smaller-vXl1sc/c02-one-byte-smaller.svg'
+      $ resvg '/tmp/asset-smoke-dy4t9u/c02-one-byte-smaller-vXl1sc/c02-one-byte-smaller.svg' 'out.png'
+      decode: resvg rendered the output
+      bytes: 5,010 -> 5,009 (fixtures/flat-icon.svg -> /tmp/asset-smoke-dy4t9u/c02-one-byte-smaller-vXl1sc/c02-one-byte-smaller.svg)
+      recorded in executors/vector/expectations.md:
+      | control: c02-one-byte-smaller | `head` | 5,010 | 5,009 | 0.0% | **measured** smoke run (svgo 4.1.0, resvg 0.51.0) |
+1 case: 1 verified, 0 failed, 0 skipped
+[exit 0]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+ M skills/asset-optimization/executors/vector/expectations.md
+control rows in the vector table: 1
+[exit 0]
+$ git diff --numstat; git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+1	0	skills/asset-optimization/executors/vector/expectations.md
+[exit 0]
+
+== c03-equal-size
+// The output is a copy of the source: the same size.
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c03-equal-size.case.mjs
+FAIL  c03-equal-size (189 ms)
+      size: the output is 5,010 bytes and the source is 5,010; a pass needs strictly fewer
+      tools: svgo 4.1.0, resvg 0.51.0
+      $ cp '/tmp/asset-smoke-1LXVfr/c03-equal-size-Px7z7m/flat-icon.svg' '/tmp/asset-smoke-1LXVfr/c03-equal-size-Px7z7m/c03-equal-size.svg'
+      $ resvg '/tmp/asset-smoke-1LXVfr/c03-equal-size-Px7z7m/c03-equal-size.svg' 'out.png'
+      decode: resvg rendered the output
+      bytes: 5,010 -> 5,010 (fixtures/flat-icon.svg -> /tmp/asset-smoke-1LXVfr/c03-equal-size-Px7z7m/c03-equal-size.svg)
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== c04-larger
+// The output is the source plus a trailing comment: valid, and larger.
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c04-larger.case.mjs
+FAIL  c04-larger (195 ms)
+      size: the output is 5,023 bytes and the source is 5,010; a pass needs strictly fewer
+      tools: svgo 4.1.0, resvg 0.51.0
+      $ cat '/tmp/asset-smoke-2c4GTI/c04-larger-2cmfDK/flat-icon.svg' > '/tmp/asset-smoke-2c4GTI/c04-larger-2cmfDK/c04-larger.svg' && echo '<!-- pad -->' >> '/tmp/asset-smoke-2c4GTI/c04-larger-2cmfDK/c04-larger.svg'
+      $ resvg '/tmp/asset-smoke-2c4GTI/c04-larger-2cmfDK/c04-larger.svg' 'out.png'
+      decode: resvg rendered the output
+      bytes: 5,010 -> 5,023 (fixtures/flat-icon.svg -> /tmp/asset-smoke-2c4GTI/c04-larger-2cmfDK/c04-larger.svg)
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== c05-corrupt-truncated
+// The output is the first 2,000 bytes of the source: smaller, and cut mid-element.
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c05-corrupt-truncated.case.mjs
+FAIL  c05-corrupt-truncated (195 ms)
+      decode: `resvg '/tmp/asset-smoke-5l6ZbQ/c05-corrupt-truncated-6NlRVF/c05-corrupt-truncated.svg' 'out.png'` failed (exit 1): Error: the root node was opened but never closed.
+      tools: svgo 4.1.0, resvg 0.51.0
+      $ head -c 2000 '/tmp/asset-smoke-5l6ZbQ/c05-corrupt-truncated-6NlRVF/flat-icon.svg' > '/tmp/asset-smoke-5l6ZbQ/c05-corrupt-truncated-6NlRVF/c05-corrupt-truncated.svg'
+      $ resvg '/tmp/asset-smoke-5l6ZbQ/c05-corrupt-truncated-6NlRVF/c05-corrupt-truncated.svg' 'out.png'
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== c06-corrupt-noise
+// The output is 1,000 bytes that are not XML at all.
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c06-corrupt-noise.case.mjs
+FAIL  c06-corrupt-noise (202 ms)
+      decode: `resvg '/tmp/asset-smoke-6P5vJ0/c06-corrupt-noise-OjmyuT/c06-corrupt-noise.svg' 'out.png'` failed (exit 1): Error: unknown token at 1:1.
+      tools: svgo 4.1.0, resvg 0.51.0
+      $ printf 'not an svg %.0s' $(seq 1 80) | head -c 1000 > '/tmp/asset-smoke-6P5vJ0/c06-corrupt-noise-OjmyuT/c06-corrupt-noise.svg' && : '/tmp/asset-smoke-6P5vJ0/c06-corrupt-noise-OjmyuT/flat-icon.svg'
+      $ resvg '/tmp/asset-smoke-6P5vJ0/c06-corrupt-noise-OjmyuT/c06-corrupt-noise.svg' 'out.png'
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== c07-command-fails-after-writing
+// The command writes a good, smaller output and then exits 3.
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c07-command-fails-after-writing.case.mjs
+FAIL  c07-command-fails-after-writing (390 ms)
+      command: `svgo '/tmp/asset-smoke-HfzHRG/c07-command-fails-after-writing-bC83hS/flat-icon.svg' -o '/tmp/asset-smoke-HfzHRG/c07-command-fails-after-writing-bC83hS/c07-command-fails-after-writing.svg' && exit 3` failed (exit 3): flat-icon.svg: Done in 22 ms! 4.893 KiB - 72.2% = 1.359 KiB
+      tools: svgo 4.1.0, resvg 0.51.0
+      $ svgo '/tmp/asset-smoke-HfzHRG/c07-command-fails-after-writing-bC83hS/flat-icon.svg' -o '/tmp/asset-smoke-HfzHRG/c07-command-fails-after-writing-bC83hS/c07-command-fails-after-writing.svg' && exit 3
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== c08-real-tool-refuses
+// svgo itself refuses an option it does not have.
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c08-real-tool-refuses.case.mjs
+FAIL  c08-real-tool-refuses (364 ms)
+      command: `svgo --no-such-option '/tmp/asset-smoke-QH1qv5/c08-real-tool-refuses-NmKyi1/flat-icon.svg' -o '/tmp/asset-smoke-QH1qv5/c08-real-tool-refuses-NmKyi1/c08-real-tool-refuses.svg'` failed (exit 1): error: unknown option '--no-such-option'
+      tools: svgo 4.1.0, resvg 0.51.0
+      $ svgo --no-such-option '/tmp/asset-smoke-QH1qv5/c08-real-tool-refuses-NmKyi1/flat-icon.svg' -o '/tmp/asset-smoke-QH1qv5/c08-real-tool-refuses-NmKyi1/c08-real-tool-refuses.svg'
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== c09-no-output
+// The command exits 0 and writes nothing.
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c09-no-output.case.mjs
+FAIL  c09-no-output (205 ms)
+      command: the recipe wrote nothing at c09-no-output.svg
+      tools: svgo 4.1.0, resvg 0.51.0
+      $ true '/tmp/asset-smoke-d9DG2p/c09-no-output-vLoe1R/flat-icon.svg' '/tmp/asset-smoke-d9DG2p/c09-no-output-vLoe1R/c09-no-output.svg'
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== c10-empty-output
+// The command exits 0 and leaves an empty file.
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c10-empty-output.case.mjs
+FAIL  c10-empty-output (186 ms)
+      command: the recipe wrote nothing at c10-empty-output.svg
+      tools: svgo 4.1.0, resvg 0.51.0
+      $ : '/tmp/asset-smoke-d17skp/c10-empty-output-NYqIHX/flat-icon.svg' > '/tmp/asset-smoke-d17skp/c10-empty-output-NYqIHX/c10-empty-output.svg'
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== c11-source-edited-in-place
+// The command writes a good output and also appends a line to its source.
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c11-source-edited-in-place.case.mjs
+FAIL  c11-source-edited-in-place (422 ms)
+      command: the recipe changed its source, flat-icon.svg
+      tools: svgo 4.1.0, resvg 0.51.0
+      $ svgo '/tmp/asset-smoke-V6IdbP/c11-source-edited-in-place-XGT1xR/flat-icon.svg' -o '/tmp/asset-smoke-V6IdbP/c11-source-edited-in-place-XGT1xR/c11-source-edited-in-place.svg' && echo >> '/tmp/asset-smoke-V6IdbP/c11-source-edited-in-place-XGT1xR/flat-icon.svg'
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== c12-decoder-silent
+// A good, smaller output whose decoder returns nothing.
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c12-decoder-silent.case.mjs
+FAIL  c12-decoder-silent (387 ms)
+      decode: the decoder said nothing; it must say what it decoded
+      tools: svgo 4.1.0, resvg 0.51.0
+      $ svgo '/tmp/asset-smoke-X5QIyx/c12-decoder-silent-58HYqv/flat-icon.svg' -o '/tmp/asset-smoke-X5QIyx/c12-decoder-silent-58HYqv/c12-decoder-silent.svg'
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== c13-row-claims-bytes
+// A good, smaller output whose case supplies an After figure of its own.
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c13-row-claims-bytes.case.mjs
+FAIL  c13-row-claims-bytes (420 ms)
+      table: the case filled After; the batch fills those from its own measurement
+      tools: svgo 4.1.0, resvg 0.51.0
+      $ svgo '/tmp/asset-smoke-h6Ysqc/c13-row-claims-bytes-fGCV80/flat-icon.svg' -o '/tmp/asset-smoke-h6Ysqc/c13-row-claims-bytes-fGCV80/c13-row-claims-bytes.svg'
+      $ resvg '/tmp/asset-smoke-h6Ysqc/c13-row-claims-bytes-fGCV80/c13-row-claims-bytes.svg' 'out.png'
+      decode: resvg rendered the output
+      bytes: 5,010 -> 1,392 (fixtures/flat-icon.svg -> /tmp/asset-smoke-h6Ysqc/c13-row-claims-bytes-fGCV80/c13-row-claims-bytes.svg)
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== c14-row-wrong-column
+// A good, smaller output whose row names a column the vector table lacks (Fidelity).
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c14-row-wrong-column.case.mjs
+FAIL  c14-row-wrong-column (454 ms)
+      table: the table has no column named Fidelity; it has Source, Tool + settings, Before, After, Savings, Notes
+      tools: svgo 4.1.0, resvg 0.51.0
+      $ svgo '/tmp/asset-smoke-TCuvLi/c14-row-wrong-column-ALGmBi/flat-icon.svg' -o '/tmp/asset-smoke-TCuvLi/c14-row-wrong-column-ALGmBi/c14-row-wrong-column.svg'
+      $ resvg '/tmp/asset-smoke-TCuvLi/c14-row-wrong-column-ALGmBi/c14-row-wrong-column.svg' 'out.png'
+      decode: resvg rendered the output
+      bytes: 5,010 -> 1,392 (fixtures/flat-icon.svg -> /tmp/asset-smoke-TCuvLi/c14-row-wrong-column-ALGmBi/c14-row-wrong-column.svg)
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== c15-render-differs
+// The shipped vector case with one change: the sky colour is replaced before minifying, so the output is smaller, renders, and renders differently.
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c15-render-differs.case.mjs
+FAIL  c15-render-differs (417 ms)
+      decode: the renders differ: compare -metric AE before.png after.png diff.png counted 2782 differing pixels
+      tools: svgo 4.1.0, resvg 0.51.0, ImageMagick 7.1.2-18
+      $ sed 's/#63b3ed/#63b3ee/' '/tmp/asset-smoke-IDuq5v/c15-render-differs-i6ww0n/flat-icon.svg' > tinted.svg && svgo tinted.svg -o '/tmp/asset-smoke-IDuq5v/c15-render-differs-i6ww0n/recolored.svg'
+      $ resvg '/tmp/asset-smoke-IDuq5v/c15-render-differs-i6ww0n/flat-icon.svg' 'before.png'
+      $ resvg '/tmp/asset-smoke-IDuq5v/c15-render-differs-i6ww0n/recolored.svg' 'after.png'
+      $ compare -metric AE before.png after.png diff.png
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== c19-output-named-as-fixture
+// A case whose output has the fixture's own file name.
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c19-output-named-as-fixture.case.mjs
+FAIL  c19-output-named-as-fixture (2 ms)
+      output must be a bare file name other than the fixture's: flat-icon.svg
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== c20-output-with-a-path
+// A case whose output is a path, not a bare file name.
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c20-output-with-a-path.case.mjs
+FAIL  c20-output-with-a-path (1 ms)
+      output must be a bare file name other than the fixture's: sub/out.svg
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== c16-noisy-coordinates
+$ sed 's/cx="64.000000"/cx="63.999998"/; s/cy="32.000000"/cy="32.000001"/' skills/asset-optimization/fixtures/flat-icon.svg > skills/asset-optimization/fixtures/noisy-icon.svg; diff skills/asset-optimization/fixtures/flat-icon.svg skills/asset-optimization/fixtures/noisy-icon.svg
+102,103c102,103
+<          cx="64.000000"
+<          cy="32.000000"
+---
+>          cx="63.999998"
+>          cy="32.000001"
+[exit 1]
+// The shipped vector case on a copy of the fixture whose circle sits at 63.999998,32.000001 (the copy is placed in the checkout's fixtures/ by the script and removed after).
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c16-noisy-coordinates.case.mjs
+FAIL  c16-noisy-coordinates (427 ms)
+      decode: the renders differ: compare -metric AE before.png after.png diff.png counted 1 differing pixels
+      tools: svgo 4.1.0, resvg 0.51.0, ImageMagick 7.1.2-18
+      $ svgo --multipass --config svgo.config.mjs '/tmp/asset-smoke-r4lqbJ/c16-noisy-coordinates-FcItcA/noisy-icon.svg' -o '/tmp/asset-smoke-r4lqbJ/c16-noisy-coordinates-FcItcA/noisy-icon.min.svg'
+      $ resvg '/tmp/asset-smoke-r4lqbJ/c16-noisy-coordinates-FcItcA/noisy-icon.svg' 'before.png'
+      $ resvg '/tmp/asset-smoke-r4lqbJ/c16-noisy-coordinates-FcItcA/noisy-icon.min.svg' 'after.png'
+      $ compare -metric AE before.png after.png diff.png
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ python3 -I <evidence>/scripts/pixels.py /tmp/asset-smoke-r4lqbJ/c16-noisy-coordinates-FcItcA/before.png /tmp/asset-smoke-r4lqbJ/c16-noisy-coordinates-FcItcA/after.png
+a: 96x96  b: 96x96
+pixels: 9216  differing: 1
+  (69,39) (117, 184, 219, 255) -> (127, 187, 210, 255)  largest channel change 10 of 255
+a: pixels with alpha > 0: 7652  distinct colours: 76
+[exit 0]
+$ rm skills/asset-optimization/fixtures/noisy-icon.svg
+[exit 0]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== skipped: tools missing
+
+== c17-tool-missing
+// A case that needs a tool nobody has.
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c17-tool-missing.case.mjs
+SKIP  c17-tool-missing (4 ms)
+      no no-such-tool-203 on the PATH; install: nothing supplies it
+1 case: 0 verified, 0 failed, 1 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== c18-probe-exits-nonzero
+// A case whose tool exists and answers its version probe with exit 1.
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls/c18-probe-exits-nonzero.case.mjs
+SKIP  c18-probe-exits-nonzero (6 ms)
+      `false --version` exited 1; install: a tool that answers
+1 case: 0 verified, 0 failed, 1 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== skipped: the registered batch with svgo and resvg off the PATH
+$ env PATH=/usr/bin:/bin node skills/asset-optimization/smoke/run.mjs
+scratch: /tmp/asset-smoke-Har28I
+SKIP  vector (10 ms)
+      no svgo on the PATH; install: `npm i -g svgo`
+      no resvg on the PATH; install: `cargo install resvg`, or a release binary from github.com/linebender/resvg
+      tools: ImageMagick 7.1.2-18
+1 case: 0 verified, 0 failed, 1 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== skipped: svgo present, resvg absent
+$ env PATH=<tools>/npm/node_modules/.bin:/usr/bin:/bin node skills/asset-optimization/smoke/run.mjs
+scratch: /tmp/asset-smoke-c5QgrA
+SKIP  vector (186 ms)
+      no resvg on the PATH; install: `cargo install resvg`, or a release binary from github.com/linebender/resvg
+      tools: svgo 4.1.0, ImageMagick 7.1.2-18
+1 case: 0 verified, 0 failed, 1 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+
+== a mixed run: the registered case, one that fails, one that is skipped
+$ sed -i '/flat icon, hand-written/d' skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/expectations.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs skills/asset-optimization/smoke <evidence>/controls/c03-equal-size.case.mjs <evidence>/controls/c17-tool-missing.case.mjs
+ok    vector (485 ms)
+FAIL  c03-equal-size (212 ms)
+      size: the output is 5,010 bytes and the source is 5,010; a pass needs strictly fewer
+SKIP  c17-tool-missing (3 ms)
+      no no-such-tool-203 on the PATH; install: nothing supplies it
+3 cases: 1 verified, 1 failed, 1 skipped
+[exit 1]
+$ git status --porcelain; echo "control rows in the vector table: $(grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md)"
+control rows in the vector table: 0
+[exit 0]
+(an empty status: the verified case's row was written back, the other two wrote nothing)
+
+== every control in one run
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/controls
+ok    c01-passes (445 ms)
+ok    c02-one-byte-smaller (203 ms)
+FAIL  c03-equal-size (214 ms)
+FAIL  c04-larger (200 ms)
+FAIL  c05-corrupt-truncated (204 ms)
+FAIL  c06-corrupt-noise (207 ms)
+FAIL  c07-command-fails-after-writing (435 ms)
+FAIL  c08-real-tool-refuses (398 ms)
+FAIL  c09-no-output (213 ms)
+FAIL  c10-empty-output (215 ms)
+FAIL  c11-source-edited-in-place (431 ms)
+FAIL  c12-decoder-silent (431 ms)
+FAIL  c13-row-claims-bytes (440 ms)
+FAIL  c14-row-wrong-column (421 ms)
+FAIL  c15-render-differs (437 ms)
+FAIL  c16-noisy-coordinates (0 ms)
+SKIP  c17-tool-missing (3 ms)
+SKIP  c18-probe-exits-nonzero (3 ms)
+FAIL  c19-output-named-as-fixture (1 ms)
+FAIL  c20-output-with-a-path (0 ms)
+20 cases: 2 verified, 16 failed, 2 skipped
+[exit 1]
+(c16 fails here for another reason: its fixture copy was removed above)
+$ git diff --numstat; grep -c '^| control' skills/asset-optimization/executors/vector/expectations.md; grep '^| control' skills/asset-optimization/executors/vector/expectations.md | cut -d'|' -f2,4,5,6
+2	0	skills/asset-optimization/executors/vector/expectations.md
+2
+ control: c01-passes | 5,010 | 1,392 | 72.2% 
+ control: c02-one-byte-smaller | 5,010 | 5,009 | 0.0% 
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]

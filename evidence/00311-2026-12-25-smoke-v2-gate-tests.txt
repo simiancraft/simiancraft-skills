@@ -1,0 +1,97 @@
+# The change's own test file, with the real tools off the PATH and on it, and ten further runs.
+# Captured at 09bbc09ca2521f8523d3143de39207bf1e2d1236 on 2026-12-25, Linux x86_64.
+# Paths are replaced: <checkout> is a clean checkout of that commit, <tools> the scratch tool install,
+# <evidence> the directory holding the capture scripts and control cases (stored beside this file).
+# Re-run: CHECKOUT=... TOOLS=... EVIDENCE=... BUN_BIN=<directory holding bun> bash scripts/06-gate-tests.sh
+
+== the commit
+$ git rev-parse HEAD; git status --porcelain
+09bbc09ca2521f8523d3143de39207bf1e2d1236
+[exit 0]
+
+== with svgo and resvg off the PATH
+$ PATH=/usr/bin:/bin:<bun> bun test skills/asset-optimization/smoke/kit.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/asset-optimization/smoke/kit.test.ts:
+(pass) a case that runs, decodes, and comes out smaller > is verified, and its measured row goes above the first placeholder row [20.51ms]
+(pass) a case that runs, decodes, and comes out smaller > records the bytes of the files it left in scratch [6.09ms]
+(pass) a case that runs, decodes, and comes out smaller > runs in a new scratch directory every time, and leaves each in place [9.41ms]
+(pass) a case that runs, decodes, and comes out smaller > replaces its own row on a rerun instead of adding a second [9.37ms]
+(pass) a case that runs, decodes, and comes out smaller > writes nothing without `record`, and still reports the row it would write [4.83ms]
+(pass) a case the batch rejects > fails a command that exits non-zero and records no row [1.58ms]
+(pass) a case the batch rejects > fails a recipe that writes no output and records no row [1.71ms]
+(pass) a case the batch rejects > fails a recipe that edits its source in place and records no row [3.54ms]
+(pass) a case the batch rejects > fails a recipe that moves its source to the output and records no row [2.36ms]
+(pass) a case the batch rejects > fails a recipe that leaves a directory where its source was and records no row [5.30ms]
+(pass) a case the batch rejects > fails a case whose tool has no probe and records no row [0.25ms]
+(pass) a case the batch rejects > fails an output its decoder cannot read and records no row [2.62ms]
+(pass) a case the batch rejects > fails a corrupt output its decoding command fails on and records no row [4.02ms]
+(pass) a case the batch rejects > fails a decoder that says nothing and records no row [2.34ms]
+(pass) a case the batch rejects > fails an output the same size as its source and records no row [3.41ms]
+(pass) a case the batch rejects > fails an output larger than its source and records no row [5.50ms]
+(pass) a case the batch rejects > fails a row that leaves a column of the table empty and records no row [7.03ms]
+(pass) a case the batch rejects > fails a row with a column the table does not have and records no row [5.91ms]
+(pass) a case the batch rejects > fails a row that supplies its own byte count and records no row [6.70ms]
+(pass) a case the batch rejects > fails a kind with no expectations table and records no row [0.41ms]
+(pass) a case the batch rejects > fails a case that wrote nothing, though an earlier case of the same name wrote that output [7.90ms]
+(pass) a case the batch rejects > goes on to the next case after one whose recipe leaves its files unreadable [10.90ms]
+(pass) a case the batch rejects > fails a file that does not export a case [0.30ms]
+(pass) a case whose tool is missing > is skipped with the install that supplies the tool, and records no row [0.90ms]
+(pass) a case whose tool is missing > is counted as skipped, never as verified, beside one that passed and one that failed [12.33ms]
+(pass) resolveTools > reports the first line of a probe, or the part of it a case picks [1.20ms]
+(pass) resolveTools > reports a tool whose probe exits non-zero as missing, by its probe [0.49ms]
+(pass) readRecipe > reads an entry down to the next heading, with its fenced blocks by language [0.06ms]
+(pass) readRecipe > reads the same entry from a checkout with CRLF line endings [0.04ms]
+(pass) readRecipe > names the cookbook when the heading is gone [0.04ms]
+(pass) expand > fills each placeholder with its path in single quotes [0.09ms]
+(pass) expand > fills a placeholder only where it stands as a bare word [0.02ms]
+(pass) expand > never fills a placeholder inside a path it has just written [0.02ms]
+(pass) expand > throws when the command no longer holds a placeholder the case fills [0.03ms]
+(pass) recordRow > appends to a table that has no placeholder row, and keeps what follows it [0.09ms]
+(pass) recordRow > keeps CRLF line endings [0.04ms]
+(pass) recordRow > refuses a table without the measured columns, a file without a table, and a pipe in a cell [0.05ms]
+(pass) formatting > writes bytes with thousands separators and savings to one decimal [0.02ms]
+(pass) finding cases > discovers the case files of a skill directory in name order [0.20ms]
+(pass) finding cases > refuses a path that names no case [0.02ms]
+(pass) the vector case > runs the cookbook recipe with its config, renders both files, and fits the vector table [9.94ms]
+(pass) the vector case > fails when the renders differ [9.75ms]
+(pass) the vector case > fails when svgo ignores part of the config [5.50ms]
+(pass) the vector case > fails an output that lost the viewBox, and leaves the table as it was [4.78ms]
+(pass) the vector case > fails an output whose viewBox differs from that of the source [5.41ms]
+(pass) the vector case > run.mjs fails the case that removed its source, still verifies and records the vector case, and exits 1 [34.64ms]
+(pass) the vector case > has a committed row whose Before is the size of the fixture as committed [0.10ms]
+
+ 47 pass
+ 0 fail
+ 145 expect() calls
+Ran 47 tests across 1 file. [218.00ms]
+[exit 0]
+$ git status --porcelain
+[exit 0]
+
+== with the real tools on the PATH
+$ command -v svgo >/dev/null && command -v resvg >/dev/null && echo 'svgo and resvg are on the PATH'; bun test skills/asset-optimization/smoke/kit.test.ts 2>&1 | tail -5
+svgo and resvg are on the PATH
+
+ 47 pass
+ 0 fail
+ 145 expect() calls
+Ran 47 tests across 1 file. [213.00ms]
+[exit 0]
+$ git status --porcelain
+[exit 0]
+
+== ten more runs
+$ for i in 1 2 3 4 5 6 7 8 9 10; do bun test skills/asset-optimization/smoke/kit.test.ts 2>&1 | grep -E '^ *[0-9]+ (pass|fail)' | tr -s ' \n' ' '; echo; done; git status --porcelain
+ 47 pass 0 fail 
+ 47 pass 0 fail 
+ 47 pass 0 fail 
+ 47 pass 0 fail 
+ 47 pass 0 fail 
+ 47 pass 0 fail 
+ 47 pass 0 fail 
+ 47 pass 0 fail 
+ 47 pass 0 fail 
+ 47 pass 0 fail 
+[exit 0]

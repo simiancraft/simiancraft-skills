@@ -1,0 +1,72 @@
+# What the revision changed between the reviewed commit and this one, and the test cases at each.
+# Captured at 09bbc09ca2521f8523d3143de39207bf1e2d1236 on 2026-12-25, Linux x86_64.
+# Paths are replaced: <checkout> is a clean checkout of that commit, <tools> the scratch tool install,
+# <evidence> the directory holding the capture scripts and control cases (stored beside this file).
+# Re-run: CHECKOUT=... TOOLS=... EVIDENCE=... BASE=793251effadec6c5450438521d31f848b1cecbda REVIEWED=1a38e229dad8484a51d85da7c700dbfe3c13d224 REVIEWED_CHECKOUT=<a clean checkout of the reviewed commit> BUN_BIN=<directory holding bun> bash scripts/10-revision.sh
+
+== the commits
+$ git rev-parse 1a38e229dad8484a51d85da7c700dbfe3c13d224 HEAD; git rev-list --count 1a38e229dad8484a51d85da7c700dbfe3c13d224..HEAD; git log --format='%H %s' 1a38e229dad8484a51d85da7c700dbfe3c13d224..HEAD
+1a38e229dad8484a51d85da7c700dbfe3c13d224
+09bbc09ca2521f8523d3143de39207bf1e2d1236
+1
+09bbc09ca2521f8523d3143de39207bf1e2d1236 fix(asset-optimization): keep the smoke batch running and reject a lost viewBox
+[exit 0]
+
+== files the revision changed
+$ git diff --numstat 1a38e229dad8484a51d85da7c700dbfe3c13d224 HEAD
+1	1	skills/asset-optimization/executors/vector/cookbook.md
+10	5	skills/asset-optimization/smoke.md
+41	9	skills/asset-optimization/smoke/kit.mjs
+187	11	skills/asset-optimization/smoke/kit.test.ts
+2	1	skills/asset-optimization/smoke/run.mjs
+29	2	skills/asset-optimization/smoke/vector.case.mjs
+[exit 0]
+
+== files of the change the revision left as they were (the same blob at both commits)
+$ for f in $(git diff --name-only 793251effadec6c5450438521d31f848b1cecbda 1a38e229dad8484a51d85da7c700dbfe3c13d224); do [ "$(git rev-parse 1a38e229dad8484a51d85da7c700dbfe3c13d224:$f)" = "$(git rev-parse HEAD:$f)" ] && echo "same  $f"; done; true
+same  skills/asset-optimization/AGENTS.md
+same  skills/asset-optimization/SKILL.md
+same  skills/asset-optimization/cookbook.md
+same  skills/asset-optimization/executors/vector/expectations.md
+same  skills/asset-optimization/fixtures/.gitattributes
+same  skills/asset-optimization/fixtures/flat-icon.svg
+[exit 0]
+
+== the committed row at both commits
+$ git show 1a38e229dad8484a51d85da7c700dbfe3c13d224:skills/asset-optimization/executors/vector/expectations.md | grep 'flat icon' | sha256sum; git show HEAD:skills/asset-optimization/executors/vector/expectations.md | grep 'flat icon' | sha256sum
+b0c80b242b892aca9d7c24a8269764072ebf086f0a66c553cbd3746b7e118658  -
+b0c80b242b892aca9d7c24a8269764072ebf086f0a66c553cbd3746b7e118658  -
+[exit 0]
+
+== the test file at the reviewed commit, in a checkout of it
+$ cd <reviewed checkout> && git rev-parse HEAD && bun test skills/asset-optimization/smoke/kit.test.ts 2>&1 | tail -4
+1a38e229dad8484a51d85da7c700dbfe3c13d224
+ 38 pass
+ 0 fail
+ 105 expect() calls
+Ran 38 tests across 1 file. [135.00ms]
+[exit 0]
+
+== the test file at the commit under proof
+$ bun test skills/asset-optimization/smoke/kit.test.ts 2>&1 | tail -4
+ 47 pass
+ 0 fail
+ 145 expect() calls
+Ran 47 tests across 1 file. [232.00ms]
+[exit 0]
+
+== cases by name: at the reviewed commit only, and at the commit under proof only
+$ export LC_ALL=C; comm -23 <evidence>/out/names-reviewed.txt <evidence>/out/names-head.txt | sed 's/^/reviewed only: /'; comm -13 <evidence>/out/names-reviewed.txt <evidence>/out/names-head.txt | sed 's/^/head only:     /'; echo "in both: $(comm -12 <evidence>/out/names-reviewed.txt <evidence>/out/names-head.txt | wc -l)"
+head only:     (pass) a case that runs, decodes, and comes out smaller > runs in a new scratch directory every time, and leaves each in place
+head only:     (pass) a case the batch rejects > fails a case that wrote nothing, though an earlier case of the same name wrote that output
+head only:     (pass) a case the batch rejects > fails a case whose tool has no probe and records no row
+head only:     (pass) a case the batch rejects > fails a recipe that leaves a directory where its source was and records no row
+head only:     (pass) a case the batch rejects > fails a recipe that moves its source to the output and records no row
+head only:     (pass) a case the batch rejects > goes on to the next case after one whose recipe leaves its files unreadable
+head only:     (pass) the vector case > fails an output that lost the viewBox, and leaves the table as it was
+head only:     (pass) the vector case > fails an output whose viewBox differs from that of the source
+head only:     (pass) the vector case > run.mjs fails the case that removed its source, still verifies and records the vector case, and exits 1
+in both: 38
+[exit 0]
+$ git status --porcelain; git -C <reviewed checkout> status --porcelain
+[exit 0]

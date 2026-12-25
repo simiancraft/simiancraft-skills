@@ -1,0 +1,120 @@
+# The stale recipe: the base branch's svgo config against this commit's, on svgo 4.1.0 and 3.3.5.
+# Captured at 09bbc09ca2521f8523d3143de39207bf1e2d1236 on 2026-12-25, Linux x86_64.
+# Paths are replaced: <checkout> is a clean checkout of that commit, <tools> the scratch tool install,
+# <evidence> the directory holding the capture scripts and control cases (stored beside this file).
+# Re-run: CHECKOUT=... TOOLS=... EVIDENCE=... BASE=793251effadec6c5450438521d31f848b1cecbda bash scripts/03-stale-recipe.sh
+
+== the two configs
+$ git rev-parse 793251effadec6c5450438521d31f848b1cecbda HEAD
+793251effadec6c5450438521d31f848b1cecbda
+09bbc09ca2521f8523d3143de39207bf1e2d1236
+[exit 0]
+$ diff /tmp/stale-203-A3wFge/base.config.mjs /tmp/stale-203-A3wFge/head.config.mjs
+3d2
+<   removeViewBox: false,   // keep responsive scaling
+[exit 1]
+
+== svgo 4.1.0, the base branch's config (with removeViewBox: false)
+$ cd /tmp/stale-203-A3wFge && PATH=<tools>/npm/node_modules/.bin:/usr/bin:/bin svgo --version && PATH=<tools>/npm/node_modules/.bin:/usr/bin:/bin svgo --multipass --config base.config.mjs in.svg -o out-v4-base.svg; echo "[svgo exit $?]"; echo "bytes: $(stat -c %s out-v4-base.svg)  viewBox attributes kept: $(grep -c 'viewBox=' out-v4-base.svg)"
+4.1.0
+You are trying to configure removeViewBox which is not part of preset-default.
+Try to put it before or after, for example
+
+plugins: [
+  {
+    name: 'preset-default',
+  },
+  'removeViewBox'
+]
+
+You are trying to configure removeViewBox which is not part of preset-default.
+Try to put it before or after, for example
+
+plugins: [
+  {
+    name: 'preset-default',
+  },
+  'removeViewBox'
+]
+
+
+in.svg:
+Done in 27 ms!
+4.893 KiB - 69.6% = 1.488 KiB
+[svgo exit 0]
+bytes: 1524  viewBox attributes kept: 1
+[exit 0]
+
+== svgo 4.1.0, the config at the commit under proof
+$ cd /tmp/stale-203-A3wFge && PATH=<tools>/npm/node_modules/.bin:/usr/bin:/bin svgo --version && PATH=<tools>/npm/node_modules/.bin:/usr/bin:/bin svgo --multipass --config head.config.mjs in.svg -o out-v4-head.svg; echo "[svgo exit $?]"; echo "bytes: $(stat -c %s out-v4-head.svg)  viewBox attributes kept: $(grep -c 'viewBox=' out-v4-head.svg)"
+4.1.0
+
+in.svg:
+Done in 26 ms!
+4.893 KiB - 69.6% = 1.488 KiB
+[svgo exit 0]
+bytes: 1524  viewBox attributes kept: 1
+[exit 0]
+
+== svgo 3.3.5, the config at the commit under proof
+$ cd /tmp/stale-203-A3wFge && PATH=<tools>/npm3/node_modules/.bin:/usr/bin:/bin svgo --version && PATH=<tools>/npm3/node_modules/.bin:/usr/bin:/bin svgo --multipass --config head.config.mjs in.svg -o out-v3-head.svg; echo "[svgo exit $?]"; echo "bytes: $(stat -c %s out-v3-head.svg)  viewBox attributes kept: $(grep -c 'viewBox=' out-v3-head.svg)"
+3.3.5
+
+in.svg:
+Done in 29 ms!
+4.893 KiB - 70.7% = 1.435 KiB
+[svgo exit 0]
+bytes: 1469  viewBox attributes kept: 0
+[exit 0]
+
+== svgo 3.3.5, the base branch's config (with removeViewBox: false)
+$ cd /tmp/stale-203-A3wFge && PATH=<tools>/npm3/node_modules/.bin:/usr/bin:/bin svgo --version && PATH=<tools>/npm3/node_modules/.bin:/usr/bin:/bin svgo --multipass --config base.config.mjs in.svg -o out-v3-base.svg; echo "[svgo exit $?]"; echo "bytes: $(stat -c %s out-v3-base.svg)  viewBox attributes kept: $(grep -c 'viewBox=' out-v3-base.svg)"
+3.3.5
+
+in.svg:
+Done in 28 ms!
+4.893 KiB - 70.3% = 1.454 KiB
+[svgo exit 0]
+bytes: 1489  viewBox attributes kept: 1
+[exit 0]
+$ cd /tmp/stale-203-A3wFge && cmp out-v4-base.svg out-v4-head.svg && echo 'svgo 4.1.0 writes the same bytes with and without the override'
+svgo 4.1.0 writes the same bytes with and without the override
+[exit 0]
+
+== the batch, with the stale line put back into the cookbook
+$ sed -i 's|^  cleanupIds: false,      // SVGO cannot see ids referenced from external CSS or JS$|&\n  removeViewBox: false,   // keep responsive scaling|' skills/asset-optimization/executors/vector/cookbook.md; git diff --numstat
+1	0	skills/asset-optimization/executors/vector/cookbook.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs
+scratch: /tmp/asset-smoke-uodfSQ
+FAIL  vector (438 ms)
+      command: svgo ignored part of the cookbook's config: You are trying to configure removeViewBox which is not part of preset-default.
+      tools: svgo 4.1.0, resvg 0.51.0, ImageMagick 7.1.2-18
+      $ svgo --multipass --config svgo.config.mjs '/tmp/asset-smoke-uodfSQ/vector-iATOXr/flat-icon.svg' -o '/tmp/asset-smoke-uodfSQ/vector-iATOXr/flat-icon.min.svg'
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain
+ M skills/asset-optimization/executors/vector/cookbook.md
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/cookbook.md; git status --porcelain
+[exit 0]
+
+== the batch on svgo 3.3.5, not recording
+$ PATH=<tools>/npm3/node_modules/.bin:<tools>/bin:/usr/bin:/bin node skills/asset-optimization/smoke/run.mjs --no-record
+scratch: /tmp/asset-smoke-UJ6uWI
+FAIL  vector (370 ms)
+      decode: the output has no viewBox and the source has "0 0 96 96"; the recipe must keep it (svgo 3 needs `removeViewBox: false` in the config)
+      tools: svgo 3.3.5, resvg 0.51.0, ImageMagick 7.1.2-18
+      $ svgo --multipass --config svgo.config.mjs '/tmp/asset-smoke-UJ6uWI/vector-ebvhF2/flat-icon.svg' -o '/tmp/asset-smoke-UJ6uWI/vector-ebvhF2/flat-icon.min.svg'
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain
+[exit 0]
+
+== the Validate line: compare with and without -metric AE, on two renders that differ by one pixel
+$ cd /tmp/stale-203-A3wFge && sed 's/cx="64.000000"/cx="63.999998"/; s/cy="32.000000"/cy="32.000001"/' in.svg > noisy.svg && svgo --multipass --config head.config.mjs noisy.svg -o noisy.min.svg >/dev/null && resvg noisy.svg before.png && resvg noisy.min.svg after.png; compare -metric AE before.png after.png diff.png; rc=$?; echo; echo "[compare -metric AE exit $rc]"; compare before.png after.png diff2.png; rc=$?; echo; echo "[compare without a metric exit $rc]"
+1 (0.000108507)
+[compare -metric AE exit 1]
+18.4505 (0.000281537)
+[compare without a metric exit 1]
+[exit 0]

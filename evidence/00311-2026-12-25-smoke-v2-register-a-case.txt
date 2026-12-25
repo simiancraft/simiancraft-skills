@@ -1,0 +1,115 @@
+# Registering a case for another kind: one case file and one fixture, added and then removed.
+# Captured at 09bbc09ca2521f8523d3143de39207bf1e2d1236 on 2026-12-25, Linux x86_64.
+# Paths are replaced: <checkout> is a clean checkout of that commit, <tools> the scratch tool install,
+# <evidence> the directory holding the capture scripts and control cases (stored beside this file).
+# Re-run: CHECKOUT=... TOOLS=... EVIDENCE=... bash scripts/05-register-a-case.sh
+
+== before
+$ git rev-parse HEAD; git status --porcelain; ls skills/asset-optimization/smoke skills/asset-optimization/fixtures
+09bbc09ca2521f8523d3143de39207bf1e2d1236
+skills/asset-optimization/fixtures:
+flat-icon.svg
+
+skills/asset-optimization/smoke:
+kit.mjs
+kit.test.ts
+run.mjs
+vector.case.mjs
+[exit 0]
+$ sed -n '/^| Source/,/^$/p' skills/asset-optimization/executors/audio/expectations.md
+| Source | Codec + bitrate | Before | After | Savings | Notes |
+|--------|-----------------|--------|-------|---------|-------|
+| _e.g. narration, wav_ | `libopus 64k mono` | _TBD_ | _TBD_ | _TBD_ | voice |
+| _e.g. music, wav_ | `libopus 128k stereo` | _TBD_ | _TBD_ | _TBD_ | music |
+| … | | | | | |
+
+[exit 0]
+
+== the two files added
+$ ffmpeg -v error -f lavfi -i 'sine=frequency=440:duration=2' -ac 2 -ar 48000 -c:a pcm_s16le -bitexact -y skills/asset-optimization/fixtures/tone.wav; stat -c '%s %n' skills/asset-optimization/fixtures/tone.wav
+384044 skills/asset-optimization/fixtures/tone.wav
+[exit 0]
+$ cp <evidence>/scripts/audio-probe.case.mjs skills/asset-optimization/smoke/audio-probe.case.mjs; cat skills/asset-optimization/smoke/audio-probe.case.mjs
+// Probe (not part of the change): the audio cookbook's mono Opus recipe on a two-second tone.
+
+const VOICE = 'Voice: downmix to mono, low bitrate (lossy)';
+
+export default {
+  kind: 'audio',
+  source: 'fixtures/tone.wav',
+  output: 'tone.opus',
+  tools: [
+    { name: 'ffmpeg', probe: ['-version'], pick: /ffmpeg version \S+/, install: 'ffmpeg' },
+    { name: 'ffprobe', probe: ['-version'], pick: /ffprobe version \S+/, install: 'ffmpeg' },
+  ],
+  run({ recipe, sh, source, output }) {
+    const [command] = recipe(VOICE).blocks.sh ?? [];
+    sh(command, { 'IN.wav': source, 'OUT.opus': output });
+  },
+  decode({ sh, output }) {
+    sh('ffmpeg -v error -i IN.opus -f null -', { 'IN.opus': output });
+    const read = sh(
+      'ffprobe -v error -show_entries stream=codec_name,channels:format=duration -of csv=p=0 IN.opus',
+      { 'IN.opus': output },
+    );
+    return `ffmpeg decoded it; ffprobe read ${read.stdout.trim().split(/\s+/).join(' ')}`;
+  },
+  row: ({ measured, decoded }) => ({
+    Source: 'probe: two-second 440 Hz tone, stereo wav',
+    'Codec + bitrate': '`libopus 64k mono`',
+    Notes: `${measured}; ${decoded}`,
+  }),
+};
+[exit 0]
+$ git status --porcelain
+?? skills/asset-optimization/fixtures/tone.wav
+?? skills/asset-optimization/smoke/audio-probe.case.mjs
+[exit 0]
+
+== the one command, no arguments
+$ node skills/asset-optimization/smoke/run.mjs
+scratch: /tmp/asset-smoke-DfytJ0
+ok    audio-probe (187 ms)
+      tools: ffmpeg version 8.0.1-3ubuntu2, ffprobe version 8.0.1-3ubuntu2
+      $ ffmpeg -i '/tmp/asset-smoke-DfytJ0/audio-probe-nEmRu4/tone.wav' -ac 1 -c:a libopus -b:a 64k '/tmp/asset-smoke-DfytJ0/audio-probe-nEmRu4/tone.opus'
+      $ ffmpeg -v error -i '/tmp/asset-smoke-DfytJ0/audio-probe-nEmRu4/tone.opus' -f null -
+      $ ffprobe -v error -show_entries stream=codec_name,channels:format=duration -of csv=p=0 '/tmp/asset-smoke-DfytJ0/audio-probe-nEmRu4/tone.opus'
+      decode: ffmpeg decoded it; ffprobe read opus,1 2.006500
+      bytes: 384,044 -> 18,168 (fixtures/tone.wav -> /tmp/asset-smoke-DfytJ0/audio-probe-nEmRu4/tone.opus)
+      recorded in executors/audio/expectations.md:
+      | probe: two-second 440 Hz tone, stereo wav | `libopus 64k mono` | 384,044 | 18,168 | 95.3% | **measured** smoke run (ffmpeg version 8.0.1-3ubuntu2, ffprobe version 8.0.1-3ubuntu2); ffmpeg decoded it; ffprobe read opus,1 2.006500 |
+ok    vector (416 ms)
+      tools: svgo 4.1.0, resvg 0.51.0, ImageMagick 7.1.2-18
+      $ svgo --multipass --config svgo.config.mjs '/tmp/asset-smoke-DfytJ0/vector-CYoVZl/flat-icon.svg' -o '/tmp/asset-smoke-DfytJ0/vector-CYoVZl/flat-icon.min.svg'
+      $ resvg '/tmp/asset-smoke-DfytJ0/vector-CYoVZl/flat-icon.svg' 'before.png'
+      $ resvg '/tmp/asset-smoke-DfytJ0/vector-CYoVZl/flat-icon.min.svg' 'after.png'
+      $ compare -metric AE before.png after.png diff.png
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,524 (fixtures/flat-icon.svg -> /tmp/asset-smoke-DfytJ0/vector-CYoVZl/flat-icon.min.svg)
+      recorded in executors/vector/expectations.md:
+      | flat icon, hand-written in the shape of an Inkscape export ([`fixtures/flat-icon.svg`](../../fixtures/flat-icon.svg)) | `svgo --multipass --config svgo.config.mjs`, config with `cleanupIds: false` | 5,010 | 1,524 | 69.6% | **measured** smoke run (svgo 4.1.0, resvg 0.51.0, ImageMagick 7.1.2-18); resvg renders of source and output are pixel-identical (`compare -metric AE`: 0) |
+2 cases: 2 verified, 0 failed, 0 skipped
+[exit 0]
+
+== after
+$ git status --porcelain
+ M skills/asset-optimization/executors/audio/expectations.md
+?? skills/asset-optimization/fixtures/tone.wav
+?? skills/asset-optimization/smoke/audio-probe.case.mjs
+[exit 0]
+$ git diff -- skills/asset-optimization/executors | grep '^[-+]' 
+--- a/skills/asset-optimization/executors/audio/expectations.md
++++ b/skills/asset-optimization/executors/audio/expectations.md
++| probe: two-second 440 Hz tone, stereo wav | `libopus 64k mono` | 384,044 | 18,168 | 95.3% | **measured** smoke run (ffmpeg version 8.0.1-3ubuntu2, ffprobe version 8.0.1-3ubuntu2); ffmpeg decoded it; ffprobe read opus,1 2.006500 |
+[exit 0]
+$ stat -c '%s %n' skills/asset-optimization/fixtures/tone.wav /tmp/asset-smoke-DfytJ0/audio-probe-nEmRu4/tone.opus
+384044 skills/asset-optimization/fixtures/tone.wav
+18168 /tmp/asset-smoke-DfytJ0/audio-probe-nEmRu4/tone.opus
+[exit 0]
+$ git diff --quiet -- skills/asset-optimization/executors/vector/expectations.md && echo 'the vector table is unchanged'
+the vector table is unchanged
+[exit 0]
+
+== removed again
+$ rm skills/asset-optimization/smoke/audio-probe.case.mjs skills/asset-optimization/fixtures/tone.wav; git checkout -- skills/asset-optimization/executors/audio/expectations.md; git status --porcelain
+[exit 0]

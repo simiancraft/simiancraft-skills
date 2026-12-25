@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "cli",
+    "tooling",
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/asset-optimization/smoke/run.mjs",
+    "skills/asset-optimization/smoke/kit.mjs",
+    "skills/asset-optimization/smoke/vector.case.mjs",
+    "skills/asset-optimization/executors/vector/cookbook.md",
+    "skills/asset-optimization/executors/vector/expectations.md",
+    "skills/asset-optimization/fixtures/flat-icon.svg"
+  ],
+  "capture_commit": "09bbc09ca2521f8523d3143de39207bf1e2d1236",
+  "capture_method": "scripts/03-stale-recipe.sh from 00311-2026-12-25-smoke-v2-proof-scripts.tar, in a clean checkout with svgo 4.1.0, resvg 0.51.0, and ImageMagick 7.1.2-18 on the PATH",
+  "content_hash": "sha256:3c79d1a54d71277eae491bd1d39a35598d08247ab6067e1a29720c5d45156617"
+}

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "cli"
+  ],
+  "covered_paths": [
+    "skills/asset-optimization/executors/vector/cookbook.md",
+    "skills/asset-optimization/executors/vector/expectations.md",
+    "skills/asset-optimization/fixtures/flat-icon.svg",
+    "skills/asset-optimization/smoke/vector.case.mjs"
+  ],
+  "capture_commit": "09bbc09ca2521f8523d3143de39207bf1e2d1236",
+  "capture_method": "the output of run 1 of scripts/01-real-batch.sh: svgo 4.1.0 with the cookbook config on fixtures/flat-icon.svg",
+  "content_hash": "sha256:6829a94653409807ce0bae2d94a343963b24eaaf5dcb18709e47b14d3b796cc1"
+}

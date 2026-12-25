@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "cli",
+    "visual"
+  ],
+  "covered_paths": [
+    "skills/asset-optimization/executors/vector/cookbook.md",
+    "skills/asset-optimization/executors/vector/expectations.md",
+    "skills/asset-optimization/fixtures/flat-icon.svg",
+    "skills/asset-optimization/smoke/vector.case.mjs"
+  ],
+  "capture_commit": "09bbc09ca2521f8523d3143de39207bf1e2d1236",
+  "capture_method": "resvg 0.51.0 render of the minified output, written by run 1 of scripts/01-real-batch.sh as after.png",
+  "content_hash": "sha256:395ad420a823c1d913a654d8021d603ac73608cd8c0b724df903961cbb7cd691"
+}

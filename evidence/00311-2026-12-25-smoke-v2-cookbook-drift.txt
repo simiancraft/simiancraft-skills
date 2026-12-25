@@ -1,0 +1,103 @@
+# Single edits to the vector cookbook, each followed by the batch; then two awkward invocations.
+# Captured at 09bbc09ca2521f8523d3143de39207bf1e2d1236 on 2026-12-25, Linux x86_64.
+# Paths are replaced: <checkout> is a clean checkout of that commit, <tools> the scratch tool install,
+# <evidence> the directory holding the capture scripts and control cases (stored beside this file).
+# Re-run: CHECKOUT=... TOOLS=... EVIDENCE=... bash scripts/04-drift.sh
+$ git rev-parse HEAD; git status --porcelain
+09bbc09ca2521f8523d3143de39207bf1e2d1236
+[exit 0]
+
+== the minify heading renamed
+$ sed -i 's/^### Minify an SVG (render-preserving)$/### Minify one SVG (render-preserving)/' skills/asset-optimization/executors/vector/cookbook.md; git diff --numstat -- skills/asset-optimization/executors/vector/cookbook.md
+1	1	skills/asset-optimization/executors/vector/cookbook.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs
+FAIL  vector (207 ms)
+      command: no recipe "Minify an SVG (render-preserving)" in executors/vector/cookbook.md
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; git checkout -- skills/asset-optimization/executors/vector/cookbook.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/cookbook.md
+[exit 0]
+
+== the command's input placeholder renamed
+$ sed -i 's/^svgo --multipass --config svgo.config.mjs IN.svg -o OUT.svg$/svgo --multipass --config svgo.config.mjs INPUT.svg -o OUT.svg/' skills/asset-optimization/executors/vector/cookbook.md; git diff --numstat -- skills/asset-optimization/executors/vector/cookbook.md
+1	1	skills/asset-optimization/executors/vector/cookbook.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs
+FAIL  vector (208 ms)
+      command: the command has no IN.svg to fill: svgo --multipass --config svgo.config.mjs INPUT.svg -o OUT.svg
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; git checkout -- skills/asset-optimization/executors/vector/cookbook.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/cookbook.md
+[exit 0]
+
+== the command given an option svgo does not have
+$ sed -i 's/^svgo --multipass --config svgo.config.mjs IN.svg -o OUT.svg$/svgo --multipass --lossless --config svgo.config.mjs IN.svg -o OUT.svg/' skills/asset-optimization/executors/vector/cookbook.md; git diff --numstat -- skills/asset-optimization/executors/vector/cookbook.md
+1	1	skills/asset-optimization/executors/vector/cookbook.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs
+FAIL  vector (427 ms)
+      command: `svgo --multipass --lossless --config svgo.config.mjs '/tmp/asset-smoke-YikXHX/vector-j136dt/flat-icon.svg' -o '/tmp/asset-smoke-YikXHX/vector-j136dt/flat-icon.min.svg'` failed (exit 1): error: unknown option '--lossless'
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; git checkout -- skills/asset-optimization/executors/vector/cookbook.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/cookbook.md
+[exit 0]
+
+== the config block removed from the entry
+$ sed -i '/^export default { multipass: true, plugins/,/^} } }] };$/d' skills/asset-optimization/executors/vector/cookbook.md; git diff --numstat -- skills/asset-optimization/executors/vector/cookbook.md
+0	3	skills/asset-optimization/executors/vector/cookbook.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs
+FAIL  vector (415 ms)
+      command: `svgo --multipass --config svgo.config.mjs '/tmp/asset-smoke-925U2S/vector-X3LwHv/flat-icon.svg' -o '/tmp/asset-smoke-925U2S/vector-X3LwHv/flat-icon.min.svg'` failed (exit 1):     at importConfig (file://<tools>/npm/node_modules/svgo/lib/svgo-node.js:17:11)     at async Command.action (file://<tools>/npm/node_modules/svgo/lib/svgo/coa.js:159:24)     at async Command.parseAsync (<tools>/npm/node_modules/commander/lib/command.js:936:5)
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; git checkout -- skills/asset-optimization/executors/vector/cookbook.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/cookbook.md
+[exit 0]
+
+== the render entry no longer names the comparison
+$ sed -i 's/^\*\*For\*\* proving a minify pass did not alter rendering. \*\*Validate\*\* `compare -metric AE before.png after.png diff.png`/**For** proving a minify pass did not alter rendering. **Validate** `compare before.png after.png diff.png`/' skills/asset-optimization/executors/vector/cookbook.md; git diff --numstat -- skills/asset-optimization/executors/vector/cookbook.md
+1	1	skills/asset-optimization/executors/vector/cookbook.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs
+FAIL  vector (432 ms)
+      decode: "Render an SVG to PNG for a regression check (no change to SVG)" no longer names the comparison this case runs: compare -metric AE before.png after.png diff.png
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; git checkout -- skills/asset-optimization/executors/vector/cookbook.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/cookbook.md
+[exit 0]
+
+== the render command changed to a zoomed render (still a valid command)
+$ sed -i 's/^resvg IN.svg OUT.png$/resvg -z 2 IN.svg OUT.png/' skills/asset-optimization/executors/vector/cookbook.md; git diff --numstat -- skills/asset-optimization/executors/vector/cookbook.md
+1	1	skills/asset-optimization/executors/vector/cookbook.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs
+ok    vector (470 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+1 case: 1 verified, 0 failed, 0 skipped
+[exit 0]
+$ git status --porcelain; git checkout -- skills/asset-optimization/executors/vector/cookbook.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/cookbook.md
+[exit 0]
+
+== from another directory
+$ cd /tmp && node <checkout>/skills/asset-optimization/smoke/run.mjs --no-record | grep -E '^(ok|FAIL|SKIP|[0-9]+ case)'
+ok    vector (498 ms)
+1 case: 1 verified, 0 failed, 0 skipped
+[exit 0]
+
+== a scratch path with a space and an apostrophe in it
+$ mkdir -p "/tmp/proof 203 it's here" && TMPDIR="/tmp/proof 203 it's here" node skills/asset-optimization/smoke/run.mjs --no-record | grep -E '^(scratch|ok|FAIL|SKIP|[0-9]+ case)|^      (command|decode|bytes)'
+scratch: /tmp/proof 203 it's here/asset-smoke-gjcJWp
+ok    vector (501 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,524 (fixtures/flat-icon.svg -> /tmp/proof 203 it's here/asset-smoke-gjcJWp/vector-hhUrTo/flat-icon.min.svg)
+1 case: 1 verified, 0 failed, 0 skipped
+[exit 0]
+$ git status --porcelain
+[exit 0]

@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "cli",
+    "tooling",
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/asset-optimization/smoke/run.mjs",
+    "skills/asset-optimization/smoke/kit.mjs",
+    "skills/asset-optimization/smoke/vector.case.mjs",
+    "skills/asset-optimization/executors/vector/cookbook.md",
+    "skills/asset-optimization/executors/vector/expectations.md",
+    "skills/asset-optimization/fixtures/flat-icon.svg",
+    "skills/asset-optimization/smoke.md",
+    "skills/asset-optimization/executors/audio/cookbook.md",
+    "skills/asset-optimization/executors/audio/expectations.md"
+  ],
+  "capture_commit": "09bbc09ca2521f8523d3143de39207bf1e2d1236",
+  "capture_method": "scripts/05-register-a-case.sh from 00311-2026-12-25-smoke-v2-proof-scripts.tar, in a clean checkout with svgo 4.1.0, resvg 0.51.0, and ImageMagick 7.1.2-18 on the PATH",
+  "content_hash": "sha256:2617ee22454cbce5df57f395a6c588f27da00e6c3f47d5ad285255423e1a8d90"
+}

@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "tooling"
+  ],
+  "covered_paths": [
+    "skills/asset-optimization/smoke/run.mjs",
+    "skills/asset-optimization/smoke/kit.mjs",
+    "skills/asset-optimization/smoke/vector.case.mjs",
+    "skills/asset-optimization/executors/vector/cookbook.md",
+    "skills/asset-optimization/executors/vector/expectations.md",
+    "skills/asset-optimization/fixtures/flat-icon.svg"
+  ],
+  "capture_commit": "09bbc09ca2521f8523d3143de39207bf1e2d1236",
+  "capture_method": "tar --owner=0 --group=0 --numeric-owner --sort=name of the capture scripts and control cases",
+  "content_hash": "sha256:970f0a8b1adc5de45c1ca64e261bba4511c4a9db9595343001b12347f53fa044"
+}

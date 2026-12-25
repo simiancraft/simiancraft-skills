@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "tests",
+    "tooling",
+    "docs"
+  ],
+  "covered_paths": [
+    "skills/asset-optimization/"
+  ],
+  "capture_commit": "09bbc09ca2521f8523d3143de39207bf1e2d1236",
+  "capture_method": "scripts/10-revision.sh from 00311-2026-12-25-smoke-v2-proof-scripts.tar, in a clean checkout with svgo 4.1.0, resvg 0.51.0, and ImageMagick 7.1.2-18 on the PATH",
+  "content_hash": "sha256:67f5fe3911d1ea21558826ec9aa958fa2dceea3d0fa8f273d4a98a7077c6ac39"
+}

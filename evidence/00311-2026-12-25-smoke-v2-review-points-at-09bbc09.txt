@@ -1,0 +1,545 @@
+# The review's three points as scenes run with the real tools; the same script runs at the reviewed commit and at the revision.
+# Captured at 09bbc09ca2521f8523d3143de39207bf1e2d1236 on 2026-12-25, Linux x86_64.
+# Paths are replaced: <checkout> is a clean checkout of that commit, <tools> the scratch tool install,
+# <evidence> the directory holding the capture scripts and control cases (stored beside this file).
+# Re-run: CHECKOUT=... TOOLS=... EVIDENCE=... bash scripts/09-review-points.sh
+$ git rev-parse HEAD; git status --porcelain
+09bbc09ca2521f8523d3143de39207bf1e2d1236
+[exit 0]
+$ svgo --version; resvg --version; compare -version | head -1; node --version
+4.1.0
+0.51.0
+Version: ImageMagick 7.1.2-18 Q16 x86_64 23822 https://imagemagick.org
+v22.22.1
+[exit 0]
+
+== POINT 1: a case that fails while being judged must not stop the batch
+
+== 1a. the review's case: the recipe is 'mv IN.svg OUT.svg', ahead of the registered case
+$ sed -i '/flat icon, hand-written/d' skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/expectations.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/review/moved/a-moved.case.mjs skills/asset-optimization/smoke/vector.case.mjs
+FAIL  a-moved (7 ms)
+      command: the recipe removed its source, flat-icon.svg
+ok    vector (480 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,524 (fixtures/flat-icon.svg -> /tmp/asset-smoke-fawNXm/vector-PT8ASL/flat-icon.min.svg)
+      recorded in executors/vector/expectations.md:
+2 cases: 1 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+rows naming the fixture file: 1; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== 1b. a real minify, then the recipe deletes its source
+$ sed -i '/flat icon, hand-written/d' skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/expectations.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/review/r04-source-removed-after-writing.case.mjs skills/asset-optimization/smoke/vector.case.mjs
+FAIL  r04-source-removed-after-writing (454 ms)
+      command: the recipe removed its source, flat-icon.svg
+ok    vector (432 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,524 (fixtures/flat-icon.svg -> /tmp/asset-smoke-QgNJFq/vector-dO09kB/flat-icon.min.svg)
+      recorded in executors/vector/expectations.md:
+2 cases: 1 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+rows naming the fixture file: 1; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== 1c. a real minify, then a directory where the source was
+$ sed -i '/flat icon, hand-written/d' skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/expectations.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/review/r05-source-becomes-a-directory.case.mjs skills/asset-optimization/smoke/vector.case.mjs
+FAIL  r05-source-becomes-a-directory (428 ms)
+      error: EISDIR: illegal operation on a directory, read
+ok    vector (472 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,524 (fixtures/flat-icon.svg -> /tmp/asset-smoke-QcfgGy/vector-0QzvTi/flat-icon.min.svg)
+      recorded in executors/vector/expectations.md:
+2 cases: 1 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+rows naming the fixture file: 1; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== 1d. the recipe makes a directory at the output path
+$ sed -i '/flat icon, hand-written/d' skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/expectations.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/review/r06-output-is-a-directory.case.mjs skills/asset-optimization/smoke/vector.case.mjs
+FAIL  r06-output-is-a-directory (204 ms)
+      decode: `resvg '/tmp/asset-smoke-dKlk1J/r06-output-is-a-directory-Kj7NtF/r06-output-is-a-directory.svg' 'out.png'` failed (exit 1): Error: failed to open the provided file.
+ok    vector (471 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,524 (fixtures/flat-icon.svg -> /tmp/asset-smoke-dKlk1J/vector-Ni049q/flat-icon.min.svg)
+      recorded in executors/vector/expectations.md:
+2 cases: 1 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+rows naming the fixture file: 1; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== 1e. the decoder deletes the output after rendering it
+$ sed -i '/flat icon, hand-written/d' skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/expectations.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/review/r07-decoder-removes-the-output.case.mjs skills/asset-optimization/smoke/vector.case.mjs
+FAIL  r07-decoder-removes-the-output (423 ms)
+      error: ENOENT: no such file or directory, stat '/tmp/asset-smoke-1CSRWB/r07-decoder-removes-the-output-zq6H1c/r07-decoder-removes-the-output.svg'
+      decode: resvg rendered the output
+ok    vector (473 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,524 (fixtures/flat-icon.svg -> /tmp/asset-smoke-1CSRWB/vector-BNSnZK/flat-icon.min.svg)
+      recorded in executors/vector/expectations.md:
+2 cases: 1 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+rows naming the fixture file: 1; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== 1f. a case file that does not parse
+$ sed -i '/flat icon, hand-written/d' skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/expectations.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/review/r08-does-not-load.case.mjs skills/asset-optimization/smoke/vector.case.mjs
+FAIL  r08-does-not-load (0 ms)
+      Unexpected token ';'
+ok    vector (446 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,524 (fixtures/flat-icon.svg -> /tmp/asset-smoke-COBB2f/vector-djoRBK/flat-icon.min.svg)
+      recorded in executors/vector/expectations.md:
+2 cases: 1 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+rows naming the fixture file: 1; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== 1g. a case whose tool entry has no probe
+$ sed -i '/flat icon, hand-written/d' skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/expectations.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/review/r09-tool-without-a-probe.case.mjs skills/asset-optimization/smoke/vector.case.mjs
+FAIL  r09-tool-without-a-probe (2 ms)
+      error: Cannot read properties of undefined (reading 'join')
+ok    vector (460 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,524 (fixtures/flat-icon.svg -> /tmp/asset-smoke-LtVGF4/vector-tb423g/flat-icon.min.svg)
+      recorded in executors/vector/expectations.md:
+2 cases: 1 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+rows naming the fixture file: 1; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== 1h. a case whose row() throws
+$ sed -i '/flat icon, hand-written/d' skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/expectations.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/review/r10-row-throws.case.mjs skills/asset-optimization/smoke/vector.case.mjs
+FAIL  r10-row-throws (456 ms)
+      table: the row broke
+      decode: resvg rendered the output
+      bytes: 5,010 -> 1,392 (fixtures/flat-icon.svg -> /tmp/asset-smoke-yRXH4z/r10-row-throws-NXQvIh/r10-row-throws.svg)
+ok    vector (474 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,524 (fixtures/flat-icon.svg -> /tmp/asset-smoke-yRXH4z/vector-ia2Kmf/flat-icon.min.svg)
+      recorded in executors/vector/expectations.md:
+2 cases: 1 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+rows naming the fixture file: 1; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== 1i. a real minify, then the recipe makes its source unreadable (chmod 000)
+$ sed -i '/flat icon, hand-written/d' skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/expectations.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/review/r11-source-made-unreadable.case.mjs skills/asset-optimization/smoke/vector.case.mjs
+FAIL  r11-source-made-unreadable (455 ms)
+      error: EACCES: permission denied, open '/tmp/asset-smoke-97jQyB/r11-source-made-unreadable-Qc30gH/flat-icon.svg'
+ok    vector (469 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,524 (fixtures/flat-icon.svg -> /tmp/asset-smoke-97jQyB/vector-pSqTp1/flat-icon.min.svg)
+      recorded in executors/vector/expectations.md:
+2 cases: 1 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+rows naming the fixture file: 1; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== 1j. all nine failing controls, then the registered case, in one run
+$ sed -i '/flat icon, hand-written/d' skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/expectations.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/review/r11-source-made-unreadable.case.mjs <evidence>/review/moved/a-moved.case.mjs <evidence>/review/r04-source-removed-after-writing.case.mjs <evidence>/review/r05-source-becomes-a-directory.case.mjs <evidence>/review/r06-output-is-a-directory.case.mjs <evidence>/review/r07-decoder-removes-the-output.case.mjs <evidence>/review/r08-does-not-load.case.mjs <evidence>/review/r09-tool-without-a-probe.case.mjs <evidence>/review/r10-row-throws.case.mjs skills/asset-optimization/smoke/vector.case.mjs
+FAIL  r11-source-made-unreadable (435 ms)
+      error: EACCES: permission denied, open '/tmp/asset-smoke-MUVJHe/r11-source-made-unreadable-qgDemB/flat-icon.svg'
+FAIL  a-moved (5 ms)
+      command: the recipe removed its source, flat-icon.svg
+FAIL  r04-source-removed-after-writing (459 ms)
+      command: the recipe removed its source, flat-icon.svg
+FAIL  r05-source-becomes-a-directory (438 ms)
+      error: EISDIR: illegal operation on a directory, read
+FAIL  r06-output-is-a-directory (215 ms)
+      decode: `resvg '/tmp/asset-smoke-MUVJHe/r06-output-is-a-directory-KMLQxz/r06-output-is-a-directory.svg' 'out.png'` failed (exit 1): Error: failed to open the provided file.
+FAIL  r07-decoder-removes-the-output (447 ms)
+      error: ENOENT: no such file or directory, stat '/tmp/asset-smoke-MUVJHe/r07-decoder-removes-the-output-7BDfAg/r07-decoder-removes-the-output.svg'
+      decode: resvg rendered the output
+FAIL  r08-does-not-load (0 ms)
+      Unexpected token ';'
+FAIL  r09-tool-without-a-probe (1 ms)
+      error: Cannot read properties of undefined (reading 'join')
+FAIL  r10-row-throws (457 ms)
+      table: the row broke
+      decode: resvg rendered the output
+      bytes: 5,010 -> 1,392 (fixtures/flat-icon.svg -> /tmp/asset-smoke-MUVJHe/r10-row-throws-QytbGg/r10-row-throws.svg)
+ok    vector (452 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,524 (fixtures/flat-icon.svg -> /tmp/asset-smoke-MUVJHe/vector-PeNHRM/flat-icon.min.svg)
+      recorded in executors/vector/expectations.md:
+10 cases: 1 verified, 9 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+rows naming the fixture file: 1; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== 1k. a temporary directory that does not exist: the entry cannot make its scratch directory
+$ sed -i '/flat icon, hand-written/d' skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/expectations.md
+[exit 0]
+$ TMPDIR=/tmp/no-such-directory-203 node skills/asset-optimization/smoke/run.mjs
+Error: ENOENT: no such file or directory, mkdtemp '/tmp/no-such-directory-203/asset-smoke-XXXXXX'
+[exit 1]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+ M skills/asset-optimization/executors/vector/expectations.md
+0	1	skills/asset-optimization/executors/vector/expectations.md
+rows naming the fixture file: 0; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== 1l. runBatch called with a scratch path that cannot be made (its parent is a file)
+$ node <evidence>/scripts/batch-with-unmakeable-scratch.mjs <checkout>
+FAIL  vector (208 ms)
+      error: ENOTDIR: not a directory, mkdir '<a file>/scratch'
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 0]
+$ git status --porcelain
+[exit 0]
+
+== POINT 2: every run of a case gets a scratch directory of its own
+
+== 2a. the review's case: the registered case, then a second vector.case.mjs with the same output name and an empty run()
+$ sed -i '/flat icon, hand-written/d' skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/expectations.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs skills/asset-optimization/smoke/vector.case.mjs <evidence>/review/twin/vector.case.mjs
+ok    vector (463 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,524 (fixtures/flat-icon.svg -> /tmp/asset-smoke-LFsR6l/vector-gc8eVW/flat-icon.min.svg)
+      recorded in executors/vector/expectations.md:
+FAIL  vector (3 ms)
+      command: the recipe wrote nothing at flat-icon.min.svg
+2 cases: 1 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+rows naming the fixture file: 1; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== 2b. the twin first, then the registered case
+$ sed -i '/flat icon, hand-written/d' skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/expectations.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/review/twin/vector.case.mjs skills/asset-optimization/smoke/vector.case.mjs
+FAIL  vector (4 ms)
+      command: the recipe wrote nothing at flat-icon.min.svg
+ok    vector (462 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,524 (fixtures/flat-icon.svg -> /tmp/asset-smoke-aTHdR7/vector-57WHfr/flat-icon.min.svg)
+      recorded in executors/vector/expectations.md:
+2 cases: 1 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+rows naming the fixture file: 1; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== 2c. the registered case named twice
+$ sed -i '/flat icon, hand-written/d' skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+ M skills/asset-optimization/executors/vector/expectations.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs skills/asset-optimization/smoke/vector.case.mjs skills/asset-optimization/smoke/vector.case.mjs
+ok    vector (474 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,524 (fixtures/flat-icon.svg -> /tmp/asset-smoke-efFQYm/vector-ywsmyY/flat-icon.min.svg)
+      recorded in executors/vector/expectations.md:
+ok    vector (474 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,524 (fixtures/flat-icon.svg -> /tmp/asset-smoke-efFQYm/vector-qBOucM/flat-icon.min.svg)
+      recorded in executors/vector/expectations.md:
+2 cases: 2 verified, 0 failed, 0 skipped
+[exit 0]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+rows naming the fixture file: 1; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== 2d. the directories one run of 2a made
+$ cd /tmp/asset-smoke-RVZ9DN && find . -mindepth 1 -maxdepth 2 | sed -E 's/-[A-Za-z0-9]{6}(\/|$)/-XXXXXX\1/' | sort
+./vector-XXXXXX
+./vector-XXXXXX
+./vector-XXXXXX/after.png
+./vector-XXXXXX/before.png
+./vector-XXXXXX/diff.png
+./vector-XXXXXX/flat-icon.min.svg
+./vector-XXXXXX/flat-icon.svg
+./vector-XXXXXX/flat-icon.svg
+./vector-XXXXXX/svgo.config.mjs
+[exit 0]
+$ git status --porcelain
+[exit 0]
+
+== POINT 3: an output that lost the fixture's viewBox
+
+== 3a. the review's case: the registered batch on svgo 3.3.5, recording
+$ PATH=<tools>/npm3/node_modules/.bin:<tools>/bin:/usr/bin:/bin svgo --version
+3.3.5
+[exit 0]
+$ grep -c 'svgo 4.1.0' skills/asset-optimization/executors/vector/expectations.md; grep -c 'svgo 3.3.5' skills/asset-optimization/executors/vector/expectations.md
+1
+0
+[exit 1]
+$ node skills/asset-optimization/smoke/run.mjs   (svgo 3.3.5 first on the PATH)
+FAIL  vector (380 ms)
+      decode: the output has no viewBox and the source has "0 0 96 96"; the recipe must keep it (svgo 3 needs `removeViewBox: false` in the config)
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; grep -c 'svgo 4.1.0' skills/asset-optimization/executors/vector/expectations.md; grep -c 'svgo 3.3.5' skills/asset-optimization/executors/vector/expectations.md
+1
+0
+[exit 1]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== 3b. svgo 3.3.5 with the override the cookbook's caveat names put into the config, not recording
+$ sed -i 's|^  cleanupIds: false,      // SVGO cannot see ids referenced from external CSS or JS$|&\n  removeViewBox: false,   // keep responsive scaling|' skills/asset-optimization/executors/vector/cookbook.md; git diff --numstat
+1	0	skills/asset-optimization/executors/vector/cookbook.md
+[exit 0]
+$ node skills/asset-optimization/smoke/run.mjs --no-record   (svgo 3.3.5 first on the PATH)
+ok    vector (406 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,489 (fixtures/flat-icon.svg -> /tmp/asset-smoke-z1srux/vector-kPlGT3/flat-icon.min.svg)
+      not recorded (--no-record); the row for executors/vector/expectations.md:
+1 case: 1 verified, 0 failed, 0 skipped
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/cookbook.md; git status --porcelain
+[exit 0]
+
+== 3c. the registered batch on svgo 4.1.0, recording
+$ node skills/asset-optimization/smoke/run.mjs
+ok    vector (459 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,524 (fixtures/flat-icon.svg -> /tmp/asset-smoke-iMYikq/vector-v8ou4C/flat-icon.min.svg)
+      recorded in executors/vector/expectations.md:
+1 case: 1 verified, 0 failed, 0 skipped
+[exit 0]
+$ git status --porcelain
+[exit 0]
+
+== 3d to 3j. the shipped case on svgo 4.1.0, its output edited after the recipe wrote it
+
+== v01-viewbox-removed
+// The viewBox attribute is deleted from the output.
+export default edited('v01-viewbox-removed', String.raw`s/ viewBox="0 0 96 96"//`);
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/review/v01-viewbox-removed.case.mjs
+FAIL  v01-viewbox-removed (436 ms)
+      decode: the output has no viewBox and the source has "0 0 96 96"; the recipe must keep it (svgo 3 needs `removeViewBox: false` in the config)
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ head -c 150 /tmp/asset-smoke-TziCC4/v01-viewbox-removed-gax6Ia/v01-viewbox-removed.svg; echo
+<svg xmlns="http://www.w3.org/2000/svg" id="svg8" width="96" height="96"><title id="title10">Landscape placeholder</title><g id="layer1"><rect id="rec
+[exit 0]
+$ python3 -I <evidence>/scripts/root-viewbox.py /tmp/asset-smoke-TziCC4/v01-viewbox-removed-gax6Ia/v01-viewbox-removed.svg
+an XML parser reads the root <svg> viewBox as: none
+[exit 0]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+rows naming the fixture file: 1; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== v02-viewbox-changed
+// The output's viewBox is rewritten to 0 0 48 48.
+export default edited('v02-viewbox-changed', String.raw`s/ viewBox="0 0 96 96"/ viewBox="0 0 48 48"/`);
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/review/v02-viewbox-changed.case.mjs
+FAIL  v02-viewbox-changed (439 ms)
+      decode: the output has viewBox "0 0 48 48" and the source has "0 0 96 96"; the recipe must keep it (svgo 3 needs `removeViewBox: false` in the config)
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ head -c 150 /tmp/asset-smoke-uerEQR/v02-viewbox-changed-RLoIUN/v02-viewbox-changed.svg; echo
+<svg xmlns="http://www.w3.org/2000/svg" id="svg8" width="96" height="96" viewBox="0 0 48 48"><title id="title10">Landscape placeholder</title><g id="l
+[exit 0]
+$ python3 -I <evidence>/scripts/root-viewbox.py /tmp/asset-smoke-uerEQR/v02-viewbox-changed-RLoIUN/v02-viewbox-changed.svg
+an XML parser reads the root <svg> viewBox as: '0 0 48 48'
+[exit 0]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+rows naming the fixture file: 1; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== v03-viewbox-respelled
+// The output's viewBox is respelled with commas, single quotes, and a decimal: the same four numbers.
+export default edited('v03-viewbox-respelled', String.raw`s/ viewBox="0 0 96 96"/ viewBox='0, 0,96.0 ,96'/`);
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/review/v03-viewbox-respelled.case.mjs
+ok    v03-viewbox-respelled (472 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,528 (fixtures/flat-icon.svg -> /tmp/asset-smoke-CDArWP/v03-viewbox-respelled-l2aDha/v03-viewbox-respelled.svg)
+      recorded in executors/vector/expectations.md:
+1 case: 1 verified, 0 failed, 0 skipped
+[exit 0]
+$ head -c 150 /tmp/asset-smoke-CDArWP/v03-viewbox-respelled-l2aDha/v03-viewbox-respelled.svg; echo
+<svg xmlns="http://www.w3.org/2000/svg" id="svg8" width="96" height="96" viewBox='0, 0,96.0 ,96'><title id="title10">Landscape placeholder</title><g i
+[exit 0]
+$ python3 -I <evidence>/scripts/root-viewbox.py /tmp/asset-smoke-CDArWP/v03-viewbox-respelled-l2aDha/v03-viewbox-respelled.svg
+an XML parser reads the root <svg> viewBox as: '0, 0,96.0 ,96'
+[exit 0]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+ M skills/asset-optimization/executors/vector/expectations.md
+1	0	skills/asset-optimization/executors/vector/expectations.md
+rows naming the fixture file: 1; rows from a control: 1
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== v04-viewbox-only-on-a-nested-svg
+// The root loses its viewBox, and an empty nested svg element carries one.
+export default edited('v04-viewbox-only-on-a-nested-svg', String.raw`s/ viewBox="0 0 96 96"//; s|</svg>$|<svg viewBox="0 0 96 96"/></svg>|`);
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/review/v04-viewbox-only-on-a-nested-svg.case.mjs
+FAIL  v04-viewbox-only-on-a-nested-svg (456 ms)
+      decode: the output has no viewBox and the source has "0 0 96 96"; the recipe must keep it (svgo 3 needs `removeViewBox: false` in the config)
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ head -c 150 /tmp/asset-smoke-oBZYkl/v04-viewbox-only-on-a-nested-svg-eLzBks/v04-viewbox-only-on-a-nested-svg.svg; echo
+<svg xmlns="http://www.w3.org/2000/svg" id="svg8" width="96" height="96"><title id="title10">Landscape placeholder</title><g id="layer1"><rect id="rec
+[exit 0]
+$ python3 -I <evidence>/scripts/root-viewbox.py /tmp/asset-smoke-oBZYkl/v04-viewbox-only-on-a-nested-svg-eLzBks/v04-viewbox-only-on-a-nested-svg.svg
+an XML parser reads the root <svg> viewBox as: none
+[exit 0]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+rows naming the fixture file: 1; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== v05-greater-than-in-an-attribute
+// The root gains an attribute whose value holds a greater-than sign, ahead of the viewBox, which is kept.
+export default edited('v05-greater-than-in-an-attribute', String.raw`s/^<svg /<svg data-note="a>b" /`);
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/review/v05-greater-than-in-an-attribute.case.mjs
+FAIL  v05-greater-than-in-an-attribute (423 ms)
+      decode: the output has no viewBox and the source has "0 0 96 96"; the recipe must keep it (svgo 3 needs `removeViewBox: false` in the config)
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ head -c 150 /tmp/asset-smoke-3LrBXf/v05-greater-than-in-an-attribute-1y2GVO/v05-greater-than-in-an-attribute.svg; echo
+<svg data-note="a>b" xmlns="http://www.w3.org/2000/svg" id="svg8" width="96" height="96" viewBox="0 0 96 96"><title id="title10">Landscape placeholder
+[exit 0]
+$ python3 -I <evidence>/scripts/root-viewbox.py /tmp/asset-smoke-3LrBXf/v05-greater-than-in-an-attribute-1y2GVO/v05-greater-than-in-an-attribute.svg
+an XML parser reads the root <svg> viewBox as: '0 0 96 96'
+[exit 0]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+rows naming the fixture file: 1; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== v06-comment-names-a-viewbox
+// The root loses its viewBox, and a comment ahead of the root holds the text of an svg tag with one.
+export default edited('v06-comment-names-a-viewbox', String.raw`s/ viewBox="0 0 96 96"//; s|^<svg |<!-- <svg viewBox="0 0 96 96"> --><svg |`);
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/review/v06-comment-names-a-viewbox.case.mjs
+ok    v06-comment-names-a-viewbox (416 ms)
+      decode: resvg renders of source and output are pixel-identical (`compare -metric AE`: 0)
+      bytes: 5,010 -> 1,538 (fixtures/flat-icon.svg -> /tmp/asset-smoke-IiI6fj/v06-comment-names-a-viewbox-xKPIAK/v06-comment-names-a-viewbox.svg)
+      recorded in executors/vector/expectations.md:
+1 case: 1 verified, 0 failed, 0 skipped
+[exit 0]
+$ head -c 150 /tmp/asset-smoke-IiI6fj/v06-comment-names-a-viewbox-xKPIAK/v06-comment-names-a-viewbox.svg; echo
+<!-- <svg viewBox="0 0 96 96"> --><svg xmlns="http://www.w3.org/2000/svg" id="svg8" width="96" height="96"><title id="title10">Landscape placeholder</
+[exit 0]
+$ python3 -I <evidence>/scripts/root-viewbox.py /tmp/asset-smoke-IiI6fj/v06-comment-names-a-viewbox-xKPIAK/v06-comment-names-a-viewbox.svg
+an XML parser reads the root <svg> viewBox as: none
+[exit 0]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+ M skills/asset-optimization/executors/vector/expectations.md
+1	0	skills/asset-optimization/executors/vector/expectations.md
+rows naming the fixture file: 1; rows from a control: 1
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== v07-viewbox-lowercased
+// The output's attribute is renamed viewbox, which SVG does not read.
+export default edited('v07-viewbox-lowercased', String.raw`s/ viewBox=/ viewbox=/`);
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/review/v07-viewbox-lowercased.case.mjs
+FAIL  v07-viewbox-lowercased (404 ms)
+      decode: the output has no viewBox and the source has "0 0 96 96"; the recipe must keep it (svgo 3 needs `removeViewBox: false` in the config)
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ head -c 150 /tmp/asset-smoke-0ExShG/v07-viewbox-lowercased-I7A1jo/v07-viewbox-lowercased.svg; echo
+<svg xmlns="http://www.w3.org/2000/svg" id="svg8" width="96" height="96" viewbox="0 0 96 96"><title id="title10">Landscape placeholder</title><g id="l
+[exit 0]
+$ python3 -I <evidence>/scripts/root-viewbox.py /tmp/asset-smoke-0ExShG/v07-viewbox-lowercased-I7A1jo/v07-viewbox-lowercased.svg
+an XML parser reads the root <svg> viewBox as: none
+[exit 0]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+rows naming the fixture file: 1; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]
+
+== 3k. v08-fixture-without-a-viewbox
+$ sed '/^   viewBox=/d' skills/asset-optimization/fixtures/flat-icon.svg > skills/asset-optimization/fixtures/boxless-icon.svg; diff skills/asset-optimization/fixtures/flat-icon.svg skills/asset-optimization/fixtures/boxless-icon.svg
+14d13
+<    viewBox="0 0 96 96"
+[exit 1]
+// The shipped vector case on a copy of the fixture with its viewBox line deleted (the copy is placed in the checkout's fixtures/ by the script and removed after).
+export default { ...vector, source: 'fixtures/boxless-icon.svg', output: 'boxless-icon.min.svg', row: (o) => ({ ...vector.row(o), Source: 'control: v08-fixture-without-a-viewbox' }) };
+$ node skills/asset-optimization/smoke/run.mjs <evidence>/review/v08-fixture-without-a-viewbox.case.mjs
+FAIL  v08-fixture-without-a-viewbox (389 ms)
+      decode: the fixture has no viewBox for the output to keep
+1 case: 0 verified, 1 failed, 0 skipped
+[exit 1]
+$ rm skills/asset-optimization/fixtures/boxless-icon.svg
+[exit 0]
+$ git status --porcelain; git diff --numstat -- skills/asset-optimization/executors/vector/expectations.md; echo "rows naming the fixture file: $(grep -c 'fixtures/flat-icon.svg' skills/asset-optimization/executors/vector/expectations.md); rows from a control: $(grep -c -E '^\| (control|a moved source|the second twin)' skills/asset-optimization/executors/vector/expectations.md)"
+rows naming the fixture file: 1; rows from a control: 0
+[exit 0]
+$ git checkout -- skills/asset-optimization/executors/vector/expectations.md; git status --porcelain
+[exit 0]

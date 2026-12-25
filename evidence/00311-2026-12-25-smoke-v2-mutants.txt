@@ -1,0 +1,194 @@
+# One-rule edits to the kit, the entry, and the vector case, each run against the change's own test file.
+# Captured at 09bbc09ca2521f8523d3143de39207bf1e2d1236 on 2026-12-25, Linux x86_64.
+# Paths are replaced: <checkout> is a clean checkout of that commit, <tools> the scratch tool install,
+# <evidence> the directory holding the capture scripts and control cases (stored beside this file).
+# <checkout> here is a throwaway copy made with git archive, never a checkout that matters.
+# Re-run: bun scripts/07-mutants-v2.ts <a throwaway copy of the tree at that commit>
+unedited: exit 0, 47 pass, 0 fail
+m01 caught  kit.mjs: an output the same size as its source passes
+      2 failing; first: a case the batch rejects > fails an output the same size as its source and records no row
+                 also: a case whose tool is missing > is counted as skipped, never as verified, beside one that passed and one that failed
+m02 caught  kit.mjs: the size rule is gone
+      3 failing; first: a case the batch rejects > fails an output the same size as its source and records no row
+                 also: a case the batch rejects > fails an output larger than its source and records no row
+                 also: a case whose tool is missing > is counted as skipped, never as verified, beside one that passed and one that failed
+m03 caught  kit.mjs: a case with a missing tool runs anyway
+      2 failing; first: a case whose tool is missing > is skipped with the install that supplies the tool, and records no row
+                 also: a case whose tool is missing > is counted as skipped, never as verified, beside one that passed and one that failed
+m04 caught  kit.mjs: a case with a missing tool is reported verified
+      2 failing; first: a case whose tool is missing > is skipped with the install that supplies the tool, and records no row
+                 also: a case whose tool is missing > is counted as skipped, never as verified, beside one that passed and one that failed
+m05 caught  kit.mjs: a row is written even without record
+      2 failing; first: a case that runs, decodes, and comes out smaller > writes nothing without `record`, and still reports the row it would write
+                 also: the vector case > runs the cookbook recipe with its config, renders both files, and fits the vector table
+m06 caught  kit.mjs: a missing or empty output is not rejected
+      2 failing; first: a case the batch rejects > fails a recipe that writes no output and records no row
+                 also: a case the batch rejects > fails a case that wrote nothing, though an earlier case of the same name wrote that output
+m07 PASSED  kit.mjs: an empty output file counts as written
+      0 failing
+m08 caught  kit.mjs: a source edited in place is not rejected
+      3 failing; first: a case the batch rejects > fails a recipe that edits its source in place and records no row
+                 also: a case the batch rejects > fails a recipe that leaves a directory where its source was and records no row
+                 also: a case the batch rejects > goes on to the next case after one whose recipe leaves its files unreadable
+m09 caught  kit.mjs: a silent decoder is accepted
+      1 failing; first: a case the batch rejects > fails a decoder that says nothing and records no row
+m10 caught  kit.mjs: a decoder that throws is accepted
+      5 failing; first: a case the batch rejects > fails an output its decoder cannot read and records no row
+                 also: a case the batch rejects > fails a corrupt output its decoding command fails on and records no row
+                 also: the vector case > fails when the renders differ
+                 also: the vector case > fails an output that lost the viewBox, and leaves the table as it was
+                 also: the vector case > fails an output whose viewBox differs from that of the source
+m11 caught  kit.mjs: a run that throws is accepted
+      2 failing; first: a case the batch rejects > fails a command that exits non-zero and records no row
+                 also: the vector case > fails when svgo ignores part of the config
+m12 caught  kit.mjs: a command that exits non-zero does not throw
+      2 failing; first: a case the batch rejects > fails a command that exits non-zero and records no row
+                 also: a case the batch rejects > fails a corrupt output its decoding command fails on and records no row
+m13 caught  kit.mjs: the recorded After is one byte off the file
+      11 failing; first: a case that runs, decodes, and comes out smaller > is verified, and its measured row goes above the first placeholder row
+                 also: a case that runs, decodes, and comes out smaller > records the bytes of the files it left in scratch
+                 also: a case that runs, decodes, and comes out smaller > replaces its own row on a rerun instead of adding a second
+                 also: a case that runs, decodes, and comes out smaller > writes nothing without `record`, and still reports the row it would write
+                 also: a case the batch rejects > fails an output the same size as its source and records no row
+                 also: a case the batch rejects > fails an output larger than its source and records no row
+                 also: a case the batch rejects > fails a case that wrote nothing, though an earlier case of the same name wrote that output
+                 also: a case the batch rejects > goes on to the next case after one whose recipe leaves its files unreadable
+                 also: a case whose tool is missing > is counted as skipped, never as verified, beside one that passed and one that failed
+                 also: the vector case > runs the cookbook recipe with its config, renders both files, and fits the vector table
+                 also: the vector case > run.mjs fails the case that removed its source, still verifies and records the vector case, and exits 1
+m14 caught  kit.mjs: the recorded Before is one byte off the file
+      11 failing; first: a case that runs, decodes, and comes out smaller > is verified, and its measured row goes above the first placeholder row
+                 also: a case that runs, decodes, and comes out smaller > records the bytes of the files it left in scratch
+                 also: a case that runs, decodes, and comes out smaller > replaces its own row on a rerun instead of adding a second
+                 also: a case that runs, decodes, and comes out smaller > writes nothing without `record`, and still reports the row it would write
+                 also: a case the batch rejects > fails an output the same size as its source and records no row
+                 also: a case the batch rejects > fails an output larger than its source and records no row
+                 also: a case the batch rejects > fails a case that wrote nothing, though an earlier case of the same name wrote that output
+                 also: a case the batch rejects > goes on to the next case after one whose recipe leaves its files unreadable
+                 also: a case whose tool is missing > is counted as skipped, never as verified, beside one that passed and one that failed
+                 also: the vector case > runs the cookbook recipe with its config, renders both files, and fits the vector table
+                 also: the vector case > run.mjs fails the case that removed its source, still verifies and records the vector case, and exits 1
+m15 caught  kit.mjs: a rerun adds a second row
+      2 failing; first: a case that runs, decodes, and comes out smaller > replaces its own row on a rerun instead of adding a second
+                 also: the vector case > run.mjs fails the case that removed its source, still verifies and records the vector case, and exits 1
+m16 caught  kit.mjs: a case may supply its own byte cells
+      1 failing; first: a case the batch rejects > fails a row that supplies its own byte count and records no row
+m17 caught  kit.mjs: the count of verified includes skipped cases
+      1 failing; first: a case whose tool is missing > is counted as skipped, never as verified, beside one that passed and one that failed
+m18 caught  kit.mjs: savings is after / before
+      9 failing; first: a case that runs, decodes, and comes out smaller > is verified, and its measured row goes above the first placeholder row
+                 also: a case that runs, decodes, and comes out smaller > replaces its own row on a rerun instead of adding a second
+                 also: a case that runs, decodes, and comes out smaller > writes nothing without `record`, and still reports the row it would write
+                 also: a case the batch rejects > fails a case that wrote nothing, though an earlier case of the same name wrote that output
+                 also: a case the batch rejects > goes on to the next case after one whose recipe leaves its files unreadable
+                 also: a case whose tool is missing > is counted as skipped, never as verified, beside one that passed and one that failed
+                 also: formatting > writes bytes with thousands separators and savings to one decimal
+                 also: the vector case > runs the cookbook recipe with its config, renders both files, and fits the vector table
+                 also: the vector case > run.mjs fails the case that removed its source, still verifies and records the vector case, and exits 1
+m19 caught  kit.mjs: a new row goes last, below the placeholder rows
+      4 failing; first: a case that runs, decodes, and comes out smaller > is verified, and its measured row goes above the first placeholder row
+                 also: a case the batch rejects > fails a case that wrote nothing, though an earlier case of the same name wrote that output
+                 also: a case the batch rejects > goes on to the next case after one whose recipe leaves its files unreadable
+                 also: recordRow > keeps CRLF line endings
+m20 caught  kit.mjs: a probe that exits non-zero counts as present
+      1 failing; first: resolveTools > reports a tool whose probe exits non-zero as missing, by its probe
+m21 caught  kit.mjs: a column the case left empty is accepted
+      1 failing; first: a case the batch rejects > fails a row that leaves a column of the table empty and records no row
+m22 caught  kit.mjs: a column the table lacks is accepted
+      1 failing; first: a case the batch rejects > fails a row with a column the table does not have and records no row
+m23 caught  kit.mjs: a placeholder the command lacks is accepted
+      1 failing; first: expand > throws when the command no longer holds a placeholder the case fills
+m24 caught  kit.mjs: a case whose executor has no table is not refused
+      1 failing; first: a case the batch rejects > fails a kind with no expectations table and records no row
+m25 PASSED  kit.mjs: an output named as the fixture is not refused
+      0 failing
+m26 caught  kit.mjs: the commands run in the working directory, not in scratch
+      6 failing; first: the vector case > runs the cookbook recipe with its config, renders both files, and fits the vector table
+                 also: the vector case > fails when the renders differ
+                 also: the vector case > fails when svgo ignores part of the config
+                 also: the vector case > fails an output that lost the viewBox, and leaves the table as it was
+                 also: the vector case > fails an output whose viewBox differs from that of the source
+                 also: the vector case > run.mjs fails the case that removed its source, still verifies and records the vector case, and exits 1
+m27 caught  kit.mjs: the fixture itself is handed to the recipe, not a copy
+      17 failing; first: a case that runs, decodes, and comes out smaller > runs in a new scratch directory every time, and leaves each in place
+                 also: a case the batch rejects > fails a recipe that edits its source in place and records no row
+                 also: a case the batch rejects > fails a recipe that leaves a directory where its source was and records no row
+                 also: a case the batch rejects > fails a case whose tool has no probe and records no row
+                 also: a case the batch rejects > fails an output its decoder cannot read and records no row
+                 also: a case the batch rejects > fails a corrupt output its decoding command fails on and records no row
+                 also: a case the batch rejects > fails a decoder that says nothing and records no row
+                 also: a case the batch rejects > fails an output the same size as its source and records no row
+                 also: a case the batch rejects > fails an output larger than its source and records no row
+                 also: a case the batch rejects > fails a row that leaves a column of the table empty and records no row
+                 also: a case the batch rejects > fails a row with a column the table does not have and records no row
+                 also: a case the batch rejects > fails a row that supplies its own byte count and records no row
+                 also: a case the batch rejects > fails a case that wrote nothing, though an earlier case of the same name wrote that output
+                 also: a case the batch rejects > goes on to the next case after one whose recipe leaves its files unreadable
+                 also: a case whose tool is missing > is skipped with the install that supplies the tool, and records no row
+                 also: a case whose tool is missing > is counted as skipped, never as verified, beside one that passed and one that failed
+                 also: the vector case > run.mjs fails the case that removed its source, still verifies and records the vector case, and exits 1
+m28 caught  vector.case.mjs: the vector case ignores a config warning from svgo
+      1 failing; first: the vector case > fails when svgo ignores part of the config
+m29 caught  vector.case.mjs: the vector case accepts renders that differ
+      1 failing; first: the vector case > fails when the renders differ
+m30 PASSED  vector.case.mjs: the vector case renders the source twice
+      0 failing
+m31 caught  vector.case.mjs: the vector case does not write the config
+      6 failing; first: the vector case > runs the cookbook recipe with its config, renders both files, and fits the vector table
+                 also: the vector case > fails when the renders differ
+                 also: the vector case > fails when svgo ignores part of the config
+                 also: the vector case > fails an output that lost the viewBox, and leaves the table as it was
+                 also: the vector case > fails an output whose viewBox differs from that of the source
+                 also: the vector case > run.mjs fails the case that removed its source, still verifies and records the vector case, and exits 1
+m32 PASSED  run.mjs: the entry exits 0 when a case was skipped
+      0 failing
+m33 PASSED  run.mjs: the entry records even with --no-record
+      0 failing
+m34 caught  kit.mjs: an error met while judging is thrown out of the batch again
+      3 failing; first: a case the batch rejects > fails a recipe that leaves a directory where its source was and records no row
+                 also: a case the batch rejects > fails a case whose tool has no probe and records no row
+                 also: a case the batch rejects > goes on to the next case after one whose recipe leaves its files unreadable
+m35 caught  kit.mjs: a removed source is not named before the byte comparison
+      2 failing; first: a case the batch rejects > fails a recipe that moves its source to the output and records no row
+                 also: the vector case > run.mjs fails the case that removed its source, still verifies and records the vector case, and exits 1
+m36 caught  kit.mjs: both of the above: the defect as reviewed
+      5 failing; first: a case the batch rejects > fails a recipe that moves its source to the output and records no row
+                 also: a case the batch rejects > fails a recipe that leaves a directory where its source was and records no row
+                 also: a case the batch rejects > fails a case whose tool has no probe and records no row
+                 also: a case the batch rejects > goes on to the next case after one whose recipe leaves its files unreadable
+                 also: the vector case > run.mjs fails the case that removed its source, still verifies and records the vector case, and exits 1
+m37 caught  kit.mjs: every run of a case shares <scratch>/<id> again
+      3 failing; first: a case that runs, decodes, and comes out smaller > records the bytes of the files it left in scratch
+                 also: a case that runs, decodes, and comes out smaller > runs in a new scratch directory every time, and leaves each in place
+                 also: a case the batch rejects > fails a case that wrote nothing, though an earlier case of the same name wrote that output
+m38 caught  kit.mjs: an error met while judging is reported verified
+      3 failing; first: a case the batch rejects > fails a recipe that leaves a directory where its source was and records no row
+                 also: a case the batch rejects > fails a case whose tool has no probe and records no row
+                 also: a case the batch rejects > goes on to the next case after one whose recipe leaves its files unreadable
+m39 caught  kit.mjs: an error met while judging is reported skipped
+      3 failing; first: a case the batch rejects > fails a recipe that leaves a directory where its source was and records no row
+                 also: a case the batch rejects > fails a case whose tool has no probe and records no row
+                 also: a case the batch rejects > goes on to the next case after one whose recipe leaves its files unreadable
+m40 caught  kit.mjs: the batch stops at the first failed case
+      3 failing; first: a case the batch rejects > goes on to the next case after one whose recipe leaves its files unreadable
+                 also: a case whose tool is missing > is counted as skipped, never as verified, beside one that passed and one that failed
+                 also: the vector case > run.mjs fails the case that removed its source, still verifies and records the vector case, and exits 1
+m41 caught  vector.case.mjs: the vector case does not compare the viewBox
+      2 failing; first: the vector case > fails an output that lost the viewBox, and leaves the table as it was
+                 also: the vector case > fails an output whose viewBox differs from that of the source
+m42 caught  vector.case.mjs: the vector case asks only that the output has a viewBox
+      1 failing; first: the vector case > fails an output whose viewBox differs from that of the source
+m43 PASSED  vector.case.mjs: the vector case accepts a fixture without a viewBox
+      0 failing
+m44 PASSED  vector.case.mjs: the viewBox numbers are compared as written, not as numbers
+      0 failing
+m45 PASSED  vector.case.mjs: the viewBox is read from anywhere in the file, not from the root tag
+      0 failing
+m46 caught  run.mjs: the entry always exits 0
+      1 failing; first: the vector case > run.mjs fails the case that removed its source, still verifies and records the vector case, and exits 1
+m47 PASSED  run.mjs: the entry exits 1 even when every case was verified
+      0 failing
+m48 caught  run.mjs: the entry never records
+      1 failing; first: the vector case > run.mjs fails the case that removed its source, still verifies and records the vector case, and exits 1
+restored: exit 0, 47 pass, 0 fail; the copy's vector table never changed
+48 edits: 39 caught, 9 passed all tests (m07, m25, m30, m32, m33, m43, m44, m45, m47)
