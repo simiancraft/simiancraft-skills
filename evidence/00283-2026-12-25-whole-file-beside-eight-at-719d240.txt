@@ -1,0 +1,25 @@
+The whole test file skills/fix-github-issue/lib/agent.timeout.test.ts pinned to one processor beside 8 spinning shells, at main (35eac140427b9fcea0fc3b97cf5d3de726238abf) and then at the head (719d240b0c4a7e6fb07f1a6dcf831b6def37eda6): which tests fail when nine processes share one processor?
+Host: Linux, systemd 259, bun 1.4.4, cgroup v2, a user systemd manager answering, 128 processors shared with other work.
+<checkout> stands for the checkout path and <tmp> for a temporary directory. Probe: 00283-2026-12-25-test-on-one-processor.sh, unchanged.
+
+$ bash test-on-one-processor.sh <checkout> 8 2
+test-on-one-processor at 35eac140427b9fcea0fc3b97cf5d3de726238abf: 2 runs beside 8 spinning shells, of: bun test skills/fix-github-issue/lib/agent.timeout.test.ts
+detail load average when the probe began: 21.52 26.96 27.05, on 128 processors
+detail run 1: exit code 0;  11 pass 0 fail 
+detail run 2: exit code 0;  11 pass 0 fail 
+RESULT runs that failed: 0 of 2
+exit code: 0
+
+$ bash test-on-one-processor.sh <checkout> 8 2
+test-on-one-processor at 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6: 2 runs beside 8 spinning shells, of: bun test skills/fix-github-issue/lib/agent.timeout.test.ts
+detail load average when the probe began: 21.47 26.86 27.01, on 128 processors
+detail run 1: exit code 1;  26 pass 1 fail 
+detail run 1:   (fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2643.17ms]
+detail run 1:   failed assertion at <anonymous> (skills/fix-github-issue/lib/agent.timeout.test.ts:195:30)
+detail run 2: exit code 1;  26 pass 1 fail 
+detail run 2:   (fail) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2611.38ms]
+detail run 2:   failed assertion at <anonymous> (skills/fix-github-issue/lib/agent.timeout.test.ts:195:30)
+RESULT runs that failed: 2 of 2
+RESULT failed in 2 of 2 runs: an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap
+exit code: 0
+

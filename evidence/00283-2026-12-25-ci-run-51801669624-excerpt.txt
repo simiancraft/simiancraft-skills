@@ -1,0 +1,63 @@
+CI run 51801669624, job 160146075335 ("Lint, Typecheck, Test"), on pull request 283: conclusion success.
+Head 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6; the run checked out the merge commit 43393199659a0b5628da2f13bf0799b0f8485bc3
+(parents 35eac140427b9fcea0fc3b97cf5d3de726238abf 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6; tree 8d24b69c542ad865f899c3c272be68b2a031ca5a, which is the head's own tree).
+Lines taken from `gh run view 51801669624 --log` with the job name, step name, and timestamp columns removed: the checkout line, the Biome line,
+the blocks of the two test files the change touches, and the totals. Lines of the whole log starting with (pass): 1411; with (fail): 0; with (skip): 0.
+
+HEAD is now at 4339319 Merge 719d240b0c4a7e6fb07f1a6dcf831b6def37eda6 into 35eac140427b9fcea0fc3b97cf5d3de726238abf
+Checked 381 files in 238ms. No fixes applied.
+
+skills/fix-github-issue/lib/agent.timeout.test.ts:
+(pass) an agent killed at the cap > is marked timed out and never given exit 0, though the engine exited 0 with an answer on disk [403.52ms]
+(pass) an agent killed at the cap > removes what a timed-out reproof worker left too, a role the clearing table does not name [403.84ms]
+(pass) an agent killed at the cap > settles as a failed attempt that says it timed out, not as the fixed verdict it left behind [403.46ms]
+(pass) an agent killed at the cap > keeps the answer of an agent that exited in time, though something it detached held its output past the cap [2012.50ms]
+(pass) an agent killed at the cap > keeps the shipped cap at forty-five minutes [0.03ms]
+(pass) what an agent started and left running > stops a child that called setsid before the cap fired [2082.55ms]
+(pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own [109.50ms]
+(pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own, though the first read of its scope failed and its cgroup can still be read [107.23ms]
+(pass) what an agent started and left running > stops a child that called setsid when the agent exits on its own, though the first read of its scope failed and its cgroup cannot be read either [107.21ms]
+(pass) what an agent started and left running > kills what the agent left and says it could not be checked, where no read of its scope ever answers [11097.50ms]
+(pass) what an agent started and left running > stops a child left in the process group on exit, where no scope can be made [74.73ms]
+(pass) what an agent started and left running > stops a detached child that kept the agent's stdout open on the agent's exit, not at the cap [105.76ms]
+(pass) what an agent started and left running > stops a detached child that kept the agent's stderr open on the agent's exit, not at the cap [107.70ms]
+(pass) what an agent started and left running > stops a child in the process group that kept the agent's stdout open on the agent's exit, where no scope can be made [75.15ms]
+(pass) what an agent started and left running > hands the agent its arguments as written, though systemd-run expands variables by default [24.46ms]
+(pass) what an agent started and left running > names each run a unit of its own and leaves the command after systemd-run untouched [0.28ms]
+(pass) an agent whose driver runs as a service > reads the service that owns a process, and whose manager runs it, from its cgroup [0.20ms]
+(pass) an agent whose driver runs as a service > binds the scope to that service, with no ordering after it [0.05ms]
+(pass) an agent whose driver runs as a service > makes no scope where the service belongs to a manager that cannot be asked [0.01ms]
+(pass) an agent whose driver runs as a service > takes the agent and what it detached down when the service exits 1 by itself [259.63ms]
+(pass) an agent whose driver runs as a service > takes the agent and what it detached down when the service is killed with SIGKILL [260.41ms]
+(pass) the cap a config sets > is one number for every seat, or a map by seat with a default, else the shipped cap [0.21ms]
+(pass) the cap a config sets > gives a revision and a reproof the worker's cap: they are the worker's turns [0.02ms]
+(pass) the cap a config sets > is refused unless it is a positive integer or a map of them by a seat the driver knows [0.25ms]
+(pass) the cap a config sets > can be set for every role a driver actually runs an agent as [1.88ms]
+(pass) the cap a config sets > refuses a cap too long for a timer to hold, which would otherwise kill at once [0.03ms]
+(pass) the cap a config sets > is the cap the run is killed at, and the one its failure names [302.64ms]
+
+skills/fix-github-issue/lib/stopping.test.ts:
+(pass) a stopping run > begins its stop before shutdownAgents awaits anything [0.29ms]
+(pass) a stopping run > writes nothing to the tracker but a release [0.21ms]
+(pass) a stopping run > lets the lane whose merge is confirmed finish its record, and no other lane beside it [5.38ms]
+(pass) a stopping run > refuses a dry-run rehearsal of a write too, so a stop reads the same in both modes [0.05ms]
+(pass) a stopping run > ends a wait within a second, however long the wait was to be [0.13ms]
+(pass) a stopping run > dispatches nothing new from the pool once the stop has begun [0.11ms]
+(pass) a stopping run > does not report an item the stop unwound as an error [0.08ms]
+(pass) a stopping run > starts no agent: the seat is never run, not run and then discarded [0.15ms]
+(pass) a stopping run > settles a lane whose worker ended under the stop as stopped: no failure, no attempt, no Ready card [7.98ms]
+(pass) a lane that lost its lease > starts no agent and moves no card: a retry after a backoff would otherwise run unowned [0.24ms]
+(pass) a lane that lost its lease > settles nothing from the worker its lost lease killed: no attempt counted, no Ready card, and an outcome no driver places a card for [7.16ms]
+(pass) a stop and a child that is itself a driver > waits for it well past an agent's grace, so its own claims are released [1516.06ms]
+(pass) a stop and a child that is itself a driver > escalates to SIGKILL on the grace it was given, not on a fixed ten seconds [1467.94ms]
+(pass) a stop and a child that is itself a driver > still takes an agent down at the agent's pace, which is the shorter one [511.85ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor [1815.21ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts the agent as not shown to have stopped, where no read of its scope answers [3590.24ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service [1922.18ms]
+(pass) a stop and what an agent detached > has killed a detached child that ignores SIGTERM by the time it returns, and counts no survivor, when the stop is a stop of its service, though every read of its scope through systemctl fails [1869.80ms]
+(pass) a stop and what an agent detached > takes down a child that left the agent's process group for a session of its own [330.20ms]
+
+ 1411 pass
+ 0 fail
+ 50827 expect() calls
+Ran 1411 tests across 66 files. [105.34s]

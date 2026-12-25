@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "gate",
+    "tests",
+    "ci"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "719d240b0c4a7e6fb07f1a6dcf831b6def37eda6",
+  "capture_method": "gh run view --log of the run the ready flip started, excerpted",
+  "content_hash": "sha256:35e3c0eb2d4b75a965d41f8daa74b70654c052df6bf4becae4f3b8514ae6b3fd"
+}

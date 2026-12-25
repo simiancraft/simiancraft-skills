@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests",
+    "determinism"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.timeout.test.ts"
+  ],
+  "capture_commit": "719d240b0c4a7e6fb07f1a6dcf831b6def37eda6",
+  "capture_method": "test-on-one-processor.sh <checkout> 8 2 at main and at the head",
+  "content_hash": "sha256:44dceea2f9475b2ce6f2c472461bf7c805a0626a3553920f25a5cd80f0b902bd"
+}
