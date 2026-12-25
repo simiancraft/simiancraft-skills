@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 import { refillingPool } from '../../fix-github-issue/lib/pool.ts';
-import { type AdmissionPlacement, createAdmission } from './admission.ts';
+import { type AdmissionPlacement, type Admitted, createAdmission } from './admission.ts';
 
 /**
  * A tracker small enough to read at a glance: issues with an optional size, blockers, and a state.
  * Placement follows the reconcile order the loop uses: a blocker not closed as completed waits (W1),
- * then no size is the Inbox (A1), over the ceiling is To carve (C1), otherwise Ready (B1).
+ * then no size is the Inbox (A1), over the ceiling is To carve (C1), otherwise Ready (B1). Ahead of
+ * those, a dead letter is in the review dead-letter queue (Q4), and an open pull request puts the
+ * card in Ready for review (E1).
  */
 type Fake = {
   number: number;
@@ -14,6 +16,12 @@ type Fake = {
   closed?: 'COMPLETED' | 'NOT_PLANNED';
   sizeOnAppraisal?: number;
   carveInto?: Fake[];
+  /** The open pull request that owns the issue. */
+  pull?: number;
+  /** True while the issue carries a dead-letter label. */
+  dead?: boolean;
+  /** False when the pull request is not the loop's to resume; the run's selection leaves it. */
+  resumable?: boolean;
 };
 type Issue = {
   number: number;
@@ -28,6 +36,10 @@ function world(
   const byNumber = new Map(fakes.map((f) => [f.number, f]));
   const lines: string[] = [];
   const worked: number[] = [];
+  /** The pull requests handed to a worker as resumes, in order. */
+  const resumed: number[] = [];
+  /** The card numbers each call of the resume selection was given. */
+  const offered: number[][] = [];
   let stopping = false;
   const issueOf = (f: Fake): Issue => ({
     number: f.number,
@@ -47,20 +59,24 @@ function world(
     for (const f of byNumber.values()) {
       if (f.closed) continue;
       const issue = issueOf(f);
-      const lane = issue.blockedBy.nodes.some(
-        (b) => !(b.state === 'CLOSED' && b.stateReason === 'COMPLETED'),
-      )
-        ? 'W1'
-        : f.size === undefined
-          ? 'A1'
-          : f.size > CEILING
-            ? 'C1'
-            : 'B1';
+      const lane = f.dead
+        ? 'Q4'
+        : f.pull !== undefined
+          ? 'E1'
+          : issue.blockedBy.nodes.some(
+                (b) => !(b.state === 'CLOSED' && b.stateReason === 'COMPLETED'),
+              )
+            ? 'W1'
+            : f.size === undefined
+              ? 'A1'
+              : f.size > CEILING
+                ? 'C1'
+                : 'B1';
       placement.set(f.number, { lane, why: lane, issue });
     }
     return placement;
   };
-  const admission = createAdmission<Issue>({
+  const admission = createAdmission<Issue, { number: number }>({
     limit: opts.limit ?? 100,
     appraiseLimit: opts.appraiseLimit ?? 100,
     canAppraise: () => true,
@@ -86,30 +102,54 @@ function world(
         .filter(({ lane }) => lane === 'B1')
         .map(({ issue }) => issue)
         .sort((a, b) => a.number - b.number),
+    deadLetter: (issue) => byNumber.get(issue.number)!.dead === true,
+    resumable: (lifted) => {
+      offered.push([...lifted.keys()]);
+      return [...lifted.values()]
+        .filter(
+          ({ lane, issue }) => lane === 'E1' && byNumber.get(issue.number)!.resumable !== false,
+        )
+        .map(({ issue }) => ({ issue, pull: { number: byNumber.get(issue.number)!.pull! } }));
+    },
     log: (line) => lines.push(line),
   });
-  /** Runs the work phase as the loop does: the start batch, then the pool refilled by admission. */
+  /**
+   * Runs the work phase as the loop does: the dead letters standing at the start are recorded, then
+   * the start batch, then the pool refilled by admission. `work` is the lane, called with the pull
+   * request when the hand-off is a resume.
+   */
   const run = async (
-    work: (n: number) => void = (n) => (byNumber.get(n)!.closed = 'COMPLETED'),
+    work: (n: number, pull?: number) => void = (n) => (byNumber.get(n)!.closed = 'COMPLETED'),
   ) => {
-    const first = (await place()).values();
-    const batch = [...first]
+    const start = await place();
+    admission.see(start);
+    const batch = [...start.values()]
       .filter(({ lane }) => lane === 'B1')
       .map(({ issue }) => issue)
       .slice(0, opts.limit ?? 100);
     admission.start(batch.map((i) => i.number));
     await refillingPool(
-      batch,
+      batch.map((issue): Admitted<Issue, { number: number }> => ({ issue })),
       2,
-      async (issue) => {
+      async ({ issue, pull }) => {
         await new Promise((resolve) => setTimeout(resolve, 1));
         worked.push(issue.number);
-        work(issue.number);
+        if (pull) resumed.push(pull.number);
+        work(issue.number, pull?.number);
       },
       admission.admit,
     );
   };
-  return { run, worked, lines, admission, stop: () => (stopping = true), fakes: byNumber };
+  return {
+    run,
+    worked,
+    resumed,
+    offered,
+    lines,
+    admission,
+    stop: () => (stopping = true),
+    fakes: byNumber,
+  };
 }
 
 describe('mid-run admission', () => {
@@ -234,5 +274,194 @@ describe('mid-run admission', () => {
       w.stop();
     });
     expect(w.worked).toEqual([1]);
+  });
+});
+
+describe('a dead letter a person lifts during the run', () => {
+  /** A lane that ends in a review dead letter: the pull request stays open and the issue is held. */
+  const deadLetter = (w: ReturnType<typeof world>, n: number, pull: number) => {
+    const f = w.fakes.get(n)!;
+    f.pull = pull;
+    f.dead = true;
+  };
+  const close = (w: ReturnType<typeof world>, n: number) => {
+    w.fakes.get(n)!.closed = 'COMPLETED';
+  };
+
+  it('resumes the pull request in the run that dead-lettered it, once a later lane settles', async () => {
+    // #2 waits on #1, so the refill after #1 settles sees the letter before the lift.
+    const w = world([
+      { number: 1, size: 3, blockers: [] },
+      { number: 2, size: 3, blockers: [1] },
+      { number: 3, size: 3, blockers: [2] },
+    ]);
+    await w.run((n, pull) => {
+      if (n === 1 && pull === undefined) {
+        deadLetter(w, 1, 11);
+        w.fakes.get(2)!.blockers = [];
+        return;
+      }
+      if (n === 2) w.fakes.get(1)!.dead = false; // a person removes the label while #2 is worked
+      close(w, n);
+    });
+    expect(w.worked).toEqual([1, 2, 1, 3]);
+    expect(w.resumed).toEqual([11]);
+    expect(w.lines).toContain('#1  resumed mid-run: its dead letter was lifted (E1)');
+    // Only the lifted card is put to the resume selection, and only once.
+    expect(w.offered).toEqual([[1]]);
+  });
+
+  it('leaves a dead letter nobody lifted where it is', async () => {
+    const w = world([
+      { number: 1, size: 3, blockers: [] },
+      { number: 2, size: 3, blockers: [] },
+    ]);
+    await w.run((n) => (n === 1 ? deadLetter(w, 1, 11) : close(w, n)));
+    expect(w.worked.sort()).toEqual([1, 2]);
+    expect(w.resumed).toEqual([]);
+    expect(w.offered).toEqual([]);
+  });
+
+  it('resumes a letter that was dead when the run started and is lifted before the first refill', async () => {
+    const w = world([
+      { number: 1, size: 3, blockers: [], pull: 11, dead: true },
+      { number: 2, size: 3, blockers: [] },
+    ]);
+    await w.run((n) => {
+      if (n === 2) w.fakes.get(1)!.dead = false;
+      close(w, n);
+    });
+    expect(w.worked).toEqual([2, 1]);
+    expect(w.resumed).toEqual([11]);
+  });
+
+  it('does not resume a pull request with no driver that never was a dead letter in this run', async () => {
+    // #1 has an open pull request from the start; #2's lane settles with one and no hold.
+    const w = world([
+      { number: 1, size: 3, blockers: [], pull: 11 },
+      { number: 2, size: 3, blockers: [] },
+      { number: 3, size: 3, blockers: [] },
+    ]);
+    await w.run((n) => {
+      if (n === 2) w.fakes.get(2)!.pull = 12;
+      else close(w, n);
+    });
+    expect(w.worked.sort()).toEqual([2, 3]);
+    expect(w.resumed).toEqual([]);
+    expect(w.offered).toEqual([]);
+  });
+
+  it('resumes once for a lift: a resume that settles with nothing held is not taken again', async () => {
+    const w = world([
+      { number: 1, size: 3, blockers: [] },
+      { number: 2, size: 3, blockers: [1] },
+      { number: 3, size: 3, blockers: [2] },
+      { number: 4, size: 3, blockers: [3] },
+    ]);
+    await w.run((n, pull) => {
+      if (n === 1 && pull === undefined) {
+        deadLetter(w, 1, 11);
+        w.fakes.get(2)!.blockers = [];
+        return;
+      }
+      if (n === 1) return; // the resume leaves the pull request open, with no hold
+      if (n === 2) w.fakes.get(1)!.dead = false;
+      close(w, n);
+    });
+    // The resume of #1 and #3 are admitted together; #4 follows, and #1 is not asked about again.
+    expect(w.worked).toEqual([1, 2, 1, 3, 4]);
+    expect(w.resumed).toEqual([11]);
+    expect(w.offered).toEqual([[1]]);
+  });
+
+  it('resumes again when the resume is itself dead-lettered and that letter is lifted', async () => {
+    // #3 waits on #1, which never closes before the end, so each step is freed by hand.
+    const w = world([
+      { number: 1, size: 3, blockers: [] },
+      { number: 2, size: 3, blockers: [1] },
+      { number: 3, size: 3, blockers: [1] },
+    ]);
+    let turns = 0;
+    await w.run((n, pull) => {
+      if (n !== 1) {
+        w.fakes.get(1)!.dead = false; // #2 and #3 each lift the letter standing when they run
+        close(w, n);
+        return;
+      }
+      turns += 1;
+      if (turns === 3) return close(w, 1);
+      deadLetter(w, 1, 11); // the first attempt, and the first resume, each end in a letter
+      w.fakes.get(pull === undefined ? 2 : 3)!.blockers = [];
+    });
+    expect(w.worked).toEqual([1, 2, 1, 3, 1]);
+    expect(w.resumed).toEqual([11, 11]);
+  });
+
+  it('spends the lift on a pull request the selection refuses, so it is asked about once', async () => {
+    const w = world([
+      { number: 1, size: 3, blockers: [] },
+      { number: 2, size: 3, blockers: [1] },
+      { number: 3, size: 3, blockers: [2] },
+    ]);
+    await w.run((n) => {
+      if (n === 1) {
+        deadLetter(w, 1, 11);
+        w.fakes.get(1)!.resumable = false; // a person's own pull request, say
+        w.fakes.get(2)!.blockers = [];
+        return;
+      }
+      if (n === 2) w.fakes.get(1)!.dead = false;
+      close(w, n);
+      if (n === 2) w.fakes.get(3)!.blockers = [];
+    });
+    expect(w.worked).toEqual([1, 2, 3]);
+    expect(w.resumed).toEqual([]);
+    expect(w.offered).toEqual([[1]]);
+  });
+
+  it('counts a resume against the limit, and says so when the limit leaves one out', async () => {
+    const chain = () => [
+      { number: 1, size: 3, blockers: [] as number[] },
+      { number: 2, size: 3, blockers: [1] },
+      { number: 3, size: 3, blockers: [2] },
+    ];
+    const lane = (w: ReturnType<typeof world>) => (n: number, pull?: number) => {
+      if (n === 1 && pull === undefined) {
+        deadLetter(w, 1, 11);
+        w.fakes.get(2)!.blockers = [];
+        return;
+      }
+      if (n === 2) w.fakes.get(1)!.dead = false;
+      close(w, n);
+    };
+    // Three hand-offs: #1, #2, and the resume of #1. #3 is Ready and over the limit.
+    const three = world(chain(), { limit: 3 });
+    await three.run(lane(three));
+    expect(three.worked).toEqual([1, 2, 1]);
+    expect(three.resumed).toEqual([11]);
+
+    // Two hand-offs are spent before the lift is seen, so the refill is not asked to place at all.
+    const two = world(chain(), { limit: 2 });
+    await two.run(lane(two));
+    expect(two.worked).toEqual([1, 2]);
+    expect(two.resumed).toEqual([]);
+
+    // Room for one, and two letters lifted: the first is resumed and the second is named.
+    const both = world(
+      [
+        { number: 1, size: 3, blockers: [], pull: 11, dead: true },
+        { number: 2, size: 3, blockers: [], pull: 12, dead: true },
+        { number: 3, size: 3, blockers: [] },
+      ],
+      { limit: 2 },
+    );
+    await both.run((n) => {
+      if (n === 3) for (const dead of [1, 2]) both.fakes.get(dead)!.dead = false;
+      close(both, n);
+    });
+    expect(both.worked).toEqual([3, 1]);
+    expect(both.lines).toContain(
+      "#2  not resumed: its dead letter was lifted, but this run's limit of 2 is spent (--limit raises it)",
+    );
   });
 });

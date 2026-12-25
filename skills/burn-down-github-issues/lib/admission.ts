@@ -5,6 +5,13 @@
  * and once more before the run calls itself idle, the backlog is placed again from the tracker and
  * what is newly Ready joins the run. Placement, holds, claims, blockers, and the size ceiling decide
  * exactly as they do at the start; this module only decides what is new and what the budgets allow.
+ *
+ * One kind of work comes back rather than arriving new: a dead letter with a pull request, once a
+ * person lifts it. Removing the label is the redrive its note promises, so the refill resumes that
+ * pull request in the run that is going, not at the next start. Only a lift this run watched
+ * counts: a placement of this run showed the letter, and a later one shows it gone. Every other
+ * pull request with no driver still waits for the next start, so a lane that settled without
+ * closing its issue is not taken again by the run that just left it.
  */
 
 /** The slice of a placement this module reads: the lane each issue is in, and why. */
@@ -19,8 +26,11 @@ export type AdmissionPlacement<I extends PlacedIssue> = Map<
   { lane: string; why: string; issue: I }
 >;
 
-export type AdmissionDeps<I extends PlacedIssue> = {
-  /** `--limit`: every issue handed to a worker this run counts, the first batch included. */
+/** One piece of admitted work: an issue for a first attempt, or with `pull` a pull request to resume. */
+export type Admitted<I extends PlacedIssue, P = never> = { issue: I; pull?: P };
+
+export type AdmissionDeps<I extends PlacedIssue, P = never> = {
+  /** `--limit`: every hand-off to a worker this run counts, the first batch and every resume included. */
   limit: number;
   /** `--appraise-limit`: every issue appraised this run counts. */
   appraiseLimit: number;
@@ -42,27 +52,59 @@ export type AdmissionDeps<I extends PlacedIssue> = {
   ) => Promise<number[] | null>;
   /** The run's selection over Ready, in its order, without logging every exclusion again. */
   select: (placement: AdmissionPlacement<I>) => I[];
+  /** True when the issue carries a dead-letter label: the tracker's fact, not the card's lane. */
+  deadLetter: (issue: I) => boolean;
+  /**
+   * The run's selection over pull requests with no driver, in its order, with the pull request each
+   * one resumes. It is handed only the cards whose dead letter was lifted, never the whole placement.
+   */
+  resumable: (lifted: AdmissionPlacement<I>) => Array<{ issue: I; pull: P }>;
   log: (line: string) => void;
 };
 
-export type Admission<I extends PlacedIssue> = {
+export type Admission<I extends PlacedIssue, P = never> = {
   /** Issues handed to a worker this run. */
   readonly dispatched: Set<number>;
   /** Issues appraised this run. */
   readonly appraised: Set<number>;
   /** Records the start-of-run batch, so the refill neither repeats it nor forgets it in the budget. */
   start: (issues: Iterable<number>) => void;
-  /** The refill: newly eligible issues, within the budgets, each admitted at most once per run. */
-  admit: () => Promise<I[]>;
+  /** Records the dead letters a placement shows, so a later lift is told from a card that never was one. */
+  see: (placement: AdmissionPlacement<I>) => void;
+  /**
+   * The refill, within the budgets: newly eligible issues, each admitted at most once per run, and
+   * ahead of them the pull requests whose dead letter was lifted, each resumed once per lift.
+   */
+  admit: () => Promise<Array<Admitted<I, P>>>;
 };
 
 /** Rounds of sizing one refill makes: freed cards, then children their carving created, and so on. */
 export const MAX_APPRAISAL_PASSES = 4;
 
-export function createAdmission<I extends PlacedIssue>(deps: AdmissionDeps<I>): Admission<I> {
+export function createAdmission<I extends PlacedIssue, P = never>(
+  deps: AdmissionDeps<I, P>,
+): Admission<I, P> {
   const dispatched = new Set<number>();
   const appraised = new Set<number>();
   const reportedStuck = new Set<number>();
+  /** Issues a placement of this run showed as dead letters, until one shows the letter gone. */
+  const deadLetters = new Set<number>();
+  /** Hand-offs to a worker this run. A resume counts again, so it is not the size of `dispatched`. */
+  let handed = 0;
+
+  /**
+   * Records the dead letters `placement` shows and returns the cards whose letter was lifted since
+   * an earlier placement showed it. A lift is reported once: the card is forgotten as a dead letter
+   * here, so one that is not resumed now waits for the next start like any other.
+   */
+  const watch = (placement: AdmissionPlacement<I>): AdmissionPlacement<I> => {
+    const lifted: AdmissionPlacement<I> = new Map();
+    for (const [number, placed] of placement) {
+      if (deps.deadLetter(placed.issue)) deadLetters.add(number);
+      else if (deadLetters.delete(number)) lifted.set(number, placed);
+    }
+    return lifted;
+  };
 
   /**
    * A card waiting on a blocker closed without completing never leaves W1 by itself (that branch of
@@ -86,11 +128,18 @@ export function createAdmission<I extends PlacedIssue>(deps: AdmissionDeps<I>): 
     dispatched,
     appraised,
     start: (issues) => {
-      for (const n of issues) dispatched.add(n);
+      for (const n of issues) {
+        dispatched.add(n);
+        handed += 1;
+      }
+    },
+    see: (placement) => {
+      for (const { issue } of placement.values())
+        if (deps.deadLetter(issue)) deadLetters.add(issue.number);
     },
     admit: async () => {
       if (deps.stopping()) return [];
-      const room = deps.limit - dispatched.size;
+      const room = deps.limit - handed;
       if (room <= 0) return [];
       deps.fetchBase();
       let placement = await deps.place();
@@ -120,14 +169,30 @@ export function createAdmission<I extends PlacedIssue>(deps: AdmissionDeps<I>): 
         if (sized.length === 0) break;
       }
       if (deps.stopping()) return [];
-      const admitted = deps
-        .select(placement)
-        .filter((issue) => !dispatched.has(issue.number))
-        .slice(0, room);
-      for (const issue of admitted) {
+      // Finished work first, as at the start: a lifted dead letter's pull request ahead of anything new.
+      const lifted = watch(placement);
+      const eligible: Array<Admitted<I, P>> = [
+        ...(lifted.size > 0 ? deps.resumable(lifted) : []),
+        ...deps
+          .select(placement)
+          .filter((issue) => !dispatched.has(issue.number))
+          .map((issue) => ({ issue })),
+      ];
+      // The lift was spent above, so a resume the limit leaves out is said, not silently dropped.
+      for (const { issue, pull } of eligible.slice(room))
+        if (pull)
+          deps.log(
+            `#${issue.number}  not resumed: its dead letter was lifted, but this run's limit of ${deps.limit} is spent (--limit raises it)`,
+          );
+      const admitted = eligible.slice(0, room);
+      for (const { issue, pull } of admitted) {
         dispatched.add(issue.number);
+        handed += 1;
+        const why = placement.get(issue.number)?.why;
         deps.log(
-          `#${issue.number}  admitted mid-run: ${placement.get(issue.number)?.why ?? 'Ready'}`,
+          pull
+            ? `#${issue.number}  resumed mid-run: its dead letter was lifted (${why ?? 'a pull request with no driver'})`
+            : `#${issue.number}  admitted mid-run: ${why ?? 'Ready'}`,
         );
       }
       return admitted;

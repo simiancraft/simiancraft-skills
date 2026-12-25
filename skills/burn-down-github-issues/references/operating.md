@@ -160,6 +160,13 @@ in the file is read by the next run, so write `go` before restarting.
 - **`#N  admitted mid-run: ...` after a lane settles.** The refill placed the backlog again and
   found a card this run made eligible (its blocker merged, the knife carved it, its trunk released
   it). It counts against `--limit` like any other.
+- **`#N  resumed mid-run: its dead letter was lifted (...)` after a lane settles.** A person removed
+  the `loop/dlq: <phase>` label from an issue with a pull request while the run was going, and the
+  refill saw the label go. The run resumes that pull request itself, whether or not it wrote the
+  letter, and counts the resume against `--limit`. `not resumed: its dead letter was lifted, but
+  this run's limit of N is spent` means the lift was seen with no room left; the next start resumes
+  it. A lift is taken up on the first refill after it, so with every lane busy it waits until one
+  settles, and once the limit is spent it waits for the next start.
 - **`#N  waits on #M, closed without completing; a person decides whether it still applies`.** The
   blocker closed not planned or as a duplicate; nothing moves the dependent out of Blocked by sibling
   by itself, so the run says so once.
@@ -276,7 +283,9 @@ git worktree list | grep <worktreeRoot>          # expect none but checkouts you
 
 Then decide about anything parked or dead-lettered. A dead letter keeps the reason that put it
 there; removing its `loop/dlq: <phase>` label is the redrive, and `fix.ts --issue <n> --redrive`
-lifts the letter, counts the redrive, and continues the pull request it left.
+lifts the letter, counts the redrive, and continues the pull request it left. A label removed while
+a run is going is resumed by that run when the issue has a pull request and the run has room under
+`--limit`; otherwise the next start takes it.
 
 ## Landing a parked pull request by hand
 

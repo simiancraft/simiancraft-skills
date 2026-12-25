@@ -324,6 +324,20 @@ that settles without closing its issue (a busy claim, a failed worker) is not re
 run. A stopping run admits nothing. Changes made outside the run (a person's close, a hold removed,
 another run's claim released) are seen by the next refill only if this run is still working.
 
+The one hand-off a run repeats is a dead letter a person lifts while it is going. The refill
+records every issue a placement shows carrying a `loop/dlq: <phase>` label, the placement the start
+selects from included. When a later placement shows one without it, a person removed the label,
+which is the redrive the dead-letter note promises: the refill puts that card, and no other, to the
+selection the start uses for pull requests with no driver (`selectResumable`), and what it returns
+is resumed ahead of anything new, by the same `resumePull`. This holds for a letter the run wrote
+itself as much as for one it found. The resume counts against `--limit` as a hand-off of its own,
+and a lift is taken up once: a pull request the selection refuses, or one the limit leaves out,
+gets a line saying so and waits for the next start. Every other pull request with no driver (a park
+a person lifted, a run that died elsewhere, a lane that settled with nothing held) still waits for
+the next start; so does a lift made before any refill saw the letter, and one made after the limit
+is spent, since a refill with no room does not read the tracker. A lifted letter with no pull
+request goes back to Ready and follows the rule above.
+
 A trunk's leaves are worked in the order its newest carving record gives, grouped together at the
 position the trunk's newest leaf would have had; the rest of the backlog stays newest-first.
 
