@@ -136,6 +136,19 @@ describe('the work phase takes on what the run made eligible', () => {
       flat('for (const n of await sizeTheWindow(placement)) ADMISSION.appraised.add(n);'),
     );
   });
+
+  it('resumes a lifted dead letter through the refill, by the selection and the resume the start uses', () => {
+    expect(tokens).toContain(flat('deadLetter: (issue) => dlqPhase(issue.labels) !== null,'));
+    expect(tokens).toContain(flat('resumable: (lifted) => selectResumable(lifted as Placement),'));
+    // The letters standing at the start are recorded from the placement the start selects from.
+    const see = tokens.indexOf(flat('ADMISSION.see(placement);'));
+    expect(see).toBeGreaterThan(tokens.lastIndexOf(flat('placement = await placeBacklog(')));
+    expect(see).toBeLessThan(tokens.indexOf(flat('selectResumable(placement);')));
+    // A hand-off that carries a pull request goes to the resume, never to a first attempt.
+    expect(source).toMatch(
+      /async \(\{ issue, pull \}\) => \{[^;]*?if \(pull\) return resumePull\(\{ issue, pull \}\);/,
+    );
+  });
 });
 
 describe('the starting skill commit', () => {
@@ -189,8 +202,9 @@ describe('finish admission stays at each worker item', () => {
     );
     expect(resume.indexOf('holdForDispatch')).toBeLessThan(resume.indexOf('lastObjection('));
     expect(resume.indexOf('holdForDispatch')).toBeLessThan(resume.indexOf('redriveIssue('));
+    // A resume refuses inside `resumePull`, as above; a first attempt refuses here, before `fixIssue`.
     expect(source).toMatch(
-      /async \(issue\) => \{\s*if \(!\(await holdForDispatch\(`#\$\{issue.number\}`\)\)\) return;[\s\S]*?const result = await fixIssue/,
+      /if \(pull\) return resumePull\(\{ issue, pull \}\);\s*if \(!\(await holdForDispatch\(`#\$\{issue.number\}`\)\)\) return;[\s\S]*?const result = await fixIssue/,
     );
     expect(source).toMatch(/await waitForGo\(\s*'the merge queue',/);
   });
