@@ -62,7 +62,7 @@ One row per acceptance criterion of the parent: `{ id, text, owner, status, cite
 | `open` | not yet done; owned by a piece, or unowned (which only an `amend` may leave) |
 | `completed` | its owner closed `COMPLETED` |
 | `deferred` | waits on a spike (`waitsOn`); a partial cut lists these |
-| `withdrawn` | the thread retracted it (`cite` names the comment); counts as done for exhaustion |
+| `withdrawn` | the thread retracted it; counts as done for exhaustion. `cite` names what did: a comment id, or `body#<hash>` for an edit of the trunk's body, the hash being the body's as that edit left it (the carver writes `body`; the driver adds the hash) |
 | `orphaned` | its owner closed `NOT_PLANNED`, was superseded and closed, or was deleted; must be re-owned |
 
 Transitions, one row per event:
@@ -75,10 +75,13 @@ Transitions, one row per event:
 | a superseded child reopened | an unexpected open child; the revisit adopts it or hands off |
 | a spike closed | its deferred criteria `open` and unowned; only an `amend` settles them |
 | a withdrawing comment removed or edited | the criterion `open` |
+| the trunk's body edited again after an edit withdrew a criterion | the criterion `open` and without its cite; the revisit rules on it against the body as it stands |
 | a child's body, title, or comments changed since the record | re-judged by the confirmer at the next revisit |
 | supersession | criteria move to the replacement as `open`; `superseded` is a child status, not a criterion status |
 
 `still-good` is invalid while any criterion is `orphaned`, or `deferred` with its spike closed. `exhausted` requires every criterion `completed` or `withdrawn` and no open dependency.
+
+A revisit's ledger is built from the newest record's, never from an older record's inventory. A criterion the thread retracted therefore stays in the ledger as `withdrawn` rather than leaving it: a row that left would be found again in an older record at the next revisit. The validator rejects a revisit answer whose inventory lacks a criterion the revisited record carries as `withdrawn`.
 
 ## The fingerprint
 
@@ -87,5 +90,5 @@ What the record saw: the trunk's title, body hash, size, non-loop labels, hold l
 ## Readers
 
 - **Workers.** A leaf with a parent reads its parent's newest record, and every ancestor's, before starting: which piece it is, what it may assume has landed (a `layers` relation), what it must not touch (a `shards` relation), and whether it waits on a spike.
-- **Revisits.** The knife reads the newest `live` record to answer "is this carving still good", carrying its ledger forward.
+- **Revisits.** The knife reads the newest `live` record to answer "is this carving still good", carrying its ledger forward. Older records are history.
 - **People.** The table. Nothing in the JSON is needed to understand the state of a trunk.

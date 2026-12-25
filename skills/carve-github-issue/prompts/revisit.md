@@ -19,13 +19,15 @@ any issue; the driver does every tracker write from your answer.
   revisits).
 - The trunk and its whole thread: `gh -R {{REPO}} issue view {{ISSUE}} --comments`. The newest
   comment starting `<!-- carve-record` is the record you are revisiting; its JSON block is the
-  cut, the ledger, and what the tracker looked like when it was written.
+  cut, the ledger, and what the tracker looked like when it was written. Every older record on
+  the thread was replaced by the one after it and is history: take no criterion, owner, or status
+  from one.
 - Every child, open and closed, with its thread:
 
 {{CHILDREN}}
 
-- The previous ledger, carried forward for you, with each criterion's status as the driver
-  re-derived it from the tree just now:
+- The previous ledger, carried forward for you from that newest record, with each criterion's
+  status as the driver re-derived it from the tree just now:
 
 {{PREVIOUS_LEDGER}}
 
@@ -51,8 +53,8 @@ scope, not a reason to lower an estimate. Split an oversized piece further, or r
   branch, an assignee, a park, a dead letter, a spent attempt or review) is never superseded; adopt it as a piece (`kind: "child"`). Closed children you adopt do not count toward the fan-out ceiling, which bounds only the open and new pieces. A question
   answered on the thread may require a rollback piece for work that landed on the old premise.
 - `exhausted`: every criterion is `completed` (its owner closed `COMPLETED`) or `withdrawn` (a
-  comment you cite retracts it), and no recorded dependency is open. The trunk goes back to the
-  appraiser for whatever remains.
+  comment or an edit of the body you cite retracts it), and no recorded dependency is open. The
+  trunk goes back to the appraiser for whatever remains.
 - `indivisible`: what remains cannot be cut at the ceiling by any rung; say which you tried.
 - `too-uncertain`: a product or domain ruling nobody has made decides what remains. State the
   question, and in `affected` the criterion ids it touches; the leaves that own those, and their
@@ -60,6 +62,17 @@ scope, not a reason to lower an estimate. Split an oversized piece further, or r
 
 Criterion ids carry across generations: reuse the previous ledger's id for the same criterion,
 and mint a new one only for a criterion that is new to the thread.
+
+Your inventory starts from the previous ledger above, not from an older record and not from the
+body as it once read. A criterion that ledger carries does not leave the inventory because the
+thread stopped asking for it; it stays, as `withdrawn`, with a `cite` naming what retracted it:
+the comment id when a comment did, or `body` when an edit of the trunk's body removed or answered
+it (the driver adds the hash of the body you read, so the record names the edit). A row the
+previous ledger already carries as `withdrawn` stays withdrawn with its cite, and the driver
+rejects an answer that drops it; reopen it only when the thread has asked for it again since. A
+row the driver handed you `open` with no owner, because the comment it cited is gone or the body
+was edited again, is yours to rule on against the thread as it stands: withdraw it again, or give
+it an owner with an `amend`.
 
 ## Write the answer
 
@@ -103,4 +116,6 @@ A partial cut uses criterion ids in `deferred`, and zero-based spike piece index
 
 Here piece 0 must have `"role": "spike"`, and the matching ledger row is
 `{ "id": "A2", "text": "...", "owner": null, "status": "deferred", "waitsOn": 0 }`.
+A criterion an edit of the body withdrew has the ledger row
+`{ "id": "A3", "text": "...", "owner": null, "status": "withdrawn", "cite": "body" }`.
 These fragments illustrate fields within the full answer; they are not standalone answers.
