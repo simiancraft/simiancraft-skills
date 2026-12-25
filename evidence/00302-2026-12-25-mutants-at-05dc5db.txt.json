@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["backend", "mutation"],
+  "covered_paths": ["skills/fix-github-issue/lib/staleness.ts", "skills/fix-github-issue/lib/staleness.test.ts"],
+  "capture_commit": "05dc5db62c2310189b72d4ab242d838103f2e030",
+  "capture_method": "bun 00302-2026-12-25-mutants.ts 00302-2026-12-25-freshness-scenes.ts",
+  "content_hash": "sha256:fe26e08106a11441dc394da37916d34801800846e1418d40672a003711c36ca1"
+}

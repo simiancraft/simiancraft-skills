@@ -1,0 +1,94 @@
+# One text edit to staleness.ts per row, then the module's own test file
+# commit:   05dc5db62c2310189b72d4ab242d838103f2e030
+# command:  bun 00302-2026-12-25-mutants.ts 00302-2026-12-25-freshness-scenes.ts
+# captured: 2026-12-25; bun 1.4.4, git version 2.53.0
+#
+edit 01  a computed operand is never flagged
+         caught: exit 1, 53 pass, 21 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a concatenation with a quoted prefix
+edit 02  the walk does not record the file that holds the load
+         caught: exit 1, 53 pass, 21 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a concatenation with a quoted prefix
+edit 03  a computed load is no coverage gap
+         caught: exit 1, 67 pass, 7 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a concatenation with a quoted prefix
+edit 04  the cap is no coverage gap
+         PASSED: exit 0, 74 pass, 0 fail
+         freshness scenes that change under this edit: 21, 22
+edit 05  staleAgainstBase ignores the gap
+         caught: exit 1, 69 pass, 5 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a concatenation with a quoted prefix
+edit 06  behindBeyondNoise ignores the gap
+         caught: exit 1, 73 pass, 1 fail
+         first failing: behindBeyondNoise: what a landing must catch up on > keeps a release artifact when the work loads a module by a computed operand: the load could read it
+edit 07  staleAgainstBase writes no log line
+         caught: exit 1, 73 pass, 1 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says which file holds the computed load
+edit 08  behindBeyondNoise writes no log line
+         PASSED: exit 0, 74 pass, 0 fail
+         freshness scenes that change under this edit: 18, 22
+edit 09  require() is not a load call
+         caught: exit 1, 66 pass, 8 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a variable
+edit 10  import() is not a load call
+         caught: exit 1, 58 pass, 16 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a concatenation with a quoted prefix
+edit 11  no whitespace allowed before the parenthesis
+         caught: exit 1, 72 pass, 2 fail
+         first failing: walkImports: computed module loads > reports the file for a computed operand: require (name)
+edit 12  a longer identifier ending in import or require counts
+         caught: exit 1, 72 pass, 2 fail
+         first failing: walkImports: computed module loads > does not take for a load: reimport(rows)
+edit 13  a property named import counts
+         caught: exit 1, 73 pass, 1 fail
+         first failing: walkImports: computed module loads > does not take for a load: store.import(rows)
+edit 14  a dot before require does not count (module.require)
+         caught: exit 1, 73 pass, 1 fail
+         first failing: walkImports: computed module loads > reports the file for a computed operand: module.require(name)
+edit 15  a quoted prefix that goes on is read as one literal
+         caught: exit 1, 67 pass, 7 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a concatenation with a quoted prefix
+edit 16  an interpolated template is read as one literal
+         caught: exit 1, 69 pass, 5 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by an interpolated template
+edit 17  a template with no interpolation is not a literal
+         caught: exit 1, 73 pass, 1 fail
+         first failing: walkImports: computed module loads > follows a literal operand and reports nothing: import(`./shared`)
+edit 18  a comment may not sit between the parenthesis and the operand
+         caught: exit 1, 71 pass, 3 fail
+         first failing: walkImports: computed module loads > follows a literal operand and reports nothing: import(/* webpackChunkName: "shared" */ './shared')
+edit 19  a block comment may not sit there
+         caught: exit 1, 72 pass, 2 fail
+         first failing: walkImports: computed module loads > follows a literal operand and reports nothing: import(/* webpackChunkName: "shared" */ './shared')
+edit 20  a line comment may not sit there
+         caught: exit 1, 73 pass, 1 fail
+         first failing: walkImports: computed module loads > follows a literal operand and reports nothing: import(
+edit 21  a call with no operand counts as computed
+         caught: exit 1, 73 pass, 1 fail
+         first failing: walkImports: computed module loads > does not take for a load: // a dynamic import() is followed when its specifier is a literal
+edit 22  a literal the second pass finds is not followed
+         caught: exit 1, 71 pass, 3 fail
+         first failing: walkImports: computed module loads > follows a literal operand and reports nothing: import(`./shared`)
+edit 23  a literal operand still marks the file computed
+         caught: exit 1, 66 pass, 8 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > still follows a dynamic import with a literal specifier, and no further
+edit 24  importClosure returns nothing for a tree with a computed load
+         caught: exit 1, 73 pass, 1 fail
+         first failing: walkImports: computed module loads > leaves importClosure the files alone
+edit 25  the log names one file, not up to three
+         PASSED: exit 0, 74 pass, 0 fail
+         freshness scenes that change under this edit: 23
+edit 26  the log never says how many more
+         PASSED: exit 0, 74 pass, 0 fail
+         freshness scenes that change under this edit: 23
+edit 27  the literal pattern of the first pass is dropped
+         caught: exit 1, 58 pass, 16 fail
+         first failing: staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports moved, though the diff never touched it
+edit 28  shadowingArrivals reads no specifiers
+         caught: exit 1, 72 pass, 2 fail
+         first failing: behindBeyondNoise: what a landing must catch up on > keeps a release artifact the base added that an import of the work would resolve to after the merge
+28 edits: 24 caught by the test file, 4 passed it
+  passed: 04 the cap is no coverage gap
+  passed: 08 behindBeyondNoise writes no log line
+  passed: 25 the log names one file, not up to three
+  passed: 26 the log never says how many more

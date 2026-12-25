@@ -1,0 +1,93 @@
+# The module's own test file, every test named
+# commit:   05dc5db62c2310189b72d4ab242d838103f2e030
+# command:  bun test skills/fix-github-issue/lib/staleness.test.ts
+# captured: 2026-12-25; bun 1.4.4, git version 2.53.0
+#
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/staleness.test.ts:
+(pass) behindBase: is the lane behind at all > is empty when the lane holds the current base [51.88ms]
+(pass) behindBase: is the lane behind at all > names what the base changed, even when it is nowhere near the work [54.08ms]
+(pass) behindBase: is the lane behind at all > is empty again once the base is merged in [64.40ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says no when the movement is outside the import closure, though the lane is behind [64.59ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports moved, though the diff never touched it [55.34ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes for a global invalidator whatever the closure holds [52.61ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says no when only release artifacts moved and the change does not import them [54.48ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a release artifact the change imports moved: the proof exercised its old contents [82.01ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when the base renames away a module the change imports: the old path is what it reached [53.80ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes, once the base is merged in, when the merged tree resolves an unedited import to a file the base added [96.67ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a concatenation with a quoted prefix [83.28ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by an interpolated template [84.11ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when the base changed a module the change loads by a variable [84.47ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes for any movement once the change loads by a computed operand: the target could be any file [84.66ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when the computed load sits in a module the change imports, not in the change [82.45ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says which file holds the computed load [83.45ms]
+(pass) staleAgainstBase: did the world move beneath the proof > still follows a dynamic import with a literal specifier, and no further [107.95ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says no when the computed load is in a module the change never reaches [81.14ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a platform variant of a module the change imports moved, though the plain file did not [82.51ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says no for a moved platform variant when the project declares no platforms [84.30ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports has a name outside ASCII, which git quotes by default [86.09ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a module the change imports has a name that begins with a space and is listed first [84.12ms]
+(pass) staleAgainstBase: did the world move beneath the proof > says yes when a module the change requires moved, with whitespace before the call parenthesis [58.44ms]
+(pass) staleAgainstBase: did the world move beneath the proof > judges a manifest by its parsed fields: a version bump alone is noise, a field changed on its line is not [109.99ms]
+(pass) staleAgainstBase: did the world move beneath the proof > judges a manifest that loses its version, or takes one that is not a version, as changed [107.34ms]
+(pass) staleAgainstBase: did the world move beneath the proof > reads a numeric pre-release identifier with a leading zero as not a version, and build metadata as part of one [109.52ms]
+(pass) behindBeyondNoise: what a landing must catch up on > is empty when the base moved only by release artifacts, though the lane is behind [56.85ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps everything else the base changed [70.38ms]
+(pass) behindBeyondNoise: what a landing must catch up on > treats no changelog as noise when no release artifacts are configured [55.71ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a version-only package.json bump, which code can read and no adopter declared [79.74ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a release artifact the work imports: the change has to be checked with its new contents [83.80ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a module the work imports that the base renamed into a release artifact path: its old path is what the work reached [53.96ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a release artifact the base added that an import of the work would resolve to after the merge [83.07ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a release artifact the base added that is a platform variant of a module the work imports [64.50ms]
+(pass) behindBeyondNoise: what a landing must catch up on > keeps a release artifact when the work loads a module by a computed operand: the load could read it [57.72ms]
+(pass) behindBeyondNoise: what a landing must catch up on > drops a release artifact the base added that no import of the work would resolve to [54.81ms]
+(pass) importClosure: TypeScript import specifiers > follows a .js specifier to the .ts file tsc compiles it from [0.46ms]
+(pass) importClosure: TypeScript import specifiers > follows a require call whatever whitespace sits before its parenthesis [0.22ms]
+(pass) importClosure: TypeScript import specifiers > prefers a .js file that exists over its .ts twin [0.15ms]
+(pass) walkImports: computed module loads > reports the file for a computed operand: import('./locales/' + name) [0.15ms]
+(pass) walkImports: computed module loads > reports the file for a computed operand: import("./locales/" + name + ".ts") [0.07ms]
+(pass) walkImports: computed module loads > reports the file for a computed operand: import(`./locales/${name}.ts`) [0.04ms]
+(pass) walkImports: computed module loads > reports the file for a computed operand: require(`${root}/shared`) [0.05ms]
+(pass) walkImports: computed module loads > reports the file for a computed operand: import(name) [0.04ms]
+(pass) walkImports: computed module loads > reports the file for a computed operand: require(name) [0.04ms]
+(pass) walkImports: computed module loads > reports the file for a computed operand: require (name) [0.05ms]
+(pass) walkImports: computed module loads > reports the file for a computed operand: require
+  (name) [0.04ms]
+(pass) walkImports: computed module loads > reports the file for a computed operand: require(wide ? './shared' : './locales/fr') [0.04ms]
+(pass) walkImports: computed module loads > reports the file for a computed operand: import('./shared'.concat(suffix)) [0.07ms]
+(pass) walkImports: computed module loads > reports the file for a computed operand: import(/* webpackChunkName: "locale" */ `./locales/${name}.ts`) [0.04ms]
+(pass) walkImports: computed module loads > reports the file for a computed operand: module.require(name) [0.05ms]
+(pass) walkImports: computed module loads > reports the file for a computed operand: await import(pathToFileURL(entry).href) [0.04ms]
+(pass) walkImports: computed module loads > follows a literal operand and reports nothing: import('./shared') [0.08ms]
+(pass) walkImports: computed module loads > follows a literal operand and reports nothing: require("./shared") [0.07ms]
+(pass) walkImports: computed module loads > follows a literal operand and reports nothing: import(`./shared`) [0.06ms]
+(pass) walkImports: computed module loads > follows a literal operand and reports nothing: import(/* webpackChunkName: "shared" */ './shared') [0.07ms]
+(pass) walkImports: computed module loads > follows a literal operand and reports nothing: import(
+  // the shared chunk
+  './shared',
+) [0.06ms]
+(pass) walkImports: computed module loads > follows a literal operand and reports nothing: import('./shared', { with: { type: 'json' } }) [0.07ms]
+(pass) walkImports: computed module loads > follows a literal operand and reports nothing: import('./shared' /* the shared chunk */) [0.06ms]
+(pass) walkImports: computed module loads > does not take for a load: // a dynamic import() is followed when its specifier is a literal [0.06ms]
+(pass) walkImports: computed module loads > does not take for a load: store.import(rows) [0.05ms]
+(pass) walkImports: computed module loads > does not take for a load: reimport(rows) [0.04ms]
+(pass) walkImports: computed module loads > does not take for a load: $require(rows) [0.04ms]
+(pass) walkImports: computed module loads > does not take for a load: requireAuth(user) [0.06ms]
+(pass) walkImports: computed module loads > does not take for a load: require.resolve(name) [0.05ms]
+(pass) walkImports: computed module loads > does not take for a load: import.meta.resolve(name) [0.05ms]
+(pass) walkImports: computed module loads > reports the module that holds the load, wherever the walk reaches it [0.12ms]
+(pass) walkImports: computed module loads > reports nothing for a computed load in a module the entries never reach [0.08ms]
+(pass) walkImports: computed module loads > leaves importClosure the files alone [0.08ms]
+(pass) importClosure: platform variants of an import > follows an import to every platform variant on disk, and on through what each variant imports [0.45ms]
+(pass) importClosure: platform variants of an import > follows only the plain file when the project declares no platforms [0.20ms]
+(pass) importClosure: platform variants of an import > lists the variants on disk, then the plain file [0.14ms]
+(pass) importClosure: platform variants of an import > reaches nothing for a bare package, with or without platforms [0.10ms]
+(pass) importClosure: platform variants of an import > accepts an omitted platform list and rejects entries that would match no file [0.16ms]
+
+ 74 pass
+ 0 fail
+ 93 expect() calls
+Ran 74 tests across 1 file. [2.71s]
+
+exit code: 0

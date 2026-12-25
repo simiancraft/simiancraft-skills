@@ -1,0 +1,52 @@
+# Freshness scenes over real repositories
+# commit:   9b2dd0aa06d80b3e32cc951b5c252a87c5a84889
+# command:  bun 00302-2026-12-25-freshness-scenes.ts
+# captured: 2026-12-25; bun 1.4.4, git version 2.53.0
+#
+scene 01  concatenation with a quoted prefix; its target moves on the base
+      staleAgainstBase returned []
+scene 02  interpolated template; its target moves on the base
+      staleAgainstBase returned []
+scene 03  variable in require(); its target moves on the base
+      staleAgainstBase returned []
+scene 04  variable in import(); its target moves on the base
+      staleAgainstBase returned []
+scene 05  literal dynamic import; an unrelated file moves
+      staleAgainstBase returned []
+scene 06  literal dynamic import; its target moves
+      staleAgainstBase returned ["src/locales/fr.ts"]
+scene 07  literal require(); an unrelated file moves
+      staleAgainstBase returned []
+scene 08  computed load in a module the change never reaches; the locale moves
+      staleAgainstBase returned []
+scene 09  computed load in a module the change never reaches; a third file moves
+      staleAgainstBase returned []
+scene 10  concatenation; an unrelated file moves (the cost)
+      staleAgainstBase returned []
+scene 11  computed load in a module the change imports (not edited by it); the locale moves
+      staleAgainstBase returned []
+scene 12  computed load two imports down; the locale moves
+      staleAgainstBase returned []
+scene 13  static import only; an unrelated file moves
+      staleAgainstBase returned []
+scene 14  static import only; the imported module moves
+      staleAgainstBase returned ["src/shared.ts"]
+scene 15  import(/* @vite-ignore */ url); the locale moves
+      staleAgainstBase returned []
+scene 16  lazy(() => import(path)) across lines; the locale moves
+      staleAgainstBase returned []
+scene 17  await import(pathToFileURL(entry).href); the locale moves
+      staleAgainstBase returned []
+scene 18  release artifact arrives; the work loads by a computed operand
+      behindBeyondNoise returned []
+scene 19  release artifact arrives; the work has only a static import (control)
+      behindBeyondNoise returned []
+scene 20  release artifact arrives; a computed load sits where the work never reaches (control)
+      behindBeyondNoise returned []
+scene 21  a chain of 3,002 modules (past the cap of 3,000); an unrelated file moves
+      staleAgainstBase returned ["src/unrelated.ts"]
+scene 22  a chain of 3,002 modules; release artifact arrives
+      behindBeyondNoise returned ["changelog/1.0.1.md"]
+scene 23  five imported modules each hold a computed load; an unrelated file moves
+      staleAgainstBase returned []
+23 scenes

@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["backend", "script"],
+  "covered_paths": ["skills/fix-github-issue/lib/staleness.ts"],
+  "capture_commit": "05dc5db62c2310189b72d4ab242d838103f2e030",
+  "capture_method": "written for this proof; bun 00302-2026-12-25-scan-growth.ts from the root of a checkout",
+  "content_hash": "sha256:f2d049c5eaa1d78916d1673415e84d3359cb9bf4f97724a4faa256704f6c6aea"
+}

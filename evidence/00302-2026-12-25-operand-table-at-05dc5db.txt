@@ -1,0 +1,166 @@
+# One spelling per row, walked from the file that holds it
+# commit:   05dc5db62c2310189b72d4ab242d838103f2e030
+# command:  bun 00302-2026-12-25-operand-table.ts
+# captured: 2026-12-25; bun 1.4.4, git version 2.53.0
+#
+row 01  computed "import('./locales/' + name)"
+        followed=[] reported=yes  => fails closed
+row 02  computed "import(\"./locales/\" + name + \".ts\")"
+        followed=[] reported=yes  => fails closed
+row 03  computed "import(`./locales/${name}.ts`)"
+        followed=[] reported=yes  => fails closed
+row 04  computed "require(`${root}/shared`)"
+        followed=[] reported=yes  => fails closed
+row 05  computed "import(name)"
+        followed=[] reported=yes  => fails closed
+row 06  computed "require(name)"
+        followed=[] reported=yes  => fails closed
+row 07  computed "require (name)"
+        followed=[] reported=yes  => fails closed
+row 08  computed "import\n  (name)"
+        followed=[] reported=yes  => fails closed
+row 09  computed "import(\n  name,\n)"
+        followed=[] reported=yes  => fails closed
+row 10  computed "import ( name )"
+        followed=[] reported=yes  => fails closed
+row 11  computed "import(/* @vite-ignore */ name)"
+        followed=[] reported=yes  => fails closed
+row 12  computed "import(// chosen at run time\n  name)"
+        followed=[] reported=yes  => fails closed
+row 13  computed "import('./locales/' /* then */ + name)"
+        followed=[] reported=yes  => fails closed
+row 14  computed "import('./locales/'\n  + name)"
+        followed=[] reported=yes  => fails closed
+row 15  computed "import('./shared'.concat(suffix))"
+        followed=["src/shared.ts"] reported=yes  => fails closed
+row 16  computed "require(wide ? './shared' : './locales/fr')"
+        followed=[] reported=yes  => fails closed
+row 17  computed "import(name).then((m) => m.default)"
+        followed=[] reported=yes  => fails closed
+row 18  computed "import(name, { with: { type: 'json' } })"
+        followed=[] reported=yes  => fails closed
+row 19  computed "lazy(() => import(path))"
+        followed=[] reported=yes  => fails closed
+row 20  computed "await import(pathToFileURL(entry).href)"
+        followed=[] reported=yes  => fails closed
+row 21  computed "module.require(name)"
+        followed=[] reported=yes  => fails closed
+row 22  computed "require.main.require(name)"
+        followed=[] reported=yes  => fails closed
+row 23  computed "import.meta.require(name)"
+        followed=[] reported=yes  => fails closed
+row 24  computed "const m = cond ? await import(a) : null"
+        followed=[] reported=yes  => fails closed
+row 25  computed "x = [import(a), import(b)]"
+        followed=[] reported=yes  => fails closed
+row 26  computed "import('./shared'); import(name)"
+        followed=["src/shared.ts"] reported=yes  => fails closed
+row 27  computed "import(String.raw`./locales/${name}`)"
+        followed=[] reported=yes  => fails closed
+row 28  computed "import(('./locales/' + name))"
+        followed=[] reported=yes  => fails closed
+row 29  computed "import(\n  ////////////////////////////////////////////////////////////\n  name,\n)"
+        followed=[] reported=yes  => fails closed
+row 30  computed "import(\n  // see https://a.example/0 https://a.example/1 https://a.example/2 https://a.example/3 https://a.example/4 https://a.example/5 https://a.example/6 https://a.example/7 https://a.example/8 https://a.example/9 https://a.example/10 https://a.example/11 https://a.example/12 https://a.example/13 https://a.example/14 https://a.example/15 https://a.example/16 https://a.example/17 https://a.example/18 https://a.example/19 https://a.example/20 https://a.example/21 https://a.example/22 https://a.example/23 https://a.example/24 https://a.example/25 https://a.example/26 https://a.example/27 https://a.example/28 https://a.example/29\n  name,\n)"
+        followed=[] reported=yes  => fails closed
+row 31  literal  "import('./shared')"
+        followed=["src/shared.ts"] reported=no  => followed
+row 32  literal  "require(\"./shared\")"
+        followed=["src/shared.ts"] reported=no  => followed
+row 33  literal  "import(`./shared`)"
+        followed=["src/shared.ts"] reported=no  => followed
+row 34  literal  "import(/* webpackChunkName: \"shared\" */ './shared')"
+        followed=["src/shared.ts"] reported=no  => followed
+row 35  literal  "import(\n  // the shared chunk\n  './shared',\n)"
+        followed=["src/shared.ts"] reported=no  => followed
+row 36  literal  "import('./shared', { with: { type: 'json' } })"
+        followed=["src/shared.ts"] reported=no  => followed
+row 37  literal  "import('./shared' /* the shared chunk */)"
+        followed=["src/shared.ts"] reported=no  => followed
+row 38  literal  "import('./shared',)"
+        followed=["src/shared.ts"] reported=no  => followed
+row 39  literal  "type Shared = typeof import('./shared')"
+        followed=["src/shared.ts"] reported=no  => followed
+row 40  literal  "import x = require('./shared')"
+        followed=["src/shared.ts"] reported=no  => followed
+row 41  literal  "import { shared } from './shared'"
+        followed=["src/shared.ts"] reported=no  => followed
+row 42  literal  "export { shared } from './shared'"
+        followed=["src/shared.ts"] reported=no  => followed
+row 43  literal  "import './shared'"
+        followed=["src/shared.ts"] reported=no  => followed
+row 44  literal  "require('./shared').shared"
+        followed=["src/shared.ts"] reported=no  => followed
+row 45  literal  "import(\n  ////////////////////////////////////////////////////////////\n  './shared',\n)"
+        followed=["src/shared.ts"] reported=no  => followed
+row 46  literal  "import(('./shared'))"
+        followed=[] reported=yes  => fails closed, though one literal
+row 47  literal  "import('./shared' as string)"
+        followed=["src/shared.ts"] reported=yes  => fails closed, though one literal
+row 48  literal  "import('./sha' + 'red')"
+        followed=[] reported=yes  => fails closed, though one literal
+row 49  literal  "require('./it\\'s')"
+        followed=[] reported=yes  => fails closed, though one literal
+row 50  literal  "import(`./shared\\${x}`)"
+        followed=[] reported=yes  => fails closed, though one literal
+row 51  none     "// a dynamic import() is followed when its specifier is a literal"
+        followed=[] reported=no  => ignored
+row 52  none     "// require() is how prose writes the call"
+        followed=[] reported=no  => ignored
+row 53  none     "store.import(rows)"
+        followed=[] reported=no  => ignored
+row 54  none     "reimport(rows)"
+        followed=[] reported=no  => ignored
+row 55  none     "$require(rows)"
+        followed=[] reported=no  => ignored
+row 56  none     "requireAuth(user)"
+        followed=[] reported=no  => ignored
+row 57  none     "require.resolve(name)"
+        followed=[] reported=no  => ignored
+row 58  none     "import.meta.resolve(name)"
+        followed=[] reported=no  => ignored
+row 59  none     "import('')"
+        followed=[] reported=no  => ignored
+row 60  none     "// the fields we require (name, email)"
+        followed=[] reported=yes  => counted, though no load
+row 61  none     "// call import(name) to load it"
+        followed=[] reported=yes  => counted, though no load
+row 62  none     "const text = \"import(name)\""
+        followed=[] reported=yes  => counted, though no load
+row 63  none     "class Store { import(rows) { return rows; } }"
+        followed=[] reported=yes  => counted, though no load
+row 64  none     "function require(name) { return name; }"
+        followed=[] reported=yes  => counted, though no load
+row 65  none     "registry.require(name)"
+        followed=[] reported=yes  => counted, though no load
+row 66  none     "const pattern = /import(x)/"
+        followed=[] reported=yes  => counted, though no load
+row 67  other    "import.meta.glob('./locales/*.ts')"
+        followed=[] reported=no  => not seen
+row 68  other    "const load = require; load(name)"
+        followed=[] reported=no  => not seen
+row 69  other    "createRequire(import.meta.url)(name)"
+        followed=[] reported=no  => not seen
+row 70  other    "require?.(name)"
+        followed=[] reported=no  => not seen
+row 71  other    "require.call(null, name)"
+        followed=[] reported=no  => not seen
+row 72  other    "System.import(name)"
+        followed=[] reported=no  => not seen
+row 73  other    "__non_webpack_require__(name)"
+        followed=[] reported=no  => not seen
+row 74  other    "jest.requireActual(name)"
+        followed=[] reported=no  => not seen
+row 75  other    "vi.importActual(name)"
+        followed=[] reported=no  => not seen
+row 76  other    "importScripts(name)"
+        followed=[] reported=no  => not seen
+row 77  other    "new Worker(new URL(name, import.meta.url))"
+        followed=[] reported=no  => not seen
+77 rows
+  30  computed: fails closed
+   5  literal: fails closed, though one literal
+  15  literal: followed
+   7  none: counted, though no load
+   9  none: ignored
+  11  other: not seen

@@ -1,0 +1,14 @@
+# What the rule costs in this repository
+# commit:   9b2dd0aa06d80b3e32cc951b5c252a87c5a84889
+# command:  bun 00302-2026-12-25-reach.ts
+# captured: 2026-12-25; bun 1.4.4, git version 2.53.0
+#
+commit 9b2dd0aa06d80b3e32cc951b5c252a87c5a84889
+sourceExtensions [".ts"]; 401 tracked files, 145 of them source
+
+parts 1 and 2 skipped: this checkout has no walkImports
+
+part 3: time to walk from every tracked source file, one walk per file
+  pass 1: 78 ms for 145 walks, 2691 files reached in all
+  pass 2: 77 ms for 145 walks, 2691 files reached in all
+  pass 3: 71 ms for 145 walks, 2691 files reached in all
