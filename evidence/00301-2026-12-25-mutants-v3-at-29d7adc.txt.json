@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code", "test"],
+  "covered_paths": ["skills/fix-github-issue/lib/staleness.ts", "skills/fix-github-issue/lib/staleness.test.ts"],
+  "capture_commit": "29d7adcfff5c21d1bcf8fe1012bc2fc6ab812820",
+  "capture_method": "bun 00301-2026-12-25-mutants-v3.ts 00301-2026-12-25-consumer-probe-v3.ts from the root of a scratch checkout of 29d7adc",
+  "content_hash": "sha256:dabab47660baaf67f6d2ff71b89db54413d7d44e20a88e7f0a10153ffb2d5bc7"
+}

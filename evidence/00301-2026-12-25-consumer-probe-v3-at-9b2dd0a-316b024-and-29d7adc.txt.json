@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code"],
+  "covered_paths": ["skills/fix-github-issue/lib/staleness.ts"],
+  "capture_commit": "29d7adcfff5c21d1bcf8fe1012bc2fc6ab812820",
+  "capture_method": "bun 00301-2026-12-25-consumer-probe-v3.ts from the root of a checkout of 9b2dd0a, 316b024, and 29d7adc; python3 00301-2026-12-25-scene-diff.py over each pair of outputs",
+  "content_hash": "sha256:b1554ea580058c227037b3b7fa2ecba641025b9733739487a235bd3c9f8dbaf5"
+}

@@ -1,0 +1,23 @@
+One staleAgainstBase call timed on temporary histories, by one script run from the root of a checkout of each commit, the two runs side by side on one machine while another job ran. Times vary by run. Captured 2026-12-25.
+
+===== at 316b024d1a85ec73d44d01d04c410ec9bcf27d61: bun 00301-2026-12-25-cost-probe-v2.ts
+no link                 the base edits  100 consumers:  100 named stale, one call took 0.23 s
+one link nobody imports the base edits  100 consumers:  100 named stale, one call took 0.22 s
+through a link          the base edits  100 consumers:    0 named stale, one call took 0.23 s
+no link                 the base edits 1000 consumers: 1000 named stale, one call took 2.25 s
+one link nobody imports the base edits 1000 consumers: 1000 named stale, one call took 2.26 s
+through a link          the base edits 1000 consumers:    0 named stale, one call took 2.27 s
+no link                 the base edits 2998 consumers: 2998 named stale, one call took 7.22 s
+one link nobody imports the base edits 2998 consumers: 2998 named stale, one call took 7.14 s
+through a link          the base edits 2998 consumers:    0 named stale, one call took 6.89 s
+
+===== at 29d7adcfff5c21d1bcf8fe1012bc2fc6ab812820: bun 00301-2026-12-25-cost-probe-v2.ts
+no link                 the base edits  100 consumers:  100 named stale, one call took 0.23 s
+one link nobody imports the base edits  100 consumers:  100 named stale, one call took 0.23 s
+through a link          the base edits  100 consumers:  100 named stale, one call took 0.23 s
+no link                 the base edits 1000 consumers: 1000 named stale, one call took 2.26 s
+one link nobody imports the base edits 1000 consumers: 1000 named stale, one call took 2.26 s
+through a link          the base edits 1000 consumers: 1000 named stale, one call took 2.29 s
+no link                 the base edits 2998 consumers: 2998 named stale, one call took 7.24 s
+one link nobody imports the base edits 2998 consumers: 2998 named stale, one call took 7.18 s
+through a link          the base edits 2998 consumers: 2998 named stale, one call took 6.91 s

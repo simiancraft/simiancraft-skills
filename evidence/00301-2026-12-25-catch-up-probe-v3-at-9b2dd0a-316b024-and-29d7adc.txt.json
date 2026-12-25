@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code"],
+  "covered_paths": ["skills/fix-github-issue/lib/staleness.ts", "skills/fix-github-issue/lib/pipeline.ts", "skills/fix-github-issue/lib/lane.ts"],
+  "capture_commit": "29d7adcfff5c21d1bcf8fe1012bc2fc6ab812820",
+  "capture_method": "bun 00301-2026-12-25-catch-up-probe-v3.ts from the root of a checkout of 9b2dd0a, 316b024, and 29d7adc",
+  "content_hash": "sha256:48cbcf2390c78b73a772b273e6751029cafedfeec36459879e9a32adbbcdf634"
+}

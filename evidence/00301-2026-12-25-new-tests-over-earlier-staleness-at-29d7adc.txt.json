@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["code", "test"],
+  "covered_paths": ["skills/fix-github-issue/lib/staleness.ts", "skills/fix-github-issue/lib/staleness.test.ts"],
+  "capture_commit": "29d7adcfff5c21d1bcf8fe1012bc2fc6ab812820",
+  "capture_method": "bun test skills/fix-github-issue/lib/staleness.test.ts in a git archive copy of 29d7adc with staleness.ts of 316b024, then of 9b2dd0a",
+  "content_hash": "sha256:c416890fc4a65f284d0d19591e327135c07720028e24e0b94c6a97f85201b6a1"
+}
