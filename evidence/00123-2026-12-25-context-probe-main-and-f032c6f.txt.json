@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/burn-down-github-issues/loop.ts"
+  ],
+  "capture_commit": "f032c6f8067a1bdf04d077f988cf6ee34240fd8c",
+  "capture_method": "bun 00123-2026-12-25-context-probe.ts from the root of a checkout of main d9b6ce5 and again from a checkout of f032c6f",
+  "content_hash": "sha256:de234ede21fc9688d74b01030d0aa620ade2490b31985dcc63047c04177f9921"
+}

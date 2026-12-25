@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/skill-commit.ts",
+    "skills/fix-github-issue/lib/skill-commit.test.ts"
+  ],
+  "capture_commit": "f032c6f8067a1bdf04d077f988cf6ee34240fd8c",
+  "capture_method": "bash 00123-2026-12-25-passed-edits.sh <scripts> from the root of a scratch checkout of f032c6f, with the recording git first on PATH",
+  "content_hash": "sha256:70ee976df7b598c11d6d85e282a6fe77e72b227033cc7861708cdea719a6d051"
+}

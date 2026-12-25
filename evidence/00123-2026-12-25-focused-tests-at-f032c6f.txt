@@ -1,0 +1,40 @@
+The two test files the change adds or extends, case by case.
+Captured 2026-12-25T13:54:10Z at f032c6f8067a1bdf04d077f988cf6ee34240fd8c with bun 1.4.4, git version 2.53.0, in a checkout of that commit.
+
+$ git rev-parse HEAD
+f032c6f8067a1bdf04d077f988cf6ee34240fd8c
+$ git status --porcelain
+$ bun test skills/fix-github-issue/lib/skill-commit.test.ts skills/burn-down-github-issues/loop.source.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/burn-down-github-issues/loop.source.test.ts:
+(pass) --only bounds every pass that can land work > refreshes descendant membership before every backlog consumer reads the shared set [0.12ms]
+(pass) --only bounds every pass that can land work > restricts startup resumption to the --only issues [0.04ms]
+(pass) a liveness-only floor probe > seats the callback alone, so only its CLI has to be installed [0.03ms]
+(pass) a liveness-only floor probe > still builds the floor without a walker, and hands the knife no seat it never chose [0.01ms]
+(pass) an unreadable thread at startup > costs one issue its pass in the loop, never the run [0.02ms]
+(pass) resume dispatch owns automatic redrive > calls redriveIssue only inside resumePull, which the pool uses [0.58ms]
+(pass) drivers drain the board before moving on or exiting > uses the bounded wait in every stop handler [0.06ms]
+(pass) drivers drain the board before moving on or exiting > waits without a bound before normal lock release and exit [0.06ms]
+(pass) the work phase takes on what the run made eligible > works through a refilling pool whose refill is the mid-run admission [0.05ms]
+(pass) the work phase takes on what the run made eligible > records the start batch before any lane runs, and reads the same placement and selection [0.05ms]
+(pass) the work phase takes on what the run made eligible > asks the refill before calling a run with nothing Ready idle, so children carved during startup sizing are worked [0.02ms]
+(pass) the work phase takes on what the run made eligible > counts the start-of-run appraisals in the run budget [0.02ms]
+(pass) the starting skill commit > records HERE in the context before the floor copies it [0.02ms]
+(pass) the starting skill commit > logs the recorded commit or one unknown-commit line in the run header [0.07ms]
+(pass) the starting skill commit > leaves standalone drivers without a recorded commit [0.06ms]
+(pass) finish admission stays at each worker item > refuses before any resume inspection or worker dispatch [0.10ms]
+(pass) finish admission stays at each worker item > has no stop mutation or child cancellation in the line policy [0.13ms]
+
+skills/fix-github-issue/lib/skill-commit.test.ts:
+(pass) the skill commit at run start > answers the checkout top level and full HEAD for a tracked directory [4.27ms]
+(pass) the skill commit at run start > does not attribute an untracked copy to its surrounding repository [1.95ms]
+(pass) the skill commit at run start > answers null outside git [5.53ms]
+(pass) the skill commit at run start > answers null when tracked files have no readable HEAD [6.23ms]
+(pass) the skill commit at run start > preserves the option through createContext and the floor spread copy [3.49ms]
+
+ 22 pass
+ 0 fail
+ 68 expect() calls
+Ran 22 tests across 2 files. [42.00ms]
+[exit 0]

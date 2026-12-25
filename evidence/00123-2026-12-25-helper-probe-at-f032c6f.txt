@@ -1,0 +1,122 @@
+The checkout's readSkillCommit over real directories, with the git commands it started for each.
+Captured 2026-12-25T13:52:54Z at f032c6f8067a1bdf04d077f988cf6ee34240fd8c with bun 1.4.4, git version 2.53.0. Script: 00123-2026-12-25-helper-probe.ts.
+A recording git stood first on PATH and logged each call before running the real git. Local paths print by name.
+
+$ bun 00123-2026-12-25-helper-probe.ts
+checkout HEAD f032c6f8067a1bdf04d077f988cf6ee34240fd8c; scratch repository commits 5ea9f90c0fae11d8475e5a1e577456c0e5fe2645 then dc8c1039ef386c61e11d9f053a86ae77e5192ffd
+case 01: the checkout's own driver directory (this checkout is a linked worktree)
+  directory: <checkout>/skills/burn-down-github-issues
+  answered:  {"root":"<checkout>","commit":"f032c6f8067a1bdf04d077f988cf6ee34240fd8c"}
+  expected:  {"root":"<checkout>","commit":"f032c6f8067a1bdf04d077f988cf6ee34240fd8c"}  SAME
+  git calls: 3
+    git rev-parse --show-toplevel
+    git ls-files --error-unmatch -- .
+    git rev-parse --verify HEAD^{commit}
+case 02: a tracked directory
+  directory: <repo>/skills/example
+  answered:  {"root":"<repo>","commit":"dc8c1039ef386c61e11d9f053a86ae77e5192ffd"}
+  expected:  {"root":"<repo>","commit":"dc8c1039ef386c61e11d9f053a86ae77e5192ffd"}  SAME
+  git calls: 3
+    git rev-parse --show-toplevel
+    git ls-files --error-unmatch -- .
+    git rev-parse --verify HEAD^{commit}
+case 03: the same directory with a trailing slash
+  directory: <repo>/skills/example/
+  answered:  {"root":"<repo>","commit":"dc8c1039ef386c61e11d9f053a86ae77e5192ffd"}
+  expected:  {"root":"<repo>","commit":"dc8c1039ef386c61e11d9f053a86ae77e5192ffd"}  SAME
+  git calls: 3
+    git rev-parse --show-toplevel
+    git ls-files --error-unmatch -- .
+    git rev-parse --verify HEAD^{commit}
+case 04: a symbolic link to a tracked directory
+  directory: <scratch>/link-to-example
+  answered:  {"root":"<repo>","commit":"dc8c1039ef386c61e11d9f053a86ae77e5192ffd"}
+  expected:  {"root":"<repo>","commit":"dc8c1039ef386c61e11d9f053a86ae77e5192ffd"}  SAME
+  git calls: 3
+    git rev-parse --show-toplevel
+    git ls-files --error-unmatch -- .
+    git rev-parse --verify HEAD^{commit}
+case 05: a tracked directory in a second worktree of that repository, at the earlier commit
+  directory: <second worktree>/skills/example
+  answered:  {"root":"<second worktree>","commit":"5ea9f90c0fae11d8475e5a1e577456c0e5fe2645"}
+  expected:  {"root":"<second worktree>","commit":"5ea9f90c0fae11d8475e5a1e577456c0e5fe2645"}  SAME
+  git calls: 3
+    git rev-parse --show-toplevel
+    git ls-files --error-unmatch -- .
+    git rev-parse --verify HEAD^{commit}
+case 06: an untracked directory inside a repository
+  directory: <repo>/plugin-copy
+  answered:  null
+  expected:  null  SAME
+  git calls: 2
+    git rev-parse --show-toplevel
+    git ls-files --error-unmatch -- .
+case 07: a directory the repository ignores
+  directory: <repo>/ignored
+  answered:  null
+  expected:  null  SAME
+  git calls: 2
+    git rev-parse --show-toplevel
+    git ls-files --error-unmatch -- .
+case 08: an empty directory inside a repository
+  directory: <repo>/empty
+  answered:  null
+  expected:  null  SAME
+  git calls: 2
+    git rev-parse --show-toplevel
+    git ls-files --error-unmatch -- .
+case 09: a directory outside git
+  directory: <scratch>/outside
+  answered:  null
+  expected:  null  SAME
+  git calls: 1
+    git rev-parse --show-toplevel
+case 10: a repository with staged files and no commit
+  directory: <scratch>/unborn
+  answered:  null
+  expected:  null  SAME
+  git calls: 3
+    git rev-parse --show-toplevel
+    git ls-files --error-unmatch -- .
+    git rev-parse --verify HEAD^{commit}
+case 11: a directory that does not exist
+  directory: <scratch>/absent
+  answered:  null
+  expected:  null  SAME
+  git calls: 0
+case 12: a directory holding one tracked and one untracked file
+  directory: <repo>/skills/mixed
+  answered:  {"root":"<repo>","commit":"dc8c1039ef386c61e11d9f053a86ae77e5192ffd"}
+  expected:  {"root":"<repo>","commit":"dc8c1039ef386c61e11d9f053a86ae77e5192ffd"}  SAME
+  git calls: 3
+    git rev-parse --show-toplevel
+    git ls-files --error-unmatch -- .
+    git rev-parse --verify HEAD^{commit}
+case 13: a tracked directory whose file was edited and not committed
+  directory: <repo>/skills/example
+  answered:  {"root":"<repo>","commit":"dc8c1039ef386c61e11d9f053a86ae77e5192ffd"}
+  expected:  {"root":"<repo>","commit":"dc8c1039ef386c61e11d9f053a86ae77e5192ffd"}  SAME
+  git calls: 3
+    git rev-parse --show-toplevel
+    git ls-files --error-unmatch -- .
+    git rev-parse --verify HEAD^{commit}
+case 14: a directory outside git, with GIT_DIR naming another repository
+  directory: <scratch>/outside
+  environment: GIT_DIR=<repo>/.git
+  answered:  {"root":"<scratch>/outside","commit":"dc8c1039ef386c61e11d9f053a86ae77e5192ffd"}
+  expected:  null  DIFFERENT
+  git calls: 3
+    git rev-parse --show-toplevel
+    git ls-files --error-unmatch -- .
+    git rev-parse --verify HEAD^{commit}
+case 15: an untracked directory, with GIT_DIR and GIT_WORK_TREE naming its repository
+  directory: <repo>/plugin-copy
+  environment: GIT_DIR=<repo>/.git
+  environment: GIT_WORK_TREE=<repo>
+  answered:  null
+  expected:  null  SAME
+  git calls: 2
+    git rev-parse --show-toplevel
+    git ls-files --error-unmatch -- .
+scratch left at <scratch> (a temporary directory)
+[exit 0]

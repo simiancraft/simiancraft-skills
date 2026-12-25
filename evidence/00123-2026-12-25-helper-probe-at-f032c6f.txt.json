@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/skill-commit.ts"
+  ],
+  "capture_commit": "f032c6f8067a1bdf04d077f988cf6ee34240fd8c",
+  "capture_method": "bun 00123-2026-12-25-helper-probe.ts from the root of a checkout of f032c6f, with the recording git first on PATH",
+  "content_hash": "sha256:1ba2eb4d94213f618b3472a374ae34b1b6eca5922bee005664bff6f58af4d7ff"
+}

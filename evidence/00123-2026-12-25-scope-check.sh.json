@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/skill-commit.ts",
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/fix-github-issue/lib/skill-commit.test.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts"
+  ],
+  "capture_commit": "f032c6f8067a1bdf04d077f988cf6ee34240fd8c",
+  "capture_method": "script, written by hand; produced 00123-2026-12-25-scope-check-at-f032c6f.txt",
+  "content_hash": "sha256:24104975f79249d90e713c456d3768ad9e637fe4f637040f8d19c059be6aa226"
+}

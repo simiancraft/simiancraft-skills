@@ -1,0 +1,83 @@
+Live run headers of the burndown driver, started as a dry run and killed after four seconds.
+Captured 2026-12-25T13:55:09Z with bun 1.4.4, git version 2.53.0.
+Script: 00123-2026-12-25-live-run-header.sh (stored beside this file). Head under proof: f032c6f8067a1bdf04d077f988cf6ee34240fd8c; main: d9b6ce56e850eb0e095c30da37aa9305b7615c8f.
+Each project checkout is a separate checkout of the named commit whose config has one line changed: worktreeRoot points at a directory of its own, so the run's log and lock are written there. Local paths are printed as <project>, <skill checkout>, <copy>, and <runs>.
+
+== Scene 1: the head, driver started from its own tracked checkout
+project checkout HEAD: f032c6f8067a1bdf04d077f988cf6ee34240fd8c
+driver file: tracked, in a checkout at f032c6f8067a1bdf04d077f988cf6ee34240fd8c (the project checkout)
+$ bun <project>/skills/burn-down-github-issues/loop.ts --dry-run
+[killed after 4 seconds; exit 137]
+-- console, through the base line
+
+simiancraft-skills burn-down-github-issues
+13:55:09  run pid <pid> started <time>
+13:55:09  skill commit f032c6f8067a1bdf04d077f988cf6ee34240fd8c | checkout <project>
+13:55:09  base main | last 3650 days | up to 3 points | merge: code-only
+-- lines naming the skill commit: console 1, driver.log (this run) 1
+-- the same line in driver.log
+13:55:09  skill commit f032c6f8067a1bdf04d077f988cf6ee34240fd8c | checkout <project>
+-- gh calls during the run: 7 reads passed through, 0 refused as not a read
+
+== Scene 2: the head, driver started from a copy of skills/ that the surrounding repository does not track
+project checkout HEAD: f032c6f8067a1bdf04d077f988cf6ee34240fd8c
+driver file: inside the project checkout, in a directory git does not track
+$ bun <project>/plugin-copy/skills/burn-down-github-issues/loop.ts --dry-run
+[killed after 4 seconds; exit 137]
+-- console, through the base line
+
+simiancraft-skills burn-down-github-issues
+13:55:13  run pid <pid> started <time>
+13:55:13  skill commit unknown; a moved checkout cannot be detected here
+13:55:13  base main | last 3650 days | up to 3 points | merge: code-only
+-- lines naming the skill commit: console 1, driver.log (this run) 1
+-- the same line in driver.log
+13:55:13  skill commit unknown; a moved checkout cannot be detected here
+-- gh calls during the run: 6 reads passed through, 0 refused as not a read
+
+== Scene 3: the head, driver started from a copy of skills/ outside any git repository
+project checkout HEAD: f032c6f8067a1bdf04d077f988cf6ee34240fd8c
+driver file: in a directory outside any git repository
+$ bun <copy>/skills/burn-down-github-issues/loop.ts --dry-run
+[killed after 4 seconds; exit 137]
+-- console, through the base line
+
+simiancraft-skills burn-down-github-issues
+13:55:17  run pid <pid> started <time>
+13:55:17  skill commit unknown; a moved checkout cannot be detected here
+13:55:17  base main | last 3650 days | up to 3 points | merge: code-only
+-- lines naming the skill commit: console 1, driver.log (this run) 1
+-- the same line in driver.log
+13:55:17  skill commit unknown; a moved checkout cannot be detected here
+-- gh calls during the run: 7 reads passed through, 0 refused as not a read
+
+== Scene 4: the head's driver started with a project checkout at another commit (main)
+project checkout HEAD: d9b6ce56e850eb0e095c30da37aa9305b7615c8f
+driver file: tracked, in a checkout at f032c6f8067a1bdf04d077f988cf6ee34240fd8c (not the project checkout)
+$ bun <skill checkout>/skills/burn-down-github-issues/loop.ts --dry-run
+[killed after 4 seconds; exit 137]
+-- console, through the base line
+
+simiancraft-skills burn-down-github-issues
+13:55:21  run pid <pid> started <time>
+13:55:21  skill commit f032c6f8067a1bdf04d077f988cf6ee34240fd8c | checkout <skill checkout>
+13:55:21  base main | last 3650 days | up to 3 points | merge: code-only
+-- lines naming the skill commit: console 1, driver.log (this run) 1
+-- the same line in driver.log
+13:55:21  skill commit f032c6f8067a1bdf04d077f988cf6ee34240fd8c | checkout <skill checkout>
+-- gh calls during the run: 8 reads passed through, 0 refused as not a read
+
+== Scene 5 (before): main, driver started from its own tracked checkout
+project checkout HEAD: d9b6ce56e850eb0e095c30da37aa9305b7615c8f
+driver file: tracked, in a checkout at d9b6ce56e850eb0e095c30da37aa9305b7615c8f (the project checkout)
+$ bun <project>/skills/burn-down-github-issues/loop.ts --dry-run
+[killed after 4 seconds; exit 137]
+-- console, through the base line
+
+simiancraft-skills burn-down-github-issues
+13:55:26  run pid <pid> started <time>
+13:55:26  base main | last 3650 days | up to 3 points | merge: code-only
+-- lines naming the skill commit: console 0, driver.log (this run) 0
+-- the same line in driver.log
+-- gh calls during the run: 6 reads passed through, 0 refused as not a read
+

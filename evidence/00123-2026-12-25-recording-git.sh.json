@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/skill-commit.ts"
+  ],
+  "capture_commit": "f032c6f8067a1bdf04d077f988cf6ee34240fd8c",
+  "capture_method": "the recording git stand-in the helper probe put first on PATH; written by hand",
+  "content_hash": "sha256:6a4f41a89b854f74b2030b5f32f41b39911ab39852a7c7c25112c4beff223c1f"
+}

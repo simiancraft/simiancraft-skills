@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/skill-commit.ts",
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/fix-github-issue/lib/skill-commit.test.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts"
+  ],
+  "capture_commit": "f032c6f8067a1bdf04d077f988cf6ee34240fd8c",
+  "capture_method": "bun test skills/fix-github-issue/lib/skill-commit.test.ts skills/burn-down-github-issues/loop.source.test.ts in a checkout of f032c6f",
+  "content_hash": "sha256:af4e76dca089f478a8d89e2718b34f38fa165e2d6a09e92e6d59cdd761fc54e8"
+}

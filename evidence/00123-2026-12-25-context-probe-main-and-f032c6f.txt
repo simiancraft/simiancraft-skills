@@ -1,0 +1,42 @@
+createContext and the floor's copy of the context, before and after the change.
+Captured 2026-12-25T13:52:54Z with bun 1.4.4. Script: 00123-2026-12-25-context-probe.ts, run unchanged in a checkout of each commit.
+
+== main, d9b6ce56e850eb0e095c30da37aa9305b7615c8f
+$ bun 00123-2026-12-25-context-probe.ts
+checkout HEAD d9b6ce56e850eb0e095c30da37aa9305b7615c8f
+loop.ts builds its context before the floor: true
+its createContext call sets skillCommit from readSkillCommit(HERE): false
+the floor's context expression in loop.ts: { ...ctx, integrationQueue: Promise.resolve(), landingLine: [] }
+createContext given a record:
+  context.skillCommit        undefined
+  floor copy's skillCommit   undefined
+  floor copy is another object: true; it keeps its own landingLine: true
+createContext given null:
+  context.skillCommit        undefined
+  floor copy's skillCommit   undefined
+  floor copy is another object: true; it keeps its own landingLine: true
+createContext given no option:
+  context.skillCommit        undefined
+  floor copy's skillCommit   undefined
+  floor copy is another object: true; it keeps its own landingLine: true
+[exit 0]
+
+== the head, f032c6f8067a1bdf04d077f988cf6ee34240fd8c
+$ bun 00123-2026-12-25-context-probe.ts
+checkout HEAD f032c6f8067a1bdf04d077f988cf6ee34240fd8c
+loop.ts builds its context before the floor: true
+its createContext call sets skillCommit from readSkillCommit(HERE): true
+the floor's context expression in loop.ts: { ...ctx, integrationQueue: Promise.resolve(), landingLine: [] }
+createContext given a record:
+  context.skillCommit        {"root":"<checkout>","commit":"f032c6f8067a1bdf04d077f988cf6ee34240fd8c"}
+  floor copy's skillCommit   {"root":"<checkout>","commit":"f032c6f8067a1bdf04d077f988cf6ee34240fd8c"}
+  floor copy is another object: true; it keeps its own landingLine: true
+createContext given null:
+  context.skillCommit        null
+  floor copy's skillCommit   null
+  floor copy is another object: true; it keeps its own landingLine: true
+createContext given no option:
+  context.skillCommit        undefined
+  floor copy's skillCommit   undefined
+  floor copy is another object: true; it keeps its own landingLine: true
+[exit 0]

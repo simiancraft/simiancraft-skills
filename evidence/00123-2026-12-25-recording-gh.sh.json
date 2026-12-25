@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/burn-down-github-issues/loop.ts"
+  ],
+  "capture_commit": "f032c6f8067a1bdf04d077f988cf6ee34240fd8c",
+  "capture_method": "the recording gh stand-in the live run header capture put first on PATH; written by hand",
+  "content_hash": "sha256:fdbc934d0a75f4e789d8a405b88a19d3ee59dc4465f5264ed3955f633ca93dfc"
+}

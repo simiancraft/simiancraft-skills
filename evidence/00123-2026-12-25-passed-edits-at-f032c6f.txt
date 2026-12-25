@@ -1,0 +1,92 @@
+What the helper probe prints with each edit the focused tests let through in place.
+Captured 2026-12-25T13:55:08Z at f032c6f8067a1bdf04d077f988cf6ee34240fd8c with bun 1.4.4, in a scratch checkout of that commit. Script: 00123-2026-12-25-passed-edits.sh. Lines marked < are the unedited run; lines marked > are the run with the edit.
+
+$ bash 00123-2026-12-25-passed-edits.sh <scripts>
+== m06, a failing git command is run four times
+lines that differ from the unedited run: 30
+of those, lines that carry an answer: 0
+46c46
+<   git calls: 2
+>   git calls: 5
+48a49,51
+>     git ls-files --error-unmatch -- .
+>     git ls-files --error-unmatch -- .
+>     git ls-files --error-unmatch -- .
+53c56
+<   git calls: 2
+>   git calls: 5
+55a59,61
+>     git ls-files --error-unmatch -- .
+>     git ls-files --error-unmatch -- .
+>     git ls-files --error-unmatch -- .
+60c66
+<   git calls: 2
+>   git calls: 5
+62a69,71
+>     git ls-files --error-unmatch -- .
+>     git ls-files --error-unmatch -- .
+>     git ls-files --error-unmatch -- .
+67c76,79
+<   git calls: 1
+>   git calls: 4
+>     git rev-parse --show-toplevel
+>     git rev-parse --show-toplevel
+>     git rev-parse --show-toplevel
+73c85
+<   git calls: 3
+>   git calls: 6
+76a89,91
+>     git rev-parse --verify HEAD^{commit}
+>     git rev-parse --verify HEAD^{commit}
+>     git rev-parse --verify HEAD^{commit}
+113c128
+<   git calls: 2
+>   git calls: 5
+114a130,132
+>     git ls-files --error-unmatch -- .
+>     git ls-files --error-unmatch -- .
+>     git ls-files --error-unmatch -- .
+== m07, tracked files are listed without --error-unmatch
+lines that differ from the unedited run: 26
+of those, lines that carry an answer: 0
+8c8
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+16c16
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+24c24
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+32c32
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+40c40
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+48c48
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+55c55
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+62c62
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+75c75
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+88c88
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+96c96
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+105c105
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+115c115
+<     git ls-files --error-unmatch -- .
+>     git ls-files -- .
+tracked files afterwards: 0 changed
+[exit 0]

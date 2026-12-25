@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "test"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/skill-commit.ts"
+  ],
+  "capture_commit": "f032c6f8067a1bdf04d077f988cf6ee34240fd8c",
+  "capture_method": "script, written by hand; produced 00123-2026-12-25-passed-edits-at-f032c6f.txt",
+  "content_hash": "sha256:6d9952ea69996c97a9b0f33fdf116a46d2d3c8f673030a53a9c8d1e2e3c4f9fc"
+}

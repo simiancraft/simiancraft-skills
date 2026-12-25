@@ -1,0 +1,45 @@
+One text edit at a time to the change's production files, then the two focused test files.
+Captured 2026-12-25T13:54:09Z at f032c6f8067a1bdf04d077f988cf6ee34240fd8c with bun 1.4.4, in a scratch checkout of that commit. Script: 00123-2026-12-25-mutants.ts.
+
+$ bun 00123-2026-12-25-mutants.ts
+checkout HEAD f032c6f8067a1bdf04d077f988cf6ee34240fd8c
+unedited: exit 0; 22 pass, 0 fail
+m01  caught   helper: drop the tracked-files check  [exit 1; 1 failing]
+       fails: the skill commit at run start > does not attribute an untracked copy to its surrounding repository
+m02  caught   helper: answer a record when HEAD cannot be read  [exit 1; 1 failing]
+       fails: the skill commit at run start > answers null when tracked files have no readable HEAD
+m03  caught   helper: answer the abbreviated commit  [exit 1; 1 failing]
+       fails: the skill commit at run start > answers the checkout top level and full HEAD for a tracked directory
+m04  caught   helper: answer the directory itself as the root  [exit 1; 1 failing]
+       fails: the skill commit at run start > answers the checkout top level and full HEAD for a tracked directory
+m05  caught   helper: check tracked files at the top level, not in the directory  [exit 1; 1 failing]
+       fails: the skill commit at run start > does not attribute an untracked copy to its surrounding repository
+m06  passed   helper: run a failing git command four times
+m07  passed   helper: list tracked files without --error-unmatch
+m08  caught   context: createContext does not copy the option  [exit 1; 1 failing]
+       fails: the skill commit at run start > preserves the option through createContext and the floor spread copy
+m09  caught   context: createContext turns null into an absent field  [exit 1; 1 failing]
+       fails: the skill commit at run start > preserves the option through createContext and the floor spread copy
+m10  caught   driver: the context is built without the record  [exit 1; 1 failing]
+       fails: the starting skill commit > records HERE in the context before the floor copies it
+m11  caught   driver: the record is read for the working directory, not the skill directory  [exit 1; 1 failing]
+       fails: the starting skill commit > records HERE in the context before the floor copies it
+m12  caught   driver: the floor is given a context without the record  [exit 1; 1 failing]
+       fails: the starting skill commit > records HERE in the context before the floor copies it
+m13  caught   driver: the header does not log the recorded commit  [exit 1; 1 failing]
+       fails: the starting skill commit > logs the recorded commit or one unknown-commit line in the run header
+m14  caught   driver: the header logs the commit without the checkout  [exit 1; 1 failing]
+       fails: the starting skill commit > logs the recorded commit or one unknown-commit line in the run header
+m15  caught   driver: the header says nothing when there is no record  [exit 1; 1 failing]
+       fails: the starting skill commit > logs the recorded commit or one unknown-commit line in the run header
+m16  caught   driver: the unknown line is logged twice  [exit 1; 1 failing]
+       fails: the starting skill commit > logs the recorded commit or one unknown-commit line in the run header
+m17  caught   driver: the two header branches are swapped  [exit 1; 1 failing]
+       fails: the starting skill commit > logs the recorded commit or one unknown-commit line in the run header
+m18  caught   driver: both header lines move below the lock claim  [exit 1; 1 failing]
+       fails: the starting skill commit > logs the recorded commit or one unknown-commit line in the run header
+m19  caught   fix.ts sets a record  [exit 1; 1 failing]
+       fails: the starting skill commit > leaves standalone drivers without a recorded commit
+19 edits: 17 caught, 2 passed (m06, m07)
+tracked files after the pass: all restored
+[exit 0]

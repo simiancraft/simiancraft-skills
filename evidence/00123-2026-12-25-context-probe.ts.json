@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/burn-down-github-issues/loop.ts"
+  ],
+  "capture_commit": "f032c6f8067a1bdf04d077f988cf6ee34240fd8c",
+  "capture_method": "probe script, written by hand; produced 00123-2026-12-25-context-probe-main-and-f032c6f.txt",
+  "content_hash": "sha256:a1c2ac495d1cce0a4047327cf98b9d7748e704e455b6a5a1d2de83b440ffd0e8"
+}
