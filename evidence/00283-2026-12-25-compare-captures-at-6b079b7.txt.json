@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "process"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "6b079b7175087f015749ed59f1391ba766ae57e5",
+  "capture_method": "bash 00283-2026-12-25-compare-captures-v4.sh 1f114625f54baa124d535b828382d4e83a18c5a5",
+  "content_hash": "sha256:9231a983e4fd081377522a67bf45f0e1c731e48133e3a871f9efb49f73cbc103"
+}
