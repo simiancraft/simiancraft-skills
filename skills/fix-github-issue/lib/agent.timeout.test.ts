@@ -167,17 +167,18 @@ describe('an agent killed at the cap', () => {
   it.skipIf(!SETSID)(
     'keeps the answer of an agent that exited in time, though something it detached held its output past the cap',
     async () => {
-      const script = join(scratch, 'leaves-a-child.ts');
-      writeFileSync(
-        script,
-        "Bun.spawn(['setsid', 'sleep', '2'], { stdout: 'inherit', stderr: 'inherit' }).unref(); process.exit(0);",
-      );
+      // The child keeps the agent's output and reports its pid from inside its new session, and the
+      // agent exits only once it has: a child still in the agent's process group at the exit is
+      // stopped with the group, and then nothing holds the output.
+      const leavesAChild =
+        "setsid sh -c 'ps -o sid= -p $$ > child.sid; echo $$ > child.pid; exec sleep 2' & " +
+        'while [ ! -s child.pid ]; do sleep 0.02; done; exit 0';
       const engines = (await import('./engines.ts')).ENGINES as Record<
         string,
         { command: (cwd: string, prompt: string, model?: string) => string[] }
       >;
       const original = engines.fixture.command;
-      engines.fixture.command = () => ['bun', script];
+      engines.fixture.command = () => ['sh', '-c', leavesAChild];
       agentScope.use = false;
       try {
         const cwd = join(scratch, 'wt', 'issue-8');
@@ -194,6 +195,10 @@ describe('an agent killed at the cap', () => {
         expect(run.exitCode).toBe(0);
         expect(run.timedOut).toBeUndefined();
         expect(lines.some((l) => /left a process holding its output/.test(l))).toBe(true);
+        // The child led a session of its own, so the signal to the agent's process group never named it.
+        expect(Number(readFileSync(join(cwd, 'child.sid'), 'utf8'))).toBe(
+          Number(readFileSync(join(cwd, 'child.pid'), 'utf8')),
+        );
       } finally {
         engines.fixture.command = original;
         agentScope.use = true;
