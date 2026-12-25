@@ -118,6 +118,8 @@ export type Context = {
     view?: (n: number) => unknown;
     search?: (q: string) => unknown;
   };
+  /** What a wait for GitHub's rate limit sleeps on; absent, the real clock. A test supplies its own. */
+  sleep?: (ms: number) => Promise<void>;
 };
 
 /**
@@ -188,6 +190,7 @@ export function createContext(options: {
   /** A test supplies its own; production reads it from gh. */
   botLogin?: string;
   io?: Context['io'];
+  sleep?: Context['sleep'];
 }): Context {
   return {
     project: options.project,
@@ -217,5 +220,6 @@ export function createContext(options: {
     onLane: options.onLane,
     panel: options.panel,
     io: options.io,
+    sleep: options.sleep,
   };
 }
