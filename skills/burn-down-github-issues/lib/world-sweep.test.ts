@@ -56,6 +56,7 @@ class Model {
   refreshes = 0;
   redrives = 0;
   resuming = false;
+  approvalStands = false;
   closeBy = 'appraiser';
   confirmCloses = true;
   deliberating = false;
@@ -89,6 +90,7 @@ for (const key of [
   'released',
   'trusted',
   'resuming',
+  'approvalStands',
   'confirmCloses',
   'deliberating',
   'panelStale',
@@ -167,6 +169,7 @@ function eq(name: string, key: keyof Model, value: unknown) {
 }
 eq('lineActive', 'active', true);
 eq('resuming', 'resuming', true);
+eq('approvalStandsAtHead', 'approvalStands', true);
 eq('closeByWorker', 'closeBy', 'worker');
 eq('closeByAppraiser', 'closeBy', 'appraiser');
 eq('firstDisputedClose', 'disputes', 0);
@@ -584,6 +587,12 @@ describe('intervention and recovery at every lane', () => {
         if (behind) m.world.base.push(['other.ts']);
         expect(laneKey(fire(laneState(from), 'RESUMED', facts(m))!.state)).toBe(
           behind ? 'F2' : 'D2',
+        );
+        // A person's --land on an approval that still stands on a ready head lands on it; the merge
+        // gate at Approved is what catches a lane up. A draft is never landed on.
+        m.approvalStands = true;
+        expect(laneKey(fire(laneState(from), 'RESUMED', facts(m))!.state)).toBe(
+          from === 'E1' ? 'F1' : behind ? 'F2' : 'D2',
         );
       }
   });

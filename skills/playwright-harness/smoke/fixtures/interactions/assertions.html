@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Assertions fixture</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Known content for each read, and one button that changes all of it. -->
+    <ul id="fruits">
+      <li>Apple</li>
+      <li>Banana</li>
+      <li>Cherry</li>
+    </ul>
+    <div class="row">
+      <p id="shown" class="target">Shown</p>
+      <p id="concealed" class="target done" hidden>Concealed</p>
+    </div>
+    <div class="row">
+      <p id="total" class="target">Total: 3<span hidden> (draft)</span></p>
+      <a id="guide" class="target" href="docs/guide.html">Guide</a>
+    </div>
+    <div class="row">
+      <label><input id="terms" type="checkbox" /> Terms</label>
+      <label><input id="updates" type="checkbox" checked /> Updates</label>
+      <button id="pay" class="target" type="button" disabled>Pay</button>
+    </div>
+    <div class="row">
+      <input id="title" value="draft" />
+      <textarea id="body" rows="1">draft body</textarea>
+      <select id="state">
+        <option value="open" selected>Open</option>
+        <option value="closed">Closed</option>
+      </select>
+    </div>
+    <div class="row">
+      <button id="change" type="button">Change everything</button>
+    </div>
+    <script>
+      const at = (id) => document.getElementById(id);
+      at('change').addEventListener('click', () => {
+        at('fruits').append(Object.assign(document.createElement('li'), { textContent: 'Date' }));
+        at('concealed').hidden = false;
+        at('total').firstChild.textContent = 'Total: 4';
+        at('guide').setAttribute('href', 'docs/guide-v2.html');
+        at('terms').checked = true;
+        at('updates').checked = false;
+        at('pay').disabled = false;
+        at('pay').classList.add('done');
+      });
+    </script>
+  </body>
+</html>
