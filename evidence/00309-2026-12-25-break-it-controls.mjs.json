@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/"
+  ],
+  "capture_commit": "ea1bd0627ead44939c470202744fb2d3780254da",
+  "capture_method": "written for this proof; the transcript of the same name is its output",
+  "content_hash": "sha256:02aa6f9ac5c6b2d3311db56afd0b9aaedc4305155401f83c99242d6f35058555"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "media",
+    "read-back",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/"
+  ],
+  "capture_commit": "ea1bd0627ead44939c470202744fb2d3780254da",
+  "capture_method": "00309-2026-12-25-gif-read-back.py (Pillow, numpy, the ffmpeg on the PATH) over the scratch directory of the stored smoke run, then gifsicle --info",
+  "content_hash": "sha256:4401dddf89d94b59f2d480f91665eab27585a8367b9bc05adfbce4364052d6fd"
+}

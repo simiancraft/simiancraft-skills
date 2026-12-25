@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "smoke",
+    "timing",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/"
+  ],
+  "capture_commit": "ea1bd0627ead44939c470202744fb2d3780254da",
+  "capture_method": "00309-2026-12-25-under-load.sh from the root of a checkout of the capture commit, two invocations at once",
+  "content_hash": "sha256:0120955a613f46ab129d2c02ae6bdfb7e7afba5e0be488843ba04b9699018ffa"
+}

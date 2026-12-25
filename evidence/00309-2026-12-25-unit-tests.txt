@@ -1,0 +1,67 @@
+Linux x86_64, node v22.22.1, bun 1.4.4, playwright 1.66.1, headless chromium 161.0.8219.4, ffmpeg-static 5.3.0 (ffmpeg 7.0.2), gifsicle 7.0.1 (Gifsicle 1.92), gifski 1.7.1, ImageMagick 7.1.2-18 Q16, ffmpeg on the PATH 8.0.1-3ubuntu2
+head ea1bd0627ead44939c470202744fb2d3780254da (a git archive copy); bun 1.4.4
+$ bun test skills/playwright-gif-capture/smoke
+bun test v1.4.4 (38afee6c8)
+
+skills/playwright-gif-capture/smoke/tools.test.ts:
+(pass) resolveGifsicle > reads the binary path off the package default export, from below the install [1.53ms]
+(pass) resolveGifsicle > uses the gifsicle on the PATH when the package is not installed [0.83ms]
+(pass) resolveGifsicle > refuses, naming the install to make, when there is no gifsicle either way [0.24ms]
+(pass) resolveGifski > takes the platform's binary from beside the package, without loading the package [1.42ms]
+(pass) resolveGifski > uses the gifski on the PATH when the package has no binary for the platform [0.64ms]
+(pass) resolveGifski > uses the gifski on the PATH when the package is not installed [0.43ms]
+(pass) resolveGifski > refuses, naming the install to make, when there is no gifski either way [0.09ms]
+(pass) resolveMagick > uses the magick on the PATH [0.59ms]
+(pass) resolveMagick > refuses, naming ImageMagick, when none is on the PATH [0.04ms]
+(pass) runTool > resolves to the command as a line of text [0.60ms]
+(pass) runTool > throws the command, the exit code, and the end of what the tool said [0.69ms]
+(pass) runTool > throws when the binary cannot be started at all [0.42ms]
+
+skills/playwright-gif-capture/smoke/orbit.test.ts:
+(pass) ballAngles > reads the angle of the ball about the centre of each image [8.96ms]
+(pass) ballAngles > refuses an image with no ball, naming it [3.84ms]
+(pass) ballAngles > refuses a ball of the wrong size, and one off its orbit [4.20ms]
+(pass) turns > measures each turn the short way round, across the half-turn seam [0.07ms]
+(pass) turns > adds the turn from the last angle back to the first when asked to wrap
+(pass) checkEvenlySpaced > passes one whole period in equal steps, and notes the turns it measured [1.82ms]
+(pass) checkEvenlySpaced > refuses frames dropped unevenly, as a frame rate cut without a recapture leaves them [6.09ms]
+(pass) checkEvenlySpaced > refuses a loop cut short of its period, whose wrap jumps [5.46ms]
+
+skills/playwright-gif-capture/smoke/frames.test.ts:
+(pass) resolveFfmpeg > uses ffmpeg-static when it resolves from a directory below the install [1.41ms]
+(pass) resolveFfmpeg > uses the ffmpeg on the PATH when the package is not installed [0.92ms]
+(pass) resolveFfmpeg > refuses, naming the install to make, when there is no ffmpeg either way [0.30ms]
+(pass) parsePpm > reads each image of a stream as a frame of its own size [0.27ms]
+(pass) parsePpm > reads no frames from an empty stream [0.01ms]
+(pass) parsePpm > refuses a stream cut short, and bytes that are not PPM [0.05ms]
+(pass) a frame > refuses pixels that do not fill its size, and a read outside it [0.09ms]
+(pass) a frame > shares a fingerprint only with the same image [0.23ms]
+(pass) centroid > finds the count and the mean position of the matching pixels [0.11ms]
+(pass) centroid > is undefined when nothing matches [0.02ms]
+(pass) centroid > reads an image whose pixels carry an alpha channel, as a screenshot does [0.03ms]
+(pass) difference > is nothing between a frame and itself [0.34ms]
+(pass) difference > counts noise that averages out inside a block in the mean, and smears nothing [0.17ms]
+(pass) difference > smears a block whose average is more than 8 levels off in any one channel [0.10ms]
+(pass) difference > leaves a block exactly 8 levels off unsmeared [0.27ms]
+(pass) difference > leaves rows and columns past the last whole block out of the smeared share [0.15ms]
+(pass) difference > refuses two frames of different sizes [0.06ms]
+(pass) readGif > reads the size, the colour table, each frame delay, and a loop count of forever [0.29ms]
+(pass) readGif > reads a finite loop count, and none when the GIF plays once [0.09ms]
+(pass) readGif > steps over local colour tables, other extensions, and a frame with no delay block [0.04ms]
+(pass) readGif > refuses a file cut short, an unknown block, and bytes that are not a GIF [0.07ms]
+
+skills/playwright-gif-capture/smoke/budget.test.ts:
+(pass) fitToBudget > encodes the start alone when it already fits [0.26ms]
+(pass) fitToBudget > applies the cuts in order, each on top of the last, and stops at the first that fits [0.09ms]
+(pass) fitToBudget > counts a version of exactly the budget as fitting [0.04ms]
+(pass) fitToBudget > reports no fit, with every cut spent, when the cuts run out over budget [0.07ms]
+(pass) fitToBudget > waits for an encode that resolves later, and leaves the start untouched [2.29ms]
+(pass) the documented walk > starts at 720 px, 16 fps, 256 colours, and an ordered dither [0.02ms]
+(pass) the documented walk > spends its axes in the order the reference gives them, the lossy pass last [0.01ms]
+(pass) describe > names every dial, and the lossy pass only when there is one [0.03ms]
+
+ 49 pass
+ 0 fail
+ 85 expect() calls
+Ran 49 tests across 4 files. [73.00ms]
+exit 0

@@ -1,0 +1,92 @@
+captured at ea1bd0627ead44939c470202744fb2d3780254da
+Linux x86_64, node v22.22.1, bun 1.4.4, playwright 1.66.1, headless chromium 161.0.8219.4, ffmpeg-static 5.3.0 (ffmpeg 7.0.2), gifsicle 7.0.1 (Gifsicle 1.92), gifski 1.7.1, ImageMagick 7.1.2-18 Q16, ffmpeg on the PATH 8.0.1-3ubuntu2
+paths: <install> is a directory where `npm i playwright@1.66.1 ffmpeg-static gifsicle gifski` was run; scratch paths are printed relative to the temporary directory
+
+$ node skills/playwright-harness/smoke/run.mjs <install>/node_modules skills/playwright-gif-capture/smoke
+scratch: pw-smoke-B2tOL8
+link: pw-smoke-B2tOL8/node_modules -> <install>/node_modules holds a playwright package
+import('playwright'): resolves
+ok    playwright-gif-capture/smoke/frame-by-frame (9413 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (<install>/node_modules/ffmpeg-static/ffmpeg)
+      hook: 32 calls, at 0, 0.0625, 0.125, 0.1875 ... 1.9375 s
+      frames: 32 distinct of 32, in pw-smoke-B2tOL8/playwright-gif-capture/smoke/frame-by-frame/baseline/frames
+      frames: 32, the ball turns 11.22 to 11.28 degrees between each pair, wrap included (one step is 11.25)
+      quarter-period.png (960x540) pixel (480, 450) is rgb(255, 200, 0)
+      quarter-period.png (960x540) pixel (480, 270) is rgb(240, 240, 240)
+      quarter-period.png (960x540) pixel (660, 270) is rgb(77, 29, 108)
+      encode: ffmpeg -y -framerate 16 -i pw-smoke-B2tOL8/playwright-gif-capture/smoke/frame-by-frame/baseline/frames/f%04d.png -vf "scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 pw-smoke-B2tOL8/playwright-gif-capture/smoke/frame-by-frame/baseline/baseline.gif
+      gif: 661853 bytes, 720x405, 256 colours, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0
+      gif frames: 32, the ball turns 11.21 to 11.30 degrees between each pair, wrap included (one step is 11.25)
+      contact sheet: pw-smoke-B2tOL8/playwright-gif-capture/smoke/frame-by-frame/baseline-frames.png
+      browser: the ball turned 112.2 degrees between two reads 500 ms apart
+      reproducible: a second capture in pw-smoke-B2tOL8/playwright-gif-capture/smoke/frame-by-frame/again/frames gave the same pixels, frame for frame, and its encode the same GIF, byte for byte
+      screenshot: pw-smoke-B2tOL8/playwright-gif-capture/smoke/frame-by-frame/quarter-period.png
+      screenshot: pw-smoke-B2tOL8/playwright-gif-capture/smoke/frame-by-frame/loop-playing-1.png
+      screenshot: pw-smoke-B2tOL8/playwright-gif-capture/smoke/frame-by-frame/loop-playing-2.png
+ok    playwright-gif-capture/smoke/optimization (28235 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (<install>/node_modules/ffmpeg-static/ffmpeg)
+      gifsicle: LCDF Gifsicle 1.92 (<install>/node_modules/gifsicle/vendor/gifsicle)
+      gifski: gifski 1.7.1 (<install>/node_modules/gifski/bin/debian/gifski)
+      magick: Version: ImageMagick 7.1.2-18 Q16 x86_64 23822 https://imagemagick.org (magick)
+      baseline: ffmpeg -y -framerate 16 -i pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/baseline/frames/f%04d.png -vf "scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/baseline/baseline.gif
+      baseline: 661853 bytes, 720x405, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0; against its source the worst frame is 0.74 levels off a channel on average, 0.09% of its blocks smeared
+      the baseline frames: 32, the ball turns 11.21 to 11.30 degrees between each pair, wrap included (one step is 11.25)
+      gifsicle: gifsicle -O3 pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/baseline/baseline.gif -o pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/gifsicle/o3.gif
+      -O3: 646931 bytes, 720x405, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0; against its source the worst frame is 0.74 levels off a channel on average, 0.09% of its blocks smeared; 2.3% smaller than the baseline
+      gifsicle: gifsicle -O3 --lossy=80 pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/baseline/baseline.gif -o pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/gifsicle/o3-lossy80.gif
+      --lossy=80: 243958 bytes, 720x405, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0; against its source the worst frame is 1.54 levels off a channel on average, 0.09% of its blocks smeared; 62.3% smaller than -O3 alone
+      the lossy GIF frames: 32, the ball turns 11.21 to 11.30 degrees between each pair, wrap included (one step is 11.25)
+      gifsicle: gifsicle -O3 --colors 64 pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/baseline/baseline.gif -o pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/gifsicle/o3-colors64.gif
+      --colors 64: 352891 bytes, a colour table of 64
+      gifsicle: gifsicle --resize-width 480 -O3 pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/baseline/baseline.gif -o pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/gifsicle/resized-480.gif
+      --resize-width 480: 317175 bytes, 480 px wide
+      gifski: gifski -o pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/gifski.gif --fps 16 --width 720 --quality 90 pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/baseline/frames/f*.png
+      gifski: 605580 bytes, 720x405, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0; against its source the worst frame is 0.50 levels off a channel on average, 0.00% of its blocks smeared
+      the gifski GIF frames: 32, the ball turns 11.21 to 11.30 degrees between each pair, wrap included (one step is 11.25)
+      magick: magick -delay 6 -loop 0 pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/baseline/frames/f*.png pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/magick.gif
+      magick: 3542563 bytes, 960x540, 32 frames, delays 6 cs (192 cs in all), loop 0; against its source the worst frame is 0.93 levels off a channel on average, 0.00% of its blocks smeared
+      the ImageMagick GIF frames: 32, the ball turns 11.23 to 11.28 degrees between each pair, wrap included (one step is 11.25)
+      magick: magick pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/magick.gif -layers Optimize pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/magick-optimized.gif
+      -layers Optimize: 1702394 bytes, 960x540, 32 frames, delays 6 cs (192 cs in all), loop 0; against its source the worst frame is 1.36 levels off a channel on average, 1.23% of its blocks smeared; 51.9% smaller
+      the optimized ImageMagick GIF frames: 32, the ball turns 11.23 to 11.27 degrees between each pair, wrap included (one step is 11.25)
+      magick: magick pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/magick.gif -fuzz 5% -layers Optimize pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/magick-fuzz5.gif
+      -fuzz 5% -layers Optimize: 694323 bytes, 960x540, 32 frames, delays 6 cs (192 cs in all), loop 0; against its source the worst frame is 4.02 levels off a channel on average, 23.35% of its blocks smeared; 59.2% smaller
+      the fuzzed ImageMagick GIF frames: 32, the ball turns 11.19 to 11.34 degrees between each pair, wrap included (one step is 11.25)
+      budget: 185000 bytes
+      start: 720 px, 4 s, 16 fps, 256 colours, dither bayer:bayer_scale=5: 1272483 bytes, over
+        ffmpeg -y -framerate 16 -i pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/budget/16fps-4s/f%04d.png -vf "scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/budget/version-0.gif
+      dimensions: 480 px, 4 s, 16 fps, 256 colours, dither bayer:bayer_scale=5: 639660 bytes, 49.7% smaller, over
+        ffmpeg -y -framerate 16 -i pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/budget/16fps-4s/f%04d.png -vf "scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/budget/version-1.gif
+      duration: 480 px, 2 s, 16 fps, 256 colours, dither bayer:bayer_scale=5: 333347 bytes, 47.9% smaller, over
+        ffmpeg -y -framerate 16 -i pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/baseline/frames/f%04d.png -vf "scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/budget/version-2.gif
+      fps: 480 px, 2 s, 12 fps, 256 colours, dither bayer:bayer_scale=5: 262917 bytes, 21.1% smaller, over
+        ffmpeg -y -framerate 12 -i pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/budget/12fps-2s/f%04d.png -vf "scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/budget/version-3.gif
+      colours: 480 px, 2 s, 12 fps, 128 colours, dither bayer:bayer_scale=5: 204427 bytes, 22.2% smaller, over
+        ffmpeg -y -framerate 12 -i pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/budget/12fps-2s/f%04d.png -vf "scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/budget/version-4.gif
+      dither: 480 px, 2 s, 12 fps, 128 colours, dither none: 178795 bytes, 12.5% smaller, fits
+        ffmpeg -y -framerate 12 -i pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/budget/12fps-2s/f%04d.png -vf "scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none" -loop 0 pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/budget/version-5.gif
+      final: gifsicle -O3 pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/budget/version-5.gif -o pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/budget/final.gif
+      final: 167472 bytes, 480x270, 24 frames, delays 8 and 9 cs (200 cs in all), loop 0; against its source the worst frame is 0.88 levels off a channel on average, 0.00% of its blocks smeared
+      the final GIF frames: 24, the ball turns 14.92 to 15.07 degrees between each pair, wrap included (one step is 15)
+      deep-fried control (480 px, 2 s, 12 fps, 8 colours, dither none): 43881 bytes, 480x270, 24 frames, delays 8 and 9 cs (200 cs in all), loop 0; against its source the worst frame is 12.68 levels off a channel on average, 83.99% of its blocks smeared
+      comparison sheet (source above, final GIF below; frames 0, 8, 16): pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/final-against-source.png
+      final-playing-1.png (480x270) pixel (240, 135) is rgb(240, 240, 240)
+      browser: the ball turned 105.0 degrees between two reads 500 ms apart
+      screenshot: pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/final-playing-1.png
+      screenshot: pw-smoke-B2tOL8/playwright-gif-capture/smoke/optimization/final-playing-2.png
+ok    playwright-gif-capture/smoke/record-video (2931 ms)
+      ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (<install>/node_modules/ffmpeg-static/ffmpeg)
+      recorded-page.png (960x540) pixel (10, 10) is rgb(16, 24, 72)
+      recorded-page.png: 40000 block pixels, centred on row 269.5
+      video: pw-smoke-B2tOL8/playwright-gif-capture/smoke/record-video/video/page@178721f5e06609aac9b33e01b2988798.webm, 0 bytes before the context closed, 40823 bytes after
+      video: 49 frames, the block in 49 of them, at 25 distinct places spanning 580 px of its 600 px track
+      encode: ffmpeg -y -i pw-smoke-B2tOL8/playwright-gif-capture/smoke/record-video/video/page@178721f5e06609aac9b33e01b2988798.webm -vf "fps=16,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" -loop 0 pw-smoke-B2tOL8/playwright-gif-capture/smoke/record-video/recorded.gif
+      gif: 220367 bytes, 720x405, 256 colours, 49 frames, delays 6 and 7 cs, loop 0
+      gif: 49 frames, the block in 49 of them, at 25 distinct places spanning 580 px of its 600 px track
+      contact sheet: pw-smoke-B2tOL8/playwright-gif-capture/smoke/record-video/recorded-frames.png
+      screenshot: pw-smoke-B2tOL8/playwright-gif-capture/smoke/record-video/recorded-page.png
+3 cases: 3 passed, 0 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+
+real	0m41.224s
+user	0m43.490s
+sys	0m5.754s

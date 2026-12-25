@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "smoke",
+    "regression",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/baseline.mjs",
+    "skills/playwright-gif-capture/smoke/frames.mjs",
+    "skills/playwright-gif-capture/smoke/orbit.mjs",
+    "skills/playwright-gif-capture/smoke/frame-by-frame.case.mjs",
+    "skills/playwright-gif-capture/smoke/record-video.case.mjs"
+  ],
+  "capture_commit": "ea1bd0627ead44939c470202744fb2d3780254da",
+  "capture_method": "00309-2026-12-25-capture-cases-before-and-after.sh from the root of a checkout that holds both commits",
+  "content_hash": "sha256:6d20b314fcf6239c10dc1bb32cd34cf75920a45df7ca2c502ea2428e726e0e22"
+}

@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "smoke",
+    "controls",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/",
+    "skills/playwright-gif-capture/SKILL.md",
+    "skills/playwright-gif-capture/references/gif-optimization.md",
+    "skills/playwright-harness/smoke/run.mjs"
+  ],
+  "capture_commit": "ea1bd0627ead44939c470202744fb2d3780254da",
+  "capture_method": "00309-2026-12-25-break-it-controls.mjs from the root of a checkout of the capture commit",
+  "content_hash": "sha256:2a8f9495a3963f7af049a805acba1fe0171ae19dd2dafb36eda40e9d9f15bf3b"
+}

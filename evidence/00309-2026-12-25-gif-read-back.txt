@@ -1,0 +1,79 @@
+captured at ea1bd0627ead44939c470202744fb2d3780254da
+Linux x86_64, node v22.22.1, bun 1.4.4, playwright 1.66.1, headless chromium 161.0.8219.4, ffmpeg-static 5.3.0 (ffmpeg 7.0.2), gifsicle 7.0.1 (Gifsicle 1.92), gifski 1.7.1, ImageMagick 7.1.2-18 Q16, ffmpeg on the PATH 8.0.1-3ubuntu2
+paths: <install> is a directory where `npm i playwright@1.66.1 ffmpeg-static gifsicle gifski` was run; scratch paths are printed relative to the temporary directory
+
+$ python3 -I 00309-2026-12-25-gif-read-back.py <scratch>/playwright-gif-capture/smoke/optimization   (the scratch of the run in 00309-2026-12-25-smoke-run.txt)
+ffmpeg version 8.0.1-3ubuntu2
+Pillow 12.1.1, numpy 2.3.5
+baseline/baseline.gif: 661853 bytes, sha256 c150847baf3ab2ea, 720x405, 32 frames (32 distinct), delays [6, 7] cs (200 cs in all), loop 0, at most 209 colours in a frame
+    against its source scaled by ffmpeg: worst frame 0.74 levels, 0.09% of blocks smeared; scaled by Pillow: 0.84 levels, 0.09% smeared
+    ball turns 11.21 to 11.30 deg a frame, wrap included
+gifsicle/o3.gif: 646931 bytes, sha256 6c11f72b83059135, 720x405, 32 frames (32 distinct), delays [6, 7] cs (200 cs in all), loop 0, at most 209 colours in a frame
+    against its source scaled by ffmpeg: worst frame 0.74 levels, 0.09% of blocks smeared; scaled by Pillow: 0.84 levels, 0.09% smeared
+    ball turns 11.21 to 11.30 deg a frame, wrap included
+gifsicle/o3-lossy80.gif: 243958 bytes, sha256 52a130e8411b494a, 720x405, 32 frames (32 distinct), delays [6, 7] cs (200 cs in all), loop 0, at most 209 colours in a frame
+    against its source scaled by ffmpeg: worst frame 1.54 levels, 0.09% of blocks smeared; scaled by Pillow: 1.60 levels, 0.09% smeared
+    ball turns 11.21 to 11.30 deg a frame, wrap included
+gifsicle/o3-colors64.gif: 352891 bytes, sha256 0fa90422c8d7c248, 720x405, 32 frames (32 distinct), delays [6, 7] cs (200 cs in all), loop 0, at most 63 colours in a frame
+    against its source scaled by ffmpeg: worst frame 1.31 levels, 0.67% of blocks smeared; scaled by Pillow: 1.40 levels, 0.64% smeared
+    ball turns 11.21 to 11.30 deg a frame, wrap included
+gifsicle/resized-480.gif: 317175 bytes, sha256 7dc2f557e405eb71, 480x270, 32 frames (32 distinct), delays [6, 7] cs (200 cs in all), loop 0, at most 194 colours in a frame
+    against its source scaled by ffmpeg: worst frame 0.74 levels, 0.20% of blocks smeared; scaled by Pillow: 0.72 levels, 0.20% smeared
+    ball turns 11.22 to 11.30 deg a frame, wrap included
+gifski.gif: 605580 bytes, sha256 9fb0387bae22f5f3, 720x405, 32 frames (32 distinct), delays [6, 7] cs (200 cs in all), loop 0, at most 816 colours in a frame
+    against its source scaled by ffmpeg: worst frame 0.50 levels, 0.00% of blocks smeared; scaled by Pillow: 0.58 levels, 0.00% smeared
+    ball turns 11.21 to 11.30 deg a frame, wrap included
+magick.gif: 3542563 bytes, sha256 5683fd2008671119, 960x540, 32 frames (32 distinct), delays [6] cs (192 cs in all), loop 0, at most 179 colours in a frame
+    against its source scaled by ffmpeg: worst frame 0.93 levels, 0.00% of blocks smeared; scaled by Pillow: 0.93 levels, 0.00% smeared
+    ball turns 11.23 to 11.28 deg a frame, wrap included
+magick-optimized.gif: 1702394 bytes, sha256 e0229f2e29c1dd81, 960x540, 32 frames (32 distinct), delays [6] cs (192 cs in all), loop 0, at most 130 colours in a frame
+    against its source scaled by ffmpeg: worst frame 1.36 levels, 1.23% of blocks smeared; scaled by Pillow: 1.36 levels, 1.23% smeared
+    ball turns 11.23 to 11.27 deg a frame, wrap included
+magick-fuzz5.gif: 694323 bytes, sha256 369013d7b42fd60b, 960x540, 32 frames (32 distinct), delays [6] cs (192 cs in all), loop 0, at most 155 colours in a frame
+    against its source scaled by ffmpeg: worst frame 4.02 levels, 23.35% of blocks smeared; scaled by Pillow: 4.02 levels, 23.35% smeared
+    ball turns 11.19 to 11.34 deg a frame, wrap included
+budget/version-0.gif: 1272483 bytes, sha256 ea6bca2c5b6689e0, 720x405, 64 frames (32 distinct), delays [6, 7] cs (400 cs in all), loop 0, at most 208 colours in a frame
+    against its source scaled by ffmpeg: worst frame 0.79 levels, 0.09% of blocks smeared; scaled by Pillow: 0.88 levels, 0.09% smeared
+    ball turns 11.21 to 11.30 deg a frame, wrap included
+budget/version-1.gif: 639660 bytes, sha256 d54451d7a4480c82, 480x270, 64 frames (32 distinct), delays [6, 7] cs (400 cs in all), loop 0, at most 192 colours in a frame
+    against its source scaled by ffmpeg: worst frame 0.88 levels, 0.00% of blocks smeared; scaled by Pillow: 0.89 levels, 0.00% smeared
+    ball turns 11.21 to 11.30 deg a frame, wrap included
+budget/version-2.gif: 333347 bytes, sha256 20cb1e9314334f99, 480x270, 32 frames (32 distinct), delays [6, 7] cs (200 cs in all), loop 0, at most 201 colours in a frame
+    against its source scaled by ffmpeg: worst frame 0.73 levels, 0.00% of blocks smeared; scaled by Pillow: 0.76 levels, 0.00% smeared
+    ball turns 11.22 to 11.28 deg a frame, wrap included
+budget/version-3.gif: 262917 bytes, sha256 e026669417ba9622, 480x270, 24 frames (24 distinct), delays [8, 9] cs (200 cs in all), loop 0, at most 205 colours in a frame
+    against its source scaled by ffmpeg: worst frame 0.71 levels, 0.00% of blocks smeared; scaled by Pillow: 0.74 levels, 0.00% smeared
+    ball turns 14.93 to 15.07 deg a frame, wrap included
+budget/version-4.gif: 204427 bytes, sha256 8cfcc373fd897d8b, 480x270, 24 frames (24 distinct), delays [8, 9] cs (200 cs in all), loop 0, at most 115 colours in a frame
+    against its source scaled by ffmpeg: worst frame 0.99 levels, 0.00% of blocks smeared; scaled by Pillow: 1.03 levels, 0.00% smeared
+    ball turns 14.93 to 15.07 deg a frame, wrap included
+budget/version-5.gif: 178795 bytes, sha256 0c602ef196152749, 480x270, 24 frames (24 distinct), delays [8, 9] cs (200 cs in all), loop 0, at most 115 colours in a frame
+    against its source scaled by ffmpeg: worst frame 0.88 levels, 0.00% of blocks smeared; scaled by Pillow: 0.94 levels, 0.00% smeared
+    ball turns 14.92 to 15.07 deg a frame, wrap included
+budget/final.gif: 167472 bytes, sha256 bedbf006a7fb1851, 480x270, 24 frames (24 distinct), delays [8, 9] cs (200 cs in all), loop 0, at most 115 colours in a frame
+    against its source scaled by ffmpeg: worst frame 0.88 levels, 0.00% of blocks smeared; scaled by Pillow: 0.94 levels, 0.00% smeared
+    ball turns 14.92 to 15.07 deg a frame, wrap included
+budget/deep-fried.gif: 43881 bytes, sha256 b893ca87b74dea33, 480x270, 24 frames (24 distinct), delays [8, 9] cs (200 cs in all), loop 0, at most 7 colours in a frame
+    against its source scaled by ffmpeg: worst frame 12.68 levels, 83.99% of blocks smeared; scaled by Pillow: 12.74 levels, 83.84% smeared
+    ball turns 14.95 to 15.04 deg a frame, wrap included
+gifsicle/o3.gif against baseline/baseline.gif: every frame the same pixels
+budget/final.gif against budget/version-5.gif: every frame the same pixels
+final-against-source.png: 1440x540
+    column 0: top differs from source frame 0 in 0 pixels (by at most 0 levels); bottom differs from final GIF frame 0 in 0 pixels; bottom against the next frame (1): 22288 pixels
+    column 1: top differs from source frame 8 in 0 pixels (by at most 0 levels); bottom differs from final GIF frame 8 in 0 pixels; bottom against the next frame (9): 20846 pixels
+    column 2: top differs from source frame 16 in 0 pixels (by at most 0 levels); bottom differs from final GIF frame 16 in 0 pixels; bottom against the next frame (17): 19726 pixels
+final-playing-1.png and -2.png: 480x270, centre pixel rgb(240, 240, 240), ball at 15.1 and 120.0 deg, a turn of 105.0 deg; the two screenshots differ in 36766 pixels
+
+$ gifsicle --info budget/final.gif | head -12
+* budget/final.gif 24 images
+  logical screen 480x270
+  global color table [128]
+  background 27
+  loop forever
+  + image #0 480x270 transparent 27
+    disposal asis delay 0.08s
+  + image #1 164x184 at 247,54 transparent 22
+    disposal asis delay 0.09s
+  + image #2 168x182 at 238,78 transparent 19
+    disposal asis delay 0.08s
+  + image #3 174x170 at 224,100 transparent 21

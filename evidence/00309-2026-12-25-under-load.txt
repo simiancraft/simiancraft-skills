@@ -1,0 +1,64 @@
+captured at ea1bd0627ead44939c470202744fb2d3780254da
+Linux x86_64, node v22.22.1, bun 1.4.4, playwright 1.66.1, headless chromium 161.0.8219.4, ffmpeg-static 5.3.0 (ffmpeg 7.0.2), gifsicle 7.0.1 (Gifsicle 1.92), gifski 1.7.1, ImageMagick 7.1.2-18 Q16, ffmpeg on the PATH 8.0.1-3ubuntu2
+paths: <install> is a directory where `npm i playwright@1.66.1 ffmpeg-static gifsicle gifski` was run; scratch paths are printed relative to the temporary directory
+
+$ 00309-2026-12-25-under-load.sh <install>/node_modules 70 71   and, at the same time,   00309-2026-12-25-under-load.sh <install>/node_modules 72 73
+head ea1bd0627ead44939c470202744fb2d3780254da; node v22.22.1; 128 processors
+
+== processor 70, beside two spinning shells: exit 0 after 71 s
+ok    playwright-gif-capture/smoke/optimization (68432 ms)
+      budget: 185000 bytes
+      start: 720 px, 4 s, 16 fps, 256 colours, dither bayer:bayer_scale=5: 1272483 bytes, over
+      dimensions: 480 px, 4 s, 16 fps, 256 colours, dither bayer:bayer_scale=5: 639660 bytes, 49.7% smaller, over
+      duration: 480 px, 2 s, 16 fps, 256 colours, dither bayer:bayer_scale=5: 333347 bytes, 47.9% smaller, over
+      fps: 480 px, 2 s, 12 fps, 256 colours, dither bayer:bayer_scale=5: 262917 bytes, 21.1% smaller, over
+      colours: 480 px, 2 s, 12 fps, 128 colours, dither bayer:bayer_scale=5: 204427 bytes, 22.2% smaller, over
+      dither: 480 px, 2 s, 12 fps, 128 colours, dither none: 178795 bytes, 12.5% smaller, fits
+      final: gifsicle -O3 <scratch>/playwright-gif-capture/smoke/optimization/budget/version-5.gif -o <scratch>/playwright-gif-capture/smoke/optimization/budget/final.gif
+      final: 167472 bytes, 480x270, 24 frames, delays 8 and 9 cs (200 cs in all), loop 0; against its source the worst frame is 0.88 levels off a channel on average, 0.00% of its blocks smeared
+      the final GIF frames: 24, the ball turns 14.92 to 15.07 degrees between each pair, wrap included (one step is 15)
+      browser: the ball turned 120.0 degrees between two reads 500 ms apart
+
+== processor 71, beside two spinning shells: exit 0 after 71 s
+ok    playwright-gif-capture/smoke/optimization (68748 ms)
+      budget: 185000 bytes
+      start: 720 px, 4 s, 16 fps, 256 colours, dither bayer:bayer_scale=5: 1272483 bytes, over
+      dimensions: 480 px, 4 s, 16 fps, 256 colours, dither bayer:bayer_scale=5: 639660 bytes, 49.7% smaller, over
+      duration: 480 px, 2 s, 16 fps, 256 colours, dither bayer:bayer_scale=5: 333347 bytes, 47.9% smaller, over
+      fps: 480 px, 2 s, 12 fps, 256 colours, dither bayer:bayer_scale=5: 262917 bytes, 21.1% smaller, over
+      colours: 480 px, 2 s, 12 fps, 128 colours, dither bayer:bayer_scale=5: 204427 bytes, 22.2% smaller, over
+      dither: 480 px, 2 s, 12 fps, 128 colours, dither none: 178795 bytes, 12.5% smaller, fits
+      final: gifsicle -O3 <scratch>/playwright-gif-capture/smoke/optimization/budget/version-5.gif -o <scratch>/playwright-gif-capture/smoke/optimization/budget/final.gif
+      final: 167472 bytes, 480x270, 24 frames, delays 8 and 9 cs (200 cs in all), loop 0; against its source the worst frame is 0.88 levels off a channel on average, 0.00% of its blocks smeared
+      the final GIF frames: 24, the ball turns 14.92 to 15.07 degrees between each pair, wrap included (one step is 15)
+      browser: the ball turned 120.0 degrees between two reads 500 ms apart
+
+head ea1bd0627ead44939c470202744fb2d3780254da; node v22.22.1; 128 processors
+
+== processor 72, beside two spinning shells: exit 0 after 71 s
+ok    playwright-gif-capture/smoke/optimization (68618 ms)
+      budget: 185000 bytes
+      start: 720 px, 4 s, 16 fps, 256 colours, dither bayer:bayer_scale=5: 1272483 bytes, over
+      dimensions: 480 px, 4 s, 16 fps, 256 colours, dither bayer:bayer_scale=5: 639660 bytes, 49.7% smaller, over
+      duration: 480 px, 2 s, 16 fps, 256 colours, dither bayer:bayer_scale=5: 333347 bytes, 47.9% smaller, over
+      fps: 480 px, 2 s, 12 fps, 256 colours, dither bayer:bayer_scale=5: 262917 bytes, 21.1% smaller, over
+      colours: 480 px, 2 s, 12 fps, 128 colours, dither bayer:bayer_scale=5: 204427 bytes, 22.2% smaller, over
+      dither: 480 px, 2 s, 12 fps, 128 colours, dither none: 178795 bytes, 12.5% smaller, fits
+      final: gifsicle -O3 <scratch>/playwright-gif-capture/smoke/optimization/budget/version-5.gif -o <scratch>/playwright-gif-capture/smoke/optimization/budget/final.gif
+      final: 167472 bytes, 480x270, 24 frames, delays 8 and 9 cs (200 cs in all), loop 0; against its source the worst frame is 0.88 levels off a channel on average, 0.00% of its blocks smeared
+      the final GIF frames: 24, the ball turns 14.92 to 15.07 degrees between each pair, wrap included (one step is 15)
+      browser: the ball turned 105.0 degrees between two reads 500 ms apart
+
+== processor 73, beside two spinning shells: exit 0 after 70 s
+ok    playwright-gif-capture/smoke/optimization (67408 ms)
+      budget: 185000 bytes
+      start: 720 px, 4 s, 16 fps, 256 colours, dither bayer:bayer_scale=5: 1272483 bytes, over
+      dimensions: 480 px, 4 s, 16 fps, 256 colours, dither bayer:bayer_scale=5: 639660 bytes, 49.7% smaller, over
+      duration: 480 px, 2 s, 16 fps, 256 colours, dither bayer:bayer_scale=5: 333347 bytes, 47.9% smaller, over
+      fps: 480 px, 2 s, 12 fps, 256 colours, dither bayer:bayer_scale=5: 262917 bytes, 21.1% smaller, over
+      colours: 480 px, 2 s, 12 fps, 128 colours, dither bayer:bayer_scale=5: 204427 bytes, 22.2% smaller, over
+      dither: 480 px, 2 s, 12 fps, 128 colours, dither none: 178795 bytes, 12.5% smaller, fits
+      final: gifsicle -O3 <scratch>/playwright-gif-capture/smoke/optimization/budget/version-5.gif -o <scratch>/playwright-gif-capture/smoke/optimization/budget/final.gif
+      final: 167472 bytes, 480x270, 24 frames, delays 8 and 9 cs (200 cs in all), loop 0; against its source the worst frame is 0.88 levels off a channel on average, 0.00% of its blocks smeared
+      the final GIF frames: 24, the ball turns 14.92 to 15.07 degrees between each pair, wrap included (one step is 15)
+      browser: the ball turned 120.0 degrees between two reads 500 ms apart

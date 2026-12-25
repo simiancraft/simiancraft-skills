@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "media",
+    "smoke"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/"
+  ],
+  "capture_commit": "ea1bd0627ead44939c470202744fb2d3780254da",
+  "capture_method": "reference-claims.mjs: frame 16 crop of source, -layers Optimize without a fuzz, and with 1%, 2%, 5%; from the scratch directory of the run in 00309-2026-12-25-smoke-run.txt",
+  "content_hash": "sha256:898e7536270d91ad3261558fda873091ece255f6822d75b4d73b9d2769581dd6"
+}

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "media",
+    "smoke"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/"
+  ],
+  "capture_commit": "ea1bd0627ead44939c470202744fb2d3780254da",
+  "capture_method": "the case's second browser screenshot of final.gif, 500 ms later; from the scratch directory of the run in 00309-2026-12-25-smoke-run.txt",
+  "content_hash": "sha256:a71ca77658a8513cd41e3a629352d277ec4e7abc2dddcc2f4ac8bb7d5a927af1"
+}

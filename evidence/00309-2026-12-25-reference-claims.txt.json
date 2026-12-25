@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "docs",
+    "media",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/references/gif-optimization.md",
+    "skills/playwright-gif-capture/smoke/frames.mjs",
+    "skills/playwright-gif-capture/smoke/orbit.mjs",
+    "skills/playwright-gif-capture/smoke/baseline.mjs",
+    "skills/playwright-gif-capture/smoke/tools.mjs"
+  ],
+  "capture_commit": "ea1bd0627ead44939c470202744fb2d3780254da",
+  "capture_method": "00309-2026-12-25-reference-claims.mjs from the root of a checkout of the capture commit, over the scratch directory of the stored smoke run",
+  "content_hash": "sha256:cd2a7b0d2232d17c12d6340f31c328f4526e349aee15eda839e5b7220d65f27c"
+}

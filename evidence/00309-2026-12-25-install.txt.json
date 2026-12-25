@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "install",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/SKILL.md",
+    "skills/playwright-gif-capture/smoke/tools.mjs"
+  ],
+  "capture_commit": "ea1bd0627ead44939c470202744fb2d3780254da",
+  "capture_method": "npm i in an empty directory, then npm ls",
+  "content_hash": "sha256:c40b8e57662e66c1c6a05f44ccb252ec94e340552a5c245dbd7eb5a4a162cc58"
+}

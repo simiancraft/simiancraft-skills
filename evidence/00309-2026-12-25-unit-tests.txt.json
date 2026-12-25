@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "unit-tests",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/"
+  ],
+  "capture_commit": "ea1bd0627ead44939c470202744fb2d3780254da",
+  "capture_method": "bun test skills/playwright-gif-capture/smoke in a git archive copy of the capture commit",
+  "content_hash": "sha256:9f4d586c93ed62a62317575c90219d5d068e59e92b225cc33b47ce51b6399106"
+}

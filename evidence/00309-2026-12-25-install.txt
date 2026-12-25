@@ -1,0 +1,27 @@
+captured at ea1bd0627ead44939c470202744fb2d3780254da
+Linux x86_64, node v22.22.1, bun 1.4.4, playwright 1.66.1, headless chromium 161.0.8219.4, ffmpeg-static 5.3.0 (ffmpeg 7.0.2), gifsicle 7.0.1 (Gifsicle 1.92), gifski 1.7.1, ImageMagick 7.1.2-18 Q16, ffmpeg on the PATH 8.0.1-3ubuntu2
+paths: <install> is a directory where `npm i playwright@1.66.1 ffmpeg-static gifsicle gifski` was run; scratch paths are printed relative to the temporary directory
+
+$ npm i playwright@1.66.1 ffmpeg-static gifsicle gifski   (in an empty directory holding only a package.json)
+npm WARN deprecated uuid@3.4.0: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+
+added 246 packages, and audited 247 packages in 5s
+
+29 packages are looking for funding
+  run `npm fund` for details
+
+20 vulnerabilities (4 moderate, 14 high, 2 critical)
+
+To address all issues, run:
+  npm audit fix
+
+Run `npm audit` for details.
+exit=0
+
+$ npm ls --depth=0
+private-install@ <install>
+├── ffmpeg-static@5.3.0
+├── gifsicle@7.0.1
+├── gifski@1.7.1
+└── playwright@1.66.1
+

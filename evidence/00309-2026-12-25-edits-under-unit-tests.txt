@@ -1,0 +1,274 @@
+captured at ea1bd0627ead44939c470202744fb2d3780254da
+Linux x86_64, node v22.22.1, bun 1.4.4, playwright 1.66.1, headless chromium 161.0.8219.4, ffmpeg-static 5.3.0 (ffmpeg 7.0.2), gifsicle 7.0.1 (Gifsicle 1.92), gifski 1.7.1, ImageMagick 7.1.2-18 Q16, ffmpeg on the PATH 8.0.1-3ubuntu2
+paths: <install> is a directory where `npm i playwright@1.66.1 ffmpeg-static gifsicle gifski` was run; scratch paths are printed relative to the temporary directory
+
+$ node 00309-2026-12-25-edits-under-unit-tests.mjs <install>/node_modules
+head: ea1bd0627ead44939c470202744fb2d3780254da; node v22.22.1; bun 1.4.4
+
+== u00 no edit (control)
+   bun test: exit 0; 49 pass, 0 fail
+   let through by the tests
+
+== u01 budget: the walk never stops early
+   edit skills/playwright-gif-capture/smoke/budget.mjs:
+     -     if (fits()) break;
+       
+     + 
+   bun test: exit 1; 45 pass, 4 fail
+   | (fail) fitToBudget > encodes the start alone when it already fits
+   | (fail) fitToBudget > applies the cuts in order, each on top of the last, and stops at the first that fits
+   | (fail) fitToBudget > counts a version of exactly the budget as fitting
+   | ... and 1 more failing tests
+   noticed by the tests
+
+== u02 budget: a version exactly at the budget is over
+   edit skills/playwright-gif-capture/smoke/budget.mjs:
+     - .bytes <= budget
+     + .bytes < budget
+   bun test: exit 1; 48 pass, 1 fail
+   | (fail) fitToBudget > counts a version of exactly the budget as fitting
+   noticed by the tests
+
+== u03 budget: each cut is applied to the start, so cuts do not accumulate
+   edit skills/playwright-gif-capture/smoke/budget.mjs:
+     - settings = { ...settings, ...cut.change };
+     + settings = { ...start, ...cut.change };
+   bun test: exit 1; 47 pass, 2 fail
+   | (fail) fitToBudget > applies the cuts in order, each on top of the last, and stops at the first that fits
+   | (fail) fitToBudget > reports no fit, with every cut spent, when the cuts run out over budget
+   noticed by the tests
+
+== u04 budget: the walk always says it fits
+   edit skills/playwright-gif-capture/smoke/budget.mjs:
+     - return { trail, fits: fits() };
+     + return { trail, fits: true };
+   bun test: exit 1; 48 pass, 1 fail
+   | (fail) fitToBudget > reports no fit, with every cut spent, when the cuts run out over budget
+   noticed by the tests
+
+== u05 budget: duration is cut before dimensions
+   edit skills/playwright-gif-capture/smoke/budget.mjs:
+     -   { axis: 'dimensions', change: { width: 480 } },
+         { axis: 'duration', change: { seconds: 2 } },
+     +   { axis: 'duration', change: { seconds: 2 } },
+         { axis: 'dimensions', change: { width: 480 } },
+   bun test: exit 1; 45 pass, 4 fail
+   | (fail) fitToBudget > applies the cuts in order, each on top of the last, and stops at the first that fits
+   | (fail) fitToBudget > counts a version of exactly the budget as fitting
+   | (fail) fitToBudget > waits for an encode that resolves later, and leaves the start untouched
+   | ... and 1 more failing tests
+   noticed by the tests
+
+== u06 budget: the walk starts at 640 px
+   edit skills/playwright-gif-capture/smoke/budget.mjs:
+     -   width: 720,
+     +   width: 640,
+   bun test: exit 1; 44 pass, 5 fail
+   | (fail) fitToBudget > encodes the start alone when it already fits
+   | (fail) fitToBudget > applies the cuts in order, each on top of the last, and stops at the first that fits
+   | (fail) fitToBudget > waits for an encode that resolves later, and leaves the start untouched
+   | ... and 2 more failing tests
+   noticed by the tests
+
+== u07 budget: the fps cut goes to 10
+   edit skills/playwright-gif-capture/smoke/budget.mjs:
+     - { axis: 'fps', change: { fps: 12 } }
+     + { axis: 'fps', change: { fps: 10 } }
+   bun test: exit 1; 47 pass, 2 fail
+   | (fail) fitToBudget > applies the cuts in order, each on top of the last, and stops at the first that fits
+   | (fail) fitToBudget > reports no fit, with every cut spent, when the cuts run out over budget
+   noticed by the tests
+
+== u08 budget: the lossy cut is dropped from the list
+   edit skills/playwright-gif-capture/smoke/budget.mjs:
+     -   { axis: 'lossy', change: { lossy: 80 } },
+       
+     + 
+   bun test: exit 1; 47 pass, 2 fail
+   | (fail) fitToBudget > reports no fit, with every cut spent, when the cuts run out over budget
+   | (fail) the documented walk > spends its axes in the order the reference gives them, the lossy pass last
+   noticed by the tests
+
+== u09 budget: describe leaves the lossy pass out
+   edit skills/playwright-gif-capture/smoke/budget.mjs:
+     - lossy > 0 ?
+     + lossy > 100 ?
+   bun test: exit 1; 48 pass, 1 fail
+   | (fail) describe > names every dial, and the lossy pass only when there is one
+   noticed by the tests
+
+== u10 tools: a gifsicle on the PATH is preferred to the package
+   edit skills/playwright-gif-capture/smoke/tools.mjs:
+     - candidates.unshift(packaged);
+     + candidates.push(packaged);
+   bun test: exit 1; 48 pass, 1 fail
+   | (fail) resolveGifsicle > reads the binary path off the package default export, from below the install
+   noticed by the tests
+
+== u11 tools: the gifsicle package is read without .default
+   edit skills/playwright-gif-capture/smoke/tools.mjs:
+     - ('gifsicle').default;
+     + ('gifsicle');
+   bun test: exit 1; 48 pass, 1 fail
+   | (fail) resolveGifsicle > reads the binary path off the package default export, from below the install
+   noticed by the tests
+
+== u12 tools: a tool that exits non-zero for its version probe is accepted
+   edit skills/playwright-gif-capture/smoke/tools.mjs:
+     - if (answer.status === 0) return { path,
+     + if (answer.status !== null) return { path,
+   bun test: exit 0; 49 pass, 0 fail
+   smoke case: exit 0
+   let through by the tests, and by the smoke case
+
+== u13 tools: the Linux gifski binary is looked for under bin/linux
+   edit skills/playwright-gif-capture/smoke/tools.mjs:
+     - join('bin', 'debian', 'gifski')
+     + join('bin', 'linux', 'gifski')
+   bun test: exit 1; 48 pass, 1 fail
+   | (fail) resolveGifski > takes the platform's binary from beside the package, without loading the package
+   noticed by the tests
+
+== u14 tools: the macOS gifski binary is looked for under bin/mac
+   edit skills/playwright-gif-capture/smoke/tools.mjs:
+     - join('bin', 'macos', 'gifski')
+     + join('bin', 'mac', 'gifski')
+   bun test: exit 1; 48 pass, 1 fail
+   | (fail) resolveGifski > takes the platform's binary from beside the package, without loading the package
+   noticed by the tests
+
+== u15 tools: the Windows gifski binary is looked for without .exe
+   edit skills/playwright-gif-capture/smoke/tools.mjs:
+     - join('bin', 'windows', 'gifski.exe')
+     + join('bin', 'windows', 'gifski')
+   bun test: exit 0; 49 pass, 0 fail
+   smoke case: exit 0
+   let through by the tests, and by the smoke case
+
+== u16 tools: runTool ignores the exit code
+   edit skills/playwright-gif-capture/smoke/tools.mjs:
+     -   if (done.status === 0) return command;
+     +   return command;
+   bun test: exit 1; 47 pass, 2 fail
+   | (fail) runTool > throws the command, the exit code, and the end of what the tool said
+   | (fail) runTool > throws when the binary cannot be started at all
+   noticed by the tests
+
+== u17 tools: a gifski on the PATH is preferred to the package
+   edit skills/playwright-gif-capture/smoke/tools.mjs:
+     - if (binary) candidates.unshift(join(dirname(manifest), binary));
+     + if (binary) candidates.push(join(dirname(manifest), binary));
+   bun test: exit 1; 48 pass, 1 fail
+   | (fail) resolveGifski > takes the platform's binary from beside the package, without loading the package
+   noticed by the tests
+
+== u18 tools: magick is probed with --version
+   edit skills/playwright-gif-capture/smoke/tools.mjs:
+     -     '-version',
+     +     '--version',
+   bun test: exit 0; 49 pass, 0 fail
+   smoke case: exit 0
+   let through by the tests, and by the smoke case
+
+== u19 frames: a block counts as smeared from 16 levels, not 8
+   edit skills/playwright-gif-capture/smoke/frames.mjs:
+     - const SMEAR = 8;
+     + const SMEAR = 16;
+   bun test: exit 1; 47 pass, 2 fail
+   | (fail) difference > smears a block whose average is more than 8 levels off in any one channel
+   | (fail) difference > leaves a block exactly 8 levels off unsmeared
+   noticed by the tests
+
+== u20 frames: blocks are 16 px, not 8
+   edit skills/playwright-gif-capture/smoke/frames.mjs:
+     - const BLOCK = 8;
+     + const BLOCK = 16;
+   bun test: exit 1; 48 pass, 1 fail
+   | (fail) difference > smears a block whose average is more than 8 levels off in any one channel
+   noticed by the tests
+
+== u21 frames: a block sums absolute differences, so noise no longer averages out
+   edit skills/playwright-gif-capture/smoke/frames.mjs:
+     - off[at % 3] += rgb[at] - other[at];
+     + off[at % 3] += Math.abs(rgb[at] - other[at]);
+   bun test: exit 0; 49 pass, 0 fail
+   smoke case: exit 0
+   let through by the tests, and by the smoke case
+
+== u22 frames: a block is smeared only when every channel is off
+   edit skills/playwright-gif-capture/smoke/frames.mjs:
+     - if (off.some((sum)
+     + if (off.every((sum)
+   bun test: exit 1; 47 pass, 2 fail
+   | (fail) difference > smears a block whose average is more than 8 levels off in any one channel
+   | (fail) difference > leaves a block exactly 8 levels off unsmeared
+   noticed by the tests
+
+== u23 frames: the mean is taken over pixels, not channel values
+   edit skills/playwright-gif-capture/smoke/frames.mjs:
+     - mean: total / rgb.length,
+     + mean: total / (width * height),
+   bun test: exit 1; 46 pass, 3 fail
+   | (fail) difference > counts noise that averages out inside a block in the mean, and smears nothing
+   | (fail) difference > smears a block whose average is more than 8 levels off in any one channel
+   | (fail) difference > leaves rows and columns past the last whole block out of the smeared share
+   noticed by the tests
+
+== u24 frames: blocks run past the bottom edge
+   edit skills/playwright-gif-capture/smoke/frames.mjs:
+     - for (let top = 0; top + BLOCK <= height; top += BLOCK)
+     + for (let top = 0; top < height; top += BLOCK)
+   bun test: exit 0; 49 pass, 0 fail
+   smoke case: exit 0
+   let through by the tests, and by the smoke case
+
+== u25 frames: a size mismatch is not refused
+   edit skills/playwright-gif-capture/smoke/frames.mjs:
+     - if (reference.width !== width || reference.height !== height)
+     + if (false)
+   bun test: exit 1; 48 pass, 1 fail
+   | (fail) difference > refuses two frames of different sizes
+   noticed by the tests
+
+== u26 orbit: a turn may be 5 degrees off its step
+   edit skills/playwright-gif-capture/smoke/orbit.mjs:
+     - Math.abs(turn - step) < 0.5
+     + Math.abs(turn - step) < 5
+   bun test: exit 0; 49 pass, 0 fail
+   smoke case: exit 0
+   let through by the tests, and by the smoke case
+
+== u27 orbit: the wrap from last to first is never read
+   edit skills/playwright-gif-capture/smoke/orbit.mjs:
+     - (wrap ? pairs : pairs.slice(0, -1))
+     + pairs.slice(0, -1)
+   bun test: exit 1; 47 pass, 2 fail
+   | (fail) turns > adds the turn from the last angle back to the first when asked to wrap
+   | (fail) checkEvenlySpaced > refuses a loop cut short of its period, whose wrap jumps
+   noticed by the tests
+
+== u28 orbit: the ball may sit anywhere
+   edit skills/playwright-gif-capture/smoke/orbit.mjs:
+     - Math.abs(orbit - ORBIT) < 2
+     + Math.abs(orbit - ORBIT) < 2000
+   bun test: exit 1; 48 pass, 1 fail
+   | (fail) ballAngles > refuses a ball of the wrong size, and one off its orbit
+   noticed by the tests
+
+== u29 orbit: the ball may be any size
+   edit skills/playwright-gif-capture/smoke/orbit.mjs:
+     - Math.abs(area / BALL_AREA - 1) < 0.05
+     + Math.abs(area / BALL_AREA - 1) < 50
+   bun test: exit 1; 48 pass, 1 fail
+   | (fail) ballAngles > refuses a ball of the wrong size, and one off its orbit
+   noticed by the tests
+
+== u30 orbit: an image with no ball is not refused
+   edit skills/playwright-gif-capture/smoke/orbit.mjs:
+     - check(ball, `${label} ${index} holds no ball`);
+     + 
+   bun test: exit 1; 48 pass, 1 fail
+   | (fail) ballAngles > refuses an image with no ball, naming it
+   noticed by the tests
+
+tally: 30 edits; 24 noticed by the tests; 0 let through by the tests and noticed by the smoke case (none); 6 let through by both (u12, u15, u18, u21, u24, u26)

@@ -1,0 +1,40 @@
+captured at ea1bd0627ead44939c470202744fb2d3780254da
+Linux x86_64, node v22.22.1, bun 1.4.4, playwright 1.66.1, headless chromium 161.0.8219.4, ffmpeg-static 5.3.0 (ffmpeg 7.0.2), gifsicle 7.0.1 (Gifsicle 1.92), gifski 1.7.1, ImageMagick 7.1.2-18 Q16, ffmpeg on the PATH 8.0.1-3ubuntu2
+paths: <install> is a directory where `npm i playwright@1.66.1 ffmpeg-static gifsicle gifski` was run; scratch paths are printed relative to the temporary directory
+
+$ node 00309-2026-12-25-reference-claims.mjs <install>/node_modules <scratch>/playwright-gif-capture/smoke/optimization <out>   (the scratch of the run in 00309-2026-12-25-smoke-run.txt)
+node v22.22.1
+
+== 1. "its entry point throws if you require it, so spawn the binary by path"
+node -e "require('gifski')": exit 1; throw Error("This is not a JS package. It contains only command-line binaries, which you must spawn using child_process.spawn()");
+spawned by path: gifski 1.7.1 (<install>/node_modules/gifski/bin/debian/gifski)
+node -e "typeof require('gifsicle'), typeof require('gifsicle').default": object string
+
+== 2. "Do not run a plain -O3 over a --lossy output afterwards: it ... gives most of the saving back"
+the version the walk stopped on: 178795 bytes
+gifsicle -O3 --lossy=80 budget/version-5.gif -o lossy80.gif: 81377 bytes
+gifsicle -O3 lossy80.gif -o lossy80-then-o3.gif: 154357 bytes
+pixels: the same in every frame
+of the 97418 bytes --lossy=80 saved, the plain -O3 gave 72980 back (74.9%)
+
+== 3. "a glowing ball over a gradient trails faintly at 2% and plainly at 5% ... leave the fuzz off ... or stay at 1%"
+magick.gif (no dedupe): 3542563 bytes; worst frame 0.93 levels, 0.00% of blocks smeared (under the 5% limit); the ball read accepts every frame
+magick magick.gif -layers Optimize magick-fuzz-none.gif: 1702394 bytes; worst frame 1.36 levels, 1.23% of blocks smeared (under the 5% limit); the ball read accepts every frame
+magick magick.gif -fuzz 1% -layers Optimize magick-fuzz-1.gif: 1230667 bytes; worst frame 1.36 levels, 1.23% of blocks smeared (under the 5% limit); the ball read accepts every frame
+magick magick.gif -fuzz 2% -layers Optimize magick-fuzz-2.gif: 880227 bytes; worst frame 2.07 levels, 6.58% of blocks smeared (over the 5% limit); the ball read accepts every frame
+magick magick.gif -fuzz 5% -layers Optimize magick-fuzz-5.gif: 694323 bytes; worst frame 4.02 levels, 23.35% of blocks smeared (over the 5% limit); the ball read accepts every frame
+fuzz-trail-sheet.png: frame 16, the 420x340 px at (180, 200), left to right: source, no fuzz, 1%, 2%, 5%
+
+== 4. where the reads fall: the final GIF's frames (480 px, 12 fps, undithered) on fewer colours, then -O3
+128 colours, dither none: 167472 bytes; worst frame 0.88 levels, 0.00% of blocks smeared (under the 5% limit); the ball read accepts every frame
+64 colours, dither none: 125544 bytes; worst frame 1.61 levels, 0.25% of blocks smeared (under the 5% limit); the ball read accepts every frame
+32 colours, dither none: 96056 bytes; worst frame 2.73 levels, 8.33% of blocks smeared (over the 5% limit); the ball read refuses it (frame 0: the ball covers 5260 px at 166.4 px from the centre; the fixture draws 5027 px at 180)
+16 colours, dither none: 65253 bytes; worst frame 4.85 levels, 37.27% of blocks smeared (over the 5% limit); the ball read refuses it (frame 0: the ball covers 5544 px at 165.5 px from the centre; the fixture draws 5027 px at 180)
+8 colours, dither none: 29941 bytes; worst frame 12.68 levels, 83.99% of blocks smeared (over the 5% limit); the ball read refuses it (frame 0: the ball covers 5396 px at 165.4 px from the centre; the fixture draws 5027 px at 180)
+palette-ladder-sheet.png: frame 0; top row: source, 128, 64 colours; bottom row: 32, 16, 8 colours
+
+== 5. where the reads fall: gifsicle --lossy on the 720 px baseline
+-O3 --lossy=80: 243958 bytes; worst frame 1.54 levels, 0.09% of blocks smeared (under the 5% limit); the ball read accepts every frame
+-O3 --lossy=120: 232223 bytes; worst frame 1.72 levels, 0.20% of blocks smeared (under the 5% limit); the ball read accepts every frame
+-O3 --lossy=160: 221020 bytes; worst frame 1.95 levels, 2.47% of blocks smeared (under the 5% limit); the ball read refuses it (frame 25: the ball covers 4775 px at 179.8 px from the centre; the fixture draws 5027 px at 180)
+-O3 --lossy=200: 215938 bytes; worst frame 2.11 levels, 3.67% of blocks smeared (under the 5% limit); the ball read refuses it (frame 31: the ball covers 4761 px at 180.2 px from the centre; the fixture draws 5027 px at 180)

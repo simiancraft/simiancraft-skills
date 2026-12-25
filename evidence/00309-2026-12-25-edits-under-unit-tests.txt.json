@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "unit-tests",
+    "controls",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/"
+  ],
+  "capture_commit": "ea1bd0627ead44939c470202744fb2d3780254da",
+  "capture_method": "00309-2026-12-25-edits-under-unit-tests.mjs from the root of a checkout of the capture commit",
+  "content_hash": "sha256:bdd110074d5f64997a230626ef0bbbc91dbc13721e97d13cde63285075a530fb"
+}

@@ -1,0 +1,368 @@
+captured at ea1bd0627ead44939c470202744fb2d3780254da
+Linux x86_64, node v22.22.1, bun 1.4.4, playwright 1.66.1, headless chromium 161.0.8219.4, ffmpeg-static 5.3.0 (ffmpeg 7.0.2), gifsicle 7.0.1 (Gifsicle 1.92), gifski 1.7.1, ImageMagick 7.1.2-18 Q16, ffmpeg on the PATH 8.0.1-3ubuntu2
+paths: <install> is a directory where `npm i playwright@1.66.1 ffmpeg-static gifsicle gifski` was run; scratch paths are printed relative to the temporary directory
+
+$ node 00309-2026-12-25-break-it-controls.mjs <install>/node_modules
+head: ea1bd0627ead44939c470202744fb2d3780254da; node v22.22.1; all rows
+
+== C0 [expected pass] no edit (control)
+   | ok    playwright-gif-capture/smoke/optimization (31011 ms)
+   |       ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (<install>/node_modules/ffmpeg-static/ffmpeg)
+   |       gifsicle: LCDF Gifsicle 1.92 (<install>/node_modules/gifsicle/vendor/gifsicle)
+   |       gifski: gifski 1.7.1 (<install>/node_modules/gifski/bin/debian/gifski)
+   |       --lossy=80: 243958 bytes, 720x405, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0; against its source the worst frame is 1.54 levels off a channel on average, 0.09% of its blocks smeared; 62.3% smaller than -O3 alone
+   |       gifski: gifski -o pw-smoke-JPfvP3/playwright-gif-capture/smoke/optimization/gifski.gif --fps 16 --width 720 --quality 90 pw-smoke-JPfvP3/playwright-gif-capture/smoke/optimization/baseline/frames/f*.png
+   |       gifski: 605580 bytes, 720x405, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0; against its source the worst frame is 0.50 levels off a channel on average, 0.00% of its blocks smeared
+   |       dither: 480 px, 2 s, 12 fps, 128 colours, dither none: 178795 bytes, 12.5% smaller, fits
+   |       final: gifsicle -O3 pw-smoke-JPfvP3/playwright-gif-capture/smoke/optimization/budget/version-5.gif -o pw-smoke-JPfvP3/playwright-gif-capture/smoke/optimization/budget/final.gif
+   |       final: 167472 bytes, 480x270, 24 frames, delays 8 and 9 cs (200 cs in all), loop 0; against its source the worst frame is 0.88 levels off a channel on average, 0.00% of its blocks smeared
+   |       browser: the ball turned 105.0 degrees between two reads 500 ms apart
+   exit 0 in 32 s: pass, as expected
+
+== B1 [expected fail, reason /before every one of/] budget 210,000: met at the colours cut, the dither never spent
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - const BUDGET = 185_000;
+     + const BUDGET = 210_000;
+   | FAIL  playwright-gif-capture/smoke/optimization (29411 ms)
+   |       threw: the budget was met at the colours cut, before every one of dimensions, duration, fps, colours, dither was spent
+   exit 1 in 30 s: fail, as expected
+
+== B2 [expected fail, reason /the cuts ran out at \d+ bytes/] budget 50,000: under what every cut together reaches
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - const BUDGET = 185_000;
+     + const BUDGET = 50_000;
+   | FAIL  playwright-gif-capture/smoke/optimization (29889 ms)
+   |       threw: the cuts ran out at 81377 bytes, over the 50000 byte budget
+   exit 1 in 31 s: fail, as expected
+
+== B3 [expected pass] budget 170,000: one rung further, met on the lossy pass
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - const BUDGET = 185_000;
+     + const BUDGET = 170_000;
+   | ok    playwright-gif-capture/smoke/optimization (31346 ms)
+   |       ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (<install>/node_modules/ffmpeg-static/ffmpeg)
+   |       gifsicle: LCDF Gifsicle 1.92 (<install>/node_modules/gifsicle/vendor/gifsicle)
+   |       gifski: gifski 1.7.1 (<install>/node_modules/gifski/bin/debian/gifski)
+   |       --lossy=80: 243958 bytes, 720x405, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0; against its source the worst frame is 1.54 levels off a channel on average, 0.09% of its blocks smeared; 62.3% smaller than -O3 alone
+   |       gifski: gifski -o pw-smoke-GLfpJQ/playwright-gif-capture/smoke/optimization/gifski.gif --fps 16 --width 720 --quality 90 pw-smoke-GLfpJQ/playwright-gif-capture/smoke/optimization/baseline/frames/f*.png
+   |       gifski: 605580 bytes, 720x405, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0; against its source the worst frame is 0.50 levels off a channel on average, 0.00% of its blocks smeared
+   |       dither: 480 px, 2 s, 12 fps, 128 colours, dither none: 178795 bytes, 12.5% smaller, over
+   |       lossy: 480 px, 2 s, 12 fps, 128 colours, dither none, --lossy=80: 81377 bytes, 54.5% smaller, fits
+   |       final: 81377 bytes, 480x270, 24 frames, delays 8 and 9 cs (200 cs in all), loop 0; against its source the worst frame is 1.71 levels off a channel on average, 0.00% of its blocks smeared
+   |       browser: the ball turned 104.9 degrees between two reads 500 ms apart
+   exit 0 in 32 s: pass, as expected
+
+== B4 [expected fail, reason /cut wrote \d+ bytes; the version before it is/] the dither cut turns the dither up (sierra2_4a) and so grows the file
+   edit skills/playwright-gif-capture/smoke/budget.mjs:
+     - { axis: 'dither', change: { dither: 'none' } }
+     + { axis: 'dither', change: { dither: 'sierra2_4a' } }
+   | FAIL  playwright-gif-capture/smoke/optimization (30125 ms)
+   |       threw: the dither cut wrote 239064 bytes; the version before it is 204427
+   exit 1 in 31 s: fail, as expected
+
+== B5 [expected fail, reason /budget was met at the fps cut, before every one of/] the duration cut trims to half a period (1 s): the budget is met two cuts early
+   edit skills/playwright-gif-capture/smoke/budget.mjs:
+     - { axis: 'duration', change: { seconds: 2 } }
+     + { axis: 'duration', change: { seconds: 1 } }
+   | FAIL  playwright-gif-capture/smoke/optimization (30059 ms)
+   |       threw: the budget was met at the fps cut, before every one of dimensions, duration, fps, colours, dither was spent
+   exit 1 in 31 s: fail, as expected
+
+== B6 [expected fail, reason /final GIF covers 1 s; one period is 2 s/] the duration cut trims to half a period (1 s), and the budget is 95,000 so every cut is still spent
+   edit skills/playwright-gif-capture/smoke/budget.mjs:
+     - { axis: 'duration', change: { seconds: 2 } }
+     + { axis: 'duration', change: { seconds: 1 } }
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - const BUDGET = 185_000;
+     + const BUDGET = 95_000;
+   | FAIL  playwright-gif-capture/smoke/optimization (30537 ms)
+   |       threw: the final GIF covers 1 s; one period is 2 s
+   exit 1 in 31 s: fail, as expected
+
+== D1 [expected fail, reason /a 5% fuzz smeared/] the smear limit is raised from 5% to 50%
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - const SMEARED = 0.05;
+     + const SMEARED = 0.5;
+   | FAIL  playwright-gif-capture/smoke/optimization (17116 ms)
+   |       threw: a 5% fuzz smeared 23.35% of a frame's blocks on a glow over a gradient; the reference says it leaves a trail there, and the read is meant to refuse one
+   exit 1 in 18 s: fail, as expected
+
+== D2 [expected fail, reason /the read passes anything/] the deep-fried control is encoded with the final GIF's own settings
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - const frying = { ...fit.settings, colors: 8, dither: 'none' };
+     + const frying = { ...fit.settings };
+   | FAIL  playwright-gif-capture/smoke/optimization (30214 ms)
+   |       threw: an 8 colour, undithered encode smeared only 0.00% of a frame's blocks; the read passes anything
+   exit 1 in 31 s: fail, as expected
+
+== D3 [expected fail, reason /final GIF/] the dither cut also drops the palette to 8 colours
+   edit skills/playwright-gif-capture/smoke/budget.mjs:
+     - { axis: 'dither', change: { dither: 'none' } }
+     + { axis: 'dither', change: { dither: 'none', colors: 8 } }
+   | FAIL  playwright-gif-capture/smoke/optimization (29938 ms)
+   |       threw: the final GIF frame 0: the ball covers 5396 px at 165.4 px from the centre; the fixture draws 5027 px at 180
+   exit 1 in 31 s: fail, as expected
+
+== D4 [expected ?] the dither cut also drops the palette to 16 colours
+   edit skills/playwright-gif-capture/smoke/budget.mjs:
+     - { axis: 'dither', change: { dither: 'none' } }
+     + { axis: 'dither', change: { dither: 'none', colors: 16 } }
+   | FAIL  playwright-gif-capture/smoke/optimization (30034 ms)
+   |       threw: the final GIF frame 0: the ball covers 5544 px at 165.5 px from the centre; the fixture draws 5027 px at 180
+   exit 1 in 31 s: fail, observed
+
+== D5 [expected ?] the dither cut also drops the palette to 32 colours
+   edit skills/playwright-gif-capture/smoke/budget.mjs:
+     - { axis: 'dither', change: { dither: 'none' } }
+     + { axis: 'dither', change: { dither: 'none', colors: 32 } }
+   | FAIL  playwright-gif-capture/smoke/optimization (29871 ms)
+   |       threw: the final GIF frame 0: the ball covers 5260 px at 166.4 px from the centre; the fixture draws 5027 px at 180
+   exit 1 in 31 s: fail, observed
+
+== D6 [expected ?] the dither cut also drops the palette to 64 colours
+   edit skills/playwright-gif-capture/smoke/budget.mjs:
+     - { axis: 'dither', change: { dither: 'none' } }
+     + { axis: 'dither', change: { dither: 'none', colors: 64 } }
+   | ok    playwright-gif-capture/smoke/optimization (31370 ms)
+   |       ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (<install>/node_modules/ffmpeg-static/ffmpeg)
+   |       gifsicle: LCDF Gifsicle 1.92 (<install>/node_modules/gifsicle/vendor/gifsicle)
+   |       gifski: gifski 1.7.1 (<install>/node_modules/gifski/bin/debian/gifski)
+   |       --lossy=80: 243958 bytes, 720x405, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0; against its source the worst frame is 1.54 levels off a channel on average, 0.09% of its blocks smeared; 62.3% smaller than -O3 alone
+   |       gifski: gifski -o pw-smoke-M3gPpt/playwright-gif-capture/smoke/optimization/gifski.gif --fps 16 --width 720 --quality 90 pw-smoke-M3gPpt/playwright-gif-capture/smoke/optimization/baseline/frames/f*.png
+   |       gifski: 605580 bytes, 720x405, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0; against its source the worst frame is 0.50 levels off a channel on average, 0.00% of its blocks smeared
+   |       dither: 480 px, 2 s, 12 fps, 64 colours, dither none: 137128 bytes, 32.9% smaller, fits
+   |       final: gifsicle -O3 pw-smoke-M3gPpt/playwright-gif-capture/smoke/optimization/budget/version-5.gif -o pw-smoke-M3gPpt/playwright-gif-capture/smoke/optimization/budget/final.gif
+   |       final: 125544 bytes, 480x270, 24 frames, delays 8 and 9 cs (200 cs in all), loop 0; against its source the worst frame is 1.61 levels off a channel on average, 0.25% of its blocks smeared
+   |       browser: the ball turned 105.0 degrees between two reads 500 ms apart
+   exit 0 in 32 s: pass, observed
+
+== M1 [expected fail, reason /final GIF frames are not evenly spaced/] the 12 fps capture steps its clock unevenly (every other frame 10 ms late)
+   edit skills/playwright-gif-capture/smoke/baseline.mjs:
+     - const t = i / fps; // animation time for this frame (seconds)
+     + const t = i / fps + (fps === 12 ? (i % 2) * 0.01 : 0);
+   | FAIL  playwright-gif-capture/smoke/optimization (29386 ms)
+   |       threw: the final GIF frames are not evenly spaced: turns of 13.17 to 16.83 degrees, expected 15
+   exit 1 in 30 s: fail, as expected
+
+== M2 [expected fail, reason /final GIF frames are not evenly spaced/] the 12 fps capture covers 98% of a period: equal steps, a jump at the wrap
+   edit skills/playwright-gif-capture/smoke/baseline.mjs:
+     - const t = i / fps; // animation time for this frame (seconds)
+     + const t = fps === 12 ? (i / fps) * 0.98 : i / fps;
+   | FAIL  playwright-gif-capture/smoke/optimization (29430 ms)
+   |       threw: the final GIF frames are not evenly spaced: turns of 14.61 to 21.90 degrees, expected 15
+   exit 1 in 30 s: fail, as expected
+
+== M3 [expected fail, reason /did not move between two reads in the browser/] the browser is shown a one-frame still of the final GIF
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - await page.goto(`${media}/final.gif`, { waitUntil: 'load' });
+     + runTool('gifsicle', gifsicle.path, [final, '#0', '-o', join(walked, 'still.gif')]);
+           await page.goto(`${media}/still.gif`, { waitUntil: 'load' });
+   | FAIL  playwright-gif-capture/smoke/optimization (30486 ms)
+   |       threw: the final GIF did not move between two reads in the browser
+   exit 1 in 31 s: fail, as expected
+
+== M4 [expected fail, reason /loop count of/] the palette encode is told to loop once
+   edit skills/playwright-gif-capture/smoke/baseline.mjs:
+     - '-loop', '0', out]
+     + '-loop', '1', out]
+   | FAIL  playwright-gif-capture/smoke/optimization (4645 ms)
+   |       threw: the baseline has a loop count of 1, not 0
+   exit 1 in 5 s: fail, as expected
+
+== M5 [expected fail, reason /decodes to \d+ frames; it was made from \d+/] the fps cut is an ffmpeg fps=12 filter over the 16 fps frames, not a capture at 12 fps
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - const { pattern } = await framesAt(settings.fps, settings.seconds);
+     + const { pattern } = await framesAt(16, settings.seconds);
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - const input = ['-framerate', String(settings.fps), '-i', pattern];
+     + const input = ['-framerate', '16', '-i', pattern];
+             const lead = settings.fps === 16 ? '' : `fps=${settings.fps},`;
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - paletteGif({ ffmpeg: ffmpeg.path, input, out: palette, width, colors, dither }),
+     + paletteGif({ ffmpeg: ffmpeg.path, input, lead, out: palette, width, colors, dither }),
+   | FAIL  playwright-gif-capture/smoke/optimization (26475 ms)
+   |       threw: pw-smoke-8B3HVW/playwright-gif-capture/smoke/optimization/budget/final.gif decodes to 24 frames; it was made from 32
+   exit 1 in 27 s: fail, as expected
+
+== G1 [expected fail, reason /-O3 changed pixels/] the "-O3" pass is given --lossy=20 as well
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - sicle('o3', ['-O3'])
+     + sicle('o3', ['-O3', '--lossy=20'])
+   | FAIL  playwright-gif-capture/smoke/optimization (5312 ms)
+   |       threw: -O3 changed pixels; it is documented as lossless
+   exit 1 in 6 s: fail, as expected
+
+== G2 [expected fail, reason /--lossy=80 wrote \d+ bytes; -O3 alone wrote/] the "--lossy=80" pass is run without --lossy
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - sicle('o3-lossy80', ['-O3', '--lossy=80'])
+     + sicle('o3-lossy80', ['-O3'])
+   | FAIL  playwright-gif-capture/smoke/optimization (5511 ms)
+   |       threw: --lossy=80 wrote 646931 bytes; -O3 alone wrote 646931
+   exit 1 in 6 s: fail, as expected
+
+== G3 [expected fail, reason /--colors 64 wrote/] --colors 256 in place of --colors 64
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - ['-O3', '--colors', '64']
+     + ['-O3', '--colors', '256']
+   | FAIL  playwright-gif-capture/smoke/optimization (5952 ms)
+   |       threw: --colors 64 wrote 646931 bytes with a colour table of 256
+   exit 1 in 7 s: fail, as expected
+
+== G4 [expected fail, reason /--resize-width 480 wrote/] --resize-width 720 in place of 480
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - ['--resize-width', '480', '-O3']
+     + ['--resize-width', '720', '-O3']
+   | FAIL  playwright-gif-capture/smoke/optimization (6411 ms)
+   |       threw: --resize-width 480 wrote 646931 bytes, 720 px wide
+   exit 1 in 7 s: fail, as expected
+
+== G5 [expected fail, reason /failed \(exit/] a gifsicle flag that does not exist (--lossyness=80)
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - sicle('o3-lossy80', ['-O3', '--lossy=80'])
+     + sicle('o3-lossy80', ['-O3', '--lossyness=80'])
+   | FAIL  playwright-gif-capture/smoke/optimization (5142 ms)
+   |       threw: gifsicle -O3 --lossyness=80 pw-smoke-OdtJHf/playwright-gif-capture/smoke/optimization/baseline/baseline.gif -o pw-smoke-OdtJHf/playwright-gif-capture/smoke/optimization/gifsicle/o3-lossy80.gif failed (exit 1): gifsicle: unrecognized option ‘--lossyness=80’ Usage: gifsicle [OPTION | FILE | FRAME]... Try 'gifsicle --help' for more information.
+   exit 1 in 6 s: fail, as expected
+
+== G6 [expected ?] --lossy=200 in place of --lossy=80 on the baseline
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - sicle('o3-lossy80', ['-O3', '--lossy=80'])
+     + sicle('o3-lossy80', ['-O3', '--lossy=200'])
+   | FAIL  playwright-gif-capture/smoke/optimization (5649 ms)
+   |       threw: the lossy GIF frame 31: the ball covers 4761 px at 180.2 px from the centre; the fixture draws 5027 px at 180
+   exit 1 in 6 s: fail, observed
+
+== K1 [expected fail, reason /the gifski GIF plays/] gifski is told --fps 10
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - '--fps', String(FPS), '--width'
+     + '--fps', '10', '--width'
+   | FAIL  playwright-gif-capture/smoke/optimization (7081 ms)
+   |       threw: the gifski GIF plays 320 cs; one period at 16 fps is 200
+   exit 1 in 8 s: fail, as expected
+
+== K2 [expected fail, reason /gifski wrote \d+ px/] gifski is told --width 480
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - '--width', String(GIF_WIDTH)]
+     + '--width', '480']
+   | FAIL  playwright-gif-capture/smoke/optimization (6736 ms)
+   |       threw: gifski wrote 480 px, not 720
+   exit 1 in 8 s: fail, as expected
+
+== K3 [expected ?] gifski is told --quality 1
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - '--quality', '90', ...pngs
+     + '--quality', '1', ...pngs
+   | FAIL  playwright-gif-capture/smoke/optimization (6808 ms)
+   |       threw: the gifski GIF is degraded too far: 17.27% of a frame's blocks are smeared, over the 5.00% allowed
+   exit 1 in 8 s: fail, observed
+
+== I1 [expected fail, reason /-delay 6 on/] magick is told -delay 10
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - ['-delay', '6', '-loop', '0', ...pngs, assembled]
+     + ['-delay', '10', '-loop', '0', ...pngs, assembled]
+   | FAIL  playwright-gif-capture/smoke/optimization (10607 ms)
+   |       threw: the ImageMagick GIF is 960 px wide with delays of 10 cs; -delay 6 on 960 px frames was asked for
+   exit 1 in 11 s: fail, as expected
+
+== I2 [expected fail, reason /-fuzz 5% wrote/] the fuzz pass is run with -fuzz 0%
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - layered('magick-fuzz5', ['-fuzz', '5%'])
+     + layered('magick-fuzz5', ['-fuzz', '0%'])
+   | FAIL  playwright-gif-capture/smoke/optimization (15619 ms)
+   |       threw: -fuzz 5% wrote 1702394 bytes; without a fuzz it is 1702394
+   exit 1 in 16 s: fail, as expected
+
+== I3 [expected ?] the fuzz pass is run with -fuzz 2%
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - layered('magick-fuzz5', ['-fuzz', '5%'])
+     + layered('magick-fuzz5', ['-fuzz', '2%'])
+   | ok    playwright-gif-capture/smoke/optimization (30274 ms)
+   |       ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (<install>/node_modules/ffmpeg-static/ffmpeg)
+   |       gifsicle: LCDF Gifsicle 1.92 (<install>/node_modules/gifsicle/vendor/gifsicle)
+   |       gifski: gifski 1.7.1 (<install>/node_modules/gifski/bin/debian/gifski)
+   |       --lossy=80: 243958 bytes, 720x405, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0; against its source the worst frame is 1.54 levels off a channel on average, 0.09% of its blocks smeared; 62.3% smaller than -O3 alone
+   |       gifski: gifski -o pw-smoke-DMm6l1/playwright-gif-capture/smoke/optimization/gifski.gif --fps 16 --width 720 --quality 90 pw-smoke-DMm6l1/playwright-gif-capture/smoke/optimization/baseline/frames/f*.png
+   |       gifski: 605580 bytes, 720x405, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0; against its source the worst frame is 0.50 levels off a channel on average, 0.00% of its blocks smeared
+   |       dither: 480 px, 2 s, 12 fps, 128 colours, dither none: 178795 bytes, 12.5% smaller, fits
+   |       final: gifsicle -O3 pw-smoke-DMm6l1/playwright-gif-capture/smoke/optimization/budget/version-5.gif -o pw-smoke-DMm6l1/playwright-gif-capture/smoke/optimization/budget/final.gif
+   |       final: 167472 bytes, 480x270, 24 frames, delays 8 and 9 cs (200 cs in all), loop 0; against its source the worst frame is 0.88 levels off a channel on average, 0.00% of its blocks smeared
+   |       browser: the ball turned 105.0 degrees between two reads 500 ms apart
+   exit 0 in 31 s: pass, observed
+
+== I4 [expected ?] the fuzz pass is run with -fuzz 1%
+   edit skills/playwright-gif-capture/smoke/optimization.case.mjs:
+     - layered('magick-fuzz5', ['-fuzz', '5%'])
+     + layered('magick-fuzz5', ['-fuzz', '1%'])
+   | FAIL  playwright-gif-capture/smoke/optimization (15965 ms)
+   |       threw: a 5% fuzz smeared 1.23% of a frame's blocks on a glow over a gradient; the reference says it leaves a trail there, and the read is meant to refuse one
+   exit 1 in 17 s: fail, observed
+
+== S1 [expected fail, reason /comparison sheet's column/] the sheet pairs frames by their own timestamps (both setpts=N/TB removed)
+   edit skills/playwright-gif-capture/smoke/frames.mjs:
+     - `[0:v]setpts=N/TB,scale=
+     + `[0:v]scale=
+   edit skills/playwright-gif-capture/smoke/frames.mjs:
+     - `[1:v]setpts=N/TB,format=rgb24[encoded];`
+     + `[1:v]format=rgb24[encoded];`
+   | FAIL  playwright-gif-capture/smoke/optimization (29601 ms)
+   |       threw: the comparison sheet's column 1, row 0, is not frame 8
+   exit 1 in 30 s: fail, as expected
+
+== S2 [expected fail, reason /comparison sheet's column/] the sheet stacks the GIF above the source
+   edit skills/playwright-gif-capture/smoke/frames.mjs:
+     - `[source][encoded]vstack,
+     + `[encoded][source]vstack,
+   | FAIL  playwright-gif-capture/smoke/optimization (29164 ms)
+   |       threw: the comparison sheet's column 0, row 0, is not frame 0
+   exit 1 in 30 s: fail, as expected
+
+== T1 [expected fail, reason /npm i gifsicle/] an install with playwright and ffmpeg-static only
+   | FAIL  playwright-gif-capture/smoke/optimization (97 ms)
+   |       threw: no gifsicle: the gifsicle package does not resolve from pw-smoke-4QqPpc/playwright-gif-capture/smoke/optimization, and none is on the PATH; run `npm i gifsicle` in the install the run was given
+   | 1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   | 
+   exit 1 in 1 s: fail, as expected
+
+== T2 [expected fail, reason /npm i gifski/] an install without the gifski package
+   | FAIL  playwright-gif-capture/smoke/optimization (95 ms)
+   |       threw: no gifski: the gifski package does not resolve from pw-smoke-wE336N/playwright-gif-capture/smoke/optimization, and none is on the PATH; run `npm i gifski` in the install the run was given
+   | 1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   | 
+   exit 1 in 1 s: fail, as expected
+
+== T3 [expected fail, reason /no magick on the PATH/] a PATH that holds node and python3 only
+   | FAIL  playwright-gif-capture/smoke/optimization (98 ms)
+   |       threw: no magick on the PATH: install ImageMagick 7 (`apt install imagemagick`, `brew install imagemagick`)
+   | 1 case: 0 passed, 1 failed (playwright 1.66.1, headless chromium 161.0.8219.4)
+   | 
+   exit 1 in 1 s: fail, as expected
+
+== T4 [expected pass] an install without ffmpeg-static, so the ffmpeg on the PATH encodes
+   | ok    playwright-gif-capture/smoke/optimization (31134 ms)
+   |       ffmpeg: ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers (ffmpeg)
+   |       gifsicle: LCDF Gifsicle 1.92 (<install>/node_modules/gifsicle/vendor/gifsicle)
+   |       gifski: gifski 1.7.1 (<install>/node_modules/gifski/bin/debian/gifski)
+   |       --lossy=80: 243958 bytes, 720x405, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0; against its source the worst frame is 1.54 levels off a channel on average, 0.09% of its blocks smeared; 62.3% smaller than -O3 alone
+   |       gifski: gifski -o pw-smoke-ahdeKP/playwright-gif-capture/smoke/optimization/gifski.gif --fps 16 --width 720 --quality 90 pw-smoke-ahdeKP/playwright-gif-capture/smoke/optimization/baseline/frames/f*.png
+   |       gifski: 605580 bytes, 720x405, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0; against its source the worst frame is 0.50 levels off a channel on average, 0.00% of its blocks smeared
+   |       dither: 480 px, 2 s, 12 fps, 128 colours, dither none: 178795 bytes, 12.5% smaller, fits
+   |       final: gifsicle -O3 pw-smoke-ahdeKP/playwright-gif-capture/smoke/optimization/budget/version-5.gif -o pw-smoke-ahdeKP/playwright-gif-capture/smoke/optimization/budget/final.gif
+   |       final: 167472 bytes, 480x270, 24 frames, delays 8 and 9 cs (200 cs in all), loop 0; against its source the worst frame is 0.88 levels off a channel on average, 0.00% of its blocks smeared
+   |       browser: the ball turned 105.0 degrees between two reads 500 ms apart
+   exit 0 in 32 s: pass, as expected
+
+== T5 [expected pass] an install without the gifsicle and gifski packages, and both binaries on the PATH
+   | ok    playwright-gif-capture/smoke/optimization (30322 ms)
+   |       ffmpeg: ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers (<install>/node_modules/ffmpeg-static/ffmpeg)
+   |       gifsicle: LCDF Gifsicle 1.92 (gifsicle)
+   |       gifski: gifski 1.7.1 (gifski)
+   |       --lossy=80: 243958 bytes, 720x405, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0; against its source the worst frame is 1.54 levels off a channel on average, 0.09% of its blocks smeared; 62.3% smaller than -O3 alone
+   |       gifski: gifski -o pw-smoke-qaLOJZ/playwright-gif-capture/smoke/optimization/gifski.gif --fps 16 --width 720 --quality 90 pw-smoke-qaLOJZ/playwright-gif-capture/smoke/optimization/baseline/frames/f*.png
+   |       gifski: 605580 bytes, 720x405, 32 frames, delays 6 and 7 cs (200 cs in all), loop 0; against its source the worst frame is 0.50 levels off a channel on average, 0.00% of its blocks smeared
+   |       dither: 480 px, 2 s, 12 fps, 128 colours, dither none: 178795 bytes, 12.5% smaller, fits
+   |       final: gifsicle -O3 pw-smoke-qaLOJZ/playwright-gif-capture/smoke/optimization/budget/version-5.gif -o pw-smoke-qaLOJZ/playwright-gif-capture/smoke/optimization/budget/final.gif
+   |       final: 167472 bytes, 480x270, 24 frames, delays 8 and 9 cs (200 cs in all), loop 0; against its source the worst frame is 0.88 levels off a channel on average, 0.00% of its blocks smeared
+   |       browser: the ball turned 105.0 degrees between two reads 500 ms apart
+   exit 0 in 31 s: pass, as expected
+
+tally: 38 rows; 31 as expected (27 must-fail, 4 must-pass), 7 observed, 0 not as expected

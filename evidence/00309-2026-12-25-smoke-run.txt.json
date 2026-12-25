@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "smoke",
+    "media",
+    "log"
+  ],
+  "covered_paths": [
+    "skills/playwright-gif-capture/smoke/",
+    "skills/playwright-gif-capture/SKILL.md",
+    "skills/playwright-gif-capture/references/gif-optimization.md",
+    "skills/playwright-harness/smoke/run.mjs"
+  ],
+  "capture_commit": "ea1bd0627ead44939c470202744fb2d3780254da",
+  "capture_method": "playwright-harness smoke runner over skills/playwright-gif-capture/smoke, from the root of a checkout of the capture commit",
+  "content_hash": "sha256:7d626834c4581978b809835416909cc3884c14137cd5c9f9716aa78cc00a80ba"
+}
