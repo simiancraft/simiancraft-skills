@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "tests",
+    "ci"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/lib/stop.ts",
+    "skills/fix-github-issue/lib/agent.timeout.test.ts",
+    "skills/fix-github-issue/lib/stopping.test.ts",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "a0cc7f1c47b4e27fd62f9be98d98f2f2d4b23630",
+  "capture_method": "gh run view 51810531713 --log, excerpted",
+  "content_hash": "sha256:94862f9d1079c5f8077e716e4333f89d4683f06f7d6fb25233bdd7a2c3bd2bef"
+}
