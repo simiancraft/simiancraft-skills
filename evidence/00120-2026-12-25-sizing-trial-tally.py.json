@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "behaviour",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/appraise-github-issues/prompts/appraise.md",
+    "skills/carve-github-issue/prompts/carve.md",
+    "skills/carve-github-issue/prompts/confirm-carve.md",
+    "skills/carve-github-issue/prompts/revisit.md",
+    "skills/fix-github-issue/references/sizing.md",
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a",
+  "capture_method": "script; run as: python3 00120-2026-12-25-sizing-trial-tally.py <jsonl out> <replies dir>...",
+  "content_hash": "sha256:3f26ba0061ac6a39d49b2835db2258707eddccc6ce63d4908a4b8c9396d6a62d"
+}

@@ -1,0 +1,67 @@
+# render-probe: the same script started from a checkout of main and of the head
+# Captured 2026-12-25T13:31Z with bun 1.4.4. Checkout paths are printed as <checkout>; the directory holding the stored scripts as <evidence>.
+# base (main): 4941c70358381e946ad679fcbd958b5857990ce0
+# head:        d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a
+
+## main
+$ git rev-parse HEAD
+4941c70358381e946ad679fcbd958b5857990ce0
+$ bun <evidence>/00120-2026-12-25-render-probe.ts
+reference file skills/fix-github-issue/references/sizing.md present: false
+
+file | rendered sha256 (first 16) | bytes | table header | proof rule | "repository's scale wins" | scale path | left {{SIZING_*}} | rubric block sha256
+appraise.md | 5215d0a77f905e23 | 6723 | 1 | 1 | 1 | 1 | 0 | 92d7e2823325c992
+carve.md | fbd1f467f602573b | 8250 | 0 | 0 | 0 | 0 | 0 | none
+revisit.md | 17e4b923e464f22e | 5024 | 0 | 0 | 0 | 0 | 0 | none
+confirm-carve.md | 82bd87f7e199420d | 4205 | 0 | 0 | 0 | 0 | 0 | none
+
+distinct rubric blocks across the four files: 2 (17 lines, none)
+
+lines that name the ceiling, the scale, or the size finding:
+carve.md:4: ceiling** the loop works. Your job is to express it as sub-issues each at or under the ceiling, so
+carve.md:82: - `small-enough`: you dispute the size; the whole thing fits under the ceiling. Say why.
+carve.md:83: - `indivisible`: it cannot be cut at this ceiling by any rung (say which you tried and why each
+revisit.md:42:   branch, an assignee, a park, a dead letter, a spent attempt or review) is never superseded; adopt it as a piece (`kind: "child"`). Closed children you adopt do not count toward the fan-out ceiling, which bounds only the open and new pieces. A question
+revisit.md:47: - `indivisible`: what remains cannot be cut at the ceiling by any rung; say which you tried.
+confirm-carve.md:46: 6. **Sizes are honest**, including tests and proof.
+
+a value that carries a placeholder (TITLE = "{{SIZING_RUBRIC}} {{CEILING}}"):
+carve.md: table header 0, inert "{ {SIZING_RUBRIC} } { {CEILING} }" 1, left {{SIZING_RUBRIC}} 0
+confirm-carve.md: table header 0, inert "{ {SIZING_RUBRIC} } { {CEILING} }" 1, left {{SIZING_RUBRIC}} 0
+[exit 0]
+
+## head
+$ git rev-parse HEAD
+d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a
+$ bun <evidence>/00120-2026-12-25-render-probe.ts
+reference file skills/fix-github-issue/references/sizing.md present: true
+
+file | rendered sha256 (first 16) | bytes | table header | proof rule | "repository's scale wins" | scale path | left {{SIZING_*}} | rubric block sha256
+appraise.md | 5215d0a77f905e23 | 6723 | 1 | 1 | 1 | 1 | 0 | 92d7e2823325c992
+carve.md | 72d8929f49737d8c | 9480 | 1 | 1 | 1 | 1 | 0 | 92d7e2823325c992
+revisit.md | ab6a2e2b170e74ac | 6254 | 1 | 1 | 1 | 1 | 0 | 92d7e2823325c992
+confirm-carve.md | 3912fe58f6b7ddf6 | 5481 | 1 | 1 | 1 | 1 | 0 | 92d7e2823325c992
+
+distinct rubric blocks across the four files: 1 (17 lines)
+
+lines that name the ceiling, the scale, or the size finding:
+carve.md:4: ceiling** the loop works. Your job is to express it as sub-issues each at or under the ceiling, so
+carve.md:99: Size each authored piece independently, including its tests and proof, before comparing it
+carve.md:100: to the **2**-point ceiling on the scale `1, 2, 3, 5, 8, 13, 21`. The ceiling is a limit on
+carve.md:107: - `small-enough`: you dispute the size; the whole thing fits under the ceiling. Say why.
+carve.md:108: - `indivisible`: it cannot be cut at this ceiling by any rung (say which you tried and why each
+revisit.md:54: Size each authored piece independently, including its tests and proof, before comparing it
+revisit.md:55: to the **2**-point ceiling on the scale `1, 2, 3, 5, 8, 13, 21`. The ceiling is a limit on
+revisit.md:67:   branch, an assignee, a park, a dead letter, a spent attempt or review) is never superseded; adopt it as a piece (`kind: "child"`). Closed children you adopt do not count toward the fan-out ceiling, which bounds only the open and new pieces. A question
+revisit.md:72: - `indivisible`: what remains cannot be cut at the ceiling by any rung; say which you tried.
+confirm-carve.md:66: 6. **Sizes are honest** against the sizing rubric above, including tests and proof.
+confirm-carve.md:67:    Independently size each authored piece before reading its estimate as a conclusion. Reject
+confirm-carve.md:68:    an understated estimate or a piece over the **2**-point ceiling on `1, 2, 3, 5, 8, 13, 21`;
+confirm-carve.md:69:    name the piece, the proposed points, and your points in `reason`, with `agree: false` and `finding: "size-mismatch"`.
+confirm-carve.md:94:   "finding": "cover | gap | overreach | size-mismatch | partition-intact | partition-broken | still-good | not-still-good | exhausted | not-exhausted | hand-off-agree | hand-off-disagree",
+
+a value that carries a placeholder (TITLE = "{{SIZING_RUBRIC}} {{CEILING}}"):
+carve.md: table header 1, inert "{ {SIZING_RUBRIC} } { {CEILING} }" 1, left {{SIZING_RUBRIC}} 0
+confirm-carve.md: table header 1, inert "{ {SIZING_RUBRIC} } { {CEILING} }" 1, left {{SIZING_RUBRIC}} 0
+[exit 0]
+

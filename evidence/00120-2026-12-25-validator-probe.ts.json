@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/carve.ts"
+  ],
+  "capture_commit": "d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a",
+  "capture_method": "script; run as: bun 00120-2026-12-25-validator-probe.ts from the root of a checkout",
+  "content_hash": "sha256:b0422d33a0b202f26c3328731577352eb53eba8c34da1bfe09e0517ff58caf19"
+}

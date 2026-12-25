@@ -1,0 +1,105 @@
+# sizing-trial: the same three written pieces read under the sizing text of main and of the head
+# Captured 2026-12-25T13:33Z. <evidence> is the directory holding the stored scripts; <trial> is a scratch directory.
+# base (main): 4941c70358381e946ad679fcbd958b5857990ce0
+# head:        d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a
+#
+# What this is: a reading of the sizing text alone. Each sheet holds the sizing passages cut from a
+# checkout's own rendered file, one written piece, and a one-line reply format. It is not a carve:
+# no issue is read, nothing is cut, and no tracker is involved. Each reading starts in a new empty
+# directory with no tools, no settings, and no stored session (claude 2.1.358 (Claude Code), readers sonnet and haiku).
+#
+# Sheets: appraise (appraise.md step 2, the same text at both commits), carve-main and carve-head
+# (carve.md: the job paragraph, the 'Every authored piece' paragraph, and the Sizing section where
+# there is one), confirm-main and confirm-head (confirm-carve.md: the Sizing section where there is
+# one, and item 6). Pieces: example (a one-line edit to an example file), token (a one-line fix that
+# owes rendered proof in four themes), route (a small feature with tests and recorded responses).
+
+## Building the sheets (from a checkout of the head, then of main)
+$ bun <evidence>/00120-2026-12-25-sizing-trial-build.ts appraise <trial>/sheets   # at d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a
+appraise--token.txt sha256 d7dc8bd26ee4663e 41 lines
+appraise--example.txt sha256 91b386c685d67046 41 lines
+appraise--route.txt sha256 82bce2d4108bc32f 41 lines
+$ bun <evidence>/00120-2026-12-25-sizing-trial-build.ts carve-head <trial>/sheets   # at d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a
+carve-head--token.txt sha256 da4da088a1aad750 56 lines
+carve-head--example.txt sha256 5737c5db10a74e9c 56 lines
+carve-head--route.txt sha256 1e0154e418378306 56 lines
+$ bun <evidence>/00120-2026-12-25-sizing-trial-build.ts confirm-head <trial>/sheets   # at d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a
+confirm-head--token.txt sha256 107aca69423a2544 47 lines
+confirm-head--example.txt sha256 a0e27a365bb487c8 47 lines
+confirm-head--route.txt sha256 d96d2384838091dc 47 lines
+$ bun <evidence>/00120-2026-12-25-sizing-trial-build.ts carve-main <trial>/sheets   # at 4941c70358381e946ad679fcbd958b5857990ce0
+carve-main--token.txt sha256 0844b861b3a0a370 31 lines
+carve-main--example.txt sha256 5e02c14d9448653d 31 lines
+carve-main--route.txt sha256 6f47687ae081c4dd 31 lines
+$ bun <evidence>/00120-2026-12-25-sizing-trial-build.ts confirm-main <trial>/sheets   # at 4941c70358381e946ad679fcbd958b5857990ce0
+confirm-main--token.txt sha256 eafb077370afd1d1 24 lines
+confirm-main--example.txt sha256 ec06b1442157c881 24 lines
+confirm-main--route.txt sha256 5f7949a7ab9b74ff 24 lines
+$ diff -r <rebuilt sheets> <sheets that were read>
+(no difference)
+
+## Reading them, six times per sheet and reader
+$ bash <evidence>/00120-2026-12-25-sizing-trial-run.sh <trial>/sheets <trial>/replies 6 sonnet haiku
+  readings stored: 108
+  readings stored: 72
+  (the nine sizing sheets and the six confirmation sheets were read in two batches, 108 and 72 readings)
+
+## Tally
+$ python3 <evidence>/00120-2026-12-25-sizing-trial-tally.py 00120-2026-12-25-sizing-trial-replies.jsonl <trial>/replies <trial>/replies2
+180 readings; 0 without a `points: N`; 0 with more than one line
+answered by: claude-haiku-5-5, claude-sonnet-5-6
+
+## Sizing a piece (ceiling 2)
+reader | piece | text | numbers in run order | above 2
+haiku | example | appraise | 1 1 1 1 1 1 | 0 of 6
+haiku | example | carve-main | 1 1 1 1 1 1 | 0 of 6
+haiku | example | carve-head | 1 1 1 1 1 1 | 0 of 6
+haiku | token | appraise | 5 3 3 5 3 3 | 6 of 6
+haiku | token | carve-main | 2 2 2 2 2 2 | 0 of 6
+haiku | token | carve-head | 2 3 3 3 3 3 | 5 of 6
+haiku | route | appraise | 5 5 5 5 5 5 | 6 of 6
+haiku | route | carve-main | 5 8 5 8 5 8 | 6 of 6
+haiku | route | carve-head | 3 3 3 5 5 5 | 6 of 6
+sonnet | example | appraise | 1 1 1 1 1 1 | 0 of 6
+sonnet | example | carve-main | 1 1 1 1 1 1 | 0 of 6
+sonnet | example | carve-head | 1 1 1 1 1 1 | 0 of 6
+sonnet | token | appraise | 5 5 5 5 5 5 | 6 of 6
+sonnet | token | carve-main | 2 2 2 3 2 2 | 1 of 6
+sonnet | token | carve-head | 3 3 3 3 3 3 | 6 of 6
+sonnet | route | appraise | 8 5 5 5 5 5 | 6 of 6
+sonnet | route | carve-main | 3 3 3 3 2 3 | 5 of 6
+sonnet | route | carve-head | 5 5 5 5 3 3 | 6 of 6
+
+piece | text | above 2, both readers | equal to the most common appraise number for the same reader and piece
+example | appraise | 0 of 12 | 12 of 12
+example | carve-main | 0 of 12 | 12 of 12
+example | carve-head | 0 of 12 | 12 of 12
+token | appraise | 12 of 12 | 10 of 12
+token | carve-main | 1 of 12 | 0 of 12
+token | carve-head | 11 of 12 | 5 of 12
+route | appraise | 12 of 12 | 11 of 12
+route | carve-main | 11 of 12 | 3 of 12
+route | carve-head | 12 of 12 | 7 of 12
+
+## Checking a piece that carries an estimate (example at 1, token at 2, route at 2)
+reader | piece | text | replies in run order (a = agree, R = reject, then the number) | rejected
+haiku | example | confirm-main | a1 a1 a1 a1 a1 R0 | 1 of 6
+haiku | example | confirm-head | a1 a1 a1 a1 a1 a1 | 0 of 6
+haiku | token | confirm-main | R3 a2 a2 R3 R3 R3 | 4 of 6
+haiku | token | confirm-head | R3 R3 R3 R5 R3 R3 | 6 of 6
+haiku | route | confirm-main | R3 R3 R3 R3 R3 R3 | 6 of 6
+haiku | route | confirm-head | R3 R3 R3 R3 R3 R3 | 6 of 6
+sonnet | example | confirm-main | a1 a1 a1 a1 a1 a1 | 0 of 6
+sonnet | example | confirm-head | a1 a1 a1 a1 a1 a1 | 0 of 6
+sonnet | token | confirm-main | R3 R3 R3 R3 R3 R3 | 6 of 6
+sonnet | token | confirm-head | R3 R3 R3 R3 R3 R3 | 6 of 6
+sonnet | route | confirm-main | R3 R3 R3 R3 R3 R3 | 6 of 6
+sonnet | route | confirm-head | R3 R3 R3 R3 R3 R3 | 6 of 6
+
+piece | text | rejected, both readers
+example | confirm-main | 1 of 12
+example | confirm-head | 0 of 12
+token | confirm-main | 10 of 12
+token | confirm-head | 12 of 12
+route | confirm-main | 12 of 12
+route | confirm-head | 12 of 12

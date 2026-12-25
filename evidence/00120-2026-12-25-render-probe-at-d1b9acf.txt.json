@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/appraise-github-issues/prompts/appraise.md",
+    "skills/carve-github-issue/prompts/carve.md",
+    "skills/carve-github-issue/prompts/confirm-carve.md",
+    "skills/carve-github-issue/prompts/revisit.md",
+    "skills/fix-github-issue/references/sizing.md",
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a",
+  "capture_method": "bun 00120-2026-12-25-render-probe.ts, from a checkout of main (4941c70) and of the head",
+  "content_hash": "sha256:020358ac69cc26714cd18ff4050a9abca3708564b67fa023841f7bd24aef3e34"
+}

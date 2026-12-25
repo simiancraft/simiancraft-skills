@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/appraise-github-issues/prompts/appraise.md",
+    "skills/carve-github-issue/prompts/carve.md",
+    "skills/carve-github-issue/prompts/confirm-carve.md",
+    "skills/carve-github-issue/prompts/revisit.md",
+    "skills/fix-github-issue/references/sizing.md",
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a",
+  "capture_method": "sheet build, 180 readings (six per sheet and reader), and the tally",
+  "content_hash": "sha256:663cfc674cf5f29de8296453166e94c9fa69fa129f6d36b98a1177beed687604"
+}

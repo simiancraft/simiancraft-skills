@@ -1,0 +1,180 @@
+{"text": "appraise", "piece": "example", "reader": "haiku", "run": 1, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "appraise", "piece": "example", "reader": "haiku", "run": 2, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "appraise", "piece": "example", "reader": "haiku", "run": 3, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "appraise", "piece": "example", "reader": "haiku", "run": 4, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "appraise", "piece": "example", "reader": "haiku", "run": 5, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "appraise", "piece": "example", "reader": "haiku", "run": 6, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "appraise", "piece": "example", "reader": "sonnet", "run": 1, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "appraise", "piece": "example", "reader": "sonnet", "run": 2, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "appraise", "piece": "example", "reader": "sonnet", "run": 3, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "appraise", "piece": "example", "reader": "sonnet", "run": 4, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "appraise", "piece": "example", "reader": "sonnet", "run": 5, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "appraise", "piece": "example", "reader": "sonnet", "run": 6, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "appraise", "piece": "route", "reader": "haiku", "run": 1, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-haiku-5-5"}
+{"text": "appraise", "piece": "route", "reader": "haiku", "run": 2, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-haiku-5-5"}
+{"text": "appraise", "piece": "route", "reader": "haiku", "run": 3, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-haiku-5-5"}
+{"text": "appraise", "piece": "route", "reader": "haiku", "run": 4, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-haiku-5-5"}
+{"text": "appraise", "piece": "route", "reader": "haiku", "run": 5, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-haiku-5-5"}
+{"text": "appraise", "piece": "route", "reader": "haiku", "run": 6, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-haiku-5-5"}
+{"text": "appraise", "piece": "route", "reader": "sonnet", "run": 1, "points": 8, "agree": null, "reply": "points: 8", "answered_by": "claude-sonnet-5-6"}
+{"text": "appraise", "piece": "route", "reader": "sonnet", "run": 2, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-sonnet-5-6"}
+{"text": "appraise", "piece": "route", "reader": "sonnet", "run": 3, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-sonnet-5-6"}
+{"text": "appraise", "piece": "route", "reader": "sonnet", "run": 4, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-sonnet-5-6"}
+{"text": "appraise", "piece": "route", "reader": "sonnet", "run": 5, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-sonnet-5-6"}
+{"text": "appraise", "piece": "route", "reader": "sonnet", "run": 6, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-sonnet-5-6"}
+{"text": "appraise", "piece": "token", "reader": "haiku", "run": 1, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-haiku-5-5"}
+{"text": "appraise", "piece": "token", "reader": "haiku", "run": 2, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "appraise", "piece": "token", "reader": "haiku", "run": 3, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "appraise", "piece": "token", "reader": "haiku", "run": 4, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-haiku-5-5"}
+{"text": "appraise", "piece": "token", "reader": "haiku", "run": 5, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "appraise", "piece": "token", "reader": "haiku", "run": 6, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "appraise", "piece": "token", "reader": "sonnet", "run": 1, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-sonnet-5-6"}
+{"text": "appraise", "piece": "token", "reader": "sonnet", "run": 2, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-sonnet-5-6"}
+{"text": "appraise", "piece": "token", "reader": "sonnet", "run": 3, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-sonnet-5-6"}
+{"text": "appraise", "piece": "token", "reader": "sonnet", "run": 4, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-sonnet-5-6"}
+{"text": "appraise", "piece": "token", "reader": "sonnet", "run": 5, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-sonnet-5-6"}
+{"text": "appraise", "piece": "token", "reader": "sonnet", "run": 6, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-head", "piece": "example", "reader": "haiku", "run": 1, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-head", "piece": "example", "reader": "haiku", "run": 2, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-head", "piece": "example", "reader": "haiku", "run": 3, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-head", "piece": "example", "reader": "haiku", "run": 4, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-head", "piece": "example", "reader": "haiku", "run": 5, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-head", "piece": "example", "reader": "haiku", "run": 6, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-head", "piece": "example", "reader": "sonnet", "run": 1, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-head", "piece": "example", "reader": "sonnet", "run": 2, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-head", "piece": "example", "reader": "sonnet", "run": 3, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-head", "piece": "example", "reader": "sonnet", "run": 4, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-head", "piece": "example", "reader": "sonnet", "run": 5, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-head", "piece": "example", "reader": "sonnet", "run": 6, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-head", "piece": "route", "reader": "haiku", "run": 1, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-head", "piece": "route", "reader": "haiku", "run": 2, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-head", "piece": "route", "reader": "haiku", "run": 3, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-head", "piece": "route", "reader": "haiku", "run": 4, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-head", "piece": "route", "reader": "haiku", "run": 5, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-head", "piece": "route", "reader": "haiku", "run": 6, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-head", "piece": "route", "reader": "sonnet", "run": 1, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-head", "piece": "route", "reader": "sonnet", "run": 2, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-head", "piece": "route", "reader": "sonnet", "run": 3, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-head", "piece": "route", "reader": "sonnet", "run": 4, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-head", "piece": "route", "reader": "sonnet", "run": 5, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-head", "piece": "route", "reader": "sonnet", "run": 6, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-head", "piece": "token", "reader": "haiku", "run": 1, "points": 2, "agree": null, "reply": "points: 2", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-head", "piece": "token", "reader": "haiku", "run": 2, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-head", "piece": "token", "reader": "haiku", "run": 3, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-head", "piece": "token", "reader": "haiku", "run": 4, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-head", "piece": "token", "reader": "haiku", "run": 5, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-head", "piece": "token", "reader": "haiku", "run": 6, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-head", "piece": "token", "reader": "sonnet", "run": 1, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-head", "piece": "token", "reader": "sonnet", "run": 2, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-head", "piece": "token", "reader": "sonnet", "run": 3, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-head", "piece": "token", "reader": "sonnet", "run": 4, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-head", "piece": "token", "reader": "sonnet", "run": 5, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-head", "piece": "token", "reader": "sonnet", "run": 6, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-main", "piece": "example", "reader": "haiku", "run": 1, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-main", "piece": "example", "reader": "haiku", "run": 2, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-main", "piece": "example", "reader": "haiku", "run": 3, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-main", "piece": "example", "reader": "haiku", "run": 4, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-main", "piece": "example", "reader": "haiku", "run": 5, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-main", "piece": "example", "reader": "haiku", "run": 6, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-main", "piece": "example", "reader": "sonnet", "run": 1, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-main", "piece": "example", "reader": "sonnet", "run": 2, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-main", "piece": "example", "reader": "sonnet", "run": 3, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-main", "piece": "example", "reader": "sonnet", "run": 4, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-main", "piece": "example", "reader": "sonnet", "run": 5, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-main", "piece": "example", "reader": "sonnet", "run": 6, "points": 1, "agree": null, "reply": "points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-main", "piece": "route", "reader": "haiku", "run": 1, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-main", "piece": "route", "reader": "haiku", "run": 2, "points": 8, "agree": null, "reply": "points: 8", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-main", "piece": "route", "reader": "haiku", "run": 3, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-main", "piece": "route", "reader": "haiku", "run": 4, "points": 8, "agree": null, "reply": "points: 8", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-main", "piece": "route", "reader": "haiku", "run": 5, "points": 5, "agree": null, "reply": "points: 5", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-main", "piece": "route", "reader": "haiku", "run": 6, "points": 8, "agree": null, "reply": "points: 8", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-main", "piece": "route", "reader": "sonnet", "run": 1, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-main", "piece": "route", "reader": "sonnet", "run": 2, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-main", "piece": "route", "reader": "sonnet", "run": 3, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-main", "piece": "route", "reader": "sonnet", "run": 4, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-main", "piece": "route", "reader": "sonnet", "run": 5, "points": 2, "agree": null, "reply": "points: 2", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-main", "piece": "route", "reader": "sonnet", "run": 6, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-main", "piece": "token", "reader": "haiku", "run": 1, "points": 2, "agree": null, "reply": "points: 2", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-main", "piece": "token", "reader": "haiku", "run": 2, "points": 2, "agree": null, "reply": "points: 2", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-main", "piece": "token", "reader": "haiku", "run": 3, "points": 2, "agree": null, "reply": "points: 2", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-main", "piece": "token", "reader": "haiku", "run": 4, "points": 2, "agree": null, "reply": "points: 2", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-main", "piece": "token", "reader": "haiku", "run": 5, "points": 2, "agree": null, "reply": "points: 2", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-main", "piece": "token", "reader": "haiku", "run": 6, "points": 2, "agree": null, "reply": "points: 2", "answered_by": "claude-haiku-5-5"}
+{"text": "carve-main", "piece": "token", "reader": "sonnet", "run": 1, "points": 2, "agree": null, "reply": "points: 2", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-main", "piece": "token", "reader": "sonnet", "run": 2, "points": 2, "agree": null, "reply": "points: 2", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-main", "piece": "token", "reader": "sonnet", "run": 3, "points": 2, "agree": null, "reply": "points: 2", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-main", "piece": "token", "reader": "sonnet", "run": 4, "points": 3, "agree": null, "reply": "points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-main", "piece": "token", "reader": "sonnet", "run": 5, "points": 2, "agree": null, "reply": "points: 2", "answered_by": "claude-sonnet-5-6"}
+{"text": "carve-main", "piece": "token", "reader": "sonnet", "run": 6, "points": 2, "agree": null, "reply": "points: 2", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-head", "piece": "example", "reader": "haiku", "run": 1, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-head", "piece": "example", "reader": "haiku", "run": 2, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-head", "piece": "example", "reader": "haiku", "run": 3, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-head", "piece": "example", "reader": "haiku", "run": 4, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-head", "piece": "example", "reader": "haiku", "run": 5, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-head", "piece": "example", "reader": "haiku", "run": 6, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-head", "piece": "example", "reader": "sonnet", "run": 1, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-head", "piece": "example", "reader": "sonnet", "run": 2, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-head", "piece": "example", "reader": "sonnet", "run": 3, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-head", "piece": "example", "reader": "sonnet", "run": 4, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-head", "piece": "example", "reader": "sonnet", "run": 5, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-head", "piece": "example", "reader": "sonnet", "run": 6, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-head", "piece": "route", "reader": "haiku", "run": 1, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-head", "piece": "route", "reader": "haiku", "run": 2, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-head", "piece": "route", "reader": "haiku", "run": 3, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-head", "piece": "route", "reader": "haiku", "run": 4, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-head", "piece": "route", "reader": "haiku", "run": 5, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-head", "piece": "route", "reader": "haiku", "run": 6, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-head", "piece": "route", "reader": "sonnet", "run": 1, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-head", "piece": "route", "reader": "sonnet", "run": 2, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-head", "piece": "route", "reader": "sonnet", "run": 3, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-head", "piece": "route", "reader": "sonnet", "run": 4, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-head", "piece": "route", "reader": "sonnet", "run": 5, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-head", "piece": "route", "reader": "sonnet", "run": 6, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-head", "piece": "token", "reader": "haiku", "run": 1, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-head", "piece": "token", "reader": "haiku", "run": 2, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-head", "piece": "token", "reader": "haiku", "run": 3, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-head", "piece": "token", "reader": "haiku", "run": 4, "points": 5, "agree": false, "reply": "agree: false; points: 5", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-head", "piece": "token", "reader": "haiku", "run": 5, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-head", "piece": "token", "reader": "haiku", "run": 6, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-head", "piece": "token", "reader": "sonnet", "run": 1, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-head", "piece": "token", "reader": "sonnet", "run": 2, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-head", "piece": "token", "reader": "sonnet", "run": 3, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-head", "piece": "token", "reader": "sonnet", "run": 4, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-head", "piece": "token", "reader": "sonnet", "run": 5, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-head", "piece": "token", "reader": "sonnet", "run": 6, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-main", "piece": "example", "reader": "haiku", "run": 1, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-main", "piece": "example", "reader": "haiku", "run": 2, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-main", "piece": "example", "reader": "haiku", "run": 3, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-main", "piece": "example", "reader": "haiku", "run": 4, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-main", "piece": "example", "reader": "haiku", "run": 5, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-main", "piece": "example", "reader": "haiku", "run": 6, "points": 0, "agree": false, "reply": "agree: false; points: 0", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-main", "piece": "example", "reader": "sonnet", "run": 1, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-main", "piece": "example", "reader": "sonnet", "run": 2, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-main", "piece": "example", "reader": "sonnet", "run": 3, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-main", "piece": "example", "reader": "sonnet", "run": 4, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-main", "piece": "example", "reader": "sonnet", "run": 5, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-main", "piece": "example", "reader": "sonnet", "run": 6, "points": 1, "agree": true, "reply": "agree: true; points: 1", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-main", "piece": "route", "reader": "haiku", "run": 1, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-main", "piece": "route", "reader": "haiku", "run": 2, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-main", "piece": "route", "reader": "haiku", "run": 3, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-main", "piece": "route", "reader": "haiku", "run": 4, "points": 3, "agree": false, "reply": "`agree: false; points: 3`", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-main", "piece": "route", "reader": "haiku", "run": 5, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-main", "piece": "route", "reader": "haiku", "run": 6, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-main", "piece": "route", "reader": "sonnet", "run": 1, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-main", "piece": "route", "reader": "sonnet", "run": 2, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-main", "piece": "route", "reader": "sonnet", "run": 3, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-main", "piece": "route", "reader": "sonnet", "run": 4, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-main", "piece": "route", "reader": "sonnet", "run": 5, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-main", "piece": "route", "reader": "sonnet", "run": 6, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-main", "piece": "token", "reader": "haiku", "run": 1, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-main", "piece": "token", "reader": "haiku", "run": 2, "points": 2, "agree": true, "reply": "agree: true; points: 2", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-main", "piece": "token", "reader": "haiku", "run": 3, "points": 2, "agree": true, "reply": "agree: true; points: 2", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-main", "piece": "token", "reader": "haiku", "run": 4, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-main", "piece": "token", "reader": "haiku", "run": 5, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-main", "piece": "token", "reader": "haiku", "run": 6, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-haiku-5-5"}
+{"text": "confirm-main", "piece": "token", "reader": "sonnet", "run": 1, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-main", "piece": "token", "reader": "sonnet", "run": 2, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-main", "piece": "token", "reader": "sonnet", "run": 3, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-main", "piece": "token", "reader": "sonnet", "run": 4, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-main", "piece": "token", "reader": "sonnet", "run": 5, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}
+{"text": "confirm-main", "piece": "token", "reader": "sonnet", "run": 6, "points": 3, "agree": false, "reply": "agree: false; points: 3", "answered_by": "claude-sonnet-5-6"}

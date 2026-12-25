@@ -1,0 +1,90 @@
+# driver-probe: two scripted confirmations through carveIssue with the test file's own fixtures and tracker stand-in
+# Captured 2026-12-25T13:31Z with bun 1.4.4. Checkout paths are printed as <checkout>; the directory holding the stored scripts as <evidence>.
+# base (main): 4941c70358381e946ad679fcbd958b5857990ce0
+# head:        d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a
+
+# The patch adds a describe('probe 88') block to skills/carve-github-issue/lib/knife.test.ts at the head.
+# main: the production files of main, with the head's knife.test.ts (git checkout <head> -- skills/carve-github-issue/lib/knife.test.ts) and the patch.
+# head: the head, with the patch.
+
+## main
+$ git rev-parse HEAD
+4941c70358381e946ad679fcbd958b5857990ce0
+$ git status --porcelain
+MM skills/carve-github-issue/lib/knife.test.ts
+$ git diff --stat d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a -- skills ':!skills/carve-github-issue/lib/knife.test.ts' | tail -1
+ 10 files changed, 20 insertions(+), 121 deletions(-)
+$ bun test skills/carve-github-issue/lib/knife.test.ts -t "probe 88"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+[probe 88] scene: a size rejection in round 1, agreement after
+[probe 88]   outcome: failed
+[probe 88]   carver turns: 1; confirmer turns: 2
+[probe 88]   confirmer rounds named: Round 1 of at most 5 | Round 1 of at most 5
+[probe 88]   carver turns that carry the size reason: none
+[probe 88]   confirmer turns that carry a validator fault for the finding: 2
+[probe 88]   labels on the issue: loop/carves: 1, size: 8
+[probe 88]   attempt-count label writes: 2
+[probe 88]   carve records: none
+[probe 88]   carver turn 1: table header 0, proof rule 0, left {{...}} 0
+[probe 88]   confirmer turn 1: table header 0, proof rule 0, left {{...}} 0
+(pass) probe 88 > a size rejection in round 1, agreement after [66.23ms]
+[probe 88] scene: a size rejection in every round
+[probe 88]   outcome: failed
+[probe 88]   carver turns: 1; confirmer turns: 2
+[probe 88]   confirmer rounds named: Round 1 of at most 5 | Round 1 of at most 5
+[probe 88]   carver turns that carry the size reason: none
+[probe 88]   confirmer turns that carry a validator fault for the finding: 2
+[probe 88]   labels on the issue: loop/carves: 1, size: 8
+[probe 88]   attempt-count label writes: 1
+[probe 88]   carve records: none
+(pass) probe 88 > a size rejection in every round [57.19ms]
+
+ 2 pass
+ 86 filtered out
+ 0 fail
+Ran 2 tests across 1 file. [143.00ms]
+[exit 0]
+
+## head
+$ git rev-parse HEAD
+d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a
+$ git status --porcelain
+ M skills/carve-github-issue/lib/knife.test.ts
+$ git diff --stat d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a -- skills ':!skills/carve-github-issue/lib/knife.test.ts' | tail -1
+$ bun test skills/carve-github-issue/lib/knife.test.ts -t "probe 88"
+bun test v1.4.4 (38afee6c8)
+
+skills/carve-github-issue/lib/knife.test.ts:
+[probe 88] scene: a size rejection in round 1, agreement after
+[probe 88]   outcome: carve
+[probe 88]   carver turns: 2; confirmer turns: 2
+[probe 88]   confirmer rounds named: Round 1 of at most 5 | Round 2 of at most 5
+[probe 88]   carver turns that carry the size reason: 2
+[probe 88]   confirmer turns that carry a validator fault for the finding: none
+[probe 88]   labels on the issue: loop/carve-gen: 1, loop/carved, size: 8
+[probe 88]   attempt-count label writes: 0
+[probe 88]   carve records: applying, live
+[probe 88]   carver turn 1: table header 1, proof rule 1, left {{...}} 0
+[probe 88]   carver turn 1: to the **2**-point ceiling on the scale `1, 2, 3, 5, 8, 13, 21, 34`. The ceiling is a limit on
+[probe 88]   confirmer turn 1: table header 1, proof rule 1, left {{...}} 0
+[probe 88]   confirmer turn 1: an understated estimate or a piece over the **2**-point ceiling on `1, 2, 3, 5, 8, 13, 21, 34`;
+(pass) probe 88 > a size rejection in round 1, agreement after [84.13ms]
+[probe 88] scene: a size rejection in every round
+[probe 88]   outcome: dlq
+[probe 88]   carver turns: 5; confirmer turns: 5
+[probe 88]   confirmer rounds named: Round 1 of at most 5 | Round 2 of at most 5 | Round 3 of at most 5 | Round 4 of at most 5 | Round 5 of at most 5
+[probe 88]   carver turns that carry the size reason: 2, 3, 4, 5
+[probe 88]   confirmer turns that carry a validator fault for the finding: none
+[probe 88]   labels on the issue: loop/dlq: carve, loop/handed-off, size: 8
+[probe 88]   attempt-count label writes: 0
+[probe 88]   carve records: live
+(pass) probe 88 > a size rejection in every round [183.84ms]
+
+ 2 pass
+ 86 filtered out
+ 0 fail
+Ran 2 tests across 1 file. [286.00ms]
+[exit 0]
+

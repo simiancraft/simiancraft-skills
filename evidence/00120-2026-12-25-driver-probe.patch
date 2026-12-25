@@ -1,0 +1,94 @@
+diff --git a/skills/carve-github-issue/lib/knife.test.ts b/skills/carve-github-issue/lib/knife.test.ts
+index 70623e3..664ef52 100644
+--- a/skills/carve-github-issue/lib/knife.test.ts
++++ b/skills/carve-github-issue/lib/knife.test.ts
+@@ -2386,3 +2386,89 @@ describe("a seat's scratch directory", () => {
+     expect(theirs.intact()).toBe(true);
+   });
+ });
++
++describe('probe 88', () => {
++  const say = (line: string) => console.log(`[probe 88] ${line}`);
++  const reason = '[t] posts: proposed 2 points; independently sized at 3 points including proof.';
++  const count = (text: string, needle: string) => text.split(needle).length - 1;
++
++  for (const scene of [
++    'a size rejection in round 1, agreement after',
++    'a size rejection in every round',
++  ]) {
++    test(scene, async () => {
++      const io = trunk();
++      const ctx = ctxFor(io);
++      const rejected = fixture('size', {
++        ...confirmation(10, 'carve', 'size-mismatch', false),
++        reason,
++      });
++      const accepted = fixture('cover', confirmation(10, 'carve', 'cover', true));
++      const carverPrompts: string[] = [];
++      const confirmerPrompts: string[] = [];
++      const carverCommand = ENGINES.fixture.command;
++      const confirmerCommand = ENGINES.fixture2.command;
++      const carver = spyOn(ENGINES.fixture, 'command').mockImplementation((cwd, prompt, model) => {
++        carverPrompts.push(prompt);
++        return carverCommand(cwd, prompt, model);
++      });
++      // The confirmer's answer depends only on the round its instructions name, so the same
++      // scripted confirmer runs at any commit.
++      const confirmer = spyOn(ENGINES.fixture2, 'command').mockImplementation((cwd, prompt) => {
++        confirmerPrompts.push(prompt);
++        const rejects = scene.includes('every round') || prompt.includes('Round 1 of');
++        return confirmerCommand(cwd, prompt, rejects ? rejected : accepted);
++      });
++      try {
++        const out = await carveIssue(
++          ctx,
++          issue10,
++          knobs(fixture('carve', carving(10)), rejected),
++          io,
++        );
++        say(`scene: ${scene}`);
++        say(`  outcome: ${out.outcome}`);
++        say(`  carver turns: ${carverPrompts.length}; confirmer turns: ${confirmerPrompts.length}`);
++        say(
++          `  confirmer rounds named: ${confirmerPrompts.map((p) => /Round (\d+) of at most (\d+)/.exec(p)?.[0] ?? '?').join(' | ')}`,
++        );
++        say(
++          `  carver turns that carry the size reason: ${
++            carverPrompts
++              .map((p, i) => (p.includes(`size-mismatch: ${reason}`) ? i + 1 : 0))
++              .filter(Boolean)
++              .join(', ') || 'none'
++          }`,
++        );
++        say(
++          `  confirmer turns that carry a validator fault for the finding: ${
++            confirmerPrompts
++              .map((p, i) => (p.includes('finding "size-mismatch" is not one of') ? i + 1 : 0))
++              .filter(Boolean)
++              .join(', ') || 'none'
++          }`,
++        );
++        say(`  labels on the issue: ${labels(io, 10).join(', ') || 'none'}`);
++        say(
++          `  attempt-count label writes: ${io.writes.filter((op) => op.argv.some((arg) => arg.startsWith('loop/carves:'))).length}`,
++        );
++        say(`  carve records: ${records(io, 10).join(', ') || 'none'}`);
++        if (scene.includes('round 1')) {
++          for (const [seat, prompt] of [
++            ['carver turn 1', carverPrompts[0]],
++            ['confirmer turn 1', confirmerPrompts[0]],
++          ] as const) {
++            say(
++              `  ${seat}: table header ${count(prompt, '| Points | Meaning |')}, proof rule ${count(prompt, 'proof the change will owe as part of its size.')}, left {{...}} ${count(prompt, '{{')}`,
++            );
++            for (const line of prompt.split('\n'))
++              if (/-point ceiling on/.test(line)) say(`  ${seat}: ${line.trim()}`);
++          }
++        }
++      } finally {
++        carver.mockRestore();
++        confirmer.mockRestore();
++      }
++    });
++  }
++});

@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/appraise-github-issues/prompts/appraise.md",
+    "skills/carve-github-issue/prompts/carve.md",
+    "skills/carve-github-issue/prompts/confirm-carve.md",
+    "skills/carve-github-issue/prompts/revisit.md",
+    "skills/fix-github-issue/references/sizing.md",
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a",
+  "capture_method": "the fifteen sheets written by 00120-2026-12-25-sizing-trial-build.ts at main (4941c70) and at the head",
+  "content_hash": "sha256:e19843457bbc0fe3044a78b221aa2af81d50ce5d574132a07052462e278ce9a0"
+}

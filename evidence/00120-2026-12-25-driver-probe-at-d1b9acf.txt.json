@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/appraise-github-issues/prompts/appraise.md",
+    "skills/carve-github-issue/lib/carve.ts",
+    "skills/carve-github-issue/lib/knife.ts",
+    "skills/carve-github-issue/prompts/carve.md",
+    "skills/carve-github-issue/prompts/confirm-carve.md",
+    "skills/carve-github-issue/prompts/revisit.md",
+    "skills/fix-github-issue/lib/agent.ts",
+    "skills/fix-github-issue/references/sizing.md"
+  ],
+  "capture_commit": "d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a",
+  "capture_method": "git apply 00120-2026-12-25-driver-probe.patch; bun test skills/carve-github-issue/lib/knife.test.ts -t \"probe 88\"; at the head, and over main's production files with the head's test file",
+  "content_hash": "sha256:ecc5653f505fa3c2b26d9475dd279e325b0f2f4aad6f1229f1a903d1ab0d882c"
+}

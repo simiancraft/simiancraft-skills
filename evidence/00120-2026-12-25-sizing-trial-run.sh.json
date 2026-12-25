@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "behaviour",
+    "script"
+  ],
+  "covered_paths": [
+    "skills/appraise-github-issues/prompts/appraise.md",
+    "skills/carve-github-issue/prompts/carve.md",
+    "skills/carve-github-issue/prompts/confirm-carve.md",
+    "skills/carve-github-issue/prompts/revisit.md",
+    "skills/fix-github-issue/references/sizing.md",
+    "skills/fix-github-issue/lib/agent.ts"
+  ],
+  "capture_commit": "d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a",
+  "capture_method": "script; run as: bash 00120-2026-12-25-sizing-trial-run.sh <sheets> <replies> <runs> <reader>...",
+  "content_hash": "sha256:b128617c682b98206e39298c80d6ef6c1a3641ae3ee3cbcffac987f8a4ecb3ba"
+}

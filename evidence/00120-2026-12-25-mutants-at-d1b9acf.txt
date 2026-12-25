@@ -1,0 +1,55 @@
+# mutants: one text edit at a time over the change's files at the head, the tests after each
+# Captured 2026-12-25T13:36Z with bun 1.4.4, in a scratch checkout of the head.
+# head: d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a
+# An edit that the three focused files let through is then run against the whole suite (bun test).
+
+$ bun <evidence>/00120-2026-12-25-mutants.ts
+unedited: focused files exit 0, 0 failing
+M01 | appraise.md no longer renders the rubric | skills/appraise-github-issues/prompts/appraise.md | focused files: 1 failing
+      (fail) the shared sizing rubric > appraise.md renders the same rubric with the repository scale
+M02 | carve.md no longer renders the rubric | skills/carve-github-issue/prompts/carve.md | focused files: 1 failing
+      (fail) the shared sizing rubric > carve.md renders the same rubric with the repository scale
+M03 | revisit.md no longer renders the rubric | skills/carve-github-issue/prompts/revisit.md | focused files: 1 failing
+      (fail) the shared sizing rubric > revisit.md renders the same rubric with the repository scale
+M04 | confirm-carve.md no longer renders the rubric | skills/carve-github-issue/prompts/confirm-carve.md | focused files: 1 failing
+      (fail) the shared sizing rubric > confirm-carve.md renders the same rubric with the repository scale
+M05 | the rubric loses the proof rule | skills/fix-github-issue/references/sizing.md | focused files: 4 failing
+      (fail) the shared sizing rubric > appraise.md renders the same rubric with the repository scale
+      (fail) the shared sizing rubric > carve.md renders the same rubric with the repository scale
+      (fail) the shared sizing rubric > revisit.md renders the same rubric with the repository scale
+      (fail) the shared sizing rubric > confirm-carve.md renders the same rubric with the repository scale
+M06 | the rubric loses the repository-scale precedence | skills/fix-github-issue/references/sizing.md | focused files: 4 failing
+      (fail) the shared sizing rubric > appraise.md renders the same rubric with the repository scale
+      (fail) the shared sizing rubric > carve.md renders the same rubric with the repository scale
+      (fail) the shared sizing rubric > revisit.md renders the same rubric with the repository scale
+      (fail) the shared sizing rubric > confirm-carve.md renders the same rubric with the repository scale
+M07 | the rubric loses a table row (13 points) | skills/fix-github-issue/references/sizing.md | focused files: 0 failing; whole suite: 0 failing (exit 0)
+M08 | the rubric is inserted after values are substituted | skills/fix-github-issue/lib/agent.ts | focused files: 4 failing
+      (fail) the shared sizing rubric > appraise.md renders the same rubric with the repository scale
+      (fail) the shared sizing rubric > carve.md renders the same rubric with the repository scale
+      (fail) the shared sizing rubric > revisit.md renders the same rubric with the repository scale
+      (fail) the shared sizing rubric > confirm-carve.md renders the same rubric with the repository scale
+M09 | the confirmer is no longer given the ceiling and the scale | skills/carve-github-issue/lib/knife.ts | focused files: 0 failing; whole suite: 0 failing (exit 0)
+M10 | size-mismatch is not a finding in carve mode | skills/carve-github-issue/lib/carve.ts | focused files: 2 failing
+      (fail) carveIssue > a size rejection reaches the next carver round without recording a failed attempt
+      (fail) validateConfirmation > carve accepts a size rejection but refuses size agreement
+M11 | size-mismatch is not a finding in revisit mode | skills/carve-github-issue/lib/carve.ts | focused files: 1 failing
+      (fail) validateConfirmation > revisit accepts a size rejection but refuses size agreement
+M12 | size-mismatch counts as agreement | skills/carve-github-issue/lib/carve.ts | focused files: 3 failing
+      (fail) carveIssue > a size rejection reaches the next carver round without recording a failed attempt
+      (fail) validateConfirmation > carve accepts a size rejection but refuses size agreement
+      (fail) validateConfirmation > revisit accepts a size rejection but refuses size agreement
+M13 | confirmation item 6 no longer names the ceiling and the scale | skills/carve-github-issue/prompts/confirm-carve.md | focused files: 1 failing
+      (fail) the shared sizing rubric > asks the confirmer to reject underestimated and oversized pieces with both sizes
+M14 | confirmation item 6 no longer names the size-mismatch finding | skills/carve-github-issue/prompts/confirm-carve.md | focused files: 0 failing; whole suite: 0 failing (exit 0)
+M15 | the confirmation answer shape no longer lists size-mismatch | skills/carve-github-issue/prompts/confirm-carve.md | focused files: 0 failing; whole suite: 0 failing (exit 0)
+M16 | confirmation item 6 no longer asks for both sizes in the reason | skills/carve-github-issue/prompts/confirm-carve.md | focused files: 1 failing
+      (fail) the shared sizing rubric > asks the confirmer to reject underestimated and oversized pieces with both sizes
+M17 | carve.md loses the paragraph on sizing each piece before the ceiling | skills/carve-github-issue/prompts/carve.md | focused files: 0 failing; whole suite: 0 failing (exit 0)
+M18 | revisit.md loses the paragraph on sizing each piece before the ceiling | skills/carve-github-issue/prompts/revisit.md | focused files: 0 failing; whole suite: 0 failing (exit 0)
+
+18 edits: 12 fail a focused file, 0 fail only elsewhere in the suite, 6 fail nothing (M07, M09, M14, M15, M17, M18)
+[exit 0]
+
+$ git status --porcelain   # after the run
+(nothing listed: every file restored)

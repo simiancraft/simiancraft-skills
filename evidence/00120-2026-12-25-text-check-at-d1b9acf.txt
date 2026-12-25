@@ -1,0 +1,70 @@
+# text-check: what moved, and where the cited lines sit
+# Captured 2026-12-25T13:31Z with bun 1.4.4. Checkout paths are printed as <checkout>; the directory holding the stored scripts as <evidence>.
+# base (main): 4941c70358381e946ad679fcbd958b5857990ce0
+# head:        d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a
+
+$ bash <evidence>/00120-2026-12-25-text-check.sh 4941c70358381e946ad679fcbd958b5857990ce0 d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a
+## Parents of the head
+head    d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a
+parent  0fc1d7deef84a2e55452638ffef4837eb917f9bf
+parent  4941c70358381e946ad679fcbd958b5857990ce0
+
+## Files changed, 4941c70358381e946ad679fcbd958b5857990ce0...d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a
+1	17	skills/appraise-github-issues/prompts/appraise.md
+3	0	skills/carve-github-issue/lib/carve.ts
+45	1	skills/carve-github-issue/lib/knife.test.ts
+2	0	skills/carve-github-issue/lib/knife.ts
+7	0	skills/carve-github-issue/lib/validate.test.ts
+9	0	skills/carve-github-issue/prompts/carve.md
+9	2	skills/carve-github-issue/prompts/confirm-carve.md
+9	0	skills/carve-github-issue/prompts/revisit.md
+56	0	skills/fix-github-issue/lib/agent.sizing.test.ts
+8	1	skills/fix-github-issue/lib/agent.ts
+17	0	skills/fix-github-issue/references/sizing.md
+
+## Where the points table lives at each commit (files holding the row "| 13 | 2 to 3 days")
+4941c70358381e946ad679fcbd958b5857990ce0:
+  skills/appraise-github-issues/prompts/appraise.md
+d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a:
+  skills/fix-github-issue/references/sizing.md
+
+## The rubric moved without a change of wording
+lines removed from appraise.md: 17; lines in references/sizing.md: 17
+the removed lines and the new file are the same bytes
+line added to appraise.md in their place: +{{SIZING_RUBRIC}}
+
+## Files that render the rubric at the head
+skills/appraise-github-issues/prompts/appraise.md:69:{{SIZING_RUBRIC}}
+skills/carve-github-issue/prompts/carve.md:81:{{SIZING_RUBRIC}}
+skills/carve-github-issue/prompts/confirm-carve.md:33:{{SIZING_RUBRIC}}
+skills/carve-github-issue/prompts/revisit.md:36:{{SIZING_RUBRIC}}
+skills/fix-github-issue/lib/agent.ts:211:  if (template.includes('{{SIZING_RUBRIC}}')) {
+skills/fix-github-issue/lib/agent.ts:213:      '{{SIZING_RUBRIC}}',
+
+## Callers of the four files at the head
+skills/appraise-github-issues/lib/appraise.ts:611:  const prompt = renderPrompt(ctx, 'appraise.md', {
+skills/carve-github-issue/lib/knife.ts:1279:    const prompt = renderPrompt(k.ctx, mode === 'carve' ? 'carve.md' : 'revisit.md', vars);
+skills/carve-github-issue/lib/knife.ts:1332:    const prompt = renderPrompt(k.ctx, 'confirm-carve.md', {
+
+## size-mismatch at each commit, outside test files
+4941c70358381e946ad679fcbd958b5857990ce0: 
+d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a: skills/carve-github-issue/lib/carve.ts:3 skills/carve-github-issue/prompts/confirm-carve.md:2 
+
+## The conventions the change follows, at the head
+skills/carve-github-issue/SKILL.md:
+    70	The parent is the **trunk**: open, carrying an unreleased carving record, never handed to a worker.
+    71	Its children are **leaves** the burndown works; an interior node is a trunk of its own, and a child
+    72	still over the ceiling is carved again. The trunk commands its leaves through the record: their
+CONTRIBUTING.md:
+    30	Shared code lives inside a skill directory, never at the repository root. Skills install one
+    31	directory at a time, so a bare `lib/` beside `skills/` would not be present at runtime. A skill
+    32	that needs another skill's code imports it by relative path and names it a hard dependency in its
+    33	SKILL.md.
+skills/carve-github-issue/SKILL.md lines that name fix-github-issue as a dependency:
+101:- `fix-github-issue/lib` (the context, engines, labels, shell, and the close hook) and
+skills/appraise-github-issues/SKILL.md lines that name fix-github-issue as a dependency:
+112:- The sibling `fix-github-issue` skill, imported for the agent runner, config loader, prompt
+
+## Dashes in added lines
+em or en dashes on added lines: 0
+[exit 0]

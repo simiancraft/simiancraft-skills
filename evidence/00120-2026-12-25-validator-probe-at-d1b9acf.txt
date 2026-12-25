@@ -1,0 +1,67 @@
+# validator-probe: the same script started from a checkout of main and of the head
+# Captured 2026-12-25T13:31Z with bun 1.4.4. Checkout paths are printed as <checkout>; the directory holding the stored scripts as <evidence>.
+# base (main): 4941c70358381e946ad679fcbd958b5857990ce0
+# head:        d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a
+
+## main
+$ git rev-parse HEAD
+4941c70358381e946ad679fcbd958b5857990ce0
+$ bun <evidence>/00120-2026-12-25-validator-probe.ts
+carve | agree false | size-mismatch | seam agree | returned faults: finding "size-mismatch" is not a finding in carve mode
+carve | agree false | size-mismatch | seam higher-available | returned faults: finding "size-mismatch" is not a finding in carve mode
+carve | agree true | size-mismatch | seam agree | returned faults: finding "size-mismatch" is not a finding in carve mode; agree is true but the finding is size-mismatch with seam agree
+carve | agree true | size-mismatch | seam higher-available | returned faults: finding "size-mismatch" is not a finding in carve mode; agree is true but the finding is size-mismatch with seam higher-available
+carve | agree false | gap | seam agree | returned ok
+carve | agree false | gap | seam higher-available | returned ok
+carve | agree true | gap | seam agree | returned faults: agree is true but the finding is gap with seam agree
+carve | agree true | gap | seam higher-available | returned faults: agree is true but the finding is gap with seam higher-available
+carve | agree false | cover | seam agree | returned faults: agree is false but the finding cover agrees
+carve | agree false | cover | seam higher-available | returned ok
+carve | agree true | cover | seam agree | returned ok
+carve | agree true | cover | seam higher-available | returned faults: agree is true but the finding is cover with seam higher-available
+revisit | agree false | size-mismatch | seam agree | returned faults: finding "size-mismatch" is not a finding in revisit mode
+revisit | agree false | size-mismatch | seam higher-available | returned faults: finding "size-mismatch" is not a finding in revisit mode
+revisit | agree true | size-mismatch | seam agree | returned faults: finding "size-mismatch" is not a finding in revisit mode; agree is true but the finding is size-mismatch with seam agree
+revisit | agree true | size-mismatch | seam higher-available | returned faults: finding "size-mismatch" is not a finding in revisit mode; agree is true but the finding is size-mismatch with seam higher-available
+revisit | agree false | gap | seam agree | returned ok
+revisit | agree false | gap | seam higher-available | returned ok
+revisit | agree true | gap | seam agree | returned faults: agree is true but the finding is gap with seam agree
+revisit | agree true | gap | seam higher-available | returned faults: agree is true but the finding is gap with seam higher-available
+revisit | agree false | cover | seam agree | returned faults: agree is false but the finding cover agrees
+revisit | agree false | cover | seam higher-available | returned ok
+revisit | agree true | cover | seam agree | returned ok
+revisit | agree true | cover | seam higher-available | returned faults: agree is true but the finding is cover with seam higher-available
+8 of 24 accepted
+[exit 0]
+
+## head
+$ git rev-parse HEAD
+d1b9acf8a3613a95e4355b33d0b3b7ca76c2439a
+$ bun <evidence>/00120-2026-12-25-validator-probe.ts
+carve | agree false | size-mismatch | seam agree | returned ok
+carve | agree false | size-mismatch | seam higher-available | returned ok
+carve | agree true | size-mismatch | seam agree | returned faults: agree is true but the finding is size-mismatch with seam agree
+carve | agree true | size-mismatch | seam higher-available | returned faults: agree is true but the finding is size-mismatch with seam higher-available
+carve | agree false | gap | seam agree | returned ok
+carve | agree false | gap | seam higher-available | returned ok
+carve | agree true | gap | seam agree | returned faults: agree is true but the finding is gap with seam agree
+carve | agree true | gap | seam higher-available | returned faults: agree is true but the finding is gap with seam higher-available
+carve | agree false | cover | seam agree | returned faults: agree is false but the finding cover agrees
+carve | agree false | cover | seam higher-available | returned ok
+carve | agree true | cover | seam agree | returned ok
+carve | agree true | cover | seam higher-available | returned faults: agree is true but the finding is cover with seam higher-available
+revisit | agree false | size-mismatch | seam agree | returned ok
+revisit | agree false | size-mismatch | seam higher-available | returned ok
+revisit | agree true | size-mismatch | seam agree | returned faults: agree is true but the finding is size-mismatch with seam agree
+revisit | agree true | size-mismatch | seam higher-available | returned faults: agree is true but the finding is size-mismatch with seam higher-available
+revisit | agree false | gap | seam agree | returned ok
+revisit | agree false | gap | seam higher-available | returned ok
+revisit | agree true | gap | seam agree | returned faults: agree is true but the finding is gap with seam agree
+revisit | agree true | gap | seam higher-available | returned faults: agree is true but the finding is gap with seam higher-available
+revisit | agree false | cover | seam agree | returned faults: agree is false but the finding cover agrees
+revisit | agree false | cover | seam higher-available | returned ok
+revisit | agree true | cover | seam agree | returned ok
+revisit | agree true | cover | seam higher-available | returned faults: agree is true but the finding is cover with seam higher-available
+12 of 24 accepted
+[exit 0]
+
