@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "code",
+    "git",
+    "limits"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/references/pipeline.md"
+  ],
+  "capture_commit": "77915ff6127e067e2d9cbc6e63580863f9b90bb2",
+  "capture_method": "bun 00304-2026-12-25-stated-limits.ts <checkout at 77915ff>",
+  "content_hash": "sha256:3ccc58d97602e5c5f362ab4832a7050a69ae246f3b0ea8d2ddacd435d11e88f9"
+}

@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/code-github-issue/lib/code.ts",
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "77915ff6127e067e2d9cbc6e63580863f9b90bb2",
+  "capture_method": "authored for this proof; run as: bun 00304-2026-12-25-caller-inventory-v2.ts <checkout>",
+  "content_hash": "sha256:2a5f550b4c4d4ed09c5587fb1801262517c2c517cbbf00a1935bbddd4f049272"
+}

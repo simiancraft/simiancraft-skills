@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/code-github-issue/lib/code.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/lane-git.test.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "77915ff6127e067e2d9cbc6e63580863f9b90bb2",
+  "capture_method": "authored for this proof; run as: bun 00304-2026-12-25-mutants-v2.ts <checkout> [slice/slices], in a checkout kept for edits",
+  "content_hash": "sha256:93b30202e7ae7c859627eb749c813c50451bc590756a34b615d77437b5437861"
+}

@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/code-github-issue/lib/code.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/lane-git.test.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "77915ff6127e067e2d9cbc6e63580863f9b90bb2",
+  "capture_method": "bun 00304-2026-12-25-mutants-v2.ts <checkout at 77915ff> n/4 for n = 1 to 4, each in a checkout of its own, at once",
+  "content_hash": "sha256:e7f61d70ea64cfb1af9407619b8bc10a7129b1e2aa9fc04cb05702cee8fe4cde"
+}

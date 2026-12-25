@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/code-github-issue/lib/code.ts",
+    "skills/prove-github-issue/lib/prove.ts",
+    "skills/fix-github-issue/lib/lane-git.test.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts",
+    "skills/fix-github-issue/references/pipeline.md"
+  ],
+  "capture_commit": "77915ff6127e067e2d9cbc6e63580863f9b90bb2",
+  "capture_method": "authored for this proof; run as: bun 00304-2026-12-25-inventory-edits.ts <checkout>, in a checkout kept for edits",
+  "content_hash": "sha256:3073e0bdd525ad6777ab0b45f144890797f47e9a23b42272261c51439a1cfd3a"
+}

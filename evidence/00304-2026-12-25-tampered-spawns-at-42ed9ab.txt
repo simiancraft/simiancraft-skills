@@ -1,0 +1,63 @@
+tampered-spawns: the driver's own git processes in a lane whose .git pointer is replaced just before them
+checkout commit: 42ed9ab6f0a8a02e3bd2249452c9080b46b829df
+git version 2.53.0; bun 1.4.4
+
+##### 1. runCode: the pointer replaced before the ls-remote of the coder stage
+    driver|   running coder on #1 via fixture:<work>/answers1/verdict.json (log: <work>/lanes/runs/1-coder-<time>.log)
+  runCode returned: verdict=failed; reason: could not read origin/fix/trace-1: fatal: Could not read from remote repository.
+  the driver's git calls in the lane from the arming on, in order:
+     driver, in the lane: git rev-parse HEAD (of GIT_DIR, GIT_COMMON_DIR, GIT_WORK_TREE: 3 set)
+        that call returned status 0; the lane's .git pointer is replaced now
+     driver, in the lane: git ls-remote --heads origin refs/heads/fix/trace-1 (of GIT_DIR, GIT_COMMON_DIR, GIT_WORK_TREE: 0 set)
+  commands of the other repository that ran: remote.origin.uploadpack
+  the pointer was replaced: yes
+
+##### 2. runProve: the pointer replaced before the ls-remote of the prover stage
+    driver|   running coder on #2 via fixture:<work>/answers2/verdict.json (log: <work>/lanes/runs/2-coder-<time>.log)
+  (the coder turn before it, untouched: runCode returned coded)
+    driver|   running prover on #2 via fixture:<work>/answers2/verdict.json (log: <work>/lanes/runs/2-prover-<time>.log)
+  runProve returned: verdict=failed; reason: proved <the coded commit>, but origin/fix/trace-2 is not there
+  the driver's git calls in the lane from the arming on, in order:
+     driver, in the lane: git rev-parse HEAD (of GIT_DIR, GIT_COMMON_DIR, GIT_WORK_TREE: 3 set)
+        that call returned status 0; the lane's .git pointer is replaced now
+     driver, in the lane: git ls-remote --heads origin refs/heads/fix/trace-2 (of GIT_DIR, GIT_COMMON_DIR, GIT_WORK_TREE: 0 set)
+  commands of the other repository that ran: remote.origin.uploadpack
+  the pointer was replaced: yes
+
+##### 3. placeWork: the pointer replaced before merge-base --is-ancestor <announced commit> <base>
+  merge-base --is-ancestor <the announced commit> <the base commit>: exit 1 in this repository, exit 0 in the other
+  placeWork THREW will not run git in <work>/lanes/issue-3: its .git points at <work>/other/.git, not at its registration <work>/repo/.git/worktrees/issue-3
+  the driver's git calls in the lane from the arming on, in order:
+     driver, in the lane: git ls-remote --heads origin refs/heads/fix/trace-2 (of GIT_DIR, GIT_COMMON_DIR, GIT_WORK_TREE: 3 set)
+     driver, in the lane: git fetch origin main (of GIT_DIR, GIT_COMMON_DIR, GIT_WORK_TREE: 3 set)
+     driver, in the lane: git rev-parse origin/main (of GIT_DIR, GIT_COMMON_DIR, GIT_WORK_TREE: 3 set)
+        that call returned status 0; the lane's .git pointer is replaced now
+  commands of the other repository that ran: (none)
+  the pointer was replaced: yes
+
+##### 4. catchUp: the pointer replaced before the first diff of the net-change comparison
+  catchUp THREW will not run git in <work>/lanes/issue-4: its .git points at <work>/other/.git, not at its registration <work>/repo/.git/worktrees/issue-4
+  the driver's git calls in the lane from the arming on, in order:
+     driver, in the lane: git fetch origin main (of GIT_DIR, GIT_COMMON_DIR, GIT_WORK_TREE: 3 set)
+     driver, in the lane: git rev-parse origin/main (of GIT_DIR, GIT_COMMON_DIR, GIT_WORK_TREE: 3 set)
+     driver, in the lane: git rev-list --count HEAD..<the moved base> (of GIT_DIR, GIT_COMMON_DIR, GIT_WORK_TREE: 3 set)
+     driver, in the lane: git diff --name-only -z --no-renames HEAD...<the moved base> (of GIT_DIR, GIT_COMMON_DIR, GIT_WORK_TREE: 3 set)
+     driver, in the lane: git diff --name-only -z --no-renames <the lane head>...<the moved base> (of GIT_DIR, GIT_COMMON_DIR, GIT_WORK_TREE: 3 set)
+     driver, in the lane: git diff --name-only -z <the moved base>...HEAD (of GIT_DIR, GIT_COMMON_DIR, GIT_WORK_TREE: 3 set)
+     driver, in the lane: git rev-parse HEAD (of GIT_DIR, GIT_COMMON_DIR, GIT_WORK_TREE: 3 set)
+        that call returned status 0; the lane's .git pointer is replaced now
+  commands of the other repository that ran: (none)
+  the pointer was replaced: yes
+  the remote's fix/trace-4 after it: unchanged, <the lane head>
+
+##### 5. recordThrow, given the refusal a stage throws
+  the error: will not run git in <work>/lanes/issue-5: its .git points at <work>/other/.git, not at its registration <work>/repo/.git/worktrees/issue-5
+    say| The pipeline threw: will not run git in <work>/lanes/issue-5: its .git points at <work>/other/.git, not at its registration <work>/repo/.git/worktrees/issue-5
+    driver|   ensure label loop/attempts: 1 exists
+    driver|   mark #5 at loop/attempts: 1
+    say| attempt 1 of 3 failed
+  recordThrow returned: {"outcome":{"outcome":"failed","reason":"The pipeline threw: will not run git in <work>/lanes/issue-5: its .git points at <work>/other/.git, not at its registration <work>/repo/.git/worktrees/issue-5"},"keepLane":false}
+  labels on the issue after it: [{"name":"loop/attempts: 1"}]
+  gh calls it made (answered by the stand-in): gh pr list
+
+exit status: 0

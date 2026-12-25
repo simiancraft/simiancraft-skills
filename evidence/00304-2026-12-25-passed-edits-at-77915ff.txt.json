@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation",
+    "git"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts"
+  ],
+  "capture_commit": "77915ff6127e067e2d9cbc6e63580863f9b90bb2",
+  "capture_method": "bash 00304-2026-12-25-passed-edits.sh <checkout at 77915ff> 00304-2026-12-25-lane-scenes.ts",
+  "content_hash": "sha256:c90ba44e3cb167c3652563605b39d0c284cacf1718078e42cbb1b804b87b33fa"
+}

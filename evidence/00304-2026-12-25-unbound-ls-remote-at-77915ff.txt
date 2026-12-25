@@ -1,0 +1,33 @@
+unbound-ls-remote: the ls-remote of the coder and prover stages, in a lane
+checkout commit: 77915ff6127e067e2d9cbc6e63580863f9b90bb2
+git version 2.53.0; bun 1.4.4
+
+##### 1. the call sites
+skills/code-github-issue/lib/code.ts:209-  const remote = Bun.spawnSync(
+skills/code-github-issue/lib/code.ts:210:    ['git', 'ls-remote', '--heads', ctx.project.remote, `refs/heads/${branch}`],
+skills/code-github-issue/lib/code.ts:211-    { cwd, env: laneGitEnv(ctx.repoRoot, cwd), stdout: 'pipe', stderr: 'pipe' },
+skills/code-github-issue/lib/code.ts:212-  );
+skills/code-github-issue/lib/code.ts: lines naming laneGitEnv or laneBinding: 2
+skills/prove-github-issue/lib/prove.ts:278-      const remote = Bun.spawnSync(
+skills/prove-github-issue/lib/prove.ts:279:        ['git', 'ls-remote', '--heads', ctx.project.remote, `refs/heads/${coded.branch}`],
+skills/prove-github-issue/lib/prove.ts:280-        { cwd, env: laneGitEnv(ctx.repoRoot, cwd), stdout: 'pipe', stderr: 'pipe' },
+skills/prove-github-issue/lib/prove.ts:281-      );
+skills/prove-github-issue/lib/prove.ts: lines naming laneGitEnv or laneBinding: 2
+
+##### 2. the same argument list in a lane whose .git pointer names another repository
+<lane>/.git holds: gitdir: <work>/other/.git
+argument list: git ls-remote --heads origin refs/heads/fix/trace-20
+a. spawned as the call sites spawn it ({ cwd: <lane>, stdout: 'pipe', stderr: 'pipe' }): exit 128; standard error: fatal: Could not read from remote repository. |  | Please make sure you have the correct access rights | and the repository exists.
+   commands of the other repository that ran: remote.origin.uploadpack
+b. through sh(ctx, <argument list>, <lane>): THREW will not run git in <work>/lanes/issue-20: its .git points at <work>/other/.git, not at its registration <work>/repo/.git/worktrees/issue-20
+   commands of the other repository that ran: (none)
+
+##### 3. runCode, with the pointer replaced between the driver's rev-parse HEAD and its ls-remote
+lane cut: <work>/lanes/issue-7
+    driver|   running coder on #7 via fixture:<work>/answers/verdict.json (log: <work>/lanes/runs/7-coder-<time>.log)
+runCode THREW will not run git in <work>/lanes/issue-7: its .git points at <work>/other/.git, not at its registration <work>/repo/.git/worktrees/issue-7
+the driver's git calls in the lane after the coder seat finished, in order:
+   driver, in the lane: git rev-parse HEAD (of GIT_DIR, GIT_COMMON_DIR, GIT_WORK_TREE: 3 set)
+      that call returned status 0; the lane's .git pointer is replaced now
+commands of the other repository that ran: (none)
+the remote holds the coder's commit under refs/heads/fix/trace-7: yes

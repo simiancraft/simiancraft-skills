@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "code",
+    "git",
+    "before"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/code-github-issue/lib/code.ts",
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "9b2dd0aa06d80b3e32cc951b5c252a87c5a84889",
+  "capture_method": "bash 00304-2026-12-25-tampered-spawns.sh <checkout at 9b2dd0a>",
+  "content_hash": "sha256:46128b1f2a9b227da14d45ccd8c5a29947e4c5a019289f7a5e3743ace9fbc953"
+}

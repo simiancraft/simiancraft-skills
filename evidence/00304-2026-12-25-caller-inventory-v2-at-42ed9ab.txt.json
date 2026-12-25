@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "code",
+    "inventory",
+    "before"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/code-github-issue/lib/code.ts",
+    "skills/prove-github-issue/lib/prove.ts"
+  ],
+  "capture_commit": "42ed9ab6f0a8a02e3bd2249452c9080b46b829df",
+  "capture_method": "bun 00304-2026-12-25-caller-inventory-v2.ts <checkout at 42ed9ab>, then the one-line greps the transcript prints",
+  "content_hash": "sha256:9e0988beda39caf38434557455fc9b8616c68a417bf9cbf20b55f8db9fae4d14"
+}

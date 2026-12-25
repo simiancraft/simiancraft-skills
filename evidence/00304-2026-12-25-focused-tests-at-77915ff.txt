@@ -1,0 +1,64 @@
+commit: 77915ff6127e067e2d9cbc6e63580863f9b90bb2
+git version 2.53.0
+bun 1.4.4
+
+$ bun test skills/fix-github-issue/lib/lane-git.test.ts
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/lane-git.test.ts:
+(pass) the binding of a directory the driver runs git in > leaves the main checkout to git, as before [0.19ms]
+(pass) the binding of a directory the driver runs git in > names a lane by its registration: the worktree, its admin directory, the common directory [3.84ms]
+(pass) the binding of a directory the driver runs git in > refuses a directory no registration names, a repository of its own included [5.84ms]
+(pass) the binding of a directory the driver runs git in > refuses a lane two registrations name [4.09ms]
+(pass) the binding of a directory the driver runs git in > binds a path that links to a lane to the lane itself, and refuses an admin directory that is a link [3.32ms]
+(pass) the binding of a directory the driver runs git in > refuses a lane its registration reaches through a link [2.78ms]
+(pass) the binding of a directory the driver runs git in > knows the main checkout through a link, whichever side names it that way [4.52ms]
+(pass) the binding of a directory the driver runs git in > holds the common directory in canonical form, however git spells it [3.21ms]
+(pass) the binding of a directory the driver runs git in > carries the process's own environment into a bound command [3.65ms]
+(pass) a lane whose .git pointer was replaced > is refused before git runs, and a binding taken beforehand reaches only the registered repository [18.82ms]
+(pass) a lane whose .git pointer was replaced > is refused when the pointer is gone or is a directory [4.28ms]
+(pass) a lane whose .git pointer was replaced > is refused when the pointer is a link, even to a file that names the registration [2.87ms]
+(pass) a lane whose .git pointer was replaced > is refused when the pointer does not begin with gitdir: [2.80ms]
+(pass) a lane whose .git pointer was replaced > is refused when the pointer has a second line [2.97ms]
+(pass) a lane whose commondir was redirected > is refused before git runs, and a binding taken beforehand still keeps git off the seat's configuration [18.31ms]
+(pass) a lane whose commondir was redirected > is refused when the commondir file is gone [2.97ms]
+(pass) the shell every stage runs git through > hands git the three paths in a lane, and nothing of its own in the main checkout [5.81ms]
+(pass) a lane as the driver ordinarily uses it > reads status and the head, is reused, pushes to the remote, and is removed [49.87ms]
+(pass) git spawned without the shell, across the skills > is spawned only where this list says, each in a directory the list names [0.40ms]
+(pass) git spawned without the shell, across the skills > asks for the binding at every one that runs in a lane [0.16ms]
+(pass) git spawned without the shell, across the skills > runs probeGit, which binds nothing, in the main checkout alone [0.36ms]
+
+ 21 pass
+ 0 fail
+ 67 expect() calls
+Ran 21 tests across 1 file. [178.00ms]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts -t "carry the lane's binding"
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+(pass) the git commands the driver spawns itself in a lane carry the lane's binding > binds the coder stage's read of the remote branch [83.33ms]
+(pass) the git commands the driver spawns itself in a lane carry the lane's binding > refuses the coder stage's read in a lane whose .git was replaced, and runs nothing there [86.65ms]
+(pass) the git commands the driver spawns itself in a lane carry the lane's binding > binds the prover stage's read of the remote branch [70.65ms]
+(pass) the git commands the driver spawns itself in a lane carry the lane's binding > binds the placement question whether the announced commit is already in the base [63.17ms]
+(pass) the git commands the driver spawns itself in a lane carry the lane's binding > binds the read of the branch a dead lane's HEAD names, before that lane is detached [35.59ms]
+(pass) the git commands the driver spawns itself in a lane carry the lane's binding > binds both processes of the net-change comparison around a catch-up [87.87ms]
+
+ 6 pass
+ 151 filtered out
+ 0 fail
+ 13 expect() calls
+Ran 6 tests across 1 file. [461.00ms]
+exit code: 0
+
+$ bun test skills/fix-github-issue/lib/work-lanes.test.ts     # the whole file; (pass) lines left out here
+bun test v1.4.4 (38afee6c8)
+
+skills/fix-github-issue/lib/work-lanes.test.ts:
+
+ 157 pass
+ 0 fail
+ 715 expect() calls
+Ran 157 tests across 1 file. [12.11s]
+exit code: 0

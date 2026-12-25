@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "code",
+    "git",
+    "after"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/lane-git.ts",
+    "skills/fix-github-issue/lib/shell.ts",
+    "skills/fix-github-issue/lib/pipeline.ts",
+    "skills/fix-github-issue/lib/lane.ts"
+  ],
+  "capture_commit": "77915ff6127e067e2d9cbc6e63580863f9b90bb2",
+  "capture_method": "bun 00304-2026-12-25-lane-scenes.ts <checkout at 77915ff>",
+  "content_hash": "sha256:6f6a25e2be65ec820bb5c2248688b1bf59df7dcff65f98502e5f21f3a024de66"
+}
