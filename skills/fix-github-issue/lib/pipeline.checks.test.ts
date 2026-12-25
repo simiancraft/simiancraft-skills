@@ -476,6 +476,25 @@ describe('the build gate', () => {
         'checks failed: lint (FAILURE)',
       );
     });
+
+    it('does not call a rerun stuck that sits queued under a name a run already passed', async () => {
+      // The suite stays open past the stuck threshold, so the wait outlasts it either way.
+      const rerunQueued = () =>
+        world('required', () => [node('build', 'SUCCESS'), run('build', 'QUEUED', 2)], {
+          timeoutMinutes: 120,
+          stuckMinutes: 5,
+          openSuites: (clock) => (clock < 10 * 60_000 ? [suite('github-actions', 1)] : []),
+        });
+      const w = rerunQueued();
+      expect(await awaitGreenChecks(w.ctx, 1, () => {}, BEST, w.io)).toBeNull();
+      expect(w.waited()).toBeGreaterThanOrEqual(10 * 60_000);
+      // Any other landing judges every run: the same rerun is stuck at the threshold.
+      const other = rerunQueued();
+      expect(await awaitGreenChecks(other.ctx, 1, () => {}, EXPECT, other.io)).toStartWith(
+        'check(s) stuck in queued, never started while this landing watched: build (5 minutes); ',
+      );
+      expect(other.waited()).toBe(5 * 60_000);
+    });
   });
 
   describe('the first look of a standing approval, which has no time to wait and reads no suite', () => {
