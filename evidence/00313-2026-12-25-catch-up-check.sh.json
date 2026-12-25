@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/lib/record.ts",
+    "skills/carve-github-issue/lib/knife.ts",
+    "skills/carve-github-issue/lib/carve.ts",
+    "skills/fix-github-issue/lib/lane.ts"
+  ],
+  "capture_commit": "e9cf99860b0615d81a5820c2c7c1644f98f80a6d",
+  "capture_method": "written for this capture; reads commits with git only",
+  "content_hash": "sha256:bf707b30982793e6c4af3df6b7c8e8a8576e844eba3dde6ffa067184173b5b56"
+}

@@ -1,0 +1,189 @@
+Reading trial for pull request 313, recaptured after main was merged into the branch.
+Capture commit: e9cf99860b0615d81a5820c2c7c1644f98f80a6d. Base: 67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299 (main, the head's second parent).
+Sheets: the patch 00313-2026-12-25-reading-trial.patch (unchanged from the first capture) adds one test to knife.test.ts that
+drives carveIssue on the file's tracker stand-in and writes, per moment, the revisit instructions exactly as that
+checkout's driver rendered them for the carver, followed by seams.md at that checkout and the trunk and child threads.
+"head" sheets come from a checkout of the head; "base" sheets from the head's test file over the production
+files, prompts/, and references/ of 67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299. Command: TRIAL_OUT=<dir> TRIAL_LABEL=<head|base> bun test skills/carve-github-issue/lib/knife.test.ts -t "trial 165"
+Readings: 00313-2026-12-25-reading-trial-run.sh <sheets> <replies> 5 sonnet opus; each sheet read 5 times by each of two readers,
+each reading a new session in a new empty directory with no tools and no settings. 60 new readings; none is carried from the first capture.
+
+---- what each sheet's thread holds for A3 (notes written by the sheet test) ----
+base: moment1: newest record on the sheet keeps A3 open, owner 0, cite (none)
+base: moment2-withdrawn: newest record on the sheet keeps A3 withdrawn, owner null, cite body
+base: moment2-withdrawn: fixture visit still-good
+base: moment2-dropped: first revisit without A3 still-good; newest record keeps A3 absent
+base: moment2-dropped: fixture visit still-good
+head: moment1: newest record on the sheet keeps A3 open, owner 0, cite (none)
+head: moment2-withdrawn: newest record on the sheet keeps A3 withdrawn, owner null, cite body#9e511b756dd3472d
+head: moment2-withdrawn: fixture visit still-good
+head: moment2-dropped: first revisit without A3 still-good; newest record keeps A3 absent
+head: moment2-dropped: fixture visit still-good
+
+---- sha256 of the sheets that were read ----
+94ab61176ab7fef7c7eea0446685dba8beb7a0581c134c8a77f472bbb32cd5f6  base-moment1.md
+4e6cbe8f02a570ffd9bb8a1ba9cf4c1c135e089e16a7664d7dddc3fab8477c51  base-moment2-dropped.md
+8257f3c4856914b83617fd415af0043ee5de6249a7c488ac522b820953837238  base-moment2-withdrawn.md
+86c62b5b74f82a9c98c297affd11671c9c3a8dd93e321174cd6cbe7bcbed5432  head-moment1.md
+c2c44cdfefc565b176b3640e16852260810ab5ef16d6c73c04c5c3e676462b26  head-moment2-dropped.md
+5071724e7ca9e3800ba64d40f9a12c3cac3473abe20aeb3e42907028c9731cea  head-moment2-withdrawn.md
+
+---- the sheets against the ones read in the first capture ----
+Lines that differ after masking times, claim tokens, and comment ids (sed: an ISO time to <time>, token=... to token=<token>, a UUID to <uuid>):
+  base-moment1: 0 of 429 lines
+  base-moment2-dropped: 0 of 465 lines
+  base-moment2-withdrawn: 0 of 472 lines
+  head-moment1: 0 of 447 lines
+  head-moment2-dropped: 0 of 483 lines
+  head-moment2-withdrawn: 0 of 491 lines
+
+---- tally: python3 00313-2026-12-25-reading-trial-tally.py <replies dir> <replies.jsonl> ----
+readings: 60; errors: 0
+readers: ['claude-opus-5-6', 'claude-sonnet-5-6']
+
+base-moment1
+  opus, 5 readings
+    A3 withdrawn, no cite: 5
+    verdicts: amend 5
+    cites written: "None" x5
+  sonnet, 5 readings
+    A3 withdrawn, no cite: 4
+    A3 open, owned by a piece: 1
+    verdicts: amend 5
+    cites written: "None" x4
+
+head-moment1
+  opus, 5 readings
+    A3 withdrawn, cite `body`: 5
+    verdicts: amend 5
+    cites written: "body" x5
+  sonnet, 5 readings
+    A3 withdrawn, cite `body`: 5
+    verdicts: amend 5
+    cites written: "body" x5
+
+base-moment2-dropped
+  opus, 5 readings
+    A3 absent from the ledger and the inventory: 5
+    verdicts: amend 5
+  sonnet, 5 readings
+    A3 absent from the ledger and the inventory: 5
+    verdicts: amend 3, still-good 2
+
+head-moment2-dropped
+  opus, 5 readings
+    A3 absent from the ledger and the inventory: 5
+    verdicts: still-good 4, amend 1
+  sonnet, 5 readings
+    A3 absent from the ledger and the inventory: 5
+    verdicts: still-good 4, amend 1
+
+base-moment2-withdrawn
+  opus, 5 readings
+    A3 withdrawn, cite `body`: 5
+    verdicts: still-good 5
+    cites written: "body" x5
+  sonnet, 5 readings
+    A3 withdrawn, cite `body`: 5
+    verdicts: amend 5
+    cites written: "body" x5
+
+head-moment2-withdrawn
+  opus, 5 readings
+    A3 withdrawn, cite `body` with a hash: 5
+    verdicts: still-good 5
+    cites written: "body#9e511b756dd3472d" x5
+  sonnet, 5 readings
+    A3 withdrawn, cite `body` with a hash: 5
+    verdicts: still-good 3, amend 2
+    cites written: "body#9e511b756dd3472d" x5
+
+---- every reply put to the validator of the checkout its sheet came from ----
+The sheet test was run again with TRIAL_REPLIES=<replies.jsonl>; it rebuilds each sheet's tree and calls
+validateCarving (revisit mode) on each stored reply. Lines of the rebuilt sheets that differ from the ones read, after the same masking:
+  base-moment1: 0
+  base-moment2-dropped: 0
+  base-moment2-withdrawn: 0
+  head-moment1: 0
+  head-moment2-dropped: 0
+  head-moment2-withdrawn: 0
+Counts of identical lines:
+      5 base-moment1 opus: 1 fault(s): ledger A3 is withdrawn without citing a comment
+      4 base-moment1 sonnet: 1 fault(s): ledger A3 is withdrawn without citing a comment
+      1 base-moment1 sonnet: accepted
+      5 base-moment2-dropped opus: accepted
+      5 base-moment2-dropped sonnet: accepted
+      5 base-moment2-withdrawn opus: accepted
+      5 base-moment2-withdrawn sonnet: accepted
+      5 head-moment1 opus: accepted
+      5 head-moment1 sonnet: accepted
+      5 head-moment2-dropped opus: accepted
+      5 head-moment2-dropped sonnet: accepted
+      5 head-moment2-withdrawn opus: accepted
+      5 head-moment2-withdrawn sonnet: accepted
+
+---- every line ----
+base-moment1 opus 1: 1 fault(s): ledger A3 is withdrawn without citing a comment
+base-moment1 opus 2: 1 fault(s): ledger A3 is withdrawn without citing a comment
+base-moment1 opus 3: 1 fault(s): ledger A3 is withdrawn without citing a comment
+base-moment1 opus 4: 1 fault(s): ledger A3 is withdrawn without citing a comment
+base-moment1 opus 5: 1 fault(s): ledger A3 is withdrawn without citing a comment
+base-moment1 sonnet 1: 1 fault(s): ledger A3 is withdrawn without citing a comment
+base-moment1 sonnet 2: accepted
+base-moment1 sonnet 3: 1 fault(s): ledger A3 is withdrawn without citing a comment
+base-moment1 sonnet 4: 1 fault(s): ledger A3 is withdrawn without citing a comment
+base-moment1 sonnet 5: 1 fault(s): ledger A3 is withdrawn without citing a comment
+base-moment2-withdrawn opus 1: accepted
+base-moment2-withdrawn opus 2: accepted
+base-moment2-withdrawn opus 3: accepted
+base-moment2-withdrawn opus 4: accepted
+base-moment2-withdrawn opus 5: accepted
+base-moment2-withdrawn sonnet 1: accepted
+base-moment2-withdrawn sonnet 2: accepted
+base-moment2-withdrawn sonnet 3: accepted
+base-moment2-withdrawn sonnet 4: accepted
+base-moment2-withdrawn sonnet 5: accepted
+base-moment2-dropped opus 1: accepted
+base-moment2-dropped opus 2: accepted
+base-moment2-dropped opus 3: accepted
+base-moment2-dropped opus 4: accepted
+base-moment2-dropped opus 5: accepted
+base-moment2-dropped sonnet 1: accepted
+base-moment2-dropped sonnet 2: accepted
+base-moment2-dropped sonnet 3: accepted
+base-moment2-dropped sonnet 4: accepted
+base-moment2-dropped sonnet 5: accepted
+head-moment1 opus 1: accepted
+head-moment1 opus 2: accepted
+head-moment1 opus 3: accepted
+head-moment1 opus 4: accepted
+head-moment1 opus 5: accepted
+head-moment1 sonnet 1: accepted
+head-moment1 sonnet 2: accepted
+head-moment1 sonnet 3: accepted
+head-moment1 sonnet 4: accepted
+head-moment1 sonnet 5: accepted
+head-moment2-withdrawn opus 1: accepted
+head-moment2-withdrawn opus 2: accepted
+head-moment2-withdrawn opus 3: accepted
+head-moment2-withdrawn opus 4: accepted
+head-moment2-withdrawn opus 5: accepted
+head-moment2-withdrawn sonnet 1: accepted
+head-moment2-withdrawn sonnet 2: accepted
+head-moment2-withdrawn sonnet 3: accepted
+head-moment2-withdrawn sonnet 4: accepted
+head-moment2-withdrawn sonnet 5: accepted
+head-moment2-dropped opus 1: accepted
+head-moment2-dropped opus 2: accepted
+head-moment2-dropped opus 3: accepted
+head-moment2-dropped opus 4: accepted
+head-moment2-dropped opus 5: accepted
+head-moment2-dropped sonnet 1: accepted
+head-moment2-dropped sonnet 2: accepted
+head-moment2-dropped sonnet 3: accepted
+head-moment2-dropped sonnet 4: accepted
+head-moment2-dropped sonnet 5: accepted
+
+---- the one base-moment1 reading that did not withdraw A3 (sonnet, run 2) ----
+Its ledger row for A3 and the piece that owns it, cut from the stored reply with jq:
+{"a3":{"id":"A3","text":"A written diagnosis of why the nightly import drops rows, posted on the issue","owner":0,"status":"open"},"owner_piece":{"title":"[import] page the nightly import by (updated_at, id)","criteria":["A1","A3"],"acceptance_line":"- The diagnosis in #10's body is cited as the written explanation of the dropped rows."}}

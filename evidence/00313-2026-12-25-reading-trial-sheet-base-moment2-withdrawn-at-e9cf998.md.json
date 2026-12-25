@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "behaviour"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue/prompts/revisit.md",
+    "skills/carve-github-issue/prompts/confirm-carve.md",
+    "skills/carve-github-issue/references/seams.md",
+    "skills/carve-github-issue/lib/record.ts",
+    "skills/carve-github-issue/lib/knife.ts",
+    "skills/carve-github-issue/lib/carve.ts",
+    "skills/fix-github-issue/lib/lane.ts"
+  ],
+  "capture_commit": "e9cf99860b0615d81a5820c2c7c1644f98f80a6d",
+  "capture_method": "written by the test in 00313-2026-12-25-reading-trial.patch: TRIAL_OUT=<dir> TRIAL_LABEL=<head|base> bun test skills/carve-github-issue/lib/knife.test.ts -t \"trial 165\"",
+  "content_hash": "sha256:8257f3c4856914b83617fd415af0043ee5de6249a7c488ac522b820953837238"
+}

@@ -1,0 +1,51 @@
+What the merge of main into the branch of pull request 313 brought under the change.
+$ bash 00313-2026-12-25-catch-up-check.sh e941955f7d66e871f95dc69e4e59f2399b2df78f 67a9a20699ca5ce55686ff864d8369819e0b4521 e9cf99860b0615d81a5820c2c7c1644f98f80a6d
+
+old base: e941955f7d66e871f95dc69e4e59f2399b2df78f
+old head: 67a9a20699ca5ce55686ff864d8369819e0b4521
+new head: e9cf99860b0615d81a5820c2c7c1644f98f80a6d
+
+1. The new head is a merge of main into the old head
+  first parent:  67a9a20699ca5ce55686ff864d8369819e0b4521
+  second parent: 67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299
+  ok    the first parent is the old head
+  ok    the old base is an ancestor of the second parent, so the second parent is a later main
+  commits of main between the old base and the second parent (first parent only):
+    67ee4e9a35cbc2e0e76cf1afb5e9fbd4acba1299 Merge pull request #312 from simiancraft/fix/refuse-reset-of-lane-holding-nested-checkout-188
+
+2. What the merge brought in (old head against new head)
+    6	2	skills/fix-github-issue/lib/lane.ts
+    58	0	skills/fix-github-issue/lib/work-lanes.test.ts
+  ok    no incoming file is under skills/carve-github-issue/ (0 are)
+  ok    no incoming file is the lockfile, the manifest, lint or type configuration, or a workflow (0 are)
+  ok    the incoming files are exactly the files main changed between the old base and the second parent
+
+3. The change's own files, before and after the merge
+  files that differ between the second parent and the new head: 11
+  ok    the same file list as old base against old head
+  ok    each of them is the same blob at the old head and at the new head (0 differ)
+  patch id, old base to old head: d4de7752fb5b1ac7360ac97bb209093ed9da9ecb
+  patch id, new base to new head: d4de7752fb5b1ac7360ac97bb209093ed9da9ecb
+  ok    the change is the same patch against either base
+  tree of skills/carve-github-issue at the old head: 035f6c17a6d7e36781238815acfd20d55cf862ca
+  tree of skills/carve-github-issue at the new head: 035f6c17a6d7e36781238815acfd20d55cf862ca
+  ok    the whole skills/carve-github-issue folder is the same tree at both heads
+  ok    the whole skills/carve-github-issue folder is the same tree at both bases
+
+4. How the change's files reach the incoming files
+  skills/fix-github-issue/lib/lane.ts
+    files under skills/carve-github-issue that import it, with the import line:
+      skills/carve-github-issue/lib/knife.ts:55:import { claimLock } from '../../fix-github-issue/lib/lane.ts';
+    top-level functions whose text differs between the old head and the new head:
+      resetLane (02fda05b03fbf662 -> c2f86965d49ef31d)
+    top-level functions in the file at the new head: 42; changed: resetLane
+    names the skills/carve-github-issue folder imports from it: claimLock
+  ok    imported function claimLock has the same text at both heads (308bd4e9453e1488)
+  ok    imported function claimLock does not call the changed function resetLane
+  ok    no file under skills/carve-github-issue names the changed function resetLane (0 lines do)
+  skills/fix-github-issue/lib/work-lanes.test.ts
+    files under skills/carve-github-issue that import it, with the import line:
+      (none)
+
+checks: 13; failed: 0
+[exit 0]

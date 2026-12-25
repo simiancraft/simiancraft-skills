@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code"
+  ],
+  "covered_paths": [
+    "skills/carve-github-issue",
+    "skills/fix-github-issue/lib/lane.ts",
+    "skills/fix-github-issue/lib/work-lanes.test.ts"
+  ],
+  "capture_commit": "e9cf99860b0615d81a5820c2c7c1644f98f80a6d",
+  "capture_method": "bash 00313-2026-12-25-catch-up-check.sh e941955f7d66e871f95dc69e4e59f2399b2df78f 67a9a20699ca5ce55686ff864d8369819e0b4521 e9cf99860b0615d81a5820c2c7c1644f98f80a6d",
+  "content_hash": "sha256:2887ac185e4438c994b95ad1b96bf41c6ac4797c6b5061caed1cb56d17d934b0"
+}
