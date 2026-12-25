@@ -1,0 +1,26 @@
+# Time of one walk over one hostile file
+# commit:   751d9d851bb31a875521bfa6051331e3c7b75951
+# command:  bun 00302-2026-12-25-scan-time.ts
+# captured: 2026-12-25; bun 1.4.4, git version 2.53.0
+#
+import( then 200,000 spaces, no close
+      200 kB walked in 1 ms (under 0.1 s)
+import(/* then 200,000 stars, no close
+      200 kB walked in 0 ms (under 0.1 s)
+import(/* then 100,000 times "* /" with no closing pair
+      300 kB walked in 0 ms (under 0.1 s)
+import( then 100,000 line comments
+      400 kB walked in 0 ms (under 0.1 s)
+import( then 50,000 block comments, then a name
+      200 kB walked in 0 ms (under 0.1 s)
+import(' then 200,000 letters, no closing quote
+      200 kB walked in 0 ms (under 0.1 s)
+import(` then 100,000 dollar signs, no closing tick
+      100 kB walked in 15 ms (under 0.1 s)
+50,000 times import( with no operand after it
+      350 kB walked in 7 ms (under 0.1 s)
+20,000 times require( followed by a space run of 20
+      560 kB walked in 2 ms (under 0.1 s)
+a 2 MB file of ordinary static imports
+      2000 kB walked in 346 ms (under 1 s)
+10 inputs

@@ -1,0 +1,71 @@
+# What the revision touched
+# commit:   751d9d851bb31a875521bfa6051331e3c7b75951
+# command:  bash 00302-2026-12-25-scope-check.sh 05dc5db 751d9d8
+# captured: 2026-12-25; bun 1.4.4, git version 2.53.0
+#
+base 05dc5db62c2310189b72d4ab242d838103f2e030
+head 751d9d851bb31a875521bfa6051331e3c7b75951
+
+== files the change touches (added, removed, file)
+57	0	skills/fix-github-issue/lib/staleness.test.ts
+83	27	skills/fix-github-issue/lib/staleness.ts
+2	0	skills/fix-github-issue/references/pipeline.md
+
+== top-level functions of skills/fix-github-issue/lib/staleness.ts: same text at both commits?
+  behindBase                         same
+  behindBeyondNoise                  same
+  coverageGap                        same
+  diffPaths                          same
+  fetchBase                          same
+  importClosure                      same
+  isVersionOnlyPackageJsonBump       same
+  loadOperand                        new at the head
+  manifestAt                         same
+  matchesPath                        same
+  past                               new at the head
+  pastGap                            new at the head
+  platformVariants                   same
+  resolutionCandidates               same
+  resolveSpecifier                   same
+  resolveSpecifierOnEveryPlatform    same
+  shadowingArrivals                  same
+  sourceLoads                        CHANGED
+  staleAgainstBase                   same
+  walkImports                        same
+
+== exports of skills/fix-github-issue/lib/staleness.ts that differ
+  none
+
+== the first-pass pattern (what was followed before) occurs once at each commit
+  05dc5db62c23  1
+  751d9d851bb3  1
+
+== the cap
+  05dc5db62c23  export const CLOSURE_CAP = 3000;
+  751d9d851bb3  export const CLOSURE_CAP = 3000;
+
+== callers and neighbours: same blob at both commits?
+  skills/fix-github-issue/lib/pipeline.ts          same
+  skills/fix-github-issue/lib/lane.ts              same
+  skills/burn-down-github-issues/loop.ts           same
+  skills/fix-github-issue/lib/config.ts            same
+
+== the freshness table in skills/fix-github-issue/references/pipeline.md at the head: cells per row
+  line 349: 3 cells
+  line 350: 3 cells
+  line 351: 3 cells
+  line 352: 3 cells
+  line 353: 3 cells
+  line 354: 3 cells
+  line 355: 3 cells
+  line 356: 3 cells
+  line 357: 3 cells  (the new row)
+  line 358: 3 cells
+
+== lines of the two documents that name a computed load, at the head
+  skills/fix-github-issue/references/pipeline.md:357:| any, when the closure reaches a computed `import()` or `require()` | treated as inside the closure: only the running code knows what that call loads, so any incoming file may 
+  skills/fix-github-issue/references/pipeline.md:447:One whose operand is computed (a concatenation such as `'./locales/' + name`, an interpolated
+  skills/fix-github-issue/references/pipeline.md:448:template, a variable, a call) names a target only the running code knows, so the walk fails closed:
+  skills/fix-github-issue/references/pipeline.md:452:its approval to a re-review, against the refresh cap. A computed load in a module much of the tree
+  skills/prove-work-on-github/references/freshness-and-reproof.md:78:   loads by a computed operand (`'./locales/' + name`, an interpolated template, a variable): only
+  skills/prove-work-on-github/references/freshness-and-reproof.md:88:coupling should widen that list rather than trust the closure. A string-built import path is not

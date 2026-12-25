@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["backend", "probe"],
+  "covered_paths": ["skills/fix-github-issue/lib/staleness.ts"],
+  "capture_commit": "9b2dd0aa06d80b3e32cc951b5c252a87c5a84889",
+  "capture_method": "bun 00302-2026-12-25-freshness-scenes-v2.ts",
+  "content_hash": "sha256:03c1f66651fd896b3195a0c3d1690f98a5cd7df24e8908687156a840f737aa49"
+}

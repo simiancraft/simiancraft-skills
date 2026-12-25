@@ -1,0 +1,62 @@
+# What the rule costs in this repository
+# commit:   751d9d851bb31a875521bfa6051331e3c7b75951
+# command:  bun 00302-2026-12-25-reach.ts
+# captured: 2026-12-25; bun 1.4.4, git version 2.53.0
+#
+commit 751d9d851bb31a875521bfa6051331e3c7b75951
+sourceExtensions [".ts"]; 401 tracked files, 145 of them source
+
+part 1: from each tracked source file alone
+88 of 145 reach a computed load
+   87 reach it in skills/fix-github-issue/lib/config.ts
+    1 reach it in skills/fix-github-issue/lib/staleness.test.ts
+    1 reach it in skills/fix-github-issue/lib/stop.test.ts
+    1 reach it in skills/playwright-harness/smoke/kit.test.ts
+
+part 2: the last 40 merged pull requests, walked from the files each changed
+  pull request 283    6 files,  5 source  incomplete (skills/fix-github-issue/lib/config.ts)
+  pull request 123    5 files,  5 source  incomplete (skills/fix-github-issue/lib/config.ts)
+  pull request 120   11 files,  6 source  incomplete (skills/fix-github-issue/lib/config.ts)
+  pull request 287   11 files,  8 source  incomplete (skills/fix-github-issue/lib/config.ts)
+  pull request 295    7 files,  0 source  complete
+  pull request 294    7 files,  0 source  complete
+  pull request 293   10 files,  0 source  complete
+  pull request 292    6 files,  1 source  complete
+  pull request 291   20 files,  1 source  complete
+  pull request 290   16 files,  1 source  complete
+  pull request 288   11 files,  1 source  complete
+  pull request 289    8 files,  1 source  complete
+  pull request 286    9 files,  7 source  incomplete (skills/fix-github-issue/lib/config.ts)
+  pull request 285    4 files,  3 source  incomplete (skills/fix-github-issue/lib/config.ts)
+  pull request 284    9 files,  8 source  incomplete (skills/fix-github-issue/lib/config.ts)
+  pull request 282    4 files,  3 source  incomplete (skills/fix-github-issue/lib/config.ts)
+  pull request 113    4 files,  3 source  incomplete (skills/fix-github-issue/lib/stop.test.ts, and 1 more)
+  pull request 268    3 files,  0 source  complete
+  pull request 118   13 files, 11 source  incomplete (skills/fix-github-issue/lib/config.ts)
+  pull request 119    2 files,  2 source  incomplete (skills/fix-github-issue/lib/config.ts)
+  pull request 281    2 files,  0 source  complete
+  pull request 271    2 files,  0 source  complete
+  pull request  23    7 files,  4 source  complete
+  pull request 270    3 files,  0 source  complete
+  pull request 269   19 files,  1 source  incomplete (skills/playwright-harness/smoke/kit.test.ts)
+  pull request 267    3 files,  0 source  complete
+  pull request 266    2 files,  0 source  complete
+  pull request 265    2 files,  0 source  complete
+  pull request 264    8 files,  0 source  complete
+  pull request 263    2 files,  2 source  complete
+  pull request 261    2 files,  2 source  incomplete (skills/fix-github-issue/lib/config.ts)
+  pull request 262    6 files,  5 source  complete
+  pull request 260    6 files,  4 source  incomplete (skills/fix-github-issue/lib/config.ts)
+  pull request 258    3 files,  2 source  incomplete (skills/fix-github-issue/lib/config.ts)
+  pull request 259    4 files,  3 source  incomplete (skills/fix-github-issue/lib/config.ts)
+  pull request 257    3 files,  2 source  incomplete (skills/fix-github-issue/lib/config.ts)
+  pull request 256    5 files,  5 source  incomplete (skills/fix-github-issue/lib/config.ts)
+  pull request 255    5 files,  2 source  incomplete (skills/fix-github-issue/lib/config.ts)
+  pull request 254    6 files,  4 source  incomplete (skills/fix-github-issue/lib/config.ts)
+  pull request 252   14 files,  6 source  incomplete (skills/fix-github-issue/lib/config.ts)
+21 of 40 would have an incomplete closure; 29 of 40 changed a source file
+
+part 3: time to walk from every tracked source file, one walk per file
+  pass 1: 103 ms for 145 walks, 2691 files reached in all
+  pass 2: 104 ms for 145 walks, 2691 files reached in all
+  pass 3: 102 ms for 145 walks, 2691 files reached in all

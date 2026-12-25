@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["backend", "probe", "script"],
+  "covered_paths": ["skills/fix-github-issue/lib/staleness.ts"],
+  "capture_commit": "751d9d851bb31a875521bfa6051331e3c7b75951",
+  "capture_method": "written for this proof; started with bun from the root of a checkout",
+  "content_hash": "sha256:a826dd22e14ead72724f7bfc5cd7b76edb01510526f6edff9de813b08c234030"
+}

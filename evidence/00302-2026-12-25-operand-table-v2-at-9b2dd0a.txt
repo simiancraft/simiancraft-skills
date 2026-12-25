@@ -1,0 +1,268 @@
+# Which spellings count as a load (v2: 131 rows)
+# commit:   9b2dd0aa06d80b3e32cc951b5c252a87c5a84889
+# command:  bun 00302-2026-12-25-operand-table-v2.ts
+# captured: 2026-12-25; bun 1.4.4, git version 2.53.0
+#
+row 01  computed "import('./locales/' + name)"
+        followed=[] reported=no walkImports
+row 02  computed "import(\"./locales/\" + name + \".ts\")"
+        followed=[] reported=no walkImports
+row 03  computed "import(`./locales/${name}.ts`)"
+        followed=[] reported=no walkImports
+row 04  computed "require(`${root}/shared`)"
+        followed=[] reported=no walkImports
+row 05  computed "import(name)"
+        followed=[] reported=no walkImports
+row 06  computed "require(name)"
+        followed=[] reported=no walkImports
+row 07  computed "require (name)"
+        followed=[] reported=no walkImports
+row 08  computed "import\n  (name)"
+        followed=[] reported=no walkImports
+row 09  computed "import(\n  name,\n)"
+        followed=[] reported=no walkImports
+row 10  computed "import ( name )"
+        followed=[] reported=no walkImports
+row 11  computed "import(/* @vite-ignore */ name)"
+        followed=[] reported=no walkImports
+row 12  computed "import(// chosen at run time\n  name)"
+        followed=[] reported=no walkImports
+row 13  computed "import('./locales/' /* then */ + name)"
+        followed=[] reported=no walkImports
+row 14  computed "import('./locales/'\n  + name)"
+        followed=[] reported=no walkImports
+row 15  computed "import('./shared'.concat(suffix))"
+        followed=["src/shared.ts"] reported=no walkImports
+row 16  computed "require(wide ? './shared' : './locales/fr')"
+        followed=[] reported=no walkImports
+row 17  computed "import(name).then((m) => m.default)"
+        followed=[] reported=no walkImports
+row 18  computed "import(name, { with: { type: 'json' } })"
+        followed=[] reported=no walkImports
+row 19  computed "lazy(() => import(path))"
+        followed=[] reported=no walkImports
+row 20  computed "await import(pathToFileURL(entry).href)"
+        followed=[] reported=no walkImports
+row 21  computed "module.require(name)"
+        followed=[] reported=no walkImports
+row 22  computed "require.main.require(name)"
+        followed=[] reported=no walkImports
+row 23  computed "import.meta.require(name)"
+        followed=[] reported=no walkImports
+row 24  computed "const m = cond ? await import(a) : null"
+        followed=[] reported=no walkImports
+row 25  computed "x = [import(a), import(b)]"
+        followed=[] reported=no walkImports
+row 26  computed "import('./shared'); import(name)"
+        followed=["src/shared.ts"] reported=no walkImports
+row 27  computed "import(String.raw`./locales/${name}`)"
+        followed=[] reported=no walkImports
+row 28  computed "import(('./locales/' + name))"
+        followed=[] reported=no walkImports
+row 29  computed "import(\n  ////////////////////////////////////////////////////////////\n  name,\n)"
+        followed=[] reported=no walkImports
+row 30  computed "import(\n  // see https://a.example/0 https://a.example/1 https://a.example/2 https://a.example/3 https://a.example/4 https://a.example/5 https://a.example/6 https://a.example/7 https://a.example/8 https://a.example/9 https://a.example/10 https://a.example/11 https://a.example/12 https://a.example/13 https://a.example/14 https://a.example/15 https://a.example/16 https://a.example/17 https://a.example/18 https://a.example/19 https://a.example/20 https://a.example/21 https://a.example/22 https://a.example/23 https://a.example/24 https://a.example/25 https://a.example/26 https://a.example/27 https://a.example/28 https://a.example/29\n  name,\n)"
+        followed=[] reported=no walkImports
+row 31  literal  "import('./shared')"
+        followed=["src/shared.ts"] reported=no walkImports
+row 32  literal  "require(\"./shared\")"
+        followed=["src/shared.ts"] reported=no walkImports
+row 33  literal  "import(`./shared`)"
+        followed=[] reported=no walkImports
+row 34  literal  "import(/* webpackChunkName: \"shared\" */ './shared')"
+        followed=[] reported=no walkImports
+row 35  literal  "import(\n  // the shared chunk\n  './shared',\n)"
+        followed=[] reported=no walkImports
+row 36  literal  "import('./shared', { with: { type: 'json' } })"
+        followed=["src/shared.ts"] reported=no walkImports
+row 37  literal  "import('./shared' /* the shared chunk */)"
+        followed=["src/shared.ts"] reported=no walkImports
+row 38  literal  "import('./shared',)"
+        followed=["src/shared.ts"] reported=no walkImports
+row 39  literal  "type Shared = typeof import('./shared')"
+        followed=["src/shared.ts"] reported=no walkImports
+row 40  literal  "import x = require('./shared')"
+        followed=["src/shared.ts"] reported=no walkImports
+row 41  literal  "import { shared } from './shared'"
+        followed=["src/shared.ts"] reported=no walkImports
+row 42  literal  "export { shared } from './shared'"
+        followed=["src/shared.ts"] reported=no walkImports
+row 43  literal  "import './shared'"
+        followed=["src/shared.ts"] reported=no walkImports
+row 44  literal  "require('./shared').shared"
+        followed=["src/shared.ts"] reported=no walkImports
+row 45  literal  "import(\n  ////////////////////////////////////////////////////////////\n  './shared',\n)"
+        followed=[] reported=no walkImports
+row 46  literal  "import(('./shared'))"
+        followed=[] reported=no walkImports
+row 47  literal  "import('./shared' as string)"
+        followed=["src/shared.ts"] reported=no walkImports
+row 48  literal  "import('./sha' + 'red')"
+        followed=[] reported=no walkImports
+row 49  literal  "require('./it\\'s')"
+        followed=[] reported=no walkImports
+row 50  literal  "import(`./shared\\${x}`)"
+        followed=[] reported=no walkImports
+row 51  none     "// a dynamic import() is followed when its specifier is a literal"
+        followed=[] reported=no walkImports
+row 52  none     "// require() is how prose writes the call"
+        followed=[] reported=no walkImports
+row 53  none     "store.import(rows)"
+        followed=[] reported=no walkImports
+row 54  none     "reimport(rows)"
+        followed=[] reported=no walkImports
+row 55  none     "$require(rows)"
+        followed=[] reported=no walkImports
+row 56  none     "requireAuth(user)"
+        followed=[] reported=no walkImports
+row 57  none     "require.resolve(name)"
+        followed=[] reported=no walkImports
+row 58  none     "import.meta.resolve(name)"
+        followed=[] reported=no walkImports
+row 59  none     "import('')"
+        followed=[] reported=no walkImports
+row 60  none     "// the fields we require (name, email)"
+        followed=[] reported=no walkImports
+row 61  none     "// call import(name) to load it"
+        followed=[] reported=no walkImports
+row 62  none     "const text = \"import(name)\""
+        followed=[] reported=no walkImports
+row 63  none     "class Store { import(rows) { return rows; } }"
+        followed=[] reported=no walkImports
+row 64  none     "function require(name) { return name; }"
+        followed=[] reported=no walkImports
+row 65  none     "registry.require(name)"
+        followed=[] reported=no walkImports
+row 66  none     "const pattern = /import(x)/"
+        followed=[] reported=no walkImports
+row 67  other    "import.meta.glob('./locales/*.ts')"
+        followed=[] reported=no walkImports
+row 68  other    "const load = require; load(name)"
+        followed=[] reported=no walkImports
+row 69  other    "createRequire(import.meta.url)(name)"
+        followed=[] reported=no walkImports
+row 70  other    "require?.(name)"
+        followed=[] reported=no walkImports
+row 71  other    "require.call(null, name)"
+        followed=[] reported=no walkImports
+row 72  other    "System.import(name)"
+        followed=[] reported=no walkImports
+row 73  other    "__non_webpack_require__(name)"
+        followed=[] reported=no walkImports
+row 74  other    "jest.requireActual(name)"
+        followed=[] reported=no walkImports
+row 75  other    "vi.importActual(name)"
+        followed=[] reported=no walkImports
+row 76  other    "importScripts(name)"
+        followed=[] reported=no walkImports
+row 77  other    "new Worker(new URL(name, import.meta.url))"
+        followed=[] reported=no walkImports
+row 78  computed "import /* locale */ ('./locales/' + name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 79  computed "require /* locale */ (name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 80  computed "import(// locale (fr)\n  './locales/' + name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 81  computed "import // chosen at run time\n  (name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 82  computed "require /* a */ /* b ) */ // c (d)\n  (name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 83  computed "import(/* locale (fr) */ /* ) */ './locales/' + name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 84  computed "import('./locales/' /* ) */ + name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 85  computed "import('./locales/' // )\n  + name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 86  computed "import('./locales/' as /* ) */ string + name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 87  computed "import('./locales/' as string + name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 88  computed "import('./locales/' satisfies string + name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 89  computed "import(('./locales/') + name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 90  computed "import(('./shared', name))"
+        followed=[] reported=no walkImports  (parses: yes)
+row 91  computed "import('./shared' as string || name)"
+        followed=["src/shared.ts"] reported=no walkImports  (parses: yes)
+row 92  computed "import(('./shared' as string) ?? name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 93  computed "import('./shared' as unknown as string + name)"
+        followed=["src/shared.ts"] reported=no walkImports  (parses: yes)
+row 94  computed "import('./shared' as string in registry ? a : b)"
+        followed=["src/shared.ts"] reported=no walkImports  (parses: yes)
+row 95  computed "import('./locales/' as string instanceof Object ? a : b)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 96  computed "import((name))"
+        followed=[] reported=no walkImports  (parses: yes)
+row 97  computed "import((name) as string)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 98  computed "require('./it\\'s/' + name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 99  computed "import('\\')' + name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 100  computed "require(\"./a\\\", \" + name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 101  computed "import(`./a\\`)${name}`)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 102  literal  "import /* chunk */ ('./shared')"
+        followed=[] reported=no walkImports  (parses: yes)
+row 103  literal  "require /* chunk */ (\"./shared\")"
+        followed=[] reported=no walkImports  (parses: yes)
+row 104  literal  "import(// locale (fr)\n  './shared')"
+        followed=[] reported=no walkImports  (parses: yes)
+row 105  literal  "import((('./shared')))"
+        followed=[] reported=no walkImports  (parses: yes)
+row 106  literal  "import('./shared' as const)"
+        followed=["src/shared.ts"] reported=no walkImports  (parses: yes)
+row 107  literal  "import('./shared' as unknown as Locales.Name)"
+        followed=["src/shared.ts"] reported=no walkImports  (parses: yes)
+row 108  literal  "import('./shared' satisfies string)"
+        followed=["src/shared.ts"] reported=no walkImports  (parses: yes)
+row 109  literal  "import(('./shared') as string)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 110  literal  "import(('./shared' as string), { with: { type: 'json' } })"
+        followed=[] reported=no walkImports  (parses: yes)
+row 111  literal  "import('./shared' /* a */ as /* b ) */ string /* c */)"
+        followed=["src/shared.ts"] reported=no walkImports  (parses: yes)
+row 112  literal  "require(`./shared` as string)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 113  literal  "import /* types */ { shared } from './shared'"
+        followed=["src/shared.ts"] reported=no walkImports  (parses: yes)
+row 114  literal  "import './shared'\n(shared)(name)"
+        followed=["src/shared.ts"] reported=no walkImports  (parses: yes)
+row 115  literal  "import('./shared' as Loadable<string>)"
+        followed=["src/shared.ts"] reported=no walkImports  (parses: yes)
+row 116  literal  "import('./shared' as string | undefined)"
+        followed=["src/shared.ts"] reported=no walkImports  (parses: yes)
+row 117  literal  "import('./shared' as string[])"
+        followed=["src/shared.ts"] reported=no walkImports  (parses: yes)
+row 118  literal  "import('./shared' as './shared')"
+        followed=["src/shared.ts"] reported=no walkImports  (parses: yes)
+row 119  literal  "import('./shared'!)"
+        followed=["src/shared.ts"] reported=no walkImports  (parses: yes)
+row 120  literal  "import(<string>'./shared')"
+        followed=[] reported=no walkImports  (parses: yes)
+row 121  none     "// the modules we import\n(name, email)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 122  none     "// what we require /* by contract */ (name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 123  none     "import /* nothing */ ()"
+        followed=[] reported=no walkImports  (parses: no)
+row 124  other    "require!(name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 125  other    "(require)(name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 126  other    "(0, require)(name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 127  computed "require<Locale>(name)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 128  computed "import(// locale\r  name\n)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 129  computed "import(// locale   name\n)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 130  computed "import('./locales/' // then   + name\n)"
+        followed=[] reported=no walkImports  (parses: yes)
+row 131  literal  "require<typeof import('./shared')>('./shared')"
+        followed=["src/shared.ts"] reported=no walkImports  (parses: yes)
+131 rows
