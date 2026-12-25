@@ -74,17 +74,20 @@ in its whole-change form (see the honest limits below for what "whole-change" co
 3. **Closure**: from the change's own files, follow `import`/`from`/`require` (including dynamic
    imports with literal specifiers) transitively, resolving the project's path aliases, until the
    graph is exhausted or a size cap is hit. At the cap, stop computing and call the proof stale;
-   the conservative answer is the cheap one. Where a bundler resolves one specifier to a different
+   the conservative answer is the cheap one. Call it stale as well when a module the walk reaches
+   loads by a computed operand (`'./locales/' + name`, an interpolated template, a variable): only
+   the running code knows which file that is. Where a bundler resolves one specifier to a different
    file on each platform (`uri.web.ts` beside `uri.ts`), follow every variant: the proof exercised
    whichever one its platform resolved.
 4. **Intersect** incoming against the closure. A non-empty intersection means reacquire; an empty
    one means the movement did not reach what this proof covers.
 
-Honest limits: a static walk does not see reverse consumers, string-built import paths, CSS and
+Honest limits: a static walk does not see reverse consumers, CSS and
 asset coupling outside explicit imports, or coupling through a database. The global-invalidator
 list is the blunt instrument covering what the walk cannot; a repository with heavy non-import
-coupling should widen that list rather than trust the closure. And the intersection gates
-freshness only; it never substitutes for CI on the merged result.
+coupling should widen that list rather than trust the closure. A string-built import path is not
+followed, only failed closed on, so work that reaches one reproves on any base movement. And the
+intersection gates freshness only; it never substitutes for CI on the merged result.
 
 The burn-down gate runs the conservative whole-change variant: one closure computed from the
 entire diff, and a stale answer reproves the whole pull request. The per-artifact refinement this

@@ -131,19 +131,97 @@ export function resolveSpecifierOnEveryPlatform(
   return plain === undefined ? variants : [...variants, plain];
 }
 
+/** What may sit between a call's parenthesis and its operand: whitespace and comments. */
+const GAP = String.raw`(?:\s|/\*(?:[^*]|\*(?!/))*\*/|//[^\n]*)*`;
+
 /**
- * The specifiers a source file imports. `import\s*\(` comes before `import` in the alternation, so
- * dynamic imports with a literal specifier are followed too; string-built paths remain invisible,
- * as documented. A call may put whitespace before its parenthesis (`require ("./shared")`).
+ * A call that loads a module: `import` or `require` and its opening parenthesis, with any
+ * whitespace between them. A longer identifier that ends in either word is not the loader, and
+ * neither is a property named `import`; `module.require` is, so a dot may come before `require`.
  */
-function importSpecifiers(cwd: string, file: string): string[] {
+const LOAD_CALL = /(?:(?<![\w$.])import|(?<![\w$])require)\s*\(/g;
+
+/**
+ * A load call's operand that is one literal: a quoted string, or a template with no interpolation,
+ * and then the end of the operand. A quoted prefix that goes on (`'./locales/' + name`) is not one.
+ */
+const LITERAL_OPERAND = new RegExp(
+  `${GAP}(?:'([^'\\n]*)'|"([^"\\n]*)"|\`((?:[^\`$]|\\$(?!\\{))*)\`)${GAP}[,)]`,
+  'y',
+);
+
+/** A load call with no operand, which loads nothing: how prose writes `import()`. */
+const NO_OPERAND = new RegExp(`${GAP}\\)`, 'y');
+
+/**
+ * The specifiers a source file imports, and whether it also loads a module by a computed operand,
+ * which no specifier names. `import\s*\(` comes before `import` in the alternation, so dynamic
+ * imports with a literal specifier are followed too. A call may put whitespace before its
+ * parenthesis (`require ("./shared")`).
+ *
+ * A computed operand is anything but one literal: a concatenation, an interpolated template, a
+ * variable, a call. Its target is unknown until the code runs, so the file is reported and the
+ * caller fails closed. The scan reads text, not syntax: a comment or a string that spells such a
+ * call counts as one, which costs a reproof where missing a real one would let a stale proof stand.
+ */
+function sourceLoads(cwd: string, file: string): { specifiers: string[]; computed: boolean } {
   const abs = join(cwd, file);
-  if (!existsSync(abs)) return [];
-  return [
-    ...readFileSync(abs, 'utf8').matchAll(
-      /(?:from|import\s*\(|import|require\s*\()\s*['"]([^'"]+)['"]/g,
-    ),
+  if (!existsSync(abs)) return { specifiers: [], computed: false };
+  const source = readFileSync(abs, 'utf8');
+  const specifiers = [
+    ...source.matchAll(/(?:from|import\s*\(|import|require\s*\()\s*['"]([^'"]+)['"]/g),
   ].map((match) => match[1]);
+  let computed = false;
+  for (const call of source.matchAll(LOAD_CALL)) {
+    const operand = call.index + call[0].length;
+    LITERAL_OPERAND.lastIndex = operand;
+    const literal = LITERAL_OPERAND.exec(source);
+    if (literal) {
+      // A literal the pattern above misses: a template, or a string behind a comment.
+      specifiers.push(literal[1] ?? literal[2] ?? literal[3] ?? '');
+      continue;
+    }
+    NO_OPERAND.lastIndex = operand;
+    if (!NO_OPERAND.test(source)) computed = true;
+  }
+  return { specifiers, computed };
+}
+
+/**
+ * What the forward walk reached, and the files it reached that load a module by a computed operand.
+ * Each of those can load a file the walk never saw, so `files` is everything the entries reach only
+ * while `unresolved` is empty.
+ */
+export type ImportWalk = { files: Set<string>; unresolved: string[] };
+
+/**
+ * Follows imports from the given files, transitively. A computed load in a file the walk never
+ * reaches is not reported: only what the entries can run matters to their proof.
+ */
+export function walkImports(
+  ctx: Pick<Context, 'project'>,
+  cwd: string,
+  entries: string[],
+): ImportWalk {
+  const seen = new Set<string>();
+  const unresolved: string[] = [];
+  const queue = [...entries];
+
+  while (queue.length > 0 && seen.size <= CLOSURE_CAP) {
+    const file = queue.pop();
+    if (!file || seen.has(file)) continue;
+    seen.add(file);
+    if (!ctx.project.sourceExtensions.some((ext) => file.endsWith(ext))) continue;
+
+    const { specifiers, computed } = sourceLoads(cwd, file);
+    if (computed) unresolved.push(file);
+    for (const specifier of specifiers) {
+      for (const resolved of resolveSpecifierOnEveryPlatform(ctx, cwd, file, specifier)) {
+        if (!seen.has(resolved)) queue.push(resolved);
+      }
+    }
+  }
+  return { files: seen, unresolved };
 }
 
 /**
@@ -159,22 +237,20 @@ export function importClosure(
   cwd: string,
   entries: string[],
 ): Set<string> {
-  const seen = new Set<string>();
-  const queue = [...entries];
+  return walkImports(ctx, cwd, entries).files;
+}
 
-  while (queue.length > 0 && seen.size <= CLOSURE_CAP) {
-    const file = queue.pop();
-    if (!file || seen.has(file)) continue;
-    seen.add(file);
-    if (!ctx.project.sourceExtensions.some((ext) => file.endsWith(ext))) continue;
-
-    for (const specifier of importSpecifiers(cwd, file)) {
-      for (const resolved of resolveSpecifierOnEveryPlatform(ctx, cwd, file, specifier)) {
-        if (!seen.has(resolved)) queue.push(resolved);
-      }
-    }
-  }
-  return seen;
+/**
+ * Why a walk cannot say what the base's movement reached, or null when it can: it stopped at the
+ * cap, or a file it reached loads a module by a computed operand. Either way a caller treats every
+ * incoming file as reached; the conservative answer is the cheap one.
+ */
+function coverageGap(walk: ImportWalk): string | null {
+  if (walk.files.size > CLOSURE_CAP) return `more than ${CLOSURE_CAP} modules`;
+  if (walk.unresolved.length === 0) return null;
+  const named = walk.unresolved.slice(0, 3).join(', ');
+  const more = walk.unresolved.length > 3 ? `, and ${walk.unresolved.length - 3} more` : '';
+  return `a computed import() or require() in ${named}${more}`;
 }
 
 /**
@@ -195,7 +271,7 @@ function shadowingArrivals(
   const found = new Set<string>();
   for (const file of closure) {
     if (!ctx.project.sourceExtensions.some((ext) => file.endsWith(ext))) continue;
-    for (const specifier of importSpecifiers(cwd, file)) {
+    for (const specifier of sourceLoads(cwd, file).specifiers) {
       const candidates = resolutionCandidates(ctx, file, specifier);
       for (const candidate of candidates) {
         for (const variant of platformVariants(ctx, candidate)) {
@@ -315,7 +391,8 @@ export function behindBase(ctx: Context, cwd: string, baseSha?: string): string[
  * CI starts over. Three cases keep the catch-up: a release file this work's import closure reaches
  * (the change reads it, so it must be checked with the new contents), a release file the base adds
  * that an import in that closure would resolve to after the merge, and a version-only package.json
- * bump, which code can read and which no adopter declared as noise.
+ * bump, which code can read and which no adopter declared as noise. A closure the walk could not
+ * complete keeps the catch-up whatever moved: a computed load could read any of it.
  */
 export function behindBeyondNoise(ctx: Context, cwd: string, baseSha: string): string[] {
   const behind = behindBase(ctx, cwd, baseSha);
@@ -324,8 +401,13 @@ export function behindBeyondNoise(ctx: Context, cwd: string, baseSha: string): s
   const artifact = (file: string) => releaseArtifacts.some((pattern) => matchesPath(file, pattern));
   if (!behind.some(artifact)) return behind;
   const mine = diffPaths(ctx, cwd, [`${baseSha}...HEAD`]);
-  const closure = importClosure(ctx, cwd, mine);
-  if (closure.size > CLOSURE_CAP) return behind;
+  const walk = walkImports(ctx, cwd, mine);
+  const gap = coverageGap(walk);
+  if (gap !== null) {
+    ctx.log(`import closure incomplete (${gap}); keeping the catch-up`);
+    return behind;
+  }
+  const closure = walk.files;
   // The closure is this tree's; an artifact the base adds can take over one of its imports once
   // merged, and skipping the catch-up would skip the merged-tree check that would see it.
   const shadowing = new Set(shadowingArrivals(ctx, cwd, closure, behind.filter(artifact)));
@@ -345,6 +427,10 @@ export function behindBeyondNoise(ctx: Context, cwd: string, baseSha: string): s
  * again afterwards: the merged tree can resolve an import the change did not edit to a file the base
  * added (`./config` reaching a new `src/config.ts` ahead of `src/config/index.ts`), which no closure
  * of the tree before the merge contains.
+ *
+ * A closure the walk could not complete (past the cap, or holding a computed `import()` or
+ * `require()` whose target only the running code knows) answers with every incoming file: the proof
+ * may depend on any of them, and nothing here can say it does not.
  */
 export function staleAgainstBase(
   ctx: Context,
@@ -381,8 +467,12 @@ export function staleAgainstBase(
   // contents into what the proof exercised, so the closure judges it like any other file, as
   // behindBeyondNoise keeps it for a landing.
   const mine = diffPaths(ctx, cwd, [`${target}...HEAD`]);
-  const closure = importClosure(ctx, cwd, mine);
-  if (closure.size > CLOSURE_CAP) return changed;
+  const walk = walkImports(ctx, cwd, mine);
+  const gap = coverageGap(walk);
+  if (gap !== null) {
+    ctx.log(`import closure incomplete (${gap}); every base change counts as inside it`);
+    return changed;
+  }
 
-  return changed.filter((file) => closure.has(file));
+  return changed.filter((file) => walk.files.has(file));
 }

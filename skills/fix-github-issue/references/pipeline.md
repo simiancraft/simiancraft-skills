@@ -354,6 +354,7 @@ reaching the same verdict twice.
 | inside the closure, or a global invalidator, or the merge altered the branch's own change | the base is merged in; the proof is stale; the card goes back to Proving, not to a revision: the author reruns the checks and reacquires what the movement reached on the same pull request, spending no review round | the base is merged in; the approval no longer describes what would land; the head is **re-reviewed**, spending no round |
 | any, on a **rejection** | | the base is merged in and the author revises; the verdict still stands |
 | a closure too large to compute | treated as inside the closure; the conservative answer is the cheap one | the same |
+| any, when the closure reaches a computed `import()` or `require()` | treated as inside the closure: only the running code knows what that call loads, so any incoming file may be it | the same |
 | conflicts | a landing dead letter; the driver does not resolve conflicts | the same |
 
 Reproofs and re-reviews caused by the base are bounded together by the refresh cap; past it the
@@ -434,11 +435,23 @@ Extracting the pull master into its own process, with enough durable state on th
 land without the lane's memory, is the standing design gap.
 
 The import-closure walk follows outgoing imports from the diff's files only: it does not see
-reverse consumers of a changed module, dynamic imports, CSS or asset dependencies, or coupling
+reverse consumers of a changed module, CSS or asset dependencies, or coupling
 through the database. The `alwaysInvalidates` list is the blunt instrument covering what the walk
 cannot see; a repository with heavy non-import coupling should widen that list rather than trust
 the closure. The closure is a much better approximation than filename equality, and it is not a
 substitute for CI on the merged result.
+
+A dynamic `import()` or a `require()` with a literal specifier is followed like any other import.
+One whose operand is computed (a concatenation such as `'./locales/' + name`, an interpolated
+template, a variable, a call) names a target only the running code knows, so the walk fails closed:
+when any module the change reaches holds one, every incoming file counts as inside the closure, and
+the driver's log names the module. The cost is deliberate and can be wide. Work that reaches such a
+module gets nothing from the closure: any base movement sends its proof back to be reacquired, or
+its approval to a re-review, against the refresh cap. A computed load in a module much of the tree
+imports (a config loader, say) puts all of that tree's work in this position. The scan reads text,
+not syntax, so a comment or a string that spells such a call counts too. A load the scan does not
+read as `import()` or `require()` (a bundler's glob import, a loader behind another name) stays
+invisible.
 
 Issue bodies and comments are an untrusted instruction channel read by agents whose approval gates
 are bypassed; the worktree and read-only contracts are prompts, not sandboxes. The mitigation
