@@ -77,6 +77,18 @@ const RESUME: Transition[] = [
   { target: 'ticket.work.proving', actions: ['reclaim', 'prToDraft', 'runProver'] },
 ];
 
+/**
+ * A person's `--land` of a pull request whose approval the merge boundary recorded when it parked
+ * it: the head is the approved commit, the pull request is ready, and that head's checks are green
+ * as they stand. The approval is the review, so the card goes straight to Approved with no draft,
+ * no proof, and no review again; the merge gate there still catches up and judges the base.
+ */
+const LAND_ON_STANDING_APPROVAL: Transition = {
+  target: 'ticket.landing.approved',
+  guard: 'approvalStandsAtHead',
+  actions: ['reclaim'],
+};
+
 /** Transitions every ticket state inherits, tried before its own only for the events named here. */
 const TICKET_WIDE: Record<string, Transition | Transition[]> = {
   ISSUE_CLOSED: [
@@ -955,7 +967,7 @@ export const MACHINE: StateNode = {
                   { target: 'ticket.landing.catchingUp', guard: 'behindBase' },
                   { target: 'ticket.review.evidenceUnderReview' },
                 ],
-                RESUMED: RESUME,
+                RESUMED: [LAND_ON_STANDING_APPROVAL, ...RESUME],
                 // A person lifted a hold by hand; the run start finds the card here, the objection on the thread.
                 REDRIVEN: REDRIVE,
                 // The reviewer's seat finds the pull request in draft: it was never declared complete.

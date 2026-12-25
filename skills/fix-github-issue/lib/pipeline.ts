@@ -51,7 +51,7 @@ import {
   reviewCount,
   sendToDlq,
 } from './labels.ts';
-import { boundaryWaived } from './land.ts';
+import { type Approval, approvedComment, boundaryWaived, standingApproval } from './land.ts';
 import {
   dirtyPaths,
   inFlight,
@@ -1137,7 +1137,19 @@ export async function awaitGreenChecks(
   ctx: Context,
   pr: number,
   say: (message: string) => void,
-  expect?: { sha: string; names?: string[]; passedAtReview?: string[]; required?: string[] },
+  expect?: {
+    sha: string;
+    names?: string[];
+    passedAtReview?: string[];
+    required?: string[];
+    /** A person's `--land`: a check stands on its best completed run on this head, not its newest. */
+    bestRun?: boolean;
+    /**
+     * The first look of a standing approval (`approvedAtHead`): answer on the checks the head
+     * carries, and leave the suites GitHub still has open on it to the landing's own wait.
+     */
+    skipSuites?: boolean;
+  },
   /** The tracker read and the wait, replaceable so a test neither shells out nor sleeps. */
   io: {
     read: (argv: string[]) => string;
@@ -1333,13 +1345,20 @@ export async function awaitGreenChecks(
     }
     if (rollup.length === 0 && (ctx.knobs.checks === 'none' || !expect)) return null;
 
-    const failed = rollup.filter((c) => classify(c) === 'failed');
+    // A person's `--land` judges each check by its best completed run on this head: a name a run
+    // passed under has passed, whatever a newer run under it did or is still doing. A second run on
+    // an unchanged head that lost its runner is then no verdict on a change the first one passed.
+    const passedNames = new Set(rollup.filter((c) => classify(c) === 'passed').map(nameOf));
+    const judged = expect?.bestRun ? rollup.filter((c) => !passedNames.has(nameOf(c))) : rollup;
+    const failed = judged.filter((c) => classify(c) === 'failed');
     if (failed.length > 0) {
       return `checks failed: ${failed.map((c) => `${nameOf(c)} (${c.conclusion || c.state || c.status})`).join(', ')}`;
     }
 
-    const pending = rollup.filter((c) => classify(c) === 'pending');
-    const stuck = stuckInQueue(rollup);
+    const pending = judged.filter((c) => classify(c) === 'pending');
+    // Judged, not the whole rollup: under a person's `--land` a rerun queued under a name a run
+    // already passed is neither waited on nor stuck.
+    const stuck = stuckInQueue(judged);
     if (stuck.length > 0) {
       return `check(s) stuck in queued, never started while this landing watched: ${stuck.join(', ')}; a check queued for stuckCheckMinutes (${stuckAfterMs / 60_000}) is not waited on to the checks timeout`;
     }
@@ -1393,6 +1412,11 @@ export async function awaitGreenChecks(
       if (gaveUp) return gaveUp;
       continue;
     }
+    // Asked ahead of a landing, with no time to wait: nothing the head carries is failed or
+    // unfinished, and every expected check is there. A suite still open is then a later run under
+    // names that already passed, or a check still to register, and both are the landing's to wait
+    // on and to judge.
+    if (expect.skipSuites) return null;
     const open = await openSuites(expect.sha);
     const holding = open?.filter(holds) ?? [];
     for (const suite of open ?? []) {
@@ -1588,12 +1612,18 @@ export type Reviewed = { review: ReviewResult; reviewedSha: string };
 /** A review that produced no trusted verdict says which dead-letter queue owns the reason. */
 export type DeadLetter = { dlq: DlqPhase; reason: string };
 /**
- * `park` hands the landing to a person (the merge boundary, or the issue changed under the review);
+ * `park` hands the landing to a person (the merge boundary, or the issue changed under the review),
+ * and carries the approval the boundary parked, when it is the boundary's and the change was classified;
  * `dlq` is a landing the machine could not complete (a conflict, red checks, a failed smoke, a
  * refused line, an unreported merge), which the landing queue's triage may retry.
  */
 export type Landing =
-  'merged' | 'revise' | 'stale' | { reproof: CaughtUp } | { park: string } | { dlq: string };
+  | 'merged'
+  | 'revise'
+  | 'stale'
+  | { reproof: CaughtUp }
+  | { park: string; approved?: Approval }
+  | { dlq: string };
 
 /** How long the smoke command may run before the landing is a dead letter as unbootable. */
 
@@ -1614,7 +1644,10 @@ async function review(
   round: number,
   /** The clean catch-up made just before this review, if one was. */
   beneath?: ProvedBeneath,
+  /** An approval already standing on this head (`approvedAtHead`): it is the verdict, and no reviewer runs. */
+  standing?: Reviewed,
 ): Promise<Reviewed | DeadLetter> {
+  if (standing) return standing;
   // A draft is the worker's own statement that the work is not finished. Reviewing one wastes the
   // review and, worse, can approve a branch the worker still intends to push to.
   if (isDraft(ctx, pr)) {
@@ -1798,6 +1831,12 @@ async function land(
     );
     return {
       park: `autoMerge is ${ctx.knobs.autoMerge} and the change touches ${effective?.join(', ') ?? 'categories nobody stated'}`,
+      // The commit the approval was given at and the classification judged here, for the park's
+      // record. A missing classification names none: `--land` never waives that park.
+      approved:
+        effective && effective.length > 0
+          ? { pr, sha: reviewedSha, touches: effective }
+          : undefined,
     };
   }
 
@@ -1899,6 +1938,7 @@ async function land(
             names: reviewedChecks.names,
             passedAtReview: reviewedChecks.passed,
             required: requiredByBase,
+            bestRun: ctx.landPastBoundary === issue.number,
           },
     );
     holdLease(ctx, issue.number, 'act on the checks of the landing head');
@@ -2503,14 +2543,19 @@ export async function reviewAndLand(
   ceiling: number = maxPoints,
   /** The head the caller's prover turn was verified to have proved; a resumed lane has none. */
   provedHead?: string,
+  /** An approval standing on the head in hand (`approvedAtHead`), which is the first pass's review. */
+  standing?: Reviewed,
 ): Promise<FixOutcome> {
   let result = first;
   let provedAt = provedHead;
+  let passes = 0;
   let consumed = reviewCount(issue.labels);
   let refreshes = 0;
   // Why the work stopped, carried to the park comment so the reason lives on the issue rather
   // than only in this run's log. Only a person's call parks; a machine's failure is a dead letter.
   let parkReason = 'the loop worked this issue and could not finish the call';
+  /** The approval the merge boundary parked, recorded with the park so a `--land` of this head can land on it. */
+  let parkedApproval: Approval | undefined;
   // The reads that led here are synchronous, so a signal that arrived during them has not been
   // heard yet. Heard now, before either dead letter below settles anything on the issue.
   await yieldToStop(`review and land #${issue.number}`);
@@ -2547,8 +2592,13 @@ export async function reviewAndLand(
     // that reached the paths the proof covers means the world moved beneath the proof: the work
     // goes back to its author to reacquire it, which is upstream churn and spends no round.
     const proofHead = sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd);
-    const current =
-      caughtAtLanding ?? (await catchUp(ctx, issue, cwd, proofHead, say, 'before the review'));
+    // An approval standing on this very head is the review: nothing was pushed since it was given,
+    // and the catch-up it owes is the merge gate's own, which sends a base that reached the work
+    // back here to be reproved.
+    const landOn = passes++ === 0 ? standing : undefined;
+    const current = landOn
+      ? null
+      : (caughtAtLanding ?? (await catchUp(ctx, issue, cwd, proofHead, say, 'before the review')));
     caughtAtLanding = null;
     if (current === 'conflict')
       return deadLetter(
@@ -2614,7 +2664,7 @@ export async function reviewAndLand(
     }
 
     // Reviewing happens here, outside the queue, so lanes review at the same time.
-    if (consumed > 0 || refreshes > 0 || current)
+    if (!landOn && (consumed > 0 || refreshes > 0 || current))
       move(ctx, issue, 'E1', `PR #${pr} back for review`);
     const reviewed = await review(
       ctx,
@@ -2624,6 +2674,7 @@ export async function reviewAndLand(
       say,
       consumed + 1,
       provedBeneath(current, provedAt),
+      landOn,
     );
     // The review reads the pull request and the tree before it answers; a signal that arrived
     // during those reads is heard before its dead letter settles, and before the landing begins.
@@ -2688,6 +2739,7 @@ export async function reviewAndLand(
     // round for the same reason.
     if (typeof outcome === 'object' && verdict.decision === 'merge') {
       parkReason = outcome.park;
+      parkedApproval = outcome.approved;
       break;
     }
 
@@ -2736,6 +2788,14 @@ export async function reviewAndLand(
   }
 
   holdLease(ctx, issue.number, 'park the issue');
+  // Written before the park's own note, so that note is still the newest comment at the label.
+  if (parkedApproval) {
+    mutate(
+      ctx,
+      `record the approval of PR #${parkedApproval.pr} at ${parkedApproval.sha.slice(0, 12)}`,
+      ['gh', 'issue', 'comment', String(issue.number), '--body', approvedComment(parkedApproval)],
+    );
+  }
   parkIssue(ctx, issue.number, parkReason);
   // The pull request is parked too, so a human reading the branch sees the same state the issue
   // carries rather than an unlabelled draft nobody claimed.
@@ -3089,6 +3149,74 @@ export function recordThrow(
 }
 
 /**
+ * The approval a person's `--land` lands on without proving or reviewing again, or null when the
+ * work owes either. All of these must hold: the merge boundary recorded the approval it parked
+ * (`standingApproval`), at the commit the lane and the pull request both still hold; the pull
+ * request is ready; and that head's checks are green as they stand, each judged by its best
+ * completed run. A head that moved, a draft, or a check with no passing run keeps the usual path,
+ * whose proof and ready flip are what start a new run. A check suite still open on the head does
+ * not: the merge gate waits for it and judges whatever registers in it, on the approval. The base
+ * is not asked about here either: the merge gate catches up, and sends a base that moved into the
+ * work back to be reproved.
+ */
+async function approvedAtHead(
+  ctx: Context,
+  issue: number,
+  pr: number,
+  cwd: string,
+  say: (message: string) => void,
+): Promise<Reviewed | null> {
+  const no = (why: string): null => {
+    say(`${why}; proving and reviewing PR #${pr} again`);
+    return null;
+  };
+  const approval = standingApproval(trackerIo(ctx).view(issue)?.comments ?? [], ctx.botLogin, pr);
+  if (!approval) return no('no approval of this pull request stands on the issue');
+  const { sha, touches } = approval;
+  const at = sha.slice(0, 10);
+  if (sh(ctx, ['git', 'rev-parse', 'HEAD'], cwd) !== sha)
+    return no(`the lane moved past ${at}, the approved commit`);
+  const view = JSON.parse(
+    sh(ctx, ['gh', 'pr', 'view', String(pr), '--json', 'headRefOid,isDraft']),
+  ) as { headRefOid: string; isDraft: boolean };
+  if (view.headRefOid !== sha) return no(`the pull request moved past ${at}, the approved commit`);
+  if (view.isDraft) return no('the pull request is a draft');
+  // One look, no wait: with no time left the gate answers at once, and only a head whose checks
+  // are green as they stand lands on the approval. The suites are not read: one still open would
+  // answer "not finished" at once, and the landing waits for it with the whole checks timeout.
+  const none = ctx.knobs.checks === 'none';
+  const carried = none ? { names: [], passed: [] } : checksOn(ctx, sha);
+  const notGreen = await awaitGreenChecks(
+    { ...ctx, knobs: { ...ctx.knobs, checksTimeoutMinutes: 0 } },
+    pr,
+    say,
+    {
+      sha,
+      names: carried.names,
+      passedAtReview: carried.passed,
+      required: none ? [] : requiredStatusChecks(ctx),
+      bestRun: true,
+      skipSuites: true,
+    },
+  );
+  if (notGreen) return no(`the checks of ${at} are not green (${notGreen})`);
+  say(
+    `PR #${pr} was approved at ${at}, which it still holds, and that head's checks are green; landing on that approval`,
+  );
+  return {
+    review: {
+      pr,
+      decision: 'merge',
+      adequacy: `Approved at ${sha.slice(0, 12)}; the approval is recorded on the issue.`,
+      confidence: 'standing approval',
+      blocking: [],
+      touches,
+    },
+    reviewedSha: sha,
+  };
+}
+
+/**
  * Continues an existing pull request instead of opening a second one: the redrive a person makes
  * by lifting a park or a dead letter. The lane is checked out on the pull request's branch, the
  * worker runs in revision mode with the objection that stopped the work as its brief, and the
@@ -3160,6 +3288,34 @@ export async function redriveIssue(
         `DRY RUN  would ${objection === null ? 'reacquire the proof of' : 'revise'} PR #${pull.number} on ${pull.branch}, then review and land`,
       );
       return { outcome: 'not-run', reason: 'dry run: the redrive was not run' };
+    }
+    // A person's `--land` of a head whose approval still stands goes straight to the landing: a
+    // draft, a proof, and a review would each only re-establish what the record already says, and
+    // the ready flip after them starts another CI run on an unchanged head.
+    if (options.landing && objection === null) {
+      const standing = await approvedAtHead(ctx, issue.number, pull.number, cwd, say);
+      if (standing) {
+        move(ctx, issue, 'F1', `approved at ${standing.reviewedSha.slice(0, 10)}, and unchanged`);
+        const approved: WorkerResult = {
+          issue: issue.number,
+          verdict: 'fixed',
+          reason: 'approved earlier at this head',
+          pr: pull.number,
+          branch: pull.branch,
+          touches: standing.review.touches,
+        };
+        return await reviewAndLand(
+          ctx,
+          issue,
+          cwd,
+          approved,
+          maxPoints,
+          say,
+          ceiling,
+          undefined,
+          standing,
+        );
+      }
     }
     // The pull request goes back to draft first, so the catch-up and the revision's pushes spend
     // no CI run. Then the base: a redriven pull request has usually sat, and no revision begins on

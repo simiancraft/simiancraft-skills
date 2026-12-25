@@ -12,6 +12,11 @@ import { FakeTracker, fakeIssue } from '../../carve-github-issue/lib/fake-tracke
 import { readTree } from '../../carve-github-issue/lib/tree.ts';
 import { DEFAULT_STUCK_CHECK_MINUTES } from '../../fix-github-issue/lib/config.ts';
 import type { Context } from '../../fix-github-issue/lib/context.ts';
+import {
+  approvedComment,
+  boundaryWaived,
+  standingApproval,
+} from '../../fix-github-issue/lib/land.ts';
 import { keepsOut } from '../../fix-github-issue/lib/lane.ts';
 import type { Issue } from '../../fix-github-issue/lib/pipeline.ts';
 import { awaitGreenChecks, move, recordThrow } from '../../fix-github-issue/lib/pipeline.ts';
@@ -881,6 +886,8 @@ describe('runtime moves and settlement', () => {
           isDraft: () => true,
           sh: () => 'h',
           catchUp: () => null,
+          // No approval stands on this head, so a landing owes its proof like any resume.
+          approvedAtHead: async () => null,
           runWorker: async (
             _c: unknown,
             _i: unknown,
@@ -914,6 +921,436 @@ describe('runtime moves and settlement', () => {
         'You did not write this change, and you do not change it',
       );
       expect(template).toContain('"verdict": "proved | unprovable | ');
+    });
+  });
+  describe("a person's --land of a head whose approval still stands", () => {
+    const SHA = 'a'.repeat(40);
+    const standing = {
+      review: { pr: 7, decision: 'merge', blocking: [], touches: ['code', 'ci'] },
+      reviewedSha: SHA,
+    };
+    /** `redriveIssue` over a pull request that is ready, recording every act and what the landing was handed. */
+    const redrive = async (approval: typeof standing | null, landing: boolean) => {
+      const acts: string[] = [];
+      const lanes: string[] = [];
+      let handed: unknown[] = [];
+      const api = loadFunctions(pipeline, ['redriveIssue'], {
+        DEFAULT_MAX_POINTS: 2,
+        ceilingFor: (_l: unknown, _p: unknown, c: number) => c,
+        labelPoints: () => null,
+        assertDistinctMakers: noop,
+        trackerIo: noop,
+        liveGate: () => ({ ok: true }),
+        claim: async () => ({ release: noop }),
+        keepClaimed: () => noop,
+        worktreeAtPullRequest: () => '/fake',
+        inFlight: new Map(),
+        isDraft: () => false,
+        sh: () => SHA,
+        mutate: (_ctx: unknown, why: string) => acts.push(why),
+        move: (_ctx: unknown, _issue: unknown, lane: string) => lanes.push(lane),
+        catchUp: () => {
+          acts.push('catch up');
+          return null;
+        },
+        approvedAtHead: async () => approval,
+        runWorker: async () => {
+          acts.push('run the prover');
+          return { verdict: 'failed', reason: 'stop after the seat' };
+        },
+        reviewAndLand: async (...args: unknown[]) => {
+          handed = args;
+          return { outcome: 'merged' };
+        },
+        countFailure: () => ({ outcome: 'dlq' }),
+        removeWorktree: noop,
+      });
+      const result = await api.redriveIssue(
+        context(new FakeTracker(bot)),
+        { number: 1, title: 'issue' },
+        { number: 7, branch: 'fix-1' },
+        null,
+        { landing },
+      );
+      return { result, acts, lanes, handed };
+    };
+
+    it('goes straight to the landing: no draft, no catch-up, no prover, and the approval is the review', async () => {
+      const { result, acts, lanes, handed } = await redrive(standing, true);
+      expect(result.outcome).toBe('merged');
+      expect(acts).toEqual([]);
+      // Ready for review to Approved is an edge the chart has, for exactly this.
+      expect(lanes).toEqual(['F1']);
+      expect(legal('E1', 'F1')).toBe(true);
+      expect(handed[3]).toMatchObject({ verdict: 'fixed', pr: 7, touches: ['code', 'ci'] });
+      expect(handed.at(-1)).toBe(standing);
+    });
+
+    it('proves and reviews again when no approval stands on the head', async () => {
+      const { acts, lanes } = await redrive(null, true);
+      expect(acts).toEqual(['return PR #7 to draft for the redrive', 'catch up', 'run the prover']);
+      expect(lanes).toEqual([]);
+    });
+
+    it('is asked only of a landing: a pull request that merely lost its driver is proved again', async () => {
+      const { acts } = await redrive(standing, false);
+      expect(acts).toEqual(['return PR #7 to draft for the redrive', 'catch up', 'run the prover']);
+    });
+
+    type Facts = {
+      comments?: Array<{ author: string; body: string }>;
+      lane?: string;
+      head?: string;
+      draft?: boolean;
+      checks?: string | null;
+    };
+    /** `approvedAtHead` over one recorded approval, with the lane, the pull request, and the checks as given. */
+    const gate = async (facts: Facts) => {
+      const asked: Array<{ timeout: number; bestRun: unknown; skipSuites: unknown; sha: unknown }> =
+        [];
+      const said: string[] = [];
+      const api = loadFunctions(pipeline, ['approvedAtHead'], {
+        standingApproval,
+        trackerIo: () => ({
+          view: () => ({
+            comments: facts.comments ?? [
+              { author: bot, body: approvedComment({ pr: 7, sha: SHA, touches: ['code', 'ci'] }) },
+            ],
+          }),
+        }),
+        sh: (_ctx: unknown, argv: string[]) =>
+          argv[0] === 'git'
+            ? (facts.lane ?? SHA)
+            : JSON.stringify({ headRefOid: facts.head ?? SHA, isDraft: facts.draft ?? false }),
+        checksOn: () => ({ names: ['ci'], passed: ['ci'] }),
+        requiredStatusChecks: () => ['ci'],
+        awaitGreenChecks: async (
+          c: Context,
+          _pr: unknown,
+          _say: unknown,
+          expected: { sha: string; bestRun?: boolean; skipSuites?: boolean },
+        ) => {
+          asked.push({
+            timeout: c.knobs.checksTimeoutMinutes,
+            bestRun: expected.bestRun,
+            skipSuites: expected.skipSuites,
+            sha: expected.sha,
+          });
+          return facts.checks ?? null;
+        },
+      });
+      const approved = await api.approvedAtHead(
+        context(new FakeTracker(bot)),
+        1,
+        7,
+        '/fake',
+        (m: string) => said.push(m),
+      );
+      return { approved, asked, said: said.join('\n') };
+    };
+
+    it('stands when the lane and the pull request hold the approved commit, ready, with green checks', async () => {
+      const { approved, asked, said } = await gate({});
+      expect(approved).toMatchObject({
+        review: { pr: 7, decision: 'merge', blocking: [], touches: ['code', 'ci'] },
+        reviewedSha: SHA,
+      });
+      // One look with no wait, each check judged by its best completed run on that head, and the
+      // suites still open on it left to the landing's own wait.
+      expect(asked).toEqual([{ timeout: 0, bestRun: true, skipSuites: true, sha: SHA }]);
+      expect(said).toContain('landing on that approval');
+    });
+
+    it('does not stand, and says why, when anything moved since the approval', async () => {
+      const moved = 'b'.repeat(40);
+      for (const [facts, why] of [
+        [{ comments: [] }, 'no approval of this pull request stands'],
+        [{ lane: moved }, 'the lane moved past'],
+        [{ head: moved }, 'the pull request moved past'],
+        [{ draft: true }, 'the pull request is a draft'],
+        [{ checks: 'checks failed: ci (FAILURE)' }, 'are not green (checks failed: ci (FAILURE))'],
+        [{ checks: 'checks still unfinished: ci, after 0 minutes' }, 'are not green'],
+      ] satisfies Array<[Facts, string]>) {
+        const { approved, said } = await gate(facts);
+        expect(approved).toBeNull();
+        expect(said).toContain(why);
+        expect(said).toContain('proving and reviewing PR #7 again');
+      }
+    });
+
+    /** `reviewAndLand` with the real `review`, over scripted landings; a reviewer or a catch-up before the review is recorded. */
+    const landOn = async (landings: unknown[]) => {
+      const ran: string[] = [];
+      const reviewedAt: unknown[] = [];
+      const ctx = context(new FakeTracker(bot));
+      ctx.knobs.maxReviewRounds = 3;
+      const api = loadFunctions(pipeline, ['reviewAndLand', 'review', 'provedBeneath'], {
+        reviewCount: () => 2,
+        sh: (_ctx: unknown, argv: string[]) =>
+          argv[0] === 'gh' ? JSON.stringify({ headRefName: 'fix-1' }) : SHA,
+        catchUp: () => {
+          ran.push('catch up before the review');
+          return null;
+        },
+        move: (_ctx: unknown, _issue: unknown, lane: string) => ran.push(lane),
+        mutate: (_ctx: unknown, why: string) => ran.push(why),
+        MAX_BASE_REFRESHES: 3,
+        isDraft: () => false,
+        dirtyPaths: () => [],
+        trackerIo: () => ({ view: () => ({}) }),
+        provenanceRefusal: () => null,
+        runReviewer: async () => {
+          ran.push('run the reviewer');
+          return { decision: 'merge', blocking: [], adequacy: 'ok' };
+        },
+        serializePullMaster: (_c: unknown, _i: unknown, _s: unknown, action: () => unknown) =>
+          action(),
+        land: async (_c: unknown, _i: unknown, _pr: unknown, _t: unknown, reviewed: unknown) => {
+          reviewedAt.push(reviewed);
+          return landings.shift();
+        },
+        runWorker: async () => {
+          ran.push('run the prover');
+          return { verdict: 'fixed', pr: 7, reason: 'proof reacquired' };
+        },
+        settleTerminalVerdict: async () => null,
+        parkIssue: (_c: unknown, _n: unknown, reason: string) => ran.push(`park: ${reason}`),
+        approvedComment,
+      });
+      const result = await api.reviewAndLand(
+        ctx,
+        { number: 1, labels: [] },
+        '/fake',
+        { pr: 7, touches: ['code', 'ci'] },
+        2,
+        noop,
+        2,
+        undefined,
+        standing,
+      );
+      return { result, ran, reviewedAt };
+    };
+
+    it('lands on the approval with no catch-up before a review, no reviewer, and no card back in review', async () => {
+      const { result, ran, reviewedAt } = await landOn(['merged']);
+      expect(result.outcome).toBe('merged');
+      expect(ran).toEqual([]);
+      expect(reviewedAt).toEqual([standing]);
+    });
+
+    it('is the review once: a base that moved into the work at the merge gate is reproved and reviewed', async () => {
+      const { result, ran, reviewedAt } = await landOn([
+        { reproof: { before: SHA, after: 'b', overlap: ['src/x.ts'], netChangeIntact: true } },
+        'merged',
+      ]);
+      expect(result.outcome).toBe('merged');
+      expect(ran).toEqual([
+        'return PR #7 to draft for the reproof',
+        'run the prover',
+        // From here it is an ordinary pass: it catches up before its review, and a reviewer runs.
+        'catch up before the review',
+        'E1',
+        'E2',
+        'run the reviewer',
+        'F1',
+      ]);
+      expect(reviewedAt[0]).toBe(standing);
+      expect(reviewedAt[1]).not.toBe(standing);
+    });
+
+    it('records the approval the boundary parked before the park itself, so the next --land can land on it', async () => {
+      const approved = { pr: 7, sha: SHA, touches: ['code', 'ci'] };
+      const { result, ran } = await landOn([{ park: 'autoMerge is never', approved }]);
+      expect(result.outcome).toBe('parked');
+      expect(ran.slice(0, 2)).toEqual([
+        `record the approval of PR #7 at ${SHA.slice(0, 12)}`,
+        'park: autoMerge is never',
+      ]);
+    });
+
+    it("records no approval for a park that is not the boundary's", async () => {
+      const { ran } = await landOn([{ park: 'the issue changed under the review: on hold' }]);
+      expect(ran[0]).toBe('park: the issue changed under the review: on hold');
+    });
+
+    /**
+     * A whole `--land` from source, on a clock the test owns: the redrive, the first look, the
+     * review, the landing, and the checks gate. `build` passed on the approved head, and a second
+     * run of it sits in a check suite that stays open for ninety seconds. Then the run ends as
+     * `rerun`, the suite closes, and any `registers` check appears beside it.
+     */
+    const landThroughARerun = async (
+      rerun: string,
+      registers: Array<{ name: string; conclusion: string }> = [],
+    ) => {
+      const clock = testClock();
+      const ended = () => clock.state.clock >= 90_000;
+      const writes: string[] = [];
+      const seats: string[] = [];
+      const lanes: string[] = [];
+      const said: string[] = [];
+      const suiteOf = (status: string) => ({
+        status,
+        app: { slug: 'github-actions' },
+        latest_check_runs_count: 1,
+      });
+      const sh = (_ctx: unknown, argv: string[]) => {
+        if (argv[1] === 'rev-parse') return argv.at(-1) === 'origin/main' ? 'A' : SHA;
+        if (argv[0] !== 'gh') return '';
+        if (argv.includes('headRefOid,isDraft'))
+          return JSON.stringify({ headRefOid: SHA, isDraft: false });
+        if (argv.includes('statusCheckRollup,headRefOid'))
+          return JSON.stringify({
+            headRefOid: SHA,
+            statusCheckRollup: [
+              { name: 'build', conclusion: 'SUCCESS' },
+              { name: 'build', conclusion: ended() ? rerun : '' },
+              ...(ended() ? registers : []),
+            ],
+          });
+        if (argv.some((arg) => arg.endsWith('/check-suites?per_page=100')))
+          return JSON.stringify([
+            {
+              total_count: 2,
+              check_suites: [suiteOf('completed'), suiteOf(ended() ? 'completed' : 'in_progress')],
+            },
+          ]);
+        if (argv.includes('mergedAt')) return '2026-12-20T00:00:00Z';
+        if (argv.includes('mergeCommit')) return 'merge-sha';
+        if (argv.at(-1) === '.parents[0].sha') return 'A';
+        return '';
+      };
+      const seat = (name: string, answer: unknown) => async () => {
+        seats.push(name);
+        return answer;
+      };
+      const api = loadFunctions(
+        pipeline,
+        [
+          'redriveIssue',
+          'approvedAtHead',
+          'reviewAndLand',
+          'review',
+          'provedBeneath',
+          'land',
+          'landedOnUnseenBase',
+          'awaitGreenChecks',
+        ],
+        {
+          DEFAULT_MAX_POINTS: 2,
+          MAX_BASE_REFRESHES: 2,
+          ceilingFor: (_l: unknown, _p: unknown, c: number) => c,
+          labelPoints: () => null,
+          assertDistinctMakers: noop,
+          trackerIo: () => ({
+            view: () => ({
+              comments: [
+                {
+                  author: bot,
+                  body: approvedComment({ pr: 7, sha: SHA, touches: ['code', 'ci'] }),
+                },
+              ],
+            }),
+          }),
+          liveGate: () => ({ ok: true }),
+          claim: async () => ({ release: noop }),
+          keepClaimed: () => noop,
+          worktreeAtPullRequest: () => '/fake',
+          inFlight: new Map(),
+          isDraft: () => false,
+          sh,
+          mutate: (_ctx: unknown, why: string) => writes.push(why),
+          move: (_ctx: unknown, _issue: unknown, lane: string) => lanes.push(lane),
+          standingApproval,
+          approvedComment,
+          boundaryWaived,
+          waiverNoted: new Set<number>(),
+          reviewCount: () => 0,
+          dirtyPaths: () => [],
+          provenanceRefusal: () => null,
+          runWorker: seat('prover', { verdict: 'failed', reason: 'no proof turn belongs here' }),
+          runReviewer: seat('reviewer', { decision: 'merge', blocking: [], adequacy: 'ok' }),
+          serializePullMaster: (_c: unknown, _i: unknown, _s: unknown, action: () => unknown) =>
+            action(),
+          effectiveTouches: () => ['code', 'ci'],
+          // The boundary would park this change; only the person's `--land` carries it past.
+          mergeAllowed: () => false,
+          catchUp: () => null,
+          pullRequestMatchesReview: async () => null,
+          behindBase: () => [],
+          behindBeyondNoise: () => [],
+          requiresUpToDate: () => false,
+          fetchBase: () => 'A',
+          checksOn: () => ({ names: ['build'], passed: ['build'] }),
+          requiredStatusChecks: () => ['build'],
+          followBase: noop,
+          removeWorktree: noop,
+          closeIssue: async () => {
+            writes.push('close the issue');
+          },
+          deadLetter: (_c: unknown, _i: unknown, phase: string, reason: string) => {
+            writes.push(`dead letter (${phase}): ${reason}`);
+            return { outcome: 'dlq', reason };
+          },
+          countFailure: () => ({ outcome: 'failed' }),
+          parkIssue: (_c: unknown, _n: unknown, reason: string) => writes.push(`park: ${reason}`),
+          settleTerminalVerdict: async () => null,
+          stoppableSleep,
+          DEFAULT_STUCK_CHECK_MINUTES,
+          TransportFailure,
+          RunStopping,
+          readThroughOutage: clock.readThroughOutage,
+          Bun: clock.Bun,
+          Date: { now: clock.io.now },
+        },
+      );
+      const ctx = context(new FakeTracker(bot));
+      ctx.landPastBoundary = 1;
+      ctx.log = (message: string) => said.push(message);
+      ctx.knobs.maxReviewRounds = 3;
+      const result = await api.redriveIssue(
+        ctx,
+        { number: 1, title: 'issue', labels: [] },
+        { number: 7, branch: 'fix-1' },
+        null,
+        { landing: true },
+      );
+      return { result, writes, seats, lanes, said: said.join('\n'), waited: clock.state.clock };
+    };
+
+    it('lands on the approval while a second run of a passed check is still going: the suite is waited out, and the run ending in failure changes nothing', async () => {
+      const { result, writes, seats, lanes, said, waited } = await landThroughARerun('FAILURE');
+      expect(result.outcome).toBe('merged');
+      // One merge. No return to draft, so no ready flip and no CI run started by this landing.
+      expect(writes).toEqual([
+        'note the boundary waiver on PR #7',
+        'merge PR #7',
+        'close the issue',
+      ]);
+      expect(writes.filter((w) => /draft|ready/.test(w))).toEqual([]);
+      expect(seats).toEqual([]);
+      // Approved, then waiting on the checks, then merging: never back through proof or review.
+      expect(lanes).toEqual(['F1', 'F3', 'F5', 'T1']);
+      expect(said).toContain('landing on that approval');
+      expect(said).toContain(
+        'check suite(s) on the landing head have not finished: github-actions',
+      );
+      expect(said).not.toContain('proving and reviewing PR #7 again');
+      // The landing waited for the suite to close before it merged.
+      expect(waited).toBeGreaterThanOrEqual(90_000);
+    });
+
+    it('still holds the gate on a check that first registers in that suite: one that fails with no passing run refuses the merge, on the approval', async () => {
+      const { result, writes, seats, lanes } = await landThroughARerun('SUCCESS', [
+        { name: 'lint', conclusion: 'FAILURE' },
+      ]);
+      expect(result.outcome).toBe('dlq');
+      expect(writes).toEqual([
+        'note the boundary waiver on PR #7',
+        'dead letter (landing): checks failed: lint (FAILURE)',
+      ]);
+      expect(seats).toEqual([]);
+      expect(lanes).toEqual(['F1', 'F3']);
     });
   });
   describe('the proved head a reviewer is given after a clean catch-up', () => {
