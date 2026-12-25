@@ -1,0 +1,14 @@
+CI run 51798558996 of the workflow CI (event pull_request, head 0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96), conclusion success.
+https://github.com/simiancraft/simiancraft-skills/actions/runs/51798558996/job/160136166561
+Lines taken from the job log with: gh run view 51798558996 -R simiancraft/simiancraft-skills --log, filtered to the checkout line and the gate's totals; the timestamp prefix is kept.
+The pull request's merge commit c3fd54da680a195e7c2d6edd62f42efa583dca4b has parents d9b6ce56e850eb0e095c30da37aa9305b7615c8f and 0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96 and tree c94c1070504238a0838fed2d2026494e1a519a7a; the tree of 0fbdbac is c94c1070504238a0838fed2d2026494e1a519a7a.
+
+Lint, Typecheck, Test	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-25T14:18:59.5095605Z HEAD is now at c3fd54d Merge 0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96 into d9b6ce56e850eb0e095c30da37aa9305b7615c8f
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	﻿2026-12-25T14:19:02.3466578Z ##[group]Run bun run gate
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-25T14:19:02.3466910Z ^[[36;1mbun run gate^[[0m
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-25T14:19:02.3568939Z $ biome ci --error-on-warnings . && tsc --noEmit -p . && bun test
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-25T14:19:03.0145014Z Checked 380 files in 459ms. No fixes applied.
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-25T14:20:33.6060183Z  1390 pass
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-25T14:20:33.6060508Z  0 fail
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-25T14:20:33.6060905Z  50727 expect() calls
+Lint, Typecheck, Test	Gate (Biome, tsc, bun test)	2026-12-25T14:20:33.6061323Z Ran 1390 tests across 66 files. [90.08s]

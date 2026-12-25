@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "test",
+    "ci"
+  ],
+  "covered_paths": [
+    "skills/fix-github-issue/lib/skill-commit.ts",
+    "skills/fix-github-issue/lib/skill-commit.test.ts",
+    "skills/fix-github-issue/lib/context.ts",
+    "skills/burn-down-github-issues/loop.ts",
+    "skills/burn-down-github-issues/loop.source.test.ts"
+  ],
+  "capture_commit": "0fbdbac5d0e96d8670f1c8ae08dc385fba9ffe96",
+  "capture_method": "gh run view 51798558996 -R simiancraft/simiancraft-skills --log, filtered to the checkout line and the totals of bun run gate; merge commit read with gh api repos/simiancraft/simiancraft-skills/git/commits/c3fd54da680a195e7c2d6edd62f42efa583dca4b",
+  "content_hash": "sha256:635a0110616c86f7f02f1c9c47b5037b2a900878da14e1e2f3f1bbfab69ffd9b"
+}
