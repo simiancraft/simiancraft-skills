@@ -906,6 +906,64 @@ describe('placement finds the work a dead coder left, and ignores what already l
     }
   });
 
+  it('resets no lane holding an ignored bare repository, or a worktree whose .git file dangles, which the clean would take', () => {
+    const exclude = join(
+      git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'),
+      'info',
+      'exclude',
+    );
+    writeFileSync(exclude, 'backup-235.git/\nvendor-236/\n', { flag: 'a' });
+    const holdsBare = lane(235);
+    const backup = join(holdsBare, 'backup-235.git');
+    git(scratch, 'init', '-q', '--bare', backup);
+    writeFileSync(join(holdsBare, 'scratch.txt'), 'a dead attempt left this\n');
+    const holdsDangling = lane(236);
+    const inner = join(holdsDangling, 'vendor-236', 'other');
+    mkdirSync(inner, { recursive: true });
+    writeFileSync(
+      join(inner, '.git'),
+      `gitdir: ${join(scratch, 'gone-236', 'worktrees', 'other')}\n`,
+    );
+    writeFileSync(join(inner, 'draft.txt'), 'not committed\n');
+    const ctx = context(new FakeTracker(BOT, [fakeIssue(235), fakeIssue(236)]), 'unused');
+    try {
+      expect(() => resetLane(ctx, 235, holdsBare)).toThrow(
+        `refusing to reset the lane for #235 at ${holdsBare}: it holds the checkout ${backup}`,
+      );
+      expect(existsSync(join(backup, 'HEAD'))).toBe(true);
+      // Refused before anything ran: the dead attempt's scratch is still there for a person to read.
+      expect(existsSync(join(holdsBare, 'scratch.txt'))).toBe(true);
+      expect(() => resetLane(ctx, 236, holdsDangling)).toThrow(
+        `refusing to reset the lane for #236 at ${holdsDangling}: it holds the checkout ${inner}`,
+      );
+      expect(existsSync(join(inner, 'draft.txt'))).toBe(true);
+    } finally {
+      for (const dir of [holdsBare, holdsDangling]) {
+        Bun.spawnSync(['git', 'worktree', 'remove', '--force', dir], { cwd: repo });
+        rmSync(dir, { recursive: true, force: true });
+      }
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
+  it('resets no lane whose own root is a bare repository, whose objects the clean would take', () => {
+    const dir = lane(237);
+    const bare = (...args: string[]) => git(scratch, '--git-dir', dir, ...args);
+    git(scratch, 'init', '-q', '--bare', dir);
+    bare('fetch', '-q', join(scratch, 'origin.git'), 'main:refs/heads/kept-237');
+    try {
+      expect(() =>
+        resetLane(context(new FakeTracker(BOT, [fakeIssue(237)]), 'unused'), 237, dir),
+      ).toThrow(/refusing to reset the lane for #237 .*its own root is a git directory/);
+      expect(bare('rev-parse', 'refs/heads/kept-237')).toBe(base);
+      expect(bare('cat-file', '-t', base)).toBe('commit');
+    } finally {
+      Bun.spawnSync(['git', 'worktree', 'remove', '--force', dir], { cwd: repo });
+      rmSync(dir, { recursive: true, force: true });
+      Bun.spawnSync(['git', 'worktree', 'prune'], { cwd: repo });
+    }
+  });
+
   it('removes an ordinary linked lane, registration and all', () => {
     const dir = lane(234);
     expect(removeLane(context(new FakeTracker(BOT, [fakeIssue(234)]), 'unused'), 234, dir)).toBe(
